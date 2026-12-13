@@ -6701,7 +6701,8 @@
                   "test",
                   "replace",
                   "exec",
-                  "match"
+                  "match",
+                  "pieces"
                 ]
               },
               "value": {

@@ -26,7 +26,10 @@
  *                                              a pattern written in place: text.split(pattern), pattern.test(text),
  *                                              text.replace(pattern, with), pattern.exec(text) or text.match(pattern),
  *                                              with its own flags, as Node answers it; a match is its list of texts,
- *                                              a group that took part in nothing is null, and no match is null
+ *                                              a group that took part in nothing is null, and no match is null;
+ *                                              pieces: the text cut where text.replace(pattern, callback) calls its
+ *                                              callback, [{ matched: false, text }, { matched: true, match, groups,
+ *                                              index }, ...], ending with the text after the last match
  *   node-number {op, value}                   Number(value), as Node converts it
  *   node-math  {op, method, args}             Math.ceil, floor, round, trunc, max, min, abs, sign, pow, sqrt, log2 or
  *                                              log10, as Node answers it
@@ -196,6 +199,21 @@ export const OPERATORS = {
       const by = ev(x.with);
       if (typeof by !== 'string') refused('OPERAND_NOT_TEXT');
       return value.replace(/** @type {RegExp} */ (pattern), by);
+    }
+    if (x.method === 'pieces') {
+      /** @type {object[]} */
+      const out = [];
+      let last = 0;
+      // Node's own replace finds the matches, so the pieces are cut exactly where a callback would be called.
+      value.replace(/** @type {RegExp} */ (pattern), (/** @type {any[]} */ ...a) => {
+        if (a.at(-1) !== null && typeof a.at(-1) === 'object') a.pop();
+        const match = a[0], index = a.at(-2), groups = a.slice(1, -2);
+        out.push({ matched: false, text: value.slice(last, index) }, { matched: true, match, groups: groups.map(g => g ?? null), index });
+        last = index + match.length;
+        return match;
+      });
+      out.push({ matched: false, text: value.slice(last) });
+      return out;
     }
     if (x.method === 'exec' || x.method === 'match') {
       const found = x.method === 'exec' ? /** @type {RegExp} */ (pattern).exec(value) : value.match(/** @type {RegExp} */ (pattern));

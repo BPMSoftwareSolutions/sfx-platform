@@ -81,7 +81,7 @@ const node = [
   op('node-bytes', { value, from: word }, ['from']),
   op('node-buffer', { method: named('length', 'toString'), value, args }, ['args']),
   op('node-member', { value, key: operands }),
-  op('node-pattern', { method: named('split', 'test', 'replace', 'exec', 'match'), value, pattern: text, flags: { type: 'string', pattern: '^[dgimsuy]*$' }, with: value }, ['with']),
+  op('node-pattern', { method: named('split', 'test', 'replace', 'exec', 'match', 'pieces'), value, pattern: text, flags: { type: 'string', pattern: '^[dgimsuy]*$' }, with: value }, ['with']),
   op('node-text', { value, absent: text }, ['absent']),
   op('node-format', { args, line: bool }, ['line']),
   op('node-method', { method, value, args }),

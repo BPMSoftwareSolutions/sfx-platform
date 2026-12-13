@@ -59,3 +59,13 @@ test('node-pattern replaces, execs and matches as Node does; node-number convert
   for (const v of ['  12 ', '0x1f', '', 'x', null, true, [], ['5'], [1, 2], {}])
     assert.ok(Object.is(run({ op: 'node-number', value: lit(v) }), Number(v)), JSON.stringify(v));
 });
+
+test('node-pattern pieces cut a text where Node\'s replace calls its callback', () => {
+  for (const [text, re] of [['a<b>&c', /[&<>]/g], ['xaay', /(a)|(z)/], ['ab', /(?<n>b)?/g], ['', /x*/g]]) {
+    const pieces = run({ op: 'node-pattern', method: 'pieces', value: lit(text), pattern: re.source, flags: re.flags });
+    const calls = [];
+    const replaced = text.replace(re, (...a) => { calls.push(a[0]); return '[' + a[0] + ']'; });
+    assert.deepEqual(pieces.filter(p => p.matched).map(p => p.match), calls);
+    assert.equal(pieces.map(p => p.matched ? '[' + p.match + ']' : p.text).join(''), replaced);
+  }
+});

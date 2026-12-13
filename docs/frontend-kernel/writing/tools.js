@@ -1100,6 +1100,22 @@ if (toolRule) {
     mark(s, node, ruleOf('each'), 'op:map');
     return scalar({ op: 'map', from: list, as: item, value: wrap(sub, emit(sub, node, result)) });
   };
+  // text.replace(pattern, callback): the text cut where Node calls the callback, each match given to the callback as Node
+  // gives it (the match, each group, its index and the whole text), its value made text, and the pieces joined.
+  const replaceBy = (s, node) => {
+    const [re, arg] = node.arguments;
+    const v = arg.type === 'Identifier' ? lookup(s.env, arg.name)?.get(arg.name) : closure(arg, s.env);
+    if (v?.kind !== 'fn' || v.node.async || v.node.generator || v.node.params.some(p => p.type !== 'Identifier')) return scalar(hole(s, node));
+    const count = new RegExp(re.regex.pattern + '|', re.regex.flags.replace(/[gy]/g, '')).exec('').length - 1;
+    const id = fresh('text'), as = fresh('piece'), whole = path('', id);
+    const args = [path('match', as), ...Array.from({ length: count }, (_, i) => path('groups.' + i, as)), path('index', as), whole];
+    const sub = inner(s), result = invoke(sub, v, args.map(a => scalar(a)));
+    if (sub.c.throws.length || sub.c.raises.length || sub.c.steps.some(k => k.provider)) return scalar(hole(s, node));
+    mark(s, node, ruleOf('pattern-replace-callback'), 'op:node-pattern');
+    const pieces = { op: 'node-pattern', method: 'pieces', value: whole, pattern: re.regex.pattern, flags: re.regex.flags };
+    const each = { op: 'map', from: pieces, as, value: choose(path('matched', as), { op: 'node-text', value: wrap(sub, emit(sub, node, result)) }, path('text', as)) };
+    return scalar({ op: 'let', bindings: { [id]: expression(s, node.callee.object) }, value: { op: 'join', value: each, separator: '' } }, 'text');
+  };
   // list.reduce(callback, initial): one fold over the list from the initial value; the callback, called with the
   // value so far, the item and its index, gives the next value. A callback that reads, fails or throws is not folded.
   const reduceOf = (s, node) => {
@@ -1368,6 +1384,10 @@ if (toolRule) {
         if (ruleOf('reduce') && node.callee.type === 'MemberExpression' && !node.callee.computed && !node.optional &&
             node.callee.property.name === 'reduce' && node.arguments.length === 2 && !node.arguments.some(a => a.type === 'SpreadElement'))
           return reduceOf(s, node);
+        if (ruleOf('pattern-replace-callback') && node.callee.type === 'MemberExpression' && !node.callee.computed && !node.optional &&
+            node.callee.property.name === 'replace' && node.arguments.length === 2 && holds(node, { at: 'arguments.0', pattern: true }) &&
+            (fn(node.arguments[1]) || node.arguments[1].type === 'Identifier'))
+          return replaceBy(s, node);
         break;
       }
     }

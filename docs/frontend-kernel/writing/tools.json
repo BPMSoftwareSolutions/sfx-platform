@@ -124,6 +124,10 @@
     {
       "n": 131,
       "says": "A read in a nested loop is staged only from the round each loop is written in, and filter(Boolean) keeps an empty list or object, as JavaScript holds them true."
+    },
+    {
+      "n": 132,
+      "says": "Boolean(value) holds a value true as JavaScript does, and a text's replace by a pattern written in place may call a callback for each match."
     }
   ],
   "rules": [
@@ -3484,6 +3488,92 @@
                         }
                       }
                     }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 132,
+          "says": "Boolean(); replace with a callback.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "boolean-of",
+                  "of": "node",
+                  "says": "Boolean(value): whether JavaScript holds the value true; an empty list or object is true.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "Boolean"
+                  ],
+                  "args": 1,
+                  "gives": "boolean",
+                  "sej": {
+                    "op": "let",
+                    "bindings": {
+                      "$truth": {
+                        "$": "arguments.0"
+                      }
+                    },
+                    "value": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "$truth",
+                            "path": ""
+                          }
+                        },
+                        "right": "array"
+                      },
+                      "then": true,
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "$truth",
+                              "path": ""
+                            }
+                          },
+                          "right": "object"
+                        },
+                        "then": true,
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "from": "$truth",
+                            "path": ""
+                          },
+                          "then": true,
+                          "else": false
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "pattern-replace-callback",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A text's replace by a pattern written in place and a callback: the text cut where Node calls the callback, each match given to it as Node gives it (the match, each group, its index and the whole text), its value made text, and the pieces joined.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "sej": {
+                    "op": "node-pattern",
+                    "method": "pieces"
                   }
                 }
               ]
