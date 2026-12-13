@@ -135,6 +135,7 @@ async function play(board, view, fixtures, theme) {
   const clear = () => {
     for (const node of [...parts, ...wires]) node.removeAttribute('data-sej-light');
     board.removeAttribute('data-sej-trace');
+    board.removeAttribute('data-sej-current');
   };
   const alive = () => bar.isConnected && board.isConnected && parts.every(p => board.contains(p)) && (!owner || owner.current());
   const cancel = () => {
@@ -199,12 +200,14 @@ async function play(board, view, fixtures, theme) {
       for (const key of keys) lights.set(key, 'current');
       status.textContent = label + ' · ' + path.join(' › ');
       paint('running');
+      board.setAttribute('data-sej-current', name);
       await wait(Math.max(100, Math.min(470, 5200 / view.source.steps.length)));
       if (!alive()) return;
       for (const key of keys) lights.set(key, 'passed');
       next = execution.next();
     }
     const result = next.value, { run, state } = result;
+    board.removeAttribute('data-sej-current');
     owner?.finish(result);
     owner = null;
     const tone = state === 'success' ? 'passed' : state === 'failure' ? 'expected' : 'failed';

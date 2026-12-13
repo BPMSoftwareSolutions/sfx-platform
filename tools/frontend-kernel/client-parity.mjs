@@ -100,17 +100,65 @@ async function walk(start) {
       await page.keyboard.press('Escape');
       await inspector.waitFor({ state: 'hidden', timeout: 2500 });
     };
+    const trace = page.locator('.si-trace');
+    const dismissTrace = async () => {
+      await trace.locator('button').click();
+      await trace.waitFor({ state: 'hidden' });
+      assert.equal(await page.locator('[data-sej-light]').count(), 0);
+    };
+    // Sample painted frames, including clipping. A final label alone cannot prove
+    // that the selected board lit up, moved in order, or stopped on the right part.
+    const runInspected = async (scope, expected, all = false) => {
+      const svg = scope.locator('svg.bp').first();
+      const frames = await svg.evaluateHandle(board => {
+        const seen = { steps: [], outcomes: [], wires: false, other: false, modal: false };
+        const visible = part => {
+          if (!part) return false;
+          const rect = part.getBoundingClientRect();
+          const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
+          return rect.width > 0 && rect.height > 0 && document.elementsFromPoint(x, y).some(el => part.contains(el));
+        };
+        const sample = () => {
+          const step = board.dataset.sejCurrent;
+          if (step) {
+            seen.modal ||= !!document.querySelector('dialog.sej-inspector[open]');
+            seen.other ||= document.querySelectorAll('[data-sej-trace]').length !== 1;
+            const node = Array.from(board.querySelectorAll('[data-sej-light=current]')).find(p => p.dataset.sejPart === 'operation:' + step);
+            if (visible(node) && parseFloat(getComputedStyle(node.querySelector('.box')).strokeWidth) >= 3 && seen.steps.at(-1) !== step) seen.steps.push(step);
+            seen.wires ||= Array.from(board.querySelectorAll('path[data-sej-light=current]')).some(w => getComputedStyle(w).animationName === 'sej-flow');
+          }
+          const end = board.querySelector('[data-sej-part^="variant:"][data-sej-light]');
+          if (visible(end) && seen.outcomes.at(-1) !== end.dataset.sejPart) seen.outcomes.push(end.dataset.sejPart);
+          if (!document.querySelector('.si-trace[data-finished]') && board.isConnected) requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+        return seen;
+      });
+      await inspector.locator(all ? '[data-all]' : '[data-verify]').click();
+      await inspector.waitFor({ state: 'hidden', timeout: 1500 });
+      await page.locator('.si-trace[data-finished]').waitFor();
+      const seen = await frames.jsonValue();
+      await frames.dispose();
+      assert.deepEqual(seen, { ...expected, wires: true, other: false, modal: false });
+      assert.equal(await svg.locator('[data-sej-light=current]').count(), 0);
+      assert.equal(await trace.locator('p').count(), 0);
+    };
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const footerRun = { steps: ['answer'], outcomes: ['variant:OPEN_DONE'] };
     await inspect(board);
-    await inspector.locator('[data-verify]').click();
-    results.inspection = await inspector.locator('[data-verdict=success] b').allTextContents();
+    await runInspected(board, footerRun);
+    results.inspection = await trace.locator('[data-verdict=success] b').allTextContents();
     assert.deepEqual(results.inspection, ['OPEN_DONE', 'OPEN_DONE', 'node-page']);
     await shot('inspect');
-    await closeInspector();
-    assert.equal(await board.locator('.fk-tie.is-wait').count(), 1);
-    await inspect(page.locator('.fk-circuitrow'), true);
-    await inspector.locator('[data-verify]').click();
-    assert.deepEqual(await inspector.locator('[data-verdict=success] b').allTextContents(), results.inspection);
-    await closeInspector();
+    await dismissTrace();
+    assert.equal(await board.locator('.fk-tie.is-ok').count(), 8);
+    assert.equal(await board.locator('.fk-tie.is-wait').count(), 0);
+    const row = page.locator('.fk-circuitrow').first();
+    await inspect(row, true);
+    await runInspected(row, footerRun);
+    assert.deepEqual(await trace.locator('[data-verdict=success] b').allTextContents(), results.inspection);
+    await dismissTrace();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     const fixture = board.locator('button.fk-fx').first();
     await fixture.click();
     await check('run', words.source.matched, 'matched');
@@ -170,10 +218,13 @@ async function walk(start) {
     const negative = board.locator('button.fk-fx.tone-amber').first();
     await inspect(board);
     await inspector.locator('[data-all]').click();
-    assert.ok(await inspector.locator('[data-verdict=failure]').count());
-    assert.equal(await inspector.locator('[data-verdict=failed]').count(), 0);
+    await inspector.waitFor({ state: 'hidden' });
+    await page.locator('.si-trace[data-finished]').waitFor();
+    assert.deepEqual(await trace.locator('[data-verdict=success] b').allTextContents(), ['DRAWN', 'DRAWN', 'node-page']);
+    assert.deepEqual(await trace.locator('[data-verdict=failure] b').allTextContents(), ['NOT_DRAWN', 'NOT_DRAWN', 'node-page']);
+    assert.equal(await trace.locator('[data-verdict=failed]').count(), 0);
     await shot('inspect-all');
-    await closeInspector();
+    await dismissTrace();
     await negative.click();
     await check('negative', words.source.expectedFailure, 'matched');
     assert.equal(results.negative.outcomes.length, 1);
@@ -211,23 +262,32 @@ async function walk(start) {
       parts.map(part => part.getAttribute('data-t').slice('variant:'.length)));
     await inspect(lifecycle);
     assert.equal(await inspector.locator('option').count(), 2);
-    await inspector.locator('[data-all]').click();
-    results.lifecycle = await inspector.locator('[data-verdict]').evaluateAll(rows => rows.map(r => [
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const stages = ['evidence', 'compare'];
+    // Cancel during the call. Neither its result nor later steps may survive.
+    await inspector.locator('[data-verify]').click();
+    await lifecycle.locator('[data-sej-current=evidence]').waitFor();
+    await dismissTrace();
+    await inspect(lifecycle);
+    await runInspected(lifecycle, { steps: [...stages, ...stages], outcomes: ['variant:COMPARABLE', 'variant:DIFFERS'] }, true);
+    results.lifecycle = await trace.locator('[data-verdict]').evaluateAll(rows => rows.map(r => [
       r.dataset.verdict, ...Array.from(r.querySelectorAll('b'), b => b.textContent)
     ]));
     assert.deepEqual(results.lifecycle.map(r => r.slice(0, 3)), [
       ['success', 'COMPARABLE', 'COMPARABLE'], ['failure', 'DIFFERS', 'DIFFERS']
     ]);
+    assert.match(await trace.innerText(), /1 \/ 2/);
     for (const [, expected, observed] of results.lifecycle) {
       assert.ok(boardOutcomes.includes(expected) && boardOutcomes.includes(observed), 'verified outcomes must be on the board');
     }
     await shot('lifecycle');
+    await dismissTrace();
+    await inspect(lifecycle);
     await inspector.locator('select').selectOption('1');
-    assert.equal(await inspector.locator('[data-verdict]').count(), 0);
-    await inspector.locator('[data-verify]').click();
-    assert.equal(await inspector.locator('[data-verdict=failure]').count(), 1);
-    await inspector.locator('header button').click();
-    await inspector.waitFor({ state: 'hidden' });
+    await runInspected(lifecycle, { steps: stages, outcomes: ['variant:DIFFERS'] });
+    assert.equal(await trace.locator('[data-verdict=failure]').count(), 1);
+    assert.equal(await trace.locator('[data-verdict=success]').count(), 0);
+    await dismissTrace();
     // A retained published scenario with no executable examples still opens on its own board.
     const scene = JSON.parse(readFileSync(new URL('../../docs/replay-timing-fidelity/scene.json', import.meta.url)));
     await context.route('**/workspace/circuits/' + scene.capabilityId + '/scenario*', route => route.fulfill({ json: scene }));

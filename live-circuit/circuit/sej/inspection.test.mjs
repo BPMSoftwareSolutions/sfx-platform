@@ -3,11 +3,40 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import source from '../api-catalogue/data/sej/compare-kernel-evidence.json' with { type: 'json' };
 import { circuitDocOfSej } from './js/from-sej.js';
-import { inspectionOf, verifyFixture } from './js/inspection.js';
+import { inspectionOf, verificationSteps, verifyFixture } from './js/inspection.js';
 import { inspectButton, inspectSvg } from './js/inspect.js';
 
 const [same, different] = source.examples;
 const view = inspectionOf({ source });
+
+test('the visible execution suspends at real calls and stops before anything after a failed call', () => {
+  for (const example of [same, different]) {
+    const execution = verificationSteps(view, example);
+    for (const [i, step] of source.steps.entries()) {
+      const next = execution.next();
+      assert.equal(next.done, false);
+      assert.deepEqual(next.value, { index: i, path: [step.name], provider: step.provider });
+    }
+    assert.deepEqual(execution.next(), { done: true, value: verifyFixture(view, example) });
+  }
+  const absent = verificationSteps(view, { ...same, answers: {} });
+  assert.deepEqual(absent.next().value.path, [source.steps[0].name]);
+  const stopped = absent.next();
+  assert.equal(stopped.done, true);
+  assert.equal(stopped.value.state, 'failed');
+  assert.equal(stopped.value.run.caught.side, 'unmocked');
+  assert.equal(stopped.value.run.outcome, null);
+  assert.equal(stopped.value.run.steps.length, 1);
+});
+
+test('a correct variant with the wrong wire response cannot verify', () => {
+  const answer = verifyFixture(view, same).run.result;
+  const differentAnswer = verifyFixture(view, different).run.result;
+  assert.notDeepEqual(answer, differentAnswer);
+  const check = response => verifyFixture(view, { ...same, expect: { ...same.expect, response } });
+  assert.equal(check(answer).state, 'success');
+  assert.equal(check(differentAnswer).state, 'failed');
+});
 
 test('a board retains its own writing, even with another revision of the same ID in view', () => {
   const doc = circuitDocOfSej(source);
