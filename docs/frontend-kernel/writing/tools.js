@@ -415,6 +415,8 @@ if (toolRule) {
   // 3. each write or print is then made for the items before that failure, in item order;
   // 4. the loop's failure is raised.
   // Writes to distinct files commute. A body prints at most once, so the output keeps the original's order.
+  // A loop inside it that writes is staged the same way: its fold carries its items' writes, which the outer item adds
+  // to its own in order.
   const effectsIn = (s, body) => {
     let found = false;
     const called = new Set();
@@ -464,6 +466,7 @@ if (toolRule) {
   };
   const loopRead = (s, node, r) => {
     const loop = s.loop, t = r.sej, top = s.c.top;
+    if (loop.parent) return scalar(hole(s, node));
     let request = inlined(fillTool(s, node, t.request), s.c.steps);
     if (free(request).some(v => v !== loop.as)) return scalar(hole(s, node));
     request = renamed(request, { [loop.as]: loop.item });
@@ -493,13 +496,13 @@ if (toolRule) {
     mark(s, node, r, 'provider:' + r.sej.provider);
     return scalar(null);
   };
-  const toolLoop = (s, node, item, index) => {
+  const toolLoop = (s, node, item, index, parent = null) => {
     const r = ruleFor({ ...node, type: 'ForOfStatement' });
     if (!r) return hole(s, node);
     let list = expression(s, node.right);
     if (list?.op !== 'path') list = keep(s, 'list', choose(guard(s), list, null))();
     const as = fresh('x'), acc = fresh('acc');
-    const loop = { when: bool(guard(s)), list, as, item: fresh('item').slice(1), reads: new Map(), effects: [], failures: [], round: 0 };
+    const loop = { when: bool(guard(s)), list, as, item: fresh('item').slice(1), reads: new Map(), effects: [], failures: [], round: 0, parent };
     function round(sub) {
       loop.round++;
       const env = scope(sub.env);
@@ -512,18 +515,24 @@ if (toolRule) {
     const body = inner(s);
     round(body);
     if (body.frame.live !== true || body.c.raises.length || body.c.throws.length) return hole(s, node);
+    if (parent && (loop.failures.length || [...parent.effects, ...loop.effects].filter(e => e.r.sej.provider === 'output').length > 1))
+      return hole(s, node);
     credit(s, node, r);
     const fields = nextFields(body, node, carry);
     fields['#failure'] = loop.failures.reduceRight((rest, f) => choose(f.when, f.error, rest), null);
     initial['#failure'] = null;
     loop.effects.forEach((e, i) => {
       initial['#effect' + i] = empty;
-      fields['#effect' + i] = concat([path('#effect' + i, acc), choose(e.when, array([e.request]), empty)]);
+      fields['#effect' + i] = concat([path('#effect' + i, acc), choose(e.when, e.list ?? array([e.request]), empty)]);
     });
     const value = choose(nothing(path('#failure', acc)), wrap(body, object(fields)), path('', acc));
     const expr = { ...r.sej, initial: object(initial), value, from: list, as, into: acc };
     const ref = keep(s, 'each', choose(guard(s), expr, expr.initial));
     install(carry, ref);
+    if (parent) {
+      if (parent.round === 2) loop.effects.forEach((e, i) => parent.effects.push({ r: e.r, node: e.node, list: ref('#effect' + i), when: bool(guard(s)) }));
+      return;
+    }
     loop.effects.forEach((e, i) => {
       const name = number(s.c, e.r.id), it = fresh('item').slice(1), when = bool(guard(s));
       s.c.steps.push({ name, provider: e.r.sej.provider, ...(when === true ? {} : { when }), each: ref('#effect' + i),
@@ -539,6 +548,8 @@ if (toolRule) {
   const baseIterate = iterate;
   iterate = function toolIterate(s, node) {
     const v = node.left?.declarations?.[0]?.id ?? node.left;
+    if (s.loop && s.c.top && node.type === 'ForOfStatement' && v?.type === 'Identifier' && effectsIn(s, node.body))
+      return toolLoop(s, node, v, null, s.loop);
     if (!s.c.top || s.c !== s.c.top || node.type !== 'ForOfStatement' || v?.type !== 'Identifier' || !effectsIn(s, node.body))
       return baseIterate(s, node);
     return toolLoop(s, node, v);

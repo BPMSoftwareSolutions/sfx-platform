@@ -53,6 +53,7 @@
         if (x.type === 'Identifier') found.add(x.name);
         if (x.type === 'AssignmentExpression') assigned.add(x.left.name ?? x.left.object?.name);
         if (x.type === 'UpdateExpression') assigned.add(x.argument.name);
+        if (['add', 'set', 'append', 'push'].includes(methodOf(x))) assigned.add(x.callee.object.name);
       });
       for (const key of found) {
         if (key === name || key === f.node.params[0].name) continue;
@@ -77,6 +78,7 @@
         localDefinitions.set(id, { id, expression: wrap(sub, emit(sub, f.node, value)) });
       }
     }
+    if (!args.length) return scalar(hole(s, f.node));
     const context = building.has(f.node) ? path('context') : object(fields);
     mark(s, f.node, rule, 'op:' + op);
     return scalar({ op, target: id, value: object({ context, item: emit(s, f.node, args[0]) }) });

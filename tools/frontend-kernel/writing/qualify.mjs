@@ -288,6 +288,35 @@ test('indexed iteration only updates locally constructed records', () => {
   }
 });
 
+test('recursive maps keep captured input and state local to one invocation', () => {
+  const source = `
+    const bad = /fault|error/i;
+    export function tree(root, prefix) {
+      const descend = row => {
+        let first = null;
+        const labels = row.tags.map(t => { if (!first && bad.test(t)) first = t; return t; });
+        return { label: prefix + row.id, labels, first, nested: row.children.map(descend) };
+      };
+      return descend(root);
+    }
+    export const rounded = x => Math.round(x);
+  `;
+  const w = read('other/tree.js', source).written;
+  assert.deepEqual(w.holes, []);
+  const api = standIn(w, () => createKernel({ app: w.app, sources: w.sources, profiles: {}, hosts: {}, synchronous: true }));
+  const row = { id: 1, tags: ['ok', 'FAULT', 'error'], children: [{ id: 2, tags: [], children: [] }] };
+  for (const prefix of [0, 10]) assert.deepEqual(api.tree(row, prefix), {
+    label: prefix + 1, labels: row.tags, first: 'FAULT',
+    nested: [{ label: prefix + 2, labels: [], first: null, nested: [] }],
+  });
+  for (const n of [1.5, -1.5, -1.7, 0.49, 0]) assert.equal(api.rounded(n), Math.round(n));
+  for (const body of ['let n=0; const f=v=>{n++; return v.map(f);}; return f(x);',
+    'const seen=new Set(); const f=v=>{seen.add(v); return v.map(f);}; return f(x);']) {
+    const refused = read('other/recursive.js', 'export function get(x){' + body + '}').written;
+    assert(refused.holes.length && !refused.app.ports.get);
+  }
+});
+
 test('pattern callbacks preserve unmatched text, nested captures and query interpolation', () => {
   const cases = [
     ['return x.replace(/ab/g, "x");', 'abbab', 'xbx'],

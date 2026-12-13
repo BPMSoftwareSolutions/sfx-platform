@@ -28,6 +28,10 @@
     {
       "n": 107,
       "says": "Read a loop that reads, fails or writes as stages, forEach as a loop, Buffer.from of a text, a digest of bytes or an encoded text, a Buffer's length and text, and a member chosen by a computed key."
+    },
+    {
+      "n": 108,
+      "says": "Stage a loop that writes inside a staged loop: its items' writes join the outer item's, in order."
     }
   ],
   "rules": [
