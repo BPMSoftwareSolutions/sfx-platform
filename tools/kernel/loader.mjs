@@ -28,7 +28,7 @@ function startOf(url, location) {
   if (kind === 'library') return [
     "import {readFileSync} from 'node:fs';",
     `import {startLibrary} from ${quoted(start)};`,
-    `const library = startLibrary(JSON.parse(readFileSync(new URL(${quoted(location.href)}), 'utf8')).written);`,
+    `const library = startLibrary(JSON.parse(readFileSync(new URL(${quoted(location.href)}), 'utf8')).written, { url: ${quoted(url.href)} });`,
     ...Object.keys(document.written.original.out).map(name => name === 'default' ? 'export default library.default;'
       : /^[A-Za-z_$][\w$]*$/.test(name) ? `export const ${name} = library[${quoted(name)}];` : ''),
   ].join('\n');
@@ -44,13 +44,14 @@ function startOf(url, location) {
 export async function resolve(specifier, context, nextResolve) {
   const relative = specifier.startsWith('./') || specifier.startsWith('../') || specifier.startsWith('/');
   if (specifier.startsWith('file:') || (relative && context.parentURL?.startsWith('file:'))) {
-    const url = new URL(same(new URL(specifier, context.parentURL).href));
-    url.search = url.hash = '';
+    const requested = new URL(specifier, context.parentURL);
+    requested.search = requested.hash = '';
+    const url = new URL(same(requested.href));
     if (generated.has(url.href)) return { url: url.href, shortCircuit: true };
     if (url.href.startsWith(tools.href) && !url.href.startsWith(tools.href + 'retirement/') && /\.m?js$/.test(url.pathname) && !existsSync(url)) {
       const location = new URL(url.href.replace(/\.m?js$/, '.sej.json'));
       if (existsSync(location)) {
-        generated.set(url.href, startOf(url, location));
+        generated.set(url.href, startOf(requested, location));
         return { url: url.href, shortCircuit: true };
       }
     }

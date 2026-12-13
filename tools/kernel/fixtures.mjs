@@ -64,7 +64,9 @@ const answersOf = run => Object.fromEntries(run.steps.filter((/** @type {any} */
 const kernels = () => ({ kernels: [declaration.kernel], profiles: profilesOf() });
 
 /** The ports a writing's fixtures must reach: a tool's start, or each export of a library. @param {any} written */
-const portsOf = written => written.original.kind === 'library' ? Object.values(written.original.out) : [written.original.call];
+const portsOf = written => written.original.kind === 'library'
+  ? [...(written.original.initialize ? [written.original.initialize.port] : []), ...Object.values(written.original.out)]
+  : [written.original.call];
 
 /** @param {any} written @param {any} fixture */
 async function runBoth(written, fixture) {
@@ -80,7 +82,7 @@ async function runBoth(written, fixture) {
  * @param {any} written
  * @param {{ label: string, runs: any[], sandbox: string, call?: string }[]} results parity results, each with the kernel's
  *   runs (and, for a library, the export it called)
- * @param {{ label: string, from: string, read?: string, answer?: any, reads?: { read: string, answer: any }[] }[]} [cases]
+ * @param {{ label: string, from: string, port?: string, read?: string, answer?: any, reads?: { read: string, answer: any }[] }[]} [cases]
  *   a case sets one read's answer, or several (reads) that must agree for a later check to be reached
  */
 export async function fixturesOf(written, results, cases = []) {
@@ -93,9 +95,11 @@ export async function fixturesOf(written, results, cases = []) {
   const bases = [];
   for (const result of results) {
     const places = spellings(result.sandbox);
-    const port = library ? written.original.out[/** @type {string} */ (result.call)] : written.original.call;
-    const source = written.app.ports[port].source;
+    const called = library ? written.original.out[/** @type {string} */ (result.call)] : written.original.call;
+    const init = written.original.initialize?.port;
     for (const r of result.runs) {
+      const port = init && r.source === written.app.ports[init].source ? init : called;
+      const source = written.app.ports[port].source;
       if (r.source !== source || r.caught || !r.outcome) continue;
       const fixture = hide({ label: `${result.label}: it ends ${r.outcome}`, from: result.label, ...(library ? { port } : {}), given: r.given,
         answers: answersOf(r), expect: { outcome: r.outcome } }, places, SANDBOX);
@@ -106,7 +110,7 @@ export async function fixturesOf(written, results, cases = []) {
   const outcomes = portsOf(written).flatMap(p => written.sources[written.app.ports[p].source].outcomes
     .map((/** @type {any} */ o) => written.app.ports[p].source + '#' + o.id));
   for (const c of cases) {
-    const base = bases.find(b => b.from === c.from);
+    const base = bases.find(b => b.from === c.from && (c.port === undefined || b.port === c.port));
     if (!base) throw Error(`Case ${c.label}: no example ${c.from} ends at an outcome`);
     const run = (await runBoth(written, base)).local;
     const answers = { ...base.answers };

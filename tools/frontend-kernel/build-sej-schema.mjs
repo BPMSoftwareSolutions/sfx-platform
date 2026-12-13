@@ -91,6 +91,7 @@ const node = [
     'deflateRawSync', 'inflateRawSync', 'unzipSync'), base64: operands, text: operands }, ['base64', 'text'],
     { oneOf: [required('base64'), required('text')] }),
   op('node-json', { value }),
+  op('node-map node-set', { method: named('from', 'get', 'has', 'size', 'keys', 'values', 'entries', 'set', 'add', 'delete', 'clear', 'push'), value, args }, ['args']),
 ];
 
 const guidance = new Map([
@@ -258,9 +259,10 @@ const candidate = {
 const toolOriginal = {
   ...record({
     kind: named('tool', 'library'), call: word, given: word, out: map(word), async: bool,
+    initialize: record({ port: id, url: word, bindings: word, patterns: map(unique(word)) }),
     construct: list(constructor, 1), throws: map(word), linked: map(record({ document: word, digest })), linkedFailures: map(word),
   }, ['kind', 'call', 'out']),
-  if: { properties: { kind: { const: 'tool' } } }, then: required('given', 'async'), else: required('construct'),
+  if: { properties: { kind: { const: 'tool' } } }, then: { ...required('given', 'async'), properties: { initialize: false } }, else: required('construct'),
 };
 const toolExample = record({
   label: word, args: list(true), cwd: text, files: map(text), call: word,

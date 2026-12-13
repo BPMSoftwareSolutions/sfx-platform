@@ -78,7 +78,8 @@ export function linksOf(file, source) {
     const target = path.join(ROOT, path.dirname(file), specifier), document = target.replace(/\.mjs$/, '.sej.json');
     if (specifier in links || fs.existsSync(target) || !fs.existsSync(document)) continue;
     const text = fs.readFileSync(document, 'utf8'), written = JSON.parse(text).written;
-    if (written?.original?.kind !== 'library') continue;
+    // A direct source link cannot supply another module's initialization data.
+    if (written?.original?.kind !== 'library' || written.original.initialize) continue;
     links[specifier] = Object.fromEntries(Object.entries(/** @type {Record<string, string>} */ (written.original.out)).map(([name, port]) => {
       const entry = written.original.construct.find((/** @type {any} */ e) => e.port === port), id = written.app.ports[port].source;
       return [name, { source: id, params: entry.params.map((/** @type {any} */ p) => p.name), type: entry.type, pure: pureOf(written.sources, id) }];

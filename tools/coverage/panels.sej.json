@@ -1,0 +1,2160 @@
+{
+  "$schema": "../../.sej.schema.json",
+  "file": "tools/coverage/panels.mjs",
+  "retired": "tools/retirement/coverage/panels.mjs",
+  "original": "sha256:5d71ad63f1fd25bb7c8539821a4f2df89f7bd87663b3afbbb6a25c867d2f19d2",
+  "writer": {
+    "command": "read-code-into-circuit",
+    "revision": 125,
+    "modules": 10,
+    "bundle": "sha256:a45b4c7796bf3b5dbfcb18666fb26d8e8c147f35f907d83ba3d112d7b3881c89",
+    "tools": "sha256:3d72ad3b7602ece8936f4fcc806e22a200eb9e536e9a910974dc235cf956b973"
+  },
+  "written": {
+    "n": 125,
+    "sources": {
+      "tools-coverage-panels-initialize": {
+        "id": "tools-coverage-panels-initialize",
+        "intent": "Read the library's constants once at the address of its own module.",
+        "given": [
+          {
+            "name": "url"
+          }
+        ],
+        "steps": [
+          {
+            "name": "folder-1",
+            "provider": "environment",
+            "expression": {
+              "op": "literal",
+              "value": {
+                "read": "cwd"
+              }
+            }
+          },
+          {
+            "name": "root-1",
+            "expression": {
+              "op": "node-path",
+              "method": "resolve",
+              "args": {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "path",
+                    "path": "folder-1.value"
+                  },
+                  {
+                    "op": "node-path",
+                    "method": "dirname",
+                    "args": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "node-url",
+                          "method": "fileURLToPath",
+                          "args": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "path",
+                                "path": "url"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "../.."
+                ]
+              }
+            }
+          },
+          {
+            "name": "read-text-1",
+            "provider": "files",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "read": {
+                  "op": "node-path",
+                  "method": "join",
+                  "args": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "root-1"
+                      },
+                      "live-circuit/circuit/shell/data/panels.json"
+                    ]
+                  }
+                },
+                "as": "text"
+              }
+            }
+          },
+          {
+            "name": "when-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": "read-text-1.error"
+                  }
+                },
+                "right": "null"
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          {
+            "name": "error-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-1"
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "name": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "read-text-1.error.name"
+                        }
+                      },
+                      "right": "null"
+                    },
+                    "then": "Error",
+                    "else": {
+                      "op": "path",
+                      "path": "read-text-1.error.name"
+                    }
+                  },
+                  "message": {
+                    "op": "path",
+                    "path": "read-text-1.error.message"
+                  },
+                  "code": {
+                    "op": "path",
+                    "path": "read-text-1.error.code"
+                  }
+                }
+              },
+              "else": null
+            }
+          },
+          {
+            "name": "parse-1",
+            "expression": {
+              "op": "node-json",
+              "value": {
+                "op": "path",
+                "path": "read-text-1.text"
+              }
+            }
+          },
+          {
+            "name": "when-2",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-1"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "parse-1.error"
+                    }
+                  },
+                  "right": "null"
+                },
+                "then": false,
+                "else": true
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-3",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-1"
+              },
+              "then": true,
+              "else": {
+                "op": "path",
+                "path": "when-2"
+              }
+            }
+          },
+          {
+            "name": "error-2",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-2"
+              },
+              "then": {
+                "op": "path",
+                "path": "parse-1.error"
+              },
+              "else": {
+                "op": "path",
+                "path": "error-1"
+              }
+            }
+          },
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "path": "when-3"
+                    },
+                    "then": false,
+                    "else": true
+                  },
+                  "then": {
+                    "op": "object",
+                    "fields": {
+                      "ROOT": {
+                        "op": "path",
+                        "path": "root-1"
+                      },
+                      "SHELL": {
+                        "op": "path",
+                        "path": "parse-1.value"
+                      },
+                      "SHELL_PANELS": {
+                        "op": "literal",
+                        "value": [
+                          {
+                            "from": {
+                              "source": "\\.ag-dock\\b",
+                              "flags": ""
+                            },
+                            "panel": "agent",
+                            "why": "the repair agent's dock is the shell's panel agent beside every page (AGENTS.md), sized by the shell's variable"
+                          },
+                          {
+                            "from": {
+                              "source": "^\\.ca-agent$",
+                              "flags": ""
+                            },
+                            "panel": "agent",
+                            "why": "the coding agent's repair agent is the shell's panel agent, never the page's own; the page draws .ca-agent as the dock's content"
+                          },
+                          {
+                            "from": {
+                              "source": "^\\.wb-rail$",
+                              "flags": ""
+                            },
+                            "panel": "rail",
+                            "why": "a page never draws a left nav of its own: the coding agent design's rail is the shell's rail"
+                          },
+                          {
+                            "from": {
+                              "source": "^\\.wb-side$",
+                              "flags": ""
+                            },
+                            "panel": "sections",
+                            "why": "the person's conversations are the coding agent's place's list in the shell, its section panel"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "else": null
+                },
+                "error": {
+                  "op": "path",
+                  "path": "error-2"
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "READ_TEXT_REFUSED",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-1"
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "JSON_PARSE_FAILED",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-2"
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "INITIALIZE_DONE",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      },
+      "tools-coverage-panels-shell-panels": {
+        "id": "tools-coverage-panels-shell-panels",
+        "intent": "Export SHELL_PANELS of a library of tools, after the module's own declarations: it answers its value, or the error it failed with.",
+        "given": [
+          {
+            "name": "url"
+          },
+          {
+            "name": "bindings"
+          }
+        ],
+        "steps": [
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "value": {
+                  "op": "path",
+                  "path": "bindings.SHELL_PANELS"
+                },
+                "error": null
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "SHELL_PANELS_DONE",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      },
+      "tools-coverage-panels-shell-panel-of": {
+        "id": "tools-coverage-panels-shell-panel-of",
+        "intent": "Export shellPanelOf of a library of tools, after the module's own declarations: it answers its value, or the error it failed with.",
+        "given": [
+          {
+            "name": "p"
+          },
+          {
+            "name": "url"
+          },
+          {
+            "name": "bindings"
+          }
+        ],
+        "steps": [
+          {
+            "name": "t-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "node-pattern",
+                "method": "test",
+                "value": {
+                  "op": "node-text",
+                  "value": {
+                    "op": "path",
+                    "path": "p.selector"
+                  }
+                },
+                "pattern": "\\.ag-dock\\b",
+                "flags": ""
+              },
+              "then": {
+                "op": "member-at",
+                "value": {
+                  "op": "path",
+                  "path": "bindings.SHELL_PANELS"
+                },
+                "key": 0
+              },
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "node-pattern",
+                  "method": "test",
+                  "value": {
+                    "op": "node-text",
+                    "value": {
+                      "op": "path",
+                      "path": "p.selector"
+                    }
+                  },
+                  "pattern": "^\\.ca-agent$",
+                  "flags": ""
+                },
+                "then": {
+                  "op": "member-at",
+                  "value": {
+                    "op": "path",
+                    "path": "bindings.SHELL_PANELS"
+                  },
+                  "key": 1
+                },
+                "else": {
+                  "op": "if",
+                  "when": {
+                    "op": "node-pattern",
+                    "method": "test",
+                    "value": {
+                      "op": "node-text",
+                      "value": {
+                        "op": "path",
+                        "path": "p.selector"
+                      }
+                    },
+                    "pattern": "^\\.wb-rail$",
+                    "flags": ""
+                  },
+                  "then": {
+                    "op": "member-at",
+                    "value": {
+                      "op": "path",
+                      "path": "bindings.SHELL_PANELS"
+                    },
+                    "key": 2
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "node-pattern",
+                      "method": "test",
+                      "value": {
+                        "op": "node-text",
+                        "value": {
+                          "op": "path",
+                          "path": "p.selector"
+                        }
+                      },
+                      "pattern": "^\\.wb-side$",
+                      "flags": ""
+                    },
+                    "then": {
+                      "op": "member-at",
+                      "value": {
+                        "op": "path",
+                        "path": "bindings.SHELL_PANELS"
+                      },
+                      "key": 3
+                    },
+                    "else": null
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "q-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "t-1"
+              },
+              "then": {
+                "op": "find",
+                "from": {
+                  "op": "path",
+                  "path": "bindings.SHELL.panels"
+                },
+                "as": "$1",
+                "where": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "$1",
+                    "path": "id"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "t-1.panel"
+                  }
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "t-1"
+              }
+            }
+          },
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "path": "t-1"
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "q-1"
+                    },
+                    "else": {
+                      "op": "path",
+                      "path": "t-1"
+                    }
+                  },
+                  "then": {
+                    "fields": {
+                      "id": {
+                        "op": "path",
+                        "path": "q-1.id"
+                      },
+                      "selector": {
+                        "op": "path",
+                        "path": "q-1.selector"
+                      },
+                      "edge": {
+                        "op": "path",
+                        "path": "q-1.edge"
+                      },
+                      "variable": {
+                        "op": "path",
+                        "path": "q-1.variable"
+                      },
+                      "min": {
+                        "op": "path",
+                        "path": "q-1.min"
+                      },
+                      "max": {
+                        "op": "path",
+                        "path": "q-1.max"
+                      },
+                      "why": {
+                        "op": "path",
+                        "path": "t-1.why"
+                      }
+                    },
+                    "op": "object"
+                  },
+                  "else": null
+                },
+                "error": null
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "SHELL_PANEL_OF_DONE",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      },
+      "tools-coverage-panels-variable-of": {
+        "id": "tools-coverage-panels-variable-of",
+        "intent": "Export variableOf of a library of tools, after the module's own declarations: it answers its value, or the error it failed with.",
+        "given": [
+          {
+            "name": "p"
+          },
+          {
+            "name": "url"
+          },
+          {
+            "name": "bindings"
+          }
+        ],
+        "steps": [
+          {
+            "name": "t-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "node-pattern",
+                "method": "test",
+                "value": {
+                  "op": "node-text",
+                  "value": {
+                    "op": "path",
+                    "path": "p.selector"
+                  }
+                },
+                "pattern": "\\.ag-dock\\b",
+                "flags": ""
+              },
+              "then": {
+                "op": "member-at",
+                "value": {
+                  "op": "path",
+                  "path": "bindings.SHELL_PANELS"
+                },
+                "key": 0
+              },
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "node-pattern",
+                  "method": "test",
+                  "value": {
+                    "op": "node-text",
+                    "value": {
+                      "op": "path",
+                      "path": "p.selector"
+                    }
+                  },
+                  "pattern": "^\\.ca-agent$",
+                  "flags": ""
+                },
+                "then": {
+                  "op": "member-at",
+                  "value": {
+                    "op": "path",
+                    "path": "bindings.SHELL_PANELS"
+                  },
+                  "key": 1
+                },
+                "else": {
+                  "op": "if",
+                  "when": {
+                    "op": "node-pattern",
+                    "method": "test",
+                    "value": {
+                      "op": "node-text",
+                      "value": {
+                        "op": "path",
+                        "path": "p.selector"
+                      }
+                    },
+                    "pattern": "^\\.wb-rail$",
+                    "flags": ""
+                  },
+                  "then": {
+                    "op": "member-at",
+                    "value": {
+                      "op": "path",
+                      "path": "bindings.SHELL_PANELS"
+                    },
+                    "key": 2
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "node-pattern",
+                      "method": "test",
+                      "value": {
+                        "op": "node-text",
+                        "value": {
+                          "op": "path",
+                          "path": "p.selector"
+                        }
+                      },
+                      "pattern": "^\\.wb-side$",
+                      "flags": ""
+                    },
+                    "then": {
+                      "op": "member-at",
+                      "value": {
+                        "op": "path",
+                        "path": "bindings.SHELL_PANELS"
+                      },
+                      "key": 3
+                    },
+                    "else": null
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "q-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "t-1"
+              },
+              "then": {
+                "op": "find",
+                "from": {
+                  "op": "path",
+                  "path": "bindings.SHELL.panels"
+                },
+                "as": "$2",
+                "where": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "$2",
+                    "path": "id"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "t-1.panel"
+                  }
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "t-1"
+              }
+            }
+          },
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "let",
+                        "bindings": {
+                          "$3": {
+                            "op": "if",
+                            "when": {
+                              "op": "if",
+                              "when": {
+                                "op": "path",
+                                "path": "t-1"
+                              },
+                              "then": {
+                                "op": "path",
+                                "path": "q-1"
+                              },
+                              "else": {
+                                "op": "path",
+                                "path": "t-1"
+                              }
+                            },
+                            "then": {
+                              "fields": {
+                                "id": {
+                                  "op": "path",
+                                  "path": "q-1.id"
+                                },
+                                "selector": {
+                                  "op": "path",
+                                  "path": "q-1.selector"
+                                },
+                                "edge": {
+                                  "op": "path",
+                                  "path": "q-1.edge"
+                                },
+                                "variable": {
+                                  "op": "path",
+                                  "path": "q-1.variable"
+                                },
+                                "min": {
+                                  "op": "path",
+                                  "path": "q-1.min"
+                                },
+                                "max": {
+                                  "op": "path",
+                                  "path": "q-1.max"
+                                },
+                                "why": {
+                                  "op": "path",
+                                  "path": "t-1.why"
+                                }
+                              },
+                              "op": "object"
+                            },
+                            "else": null
+                          }
+                        },
+                        "value": {
+                          "op": "path",
+                          "from": "$3",
+                          "path": "variable"
+                        }
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "p.variable"
+                  },
+                  "else": {
+                    "op": "let",
+                    "bindings": {
+                      "$3": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "path": "t-1"
+                          },
+                          "then": {
+                            "op": "path",
+                            "path": "q-1"
+                          },
+                          "else": {
+                            "op": "path",
+                            "path": "t-1"
+                          }
+                        },
+                        "then": {
+                          "fields": {
+                            "id": {
+                              "op": "path",
+                              "path": "q-1.id"
+                            },
+                            "selector": {
+                              "op": "path",
+                              "path": "q-1.selector"
+                            },
+                            "edge": {
+                              "op": "path",
+                              "path": "q-1.edge"
+                            },
+                            "variable": {
+                              "op": "path",
+                              "path": "q-1.variable"
+                            },
+                            "min": {
+                              "op": "path",
+                              "path": "q-1.min"
+                            },
+                            "max": {
+                              "op": "path",
+                              "path": "q-1.max"
+                            },
+                            "why": {
+                              "op": "path",
+                              "path": "t-1.why"
+                            }
+                          },
+                          "op": "object"
+                        },
+                        "else": null
+                      }
+                    },
+                    "value": {
+                      "op": "path",
+                      "from": "$3",
+                      "path": "variable"
+                    }
+                  }
+                },
+                "error": null
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "VARIABLE_OF_DONE",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      }
+    },
+    "trace": {
+      "tools-coverage-panels-initialize": [
+        {
+          "form": "library",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "library-initialize",
+          "n": 124,
+          "line": 1,
+          "at": "root-1"
+        },
+        {
+          "form": "provider:environment",
+          "by": "rule",
+          "of": "node",
+          "rule": "folder",
+          "n": 101,
+          "line": 16,
+          "at": "root-1"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "node",
+          "rule": "module-address",
+          "n": 101,
+          "line": 16,
+          "at": "root-1"
+        },
+        {
+          "form": "op:node-url",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-to-path",
+          "n": 101,
+          "line": 16,
+          "at": "root-1"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-to-path",
+          "n": 101,
+          "line": 16,
+          "at": "root-1"
+        },
+        {
+          "form": "op:node-path",
+          "by": "rule",
+          "of": "node",
+          "rule": "path-folder",
+          "n": 101,
+          "line": 16,
+          "at": "root-1"
+        },
+        {
+          "form": "op:node-path",
+          "by": "rule",
+          "of": "node",
+          "rule": "path-resolve",
+          "n": 101,
+          "line": 16,
+          "at": "root-1"
+        },
+        {
+          "form": "op:node-path",
+          "by": "rule",
+          "of": "node",
+          "rule": "path-join",
+          "n": 101,
+          "line": 17,
+          "at": "when-1"
+        },
+        {
+          "form": "provider:files",
+          "by": "rule",
+          "of": "node",
+          "rule": "read-text",
+          "n": 101,
+          "line": 17,
+          "at": "read-text-1"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 17,
+          "at": "outcome:READ_TEXT_REFUSED"
+        },
+        {
+          "form": "op:node-json",
+          "by": "rule",
+          "of": "node",
+          "rule": "json-parse-throws",
+          "n": 122,
+          "line": 17,
+          "at": "when-2"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 17,
+          "at": "outcome:JSON_PARSE_FAILED"
+        },
+        {
+          "form": "op:literal",
+          "by": "rule",
+          "of": "node",
+          "rule": "pattern-table",
+          "n": 124,
+          "line": 20,
+          "at": "answer"
+        }
+      ],
+      "tools-coverage-panels-shell-panels": [
+        {
+          "form": "library",
+          "by": "rule",
+          "of": "node",
+          "rule": "library",
+          "n": 112,
+          "line": 20,
+          "at": "answer"
+        }
+      ],
+      "tools-coverage-panels-shell-panel-of": [
+        {
+          "form": "library",
+          "by": "rule",
+          "of": "node",
+          "rule": "library",
+          "n": 112,
+          "line": 32,
+          "at": "t-1"
+        },
+        {
+          "form": "op:node-pattern",
+          "by": "rule",
+          "of": "node",
+          "rule": "find-by-pattern",
+          "n": 124,
+          "line": 33,
+          "at": "t-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 33,
+          "at": "t-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 34,
+          "at": "q-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 34,
+          "at": "q-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 34,
+          "at": "q-1"
+        },
+        {
+          "form": "op:equals",
+          "by": "plain",
+          "of": "read",
+          "rule": "equals",
+          "n": 1,
+          "line": 34,
+          "at": "q-1"
+        },
+        {
+          "form": "op:find",
+          "by": "rule",
+          "of": "iteration",
+          "rule": "find",
+          "n": 1,
+          "line": 34,
+          "at": "q-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "and",
+          "n": 1,
+          "line": 34,
+          "at": "q-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "and",
+          "n": 1,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 35,
+          "at": "answer"
+        }
+      ],
+      "tools-coverage-panels-variable-of": [
+        {
+          "form": "library",
+          "by": "rule",
+          "of": "node",
+          "rule": "library",
+          "n": 112,
+          "line": 39,
+          "at": "t-1"
+        },
+        {
+          "form": "op:node-pattern",
+          "by": "rule",
+          "of": "node",
+          "rule": "find-by-pattern",
+          "n": 124,
+          "line": 33,
+          "at": "t-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 33,
+          "at": "t-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 34,
+          "at": "q-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 34,
+          "at": "q-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 34,
+          "at": "q-1"
+        },
+        {
+          "form": "op:equals",
+          "by": "plain",
+          "of": "read",
+          "rule": "equals",
+          "n": 1,
+          "line": 34,
+          "at": "q-1"
+        },
+        {
+          "form": "op:find",
+          "by": "rule",
+          "of": "iteration",
+          "rule": "find",
+          "n": 1,
+          "line": 34,
+          "at": "q-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "and",
+          "n": 1,
+          "line": 34,
+          "at": "q-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "and",
+          "n": 1,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 35,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 39,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 39,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "fallback",
+          "rule": "nullish",
+          "n": 1,
+          "line": 39,
+          "at": "answer"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "fallback",
+          "rule": "nullish",
+          "n": 1,
+          "line": 39,
+          "at": "answer"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "fallback",
+          "rule": "nullish",
+          "n": 1,
+          "line": 39,
+          "at": "answer"
+        }
+      ]
+    },
+    "holes": [],
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "initialize": {
+          "says": "initialize",
+          "source": "tools-coverage-panels-initialize",
+          "given": {
+            "op": "object",
+            "fields": {
+              "url": {
+                "op": "path",
+                "from": "event",
+                "path": "url"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        },
+        "shell-panels": {
+          "says": "SHELL_PANELS",
+          "source": "tools-coverage-panels-shell-panels",
+          "given": {
+            "op": "object",
+            "fields": {
+              "url": {
+                "op": "path",
+                "from": "event",
+                "path": "url"
+              },
+              "bindings": {
+                "op": "path",
+                "from": "event",
+                "path": "bindings"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        },
+        "shell-panel-of": {
+          "says": "shellPanelOf",
+          "source": "tools-coverage-panels-shell-panel-of",
+          "given": {
+            "op": "object",
+            "fields": {
+              "p": {
+                "op": "path",
+                "from": "event",
+                "path": "p"
+              },
+              "url": {
+                "op": "path",
+                "from": "event",
+                "path": "url"
+              },
+              "bindings": {
+                "op": "path",
+                "from": "event",
+                "path": "bindings"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        },
+        "variable-of": {
+          "says": "variableOf",
+          "source": "tools-coverage-panels-variable-of",
+          "given": {
+            "op": "object",
+            "fields": {
+              "p": {
+                "op": "path",
+                "from": "event",
+                "path": "p"
+              },
+              "url": {
+                "op": "path",
+                "from": "event",
+                "path": "url"
+              },
+              "bindings": {
+                "op": "path",
+                "from": "event",
+                "path": "bindings"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "SHELL_PANELS",
+      "out": {
+        "SHELL_PANELS": "shell-panels",
+        "shellPanelOf": "shell-panel-of",
+        "variableOf": "variable-of"
+      },
+      "construct": [
+        {
+          "port": "shell-panels",
+          "params": [],
+          "type": "value"
+        },
+        {
+          "port": "shell-panel-of",
+          "params": [
+            {
+              "name": "p",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        },
+        {
+          "port": "variable-of",
+          "params": [
+            {
+              "name": "p",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        }
+      ],
+      "throws": {},
+      "initialize": {
+        "port": "initialize",
+        "bindings": "bindings",
+        "url": "url",
+        "patterns": {
+          "shell-panels": [
+            "from"
+          ]
+        }
+      }
+    }
+  },
+  "parity": {
+    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "hosts": "sha256:153ff0e5d182aada48397ec397c33febcabb31342dd6040078be901f6a5facab",
+    "examples": [
+      {
+        "label": "The shell pattern table",
+        "call": "SHELL_PANELS",
+        "args": [],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"returned\":[{\"from\":{\"$regexp\":\"\\\\.ag-dock\\\\b\",\"flags\":\"\"},\"panel\":\"agent\",\"why\":\"the repair agent's dock is the shell's panel agent beside every page (AGENTS.md), sized by the shell's variable\"},{\"from\":{\"$regexp\":\"^\\\\.ca-agent$\",\"flags\":\"\"},\"panel\":\"agent\",\"why\":\"the coding agent's repair agent is the shell's panel agent, never the page's own; the page draws .ca-agent as the dock's content\"},{\"from\":{\"$regexp\":\"^\\\\.wb-rail$\",\"flags\":\"\"},\"panel\":\"rail\",\"why\":\"a page never draws a left nav of its own: the coding agent design's rail is the shell's rail\"},{\"from\":{\"$regexp\":\"^\\\\.wb-side$\",\"flags\":\"\"},\"panel\":\"sections\",\"why\":\"the person's conversations are the coding agent's place's list in the shell, its section panel\"}]}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      },
+      {
+        "label": "api-catalogue-maintenance.json api-catalogue/agent shellPanelOf",
+        "call": "shellPanelOf",
+        "args": [
+          {
+            "id": "agent",
+            "selector": ".stage > .ag-dock",
+            "edge": "left",
+            "variable": "--dock-w",
+            "min": 240,
+            "max": 900,
+            "size": 340
+          }
+        ],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"returned\":{\"id\":\"agent\",\"selector\":\".pp-shell-dock:not(:empty)\",\"edge\":\"left\",\"variable\":\"--dock-w\",\"min\":240,\"max\":900,\"why\":\"the repair agent's dock is the shell's panel agent beside every page (AGENTS.md), sized by the shell's variable\"}}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      },
+      {
+        "label": "api-catalogue-maintenance.json api-catalogue/agent variableOf",
+        "call": "variableOf",
+        "args": [
+          {
+            "id": "agent",
+            "selector": ".stage > .ag-dock",
+            "edge": "left",
+            "variable": "--dock-w",
+            "min": 240,
+            "max": 900,
+            "size": 340
+          }
+        ],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"returned\":\"--dock-w\"}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      },
+      {
+        "label": "api-catalogue-maintenance.json api-catalogue/lens-catalogue shellPanelOf",
+        "call": "shellPanelOf",
+        "args": [
+          {
+            "id": "lens-catalogue",
+            "selector": ".stage.v-catalogue > .below",
+            "edge": "top",
+            "variable": "--ac-lens-catalogue",
+            "min": 96,
+            "max": 760,
+            "size": 340
+          }
+        ],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"returned\":null}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      },
+      {
+        "label": "api-catalogue-maintenance.json api-catalogue/lens-catalogue variableOf",
+        "call": "variableOf",
+        "args": [
+          {
+            "id": "lens-catalogue",
+            "selector": ".stage.v-catalogue > .below",
+            "edge": "top",
+            "variable": "--ac-lens-catalogue",
+            "min": 96,
+            "max": 760,
+            "size": 340
+          }
+        ],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"returned\":\"--ac-lens-catalogue\"}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      },
+      {
+        "label": "coding-agent.json agent/agent shellPanelOf",
+        "call": "shellPanelOf",
+        "args": [
+          {
+            "id": "agent",
+            "selector": ".ca-agent",
+            "edge": "left",
+            "variable": "--dock-w",
+            "min": 260,
+            "max": 900,
+            "size": 380
+          }
+        ],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"returned\":{\"id\":\"agent\",\"selector\":\".pp-shell-dock:not(:empty)\",\"edge\":\"left\",\"variable\":\"--dock-w\",\"min\":240,\"max\":900,\"why\":\"the coding agent's repair agent is the shell's panel agent, never the page's own; the page draws .ca-agent as the dock's content\"}}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      },
+      {
+        "label": "coding-agent.json agent/agent variableOf",
+        "call": "variableOf",
+        "args": [
+          {
+            "id": "agent",
+            "selector": ".ca-agent",
+            "edge": "left",
+            "variable": "--dock-w",
+            "min": 260,
+            "max": 900,
+            "size": 380
+          }
+        ],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"returned\":\"--dock-w\"}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      },
+      {
+        "label": "coding-agent.json agent/rail shellPanelOf",
+        "call": "shellPanelOf",
+        "args": [
+          {
+            "id": "rail",
+            "selector": ".wb-rail",
+            "edge": "right",
+            "variable": "--rail-w",
+            "min": 48,
+            "max": 120,
+            "size": 64
+          }
+        ],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"returned\":{\"id\":\"rail\",\"selector\":\".pp-shell-rail\",\"edge\":\"right\",\"variable\":\"--pp-rail-w\",\"min\":64,\"max\":220,\"why\":\"a page never draws a left nav of its own: the coding agent design's rail is the shell's rail\"}}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      },
+      {
+        "label": "coding-agent.json agent/rail variableOf",
+        "call": "variableOf",
+        "args": [
+          {
+            "id": "rail",
+            "selector": ".wb-rail",
+            "edge": "right",
+            "variable": "--rail-w",
+            "min": 48,
+            "max": 120,
+            "size": 64
+          }
+        ],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"returned\":\"--pp-rail-w\"}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      },
+      {
+        "label": "coding-agent.json agent/conversations shellPanelOf",
+        "call": "shellPanelOf",
+        "args": [
+          {
+            "id": "conversations",
+            "selector": ".wb-side",
+            "edge": "right",
+            "variable": "--side-w",
+            "min": 200,
+            "max": 520,
+            "size": 276
+          }
+        ],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"returned\":{\"id\":\"sections\",\"selector\":\".pp-shell-sections:not(:empty)\",\"edge\":\"right\",\"variable\":\"--pp-sections-w\",\"min\":150,\"max\":440,\"why\":\"the person's conversations are the coding agent's place's list in the shell, its section panel\"}}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      },
+      {
+        "label": "coding-agent.json agent/conversations variableOf",
+        "call": "variableOf",
+        "args": [
+          {
+            "id": "conversations",
+            "selector": ".wb-side",
+            "edge": "right",
+            "variable": "--side-w",
+            "min": 200,
+            "max": 520,
+            "size": 276
+          }
+        ],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"returned\":\"--pp-sections-w\"}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      }
+    ],
+    "cases": [
+      {
+        "label": "Incomplete read of the shell data, up to the final brace",
+        "from": "The shell pattern table",
+        "read": "live-circuit/circuit/shell/data/panels.json",
+        "answer": {
+          "text": "{\n \"$schema\": \"contracts/panels.schema.json\",\n \"about\": \"The shell's own panels (sfx-website parity design, its shell workspace's panels): the rail, the sections or list beside it, and the agent's dock. sej/js/splitter.js resizable puts a handle on each after every redraw; no panel is frozen.\",\n \"key\": \"sfx.panels\",\n \"handle\": \"Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back\",\n \"panels\": [\n  {\n   \"id\": \"rail\",\n   \"selector\": \".pp-shell-rail\",\n   \"edge\": \"right\",\n   \"variable\": \"--pp-rail-w\",\n   \"min\": 64,\n   \"max\": 220,\n   \"size\": 90\n  },\n  {\n   \"id\": \"sections\",\n   \"selector\": \".pp-shell-sections:not(:empty)\",\n   \"edge\": \"right\",\n   \"variable\": \"--pp-sections-w\",\n   \"min\": 150,\n   \"max\": 440,\n   \"size\": 216\n  },\n  {\n   \"id\": \"agent\",\n   \"selector\": \".pp-shell-dock:not(:empty)\",\n   \"edge\": \"left\",\n   \"variable\": \"--dock-w\",\n   \"min\": 240,\n   \"max\": 900,\n   \"size\": 340\n  }\n ]\n"
+        },
+        "port": "initialize"
+      }
+    ]
+  },
+  "fixtures": [
+    {
+      "label": "The shell pattern table, where read-text-1 is refused: it ends READ_TEXT_REFUSED",
+      "from": "The shell pattern table",
+      "port": "initialize",
+      "given": {
+        "url": "file:///C:/lab/repos/sfx-platform/tools/coverage/panels.mjs"
+      },
+      "answers": {
+        "folder-1": {
+          "value": "C:\\lab\\repos\\sfx-platform"
+        },
+        "read-text-1": {
+          "error": {
+            "code": "ENOENT",
+            "message": "ENOENT: no such file or directory, open '{sandbox}\\absent-1\\panels.json'"
+          }
+        }
+      },
+      "expect": {
+        "outcome": "READ_TEXT_REFUSED"
+      }
+    },
+    {
+      "label": "Incomplete read of the shell data, up to the final brace: it ends JSON_PARSE_FAILED",
+      "from": "The shell pattern table",
+      "port": "initialize",
+      "given": {
+        "url": "file:///C:/lab/repos/sfx-platform/tools/coverage/panels.mjs"
+      },
+      "answers": {
+        "folder-1": {
+          "value": "C:\\lab\\repos\\sfx-platform"
+        },
+        "read-text-1": {
+          "$answer": "sha256:93fbac9837d85d6271ee6869fe13402fc33642c29fea2f9d9c7d499b80b62734"
+        }
+      },
+      "expect": {
+        "outcome": "JSON_PARSE_FAILED"
+      }
+    },
+    {
+      "label": "The shell pattern table: it ends INITIALIZE_DONE",
+      "from": "The shell pattern table",
+      "port": "initialize",
+      "given": {
+        "url": "file:///C:/lab/repos/sfx-platform/tools/coverage/panels.mjs"
+      },
+      "answers": {
+        "folder-1": {
+          "value": "C:\\lab\\repos\\sfx-platform"
+        },
+        "read-text-1": {
+          "$answer": "sha256:3ca9b7fb58705deb581c1ec804c574a8b41b6e14f2da5386a4af196ec182967c"
+        }
+      },
+      "expect": {
+        "outcome": "INITIALIZE_DONE"
+      }
+    },
+    {
+      "label": "The shell pattern table: it ends SHELL_PANELS_DONE",
+      "from": "The shell pattern table",
+      "port": "shell-panels",
+      "given": {
+        "url": "file:///C:/lab/repos/sfx-platform/tools/coverage/panels.mjs",
+        "bindings": {
+          "ROOT": "C:\\lab\\repos\\sfx-platform",
+          "SHELL": {
+            "$schema": "contracts/panels.schema.json",
+            "about": "The shell's own panels (sfx-website parity design, its shell workspace's panels): the rail, the sections or list beside it, and the agent's dock. sej/js/splitter.js resizable puts a handle on each after every redraw; no panel is frozen.",
+            "key": "sfx.panels",
+            "handle": "Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back",
+            "panels": [
+              {
+                "id": "rail",
+                "selector": ".pp-shell-rail",
+                "edge": "right",
+                "variable": "--pp-rail-w",
+                "min": 64,
+                "max": 220,
+                "size": 90
+              },
+              {
+                "id": "sections",
+                "selector": ".pp-shell-sections:not(:empty)",
+                "edge": "right",
+                "variable": "--pp-sections-w",
+                "min": 150,
+                "max": 440,
+                "size": 216
+              },
+              {
+                "id": "agent",
+                "selector": ".pp-shell-dock:not(:empty)",
+                "edge": "left",
+                "variable": "--dock-w",
+                "min": 240,
+                "max": 900,
+                "size": 340
+              }
+            ]
+          },
+          "SHELL_PANELS": [
+            {
+              "from": {
+                "source": "\\.ag-dock\\b",
+                "flags": ""
+              },
+              "panel": "agent",
+              "why": "the repair agent's dock is the shell's panel agent beside every page (AGENTS.md), sized by the shell's variable"
+            },
+            {
+              "from": {
+                "source": "^\\.ca-agent$",
+                "flags": ""
+              },
+              "panel": "agent",
+              "why": "the coding agent's repair agent is the shell's panel agent, never the page's own; the page draws .ca-agent as the dock's content"
+            },
+            {
+              "from": {
+                "source": "^\\.wb-rail$",
+                "flags": ""
+              },
+              "panel": "rail",
+              "why": "a page never draws a left nav of its own: the coding agent design's rail is the shell's rail"
+            },
+            {
+              "from": {
+                "source": "^\\.wb-side$",
+                "flags": ""
+              },
+              "panel": "sections",
+              "why": "the person's conversations are the coding agent's place's list in the shell, its section panel"
+            }
+          ]
+        }
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "SHELL_PANELS_DONE"
+      }
+    },
+    {
+      "label": "api-catalogue-maintenance.json api-catalogue/agent shellPanelOf: it ends SHELL_PANEL_OF_DONE",
+      "from": "api-catalogue-maintenance.json api-catalogue/agent shellPanelOf",
+      "port": "shell-panel-of",
+      "given": {
+        "p": {
+          "id": "agent",
+          "selector": ".stage > .ag-dock",
+          "edge": "left",
+          "variable": "--dock-w",
+          "min": 240,
+          "max": 900,
+          "size": 340
+        },
+        "url": "file:///C:/lab/repos/sfx-platform/tools/coverage/panels.mjs",
+        "bindings": {
+          "ROOT": "C:\\lab\\repos\\sfx-platform",
+          "SHELL": {
+            "$schema": "contracts/panels.schema.json",
+            "about": "The shell's own panels (sfx-website parity design, its shell workspace's panels): the rail, the sections or list beside it, and the agent's dock. sej/js/splitter.js resizable puts a handle on each after every redraw; no panel is frozen.",
+            "key": "sfx.panels",
+            "handle": "Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back",
+            "panels": [
+              {
+                "id": "rail",
+                "selector": ".pp-shell-rail",
+                "edge": "right",
+                "variable": "--pp-rail-w",
+                "min": 64,
+                "max": 220,
+                "size": 90
+              },
+              {
+                "id": "sections",
+                "selector": ".pp-shell-sections:not(:empty)",
+                "edge": "right",
+                "variable": "--pp-sections-w",
+                "min": 150,
+                "max": 440,
+                "size": 216
+              },
+              {
+                "id": "agent",
+                "selector": ".pp-shell-dock:not(:empty)",
+                "edge": "left",
+                "variable": "--dock-w",
+                "min": 240,
+                "max": 900,
+                "size": 340
+              }
+            ]
+          },
+          "SHELL_PANELS": [
+            {
+              "from": {
+                "source": "\\.ag-dock\\b",
+                "flags": ""
+              },
+              "panel": "agent",
+              "why": "the repair agent's dock is the shell's panel agent beside every page (AGENTS.md), sized by the shell's variable"
+            },
+            {
+              "from": {
+                "source": "^\\.ca-agent$",
+                "flags": ""
+              },
+              "panel": "agent",
+              "why": "the coding agent's repair agent is the shell's panel agent, never the page's own; the page draws .ca-agent as the dock's content"
+            },
+            {
+              "from": {
+                "source": "^\\.wb-rail$",
+                "flags": ""
+              },
+              "panel": "rail",
+              "why": "a page never draws a left nav of its own: the coding agent design's rail is the shell's rail"
+            },
+            {
+              "from": {
+                "source": "^\\.wb-side$",
+                "flags": ""
+              },
+              "panel": "sections",
+              "why": "the person's conversations are the coding agent's place's list in the shell, its section panel"
+            }
+          ]
+        }
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "SHELL_PANEL_OF_DONE"
+      }
+    },
+    {
+      "label": "api-catalogue-maintenance.json api-catalogue/agent variableOf: it ends VARIABLE_OF_DONE",
+      "from": "api-catalogue-maintenance.json api-catalogue/agent variableOf",
+      "port": "variable-of",
+      "given": {
+        "p": {
+          "id": "agent",
+          "selector": ".stage > .ag-dock",
+          "edge": "left",
+          "variable": "--dock-w",
+          "min": 240,
+          "max": 900,
+          "size": 340
+        },
+        "url": "file:///C:/lab/repos/sfx-platform/tools/coverage/panels.mjs",
+        "bindings": {
+          "ROOT": "C:\\lab\\repos\\sfx-platform",
+          "SHELL": {
+            "$schema": "contracts/panels.schema.json",
+            "about": "The shell's own panels (sfx-website parity design, its shell workspace's panels): the rail, the sections or list beside it, and the agent's dock. sej/js/splitter.js resizable puts a handle on each after every redraw; no panel is frozen.",
+            "key": "sfx.panels",
+            "handle": "Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back",
+            "panels": [
+              {
+                "id": "rail",
+                "selector": ".pp-shell-rail",
+                "edge": "right",
+                "variable": "--pp-rail-w",
+                "min": 64,
+                "max": 220,
+                "size": 90
+              },
+              {
+                "id": "sections",
+                "selector": ".pp-shell-sections:not(:empty)",
+                "edge": "right",
+                "variable": "--pp-sections-w",
+                "min": 150,
+                "max": 440,
+                "size": 216
+              },
+              {
+                "id": "agent",
+                "selector": ".pp-shell-dock:not(:empty)",
+                "edge": "left",
+                "variable": "--dock-w",
+                "min": 240,
+                "max": 900,
+                "size": 340
+              }
+            ]
+          },
+          "SHELL_PANELS": [
+            {
+              "from": {
+                "source": "\\.ag-dock\\b",
+                "flags": ""
+              },
+              "panel": "agent",
+              "why": "the repair agent's dock is the shell's panel agent beside every page (AGENTS.md), sized by the shell's variable"
+            },
+            {
+              "from": {
+                "source": "^\\.ca-agent$",
+                "flags": ""
+              },
+              "panel": "agent",
+              "why": "the coding agent's repair agent is the shell's panel agent, never the page's own; the page draws .ca-agent as the dock's content"
+            },
+            {
+              "from": {
+                "source": "^\\.wb-rail$",
+                "flags": ""
+              },
+              "panel": "rail",
+              "why": "a page never draws a left nav of its own: the coding agent design's rail is the shell's rail"
+            },
+            {
+              "from": {
+                "source": "^\\.wb-side$",
+                "flags": ""
+              },
+              "panel": "sections",
+              "why": "the person's conversations are the coding agent's place's list in the shell, its section panel"
+            }
+          ]
+        }
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "VARIABLE_OF_DONE"
+      }
+    }
+  ],
+  "answers": {
+    "sha256:93fbac9837d85d6271ee6869fe13402fc33642c29fea2f9d9c7d499b80b62734": {
+      "text": "{\n \"$schema\": \"contracts/panels.schema.json\",\n \"about\": \"The shell's own panels (sfx-website parity design, its shell workspace's panels): the rail, the sections or list beside it, and the agent's dock. sej/js/splitter.js resizable puts a handle on each after every redraw; no panel is frozen.\",\n \"key\": \"sfx.panels\",\n \"handle\": \"Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back\",\n \"panels\": [\n  {\n   \"id\": \"rail\",\n   \"selector\": \".pp-shell-rail\",\n   \"edge\": \"right\",\n   \"variable\": \"--pp-rail-w\",\n   \"min\": 64,\n   \"max\": 220,\n   \"size\": 90\n  },\n  {\n   \"id\": \"sections\",\n   \"selector\": \".pp-shell-sections:not(:empty)\",\n   \"edge\": \"right\",\n   \"variable\": \"--pp-sections-w\",\n   \"min\": 150,\n   \"max\": 440,\n   \"size\": 216\n  },\n  {\n   \"id\": \"agent\",\n   \"selector\": \".pp-shell-dock:not(:empty)\",\n   \"edge\": \"left\",\n   \"variable\": \"--dock-w\",\n   \"min\": 240,\n   \"max\": 900,\n   \"size\": 340\n  }\n ]\n"
+    },
+    "sha256:3ca9b7fb58705deb581c1ec804c574a8b41b6e14f2da5386a4af196ec182967c": {
+      "text": "{\n \"$schema\": \"contracts/panels.schema.json\",\n \"about\": \"The shell's own panels (sfx-website parity design, its shell workspace's panels): the rail, the sections or list beside it, and the agent's dock. sej/js/splitter.js resizable puts a handle on each after every redraw; no panel is frozen.\",\n \"key\": \"sfx.panels\",\n \"handle\": \"Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back\",\n \"panels\": [\n  {\n   \"id\": \"rail\",\n   \"selector\": \".pp-shell-rail\",\n   \"edge\": \"right\",\n   \"variable\": \"--pp-rail-w\",\n   \"min\": 64,\n   \"max\": 220,\n   \"size\": 90\n  },\n  {\n   \"id\": \"sections\",\n   \"selector\": \".pp-shell-sections:not(:empty)\",\n   \"edge\": \"right\",\n   \"variable\": \"--pp-sections-w\",\n   \"min\": 150,\n   \"max\": 440,\n   \"size\": 216\n  },\n  {\n   \"id\": \"agent\",\n   \"selector\": \".pp-shell-dock:not(:empty)\",\n   \"edge\": \"left\",\n   \"variable\": \"--dock-w\",\n   \"min\": 240,\n   \"max\": 900,\n   \"size\": 340\n  }\n ]\n}\n"
+    }
+  }
+}

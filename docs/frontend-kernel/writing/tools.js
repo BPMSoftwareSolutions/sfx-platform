@@ -12,6 +12,110 @@ if (toolRule) {
       ...v.sej.$tool.rules.map(r => ({ ...r, n: v.n }))] }), { rules: [] });
   const toolRules = tool.rules;
   const ruleOf = id => toolRules.find(r => r.id === id);
+  // A local Map or Set used only as one (its methods, its size, spread or iterated) holds its entries: [key, value]
+  // pairs or values, in Node's order. Each change is an assignment of the entries Node's own collection leaves, so a
+  // loop carries it as it carries any variable. Written into the syntax before anything reads it.
+  if (ruleOf('collections')) {
+    const READS = { Map: ['get', 'has', 'keys', 'values', 'entries'], Set: ['has', 'keys', 'values', 'entries'] };
+    const CHANGES = { Map: ['set', 'delete', 'clear'], Set: ['add', 'delete', 'clear'] };
+    const sites = new Map(), uses = [];
+    const note = (name, kind) => sites.set(name, [...(sites.get(name) ?? []), kind]);
+    const names = p => !p ? [] : p.type === 'Identifier' ? [p.name] : p.type === 'AssignmentPattern' ? names(p.left)
+      : p.type === 'RestElement' ? names(p.argument) : p.type === 'ArrayPattern' ? p.elements.flatMap(names)
+      : p.type === 'ObjectPattern' ? p.properties.flatMap(x => names(x.type === 'RestElement' ? x : x.value)) : [];
+    const ctor = x => x?.type === 'NewExpression' && x.callee.type === 'Identifier' && ['Map', 'Set'].includes(x.callee.name) &&
+      x.arguments.length <= 1 && x.arguments.every(a => a.type !== 'SpreadElement') ? x.callee.name : null;
+    (function walk(x, up) {
+      if (!x || typeof x !== 'object') return;
+      if (Array.isArray(x)) return x.forEach(y => walk(y, up));
+      if (x.type === 'VariableDeclarator') {
+        if (x.id.type === 'Identifier') note(x.id.name, ctor(x.init) ?? 'other'); else names(x.id).forEach(n => note(n, 'other'));
+      }
+      if (fn(x)) x.params.flatMap(names).forEach(n => note(n, 'other'));
+      if ((x.type === 'FunctionDeclaration' || x.type === 'ClassDeclaration') && x.id) note(x.id.name, 'other');
+      if (x.type === 'CatchClause') names(x.param).forEach(n => note(n, 'other'));
+      if (x.type === 'ImportDeclaration') x.specifiers.forEach(sp => note(sp.local.name, 'other'));
+      if (x.type === 'AssignmentExpression') names(x.left).forEach(n => note(n, 'other'));
+      if (x.type === 'UpdateExpression' && x.argument.type === 'Identifier') note(x.argument.name, 'other');
+      if (x.type === 'Identifier') uses.push({ node: x, up });
+      const next = [x, ...up].slice(0, 5);
+      for (const [k, v] of Object.entries(x)) if (k !== 'loc' && v && typeof v === 'object') walk(v, next);
+    })(syntax.body, []);
+    const kinds = new Map();
+    if (!sites.has('Map') && !sites.has('Set'))
+      for (const [name, k] of sites) if (k[0] !== 'other' && k.every(x => x === k[0])) kinds.set(name, k[0]);
+    // Every use of the name is one the rewriting reads; any other (passed on, returned, held) leaves it as it is.
+    const usedAs = ({ node, up: [p, g, gg, g3, g4] }, kind) => {
+      if (p?.type === 'VariableDeclarator' && p.id === node) return 'declared';
+      if (p?.type === 'MemberExpression' && p.property === node && !p.computed) return 'key';
+      if (p?.type === 'Property' && p.key === node && !p.computed && !p.shorthand) return 'key';
+      if (p?.type === 'SpreadElement' && g?.type === 'ArrayExpression') return 'read';
+      if (p?.type === 'ForOfStatement' && p.right === node) return 'read';
+      if (p?.type !== 'MemberExpression' || p.object !== node || p.computed) return null;
+      const m = p.property.name, call = g?.type === 'CallExpression' && g.callee === p ? g : null;
+      if (m === 'size' && !call) return 'read';
+      if (call && READS[kind].includes(m)) {
+        // m.get(k).push(...items), as a statement: the list under k given more items.
+        const push = kind === 'Map' && m === 'get' && gg?.type === 'MemberExpression' && gg.object === g && !gg.computed && gg.property.name === 'push';
+        if (!push) return 'read';
+        return g.arguments.length === 1 && g3?.type === 'CallExpression' && g3.callee === gg && g4?.type === 'ExpressionStatement' && g4.expression === g3 ? 'push' : null;
+      }
+      if (call && CHANGES[kind].includes(m) && gg?.type === 'ExpressionStatement' && gg.expression === call) return 'change';
+      return null;
+    };
+    for (const [name, kind] of kinds) if (uses.some(u => u.node.name === name && !usedAs(u, kind))) kinds.delete(name);
+    const at = n => ({ start: n.start, end: n.end, loc: n.loc });
+    const collection = (kind, method, of, args, n) => ({ type: 'ToolCollection', kind, method, of, args, ...at(n) });
+    const ident = n => ({ type: 'Identifier', name: n.name, ...at(n) });
+    const assignment = (n, right, whole) => ({ type: 'AssignmentExpression', operator: '=', left: ident(n), right, ...at(whole) });
+    // A read of the collection, as the node it becomes, or null.
+    const replaced = v => {
+      if (v.type === 'MemberExpression' && !v.computed && v.object.type === 'Identifier' && kinds.has(v.object.name) && v.property.name === 'size')
+        return collection(kinds.get(v.object.name), 'size', ident(v.object), [], v);
+      if (v.type === 'CallExpression' && v.callee.type === 'MemberExpression' && !v.callee.computed && v.callee.object.type === 'Identifier' &&
+        kinds.has(v.callee.object.name) && READS[kinds.get(v.callee.object.name)].includes(v.callee.property.name)) {
+        rewrite(v.arguments);
+        return collection(kinds.get(v.callee.object.name), v.callee.property.name, ident(v.callee.object), v.arguments, v);
+      }
+      return null;
+    };
+    function rewrite(x) {
+      if (!x || typeof x !== 'object') return;
+      if (Array.isArray(x)) {
+        x.forEach((v, i) => { const r = v && typeof v === 'object' && replaced(v); if (r) x[i] = r; else rewrite(v); });
+        return;
+      }
+      for (const [k, v] of Object.entries(x)) {
+        if (k === 'loc' || !v || typeof v !== 'object') continue;
+        if (x.type === 'VariableDeclaration' && k === 'declarations' && v.some(d => kinds.has(d.id.name) && ctor(d.init))) x.kind = 'let';
+        if (x.type === 'VariableDeclarator' && k === 'init' && kinds.has(x.id.name) && ctor(v)) {
+          rewrite(v.arguments);
+          x.init = collection(ctor(v), 'from', v.arguments[0] ?? null, [], v);
+          continue;
+        }
+        if (x.type === 'ExpressionStatement' && k === 'expression' && v.type === 'CallExpression' && v.callee.type === 'MemberExpression') {
+          const target = v.callee.object, own = target.type === 'Identifier' && kinds.get(target.name);
+          const inner = target.type === 'CallExpression' && target.callee.type === 'MemberExpression' && target.callee.object.type === 'Identifier' &&
+            kinds.get(target.callee.object.name) === 'Map' && target.callee.property.name === 'get' && v.callee.property.name === 'push' ? target : null;
+          if (own && CHANGES[own].includes(v.callee.property.name)) {
+            rewrite(v.arguments);
+            x.expression = assignment(target, collection(own, v.callee.property.name, ident(target), v.arguments, v), v);
+            continue;
+          }
+          if (inner && inner.arguments.length === 1) {
+            const name = inner.callee.object;
+            rewrite(inner.arguments);
+            rewrite(v.arguments);
+            x.expression = assignment(name, collection('Map', 'push', ident(name), [...inner.arguments, ...v.arguments], v), v);
+            continue;
+          }
+        }
+        const r = !Array.isArray(v) && replaced(v);
+        if (r) x[k] = r; else rewrite(v);
+      }
+    }
+    rewrite(syntax.body);
+  }
   const classified = new RegExp(tool.classified, 'i');
   const asynchronous = ['exchange', 'timer'];
   // Each Node built-in import, by local name: its module and the name it binds ('*' for the module itself).
@@ -790,7 +894,38 @@ if (toolRule) {
         d.elements.some(e => e && e.type !== 'Identifier') || !d.elements[1]) return null;
     return { list: r.callee.object, index: d.elements[0], item: d.elements[1] };
   };
+  // A continue of this loop anywhere in a statement, not counting the loops and functions it holds.
+  const continues = x => {
+    if (!x || typeof x !== 'object') return false;
+    if (Array.isArray(x)) return x.some(continues);
+    if (x.type === 'ContinueStatement') return true;
+    if (fn(x) || ['ForStatement', 'ForOfStatement', 'ForInStatement', 'WhileStatement', 'DoWhileStatement'].includes(x.type)) return false;
+    return Object.entries(x).some(([k, v]) => k !== 'loc' && v && typeof v === 'object' && continues(v));
+  };
+  // A loop body's guard clause, if (c) { ...; continue; }, makes the rest of the body its else; a continue on its own
+  // leaves the rest unread.
+  const skipRest = block => {
+    const body = [];
+    for (const [i, x] of block.body.entries()) {
+      if (x.type === 'ContinueStatement' && !x.label) return { ...block, body };
+      const branch = x.type === 'IfStatement' && !x.alternate ? x.consequent : null;
+      const list = branch?.type === 'BlockStatement' ? branch.body : branch ? [branch] : null;
+      const last = list?.at(-1);
+      if (last?.type === 'ContinueStatement' && !last.label && !continues(list.slice(0, -1))) {
+        const kept = { type: 'BlockStatement', start: branch.start, end: branch.end, loc: branch.loc, body: list.slice(0, -1) };
+        const rest = block.body.slice(i + 1);
+        body.push({ ...x, consequent: kept, alternate: rest.length ? skipRest({ ...block, body: rest }) : null });
+        return { ...block, body };
+      }
+      body.push(x);
+    }
+    return { ...block, body };
+  };
   iterate = function toolIterate(s, node) {
+    if (inTool && ruleOf('continue-guard') && node.body?.type === 'BlockStatement' && continues(node.body.body)) {
+      mark(s, node, ruleOf('continue-guard'), 'guard:continue');
+      node = { ...node, body: skipRest(node.body) };
+    }
     const e = entriesOf(node);
     if (e) {
       mark(s, node.right, ruleOf('entries-of'), 'op:fold');
@@ -906,6 +1041,50 @@ if (toolRule) {
     if (site) site.linked = target.source;
     return scalar(path(name + '.value'));
   };
+  // The pattern is always a literal from the module, never a string supplied
+  // by a caller. Global and sticky patterns have mutable lastIndex state.
+  const patternTable = (s, node) => {
+    const rule = ruleOf('pattern-table');
+    if (!rule || !matches(rule, node) || !node.elements.some(row =>
+      row?.properties?.some(p => p.value?.regex))) return;
+    const rows = [];
+    let columns;
+    for (const row of node.elements) {
+      if (row?.type !== 'ObjectExpression') return scalar(hole(s, node));
+      const fields = Object.create(null), keys = [];
+      for (const p of row.properties) {
+        if (p.type !== 'Property' || p.computed || p.kind !== 'init' || p.value.type !== 'Literal' || p.value.bigint)
+          return scalar(hole(s, p));
+        const key = keyOf(p.key);
+        if (key === '__proto__' || Object.hasOwn(fields, key)) return scalar(hole(s, p));
+        if (p.value.regex) {
+          if (!holds(p, { at: 'value', pattern: true }) || /[gy]/.test(p.value.regex.flags)) return scalar(hole(s, p));
+          keys.push(key);
+          fields[key] = { source: p.value.regex.pattern, flags: p.value.regex.flags };
+        } else fields[key] = p.value.value;
+      }
+      columns ??= keys;
+      if (!columns.length || columns.length !== keys.length || keys.some(key => !columns.includes(key))) return scalar(hole(s, row));
+      rows.push(fields);
+    }
+    mark(s, node, rule, 'op:literal');
+    return { ...scalar(literal(rows)), table: { rows, columns } };
+  };
+  const findByPattern = (s, node, rule, table) => {
+    const f = node.arguments[0], call = f.body;
+    if (f.type !== 'ArrowFunctionExpression' || f.async || f.params.length !== 1 || f.params[0].type !== 'Identifier' ||
+        call.type !== 'CallExpression' || call.arguments.length !== 1 || call.callee.computed ||
+        call.callee.property?.name !== 'test') return scalar(hole(s, node));
+    const field = call.callee.object, key = field.property?.name, input = call.arguments[0];
+    if (field.type !== 'MemberExpression' || field.computed || field.object.type !== 'Identifier' ||
+        field.object.name !== f.params[0].name || !table.table.columns.includes(key) ||
+        !dotted(input) || dotted(input).split('.')[0] === f.params[0].name) return scalar(hole(s, node));
+    mark(s, node, rule, 'op:node-pattern');
+    const value = { op: 'node-text', value: expression(s, input) };
+    return scalar(table.table.rows.reduceRight((rest, row, i) => choose(
+      { ...rule.sej, value, pattern: row[key].source, flags: row[key].flags },
+      { op: 'member-at', value: table.expr, key: i }, rest), null), 'optional');
+  };
   const baseRead = read;
   read = function toolRead(s, node) {
     if (!node || !s.c.top) return baseRead(s, node);
@@ -990,6 +1169,11 @@ if (toolRule) {
           return scalar(parsed('value'));
         }
         const callee = node.callee;
+        const find = ruleOf('find-by-pattern');
+        if (find && matches(find, node) && callee.object.type === 'Identifier') {
+          const table = lookup(s.env, callee.object.name)?.get(callee.object.name);
+          if (table?.table) return findByPattern(s, node, find, table);
+        }
         // Array.from({ length: n }, f): n empty items mapped by f, which is given each item and its index.
         if (ruleOf('array-from-length') && dotted(callee) === 'Array.from' && !lookup(s.env, 'Array') && node.arguments.length === 2) {
           const [shape, f] = node.arguments, p = shape.type === 'ObjectExpression' && shape.properties.length === 1 && shape.properties[0];
@@ -1057,6 +1241,15 @@ if (toolRule) {
     return baseRead(s, node);
   };
 
+  // A Map's or a Set's read or change (rewritten into the syntax above): Node's own collection over its entries.
+  const collectionRead = read;
+  read = function toolCollection(s, node) {
+    if (node?.type !== 'ToolCollection') return collectionRead(s, node);
+    const op = node.kind === 'Map' ? 'node-map' : 'node-set';
+    mark(s, node, ruleOf('collections'), 'op:' + op);
+    const value = node.of ? expression(s, node.of) : literal([]);
+    return scalar({ op, method: node.method, value, ...(node.args.length ? { args: array(node.args.map(a => expression(s, a))) } : {}) });
+  };
   const startsTool = () => !syntax.body.some(x => x.type.startsWith('Export')) &&
     syntax.body.some(x => !['ImportDeclaration', 'FunctionDeclaration', 'EmptyStatement'].includes(x.type));
   const toolBoundary = () => {
@@ -1091,14 +1284,63 @@ if (toolRule) {
         else exported.push([null, d]);
       } else if (item.type.startsWith('Export')) exported.push([null, item]);
     }
+    const initRule = ruleOf('library-initialize');
+    let initialize;
+    if (initRule) visit(syntax, node => {
+      if (node.type === 'MetaProperty' || (node.type === 'VariableDeclarator' &&
+          node.init?.type === 'ArrayExpression' && node.init.elements.some(row => row?.properties?.some(p => p.value?.regex))))
+        initialize = { ...tool.initialization, url: tool.given, patterns: Object.create(null) };
+    });
+    const constants = new Map();
+    const open = port => {
+      const s = start(port);
+      s.c.id = file.replace(/\.m?js$/, '').toLowerCase().replace(/[^a-z0-9-]/g, '-') + '-' + port;
+      Object.assign(s.c, { top: s.c, hoisted: new Map(), error: null, async: false });
+      for (const item of syntax.body) {
+        const d = item.type === 'ExportNamedDeclaration' ? item.declaration : item;
+        if (d?.type === 'FunctionDeclaration') s.env.vars.set(d.id.name, closure(d, s.env, d.id.name));
+      }
+      return s;
+    };
+    const close = (s, port, data, value, says, intent) => {
+      const id = finish(s, port, object({ value }), data, intent);
+      for (const t of s.c.throws) if (t.linked) linkedFailures[id + '#' + upper(t.message)] = t.linked;
+      sources[id].steps.at(-1).expression = object({ value: choose(not(s.c.thrown), value, null), error: s.c.error ?? null });
+      for (const form of trace[id]) if (form.by === 'read') form.by = 'plain';
+      ports[port] = { says, source: id, given: object(events(data)), commit: '', answer: 'state' };
+    };
+    // The initializer is a separate scenario. Its host calls, errors and
+    // return value are exercised by the same fixtures as exported functions.
+    if (initialize) {
+      const { port, url } = initialize, s = open(port), fields = Object.create(null);
+      used.add(port);
+      mark(s, syntax, initRule, 'library');
+      for (const item of syntax.body) {
+        const d = item.type === 'ExportNamedDeclaration' ? item.declaration : item;
+        if (d?.type !== 'VariableDeclaration') continue;
+        for (const x of d.declarations) {
+          if (d.kind !== 'const' || x.id.type !== 'Identifier') { hole(s, x); continue; }
+          const k = x.id.name;
+          if (fn(x.init)) { s.env.vars.set(k, closure(x.init, s.env, k)); continue; }
+          const table = patternTable(s, x.init);
+          if (table) s.env.vars.set(k, table);
+          else statement(s, { ...d, declarations: [x] });
+          const v = s.env.vars.get(k);
+          if (!v || k === '__proto__') { hole(s, x); continue; }
+          fields[k] = emit(s, x, v);
+          const kind = ['url', 'bytes', 'text'].includes(v.kind) ? v.kind : 'scalar';
+          constants.set(k, { ...scalar(path(initialize.bindings + '.' + k), kind), table: v.table });
+        }
+      }
+      if (s.c.async) hole(s, syntax);
+      close(s, port, [url], object(fields), port, initRule.says);
+    }
     for (const [name, node] of exported) {
       let port = kebab(name ?? 'export').replace(/[^a-z0-9-]/g, '-');
       if (!/^[a-z]/.test(port)) port = 'export-' + port;
       while (used.has(port)) port += '-next';
       used.add(port);
-      const s = start(port);
-      s.c.id = file.replace(/\.m?js$/, '').toLowerCase().replace(/[^a-z0-9-]/g, '-') + '-' + port;
-      Object.assign(s.c, { top: s.c, hoisted: new Map(), error: null, async: false });
+      const s = open(port);
       const count = holes.length;
       if (!name) { hole(s, node); continue; }
       const params = [], data = [], isFn = fn(node);
@@ -1107,12 +1349,14 @@ if (toolRule) {
       mark(s, node, r, 'library');
       for (const item of syntax.body) {
         const d = item.type === 'ExportNamedDeclaration' ? item.declaration : item;
-        if (d?.type === 'FunctionDeclaration') s.env.vars.set(d.id.name, closure(d, s.env, d.id.name));
-      }
-      for (const item of syntax.body) {
-        const d = item.type === 'ExportNamedDeclaration' ? item.declaration : item;
         if (item.type === 'ImportDeclaration') { if (!item.source.value.startsWith('node:') && !linkedImport(item)) hole(s, item); }
-        else if (d?.type === 'VariableDeclaration') statement(s, d);
+        else if (d?.type === 'VariableDeclaration' && initialize) {
+          for (const x of d.declarations) {
+            const k = x.id.name;
+            if (fn(x.init)) s.env.vars.set(k, closure(x.init, s.env, k));
+            else if (constants.has(k)) s.env.vars.set(k, constants.get(k));
+          }
+        } else if (d?.type === 'VariableDeclaration') statement(s, d);
         else if (d && d.type !== 'FunctionDeclaration' && d.type !== 'EmptyStatement') hole(s, d);
       }
       let value;
@@ -1125,15 +1369,16 @@ if (toolRule) {
         }
         value = emit(s, node, invoke(s, closure(node, s.env), data.map(k => scalar(path(k)))));
       } else value = emit(s, node, lookup(s.env, name)?.get(name) ?? scalar(null));
+      if (initialize) {
+        if (data.includes(initialize.url) || data.includes(initialize.bindings)) hole(s, node);
+        data.push(initialize.url, initialize.bindings);
+        if (constants.get(name)?.table) initialize.patterns[port] = constants.get(name).table.columns;
+      }
       if (holes.length !== count) continue;
-      const throws = s.c.throws;
-      const id = finish(s, port, object({ value }), data, r.says.replace('{name}', () => name));
-      for (const t of throws) if (t.linked) linkedFailures[id + '#' + upper(t.message)] = t.linked;
-      sources[id].steps.at(-1).expression = object({ value: choose(not(s.c.thrown), value, null), error: s.c.error ?? null });
-      for (const form of trace[id]) if (form.by === 'read') form.by = 'plain';
-      ports[port] = { says: name, source: id, given: object(events(data)), commit: '', answer: 'state' };
+      close(s, port, data, value, name, r.says.replace('{name}', () => name));
     }
-    return { kind: 'library', call: Object.keys(out)[0] ?? 'initialize', out, construct, throws: {}, ...(Object.keys(linkedFailures).length ? { linkedFailures: { ...linkedFailures } } : {}) };
+    return { kind: 'library', call: Object.keys(out)[0] ?? 'initialize', out, construct, throws: {},
+      ...(initialize ? { initialize } : {}), ...(Object.keys(linkedFailures).length ? { linkedFailures: { ...linkedFailures } } : {}) };
   };
   // A spread of a value no rule reads (a hole's null) is a hole at the list, and the writing goes on to find the rest.
   const baseListOf = listOf;

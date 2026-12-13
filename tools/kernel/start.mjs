@@ -19,7 +19,7 @@ import { contractsOf, hostsOf, profilesOf } from './hosts.mjs';
 import './operators.mjs';
 
 /** @type {Record<string, ErrorConstructor>} */
-const ERRORS = { Error, TypeError, RangeError };
+const ERRORS = { Error, TypeError, RangeError, SyntaxError };
 
 /** @param {any} written @param {any} r @param {string} [port] */
 function settle(written, r, port = written.original.call) {
@@ -61,7 +61,7 @@ export function startTool(written, url, bindings, keep = {}) {
 
 /**
  * @param {any} written the document's written module: a library's app, sources and exports
- * @param {{ runs?: any[] }} [keep] an array that receives the kernel's runs, with every call's request and answer
+ * @param {{ runs?: any[], url?: string }} [keep] original module address and optional record of kernel runs
  */
 export function startLibrary(written, keep = {}) {
   if (written.original?.kind !== 'library') throw new Error('Not a written library');
@@ -69,15 +69,36 @@ export function startLibrary(written, keep = {}) {
     contracts: contractsOf(), synchronous: true, retainRuns: !!keep.runs });
   /** @type {Record<string, any>} */
   const library = Object.create(null);
+  const init = written.original.initialize;
+  if (init && !keep.url) throw new Error('A library initializer requires its original module URL');
+  /** @param {string} port @param {Record<string, any>} data */
+  const run = (port, data) => {
+    const result = k.raiseSync(port, data);
+    keep.runs?.push(...k.runs.splice(0));
+    return settle(written, result, port).result.value;
+  };
+  const bindings = init && run(init.port, { [init.url]: keep.url });
   for (const [name, port] of Object.entries(/** @type {Record<string, string>} */ (written.original.out))) {
     const entry = written.original.construct.find((/** @type {any} */ e) => e.port === port);
     const call = (/** @type {any[]} */ ...args) => {
       /** @type {Record<string, any>} */
       const data = Object.create(null);
       entry.params.forEach((/** @type {any} */ p, /** @type {number} */ i) => { data[p.name] = args[i] === undefined ? null : args[i]; });
-      const r = k.raiseSync(port, data);
-      keep.runs?.push(...k.runs.splice(0));
-      return settle(written, r, port).result.value;
+      if (init) {
+        data[init.url] = keep.url;
+        data[init.bindings] = bindings;
+      }
+      const value = run(port, data);
+      // Restore only the pattern columns declared by the writer. The
+      // initializer's JSON stays unchanged for subsequent calls and replay.
+      const keys = init?.patterns[port];
+      if (!keys) return value;
+      const rows = structuredClone(value);
+      for (const row of rows) for (const key of keys) {
+        const { source, flags } = row[key];
+        row[key] = new RegExp(source, flags);
+      }
+      return rows;
     };
     library[name] = entry.type === 'value' ? call() : call;
   }

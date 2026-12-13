@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { problems, unknown } from '../../live-circuit/circuit/contract-check.js';
 import { OPERATORS } from '../kernel/operators.mjs';
@@ -20,13 +20,21 @@ test('the repository contract is current and uses only supported keywords', () =
   assert.deepEqual(unknown(schema), []);
 });
 
-test('the root schema link resolves from the final location for either profile', () => {
-  for (const file of ['live-circuit/circuit/footer.sej.json', 'live-circuit/circuit/run-analysis/js/views/absence.sej.json',
-    'tools/coverage/style-translations.sej.json', 'tools/estate-engineering/entry-recovery/build.sej.json']) {
-    const doc = read(file);
-    assert.equal(doc.$schema, schemaReference(file));
-    assert.equal(fileURLToPath(new URL(doc.$schema, new URL(file, root))), fileURLToPath(new URL('.sej.schema.json', root)));
+test('every installed module links to the repository schema from its actual directory', () => {
+  const expected = fileURLToPath(new URL('.sej.schema.json', root));
+  for (const folder of ['live-circuit/circuit/', 'tools/']) {
+    const files = readdirSync(new URL(folder, root), { recursive: true }).filter(f => f.endsWith('.sej.json'));
+    assert.ok(files.length, folder);
+    for (const relative of files) {
+      const file = folder + relative.replaceAll('\\', '/');
+      const doc = read(file);
+      assert.equal(doc.$schema, schemaReference(file), file);
+      assert.equal(fileURLToPath(new URL(doc.$schema, new URL(file, root))), expected, file);
+    }
   }
+});
+
+test('a missing or misdirected schema link is rejected in both profiles', () => {
   for (const doc of [circuit('footer.sej.json'), tool()]) {
     doc.$schema = '../.sej.schema.json';
     assert.throws(() => validateSEJ(doc), /\$schema/);

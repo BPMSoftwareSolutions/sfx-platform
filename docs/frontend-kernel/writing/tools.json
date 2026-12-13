@@ -92,6 +92,18 @@
     {
       "n": 123,
       "says": "Take an object apart with a rest element: the members named, and the rest of its own entries. A spread of a value no rule reads is a hole at its list, and the writing goes on."
+    },
+    {
+      "n": 124,
+      "says": "Initialize module-relative library constants once. Find the first record whose stateless pattern matches a text."
+    },
+    {
+      "n": 125,
+      "says": "A loop body's guard clause that continues makes the rest of the body its else."
+    },
+    {
+      "n": 126,
+      "says": "A local Map or Set used only as one holds its entries; each change is an assignment of what Node's collection then holds."
     }
   ],
   "rules": [
@@ -3036,6 +3048,80 @@
                     "ArrayExpression"
                   ],
                   "sej": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 124,
+          "says": "Read a library's data once at its original module address and use ordered tables of literal patterns.",
+          "sej": {
+            "$tool": {
+              "initialization": { "port": "initialize", "bindings": "bindings" },
+              "rules": [
+                {
+                  "id": "library-initialize", "of": "boundary", "explicit": true,
+                  "says": "Read the library's constants once at the address of its own module.",
+                  "node": ["Program"], "sej": {}
+                },
+                {
+                  "id": "pattern-table", "of": "node", "explicit": true,
+                  "says": "Hold a table of literal records with stateless patterns by source and flags.",
+                  "node": ["ArrayExpression"], "sej": { "op": "literal" }
+                },
+                {
+                  "id": "find-by-pattern", "of": "node", "explicit": true,
+                  "says": "Select the first row whose pattern tests true, in declaration order.",
+                  "node": ["CallExpression"], "callee": [".find"], "args": 1,
+                  "sej": { "op": "node-pattern", "method": "test" }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 125,
+          "says": "continue as the end of a guard clause.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "continue-guard",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "if (c) { ...; continue; } in a loop body reads the rest of the body as its else; a continue on its own ends the body.",
+                  "node": [
+                    "ForOfStatement",
+                    "ForStatement",
+                    "ForInStatement",
+                    "WhileStatement"
+                  ],
+                  "sej": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 126,
+          "says": "Maps and Sets as their entries.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "collections",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A local Map or Set used only by its methods, its size, a spread or a for...of holds its entries; get, has, size, keys, values and entries read them, and set, add, delete, clear and get(key).push change them, as Node's own collection does.",
+                  "node": [
+                    "NewExpression",
+                    "CallExpression",
+                    "MemberExpression"
+                  ],
+                  "sej": {
+                    "op": "node-map"
+                  }
                 }
               ]
             }

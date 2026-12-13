@@ -3866,6 +3866,41 @@
                 "async": {
                   "type": "boolean"
                 },
+                "initialize": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "port",
+                    "url",
+                    "bindings",
+                    "patterns"
+                  ],
+                  "properties": {
+                    "port": {
+                      "$ref": "#/$defs/identifier"
+                    },
+                    "url": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "bindings": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "patterns": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                      }
+                    }
+                  }
+                },
                 "construct": {
                   "type": "array",
                   "items": {
@@ -3965,7 +4000,10 @@
                 "required": [
                   "given",
                   "async"
-                ]
+                ],
+                "properties": {
+                  "initialize": false
+                }
               },
               "else": {
                 "required": [
@@ -4779,7 +4817,9 @@
             "node-assert",
             "node-array",
             "node-zlib",
-            "node-json"
+            "node-json",
+            "node-map",
+            "node-set"
           ]
         }
       },
@@ -6659,6 +6699,59 @@
                 "minLength": 1
               },
               "value": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-map",
+                  "node-set"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-map, node-set",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "method",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "enum": [
+                  "from",
+                  "get",
+                  "has",
+                  "size",
+                  "keys",
+                  "values",
+                  "entries",
+                  "set",
+                  "add",
+                  "delete",
+                  "clear",
+                  "push"
+                ]
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "args": {
                 "$ref": "#/$defs/toolOperand"
               }
             }

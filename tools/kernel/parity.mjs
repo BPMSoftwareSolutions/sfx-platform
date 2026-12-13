@@ -164,12 +164,13 @@ async function call([side, original, payload]) {
     const document = JSON.parse(fs.readFileSync(side, 'utf8'));
     const runs = process.env.NODE_TOOL_RUNS ? [] : undefined;
     if (runs) process.on('exit', () => fs.writeFileSync(/** @type {string} */ (process.env.NODE_TOOL_RUNS), JSON.stringify(runs)));
-    library = startLibrary(document.written ?? document, { runs });
+    library = startLibrary(document.written ?? document, { runs, url: pathToFileURL(original).href });
   }
   const exported = library[name];
   try {
     const returned = typeof exported === 'function' ? exported(...given) : exported;
-    process.stdout.write(JSON.stringify({ returned: returned ?? null }) + '\n');
+    process.stdout.write(JSON.stringify({ returned: returned ?? null }, (_, v) =>
+      v instanceof RegExp ? { $regexp: v.source, flags: v.flags } : v) + '\n');
   } catch (e) {
     const error = /** @type {any} */ (e);
     process.stdout.write(JSON.stringify({ threw: { name: error?.name ?? 'Error', message: error?.message ?? String(e), code: error?.code ?? null } }) + '\n');

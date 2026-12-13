@@ -209,6 +209,15 @@ threw. The resolver gives a retired library's
 exports to every importer. A process that starts a tool or imports a library without the resolver, such as a test's
 `execFileSync` of a build, sees it once the resolver is registered for it: `NODE_OPTIONS=--import=./tools/frontend-kernel/register.mjs`.
 
+From tools revision 124, a library that uses its module address or a table of literal patterns can have
+an `original.initialize` port. The resolver supplies the original module URL. The kernel reads the constants
+once and passes their JSON values to each export. The initializer has its own outcomes and fixtures. Set
+the case's `port` to distinguish a read during initialization from a read during an export call.
+An ordered pattern lookup uses the first matching row. Only literal, stateless patterns qualify. A table
+export restores its declared pattern columns as Node regular expressions. The loader supports these libraries
+for JavaScript importers. A direct SEJ link that cannot pass the initialization data remains a writing gap.
+Run `node --import ./tools/frontend-kernel/register.mjs --test tools/kernel/qualify.mjs` to qualify the rules.
+
 A file that imports a retired library beside it is written against that library's document (tools revision 117).
 Each call of an export runs that export's port as a step of the importing document, and the writer joins the
 library's sources into it. `original.linked` names each library entered, with its document and digest. A runs step
@@ -357,7 +366,8 @@ are still draining.
 
 The shared manifest pins the two pilot histories for the bench. Both originals are under
 `retirement/`. The plan's coverage map
-is `docs/coverage/frontend-kernel.json`, and its gate is `node tools/coverage/coverage.mjs frontend-kernel`.
+is `docs/coverage/frontend-kernel.json`, and its gate is
+`node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs frontend-kernel`.
 
 ## What it needs from other owners
 

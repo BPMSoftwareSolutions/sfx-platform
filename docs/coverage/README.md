@@ -40,17 +40,21 @@ Each plan's replays, run for its ledger:
 | `frontend-kernel` | `live-circuit/circuit/agent/frontend/scenes.test.mjs`, over the kept evidence (`docs/frontend-kernel/design/scenes.json.gz`) |
 
 ```
-SFX_COVERAGE=api-catalogue-maintenance node --test live-circuit/circuit/api-catalogue/scenes.test.mjs live-circuit/circuit/api-catalogue/lifecycle.test.mjs
-node tools/coverage/coverage.mjs api-catalogue-maintenance
+SFX_COVERAGE=api-catalogue-maintenance node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/api-catalogue/scenes.test.mjs live-circuit/circuit/api-catalogue/lifecycle.test.mjs
+node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs api-catalogue-maintenance
 ```
 
 A replay names each beat as the map does, `<design>/<scene>/<chapter>/<beat>`, and each hook as the design's act names it (`hooksOf`). Where the kept evidence names the page's own targets in place of the design's, as the coding agent's does, the replay's test holds that the kept acts line up with the map's hooks one to one. A replay stops at a scene's first act the page can't do: the beats after it have no evidence, and the gate says so.
 
 ## The gate
 
+Run from the repository root with the SEJ resolver. It supplies retired library exports to the gate,
+capture tools and tests. Set `NODE_OPTIONS=--import=./tools/frontend-kernel/register.mjs` for a session
+or use `--import` for a single command.
+
 ```
-node tools/coverage/coverage.mjs <plan>            collect .coverage/<plan>/pieces/ into the ledger, then verify it
-node tools/coverage/coverage.mjs <plan> --verify   verify the committed ledger as it stands
+node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs <plan>            collect the pieces and verify the ledger
+node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs <plan> --verify   verify the committed ledger as it stands
 ```
 
 The gate holds the ledger to `evidence.schema.json` and verifies it against the map, reading every file it names from `.coverage/<plan>/` and checking its digest. The verifier is the design's, taken as this repository's own. The gate prints each scene's beats held and screens captured, then each finding, then the totals, and exits 1 until the plan is complete:

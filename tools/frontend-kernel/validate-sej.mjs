@@ -112,6 +112,19 @@ export function sejProblems(document, profile = 'document') {
   if (tool) {
     equal('$.retired', document.retired, 'tools/retirement/' + file.slice(6));
     equal('$.written.n', written.n, document.writer.revision);
+    const init = written.original.initialize;
+    if (init) {
+      const at = '$.written.original.initialize';
+      const inputs = port => sources[written.app.ports[port]?.source]?.given.map(p => p.name);
+      equal(at + '.port', inputs(init.port), [init.url]);
+      for (const entry of written.original.construct) {
+        equal(at + '.bindings', inputs(entry.port), [...entry.params.map(p => p.name), init.url, init.bindings]);
+      }
+      for (const port of Object.keys(init.patterns)) {
+        if (!written.original.construct.some(e => e.port === port && e.type === 'value'))
+          errors.push(at + '.patterns.' + port + ' must name an exported value');
+      }
+    }
     for (const [i, fixture] of document.fixtures.entries()) {
       const port = fixture.port ?? written.original.call;
       checkOutcome(written.app.ports[port]?.source, fixture.expect.outcome, '$.fixtures[' + i + ']');

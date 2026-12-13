@@ -34,6 +34,12 @@
  *                                              are refused with the code Node gives
  *   node-json  {op, value}                    JSON.parse(value), as {value, error}: what Node parses, or the
  *                                              SyntaxError it throws ({name, message}); never refused
+ *   node-map   {op, method, value, args?}     a Map held as its [key, value] entries: from (new Map(value)), get,
+ *                                              has, size, keys, values, entries, and set, delete, clear or push (the
+ *                                              list under a key given more items), each change answering the entries
+ *                                              Node's Map then holds, in its order
+ *   node-set   {op, method, value, args?}     a Set held as its values, the same way: from, has, size, keys, values,
+ *                                              entries, add, delete and clear
  */
 import path from 'node:path';
 import { createHash, getHashes } from 'node:crypto';
@@ -42,6 +48,35 @@ import assert from 'node:assert';
 import { format } from 'node:util';
 import * as zlib from 'node:zlib';
 import { declare } from '../../live-circuit/circuit/sej/js/sej.js';
+
+const COLLECTIONS = {
+  Map: new Set(['from', 'get', 'has', 'size', 'keys', 'values', 'entries', 'set', 'delete', 'clear', 'push']),
+  Set: new Set(['from', 'has', 'size', 'keys', 'values', 'entries', 'add', 'delete', 'clear']),
+};
+/** A Map or a Set rebuilt from what it holds, read or changed as Node does. @param {MapConstructor | SetConstructor} Kind @param {any} x @param {(e: any) => any} ev */
+function collected(Kind, x, ev) {
+  const value = ev(x.value), args = x.args === undefined ? [] : ev(x.args);
+  if (!COLLECTIONS[Kind.name].has(x.method) || !Array.isArray(args)) refused('UNKNOWN_COLLECTION_METHOD');
+  /** @type {any} */ let c;
+  try { c = new Kind(value ?? undefined); } catch { refused(Kind === Map ? 'OPERAND_NOT_MAP' : 'OPERAND_NOT_SET'); }
+  switch (x.method) {
+    case 'get': return c.get(args[0]) ?? null;
+    case 'has': return c.has(args[0]);
+    case 'size': return c.size;
+    case 'keys': case 'values': case 'entries': return [...c[x.method]()];
+    case 'set': c.set(args[0], args[1]); break;
+    case 'add': c.add(args[0]); break;
+    case 'delete': c.delete(args[0]); break;
+    case 'clear': c.clear(); break;
+    case 'push': {
+      const list = c.get(args[0]);
+      if (!Array.isArray(list)) refused('OPERAND_NOT_LIST');
+      c.set(args[0], [...list, ...args.slice(1)]);
+      break;
+    }
+  }
+  return [...c];
+}
 
 /** A refusal, carrying its code. @param {string} code @returns {never} */
 function refused(code) {
@@ -131,6 +166,8 @@ export const OPERATORS = {
     try { return { value: JSON.parse(String(ev(x.value))), error: null }; }
     catch (e) { return { value: null, error: { name: /** @type {Error} */ (e).name, message: /** @type {Error} */ (e).message } }; }
   },
+  'node-map': (x, ev) => collected(Map, x, ev),
+  'node-set': (x, ev) => collected(Set, x, ev),
   'node-member': (x, ev) => {
     const value = ev(x.value), key = ev(x.key);
     if (value === null || value === undefined) refused('OPERAND_NOT_OBJECT');
