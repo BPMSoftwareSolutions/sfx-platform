@@ -80,6 +80,10 @@
                 "steps"
               ]
             }
+          },
+          "again": {
+            "const": true,
+            "description": "The file written again by a later revision of the rules than its scene ends at; beat names the scene's last mend."
           }
         }
       }

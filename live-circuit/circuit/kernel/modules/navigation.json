@@ -10,142 +10,280 @@
     "circuit/circuit-runtime.js"
   ],
   "scene": "navigation",
-  "sources": [
-    "navigation-detail",
-    "navigation-open",
-    "navigation-tree-toggle",
-    "navigation-tree-more"
-  ],
-  "app": {
-    "state": {
-      "deck": null,
-      "detail": null,
-      "tree": {}
+  "model": {
+    "status": "proposed-for-review",
+    "baseline": "Proposed: measured in the console once the kernel runs it.",
+    "names": {
+      "navigation-open#done": "OPENED",
+      "navigation-render-detail#done": "DRAWN",
+      "navigation-authority-tree-root-toggle#done": "TOGGLED",
+      "navigation-authority-tree-more-click#done": "MORE"
     },
-    "views": [
+    "failures": [
       {
-        "region": "detail",
-        "source": "navigation-detail",
+        "source": "navigation-open",
+        "id": "NO_DETAIL",
+        "when": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "type",
+              "value": {
+                "op": "path",
+                "path": "detail"
+              }
+            },
+            "right": "object"
+          },
+          "then": false,
+          "else": true
+        },
+        "why": "renderDetail reads detail.kind first, so with no declaration the code throws a TypeError."
+      },
+      {
+        "source": "navigation-render-detail",
+        "id": "NOT_DRAWN",
         "when": {
           "op": "equals",
           "left": {
-            "op": "type",
-            "value": {
-              "op": "path",
-              "from": "state",
-              "path": "detail"
-            }
+            "op": "path",
+            "path": "drawn.drawn"
           },
-          "right": "object"
+          "right": 0
         },
-        "given": {
-          "op": "object",
-          "fields": {
-            "deck": {
-              "op": "path",
-              "from": "state",
-              "path": "deck"
-            },
-            "detail": {
-              "op": "path",
-              "from": "state",
-              "path": "detail"
-            },
-            "tree": {
-              "op": "path",
-              "from": "state",
-              "path": "tree"
-            }
-          }
-        }
+        "why": "With no root to fill, root.replaceChildren throws a TypeError."
       }
     ],
-    "ports": {
-      "open": {
-        "says": "renderDetail(root, deck, detail, navigate), called by the console for each declaration it opens",
-        "source": "navigation-open",
-        "given": {
-          "op": "object",
-          "fields": {
-            "deck": {
-              "op": "path",
-              "from": "event",
-              "path": "deck"
-            },
-            "detail": {
-              "op": "path",
-              "from": "event",
-              "path": "detail"
-            }
-          }
-        },
-        "commit": "",
-        "answer": ""
-      },
-      "tree-toggle": {
-        "says": "a tree's toggle listener",
-        "source": "navigation-tree-toggle",
-        "given": {
-          "op": "object",
-          "fields": {
-            "tree": {
-              "op": "path",
-              "from": "state",
-              "path": "tree"
-            },
-            "path": {
-              "op": "path",
-              "from": "event",
-              "path": "path"
-            },
-            "open": {
-              "op": "path",
-              "from": "event",
-              "path": "open"
-            }
-          }
-        },
-        "commit": "tree",
-        "answer": ""
-      },
-      "tree-more": {
-        "says": "Show more members",
-        "source": "navigation-tree-more",
-        "given": {
-          "op": "object",
-          "fields": {
-            "tree": {
-              "op": "path",
-              "from": "state",
-              "path": "tree"
-            },
-            "path": {
-              "op": "path",
-              "from": "event",
-              "path": "path"
-            }
-          }
-        },
-        "commit": "tree",
-        "answer": ""
-      },
-      "navigate": {
-        "says": "the navigate callback the console passed in",
-        "out": true
+    "providers": {
+      "embody": {
+        "kind": "capability",
+        "spec": "embody",
+        "says": "Draw the view tree into the region and bind each part to its port."
       }
-    }
-  },
-  "original": {
-    "call": "renderDetail",
-    "region": "detail",
-    "open": [
-      "root",
-      "deck",
-      "detail",
-      "navigate"
-    ],
-    "out": {
-      "navigate": "navigate"
+    },
+    "specs": {
+      "navigation-open": {
+        "title": "Open a returned declaration",
+        "purpose": "Open one returned declaration in the region, with nothing its parts heard before.",
+        "story": {
+          "as": "the console",
+          "want": "to open a declaration in the region with every tree closed",
+          "soThat": "each declaration starts from the same view"
+        },
+        "input": {
+          "deck": {
+            "type": "object",
+            "says": "The deck the console holds."
+          },
+          "detail": {
+            "type": "object",
+            "says": "The declaration to open."
+          }
+        },
+        "responsibility": "The state is set to the declaration, and what the view's parts heard starts over.",
+        "outcomes": {
+          "OPENED": "The declaration is the one shown.",
+          "NO_DETAIL": "There was no declaration to open; the state is unchanged."
+        },
+        "scenarios": [
+          {
+            "id": "opened",
+            "title": "A declaration is opened",
+            "given": [
+              "a deck and a declaration"
+            ],
+            "when": [
+              "the console opens it"
+            ],
+            "ends": "OPENED"
+          },
+          {
+            "id": "no-detail",
+            "title": "Nothing to open",
+            "given": [
+              "no declaration"
+            ],
+            "when": [
+              "the console opens it"
+            ],
+            "ends": "NO_DETAIL"
+          }
+        ],
+        "levels": [
+          {
+            "id": "open-ok",
+            "sli": "The share of opens that end OPENED",
+            "slo": "99.9% over a day",
+            "measures": "outcome:OPENED"
+          }
+        ]
+      },
+      "navigation-render-detail": {
+        "title": "Draw a returned declaration into its region",
+        "purpose": "Draw one returned declaration into the region: its heading, its related declarations, its findings, its authority tree and the whole JSON.",
+        "story": {
+          "as": "a person reading the console",
+          "want": "the declaration I opened drawn whole: its heading, its related declarations, its findings, its authority tree and its JSON",
+          "soThat": "I can read it and follow it to what it relates to"
+        },
+        "input": {
+          "deck": {
+            "type": "object",
+            "says": "The deck the console holds: every declaration it read, by id."
+          },
+          "detail": {
+            "type": "object",
+            "says": "The declaration opened: its id, kind and body."
+          },
+          "instances": {
+            "type": "object",
+            "says": "What each part of the view heard, kept by where it was made, so a redraw replays it."
+          }
+        },
+        "responsibility": "The region is drawn from the declaration and what its parts heard, every link a port.",
+        "outcomes": {
+          "DRAWN": "The region shows the declaration.",
+          "NOT_DRAWN": "The page could not draw the region; nothing is committed."
+        },
+        "scenarios": [
+          {
+            "id": "drawn",
+            "title": "A declaration is drawn with its tree closed",
+            "given": [
+              "a capability its callers use is open"
+            ],
+            "when": [
+              "the region is drawn"
+            ],
+            "ends": "DRAWN"
+          },
+          {
+            "id": "not-drawn",
+            "title": "The page cannot draw the region",
+            "given": [
+              "the region is gone"
+            ],
+            "when": [
+              "the region is drawn"
+            ],
+            "ends": "NOT_DRAWN"
+          }
+        ],
+        "levels": [
+          {
+            "id": "detail-drawn",
+            "sli": "The share of opened declarations that end DRAWN",
+            "slo": "99.9% over a day",
+            "measures": "outcome:DRAWN"
+          },
+          {
+            "id": "detail-latency",
+            "sli": "The time from the open port to the region drawn",
+            "slo": "95% under 50 ms",
+            "measures": "run"
+          }
+        ]
+      },
+      "navigation-authority-tree-root-toggle": {
+        "title": "Open or close an authority tree",
+        "purpose": "A tree opened or closed: what it heard is kept with it, by where it was made, and the view draws it again. The first time a tree opens, its first fifty members are made.",
+        "story": {
+          "as": "a person reading a declaration",
+          "want": "to open a tree and see its first members, and close it again",
+          "soThat": "I read a large declaration a part at a time"
+        },
+        "input": {
+          "instances": {
+            "type": "object",
+            "says": "What each part of the view heard, by where it was made."
+          },
+          "path": {
+            "type": "string",
+            "says": "Where the tree was made, from the view's root."
+          },
+          "read": {
+            "type": "object",
+            "says": "What the tree's element held when it was heard: whether it's open."
+          }
+        },
+        "responsibility": "What the tree heard is kept with it, and the view replays it.",
+        "outcomes": {
+          "TOGGLED": "The tree stays open or closed as it was heard."
+        },
+        "scenarios": [
+          {
+            "id": "toggled",
+            "title": "A tree opens for the first time",
+            "given": [
+              "a closed tree"
+            ],
+            "when": [
+              "it is opened"
+            ],
+            "ends": "TOGGLED",
+            "then": [
+              "its first fifty members are shown"
+            ]
+          }
+        ],
+        "levels": [
+          {
+            "id": "toggle-latency",
+            "sli": "The time from the toggle to the tree drawn",
+            "slo": "95% under 30 ms",
+            "measures": "run"
+          }
+        ]
+      },
+      "navigation-authority-tree-more-click": {
+        "title": "Show fifty more members of a tree",
+        "purpose": "Fifty more members of an open tree: the press is kept with the tree, and the view draws the next fifty.",
+        "story": {
+          "as": "a person reading a long list",
+          "want": "fifty more members each time I ask",
+          "soThat": "nothing is drawn I haven't asked for"
+        },
+        "input": {
+          "instances": {
+            "type": "object",
+            "says": "What each part of the view heard, by where it was made."
+          },
+          "path": {
+            "type": "string",
+            "says": "Where the tree was made, from the view's root."
+          },
+          "read": {
+            "type": "object",
+            "says": "What the button held when it was pressed."
+          }
+        },
+        "responsibility": "The press is kept with its tree, and the view draws fifty more.",
+        "outcomes": {
+          "MORE": "Fifty more members are shown, or the rest."
+        },
+        "scenarios": [
+          {
+            "id": "more",
+            "title": "More members of the callers",
+            "given": [
+              "an open tree with more members"
+            ],
+            "when": [
+              "more are asked for"
+            ],
+            "ends": "MORE"
+          }
+        ],
+        "levels": [
+          {
+            "id": "more-latency",
+            "sli": "The time from the press to the members drawn",
+            "slo": "95% under 30 ms",
+            "measures": "run"
+          }
+        ]
+      }
     }
   },
   "examples": [
@@ -320,7 +458,7 @@
   },
   "cases": [
     {
-      "source": "navigation-detail",
+      "source": "navigation-render-detail",
       "label": "The page cannot draw the region",
       "from": "DRAWN",
       "set": {

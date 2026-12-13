@@ -8,256 +8,510 @@
     "circuit/circuit-runtime.js"
   ],
   "scene": "playback-clock",
-  "sources": [
-    "playback-clock-load",
-    "playback-clock-tick",
-    "playback-clock-resume",
-    "playback-clock-pause",
-    "playback-clock-speed",
-    "playback-clock-rate",
-    "playback-clock-next",
-    "playback-clock-seek",
-    "playback-clock-gap"
-  ],
-  "app": {
-    "state": {
-      "timeline": null,
-      "clock": null
+  "model": {
+    "status": "proposed-for-review",
+    "baseline": "Proposed: measured in the console once the kernel runs it.",
+    "names": {
+      "playback-clock-load#done": "LOADED",
+      "playback-clock-cancel#done": "CANCELLED",
+      "playback-clock-arm#done": "ARMED",
+      "playback-clock-tick#done": "TICKED",
+      "playback-clock-resume#done": "RESUMED",
+      "playback-clock-pause#done": "PAUSED",
+      "playback-clock-speed#done": "RATE_SET",
+      "playback-clock-next#done": "STEPPED",
+      "playback-clock-seek#done": "SOUGHT",
+      "playback-clock-gap#done": "MEASURED"
     },
-    "views": [],
-    "ports": {
-      "load": {
-        "says": "new PlaybackClock(timeline, apply, changed, { frameMilliseconds })",
+    "failures": [
+      {
         "source": "playback-clock-load",
-        "given": {
-          "op": "object",
-          "fields": {
-            "timeline": {
-              "op": "path",
-              "from": "event",
-              "path": "timeline"
+        "id": "NO_TIMELINE",
+        "when": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "type",
+              "value": {
+                "op": "path",
+                "path": "timeline"
+              }
             },
-            "frameMilliseconds": {
-              "op": "path",
-              "from": "event",
-              "path": "frameMilliseconds"
-            }
-          }
+            "right": "object"
+          },
+          "then": false,
+          "else": true
         },
-        "commit": "",
-        "answer": ""
-      },
-      "tick": {
-        "says": "the timer's tick()",
-        "source": "playback-clock-tick",
-        "given": {
-          "op": "object",
-          "fields": {
-            "clock": {
-              "op": "path",
-              "from": "state",
-              "path": "clock"
-            },
-            "timeline": {
-              "op": "path",
-              "from": "state",
-              "path": "timeline"
-            }
-          }
-        },
-        "commit": "clock",
-        "answer": "clock",
-        "raises": "raises"
-      },
-      "resume": {
-        "says": "resume()",
-        "source": "playback-clock-resume",
-        "given": {
-          "op": "object",
-          "fields": {
-            "clock": {
-              "op": "path",
-              "from": "state",
-              "path": "clock"
-            },
-            "timeline": {
-              "op": "path",
-              "from": "state",
-              "path": "timeline"
-            }
-          }
-        },
-        "commit": "clock",
-        "answer": "clock",
-        "raises": "raises"
-      },
-      "pause": {
-        "says": "pause()",
-        "source": "playback-clock-pause",
-        "given": {
-          "op": "object",
-          "fields": {
-            "clock": {
-              "op": "path",
-              "from": "state",
-              "path": "clock"
-            },
-            "timeline": {
-              "op": "path",
-              "from": "state",
-              "path": "timeline"
-            }
-          }
-        },
-        "commit": "clock",
-        "answer": "clock",
-        "raises": "raises"
-      },
-      "speed": {
-        "says": "speed(rate)",
-        "source": "playback-clock-speed",
-        "given": {
-          "op": "object",
-          "fields": {
-            "clock": {
-              "op": "path",
-              "from": "state",
-              "path": "clock"
-            },
-            "rate": {
-              "op": "path",
-              "from": "event",
-              "path": "rate"
-            }
-          }
-        },
-        "commit": "clock",
-        "answer": "clock",
-        "raises": "raises"
-      },
-      "set-rate": {
-        "says": "the rest of speed(rate), after pause()",
-        "source": "playback-clock-rate",
-        "given": {
-          "op": "object",
-          "fields": {
-            "clock": {
-              "op": "path",
-              "from": "state",
-              "path": "clock"
-            },
-            "rate": {
-              "op": "path",
-              "from": "event",
-              "path": "rate"
-            },
-            "playing": {
-              "op": "path",
-              "from": "event",
-              "path": "playing"
-            }
-          }
-        },
-        "commit": "clock",
-        "answer": "clock",
-        "raises": "raises"
-      },
-      "next": {
-        "says": "next()",
-        "source": "playback-clock-next",
-        "given": {
-          "op": "object",
-          "fields": {
-            "clock": {
-              "op": "path",
-              "from": "state",
-              "path": "clock"
-            },
-            "timeline": {
-              "op": "path",
-              "from": "state",
-              "path": "timeline"
-            }
-          }
-        },
-        "commit": "clock",
-        "answer": "clock",
-        "raises": "raises"
-      },
-      "seek": {
-        "says": "seek(position, reset)",
-        "source": "playback-clock-seek",
-        "given": {
-          "op": "object",
-          "fields": {
-            "clock": {
-              "op": "path",
-              "from": "state",
-              "path": "clock"
-            },
-            "timeline": {
-              "op": "path",
-              "from": "state",
-              "path": "timeline"
-            },
-            "position": {
-              "op": "path",
-              "from": "event",
-              "path": "position"
-            }
-          }
-        },
-        "commit": "clock",
-        "answer": "clock",
-        "raises": "raises"
-      },
-      "gap": {
-        "says": "the gap getter",
-        "source": "playback-clock-gap",
-        "given": {
-          "op": "object",
-          "fields": {
-            "clock": {
-              "op": "path",
-              "from": "state",
-              "path": "clock"
-            },
-            "timeline": {
-              "op": "path",
-              "from": "state",
-              "path": "timeline"
-            }
-          }
-        },
-        "commit": "clock",
-        "answer": "clock",
-        "raises": "raises"
-      },
-      "frame": {
-        "says": "the apply callback, once for each frame",
-        "out": true
-      },
-      "changed": {
-        "says": "the changed callback",
-        "out": true
-      },
-      "reset": {
-        "says": "seek's reset callback",
-        "out": true
-      },
-      "measured": {
-        "says": "what the gap getter answered",
-        "out": true
+        "why": "The constructor keeps whatever it is handed, and the first tick reads timeline.frames, so with no timeline the code throws a TypeError later."
       }
-    }
-  },
-  "original": {
-    "kind": "machine",
-    "call": "PlaybackClock",
-    "state": "clock",
-    "throws": {
-      "Invalid replay rate": "INVALID_RATE",
-      "Invalid replay position": "INVALID_POSITION"
+    ],
+    "providers": {
+      "clock": {
+        "kind": "platform",
+        "says": "The page's time now."
+      },
+      "timer.set": {
+        "kind": "platform",
+        "says": "Arm the next tick."
+      },
+      "timer.clear": {
+        "kind": "platform",
+        "says": "Clear the tick armed before."
+      }
+    },
+    "specs": {
+      "playback-clock-load": {
+        "title": "Load a run's timeline into the playback clock",
+        "purpose": "A clock loaded with a run's timeline: paused at its start, at the normal rate.",
+        "story": {
+          "as": "a person replaying a run",
+          "want": "the run's timeline loaded, paused at its start",
+          "soThat": "I can play it, step it or jump in it"
+        },
+        "input": {
+          "timeline": {
+            "type": "object",
+            "says": "The run's frames, each with its moment, and its duration."
+          },
+          "frameMilliseconds": {
+            "type": "number",
+            "says": "The longest wait between ticks."
+          }
+        },
+        "responsibility": "The clock is set at the start of the timeline, paused, at the normal rate.",
+        "outcomes": {
+          "LOADED": "The clock stands at the start.",
+          "NO_TIMELINE": "There was no timeline; nothing is committed."
+        },
+        "scenarios": [
+          {
+            "id": "loaded",
+            "title": "A run is loaded",
+            "given": [
+              "a run with nineteen frames"
+            ],
+            "when": [
+              "it is loaded"
+            ],
+            "ends": "LOADED"
+          },
+          {
+            "id": "no-timeline",
+            "title": "Nothing to load",
+            "given": [
+              "no timeline"
+            ],
+            "when": [
+              "it is loaded"
+            ],
+            "ends": "NO_TIMELINE"
+          }
+        ],
+        "levels": [
+          {
+            "id": "load-ok",
+            "sli": "The share of loads that end LOADED",
+            "slo": "99.9% over a day",
+            "measures": "outcome:LOADED"
+          }
+        ]
+      },
+      "playback-clock-cancel": {
+        "title": "Clear the armed tick",
+        "purpose": "The tick armed before is cleared, and the clock holds no timer.",
+        "story": {
+          "as": "the console",
+          "want": "to stop the replay's timer when the replay closes",
+          "soThat": "nothing ticks after it's gone"
+        },
+        "input": {
+          "playbackClock": {
+            "type": "object",
+            "says": "The clock the kernel keeps."
+          }
+        },
+        "responsibility": "The armed tick is cleared.",
+        "outcomes": {
+          "CANCELLED": "The clock holds no timer."
+        },
+        "scenarios": [
+          {
+            "id": "cancelled",
+            "title": "The replay closes while playing",
+            "given": [
+              "a playing clock"
+            ],
+            "when": [
+              "the replay closes"
+            ],
+            "ends": "CANCELLED"
+          }
+        ],
+        "levels": [
+          {
+            "id": "cancel-latency",
+            "sli": "The time from the call to the timer cleared",
+            "slo": "95% under 16 ms",
+            "measures": "run"
+          }
+        ]
+      },
+      "playback-clock-arm": {
+        "title": "Arm the next tick",
+        "purpose": "The next tick armed: the tick before cleared, then, unless the clock is paused or finished, a timer set for the next frame's moment at the rate, never longer than a frame.",
+        "story": {
+          "as": "the playback clock",
+          "want": "a tick when the next frame is due",
+          "soThat": "frames are handed out on time"
+        },
+        "input": {
+          "playbackClock": {
+            "type": "object",
+            "says": "The clock the kernel keeps."
+          }
+        },
+        "responsibility": "The tick before is cleared, and the next is set for the next frame at the rate.",
+        "outcomes": {
+          "ARMED": "The next tick is set, or none while the clock is paused."
+        },
+        "scenarios": [
+          {
+            "id": "armed",
+            "title": "A playing clock arms its tick",
+            "given": [
+              "a playing clock"
+            ],
+            "when": [
+              "it arms its next tick"
+            ],
+            "ends": "ARMED"
+          }
+        ],
+        "levels": [
+          {
+            "id": "tick-drift",
+            "sli": "How late a tick comes against its moment at the rate",
+            "slo": "95% within one frame period",
+            "measures": "step:wait-1"
+          }
+        ]
+      },
+      "playback-clock-tick": {
+        "title": "Advance a playing clock",
+        "purpose": "A tick of a playing clock: the time read, the frames it has reached applied in order, the next tick armed, and a change raised. A paused or finished clock ticks idle.",
+        "story": {
+          "as": "a person watching a replay",
+          "want": "each frame applied when its moment comes, at the rate I chose",
+          "soThat": "the replay keeps the run's own timing"
+        },
+        "input": {
+          "playbackClock": {
+            "type": "object",
+            "says": "The clock the kernel keeps."
+          }
+        },
+        "responsibility": "The time is read, the frames reached are applied in order, and the next tick is armed.",
+        "outcomes": {
+          "TICKED": "The clock moved and handed out the frames it reached, or stayed still while paused."
+        },
+        "scenarios": [
+          {
+            "id": "ticked",
+            "title": "A playing clock ticks",
+            "given": [
+              "a playing clock"
+            ],
+            "when": [
+              "its tick comes"
+            ],
+            "ends": "TICKED",
+            "then": [
+              "the frames it reached are handed out in order"
+            ]
+          }
+        ],
+        "levels": [
+          {
+            "id": "tick-latency",
+            "sli": "The time from the tick to the frames handed out",
+            "slo": "95% under 16 ms",
+            "measures": "run"
+          }
+        ]
+      },
+      "playback-clock-resume": {
+        "title": "Play the replay",
+        "purpose": "Play from where the clock stands: the time it starts at read, then a tick. A finished clock stays as it is.",
+        "story": {
+          "as": "a person replaying a run",
+          "want": "to play from where the clock stands",
+          "soThat": "the replay continues"
+        },
+        "input": {
+          "playbackClock": {
+            "type": "object",
+            "says": "The clock the kernel keeps."
+          }
+        },
+        "responsibility": "The start time is read, the clock plays, and it ticks.",
+        "outcomes": {
+          "RESUMED": "The clock is playing, or stays at its end."
+        },
+        "scenarios": [
+          {
+            "id": "resumed",
+            "title": "Play from the start",
+            "given": [
+              "a loaded clock"
+            ],
+            "when": [
+              "play is pressed"
+            ],
+            "ends": "RESUMED"
+          }
+        ],
+        "levels": [
+          {
+            "id": "resume-ok",
+            "sli": "The share of plays that end RESUMED",
+            "slo": "100%",
+            "measures": "outcome:RESUMED"
+          }
+        ]
+      },
+      "playback-clock-pause": {
+        "title": "Pause the replay",
+        "purpose": "Stop where the clock stands: a last tick, the timer cleared, and a change raised.",
+        "story": {
+          "as": "a person replaying a run",
+          "want": "to stop where the clock stands",
+          "soThat": "I can read the frame I am on"
+        },
+        "input": {
+          "playbackClock": {
+            "type": "object",
+            "says": "The clock the kernel keeps."
+          }
+        },
+        "responsibility": "A last tick, the timer cleared, and a change raised.",
+        "outcomes": {
+          "PAUSED": "The clock is paused."
+        },
+        "scenarios": [
+          {
+            "id": "paused",
+            "title": "Pause while playing",
+            "given": [
+              "a playing clock"
+            ],
+            "when": [
+              "pause is pressed"
+            ],
+            "ends": "PAUSED"
+          }
+        ],
+        "levels": [
+          {
+            "id": "pause-latency",
+            "sli": "The time from the press to the clock paused",
+            "slo": "95% under 16 ms",
+            "measures": "run"
+          }
+        ]
+      },
+      "playback-clock-speed": {
+        "title": "Change the replay's rate",
+        "purpose": "A new rate: paused first, the rate set, then playing again if it was playing. A rate that isn't a positive number changes nothing.",
+        "story": {
+          "as": "a person replaying a run",
+          "want": "to play faster or slower",
+          "soThat": "a long run takes the time I have"
+        },
+        "input": {
+          "playbackClock": {
+            "type": "object",
+            "says": "The clock the kernel keeps."
+          },
+          "rate": {
+            "type": "number",
+            "says": "The new rate: two is twice as fast."
+          }
+        },
+        "responsibility": "The clock is paused, the rate set, and play resumed if it was playing.",
+        "outcomes": {
+          "RATE_SET": "The clock plays, or stands, at the new rate.",
+          "INVALID_REPLAY_RATE": "The rate wasn't a positive number; nothing is committed."
+        },
+        "scenarios": [
+          {
+            "id": "rate-set",
+            "title": "Four times faster",
+            "given": [
+              "a playing clock"
+            ],
+            "when": [
+              "the rate is set to four"
+            ],
+            "ends": "RATE_SET"
+          },
+          {
+            "id": "invalid-rate",
+            "title": "A rate of zero",
+            "given": [
+              "a playing clock"
+            ],
+            "when": [
+              "the rate is set to zero"
+            ],
+            "ends": "INVALID_REPLAY_RATE"
+          }
+        ],
+        "levels": [
+          {
+            "id": "rate-ok",
+            "sli": "The share of rate changes that end RATE_SET",
+            "slo": "100%",
+            "measures": "outcome:RATE_SET"
+          }
+        ]
+      },
+      "playback-clock-next": {
+        "title": "Step one frame",
+        "purpose": "One frame on: paused first, then the next frame applied, unless the clock is at its end.",
+        "story": {
+          "as": "a person replaying a run",
+          "want": "one frame at a time",
+          "soThat": "I can read each step as it happens"
+        },
+        "input": {
+          "playbackClock": {
+            "type": "object",
+            "says": "The clock the kernel keeps."
+          }
+        },
+        "responsibility": "The clock is paused and the next frame applied.",
+        "outcomes": {
+          "STEPPED": "One frame on, or still at the end."
+        },
+        "scenarios": [
+          {
+            "id": "stepped",
+            "title": "A frame on",
+            "given": [
+              "a clock between frames"
+            ],
+            "when": [
+              "step is pressed"
+            ],
+            "ends": "STEPPED"
+          }
+        ],
+        "levels": [
+          {
+            "id": "next-latency",
+            "sli": "The time from the press to the frame handed out",
+            "slo": "95% under 16 ms",
+            "measures": "run"
+          }
+        ]
+      },
+      "playback-clock-seek": {
+        "title": "Jump to a moment",
+        "purpose": "Jump to a position: the timer cleared, the run reset, and every frame up to the position applied again, paused there.",
+        "story": {
+          "as": "a person replaying a run",
+          "want": "to jump to any moment",
+          "soThat": "I can go straight to the step I care about"
+        },
+        "input": {
+          "playbackClock": {
+            "type": "object",
+            "says": "The clock the kernel keeps."
+          },
+          "position": {
+            "type": "number",
+            "says": "The moment, in milliseconds."
+          }
+        },
+        "responsibility": "The timer is cleared, the run reset, and every frame up to the moment applied again.",
+        "outcomes": {
+          "SOUGHT": "The clock stands at the moment.",
+          "INVALID_REPLAY_POSITION": "The moment was not a number; nothing is committed."
+        },
+        "scenarios": [
+          {
+            "id": "sought",
+            "title": "Jump into analysis",
+            "given": [
+              "a loaded clock"
+            ],
+            "when": [
+              "it jumps to 21300.5 ms"
+            ],
+            "ends": "SOUGHT"
+          },
+          {
+            "id": "invalid-position",
+            "title": "Jump to nowhere",
+            "given": [
+              "a loaded clock"
+            ],
+            "when": [
+              "it jumps to a word that isn't a moment"
+            ],
+            "ends": "INVALID_REPLAY_POSITION"
+          }
+        ],
+        "levels": [
+          {
+            "id": "seek-latency",
+            "sli": "The time from the jump to the frames applied",
+            "slo": "95% under 50 ms",
+            "measures": "run"
+          }
+        ]
+      },
+      "playback-clock-gap": {
+        "title": "Measure the wait to the next frame",
+        "purpose": "How long until the next frame, at the clock's rate.",
+        "story": {
+          "as": "the replay's timeline",
+          "want": "how long until the next frame at the clock's rate",
+          "soThat": "it can show the gap"
+        },
+        "input": {
+          "playbackClock": {
+            "type": "object",
+            "says": "The clock the kernel keeps."
+          }
+        },
+        "responsibility": "The gap to the next frame is measured at the rate.",
+        "outcomes": {
+          "MEASURED": "The gap is handed out."
+        },
+        "scenarios": [
+          {
+            "id": "measured",
+            "title": "The gap is measured",
+            "given": [
+              "a clock between two frames"
+            ],
+            "when": [
+              "the gap is asked for"
+            ],
+            "ends": "MEASURED"
+          }
+        ],
+        "levels": [
+          {
+            "id": "gap-ok",
+            "sli": "The share of gaps measured",
+            "slo": "100%",
+            "measures": "outcome:MEASURED"
+          }
+        ]
+      }
     }
   },
   "examples": [
@@ -335,7 +589,7 @@
         },
         {
           "get": "gap",
-          "out": "measured",
+          "out": "gap-value",
           "port": "gap"
         },
         {
@@ -391,13 +645,13 @@
         },
         {
           "get": "gap",
-          "out": "measured",
+          "out": "gap-value",
           "port": "gap"
         }
       ]
     },
     {
-      "label": "Stepping through frames, seeking back and changing the rate while paused",
+      "label": "Stepping through frames, arming and cancelling the tick while playing, seeking back and changing the rate while paused",
       "actions": [
         {
           "method": "new",
@@ -427,7 +681,7 @@
         },
         {
           "get": "gap",
-          "out": "measured",
+          "out": "gap-value",
           "port": "gap"
         },
         {
@@ -448,6 +702,16 @@
             500.25,
             500.5
           ]
+        },
+        {
+          "method": "arm",
+          "port": "arm",
+          "now": []
+        },
+        {
+          "method": "cancel",
+          "port": "cancel",
+          "now": []
         },
         {
           "method": "pause",
@@ -494,7 +758,7 @@
         },
         {
           "get": "gap",
-          "out": "measured",
+          "out": "gap-value",
           "port": "gap"
         }
       ]

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/kernel/module.json",
   "title": "A file moved onto the frontend kernel",
-  "description": "modules/<id>.json: the file (as the inventory names it) and sfx-platform's own file (copy, under live-circuit/circuit), the sources its scene writes, the app the kernel runs them as (its first state, the views it draws into regions and its ports: each a source started with what an SEJ expression composes from the state and the event, the answer committed at a path, what it raises delivered in order; an out port is handed to the page), how the original is called on the parity bench, and the examples parity runs, driven as a person drives them.",
+  "description": "modules/<id>.json: the file (as the inventory names it) and sfx-platform's own file (copy, under live-circuit/circuit), the model's share of its conversion, and the examples parity runs, driven as a person drives them. Everything else is written by rule (js/writer.js): the sources, the app the kernel runs them as (its first state, the views it draws into regions and its ports: each a source started with what an SEJ expression composes from the state and the event, the answer committed at a path, what it raises delivered in order; an out port is handed to the page) and how the original is called on the parity bench (its shape). tools/frontend-kernel/sources.mjs writes them from the kept writing into written/<module>.json (contracts/written.schema.json, which holds the app to $defs/app and the shape to $defs/shape), and every reader puts the two together. The model's share is only what no rule can know: the names it gives the outcomes, each failure the code met only by crashing (with why), and the spec's sentences; a spec's structure is projected from the source.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,9 +13,7 @@
     "imports",
     "importedBy",
     "scene",
-    "sources",
-    "app",
-    "original",
+    "model",
     "examples",
     "live"
   ],
@@ -51,153 +49,275 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$"
     },
-    "sources": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "string",
-        "pattern": "^[a-z][a-z0-9.-]*$"
-      }
-    },
-    "app": {
+    "model": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "state",
-        "views",
-        "ports"
+        "status",
+        "baseline",
+        "names",
+        "failures",
+        "providers",
+        "specs"
       ],
       "properties": {
-        "state": {
-          "type": "object"
+        "status": {
+          "type": "string",
+          "minLength": 1
         },
-        "views": {
+        "baseline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "names": {
+          "type": "object",
+          "description": "Each outcome's name, by <source>#done (the success) or <source>#<thrown message>.",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9.-]*#.+$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          }
+        },
+        "failures": {
           "type": "array",
+          "description": "Each failure the code met only by crashing, declared as an outcome: the condition it meets, and why the code crashed there.",
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "region",
               "source",
-              "given"
+              "id",
+              "when",
+              "why"
             ],
             "properties": {
-              "region": {
-                "type": "string"
-              },
               "source": {
                 "type": "string"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]*$"
               },
               "when": {
                 "$ref": "#/$defs/sej"
               },
-              "given": {
-                "$ref": "#/$defs/sej"
+              "why": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
               }
             }
           }
         },
-        "ports": {
+        "providers": {
           "type": "object",
-          "propertyNames": {
-            "pattern": "^[a-z][a-z0-9-]*$"
-          },
+          "description": "What each host provider is asked for, by provider or by provider.request.",
           "additionalProperties": {
-            "oneOf": [
-              {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "says"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "spec": {
+                "type": "string"
+              },
+              "says": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              }
+            }
+          }
+        },
+        "specs": {
+          "type": "object",
+          "description": "Each source's spec sentences, by source id.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "purpose",
+              "story",
+              "input",
+              "responsibility",
+              "outcomes",
+              "scenarios",
+              "levels"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "story": {
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "says",
-                  "out"
+                  "as",
+                  "want",
+                  "soThat"
                 ],
                 "properties": {
-                  "says": {
-                    "type": "string"
+                  "as": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
                   },
-                  "out": {
-                    "const": true
+                  "want": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  },
+                  "soThat": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
                   }
                 }
               },
-              {
+              "input": {
                 "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "says",
-                  "source",
-                  "given",
-                  "commit",
-                  "answer"
-                ],
-                "properties": {
-                  "says": {
-                    "type": "string"
-                  },
-                  "source": {
-                    "type": "string"
-                  },
-                  "given": {
-                    "$ref": "#/$defs/sej"
-                  },
-                  "commit": {
-                    "type": "string"
-                  },
-                  "answer": {
-                    "type": "string"
-                  },
-                  "raises": {
-                    "type": "string"
-                  },
-                  "draws": {
-                    "type": "boolean"
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "says"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "string",
+                        "number",
+                        "integer",
+                        "boolean",
+                        "array",
+                        "object"
+                      ]
+                    },
+                    "says": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 400
+                    }
+                  }
+                }
+              },
+              "responsibility": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "outcomes": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                }
+              },
+              "scenarios": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "title",
+                    "given",
+                    "when",
+                    "ends"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$"
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "given": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 400
+                      }
+                    },
+                    "when": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 400
+                      }
+                    },
+                    "ends": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_]*$"
+                    },
+                    "then": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 400
+                      }
+                    }
+                  }
+                }
+              },
+              "levels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "sli",
+                    "slo",
+                    "measures"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$"
+                    },
+                    "sli": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 400
+                    },
+                    "slo": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "measures": {
+                      "type": "string",
+                      "pattern": "^(run|outcome:[A-Z][A-Z0-9_]*|step:[a-z$][a-zA-Z0-9$-]*)$"
+                    }
                   }
                 }
               }
-            ]
-          }
-        }
-      }
-    },
-    "original": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "call"
-      ],
-      "properties": {
-        "kind": {
-          "enum": [
-            "view",
-            "machine"
-          ]
-        },
-        "call": {
-          "type": "string"
-        },
-        "region": {
-          "type": "string"
-        },
-        "open": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "out": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "state": {
-          "type": "string"
-        },
-        "throws": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string",
-            "pattern": "^[A-Z][A-Z0-9_]*$"
+            }
           }
         }
       }
@@ -336,6 +456,163 @@
       "required": [
         "op"
       ]
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "views",
+        "ports"
+      ],
+      "properties": {
+        "state": {
+          "type": "object"
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "region",
+              "source",
+              "given"
+            ],
+            "properties": {
+              "region": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "when": {
+                "$ref": "#/$defs/sej"
+              },
+              "given": {
+                "$ref": "#/$defs/sej"
+              }
+            }
+          }
+        },
+        "ports": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "says",
+                  "out"
+                ],
+                "properties": {
+                  "says": {
+                    "type": "string"
+                  },
+                  "out": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "says",
+                  "source",
+                  "given",
+                  "commit",
+                  "answer"
+                ],
+                "properties": {
+                  "says": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "given": {
+                    "$ref": "#/$defs/sej"
+                  },
+                  "commit": {
+                    "type": "string"
+                  },
+                  "answer": {
+                    "type": "string"
+                  },
+                  "raises": {
+                    "type": "string"
+                  },
+                  "draws": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "call"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "view",
+            "machine"
+          ]
+        },
+        "call": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "open": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "out": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "state": {
+          "type": "string"
+        },
+        "throws": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          }
+        },
+        "construct": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9.-]*$"
+      }
     }
   }
 }

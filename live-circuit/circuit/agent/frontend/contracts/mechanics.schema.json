@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/mechanics.json",
   "title": "How a file's mechanics are detected, by rule",
-  "description": "The mapping authority's rules (the estate's node-syntax-mappings, read by read-declaration): the parser every file is read with, the mechanics (branch, iteration, exception-handling, throw, object-construction, serialization, normalization, validation, fallback, retry, state-mutation) and the effects only a host provider may have, each with the rules that detect it in a file's syntax tree and the SEJ form each rule's match becomes, and the plain node kinds read as SEJ directly. read-code-into-circuit applies them and knows no construct of its own: the same file and the same rules give the same detections every time. A node no rule and no plain kind reads is left to the model, and the reading says so.",
+  "description": "The mapping authority's rules (the estate's node-syntax-mappings, read by read-declaration): the parser every file is read with, the mechanics (branch, iteration, exception-handling, throw, object-construction, serialization, normalization, validation, fallback, retry, state-mutation) and the effects only a host provider may have, each with the rules that detect it in a file's syntax tree and the SEJ form each rule's match becomes, and the plain node kinds read as SEJ directly. read-code-into-circuit applies them and knows no construct of its own: the same file and the same rules give the same detections every time. A node no rule and no plain kind reads is left to the model, and the reading says so. Then writes: the rules that write each node as SEJ and the boundary that makes a module's state and ports, which read-code-into-circuit's writing applies (it knows no construct of its own either), each rule kept with its revisions so a file can be written at any revision of the rules.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,7 +12,8 @@
     "mechanics",
     "effects",
     "reads",
-    "model"
+    "model",
+    "writes"
   ],
   "properties": {
     "$schema": {
@@ -211,6 +212,239 @@
         "maxLength": 200
       },
       "description": "What the model does in a conversion, and nothing more."
+    },
+    "writes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "about",
+        "revisions",
+        "rules",
+        "boundary"
+      ],
+      "properties": {
+        "about": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1600
+        },
+        "revisions": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Each revision of the rules, in order: what it changed and the parity that asked for it.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "n",
+              "says"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "says": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/write"
+          }
+        },
+        "boundary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "about",
+            "machine",
+            "success",
+            "view"
+          ],
+          "properties": {
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 900
+            },
+            "success": {
+              "type": "string",
+              "pattern": "\\{PORT\\}",
+              "description": "A source's success outcome, by its port."
+            },
+            "machine": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "node",
+                "state",
+                "load",
+                "loadSays",
+                "methodSays",
+                "getterSays",
+                "handed",
+                "answers",
+                "answersSays"
+              ],
+              "properties": {
+                "node": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "state": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "load": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "loadSays": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "methodSays": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "getterSays": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "handed": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "answers": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "answersSays": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            },
+            "view": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "says",
+                "state",
+                "region",
+                "root",
+                "open",
+                "openSays",
+                "drawSays",
+                "heardSays",
+                "handed",
+                "draw",
+                "reflects"
+              ],
+              "properties": {
+                "says": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1600
+                },
+                "state": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "region": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "root": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "open": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "openSays": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "drawSays": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "heardSays": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "handed": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "draw": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "provider"
+                  ],
+                  "properties": {
+                    "provider": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "reflects": {
+                  "type": "object",
+                  "description": "Each element property the code may set, and how the view node shows it.",
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind"
+                    ],
+                    "properties": {
+                      "attr": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "enum": [
+                          "boolean",
+                          "text",
+                          "children"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -421,6 +655,151 @@
             }
           },
           "description": "The SEJ form its match becomes: the source it became holds at least one of these."
+        }
+      }
+    },
+    "write": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "of",
+        "node",
+        "says",
+        "sej"
+      ],
+      "description": "One rule that writes a node: the node kinds it matches and what else the node must hold, and the SEJ it writes, a template over the node's parts ($ a part written as it stands, $value, $fresh, $fields, $items, $quasis, $values, $as/$body, $port) or a directive the writer carries out ($assign, $element, $list, $append, $replace, $push, $listen, $prevent, $member). of is the mechanic or effect it writes (read: a plain kind). A rule's revisions replace its SEJ from the revision named on.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "of": {
+          "type": "string",
+          "minLength": 1
+        },
+        "node": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The node kinds it matches; none for a rule the boundary applies (a handed function called)."
+        },
+        "says": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "sej": {
+          "type": "object"
+        },
+        "operator": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "computed": {
+          "type": "boolean"
+        },
+        "property": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "callee": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "new": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "first": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "index": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "number",
+              "string"
+            ]
+          }
+        },
+        "nothing": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "args": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "on": {
+          "enum": [
+            "el",
+            "event",
+            "list",
+            "keyed"
+          ],
+          "description": "The kind of receiver the method needs."
+        },
+        "gives": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The kind of value the rule makes."
+        },
+        "raise": {
+          "type": "boolean"
+        },
+        "revisions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "n",
+              "sej",
+              "says"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "sej": {
+                "type": "object"
+              },
+              "says": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              }
+            }
+          }
         }
       }
     }

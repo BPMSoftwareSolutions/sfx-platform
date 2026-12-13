@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/scene.json",
   "title": "A frontend kernel scene",
-  "description": "data/scenes/<id>.json: one file moved onto the frontend kernel, played on the shell in circuit maintenance's scene grammar (its action, carried here): chapters of beats, each what is said and what is done, by the person or by the agent with a cursor of its own (by: agent). A beat that writes SEJ carries its edits (the engine's SEJ edit contract, sej/contracts/sej-edit.schema.json, carried here): the scene is the one home of the file's SEJ, and every source, circuit, strip and parity revision is computed from it. agent/frontend/scenes.test.mjs replays every beat against the state before it. Every say is written to be heard. A scene ends complete: parity held and the file replaced.",
+  "description": "data/scenes/<id>.json: one file moved onto the frontend kernel, played on the shell in circuit maintenance's scene grammar (its action, carried here): chapters of beats, each what is said and what is done, by the person or by the agent with a cursor of its own (by: agent). The scene holds no SEJ of its own: the file's SEJ is written by rule (read-code-into-circuit's writing, by the mapping authority's rules), and a beat that lands some of it names what (write), at the revision of the rules the scene writes at (rules); a mend lands what the next revision writes otherwise. The kept evidence carries each beat's SEJ edits as the design computed them from its writer (sej, the engine's SEJ edit contract, sej/contracts/sej-edit.schema.json, carried here), and every source, circuit, strip and parity revision comes from them. agent/frontend/scenes.test.mjs replays every beat against the state before it. Every say is written to be heard. A scene ends complete: parity held and the file replaced.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,6 +12,7 @@
     "title",
     "about",
     "file",
+    "rules",
     "start",
     "chapters"
   ],
@@ -39,6 +40,11 @@
       "type": "string",
       "pattern": "^[a-z-]+/[a-z0-9.-]+\\.js$",
       "description": "The file the scene moves, as the inventory names it (folder/name)."
+    },
+    "rules": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The revision of the rules (data/mechanics.json writes.revisions) the scene's writing starts at."
     },
     "start": {
       "type": "object",
@@ -106,8 +112,73 @@
                     "$ref": "#/$defs/action"
                   }
                 },
+                "write": {
+                  "type": "array",
+                  "minItems": 1,
+                  "description": "What of the writer's output the beat lands, each pick of one source: the whole source (source alone), or its steps by name (rest: every step not yet landed), its named transformations by id (all: every one) and its outcomes. A source's first pick creates it, and a source whose outcomes land carries its spec. Parts land in the writer's order.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "source"
+                    ],
+                    "properties": {
+                      "source": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9.-]*$"
+                      },
+                      "steps": {
+                        "oneOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          {
+                            "const": "rest"
+                          }
+                        ]
+                      },
+                      "named": {
+                        "oneOf": [
+                          {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          {
+                            "const": "all"
+                          }
+                        ]
+                      },
+                      "outcomes": {
+                        "const": true
+                      }
+                    }
+                  }
+                },
+                "mend": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "n"
+                  ],
+                  "description": "A revision of the rules: the beat lands what that revision writes otherwise, each change at the deepest place it differs, and the scene writes at it from then on.",
+                  "properties": {
+                    "n": {
+                      "type": "integer",
+                      "minimum": 2
+                    }
+                  }
+                },
                 "sej": {
-                  "$ref": "#/$defs/sej-edit"
+                  "$ref": "#/$defs/sej-edit",
+                  "description": "The SEJ edits the design computed from its writer for what the beat lands (write) or mends (mend), carried in the kept evidence; a scene's own data holds none."
                 }
               }
             }

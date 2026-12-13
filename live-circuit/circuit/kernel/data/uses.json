@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/uses.schema.json",
-  "about": "The order the console's files move onto the frontend kernel: each use case teaches the kernel one thing every later file relies on, and takes the files that need it. The first two stand as scenes for the owner to try; the other eight follow once the owner has tried them (the rule for a heavy visual that repeats). Every file is in exactly one use case: the sweep takes whatever no earlier one names.",
+  "about": "The order the console's files move onto the frontend kernel: each use case teaches the kernel one thing every later file relies on, and takes the files that need it. The first two stand as scenes. The files of the other eight are converted by the same writer, in this order, without waiting for scenes of their own: approved by pattern, with only what no rule writes, a new boundary shape or a parity difference coming back. Every file is in exactly one use case: the sweep takes whatever no earlier one names.",
   "uses": [
     {
       "id": "navigation",
