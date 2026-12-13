@@ -28,7 +28,7 @@ const EVENTS = ['click', 'input', 'change', 'keydown', 'submit', 'pointerdown', 
 const CAPTURED = ['toggle', 'focus', 'blur'];
 
 /** @param {Document} doc @param {Record<string, Record<string, Function>>} [bindings]
- * @param {{ part?: boolean, signal?: AbortSignal }} [mount] */
+ * @param {{ part?: boolean, signal?: AbortSignal, hold?: (task: Promise<any>) => void }} [mount] */
 export function hostsOf(doc, bindings = {}, mount = {}) {
   /** @type {WeakMap<Element, any>} what each drawn element binds */
   const bound = new WeakMap();
@@ -90,6 +90,44 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
     for (const t of CAPTURED) root.addEventListener(t, on, { capture: true, signal: mount.signal });
   };
 
+  // Completion goes back through an event, so a later navigation can be
+  // handled before this read or render finishes. Only the scenario decides
+  // whether the answer still applies.
+  /** @param {any} q @param {any} ctx @param {Promise<any>} task */
+  function defer(q, ctx, task) {
+    const done = task.then(response => ctx.raise(q.reply, { local: q.local, response: response ?? null }));
+    mount.hold?.(done);
+  }
+
+  /** @param {HTMLElement} node @param {any} q @param {any} ctx */
+  async function present(node, q, ctx) {
+    const { createPageRuntime, safeUrl } = await import(new URL('../../page-runtime.js', import.meta.url).href);
+    if (q.action === 'render') {
+      defer(q, ctx, createPageRuntime({ root: node, document: q.value }).then((/** @type {any} */ view) => view.render()));
+    } else {
+      const children = [];
+      for (const item of q.value) {
+        if (!['p', 'a'].includes(item.tag) || typeof item.text !== 'string') throw Error('Unsupported content');
+        const child = doc.createElement(item.tag);
+        for (const [key, value] of Object.entries(item.attrs)) {
+          if (value == null) continue;
+          if (!['class', 'href', 'data-state', 'data-refusal'].includes(key)) throw Error('Unsupported attribute');
+          if (key !== 'href') child.setAttribute(key, String(value));
+        }
+        if (item.tag === 'a') {
+          const url = safeUrl(item.attrs.href);
+          if (!url) continue;
+          child.setAttribute('href', url);
+        }
+        child.textContent = item.text;
+        children.push(child);
+      }
+      if (q.action === 'prepend') node.prepend(...children);
+      else node.replaceChildren(...children);
+    }
+    return { value: true };
+  }
+
   // Existing markup is addressed by a serializable selector. Never return a
   // DOM node, an input value or the text of a keystroke to a scenario.
   /** @param {any} q @param {any} ctx */
@@ -101,6 +139,12 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
       (_, index) => ({ css: target.css, index })) };
     const node = target.window ? null : target.id !== undefined ? doc.getElementById(target.id)
       : doc.querySelectorAll(target.css)[target.index ?? 0];
+    if (action === 'exists') return { value: !!node };
+    if (action === 'mount' && name === 'mountFooter' && target.window)
+      return import(new URL('../../footer.js', import.meta.url).href).then(({ mountFooter }) => {
+        mountFooter();
+        return { value: true };
+      });
     if (action === 'listen') {
       const owner = target.window ? win : node;
       if (owner) owner.addEventListener(name, (/** @type {Event} */ ev) => {
@@ -111,6 +155,7 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
       return { value: !!owner };
     }
     if (!(node instanceof win.HTMLElement)) throw Error('Missing element');
+    if (['render', 'replaceChildren', 'prepend'].includes(action)) return present(node, q, ctx);
     if (action === 'read') {
       if (name === 'type' && node instanceof win.HTMLInputElement) return { value: node.type };
       if (name === 'id') return { value: node.id };
@@ -135,10 +180,19 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
       if (!win) throw Error('Missing window');
       if (q.reload) win.location.reload();
       else if (!q.read) throw Error('Unsupported address operation');
-      return { host: win.location.host };
+      return { host: win.location.host, pathname: win.location.pathname };
     },
-    /** @param {{ operation: string }} q */
-    async exchange(q) {
+    /** @param {{ operation: string, path?: any, reply?: string, local?: any }} q @param {any} ctx */
+    async exchange(q, ctx) {
+      if (q.operation === '/workspace/pages' && q.reply && typeof q.path?.path === 'string' && /^\/circuit\/[a-z][a-z0-9-]*$/.test(q.path.path) &&
+          Object.keys(q.path).every(key => ['path', 'expectedPageDigest'].includes(key))) {
+        const url = q.operation + '?' + new URLSearchParams(q.path);
+        const read = import(new URL('../../site.js', import.meta.url).href)
+          .then(({ json }) => json(url))
+          .catch(() => ({ ok: false, status: 0, body: null }));
+        defer(q, ctx, read);
+        return { pending: true };
+      }
       if (q.operation !== '/api/desktop/releases') throw Error('Unsupported public read');
       try {
         const response = await fetch(q.operation, { credentials: 'omit', redirect: 'error' });

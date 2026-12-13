@@ -80,7 +80,7 @@
       "bytes": 986
     },
     "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
-    "hosts": "sha256:f8b7986cae7629daff51a6a9117b04aeab8d7640a0a7665147b8fc28bb48e2c0",
+    "hosts": "sha256:9e9af63500bfdf0bf8796227301cffef144ff6b76ddd1bae569a173ea09f3255",
     "revisions": [
       {
         "n": 5,
@@ -2922,7 +2922,7 @@
   },
   "proof": {
     "file": "circuit/home.js",
-    "fingerprint": "sha256:c88510f17a4675402ceef205c42f1849cffd763205f6b3b223557b305e305369",
+    "fingerprint": "sha256:643450c00a0da81855eb975d05a418b4ed47825b2c6a64d52dcea5ea112e710e",
     "original": "sha256:8e6517255914193243d1d03a0e6a4a9ee07ab145951f26688278cbb4feaf580c",
     "writing": "sha256:9c975473701d441027dda505004231aa52a99bffedab3ff0d2985442f313b6f7",
     "revision": 5,

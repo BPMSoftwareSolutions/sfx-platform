@@ -140,10 +140,61 @@ async function observe(page, origin, scenario) {
         throw new Error(action + ': ' + error.message.replaceAll(base.host, '<workspace>'), { cause: error });
       }
     }
+    if (scenario.overlap) observations.overlap = await overlap(page, scenario);
+    assert.deepEqual(violations, []);
     return observations;
   } finally {
     await page.unroute('**/*', guard);
     page.off('pageerror', pageError);
+  }
+}
+
+// Deliberately finish an older read last. Check that the current declaration
+// survives, then fail a current request and verify an unbound recovery.
+async function overlap(page, scenario) {
+  const { read, completed, digest, content, failure } = scenario.overlap;
+  const requests = [], errors = [];
+  const is = path => item => new URL(item.url()).pathname === path;
+  const seen = () => page.waitForResponse(is(completed), { timeout });
+  const pop = () => page.evaluate(() => { window.dispatchEvent(new PopStateEvent('popstate')); });
+  const node = page.locator(content);
+  const before = await node.textContent();
+  let release;
+  const paused = new Promise(resolve => { release = resolve; });
+  const intercept = async route => {
+    const request = route.request();
+    if (!is(read)(request)) return route.fallback();
+    requests.push(new URL(request.url()).searchParams.get('expectedPageDigest'));
+    if (requests.length === 1) { await paused; return route.abort(); }
+    if (requests.length === 3) return route.abort();
+    return route.fallback();
+  };
+  const note = e => errors.push(e.message);
+  page.on('pageerror', note);
+  await page.route('**/*', intercept);
+  try {
+    await Promise.all([page.waitForRequest(is(read), { timeout }), pop()]);
+    await Promise.all([seen(), pop()]);
+    await node.waitFor({ timeout });
+    const failed = page.waitForEvent('requestfailed', { predicate: is(read), timeout });
+    release();
+    await failed;
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    assert.equal(await page.locator(failure).count(), 0);
+    assert.equal(await node.textContent({ timeout }), before);
+    await pop();
+    await page.locator(failure).waitFor({ timeout });
+    const notice = await page.locator(failure).textContent();
+    await Promise.all([seen(), pop()]);
+    await node.waitFor({ timeout });
+    assert.equal(await node.textContent({ timeout }), before);
+    assert.deepEqual(requests, [digest, digest, digest, null]);
+    assert.deepEqual(errors, []);
+    return { notice, requests };
+  } finally {
+    release();
+    await page.unroute('**/*', intercept);
+    page.off('pageerror', note);
   }
 }
 
@@ -156,6 +207,8 @@ const server = createServer(async (req, res) => {
   if (key === scenario.path)
     return send(fs.readFileSync(path.join(CIRCUIT, scenario.entry)), 'text/html; charset=utf-8');
   if (key === '/favicon.ico') return res.writeHead(204).end();
+  const retained = scenario.reads?.[key + address.search];
+  if (retained) return send(JSON.stringify(retained), 'application/json; charset=utf-8');
   if (await downloads(req, res, address)) return;
   const asset = routes.get(key);
   if (!asset) return res.writeHead(404).end();

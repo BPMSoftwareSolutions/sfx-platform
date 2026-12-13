@@ -108,7 +108,12 @@
                   "read",
                   "set",
                   "attribute",
-                  "toggle"
+                  "toggle",
+                  "exists",
+                  "mount",
+                  "render",
+                  "replaceChildren",
+                  "prepend"
                 ]
               },
               "target": {
@@ -155,6 +160,13 @@
               "port": {
                 "type": "string",
                 "minLength": 1
+              },
+              "reply": {
+                "type": "string",
+                "minLength": 1
+              },
+              "local": {
+                "type": "object"
               }
             }
           }
@@ -404,6 +416,9 @@
           },
           "host": {
             "type": "string"
+          },
+          "pathname": {
+            "type": "string"
           }
         }
       }
@@ -427,26 +442,49 @@
           "path": {
             "type": "object"
           },
-          "body": {}
+          "body": {},
+          "reply": {
+            "type": "string",
+            "minLength": 1
+          },
+          "local": {
+            "type": "object"
+          }
         }
       },
       "answer": {
-        "type": "object",
-        "required": [
-          "status"
-        ],
-        "properties": {
-          "status": {
-            "type": "integer"
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "type": "integer"
+              },
+              "body": {},
+              "ok": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
           },
-          "body": {},
-          "ok": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": "string"
+          {
+            "type": "object",
+            "required": [
+              "pending"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "pending": {
+                "const": true
+              }
+            }
           }
-        }
+        ]
       }
     },
     {

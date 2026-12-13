@@ -82,11 +82,20 @@ export async function bootModule(id, read = readText, bundle) {
   const [{ standIn }, { createKernel }, { hostsOf, regionOf, regionById }] = await Promise.all([
     import('./stand-in.js'), import('./kernel.js'), import('./hosts.js'),
   ]);
+  const asyncEntry = written.original.kind === 'script' && written.original.async;
+  /** @type {Promise<any>[] | null} */
+  let startup = asyncEntry ? [] : null;
   const main = standIn(written, (bindings, mount) => createKernel({
-    app: written.app, sources, profiles, contracts, synchronous: true, retainRuns: false,
-    hosts: hostsOf(globalThis.document, bindings, mount),
+    app: written.app, sources, profiles, contracts, synchronous: !asyncEntry, retainRuns: false,
+    hosts: hostsOf(globalThis.document, bindings, { ...mount, hold: task => startup?.push(task) }),
   }), bundle?.boundary.references);
-  if (written.original.kind === 'script') return main();
+  if (written.original.kind === 'script') {
+    const api = await main();
+    // Keep top-level await while letting separate browser events run.
+    if (startup) for (const task of startup) await task;
+    startup = null;
+    return api;
+  }
   if (!bundle) return main;
   const { call } = written.original;
   const result = Object.create(null);
