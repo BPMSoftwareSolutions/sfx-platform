@@ -20,6 +20,7 @@ const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const text = file => fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 const writing = path.join(ROOT, 'docs/frontend-kernel/writing');
 export const change = json(path.join(writing, 'tools.json'));
+const latest = change.revisions.at(-1);
 const schema = json(path.join(CIRCUIT, 'sej/contracts/sej-source.schema.json'));
 // The module writer's dispatch: the tools boundary is decided before it.
 const ANCHOR = 'const selected = ruleFor(syntax);';
@@ -28,8 +29,8 @@ export function toolProposal() {
   const candidate = moduleProposal(change.modules);
   const frontend = candidate.definition.semantics.frontend;
   assert.equal(frontend.writes.revisions.at(-1).n, change.modules);
-  assert.ok(change.revision.n > change.modules, 'A tools revision follows the module revision it builds on');
-  frontend.writes.revisions.push(change.revision);
+  assert.ok(change.revisions[0].n > change.modules, 'A tools revision follows the module revision it builds on');
+  frontend.writes.revisions.push(...change.revisions);
   frontend.writes.rules.push(...structuredClone(change.rules));
   const contract = json(path.join(CIRCUIT, 'agent/frontend/contracts/mechanics.schema.json'));
   const { authority: id, basis } = foundation.addition;
@@ -65,7 +66,7 @@ export async function qualifyTools() {
   const { authority: id, basis } = foundation.addition;
   const authority = { id, revision: basis.revision + 1, canonical: hash(definition) };
   function read(file, source, frontend = {
-    revision: change.revision.n, includeSource: false, model: { names: {}, failures: [], types: {} },
+    revision: latest.n, includeSource: false, model: { names: {}, failures: [], types: {} },
   }, links = {}) {
     const request = { file, source, digest: sha256(source), bytes: Buffer.byteLength(source), mapping, authority,
       frontend, links, status: 'READY', memberDigest: archive.member.digest, archiveDigest: archive.digest };
@@ -73,7 +74,7 @@ export async function qualifyTools() {
     for (const s of Object.values(result.written?.sources ?? {})) assert.deepEqual(problems(schema, s), [], s.id);
     return result;
   }
-  return { read, authority, bundleDigest, toolsDigest, revision: change.revision.n };
+  return { read, authority, bundleDigest, toolsDigest, revision: latest.n };
 }
 
 /** A tool file's text as the reader sees it. @param {string} file a repository-relative path */

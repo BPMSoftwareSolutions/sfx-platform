@@ -77,19 +77,23 @@ export async function fixturesOf(written, results) {
   const source = written.app.ports[written.original.call].source;
   /** @type {Map<string, any>} */
   const found = new Map();
+  /** @type {any[]} each example's run: a refusal is reached from any of them */
+  const bases = [];
   for (const result of results) {
     const places = [result.sandbox, pathToFileURL(result.sandbox).href];
     for (const r of result.runs) {
-      if (r.source !== source || r.caught || !r.outcome || found.has(r.outcome)) continue;
-      found.set(r.outcome, hide({ label: `${result.label}: it ends ${r.outcome}`, from: result.label, given: r.given,
-        answers: answersOf(r), expect: { outcome: r.outcome } }, places, SANDBOX));
+      if (r.source !== source || r.caught || !r.outcome) continue;
+      const fixture = hide({ label: `${result.label}: it ends ${r.outcome}`, from: result.label, given: r.given,
+        answers: answersOf(r), expect: { outcome: r.outcome } }, places, SANDBOX);
+      bases.push(fixture);
+      if (!found.has(r.outcome)) found.set(r.outcome, fixture);
     }
   }
   const outcomes = written.sources[source].outcomes.map((/** @type {any} */ o) => o.id);
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'node-tool-absent-'));
   try {
     const files = hostsOf().files;
-    for (const base of [...found.values()]) {
+    for (const base of bases) {
       if (outcomes.every((/** @type {string} */ o) => found.has(o))) break;
       const run = (await runBoth(written, base)).local;
       for (const step of run.steps.filter((/** @type {any} */ s) => s.kind === 'call' && s.provider === 'files' && !s.skipped)) {

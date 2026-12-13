@@ -6,8 +6,11 @@
 // is a plain computation.
 const toolRule = enabled.find(r => r.sej?.$tool);
 if (toolRule) {
-  const tool = toolRule.sej.$tool;
-  const toolRules = tool.rules.map(r => ({ ...r, n: toolRule.n }));
+  // Each revision adds rules to those before it; a rule of a later revision replaces one with its id.
+  const tool = toolRule.revisions.filter(v => v.n <= toolRule.n).reduce((all, v) => ({ ...all, ...v.sej.$tool,
+    rules: [...all.rules.filter(r => !v.sej.$tool.rules.some(x => x.id === r.id)),
+      ...v.sej.$tool.rules.map(r => ({ ...r, n: v.n }))] }), { rules: [] });
+  const toolRules = tool.rules;
   const ruleOf = id => toolRules.find(r => r.id === id);
   const classified = new RegExp(tool.classified, 'i');
   const asynchronous = ['exchange', 'timer'];
@@ -208,6 +211,8 @@ if (toolRule) {
   const baseExpand = expand;
   expand = function toolExpand(s, node, r, receiver, base) {
     if (!toolRules.includes(r)) return baseExpand(s, node, r, receiver, base);
+    // A rule that does not hold for a value of a kind (a Buffer's bytes are not a text's characters).
+    for (const [key, kinds] of Object.entries(r.kinds ?? {})) if (kinds.includes(read(s, at(node, key)).kind)) return scalar(hole(s, node));
     if (r.sej.provider) return provide(s, node, r);
     const value = fillTool(s, node, r.sej);
     credit(s, node, r);
@@ -277,11 +282,16 @@ if (toolRule) {
     visit(body, x => { if (x.type === 'CallExpression' && toolRules.some(r => r.each && r.sej.provider && matches(r, x))) found = true; });
     return found;
   };
+  // A helper named in its place is called with the item and its index, as .map calls it.
+  const helper = (s, f) => {
+    const v = f?.type === 'Identifier' ? lookup(s.env, f.name)?.get(f.name) : null;
+    return v?.kind === 'fn' ? { f: v.node, env: v.env } : fn(f) ? { f, env: s.env } : null;
+  };
   const eachMap = (s, node) => {
-    const f = node.arguments[0];
+    const { f, env: outer } = helper(s, node.arguments[0]);
     if (s.c.inline || f.async || f.params.length > 2 || f.params.some(p => p.type !== 'Identifier')) return scalar(hole(s, node));
     const list = expression(s, node.callee.object);
-    const item = fresh('item').slice(1), env = scope(s.env), ctx = { list, item, name: null };
+    const item = fresh('item').slice(1), env = scope(outer), ctx = { list, item, name: null };
     f.params.forEach((p, i) => env.vars.set(p.name, scalar(path('', i ? item + 'Index' : item))));
     const value = expression({ ...s, env, each: ctx }, f.body);
     mark(s, node, ruleOf('each'), 'op:map');
@@ -401,8 +411,8 @@ if (toolRule) {
         break;
       }
       case 'CallExpression': {
-        const f = node.arguments[0];
-        if (matches(ruleOf('each'), node) && fn(f) && f.body.type !== 'BlockStatement' && usesEach(f.body)) return eachMap(s, node);
+        const f = matches(ruleOf('each'), node) && helper(s, node.arguments[0])?.f;
+        if (f && f.body.type !== 'BlockStatement' && usesEach(f.body)) return eachMap(s, node);
         break;
       }
     }
