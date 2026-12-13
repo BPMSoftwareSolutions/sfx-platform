@@ -6,6 +6,33 @@ import {inspectButton,inspectSvg} from './sej/js/inspect.js';
 const inspection=(cap,id=cap.scenario.id,resolve,board)=>({id:`console:${cap.id}:${id}`,name:id,board,
   resolve:resolve ?? (()=>({doc:{...circuitOf(cap),id,given:cap.given}}))});
 
+// Keep fixture lights on this drawing, including each estate chip. The node
+// and language looks group operations under the provider that serves them.
+function traceParts(svg,drawing,cap) {
+  if(!svg || !drawing || !cap) return;
+  const keys=new Map(),ops=circuitOf(cap).operations;
+  const individual=drawing.nodes.some(n=>n.part==='operation');
+  svg.querySelectorAll(':scope > .cm-nodes > .cm-n').forEach((node,i)=>{
+    const part=drawing.nodes[i];
+    if(!part?.part) return;
+    const q=new URLSearchParams(part.href),n=Number(q.get('n') ?? 1)-1;
+    let key=part.part;
+    if(q.get('at')==='operation' && ops[n]) key='operation:'+ops[n].name;
+    else if(part.part==='outcome' && cap.then.variants[n]) key='variant:'+cap.then.variants[n].id;
+    else if(part.part==='provider' && cap.providers[n]) key='provider:'+cap.providers[n].id;
+    if(!individual && part.part==='provider' && part.steps?.length)
+      node.setAttribute('data-sej-operations',JSON.stringify(part.steps.map(j=>ops[j-1]?.name).filter(Boolean)));
+    node.setAttribute('data-sej-part',key);
+    keys.set(part.id,key);
+  });
+  svg.querySelectorAll(':scope > .cm-wires > path').forEach((path,i)=>{
+    const w=drawing.wires[i];
+    if(!keys.has(w?.from) || !keys.has(w?.to)) return;
+    path.setAttribute('data-from',keys.get(w.from));
+    path.setAttribute('data-to',keys.get(w.to));
+  });
+}
+
 // One persistent SVG per displayed drawing. Opening a level changes focus and
 // the lens without restarting the run, the chip reveal or the camera animation.
 // The bar holds the toolbar alone. The page's own steps (its top: the capability, then each level opened beneath it,
@@ -63,17 +90,16 @@ export function createConsole({bar,map,lens,navigate,linkFor,trail}) {
       map.replaceChildren();
       workspaceBlock(map,circuit,s);
       const svg=map.querySelector('svg.cm-circuit');
-      for(const {card,x,y,w} of drawing.chips ?? []) {
+      const chips=map.querySelectorAll('svg.cm-chip-view');
+      for(const [i,{card,x,y,w,blueprint}] of (drawing.chips ?? []).entries()) {
         const doc=drawing.cardDocuments?.get(card);
-        if(doc) svg?.insertAdjacentHTML('beforeend',inspectSvg(inspection(doc,doc.id),x+w-106,y-V.views.estate.chip.sub-6));
+        if(!doc) continue;
+        const own=doc===capability ? inspect : undefined;
+        traceParts(chips[i],blueprint,doc);
+        svg?.insertAdjacentHTML('beforeend',inspectSvg(inspection(doc,doc.scenario.id,own,()=>chips[i]),x+w-106,y-V.views.estate.chip.sub-6));
       }
       nodes=[...map.querySelectorAll('.cm-nodes > .cm-n')];
-      if(inspect) nodes.forEach((node,i)=>{
-        const part=drawing.nodes[i],q=new URLSearchParams(part.href),at=q.get('at'),n=Number(q.get('n') ?? 1)-1;
-        const name=at==='operation' ? capability.authority.operations[n]?.name : at==='outcome' ? capability.then.variants[n]?.id : null;
-        if(name) node.setAttribute('data-sej-part',(at==='operation'?'operation:':'variant:')+name);
-        else if(part.part) node.setAttribute('data-sej-part',part.part);
-      });
+      if(!drawing.cardDocuments) traceParts(svg,drawing,capability);
       hits=[...map.querySelectorAll('a.cm-hit')];
       previous=drawing;
     }

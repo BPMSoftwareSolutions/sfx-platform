@@ -6,6 +6,7 @@
 // unread names it with its reason, or a status says the reason as its value (data/console.json unread).
 import {C,contracts,marks} from './console-data.js';
 import {problems} from './contract-check.js';
+import {scenarioReads} from './sej/js/inspect.js';
 
 const held=(name,doc)=>{
   const found=problems(contracts.get('contracts/'+name+'.schema.json'),doc);
@@ -149,6 +150,9 @@ export function capabilityDocument(decks,details=null) {
     neighbours:not('/neighbours','unpublished'),unread};
   for(const k of ['holding','checks','versions','callers','family','unfilled']) not('/counts/'+k,'unpublished');
   if(boundary.fields?.length) for(const k of ['type','required']) not('/given/fields/'+k,'contract-unread');
+  const identity=deck.identity,version=deck.scenarios?.find(s=>s.id===deck.scenarioId && s.owned);
+  if(decks.length===1 && version && identity?.capabilityId===document.id && identity.namespaceId===document.namespace)
+    scenarioReads.set(document,{identity,version});
   return {document:held('capability',document),scenes,calls};
 }
 

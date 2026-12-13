@@ -378,7 +378,10 @@ function renderStatus() {
     ? `kernel ${state.health.kernelLanguage ?? ''} ${String(state.health.kernelDigest ?? '').replace('sha256:', '').slice(0, 12)}`.trim() : null].filter(Boolean).join(' · ') }));
   if (d) parts.push(el('span', { text: `Details read ${new Date(d.readAt).toLocaleTimeString()} · ${state.detailsMs} ms · reading ${String(d.readingDefinitionSha256 ?? '').slice(0, 12)} · estate ${d.estateModelPk}` }));
   else if (state.detailsError) parts.push(el('span', { class: 'error', text: `Details: ${state.detailsError}` }));
-  else if (state.command) parts.push(el('span', { text: `API catalogue · generation ${state.command.generation} · ${state.command.definition.slice(7, 19)} · ${state.command.operationBindings.length} operations` }));
+  else if (state.command) {
+    const count = state.command.operationBindings.length;
+    parts.push(el('span', { text: `API catalogue · generation ${state.command.generation} · ${state.command.definition.slice(7, 19)} · ${count} ${count === 1 ? 'operation' : 'operations'}` }));
+  }
   else if (state.capability && !state.sceneError) parts.push(el('span', { text: 'Reading capability details…' }));
   if (deck) parts.push(el('span', { text: `Circuit: database scene ${deck.snapshotDigest?.slice(0, 12) ?? ''} · read ${deck.readAt ? new Date(deck.readAt).toLocaleTimeString() : 'time not reported'}` }));
   else if (state.sceneError) parts.push(el('span', { class: 'error', text: `Circuit: ${state.sceneError}` }));

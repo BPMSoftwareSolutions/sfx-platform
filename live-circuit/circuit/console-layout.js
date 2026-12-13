@@ -514,6 +514,8 @@ function estateView(cap, runs, ex, decls, runsOf, consoles) {
     chips.push({ card, x: r1(px), y: r1(py), w: r1(pw), h: r1(sh), box: D.box, frames: D.frames, words: D.words,
       wires: D.wires.map((/** @type {any} */ w) => ({ d: w.d, class: w.class })),
       nodes: D.nodes.map((/** @type {any} */ n) => ({ class: n.class, shapes: n.shapes, glyphs: n.glyphs, marks: n.marks, words: n.words })) });
+    // The mounted miniature has its own coordinate system and operation order.
+    Object.defineProperty(chips[chips.length-1], 'blueprint', { value: D });
     const named = (/** @type {string} */ id) => `c${i}-${id}`;
     const scaled = (/** @type {any} */ s) => (s.w !== undefined ? { ...s, x: X1(s.x), y: Y1(s.y), w: S1(s.w), h: S1(s.h), rx: S1(s.rx ?? 0) }
       : s.r !== undefined ? { ...s, cx: X1(s.cx), cy: Y1(s.cy), r: S1(s.r) }

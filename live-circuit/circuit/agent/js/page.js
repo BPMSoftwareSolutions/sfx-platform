@@ -937,7 +937,9 @@ if (FRONTEND) {
   // Inspect and the fixture strip share the same board. Let the inspector
   // drive its ties as the kernel advances, and keep only a completed selection.
   root.addEventListener('sej-fixture', event => {
-    if (!fk || !(event.target instanceof Element) || !event.target.closest('.fk-cpane')) return;
+    if (!fk || !(event.target instanceof Element)) return;
+    const board = event.target.closest('.fk-cpane')?.closest('.fk-board');
+    if (!(board instanceof HTMLElement)) return;
     const { id, index, bind } = /** @type {CustomEvent} */ (event).detail;
     const page = fk, before = page.S, src = frontend.boardSource(page.D, before);
     if (src?.id !== id) return;
@@ -946,7 +948,19 @@ if (FRONTEND) {
     if (!item) return;
     const token = ++playing;
     const current = () => token === playing && page === fk && page.S === before;
-    const step = (/** @type {number} */ at) => { if (current()) drawFrontend({ ...chosen, fxAt: at }); };
+    // Only a newly reached tie changes this board between frames. Rebuilding
+    // the whole file (including its code and every comparison) stalls the trace.
+    const reached = new Set(Object.values(item.ties).map((/** @type {any} */ t) => t.step));
+    const step = (/** @type {number} */ at) => {
+      if (!current() || (at !== -1 && !reached.has(at))) return;
+      const template = document.createElement('template');
+      template.innerHTML = frontend.verifyHtml(page.D, { ...chosen, fxAt: at }, src);
+      const frame = template.content.firstElementChild;
+      if (frame) {
+        board.className = frame.className;
+        morph(board, frame.innerHTML);
+      }
+    };
     bind({ current, step, cancel: () => { if (current()) drawFrontend(); },
       finish: (/** @type {any} */ result) => {
         if (!current()) return;

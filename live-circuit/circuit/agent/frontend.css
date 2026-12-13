@@ -390,6 +390,16 @@
     .fk-board .fk-diffpane { max-height: 70cqh; }
   }
   #fk.app { grid-template-rows: 46px minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+  @container (max-width: 540px) {
+    /* When the dock and the sections leave a sliver, keep the same board
+       legible during verification. Stop or Close restores its exact place. */
+    .fk-board:has([data-sej-trace]) {
+      position: fixed; inset: 72px 12px min(34vh, 155px); z-index: 35;
+      display: grid; height: auto; overflow: auto; background: var(--bg);
+      border: 1px solid var(--line2); border-radius: 12px; box-shadow: 0 12px 36px #0004;
+    }
+    .fk-board:has([data-sej-trace]) .fk-cpane { height: min(52vh, 490px); }
+  }
   /* Both sides of a difference are read whole: the code painter keeps a line as it is, and here it wraps. */
   .fk-diffpane pre.sej-out code.ca-paint { white-space: pre-wrap; overflow-wrap: anywhere; }
   /* The bar holds the name of what is open, however long: it scrolls in its own row, and the stage keeps to the screen. */

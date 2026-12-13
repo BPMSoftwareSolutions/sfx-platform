@@ -27,6 +27,7 @@ const FIELD = /^[a-zA-Z][A-Za-z0-9_]*$/;
 const DIGEST = /^sha256:[0-9a-f]{64}$/;
 const digestOf = (/** @type {any} */ d) => (typeof d === 'string' && DIGEST.test(d) ? d : null);
 
+import { scenarioReads } from '../../sej/js/inspect.js';
 const drawnCircuits = new WeakMap();
 /**
  * A circuit kept with its emblems pinned, as it is drawn: each emblem as circuitOf resolves one, the console's picture of that subject or
@@ -119,5 +120,7 @@ export function circuitOf(doc, { catalogue = null, emblems = {}, checks = null }
   // An operation whose binding the scenario read did not publish: what serves it is unread, not unbound.
   ops.forEach((/** @type {any} */ o, /** @type {number} */ i) => { if (was(`/authority/operations/${i}/provider`)) { not(`/operations/${i}/provider`, 'unpublished'); not(`/operations/${i}/calls`, 'unpublished'); } });
   if (was('/authority/operations/calls')) not('/operations/calls', was('/authority/operations/calls'));
+  const pin = scenarioReads.get(doc);
+  if (pin) scenarioReads.set(circuit.source, pin);
   return circuit;
 }

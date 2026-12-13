@@ -515,7 +515,7 @@ export const runSteps = (D, S) => (S.play && boardSource(D, S)?.id === S.play ? 
  * A source verified on its circuit: a file's parity run and its first difference offered in the head, the difference beside the circuit once it
  * is opened. @param {any} D @param {any} S @param {any} src
  */
-function verifyHtml(D, S, src) {
+export function verifyHtml(D, S, src) {
   const W = D.surface.source, M = sourceBoard(D, S, src), m = docOf(D, S) ? null : moduleOf(D, S);
   const summary = { total: 0, matched: 0, different: 0, waiting: 0 };
   for (const t of M.ties) {

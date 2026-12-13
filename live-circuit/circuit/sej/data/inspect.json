@@ -36,6 +36,10 @@
   "executed": "Executed steps",
   "summary": "Verified fixtures",
   "responseMismatch": "The returned response differs from the recorded expectation.",
+  "reading": "Checking the published fixtures for this revision…",
+  "readFailed": "The fixture reads did not return a complete declaration. Verification is unavailable.",
+  "stale": "The published fixtures or operations do not match this board’s revision.",
+  "dependency": "This scenario refers to another declaration whose executable steps are missing from the read.",
   "running": "Running fixture",
   "cancel": "Stop",
   "traceMissing": "The displayed circuit does not include the operation the fixture reached."

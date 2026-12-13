@@ -14,6 +14,85 @@ function byReference(value) {
   return value && typeof value === 'object' && ('$retainedInput' in value || '$example' in value || Object.values(value).some(byReference));
 }
 
+// Match both published reads to the exact scene. A fixture is an input,
+// independent answers for ports, and assertions on what the kernel returns.
+// An omitted transformation cannot be replaced by its expected answer.
+/** @param {any} context @param {any} pin @param {any} fixtures @param {any} operations */
+export function estateExamples(context, pin, fixtures, operations) {
+  const { identity, version } = pin, { doc } = context;
+  const refused = (/** @type {string} */ notice) => ({ ...context, examples: [], notice });
+  const matches = (/** @type {any} */ body) => body?.capabilityId === identity.capabilityId && String(body.model) === String(identity.estateModelId);
+  if (fixtures?.contractId !== 'capability-fixtures.v1' || !Array.isArray(fixtures.fixtures)) return refused(W.readFailed);
+  if (!matches(fixtures)) return refused(W.stale);
+  if (!fixtures.fixtures.length) return refused(W.missing);
+  if (operations?.contractId !== 'capability-operations.v1' || !Array.isArray(operations.scenarios)) return refused(W.readFailed);
+  const scenario = operations.scenarios.find((/** @type {any} */ s) => s.id === version.id);
+  if (!matches(operations) || operations.digest !== identity.definitionDigest || String(operations.versionPk) !== String(identity.capabilityVersionPk)
+    || !scenario || scenario.digest !== version.definitionDigest || String(scenario.versionPk) !== String(version.versionPk)
+    || scenario.authority?.id !== doc.source.authority.id || scenario.authority.operations?.length !== doc.operations.length)
+    return refused(W.stale);
+  const steps = [];
+  let missing = '';
+  for (const [i, op] of scenario.authority.operations.entries()) {
+    const part = doc.operations[i], name = part.name;
+    if (op.kind === 'invoke-scenario' && part.calls === op.scenarioId) {
+      steps.push({ name, runs: op.scenarioId });
+      missing ||= W.dependency;
+      continue;
+    }
+    if (op.portId !== part.slot) return refused(W.stale);
+    const port = scenario.ports.find((/** @type {any} */ p) => p.id === op.portId);
+    const cfg = port?.configuration;
+    if (!port || !cfg || op.kind !== 'invoke-port') missing ||= W.unread;
+    if (cfg?.transformationAuthorityRef && !cfg.expression) missing ||= W.dependency;
+    steps.push({ name, ...(cfg?.expression ? { expression: cfg.expression } : { provider: port?.platform }),
+      ...(typeof cfg?.requestPath === 'string' ? { carrier: { request: cfg.requestPath, result: cfg.resultPath } } : {}) });
+  }
+  const variants = doc.then.variants;
+  const end = variants.length === 1 && variants[0].id === 'RETURNED' && variants[0].classification === 'success' ? variants[0] : null;
+  const examples = [];
+  for (const fixture of fixtures.fixtures) {
+    for (const c of fixture.cases ?? []) {
+      if (!(c.scenarios?.length ? c.scenarios.includes(version.id) : (c.terminalScenario ?? identity.rootScenarioId) === version.id)) continue;
+      const expected = fixture.fixture?.expected;
+      const assertions = expected?.outcomeAssertions;
+      const label = fixture.id + (fixture.cases.length > 1 ? ' · ' + (c.id ?? c.ordinal) : '');
+      const answers = Object.create(null);
+      let reason = missing;
+      if (!end || c.terminalScenario !== version.id || c.scenarios?.length !== 1 || c.expectedDisposition !== 'terminated' ||
+          expected?.disposition !== c.expectedDisposition || expected?.terminalScenarioId !== version.id ||
+          !Array.isArray(assertions) || !assertions.length || !assertions.every((/** @type {any} */ a) =>
+            a.operator === 'equals' && typeof a.path === 'string' && Object.hasOwn(a, 'value'))) reason ||= W.unmatched;
+      if (!c.input || c.input.contractId !== doc.given.contract) reason ||= W.unread;
+      for (const mock of c.mocks ?? []) {
+        const on = doc.operations.filter((/** @type {any} */ p) => p.slot === mock.port);
+        if (on.length !== 1 || Object.hasOwn(answers, on[0].name) || mock.answer == null) reason ||= W.unread;
+        else answers[on[0].name] = mock.answer;
+      }
+      examples.push({ label, given: c.input, answers, expect: { outcome: end?.id, assertions }, reason });
+    }
+  }
+  const source = { id: version.id, given: doc.given.fields, steps, outcomes: end ? [{ ...end, when: { op: 'literal', value: true } }] : variants };
+  return { ...context, source, world: {}, examples, revision: version.versionPk };
+}
+
+/** @param {any} context @param {any} pin @param {AbortSignal} signal */
+export async function readExamples(context, pin, signal) {
+  const path = '/workspace/circuits/' + encodeURIComponent(pin.identity.capabilityId) + '/';
+  const get = async (/** @type {string} */ kind) => {
+    const response = await fetch(path + kind, { credentials: 'same-origin', redirect: 'error', signal });
+    if (!response.ok) throw Error(W.readFailed);
+    return response.json();
+  };
+  try {
+    const fixtures = await get('fixtures');
+    const operations = fixtures?.fixtures?.length ? await get('operations') : null;
+    return estateExamples(context, pin, fixtures, operations);
+  } catch {
+    return { ...context, examples: [], notice: W.readFailed };
+  }
+}
+
 /** @param {any} context */
 export function inspectionOf(context) {
   const { doc, D, world = {}, kernel, kernels = KERNELS } = context;
@@ -23,6 +102,10 @@ export function inspectionOf(context) {
   let source = context.source ?? writingOfCircuit(doc) ?? (published ? null : world?.[doc?.id]);
   if (!source && (doc?.fixtures?.examples?.length || context.cases?.length)) {
     source = sourceOfCircuit({ circuits: { [doc.id]: doc }, roles: [] }, D, doc.id);
+    // An API command with a single RETURNED boundary returns the last
+    // operation's answer. Its wire response must still match in full below.
+    if (published && source.outcomes.length === 1 && source.outcomes[0].id === 'RETURNED' && !source.outcomes[0].when)
+      source.outcomes[0].when = { op: 'literal', value: true };
   }
   if (!doc && !source) throw new Error(W.unavailable);
   // A catalogue command carries its inputs and expected outcome separately.
@@ -44,6 +127,7 @@ export function inspectionOf(context) {
 
 /** @param {any} view @param {any} fixture */
 export function unavailable(view, fixture) {
+  if (fixture?.reason) return fixture.reason;
   if (!view.source) return W.unread;
   if (!fixture) return W.missing;
   if (byReference(fixture.given) || byReference(fixture.answers)) return W.retained;
@@ -58,7 +142,8 @@ function unsuccessful(result) {
       (typeof result === 'object' && !Object.keys(result).length)) return true;
   const status = Number(result.statusCode ?? result.status);
   return (status >= 400 && status < 600) || result.ok === false || !!result.refused ||
-    [result, result.code, result.status, result.outcome, result.error?.code].some(v => /^(NOT_FOUND|REFUSED)$/i.test(String(v)));
+    [result, result.code, result.status, result.outcome, result.error?.code].some(v =>
+      typeof v === 'string' && /^(?:ABSENT|(?:[A-Z0-9_]+_)?NOT_FOUND|REFUSED|FAILED|ERROR)$/i.test(v.trim()));
 }
 
 /** Reaching a declared failure is useful evidence, never a verified success. @param {any} view @param {any} fixture */
@@ -83,6 +168,11 @@ export function* verificationSteps(view, fixture) {
       return { state: 'failed', reason: W.disagrees, run };
     if (Object.hasOwn(fixture.expect, 'response') && canonical(run.result) !== canonical(fixture.expect.response))
       return { state: 'failed', reason: W.responseMismatch, run };
+    for (const assertion of fixture.expect.assertions ?? []) {
+      const observed = assertion.path.split('.').reduce((/** @type {any} */ value, /** @type {string} */ key) =>
+        value != null && Object.hasOwn(value, key) ? value[key] : undefined, run.result);
+      if (observed === undefined || canonical(observed) !== canonical(assertion.value)) return { state: 'failed', reason: W.responseMismatch, run };
+    }
     if (end.classification === 'failure') return { state: 'failure', run };
     if (end.classification !== 'success' || unsuccessful(run.result) || unsuccessful(run.outcome))
       return { state: 'failed', reason: W.noResult, run };
@@ -123,9 +213,12 @@ async function play(board, view, fixtures, theme) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = (/** @type {number} */ ms) => new Promise(resolve => setTimeout(resolve, reduced ? 0 : ms));
   const parts = [...board.querySelectorAll('[data-sej-part]')];
+  const grouped = new Map();
+  for (const p of parts) for (const name of JSON.parse(p.getAttribute('data-sej-operations') ?? '[]'))
+    grouped.set('operation:' + name, p);
   const wires = [...board.querySelectorAll('[data-from][data-to]')];
   const follow = (/** @type {string} */ key) => {
-    const node = parts.find(p => p.getAttribute('data-sej-part') === key);
+    const node = parts.find(p => p.getAttribute('data-sej-part') === key) ?? grouped.get(key);
     if (!node) return false;
     node.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     return true;
@@ -146,7 +239,9 @@ async function play(board, view, fixtures, theme) {
     observer.disconnect();
     if (stopTrace === cancel) stopTrace = () => {};
   };
-  const observer = new MutationObserver(() => { if (bar.isConnected && !alive()) cancel(); });
+  const observer = new MutationObserver(() => {
+    if (bar.isConnected && (!alive() || !board.hasAttribute('data-sej-trace'))) cancel();
+  });
   stopTrace = cancel;
   close.onclick = cancel;
   document.body.append(bar);
@@ -191,11 +286,12 @@ async function play(board, view, fixtures, theme) {
       const name = view.parentOperation ?? path[0];
       const op = view.doc?.operations?.find((/** @type {any} */ x) => x.name === name);
       const keys = ['operation:' + name];
+      if (grouped.has(keys[0])) keys.push(grouped.get(keys[0]).getAttribute('data-sej-part'));
       if (op?.request) keys.push('operation:' + op.request);
       if (op?.slot) keys.push('slot:' + op.slot);
       if (op?.provider || provider) keys.push('provider:' + (op?.provider ?? provider));
       if (op?.calls) keys.push('provider:' + op.calls);
-      if (path.length === 1) owner?.step(next.value.index - 1);
+      if (path.length === 1 && next.value.index > 0) owner?.step(next.value.index - 1);
       if (!follow(keys[0])) complete = false;
       for (const key of keys) lights.set(key, 'current');
       status.textContent = label + ' · ' + path.join(' › ');
@@ -206,7 +302,11 @@ async function play(board, view, fixtures, theme) {
       for (const key of keys) lights.set(key, 'passed');
       next = execution.next();
     }
-    const result = next.value, { run, state } = result;
+    const { run } = next.value;
+    if (!view.parentOperation && run?.outcome && !parts.some(p => p.getAttribute('data-sej-part') === 'variant:' + run.outcome)) complete = false;
+    // A kernel answer cannot verify a different or incomplete drawing.
+    const result = complete ? next.value : { state: 'failed', reason: W.traceMissing, run };
+    const { state } = result;
     board.removeAttribute('data-sej-current');
     owner?.finish(result);
     owner = null;
@@ -215,12 +315,12 @@ async function play(board, view, fixtures, theme) {
     if (!view.parentOperation && run?.outcome) {
       lights.set('then', tone);
       lights.set('variant:' + run.outcome, tone);
-      if (!follow('variant:' + run.outcome)) complete = false;
+      follow('variant:' + run.outcome);
     }
     lights.set('event', tone);
     paint(state);
     if (state === 'success') verified++;
-    reports.push(report(fixture, result) + (complete ? '' : `<p>${esc(W.traceMissing)}</p>`));
+    reports.push(report(fixture, result));
     status.innerHTML = reports.at(-1) ?? '';
     if (index + 1 < fixtures.length) await wait(650);
   }
@@ -247,7 +347,7 @@ export function showInspection(body, context, board, dismiss) {
   body.innerHTML = `<small>${esc(W.scenario)} · ${esc(source?.id ?? doc.id)}${v.revision != null ? ' · ' + esc(W.revision) + ' ' + esc(v.revision) : ''}</small>
     ${source?.intent ? `<p>${esc(source.intent)}</p>` : ''}
     <h3>${esc(W.fixtures)} · ${examples.length}</h3>
-    ${options ? `<p>${esc(W.about)}</p><div class="si-actions"><select aria-label="${esc(W.fixture)}">${options}</select><button type="button" data-verify>${esc(W.run)}</button>${examples.length > 1 ? `<button type="button" data-all>${esc(W.all)}</button>` : ''}</div><div class="si-results" role="status"></div>` : `<p>${esc(W.missing)} ${source ? '' : esc(W.unread)}</p>`}
+    ${options ? `<p>${esc(W.about)}</p><div class="si-actions"><select aria-label="${esc(W.fixture)}">${options}</select><button type="button" data-verify>${esc(W.run)}</button>${examples.length > 1 ? `<button type="button" data-all>${esc(W.all)}</button>` : ''}</div><div class="si-results" role="status"></div>` : `<p>${esc(context.notice ?? W.missing)} ${source || context.notice ? '' : esc(W.unread)}</p>`}
     ${fields.length ? `<h3>${esc(W.inputs)}</h3>${fields.map((/** @type {any} */ x) => `<code>${esc(x.name ?? x.id)}</code>`).join(' · ')}` : ''}
     <h3>${esc(W.steps)} · ${steps.length}</h3>${flow ? `<ol>${flow}</ol>` : esc(W.noSteps)}
     <h3>${esc(W.outcomes)}</h3>${outcomes.map((/** @type {any} */ x) => `<div><code>${esc(x.id)}</code> ${esc(x.classification ?? '')}</div>`).join('')}`;

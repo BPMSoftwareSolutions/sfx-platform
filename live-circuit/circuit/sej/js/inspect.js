@@ -7,6 +7,10 @@ import words from '../data/inspect.json' with { type: 'json' };
 /** @typedef {{ id:string, name?:string, resolve:()=>any, board?: (control:Element)=>Element|null }} Target */
 /** @type {WeakMap<Element, Element>} */
 const origins = new WeakMap();
+// A declaration can be drawn by several pages. Only a published, owned
+// scenario pins its fixture reads. Never key a revision by its display name.
+/** @type {WeakMap<object, any>} */
+export const scenarioReads = new WeakMap();
 /** @type {Map<string, Target>} */
 const pending = new Map();
 /** @type {WeakMap<Element, Target>} */
@@ -64,13 +68,21 @@ function activate(event) {
   });
   document.body.append(dialog);
   dialog.showModal();
-  import('./inspection.js').then(async ({ showInspection }) => {
+  import('./inspection.js').then(async ({ showInspection, readExamples }) => {
     if (!target) throw new Error(words.unavailable);
     const context = await target.resolve();
-    if (dialog.open) showInspection(body, context, board, () => {
+    const show = (/** @type {any} */ current) => showInspection(body, current, board, () => {
       dialog.close();
       if (parent instanceof HTMLDialogElement) parent.close();
     });
+    if (!dialog.open) return;
+    const pin = scenarioReads.get(context.doc?.source);
+    if (!pin || context.source || context.examples || context.cases || context.doc?.fixtures?.examples?.length) return show(context);
+    show({ ...context, examples: [], notice: words.reading });
+    const controller = new AbortController();
+    dialog.addEventListener('close', () => controller.abort(), { once: true });
+    const loaded = await readExamples(context, pin, controller.signal);
+    if (dialog.open) show(loaded);
   }).catch(() => { body.textContent = words.unavailable; });
 }
 
