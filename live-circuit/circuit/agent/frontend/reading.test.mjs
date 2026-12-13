@@ -211,7 +211,7 @@ test('only the selected forward declaration can supply mechanics, and only obser
 test('the file page reads a mapping once and only accepts results pinned to the run, file and served executable', async () => {
   const next = { ...base, revision: 3, revisions: 3, follows: base.digest, digest: hash(candidate.definition), declaration: candidate.definition };
   const { id, revision, digest } = next;
-  const line = { kind: 'reading', object: { id, revision, digest }, run: 'reading-1' };
+  const line = { kind: 'reading', object: { kind: 'authority', id, revision, digest }, run: 'reading-1' };
   const conversation = { turns: [{ lines: [line, line, { ...line, kind: 'forms', run: 'ignored' }] }] };
   const m = modules.find(row => row.id === 'playback-clock');
   const source = readFileSync(new URL('../../' + m.copy, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -229,7 +229,7 @@ test('the file page reads a mapping once and only accepts results pinned to the 
   assert.equal(result.code[m.file], source);
   assert.deepEqual(result.traces[m.file], expected.written.trace);
   assert.equal(addressOf({ screen: 'files', conversation: 'c-1' }), '/circuit/agent?frontend=files&conversation=c-1');
-  assert.deepEqual(await fromConversation(conversation, foundation, manifest, contracts, async () => base), {});
+  assert.deepEqual(await fromConversation(conversation, foundation, manifest, contracts, async () => base), { readFailed: true });
   assert.deepEqual(await fromConversation({ turns: [] }, foundation, manifest, contracts, async () => assert.fail()), {});
   for (const patch of [{ runId: 'different' }, { status: 'REFUSED' }, { output: { ...expected, source: source + ' ' } },
     { output: { ...expected, source, written: null } }, { output: { ...expected, source, authority: null } }])

@@ -67,7 +67,7 @@ const note = (words, g = 'info') => `<p class="ed-note">${icon(g)}<span>${esc(wo
  * scenes and the needs they reach.
  * @param {{ W: any, cm: any, kernel: any, inventory: any, uses: any, modules: Record<string, any>, written: Record<string, any>, parity: Record<string, any>,
  *   fixtures: Record<string, any>, sources: Record<string, any>, digests: { kernel: string, hosts: string }, mechanics?: any,
- *   readings?: Record<string, any>, traces?: Record<string, any>, code?: Record<string, string>, needs?: any[], scenes?: Record<string, any>, authored?: Record<string, any>,
+ *   readFailed?: boolean, readings?: Record<string, any>, traces?: Record<string, any>, code?: Record<string, string>, needs?: any[], scenes?: Record<string, any>, authored?: Record<string, any>,
  *   manifest: any }} o
  */
 export function dataOf(o) {
@@ -109,7 +109,7 @@ export function dataOf(o) {
     surface: o.W.frontend, look: o.W.frontendLook, languages: o.W.languages.languages, E: o.cm, X: { ...X, D: sejD },
     kernel: { ...o.kernel, profiles, contracts, digests: o.digests },
     inventory: { ...o.inventory, files: all }, uses, modules,
-    mechanics: o.mechanics ?? null,
+    mechanics: o.mechanics ?? null, readFailed: !!o.readFailed,
     // Each file the reading read: how many nodes, read plainly and left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readings).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: countsOf(r.found) }])),
     needs: o.needs ?? [], scenes: o.scenes ?? {}, manifest: o.manifest ?? null,
@@ -447,7 +447,7 @@ function files(D, S) {
   }).join('');
   const lit = moduleOf(D, S)?.scene ?? null;
   const plan = D.uses.map((/** @type {any} */ u, /** @type {number} */ i) => `<li class="tile fk-use tone-${u.scene && u.scene === lit ? 'ok' : u.scene ? 'blue' : 'plain'}" tabindex="0">${icon(u.glyph)}<span class="tile-l">${i + 1}. ${esc(u.title)}</span><span class="tile-v">${esc(u.files.length)}</span><span class="tile-s">${esc(u.hosts.join(' · ') || '—')}</span><span class="pop" role="tooltip"><b>${esc(u.title)}</b><span>${esc(u.teaches)}</span></span></li>`).join('');
-  return `<div class="fk-page">`
+  return `<div class="fk-page">${readingNotice(D)}`
     + lens('blue', 'folders', W.head, fill(W.line, { files: I.total.files, bytes: size(D, I.total.bytes), listed: I.given }), `<p class="rp-proof">${icon('check-circle')}<span>${esc(fill(W.progress, { done: done.length, files: I.total.files, bytes: size(D, replacedBytes) }))}</span></p><div class="tiles fk-folders">${tiles}</div>`)
     + lens('plain', folder.glyph, folder.word, `${folder.path || I.root} · ${fill(W.folder, { files: folder.total.files, bytes: size(D, folder.total.bytes) })}`, `<table class="lk-table fk-table"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`)
     + lens('violet', 'route', W.plan, W.planAbout, `<ol class="tiles fk-plan">${plan}</ol>`)
@@ -495,7 +495,7 @@ function fileScreen(D, S) {
   const circuitRow = `<section class="fk-circuitrow${cur && S.sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', W.circuit, W.circuitAbout, cur ? `<small>${esc(cur.id)}</small>` : '')}${cur ? circuitHtml(D, S, cur) : note(W.noCircuit)}</div>${cur ? revealHtml(D, S, cur) : ''}</section>`;
 
   const head = lens(st.tone === 'plain' ? 'blue' : 'green', 'file', m.file, `${size(D, m.bytes)} · ${m.digest.slice(0, 19)}… · ${st.label}`, '');
-  return `<div class="fk-page fk-filepage">${head}${mechanicsHtml(D, S, m)}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div>${lower(D, S)}</div>`;
+  return `<div class="fk-page fk-filepage">${readingNotice(D)}${head}${mechanicsHtml(D, S, m)}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div>${lower(D, S)}</div>`;
 }
 
 /** Under the panes: parity when it has run, else the file's ports. @param {any} D @param {any} S */
@@ -557,7 +557,7 @@ function kernelScreen(D, S) {
   const m = moduleOf(D, S);
   const pinned = D.manifest.sources.filter((/** @type {any} */ p) => !S.scene || (S.approved && p.module === m.id));
   const manifest = pinned.map((/** @type {any} */ s) => `<tr><td>${icon('braces')} ${esc(s.id)}</td><td class="fk-quiet">${esc(String(s.digest).slice(0, 19))}…</td><td>${esc(s.file)}</td></tr>`).join('');
-  return `<div class="fk-page">`
+  return `<div class="fk-page">${readingNotice(D)}`
     + lens('green', K.kernel.glyph, `${W.head} · ${K.kernel.word}`, W.line, `<p class="rp-proof">${icon('digest')}<span>${esc(K.evaluator.says)} · kernel.js ${esc(K.digests.kernel.slice(7, 19))} · hosts.js ${esc(K.digests.hosts.slice(7, 19))}</span></p><h4>${icon('loop')}<span>${esc(W.loop)}</span></h4><ol class="tiles fk-loop">${loop}</ol>`)
     + lens('green', 'plug', W.hosts, W.hostsAbout, `<ol class="tiles fk-hosts">${hosts}</ol>`)
     + detectHtml(D)
@@ -626,6 +626,9 @@ export function linesOf(D, S) {
 export function dockOf(D, S) {
   return { asked: !!S.asked, ask: S.form.ask ?? '', open: !!S.scene, lines: linesOf(D, S), wrote: !!revisionNow(D, S), held: holdsNow(D, S), needs: needsShown(D, S) };
 }
+
+/** @param {any} D */
+const readingNotice = (D) => D.readFailed ? note(D.surface.files.unverified) : '';
 
 /** The view: its bar, and the screen open on its stage. @param {any} D @param {any} S */
 export function viewHtml(D, S) {

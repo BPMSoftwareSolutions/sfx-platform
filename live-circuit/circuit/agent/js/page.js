@@ -666,14 +666,24 @@ async function frontendRead() {
         return r?.status === 200 ? r.body : null;
       };
       const conv = await read(`/workspace/conversations/${encodeURIComponent(id)}`);
-      if (conv?.conversationId !== id || !held('contracts/conversation.schema.json', conv).ok) return;
+      if (fk?.D !== D || frontendAt().conversation !== id) return;
+      if (conv?.conversationId !== id || !held('contracts/conversation.schema.json', conv).ok) {
+        D.readFailed = true;
+        return drawFrontend();
+      }
       const consumer = await json('/circuit/api-catalogue/data/consumers/frontend-kernel.json');
       const need = consumer.makes.find((/** @type {any} */ m) => m.kind === 'foundation');
-      const result = await fromConversation(conv, need, manifest, contracts, (as, key) => read(OUTPUT_PATH(as, key)));
+      const { paced } = await import('../../workbench/js/reads.js');
+      const fetchOutput = paced(read, 2).forTurn(() => fk?.D === D ? 0 : -1);
+      const result = await fromConversation(conv, need, manifest, contracts, (as, key) => fetchOutput(OUTPUT_PATH(as, key)));
       if (fk?.D !== D || frontendAt().conversation !== id) return;
       fk.D = frontend.dataOf({ ...data, ...result });
     }
-  } catch (err) { fkFailed = String(/** @type {any} */ (err)?.message ?? err); }
+  } catch (err) {
+    if (frontendAt().conversation !== selection.conversation) return;
+    if (fk) fk.D.readFailed = true;
+    else fkFailed = String(/** @type {any} */ (err)?.message ?? err);
+  }
   drawFrontend();
 }
 let shownSteps = '';

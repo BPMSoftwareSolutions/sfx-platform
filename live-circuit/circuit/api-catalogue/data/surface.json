@@ -2163,6 +2163,11 @@
       "made": "Adding it stages the command with its {n} {n|fixture|fixtures}. Publishing the changes and activating them serves it.",
       "foundation": {
         "matched": "Observed",
+        "load": "Stage fixtures from JSON",
+        "loadAbout": "Select the complete fixture list. Every input and expected answer must match this need. Staging makes a local draft.",
+        "invalid": "No fixtures staged. Check the active generation and the complete fixture list against the required digests.",
+        "staged": "Staged {n} fixtures for review in Changes.",
+        "present": "These fixtures are already included.",
         "pending": "Awaiting evidence",
         "declare": "Open a command below to revise its declaration or make it. Publish and activate the command with fixtures that exercise this behavior.",
         "coverage": "{passed} of {total} required results matched the active declarations and activation receipt.",

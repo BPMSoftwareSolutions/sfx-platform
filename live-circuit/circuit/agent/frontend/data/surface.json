@@ -61,6 +61,7 @@
       "State"
     ],
     "unread": "Not read yet",
+    "unverified": "A saved reading or its mapping could not be verified. Only verified readings are shown.",
     "unreadAbout": "The coding agent's copy holds the circuit folder's files; the others are read when their turn comes.",
     "progress": "{done} of {files} on the kernel · {bytes} replaced",
     "plan": "The order",

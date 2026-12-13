@@ -963,6 +963,17 @@ addEventListener('keydown', (ev) => {
   if (sqlKey(ev)) ev.stopPropagation();
 }, true);
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !ev.defaultPrevented && !overlaid()) void dispatch({ up: true }); });
+// Read only the file the person selected for the need still open.
+app.addEventListener('change', async ev => {
+  const el = /** @type {HTMLInputElement} */ (ev.target);
+  const fixtureList = el.dataset.fixtureList, file = el.files?.[0];
+  if (!fixtureList || !file || !S || S.publishing) return;
+  const { consumer, sel } = S;
+  el.value = '';
+  let rows = null;
+  try { rows = JSON.parse(await file.text()); } catch { /* The step reports the invalid list. */ }
+  if (S?.consumer === consumer && S.sel === sel && !S.publishing) advance({ fixtureList, rows });
+});
 app.addEventListener('input', (ev) => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
   if (muted) return;

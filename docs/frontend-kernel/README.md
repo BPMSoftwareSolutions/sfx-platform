@@ -20,7 +20,7 @@ another owner's.
 | 1. Product contract and guides | The writing and replacement rules are recorded in the contract, agent notes, skill and [request](../request-frontend-kernel-backends-2026-12-12.md). | |
 | 2. Kernel and sources | The bench runs 14 sources from the retained writing. Browser parity and both fixture paths pass at the selected revisions. | |
 | 3. View and replay | The Files, file and Kernel screens use the shared agent dock. Both scenes replay through the page's own steps. | Check the published readings in both clients. |
-| 4. Read by rule | The API catalogue's Frontend kernel consumer specifies 20 readings and five writings through the coding agent's command. | Publish and activate the declarations on the person's word after the fixtures pass. Verify actual results and pin navigation at revision 3. |
+| 4. Read by rule | The candidate mapping and dependency, 25 complete expected fixtures, activation check and conversation read path are prepared. Generation 57 matched 0 of 25. | Admit the parser and mapping through the catalogue, implement the rule reader and writer in declarations and prove every case before activation. Then regenerate, pin navigation at revision 3, rerun parity and verify both clients. |
 | 5. Conversation | The local turn contract and harness check both retained replies, rejections and repeated replies. | Connect the admitted conversation and verify real `ask-model` rounds in Run Analysis. |
 | 6. Replacement | The bench verifies source and boundary digests. Both originals and their imports remain in use. | Cover the caller requirements below, prove the stand-ins, obtain approval, replace the originals and record both clients. |
 | 7. Owner verification | Pending. | Local proof and the owner's word to push. |
@@ -82,11 +82,54 @@ The `read-code-into-circuit` declaration at
 listed one fixture. Retained run `1775cdaf-0440-aceb-896b-5157d2f7c894` reached `READ` and returned
 program constructs and calls. That result lacks the revisioned writing and form trace needed here.
 
-The [consumer](../../live-circuit/circuit/api-catalogue/data/consumers/frontend-kernel.json) names the
-`node-syntax-mappings` authority and the expected canonical digests. Check all 25 cases through
-`/circuit/api-catalogue?consumer=frontend-kernel`. The live comparison in `agent/frontend/reading.test.mjs`
-takes the retained authority and results via `SFX_FRONTEND_READING`. Without them it explicitly skips.
-No catalogue publication, activation, live model turn or replacement is evidenced by the local checks.
+On web release `599d4d7`, the [consumer](../../live-circuit/circuit/api-catalogue/data/consumers/frontend-kernel.json)
+and the verifier both showed 0 of 25 required observations in activation run
+`5c49695e-2adb-9b63-8e1f-13fb2177c85d`. The reader's one activation case expected a refusal
+(`AGENT_CODE_INVALID`). It supplies no successful reading. No new generation was published or activated.
+
+### Step 4 preparation
+
+The [mapping read](design/node-syntax-mappings.v1.r2.json) is the `read-declaration` result for
+`node-syntax-mappings.v1` from declaration run `6f9ae005-6f14-a461-5f96-82efd5cc30fc`.
+The estate selected revision 2 with digest
+`sha256:d1306432667dc1e57f4c92afddcdc8916b9742d4d91d211f35a16d6818b86b9d`.
+The proposal keeps the existing TypeScript mappings and adds the frontend detection, plain,
+writing and boundary rules, three writing revisions and the model's question contract. Its
+canonical JSON hash identifies the proposal for comparison. Only the estate's readback
+can identify the selected definition by its storage digest.
+
+The [parser dependency proposal](design/acorn-v1.json) pins Acorn 8.19.2. The archive's SHA-512
+matched the [registry record](https://registry.npmjs.org/acorn/8.19.2). The SHA-256 values of the
+archive and its module were computed in memory without loading the module. No parser or writer
+is installed in the platform.
+
+All 20 files match Git revision `c9659083b4293666e7102d267c125a095b7d37e0`. The current copies
+of `console-blocks.js`, `console-data.js` and `console-documents.js` have changed. The
+[preparation tool](../../tools/frontend-kernel/catalogue.mjs) checks each original byte length
+and digest before composing its attachment. The 25 expected answers include the default
+revision for each converted file and five explicit writing requests. No file contents or
+expected answers are bundled into the consumer. It compares the complete canonical input
+and output digests against the observed activation results. It lists the file and revision
+for each comparison.
+
+**Open declarations.** The catalogue's current Author it accepts a capability. Its
+[store](../coding-agent/author-capability/store.sql) appends a finished document to
+`model.declaration_document`. The [declaration read](../coding-agent/read-declaration/read-declaration.sql)
+selects the current authority from the semantic definitions. Storing a capability would leave
+the mapping unchanged. The catalogue's `authors-through-estate-writers` finding rules out
+routing the change through `apply-declared-change`. The following work remains in declarations.
+
+1. Let the catalogue store and select the finished authority against its predecessor and
+   confirm the resulting revision through `read-declaration`. Admit the dependency's bytes
+   and its Node provider with a declared in-memory realization. The dependency proposal has
+   no verified realization binding yet.
+2. Revise `read-code-into-circuit` to apply those rules and produce the actual observations.
+   Its published parser path currently calls `parse-node-syntax` with TypeScript. The
+   expected fixtures cannot implement the command or supply a run.
+3. Prove the fixtures on every required kernel, publish and activate from the catalogue, then
+   verify the activation and selected mapping. Use the [guide](../implementation-skills/frontend-kernel/README.md)
+   for regeneration and the live checks. No live conversion, replacement or model call follows
+   from a local replay.
 
 ### Caller requirements before replacement
 

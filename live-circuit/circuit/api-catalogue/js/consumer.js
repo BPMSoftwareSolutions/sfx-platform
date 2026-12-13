@@ -21,7 +21,7 @@ import { live } from '../../sej/js/model.js';
 import { btn, icon, input } from '../../workbench/js/lens.js';
 import { codeOf, inlineOf } from '../../agent/js/syntax.js';
 import { navigation } from '../../shell-data.js';
-import { activeOf, addCommand, newCommandOf, short, tryOf } from './model.js';
+import { activeOf, addCommand, edit, newCommandOf, short, tryOf } from './model.js';
 import { changesOf, commitOf, editorOf, formOf, jsonIn, namesTarget, objectIn, partOf, tile } from './lens.js';
 import { picHtml, rowTile } from './art.js';
 import { objectOf } from './engineering.js';
@@ -75,6 +75,9 @@ export function unreadOf(D, m) {
   return null;
 }
 
+/** Bind a large input or answer without shipping it as consumer data. @param {any} value */
+const wireDigest = value => 'sha256:' + sha256(canonical(value));
+
 /** Only the active revision's observed answers can satisfy a behavior. A binding
  * translates a scene example into a specific command's complete wire fixture.
  * @param {any} D @param {any} m */
@@ -88,7 +91,7 @@ export function foundationEvidence(D, m) {
   /** @type {Map<any, string>} */
   const hashes = new Map();
   const digest = (/** @type {any} */ v) => {
-    if (!hashes.has(v)) hashes.set(v, 'sha256:' + sha256(canonical(v)));
+    if (!hashes.has(v)) hashes.set(v, wireDigest(v));
     return hashes.get(v);
   };
   const observed = m.fixtures.map((/** @type {any} */ f) => {
@@ -182,6 +185,35 @@ function stepsFormOf(t, id) {
   return { meaning: c.words.intent, output: c.then.contract, ports: JSON.stringify(ports, null, 1) };
 }
 
+// Only a local draft. A fixture file cannot supply commands, revisions, steps or
+// activation results. Validate every pair before staging a single edit.
+/** @param {any} m */
+const loadable = m => m?.kind === 'foundation' && m.commands.length === 1 && m.fixtures.length > 0
+  && m.fixtures.every((/** @type {any} */ f) => f.observation?.command === m.commands[0] && f.observation.inputDigest && f.observation.expectedDigest);
+
+/** @param {any} S @param {any} D @param {any} m @param {any} rows */
+function stageFixtures(S, D, m, rows) {
+  const W = D.surface.consumer.editor.foundation;
+  const reject = { ...S, toast: W.invalid };
+  if (!D.liveCatalogue || !D.active?.catalogDigest || S.publishing || S.basis && S.basis !== D.active.catalogDigest
+    || !loadable(m) || !Array.isArray(rows) || rows.length !== m.fixtures.length) return reject;
+  const cap = m.commands[0], command = S.E.commands.find((/** @type {any} */ x) => x.id === cap && live(x));
+  if (!command || !D.active.originals.has(cap)) return reject;
+  const value = command.fixtures.slice();
+  for (const [i, row] of rows.entries()) {
+    const f = m.fixtures[i], w = f.observation;
+    if (!row?.input || !row.expected || Object.keys(row).length !== 2
+      || wireDigest(row.input) !== w.inputDigest || wireDigest(row.expected) !== w.expectedDigest) return reject;
+    const prior = value.find((/** @type {any} */ v) => sameValue(v.input, row.input));
+    if (prior && !sameValue(prior.expected, row.expected)) return reject;
+    if (!prior) value.push({ input: row.input, expected: row.expected, outcome: f.outcome });
+  }
+  const n = value.length - command.fixtures.length;
+  if (!n) return { ...S, toast: W.present };
+  const change = { verb: 'set', kind: 'command', cap, key: cap, field: 'fixtures', value };
+  return { ...edit(S, [change], D), basis: D.active.catalogDigest, toast: fill(W.staged, { n }) };
+}
+
 // ------------------------------------------------------------------ the step
 
 /**
@@ -195,6 +227,11 @@ export function consumerStep(T, c, D, S) {
   if (c.show) return { ...T, view: 'catalogue', sel: c.show, editor: null, panel: null, form: {} };
   const C = consumerOf(S, D);
   if (!C) return null;
+  if (c.fixtureList && S.view === 'consumer') {
+    const m = makeOf(C, c.fixtureList);
+    if (m?.meets.includes(partOf(S.sel).key)) return stageFixtures(T, D, m, c.rows);
+    return T;
+  }
   // Authoring a capability behind a command (js/declare-draw.js): its editor's tabs, Resolve, the fixture previewed, Stage, and the run.
   const dc = declareStep(T, c, D);
   if (dc) return dc;
@@ -429,6 +466,10 @@ export function consumerLensOf(S, D) {
         '<li>' + esc((f.observation?.command ?? m.commands[0]) + ' · ' + (f.label ?? f.from) + ' → ' + f.outcome + ' · ' + (evidence.matches[i] ? F.matched : F.pending)) + '</li>').join('');
       extra = '<p class="ed-note">' + esc(fill(F.coverage, evidence)) + '</p><p class="ed-note">' + source
         + '</p><ul>' + results + '</ul><p class="ed-note">' + esc(F.declare) + '</p>' + extra;
+      if (loadable(m) && !evidence.served && D.active && !S.publishing) {
+        extra += '<label class="fld cn-fx"><span>' + esc(F.load) + '</span><input type="file" accept=".json,application/json" data-fixture-list="' +
+          esc(m.id) + '"><small>' + esc(F.loadAbout) + '</small></label>';
+      }
       for (const id of m.commands) {
         const owner = C.commandConsumer ? D.consumers[C.commandConsumer] : C;
         const target = makeOf(owner, id), status = statusOf(S, D, target);

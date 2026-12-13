@@ -47,25 +47,26 @@ export function selectedRules(doc, pin, need, contracts) {
  * @param {(as:string, id:string)=>Promise<any>} read */
 export async function fromConversation(conversation, need, manifest, contracts, read) {
   const lines = conversation.turns.flatMap((/** @type {any} */ t) => t.lines).reverse()
-    .filter((/** @type {any} */ l) => l.kind === 'reading' && l.run && l.object?.id === need.addition.authority);
+    .filter((/** @type {any} */ l) => l.kind === 'reading' && l.run && l.object?.kind === 'authority' && l.object.id === need.addition.authority);
   const pin = lines[0]?.object;
-  if (!pin?.digest) return {};
+  if (!pin) return {};
+  if (!pin.digest) return { readFailed: true };
   const doc = await read('declaration', pin.digest);
   const mechanics = selectedRules(doc, pin, need, contracts);
-  if (!mechanics) return {};
+  if (!mechanics) return { readFailed: true };
   /** @type {Record<string, any>} */
   const readings = {}, code = {}, traces = {};
-  const count = need.fixtures.filter((/** @type {any} */ f) => f.input.revision == null).length;
-  const seen = new Set();
-  for (const { run, object } of lines) {
-    if (object.digest !== pin.digest || object.revision !== pin.revision || seen.has(run)) continue;
-    seen.add(run);
-    const answer = readingOf(await read('run', run), run, need, manifest);
+  const runs = new Set(/** @type {string[]} */ (lines
+    .filter((/** @type {any} */ l) => l.object.digest === pin.digest && l.object.revision === pin.revision)
+    .map((/** @type {any} */ l) => l.run)));
+  // The page paces the reads. Fold the results in conversation order even if
+  // the requests finish out of order.
+  const results = await Promise.all([...runs].map(async run => readingOf(await read('run', run), run, need, manifest)));
+  for (const answer of results) {
     if (!answer || Object.hasOwn(readings, answer.file)) continue;
     readings[answer.file] = answer.reading;
     code[answer.file] = answer.source;
     if (answer.written) traces[answer.file] = answer.written.trace;
-    if (Object.keys(readings).length === count) break;
   }
-  return { mechanics, readings, code, traces };
+  return { mechanics, readings, code, traces, readFailed: results.some(r => !r) };
 }
