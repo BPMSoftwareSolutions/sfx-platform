@@ -4,6 +4,7 @@
   "title": "Circuit inspection",
   "close": "Close",
   "fixtures": "Verification",
+  "picker": "Fixtures",
   "fixture": "Fixture",
   "run": "Run fixture",
   "all": "Run all",

@@ -357,8 +357,6 @@ export function showInspection(body, context, board, dismiss) {
   const v = inspectionOf(context), { doc, source, examples } = v;
   const steps = source?.steps ?? doc?.operations ?? [], outcomes = source?.outcomes ?? doc?.then?.variants ?? [];
   const fields = source?.given ?? doc?.given?.fields ?? [];
-  const options = examples.map((/** @type {any} */ f, /** @type {number} */ i) =>
-    `<option value="${i}">${esc(f.label ?? f.source ?? i + 1)} · ${esc(f.expect?.outcome ?? W.unmatched)}</option>`).join('');
   const flow = steps.map((/** @type {any} */ step) => {
     const ref = step.runs ?? step.calls;
     const inner = ref && v.world?.[ref];
@@ -369,10 +367,27 @@ export function showInspection(body, context, board, dismiss) {
   body.innerHTML = `<small>${esc(W.scenario)} · ${esc(source?.id ?? doc.id)}${v.revision != null ? ' · ' + esc(W.revision) + ' ' + esc(v.revision) : ''}</small>
     ${source?.intent ? `<p>${esc(source.intent)}</p>` : ''}
     <h3>${esc(W.fixtures)} · ${examples.length}</h3>
-    ${options ? `<p>${esc(W.about)}</p><div class="si-actions"><select aria-label="${esc(W.fixture)}">${options}</select><button type="button" data-verify>${esc(W.run)}</button>${examples.length > 1 ? `<button type="button" data-all>${esc(W.all)}</button>` : ''}</div><div class="si-results" role="status"></div>` : `<p>${esc(context.notice ?? W.missing)} ${source || context.notice ? '' : esc(W.unread)}</p>`}
+    <div class="si-controls"></div>
     ${fields.length ? `<h3>${esc(W.inputs)}</h3>${fields.map((/** @type {any} */ x) => `<code>${esc(x.name ?? x.id)}</code>`).join(' · ')}` : ''}
     <h3>${esc(W.steps)} · ${steps.length}</h3>${flow ? `<ol>${flow}</ol>` : esc(W.noSteps)}
     <h3>${esc(W.outcomes)}</h3>${outcomes.map((/** @type {any} */ x) => `<div><code>${esc(x.id)}</code> ${esc(x.classification ?? '')}</div>`).join('')}`;
+  const controls = /** @type {HTMLElement} */ (body.querySelector('.si-controls'));
+  showFixtures(controls, context, board, dismiss, v);
+}
+
+/** The board, its compact picker and the inspector all use the same fixture and execution.
+ * @param {HTMLElement} body @param {any} context @param {Element|null} [board] @param {()=>void} [dismiss] @param {any} [v] */
+export function showFixtures(body, context, board, dismiss, v = inspectionOf(context)) {
+  const { examples, source } = v;
+  const inline = body.classList.contains('si-toolbar');
+  const options = examples.map((/** @type {any} */ f, /** @type {number} */ i) =>
+    `<option value="${i}">${esc(f.label ?? f.source ?? i + 1)} · ${esc(f.expect?.outcome ?? W.unmatched)}</option>`).join('');
+  const label = inline ? `<strong>${esc(W.picker)}${examples.length ? ' · ' + examples.length : ''}</strong>` : '';
+  body.innerHTML = options ? `${inline ? '' : '<p>' + esc(W.about) + '</p>'}
+    <div class="si-actions">${label}<select aria-label="${esc(W.fixture)}">${options}</select>
+    <button type="button" data-verify>${esc(W.run)}</button>${examples.length > 1 ? `<button type="button" data-all>${esc(W.all)}</button>` : ''}
+    ${inline ? '<small>' + esc(W.about) + '</small>' : ''}</div><div class="si-results" role="status"></div>`
+    : `${label}<span role="status">${esc(context.notice ?? W.missing)} ${source || context.notice ? '' : esc(W.unread)}</span>`;
   const select = body.querySelector('select');
   if (!select) return;
   const run = /** @type {HTMLButtonElement} */ (body.querySelector('[data-verify]'));
@@ -383,14 +398,18 @@ export function showInspection(body, context, board, dismiss) {
     results.textContent = unavailable(v, selected());
     run.disabled = !!results.textContent;
   };
+  if (inline) select.selectedIndex = Math.max(0, examples.findIndex((/** @type {any} */ f) => !unavailable(v, f)));
   reset();
-  select.onchange = reset;
+  select.onchange = () => {
+    if (board?.hasAttribute('data-sej-trace')) stopTrace();
+    reset();
+  };
   const start = (/** @type {any[]} */ fixtures) => {
     if (!board?.isConnected || !board.querySelector('[data-sej-part]')) {
       results.textContent = W.traceMissing;
       return;
     }
-    const theme = body.closest('dialog')?.dataset.theme ?? 'dark';
+    const theme = body.closest('[data-theme]')?.getAttribute('data-theme') ?? document.documentElement.dataset.theme ?? 'dark';
     dismiss?.();
     void play(board, v, fixtures, theme);
   };

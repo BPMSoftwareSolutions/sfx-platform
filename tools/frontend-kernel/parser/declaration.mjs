@@ -214,6 +214,7 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       swap("n: r?.n ?? null, line: node.loc.start.line,", "n: r?.n ?? null, line: node.loc.start.line, ...(node.loc.source ? { file: node.loc.source } : {}),");
       swap("...(node.loc.source ? { file: node.loc.source } : {}),\n  });", "...(node.loc.source ? { file: node.loc.source } : {}),\n    ...(n >= 27 && node.loc.source ? { span: [node.start, node.end], ...(s.c.listener?.port ? { via: s.c.listener.port } : {}) } : {}),\n  });");
       swap("    mark(s, node, r, 'draw:listen');\n", "    mark(s, node, r, 'draw:listen');\n    if (n >= 27 && node.loc.source) s.c.forms[s.c.forms.length - 1].port = binding.port;\n");
+      swap("    if (named.size) sources[source].named = [...named.values()];\n", "    if (named.size) sources[source].named = [...named.values(), ...(n >= 27 ? sources[source].named ?? [] : [])];\n");
       swap("sub.c.listener = { id: l.id, entry: as, reads: new Set() };", "sub.c.listener = { id: l.id, entry: as, reads: new Set(), port: l.port };");
       swap("line: node.loc.start.line, node: node.type,", "line: node.loc.start.line, ...(node.loc.source ? { file: node.loc.source } : {}), node: node.type,");
       swap("text: source.slice(node.start, node.end)", "text: (node.loc.source ? request.sourceOf(node.loc.source) : source).slice(node.start, node.end)");
