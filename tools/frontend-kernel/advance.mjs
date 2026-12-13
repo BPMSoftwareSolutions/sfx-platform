@@ -1,6 +1,6 @@
 // Apply already approved candidates in use-case order. The private index
 // snapshots the checkout, including other work, without staging that work.
-// A concurrent edit during a retirement still fails its exact delta check.
+// A failed delta restores the original. Retry once if its proof is still current.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -23,41 +23,69 @@ const pending = new Map(JSON.parse(execFileSync(process.execPath, [cli, 'status'
   { cwd: ROOT, encoding: 'utf8', maxBuffer: 4194304 })).map(r => [r.file, r]));
 if (process.env.SFX_FRONTEND_RECORD) throw Error('Recording is separate from retirement');
 for (const { file } of rows) {
+  try {
+    advance(file);
+  } catch (error) {
+    // An exception stays visible and fails the batch without holding back
+    // the next independent, approved file.
+    console.error(file, error.message);
+    process.exitCode = 1;
+  }
+}
+
+function advance(file) {
   const before = pending.get(file);
-  if (before.retired || !fs.existsSync(documentFile(before.relative, false))) continue;
+  if (before.retired || !fs.existsSync(documentFile(before.relative, false))) return;
   if (!before.approved || !['prove', 'retire'].includes(before.stage)) {
     console.log(file, before.next);
-    continue;
+    return;
   }
   if (before.stage === 'prove') run(cli, 'prove', file);
   const row = inspect(file);
   if (row.stage !== 'retire') throw Error(row.next);
+  install(row, true);
+}
+
+function install(row, retry) {
+  const { file } = row;
   const candidate = documentFile(row.relative, false);
   const doc = json(candidate);
   doc.proof = json(proofFile(row.module));
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-retirement-'));
   const previous = process.env.GIT_INDEX_FILE;
+  let deltaError;
   try {
     process.env.GIT_INDEX_FILE = path.join(temp, 'snapshot');
     git('read-tree', 'HEAD');
     git('add', '--all', '--', '.');
     const base = git('write-tree');
+    function verifyDelta() {
+      try { checkDelta(ROOT, row.relative, base); }
+      catch (error) { deltaError = error; throw error; }
+    }
     retire(CIRCUIT, row, doc, () => {
-      checkDelta(ROOT, row.relative, base);
+      verifyDelta();
       run(cli, 'prove', file);
       run(cli, 'check', file);
       const tests = Object.keys(doc.boundary.callers)
         .filter(f => f.startsWith('client/') && f.endsWith('.test.mjs'))
         .map(f => path.join(CIRCUIT, f.slice(7)));
       if (tests.length) run('--test', '--test-reporter=dot', ...tests);
-      checkDelta(ROOT, row.relative, base);
+      verifyDelta();
     });
     console.log(file, 'verified SEJ and byte-identical retirement only, relative to', base);
     if (json(candidate).written.revision.digest === row.writing) fs.unlinkSync(candidate);
+  } catch (error) {
+    if (!retry || error !== deltaError) throw error;
   } finally {
     if (previous === undefined) delete process.env.GIT_INDEX_FILE;
     else process.env.GIT_INDEX_FILE = previous;
     if (path.dirname(temp) === os.tmpdir() && fs.realpathSync(temp) === temp)
       fs.rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
   }
+  if (!deltaError) return;
+  const restored = inspect(file);
+  if (restored.stage !== 'retire' || restored.fingerprint !== row.fingerprint) throw deltaError;
+  console.log(file, 'restored after a tree change, retrying with a new snapshot');
+  install(restored, false);
 }
