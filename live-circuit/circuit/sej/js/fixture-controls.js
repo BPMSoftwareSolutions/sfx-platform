@@ -2,7 +2,7 @@
 // Inline authoring on the same board as the picker. A read belongs only to
 // the open editor. Changing boards, runs or modes discards a late response.
 import { esc } from './draw.js';
-import { agentAddress, agentDrafts, evidenceDraft, runEvidence, scopeOf, validRun } from './fixture-drafts.js';
+import { agentAddress, agentDrafts, evidenceDraft, fromTrace, runEvidence, scopeOf, validRun } from './fixture-drafts.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
 /** @type {WeakMap<object, any[]>} */
@@ -77,6 +77,7 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
       reason: row.reason || context.missing || context.notice || (!view.source ? W.draftBlocked : '') }));
     local.splice(index, replace ? 1 : 0, ...next);
     close();
+    signal.removeEventListener('abort', close);
     refresh(base + index);
   }
   /** @param {string} key */
@@ -93,12 +94,14 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
     const { id, given, variants, response, digest } = evidence;
     const tokens = [response?.status, response?.code].filter(v => typeof v === 'string' && /^[A-Z][A-Z0-9_]*$/.test(v));
     open(`<div><strong>${esc(W.recorded)}</strong> ${esc([id, ...tokens].join(' · '))}</div>
-      <div>${esc(W.expectation)}</div>
+      <div>${esc(scope.continues ? W.intermediate : W.expectation)}</div>
+      ${Object.keys(evidence.answers ?? {}).length ? `<div>${esc(W.captured)} ${esc(Object.keys(evidence.answers).join(', '))}</div>` : ''}
       <label>${esc(W.expectedOutcome)} <select data-outcome>${variants.map((/** @type {any} */ v) =>
         `<option>${esc(v.id)}</option>`).join('')}</select></label>
       <div>${esc(given ? W.matched : W.pending)} <code>${esc(digest)}</code></div>
       ${given ? '' : field('input', W.input)}
-      ${view.source?.steps?.some((/** @type {any} */ s) => s.provider || s.runs || s.statement) ? field('answers', W.answers) : ''}
+      ${view.source?.steps?.some((/** @type {any} */ s) => (s.provider || s.runs || s.statement) &&
+        !Object.hasOwn(evidence.answers ?? {}, s.name)) ? field('answers', W.answers) : ''}
       ${button('apply', W.addData)}`);
     if (replace) {
       /** @type {HTMLSelectElement} */ (editor.querySelector('select')).value = replace.expect.outcome;
@@ -113,11 +116,17 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
     close();
     const draft = current();
     ask.href = agentAddress(scope, draft?.evidence?.id);
-    extras.innerHTML = draft ? (draft.evidence ? button('complete', W.edit) : '') + button('remove', W.remove) : '';
+    extras.innerHTML = draft ? (draft.evidence ? button('complete', draft.given ? W.load : W.edit) : '') + button('remove', W.remove) : '';
     if (draft?.evidence) click(extras, 'complete', () => review(draft.evidence, draft));
-    if (draft) click(extras, 'remove', () => { local.splice(local.indexOf(draft), 1); refresh(-1); });
+    if (draft) click(extras, 'remove', () => {
+      close();
+      signal.removeEventListener('abort', close);
+      local.splice(local.indexOf(draft), 1);
+      refresh(-1);
+    });
   }
   select?.addEventListener('change', controls);
+  select?.addEventListener('sej-select', controls);
   controls();
 
   click(action, 'evidence', () => {
@@ -155,9 +164,18 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
       const loading = pending = new AbortController();
       say(W.waiting);
       try {
+        const currentRun = () => alive() && !loading.signal.aborted && input.value.trim() === id;
         const data = await read('/workspace/retained-runs/' + encodeURIComponent(id), loading.signal);
-        if (alive() && !loading.signal.aborted && input.value.trim() === id)
-          apply(() => review(runEvidence(scope, id, data, view.examples)));
+        if (!currentRun()) return;
+        /** @type {any} */
+        let evidence;
+        apply(() => { evidence = runEvidence(scope, id, data, view.examples); });
+        if (!evidence) return;
+        // Read only the start of the trace. If that read is unavailable, the
+        // user can still supply the exact request for the retained digest.
+        const page = (scope.continues || !evidence.given) &&
+          await read('/workspace/runs/' + id + '/events?limit=32', loading.signal).catch(() => null);
+        if (currentRun()) apply(() => review(fromTrace(scope, evidence, page)));
       } catch { if (alive() && !loading.signal.aborted && input.value.trim() === id) say(W.runFailed); }
     });
   });

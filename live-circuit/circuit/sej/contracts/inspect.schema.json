@@ -45,7 +45,9 @@
     "paste",
     "add",
     "addData",
-    "draft",
+    "scenarioMatch",
+    "intermediate",
+    "captured",
     "draftFrom",
     "edit",
     "remove",
@@ -67,7 +69,6 @@
     "answers",
     "pending",
     "matched",
-    "retainedInput",
     "expectation",
     "expectedOutcome",
     "rootOnly",
@@ -82,8 +83,7 @@
     "malformed",
     "recorded",
     "review",
-    "invalidSelection",
-    "added"
+    "invalidSelection"
   ],
   "properties": {
     "$schema": {
@@ -174,7 +174,9 @@
     "paste": { "$ref": "#/$defs/word" },
     "add": { "$ref": "#/$defs/word" },
     "addData": { "$ref": "#/$defs/word" },
-    "draft": { "$ref": "#/$defs/word" },
+    "scenarioMatch": { "$ref": "#/$defs/word" },
+    "intermediate": { "$ref": "#/$defs/word" },
+    "captured": { "$ref": "#/$defs/word" },
     "draftFrom": { "$ref": "#/$defs/word" },
     "edit": { "$ref": "#/$defs/word" },
     "remove": { "$ref": "#/$defs/word" },
@@ -196,7 +198,6 @@
     "answers": { "$ref": "#/$defs/word" },
     "pending": { "$ref": "#/$defs/word" },
     "matched": { "$ref": "#/$defs/word" },
-    "retainedInput": { "$ref": "#/$defs/word" },
     "expectation": { "$ref": "#/$defs/word" },
     "expectedOutcome": { "$ref": "#/$defs/word" },
     "rootOnly": { "$ref": "#/$defs/word" },
@@ -212,7 +213,6 @@
     "recorded": { "$ref": "#/$defs/word" },
     "review": { "$ref": "#/$defs/word" },
     "invalidSelection": { "$ref": "#/$defs/word" },
-    "added": { "$ref": "#/$defs/word" },
     "summary": {
       "$ref": "#/$defs/word"
     }

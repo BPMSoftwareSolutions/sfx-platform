@@ -25,7 +25,8 @@ import { icon } from '../../workbench/js/lens.js';
 import { editOf as editIn, inlineOf as inlineIn, paintOf, valuesOf, languageOf } from './syntax.js';
 import { tiedCircuit as tiedOf, tieout, fixtureStrip as stripOf, tieStyle as styleOf, runLights } from './board.js';
 import { ruled, tiesOfRun, stillOf } from './ties.js';
-import { readProject, runApp, provenOf, says, drewOf, uiOf, isOpen, hopsOf, partsAt, formsOf, diffLines, admissionOf, operationOf, actOf, sourceRun, composed } from './project.js';
+import { uiHtml } from '../../kernel/js/embodied.js';
+import { readProject, runApp, provenOf, says, drewOf, uiOf, hopsOf, partsAt, formsOf, diffLines, admissionOf, operationOf, actOf, sourceRun, composed } from './project.js';
 
 /** @param {any} v */
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -98,6 +99,13 @@ export function here(D, S) {
   const I = S.ide, was = ctxs.get(I);
   if (was) return was;
   const P = D.projects[I.project], R = readProject(D, P, I.typing ? I.good : I.files), G = R.ok ? R : readProject(D, P, I.good);
+  // A draft no reading has answered yet (none kept for it, or the catalogue reads no project yet): its files and why, nothing run.
+  if (!G.ok) {
+    const none = { ...G, sources: {}, places: [], effects: [], imports: [], holes: [], trace: {} }, nothing = { runs: [], properties: [], findings: [] };
+    const out = { P, R: R.ok ? R : none, G: none, B: none, files: I.files, rev: null, RR: null, same: false, side: 'draft', fx: null, app: null, act: null, run: null, proven: nothing, draft: nothing, source: null, changed: false, unread: true };
+    ctxs.set(I, out);
+    return out;
+  }
   const rev = I.run ? I.revs[I.run.rev] : null, RR = rev ? readProject(D, P, rev.files) : null;
   const same = !!RR && R.ok && RR.digest === R.digest, side = RR && I.side === 'run' ? 'run' : 'draft';
   const B = side === 'run' ? /** @type {any} */ (RR) : G, files = side === 'run' ? rev.files : R.ok && !I.typing ? I.files : I.good;
@@ -128,6 +136,8 @@ function edit(files, e) {
   if (text.split(find).length !== 2) throw new Error(`${e.file}: the edit's place is there ${text.split(find).length - 1} times: ${find.slice(0, 80)}`);
   return { ...files, [e.file]: text.replace(find, () => e.put.join('\n')) };
 }
+/** The files with each edit folded over them in order: the draft, from what a project holds and its edit lines. @param {Record<string, string>} files @param {any[]} edits */
+export const foldEdits = (files, edits) => edits.reduce(edit, files);
 /** A beat begins: the agent's edits land in the files, and any fixture it adds. @param {any} D @param {any} s @param {any} b */
 export function ideBegin(D, s, b) {
   let I = s.ide;
@@ -271,6 +281,7 @@ export function ideTargets(D, S, out) {
   if (S.screen !== 'ide') return;
   const c = here(D, S);
   for (const f of Object.keys(I.files)) { out.add(`tree:${f}`); if (f !== c.P.entry) out.add(`drop:${f}`); }
+  if (c.unread) return unreadTargets(D, S, out);
   for (const f of I.open) { out.add(`tab:${f}`); if (I.open.length > 1) out.add(`shut:${f}`); }
   out.add('new:go'); out.add('input:file'); out.add('diff'); out.add('run:go');
   // The editor takes what is typed into the file open, unless the diff stands in its place.
@@ -299,6 +310,17 @@ export function ideTargets(D, S, out) {
   // A check is pressed in the tie-out, which the pane of checks draws.
   if (I.pane === 'checks') for (const t of boardOf(D, S).ties) if (t.reached) out.add(`tie:${t.id}`);
   if (admitWaits(D, S) === null) out.add('admit:go');
+  const under = covered(D, S);
+  for (const t of [...out]) if (under(t)) out.delete(t);
+}
+/** What a draft no reading has answered offers: its files, typed and compared, each view given the screen; nothing that needs its circuits. @param {any} D @param {any} S @param {Set<string>} out */
+function unreadTargets(D, S, out) {
+  const I = S.ide;
+  for (const f of I.open) { out.add(`tab:${f}`); if (I.open.length > 1) out.add(`shut:${f}`); }
+  out.add('new:go'); out.add('input:file');
+  if (I.tab in I.files) { out.add('diff'); if (!I.diff) out.add(`code:${I.tab}`); for (let n = 1; n <= I.files[I.tab].split('\n').length; n++) out.add(`at:${I.tab}:${n}`); }
+  if (I.history.length) out.add('undo');
+  out.add('wide:src');
   const under = covered(D, S);
   for (const t of [...out]) if (under(t)) out.delete(t);
 }
@@ -460,15 +482,24 @@ function sourceHtml(D, S) {
 
 // ------------------------------------------------------------------ the preview
 
-const TAGS = /^(script|style|link|iframe|object|embed|meta|base|form|template)$/;
-/** The UI a run drew, as elements: every part that hears a press by its name, the disclosures open that were opened, what the last act drew anew marked. A project's text is data: nothing it names runs here. @param {any[]} nodes @param {Map<any, string>} names @param {Set<string>} open @param {Set<any>} fresh @returns {string} */
-const uiHtml = (nodes, names, open, fresh) => nodes.map((n) => {
-  if (typeof n === 'string') return esc(n);
-  if (TAGS.test(n.tag) || !/^[a-z][a-z0-9]*$/.test(n.tag)) return '';
-  const { class: cls, ...attrs } = n.attrs ?? {}, t = names.get(n), seen = [cls, fresh.has(n) ? 'is-fresh' : ''].filter(Boolean).join(' ');
-  const at = Object.entries(attrs).filter(([k]) => /^[a-z][a-z0-9-]*$/.test(k) && !/^(on|style$|data-t$|id$|src$|srcdoc$|action$)/.test(k)).map(([k, v]) => ` ${k}="${esc(k === 'href' ? '#' : v)}"`).join('');
-  return `<${n.tag}${seen ? ` class="${esc(seen)}"` : ''}${at}${isOpen(n, open) ? ' open' : ''}${t ? ` data-t="ui:${esc(t)}"` : ''}>${n.text != null ? esc(n.text) : uiHtml(n.children ?? [], names, open, fresh)}</${n.tag}>`;
-}).join('');
+/**
+ * What the preview's frame runs (kernel/preview.html): the revision's app and its sources, each provider's profile, the fixture's answers and
+ * given, the port the project opens at and the presses the preview shows (while a press plays on the board, those before it), by a key that
+ * changes when any of them does. Null until a revision has run. No file of the project is in it: only the SEJ its reading wrote.
+ * @param {any} D @param {any} S
+ */
+export function previewRun(D, S) {
+  const c = here(D, S), I = S.ide;
+  if (!c.app || !c.RR || !c.fx) return null;
+  const busy = S.fxAt != null && S.fxAt < ideSteps(D, S) - 1, presses = busy ? I.run.presses.slice(0, -1) : I.run.presses;
+  const app = busy ? runApp(D, c.P, c.RR, c.fx, presses) : c.app, wide = I.wide === 'prev';
+  return {
+    key: [c.RR.digest, c.fx.id, presses.length, busy ? 'on' : '', wide ? 'wide' : ''].join('|'), app: c.RR.app, sources: c.RR.sources,
+    profiles: { ...D.X.kernels.profiles, ...c.P.kernels.profiles }, answers: c.fx.answers ?? {}, given: composed(c.P, c.fx.given),
+    opens: c.RR.shape.kind === 'view' ? 'open' : D.mechanics.writes.boundary.machine.load, presses, fresh: !busy, wide,
+    caught: app.caught ? fill(D.ide.preview.caught, { step: app.caught.step ?? app.caught.side }) : null,
+  };
+}
 /** @param {any} D @param {any} S */
 function previewHtml(D, S) {
   const W = D.ide.preview, c = here(D, S), I = S.ide;
@@ -596,7 +627,7 @@ export function ideBar(D, S) {
   const rev = I.revs.find((/** @type {any} */ r) => r.digest === c.R.digest), state = !c.R.ok ? guideWord('alert', W.unread, '', 'tone-red') : rev ? guideWord('revision', fill(W.revision, { n: rev.n }), fill(W.revisionSays, { digest: short(c.R.digest) }), 'tone-green') : guideWord('pencil', c.rev ? W.changed : W.draft, W.draftSays, 'tone-amber');
   const props = c.draft.properties.map((/** @type {any} */ p) => guideWord(p.breaks.length ? 'alert' : p.glyph, p.word, `${p.says}\n${p.breaks.length ? fill(W.breaks, { list: p.breaks.map((/** @type {any} */ b) => b.provider).join(', ') }) : W.holds}`, p.breaks.length ? 'tone-red' : 'tone-green')).join('');
   const admit = c.P.live ? (waits === null ? btn('admit:go', `${icon('bolt')}<span>${esc(W.admit)}</span>`, 'act', fill(W.admitSays, { grant: c.P.live.grant.says })) : `<button type="button" class="act" disabled title="${esc(waits)}">${icon('bolt')}<span>${esc(W.admit)}</span></button>`) : '';
-  return `<span class="fk-idbar">${state}${props}<span class="fk-idacts">${I.history.length ? btn('undo', `${icon('undo')}<span class="sr">${esc(W.undo)}</span>`, 'tb icon-only', W.undo) : ''}${btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, `act primary${c.changed || !c.rev ? ' is-due' : ''}`, W.runSays)}${admit}</span></span>`;
+  return `<span class="fk-idbar">${state}${props}<span class="fk-idacts">${I.history.length ? btn('undo', `${icon('undo')}<span class="sr">${esc(W.undo)}</span>`, 'tb icon-only', W.undo) : ''}${c.unread ? `<button type="button" class="act primary" disabled title="${esc(D.ide.board.unread)}">${icon('play')}<span>${esc(W.run)}</span></button>` : btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, `act primary${c.changed || !c.rev ? ' is-due' : ''}`, W.runSays)}${admit}</span></span>`;
 }
 /** A guide that shows its word beside its icon. @param {string} g @param {string} word @param {string} about @param {string} cls */
 const guideWord = (g, word, about, cls) => guide(g, word, about, `fk-gw ${cls}`);
@@ -606,10 +637,25 @@ const PANES = { src: sourceHtml, board: (D, S) => boardHtml(D, S, boardOf(D, S))
 
 /** The project: its files and source, its circuit on the board, its preview, and the pane that says what holds, what a part is, what changed and the way a press went. @param {any} D @param {any} S */
 export function ideScreen(D, S) {
+  if (here(D, S).unread) return unreadScreen(D, S);
   const M = boardOf(D, S), pinned = M.ties.some((/** @type {any} */ t) => t.id === S.tie && t.reached);
   // A view given the screen is laid over the others, which keep their place and their scroll beneath it, and can't be reached while it is.
   const on = wideOf(S), lay = (/** @type {string} */ id, /** @type {string} */ html) => (on.length ? html.replace('<section class="', on[0] === id ? '<section class="is-wide ' : on.includes(id) ? '<section class="is-beside ' : '<section inert class="') : html);
   return `<div class="fk-page fk-idpage"><div class="fk-ide fk-board fk-b-ide${pinned ? ` pin-${S.tie}` : ''}${on.length ? ' has-wide' : ''}${on.length > 1 ? ' has-side' : ''}">${tieStyle('ide', M.ties)}<div class="fk-idleft">${lay('tree', treeHtml(D, S))}${lay('src', sourceHtml(D, S))}</div><div class="fk-idright">${lay('board', boardHtml(D, S, M))}<div class="fk-idlow">${lay('prev', previewHtml(D, S))}${lay('pane', paneHtml(D, S, M))}</div></div></div></div>`;
+}
+
+/**
+ * A draft no reading has answered yet: its files and its source as they stand, and, where its circuits, its preview and its checks would be,
+ * that the code can't be read yet and why. @param {any} D @param {any} S
+ */
+function unreadScreen(D, S) {
+  const W = D.ide.board, c = here(D, S), on = S.ide.wide === 'src', why = c.R.error?.says ?? '';
+  const lay = (/** @type {string} */ id, /** @type {string} */ html) => (on ? html.replace('<section class="', id === 'src' ? '<section class="is-wide ' : '<section inert class="') : html);
+  const note = `<p class="ed-note">${icon('alert')}<span>${esc(W.unread)}${why ? ` ${esc(why)}` : ''}</span></p>`;
+  const board = `<section class="fk-idp fk-idboard" aria-label="${esc(W.circuit)}"><header class="fk-idh">${icon('route')}<b>${esc(W.circuit)}</b></header><div class="fk-idbody">${note}</div></section>`;
+  const prev = `<section class="fk-idp fk-idprev" aria-label="${esc(D.ide.preview.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(D.ide.preview.head)}</b></header><div class="fk-uibox"><p class="ed-note">${icon('info')}<span>${esc(D.ide.preview.waits)}</span></p></div></section>`;
+  const source = S.ide.tab in S.ide.files ? sourceHtml(D, S) : `<section class="fk-idp fk-idsrc" aria-label="${esc(D.ide.tree.head)}"><div class="fk-idbody">${note}</div></section>`;
+  return `<div class="fk-page fk-idpage"><div class="fk-ide fk-board fk-b-ide${on ? ' has-wide' : ''}"><div class="fk-idleft">${lay('tree', treeHtml(D, S))}${lay('src', source)}</div><div class="fk-idright">${lay('board', board)}<div class="fk-idlow">${lay('prev', prev)}</div></div></div></div>`;
 }
 
 /** The agent beside the project: what was asked, what it wrote, and what it found on the same board the person reads, every piece of it one revision's. @param {any} D @param {any} S */

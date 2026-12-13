@@ -75,8 +75,16 @@ export function estateExamples(context, pin, fixtures, operations) {
       examples.push({ label, given: c.input, answers, expect: { outcome: end?.id, assertions }, reason });
     }
   }
-  const source = { id: version.id, given: doc.given.fields, steps, outcomes: end ? [{ ...end, when: { op: 'literal', value: true } }] : variants };
-  return { ...context, pin, source, world: {}, examples, missing, revision: version.versionPk };
+  // An intermediate scenario can have its own single, unconditional exit.
+  // A match there says nothing about the rest of the capability.
+  const boundary = scenario.outcomes?.length === 1 ? scenario.outcomes[0] : null;
+  const continues = boundary?.terminal === false && boundary.contract === doc.then.contract;
+  const sole = end ?? (continues && variants.length === 1 && variants[0].classification === 'success' ? variants[0] : null);
+  const source = { id: version.id, given: doc.given.fields, steps, outcomes: sole ? [{ ...sole, when: { op: 'literal', value: true } }] : variants };
+  const bindings = scenario.authority.operations.flatMap((/** @type {any} */ op, /** @type {number} */ i) =>
+    steps[i].provider && op.operationId ? [{ cell: 'cell:mechanic:' + op.operationId, name: steps[i].name }] : []);
+  const inputSchema = scenario.inputs?.find((/** @type {any} */ item) => item.contract === doc.given.contract)?.schema;
+  return { ...context, pin, source, world: {}, examples, missing, revision: version.versionPk, continues, bindings, inputSchema };
 }
 
 /** @param {any} context @param {any} pin @param {AbortSignal} signal */
@@ -130,7 +138,7 @@ export function inspectionOf(context) {
     return { label: [W.fixture + ' ' + (i + 1), ...status].join(' · '), given: f.input, answers: f.answers, expect: { outcome, response: f.expected } };
   });
   const examples = context.examples ?? (source?.examples?.length ? source.examples : doc?.fixtures?.examples ?? cases ?? []);
-  return { doc, source, world, kernels, kernel, examples };
+  return { doc, source, world, kernels, kernel, examples, wire: published };
 }
 
 /** @param {any} view @param {any} fixture */
@@ -174,7 +182,7 @@ export function* verificationSteps(view, fixture) {
     if (end.classification === 'failure') return { state: 'failure', run };
     if (end.classification !== 'success' || unsuccessful(run.result) || unsuccessful(run.outcome))
       return { state: 'failed', reason: W.noResult, run };
-    return { state: 'success', run };
+    return { state: fixture.intermediate ? 'scenarioMatch' : 'success', run };
   } catch {
     return { state: 'failed', reason: W.unresolved, run: null };
   }
@@ -191,9 +199,11 @@ function trace(run) {
 /** @param {any} f @param {any} result */
 function report(f, { state, reason, run }) {
   const wire = f.expect && Object.hasOwn(f.expect, 'response');
-  const expected = [f.expect?.outcome ?? W.none, ...(wire ? statusTokens(f.expect.response) : [])].join(' · ');
+  const describe = (/** @type {any} */ outcome, /** @type {any} */ response) =>
+    [...new Set([outcome ?? W.none, ...(wire ? statusTokens(response) : [])])].join(' · ');
+  const expected = describe(f.expect?.outcome, f.expect?.response);
   const got = run?.caught ? W.stop + ' ' + run.caught.step + ' · ' + run.caught.side :
-    [run?.outcome ?? W.none, ...(wire ? statusTokens(run?.result) : [])].join(' · ');
+    describe(run?.outcome, run?.result);
   return `<section class="si-report" data-verdict="${state}"><strong>${esc(W[/** @type {keyof typeof W} */ (state)])}</strong> · ${esc(f.label)}
     <div>${esc(W.expected)} <b>${esc(expected)}</b> · ${esc(W.observed)} <b>${esc(got)}</b></div>
     ${reason ? `<p>${esc(reason)}</p>` : ''}${run ? `<details><summary>${esc(W.executed)} · ${esc(W.kernel)} <b>${esc(run.kernel)}</b></summary>${trace(run)}</details>` : ''}</section>`;
@@ -268,7 +278,10 @@ async function play(board, view, fixtures, theme, signal) {
     const execution = verificationSteps(view, fixture);
     // A verification board may also own a selection and a tie-out. Give it
     // this execution's position and verdict without initiating another run.
-    if (picker instanceof HTMLSelectElement) picker.selectedIndex = view.examples.indexOf(fixture);
+    if (picker instanceof HTMLSelectElement) {
+      picker.selectedIndex = view.examples.indexOf(fixture);
+      picker.dispatchEvent(new Event('sej-select'));
+    }
     board.dispatchEvent(new CustomEvent('sej-fixture', { bubbles: true, detail: {
       id, index: view.examples.indexOf(fixture), bind: (/** @type {any} */ handler) => { owner = handler; },
     } }));
@@ -328,7 +341,7 @@ async function play(board, view, fixtures, theme, signal) {
     board.removeAttribute('data-sej-current');
     owner?.finish(result);
     owner = null;
-    const tone = state === 'success' ? 'passed' : state === 'failure' ? 'expected' : 'failed';
+    const tone = state === 'success' ? 'passed' : state === 'failure' || state === 'scenarioMatch' ? 'expected' : 'failed';
     if (run?.caught || !run) for (const key of lastKeys) lights.set(key, 'failed');
     if (run?.outcome) {
       lights.set('then', tone);
@@ -389,6 +402,7 @@ export function showFixtures(body, context, board, signal, dismiss) {
   };
   select.selectedIndex = Math.max(0, examples.findIndex((/** @type {any} */ f) => !unavailable(v, f)));
   reset();
+  select.addEventListener('sej-select', reset);
   select.onchange = () => {
     if (board?.hasAttribute('data-sej-trace')) stopTrace();
     reset();

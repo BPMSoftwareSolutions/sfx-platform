@@ -22,6 +22,8 @@ import { fixtureRunOf } from '../../sej/js/from-sej.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { preview } from '../../sej/js/sej.js';
 import '../../kernel/js/operators.js';
+import { uiOf, isOpen, spokenOf, drawnAnew } from '../../kernel/js/embodied.js';
+import { problems } from '../../contract-check.js';
 
 /** @param {any} v */
 const copy = (v) => (v === undefined ? null : structuredClone(v));
@@ -43,6 +45,39 @@ const reads = new Map();
 /** The operation of a package a provider stands for. @param {any} P @param {string} provider */
 export const operationOf = (P, provider) => P.operations.find((/** @type {any} */ x) => x.provider === provider) ?? null;
 
+/** What a project declares about itself, each held to its own member of the project contract. */
+const DECLARES = ['entry', 'intent', 'operations', 'examples', 'fixtures', 'live'];
+/**
+ * A coding agent project as the IDE opens it: the place's record of it (list-agent-conversations), and its draft, the files it holds with
+ * every edit line folded over them. What it declares about itself (its entry, intent, operations, examples, fixtures and live grant) is its
+ * own document among its files, the declaration (DECLARED below), each member held to the project contract; a member that isn't declared,
+ * or doesn't hold, is drawn as nothing declared, and said. Only its code is a file the IDE opens. Nothing here reads or runs any code.
+ * @param {any} record { projectId, name } @param {Record<string, string>} files the draft @param {any} contract the project contract
+ * @param {{ kernels: any, profiles: any }} kernels the kernels every provider can stand under
+ * @returns {{ P: any, refused: string[] }}
+ */
+export function projectFrom(record, files, contract, kernels) {
+  /** @type {any} */
+  let own = {};
+  const refused = [];
+  if (DECLARED in files) {
+    try { own = JSON.parse(files[DECLARED]); } catch { refused.push(DECLARED); own = {}; }
+  }
+  for (const k of DECLARES) if (k in own && problems({ $defs: contract.$defs, ...contract.properties[k] }, own[k]).length) { refused.push(k); delete own[k]; }
+  const code = Object.fromEntries(Object.entries(files).filter(([f]) => f !== DECLARED && /\.(m?js)$/.test(f)));
+  const first = Object.keys(code).sort()[0] ?? null, operations = own.operations ?? [];
+  const P = {
+    id: record.projectId, name: record.name, glyph: 'cube', about: '', entry: own.entry ?? first, open: own.entry && own.entry in code ? own.entry : first,
+    texts: code, intent: own.intent ?? { asks: '', only: '', outcomes: [], properties: [] }, operations, examples: own.examples ?? {},
+    fixtures: (own.fixtures ?? []).map((/** @type {any} */ f) => { const { added: _, ...rest } = f; return rest; }), live: own.live ?? null, names: {},
+    contracts: Object.fromEntries(operations.map((/** @type {any} */ o) => [o.provider, { request: o.request, answer: o.answer }])),
+    kernels: { kernels: kernels.kernels, profiles: { ...kernels.profiles, ...Object.fromEntries(operations.map((/** @type {any} */ o) => [o.provider, { kernel: o.kernel }])) } },
+  };
+  return { P, refused };
+}
+/** The file a project keeps its own declaration in, beside its code. */
+export const DECLARED = 'project.json';
+
 /** The draft a reading is kept by: the project, its entry and the text of every file. @param {any} P @param {Record<string, string>} files */
 export const draftKey = (P, files) => `sha256:${sha256(canonical({ project: P.id, entry: P.entry, files }))}`;
 /**
@@ -57,7 +92,8 @@ export function readProject(D, P, files) {
   const answer = D.drafts?.[key] ?? D.readDraft?.(P, files) ?? null, w = answer?.written;
   /** @type {any} */
   let R;
-  if (!w) R = { ok: false, error: { file: answer?.at?.file ?? P.entry, line: answer?.at?.line ?? null, says: answer?.code ?? '' } };
+  // A reading the catalogue doesn't answer yet stands at no line: the board says why.
+  if (!w) R = { ok: false, error: answer?.unserved ? { file: null, line: null, says: answer.code ?? '' } : { file: answer?.at?.file ?? P.entry, line: answer?.at?.line ?? null, says: answer?.code ?? '' } };
   else {
     const sources = { ...(answer.linked?.sources ?? {}), ...w.sources }, trace = { ...(answer.linked?.trace ?? {}), ...w.trace };
     const places = [...Object.entries(w.app.ports).filter(([, p]) => /** @type {any} */ (p).source).map(([port, p]) => ({ port, source: /** @type {any} */ (p).source })), ...w.app.views.map((/** @type {any} */ v) => ({ port: null, source: v.source }))];
@@ -76,54 +112,7 @@ export function readProject(D, P, files) {
 
 // ------------------------------------------------------------------ the rendered UI
 
-/** A node's words, its children's after its own. @param {any} n @returns {string} */
-const spokenOf = (n) => (typeof n === 'string' ? n : n.text != null ? String(n.text) : (n.children ?? []).map(spokenOf).join(' ')).trim();
-/** @param {string} s */
-const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').split('-').slice(0, 5).join('-') || 'part';
-/** What names an instance's element across redraws: the port its listener raises and what it raises it with. @param {any} b */
-const bound = (b) => canonical({ port: b.port, with: b.with ?? null });
-
-/**
- * The parts of a drawn tree a person can press, by name: each element that hears a click, and each disclosure's summary, whose press is the
- * toggle its disclosure hears. A name is the part's own words. @param {any[]} tree @param {Set<string>} open the disclosures open now
- * @returns {Map<string, { node: any, word: string, event: string, port: string, data: any, key: string }>}
- */
-export function uiOf(tree, open) {
-  /** @type {Map<string, any>} */
-  const out = new Map();
-  const add = (/** @type {any} */ node, /** @type {string} */ event, /** @type {any} */ b, /** @type {Record<string, any>} */ props) => {
-    const word = spokenOf(node) || node.attrs?.['aria-label'] || node.tag, base = slug(word);
-    let name = base;
-    for (let i = 2; out.has(name); i++) name = `${base}-${i}`;
-    out.set(name, { node, word, event, port: b.port, data: { ...(b.with ?? {}), ...Object.fromEntries((b.read ?? []).map((/** @type {string} */ p) => [p, props[p] ?? null])) }, key: bound(b) });
-  };
-  const walk = (/** @type {any[]} */ nodes) => { for (const n of nodes) {
-    if (typeof n === 'string') continue;
-    if (n.on?.click) add(n, 'click', n.on.click, {});
-    if (n.tag === 'details' && n.on?.toggle) { const s = (n.children ?? []).find((/** @type {any} */ c) => c.tag === 'summary'); if (s) add(s, 'toggle', n.on.toggle, { open: !open.has(bound(n.on.toggle)) }); }
-    walk(n.children ?? []);
-  } };
-  walk(tree);
-  return out;
-}
-/** Whether a disclosure is open: the browser keeps it, so it's told by the toggles heard. @param {any} n @param {Set<string>} open */
-export const isOpen = (n, open) => !!(n.on?.toggle && open.has(bound(n.on.toggle)));
-
-/** What one drawing has that the one before it didn't, by place: the members added (each once, at its top) and the words changed. @param {any[]} a @param {any[]} b */
-function drawnAnew(a, b) {
-  /** @type {{ added: any[], changed: { was: string, now: string, node: any }[] }} */
-  const out = { added: [], changed: [] };
-  const walk = (/** @type {any[]} */ x, /** @type {any[]} */ y) => y.forEach((n, i) => {
-    const o = x[i];
-    if (o === undefined || typeof o !== typeof n || (typeof n === 'object' && o.tag !== n.tag)) { if (typeof n === 'object') out.added.push(n); return; }
-    if (typeof n === 'string') return;
-    const kids = (n.children ?? []).filter((/** @type {any} */ c) => typeof c === 'object'), was = spokenOf(o), now = spokenOf(n);
-    if (!kids.length) { if (was !== now) out.changed.push({ was, now, node: n }); return; }
-    walk(o.children ?? [], n.children ?? []);
-  });
-  walk(a, b);
-  return out;
-}
+export { uiOf, isOpen };
 /** Whether a page has an element that says exactly these words. @param {any[]} nodes @param {string} words @returns {boolean} */
 export const says = (nodes, words) => nodes.some((n) => spokenOf(n) === words || (typeof n !== 'string' && says(n.children ?? [], words)));
 /** @param {any[]} nodes @returns {number} */

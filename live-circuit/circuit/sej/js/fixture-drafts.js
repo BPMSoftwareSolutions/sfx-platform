@@ -46,7 +46,8 @@ export function scopeOf(view, context) {
   return { scenario, capability: identity?.capabilityId ?? doc?.id ?? scenario,
     namespace: identity?.namespaceId ?? doc?.namespace, definition: version?.definitionDigest ?? doc?.source?.definition,
     nested: !!identity && identity.rootScenarioId !== scenario, input: identity && doc?.given?.contract,
-    output: doc?.then?.contract, variants: doc?.then?.variants ?? source?.outcomes ?? [] };
+    output: doc?.then?.contract, wire: view.wire, variants: doc?.then?.variants ?? source?.outcomes ?? [],
+    continues: context.continues, bindings: context.bindings ?? [], inputSchema: context.inputSchema };
 }
 
 /** @param {any} value @param {string} digest */
@@ -62,19 +63,68 @@ export function runEvidence(scope, id, row, examples) {
   if (scope.nested) throw Error(W.rootOnly);
   if (!validRun(id) || row?.status !== 'READ' || row.runId !== id || run?.runId !== id ||
       row.capabilityId !== scope.capability || cap?.subject !== scope.capability ||
-      !row.namespaceId || row.namespaceId !== cap.namespace || (scope.namespace && scope.namespace !== row.namespaceId))
+      !row.namespaceId || row.namespaceId !== cap?.namespace || (scope.namespace && scope.namespace !== row.namespaceId))
     throw Error(W.foreign);
   if (row.captureStatus !== 'complete' || row.traceComplete !== true || run.state !== 'completed' ||
       run.exitCode !== 0 || run.partial !== false || run.output?.available !== true) throw Error(W.incomplete);
   if (unsuccessful(response)) throw Error(W.noSuccess);
-  if (scope.output && response.contractId !== scope.output) throw Error(W.mismatch);
+  if (!scope.continues && scope.output && response.contractId !== scope.output) throw Error(W.mismatch);
   const variants = scope.variants.filter((/** @type {any} */ end) => end.classification === 'success');
   if (!variants.length) throw Error(W.mismatch);
   const digest = cap.inputDigest;
   if (!/^sha256:[0-9a-f]{64}$/.test(digest)) throw Error(W.incomplete);
   if (cap.probeInput != null && !matches(cap.probeInput, digest)) throw Error(W.digest);
   const same = examples.find(f => matches(f.given, digest));
-  return { id, response, digest, given: cap.probeInput ?? same?.given, variants };
+  return { id, response: scope.continues ? undefined : response, digest, given: cap.probeInput ?? same?.given, variants,
+    capability: row.capabilityId, namespace: row.namespaceId };
+}
+
+/** The first cells often carry the actual request even when probeInput is
+ * absent. The workspace verifies the event envelopes and their cursor order.
+ * Accept only an input whose bytes tie back to the original admission. Never
+ * reconstruct a request from a result or take an intermediate result as a mock.
+ * @param {any} evidence @param {any} page */
+export function withRecordedInput(evidence, page) {
+  if (page?.runId !== evidence.id || !Array.isArray(page.events)) throw Error(W.foreign);
+  const admitted = page.events.find((/** @type {any} */ e) => e.kind === 'run.admitted')?.payload?.capability;
+  if (!admitted) throw Error(W.incomplete);
+  if (admitted.subject !== evidence.capability || admitted.namespace !== evidence.namespace ||
+      admitted.inputDigest !== evidence.digest) throw Error(W.foreign);
+  for (const event of page.events) {
+    if (event.kind !== 'observation' || event.payload?.testimonyType !== 'cell-execution-testimony.v1') continue;
+    const shape = event.payload.inputShape;
+    for (const given of [shape?.payload, shape]) {
+      if (matches(given, evidence.digest)) return { ...evidence, given };
+    }
+  }
+  return evidence;
+}
+
+/** An intermediate result must come from the selected scenario, never the
+ * final wire response. A provider answer needs its own distinct child cell.
+ * @param {any} scope @param {any} evidence @param {any} page */
+export function fromTrace(scope, evidence, page) {
+  const input = page ? withRecordedInput(evidence, page) : evidence;
+  if (!scope.continues) return input;
+  const cells = (page?.events ?? []).filter((/** @type {any} */ e) =>
+    e.kind === 'observation' && e.payload?.testimonyType === 'cell-execution-testimony.v1')
+    .map((/** @type {any} */ e) => e.payload);
+  const end = cells.find((/** @type {any} */ c) => c.cellId === 'cell:scenario:' + scope.scenario &&
+    c.semanticAddress === scope.capability + '/scenario/' + scope.scenario);
+  const variants = input.variants.filter((/** @type {any} */ v) => v.id === end?.outcomeVariant);
+  if (!end?.rootExecutionId || !end.cellExecutionId || end.disposition !== 'completed' || variants.length !== 1 ||
+      end.outcomeContractId !== scope.output || end.outcomeShape?.contractId !== scope.output ||
+      unsuccessful(end.outcomeShape.payload)) throw Error(W.mismatch);
+  const answers = Object.create(null);
+  for (const binding of scope.bindings) {
+    const own = cells.filter((/** @type {any} */ c) => c.cellId === binding.cell &&
+      c.rootExecutionId === end.rootExecutionId && c.parentCellExecutionId === end.cellExecutionId);
+    const call = own[0];
+    if (own.length === 1 && call.cellExecutionId && call.cellExecutionId !== end.cellExecutionId &&
+        call.disposition === 'completed' && call.outcomeShape?.payload != null)
+      answers[binding.name] = call.outcomeShape.payload;
+  }
+  return { ...input, variants, answers, response: end.outcomeShape.payload };
 }
 
 /** Strip untrusted labels, provenance, verdicts and executable metadata.
@@ -84,17 +134,19 @@ function checked(view, scope, data) {
   if (!object(given) || !object(answers) || !object(expect) ||
       !scope.variants.some((/** @type {any} */ end) => end.id === expect.outcome) ||
       !Object.hasOwn(expect, 'response') || expect.response == null ||
-      (scope.output && expect.response.contractId !== scope.output) ||
-      (scope.input && given.contractId !== scope.input) ||
-      (view.source && validate(takesOf(view.source), given).length)) throw Error(W.invalidDraft);
+      (scope.wire && scope.output && expect.response.contractId !== scope.output) ||
+      (scope.input && given.contractId != null && given.contractId !== scope.input) ||
+      (scope.inputSchema ? validate(scope.inputSchema, given).length :
+        view.source && validate(takesOf(view.source), given).length)) throw Error(W.invalidDraft);
   if (view.source && Object.keys(answers).some(name => !view.source.steps.some((/** @type {any} */ s) =>
     name === s.name && (s.provider || s.runs || s.statement)))) throw Error(W.invalidDraft);
-  return { given, answers, expect: { outcome: expect.outcome, response: expect.response } };
+  return { given, answers, intermediate: !!scope.continues, expect: { outcome: expect.outcome, response: expect.response } };
 }
 
 /** @param {any} view @param {any} scope @param {any} data */
 export function agentDrafts(view, scope, data) {
-  if (data?.scenario !== scope.scenario || !Array.isArray(data.fixtures) || !data.fixtures.length)
+  if (data?.scenario !== scope.scenario || (data.definition && data.definition !== scope.definition) ||
+      !Array.isArray(data.fixtures) || !data.fixtures.length)
     throw Error(W.invalidDraft);
   return data.fixtures.map((/** @type {any} */ f) => checked(view, scope, f));
 }
@@ -103,7 +155,10 @@ export function agentDrafts(view, scope, data) {
 export function evidenceDraft(view, scope, evidence, outcome, input, answers) {
   if (!evidence.variants.some((/** @type {any} */ v) => v.id === outcome)) throw Error(W.invalidSelection);
   const given = evidence.given ?? input, expect = { outcome, response: evidence.response };
+  if (answers !== undefined && !object(answers)) throw Error(W.invalidDraft);
+  // The person can supply missing answers, never replace a captured one.
+  answers = { ...answers, ...evidence.answers };
   if (given === undefined) return { evidence, expect, answers, reason: W.pending };
   if (!matches(given, evidence.digest)) throw Error(W.digest);
-  return { ...checked(view, scope, { given, answers, expect }), evidence };
+  return { ...checked(view, scope, { given, answers, expect }), evidence: { ...evidence, given } };
 }

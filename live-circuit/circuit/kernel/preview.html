@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" class="wb-surface fk-app" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontend kernel · Preview</title>
+<link rel="icon" href="data:,">
+<!-- The IDE's preview (agent/js/ide.js, Frontend kernel › Project): one revision of a project running on node-page in a frame of its own,
+     sandboxed, standing over the preview pane, so a redraw of the view never reloads it. Opened at ?theme=dark|light; the view posts
+     { preview } (ide.js previewRun) and is posted { pressed: "ui:<name>" } back for each press. Only the kernel's modules load here: no
+     file of the project reaches it, only the SEJ its reading wrote and the values its run draws. -->
+<link rel="stylesheet" href="/circuit/workbench.css">
+<link rel="stylesheet" href="/circuit/sej/sej.css">
+<link rel="stylesheet" href="/circuit/agent/frontend.css">
+</head>
+<body class="fk-prevpage">
+<main class="fk-idprev fk-prevmain"><p class="ed-note is-red" data-caught hidden><span></span></p><div class="fk-uibox" data-ui></div></main>
+<script type="module" src="js/preview.js"></script>
+</body>
+</html>

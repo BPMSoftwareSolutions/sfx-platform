@@ -12,6 +12,8 @@ import { V } from './console-data.js';
 import { circuitOf } from './workbench/js/circuit-of.js';
 import { estateExamples, inspectionOf, verifyFixture } from './sej/js/inspection.js';
 import { scenarioReads } from './sej/js/inspect.js';
+import { boardDrafts } from './sej/js/fixture-controls.js';
+import { agentAddress, agentDrafts, evidenceDraft, fixtureRequest, fromTrace, runEvidence, scopeOf } from './sej/js/fixture-drafts.js';
 
 const read = file => JSON.parse(gunzipSync(readFileSync(new URL('../../docs/maintenance/evidence/' + file, import.meta.url))));
 const active = activeRead(read('2026-12-11/fixture-twins/active-55.json.gz'), new Date().toISOString());
@@ -79,6 +81,63 @@ test('Explorer verifies only successful wire responses, even when every fixture 
   assert.equal(stopped.run.caught.side, 'unmocked');
   assert.throws(() => commandScene(active, { capabilityId, scenarioId: reader.doc.id }), /SCENARIO_NOT_FOUND/);
   assert.throws(() => commandScene(active, { capabilityId, namespaceId: reader.doc.id }), /CAPABILITY_NAMESPACE_MISMATCH/);
+});
+
+test('a command with no examples can accept a reviewed agent draft and execute it only on that board', () => {
+  const context = scene('arrange-agent-conversation').inspect();
+  const [first, second] = context.cases;
+  const empty = { ...context, cases: [] };
+  const v = inspectionOf(empty), scope = scopeOf(v, empty);
+  assert.equal(v.examples.length, 0);
+  const proposal = { scenario: v.doc.id, fixtures: [first, second].map(f => ({
+    given: f.input, answers: {}, expect: { outcome: 'RETURNED', response: f.expected },
+    label: JSON.stringify(f.input), evidence: f, state: 'success',
+  })) };
+  const drafts = agentDrafts(v, scope, proposal);
+  assert.ok(drafts.every(f => !f.label && !f.evidence && !f.state));
+  assert.deepEqual(drafts.map(f => verifyFixture(v, f).state), ['success', 'success']);
+  assert.equal(verifyFixture(v, { ...drafts[0], expect: drafts[1].expect }).state, 'failed');
+  assert.throws(() => agentDrafts(v, scope, { ...proposal, scenario: scene('read-code-into-circuit').scenarioId }));
+  assert.throws(() => agentDrafts(v, scope, { ...proposal, fixtures: [first] }));
+  boardDrafts(empty).push(...drafts);
+  assert.equal(boardDrafts(context).length, 2);
+  assert.equal(boardDrafts(structuredClone(empty)).length, 0);
+  assert.equal(inspectionOf(context).examples.length, context.cases.length);
+  boardDrafts(empty).length = 0;
+});
+
+test('run data needs matching admission, trace, request and outcome. Only identifiers enter the agent request', () => {
+  const runs = read('2026-12-07/submit-ontology-change-set/runs.json.gz');
+  const inputs = JSON.parse(readFileSync(new URL('../../docs/maintenance/evidence/2026-12-07/host-capability-inputs/inputs.json', import.meta.url))).runs;
+  const id = 'ebf1ac9b-2f04-1524-de34-cdd9d8153e81';
+  const { run, output } = runs[id], cap = run.capability;
+  const request = inputs.find(x => x.runId === id), other = inputs.find(x => x.as === 'accepted' && x.runId !== id);
+  assert.equal(request.inputDigest, cap.inputDigest);
+  // Capture flags and the first input testimony from the retained reads for this run.
+  const row = { status: 'READ', captureStatus: 'complete', traceComplete: true, runId: id, run, output,
+    namespaceId: cap.namespace, capabilityId: cap.subject };
+  const trace = { runId: id, events: [{ kind: 'run.admitted', payload: { capability: cap } },
+    { kind: 'observation', payload: { testimonyType: 'cell-execution-testimony.v1', inputShape: { payload: request.input } } }] };
+  const context = scene(cap.subject).inspect(), view = inspectionOf(context), scope = scopeOf(view, context);
+  const pending = runEvidence(scope, id, row, []);
+  const draft = (evidence, given) => evidenceDraft(view, scope, evidence, 'RETURNED', given);
+  assert.equal(verifyFixture(view, draft(pending)).state, 'notRun');
+  assert.throws(() => draft(pending, other.input), /digest/);
+  assert.throws(() => fromTrace(scope, pending, { ...trace, runId: other.runId }));
+  const ready = fromTrace(scope, pending, trace);
+  assert.deepEqual(draft(ready).given, request.input);
+  assert.deepEqual(draft(ready).expect.response, output);
+  assert.deepEqual(draft(ready).answers, {});
+  assert.deepEqual(draft(pending, request.input).given, draft(ready).given);
+  for (const patch of [{ namespaceId: null }, { runId: other.runId }, { traceComplete: false },
+    { run: { ...run, partial: true } }, { output: inputs.find(x => x.as === 'refused').answer },
+    { output: {} }, { output: { ...output, status: 'ABSENT' } }])
+    assert.throws(() => runEvidence(scope, id, { ...row, ...patch }, []));
+  const url = new URL(agentAddress({ ...scope, ...ready }, id), 'https://client.invalid');
+  const prompt = fixtureRequest(url.searchParams);
+  assert.deepEqual([...url.searchParams.keys()], ['fixture', 'definition', 'evidence']);
+  for (const token of [scope.scenario, scope.definition, id]) assert.ok(prompt.includes(token));
+  assert.ok(!prompt.includes(request.inputDigest) && !prompt.includes(output.changeSetId));
 });
 
 test('an estate circuit never borrows another declaration’s examples or executable steps', () => {

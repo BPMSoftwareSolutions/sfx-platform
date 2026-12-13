@@ -7,6 +7,13 @@
   "glyph": "cube",
   "about": "A project's files, its circuits and its running UI, side by side."
  },
+ "projects": {
+  "head": "Projects",
+  "about": "The coding agent’s projects. Pick one, and its files, its circuits and its running UI open side by side.",
+  "none": "No project yet. Make one in the coding agent’s list, and it opens here.",
+  "failed": "The projects couldn’t be read: {code}.",
+  "open": "Open {name} in Project"
+ },
  "bar": {
   "draft": "Draft",
   "revision": "Revision {n}",
@@ -63,7 +70,8 @@
   "fell": "{member} wasn't in the answer, so this gave {gave}",
   "hole": "No rule reads this yet",
   "import": "No file here yet",
-  "property": "Breaks “{word}”"
+  "property": "Breaks “{word}”",
+  "kept": "Read only: an edit is kept as a line of the project’s conversation once send-agent-message keeps edit lines (project-revisions)."
  },
  "board": {
   "circuit": "Circuit",
@@ -148,7 +156,9 @@
     "Granted",
     "It can call"
    ]
-  }
+  },
+  "unserved": "read-code-into-circuit reads one file at a time, and doesn’t take a project’s files and its entry yet (project-reading).",
+  "declared": "project.json declares {list} in a form the project contract doesn’t hold, so each is read as not declared."
  },
  "preview": {
   "head": "Preview",

@@ -56,6 +56,35 @@
     }
    }
   },
+  "projects": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "head",
+    "about",
+    "none",
+    "failed",
+    "open"
+   ],
+   "description": "Project with no project chosen: the coding agent’s own list of projects, each opened in Project.",
+   "properties": {
+    "head": {
+     "$ref": "#/$defs/words"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "none": {
+     "$ref": "#/$defs/words"
+    },
+    "failed": {
+     "$ref": "#/$defs/words"
+    },
+    "open": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
   "bar": {
    "type": "object",
    "required": [

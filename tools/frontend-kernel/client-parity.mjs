@@ -7,6 +7,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { webClient, desktopClient } from '../coverage/clients.mjs';
+import { activeRead } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
 
 const out = process.argv[2];
 if (out) mkdirSync(out, { recursive: true });
@@ -332,6 +333,7 @@ async function walk(start) {
     results.explorer = await actions.getAttribute('aria-label');
     assert.ok(results.explorer.endsWith(scene.scenarioId));
     assert.equal(await actions.locator('[data-verify]').count(), 0);
+    for (const key of ['ask', 'evidence', 'import']) assert.ok(await actions.locator('[data-' + key + ']').isVisible());
     await shot('explorer');
     // This API command has no estate definition. Reproduce the two published
     // misses. Only these GETs may log 404, then require the verified catalogue.
@@ -360,6 +362,20 @@ async function walk(start) {
     await C.size(1600, 1000);
     assert.equal(await page.locator('dialog[open], [data-sej-inspect]').count(), 0);
     await actions.getByRole('button', { name: 'Run fixture', exact: true }).waitFor();
+    // Use a real catalogue example in the agent's return format. No send,
+    // synthetic provider reply, publication or new admission is needed.
+    const example = activeRead(active, '').originals.get(command).fixtures[0];
+    const draft = { given: example.input, answers: example.answers, expect: { outcome: 'RETURNED', response: example.expected } };
+    await actions.locator('[data-import]').click();
+    await actions.locator('[data-proposal]').fill(JSON.stringify({ scenario: command, fixtures: [draft] }));
+    await actions.locator('[data-add]').click();
+    assert.equal(await actions.locator('select').inputValue(), '5');
+    assert.equal(await trace.count(), 0);
+    await runOnBoard(explorer, { steps: ['answer'], outcomes: ['variant:RETURNED'] });
+    assert.match(await trace.locator('[data-verdict=success]').innerText(), /Agent draft 1/);
+    await dismissTrace();
+    await actions.locator('[data-remove]').click();
+    assert.equal(await actions.locator('option').count(), 5);
     await runOnBoard(explorer, { steps: ['answer'], outcomes: ['variant:RETURNED'] });
     assert.equal(await trace.locator('[data-verdict=success]').count(), 1);
     await dismissTrace();

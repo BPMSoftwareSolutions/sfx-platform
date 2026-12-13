@@ -1195,6 +1195,28 @@ If several scenarios share the estate view, choose the board first. On compact d
 including miniatures and comparisons, **Fixtures** opens the same controls inside that board.
 The capability experience links each scenario to its board in Explorer.
 
+**Creating fixtures on the board**
+
+- **Ask agent to create fixtures** opens an editable request in the Coding agent. Check the
+  scenario, definition and selected evidence ID before choosing **Send**. The link carries
+  identifiers only. A separate unsent conversation draft stays intact.
+- **Apply agent draft** accepts the reviewed JSON response. Its `scenario` must match the
+  board. Each entry in `fixtures` supplies `given`, provider `answers` by operation and
+  `expect` with an `outcome` and full `response`. The board ignores any claimed verdict.
+- **Use run evidence** lists recent runs for this capability or accepts a run ID. Choose
+  **Review run** and check the ID, response status and input digest. The run and its
+  admission must agree on identity. A captured input or existing request must match the
+  recorded SHA-256 digest. If the opening events carry no match, you can still apply the
+  recorded expectation. **Complete fixture** takes the original request. An incomplete
+  fixture cannot pass.
+- **Apply run data** selects the new draft on the board. A continuing scenario needs its
+  own recorded outcome. Only a distinct provider call under that scenario supplies a
+  recorded answer. **Scenario matched** means the intermediate result agreed. It does
+  not count toward verified capabilities.
+- Drafts live in memory for the open board, including when the published list is empty.
+  **Remove draft** discards one. Leaving the page can discard them all. Adding a draft
+  neither publishes a declaration nor starts an execution.
+
 **Run fixture** runs the selected example. **Run all** runs the examples in order.
 Watch the event, operation,
 provider and wire light as the kernel reaches them. The result names the expected and
