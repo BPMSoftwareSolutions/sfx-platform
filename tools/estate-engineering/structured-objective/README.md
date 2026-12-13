@@ -85,6 +85,7 @@ meaning, System One selection, DeepSeek variation, narrowing and verification
 outcome must be retained before closing the original debt.
 
 ```powershell
+$env:NODE_OPTIONS = "--import=./tools/frontend-kernel/register.mjs"
 node tools/estate-engineering/structured-objective/build.mjs
 node --test tools/estate-engineering/structured-objective/package.test.mjs
 node tools/estate-engineering/check-maintenance.mjs
