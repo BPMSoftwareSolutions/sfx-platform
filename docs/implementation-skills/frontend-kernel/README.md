@@ -187,9 +187,12 @@ written, so module writings do not change.
    hole is closed by a general rule in a new tools revision, never by a case for one file.
 2. `node --import ./tools/frontend-kernel/register.mjs tools/kernel/migrate.mjs candidate <tools/path.mjs> <examples.json>`
    reads the file with no holes, then runs each example on the original and on the writing. Every example compares
-   the exit code, the output, the errors and each file left in the example's sandbox. It writes fixtures from the
-   kernel's own runs, reaching every outcome on both kernel paths. A refusal is the files host's own answer where
-   the path does not exist. A failure that depends on what a file holds is reached by a case. The candidate goes
+   the exit code, the output, the errors, each file left in the example's sandbox, and each file the run writes
+   beside the tool in its own folder. That folder is put back after every run. No document keeps a sandbox path in
+   any spelling: each becomes `{sandbox}`. It writes fixtures from the kernel's own runs, reaching every outcome on
+   both kernel paths. A refusal is the files host's own answer where the path does not exist, or lies under a file
+   when an absent folder would be made. A failure that depends on what a file holds is reached by a case. A case sets
+   one read's answer, or several (`reads`) that must agree for a later check to be reached. The candidate goes
    under ignored `artifacts/node-tool/candidates/`.
 3. `node --import ./tools/frontend-kernel/register.mjs tools/kernel/migrate.mjs retire <tools/path.mjs>` makes the two
    changes: the adjacent `.sej.json`, and the unchanged original moved to `tools/retirement/<path>`. It then starts

@@ -33,5 +33,6 @@ must preserve its result and time. A fresh online request is separately needed
 to measure the full selection → arguments → capability → reply path; returning
 an old result is not a fresh provider/latency test.
 
-Offline maintenance: `node tools/estate-engineering/remove-state-revalidation/build.mjs`
-and `node --test tools/estate-engineering/remove-state-revalidation/package.test.mjs`.
+Offline maintenance: `node --import ./tools/frontend-kernel/register.mjs tools/estate-engineering/remove-state-revalidation/build.mjs`
+and `node --test tools/estate-engineering/remove-state-revalidation/package.test.mjs`. The build runs as SEJ on the
+frontend kernel, which the resolver starts.
