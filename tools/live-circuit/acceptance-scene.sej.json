@@ -1,0 +1,1139 @@
+{
+  "file": "tools/live-circuit/acceptance-scene.mjs",
+  "retired": "tools/retirement/live-circuit/acceptance-scene.mjs",
+  "original": "sha256:43986ed1546be94d315156e20d26510fd68db7d303b518b019db28741f264890",
+  "writer": {
+    "command": "read-code-into-circuit",
+    "revision": 112,
+    "modules": 10,
+    "bundle": "sha256:b9c37ff5f1f02dd861e002012b934149846a06200436d986ae0c1d9654769353",
+    "tools": "sha256:39c101d42788cb1002acac753553a035a3bac00660fe826e50c36b7db7a42a37"
+  },
+  "written": {
+    "n": 112,
+    "sources": {
+      "tools-live-circuit-acceptance-scene-visible-outcome-ids": {
+        "id": "tools-live-circuit-acceptance-scene-visible-outcome-ids",
+        "intent": "Export visibleOutcomeIds of a library of tools, after the module's own declarations: it answers its value, or the error it failed with.",
+        "given": [
+          {
+            "name": "scene"
+          },
+          {
+            "name": "variants"
+          }
+        ],
+        "steps": [
+          {
+            "name": "assert-1",
+            "expression": {
+              "op": "node-assert",
+              "strict": true,
+              "method": "ok",
+              "args": {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "variants"
+                          }
+                        },
+                        "right": "array"
+                      },
+                      "then": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "path": "variants"
+                        }
+                      },
+                      "else": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "variants"
+                          }
+                        },
+                        "right": "array"
+                      }
+                    },
+                    "then": {
+                      "op": "every",
+                      "from": {
+                        "op": "path",
+                        "path": "variants"
+                      },
+                      "as": "$1",
+                      "where": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "if",
+                            "when": {
+                              "op": "includes",
+                              "in": [
+                                "array",
+                                "null"
+                              ],
+                              "value": {
+                                "op": "type",
+                                "value": {
+                                  "op": "path",
+                                  "from": "$1",
+                                  "path": ""
+                                }
+                              }
+                            },
+                            "then": "object",
+                            "else": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "$1",
+                                "path": ""
+                              }
+                            }
+                          },
+                          "right": "string"
+                        },
+                        "then": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "from": "$1",
+                            "path": ""
+                          }
+                        },
+                        "else": {
+                          "op": "equals",
+                          "left": {
+                            "op": "if",
+                            "when": {
+                              "op": "includes",
+                              "in": [
+                                "array",
+                                "null"
+                              ],
+                              "value": {
+                                "op": "type",
+                                "value": {
+                                  "op": "path",
+                                  "from": "$1",
+                                  "path": ""
+                                }
+                              }
+                            },
+                            "then": "object",
+                            "else": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "$1",
+                                "path": ""
+                              }
+                            }
+                          },
+                          "right": "string"
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "variants"
+                          }
+                        },
+                        "right": "array"
+                      },
+                      "then": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "path": "variants"
+                        }
+                      },
+                      "else": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "variants"
+                          }
+                        },
+                        "right": "array"
+                      }
+                    }
+                  },
+                  "Expected visible outcomes required"
+                ]
+              }
+            }
+          },
+          {
+            "name": "when-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": "assert-1"
+                  }
+                },
+                "right": "null"
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          {
+            "name": "error-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-1"
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "name": "AssertionError",
+                  "message": {
+                    "op": "path",
+                    "path": "assert-1"
+                  },
+                  "code": "ERR_ASSERTION"
+                }
+              },
+              "else": null
+            }
+          },
+          {
+            "name": "failure-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-1"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "fold",
+                "from": {
+                  "op": "path",
+                  "path": "variants"
+                },
+                "as": "item2",
+                "into": "$acc6",
+                "initial": null,
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "$acc6",
+                        "path": ""
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": {
+                    "op": "let",
+                    "bindings": {
+                      "$assert4": {
+                        "op": "node-assert",
+                        "strict": true,
+                        "method": "ok",
+                        "args": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "some",
+                              "from": {
+                                "op": "path",
+                                "path": "scene.nodes"
+                              },
+                              "as": "$3",
+                              "where": {
+                                "op": "if",
+                                "when": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "$3",
+                                    "path": "kind"
+                                  },
+                                  "right": "variant"
+                                },
+                                "then": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "$3",
+                                    "path": "id"
+                                  },
+                                  "right": {
+                                    "op": "format",
+                                    "template": "variant:{0}:{1}",
+                                    "values": {
+                                      "0": {
+                                        "op": "path",
+                                        "path": "scene.scenarioId"
+                                      },
+                                      "1": {
+                                        "op": "path",
+                                        "from": "item2",
+                                        "path": ""
+                                      }
+                                    }
+                                  }
+                                },
+                                "else": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "$3",
+                                    "path": "kind"
+                                  },
+                                  "right": "variant"
+                                }
+                              }
+                            },
+                            {
+                              "op": "format",
+                              "template": "Visible outcome is undeclared: {0}",
+                              "values": {
+                                "0": {
+                                  "op": "format",
+                                  "template": "variant:{0}:{1}",
+                                  "values": {
+                                    "0": {
+                                      "op": "path",
+                                      "path": "scene.scenarioId"
+                                    },
+                                    "1": {
+                                      "op": "path",
+                                      "from": "item2",
+                                      "path": ""
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "$when5": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "$assert4",
+                              "path": ""
+                            }
+                          },
+                          "right": "null"
+                        },
+                        "then": false,
+                        "else": true
+                      }
+                    },
+                    "value": {
+                      "op": "if",
+                      "when": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "$when5",
+                          "path": ""
+                        },
+                        "then": true,
+                        "else": false
+                      },
+                      "then": {
+                        "op": "object",
+                        "fields": {
+                          "name": "AssertionError",
+                          "message": {
+                            "op": "path",
+                            "from": "$assert4",
+                            "path": ""
+                          },
+                          "code": "ERR_ASSERTION"
+                        }
+                      },
+                      "else": null
+                    }
+                  },
+                  "else": {
+                    "op": "path",
+                    "from": "$acc6",
+                    "path": ""
+                  }
+                }
+              },
+              "else": null
+            }
+          },
+          {
+            "name": "when-2",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-1"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "failure-1"
+                    }
+                  },
+                  "right": "null"
+                },
+                "then": false,
+                "else": true
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-3",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-1"
+              },
+              "then": true,
+              "else": {
+                "op": "path",
+                "path": "when-2"
+              }
+            }
+          },
+          {
+            "name": "error-2",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-2"
+              },
+              "then": {
+                "op": "path",
+                "path": "failure-1"
+              },
+              "else": {
+                "op": "path",
+                "path": "error-1"
+              }
+            }
+          },
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "path": "when-3"
+                    },
+                    "then": false,
+                    "else": true
+                  },
+                  "then": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "variants"
+                    },
+                    "as": "item2",
+                    "value": {
+                      "op": "let",
+                      "bindings": {
+                        "$assert4": {
+                          "op": "node-assert",
+                          "strict": true,
+                          "method": "ok",
+                          "args": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "some",
+                                "from": {
+                                  "op": "path",
+                                  "path": "scene.nodes"
+                                },
+                                "as": "$3",
+                                "where": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "path",
+                                      "from": "$3",
+                                      "path": "kind"
+                                    },
+                                    "right": "variant"
+                                  },
+                                  "then": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "path",
+                                      "from": "$3",
+                                      "path": "id"
+                                    },
+                                    "right": {
+                                      "op": "format",
+                                      "template": "variant:{0}:{1}",
+                                      "values": {
+                                        "0": {
+                                          "op": "path",
+                                          "path": "scene.scenarioId"
+                                        },
+                                        "1": {
+                                          "op": "path",
+                                          "from": "item2",
+                                          "path": ""
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "else": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "path",
+                                      "from": "$3",
+                                      "path": "kind"
+                                    },
+                                    "right": "variant"
+                                  }
+                                }
+                              },
+                              {
+                                "op": "format",
+                                "template": "Visible outcome is undeclared: {0}",
+                                "values": {
+                                  "0": {
+                                    "op": "format",
+                                    "template": "variant:{0}:{1}",
+                                    "values": {
+                                      "0": {
+                                        "op": "path",
+                                        "path": "scene.scenarioId"
+                                      },
+                                      "1": {
+                                        "op": "path",
+                                        "from": "item2",
+                                        "path": ""
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "$when5": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "$assert4",
+                                "path": ""
+                              }
+                            },
+                            "right": "null"
+                          },
+                          "then": false,
+                          "else": true
+                        }
+                      },
+                      "value": {
+                        "op": "format",
+                        "template": "variant:{0}:{1}",
+                        "values": {
+                          "0": {
+                            "op": "path",
+                            "path": "scene.scenarioId"
+                          },
+                          "1": {
+                            "op": "path",
+                            "from": "item2",
+                            "path": ""
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "else": null
+                },
+                "error": {
+                  "op": "path",
+                  "path": "error-2"
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "ASSERT_OK",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-1"
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "MAP_FAILED",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-2"
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "VISIBLE_OUTCOME_IDS_DONE",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      }
+    },
+    "trace": {
+      "tools-live-circuit-acceptance-scene-visible-outcome-ids": [
+        {
+          "form": "library",
+          "by": "rule",
+          "of": "node",
+          "rule": "library",
+          "n": 112,
+          "line": 3,
+          "at": "assert-1"
+        },
+        {
+          "form": "assertion",
+          "by": "rule",
+          "of": "node",
+          "rule": "assertion",
+          "n": 105,
+          "line": 4,
+          "at": "assert-1"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-list",
+          "n": 1,
+          "line": 4,
+          "at": "assert-1"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-list",
+          "n": 1,
+          "line": 4,
+          "at": "assert-1"
+        },
+        {
+          "form": "op:length",
+          "by": "plain",
+          "of": "read",
+          "rule": "length",
+          "n": 1,
+          "line": 4,
+          "at": "assert-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "and",
+          "n": 1,
+          "line": 4,
+          "at": "assert-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "validation",
+          "rule": "typeof",
+          "n": 1,
+          "line": 4,
+          "at": "assert-1"
+        },
+        {
+          "form": "op:includes",
+          "by": "rule",
+          "of": "validation",
+          "rule": "typeof",
+          "n": 1,
+          "line": 4,
+          "at": "assert-1"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "validation",
+          "rule": "typeof",
+          "n": 1,
+          "line": 4,
+          "at": "assert-1"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "validation",
+          "rule": "typeof",
+          "n": 1,
+          "line": 4,
+          "at": "assert-1"
+        },
+        {
+          "form": "op:equals",
+          "by": "plain",
+          "of": "read",
+          "rule": "equals",
+          "n": 1,
+          "line": 4,
+          "at": "assert-1"
+        },
+        {
+          "form": "op:length",
+          "by": "plain",
+          "of": "read",
+          "rule": "length",
+          "n": 1,
+          "line": 4,
+          "at": "assert-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "and",
+          "n": 1,
+          "line": 4,
+          "at": "assert-1"
+        },
+        {
+          "form": "op:every",
+          "by": "rule",
+          "of": "iteration",
+          "rule": "every",
+          "n": 1,
+          "line": 4,
+          "at": "assert-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "and",
+          "n": 1,
+          "line": 4,
+          "at": "assert-1"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 4,
+          "at": "outcome:ASSERT_OK"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 6,
+          "at": "failure-1"
+        },
+        {
+          "form": "op:format",
+          "by": "rule",
+          "of": "serialization",
+          "rule": "template",
+          "n": 1,
+          "line": 6,
+          "at": "failure-1"
+        },
+        {
+          "form": "assertion",
+          "by": "rule",
+          "of": "node",
+          "rule": "assertion",
+          "n": 105,
+          "line": 7,
+          "at": "failure-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 7,
+          "at": "failure-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 7,
+          "at": "failure-1"
+        },
+        {
+          "form": "op:equals",
+          "by": "plain",
+          "of": "read",
+          "rule": "equals",
+          "n": 1,
+          "line": 7,
+          "at": "failure-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 7,
+          "at": "failure-1"
+        },
+        {
+          "form": "op:equals",
+          "by": "plain",
+          "of": "read",
+          "rule": "equals",
+          "n": 1,
+          "line": 7,
+          "at": "failure-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "and",
+          "n": 1,
+          "line": 7,
+          "at": "failure-1"
+        },
+        {
+          "form": "op:some",
+          "by": "rule",
+          "of": "iteration",
+          "rule": "some",
+          "n": 1,
+          "line": 7,
+          "at": "failure-1"
+        },
+        {
+          "form": "op:format",
+          "by": "rule",
+          "of": "serialization",
+          "rule": "template",
+          "n": 1,
+          "line": 7,
+          "at": "failure-1"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "node",
+          "rule": "each",
+          "n": 101,
+          "line": 5,
+          "at": "failure-1"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 5,
+          "at": "outcome:MAP_FAILED"
+        }
+      ]
+    },
+    "holes": [],
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "visible-outcome-ids": {
+          "says": "visibleOutcomeIds",
+          "source": "tools-live-circuit-acceptance-scene-visible-outcome-ids",
+          "given": {
+            "op": "object",
+            "fields": {
+              "scene": {
+                "op": "path",
+                "from": "event",
+                "path": "scene"
+              },
+              "variants": {
+                "op": "path",
+                "from": "event",
+                "path": "variants"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "visibleOutcomeIds",
+      "out": {
+        "visibleOutcomeIds": "visible-outcome-ids"
+      },
+      "construct": [
+        {
+          "port": "visible-outcome-ids",
+          "params": [
+            {
+              "name": "scene",
+              "mode": "value"
+            },
+            {
+              "name": "variants",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        }
+      ],
+      "throws": {}
+    }
+  },
+  "parity": {
+    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "hosts": "sha256:153ff0e5d182aada48397ec397c33febcabb31342dd6040078be901f6a5facab",
+    "examples": [
+      {
+        "label": "names each visible outcome of a scene",
+        "call": "visibleOutcomeIds",
+        "args": [
+          {
+            "scenarioId": "objective",
+            "nodes": [
+              {
+                "kind": "variant",
+                "id": "variant:objective:answered"
+              },
+              {
+                "kind": "variant",
+                "id": "variant:objective:refused"
+              },
+              {
+                "kind": "step",
+                "id": "step:objective:ask"
+              }
+            ]
+          },
+          [
+            "answered",
+            "refused"
+          ]
+        ],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"returned\":[\"variant:objective:answered\",\"variant:objective:refused\"]}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      },
+      {
+        "label": "requires visible outcomes",
+        "call": "visibleOutcomeIds",
+        "args": [
+          {
+            "scenarioId": "objective",
+            "nodes": []
+          },
+          []
+        ],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"threw\":{\"name\":\"AssertionError\",\"message\":\"Expected visible outcomes required\",\"code\":\"ERR_ASSERTION\"}}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      },
+      {
+        "label": "refuses an outcome the scene does not declare",
+        "call": "visibleOutcomeIds",
+        "args": [
+          {
+            "scenarioId": "objective",
+            "nodes": [
+              {
+                "kind": "variant",
+                "id": "variant:objective:answered"
+              }
+            ]
+          },
+          [
+            "answered",
+            "missing"
+          ]
+        ],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"threw\":{\"name\":\"AssertionError\",\"message\":\"Visible outcome is undeclared: variant:objective:missing\",\"code\":\"ERR_ASSERTION\"}}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      }
+    ],
+    "cases": []
+  },
+  "fixtures": [
+    {
+      "label": "requires visible outcomes: it ends ASSERT_OK",
+      "from": "requires visible outcomes",
+      "port": "visible-outcome-ids",
+      "given": {
+        "scene": {
+          "scenarioId": "objective",
+          "nodes": []
+        },
+        "variants": []
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "ASSERT_OK"
+      }
+    },
+    {
+      "label": "refuses an outcome the scene does not declare: it ends MAP_FAILED",
+      "from": "refuses an outcome the scene does not declare",
+      "port": "visible-outcome-ids",
+      "given": {
+        "scene": {
+          "scenarioId": "objective",
+          "nodes": [
+            {
+              "kind": "variant",
+              "id": "variant:objective:answered"
+            }
+          ]
+        },
+        "variants": [
+          "answered",
+          "missing"
+        ]
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "MAP_FAILED"
+      }
+    },
+    {
+      "label": "names each visible outcome of a scene: it ends VISIBLE_OUTCOME_IDS_DONE",
+      "from": "names each visible outcome of a scene",
+      "port": "visible-outcome-ids",
+      "given": {
+        "scene": {
+          "scenarioId": "objective",
+          "nodes": [
+            {
+              "kind": "variant",
+              "id": "variant:objective:answered"
+            },
+            {
+              "kind": "variant",
+              "id": "variant:objective:refused"
+            },
+            {
+              "kind": "step",
+              "id": "step:objective:ask"
+            }
+          ]
+        },
+        "variants": [
+          "answered",
+          "refused"
+        ]
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "VISIBLE_OUTCOME_IDS_DONE"
+      }
+    }
+  ],
+  "answers": {}
+}
