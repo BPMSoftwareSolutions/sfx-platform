@@ -56,15 +56,17 @@ export async function closureOf(path, read, progress = () => {}) {
  */
 export function convertedOf({ answer, code, path, run }) {
   const { written, file, reading } = answer, { app, original, sources, trace, holes } = written;
-  const functions = original.construct.filter((/** @type {any} */ c) => c.type === 'function');
-  const bound = (/** @type {any} */ c) => !!app.ports[c.port]?.source;
+  // A library is its exported functions. A class is its ports and, where it draws, its view.
+  const library = original.kind === 'library';
+  const functions = library ? original.construct.filter((/** @type {any} */ c) => c.type !== 'value') : [...Object.values(app.ports).filter((/** @type {any} */ p) => p.source), ...(app.views ?? [])];
+  const sourceOf = (/** @type {any} */ c) => (library ? app.ports[c.port]?.source : c.source) ?? null;
   // The sources its ports start stand first, in the order the file exports them, then what those run.
   const first = [...Object.values(app.ports), ...(app.views ?? [])].map((/** @type {any} */ p) => p.source).filter((/** @type {any} */ id) => id && sources[id]);
   const order = [...new Set([...first, ...Object.keys(sources)])];
   return {
     id: path.replace(/\.m?js$/, ''), path, file, run, code, digest: reading?.digest ?? `sha256:${sha256(code)}`, bytes: new TextEncoder().encode(code).length,
     kind: original.kind, revision: written.n, order, sources, ports: app.ports, views: app.views ?? [], original, trace, holes, callers: {}, unresolved: answer.links ?? [],
-    functions: functions.length, whole: functions.filter((/** @type {any} */ c) => bound(c) && !holes.some((/** @type {any} */ h) => h.source === app.ports[c.port].source)).length,
+    functions: functions.length, whole: functions.filter((/** @type {any} */ c) => sourceOf(c) && !holes.some((/** @type {any} */ h) => h.source === sourceOf(c))).length,
     fixtures: [], examples: [], retained: [],
   };
 }

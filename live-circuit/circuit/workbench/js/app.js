@@ -22,7 +22,7 @@ import { sejCommit, sejFormOf, sejStep, sejTyped } from './sejed.js';
 import { crumbOf, drawMcp, mcpCommit, mcpFormOf, mcpLensOf, mcpPopupOf } from './mcp.js';
 import { composed, isXpEditor, xpCommit, xpFormOf } from './experience.js';
 import { aroundPopupOf, checkPopupOf, drawAround, drawReview, drawVersions, partsOfLevel, reviewAbsentOf, reviewLensOf, traceOf, versionPopupOf, versionsLensOf } from './ontology.js';
-import { approvedChangesOf, authoredHtmlOf, countOf, fixtureRunsOf, fixturesHtmlOf, repairsPanelOf, repairStep, revealOf } from './repairs.js';
+import { worldOf, approvedChangesOf, authoredHtmlOf, countOf, fixtureRunsOf, fixturesHtmlOf, repairsPanelOf, repairStep, revealOf } from './repairs.js';
 import { exampleOf, stripOf, stripPanelOf } from './strip.js';
 import { stripOfSources } from '../../sej/js/sej-strip.js';
 import { applySejEdits, circuitDocOfSej, scaffoldSej, slotId } from '../../sej/js/from-sej.js';
@@ -720,7 +720,7 @@ export function circuitOf(S, D) {
   const W = D.surface.circuit;
   const observed = last ? fill(W.observed, { id: last.outcome.id, n: last.steps.filter((/** @type {any} */ s) => s.result !== 'skip').length, of: last.steps.length }) : null;
   const lit = !S.sel && S.panel === 'trace' && !!S.level;
-  const svg = drawCircuit(lay, { D, models: modelsOf(S.E, D), c: written ?? c, cap: S.cap, sel: S.sel && S.sel !== 'capability' ? S.sel : null, related: S.sel || lit ? relatedOf(S, D, lay) : new Set(), lit, findings: foundOf(S, D), lights, observed });
+  const svg = drawCircuit(lay, { D, models: modelsOf(S.E, D), c: written ?? c, cap: S.cap, inspect: () => ({ world: worldOf(S, D), kernels: kernelsHeld(S.E, D) }), sel: S.sel && S.sel !== 'capability' ? S.sel : null, related: S.sel || lit ? relatedOf(S, D, lay) : new Set(), lit, findings: foundOf(S, D), lights, observed });
   return { lay, svg, lights };
 }
 

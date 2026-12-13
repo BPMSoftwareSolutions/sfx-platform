@@ -10,6 +10,7 @@ import { estateFindingsOf, findingsOf, impactOf, itemOf, itemsOf, kernelsHeld, m
 import { J } from '../../sej/js/data.js';
 import { kernelOfProvider, kernelPicHtml, KERNELS } from '../../sej/js/kernels.js';
 import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
+import { inspectButton } from '../../sej/js/inspect.js';
 import { cut, drawCircuit } from './draw.js';
 import { fill, graphOf, live, scenarioOf } from '../../sej/js/model.js';
 import { layoutCircuit, shortPort } from './layout.js';
@@ -953,11 +954,13 @@ export function graphPanelOf(S, D) {
   const chips = order.map((id) => {
     const sc = g.scenarios.find((/** @type {any} */ x) => x.id === id), c = S.E.circuits[id], p = at[id], r = passed.get(id), tone = r ? (r.holds || r.outcome ? 'green' : 'red') : id === S.cap ? 'blue' : 'plain';
     const lay = c ? layoutCircuit(c, roles(id), D.look.layout, { kernels: kernelsHeld(S.E, D) }) : null;
-    const mini = lay ? `<svg class="sg-bp" style="width:100%;flex:1;min-height:0" viewBox="0 0 ${lay.w} ${lay.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${drawCircuit(lay, { D, c, cap: id, mini: true, lights: new Map() }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>')}</svg>` : '';
+    const mini = lay ? `<svg class="sg-bp" style="width:100%;flex:1;min-height:0" viewBox="0 0 ${lay.w} ${lay.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${drawCircuit(lay, { D, c, cap: id, mini: true, inspect: false, lights: new Map() }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>')}</svg>` : '';
     const inbound = edges.some((e) => e.to === id && e.from !== id);
     const pop = `<span class="pop" role="tooltip"><b>${esc(id)}</b><span>${esc(sc.says.join('\n'))}</span><em>${esc(fill(W.chipPop, { ops: sc.operations.length, outcomes: sc.outcomes.map((/** @type {any} */ x) => x.id).join(', ') || sc.ends, by: sc.declaredBy, listed: sc.listed ? W.listed : W.invoked, in: inbound || id === g.root ? '' : W.noInbound }))}</em></span>`;
     const head = `<span class="sg-h" style="display:flex;gap:6px;align-items:center;font-size:12.5px">${icon(id === g.root ? 'cube' : 'stages')}<b>${esc(id === g.root ? id : id.replace(`${g.root}-`, ''))}</b>${r ? `<small class="sg-end">${esc(r.outcome ?? '')}</small>` : ''}</span>`;
-    return btn(`graph:${id}`, { open: id, panel: S.panel ?? 'graph' }, `${head}${mini}${pop}`, `chip sg-chip tone-${tone}${id === S.cap ? ' on' : ''}`).replace('<button ', `<button style="position:absolute;left:${p.x}px;top:${p.y}px;width:${L.w}px;height:${L.h}px;display:flex;flex-direction:column;gap:4px;padding:8px;text-align:left;border-radius:12px;background:var(--panel);border:${id === S.cap || r ? 2 : 1}px solid ${r ? 'var(--green)' : id === S.cap ? 'var(--blue)' : 'var(--line2)'}" `);
+    const inspect = c || g.sej?.[id] ? inspectButton({ id, resolve: () => ({ D, doc: c, source: g.sej?.[id], world: g.sej }) }) : '';
+    const action = `<span style="position:absolute;left:${p.x + L.w - 83}px;top:${p.y + L.h - 36}px">${inspect}</span>`;
+    return btn(`graph:${id}`, { open: id, panel: S.panel ?? 'graph' }, `${head}${mini}${pop}`, `chip sg-chip tone-${tone}${id === S.cap ? ' on' : ''}`).replace('<button ', `<button style="position:absolute;left:${p.x}px;top:${p.y}px;width:${L.w}px;height:${L.h}px;display:flex;flex-direction:column;gap:4px;padding:8px;text-align:left;border-radius:12px;background:var(--panel);border:${id === S.cap || r ? 2 : 1}px solid ${r ? 'var(--green)' : id === S.cap ? 'var(--blue)' : 'var(--line2)'}" `) + action;
   }).join('');
   const lit = (/** @type {any} */ e) => passed.has(e.from) && passed.has(e.to);
   const arrows = edges.map((e) => {

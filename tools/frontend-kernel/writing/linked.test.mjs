@@ -114,3 +114,91 @@ test('links are followed as the page finds them', () => {
   assert.equal(linkedPath('agent/js/page.js', '../../sej/js/sej.js?v=1'), 'sej/js/sej.js');
   assert.equal(linkedPath('page.js', 'store-inventory'), null);
 });
+
+// Two files: a panel that keeps state and draws itself, and the lookup beside it, which asks a package for an operation.
+const PANEL = `import { unitsAt } from './units.js';
+export class Panel {
+  constructor(part, places) { this.part = part; this.places = places; this.place = places[0].id; this.stock = null; }
+  choose(place) { this.place = place; this.stock = null; }
+  async check() { this.stock = await unitsAt(this.place, this.part); }
+  draw(root) {
+    const list = document.createElement('div');
+    list.setAttribute('role', 'group');
+    for (const p of this.places) {
+      const pick = document.createElement('button');
+      pick.textContent = p.name;
+      pick.setAttribute('aria-pressed', String(p.id === this.place));
+      pick.addEventListener('click', () => this.choose(p.id));
+      list.append(pick);
+    }
+    const ask = document.createElement('button');
+    ask.type = 'submit';
+    ask.textContent = 'Check';
+    ask.addEventListener('click', () => this.check());
+    const line = document.createElement('output');
+    line.textContent = this.stock ? inWords(this.stock) : 'Pick a place.';
+    root.replaceChildren(list, ask, line);
+  }
+}
+function inWords(stock) { return \`\${stock.units} available\`; }
+`;
+const UNITS = `import { ledger } from 'place-ledger';
+export async function unitsAt(place, part) {
+  const found = await ledger.read({ place, sku: part.sku });
+  return { units: (found.held ?? 0) - (found.kept ?? 0) };
+}
+`;
+const operations = [{ module: 'place-ledger', call: 'ledger.read', step: 'ledger-read', provider: 'read-place-ledger', effect: 'read' }];
+const units = { op: 'path', path: 'answer.panel.stock.units' };
+const outcomes = [{ source: 'parts-check', id: 'NONE', when: { op: 'equals', left: units, right: 0 } }, { source: 'parts-check', id: 'SOME', when: { op: 'greater-than', left: units, right: 0 } }];
+const component = (links, more = {}) => program.read({ file: file('src/panel.js', PANEL), links, frontend, project: { id: 'parts', operations, outcomes, ...more } }).written;
+function opened(written, answer) {
+  const asked = [], drawn = [], profile = id => ({ kernel: 'node', profile: id, entry: id, digest: id });
+  const kernel = createKernel({ app: written.app, sources: written.sources, profiles: { 'read-place-ledger': profile('read-place-ledger'), embody: profile('embody') },
+    hosts: { 'read-place-ledger': request => { asked.push(request); return answer; }, embody: request => { drawn.push(request); return { drawn: true }; } } });
+  return { kernel, asked, drawn };
+}
+
+test('a class is its own machine: each method a port on what it keeps, and the method that draws its view', () => {
+  const w = component([file('src/units.js', UNITS)]);
+  assert.deepEqual(w.holes, []);
+  assert.equal(w.original.kind, 'component');
+  assert.deepEqual(Object.keys(w.sources).sort(), ['parts-check', 'parts-choose', 'parts-draw', 'parts-load']);
+  assert.deepEqual(w.app.state, { panel: null });
+  assert.equal(w.app.views[0].source, 'parts-draw');
+  const text = JSON.stringify(w.sources['parts-draw']);
+  // A press raises the method's own port, with what the listener called it with.
+  assert.ok(text.includes('"port":"choose"') && text.includes('"port":"check"') && text.includes('aria-pressed') && text.includes('"type":"submit"'));
+});
+test('an operation of a package is a step that requires its provider, credited to the file that calls it', () => {
+  const w = component([file('src/units.js', UNITS)]), [step] = w.sources['parts-check'].steps;
+  assert.deepEqual([step.name, step.provider], ['ledger-read-1', 'read-place-ledger']);
+  assert.deepEqual(w.original.requires.map(({ call, provider, file: at, line }) => [call, provider, at, line]), [['ledger.read', 'read-place-ledger', 'src/units.js', 3]]);
+  assert.ok(w.trace['parts-check'].some(f => f.by === 'binding' && f.file === 'src/units.js' && f.line === 3));
+});
+test('a package or a file nobody has bound stays at its call, and is named', () => {
+  const unbound = component([file('src/units.js', UNITS)], { operations: [] });
+  assert.ok(unbound.holes.some(h => h.file === 'src/units.js' && h.line === 3 && h.text.includes('ledger.read')));
+  assert.equal(unbound.original.requires[0].provider, null);
+  const missing = component([]);
+  assert.deepEqual(missing.original.requires, [{ from: 'src/units.js', name: 'unitsAt', line: 1, missing: true }]);
+  assert.ok(missing.holes.some(h => h.text.startsWith('unitsAt')));
+});
+test('its circuits run on a fixture and end where the project says a run can end', async () => {
+  const w = component([file('src/units.js', UNITS)]), given = { part: { sku: 'A-1' }, places: [{ id: '4', name: 'Four' }, { id: '2', name: 'Two' }] };
+  for (const [answer, outcome, units] of [[{ held: 14, kept: 2 }, 'SOME', 12], [{ held: 3, kept: 3 }, 'NONE', 0], [{}, 'NONE', 0]]) {
+    const { kernel, asked } = opened(w, answer);
+    await kernel.raise('load', given);
+    await kernel.raise('choose', { place: '2' });
+    const { run } = await kernel.raise('check', {});
+    assert.equal(run.caught, null);
+    assert.equal(run.outcome, outcome);
+    assert.deepEqual(asked, [{ place: '2', sku: 'A-1' }]);
+    assert.equal(kernel.state().panel.stock.units, units);
+  }
+});
+test('a class converted from the list is counted by its ports and its view', () => {
+  const answer = program.read({ file: file('src/panel.js', PANEL), links: [file('src/units.js', UNITS)], frontend }), d = convertedOf({ answer, code: PANEL, path: 'src/panel.js', run: 'r' });
+  // No project says who answers ledger.read, so the check is the one port left as code.
+  assert.deepEqual([d.kind, d.functions, d.whole], ['component', 4, 3]);
+});

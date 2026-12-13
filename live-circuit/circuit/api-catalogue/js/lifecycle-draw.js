@@ -8,7 +8,7 @@
  * draws neither. Pure.
  */
 import { layoutCircuit } from '../../workbench/js/layout.js';
-import { drawCircuit } from '../../workbench/js/draw.js';
+import { drawCircuit, inspectionControl } from '../../workbench/js/draw.js';
 import { btn, icon } from '../../workbench/js/lens.js';
 import { esc } from '../../sej/js/draw.js';
 import { fill } from '../../sej/js/model.js';
@@ -16,7 +16,7 @@ import { stripHtmlOf, fixtureHtmlOf, linkedRevealHtmlOf } from '../../sej/js/sej
 import { specOfPart } from '../../sej/js/feature.js';
 import { circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { codeOf, editOf, paintOf } from '../../agent/js/syntax.js';
-import { drawnCircuit, endedRun, main, numbered, openWord, placeOf, providersOf, runOf, standingOf, useOf, visible } from './lifecycle.js';
+import { fixtureContext, lcWorldOf, drawnCircuit, endedRun, main, numbered, openWord, placeOf, providersOf, runOf, standingOf, useOf, visible } from './lifecycle.js';
 import { publishedOf } from './engineering-runs.js';
 import { fold } from './lifecycle-fold.js';
 import { kernelOfProvider } from '../../sej/js/kernels.js';
@@ -49,7 +49,12 @@ const widthOf = (D, S) => { const F = D.lifecycle.look.fold; return S.L.width ??
  */
 function blueprint(D, S, id, small = false) {
   const d = D.lifecycle, s = S.L, c = drawnCircuit(D, s.kept?.[id] ?? d.circuits[id]), root = main(D);
-  if (small && minis.has(c)) return minis.get(c);
+  const control = () => inspectionControl({ D: D.engine, c, cap: id, inspect: () => {
+    const world = lcWorldOf(D, s);
+    return fixtureContext(D, world[id], world);
+  } });
+  const withControl = (/** @type {string} */ svg) => svg.replace(/<\/svg>$/, () => control() + '</svg>');
+  if (small && minis.has(c)) return withControl(minis.get(c));
   const lights = new Map(), steps = visible(D, s), last = steps.at(-1);
   if (!small && id === root && last) {
     lights.set('given', 'lt-in');
@@ -78,9 +83,9 @@ function blueprint(D, S, id, small = false) {
   const focus = s.open.startsWith('stage:') ? s.open.slice(6) : last?.stage ?? null, chosen = steps.find((x) => x.stage === focus)?.calls[0] ?? null;
   const placement = !small && id === root && !s.full ? fold(laid(D, c), c, focus, chosen, widthOf(D, S), d.look.fold) : laid(D, c);
   const observed = small ? undefined : id === root ? last?.observed || (s.run ? d.surface.empty.ready : D.surface.lifecycle.noRun) : providersOf(D).find((p) => p.capability === id)?.does?.slice(0, 85);
-  const svg = drawCircuit(placement, { D: D.engine, c, cap: id, mini: small, lights, models: [], observed });
+  const svg = drawCircuit(placement, { D: D.engine, c, cap: id, mini: small, inspect: false, lights, models: [], observed });
   if (small) minis.set(c, svg);
-  return svg;
+  return withControl(svg);
 }
 
 /** The run's invocations, each beneath the one that called it, each with its own circuit's picture. @param {any} D @param {any} S @param {any} v */

@@ -640,10 +640,17 @@
       },
       "extension": "component",
       "operations": {
+        "reflects": { "type": { "attr": "type", "kind": "text" } },
         "rules": [
           { "id": "await", "of": "promise", "says": "An answer waited for: the call it waits for is a step, and its answer is there once the step is done, so it reads as the answer.", "n": 24 },
           { "id": "set-attribute", "of": "draws", "says": "An attribute set by its name: kept with the element, drawn as it stands.", "n": 24 }
         ]
+      }
+    },
+    {
+      "revision": {
+        "n": 25,
+        "says": "Link each name a file takes from another by itself: a function written whole links whatever else its file still holds as code."
       }
     }
   ]

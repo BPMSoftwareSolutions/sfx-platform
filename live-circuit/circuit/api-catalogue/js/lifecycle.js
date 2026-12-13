@@ -203,10 +203,14 @@ export const endedRun = (D, s) => { const r = runOf(D, s); return !!r && s.throu
  * repair agent reads, so a provider that is a capability in it is held to what its own source takes.
  * @param {any} D @param {any} src @param {any} x @param {any} [world]
  */
-export const fixtureOf = (D, src, x, world = lcWorldOf(D)) => {
-  const K = D.engine.kernels, kernel = (src.providers ?? []).map((/** @type {any} */ p) => K.profiles?.[p.id]?.kernel).find(Boolean) ?? K.kernels[0].id;
-  return fixtureRunOf(src, x, { world, kernels: K, kernel });
-};
+export const fixtureOf = (D, src, x, world = lcWorldOf(D)) => fixtureRunOf(src, x, fixtureContext(D, src, world));
+
+/** @param {any} D @param {any} source @param {any} world */
+export function fixtureContext(D, source, world) {
+  const kernels = D.engine.kernels;
+  const kernel = (source?.providers ?? []).map((/** @type {any} */ p) => kernels.profiles?.[p.id]?.kernel).find(Boolean) ?? kernels.kernels[0].id;
+  return { source, world, kernels, kernel };
+}
 const bases = new WeakMap(), worlds = new WeakMap(), plans = new WeakMap(), found = new WeakMap();
 /**
  * The world: every SEJ source the Lifecycle reads, each with its feature spec, then every repair the person approved on this view, applied in

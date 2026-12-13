@@ -88,6 +88,29 @@ async function walk(start) {
     assert.equal(results.initial.checks, 7);
     assert.equal(results.initial.waiting, 1);
     assert.deepEqual(results.initial.outcomes, []);
+    const inspector = page.locator('dialog.sej-inspector[open]');
+    const inspect = async (where, keyboard = false) => {
+      const trigger = where.locator('[data-sej-inspect]').first();
+      if (keyboard) await trigger.press('Enter');
+      else await trigger.click();
+      await inspector.locator('.si-body h3').first().waitFor({ timeout: 8000 });
+      assert.equal(await inspector.locator('[data-verdict]').count(), 0);
+    };
+    const closeInspector = async () => {
+      await page.keyboard.press('Escape');
+      await inspector.waitFor({ state: 'hidden', timeout: 2500 });
+    };
+    await inspect(board);
+    await inspector.locator('[data-verify]').click();
+    results.inspection = await inspector.locator('[data-verdict=success] b').allTextContents();
+    assert.deepEqual(results.inspection, ['OPEN_DONE', 'OPEN_DONE', 'node-page']);
+    await shot('inspect');
+    await closeInspector();
+    assert.equal(await board.locator('.fk-tie.is-wait').count(), 1);
+    await inspect(page.locator('.fk-circuitrow'), true);
+    await inspector.locator('[data-verify]').click();
+    assert.deepEqual(await inspector.locator('[data-verdict=success] b').allTextContents(), results.inspection);
+    await closeInspector();
     const fixture = board.locator('button.fk-fx').first();
     await fixture.click();
     await check('run', words.source.matched, 'matched');
@@ -117,6 +140,9 @@ async function walk(start) {
     await documents.selectOption('doc:workbench/js/graph-of');
     await board.waitFor();
     await shot('graph');
+    await inspect(board);
+    assert.ok(await inspector.locator('[data-verify]').isDisabled());
+    await closeInspector();
     for (const module of ['playback-clock', 'navigation']) {
       await press('view:files');
       await press('file:circuit/' + module + '.js');
@@ -142,6 +168,12 @@ async function walk(start) {
       assert.ok(await board.locator('button.fk-fx.tone-amber').count());
     }
     const negative = board.locator('button.fk-fx.tone-amber').first();
+    await inspect(board);
+    await inspector.locator('[data-all]').click();
+    assert.ok(await inspector.locator('[data-verdict=failure]').count());
+    assert.equal(await inspector.locator('[data-verdict=failed]').count(), 0);
+    await shot('inspect-all');
+    await closeInspector();
     await negative.click();
     await check('negative', words.source.expectedFailure, 'matched');
     assert.equal(results.negative.outcomes.length, 1);
@@ -172,6 +204,23 @@ async function walk(start) {
     assert.equal(inspections.length, 1);
     await selection.scrollIntoViewIfNeeded();
     await shot('inspection');
+    await open('/circuit/api-catalogue?view=lifecycle&sel=capability:compare-kernel-evidence');
+    await inspect(page.locator('.lc-drawing'));
+    assert.equal(await inspector.locator('option').count(), 2);
+    await inspector.locator('[data-all]').click();
+    results.lifecycle = await inspector.locator('[data-verdict]').evaluateAll(rows => rows.map(r => [
+      r.dataset.verdict, ...Array.from(r.querySelectorAll('b'), b => b.textContent)
+    ]));
+    assert.deepEqual(results.lifecycle.map(r => r.slice(0, 3)), [
+      ['success', 'COMPARABLE', 'COMPARABLE'], ['failure', 'DIFFERS', 'DIFFERS']
+    ]);
+    await shot('lifecycle');
+    await inspector.locator('select').selectOption('1');
+    assert.equal(await inspector.locator('[data-verdict]').count(), 0);
+    await inspector.locator('[data-verify]').click();
+    assert.equal(await inspector.locator('[data-verdict=failure]').count(), 1);
+    await inspector.locator('header button').click();
+    await inspector.waitFor({ state: 'hidden' });
     assert.deepEqual(errors, []);
     return results;
   } catch (e) {

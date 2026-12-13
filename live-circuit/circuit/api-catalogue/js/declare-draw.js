@@ -231,7 +231,7 @@ export const partsOf = (D, doc) => layoutCircuit(doc, [], D.engine.look.layout, 
 export function engineSvg(D, doc, lit = [], open = false, kernels = undefined) {
   const lay = layoutCircuit(doc, [], D.engine.look.layout, { edit: false, ...(kernels ? { kernels } : {}) });
   const lights = lit instanceof Map ? lit : new Map([...lit].map((t) => [t, D.flow.lit]));
-  return drawCircuit(lay, { D: D.engine, c: doc, cap: doc.id, sel: null, related: new Set(), findings: new Map(), lights }).replace(/ data-cmd="[^"]*"/g, (m) => (open ? m.replace('&quot;sel&quot;', '&quot;declPart&quot;') : '')).replace(/ role="button"/g, open ? ' role="button"' : '').replace(/ tabindex="0"/g, open ? ' tabindex="0"' : '');
+  return drawCircuit(lay, { D: D.engine, c: doc, cap: doc.id, inspect: () => ({ kernels: kernels ?? D.engine.kernels }), sel: null, related: new Set(), findings: new Map(), lights }).replace(/ data-cmd="[^"]*"/g, (m) => (open ? m.replace('&quot;sel&quot;', '&quot;declPart&quot;') : '')).replace(/<g class="part[^>]*>/g, (part) => open ? part : part.replace(/ (role="button"|tabindex="0")/g, ''));
 }
 
 /** The circuit the first k expressions resolve into, drawn, the parts the last one created lit. @param {any} D @param {any} W @param {any} dec @param {number} k */

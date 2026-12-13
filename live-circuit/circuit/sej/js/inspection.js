@@ -19,11 +19,16 @@ export function inspectionOf(context) {
   // The declaration omits the original named expressions and nested runs. Prefer
   // the writing itself, including the exact revision on a comparison board.
   let source = context.source ?? writingOfCircuit(doc) ?? world?.[doc?.id];
-  if (!source && doc?.fixtures?.examples?.length) {
+  if (!source && (doc?.fixtures?.examples?.length || context.cases?.length)) {
     source = sourceOfCircuit({ circuits: { [doc.id]: doc }, roles: [] }, D, doc.id);
   }
   if (!doc && !source) throw new Error(W.unavailable);
-  const examples = context.examples ?? source?.examples ?? doc?.fixtures?.examples ?? [];
+  // A catalogue command carries its inputs and expected outcome separately.
+  // A recorded expectation is never used as an answer from a provider.
+  const cases = context.cases?.map((/** @type {any} */ f) => ({
+    label: f.label ?? f.from ?? f.outcome, given: f.input, answers: f.answers, expect: { outcome: f.outcome },
+  }));
+  const examples = context.examples ?? (source?.examples?.length ? source.examples : doc?.fixtures?.examples ?? cases ?? []);
   return { doc, source, world, kernels, kernel, examples, revision: context.revision ?? doc?.source?.authority?.version };
 }
 
@@ -83,13 +88,14 @@ function report(f, { state, reason, run }) {
 /** @param {HTMLElement} body @param {any} context */
 export function showInspection(body, context) {
   const v = inspectionOf(context), { doc, source, examples } = v;
-  const steps = source?.steps ?? doc.operations ?? [], outcomes = source?.outcomes ?? doc.then?.variants ?? [];
-  const fields = source?.given ?? doc.given?.fields ?? [];
+  const steps = source?.steps ?? doc?.operations ?? [], outcomes = source?.outcomes ?? doc?.then?.variants ?? [];
+  const fields = source?.given ?? doc?.given?.fields ?? [];
   const options = examples.map((/** @type {any} */ f, /** @type {number} */ i) =>
     `<option value="${i}">${esc(f.label ?? f.source ?? i + 1)} · ${esc(f.expect?.outcome ?? W.unmatched)}</option>`).join('');
   const flow = steps.map((/** @type {any} */ step) => {
-    const inner = step.runs && v.world?.[step.runs];
-    const part = step.provider ?? step.runs ?? step.statement?.language ?? step.expression?.op ?? step.kind;
+    const ref = step.runs ?? step.calls;
+    const inner = ref && v.world?.[ref];
+    const part = ref ?? step.provider ?? step.statement?.language ?? step.expression?.op ?? step.kind;
     const link = inner ? inspectButton({ id: inner.id, resolve: () => ({ ...v, doc: null, source: inner, examples: inner.examples, revision: undefined }) }) : '';
     return `<li><code>${esc(step.name ?? step.id)}</code> ${esc(part ?? '')} ${link}</li>`;
   }).join('');

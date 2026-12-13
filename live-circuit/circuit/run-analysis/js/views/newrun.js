@@ -270,7 +270,7 @@ export function newrunView(S, D, t) {
   out.push(`<h4>${icon('envelope')}${esc(N.request)} <code title="${esc(sub.digest)}">${esc(sub.digest.slice(0, 19))}</code></h4><pre class="jv mono">${jsonHtml(D.languages, sub.request)}</pre>`);
   if (sub.c) {
     const lay = layoutCircuit(sub.c, [], D.cm.look.layout, { edit: false, kernels: J.kernels, kernel: forkKernel(S, t, (sub.c.providers ?? []).map((/** @type {any} */ p) => p.id)) });
-    out.push(`<div class="nr-circuit">${drawCircuit(lay, { D: D.cm, c: sub.c, cap: sub.cap, mini: true })}</div><p class="muted">${esc(word(D, 'newrun.obligations', { ops: (sub.c.operations ?? []).length, providers: (sub.c.providers ?? []).length }))}</p><p class="muted">${icon('rows')}${esc(N.captures)}</p>`);
+    out.push(`<div class="nr-circuit">${drawCircuit(lay, { D: D.cm, c: sub.c, cap: sub.cap, inspect: () => inspectFork(S, D, t, sub), mini: true })}</div><p class="muted">${esc(word(D, 'newrun.obligations', { ops: (sub.c.operations ?? []).length, providers: (sub.c.providers ?? []).length }))}</p><p class="muted">${icon('rows')}${esc(N.captures)}</p>`);
   }
   out.push(forkOf(S, D, t, sub));
   const off = !sub.cap || !!sub.parseError;
@@ -289,25 +289,39 @@ export function newrunView(S, D, t) {
  * dock's world (js/dock.js worldOf, every repair the person approved applied), the form's bindings over its providers, each call answered
  * from data/forks.json. @param {any} S @param {any} D @param {any} t @param {any} sub
  */
-function forkOf(S, D, t, sub) {
+function forkContext(S, D, t, sub) {
   const RW = worldOf(S, D);
-  if (!sub.c || !sub.src || !RW[sub.cap]) return '';
-  const N = D.surface.newrun, E = engineOf(D), paint = (/** @type {string} */ l, /** @type {string} */ x) => paintOf(D.languages, l, x);
+  if (!sub.c || !sub.src || !RW[sub.cap]) return { world: RW, kernels: J.kernels };
   const edits = Object.entries(sub.overrides).map(([step, provider]) => ({ source: sub.cap, bind: { step, provider } }));
   const source = edits.length ? applySejEdits({ [sub.cap]: RW[sub.cap] }, edits)[sub.cap] : RW[sub.cap];
-  const W = D.cm.surface.panels.strip;
-  const strip = edits.length ? `<section class="sej-strip" data-t="nr-strip" aria-label="${esc(W.title)}"><h4>${icon('derive')}${esc(W.title)}</h4>${stripHtmlOf(stripOfSources(RW[sub.cap], source, { D: E }), { D: E, W, paint })}</section>` : '';
-  // Its fixture: each answer as the source run recorded it, or made up for a call that run never made, verbatim. Each call's execution status
-  // is the evidence's, shown beside its answer, never written into it.
   const F = D.forks?.forks?.[sub.cap] ?? { answered: {}, fixture: { given: sub.srcInput ?? {}, answers: {} } };
-  const ops = sub.src.execs[0]?.ops ?? [];
-  const testified = Object.fromEntries(ops.filter((/** @type {any} */ o) => o.event).map((/** @type {any} */ o) => [o.name, o.state]));
   // Resolved through a kernel, as a real run is: the one the form pins, else the one its providers' profiles select, else the first the host keeps.
   const kernel = forkKernel(S, t, source.steps.map((/** @type {any} */ s) => s.provider)) ?? undefined;
   // It holds only at a declared outcome: the one the source run's evidence testifies it returned, else the fixture's own.
   const ended = sub.src.execs[0]?.outcome?.variant;
   const expect = ended && (source.outcomes ?? []).some((/** @type {any} */ o) => o.id === ended) ? { outcome: ended } : F.fixture.expect;
-  const run = fixtureRunOf(source, { label: word(D, 'newrun.fixtureOf', { run: sub.src.id.slice(0, 8) }), given: F.fixture.given, answers: F.fixture.answers ?? {}, expect }, { kernels: J.kernels, kernel, world: RW });
+  const fixture = { label: word(D, 'newrun.fixtureOf', { run: sub.src.id.slice(0, 8) }), given: F.fixture.given, answers: F.fixture.answers ?? {}, expect };
+  return { source, world: RW, kernels: J.kernels, kernel, fixture, F, edits };
+}
+
+/** @param {any} S @param {any} D @param {any} t @param {any} sub */
+function inspectFork(S, D, t, sub) {
+  const ctx = forkContext(S, D, t, sub);
+  const captured = ctx.fixture && D.forks?.forks?.[sub.cap]?.fixture;
+  return captured ? { ...ctx, examples: [ctx.fixture, ...(ctx.source.examples ?? [])] } : ctx;
+}
+
+/** @param {any} S @param {any} D @param {any} t @param {any} sub */
+function forkOf(S, D, t, sub) {
+  const ctx = forkContext(S, D, t, sub);
+  const { source, edits, F, world: RW, fixture } = ctx;
+  if (!source || !fixture || !edits || !F) return '';
+  const N = D.surface.newrun, E = engineOf(D), paint = (/** @type {string} */ l, /** @type {string} */ x) => paintOf(D.languages, l, x);
+  const W = D.cm.surface.panels.strip;
+  const strip = edits.length ? `<section class="sej-strip" data-t="nr-strip" aria-label="${esc(W.title)}"><h4>${icon('derive')}${esc(W.title)}</h4>${stripHtmlOf(stripOfSources(RW[sub.cap], source, { D: E }), { D: E, W, paint })}</section>` : '';
+  const ops = sub.src.execs[0]?.ops ?? [];
+  const testified = Object.fromEntries(ops.filter((/** @type {any} */ o) => o.event).map((/** @type {any} */ o) => [o.name, o.state]));
+  const run = fixtureRunOf(source, fixture, ctx);
   const beside = source.steps.map((/** @type {any} */ s) => `<li><code>${esc(s.name)}</code>${testified[s.name] ? pill(D.surface.words[testified[s.name]] ?? testified[s.name], toneOf(testified[s.name])) : pill(N.notCalled, 'plain')}${F.answered?.[s.name] ? pill(N.answered[F.answered[s.name]], F.answered[s.name] === 'recorded' ? 'cyan' : 'amber') : ''}</li>`).join('');
   const FW = { ...N.fixtureKernel, ...D.cm.surface.panels.fixture };
   return `${strip}<div class="nr-fixtures" data-t="nr:fixtures"><h4>${icon('fixture')}${esc(FW.title)}</h4><p class="note tone-cyan" data-t="nr:synthetic">${icon('flask')}${esc(N.fixtureSynthetic)}</p><h5>${icon('rows')}${esc(N.testimony)}</h5><ul class="nr-testimony" data-t="nr:testimony">${beside}</ul>${fixtureHtmlOf(run, { D: E, W: FW, paint, icon, kernels: J.kernels.kernels })}</div>`;

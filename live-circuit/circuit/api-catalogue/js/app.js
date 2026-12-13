@@ -30,7 +30,7 @@ import { drawSql } from '../../sql/sql-draw.js';
 import { consumerLensOf, consumerOf, consumerPopupOf, consumerStep, drawConsumer, makeOf } from './consumer.js';
 import { specOf, specPopOf } from './declare-draw.js';
 import { drawVault, isVault, vaultLensOf, vaultStep } from './vault.js';
-import { repairsPanelOf, repairStep } from './dock.js';
+import { repairsPanelOf, repairStep, worldOf } from './dock.js';
 import { lcInitial, lcStep, viewOf as lcViewOf } from './lifecycle.js';
 import { drawLifecycle, lcCrumbOf, lcPopupOf } from './lifecycle-draw.js';
 
@@ -158,7 +158,7 @@ export function circuitOf(S, D) {
   const E = { ...S.E, roles: [] };
   const lights = r ? lightsOf(E, D.engine, S.cap, r, null, K) : new Map();
   const observed = r ? fill(D.engine.surface.circuit.observed, { id: r.outcome.id, n: r.steps.filter((/** @type {any} */ s) => s.result !== 'skip').length, of: r.steps.length }) : null;
-  const svg = drawCircuit(lay, { D: D.engine, c, cap: S.cap, sel: S.sel, related: S.sel ? relatedOf(c, S.sel) : new Set(), findings: new Map(), lights, observed });
+  const svg = drawCircuit(lay, { D: D.engine, c, cap: S.cap, inspect: () => ({ world: worldOf(S, D), cases: commandOf(S.E, S.cap)?.fixtures, ...K }), sel: S.sel, related: S.sel ? relatedOf(c, S.sel) : new Set(), findings: new Map(), lights, observed });
   return { lay, svg, lights };
 }
 

@@ -4,6 +4,7 @@
  * person's click and a scene's), lit by what is open, what the checks found, what the change set changed and what the run did. Words, glyphs
  * and tones are the design's data. Returns a string, so the pages and scripts/check.mjs draw the same thing.
  */
+import { inspectSvg } from '../../sej/js/inspect.js';
 import { shortPort } from './layout.js';
 import { fill, live, scenarioOf } from '../../sej/js/model.js';
 import { esc } from '../../sej/js/draw.js';
@@ -30,16 +31,22 @@ export function drawCircuit(lay, x) {
   const sel = x.sel ?? null, rel = x.related ?? new Set(), found = x.findings ?? new Map(), lights = x.lights ?? new Map();
   const dimming = (!!sel || !!x.lit) && !x.mini;
   const out = [];
-  out.push(`<svg class="bp${x.mini ? ' bp-mini' : ''}" viewBox="0 0 ${lay.w} ${lay.h}" width="${lay.w}" height="${lay.h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(fill(W.aria, { id: c.id }))}">`);
+  out.push(`<svg class="bp${x.mini ? ' bp-mini' : ''}" viewBox="0 0 ${lay.w} ${lay.h}" width="${lay.w}" height="${lay.h}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${esc(fill(W.aria, { id: c.id }))}">`);
   out.push(`<rect class="bp-frame" x="2" y="2" width="${lay.w - 4}" height="${lay.h - 4}" rx="14"/>`);
   for (const f of lay.frames) out.push(`<rect class="col ${f.kind}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="10"/><text class="col-t ${f.kind}" x="${f.x + 10}" y="${f.y + 14}">${esc(W.columns[f.kind])}</text>`);
   // Legend, right of the head.
-  let lx = lay.w - D.look.layout.pad;
+  const L = D.look.layout, right = L.pad + L.boundary.w + 2 * L.boundary.gap + L.experience.w + 114;
+  const width = W.legend.reduce((/** @type {number} */ n, /** @type {any} */ l) => n + l.word.length * 5.6 + 28, 0);
+  const scale = Math.min(1, (lay.w - right - L.pad) / width);
+  let lx = lay.w - L.pad;
+  out.push(`<g transform="translate(${lx * (1 - scale)} 0) scale(${scale} 1)">`);
   for (const l of [...W.legend].reverse()) {
     const w = l.word.length * 5.6 + 22;
     lx -= w + 6;
     out.push(`<g class="legend tone-${l.tone}"><rect x="${lx}" y="${D.look.layout.pad + 4}" width="${w}" height="18" rx="9"/><circle cx="${lx + 9}" cy="${D.look.layout.pad + 13}" r="3"/><text x="${lx + 16}" y="${D.look.layout.pad + 16.5}">${esc(l.word)}</text></g>`);
   }
+  out.push('</g>');
+  if (x.inspect !== false) out.push(inspectionControl(x));
   for (const pg of lay.lanes) {
     out.push(`<g class="page"><rect x="${pg.x}" y="${pg.y}" width="${pg.w}" height="${pg.h}" rx="8"/>`);
     out.push(`<text class="page-h" x="${pg.x + 10}" y="${pg.y + 14}">${esc(fill(W.execution, { from: pg.of ? pg.from + 1 : 0, to: pg.to, of: pg.of }))}</text>`);
@@ -56,6 +63,13 @@ export function drawCircuit(lay, x) {
   for (const p of lay.parts) out.push(partOf(p, x, { W, K, dimming, sel, rel, found, lights, cap, c }));
   out.push('</svg>');
   return out.join('');
+}
+
+/** A fresh control even when a miniature's drawing is cached. @param {any} x */
+export function inspectionControl(x) {
+  const { D, c, cap, inspect } = x, L = D.look.layout;
+  return inspectSvg({ id: cap, resolve: () => ({ doc: c, D, kernels: D.kernels ?? KERNELS, ...inspect?.() }) },
+    L.pad + L.boundary.w + 2 * L.boundary.gap + L.experience.w, L.pad);
 }
 
 /** One part. @param {any} p @param {any} x @param {any} o */

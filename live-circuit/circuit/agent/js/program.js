@@ -307,7 +307,7 @@ function circuitSvg(ctx, P, n, o = {}) {
   const lay = E.layoutCircuit(c, R.roles, E.D.look.layout, { edit: false, ...kernelsAt(ctx, P, n) });
   const sel = o.sel && lay.parts.some((/** @type {any} */ x) => x.t === o.sel) ? o.sel : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
-  const svg = E.drawCircuit(lay, { D: E.D, c, cap: P.built.cap, sel, related, lights: o.lights ?? new Map(), lit: false, observed: o.observed ?? null });
+  const svg = E.drawCircuit(lay, { D: E.D, c, cap: P.built.cap, inspect: () => ({ source: sourceAt(P, n), world: worldOf(ctx, P), revision: n, ...kernelsAt(ctx, P, n) }), sel, related, lights: o.lights ?? new Map(), lit: false, observed: o.observed ?? null });
   const parts = new Map(lay.parts.filter((/** @type {any} */ x) => x.kind !== 'add').map((/** @type {any} */ x) => [esc(x.t), x.t]));
   const buttons = String(svg).replace(/data-t="([^"]*)" data-cmd="[^"]*"/g, (m, t) => (parts.has(t) ? `data-t="${t}" data-cmd="${esc(JSON.stringify({ open: `${KEY}/part:${parts.get(t)}` }))}"` : m)).replace(/ data-cmd="(?![^"]*@@KEY@@)[^"]*"/g, '');
   return `<div class="ca-bp wb-surface" data-circuit="${esc(P.programId)}:${n}" role="figure" aria-label="${esc(fill(ctx.W.surface.program.built.aria, { cap: P.built.cap, n }))}">${buttons}</div>`;

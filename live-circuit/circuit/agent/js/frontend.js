@@ -44,6 +44,7 @@ import { paintOf, languageOf, valuesOf } from './syntax.js';
 import { OPERATORS as CODING } from './operators.js';
 import { OPERATORS as MINE } from '../../kernel/js/operators.js';
 import { verifiedWriting } from './frontend-loop.js';
+import { inspectButton } from '../../sej/js/inspect.js';
 import { boardHtml } from './board.js';
 import { ruled, stillOf, tiesOfRun } from './ties.js';
 import { leftOf } from './converted.js';
@@ -131,6 +132,28 @@ export function dataOf(o) {
     needs: o.needs ?? [], scenes: o.scenes ?? {}, manifest: o.manifest ?? null,
     documents, loaded: o.loaded ?? {}, codes: o.codes ?? {}, converted: o.converted ?? {}, release: o.release ?? null, ties: o.W.frontendTies.rules,
   };
+}
+
+/** @param {any} D @param {any} d */
+function docExamples(D, d) {
+  // Early documents kept the examples and fixtures in the registered module.
+  // Only use that set when this document and the registered writing agree.
+  const m = D.modules[d.module];
+  const same = !d.fixtures.length && m && d.loads.every((/** @type {any} */ x) => x.holds)
+    && m.copy === d.retired && m.parity?.copy.digest === d.digest && m.revision.digest === d.revision.digest
+    && m.fixtures.length === d.proof?.fixtures && canonical(m.pinned) === canonical(d.sources);
+  return same ? m.fixtures.map((/** @type {any} */ f) => ({ ...f, given: givenOf(m, f) })) : d.fixtures;
+}
+
+/** The same fixtures and provider contracts as this revision's board, without running any.
+ * @param {any} D @param {any} S @param {any} src */
+export function inspectSource(D, S, src) {
+  const d = docOf(D, S), m = d ? null : moduleOf(D, S);
+  const world = runnable(D, d?.sources ?? sourcesAt(D, S));
+  const fixtures = d ? docExamples(D, d) : m?.fixtures ?? [];
+  const examples = fixtures.filter((/** @type {any} */ f) => f.source === src.id)
+    .map((/** @type {any} */ f) => m ? { ...f, given: givenOf(m, f) } : f);
+  return { source: world[src.id], world, examples, kernels: D.X.kernels, kernel: D.kernel.kernel.id, revision: d?.revision?.n ?? (typeof d?.revision === 'number' ? d.revision : m ? revisionNow(D, S)?.n : undefined) };
 }
 
 // ------------------------------------------------------------------ state
@@ -400,13 +423,7 @@ const docRuns = new WeakMap();
 export function docFixtures(D, d) {
   if (!docRuns.has(d)) {
     const world = runnable(D, d.sources);
-    // Early documents kept the examples and fixtures in the registered module.
-    // Only use that set when this document and the registered writing agree.
-    const m = D.modules[d.module];
-    const same = !d.fixtures.length && m && d.loads.every((/** @type {any} */ x) => x.holds)
-      && m.copy === d.retired && m.parity?.copy.digest === d.digest && m.revision.digest === d.revision.digest
-      && m.fixtures.length === d.proof?.fixtures && canonical(m.pinned) === canonical(d.sources);
-    const fixtures = same ? m.fixtures.map((/** @type {any} */ f) => ({ ...f, given: givenOf(m, f) })) : d.fixtures;
+    const fixtures = docExamples(D, d);
     docRuns.set(d, fixtures.map((/** @type {any} */ f) => {
       const named = inputsOf(f);
       return { f, named, run: named.length || !world[f.source] ? null : fixtureRunOf(world[f.source], { label: f.label, given: f.given, answers: f.answers ?? {}, expect: f.expect }, { world, kernels: D.X.kernels, kernel: D.kernel.kernel.id }) };
@@ -519,8 +536,8 @@ function verifyHtml(D, S, src) {
   const acts = m ? `${runBtn(D, S)}${parts && !S.diff ? btn('parity:diff', `${icon('difference')}<span>${esc(D.surface.parity.showDiff)}</span>`, 'act') : ''}` : '';
   const beside = parts && S.diff ? `<div class="fk-bp fk-diffpane" style="grid-area:diff">${diffHtml(D, m, rev)}</div>` : '';
   const idle = `<div class="rp-item fk-missing"><div class="tb-row">${icon('fixture')}<b>${esc(M.runs.length ? fill(W.idle, { kernel: D.kernel.kernel.word }) : W.runsNone)}</b></div><small>${esc(M.runs.length ? W.idleRun : W.idleNone)}</small></div>`;
-  return boardHtml(M, { W: { ...W, head }, summary, words: D.surface, width: D.look.board.width, tie: S.tie, at: S.fxAt, tone, glyph: differs ? 'difference' : tone === 'green' ? 'verified' : 'fixture', acts, idle, beside, grid: beside ? 'srcdiff' : 'src', ui: { esc, icon, guide, lens, fill },
-    draw: (/** @type {any} */ b, /** @type {Map<string, string>} */ lights) => D.E.drawCircuit(b.lay, { D: D.E.D, c: b.doc, cap: b.id, sel: null, related: new Set(), lights }) });
+  return boardHtml(M, { W: { ...W, head }, summary, words: D.surface, width: D.look.board.width, tie: S.tie, at: S.fxAt, tone, glyph: differs ? 'difference' : tone === 'green' ? 'verified' : 'fixture', acts: inspectButton({ id: src.id, resolve: () => inspectSource(D, S, src) }) + acts, idle, beside, grid: beside ? 'srcdiff' : 'src', ui: { esc, icon, guide, lens, fill },
+    draw: (/** @type {any} */ b, /** @type {Map<string, string>} */ lights) => D.E.drawCircuit(b.lay, { D: D.E.D, c: b.doc, cap: b.id, inspect: false, sel: null, related: new Set(), lights }) });
 }
 /** A parity action as the view says it. @param {any} D @param {any} a */
 const actionOf = (D, a) => D.surface.parity.actions[a.do ?? a.method ?? a.get] ?? a.method ?? a.get ?? a.do;
@@ -560,7 +577,7 @@ function circuitHtml(D, S, src) {
   const sel = S.sel && lay.parts.some((/** @type {any} */ x) => x.t === S.sel) ? S.sel : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
   // Every part is a target that reveals its SEJ: its data-t is the part's, under part:. The engine's own commands are not this view's.
-  const svg = String(D.E.drawCircuit(lay, { D: D.E.D, c: doc, cap: src.id, sel, related, lights: new Map(), lit: false }))
+  const svg = String(D.E.drawCircuit(lay, { D: D.E.D, c: doc, cap: src.id, inspect: () => inspectSource(D, S, src), sel, related, lights: new Map(), lit: false }))
     .replace(/ data-cmd="[^"]*"/g, '').replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`);
   return `<div class="fk-svg wb-surface" role="figure" aria-label="${esc(src.id)}">${svg}</div>`;
 }
@@ -715,7 +732,7 @@ function files(D, S) {
 /** Convert to SEJ: the press that has the rules read a file and write it. While they do, it says so. @param {any} D @param {any} S @param {string} id */
 function convertBtn(D, S, id) {
   const W = D.surface.convert, at = D.converted[id];
-  return btn(`rules:${id}`, `${icon(at?.running ? 'clock' : 'braces')}<span>${esc(at?.running ? W.running : at?.sources ? W.again : W.act)}</span>`, 'act fk-convert', fill(W.actAbout, { file: id }), !!at?.running);
+  return btn(`rules:${id}`, `${at?.running ? icon('clock') : icon('braces')}<span>${esc(at?.running ? W.running : at?.sources ? W.again : W.act)}</span>`, 'act fk-convert', fill(W.actAbout, { file: id }), !!at?.running);
 }
 /**
  * A file of the list that is still code: the file in colour, and Convert to SEJ. Converted, the circuit of each source the rules wrote with

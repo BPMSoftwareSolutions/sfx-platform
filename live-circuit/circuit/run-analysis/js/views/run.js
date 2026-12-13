@@ -21,6 +21,7 @@ import { icon, btn, word, when, dur, toneOf, pill, jsonHtml } from '../ui.js';
 import { inspectOf, lightsOfExec, covered } from '../inspect.js';
 import { iso7, ticksOf } from '../time.js';
 import { layoutCircuit } from '../../../workbench/js/layout.js';
+import { worldOf } from '../dock.js';
 import { drawCircuit } from '../../../workbench/js/draw.js';
 import { specOfPart, featureFindingsOf } from '../../../sej/js/feature.js';
 import { linkedRevealHtmlOf } from '../../../sej/js/sej-strip.js';
@@ -231,7 +232,7 @@ function circuitOf(S, D, t, I, ex, reads) {
   const lights = lightsOfExec(I, ex, c, t.cursor, J.kernels);
   const sel = t.part && lay.parts.some((/** @type {any} */ p) => p.t === t.part) ? t.part : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
-  const svg = drawCircuit(lay, { D: D.cm, c, cap: ex.cap, sel, related, lights, lit: true });
+  const svg = drawCircuit(lay, { D: D.cm, c, cap: ex.cap, inspect: () => ({ world: worldOf(S, D), kernels: J.kernels }), sel, related, lights, lit: true });
   const legend = ['ok', 'fail', 'unknown', 'via', 'current', 'skip'].map((k) => `<span class="lg lt-${k}"><i></i>${esc(R.legend[k])}</span>`).join('');
   const declared = c.operations?.length ?? 0;
   const observed = ex.ops.filter((/** @type {any} */ o) => o.state !== 'pending' && o.state !== 'skipped').length;

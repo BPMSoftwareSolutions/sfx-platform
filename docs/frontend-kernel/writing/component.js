@@ -94,6 +94,7 @@
       }
       return id;
     };
+    for (const [key, r] of entries(componentRule.reflects)) boundary.view.reflects[key] ??= r;
     linkFile(syntax, request.path ?? file, root, new Map());
     const body = onlyClass.body.body, b = boundary.view;
     const draws = m => {

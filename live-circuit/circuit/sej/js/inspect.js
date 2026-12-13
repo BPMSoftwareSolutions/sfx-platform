@@ -44,7 +44,7 @@ function activate(event) {
   if (event.type === 'pointerdown' || event.type === 'mousedown') return;
   event.preventDefault();
   if (event instanceof KeyboardEvent && event.repeat) return;
-  const target = mounted.get(el) ?? pending.get(el.getAttribute('data-sej-inspect') ?? '');
+  const target = pending.get(el.getAttribute('data-sej-inspect') ?? '') ?? mounted.get(el);
   const dialog = document.createElement('dialog');
   dialog.className = 'sej-inspector';
   dialog.dataset.theme = el.closest('[data-theme]')?.getAttribute('data-theme') ?? document.documentElement.dataset.theme ?? 'dark';

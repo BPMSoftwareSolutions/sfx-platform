@@ -81,6 +81,26 @@
     }
     return bindings.length === (selected ? selected.size : descriptors.size) ? Object.fromEntries(bindings) : null;
   }
+  // From revision 25 a name links by itself. What it runs was written whole,
+  // and anything in its file that is left as code is not part of it.
+  function exportsAlone(answer, names) {
+    const written = answer && answer.written;
+    if (!written || written.original.kind !== 'library') return {};
+    const bindings = {};
+    for (const name of names) {
+      const port = written.original.out[name], descriptor = written.original.construct.find(entry => entry.port === port);
+      const id = written.app.ports[port]?.source, source = id && written.sources[id];
+      if (!descriptor || !source || descriptor.type !== 'function' || descriptor.returnArgument || descriptor.projectArguments || !written.trace[id]?.length) continue;
+      if (!descriptor.params.every(param => param.mode === 'value') || written.holes.some(h => h.source === id)) continue;
+      const { steps, named, outcomes } = source;
+      const pure = steps.length === 1 && steps[0].expression && !steps[0].runs && !steps[0].provider &&
+        outcomes.length === 1 && outcomes[0].when === true && outcomes[0].classification === 'success';
+      bindings[name] = { source: id, params: descriptor.params.map(param => param.name), type: descriptor.type,
+        ...(pure ? { transform: { expression: steps[0].expression, named: named ?? [] } } : {}),
+        ...(outcomes.some(o => o.classification === 'failure') ? { fallible: true } : {}) };
+    }
+    return bindings;
+  }
   const answers = new Map(), inert = new Map(), boundOf = new Map(), libraries = new Map();
   function declarationsOnly(path) {
     if (inert.has(path)) return inert.get(path);
@@ -111,8 +131,12 @@
         available = exportsOf(answer, names);
       }
       if (!available || [...names].some(name => !Object.hasOwn(available, name))) {
-        blocked.push({ dependency: files.get(to).file, reason: available ? 'missing export' : 'incomplete dependency' });
-        continue;
+        const alone = revision >= 25 ? exportsAlone(whole(to), names) : {}, left = [...names].filter(name => !Object.hasOwn(alone, name));
+        if (left.length) blocked.push({ dependency: files.get(to).file, reason: available ? 'missing export' : 'incomplete dependency', ...(revision >= 25 ? { names: left } : {}) });
+        if (left.length === names.size) continue;
+        available = alone;
+        answer = whole(to);
+        for (const name of left) names.delete(name);
       }
       bound[specifier] = Object.fromEntries([...names].map(name => [name, available[name]]));
       for (const [id, child] of Object.entries(answer.written.sources)) if (!linked.has(id)) linked.set(id, [child, answer.written.trace[id]]);

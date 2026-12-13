@@ -7,7 +7,7 @@
  * calls), and a trace of its five levels. Every word is surface.json's or the review's own (data/review); sizes are look.json `review`.
  */
 import { findingsOf, kernelsHeld, specFindingsOf, targetOf } from './model.js';
-import { cut, drawCircuit, glyph } from './draw.js';
+import { cut, inspectionControl, drawCircuit, glyph } from './draw.js';
 import { layoutCircuit } from './layout.js';
 import { esc } from '../../sej/js/draw.js';
 import { fill, live } from '../../sej/js/model.js';
@@ -89,10 +89,10 @@ export function miniOf(S, D, cap, x, y, w, h, found = new Map()) {
   if (!m) {
     const roles = S.E.roles.filter((/** @type {any} */ r) => r.capability === cap && live(r));
     const lay = layoutCircuit(c, roles, D.look.layout, { edit: false, kernels: kernelsHeld(S.E, D) });
-    m = { w: lay.w, h: lay.h, g: drawCircuit(lay, { D, c, cap, mini: true, findings: found }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>') };
+    m = { w: lay.w, h: lay.h, g: drawCircuit(lay, { D, c, cap, mini: true, inspect: false, findings: found }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>') };
     byKey.set(key, m);
   }
-  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${m.w} ${m.h}" preserveAspectRatio="xMidYMid meet">${m.g}</svg>`;
+  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${m.w} ${m.h}" preserveAspectRatio="xMidYMid meet">${m.g}${inspectionControl({ D, c, cap })}</svg>`;
 }
 
 /** A chip's frame and head. @param {number} x @param {number} y @param {number} w @param {number} h */
