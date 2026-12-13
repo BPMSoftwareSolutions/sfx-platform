@@ -160,9 +160,10 @@ export function hostsOf(bindings = {}) {
       } catch (e) { return failure(e); }
     },
 
-    /** @param {{ read: 'now' | 'wall' }} q */
+    /** @param {{ read: 'now' | 'wall', as?: 'iso' }} q */
     clock(q) {
-      return { now: q.read === 'wall' ? (bindings.wall ?? Date.now)() : (bindings.now ?? (() => performance.now()))() };
+      const now = q.read === 'wall' ? (bindings.wall ?? Date.now)() : (bindings.now ?? (() => performance.now()))();
+      return q.as === 'iso' ? { now, iso: new Date(now).toISOString() } : { now };
     },
 
     /** @param {{ wait: number }} q */

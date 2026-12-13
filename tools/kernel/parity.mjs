@@ -16,6 +16,8 @@ import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SANDBOX = '{sandbox}';
+/** The one instant both runs of every example start at: 2026-01-01T00:00:00Z. */
+export const INSTANT = '1767225600000';
 const preload = pathToFileURL(fileURLToPath(new URL('./uncaught.mjs', import.meta.url))).href;
 
 /**
@@ -88,7 +90,7 @@ function prepare(root, files = {}) {
 
 /** @param {string[]} command @param {string} cwd @param {string} root */
 function observe(command, cwd, root, env = process.env) {
-  const r = spawnSync(process.execPath, ['--import', preload, ...command], { cwd, env, encoding: 'utf8', windowsHide: true, timeout: 120_000 });
+  const r = spawnSync(process.execPath, ['--import', preload, ...command], { cwd, env: { ...env, NODE_TOOL_INSTANT: INSTANT }, encoding: 'utf8', windowsHide: true, timeout: 120_000 });
   assert.equal(r.error, undefined, String(r.error));
   return { status: r.status, stdout: r.stdout, stderr: r.stderr, files: tree(root) };
 }

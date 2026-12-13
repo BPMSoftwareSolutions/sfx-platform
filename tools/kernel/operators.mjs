@@ -22,6 +22,9 @@
  *   node-assert {op, strict, method, args}    the message node:assert (or node:assert/strict) fails with, else null
  *   node-object {op, method, args}            Object.keys, values, entries, fromEntries or hasOwn, in the order
  *                                              Node keeps an object's keys (SEJ's own object operators sort them)
+ *   node-pattern {op, method, value, pattern, flags}
+ *                                              a pattern written in place: text.split(pattern) or pattern.test(text),
+ *                                              with its own flags, as Node answers it
  */
 import path from 'node:path';
 import { createHash, getHashes } from 'node:crypto';
@@ -109,6 +112,16 @@ export const OPERATORS = {
     const own = typeof value === 'string' || Array.isArray(value) ? key in Object(value) && !(typeof key === 'string' && isNaN(Number(key)) && key !== 'length')
       : Object.hasOwn(value, key);
     return own ? value[key] ?? null : null;
+  },
+  'node-pattern': (x, ev) => {
+    const value = ev(x.value);
+    if (typeof value !== 'string') refused('OPERAND_NOT_TEXT');
+    if (typeof x.pattern !== 'string' || typeof x.flags !== 'string' || !/^[dgimsuy]*$/.test(x.flags)) refused('UNKNOWN_PATTERN');
+    let pattern;
+    try { pattern = new RegExp(x.pattern, x.flags); } catch { refused('UNKNOWN_PATTERN'); }
+    if (x.method === 'split') return value.split(/** @type {RegExp} */ (pattern));
+    if (x.method === 'test') return /** @type {RegExp} */ (pattern).test(value);
+    return refused('UNKNOWN_PATTERN_METHOD');
   },
   'node-text': (x, ev) => {
     const v = ev(x.value);

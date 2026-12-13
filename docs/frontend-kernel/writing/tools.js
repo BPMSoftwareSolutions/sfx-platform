@@ -63,6 +63,11 @@ if (toolRule) {
     if (w.unclassified) return typeof n === 'string' && !classified.test(n);
     // Arguments that are values: no function, pattern literal or spread.
     if (w.plain) return Array.isArray(n) && n.every(x => !fn(x) && !x.regex && x.type !== 'SpreadElement');
+    // A pattern written in place, with any flags Node knows, that Node can compile.
+    if (w.pattern) {
+      if (!n?.regex || !/^[dgimsuy]*$/.test(n.regex.flags)) return false;
+      try { return !!new RegExp(n.regex.pattern, n.regex.flags); } catch { return false; }
+    }
     if (w.regex) {
       if (!n?.regex || !/^g?$/.test(n.regex.flags) || (w.flags !== undefined && n.regex.flags !== w.flags)) return false;
       try { return !!new RegExp(n.regex.pattern, 'u'); } catch { return false; }
@@ -183,9 +188,16 @@ if (toolRule) {
     return path(name + '.' + r.sej.answer);
   };
   const labels = new Map();
+  // An outcome is named by its message's first words, short enough for an id with its count.
+  const named = label => {
+    let out = '';
+    for (const w of String(label).split(/\s+/)) { const next = out ? out + ' ' + w : w; if (upper(next).length > 56) break; out = next; }
+    return out || String(label).slice(0, 56);
+  };
   const raise = (s, node, when, error, label) => {
     const c = s.c;
     if (s.loop) return loopFailure(s, when, error);
+    label = named(label);
     if (when === false) return;
     if (c.inline) return hole(s, node);
     const count = (labels.get(label) ?? 0) + 1;

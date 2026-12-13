@@ -18,7 +18,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import { change, qualifyTools, toolSource } from './writing.mjs';
-import { besideOf, parityOf, spellings } from './parity.mjs';
+import { INSTANT, besideOf, parityOf, spellings } from './parity.mjs';
 import { fixturesOf, kept, verifyFixtures } from './fixtures.mjs';
 import { profilesOf } from './hosts.mjs';
 
@@ -80,7 +80,7 @@ function startedAsOriginal(document) {
       const args = e.args.map((/** @type {string} */ a) => a.replaceAll('{sandbox}', sandbox));
       own.start();
       const r = spawnSync(process.execPath, [...preloads, path.join(ROOT, document.file), ...args],
-        { cwd: e.cwd === 'sandbox' ? sandbox : ROOT, encoding: 'utf8', windowsHide: true, timeout: 120_000 });
+        { cwd: e.cwd === 'sandbox' ? sandbox : ROOT, env: { ...process.env, NODE_TOOL_INSTANT: INSTANT }, encoding: 'utf8', windowsHide: true, timeout: 120_000 });
       const beside = own.written();
       own.restore();
       const files = {};

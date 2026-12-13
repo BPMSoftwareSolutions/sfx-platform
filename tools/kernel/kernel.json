@@ -742,7 +742,7 @@
       "glyph": "clock",
       "effect": "clock",
       "api": "performance.now, Date.now",
-      "says": "The time, handed to the scenario that asks for it: `now` for a duration, `wall` for the date. A fixture can hand it any time.",
+      "says": "The time, handed to the scenario that asks for it: `now` for a duration, `wall` for the date, and its ISO text when asked `as: iso`. A fixture can hand it any time.",
       "request": {
         "type": "object",
         "required": [
@@ -754,6 +754,11 @@
             "enum": [
               "now",
               "wall"
+            ]
+          },
+          "as": {
+            "enum": [
+              "iso"
             ]
           }
         }
@@ -767,6 +772,9 @@
         "properties": {
           "now": {
             "type": "number"
+          },
+          "iso": {
+            "type": "string"
           }
         }
       }

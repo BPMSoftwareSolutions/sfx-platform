@@ -40,6 +40,10 @@
     {
       "n": 110,
       "says": "Copy a value, change a member of a value the tool made itself, and ask a read in a mapped helper once for each item."
+    },
+    {
+      "n": 111,
+      "says": "Split a text by a pattern, test a pattern with its flags, read the date as ISO text, and name an outcome by its message's first words."
     }
   ],
   "rules": [
@@ -2343,6 +2347,118 @@
                   ],
                   "sej": {
                     "op": "merge"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 111,
+          "says": "Split a text by a pattern, test a pattern with flags, and read the date as ISO text.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "pattern-split",
+                  "of": "node",
+                  "says": "A text split by a pattern written in place.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".split"
+                  ],
+                  "args": 1,
+                  "gives": "list",
+                  "where": [
+                    {
+                      "at": "arguments.0",
+                      "pattern": true
+                    }
+                  ],
+                  "sej": {
+                    "op": "node-pattern",
+                    "method": "split",
+                    "value": {
+                      "$": "callee.object"
+                    },
+                    "pattern": {
+                      "$value": "arguments.0.regex.pattern"
+                    },
+                    "flags": {
+                      "$value": "arguments.0.regex.flags"
+                    }
+                  }
+                },
+                {
+                  "id": "pattern-test-flags",
+                  "of": "node",
+                  "says": "Whether a pattern written in place, with its flags, is found in a text.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".test"
+                  ],
+                  "args": 1,
+                  "gives": "boolean",
+                  "where": [
+                    {
+                      "at": "callee.object",
+                      "pattern": true
+                    }
+                  ],
+                  "sej": {
+                    "op": "node-pattern",
+                    "method": "test",
+                    "value": {
+                      "$": "arguments.0"
+                    },
+                    "pattern": {
+                      "$value": "callee.object.regex.pattern"
+                    },
+                    "flags": {
+                      "$value": "callee.object.regex.flags"
+                    }
+                  }
+                },
+                {
+                  "id": "date-iso",
+                  "of": "node",
+                  "says": "The date now, as ISO text.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".toISOString"
+                  ],
+                  "args": 0,
+                  "gives": "text",
+                  "where": [
+                    {
+                      "at": "callee.object.type",
+                      "is": "NewExpression"
+                    },
+                    {
+                      "at": "callee.object.callee.name",
+                      "is": "Date"
+                    },
+                    {
+                      "at": "callee.object.arguments.length",
+                      "is": 0
+                    }
+                  ],
+                  "sej": {
+                    "provider": "clock",
+                    "request": {
+                      "op": "object",
+                      "fields": {
+                        "read": "wall",
+                        "as": "iso"
+                      }
+                    },
+                    "answer": "iso"
                   }
                 }
               ]
