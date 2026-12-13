@@ -19,8 +19,9 @@ node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing
 ```
 
 `question` accepts a frontend inventory ID, including an active file. It prints the model's
-input. Keep the JavaScript, example values, recorded calls and classified data out of the
-model conversation. A `rehearse` run uses the retained answers for the clock or
+input: the outline and, for each source, the numbered lines it was written from with their
+comment. Keep the rest of the file, example values, recorded calls and classified data out of
+the model conversation. The loop asks nothing when a line could hold a credential. A `rehearse` run uses the retained answers for the clock or
 `circuit/navigation.js`. It regenerates the sources from the retired JavaScript, verifies the
 recorded parity digest, runs every fixture through both paths and checks the assembled candidate
 against the installed module. Add `--json` for the candidate without the installation proof.
@@ -28,7 +29,8 @@ Both commands qualify the local parser declaration and leave the checkout unchan
 
 ### Answer a conversion turn
 
-Use the person's stated purpose and the outline. Return one JSON object containing these five fields.
+Use the person's stated purpose, the outline and each source's own lines. Say what those lines do, in the
+words of the person or caller they serve. Return one JSON object containing these five fields.
 
 | Field | What to supply |
 | --- | --- |
@@ -89,9 +91,12 @@ require a staging session and leave the checkout unchanged. Pin the writing revi
 when replaying an older exported-function conversion.
 
 ```sh
-node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/model.mjs verify circuit/playback-clock.js 97591a6b-99d3-e011-0714-28d7b090a249 dd8b6e01-944d-09b5-b7fb-197404f3ccf1
-node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/model.mjs verify circuit/experience-fill.js --revision 22 7b95c76f-3d97-7fae-795c-9848d04526d1 e9f6526d-1669-0f94-e0a2-d666a2eaa2a6 97f09b55-b589-a593-48e6-65e6547f00c4
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/model.mjs verify circuit/playback-clock.js --outline-only 97591a6b-99d3-e011-0714-28d7b090a249 dd8b6e01-944d-09b5-b7fb-197404f3ccf1
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/model.mjs verify circuit/experience-fill.js --outline-only --revision 22 7b95c76f-3d97-7fae-795c-9848d04526d1 e9f6526d-1669-0f94-e0a2-d666a2eaa2a6 97f09b55-b589-a593-48e6-65e6547f00c4
 ```
+
+Both conversations were asked before the model read a source's lines, so `--outline-only` replays them as they
+were asked. Leave it out for any later one.
 
 The clock uses its established names and types. The model supplies fresh spec sentences.
 The reader keeps the established crash checks local. The exported-function path starts
@@ -99,6 +104,29 @@ with the bare writing and checks the completed spec against the caller observati
 The published command reads `modelRequest.interaction.messages` directly from the admission
 input. Each question is bound to the original digest, rule revision, messages and prior runs.
 Only accepted words can appear in a later question. Invalid JSON sends back `contract`.
+
+### Give a converted file its specs
+
+[specs.mjs](../../tools/frontend-kernel/writing/specs.mjs) writes each source's feature spec for a file that is
+already converted. Do this only when the person has asked for model work.
+
+```sh
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/specs.mjs ask <inventory-id>
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/specs.mjs verify <inventory-id>
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/specs.mjs install <inventory-id>
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/migrate.mjs prove <inventory-id>
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/specs.mjs seal <inventory-id>
+```
+
+1. `ask` continues until two replies agree and writes a candidate. It keeps the run IDs under ignored
+   `artifacts/frontend-kernel/specs/`, so running it again resumes and pays for nothing twice.
+2. Read every sentence beside the original. The checks hold a spec's structure to its source. They can't tell
+   whether a sentence is true.
+3. `verify` replays the kept runs and admits none.
+4. `install`, `prove` and `seal` put the document in place, run it through both clients and write the receipt.
+
+A file whose inputs are typed keeps its executable and its approval, because a spec is no part of a writing's
+digest. A file that isn't is written again at the latest rules and runs its retained calls on both sides again.
 
 ## Check one file
 

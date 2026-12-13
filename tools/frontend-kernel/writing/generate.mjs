@@ -92,7 +92,7 @@ export async function rehearse(file, ask) {
   return { doc, fixtures: fixtures.length, examples: run.examples.length };
 }
 
-// Show only what the model would see, even for a file that still has holes.
+// Show exactly what the model would see, even for a file that still has holes.
 export async function question(file) {
   const location = inventory({ includeRetired: true }).get(file);
   assert(location, 'Expected an inventory file');
@@ -102,7 +102,7 @@ export async function question(file) {
   const graph = m ? null : await graphOf(reader, [file]);
   let given;
   const result = await generate({ file, digest: sha256(source), revision,
-    authority: reader.authority, mechanics: reader.mechanics },
+    authority: reader.authority, mechanics: reader.mechanics, text: source },
     async ({ frontend }) => graph ? graph.write(file, frontend).answer : reader.read(file, source, frontend),
     async value => { given = value; });
   if (!given) throw Error('No question: ' + result.failed);

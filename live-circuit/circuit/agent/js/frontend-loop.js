@@ -283,14 +283,15 @@ export function modelAdmission(given, selection, lineage, accepted) {
     for (const { key, kind, spec } of source.providers)
       frame.feature.providers[key] = { kind, ...(spec ? { spec } : {}), says: '' };
   }
-  // When the executable is already qualified, put the two closed lists
-  // before the nested spec, in both the schema and the example order.
-  if (selection.established) {
+  // When the executable is already qualified, or the model reads the lines, put the two closed lists before the nested spec, in both the
+  // schema and the example order: a reply that ends with them drops the brace that closes the spec.
+  const lines = Object.values(/** @type {Record<string, any>} */ (given.outline)).some((s) => s.original);
+  if (selection.established || lines) {
     schema.required = ['names', 'types', 'failures', 'holes', 'feature'];
     schema.properties = Object.fromEntries(schema.required.map((/** @type {string} */ k) => [k, schema.properties[k]]));
   }
   const messages = [
-    { role: 'system', content: [role.instruction, ...(Object.values(given.outline).some((s) => s.original) ? [role.original] : []), JSON.stringify(schema), role.review, JSON.stringify(frame)].join('\n') },
+    { role: 'system', content: [role.instruction, ...(lines ? [role.original] : []), JSON.stringify(schema), role.review, JSON.stringify(frame)].join('\n') },
     { role: 'user', content: JSON.stringify(given) },
   ];
   const { digest, revision, conversation } = selection;

@@ -37,7 +37,9 @@ design is a reference only. Nothing in sfx-platform reads, imports, links or pin
    Nothing in sfx-platform parses a file to detect its mechanics: the design's own reader is never run here.
 3. **The model's share is small and held.** The model names outcomes, types inputs, writes spec sentences, declares
    crash-only failures and reads only holes listed by the writer. A reply that writes an operator, a provider call, a step's `when` or a view field is
-   turned back by the harness (`agent/js/frontend-loop.js`).
+   turned back by the harness (`agent/js/frontend-loop.js`). It reads the lines each source was written from, with their
+   comment, and nothing else of the file: no example, no value a run carried, and nothing at all when a line could hold a
+   credential. Given names alone it guessed, and a wrong sentence passes every check, so read what it writes beside the code.
 4. **Nothing converted touches the page on its own.** A source draws only through `embody`, reads the time only through
    `clock` and sets a timer only through `timer`. The thirteen hosts are embody, measure, clock, timer, chance, keep,
    address, exchange, stream, clipboard, download, print and file. Each is resolved by its profile
