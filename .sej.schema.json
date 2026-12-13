@@ -4272,6 +4272,9 @@
                     "type": "string",
                     "minLength": 1
                   }
+                },
+                "dates": {
+                  "const": true
                 }
               },
               "if": {
@@ -5104,6 +5107,9 @@
             "node-zlib",
             "node-json",
             "node-number",
+            "node-date",
+            "node-sort",
+            "node-stringify",
             "node-map",
             "node-set"
           ]
@@ -6473,7 +6479,46 @@
             "properties": {
               "op": {
                 "enum": [
-                  "node-url",
+                  "node-url"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-url",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "method",
+              "args"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "type": "string",
+                "minLength": 1
+              },
+              "args": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "caught": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
                   "node-object",
                   "node-math"
                 ]
@@ -6481,7 +6526,7 @@
             }
           },
           "then": {
-            "title": "node-url, node-object, node-math",
+            "title": "node-object, node-math",
             "type": "object",
             "additionalProperties": false,
             "required": [
@@ -7024,6 +7069,129 @@
                 "minLength": 1
               },
               "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "method": {
+                "enum": [
+                  "isNaN",
+                  "isFinite",
+                  "isInteger",
+                  "isSafeInteger"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-date"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-date",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "method",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "enum": [
+                  "parse",
+                  "make",
+                  "time",
+                  "iso"
+                ]
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-sort"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-sort",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "keys"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "keys": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-stringify"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-stringify",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "sorted": {
+                "type": "boolean"
+              },
+              "space": {
                 "$ref": "#/$defs/toolOperand"
               }
             }

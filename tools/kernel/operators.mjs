@@ -7,8 +7,9 @@
  * folder the scenario was handed (the environment provider's `cwd`), never the process's own.
  *
  *   node-path  {op, method, args, platform?}   path[method](...args), or path.posix / path.win32 when named
- *   node-url   {op, method, args}              fileURLToPath, pathToFileURL (an absolute path) and new URL(...).href
- *                                              or one of its parts
+ *   node-url   {op, method, args, caught?}     fileURLToPath, pathToFileURL (an absolute path) and new URL(...).href
+ *                                              or one of its parts; caught: new URL(...).href as {value, error}, the
+ *                                              error Node throws ({name, message, code}) in place of a refusal
  *   node-hash  {op, algorithm, value, from?, encoding}
  *                                              createHash(algorithm).update(value, from).digest(encoding)
  *   node-format {op, args, line?}             util.format(...args), as console.log writes it (and a newline)
@@ -30,7 +31,16 @@
  *                                              pieces: the text cut where text.replace(pattern, callback) calls its
  *                                              callback, [{ matched: false, text }, { matched: true, match, groups,
  *                                              index }, ...], ending with the text after the last match
- *   node-number {op, value}                   Number(value), as Node converts it
+ *   node-number {op, value, method?}          Number(value), as Node converts it, or Number.isNaN, isFinite, isInteger
+ *                                              or isSafeInteger of the value
+ *   node-date  {op, method, value}            Date.parse(value); a date (make) held as { $date: time }; or a date's
+ *                                              time or ISO text (refused where the date is invalid). A value given is a
+ *                                              date the writing made or anything new Date takes
+ *   node-stringify {op, value, sorted?, space?}
+ *                                              JSON.stringify(value, replacer, space), the replacer (sorted) rebuilding
+ *                                              each plain object from its keys sorted
+ *   node-sort  {op, value, keys}              the list ordered as list.sort((a, b) => key(a) - key(b)) orders it,
+ *                                              keys holding each item's key in place
  *   node-math  {op, method, args}             Math.ceil, floor, round, trunc, max, min, abs, sign, pow, sqrt, log2 or
  *                                              log10, as Node answers it
  *   node-array {op, length}                   Array.from({ length }): that many empty items, length read as Node reads
@@ -109,6 +119,10 @@ const ENCODINGS = new Set(['utf8', 'utf-8', 'base64', 'base64url', 'hex', 'latin
 const OBJECT = new Set(['keys', 'values', 'entries', 'fromEntries', 'hasOwn']);
 const MATH = new Set(['ceil', 'floor', 'round', 'trunc', 'max', 'min', 'abs', 'sign', 'pow', 'sqrt', 'log2', 'log10']);
 const ITEMS = 10_000_000;
+const NUMBER_TESTS = new Set(['isNaN', 'isFinite', 'isInteger', 'isSafeInteger']);
+/** A date's time: a date the writing made ({ $date: time }, NaN held as null) or any other value as new Date takes it. */
+const timeOf = (/** @type {any} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 1 &&
+  Object.hasOwn(v, '$date') ? v.$date ?? NaN : v;
 const ZLIB = new Set(['brotliCompressSync', 'brotliDecompressSync', 'gzipSync', 'gunzipSync', 'deflateSync', 'inflateSync',
   'deflateRawSync', 'inflateRawSync', 'unzipSync']);
 
@@ -129,6 +143,17 @@ export const OPERATORS = {
     return /** @type {any} */ (law)[x.method](...args);
   },
   'node-url': (x, ev) => {
+    if (x.caught) {
+      // new URL(...) where a try catches what it throws: its href, or the error Node throws, as JSON.parse's is answered.
+      if (x.method !== 'href') refused('UNKNOWN_URL_METHOD');
+      const given = ev(x.args);
+      if (!Array.isArray(given)) refused('OPERAND_NOT_LIST');
+      try { return { value: new URL(.../** @type {[any, any?]} */ (given)).href, error: null }; }
+      catch (e) {
+        const error = /** @type {any} */ (e);
+        return { value: null, error: { name: error.name, message: error.message, code: error.code ?? null } };
+      }
+    }
     const args = texts(ev(x.args));
     try {
       if (x.method === 'fileURLToPath') return fileURLToPath(args[0]);
@@ -221,7 +246,37 @@ export const OPERATORS = {
     }
     return refused('UNKNOWN_PATTERN_METHOD');
   },
-  'node-number': (x, ev) => Number(ev(x.value)),
+  'node-number': (x, ev) => {
+    const value = ev(x.value);
+    if (x.method === undefined) return Number(value);
+    if (!NUMBER_TESTS.has(x.method)) refused('UNKNOWN_NUMBER_METHOD');
+    return /** @type {any} */ (Number)[x.method](value);
+  },
+  'node-date': (x, ev) => {
+    const value = ev(x.value);
+    if (x.method === 'parse') return Date.parse(/** @type {any} */ (value));
+    const date = new Date(timeOf(value));
+    if (x.method === 'make') return { $date: date.getTime() };
+    if (x.method === 'time') return date.getTime();
+    if (x.method === 'iso') {
+      if (Number.isNaN(date.getTime())) refused('INVALID_DATE');
+      return date.toISOString();
+    }
+    return refused('UNKNOWN_DATE_METHOD');
+  },
+  'node-stringify': (x, ev) => {
+    const value = ev(x.value), space = x.space === undefined ? undefined : ev(x.space);
+    // The replacer a writing names, as Node calls it: each plain object rebuilt from its keys sorted.
+    const sorted = (/** @type {string} */ _key, /** @type {any} */ item) => item && typeof item === 'object' && !Array.isArray(item)
+      ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item;
+    return JSON.stringify(value, x.sorted ? sorted : null, space) ?? null;
+  },
+  'node-sort': (x, ev) => {
+    const value = ev(x.value), keys = ev(x.keys);
+    if (!Array.isArray(value) || !Array.isArray(keys) || keys.length !== value.length) refused('OPERAND_NOT_LIST');
+    // The comparator (a, b) => key(a) - key(b), each key computed once: Node's own stable sort over the same differences.
+    return value.map((item, i) => ({ item, key: keys[i] })).sort((a, b) => a.key - b.key).map(p => p.item);
+  },
   'node-text': (x, ev) => {
     const v = ev(x.value);
     return v === null && typeof x.absent === 'string' ? x.absent : String(v);

@@ -69,3 +69,34 @@ test('node-pattern pieces cut a text where Node\'s replace calls its callback', 
     assert.equal(pieces.map(p => p.matched ? '[' + p.match + ']' : p.text).join(''), replaced);
   }
 });
+
+test('node-number tests, node-date, node-sort and node-stringify answer as Node does', () => {
+  for (const method of ['isNaN', 'isFinite', 'isInteger', 'isSafeInteger'])
+    for (const v of [NaN, 1, 1.5, '1', null, Infinity, 2 ** 60])
+      assert.equal(run({ op: 'node-number', method, value: lit(v) }), Number[method](v), method + ' ' + v);
+  for (const v of ['2026-12-13T12:00:00Z', '2026-12-13', 'never', null, 'Dec 13 2026'])
+    assert.ok(Object.is(run({ op: 'node-date', method: 'parse', value: lit(v) }), Date.parse(/** @type {any} */ (v))), String(v));
+  for (const v of ['2026-12-13T12:00:00Z', 1765627200000, 'later']) {
+    const made = run({ op: 'node-date', method: 'make', value: lit(v) });
+    assert.ok(Object.is(made.$date, new Date(v).getTime()));
+    assert.ok(Object.is(run({ op: 'node-date', method: 'time', value: lit(made) }), new Date(v).getTime()));
+  }
+  assert.equal(run({ op: 'node-date', method: 'iso', value: lit({ $date: 0 }) }), new Date(0).toISOString());
+  assert.ok('refused' in preview({ op: 'node-date', method: 'iso', value: lit({ $date: null }) }, {}));
+  const items = [{ n: 'c', k: 3 }, { n: 'a', k: 1 }, { n: 'b', k: 1 }, { n: 'd', k: -2 }];
+  assert.deepEqual(run({ op: 'node-sort', value: lit(items), keys: lit(items.map(x => x.k)) }), items.slice().sort((a, b) => a.k - b.k));
+  const value = { b: [{ z: 1, y: { d: 1, c: 2 } }], a: null, 10: 1, 9: 2 };
+  const sorted = (_k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v;
+  assert.equal(run({ op: 'node-stringify', value: lit(value), sorted: true }), JSON.stringify(value, sorted));
+  assert.equal(run({ op: 'node-stringify', value: lit(value), space: lit(2) }), JSON.stringify(value, null, 2));
+});
+
+test('node-url caught answers new URL(...).href, or the error Node throws', () => {
+  assert.deepEqual(run({ op: 'node-url', method: 'href', caught: true, args: lit(['https://a.test/x?y']) }), { value: 'https://a.test/x?y', error: null });
+  for (const given of [['not a url'], [null]]) {
+    let thrown;
+    try { new URL(.../** @type {[any]} */ (given)); } catch (e) { thrown = e; }
+    assert.deepEqual(run({ op: 'node-url', method: 'href', caught: true, args: lit(given) }),
+      { value: null, error: { name: thrown.name, message: thrown.message, code: thrown.code } });
+  }
+});

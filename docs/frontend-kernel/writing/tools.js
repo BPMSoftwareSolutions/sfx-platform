@@ -156,6 +156,71 @@ if (toolRule) {
     }
     rewrite(syntax.body);
   }
+  // Each identifier of the syntax with the node that holds it (owner), the array or node it sits in, and its key there.
+  const identifiers = () => {
+    const sites = [], patterned = new Set();
+    (function walk(x, owner, holder, key) {
+      if (!x || typeof x !== 'object') return;
+      if (Array.isArray(x)) return x.forEach((y, i) => walk(y, owner, x, i));
+      if (x.type === 'ObjectPattern') for (const p of x.properties) if (p.type === 'Property') patterned.add(p.value);
+      if (x.type === 'Identifier') sites.push({ node: x, owner, holder, key });
+      for (const [k, v] of Object.entries(x)) if (k !== 'loc' && v && typeof v === 'object') walk(v, x, x, k);
+    })(syntax.body, syntax, syntax, 'body');
+    // A name that is not a reference: a key, a label or a meta property.
+    const keyed = ({ owner: o, key: k }) => (o.type === 'MemberExpression' && k === 'property' && !o.computed) ||
+      (['Property', 'MethodDefinition', 'PropertyDefinition'].includes(o.type) && k === 'key' && !o.computed && !o.shorthand) ||
+      ['LabeledStatement', 'BreakStatement', 'ContinueStatement', 'MetaProperty'].includes(o.type);
+    // A name bound or changed there: declared, a parameter, taken apart, assigned, imported or exported.
+    const binds = ({ node, owner: o, holder: h, key: k }) => (o.type === 'VariableDeclarator' && k === 'id') ||
+      (fn(o) && (h === o.params || k === 'id')) || ['ArrayPattern', 'RestElement'].includes(o.type) || patterned.has(node) ||
+      (o.type === 'AssignmentPattern' && k === 'left') || (o.type === 'Property' && o.shorthand) ||
+      (o.type === 'CatchClause' && k === 'param') || (['ClassDeclaration', 'ClassExpression'].includes(o.type) && k === 'id') ||
+      (o.type === 'AssignmentExpression' && k === 'left') || o.type === 'UpdateExpression' ||
+      (['ForInStatement', 'ForOfStatement'].includes(o.type) && k === 'left') || o.type.startsWith('Import') || o.type.startsWith('Export');
+    return { sites, keyed, binds };
+  };
+  // A module constant that is a pattern literal with no g or y flag (it keeps no lastIndex), its name bound nowhere else,
+  // is that literal wherever it is read: written into the syntax before anything reads it, its declaration then gone.
+  if (ruleOf('const-patterns')) {
+    const { sites, keyed, binds } = identifiers();
+    for (const d of [...syntax.body]) {
+      if (d.type !== 'VariableDeclaration' || d.kind !== 'const') continue;
+      for (const x of [...d.declarations]) {
+        if (x.id.type !== 'Identifier' || !x.init?.regex || /[gy]/.test(x.init.regex.flags)) continue;
+        const own = sites.filter(r => r.node.name === x.id.name && !keyed(r));
+        if (own.some(r => r.node !== x.id && binds(r))) continue;
+        for (const r of own) if (r.node !== x.id) r.holder[r.key] = { ...x.init, start: r.node.start, end: r.node.end, loc: r.node.loc };
+        d.declarations.splice(d.declarations.indexOf(x), 1);
+      }
+      if (!d.declarations.length) syntax.body.splice(syntax.body.indexOf(d), 1);
+    }
+  }
+  // list.every(name), and the other list methods that call back with the item, its index and the list: a local function
+  // named in place of the callback is called with as many of those as it takes, as an arrow written there.
+  if (ruleOf('named-callbacks')) {
+    const METHODS = ['every', 'some', 'filter', 'find', 'findIndex', 'findLast', 'findLastIndex', 'flatMap', 'forEach'];
+    const { sites, keyed, binds } = identifiers();
+    const declared = new Map(), taken = new Set(sites.map(r => r.node.name));
+    for (const r of sites) {
+      if (keyed(r) || !binds(r)) continue;
+      const f = r.owner.type === 'VariableDeclarator' && r.key === 'id' ? r.owner.init : r.owner.type === 'FunctionDeclaration' && r.key === 'id' ? r.owner : null;
+      declared.set(r.node.name, [...(declared.get(r.node.name) ?? []), f]);
+    }
+    const plain = f => fn(f) && !f.async && !f.generator && f.params.length <= 2 && f.params.every(p => p.type === 'Identifier');
+    const name = base => { let n = base; for (let i = 1; taken.has(n); i++) n = base + i; taken.add(n); return n; };
+    for (const r of sites) {
+      const call = r.owner;
+      if (call.type !== 'CallExpression' || r.holder !== call.arguments || call.arguments.length !== 1 || call.callee.type !== 'MemberExpression' ||
+          call.callee.computed || !METHODS.includes(call.callee.property.name)) continue;
+      const f = declared.get(r.node.name);
+      if (f?.length !== 1 || !plain(f[0])) continue;
+      const at = { start: r.node.start, end: r.node.end, loc: r.node.loc };
+      const names = f[0].params.map((_, i) => name(['item', 'index'][i]));
+      const id = n => ({ type: 'Identifier', name: n, ...at });
+      call.arguments[0] = { type: 'ArrowFunctionExpression', id: null, expression: true, generator: false, async: false,
+        params: names.map(id), body: { type: 'CallExpression', callee: id(r.node.name), arguments: names.map(id), optional: false, ...at }, ...at };
+    }
+  }
   const classified = new RegExp(tool.classified, 'i');
   const asynchronous = ['exchange', 'timer'];
   // Each Node built-in import, by local name: its module and the name it binds ('*' for the module itself).
@@ -302,11 +367,25 @@ if (toolRule) {
     return [...used].filter(name => !bound.has(name));
   };
   // Texts joined as JavaScript joins them; a part that is not text by its form is written as its text.
+  // The text of a member: 'undefined' where JavaScript reads it as undefined, its object lacking the key (or, read with
+  // ?., being nothing), as String() and a template write it; the member's own text otherwise.
+  const absentText = (s, n) => {
+    if (n?.type === 'ChainExpression') n = n.expression;
+    if (!ruleOf('absent-text') || n?.type !== 'MemberExpression' || n.computed || n.object.type === 'Super') return null;
+    const id = fresh('owner'), at = path('', id), key = n.property.name;
+    const own = { op: 'node-text', value: { op: 'node-member', value: at, key } };
+    const has = { op: 'node-object', method: 'hasOwn', args: array([at, key]) };
+    mark(s, n, ruleOf('absent-text'), 'op:node-text');
+    return { op: 'let', bindings: { [id]: expression(s, n.object) },
+      value: choose(nothing(at), n.optional ? 'undefined' : { op: 'node-text', value: null }, choose(has, own, 'undefined')) };
+  };
   const concatText = (s, node, parts) => {
     const items = [];
     const add = n => {
       if (n.type === 'BinaryExpression' && n.operator === '+' && isText(n)) { add(n.left); add(n.right); return; }
       if (n.type === 'Literal' && typeof n.value === 'string') { items.push(n.value); return; }
+      const absent = !isText(n) && absentText(s, n);
+      if (absent) { items.push(absent); return; }
       const v = read(s, n), e = emit(s, n, v);
       // An item past a list's end is undefined in JavaScript, and joins as 'undefined'.
       items.push(isText(n) ? e : { op: tool.join?.op ?? 'to-text', value: e,
@@ -393,6 +472,7 @@ if (toolRule) {
     return baseKeep(s, named, value, ordinal);
   };
   const labels = new Map();
+  let datesMade = false;
   // An outcome is named by its message's first words, short enough for an id with its count.
   const named = label => {
     let out = '';
@@ -402,7 +482,12 @@ if (toolRule) {
   const raise = (s, node, when, error, label) => {
     const c = s.c;
     if (s.loop) return loopFailure(s, when, error);
-    if (s.mapped) { if (when !== false) s.mapped.push({ when: bool(when), error }); return; }
+    if (s.mapped) {
+      if (when !== false) s.mapped.push({ when: bool(when), error });
+      // What follows a failure runs only where it did not happen.
+      if (ruleOf('try-in-loop') && when !== false) c.thrown = test(s, or(c.thrown, when));
+      return;
+    }
     label = named(label);
     if (when === false) return;
     if (c.inline) return hole(s, node);
@@ -471,8 +556,30 @@ if (toolRule) {
   // A caught failure: its name, its message and its code, and nothing else.
   const errorValue = error => ({ kind: 'record', error,
     fields: new Map(['name', 'message', 'code'].map(k => [k, scalar(member(error, k))])) });
+  // throw Object.assign(new Error(message), { code }), and new Error() with no message: the error Node makes, its code
+  // given. Nothing else is assigned to it.
+  const codedError = (s, arg) => {
+    if (!ruleOf('throw-coded')) return null;
+    let made = arg, code = null;
+    if (arg?.type === 'CallExpression' && dotted(arg.callee) === 'Object.assign' && !lookup(s.env, 'Object') && arg.arguments.length === 2) {
+      const fields = arg.arguments[1], p = fields.type === 'ObjectExpression' && fields.properties.length === 1 && fields.properties[0];
+      if (!p || p.type !== 'Property' || p.computed || p.kind !== 'init' || p.method || keyOf(p.key) !== 'code') return null;
+      made = arg.arguments[0];
+      code = p.value;
+    }
+    if (!['NewExpression', 'CallExpression'].includes(made?.type) || made.callee.type !== 'Identifier' || !tool.errors.includes(made.callee.name) ||
+        lookup(s.env, made.callee.name) || made.arguments.length > 1 || made.arguments.some(a => a.type === 'SpreadElement')) return null;
+    return code || !made.arguments.length ? { made, code } : null;
+  };
   const toolThrow = (s, node) => {
     const arg = node.argument, when = guard(s);
+    const coded = codedError(s, arg);
+    if (coded) {
+      const m = coded.made.arguments[0], plain = !m || (m.type === 'Literal' && typeof m.value === 'string');
+      const message = !m ? '' : plain ? m.value : isText(m) ? expression(s, m) : { op: 'to-text', value: expression(s, m) };
+      const error = object({ name: coded.made.callee.name, message, code: coded.code ? expression(s, coded.code) : null });
+      return raise(s, node, when, error, m && plain ? m.value : 'failure');
+    }
     const made = ['NewExpression', 'CallExpression'].includes(arg?.type) && arg.callee.type === 'Identifier' &&
       tool.errors.includes(arg.callee.name) && !lookup(s.env, arg.callee.name) && arg.arguments.length === 1;
     if (made) {
@@ -484,14 +591,37 @@ if (toolRule) {
     if (caught?.error) return raise(s, node, when, caught.error, 'rethrown');
     return hole(s, node);
   };
+  // A try inside a staged loop or a mapped callback: the failures its block adds are taken back, and the handler runs
+  // where one of them happened, given the first; a finally block runs either way.
+  const tryWithin = (s, node) => {
+    const c = s.c, loop = s.loop, held = [];
+    mark(s, node, ruleOf('try-in-loop'), 'catch');
+    const before = s.mapped ? s.mapped.length : 0, thrown = c.thrown;
+    if (loop) (loop.catching ??= []).push(held);
+    const pc = test(s, and(s.pc, not(thrown)));
+    c.thrown = false;
+    statement({ ...s, pc, trying: true }, node.block);
+    if (loop) loop.catching.pop();
+    const failures = loop ? held : s.mapped.splice(before);
+    c.thrown = thrown;
+    const caught = test(s, failures.reduce((a, x) => or(a, x.when), false));
+    const error = failures.reduceRight((rest, x) => choose(x.when, x.error, rest), null);
+    if (node.handler) {
+      const env = scope(s.env), param = node.handler.param;
+      if (param && param.type !== 'Identifier') hole(s, param);
+      else if (param) env.vars.set(param.name, errorValue(error));
+      if (caught !== false) statement({ ...s, env, pc: test(s, and(pc, caught)) }, node.handler.body);
+    } else for (const x of failures) raise(s, node, x.when, x.error, 'rethrown');
+    if (node.finalizer) statement({ ...s, pc }, node.finalizer);
+  };
   const toolTry = (s, node) => {
     const c = s.c;
-    if (c.inline) return hole(s, node);
+    if (c.inline) return ruleOf('try-in-loop') && (s.loop || s.mapped) ? tryWithin(s, node) : hole(s, node);
     mark(s, node, ruleOf('catch'), 'catch');
     const before = { thrown: c.thrown, error: c.error, count: c.throws.length };
     const pc = test(s, and(s.pc, not(c.thrown)));
     c.thrown = false;
-    statement({ ...s, pc }, node.block);
+    statement({ ...s, pc, ...(ruleOf('try-in-loop') ? { trying: true } : {}) }, node.block);
     const caught = c.thrown, error = c.error;
     if (node.handler) {
       for (const t of c.throws.splice(before.count)) t.form.form = 'caught';
@@ -861,7 +991,8 @@ if (toolRule) {
   const loopFailure = (s, when, error) => {
     const loop = s.loop;
     if (when === false) return;
-    if (loop.round === 2) loop.failures.push({ when: bool(when), error });
+    if (loop.catching?.length) loop.catching.at(-1).push({ when: bool(when), error });
+    else if (loop.round === 2) loop.failures.push({ when: bool(when), error });
     s.c.thrown = test(s, or(s.c.thrown, when));
   };
   // A read in a loop inside a staged loop: one step reads for every pair of an outer item and its inner items, in the
@@ -1311,7 +1442,8 @@ if (toolRule) {
         const base = read(s, node.object);
         if (base.kind === 'url') {
           mark(s, node, parts, 'op:node-url');
-          return scalar(key === 'href' ? base.expr : { op: 'node-url', method: key, args: array([base.expr]) }, 'text');
+          const part = key === 'href' ? base.expr : { op: 'node-url', method: key, args: array([base.expr]) };
+          return scalar(base.caught && key !== 'href' ? choose(nothing(base.expr), null, part) : part, 'text');
         }
         if (base.kind === 'record') return base.fields.get(key) ?? scalar(null);
         if (!Object.hasOwn(base, 'expr')) return scalar(hole(s, node));
@@ -1333,6 +1465,24 @@ if (toolRule) {
         mark(s, node, spread, 'op:merge');
         return scalar({ op: 'merge', values });
       }
+      case 'NewExpression': {
+        // new Date(value): a date, held as its time.
+        if (ruleOf('date-make') && node.callee.type === 'Identifier' && node.callee.name === 'Date' && !lookup(s.env, 'Date') &&
+            node.arguments.length === 1 && node.arguments[0].type !== 'SpreadElement') {
+          datesMade = true;
+          mark(s, node, ruleOf('date-make'), 'op:node-date');
+          return scalar({ op: 'node-date', method: 'make', value: expression(s, node.arguments[0]) }, 'date');
+        }
+        // new URL(text) where a try catches what it throws: its href, or the failure Node throws.
+        if (ruleOf('try-in-loop') && s.trying && matches(ruleOf('url'), node)) {
+          const made = keep(s, 'url', choose(guard(s), { op: 'node-url', method: 'href', args: array([expression(s, node.arguments[0])]), caught: true },
+            object({ value: null, error: null })));
+          mark(s, node, ruleOf('try-in-loop'), 'op:node-url');
+          raise(s, node, test(s, and(guard(s), not(nothing(made('error'))))), made('error'), 'new URL failed');
+          return { ...scalar(made('value'), 'url'), caught: true };
+        }
+        break;
+      }
       case 'AwaitExpression':
         mark(s, node, ruleOf('await'), 'await');
         return read({ ...s, awaiting: node.argument }, node.argument);
@@ -1351,13 +1501,49 @@ if (toolRule) {
       case 'CallExpression': {
         if (ruleOf('exit') && matches(ruleOf('exit'), node)) return toolExit(s, node, ruleOf('exit'));
         // JSON.parse(text) in a statement: the value Node parses, or the SyntaxError Node throws, with its message.
-        if (ruleOf('json-parse-throws') && matches(ruleOf('json-parse'), node) && !(s.c.inline || s.loop || s.mapped || s.each)) {
+        if (ruleOf('json-parse-throws') && matches(ruleOf('json-parse'), node) && (!(s.c.inline || s.loop || s.mapped || s.each) ||
+            (ruleOf('try-in-loop') && s.trying && (s.loop || s.mapped)))) {
           const parsed = keep(s, 'parse', { op: 'node-json', value: expression(s, node.arguments[0]) });
           mark(s, node, ruleOf('json-parse-throws'), 'op:node-json');
           raise(s, node, test(s, and(guard(s), not(nothing(parsed('error'))))), parsed('error'), 'JSON.parse failed');
           return scalar(parsed('value'));
         }
         const callee = node.callee;
+        // String(value.key): 'undefined' where the value lacks the key.
+        if (ruleOf('absent-text') && callee.type === 'Identifier' && callee.name === 'String' && !lookup(s.env, 'String') &&
+            node.arguments.length === 1 && node.arguments[0].type !== 'SpreadElement') {
+          const text = absentText(s, node.arguments[0]);
+          if (text) return scalar(text, 'text');
+        }
+        // JSON.stringify(value, replacer[, space]): a replacer that rebuilds each plain object from its keys sorted is
+        // Node's own; any other function given there is not read.
+        if (ruleOf('json-sorted') && dotted(callee) === 'JSON.stringify' && !lookup(s.env, 'JSON') && [2, 3].includes(node.arguments.length) &&
+            !node.arguments.some(a => a.type === 'SpreadElement')) {
+          const r = node.arguments[1], named = r.type === 'Identifier' ? lookup(s.env, r.name)?.get(r.name) : null;
+          const replacer = fn(r) ? r : named?.kind === 'fn' ? named.node : null;
+          if (replacer) {
+            if (!sortsKeys(replacer)) return scalar(hole(s, node));
+            mark(s, node, ruleOf('json-sorted'), 'op:node-stringify');
+            return scalar({ op: 'node-stringify', value: expression(s, node.arguments[0]), sorted: true,
+              ...(node.arguments[2] ? { space: expression(s, node.arguments[2]) } : {}) }, 'text');
+          }
+        }
+        // A date's time or its ISO text: date.getTime(), date.valueOf() or date.toISOString().
+        if (ruleOf('date-make') && callee.type === 'MemberExpression' && !callee.computed && !node.optional && node.arguments.length === 0 &&
+            ['getTime', 'valueOf', 'toISOString'].includes(callee.property.name)) {
+          const o = callee.object, known = o.type === 'Identifier' ? lookup(s.env, o.name)?.get(o.name) : null;
+          const made = o.type === 'NewExpression' && o.callee.type === 'Identifier' && o.callee.name === 'Date' && o.arguments.length === 1;
+          if (known?.kind === 'date' || made) {
+            const v = known ?? read(s, o), iso = callee.property.name === 'toISOString';
+            mark(s, node, ruleOf('date-make'), 'op:node-date');
+            return scalar({ op: 'node-date', method: iso ? 'iso' : 'time', value: v.expr }, iso ? 'text' : 'number');
+          }
+        }
+        // list.sort((a, b) => key(a) - key(b)): the list ordered by that number, in place, as Node orders it.
+        if (ruleOf('sort-by-number') && callee.type === 'MemberExpression' && !callee.computed && callee.property.name === 'sort' && node.arguments.length === 1) {
+          const key = numberKey(node.arguments[0]);
+          if (key) return sortByNumber(s, node, key);
+        }
         const find = ruleOf('find-by-pattern');
         if (find && matches(find, node) && callee.object.type === 'Identifier') {
           const table = lookup(s.env, callee.object.name)?.get(callee.object.name);
@@ -1614,6 +1800,80 @@ if (toolRule) {
     }
     return out;
   };
+  // (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v,
+  // the parts of its test in any order: a replacer that rebuilds each plain object from its keys sorted.
+  const sortsKeys = f => {
+    if (!fn(f) || f.async || f.generator || f.params.length !== 2 || f.params.some(p => p.type !== 'Identifier')) return false;
+    const v = f.params[1].name, body = f.body.type !== 'BlockStatement' ? f.body
+      : f.body.body.length === 1 && f.body.body[0].type === 'ReturnStatement' ? f.body.body[0].argument : null;
+    const named = (n, name) => n?.type === 'Identifier' && n.name === name, isV = n => named(n, v);
+    if (body?.type !== 'ConditionalExpression' || !isV(body.alternate)) return false;
+    const parts = [];
+    (function flat(x) { if (x.type === 'LogicalExpression' && x.operator === '&&') { flat(x.left); flat(x.right); } else parts.push(x); })(body.test);
+    const isObject = x => x.type === 'BinaryExpression' && x.operator === '===' && x.left.type === 'UnaryExpression' && x.left.operator === 'typeof' &&
+      isV(x.left.argument) && x.right.type === 'Literal' && x.right.value === 'object';
+    const notList = x => x.type === 'UnaryExpression' && x.operator === '!' && x.argument.type === 'CallExpression' &&
+      dotted(x.argument.callee) === 'Array.isArray' && x.argument.arguments.length === 1 && isV(x.argument.arguments[0]);
+    if (parts.length !== 3 || !parts.some(isV) || !parts.some(isObject) || !parts.some(notList)) return false;
+    const c = body.consequent, m = c.type === 'CallExpression' && dotted(c.callee) === 'Object.fromEntries' && c.arguments.length === 1 && c.arguments[0];
+    const sorted = m?.type === 'CallExpression' && m.callee.type === 'MemberExpression' && !m.callee.computed && m.callee.property.name === 'map' &&
+      m.arguments.length === 1 && m.callee.object;
+    const keys = sorted?.type === 'CallExpression' && sorted.callee.type === 'MemberExpression' && !sorted.callee.computed &&
+      sorted.callee.property.name === 'sort' && !sorted.arguments.length && sorted.callee.object;
+    if (!(keys?.type === 'CallExpression' && dotted(keys.callee) === 'Object.keys' && keys.arguments.length === 1 && isV(keys.arguments[0]))) return false;
+    const e = m.arguments[0], x = fn(e) && e.params.length === 1 && e.params[0].type === 'Identifier' && e.params[0].name;
+    const pair = x && (e.body.type === 'ArrayExpression' ? e.body : null);
+    return !!pair && pair.elements.length === 2 && named(pair.elements[0], x) && pair.elements[1]?.type === 'MemberExpression' &&
+      pair.elements[1].computed && isV(pair.elements[1].object) && named(pair.elements[1].property, x);
+  };
+  // (a, b) => key(a) - key(b): the key, a function of one item, when the right side is the left with b in place of a.
+  const numberKey = f => {
+    if (!fn(f) || f.async || f.generator || f.params.length !== 2 || f.params.some(p => p.type !== 'Identifier')) return null;
+    const body = f.body.type !== 'BlockStatement' ? f.body
+      : f.body.body.length === 1 && f.body.body[0].type === 'ReturnStatement' ? f.body.body[0].argument : null;
+    if (body?.type !== 'BinaryExpression' || body.operator !== '-') return null;
+    const [a, b] = f.params.map(p => p.name);
+    const shape = (x, from) => JSON.stringify(x, (k, v) => ['start', 'end', 'loc', 'range', 'raw'].includes(k) ? undefined
+      : v?.type === 'Identifier' && v.name === from ? { ...v, name: '#' } : v);
+    return shape(body.left, a) === shape(body.right, b) ? { f, param: f.params[0], body: body.left } : null;
+  };
+  const sortByNumber = (s, node, key) => {
+    const target = node.callee.object, item = fresh('item');
+    const keyFn = { type: 'ArrowFunctionExpression', id: null, params: [key.param], body: key.body, expression: true, async: false,
+      generator: false, start: key.f.start, end: key.f.end, loc: key.f.loc };
+    const sub = inner(s), result = invoke(sub, closure(keyFn, s.env), [scalar(path('', item))]);
+    if (sub.c.throws.length || sub.c.raises.length || sub.c.steps.some(k => k.provider)) return scalar(hole(s, node));
+    const keyOfItem = wrap(sub, emit(sub, node, result));
+    const sort = from => {
+      const id = fresh('sorting'), at = path('', id);
+      return { op: 'let', bindings: { [id]: from }, value: { op: 'node-sort', value: at, keys: { op: 'map', from: at, as: item, value: keyOfItem } } };
+    };
+    const v = read(s, target), when = guard(s);
+    if (v.kind === 'list') {
+      const items = v.id + '.items', from = listOf(s, node, s.c.heap.get(items).parts), sorted = sort(from);
+      write(s.c.heap, items, sequence([segment(when === true ? sorted : choose(when, sorted, from))]));
+      mark(s, node, ruleOf('sort-by-number'), 'op:node-sort');
+      return v;
+    }
+    if (!Object.hasOwn(v, 'expr') || v.expr === null || target.type === 'MemberExpression') return scalar(hole(s, node));
+    const sorted = sort(v.expr);
+    if (target.type === 'Identifier') {
+      const vars = lookup(s.env, target.name);
+      if (!vars || s.c.inline) return scalar(hole(s, node));
+      vars.set(target.name, scalar(when === true ? sorted : choose(when, sorted, v.expr)));
+    }
+    mark(s, node, ruleOf('sort-by-number'), 'op:node-sort');
+    return scalar(sorted);
+  };
+  // A default written in place of a parameter not given: read only where the parameter is missing, so what reading it
+  // asks or fails with happens only there.
+  const defaultBind = bind;
+  bind = function toolDefaultBind(s, env, p, value) {
+    if (!inTool || !ruleOf('export-defaults') || p?.type !== 'AssignmentPattern' || p.left.type !== 'Identifier' || fn(p.right) ||
+        !Object.hasOwn(value, 'expr') || value.expr === null) return defaultBind(s, env, p, value);
+    const absent = nothing(value.expr), given = read({ ...s, env, pc: test(s, and(s.pc, absent)) }, p.right);
+    return defaultBind(s, env, p.left, scalar(choose(absent, emit(s, p, given), value.expr)));
+  };
   const startsTool = () => !syntax.body.some(x => x.type.startsWith('Export')) &&
     syntax.body.some(x => !['ImportDeclaration', 'FunctionDeclaration', 'EmptyStatement'].includes(x.type));
   const toolBoundary = () => {
@@ -1669,6 +1929,8 @@ if (toolRule) {
     };
     const close = (s, port, data, value, says, intent) => {
       const id = finish(s, port, object({ value }), data, intent);
+      // An export that fails on every path has no success to reach.
+      if (ruleOf('always-fails') && s.c.thrown === true) sources[id].outcomes = sources[id].outcomes.filter(o => o.classification !== 'success');
       for (const t of s.c.throws) if (t.linked) linkedFailures[id + '#' + upper(t.message)] = t.linked;
       sources[id].steps.at(-1).expression = object({ value: choose(not(s.c.thrown), value, null), error: s.c.error ?? null });
       for (const form of trace[id]) if (form.by === 'read') form.by = 'plain';
@@ -1729,9 +1991,10 @@ if (toolRule) {
       if (isFn) {
         if (node.async || node.generator) hole(s, node);
         for (const p of node.params) {
-          if (p.type !== 'Identifier' || data.includes(p.name)) { hole(s, p); continue; }
-          params.push({ name: p.name, mode: 'value' });
-          data.push(p.name);
+          const own = p.type === 'Identifier' ? p : ruleOf('export-defaults') && p.type === 'AssignmentPattern' && p.left.type === 'Identifier' ? p.left : null;
+          if (!own || data.includes(own.name)) { hole(s, p); continue; }
+          params.push({ name: own.name, mode: 'value' });
+          data.push(own.name);
         }
         value = emit(s, node, invoke(s, closure(node, s.env), data.map(k => scalar(path(k)))));
       } else value = emit(s, node, lookup(s.env, name)?.get(name) ?? scalar(null));
@@ -1744,7 +2007,8 @@ if (toolRule) {
       close(s, port, data, value, name, r.says.replace('{name}', () => name));
     }
     return { kind: 'library', call: Object.keys(out)[0] ?? 'initialize', out, construct, throws: {},
-      ...(initialize ? { initialize } : {}), ...(Object.keys(linkedFailures).length ? { linkedFailures: { ...linkedFailures } } : {}) };
+      ...(initialize ? { initialize } : {}), ...(Object.keys(linkedFailures).length ? { linkedFailures: { ...linkedFailures } } : {}),
+      ...(datesMade ? { dates: true } : {}) };
   };
   // A spread of a value no rule reads (a hole's null) is a hole at the list, and the writing goes on to find the rest.
   const baseListOf = listOf;

@@ -140,6 +140,10 @@
     {
       "n": 135,
       "says": "A value's fields and items keep the kinds they were given (a Buffer among them) through lists, a loop's carried values, a Map's or a Set's entries, flat, find and the items a loop or a map is given. value?.length is nothing when the value is null or undefined."
+    },
+    {
+      "n": 136,
+      "says": "A library's own checks: a coded error thrown, a try inside a loop or a mapped callback, a module's pattern constants, a named callback, Number's tests, dates (Date.parse, new Date and a date's time and ISO text, given back to JavaScript as Dates), parameter defaults and a sort by a number."
     }
   ],
   "rules": [
@@ -3660,6 +3664,169 @@
                   "sej": {
                     "op": "node-member"
                   }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 136,
+          "says": "Coded errors, try in loops, pattern constants, named callbacks, number tests, dates, defaults and numeric sorts.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "const-patterns",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A module constant that is a pattern literal without g or y, its name bound nowhere else, is that literal wherever it is read.",
+                  "node": [
+                    "Program"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "named-callbacks",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A local function named as the callback of every, some, filter, find and the other list methods that call back with the item, its index and the list is called with as many of those as it takes.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "number-test",
+                  "of": "node",
+                  "says": "Number.isNaN, isFinite, isInteger or isSafeInteger of a value, as Node answers it.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "Number.isNaN",
+                    "Number.isFinite",
+                    "Number.isInteger",
+                    "Number.isSafeInteger"
+                  ],
+                  "args": 1,
+                  "gives": "boolean",
+                  "sej": {
+                    "op": "node-number",
+                    "method": {
+                      "$value": "callee.property.name"
+                    },
+                    "value": {
+                      "$": "arguments.0"
+                    }
+                  }
+                },
+                {
+                  "id": "date-parse",
+                  "of": "node",
+                  "says": "Date.parse(value): the time Node reads in it, or NaN.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "Date.parse"
+                  ],
+                  "args": 1,
+                  "gives": "number",
+                  "sej": {
+                    "op": "node-date",
+                    "method": "parse",
+                    "value": {
+                      "$": "arguments.0"
+                    }
+                  }
+                },
+                {
+                  "id": "date-make",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "new Date(value) is a date held as its time and given back to JavaScript as a Date; its getTime(), valueOf() and toISOString() are Node's.",
+                  "node": [
+                    "NewExpression"
+                  ],
+                  "sej": {
+                    "op": "node-date"
+                  }
+                },
+                {
+                  "id": "throw-coded",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "throw Object.assign(new Error(message), { code }) fails with that error and its code; an error made with no message has an empty one.",
+                  "node": [
+                    "ThrowStatement"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "try-in-loop",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A try inside a staged loop or a mapped callback catches the failures its block adds, new URL(text) and JSON.parse(text) among them, and runs its handler with the first.",
+                  "node": [
+                    "TryStatement"
+                  ],
+                  "sej": {
+                    "catch": true
+                  }
+                },
+                {
+                  "id": "export-defaults",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A parameter's default, an export's among them, is read only where the parameter is not given.",
+                  "node": [
+                    "AssignmentPattern"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "sort-by-number",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "list.sort((a, b) => key(a) - key(b)) orders the list by that number in place, as Node orders it.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "json-sorted",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "JSON.stringify(value, replacer) where the replacer rebuilds each plain object from its keys sorted is Node's own; any other function given as a replacer is not read.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "sej": {
+                    "op": "node-stringify"
+                  }
+                },
+                {
+                  "id": "absent-text",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "The text of a member, by String() or in a template, is 'undefined' where its object lacks the key or, read with ?., is nothing.",
+                  "node": [
+                    "MemberExpression"
+                  ],
+                  "sej": {
+                    "op": "node-text"
+                  }
+                },
+                {
+                  "id": "always-fails",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "An export that fails on every path has no success outcome.",
+                  "node": [
+                    "Program"
+                  ],
+                  "sej": {}
                 }
               ]
             }

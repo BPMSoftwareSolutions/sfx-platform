@@ -76,7 +76,8 @@ const shared = [
 ];
 const node = [
   op('node-path', { method, args, platform: named('win32', 'posix') }, ['platform']),
-  op('node-url node-object node-math', { method, args }),
+  op('node-url', { method, args, caught: bool }, ['caught']),
+  op('node-object node-math', { method, args }),
   op('node-hash', { algorithm: word, value, from, encoding: named('hex', 'base64', 'base64url') }, ['from']),
   op('node-bytes', { value, from: word }, ['from']),
   op('node-buffer', { method: named('length', 'toString'), value, args }, ['args']),
@@ -91,7 +92,10 @@ const node = [
     'deflateRawSync', 'inflateRawSync', 'unzipSync'), base64: operands, text: operands }, ['base64', 'text'],
     { oneOf: [required('base64'), required('text')] }),
   op('node-json', { value }),
-  op('node-number', { value }),
+  op('node-number', { value, method: named('isNaN', 'isFinite', 'isInteger', 'isSafeInteger') }, ['method']),
+  op('node-date', { method: named('parse', 'make', 'time', 'iso'), value }),
+  op('node-sort', { value, keys: value }),
+  op('node-stringify', { value, sorted: bool, space: value }, ['sorted', 'space']),
   op('node-map node-set', { method: named('from', 'get', 'has', 'size', 'keys', 'values', 'entries', 'set', 'add', 'delete', 'clear', 'push'), value, args }, ['args']),
 ];
 
@@ -267,6 +271,7 @@ const toolOriginal = {
     kind: named('tool', 'library'), call: word, given: word, out: map(word), async: bool,
     initialize: record({ port: id, url: word, bindings: word, patterns: map(unique(word)) }),
     construct: list(constructor, 1), throws: map(word), linked: map(record({ document: word, digest })), linkedFailures: map(word),
+    dates: yes,
   }, ['kind', 'call', 'out']),
   if: { properties: { kind: { const: 'tool' } } }, then: { ...required('given', 'async'), properties: { initialize: false } }, else: required('construct'),
 };

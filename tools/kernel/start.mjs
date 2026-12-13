@@ -60,6 +60,16 @@ export function startTool(written, url, bindings, keep = {}) {
 }
 
 /**
+ * A date the written library made, held as { $date: time } (an invalid date's NaN held as null), given back as the Date
+ * it is; every other value as it is.
+ * @param {any} v @returns {any}
+ */
+const dated = v => Array.isArray(v) ? v.map(dated)
+  : v === null || typeof v !== 'object' ? v
+  : Object.keys(v).length === 1 && Object.hasOwn(v, '$date') ? new Date(v.$date ?? NaN)
+  : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dated(x)]));
+
+/**
  * @param {any} written the document's written module: a library's app, sources and exports
  * @param {{ runs?: any[], url?: string }} [keep] original module address and optional record of kernel runs
  */
@@ -88,7 +98,7 @@ export function startLibrary(written, keep = {}) {
         data[init.url] = keep.url;
         data[init.bindings] = bindings;
       }
-      const value = run(port, data);
+      const made = run(port, data), value = written.original.dates ? dated(made) : made;
       // Restore only the pattern columns declared by the writer. The
       // initializer's JSON stays unchanged for subsequent calls and replay.
       const keys = init?.patterns[port];
