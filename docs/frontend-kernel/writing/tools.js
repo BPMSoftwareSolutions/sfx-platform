@@ -222,22 +222,29 @@ if (toolRule) {
     if (r.awaited && s.awaiting !== node) return scalar(hole(s, node));
     const each = r.each ? s.each : null;
     if (s.loop && !each) return r.each ? loopRead(s, node, r) : loopEffect(s, node, r);
-    if (s.c.inline) return scalar(hole(s, node));
-    const request = fillTool(s, node, t.request), vars = free(request, each ? [each.item, each.item + 'Index'] : []);
+    if (s.c.inline && !each) return scalar(hole(s, node));
+    // A read in a mapped body is asked once for each item, at the top, under the map's own guard.
+    let request = fillTool(s, node, t.request);
+    if (each && s.c.inline) request = inlined(request, s.c.steps);
+    const vars = free(request, each ? [each.item, each.item + 'Index'] : []);
     if (each ? each.name || !vars.length || vars.some(v => v !== each.item && v !== each.item + 'Index') : vars.length)
       return scalar(hole(s, node));
-    const name = number(s.c, r.id), when = bool(guard(s));
-    s.c.steps.push({ name, provider: t.provider, ...(when === true ? {} : { when }),
+    const c = each && s.c.inline ? top : s.c;
+    const name = number(c, r.id), when = each && s.c.inline ? each.when : bool(guard(s));
+    c.steps.push({ name, provider: t.provider, ...(when === true ? {} : { when }),
       ...(each ? { each: each.list, as: each.item, limit: tool.limit } : {}), expression: request });
     mark(s, node, r, 'provider:' + t.provider);
-    claim(s.c, name, s.c.forms.length - 1);
+    claim(c, name, s.c.forms.length - 1);
     if (asynchronous.includes(t.provider) || r.awaited) top.async = true;
     let answer = path(name);
     if (each) {
       each.name = name;
       answer = { op: 'member-at', value: path(name), key: path('', each.item + 'Index') };
     }
-    if (r.refusal === 'throws') {
+    if (r.refusal === 'throws' && each && s.mapped) {
+      // An item's refused read is that item's failure.
+      s.mapped.push({ when: bool(test(s, and(guard(s), not(nothing(member(answer, 'error')))))), error: refusalOf(member(answer, 'error')) });
+    } else if (r.refusal === 'throws') {
       const refused = path('error', '$refused');
       const failed = each ? { op: 'some', from: path(name), as: '$refused', where: not(nothing(refused)) } : not(nothing(path(name + '.error')));
       const error = each ? member({ op: 'find', from: path(name), as: '$refused', where: not(nothing(refused)) }, 'error') : path(name + '.error');
@@ -314,7 +321,7 @@ if (toolRule) {
   };
   const toolAssert = (s, node, { method, call, strict }) => {
     const args = call.arguments;
-    if (s.c.inline || !tool.asserts.methods.includes(method) || args.some(x => x.type === 'SpreadElement')) return hole(s, node);
+    if ((s.c.inline && !s.mapped) || !tool.asserts.methods.includes(method) || args.some(x => x.type === 'SpreadElement')) return hole(s, node);
     const when = guard(s);
     mark(s, node, ruleOf('assertion'), 'assertion');
     let failed, message;
@@ -550,12 +557,12 @@ if (toolRule) {
     const { f, env: outer } = helper(s, node.arguments[0]);
     if (s.c.inline || f.async || f.params.length > 2 || f.params.some(p => p.type !== 'Identifier')) return scalar(hole(s, node));
     const list = expression(s, node.callee.object);
-    const item = fresh('item').slice(1), env = scope(outer), ctx = { list, item, name: null };
+    const item = fresh('item').slice(1), env = scope(outer), ctx = { list, item, name: null, when: bool(guard(s)) };
     f.params.forEach((p, i) => env.vars.set(p.name, scalar(path('', i ? item + 'Index' : item))));
     // A body of constants, assertions and failures, and a return: each constant is its value, written where it is
     // used. Every item is computed, then the first item's first failure is raised, as the map would have thrown it.
     let body = f.body;
-    const failures = [], sub = { ...s, env, each: ctx, mapped: failures };
+    const failures = [], sub = { ...inner(s), env, each: ctx, mapped: failures };
     if (body.type === 'BlockStatement') {
       const last = body.body.at(-1), lets = body.body.slice(0, -1);
       const throws = x => x.type === 'ThrowStatement' || (x.type === 'BlockStatement' && x.body.length === 1 && x.body[0].type === 'ThrowStatement');
@@ -568,10 +575,10 @@ if (toolRule) {
       }
       body = last.argument;
     }
-    const value = expression(sub, body);
+    const value = wrap(sub, expression(sub, body));
     mark(s, node, ruleOf('each'), 'op:map');
     if (failures.length) {
-      const acc = fresh('acc'), first = failures.reduceRight((rest, x) => choose(x.when, x.error, rest), null);
+      const acc = fresh('acc'), first = wrap(sub, failures.reduceRight((rest, x) => choose(x.when, x.error, rest), null));
       const failure = keep(s, 'failure', choose(guard(s), { op: 'fold', from: list, as: item, into: acc, initial: null,
         value: choose(nothing(path('', acc)), first, path('', acc)) }, null))();
       raise(s, node, test(s, and(guard(s), not(nothing(failure)))), failure, 'map failed');
