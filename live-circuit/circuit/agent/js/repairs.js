@@ -242,6 +242,21 @@ export const stripsOf = (S, W) => {
 export function conversionHtml(D, S, o = {}) {
   const { btn: press, note, icon: ic, esc: e } = frontend.parts, W = D.surface.dock, d = frontend.dockOf(D, S);
   const head = `<header class="tb-row">${ic('sparkle')}<div><b>${e(W.title)}</b><small>${e(W.ask)}</small></div></header>`;
+  if (d.live) {
+    const r = W.round, c = S.conversion;
+    const link = (/** @type {string} */ run, /** @type {string} */ label) =>
+      `<a class="fk-edit" href="/circuit/run-analysis?run=${encodeURIComponent(run)}" target="_blank" rel="noopener">${e(label)} · ${e(run.slice(0, 8))}</a>`;
+    const rows = (c?.records ?? []).map((/** @type {any} */ record, /** @type {number} */ i) => {
+      const word = record.failed ? r.rejected : record.checked ? r.checked : r.active;
+      return `<li class="rp-item">${link(record.run, fill(word, { n: i + 1, check: record.failed }))}</li>`;
+    });
+    const action = c?.running ? press('convert:stop', e(r.stop), 'act') :
+      c?.sources ? '' : press('convert:start', e(fill(r.start, { file: d.live.file })), 'act primary');
+    const state = c?.sources ? r.ready : c?.failed ? fill(r.error, { check: c.failed }) :
+      c?.stopped ? r.stopped : c?.running ? r.active : r.about;
+    return `<aside class="ag-dock fk-dock" aria-label="${e(W.title)}">${head}${link(d.live.verified.run, r.reading)}
+      <ol class="rp-list fk-turns">${rows.join('')}</ol><div aria-live="polite">${note(state)}</div><span class="opts">${action}</span></aside>`;
+  }
   if (!d.asked) {
     const off = !d.open;
     return `<aside class="ag-dock fk-dock" aria-label="${e(W.title)}">${head}${note(W.about)}<textarea class="fk-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${e(W.ask)}"${off ? ' disabled' : ''}>${e(d.ask)}</textarea><span class="opts">${press('ask:go', `${ic('arrow-up')}<span>${e(W.send)}</span>`, 'act primary', off ? o.unavailable ?? '' : '', off)}</span>${off && o.unavailable ? note(o.unavailable) : ''}</aside>`;

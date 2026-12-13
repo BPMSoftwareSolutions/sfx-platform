@@ -6,6 +6,7 @@ import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { contracts as sejContracts } from '../../sej/js/data.js';
 import { featureFindingsOf, featureOfSource } from '../../sej/js/feature.js';
 import { contracts, W } from './data.js';
+import { hostAdmissionOf, RUNS } from '../../workbench/js/runs.js';
 
 /** @param {any} record @param {(v: any, k: string) => any} fn */
 const map = (record, fn) => Object.fromEntries(Object.entries(record).map(([key, v]) => [key, fn(v, key)]));
@@ -136,6 +137,7 @@ function preflight(turn, o) {
 /** @param {any} turn @param {any} o */
 function project(turn, o) {
   const { names, types, feature, failures } = turn;
+  if (feature.status !== W.frontend.dock.round.status) return { failed: 'spec' };
   const sources = /** @type {Record<string, any>} */ ({});
   for (const [id, src] of Object.entries(o.sources)) {
     const fields = Object.fromEntries(src.given.map((/** @type {any} */ g) => [g.name, g.type]));
@@ -151,7 +153,7 @@ function project(turn, o) {
     .filter((/** @type {any} */ x) => x.classification === 'failure' && !Object.values(o.original.throws ?? {}).includes(x.id))
     .map((/** @type {any} */ x) => ({ source: src.id, id: x.id, when: x.when })));
   const sort = (/** @type {any[]} */ list) => list.map((x) => canonical({ source: x.source, id: x.id, when: x.when })).sort();
-  if (!same(sort(crashes), sort(failures))) return { failed: 'part' };
+  if (!same(sort(crashes), sort([...(o.established ?? []), ...failures]))) return { failed: 'part' };
   for (const [id, src] of Object.entries(o.sources)) {
     const spec = specOf(src, feature, o);
     if (!spec) return { failed: 'spec' };
@@ -170,7 +172,7 @@ export function checkTurn(turn, o) {
 }
 
 /** One admitted conversation, no automatic runs on open. Only a changed answer needs checking.
- * @param {any} context @param {(given: any) => Promise<any>} ask @param {(turn: any) => Promise<any>} review */
+ * @param {any} context @param {(given: any, accepted?: any) => Promise<any>} ask @param {(turn: any) => Promise<any>} review */
 async function converse(context, ask, review) {
   const { reading, sources, holes, mechanics } = context;
   if (!Number.isSafeInteger(reading.plain) || holes.some((/** @type {any} */ x) =>
@@ -186,15 +188,19 @@ async function converse(context, ask, review) {
         .map((/** @type {any} */ step) => providerOf(step, mechanics)) })),
   };
   if (classified(given, context)) return { failed: 'classified' };
-  let previous, result;
+  let previous, result, accepted;
   for (;;) {
-    const turn = await ask({ ...structuredClone(given), failed: result?.failed ?? null });
+    const turn = await ask({ ...structuredClone(given), failed: result?.failed ?? null }, accepted);
     if (turn === undefined) return { failed: 'unavailable' };
     const signature = sha256(canonical(turn));
     if (signature === previous) return result;
     previous = signature;
     result = await review(turn);
     if (result.failed === 'reading') return result;
+    if (result.turn) {
+      const { names, types, feature } = result.turn;
+      accepted = structuredClone({ names, types, feature });
+    }
   }
 }
 
@@ -206,9 +212,120 @@ export async function rounds(context, ask) {
   });
 }
 
+/** Bind the governed model request to the selected reading and the preceding
+ * run. Only the harness's outline crosses into the model conversation.
+ * @param {any} given @param {{digest: string, revision: number, conversation?: string}} selection
+ * @param {string[]} lineage @param {any} [accepted] */
+export function modelAdmission(given, selection, lineage, accepted) {
+  const role = W.frontend.dock.round;
+  const schema = structuredClone(contracts.get('frontend/contracts/frontend-turn.schema.json'));
+  // The reader's published question permits any nonempty status. A proposed
+  // conversion has no authority to approve itself or claim it has been proven.
+  schema.$defs.feature.properties.status = { const: role.status };
+  const spec = schema.$defs.feature.properties.specs.additionalProperties;
+  const words = (/** @type {string[]} */ keys) => Object.fromEntries(keys.map(k => [k, '']));
+  // The frame contains only declared slots. It carries no example arguments,
+  // suggested expressions, rejected text or default claims of a successful run.
+  const frame = {
+    names: Object.fromEntries(Object.entries(/** @type {Record<string,any>} */ (given.outline)).map(([id, s]) => [id + '#done', s.success])),
+    types: map(given.outline, s => words(s.inputs)), failures: [], holes: [],
+    feature: { status: role.status, baseline: '', providers: {}, specs: map(given.outline, s => ({
+      ...words(spec.required), story: words(spec.properties.story.required), input: words(s.inputs), outcomes: words(s.outcomes),
+      scenarios: s.outcomes.map((/** @type {string} */ ends) => ({ id: '', title: '', given: [], when: [], ends })), levels: [],
+    })) },
+  };
+  if (accepted) {
+    frame.names = accepted.names;
+    frame.types = accepted.types;
+    if (accepted.feature) frame.feature = accepted.feature;
+  }
+  if (!accepted?.feature) for (const source of Object.values(given.outline)) {
+    for (const { key, kind, spec } of source.providers)
+      frame.feature.providers[key] = { kind, ...(spec ? { spec } : {}), says: '' };
+  }
+  const messages = [
+    { role: 'system', content: [role.instruction, JSON.stringify(schema), role.review, JSON.stringify(frame)].join('\n') },
+    { role: 'user', content: JSON.stringify(given) },
+  ];
+  const { digest, revision, conversation } = selection;
+  const requestId = sha256(canonical({ digest, revision, conversation, lineage, messages }));
+  // The published compose step reads $.modelRequest directly from the root.
+  return hostAdmissionOf(role.capability, RUNS.namespace, {
+    requestId, requestLineage: [...lineage],
+    modelRequest: { interaction: { messages }, responsePolicy: { format: 'json', temperature: 0 } },
+  });
+}
+
+/** An HTTP success alone is insufficient. Reject an answer from another run
+ * or another question before it enters the typed reply checks.
+ * @param {any} output @param {any} admission */
+export function modelReply(output, admission) {
+  const role = W.frontend.dock.round;
+  const result = output?.contractId === role.outcome ? output.payload : output;
+  if (result?.carrierType !== 'governed-model-response-evidence.v1' || result.requestId !== admission.input.requestId ||
+      result.receipt?.requestId !== result.requestId || !same(result.receipt.requestLineage, admission.input.requestLineage) ||
+      result.response?.format !== 'json') return undefined;
+  if (result.disposition === 'RESPONSE_FORMAT_NOT_SATISFIED') return null;
+  if (result.disposition !== 'MODEL_RESPONSE_OBTAINED' || !result.response.structuredValue) return undefined;
+  return result.response.structuredValue;
+}
+
+/** Every reply has its own run. A restored conversation follows the same
+ * sequence, using retained outputs in place of new admissions.
+ * @param {any} selection @param {(admission: any) => Promise<any>} invoke
+ * @param {(record: any) => void} [observe] */
+export function conversationRounds(selection, invoke, observe = () => {}) {
+  const lineage = /** @type {string[]} */ ([]);
+  return async (/** @type {any} */ given, /** @type {any} */ accepted) => {
+    const admission = modelAdmission(given, selection, lineage, accepted);
+    const response = await invoke(admission);
+    if (typeof response?.runId !== 'string' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(response.runId) ||
+        lineage.includes(response.runId)) return undefined;
+    const reply = modelReply(response.output, admission);
+    observe({ run: response.runId, request: admission.input.requestId, failed: given.failed, answered: reply !== undefined });
+    if (reply !== undefined) lineage.push(response.runId);
+    return reply;
+  };
+}
+
+/** Continue a verified conversation reading. It already has a rule writing
+ * with the previously established crash predicates. They never enter a prompt.
+ * @param {any} module @param {any} mechanics @param {string} conversation
+ * @param {(admission: any) => Promise<any>} invoke @param {(record: any) => void} observe */
+export async function completeReading(module, mechanics, conversation, invoke, observe) {
+  const verified = module.verified;
+  if (!conversation || !verified?.run || !mechanics?.parser?.authority || !module.reading) return { failed: 'reading' };
+  const selection = { digest: module.digest, revision: verified.written.n, conversation };
+  return completeWriting(module, mechanics, verified.written, conversationRounds(selection, invoke, observe));
+}
+
+/** Check a fresh writing against the executable it will describe.
+ * @param {any} module @param {any} mechanics @param {any} writing
+ * @param {(given: any, accepted?: any) => Promise<any>} ask */
+export async function completeWriting(module, mechanics, writing, ask) {
+  if (!writing || writing.holes.length || !keysMatch(writing.sources, module.pinned) ||
+      !same(writing.app, module.app) || !same(writing.original, module.original)) return { failed: 'reading' };
+  const executable = map(module.pinned, ({ feature, examples, ...rest }) => rest);
+  if (!same(executable, writing.sources)) return { failed: 'reading' };
+  const context = { ...writing, reading: module.reading, mechanics, fixtures: module.fixtures,
+    established: module.model.failures };
+  // Reuse only the previously qualified names and types. The provider still
+  // has to supply a complete turn and its own words for this reading.
+  const types = map(writing.sources, src => Object.fromEntries(src.given.map((/** @type {any} */ g) => [g.name, g.type])));
+  const names = module.model.names;
+  if (classified({ names, types }, context)) return { failed: 'classified' };
+  return converse(context, async (given, accepted) => ask(given, accepted ?? { names, types }), async turn => {
+    const failed = preflight(turn, context);
+    if (failed) return { failed };
+    if (classified(turn, context)) return { failed: 'classified' };
+    const result = project(turn, context);
+    return result.failed ? result : { turn, sources: result.sources };
+  });
+}
+
 /** The caller owns admission. Bind every writing to one selected authority, file and revision.
  * Only the rule reader sees the file. The model receives the outline through converse.
- * @param {any} selection @param {(request: any) => Promise<any>} read @param {(given: any) => Promise<any>} ask */
+ * @param {any} selection @param {(request: any) => Promise<any>} read @param {(given: any, accepted?: any) => Promise<any>} ask */
 export async function generate(selection, read, ask) {
   const { file, digest, revision, authority, mechanics, fixtures, privateValue } = selection;
   const command = W.commands.commands.find((/** @type {any} */ c) => c.reads?.includes('.js')).id;

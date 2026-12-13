@@ -103,6 +103,7 @@ export function dataOf(o) {
       members: r?.members ?? [],
       reading: r ? { nodes: r.nodes, plain: r.plain, model: r.model, found: r.found } : null,
       authored: o.authored?.[id] ?? {}, trace: o.traces?.[m.file] ?? null,
+      verified: o.writings?.[m.file] ?? null,
     };
   }
   return {
@@ -147,7 +148,7 @@ function sourcesAtBeat(D, scene, k) {
   return memo.get(key);
 }
 /** The sources as they stand: the scene's by its current beat, else the kernel's own. @param {any} D @param {any} S */
-export const sourcesAt = (D, S) => (S.scene ? sourcesAtBeat(D, S.scene, S.at) : moduleOf(D, S)?.pinned ?? {});
+export const sourcesAt = (D, S) => (S.scene ? sourcesAtBeat(D, S.scene, S.at) : S.conversion?.sources ?? moduleOf(D, S)?.pinned ?? {});
 /** The last beat at or before this one that wrote SEJ, and its index. @param {any} D @param {any} S */
 function lastEdit(D, S) {
   const beats = historyOf(D, S);
@@ -194,7 +195,7 @@ export function apply(D, s0, t) {
   else if (k === 'folder') { s.screen = 'files'; s.folder = id; }
   else if (k === 'file') {
     // A file opened on the live page shows the parity its last revision kept.
-    if (!s.scene && s.file !== id) Object.assign(s, { member: null, source: null, mech: null, diff: false, lives: [], fixture: null, parity: moduleOfFile(D, id)?.revisions.at(-1)?.n ?? null });
+    if (!s.scene && s.file !== id) Object.assign(s, { conversion: null, asked: false, member: null, source: null, mech: null, diff: false, lives: [], fixture: null, parity: moduleOfFile(D, id)?.revisions.at(-1)?.n ?? null });
     s.screen = 'file'; s.file = id; s.sel = null;
   }
   else if (k === 'member') s.member = id;
@@ -265,6 +266,10 @@ export function targets(D, S) {
   if (S.screen === 'kernel') for (const h of D.kernel.hosts) out.add(`host:${h.id}`);
   if (S.dock) {
     if (!S.asked && S.scene) { out.add('input:ask'); out.add('ask:go'); }
+    if (canConvert(D, S)) {
+      if (S.conversion?.running) out.add('convert:stop');
+      else if (!S.conversion?.sources) out.add('convert:start');
+    }
     for (const n of needsShown(D, S)) out.add(`need:${n.id}`);
     if (S.asked && holdsNow(D, S) && !S.approved) out.add('approve:replace');
   }
@@ -624,12 +629,20 @@ export function linesOf(D, S) {
 }
 
 /**
- * What the dock is handed: whether the person has asked and what, whether asking is open here (a replay's scene; on the live page the
- * conversion's rounds are not served yet, the plan's step 5), the conversation's lines, the SEJ written and parity held as they stand, and
+ * What the dock is handed: whether the person has asked and what, the verified reading if available,
+ * the conversation's lines, the SEJ written and parity held as they stand, and
  * the needs reached by now. @param {any} D @param {any} S
  */
 export function dockOf(D, S) {
-  return { asked: !!S.asked, ask: S.form.ask ?? '', open: !!S.scene, lines: linesOf(D, S), wrote: !!revisionNow(D, S), held: holdsNow(D, S), needs: needsShown(D, S) };
+  return { asked: !!S.asked, ask: S.form.ask ?? '', open: !!S.scene, lines: linesOf(D, S), wrote: !!revisionNow(D, S), held: holdsNow(D, S), needs: needsShown(D, S),
+    live: canConvert(D, S) ? moduleOf(D, S) : null };
+}
+
+/** @param {any} D @param {any} S */
+export function canConvert(D, S) {
+  if (S.scene || S.screen !== 'file' || !S.conversation || !D.mechanics || D.readFailed) return false;
+  const m = moduleOf(D, S);
+  return !!(m?.verified?.run && m.reading && m.verified.written?.holes.length === 0);
 }
 
 /** @param {any} D */

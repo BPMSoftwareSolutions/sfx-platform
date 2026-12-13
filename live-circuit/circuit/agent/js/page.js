@@ -33,6 +33,7 @@ import { W, contracts } from './data.js';
 import { initial, read, listed, failed, linked, lost, apply, step, render, listOf, channelOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
 import * as frontend from './frontend.js';
 import { fromConversation } from './frontend-reading.js';
+import { completeReading } from './frontend-loop.js';
 import { conversionHtml } from './repairs.js';
 
 const C = W.commands, LOOK = W.look;
@@ -760,6 +761,43 @@ if (FRONTEND) {
   root.addEventListener('scroll', () => placeLive(), true);
   window.addEventListener('resize', () => placeLive());
 }
+/** Explicit file action only. Changing files or conversations prevents any subsequent admission.
+ * @param {{ D: any, S: any }} page */
+async function convertFile(page) {
+  const { D, S: state } = page;
+  if (!frontend.canConvert(D, state) || state.conversion?.running) return;
+  const module = frontend.moduleOf(D, state);
+  const current = state.conversion = /** @type {any} */ ({ running: true, records: [] });
+  const here = () => fk === page && page.S.conversion === current && page.S.screen === 'file' && page.S.file === module.file;
+  const finishRound = (/** @type {string | null} */ failed) => {
+    const last = current.records.at(-1);
+    if (last) Object.assign(last, { checked: true, failed });
+  };
+  drawFrontend();
+  try {
+    const result = await completeReading(module, D.mechanics, state.conversation, async admission => {
+      if (!here() || current.stopped) return;
+      return started(call, keptStream, admission, run => {
+        current.records.push({ run });
+        if (here()) drawFrontend();
+      });
+    }, record => {
+      const previous = current.records.at(-2);
+      if (previous) Object.assign(previous, { failed: record.failed, checked: true });
+    });
+    if (!here() || current.stopped) return;
+    finishRound(result.failed ?? null);
+    current.failed = result.failed;
+    current.sources = result.sources;
+  } catch {
+    current.failed = 'unavailable';
+    finishRound(current.failed);
+  } finally {
+    current.running = false;
+    if (here()) drawFrontend();
+  }
+}
+
 /** A press on the view or in its dock: a target the screen draws now goes to the view's one step; Agent opens and closes the shell's dock. @param {Event} e */
 function frontendClick(e) {
   if (!fk) return;
@@ -768,6 +806,11 @@ function frontendClick(e) {
   const t = /** @type {string} */ (el.dataset.t);
   if (!frontend.targets(fk.D, fk.S).has(t)) return;
   if (t === 'agent') return void shell.command('agent');
+  if (t === 'convert:start') return void convertFile(fk);
+  if (t === 'convert:stop') {
+    fk.S.conversion.stopped = true;
+    return drawFrontend();
+  }
   fk.S = frontend.apply(fk.D, fk.S, t);
   drawFrontend();
 }

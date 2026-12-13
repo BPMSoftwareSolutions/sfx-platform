@@ -55,18 +55,22 @@ export async function fromConversation(conversation, need, manifest, contracts, 
   const mechanics = selectedRules(doc, pin, need, contracts);
   if (!mechanics) return { readFailed: true };
   /** @type {Record<string, any>} */
-  const readings = {}, code = {}, traces = {};
+  const readings = {}, code = {}, traces = {}, writings = {};
   const runs = new Set(/** @type {string[]} */ (lines
     .filter((/** @type {any} */ l) => l.object.digest === pin.digest && l.object.revision === pin.revision)
     .map((/** @type {any} */ l) => l.run)));
   // The page paces the reads. Fold the results in conversation order even if
   // the requests finish out of order.
   const results = await Promise.all([...runs].map(async run => readingOf(await read('run', run), run, need, manifest)));
-  for (const answer of results) {
+  const ids = [...runs];
+  for (const [index, answer] of results.entries()) {
     if (!answer || Object.hasOwn(readings, answer.file)) continue;
     readings[answer.file] = answer.reading;
     code[answer.file] = answer.source;
-    if (answer.written) traces[answer.file] = answer.written.trace;
+    if (answer.written) {
+      traces[answer.file] = answer.written.trace;
+      writings[answer.file] = { run: ids[index], written: answer.written };
+    }
   }
-  return { mechanics, readings, code, traces, readFailed: results.some(r => !r) };
+  return { mechanics, readings, code, traces, writings, readFailed: results.some(r => !r) };
 }
