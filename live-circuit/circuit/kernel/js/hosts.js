@@ -15,6 +15,7 @@
  *   import { hostsOf } from './hosts.js';   hostsOf(document) → { embody, clock, timer }
  */
 import { sha256, canonical } from '../../sej/js/declaration.js';
+import K from '../data/kernel.json' with { type: 'json' };
 
 /** An independent region for an exported part of a view. @param {string} tag */
 export const regionOf = tag => document.createElement(tag);
@@ -23,9 +24,24 @@ export const regionOf = tag => document.createElement(tag);
 export const regionById = id => document.getElementById(id);
 
 const SVG = 'http://www.w3.org/2000/svg';
-/** The browser events a view may bind, and those that don't bubble and are heard on the way down. */
-const EVENTS = ['click', 'input', 'change', 'keydown', 'submit', 'pointerdown', 'pointermove', 'pointerup', 'wheel'];
-const CAPTURED = ['toggle', 'focus', 'blur'];
+const { embody: drawing, address: routing, exchange: transport } = Object.fromEntries(
+  K.hosts.filter(host => 'bindings' in host).map(host => [host.id, host.bindings]),
+);
+const CIRCUIT = new URL('../../', import.meta.url);
+
+/** Only paths and export names from the host's registered contract reach this loader.
+ * @param {{ path: string, exports: string[] }} binding */
+async function load(binding) {
+  if (!/^[a-z][a-z0-9-]*(\/[a-z][a-z0-9-]*)*\.m?js$/.test(binding.path)) throw Error('Unsupported client module');
+  const source = await import(new URL(binding.path, CIRCUIT).href);
+  return Object.fromEntries(binding.exports.map(name => {
+    if (!Object.hasOwn(source, name)) throw Error('Missing client export');
+    return [name, source[name]];
+  }));
+}
+
+/** @param {Record<string, any>} entries @param {string} key */
+const own = (entries, key) => Object.hasOwn(entries, key) ? entries[key] : undefined;
 
 /** @param {Document} doc @param {Record<string, Record<string, Function>>} [bindings]
  * @param {{ part?: boolean, signal?: AbortSignal, hold?: (task: Promise<any>) => void }} [mount] */
@@ -86,8 +102,8 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
         return;
       }
     };
-    for (const t of EVENTS) root.addEventListener(t, on, { signal: mount.signal });
-    for (const t of CAPTURED) root.addEventListener(t, on, { capture: true, signal: mount.signal });
+    for (const t of drawing.events.bubble) root.addEventListener(t, on, { signal: mount.signal });
+    for (const t of drawing.events.capture) root.addEventListener(t, on, { capture: true, signal: mount.signal });
   };
 
   // Completion goes back through an event, so a later navigation can be
@@ -101,28 +117,29 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
 
   /** @param {HTMLElement} node @param {any} q @param {any} ctx */
   async function present(node, q, ctx) {
-    const { createPageRuntime, safeUrl } = await import(new URL('../../page-runtime.js', import.meta.url).href);
+    const binding = drawing.present;
+    const renderer = await load(drawing.modules[binding.renderer]);
     if (q.action === 'render') {
-      defer(q, ctx, createPageRuntime({ root: node, document: q.value }).then((/** @type {any} */ view) => view.render()));
+      defer(q, ctx, renderer[binding.render]({ root: node, document: q.value }).then((/** @type {any} */ view) => view.render()));
     } else {
       const children = [];
       for (const item of q.value) {
-        if (!['p', 'a'].includes(item.tag) || typeof item.text !== 'string') throw Error('Unsupported content');
+        if (!binding.tags.includes(item.tag) || typeof item.text !== 'string') throw Error('Unsupported content');
         const child = doc.createElement(item.tag);
         for (const [key, value] of Object.entries(item.attrs)) {
           if (value == null) continue;
-          if (!['class', 'href', 'data-state', 'data-refusal'].includes(key)) throw Error('Unsupported attribute');
+          if (!binding.attrs.includes(key)) throw Error('Unsupported attribute');
           if (key !== 'href') child.setAttribute(key, String(value));
         }
         if (item.tag === 'a') {
-          const url = safeUrl(item.attrs.href);
+          const url = renderer[binding.safeUrl](item.attrs.href);
           if (!url) continue;
           child.setAttribute('href', url);
         }
         child.textContent = item.text;
         children.push(child);
       }
-      if (q.action === 'prepend') node.prepend(...children);
+      if (binding.insert[q.action] === 'prepend') node.prepend(...children);
       else node.replaceChildren(...children);
     }
     return { value: true };
@@ -157,31 +174,34 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
     return { value: true };
   }
 
-  // Import the client's own shell and its checked registry. The SEJ selects
-  // its place, section, options and callbacks; the shell owns the page.
+  // The view host mounts the registered frame and its declared callbacks.
   /** @type {any} */
   let shellTarget;
   /** @param {string} action @param {any} value @param {any} ctx */
   async function frame(action, value, ctx) {
-    const [{ mountShell, client }, { navigation, shells, blocks, sizes }] = await Promise.all([
-      import(new URL('../../shell.js', import.meta.url).href),
-      import(new URL('../../shell-data.js', import.meta.url).href),
-    ]);
+    const binding = drawing.frame;
+    const modules = Object.fromEntries(await Promise.all(binding.load.map(
+      async (/** @type {string} */ name) => [name, await load(drawing.modules[name])],
+    )));
+    const frameModule = modules[binding.mount.module];
+    const { navigation, shells, blocks, sizes } = modules[binding.data];
+    const { client } = frameModule;
     if (action === 'shell-data') return { value: { navigation, shells, client } };
     if (action === 'shell') {
       const options = { ...value.options };
       for (const [kind, port] of Object.entries(value.ports)) {
-        if (!['signedIn', 'changed', 'reload'].includes(kind)) throw Error('Unsupported callback');
+        if (!binding.callbacks.includes(kind)) throw Error('Unsupported callback');
         options[kind] = (/** @type {any} */ held) => { ctx.raise(port, { kind, value: held ?? null }); };
       }
-      const shell = mountShell(options);
+      const shell = frameModule[binding.mount.export](options);
       if (value.child) {
         shellTarget = make(value.child, false);
         shell.page.append(shellTarget);
       }
-      if (value.invoke === 'signIn') shell.signIn();
+      if (binding.commands.includes(value.invoke)) shell[value.invoke]();
     } else if (action === 'redraw' && shellTarget) {
-      const { withBlocks, redraw, block } = await import(new URL('../../console-blocks.js', import.meta.url).href);
+      if (!binding.links.includes(value.links)) throw Error('Unsupported link rule');
+      const { withBlocks, redraw, block } = await load(drawing.modules[binding.redraw]);
       withBlocks({ blocks, sizes, links: new RegExp(value.links) },
         () => redraw(shellTarget, (/** @type {any} */ node) => block(node, value.block, value.slots)));
     } else throw Error('No shell target');
@@ -205,35 +225,37 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
     const node = target.window ? null : target.id !== undefined ? doc.getElementById(target.id)
       : doc.querySelectorAll(target.css)[target.index ?? 0];
     if (action === 'exists') return { value: !!node };
-    if (action === 'mount' && name === 'mountFooter' && target.window)
-      return import(new URL('../../footer.js', import.meta.url).href).then(({ mountFooter }) => {
-        mountFooter();
+    if (action === 'mount' && target.window && own(drawing.mounts, name)) {
+      const binding = drawing.mounts[name];
+      return load(drawing.modules[binding.module]).then(exports => {
+        exports[binding.export]();
         return { value: true };
       });
+    }
     if (action === 'listen') {
+      if (!drawing.events.listen.includes(name)) throw Error('Unsupported event');
       const owner = target.window ? win : node;
       if (owner) owner.addEventListener(name, (/** @type {Event} */ ev) => {
         const data = { target, ...(ev instanceof win.PageTransitionEvent ? { persisted: ev.persisted } : {}),
-          ...(ev instanceof win.KeyboardEvent ? { key: ev.key === 'Escape' ? 'Escape' : null } : {}) };
+          ...(ev instanceof win.KeyboardEvent ? { key: drawing.events.keys.includes(ev.key) ? ev.key : null } : {}) };
         ctx.raise(q.port, data);
       }, { signal: mount.signal });
       return { value: !!owner };
     }
     if (!(node instanceof win.HTMLElement)) throw Error('Missing element');
-    if (['render', 'replaceChildren', 'prepend'].includes(action)) return present(node, q, ctx);
+    if (action === 'render' || own(drawing.present.insert, action)) return present(node, q, ctx);
+    const elements = drawing.elements;
     if (action === 'read') {
-      if (name === 'type' && node instanceof win.HTMLInputElement) return { value: node.type };
-      if (name === 'id') return { value: node.id };
-      if (name === 'textContent' && node instanceof win.HTMLLabelElement) return { value: node.textContent };
-      if (name === 'data-reveal' || name === 'aria-expanded') return { value: node.getAttribute(name) };
+      const field = own(elements.read, name);
+      if (field && (!field.tag || node.localName === field.tag))
+        return { value: field.attribute ? node.getAttribute(name) : /** @type {any} */ (node)[name] };
     }
+    const field = action === 'set' ? own(elements.set, name) : null;
     if (action === 'focus') node.focus();
-    else if (action === 'set' && name === 'textContent' && typeof value === 'string') node.textContent = value;
-    else if (action === 'set' && name === 'value' && value === '' && node instanceof win.HTMLInputElement) node.value = '';
-    else if (action === 'set' && name === 'type' && node instanceof win.HTMLInputElement &&
-        (value === 'text' || value === 'password')) node.type = value;
-    else if (action === 'attribute' && /^aria-(expanded|pressed|label)$/.test(name)) node.setAttribute(name, String(value));
-    else if (action === 'toggle' && name === 'data-open') node.toggleAttribute(name, value);
+    else if (field && (!field.tag || node.localName === field.tag) && (!field.type || typeof value === field.type)
+      && (!field.allowed || field.allowed.includes(value))) /** @type {any} */ (node)[name] = value;
+    else if (action === 'attribute' && elements.attributes.includes(name)) node.setAttribute(name, String(value));
+    else if (action === 'toggle' && elements.toggles.includes(name)) node.toggleAttribute(name, value);
     else throw Error('Unsupported element operation');
     return { value: true };
   }
@@ -244,8 +266,9 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
       const win = doc.defaultView;
       if (!win) throw Error('Missing window');
       if (q.returnKey || q.assign) {
-        return import(new URL('../../access-policy.mjs', import.meta.url).href).then(({ safeReturn }) => {
-          const href = safeReturn(q.assign ?? new URLSearchParams(win.location.search).get(q.returnKey ?? ''));
+        if (q.returnKey && q.returnKey !== routing.returnKey) throw Error('Unsupported return key');
+        return load(routing.policy).then(exports => {
+          const href = exports[routing.action](q.assign ?? new URLSearchParams(win.location.search).get(q.returnKey ?? ''));
           if (q.assign) win.location.assign(href);
           return { href, pathname: new URL(href, win.location.origin).pathname };
         });
@@ -256,16 +279,17 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
     },
     /** @param {{ operation: string, path?: any, reply?: string, local?: any }} q @param {any} ctx */
     async exchange(q, ctx) {
-      if (q.operation === '/workspace/pages' && q.reply && typeof q.path?.path === 'string' && /^\/circuit\/[a-z][a-z0-9-]*$/.test(q.path.path) &&
-          Object.keys(q.path).every(key => ['path', 'expectedPageDigest'].includes(key))) {
+      const binding = own(transport.operations, q.operation);
+      if (binding?.kind === 'read' && q.reply && typeof q.path?.path === 'string' && new RegExp(binding.pathPattern).test(q.path.path) &&
+          Object.keys(q.path).every(key => binding.query.includes(key))) {
         const url = q.operation + '?' + new URLSearchParams(q.path);
-        const read = import(new URL('../../site.js', import.meta.url).href)
-          .then(({ json }) => json(url))
+        const read = load(binding.module)
+          .then(exports => exports[binding.export](url))
           .catch(() => ({ ok: false, status: 0, body: null }));
         defer(q, ctx, read);
         return { pending: true };
       }
-      if (q.operation !== '/api/desktop/releases') throw Error('Unsupported public read');
+      if (binding?.kind !== 'fetch') throw Error('Unsupported public read');
       try {
         const response = await fetch(q.operation, { credentials: 'omit', redirect: 'error' });
         return { ok: response.ok, status: response.status, body: response.ok ? await response.json() : null };

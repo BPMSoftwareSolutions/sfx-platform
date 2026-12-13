@@ -419,7 +419,7 @@
       "bytes": 3014
     },
     "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
-    "hosts": "sha256:f8e69f875e359080f6327a09e1831b46bf1a931b5b27becdb7853375c2355cc7",
+    "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
         "n": 3,
@@ -10466,7 +10466,7 @@
   },
   "proof": {
     "file": "circuit/playback-clock.js",
-    "fingerprint": "sha256:047a5327402731ecdf363da68189ff79d69d6c425447baa70f11aa50435cdea3",
+    "fingerprint": "sha256:53275276eec89fc33480194ebe3ac7c5f73e539383f11139232431c62c1c5f3c",
     "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
     "writing": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0",
     "revision": 3,

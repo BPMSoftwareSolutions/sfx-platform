@@ -2,6 +2,10 @@
   "$schema": "../contracts/vectors.schema.json",
   "about": "What the frontend kernel's operators are held to (docs/request-frontend-kernel-backends-2026-12-12.md): each an SEJ expression sej/js/sej.js evaluates with the frontend operators and the coding agent's declared operators registered, and the JavaScript that does the same work, whose own answer it must equal. A vector that must be refused names the code. kernel/kernel.test.mjs evaluates every one.",
   "vectors": [
+    { "id": "decode-query", "need": "frontend-operators", "expression": { "op": "query-pairs", "value": "?a=one+two&a=3" }, "javascript": "[...new URLSearchParams('?a=one+two&a=3')]" },
+    { "id": "encode-query", "need": "frontend-operators", "expression": { "op": "query-string", "value": { "op": "literal", "value": [["a","one two"],["a","3"]] } }, "javascript": "new URLSearchParams([['a','one two'],['a','3']]).toString()" },
+    { "id": "map-key-order", "need": "frontend-operators", "expression": { "op": "map-pairs", "value": { "op": "literal", "value": [["a",1],["b",2],["a",3]] } }, "javascript": "[...new Map([['a',1],['b',2],['a',3]])]" },
+    { "id": "member-with-dot", "need": "frontend-operators", "expression": { "op": "member-at", "value": { "op": "literal", "value": { "a.b": 1 } }, "key": "a.b" }, "javascript": "({'a.b':1})['a.b']" },
     { "id": "entries-in-the-order-written", "need": "frontend-operators", "expression": { "op": "entries", "value": { "op": "literal", "value": { "b": 1, "a": 2 } } }, "javascript": "Object.entries({ b: 1, a: 2 }).map(([key, value]) => ({ key, value }))" },
     { "id": "entries-of-a-list", "need": "frontend-operators", "expression": { "op": "entries", "value": { "op": "literal", "value": ["x", "y"] } }, "javascript": "Object.entries(['x', 'y']).map(([key, value]) => ({ key, value }))" },
     { "id": "entries-of-nothing", "need": "frontend-operators", "expression": { "op": "entries", "value": { "op": "literal", "value": {} } }, "javascript": "Object.entries({}).map(([key, value]) => ({ key, value }))" },

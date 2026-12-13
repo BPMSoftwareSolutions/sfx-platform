@@ -118,7 +118,7 @@
       "bytes": 3440
     },
     "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
-    "hosts": "sha256:f8e69f875e359080f6327a09e1831b46bf1a931b5b27becdb7853375c2355cc7",
+    "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
         "n": 7,
@@ -9948,7 +9948,7 @@
   },
   "proof": {
     "file": "circuit/place.js",
-    "fingerprint": "sha256:426b24d4b9053a6d829c18f50155e8750628c04db420753de96cb546bdbb19a3",
+    "fingerprint": "sha256:290e2f45080f99b3693eefd0af45572346edfe13c780d655d61a8e2ca47a2d7a",
     "original": "sha256:18c7b855882bff391b9fb411027c770215359037424288c60c745344fa1c1a19",
     "writing": "sha256:b8fbf5e588e0640e270f7cd81bd9d6c0ab04c1336c8e1b3de860f7b210a88232",
     "revision": 7,

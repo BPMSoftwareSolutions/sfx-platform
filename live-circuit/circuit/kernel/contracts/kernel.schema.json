@@ -136,8 +136,92 @@
           },
           "answer": {
             "type": "object"
+          },
+          "bindings": {
+            "type": "object"
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "embody"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "bindings"
+              ],
+              "properties": {
+                "bindings": {
+                  "$ref": "#/$defs/embodyBindings"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "address"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "bindings"
+              ],
+              "properties": {
+                "bindings": {
+                  "$ref": "#/$defs/addressBindings"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "exchange"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "bindings"
+              ],
+              "properties": {
+                "bindings": {
+                  "$ref": "#/$defs/exchangeBindings"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "not": {
+                    "enum": [
+                      "embody",
+                      "address",
+                      "exchange"
+                    ]
+                  }
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "bindings"
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     "shapes": {
@@ -188,6 +272,360 @@
           },
           "need": {
             "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "hostModule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "exports"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)*\\.m?js$"
+        },
+        "exports": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "hostCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module",
+        "export"
+      ],
+      "properties": {
+        "module": {
+          "type": "string"
+        },
+        "export": {
+          "type": "string"
+        }
+      }
+    },
+    "hostElements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read",
+        "set",
+        "attributes",
+        "toggles"
+      ],
+      "properties": {
+        "read": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "tag": {
+                "type": "string"
+              },
+              "attribute": {
+                "const": true
+              }
+            }
+          }
+        },
+        "set": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "tag": {
+                "type": "string"
+              },
+              "type": {
+                "const": "string"
+              },
+              "allowed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              }
+            }
+          }
+        },
+        "attributes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "toggles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "embodyBindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modules",
+        "events",
+        "elements",
+        "mounts",
+        "frame",
+        "present"
+      ],
+      "properties": {
+        "modules": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/hostModule"
+          }
+        },
+        "events": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bubble",
+            "capture",
+            "listen",
+            "keys"
+          ],
+          "properties": {
+            "bubble": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "capture": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "listen": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "elements": {
+          "$ref": "#/$defs/hostElements"
+        },
+        "mounts": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/hostCall"
+          }
+        },
+        "frame": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "load",
+            "data",
+            "mount",
+            "redraw",
+            "callbacks",
+            "commands",
+            "links"
+          ],
+          "properties": {
+            "load": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "data": {
+              "type": "string"
+            },
+            "mount": {
+              "$ref": "#/$defs/hostCall"
+            },
+            "redraw": {
+              "type": "string"
+            },
+            "callbacks": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "commands": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "present": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "renderer",
+            "render",
+            "safeUrl",
+            "tags",
+            "attrs",
+            "insert"
+          ],
+          "properties": {
+            "renderer": {
+              "type": "string"
+            },
+            "render": {
+              "type": "string"
+            },
+            "safeUrl": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "attrs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "insert": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "prepend",
+                  "replaceChildren"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "addressBindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "action",
+        "returnKey"
+      ],
+      "properties": {
+        "policy": {
+          "$ref": "#/$defs/hostModule"
+        },
+        "action": {
+          "type": "string"
+        },
+        "returnKey": {
+          "type": "string"
+        }
+      }
+    },
+    "exchangeBindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operations"
+      ],
+      "properties": {
+        "operations": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^/[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)+$"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "module",
+                  "export",
+                  "query",
+                  "pathPattern"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "read"
+                  },
+                  "module": {
+                    "$ref": "#/$defs/hostModule"
+                  },
+                  "export": {
+                    "type": "string"
+                  },
+                  "query": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  },
+                  "pathPattern": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "fetch"
+                  }
+                }
+              }
+            ]
           }
         }
       }

@@ -80,6 +80,10 @@ export function nextStep(row) {
 // Static entry pages can be callers too. Keep the path inside the registered client assets.
 function callerFile(file) {
   if (files.has(file)) return files.get(file);
+  if (/^client\/(?:[a-z0-9-]+\/)*[a-z0-9][a-z0-9.-]*\.m?js$/.test(file)) {
+    const relative = file.slice(7);
+    if (!relative.startsWith('retirement/') && fs.existsSync(path.join(CIRCUIT, relative))) return relative;
+  }
   if (/^circuit\/[a-z][a-z0-9-]*\.html$/.test(file)) {
     const relative = file.slice(8);
     if ([...CIRCUIT_FILES.values()].some(([name]) => name === relative)) return relative;
@@ -88,13 +92,17 @@ function callerFile(file) {
 }
 
 function fingerprint(row, m, decision, parity, fixtures, pins) {
+  const values = decision.checks.includes('values');
+  const callers = m.importedBy.map(callerFile);
   const paths = [
     'live-circuit/circuit/kernel/js/stand-in.js', 'live-circuit/circuit/kernel/js/boot.js',
     'live-circuit/circuit/kernel/js/operators.js', 'live-circuit/circuit/agent/js/operators.js',
     'live-circuit/circuit/sej/js/sej.js', 'live-circuit/circuit/sej/js/from-sej.js',
     'live-circuit/circuit/kernel/stand-in.test.mjs', 'tools/frontend-kernel/replay.mjs',
     'desktop/test/maintenance-desktop.mjs', 'deploy/frontend/prepare.test.mjs', 'deploy/frontend/prepare.mjs',
-    ...m.importedBy.map(f => 'live-circuit/circuit/' + callerFile(f)),
+    // Pure ports pin the import contract and the observed inputs and answers.
+    // A caller's unrelated implementation is outside that contract.
+    ...(values ? [] : callers.map(f => 'live-circuit/circuit/' + f)),
   ];
   paths.push('live-circuit/circuit/web-assets.mjs', 'tools/frontend-kernel/migration.mjs',
     'tools/frontend-kernel/migrate.mjs', 'tools/frontend-kernel/retire.mjs', 'live-circuit/circuit/kernel/fixtures.test.mjs');
@@ -103,10 +111,11 @@ function fingerprint(row, m, decision, parity, fixtures, pins) {
   if (decision.checks.includes('mounted-view')) paths.push('tools/frontend-kernel/mounted-view.mjs');
   if (decision.checks.includes('panes')) paths.push('tools/frontend-kernel/panes.mjs',
     'live-circuit/circuit/' + callerFile('circuit/' + m.entry));
-  if (decision.checks.includes('script') || decision.checks.includes('panes')) {
+  if (values) paths.push('tools/frontend-kernel/node-loader.mjs', 'tools/frontend-kernel/register.mjs', 'tools/frontend-kernel/record.mjs');
+  if (values || decision.checks.includes('script') || decision.checks.includes('panes')) {
     paths.push('tools/frontend-kernel/script.mjs', 'live-circuit/circuit/download-host.mjs');
     for (const file of m.imports) {
-      if (!/^[a-z][a-z0-9-]*\.m?js$/.test(file) || !CIRCUIT_FILES.has('/circuit/' + file)) throw Error('Unknown import');
+      if (!/^(?:[a-z0-9-]+\/)*[a-z][a-z0-9-]*\.m?js$/.test(file) || !CIRCUIT_FILES.has('/circuit/' + file)) throw Error('Unknown import');
       paths.push('live-circuit/circuit/' + file);
     }
   }
@@ -116,8 +125,24 @@ function fingerprint(row, m, decision, parity, fixtures, pins) {
     return [file, fileDigest(fs.existsSync(original) ? original : path.join(CIRCUIT, 'retirement', path.relative(CIRCUIT, original)))];
   }));
   return hash({ inputs, document: row.document, original: row.digest, writing: row.writing, boundary: pins[0].boundary,
-    kernel: engine, hosts, profiles: kernels.profiles, contracts, examples: parity.examples,
+    kernel: engine, hosts, profiles: kernels.profiles, contracts, bindings: kernel.hosts.map(h => h.bindings ?? null), examples: parity.examples,
     fixtures, rules: kept().mechanics.writes, checks: decision.checks, callers: decision.callers, parts: decision.parts ?? {}, sources: pins.map(p => [p.id, p.digest]) });
+}
+
+// A scenario call is static. Reject incomplete or cyclic worlds before executing
+// a fixture. The reader separately excludes the kernel's bootstrap imports.
+function importsCycle({ sources }) {
+  const active = new Set(), checked = new Set();
+  function visit(id) {
+    if (active.has(id) || !Object.hasOwn(sources, id)) return true;
+    if (checked.has(id)) return false;
+    active.add(id);
+    if (sources[id].steps.some(step => step.runs && visit(step.runs))) return true;
+    active.delete(id);
+    checked.add(id);
+    return false;
+  }
+  return Object.keys(sources).some(visit);
 }
 
 // After the pilots there is no scene directory, module registry or shared
@@ -128,8 +153,17 @@ async function inspectDocument(row, location) {
   const { reading, trace, holes, examples, fixtures, writer } = evidence;
   const { module: id, revision, original } = written;
   const library = original.kind === 'library', script = original.kind === 'script' || library;
+  const values = library && original.construct?.length > 0 &&
+    original.construct.every(c => ['function', 'value'].includes(c.type));
+  if (values) {
+    const calls = evidence.scenario?.calls;
+    if (!Array.isArray(calls) || !calls.length || calls.some(c => !Object.hasOwn(original.out, c.name) || !Array.isArray(c.args) || !c.from) ||
+        Object.keys(original.out).some(name => !calls.some(c => c.name === name)) ||
+        importsCycle(doc) || !Object.keys(boundary.callers).length) throw Error('Missing calls or cyclic module');
+  }
   if (library && (!original.out?.[original.call] || !Object.values(original.out).every(port => written.app.ports[port]?.source) ||
-      !evidence.scenario?.args || boundary.checks?.length !== 1 || boundary.checks[0] !== 'panes')) throw Error('Missing library boundary');
+      (!values && !evidence.scenario?.args) || boundary.checks?.length !== 1 ||
+      boundary.checks[0] !== (values ? 'values' : 'panes'))) throw Error('Missing library boundary');
   if (doc.file !== row.relative || !/^[a-z][a-z0-9-]*$/.test(id) ||
       (script ? !original.out || (!library && !written.app.ports[original.call]) || !evidence.scenario : original.kind !== 'view' || !boundary.mount) ||
       writer.command !== 'read-code-into-circuit' || writer.revision !== revision.n ||
@@ -173,7 +207,7 @@ async function inspectDocument(row, location) {
     boundary.callers[f].some(key => !exports.has(key)));
   if (!callers.length) row.uncovered.push('caller');
   row.checks = boundary.checks;
-  row.pattern = library ? 'panes' : script ? 'script' : 'mounted-view';
+  row.pattern = values ? 'values' : library ? 'panes' : script ? 'script' : 'mounted-view';
   if (script && !library && (hash(row.checks) !== hash(['script']) || !callers.includes('circuit/' + evidence.scenario.entry)))
     throw Error('Missing entry check');
   row.fingerprint = fingerprint(row, { importedBy: callers, imports: doc.imports, entry: evidence.scenario?.entry }, boundary, { examples }, fixtures, manifest.sources);

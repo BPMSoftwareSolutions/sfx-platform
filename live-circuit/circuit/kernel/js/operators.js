@@ -24,6 +24,30 @@ function refused(code) {
 
 /** @type {Record<string, (x: any, ev: (v: any, next?: any) => any, scope: Record<string, any>) => any>} */
 export const OPERATORS = {
+  // The public representation of a collection is an ordered array of
+  // pairs. No mutable native object survives evaluation of an expression.
+  'query-pairs': (x, ev) => {
+    const value = ev(x.value);
+    if (typeof value !== 'string' && (!value || typeof value !== 'object')) refused('OPERAND_NOT_QUERY');
+    if (Array.isArray(value) && value.some(p => !Array.isArray(p) || p.length !== 2)) refused('OPERAND_NOT_ENTRY');
+    return Array.from(new URLSearchParams(value).entries());
+  },
+  'query-string': (x, ev) => {
+    const pairs = ev(x.value);
+    if (!Array.isArray(pairs) || pairs.some(p => !Array.isArray(p) || p.length !== 2)) refused('OPERAND_NOT_ENTRY');
+    return new URLSearchParams(pairs).toString();
+  },
+  'map-pairs': (x, ev) => {
+    const pairs = ev(x.value);
+    if (!Array.isArray(pairs) || pairs.some(p => !Array.isArray(p) || p.length !== 2 ||
+        (p[0] !== null && typeof p[0] === 'object'))) refused('OPERAND_NOT_ENTRY');
+    return Array.from(new Map(pairs).entries());
+  },
+  'member-at': (x, ev) => {
+    const obj = ev(x.value), key = ev(x.key);
+    if (typeof key !== 'string' && typeof key !== 'number') refused('OPERAND_NOT_KEY');
+    return obj != null && Object.hasOwn(obj, key) ? obj[key] : null;
+  },
   entries: (x, ev) => {
     const v = ev(x.value);
     if (v === null || typeof v !== 'object') refused('OPERAND_NOT_OBJECT');

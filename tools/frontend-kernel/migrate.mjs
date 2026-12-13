@@ -9,6 +9,7 @@ import { inspect, inventoryOf, proofFile, documentFile } from './migration.mjs';
 
 // Exercise an approved use case as a whole. Only the qualified patterns have checks.
 const required = {
+  values: ['values'],
   script: ['script'],
   panes: ['panes'],
   'mounted-view': ['mounted-view'],
@@ -22,7 +23,7 @@ const checks = {
   'desktop-console': ['desktop/test/maintenance-desktop.mjs'],
 };
 function run(...args) {
-  const result = spawnSync(process.execPath, args, { cwd: ROOT, stdio: 'inherit' });
+  const result = spawnSync(process.execPath, ['--import', './tools/frontend-kernel/register.mjs', ...args], { cwd: ROOT, stdio: 'inherit' });
   if (result.error) throw result.error;
   if (result.status !== 0) throw Error('Check failed: ' + args.join(' '));
 }
@@ -44,7 +45,7 @@ function prove(batch) {
     run(...checks[name]);
   }
   for (const row of batch) {
-    if (row.pattern === 'script' || row.pattern === 'panes') run('tools/frontend-kernel/script.mjs', row.file);
+    if (['script', 'panes', 'values'].includes(row.pattern)) run('tools/frontend-kernel/script.mjs', row.file);
     if (row.pattern === 'mounted-view') run('tools/frontend-kernel/mounted-view.mjs', row.file);
     record(row);
   }

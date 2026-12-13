@@ -14,12 +14,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { activeRead, activationEvidence } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
-import { foundationEvidence } from '../../live-circuit/circuit/api-catalogue/js/consumer.js';
+import './register.mjs';
 import { foundation, hash, mechanicsOf } from './mapping.mjs';
 import { applySejEdits } from '../../live-circuit/circuit/sej/js/from-sej.js';
 import { canonical, sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import '../../live-circuit/circuit/kernel/js/operators.js';
+
+// These client graphs can import a retired helper. Register their resolver
+// before Node links the first client, including in a fresh proof process.
+const { activeRead, activationEvidence } = await import('../../live-circuit/circuit/api-catalogue/js/publication.js');
+const { foundationEvidence } = await import('../../live-circuit/circuit/api-catalogue/js/consumer.js');
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const CIRCUIT = path.join(ROOT, 'live-circuit/circuit');

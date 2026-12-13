@@ -1,0 +1,93 @@
+[
+  {
+    "at": 173,
+    "remove": [],
+    "insert": [
+      "    if (v == null && n >= boundary.view.lookup?.since) return hole(s, node);"
+    ]
+  },
+  {
+    "at": 205,
+    "remove": [
+      "        f.params.forEach((p, i) => names(p).forEach(key => env.vars.set(key, scalar(path('', i ? id + 'Index' : id)))));"
+    ],
+    "insert": [
+      "        f.params.forEach((p, i) => {",
+      "          const v = scalar(path('', i ? id + 'Index' : id));",
+      "          if (n >= boundary.view.lookup?.since && p.type === 'ObjectPattern') bind(s, env, p, v);",
+      "          else names(p).forEach(key => env.vars.set(key, v));",
+      "        });"
+    ]
+  },
+  {
+    "at": 855,
+    "remove": [],
+    "insert": [
+      "  // A region looked up by id can supply the same mount as a first",
+      "  // argument when the function explicitly returns on absence.",
+      "  function implicitRegion(b) {",
+      "    const rule = b.lookup;",
+      "    if (!rule || n < rule.since) return;",
+      "    function data(value) {",
+      "      if (value.type === 'Literal' && !value.regex && !value.bigint) return value.value;",
+      "      if (value.type === 'ArrayExpression') return value.elements.map(data);",
+      "      if (value.type === 'ObjectExpression' && value.properties.every(p => p.type === 'Property' && p.kind === 'init' &&",
+      "          !p.computed && !p.method && !p.shorthand && keyOf(p.key) !== '__proto__'))",
+      "        return record(value.properties.map(p => [keyOf(p.key), data(p.value)]));",
+      "      throw Error('No matching module boundary');",
+      "    }",
+      "    const fns = exports.filter(f => f.type === 'FunctionDeclaration');",
+      "    if (fns.length !== 1 || fns[0].async || fns[0].generator) return;",
+      "    const f = fns[0], [head, guard, ...rest] = f.body.body;",
+      "    if (head?.kind !== 'const' || head.declarations.length !== 1 || guard?.type !== 'IfStatement' || guard.alternate) return;",
+      "    const { id, init } = head.declarations[0];",
+      "    if (id.type !== 'Identifier' || init?.type !== 'CallExpression' || dotted(init.callee) !== rule.callee ||",
+      "        init.arguments.length !== 1 || typeof init.arguments[0].value !== 'string' ||",
+      "        guard.test?.operator !== '!' || guard.test.argument?.name !== id.name ||",
+      "        guard.consequent.type !== 'ReturnStatement' || guard.consequent.argument) return;",
+      "    const last = rest.at(-1)?.expression;",
+      "    if (last?.type !== 'CallExpression' || last.callee.object?.name !== id.name || !ruleFor(last)?.sej?.$replace) return;",
+      "    const values = Object.create(null), defaults = Object.create(null);",
+      "    for (const item of exports) {",
+      "      if (item === f) continue;",
+      "      if (item.kind !== 'const') return;",
+      "      for (const d of item.declarations) {",
+      "        if (d.id.type !== 'Identifier') return;",
+      "        values[d.id.name] = data(d.init);",
+      "      }",
+      "    }",
+      "    for (const [i, arg] of f.params.entries()) {",
+      "      if (arg.type === 'Identifier') continue;",
+      "      if (arg.type !== 'AssignmentPattern' || !arg.left.name || !Object.hasOwn(values, arg.right.name)) return;",
+      "      defaults[i] = arg.right.name;",
+      "    }",
+      "    return { fn: { ...f, params: [id, ...f.params], body: { ...f.body, body: rest } },",
+      "      bindings: { regionId: init.arguments[0].value, defaults, values, absent: 'return' } };",
+      "  }",
+      "  let bindings;"
+    ]
+  },
+  {
+    "at": 887,
+    "remove": [
+      "    if (!draw) throw Error('No matching module boundary');"
+    ],
+    "insert": [
+      "    if (!draw) {",
+      "      const found = implicitRegion(b);",
+      "      if (!found) throw Error('No matching module boundary');",
+      "      draw = found.fn;",
+      "      bindings = found.bindings;",
+      "    }"
+    ]
+  },
+  {
+    "at": 915,
+    "remove": [
+      "  return { n, sources, trace, holes, app: { state: { [state]: null }, views, ports }, original };"
+    ],
+    "insert": [
+      "  return { n, sources, trace, holes, app: { state: { [state]: null }, views, ports }, original, ...(bindings ? {bindings} : {}) };"
+    ]
+  }
+]

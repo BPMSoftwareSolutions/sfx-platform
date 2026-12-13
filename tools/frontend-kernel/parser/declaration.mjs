@@ -69,7 +69,14 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
     noDynamicSyntax(file, boundary);
     const dispatch = '  const original = machine ? machineBoundary(boundary.machine) : viewBoundary(boundary.view);';
     assert.equal(modules.lower.split(dispatch).length, 2, 'The writer boundary changed');
-    modules.lower = modules.lower.replace(dispatch, () => boundary + '\n' + dispatch);
+    const expressions = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/expressions.js'), 'utf8')).replaceAll('\r\n', '\n');
+    noDynamicSyntax('writing/expressions.js', expressions);
+    const slot = '  // Module operations';
+    assert.equal(boundary.split(slot).length, 2, 'The export boundary changed');
+    modules.lower = modules.lower.replace(dispatch, () => boundary.replace(slot, () => expressions) + '\n' + dispatch);
+    const links = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/imports.js'), 'utf8')).replaceAll('\r\n', '\n');
+    noDynamicSyntax('writing/imports.js', links);
+    modules.answer = 'if (request.moduleIndex) {\n' + links + '\n} else {\n' + modules.answer + '\n}';
   }
   const guard = [
     "if (request.status !== 'READY' || request.memberDigest !== " + JSON.stringify(ACORN_DIGEST),

@@ -15,9 +15,28 @@ export function standIn(module, kernel, references = {}) {
   if (original.kind === 'library') {
     // References (nodes, callbacks, maps) never enter a scenario or its state.
     const api = Object.create(null);
+    // Value exports have no caller-owned references. Share one stateless
+    // machine for all calls to this module, including nested scenarios.
+    let values;
     for (const [name, port] of Object.entries(/** @type {Record<string,string>} */ (original.out))) {
       const entry = original.construct.find((/** @type {any} */ e) => e.port === port);
       if (!entry || !ports[port]?.source) throw Error(name);
+      if (entry.type === 'function' || entry.type === 'value') {
+        const k = values ??= kernel({});
+        const read = (/** @type {any[]} */ ...args) => {
+          const data = Object.create(null);
+          for (const [i, p] of entry.params.entries()) data[p.name] = input(args[i]) ?? null;
+          const { run, failed } = k.raiseSync(port, data);
+          if (failed) {
+            const message = Object.keys(original.throws ?? {}).find(key => original.throws[key] === run.outcome);
+            throw Error(message ?? run.outcome);
+          }
+          if (!run?.outcome || run.caught || !Object.hasOwn(run.result ?? {}, 'value')) throw Error(name);
+          return run.result.value;
+        };
+        api[name] = entry.type === 'value' ? read() : read;
+        continue;
+      }
       api[name] = (/** @type {any[]} */ ...args) => {
         const data = Object.create(null);
         for (const [index, arg] of entry.params.entries()) if (arg.mode === 'value') data[arg.name] = args[index];

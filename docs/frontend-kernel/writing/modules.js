@@ -3,12 +3,13 @@
 function moduleBoundary(rule) {
   const binding = rule.sej.$module;
   for (const r of binding.rules) enabled.push({ ...r, n: rule.n });
-  const definitions = new Map(), exposed = new Map(), effects = [], imports = new Set();
+  const definitions = new Map(), exposed = new Map(), effects = [], imports = new Map();
+  // Module operations
   const out = Object.create(null), construct = [], used = new Set();
   function begin(port) {
     const s = start(port);
     // Two different folders can expose the same basename and export.
-    s.c.id = file.replace(/\.js$/, '').replaceAll('/', '-') + '-' + port;
+    s.c.id = file.replace(/\.m?js$/, '').toLowerCase().replace(/[^a-z0-9-]/g, '-') + '-' + port;
     return s;
   }
   const label = node => node.name ?? node.value;
@@ -41,9 +42,14 @@ function moduleBoundary(rule) {
   for (const item of syntax.body) {
     switch (item.type) {
       case 'ImportDeclaration':
-        for (const spec of item.specifiers) imports.add(spec.local.name);
-        // Importing a module can have effects even when its bindings go unused.
-        effects.push(item);
+        if (!item.specifiers.length) effects.push(item);
+        for (const spec of item.specifiers) {
+          const name = spec.imported ? label(spec.imported) : spec.type === 'ImportDefaultSpecifier' ? 'default' : '*';
+          const exports = request.links?.[item.source.value];
+          const target = exports && Object.hasOwn(exports, name) && exports[name];
+          if (name === '*' || !target?.source || !Array.isArray(target.params)) effects.push(spec);
+          else imports.set(spec.local.name, target);
+        }
         break;
       case 'ExportNamedDeclaration':
         if (item.declaration) declare(item.declaration, true);
@@ -95,19 +101,30 @@ function moduleBoundary(rule) {
       function inspectFunction(f) {
         if (checked.has(f)) return;
         checked.add(f);
-        if (f.async || f.generator || (f.body.type === 'BlockStatement' &&
+        if (f.async || f.generator || f.body.type === 'NewExpression' || (f.body.type === 'BlockStatement' &&
             !f.body.body.some(x => x.type === 'ReturnStatement' && x.argument))) hole(s, f);
         for (const p of f.params) inspectExpression(p);
         inspectExpression(f.body);
       }
       function inspectExpression(node) {
         visit(node, x => {
+          if (x.type === 'NewExpression') {
+            if (!Object.hasOwn(binding.collections, x.callee.name)) hole(s, x);
+            return;
+          }
+          if (x.type === 'ThrowStatement') {
+            if (x.argument?.callee?.name !== 'Error' || typeof x.argument.arguments[0]?.value !== 'string') hole(s, x);
+            return false;
+          }
+          if (x.type === 'ForStatement' && (!x.test || !x.update)) hole(s, x);
+          if (x.type === 'CallExpression' && x.arguments.some(arg => arg.type === 'SpreadElement')) hole(s, x);
           if ((fn(x) && (x.async || x.generator)) || binding.unsupported.includes(x.type) || x.regex || x.bigint ||
               (x.type === 'Property' && (x.kind !== 'init' || x.computed)) ||
               (x.type === 'Literal' && !constant(x))) { hole(s, x); return false; }
           if (x.type === 'CallExpression') {
             const d = definitions.get(x.callee.name);
             if (fn(d)) inspectFunction(d);
+            else if (imports.has(x.callee.name) || binding.methods.includes(x.callee.property?.name)) return;
             else {
               const match = ruleFor(x);
               if (!match?.sej.op || imports.has(x.callee.name) || match.on ||

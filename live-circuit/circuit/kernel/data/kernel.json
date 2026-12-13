@@ -73,6 +73,166 @@
       "effect": "draws",
       "api": "document",
       "says": "Brings a region of the page to a view tree in place, and turns each browser event an element binds into its port's event. The only provider that touches the page.",
+      "bindings": {
+        "modules": {
+          "renderer": {
+            "path": "page-runtime.js",
+            "exports": [
+              "createPageRuntime",
+              "safeUrl"
+            ]
+          },
+          "shell": {
+            "path": "shell.js",
+            "exports": [
+              "mountShell",
+              "client"
+            ]
+          },
+          "view": {
+            "path": "shell-data.js",
+            "exports": [
+              "navigation",
+              "shells",
+              "blocks",
+              "sizes"
+            ]
+          },
+          "blocks": {
+            "path": "console-blocks.js",
+            "exports": [
+              "withBlocks",
+              "redraw",
+              "block"
+            ]
+          },
+          "footer": {
+            "path": "footer.js",
+            "exports": [
+              "mountFooter"
+            ]
+          }
+        },
+        "events": {
+          "bubble": [
+            "click",
+            "input",
+            "change",
+            "keydown",
+            "submit",
+            "pointerdown",
+            "pointermove",
+            "pointerup",
+            "wheel"
+          ],
+          "capture": [
+            "toggle",
+            "focus",
+            "blur"
+          ],
+          "listen": [
+            "click",
+            "keydown",
+            "pagehide",
+            "pageshow",
+            "popstate"
+          ],
+          "keys": [
+            "Escape"
+          ]
+        },
+        "elements": {
+          "read": {
+            "type": {
+              "tag": "input"
+            },
+            "id": {},
+            "textContent": {
+              "tag": "label"
+            },
+            "data-reveal": {
+              "attribute": true
+            },
+            "aria-expanded": {
+              "attribute": true
+            }
+          },
+          "set": {
+            "textContent": {
+              "type": "string"
+            },
+            "value": {
+              "tag": "input",
+              "allowed": [
+                ""
+              ]
+            },
+            "type": {
+              "tag": "input",
+              "allowed": [
+                "text",
+                "password"
+              ]
+            }
+          },
+          "attributes": [
+            "aria-expanded",
+            "aria-pressed",
+            "aria-label"
+          ],
+          "toggles": [
+            "data-open"
+          ]
+        },
+        "mounts": {
+          "mountFooter": {
+            "module": "footer",
+            "export": "mountFooter"
+          }
+        },
+        "frame": {
+          "load": [
+            "shell",
+            "view"
+          ],
+          "data": "view",
+          "mount": {
+            "module": "shell",
+            "export": "mountShell"
+          },
+          "redraw": "blocks",
+          "callbacks": [
+            "signedIn",
+            "changed",
+            "reload"
+          ],
+          "commands": [
+            "signIn"
+          ],
+          "links": [
+            "^\\/download$"
+          ]
+        },
+        "present": {
+          "renderer": "renderer",
+          "render": "createPageRuntime",
+          "safeUrl": "safeUrl",
+          "tags": [
+            "p",
+            "a"
+          ],
+          "attrs": [
+            "class",
+            "href",
+            "data-state",
+            "data-refusal"
+          ],
+          "insert": {
+            "prepend": "prepend",
+            "replaceChildren": "replaceChildren"
+          }
+        }
+      },
       "request": {
         "oneOf": [
           {
@@ -395,6 +555,16 @@
       "effect": "browser",
       "api": "location, history, document.title",
       "says": "The page's address, its history and its title: read, or written as a new entry or in place. A change of address arrives as a port's event.",
+      "bindings": {
+        "policy": {
+          "path": "access-policy.mjs",
+          "exports": [
+            "safeReturn"
+          ]
+        },
+        "action": "safeReturn",
+        "returnKey": "return"
+      },
       "request": {
         "type": "object",
         "properties": {
@@ -444,6 +614,28 @@
       "effect": "network",
       "api": "fetch",
       "says": "One operation the Host API already has, on the person's session: a read, or an admission through POST /sfx/v1/runs only on the person's word. It never adds an operation.",
+      "bindings": {
+        "operations": {
+          "/workspace/pages": {
+            "kind": "read",
+            "module": {
+              "path": "site.js",
+              "exports": [
+                "json"
+              ]
+            },
+            "export": "json",
+            "query": [
+              "path",
+              "expectedPageDigest"
+            ],
+            "pathPattern": "^/circuit/[a-z][a-z0-9-]*$"
+          },
+          "/api/desktop/releases": {
+            "kind": "fetch"
+          }
+        }
+      },
       "request": {
         "type": "object",
         "required": [
@@ -712,6 +904,10 @@
     }
   ],
   "operators": [
+    { "op": "query-pairs", "says": "Decode form parameters as ordered pairs, retaining duplicates.", "need": "frontend-operators" },
+    { "op": "query-string", "says": "Encode an ordered list of form parameter pairs.", "need": "frontend-operators" },
+    { "op": "map-pairs", "says": "Keep the last value for each scalar key in first-insertion order.", "need": "frontend-operators" },
+    { "op": "member-at", "says": "Read a direct member by its key without splitting it at dots.", "need": "frontend-operators" },
     {
       "op": "entries",
       "says": "A member list in the order it was written, an array's by index: what Object.entries answers. The kernels' object-entries sorts its keys.",

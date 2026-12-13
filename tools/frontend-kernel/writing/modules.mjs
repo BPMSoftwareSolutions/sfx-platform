@@ -11,6 +11,7 @@ import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
 import { CIRCUIT, kept, mine } from '../compose.mjs';
 import { foundation, hash, proposal } from '../mapping.mjs';
 import { buildParserDeclaration } from '../parser/declaration.mjs';
+import { graphOf } from './graph.mjs';
 
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const change = json(new URL('../../../docs/frontend-kernel/writing/modules.json', import.meta.url));
@@ -46,18 +47,22 @@ export async function qualifyModules() {
   const [compile, run] = entry.operations[0].program;
   const [archive] = dependency.artifacts;
   const program = new Script(compile.arguments[0].value);
+  function execute(file, source, options) {
+    const request = { file, source, digest: sha256(source), bytes: Buffer.byteLength(source),
+      mapping, authority, ...options, status: 'READY', memberDigest: archive.member.digest, archiveDigest: archive.digest };
+    return JSON.parse(JSON.stringify(program.runInNewContext({ request }, run.arguments[1].value)));
+  }
   function read(file, source, frontend = {
     revision: change.revision.n, includeSource: false, model: { names: {}, failures: [], types: {} },
-  }) {
-    const request = { file, source, digest: sha256(source), bytes: Buffer.byteLength(source),
-      mapping, authority, frontend, status: 'READY', memberDigest: archive.member.digest, archiveDigest: archive.digest };
-    const result = JSON.parse(JSON.stringify(program.runInNewContext({ request }, run.arguments[1].value)));
+  }, links = {}) {
+    const result = execute(file, source, { frontend, links });
     if (result.written) {
       for (const source of Object.values(result.written.sources)) assert.deepEqual(problems(schema, source), [], source.id);
     }
     return result;
   }
-  return { read, authority, bundleDigest };
+  const index = (file, source) => execute(file, source, { moduleIndex: true });
+  return { read, index, authority, bundleDigest };
 }
 
 export function inventory({ includeRetired = false } = {}) {
@@ -79,7 +84,7 @@ export function measure(file, answer) {
   if (!w || w.n !== change.revision.n) throw Error(file + ': ' + (answer.code ?? 'Unexpected writing revision'));
   const functions = w.original.construct.filter(c => c.type === 'function');
   const translated = functions.filter(c => w.app.ports[c.port]?.source).length;
-  const values = Object.keys(w.sources).length - translated;
+  const values = Object.keys(w.app.ports).length - translated;
   const gaps = w.holes.length;
   return { file, functions: functions.length, translated, values, gaps,
     complete: gaps === 0 && translated + values > 0 && translated + values === w.original.construct.length };
@@ -91,12 +96,23 @@ async function main(args) {
   const all = names.length === 1 && names[0] === '--inventory';
   if (!all && (!names.length || names.some(n => !files.has(n))))
     throw Error('Use modules.mjs folder/file.js [folder/file.js ...] [--json] or modules.mjs --inventory [--json]');
-  const { read, authority, bundleDigest } = await qualifyModules();
+  const reader = await qualifyModules();
+  const { authority, bundleDigest } = reader;
+  const graph = await graphOf(reader);
   const report = [], details = [];
   for (const file of all ? files.keys() : names) {
-    const source = fs.readFileSync(files.get(file), 'utf8').replaceAll('\r\n', '\n');
-    const answer = read(file, source);
-    const row = measure(file, answer);
+    let answer;
+    try {
+      answer = graph.read(file);
+      if (!answer.written) throw Error(answer.code);
+    } catch (error) {
+      if (!all) throw error;
+      report.push({ file, functions: 0, translated: 0, values: 0, error: error.message });
+      process.exitCode = 1;
+      console.error(file, error.message);
+      continue;
+    }
+    const row = { ...measure(file, answer), bootstrap: graph.bootstrap.has(file), cycle: graph.cycle.has(file) };
     report.push(row);
     if (!all) details.push(args.includes('--json') ? answer : {
       file, exports: Object.keys(answer.written.original.out), gaps: answer.written.holes.slice(0, 5)
@@ -106,7 +122,9 @@ async function main(args) {
   const total = field => report.reduce((a, x) => a + x[field], 0);
   const summary = { revision: change.revision.n, files: report.length, functions: total('functions'),
     translated: total('translated'), values: total('values'), filesWithFunctions: report.filter(x => x.translated).length,
-    fullyWritten: report.filter(x => x.complete).map(x => x.file) };
+    fullyWritten: report.filter(x => x.complete).map(x => x.file),
+    bootstrap: report.filter(x => x.bootstrap).map(x => x.file), cycles: report.filter(x => x.cycle).length,
+    errors: report.filter(x => x.error).length };
   const origin = 'Local qualification only. Client parity and fixture coverage are separate.';
   if (args.includes('--json')) console.log(JSON.stringify({ origin, authority, bundleDigest, summary, report, details }, null, 2));
   else {

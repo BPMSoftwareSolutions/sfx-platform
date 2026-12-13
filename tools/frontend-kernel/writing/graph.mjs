@@ -1,0 +1,191 @@
+// Read static links through the declared parser and pass only verified SEJ
+// export bindings to the writer. Client source is always parser data.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { CIRCUIT_FILES } from '../../../live-circuit/circuit/web-assets.mjs';
+import { CIRCUIT, mine } from '../compose.mjs';
+
+const circuitPrefix = '/circuit/';
+const scripts = file => file.endsWith('.js') || file.endsWith('.mjs');
+const tests = file => file.endsWith('.test.js') || file.endsWith('.test.mjs');
+const text = file => fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
+const livePath = (file, specifier) => {
+  const address = specifier.split(/[?#]/, 1)[0];
+  if (address.includes('\\')) return;
+  let relative;
+  if (address.startsWith(circuitPrefix)) relative = path.posix.normalize(address.slice(circuitPrefix.length));
+  else if (address.startsWith('./') || address.startsWith('../'))
+    relative = path.posix.join(path.posix.dirname(file), address);
+  if (!relative || path.posix.isAbsolute(relative) || relative === '..' ||
+      relative.startsWith('../') || relative.startsWith('retirement/')) return;
+  return relative;
+};
+
+function* testFiles(dir = '') {
+  for (const entry of fs.readdirSync(path.join(CIRCUIT, dir), { withFileTypes: true })) {
+    const file = path.posix.join(dir, entry.name);
+    if (entry.isDirectory() && file !== 'retirement') yield* testFiles(file);
+    else if (entry.isFile() && tests(file)) yield file;
+  }
+}
+
+// A dependency can only contribute its bindings after the whole module is
+// written without gaps, including its initializers and imported modules.
+function exportsOf(answer) {
+  const written = answer?.written;
+  if (written?.original.kind !== 'library' || written.holes.length || !written.original.construct.length) return;
+  const descriptors = new Map(written.original.construct.map(entry => [entry.port, entry]));
+  const bindings = [];
+  for (const [name, port] of Object.entries(written.original.out)) {
+    const descriptor = descriptors.get(port);
+    const { source } = written.app.ports[port] ?? {};
+    if (!descriptor || !source || !written.sources[source] || !written.trace[source]?.length) return;
+    const { type, params } = descriptor;
+    if (type !== 'function' && type !== 'value') return;
+    bindings.push([name, { source, params: params.map(param => param.name), type }]);
+  }
+  if (bindings.length !== descriptors.size) return;
+  return Object.fromEntries(bindings);
+}
+
+function addRuns(written, linked) {
+  const { sources, trace } = written;
+  const queue = Object.values(sources);
+  for (const source of queue) {
+    for (const { runs } of source.steps) {
+      if (!runs) continue;
+      const candidates = linked.get(runs) ?? [];
+      const child = candidates[0];
+      const present = Object.hasOwn(sources, runs);
+      if (present && !child) continue;
+      assert(child, 'No declared source for ' + runs);
+      const [executable, credit] = child;
+      for (const [other, otherTrace] of candidates)
+        assert(isDeepStrictEqual(executable, other) && isDeepStrictEqual(credit, otherTrace), 'Conflicting source ' + runs);
+      if (present) {
+        assert(isDeepStrictEqual(executable, sources[runs]) && isDeepStrictEqual(credit, trace[runs]), 'Conflicting source ' + runs);
+        continue;
+      }
+      sources[runs] = executable;
+      trace[runs] = credit;
+      queue.push(executable);
+    }
+  }
+}
+
+export async function graphOf(reader) {
+  const assets = new Set([...CIRCUIT_FILES.keys()].filter(route => route.startsWith(circuitPrefix))
+    .map(route => route.slice(circuitPrefix.length)).filter(file => !file.startsWith('retirement/')));
+  const ids = new Map();
+  const paths = new Map();
+  function add(relative, id = 'client/' + relative) {
+    if (ids.has(relative)) return;
+    const active = path.join(CIRCUIT, relative);
+    const retired = path.join(CIRCUIT, 'retirement', relative);
+    const location = fs.existsSync(active) ? active : retired;
+    assert(fs.existsSync(location), 'Missing client source ' + relative);
+    ids.set(relative, id);
+    paths.set(id, location);
+  }
+  for (const folder of mine('data/inventory.json').folders)
+    for (const [name] of folder.files) add(path.posix.join(folder.path, name), folder.id + '/' + name);
+  for (const file of assets) if (scripts(file)) add(file);
+  for (const file of testFiles()) add(file);
+
+  const files = new Map();
+  const users = new Map();
+  for (const [relative, id] of ids) {
+    const source = text(paths.get(id));
+    let imports;
+    try {
+      imports = reader.index(id, source).map(item => ({ ...item, relative: livePath(relative, item.specifier) }));
+    } catch (error) {
+      throw Error('Cannot index ' + id, { cause: error });
+    }
+    files.set(id, { source, imports });
+    for (const item of imports) {
+      if (item.relative && !ids.has(item.relative) && scripts(item.relative) &&
+          fs.existsSync(path.join(CIRCUIT, item.relative))) add(item.relative);
+      const dependency = ids.get(item.relative);
+      if (!dependency) continue;
+      if (!users.has(dependency)) users.set(dependency, new Map());
+      const callers = users.get(dependency);
+      if (!callers.has(id)) callers.set(id, new Set());
+      for (const binding of item.bindings) callers.get(id).add(binding.name);
+    }
+  }
+
+  function fileOf(id) {
+    const file = files.get(id);
+    if (!file) throw Error('Unknown frontend source ' + id);
+    return file;
+  }
+  const dependencies = new Map([...files].map(([id, file]) =>
+    [id, file.imports.map(item => ids.get(item.relative)).filter(Boolean)]));
+  const bootstrap = new Set();
+  function protect(id) {
+    if (bootstrap.has(id)) return;
+    bootstrap.add(id);
+    for (const dependency of dependencies.get(id)) protect(dependency);
+  }
+  for (const entry of ['boot', 'kernel', 'hosts', 'stand-in']) protect(ids.get('kernel/js/' + entry + '.js'));
+
+  // Cycles are never fed back into the writer as successful dependency links.
+  // Discover them by testing reachability within the static import graph.
+  const cycle = new Set();
+  for (const id of files.keys()) {
+    const seen = new Set();
+    function reachesId(node) {
+      if (node === id) return true;
+      if (seen.has(node)) return false;
+      seen.add(node);
+      return dependencies.get(node).some(reachesId);
+    }
+    if (dependencies.get(id).some(reachesId)) cycle.add(id);
+  }
+
+  const answers = new Map();
+  function read(id) {
+    if (answers.has(id)) return answers.get(id);
+    const { source, imports } = fileOf(id);
+    const links = Object.create(null);
+    const linked = new Map();
+    const bySpecifier = new Map();
+    for (const item of imports) {
+      if (!bySpecifier.has(item.specifier)) bySpecifier.set(item.specifier, []);
+      bySpecifier.get(item.specifier).push(item);
+    }
+    for (const [specifier, records] of bySpecifier) {
+      const dependency = ids.get(records[0].relative);
+      if (!dependency || cycle.has(dependency) ||
+          records.some(item => !item.bindings.length || item.bindings.some(binding => binding.name === '*'))) continue;
+      const answer = read(dependency);
+      const available = exportsOf(answer);
+      const names = new Set(records.flatMap(item => item.bindings.map(binding => binding.name)));
+      if (!available || [...names].some(name => !Object.hasOwn(available, name))) continue;
+      links[specifier] = Object.fromEntries([...names].map(name => [name, available[name]]));
+      for (const [key, child] of Object.entries(answer.written.sources)) {
+        if (!linked.has(key)) linked.set(key, []);
+        linked.get(key).push([child, answer.written.trace[key]]);
+      }
+    }
+    const answer = reader.read(id, source, undefined, links);
+    if (answer.written) addRuns(answer.written, linked);
+    answers.set(id, answer);
+    return answer;
+  }
+
+  return {
+    read, paths, bootstrap, cycle,
+    index: id => fileOf(id).imports,
+    imports: id => [...new Set(fileOf(id).imports.map(item => item.relative)
+      .filter(file => assets.has(file) || ids.has(file)))].sort(),
+    callers(id) {
+      fileOf(id);
+      const callers = users.get(id) ?? new Map();
+      return Object.fromEntries([...callers.keys()].sort().map(caller => [caller, [...callers.get(caller)].sort()]));
+    },
+  };
+}

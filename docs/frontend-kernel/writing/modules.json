@@ -27,20 +27,13 @@
                 "ThisExpression",
                 "AwaitExpression",
                 "YieldExpression",
-                "AssignmentExpression",
-                "UpdateExpression",
                 "ImportExpression",
-                "SpreadElement",
                 "RestElement",
-                "NewExpression",
                 "WhileStatement",
                 "DoWhileStatement",
-                "ForStatement",
                 "ForInStatement",
-                "ForOfStatement",
                 "SwitchStatement",
                 "TryStatement",
-                "ThrowStatement",
                 "TaggedTemplateExpression",
                 "ClassExpression",
                 "ClassDeclaration",
@@ -141,7 +134,175 @@
                       "$": "arguments.1"
                     }
                   }
+                },
+                {
+                  "id": "lowercase",
+                  "of": "normalization",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".toLowerCase"
+                  ],
+                  "args": 0,
+                  "says": "Read .toLowerCase on JSON values.",
+                  "sej": {
+                    "op": "lower-case",
+                    "value": {
+                      "$": "callee.object"
+                    }
+                  }
+                },
+                {
+                  "id": "to-number",
+                  "of": "normalization",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "Number"
+                  ],
+                  "args": 1,
+                  "says": "Read Number on JSON values.",
+                  "sej": {
+                    "op": "to-number",
+                    "value": {
+                      "$": "arguments.0"
+                    }
+                  }
+                },
+                {
+                  "id": "object-values",
+                  "of": "normalization",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "Object.values"
+                  ],
+                  "args": 1,
+                  "says": "Read Object.values on JSON values.",
+                  "sej": {
+                    "op": "object-values",
+                    "value": {
+                      "$": "arguments.0"
+                    }
+                  }
+                },
+                {
+                  "id": "array-slice",
+                  "of": "normalization",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".slice"
+                  ],
+                  "args": 1,
+                  "says": "Read .slice on JSON values.",
+                  "sej": {
+                    "op": "slice",
+                    "value": {
+                      "$": "callee.object"
+                    },
+                    "from": {
+                      "$": "arguments.0"
+                    }
+                  }
+                },
+                {
+                  "id": "range-slice",
+                  "of": "normalization",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".slice"
+                  ],
+                  "args": 2,
+                  "says": "Read .slice on JSON values.",
+                  "sej": {
+                    "op": "slice",
+                    "value": {
+                      "$": "callee.object"
+                    },
+                    "from": {
+                      "$": "arguments.0"
+                    },
+                    "to": {
+                      "$": "arguments.1"
+                    }
+                  }
+                },
+                {
+                  "id": "url-encode",
+                  "of": "normalization",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "encodeURIComponent"
+                  ],
+                  "args": 1,
+                  "says": "Read encodeURIComponent on JSON values.",
+                  "sej": {
+                    "op": "encode-uri-component",
+                    "value": {
+                      "$": "arguments.0"
+                    }
+                  }
                 }
+              ],
+              "loops": [
+                "ForOfStatement",
+                "ForStatement"
+              ],
+              "collections": {
+                "Map": {
+                  "op": "map-pairs",
+                  "methods": [
+                    "get",
+                    "has",
+                    "set",
+                    "entries",
+                    "keys",
+                    "values"
+                  ]
+                },
+                "URLSearchParams": {
+                  "op": "query-pairs",
+                  "methods": [
+                    "get",
+                    "has",
+                    "set",
+                    "append",
+                    "entries",
+                    "keys",
+                    "values",
+                    "toString"
+                  ]
+                },
+                "Set": {
+                  "op": "unique",
+                  "methods": [
+                    "add",
+                    "has",
+                    "values",
+                    "keys"
+                  ]
+                }
+              },
+              "methods": [
+                "push",
+                "get",
+                "has",
+                "set",
+                "entries",
+                "keys",
+                "values",
+                "append",
+                "toString",
+                "add"
               ]
             }
           }

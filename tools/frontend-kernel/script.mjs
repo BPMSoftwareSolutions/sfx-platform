@@ -7,6 +7,7 @@ import os from 'node:os';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import { chromium, _electron } from '../../desktop/node_modules/playwright/index.mjs';
 import { CIRCUIT_FILES, moduleScript } from '../../live-circuit/circuit/web-assets.mjs';
 import { CIRCUIT, text } from './compose.mjs';
@@ -229,7 +230,25 @@ async function compare(client, open) {
       }));
       const origin = 'http://127.0.0.1:' + server.address().port;
       const observations = [];
-      if (doc.written.original.kind === 'library') {
+      if (row.pattern === 'values') {
+        const errors = [];
+        page.on('pageerror', e => errors.push(e.message));
+        await page.goto(origin + '/qualification');
+        const results = await page.evaluate(async ({ url, calls }) => {
+          const api = await import(url);
+          return calls.map(({ name, args }) => {
+            if (!Object.hasOwn(api, name)) throw Error('Missing export ' + name);
+            try {
+              const value = typeof api[name] === 'function' ? api[name](...args) : api[name];
+              return { action: name, observation: { value } };
+            } catch (error) {
+              return { action: name, observation: { error: error.message } };
+            }
+          });
+        }, { url, calls: scenario.calls });
+        assert.deepEqual(errors, []);
+        observations.push(...results);
+      } else if (doc.written.original.kind === 'library') {
         const { observe: inspectPanes } = await import('./panes.mjs');
         const html = fs.readFileSync(path.join(CIRCUIT, scenario.entry), 'utf8');
         const errors = [];
@@ -256,6 +275,15 @@ async function compare(client, open) {
   }
   const a = await exercise(true), b = await exercise(false);
   assert.deepEqual(b, a);
+  if (row.pattern === 'values' && row.retired) {
+    const api = await import(pathToFileURL(path.join(CIRCUIT, row.relative)).href);
+    for (const [i, { name, args }] of scenario.calls.entries()) {
+      let answer;
+      try { answer = { value: typeof api[name] === 'function' ? api[name](...args) : api[name] }; }
+      catch (error) { answer = { error: error.message }; }
+      assert.deepEqual(answer, a[i].observation);
+    }
+  }
   const steps = doc.evidence.examples.flatMap(e => e.steps);
   assert.equal(a.length, steps.length);
   for (const [i, step] of steps.entries()) {
