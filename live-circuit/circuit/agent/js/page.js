@@ -699,18 +699,36 @@ let schemaRead = null;
  * file this app serves. Its checks are worked out here from what it holds (kernel/js/loads.js), and nothing is admitted. @param {string} id
  */
 async function readDocument(id) {
-  if (loadedDocs[id]) return;
+  if (loadedDocs[id] || !fk) return;
+  const at = frontend.servedAt(fk.D, id);
   loadedDocs[id] = { reading: true };
   const text = (/** @type {string} */ p) => fetch(p, { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error(`${p} answered ${r.status}`); return r.text(); });
   try {
     schemaRead ??= Promise.all([text('/circuit/.sej.schema.json'), import('../../kernel/js/contract.js')]).then(async ([s, m]) => ({ contract: m.contractOf(JSON.parse(s)), schema: await shaOf(s) }));
-    const [{ contract, schema }, { loadedOf }, own, code] = await Promise.all([schemaRead, import('../../kernel/js/loads.js'), text(`/circuit/${id}.sej.json`), text(`/circuit/retirement/${id}.js`)]);
+    const [{ contract, schema }, { loadedOf }, own, code] = await Promise.all([schemaRead, import('../../kernel/js/loads.js'), text(at.own), text(at.original)]);
     loadedDocs[id] = loadedOf({ text: own, code, contract, schema });
   } catch (err) {
     schemaRead = null;
     loadedDocs[id] = { failed: String(/** @type {any} */ (err)?.message ?? err) };
   }
   if (fk?.S.screen === 'doc' && fk.S.doc === id) drawFrontend();
+}
+/** What a press picked, brought into its own pane's view: the part into the middle of the circuit, and the first line it lit in the code. */
+function settle() {
+  // The pane that scrolls it, along one axis: none past the view's own stage, so the page itself stays where the person has it.
+  const pane = (/** @type {Element} */ el, /** @type {'X' | 'Y'} */ axis) => {
+    for (let p = el.parentElement; p && !p.classList.contains('fk-page'); p = p.parentElement)
+      if (/auto|scroll/.test(getComputedStyle(p)[`overflow${axis}`]) && (axis === 'X' ? p.scrollWidth > p.clientWidth : p.scrollHeight > p.clientHeight)) return p;
+    return null;
+  };
+  const bring = (/** @type {Element | null} */ el, sideways = false) => {
+    if (!el) return;
+    const a = el.getBoundingClientRect(), down = pane(el, 'Y'), across = sideways ? pane(el, 'X') : null;
+    if (down) { const b = down.getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) down.scrollTop += a.top - b.top - b.height / 3; }
+    if (across) { const b = across.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) across.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2); }
+  };
+  bring(root.querySelector('.fk-code .fk-l.is-lit'));
+  if (fk?.S.sel) bring(root.querySelector(`.fk-circuit [data-t="part:${CSS.escape(fk.S.sel)}"]`), true);
 }
 let playing = 0;
 /** A fixture run on a board, step by step at the look's pace. The view's state is the run's end all along, so any press shows it whole. */
@@ -857,6 +875,7 @@ function frontendClick(e) {
   if (t.startsWith('doc:') && loadedDocs[t.slice(4)]?.failed) delete loadedDocs[t.slice(4)];
   fk.S = frontend.apply(fk.D, fk.S, t);
   void playRun();
+  if (/^(part|mech):/.test(t)) settle();
   // A board stands whole in the view: a press on one keeps it there.
   if (onBoard) root.querySelector('.fk-board')?.scrollIntoView({ block: 'nearest' });
 }

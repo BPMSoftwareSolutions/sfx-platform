@@ -364,7 +364,21 @@
 
   /* The platform's own: the shell draws the bar, so the view's grid is its view bar and its stage; the dock is the shell's panel, its body the view's surface. */
   :scope:not(.fk-docked) { height: 100%; }
-  #fk.app { grid-template-rows: 46px minmax(0, 1fr); }
+  /* Where a board's panes can't stand side by side, they stand one over the other at their own size, and the page scrolls. */
+  @container (max-width: 760px) {
+    .fk-board { height: auto; }
+    .fk-board > .fk-bgrid { zoom: 1; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+    .fk-board > .fk-srcgrid { grid-template-areas: "circuit" "ties"; }
+    .fk-board > .fk-srcdiffgrid { grid-template-areas: "diff" "circuit" "ties"; }
+    .fk-board .fk-cpane { height: 58cqh; }
+    .fk-board .fk-diffpane { max-height: 70cqh; }
+  }
+  #fk.app { grid-template-rows: 46px minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+  /* Both sides of a difference are read whole: the code painter keeps a line as it is, and here it wraps. */
+  .fk-diffpane pre.sej-out code.ca-paint { white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* The bar holds the name of what is open, however long: it scrolls in its own row, and the stage keeps to the screen. */
+  #fk > .viewbar { overflow-x: auto; scrollbar-width: none; }
+  #fk > .viewbar > .seg { flex: none; }
   :scope.fk-docked { height: 100%; overflow: auto; }
   :scope.fk-docked > .fk-dock { display: grid; gap: 8px; align-content: start; padding: 12px; }
   /* The shell's dock is narrower than the design's: a need's words wrap inside their chip, which grows with them. */

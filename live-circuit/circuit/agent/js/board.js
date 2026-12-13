@@ -41,6 +41,16 @@ export function runLights(src, doc, run, at) {
 const inline = (v) => (Array.isArray(v) ? `[${v.map(inline).join(', ')}]` : v && typeof v === 'object' ? `{ ${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${inline(x)}`).join(', ')} }` : JSON.stringify(v));
 /** A value whole. @param {any} v @returns {string} */
 const full = (v) => (typeof v === 'string' ? v : inline(v));
+/** The lines a value takes in a callout of this many characters: a word too long for a line starts on one of its own, as the page wraps it. @param {any} v */
+function linesIn(v, width = 54) {
+  let n = 1, at = 0;
+  for (const w of full(v).split(' ')) {
+    if (at && at + 1 + w.length > width) { n += 1; at = 0; } else if (at) at += 1;
+    at += w.length;
+    while (at > width) { n += 1; at -= width; }
+  }
+  return n;
+}
 /** A value as a row shows it: a digest by its first digits. @param {any} v */
 const shown = (v) => (typeof v === 'string' && /^sha256:[0-9a-f]{64}$/.test(v) ? `${v.slice(7, 19)}…` : full(v));
 
@@ -73,8 +83,10 @@ function tiedCircuit(M, o) {
     t.at.forEach((/** @type {string} */ x, /** @type {number} */ i) => ends.set(x, new Set([...(ends.get(x) ?? []), `part:${t.on[i]}`])));
     for (const x of new Set(/** @type {string[]} */ (t.at))) per.set(x, [...(per.get(x) ?? []), t]);
   }
-  const k = Math.max(1, lay.w / o.width), band = 112 * k, cw = 480 * k, gap = 70 * k, lh = 18 * k;
-  const rows = (/** @type {any} */ v) => Math.max(1, Math.ceil(full(v).length * 14 * 0.6 / (480 - 26)));
+  const k = Math.max(1, lay.w / o.width), cw = 480 * k, gap = 70 * k, lh = 18 * k;
+  // The tie open keeps clear of the circuit: the band grows to hold its values whole, one end over the other where both are one part.
+  const one = !!pin && pin.at[0] === pin.at[1], tall = !pin ? 0 : one ? 22 * k + 2 * lh + (linesIn(pin.expected) + linesIn(pin.observed)) * lh : 18 * k + lh + Math.max(linesIn(pin.expected), linesIn(pin.observed)) * lh;
+  const band = Math.max(112 * k, tall + 34 * k);
   const marks = [...per].map(([x, ts]) => { const r = box[x]; return r ? ts.map((/** @type {any} */ t, /** @type {number} */ j) => `<g class="fk-cbadge${t.same ? '' : ' is-red'}" data-tie="part:${esc(x)}" transform="translate(${r.x + r.w - (12 + j * 21) * k} ${r.y}) scale(${k})"><circle r="10"/><text y="4">${t.n}</text></g>`).join('') : ''; }).join('');
   const html = (/** @type {string} */ cls, /** @type {string} */ body) => `<div xmlns="http://www.w3.org/1999/xhtml" class="${cls}" style="zoom:${k}">${body}</div>`;
   let open = idle ? `<foreignObject x="${40 * k}" y="${-band + 12 * k}" width="${lay.w - 80 * k}" height="${band - 28 * k}">${html('fk-bandnote', idle)}</foreignObject>` : `<text class="fk-bandhint" x="${lay.w / 2}" y="${-band / 2 + 5 * k}" style="font-size:${15 * k}px">${esc(B.pick)}</text>`;
@@ -83,15 +95,15 @@ function tiedCircuit(M, o) {
     const card = (/** @type {number} */ x, /** @type {number} */ h, /** @type {string} */ body) => `<foreignObject x="${x}" y="${top}" width="${cw}" height="${h}">${html(`fk-callout is-${tone}`, body)}</foreignObject>`;
     const end = (/** @type {number} */ i, /** @type {any} */ v) => `<span class="fk-ck"><i class="fk-tn">${pin.n}</i><b>${esc(said[i])}</b><small>${esc(C.cols[i + 1])}</small></span><code>${esc(full(v))}</code>`;
     const leader = (/** @type {number} */ x, /** @type {number} */ y, /** @type {any} */ r) => `<path class="fk-leader" style="stroke-width:${2 * k};stroke-dasharray:${6 * k} ${5 * k}" d="M${x} ${y} C${x} ${(y + r.y) / 2} ${r.x + r.w / 2} ${(y + r.y) / 2} ${r.x + r.w / 2} ${r.y - 10 * k}"/>`;
-    if (ea === eb) {
-      const h = 22 * k + (lh + rows(pin.expected) * lh) + (lh + rows(pin.observed) * lh), x = Math.min(Math.max(from.x + from.w / 2 - cw / 2, 6), lay.w - cw - 6);
-      open = `${card(x, h, `${end(0, pin.expected)}${end(1, pin.observed)}`)}${leader(x + cw / 2, top + h, from)}`;
+    if (one) {
+      const x = Math.min(Math.max(from.x + from.w / 2 - cw / 2, 6), lay.w - cw - 6);
+      open = `${card(x, tall, `${end(0, pin.expected)}${end(1, pin.observed)}`)}${leader(x + cw / 2, top + tall, from)}`;
     } else {
       // The two ends side by side, each over its part as near as the band lets it, the verdict on the bridge between them.
       const ca = from.x + from.w / 2, cb = to.x + to.w / 2, mid = (ca + cb) / 2;
       let xl = Math.max(6, Math.min(Math.max(Math.min(ca, cb) - cw / 2, 6), mid - gap / 2 - cw)), xr = Math.max(Math.max(ca, cb) - cw / 2, xl + cw + gap);
       if (xr + cw > lay.w - 6) { const d = xr + cw - (lay.w - 6); xr -= d; xl = Math.max(6, xl - d); }
-      const h = lh + Math.max(rows(pin.expected), rows(pin.observed)) * lh + 18 * k, y = top + h / 2, [xa, xb] = ca <= cb ? [xl, xr] : [xr, xl];
+      const h = tall, y = top + h / 2, [xa, xb] = ca <= cb ? [xl, xr] : [xr, xl];
       open = `${card(xa, h, end(0, pin.expected))}${card(xb, h, end(1, pin.observed))}`
         + `<path class="fk-bridge is-${tone}" style="stroke-width:${3 * k}" d="M${xl + cw} ${y} H${xr}"/><g class="fk-vmark is-${tone}" transform="translate(${xl + cw + gap / 2} ${y}) scale(${k})"><circle r="15"/><text y="6">${pin.same ? '✓' : '✗'}</text></g>`
         + `${leader(xa + cw / 2, top + h, from)}${leader(xb + cw / 2, top + h, to)}`;

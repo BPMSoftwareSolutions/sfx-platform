@@ -17,8 +17,8 @@ successful inspection can leave a question open, [review the provider example](r
 
 ## Adoption status
 
-This table follows the original integration plan. The counts describe that plan and
-the checks recorded here. For an individual file, use the
+This table follows the integration plan, with the step its revision of December 13 added.
+The counts describe that plan and the checks recorded here. For an individual file, use the
 [lifecycle guide](../implementation-skills/frontend-kernel/README.md#one-file-at-a-time).
 
 | Step | What happened | Where to check or continue |
@@ -30,7 +30,8 @@ the checks recorded here. For an individual file, use the
 | 5. Ask the model | The [one-file conversion](sej-authoring.md#generate-sej-from-one-javascript-file) used a local reader and staging `ask-model`. [Both sequences of model replies](#model-rounds-on-2026-12-13) replayed successfully. | After step 4, use the live dock to convert the clock. Inspect each run and the correction in Run Analysis. |
 | 6. Replace the pilots | The console uses 10 clock sources and 4 navigation sources. [Local checks](#the-first-console-import) exercised the callers in Chromium and Electron. | Catalogue activation and the live conversation have their own checks. |
 | 7. Owner review | The owner approved the replay change. The wider review remains open. | Show the local proof and obtain the owner's decision on pushing the work. |
-| 8. Convert the remaining files | The plan listed 179 more files after the two pilots. It put page startup first, including exported functions and the address and keep providers. | The [migration tool](../../tools/frontend-kernel/migrate.mjs) checks one file or the inventory in use-case order. |
+| 8. Open a document as a circuit | Every converted file's document opens in the Frontend kernel view, checked by the code the boot uses. [What it shows and what loading found](#a-document-opens-as-a-circuit). | Open Files, then any file in the state *SEJ document*. |
+| 9. Convert the remaining files | The plan listed 179 more files after the two pilots. It put page startup first, including exported functions and the address and keep providers. | The [migration tool](../../tools/frontend-kernel/migrate.mjs) checks one file or the inventory in use-case order. |
 
 ## What a reviewer saw
 
@@ -332,6 +333,67 @@ real caller. `node tools/frontend-kernel/migrate.mjs diff <file> <base>` compare
 whole change with the tree just before that move. Rechecks write to ignored artifacts.
 The earlier separate receipts and approval list remain historical records.
 
+## A document opens as a circuit
+
+Each converted file's `.sej.json` opens at `/circuit/agent?frontend=doc&doc=<its path>`, in both
+clients, from its name in Files. For example, `?frontend=doc&doc=workbench/js/graph-of`.
+
+| On the screen | Where it comes from |
+| --- | --- |
+| Verified on its circuit | The source open, its fixtures above its circuit. Press one and it runs there through `node-page`. Each tie is one claim, expected beside observed, numbered on the two parts it ends on. |
+| Checked as it loads | Seven checks, each worked out again in the page: seal, boundary, sources, parity, original, approved and schema. `boot.js` works them out with the same code (`kernel/js/loads.js`). |
+| The module | Its kind, a button for each port and each view, the files that call it and what proved it. |
+| The circuit | A part pressed shows its SEJ, its spec and who wrote it, and lights the lines it was read from in the original. |
+| Proven | The writer, parity's examples with both digests, and the fixtures. One that names its inputs by digest is shown by reference and never copied. |
+
+**What we checked.** All 24 documents standing in the build load with their seven checks holding. Every
+fixture that carries its inputs runs in the page to the outcome it declares, the page scripts'
+included, and no tie differs on any source. The slowest document takes 0.3 seconds to check. In
+Chromium, at 1,600 pixels and 390 pixels and in both themes, the console stayed clean, a resized
+panel kept its size after a reload, and opening a document admitted no run.
+
+**Where the schema is held.** Holding all 24 documents to `.sej.schema.json` takes most of a second.
+The asset resolver does it once, before it gives a document its seal, and the boot runs nothing
+without one. No page load pays for it. Each packager records what it held, by digest, so a packaged
+app starts in 0.2 seconds and still refuses a document that changed since.
+
+**What differs from the design, and why.**
+
+- *The pilots' writing stayed as it was.* On December 13 the design's own writer began naming steps
+  in kebab case, which gives its two pilot files new digests. The plan asks no such change here, so
+  the revised scenes play over the edits kept at the earlier revision. Each beat lands the same parts.
+- *A name of the file's own never stops a board.* The design opens two documents and refuses a source
+  whose input or step shares a name with a board's record. The platform opens every document, so the
+  board's names win instead.
+- *The tie open keeps clear of the circuit.* The design draws it in a band of one height, where long
+  digests covered the circuit. Here the band grows to hold them.
+- *On a phone the board stacks*, and the open file's name scrolls in its own bar. Before this change
+  that name stretched the file page past the screen.
+
+### The specs are still missing
+
+The plan asks each source to carry its feature spec, with its sentences from the model. Navigation and the
+clock carry theirs, on all 14 sources. The other 22 documents, with 67 sources, carry none, and a part's
+panel says so.
+
+On December 13 we tried the existing conversation on three files and installed nothing.
+
+| File | What came back |
+| --- | --- |
+| `circuit/experience-fill.js` | Replayed from its three retained runs. The spec describes the function correctly. |
+| `sej/draw.js` | Two replies agreed and every check passed, but the spec is wrong. `esc` makes text safe to stand in HTML. The model wrote “Turn a drawing escape input string into a completed escape result”. |
+| `api-catalogue/sha256.js` | Two replies in a row failed the contract, so the conversation stopped. |
+
+The model is given a file's names and counts and never its code, so where a name says little it guesses.
+The checks hold a spec's structure to its source. They can't tell whether a sentence is true. What the model
+may see is the plan's decision, so the owner decides whether it may see more. A spec is no part of a
+writing's digest: adding one later changes no executable, no parity result and no approval for the seven page
+documents, whose inputs are typed. The 15 libraries also need their inputs typed, which writes them again.
+
+**Not solved yet.** A wide circuit is drawn small on its board. The playback clock's tick is about
+4,200 pixels wide. The design is adding zoom, drag and Fit to the board, and this page takes them when
+it does. Until then the same circuit stands at full size under the board.
+
 ## The bench
 
 To compare the original with its SEJ, open `/circuit/kernel/parity.html` in either client.
@@ -381,8 +443,8 @@ decisions the original plan left open.
 
 ### How to interpret the saved replay
 
-`docs/frontend-kernel/design/scenes.json.gz` contains 207,146 compressed bytes
-and 1,995,385 bytes of JSON. The clients never serve this archive. It contains both
+`docs/frontend-kernel/design/scenes.json.gz` contains 209,187 compressed bytes
+and 1,998,478 bytes of JSON. The clients never serve this archive. It contains the three
 scenes, the modules' examples, rules for detection, plain reads, writing and boundaries,
 each saved writing revision, the origin of each form in each edit and the needs associated
 with each beat.

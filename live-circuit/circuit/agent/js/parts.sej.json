@@ -6391,7 +6391,7 @@
   },
   "proof": {
     "file": "agent/parts.js",
-    "fingerprint": "sha256:e4133b2b98fb18d54766d465b755101f8642c5f2c534ca9493915be2e718568c",
+    "fingerprint": "sha256:c838b71a0ba187db24c9c0331a59d401afe56b17e34bcda2ab490c82a6dc16db",
     "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
     "writing": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
     "revision": 18,
@@ -6400,11 +6400,6 @@
     "fixtures": 10,
     "passed": [
       "values"
-    ],
-    "carriedFrom": {
-      "fingerprint": "sha256:995e00de51227715ee9ff8c51d8524e12a8e0b7072b71309d3dc8da1a2640739",
-      "base": "fa5fd91ab1cff8eda6a73a2ffd4ea26124aa35ab",
-      "method": "Added only the root schema reference. The verified writing, caller boundary, approval and client observations are unchanged. Both fixture paths passed."
-    }
+    ]
   }
 }

@@ -60,7 +60,7 @@ export function loadedOf({ text, code, contract, schema }) {
   const named = { original: approved.original ?? null, writing: approved.writing ?? null, boundary: approved.boundary ?? null };
   return {
     id: file.replace(/\.js$/, ''), path: file.replace(/\.js$/, '.sej.json'), file, bytes: new TextEncoder().encode(body).length,
-    kind: written.original.kind, module: written.module, revision: written.revision, order: written.sources, sources, ports: written.app.ports, original: written.original,
+    kind: written.original.kind, module: written.module, revision: written.revision, order: written.sources, sources, ports: written.app.ports, views: written.app.views, original: written.original,
     loads: [
       { id: 'seal', holds: true, value: sha256(body) },
       { id: 'boundary', holds: holds.boundary, value: computed },

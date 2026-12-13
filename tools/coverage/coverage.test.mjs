@@ -19,7 +19,7 @@ const NAMED = {
   'coding-agent': 'sha256:96214003',
   'run-analysis': 'sha256:ecf957f6',
   'capability-experience': 'sha256:5812e152',
-  'frontend-kernel': 'sha256:a7604b7f1aa0cc1c9ed39b8c36040078bc38dfdf1758926622f216b56bf6fad9',
+  'frontend-kernel': 'sha256:5e5f9b03d940abe283592200dc95f899bdea41e139275f74ed4c07efec2798c5',
 };
 const C = contracts();
 const zero = '0'.repeat(64), at = '2026-12-12T00:00:00Z';

@@ -97,6 +97,8 @@ function fingerprint(row, m, decision, parity, fixtures, pins) {
   const callers = m.importedBy.map(callerFile);
   const paths = [
     'live-circuit/circuit/kernel/js/stand-in.js', 'live-circuit/circuit/kernel/js/boot.js',
+    // What the boot checks a document by, and what the asset resolver holds it to before it is sealed.
+    'live-circuit/circuit/kernel/js/loads.js', 'live-circuit/circuit/kernel/js/contract.js', '.sej.schema.json',
     'live-circuit/circuit/kernel/js/operators.js', 'live-circuit/circuit/agent/js/operators.js',
     'live-circuit/circuit/sej/js/sej.js', 'live-circuit/circuit/sej/js/from-sej.js',
     'live-circuit/circuit/kernel/stand-in.test.mjs', 'tools/frontend-kernel/replay.mjs',

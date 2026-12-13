@@ -12601,7 +12601,7 @@
   },
   "proof": {
     "file": "workbench/models-of.js",
-    "fingerprint": "sha256:4028e8902386d417e73e3d868bf66426d22077c89eb7124d5c3d9366ce918d07",
+    "fingerprint": "sha256:33a43fbb1efe0596cf3941f2eabb0bdc4bda5b8cf4e5350fa4c0a15cd024f258",
     "original": "sha256:c8a16bfbc566ba67a23c56f0095789ac31c12ed0fa3a6d38ee46ea5449ca78b6",
     "writing": "sha256:9ee0739e18b849693734e1c6705711a9d42b03786476f8069d29bf68adbe4c9f",
     "revision": 12,
@@ -12610,11 +12610,6 @@
     "fixtures": 2,
     "passed": [
       "values"
-    ],
-    "carriedFrom": {
-      "fingerprint": "sha256:95e4e1212dd6b827f7ac5ad218f64589eefa4ca54ee96a05ae46639a99660c46",
-      "base": "fa5fd91ab1cff8eda6a73a2ffd4ea26124aa35ab",
-      "method": "Added only the root schema reference. The verified writing, caller boundary, approval and client observations are unchanged. Both fixture paths passed."
-    }
+    ]
   }
 }

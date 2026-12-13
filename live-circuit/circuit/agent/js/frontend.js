@@ -92,7 +92,7 @@ export function dataOf(o) {
   const all = o.inventory.folders.flatMap((/** @type {any} */ f) => f.files.map((/** @type {any[]} */ x) => ({ id: `${f.id}/${x[0]}`, folder: f.id, name: x[0], bytes: x[1], listed: x[2] })));
   // The documents, each under the name the listing gives the file it stands for.
   const listed = new Map(o.inventory.folders.flatMap((/** @type {any} */ f) => f.files.map((/** @type {any[]} */ x) => [(f.path ? `${f.path}/` : '') + x[0], `${f.id}/${x[0]}`])));
-  const documents = Object.fromEntries((o.documents ?? []).filter((d) => listed.has(d.file)).map((d) => [listed.get(d.file), { id: d.file.slice(0, d.file.lastIndexOf('.')), file: listed.get(d.file), kind: d.kind, revision: d.revision }]));
+  const documents = Object.fromEntries((o.documents ?? []).filter((d) => listed.has(d.file)).map((d) => [listed.get(d.file), { id: d.file.slice(0, d.file.lastIndexOf('.')), file: listed.get(d.file), original: d.file, kind: d.kind, revision: d.revision }]));
   const placed = new Set(o.uses.uses.flatMap((/** @type {any} */ u) => (u.rest ? [] : u.files)));
   const uses = o.uses.uses.map((/** @type {any} */ u) => (u.rest ? { ...u, files: all.map((/** @type {any} */ x) => x.id).filter((f) => !placed.has(f)) } : u));
   const readings = o.readings ?? {};
@@ -610,6 +610,8 @@ function paintLines(D, lang, text, from, lit) {
 
 /** A document's path, from its id. @param {string} id */
 const pathOf = (id) => `${id}.sej.json`;
+/** Where the app serves a document standing in it, and the original it retired. @param {any} D @param {string} id */
+export const servedAt = (D, id) => ({ own: `/circuit/${pathOf(id)}`, original: `/circuit/retirement/${standing(D, id)?.original ?? ''}` });
 /** The view's bar: Files, Kernel and the file or the document open, under the view's own place in the coding agent's. @param {any} D @param {any} S */
 function viewbar(D, S) {
   const H = D.surface.shell.here, m = S.screen === 'file' ? moduleOf(D, S) : null;
@@ -791,7 +793,9 @@ function docScreen(D, S) {
   const head = lens(d.loads.every((/** @type {any} */ x) => x.holds) ? 'green' : 'amber', 'braces', d.path, fill(W.line, { bytes: size(D, d.bytes), seal: d.loads[0].value.slice(7, 19), file: d.file, kind: K.label, n: d.revision.n }), '');
 
   // The module: its shape, a port for each thing its callers use, and the files that call it.
-  const ports = Object.entries(d.ports).filter(([, p]) => /** @type {any} */ (p).source).map(([id, p]) => btn(`source:${/** @type {any} */ (p).source}`, `${icon('signal')}<span>${esc(id)}</span>`, `act${src.id === /** @type {any} */ (p).source ? ' on' : ''}`, /** @type {any} */ (p).says)).join('');
+  const ports = Object.entries(d.ports).filter(([, p]) => /** @type {any} */ (p).source).map(([id, p]) => btn(`source:${/** @type {any} */ (p).source}`, `${icon('signal')}<span>${esc(id)}</span>`, `act${src.id === /** @type {any} */ (p).source ? ' on' : ''}`, /** @type {any} */ (p).says)).join('')
+    // A view is drawn, never raised: its source opens here too.
+    + d.views.filter((/** @type {any} */ v) => !Object.values(d.ports).some((p) => /** @type {any} */ (p).source === v.source)).map((/** @type {any} */ v) => btn(`source:${v.source}`, `${icon(W.kinds.view.glyph)}<span>${esc(v.region ?? v.id ?? v.source)}</span>`, `act${src.id === v.source ? ' on' : ''}`, W.kinds.view.about)).join('');
   const callers = Object.entries(d.callers).map(([file, names]) => guide('link', file, fill(B.callerNames, { names: /** @type {string[]} */ (names).join(', ') }), '', `caller:${file}`)).join('');
   const proved = d.checks.map((/** @type {string} */ c) => `<span class="fk-st tone-ok">${icon('check')}${esc(c)}</span>`).join('');
   const kind = `<div class="tiles fk-kind"><span class="tile tone-blue" tabindex="0">${icon(K.glyph)}<span class="tile-l">${esc(K.label)}</span><span class="tile-v">${esc(d.order.length)}</span><span class="tile-s">${esc(d.original.call ?? d.module)}</span><span class="pop" role="tooltip"><b>${esc(K.label)}</b><span>${esc(K.about)}</span></span></span></div>`;

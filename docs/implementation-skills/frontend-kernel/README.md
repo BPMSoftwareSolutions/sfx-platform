@@ -56,6 +56,18 @@ design is a reference only. Nothing in sfx-platform reads, imports, links or pin
 8. **No frozen panels.** The file's page declares five panels (`agent/frontend/data/look.json`): `circuit`, `reveal`,
    `panes`, `code` and `parity`, each drawn with its handle by the one splitter. The dock is the shell's panel `agent`.
 
+9. **A document loads by seven checks, worked out in one place.** `kernel/js/loads.js` works out the seal, the boundary,
+   each source, parity, the original, the approval and the schema from what the document holds. `boot.js` and the
+   document's screen both use it, so the screen can't say a check holds that the boot would refuse. The schema check is
+   `kernel/js/contract.js`, which `validate-sej.mjs` and the asset resolver use too. The resolver (`web-assets.mjs`)
+   gives a seal only to a document that holds `.sej.schema.json`, and `bootDocument` runs nothing without its seal. No
+   page pays for that check, and each packager writes down what it held (`sej-held.json`, by digest) so a packaged app
+   doesn't repeat it at every start.
+10. **A source is verified on its own circuit.** Its board (`agent/js/board.js`) runs its fixtures there through the
+    kernel and numbers each tie on the two parts it ends on. The ties are rules as data
+    (`agent/frontend/data/ties.json`), read by `agent/js/ties.js`. A tie that reads a record the source doesn't keep
+    yet waits: nothing against nothing is never a hold.
+
 ## Writing and converting in order
 
 The estate's writing rules select the first match for each expression. The boundary determines the app and
@@ -260,8 +272,9 @@ Frontend kernel is a view of the coding agent's place, in both apps, drawn by `a
 
 | Screen | Address | What it shows |
 |---|---|---|
-| Files | `/circuit/agent?frontend=files&folder=<folder>` | The listing by folder: each file's size, the mechanics and effects found by rule, its state, and the ten use cases |
-| A file | `/circuit/agent?frontend=file&file=<path>` | Its mechanics by rule, its circuit with `node-page` over every host, its code, SEJ and strip, its ports, parity, fixtures and the live panes |
+| Files | `/circuit/agent?frontend=files&folder=<folder>` | The listing by folder: each file's size, the mechanics and effects found by rule, its state, and the ten use cases. A file with a document is named by it and opens it |
+| A document | `/circuit/agent?frontend=doc&doc=<path without .sej.json>` | A converted file as it loads: the source open verified on its circuit, its seven checks, its module and callers, its circuit with who wrote each part, the original with those lines lit, and its proof |
+| A file | `/circuit/agent?frontend=file&file=<path>` | Its mechanics by rule, its circuit with `node-page` over every host, its code, SEJ and strip, its board, its ports, parity and the live panes |
 | Kernel | `/circuit/agent?frontend=kernel` | The loop, the hosts and their contracts, every rule, what code becomes, the operators and the manifest |
 
 The conversion is a coding agent conversation in the one dock. The plan has four steps:
@@ -279,26 +292,27 @@ person's approval replaces a file.
 ```
 live-circuit/circuit/kernel/
   registry.json                                  every document and contract, each by its role; web-assets.mjs serves them
-  js/kernel.js  js/hosts.js  js/operators.js  js/boot.js  js/stand-in.js
+  js/kernel.js  js/hosts.js  js/operators.js  js/boot.js  js/stand-in.js  js/loads.js  js/contract.js
   contracts/  data/kernel.json  data/inventory.json  data/uses.json  data/vectors.json
   modules/<module>.json  written/<module>.json  sources/<id>.json  manifest.json  parity/<module>.json  fixtures/<module>.json
   parity.html  js/parity.js                      the bench; ?module=<id>&example=<n> opens an example from served files
-live-circuit/circuit/agent/js/frontend.js  agent/js/frontend-loop.js  agent/frontend.css  agent/frontend/
+live-circuit/circuit/agent/js/frontend.js  agent/js/board.js  agent/js/ties.js  agent/js/frontend-loop.js  agent/frontend.css  agent/frontend/
+/circuit/kernel/documents.json  /circuit/.sej.schema.json   made by web-assets.mjs: the documents standing in the build, and their schema
 live-circuit/circuit/sej/data/kernels.json       node-page and the host profiles
 tools/frontend-kernel/sources.mjs  parity.mjs  fixtures.mjs  compose.mjs (what they and the tests share)
 api-catalogue/data/consumers/frontend-kernel.json
 docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: scenes, examples, reading, rules, form trace and
-                                                 needs; 207,146 bytes (1,995,385 of JSON); never served
+                                                 needs; 209,187 bytes (1,998,478 of JSON); never served
 ```
 
 ## Tests
 
 | Test | What it holds |
 |---|---|
-| `kernel/contracts.test.mjs` | Registration, contracts, serving, per-source manifest digests and rejection of changed sources, boundaries and parity |
+| `kernel/contracts.test.mjs` | Registration, contracts, serving, per-source manifest digests and rejection of changed sources, boundaries and parity; every document standing in the build loading with its seven checks holding, and a change to any one of them failing that check |
 | `kernel/kernel.test.mjs` | The loop as written above; `sej.js` answers every kernel vector with the two operators registered |
 | `agent/frontend/reading.test.mjs` | Every rule's forms are operators `sej.js` evaluates; every mechanic found is written into the SEJ; every form traced |
-| `agent/frontend/scenes.test.mjs` | Both scenes replayed, every beat, through the page's own step and the dock's |
+| `agent/frontend/scenes.test.mjs` | All three scenes replayed, every beat, through the page's own step and the dock's; the two documents `load` opens checked and proven |
 | `kernel/parity.test.mjs`, `kernel/fixtures.test.mjs` | Parity fresh by both digests and holding; every fixture holding both ways, every outcome reached |
 | `kernel/stand-in.test.mjs` | Verify clock calls, direct field writes, getters, exception and callback order, and rejection of changed sources and providers |
 | `node tools/frontend-kernel/navigation.mjs` | Compare the original view and inspector links with the stand-in and the console, including returned targets |

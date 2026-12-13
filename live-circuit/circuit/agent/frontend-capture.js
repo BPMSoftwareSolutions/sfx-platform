@@ -4,7 +4,7 @@
 // that stands in the shell at the address the state after the screen's beat stands at (js/frontend.js addressOf). The scene is played in the
 // capture tool through the view's own step (frontend/replay.mjs beatOf, as the scenes test plays it), and the state is handed here. The view's
 // data is read as the page reads it (js/page.js frontendRead), with the kept evidence the replay stands on (the bundle the capture tool serves)
-// and each module's file as the client serves it. It is drawn as the page draws the view (js/page.js drawFrontend): the view morphed in place
+// and each module's file as the client serves it, the documents a scene opens among them, each loaded as the page loads it. It is drawn as the page draws the view (js/page.js drawFrontend): the view morphed in place
 // inside the surfaces that scope its look, its panels made resizable, the conversation in the body the shell hands the page (the dock adapter,
 // js/repairs.js conversionHtml), and each live control the scene pressed posted to Try it's page, which the page stands over the live pane.
 // Every other read is held unanswered, so the page reads nothing more and admits nothing.
@@ -19,6 +19,8 @@ import { layoutCircuit } from '../workbench/js/layout.js';
 import { drawCircuit, glyph, cut } from '../workbench/js/draw.js';
 import { routeOf, lightsOf } from '../workbench/js/lights.js';
 import { J } from '../sej/js/data.js';
+import { contractOf } from '../kernel/js/contract.js';
+import { loadedOf } from '../kernel/js/loads.js';
 
 /** The view's data with the kept evidence, read once. @type {Promise<any> | null} */
 let data = null;
@@ -41,8 +43,12 @@ async function dataOf(bundle) {
   const [kernel, inventory, uses, modules, written, sources, parity, fixtures, manifest, kernelJs, hostsJs] = await Promise.all([json(files('kernel')[0]), json(files('inventory')[0]), json(files('uses')[0]),
     byId('module'), byId('written'), byId('source'), byId('parity'), byId('fixtures'), json(files('manifest')[0]), text('/circuit/kernel/js/kernel.js'), text('/circuit/kernel/js/hosts.js')]);
   const code = Object.fromEntries(await Promise.all(Object.values(modules).map(async (/** @type {any} */ m) => [m.file, await text(`/circuit/${m.copy}`)])));
+  // The documents standing in the app, and those the scenes open.
+  const [standing, schemaText] = await Promise.all([json('/circuit/kernel/documents.json'), text('/circuit/.sej.schema.json')]);
+  const contract = contractOf(JSON.parse(schemaText)), schema = await shaOf(schemaText), opens = [...new Set(Object.values(kept.scenes).flatMap((/** @type {any} */ s) => s.loads ?? []))];
+  const loaded = Object.fromEntries(await Promise.all(opens.map(async (/** @type {string} */ id) => [id, loadedOf({ text: await text(`/circuit/${id}.sej.json`), code: await text(`/circuit/retirement/${id}.js`), contract, schema })])));
   return frontend.dataOf({ W, cm, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) },
-    mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs });
+    mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs, documents: standing.documents, loaded });
 }
 
 /** Wait for the shell's dock to stand open or closed, by its own Agent. @param {boolean} open */

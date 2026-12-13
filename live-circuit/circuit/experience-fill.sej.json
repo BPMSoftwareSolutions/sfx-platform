@@ -1764,7 +1764,7 @@
   },
   "proof": {
     "file": "circuit/experience-fill.js",
-    "fingerprint": "sha256:b4d8e0a47855895b9b02d517b37dabbb560afe9bbe5bb2e9bc49ec421d2e519a",
+    "fingerprint": "sha256:24864e56df9f9ca9792c4d5f76a086a2d94e83d717dd7049128fd3ebd578a066",
     "original": "sha256:9d307ecac8b0ebe70baca24aff2ff7de641dce4e0c3e4f95cd58e0aca6ef62fc",
     "writing": "sha256:271515c9f75478300bf7e5bd7a3dc88ca2d02120d4ad585aac9a52028916d068",
     "revision": 10,
@@ -1773,11 +1773,6 @@
     "fixtures": 1,
     "passed": [
       "values"
-    ],
-    "carriedFrom": {
-      "fingerprint": "sha256:02db4b8865735ba6661f96b8d4d675b9f96e15b0399c50870fb77b211284c8c7",
-      "base": "fa5fd91ab1cff8eda6a73a2ffd4ea26124aa35ab",
-      "method": "Added only the root schema reference. The verified writing, caller boundary, approval and client observations are unchanged. Both fixture paths passed."
-    }
+    ]
   }
 }

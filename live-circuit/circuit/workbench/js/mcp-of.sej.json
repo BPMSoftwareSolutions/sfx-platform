@@ -10294,7 +10294,7 @@
   },
   "proof": {
     "file": "workbench/mcp-of.js",
-    "fingerprint": "sha256:4a60bb0ba3edb3dbfee016a1caa454741c4361b8a29f02727e514aab7a149def",
+    "fingerprint": "sha256:fdf7ca7507f8800015a0602e85dc3dbd36d696ac69be4545b9c56479f7015680",
     "original": "sha256:892f51700a75ecfc96978ed628aff4144de50e8e6068a2d9511f8659f0098342",
     "writing": "sha256:13d20301c5a0e26ae396ad6c66518341f4f3e13c66487c1a8812f5ae326f87b0",
     "revision": 17,
@@ -10303,11 +10303,6 @@
     "fixtures": 2,
     "passed": [
       "values"
-    ],
-    "carriedFrom": {
-      "fingerprint": "sha256:00a53ba6ad6c7f7014153b2a5c48241c6269fb70bf0f067397883b751444aa56",
-      "base": "fa5fd91ab1cff8eda6a73a2ffd4ea26124aa35ab",
-      "method": "Added only the root schema reference. The verified writing, caller boundary, approval and client observations are unchanged. Both fixture paths passed."
-    }
+    ]
   }
 }

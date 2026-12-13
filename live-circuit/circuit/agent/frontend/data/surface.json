@@ -350,7 +350,7 @@
     "head": "Verified on its circuit",
     "about": "Each check this source is held to, tied between the parts of its circuit that hold it: its pins, parity, each host’s calls and the outcome. Run any of its fixtures here, through the kernel, and each tie lights as the run reaches it.",
     "circuit": "Its run",
-    "idle": "Its fixtures run here through the {kernel}",
+    "idle": "Its fixtures run here, through {kernel}",
     "runsNone": "None of its fixtures runs here",
     "idleRun": "Press one above the circuit. Each host’s answer is mocked, and the run goes step by step through the kernel. Each tie lights as the run reaches it.",
     "idleNone": "Its fixtures name their inputs by digest, so none of them runs here. The ties beside it stand on what the document keeps.",
@@ -446,7 +446,7 @@
     "pick": "Press a tie, and its two ends open here, each over its part of the circuit",
     "fixtures": "Fixtures",
     "fxAbout": "This source’s own fixtures, each with its hosts’ answers mocked. Press one and it runs here through the kernel, step by step, and every tie lights as the run reaches it.",
-    "fxSays": "Expects {expect}; its run through the {kernel} kernel reached {outcome}."
+    "fxSays": "Expects {expect}; its run through {kernel} reached {outcome}."
   },
   "compare": {
     "cols": [
