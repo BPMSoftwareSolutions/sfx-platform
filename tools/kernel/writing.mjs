@@ -58,6 +58,56 @@ export async function toolProgram() {
     options: run.arguments[1].value, archive: dependency.artifacts[0] };
 }
 
+/** Whether a source and every source it runs make no host call. @param {Record<string, any>} sources @param {string} id */
+function pureOf(sources, id, seen = new Set()) {
+  if (seen.has(id)) return true;
+  seen.add(id);
+  return (sources[id]?.steps ?? []).every((/** @type {any} */ st) => !st.provider && (!st.runs || pureOf(sources, st.runs, seen)));
+}
+
+/**
+ * The retired libraries a tools file imports: each a <name>.sej.json beside it whose original has left. Each export is
+ * linked by its port's source, parameters, type and purity, and the written run enters it as a scenario of its own
+ * document.
+ * @param {string} file a repository-relative path @param {string} source
+ */
+export function linksOf(file, source) {
+  /** @type {Record<string, any>} */
+  const links = Object.create(null), documents = Object.create(null);
+  for (const [, specifier] of source.matchAll(/\bfrom\s*['"](\.{1,2}\/[^'"]+\.mjs)['"]/g)) {
+    const target = path.join(ROOT, path.dirname(file), specifier), document = target.replace(/\.mjs$/, '.sej.json');
+    if (specifier in links || fs.existsSync(target) || !fs.existsSync(document)) continue;
+    const text = fs.readFileSync(document, 'utf8'), written = JSON.parse(text).written;
+    if (written?.original?.kind !== 'library') continue;
+    links[specifier] = Object.fromEntries(Object.entries(/** @type {Record<string, string>} */ (written.original.out)).map(([name, port]) => {
+      const entry = written.original.construct.find((/** @type {any} */ e) => e.port === port), id = written.app.ports[port].source;
+      return [name, { source: id, params: entry.params.map((/** @type {any} */ p) => p.name), type: entry.type, pure: pureOf(written.sources, id) }];
+    }));
+    documents[specifier] = { written, document: path.relative(ROOT, document).replaceAll(path.sep, '/'), digest: sha256(text) };
+  }
+  return { links, documents };
+}
+
+/** Joins into a written document every linked source its runs enter, and names each library it entered. @param {any} written @param {Record<string, any>} documents */
+function join(written, documents) {
+  /** @type {Record<string, any>} */
+  const entered = {};
+  const visit = (/** @type {any} */ sources) => {
+    for (const src of Object.values(sources)) for (const st of src.steps ?? []) {
+      if (!st.runs || written.sources[st.runs]) continue;
+      const [specifier, d] = Object.entries(documents).find(([, x]) => x.written.sources[st.runs]) ?? [];
+      if (!d) continue;
+      entered[specifier] = { document: d.document, digest: d.digest };
+      written.sources[st.runs] = d.written.sources[st.runs];
+      if (d.written.trace?.[st.runs]) written.trace[st.runs] = d.written.trace[st.runs];
+      visit({ [st.runs]: written.sources[st.runs] });
+    }
+  };
+  visit(written.sources);
+  if (Object.keys(entered).length) written.original.linked = entered;
+  return written;
+}
+
 export async function qualifyTools() {
   const { bundle, bundleDigest, toolsDigest, options, archive } = await toolProgram();
   const program = new Script(bundle);
@@ -67,10 +117,12 @@ export async function qualifyTools() {
   const authority = { id, revision: basis.revision + 1, canonical: hash(definition) };
   function read(file, source, frontend = {
     revision: latest.n, includeSource: false, model: { names: {}, failures: [], types: {} },
-  }, links = {}) {
+  }, links) {
+    const linking = links ? { links, documents: {} } : linksOf(file, source);
     const request = { file, source, digest: sha256(source), bytes: Buffer.byteLength(source), mapping, authority,
-      frontend, links, status: 'READY', memberDigest: archive.member.digest, archiveDigest: archive.digest };
+      frontend, links: linking.links, status: 'READY', memberDigest: archive.member.digest, archiveDigest: archive.digest };
     const result = JSON.parse(JSON.stringify(program.runInNewContext({ request }, options)));
+    if (result.written) join(result.written, linking.documents);
     for (const s of Object.values(result.written?.sources ?? {})) assert.deepEqual(problems(schema, s), [], s.id);
     return result;
   }

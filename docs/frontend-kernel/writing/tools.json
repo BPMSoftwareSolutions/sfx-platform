@@ -60,6 +60,18 @@
     {
       "n": 115,
       "says": "Join or add by the operands a plus is given, when its form does not show them as text or numbers."
+    },
+    {
+      "n": 116,
+      "says": "Take a mapped item apart by a pattern of plain names, by place or by key."
+    },
+    {
+      "n": 117,
+      "says": "Run a retired library an import names as a step of the importing document."
+    },
+    {
+      "n": 118,
+      "says": "Read more than once for each mapped item, fold a forEach without effects, make a list by its length, order a list by a text key, and compute with Math. Join a template literal's parts."
     }
   ],
   "rules": [
@@ -2662,6 +2674,139 @@
                       }
                     }
                   }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 116,
+          "says": "Take a mapped item apart by a pattern.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "map-patterns",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A list callback that takes its item apart by a pattern of plain names reads each name from the item: by place for [a, , b], by key for { a, b: c }.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "sej": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 117,
+          "says": "Run a retired library an import names.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "linked-library",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A call of an export of a retired library beside the file runs that export's port as a step of this document: its value is the call's, its error this run's failure.",
+                  "node": [
+                    "CallExpression",
+                    "Identifier"
+                  ],
+                  "sej": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 118,
+          "says": "Read more than once for each mapped item; fold a pure forEach; make lists by length; order by a text key; compute with Math. Join a template's parts.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "each-reads",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A mapped body may read more than once: each read is asked for every item, and an item's failures are ordered as its reads are.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "each-fold",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "list.forEach(f) without effects is a fold over the list, f given each item and its index.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "array-from-length",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "Array.from({ length: n }, f) maps n empty items by f, given each item and its index.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "sort-by-text",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "list.sort((a, b) => a.key.localeCompare(b.key)) orders the list by that text in place, stably.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "math",
+                  "of": "node",
+                  "says": "Math's own functions, as Node computes them.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "Math.ceil",
+                    "Math.floor",
+                    "Math.round",
+                    "Math.trunc",
+                    "Math.max",
+                    "Math.min",
+                    "Math.abs",
+                    "Math.sign",
+                    "Math.pow",
+                    "Math.sqrt",
+                    "Math.log2",
+                    "Math.log10"
+                  ],
+                  "gives": "number",
+                  "sej": {
+                    "op": "node-math",
+                    "method": {
+                      "$name": "callee.property"
+                    },
+                    "args": {
+                      "$args": []
+                    }
+                  }
+                },
+                {
+                  "id": "template-join",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A template literal is its parts joined, each value as its text: a value that holds a place's name or a replacement pattern stays itself.",
+                  "node": [
+                    "TemplateLiteral"
+                  ],
+                  "sej": {}
                 }
               ]
             }

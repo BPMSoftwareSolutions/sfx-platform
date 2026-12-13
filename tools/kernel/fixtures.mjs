@@ -13,13 +13,15 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { fixtureRun } from '../../live-circuit/circuit/kernel/js/kernel.js';
 import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import { fixtureRunOf } from '../../live-circuit/circuit/sej/js/from-sej.js';
 import { contractsOf, declaration, hostsOf, profilesOf } from './hosts.mjs';
 import { spellings } from './parity.mjs';
 import './operators.mjs';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 const SANDBOX = '{sandbox}';
 const PATHS = ['read', 'write', 'exists', 'list', 'make', 'remove', 'stat', 'copy', 'real'];
@@ -162,6 +164,27 @@ export async function verifyFixtures(written, fixtures, answers) {
     if (!holds) throw Error(`${f.label} does not hold: ${local.outcome ?? JSON.stringify(local.caught)} / ${shared.outcome ?? JSON.stringify(shared.caught)}`);
     remaining.delete(written.app.ports[f.port ?? written.original.call].source + '#' + local.outcome);
   }
+  for (const key of [...remaining]) if (linkedReach(written, key)) remaining.delete(key);
   if (remaining.size) throw Error('Unreached: ' + [...remaining].join(', '));
   return fixtures.length;
+}
+
+/**
+ * An outcome that only propagates a linked library's failure is reached where that library's own fixtures, in the
+ * document joined (the same digest), end at a failure of the source it entered.
+ * @param {any} written @param {string} key source#outcome
+ */
+function linkedReach(written, key) {
+  const source = written.original.linkedFailures?.[key];
+  if (!source) return false;
+  return Object.values(written.original.linked ?? {}).some((/** @type {any} */ link) => {
+    const file = path.join(ROOT, link.document);
+    if (!fs.existsSync(file)) return false;
+    const text = fs.readFileSync(file, 'utf8');
+    if (sha256(text) !== link.digest) return false;
+    const document = JSON.parse(text), failures = new Set((document.written.sources[source]?.outcomes ?? [])
+      .filter((/** @type {any} */ o) => o.classification === 'failure').map((/** @type {any} */ o) => o.id));
+    return (document.fixtures ?? []).some((/** @type {any} */ x) => document.written.app.ports[x.port ?? document.written.original.call]?.source === source &&
+      failures.has(x.expect?.outcome));
+  });
 }

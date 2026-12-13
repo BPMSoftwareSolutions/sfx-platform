@@ -25,6 +25,10 @@
  *   node-pattern {op, method, value, pattern, flags}
  *                                              a pattern written in place: text.split(pattern) or pattern.test(text),
  *                                              with its own flags, as Node answers it
+ *   node-math  {op, method, args}             Math.ceil, floor, round, trunc, max, min, abs, sign, pow, sqrt, log2 or
+ *                                              log10, as Node answers it
+ *   node-array {op, length}                   Array.from({ length }): that many empty items, length read as Node reads
+ *                                              it (whole, never below 0); a list past ten million items is refused
  */
 import path from 'node:path';
 import { createHash, getHashes } from 'node:crypto';
@@ -51,6 +55,8 @@ const ASSERTS = new Set(['equal', 'notEqual', 'strictEqual', 'notStrictEqual', '
   'notDeepStrictEqual', 'match', 'doesNotMatch', 'ok']);
 const ENCODINGS = new Set(['utf8', 'utf-8', 'base64', 'base64url', 'hex', 'latin1', 'binary', 'ascii', 'ucs2', 'utf16le']);
 const OBJECT = new Set(['keys', 'values', 'entries', 'fromEntries', 'hasOwn']);
+const MATH = new Set(['ceil', 'floor', 'round', 'trunc', 'max', 'min', 'abs', 'sign', 'pow', 'sqrt', 'log2', 'log10']);
+const ITEMS = 10_000_000;
 
 /** @param {any} list */
 const texts = list => {
@@ -149,6 +155,17 @@ export const OPERATORS = {
       if (/** @type {any} */ (e).code !== 'ERR_ASSERTION') throw e;
       return /** @type {Error} */ (e).message;
     }
+  },
+  'node-math': (x, ev) => {
+    if (!MATH.has(x.method)) refused('UNKNOWN_MATH_METHOD');
+    const args = ev(x.args);
+    if (!Array.isArray(args)) refused('OPERAND_NOT_LIST');
+    return /** @type {any} */ (Math)[x.method](...args);
+  },
+  'node-array': (x, ev) => {
+    const n = Math.trunc(Number(ev(x.length))), length = Number.isNaN(n) || n < 0 ? 0 : n;
+    if (length > ITEMS) refused('OPERAND_TOO_LONG');
+    return Array.from({ length }, () => null);
   },
   'node-object': (x, ev) => {
     if (!OBJECT.has(x.method)) refused('UNKNOWN_OBJECT_METHOD');

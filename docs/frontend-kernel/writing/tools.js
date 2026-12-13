@@ -21,6 +21,16 @@ if (toolRule) {
     for (const spec of item.specifiers) builtins.set(spec.local.name, { from: item.source.value,
       name: spec.type === 'ImportSpecifier' ? keyOf(spec.imported) : '*' });
   }
+  // Each name imported from a retired library the request links: its port's source, parameters, type and purity.
+  const linked = new Map();
+  for (const item of syntax.body) {
+    if (item.type !== 'ImportDeclaration' || item.source.value.startsWith('node:')) continue;
+    const exports = request.links?.[item.source.value];
+    for (const spec of item.specifiers)
+      if (spec.type === 'ImportSpecifier' && exports && Object.hasOwn(exports, keyOf(spec.imported)))
+        linked.set(spec.local.name, { ...exports[keyOf(spec.imported)], name: keyOf(spec.imported) });
+  }
+  const linkedImport = item => !!ruleOf('linked-library') && item.specifiers.length > 0 && item.specifiers.every(x => linked.has(x.local.name));
   const at = (node, key) => key.split('.').reduce((x, k) => x?.[k], node);
   // The Node built-in a callee or member names: [module, dotted name].
   const bindingOf = node => {
@@ -263,7 +273,8 @@ if (toolRule) {
     let request = fillTool(s, node, t.request);
     if (each && s.c.inline) request = inlined(request, s.c.steps);
     const vars = free(request, each ? [each.item, each.item + 'Index'] : []);
-    if (each ? each.name || !vars.length || vars.some(v => v !== each.item && v !== each.item + 'Index') : vars.length)
+    // A mapped body may read more than once: its failures are ordered by item, each item's in the order of its reads.
+    if (each ? (each.name && !(ruleOf('each-reads') && s.mapped)) || !vars.length || vars.some(v => v !== each.item && v !== each.item + 'Index') : vars.length)
       return scalar(hole(s, node));
     const c = each && s.c.inline ? top : s.c;
     const name = number(c, r.id), when = each && s.c.inline ? each.when : bool(guard(s));
@@ -591,10 +602,18 @@ if (toolRule) {
   };
   const eachMap = (s, node) => {
     const { f, env: outer } = helper(s, node.arguments[0]);
-    if (s.c.inline || f.async || f.params.length > 2 || f.params.some(p => p.type !== 'Identifier')) return scalar(hole(s, node));
+    // The item may be taken apart by a pattern of plain names: [a, , b] by place, { a, b: c } by key.
+    const named = p => p?.type === 'Identifier';
+    const parts = p => named(p) ? [['', p.name]] : !ruleOf('map-patterns') ? null
+      : p.type === 'ArrayPattern' && p.elements.every(e => e === null || named(e)) ? p.elements.flatMap((e, k) => e ? [[String(k), e.name]] : [])
+      : p.type === 'ObjectPattern' && p.properties.every(q => q.type === 'Property' && !q.computed && named(q.value) &&
+        ['Identifier', 'Literal'].includes(q.key.type)) ? p.properties.map(q => [keyOf(q.key), q.value.name]) : null;
+    if (s.c.inline || f.async || f.params.length > 2 || !named(f.params[1] ?? { type: 'Identifier' }) || !parts(f.params[0] ?? { type: 'Identifier' }))
+      return scalar(hole(s, node));
     const list = expression(s, node.callee.object);
     const item = fresh('item').slice(1), env = scope(outer), ctx = { list, item, name: null, when: bool(guard(s)) };
-    f.params.forEach((p, i) => env.vars.set(p.name, scalar(path('', i ? item + 'Index' : item))));
+    f.params.forEach((p, i) => i ? env.vars.set(p.name, scalar(path('', item + 'Index')))
+      : parts(p).forEach(([at, name]) => env.vars.set(name, scalar(path(at, item)))));
     // A body of constants, assertions and failures, and a return: each constant is its value, written where it is
     // used. Every item is computed, then the first item's first failure is raised, as the map would have thrown it.
     let body = f.body;
@@ -772,10 +791,35 @@ if (toolRule) {
     const call = node.expression, f = call?.arguments?.[0];
     if (call?.type !== 'CallExpression' || call.callee.type !== 'MemberExpression' || call.callee.computed ||
         call.callee.property.name !== 'forEach' || call.arguments.length !== 1 || !fn(f) || f.async || f.generator ||
-        f.params.length > 2 || f.params.some(p => p.type !== 'Identifier') || s.c !== s.c.top || !effectsIn(s, f.body)) return false;
+        f.params.length > 2 || f.params.some(p => p.type !== 'Identifier')) return false;
     const body = f.body.type === 'BlockStatement' ? f.body : { type: 'ExpressionStatement', expression: f.body, start: f.body.start, end: f.body.end, loc: f.body.loc };
-    toolLoop(s, { type: 'ForOfStatement', right: call.callee.object, body, start: node.start, end: node.end, loc: node.loc }, f.params[0], f.params[1]);
+    if (s.c === s.c.top && effectsIn(s, f.body)) {
+      toolLoop(s, { type: 'ForOfStatement', right: call.callee.object, body, start: node.start, end: node.end, loc: node.loc }, f.params[0], f.params[1]);
+      return true;
+    }
+    // Without effects it is a fold over the list, the item and its index given as forEach gives them.
+    if (!ruleOf('each-fold') || effectsIn(s, f.body)) return false;
+    mark(s, call, ruleOf('each-fold'), 'op:fold');
+    baseIterate(s, { type: 'ForOfStatement', right: call.callee.object, body, start: node.start, end: node.end, loc: node.loc,
+      left: { type: 'ForEachParameters', item: f.params[0], index: f.params[1] } });
     return true;
+  };
+  const itemBind = bind;
+  bind = function toolBind(s, env, p, value) {
+    if (p?.type !== 'ForEachParameters') return itemBind(s, env, p, value);
+    if (p.item) itemBind(s, env, p.item, value);
+    if (p.index) itemBind(s, env, p.index, scalar(path('', value.expr.from + 'Index')));
+  };
+  // The key of a comparator (a, b) => a.key.localeCompare(b.key), or null.
+  const textKey = f => {
+    if (!fn(f) || f.async || f.params.length !== 2 || f.params.some(p => p.type !== 'Identifier')) return null;
+    const body = f.body.type !== 'BlockStatement' ? f.body
+      : f.body.body.length === 1 && f.body.body[0].type === 'ReturnStatement' ? f.body.body[0].argument : null;
+    const side = (x, p) => x?.type === 'MemberExpression' && !x.computed && x.object.type === 'Identifier' && x.object.name === p.name ? x.property.name : null;
+    if (body?.type !== 'CallExpression' || body.callee.type !== 'MemberExpression' || body.callee.computed ||
+        body.callee.property.name !== 'localeCompare' || body.arguments.length !== 1) return null;
+    const a = side(body.callee.object, f.params[0]), b = side(body.arguments[0], f.params[1]);
+    return a && a === b ? a : null;
   };
 
   // A pure helper named in .map: called with each item and its index, as .map calls it.
@@ -789,9 +833,34 @@ if (toolRule) {
     return scalar({ op: 'map', from: list, as: item, value: wrap(sub, emit(sub, node, result)) });
   };
 
+  // A linked library's export runs its port's source as a step of this document. A runs step runs wherever the run
+  // reaches it, so it is written only where no branch decides it, and a library that calls a host only where nothing
+  // failed before it. The library's error is this run's failure; its value is the call's.
+  const runLinked = (s, node, target, args) => {
+    const r = ruleOf('linked-library');
+    if (s.c.inline || s.loop || s.mapped || s.each || and(s.pc, s.frame.live) !== true || (!target.pure && guard(s) !== true) ||
+      args.length > target.params.length || args.some(a => a.type === 'SpreadElement')) return scalar(hole(s, node));
+    const fields = Object.fromEntries(target.params.map((p, i) => [p, i < args.length ? expression(s, args[i]) : null]));
+    const name = number(s.c, 'invoke');
+    s.c.steps.push({ name, runs: target.source, expression: object(fields) });
+    mark(s, node, r, 'runs:' + target.source);
+    claim(s.c, name);
+    const error = path(name + '.error');
+    raise(s, node, test(s, and(guard(s), not(nothing(error)))), error, target.name + ' failed');
+    // The outcome only propagates the library's failure: the library's own fixtures reach that failure.
+    const site = s.c.throws.find(x => x.node === node && x.label === named(target.name + ' failed'));
+    if (site) site.linked = target.source;
+    return scalar(path(name + '.value'));
+  };
   const baseRead = read;
   read = function toolRead(s, node) {
     if (!node || !s.c.top) return baseRead(s, node);
+    if (ruleOf('linked-library')) {
+      const callee = node.type === 'CallExpression' && node.callee.type === 'Identifier' ? node.callee.name : null;
+      const local = callee ?? (node.type === 'Identifier' ? node.name : null), target = local && linked.get(local);
+      if (target && !lookup(s.env, local) && target.type === (callee ? 'function' : 'value'))
+        return runLinked(s, node, target, callee ? node.arguments : []);
+    }
     switch (node.type) {
       case 'MemberExpression': {
         const r = toolRuleOf(node);
@@ -850,9 +919,38 @@ if (toolRule) {
         if (r) return expand(s, node, r);
         break;
       }
+      case 'ToolValue': return scalar(node.value);
+      // A template is its parts joined, as + joins them: never a format, whose values can name its places or patterns.
+      case 'TemplateLiteral':
+        if (!ruleOf('template-join') || !node.expressions.length) break;
+        mark(s, node, ruleOf('template-join'), 'op:join');
+        return scalar(concatText(s, node, node.quasis.flatMap((q, i) => i < node.expressions.length
+          ? [q.value.cooked, { $: 'expressions.' + i }] : [q.value.cooked])), 'text');
       case 'CallExpression': {
         if (ruleOf('exit') && matches(ruleOf('exit'), node)) return toolExit(s, node, ruleOf('exit'));
         const callee = node.callee;
+        // Array.from({ length: n }, f): n empty items mapped by f, which is given each item and its index.
+        if (ruleOf('array-from-length') && dotted(callee) === 'Array.from' && !lookup(s.env, 'Array') && node.arguments.length === 2) {
+          const [shape, f] = node.arguments, p = shape.type === 'ObjectExpression' && shape.properties.length === 1 && shape.properties[0];
+          if (p && p.type === 'Property' && !p.computed && p.kind === 'init' && keyOf(p.key) === 'length' && fn(f)) {
+            mark(s, node, ruleOf('array-from-length'), 'op:node-array');
+            const where = x => ({ start: x.start, end: x.end, loc: x.loc });
+            const list = { type: 'ToolValue', value: { op: 'node-array', length: expression(s, p.value) }, ...where(shape) };
+            return read(s, { ...node, arguments: [f], callee: { type: 'MemberExpression', object: list, computed: false, optional: false,
+              property: { type: 'Identifier', name: 'map', ...where(callee) }, ...where(callee) } });
+          }
+        }
+        // list.sort((a, b) => a.key.localeCompare(b.key)): the list is ordered by that text, in place.
+        if (ruleOf('sort-by-text') && callee.type === 'MemberExpression' && !callee.computed && callee.property.name === 'sort' && node.arguments.length === 1) {
+          const key = textKey(node.arguments[0]), list = key && read(s, callee.object);
+          if (list?.kind === 'list') {
+            const items = list.id + '.items', old = s.c.heap.get(items).parts, when = guard(s);
+            const sorted = { op: 'locale-sort', value: listOf(s, node, old), key };
+            write(s.c.heap, items, sequence([segment(when === true ? sorted : choose(when, sorted, listOf(s, node, old)))]));
+            mark(s, node, ruleOf('sort-by-text'), 'op:locale-sort');
+            return list;
+          }
+        }
         if (callee.type === 'MemberExpression' && !callee.computed && callee.object.type === 'Identifier') {
           const v = lookup(s.env, callee.object.name)?.get(callee.object.name);
           if (v?.kind === 'bytes') {
@@ -880,18 +978,21 @@ if (toolRule) {
     for (const item of syntax.body) if (item.type === 'FunctionDeclaration') s.env.vars.set(item.id.name, closure(item, s.env, item.id.name));
     for (const item of syntax.body) {
       if (item.type !== 'ImportDeclaration') statement(s, item);
-      else if (!item.source.value.startsWith('node:')) hole(s, item);
+      else if (!item.source.value.startsWith('node:') && !linkedImport(item)) hole(s, item);
     }
+    const throws = s.c.throws;
     const id = finish(s, tool.port, object({}), [tool.given], toolRule.says);
+    const linkedFailures = Object.fromEntries(throws.filter(t => t.linked).map(t => [id + '#' + upper(t.message), t.linked]));
     sources[id].steps.at(-1).expression = object({ error: s.c.error ?? null });
     for (const form of trace[id]) if (form.by === 'read') form.by = 'plain';
     ports[tool.port] = { says: toolRule.says, source: id, given: object(events([tool.given])), commit: '', answer: 'state' };
-    return { kind: 'tool', call: tool.port, async: s.c.async, given: tool.given, out: {} };
+    return { kind: 'tool', call: tool.port, async: s.c.async, given: tool.given, out: {}, ...(Object.keys(linkedFailures).length ? { linkedFailures } : {}) };
   };
   // A library of tools: each export is its own port, started as its own top, after the module's own declarations
   // (functions, then each constant in order). A port answers its value and the error it failed with.
   const toolLibrary = () => {
     const r = ruleOf('library'), out = Object.create(null), construct = [], used = new Set();
+    const linkedFailures = Object.create(null);
     const exported = [];
     for (const item of syntax.body) {
       if (item.type === 'ExportNamedDeclaration' && item.declaration && !item.specifiers.length) {
@@ -921,7 +1022,7 @@ if (toolRule) {
       }
       for (const item of syntax.body) {
         const d = item.type === 'ExportNamedDeclaration' ? item.declaration : item;
-        if (item.type === 'ImportDeclaration') { if (!item.source.value.startsWith('node:')) hole(s, item); }
+        if (item.type === 'ImportDeclaration') { if (!item.source.value.startsWith('node:') && !linkedImport(item)) hole(s, item); }
         else if (d?.type === 'VariableDeclaration') statement(s, d);
         else if (d && d.type !== 'FunctionDeclaration' && d.type !== 'EmptyStatement') hole(s, d);
       }
@@ -936,12 +1037,14 @@ if (toolRule) {
         value = emit(s, node, invoke(s, closure(node, s.env), data.map(k => scalar(path(k)))));
       } else value = emit(s, node, lookup(s.env, name)?.get(name) ?? scalar(null));
       if (holes.length !== count) continue;
+      const throws = s.c.throws;
       const id = finish(s, port, object({ value }), data, r.says.replace('{name}', () => name));
+      for (const t of throws) if (t.linked) linkedFailures[id + '#' + upper(t.message)] = t.linked;
       sources[id].steps.at(-1).expression = object({ value: choose(not(s.c.thrown), value, null), error: s.c.error ?? null });
       for (const form of trace[id]) if (form.by === 'read') form.by = 'plain';
       ports[port] = { says: name, source: id, given: object(events(data)), commit: '', answer: 'state' };
     }
-    return { kind: 'library', call: Object.keys(out)[0] ?? 'initialize', out, construct, throws: {} };
+    return { kind: 'library', call: Object.keys(out)[0] ?? 'initialize', out, construct, throws: {}, ...(Object.keys(linkedFailures).length ? { linkedFailures: { ...linkedFailures } } : {}) };
   };
   if (revision !== undefined && ruleOf('library') && syntax.body.some(x => x.type.startsWith('Export'))) {
     inTool = true;
