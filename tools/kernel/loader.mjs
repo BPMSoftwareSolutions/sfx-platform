@@ -1,0 +1,55 @@
+// A retired tool, started from its document. A tool's address under tools/ whose module is gone and whose adjacent
+// <name>.sej.json is installed resolves to a module that starts the document's writing on the node-tool profile, at
+// the original's address, with the process's own arguments. Its original stays under tools/retirement/ unchanged,
+// and its digest must be the one the document names. Registered by tools/frontend-kernel/register.mjs, so
+//
+//   node --import ./tools/frontend-kernel/register.mjs tools/<path>.mjs [args...]
+//
+// starts a retired tool as the original started, and an import of one resolves the same way.
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+
+const tools = new URL('../', import.meta.url);
+const start = new URL('./start.mjs', import.meta.url).href;
+const generated = new Map();
+const quoted = JSON.stringify;
+const digest = (/** @type {URL} */ url) => 'sha256:' + createHash('sha256').update(readFileSync(url, 'utf8').replaceAll('\r\n', '\n')).digest('hex');
+
+/** @param {URL} url @param {URL} location */
+function startOf(url, location) {
+  const document = JSON.parse(readFileSync(location, 'utf8'));
+  const retired = new URL('retirement/' + url.href.slice(tools.href.length), tools);
+  if (document.written?.original?.kind !== 'tool' || !existsSync(retired) || digest(retired) !== document.original)
+    throw Error('Not a verified tool document: ' + location.pathname);
+  return [
+    "import {readFileSync} from 'node:fs';",
+    `import {startTool} from ${quoted(start)};`,
+    `const document = JSON.parse(readFileSync(new URL(${quoted(location.href)}), 'utf8'));`,
+    `await startTool(document.written, ${quoted(url.href)});`,
+  ].join('\n');
+}
+
+/** @param {string} specifier @param {any} context @param {Function} nextResolve */
+export async function resolve(specifier, context, nextResolve) {
+  const relative = specifier.startsWith('./') || specifier.startsWith('../') || specifier.startsWith('/');
+  if (specifier.startsWith('file:') || (relative && context.parentURL?.startsWith('file:'))) {
+    const url = new URL(specifier, context.parentURL);
+    url.search = url.hash = '';
+    if (generated.has(url.href)) return { url: url.href, shortCircuit: true };
+    if (url.href.startsWith(tools.href) && !url.href.startsWith(tools.href + 'retirement/') && /\.m?js$/.test(url.pathname) && !existsSync(url)) {
+      const location = new URL(url.href.replace(/\.m?js$/, '.sej.json'));
+      if (existsSync(location)) {
+        generated.set(url.href, startOf(url, location));
+        return { url: url.href, shortCircuit: true };
+      }
+    }
+  }
+  return nextResolve(specifier, context);
+}
+
+/** @param {string} url @param {any} context @param {Function} nextLoad */
+export function load(url, context, nextLoad) {
+  const source = generated.get(url);
+  if (source) return { source, format: 'module', shortCircuit: true };
+  return nextLoad(url, context);
+}

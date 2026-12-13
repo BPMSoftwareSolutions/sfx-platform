@@ -14,6 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { fixtureRun } from '../../live-circuit/circuit/kernel/js/kernel.js';
+import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import { fixtureRunOf } from '../../live-circuit/circuit/sej/js/from-sej.js';
 import { contractsOf, declaration, hostsOf, profilesOf } from './hosts.mjs';
 import './operators.mjs';
@@ -25,6 +26,31 @@ const PATHS = ['read', 'write', 'exists', 'list', 'make', 'remove', 'stat', 'cop
 const hide = (v, from, to) => typeof v === 'string' ? from.reduce((s, f) => s.replaceAll(f, to), v)
   : Array.isArray(v) ? v.map(x => hide(x, from, to))
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, hide(x, from, to)])) : v;
+
+/**
+ * Fixtures with each long answer kept once, by its digest: { fixtures, answers }. A fixture's answer is then
+ * { $answer: digest }. @param {any[]} fixtures
+ */
+export function kept(fixtures) {
+  /** @type {Record<string, any>} */
+  const answers = {};
+  const keep = (/** @type {any} */ a) => {
+    const text = JSON.stringify(a);
+    if (text === undefined || text.length < 256) return a;
+    const digest = sha256(text);
+    answers[digest] = a;
+    return { $answer: digest };
+  };
+  return { answers, fixtures: fixtures.map(f => ({ ...f, answers: Object.fromEntries(Object.entries(f.answers)
+    .map(([k, v]) => [k, Array.isArray(v) ? v.map(keep) : keep(v)])) })) };
+}
+
+/** Fixtures with each kept answer in place. @param {any[]} fixtures @param {Record<string, any>} answers */
+export function expanded(fixtures, answers = {}) {
+  const put = (/** @type {any} */ a) => a && typeof a === 'object' && typeof a.$answer === 'string' ? answers[a.$answer] : a;
+  return fixtures.map(f => ({ ...f, answers: Object.fromEntries(Object.entries(f.answers)
+    .map(([k, v]) => [k, Array.isArray(v) ? v.map(put) : put(v)])) }));
+}
 
 /** Each call's answer, by step: an `each` step's answers in item order. @param {any} run */
 const answersOf = run => Object.fromEntries(run.steps.filter((/** @type {any} */ s) => s.kind === 'call' && !s.skipped)
@@ -82,8 +108,12 @@ export async function fixturesOf(written, results) {
   return outcomes.filter((/** @type {string} */ o) => found.has(o)).map((/** @type {string} */ o) => found.get(o));
 }
 
-/** Every fixture ends at its outcome on both kernel paths, and every outcome is reached. @param {any} written @param {any[]} fixtures */
-export async function verifyFixtures(written, fixtures) {
+/**
+ * Every fixture ends at its outcome on both kernel paths, and every outcome is reached.
+ * @param {any} written @param {any[]} fixtures @param {Record<string, any>} [answers] kept answers, by digest
+ */
+export async function verifyFixtures(written, fixtures, answers) {
+  fixtures = expanded(fixtures, answers);
   const source = written.sources[written.app.ports[written.original.call].source];
   const remaining = new Set(source.outcomes.map((/** @type {any} */ o) => o.id));
   for (const f of fixtures) {

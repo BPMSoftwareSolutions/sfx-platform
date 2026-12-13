@@ -9,5 +9,6 @@ if (!globalThis[registered]) {
     file, names: [...target.exports.keys()], hasDefault: target.hasDefault,
   })) : [];
   register('./node-loader.mjs', { parentURL: import.meta.url, data: { targets } });
+  register('../kernel/loader.mjs', { parentURL: import.meta.url });
   globalThis[registered] = true;
 }
