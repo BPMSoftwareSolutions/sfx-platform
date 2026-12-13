@@ -68,14 +68,21 @@ if (toolRule) {
     const collection = (kind, method, of, args, n) => ({ type: 'ToolCollection', kind, method, of, args, ...at(n) });
     const ident = n => ({ type: 'Identifier', name: n.name, ...at(n) });
     const assignment = (n, right, whole) => ({ type: 'AssignmentExpression', operator: '=', left: ident(n), right, ...at(whole) });
-    // A read of the collection, as the node it becomes, or null.
+    // A collection read in place: a name the rewriting holds, or a new Map(...) or new Set(...) made where it is read.
+    const made = o => { rewrite(o.arguments); return collection(ctor(o), 'from', o.arguments[0] ?? null, [], o); };
+    const sourceOf = o => o.type === 'Identifier' && kinds.has(o.name) ? { kind: kinds.get(o.name), of: () => ident(o) }
+      : ctor(o) ? { kind: ctor(o), of: () => made(o) } : null;
+    // A read of a collection, as the node it becomes, or null.
     const replaced = v => {
-      if (v.type === 'MemberExpression' && !v.computed && v.object.type === 'Identifier' && kinds.has(v.object.name) && v.property.name === 'size')
-        return collection(kinds.get(v.object.name), 'size', ident(v.object), [], v);
-      if (v.type === 'CallExpression' && v.callee.type === 'MemberExpression' && !v.callee.computed && v.callee.object.type === 'Identifier' &&
-        kinds.has(v.callee.object.name) && READS[kinds.get(v.callee.object.name)].includes(v.callee.property.name)) {
+      if (v.type === 'MemberExpression' && !v.computed && v.property.name === 'size') {
+        const src = sourceOf(v.object);
+        return src && collection(src.kind, 'size', src.of(), [], v);
+      }
+      if (v.type === 'CallExpression' && v.callee.type === 'MemberExpression' && !v.callee.computed) {
+        const src = sourceOf(v.callee.object);
+        if (!src || !READS[src.kind].includes(v.callee.property.name)) return null;
         rewrite(v.arguments);
-        return collection(kinds.get(v.callee.object.name), v.callee.property.name, ident(v.callee.object), v.arguments, v);
+        return collection(src.kind, v.callee.property.name, src.of(), v.arguments, v);
       }
       return null;
     };
@@ -109,6 +116,11 @@ if (toolRule) {
             x.expression = assignment(name, collection('Map', 'push', ident(name), [...inner.arguments, ...v.arguments], v), v);
             continue;
           }
+        }
+        // [...new Set(list)] and for (const x of new Map(pairs)): the collection's entries, made in place.
+        if (((x.type === 'SpreadElement' && k === 'argument') || (x.type === 'ForOfStatement' && k === 'right')) && ctor(v)) {
+          x[k] = made(v);
+          continue;
         }
         const r = !Array.isArray(v) && replaced(v);
         if (r) x[k] = r; else rewrite(v);
