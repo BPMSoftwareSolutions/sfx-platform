@@ -148,6 +148,59 @@ test('exchange: one request and its answer; a classified header is resolved here
   } finally { server.close(); }
 });
 
+test('browser: a real page driven one request at a time; a cookie reference is resolved here; events are drained, not called back', async () => {
+  const cookies = [];
+  const server = http.createServer((req, res) => {
+    cookies.push(req.headers.cookie);
+    res.setHeader('content-type', 'text/html');
+    res.end('<title>Kernel page</title><input id="name"><button onclick="document.body.dataset.said=document.querySelector(\'#name\').value;' +
+      'console.log(\'said \' + document.body.dataset.said)">Say</button><ul><li>a</li><li>b</li></ul>');
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const h = hostsOf({ process: { ...process, env: { ...process.env, SFX_TEST_SESSION: 'cookie-value' } } });
+  let launched = await call('browser', { launch: 'chromium' }, h);
+  if (launched.error) launched = await call('browser', { launch: 'chromium', channel: 'chrome' }, h);
+  assert.match(launched.browser, /^browser-/);
+  try {
+    const { context } = await call('browser', { context: launched.browser, viewport: { width: 800, height: 600 },
+      cookies: [{ name: 'sfx', value: { env: 'SFX_TEST_SESSION' }, url }] }, h);
+    const { page } = await call('browser', { open: context }, h);
+    assert.deepEqual(await call('browser', { collect: 'console', on: page }, h), { done: true });
+    assert.deepEqual(await call('browser', { goto: url + '/', on: page }, h), { url: url + '/', status: 200 });
+    assert.equal(cookies[0], 'sfx=cookie-value');
+    assert.deepEqual(await call('browser', { read: 'title', on: page }, h), { value: 'Kernel page' });
+    assert.deepEqual(await call('browser', { evaluate: '({ n }) => n * 2 + document.querySelectorAll("li").length', arg: { n: 20 }, on: page }, h), { value: 42 });
+    assert.deepEqual(await call('browser', { evaluate: '() => undefined', on: page }, h), { value: null });
+    assert.deepEqual(await call('browser', { locate: '#name', do: 'fill', value: 'hello', on: page }, h), { done: true });
+    assert.deepEqual(await call('browser', { locate: '#name', do: 'inputValue', on: page }, h), { value: 'hello' });
+    assert.deepEqual(await call('browser', { locate: 'button', do: 'click', on: page }, h), { done: true });
+    assert.deepEqual(await call('browser', { wait: 'key => document.body.dataset[key]', arg: 'said', on: page }, h), { value: 'hello' });
+    assert.deepEqual(await call('browser', { waitFor: 'li', on: page }, h), { done: true });
+    assert.deepEqual(await call('browser', { locate: 'li', do: 'count', on: page }, h), { value: 2 });
+    assert.deepEqual(await call('browser', { locate: 'li', do: 'allTextContents', on: page }, h), { value: ['a', 'b'] });
+    assert.deepEqual(await call('browser', { locate: 'li', nth: 1, do: 'textContent', on: page }, h), { value: 'b' });
+    assert.deepEqual(await call('browser', { collected: 'console', on: page }, h), { events: [{ type: 'log', text: 'said hello' }] });
+    assert.deepEqual(await call('browser', { collected: 'console', on: page }, h), { events: [] });
+    assert.deepEqual(await call('browser', { viewport: { width: 400, height: 300 }, on: page }, h), { viewport: { width: 400, height: 300 } });
+    assert.deepEqual(await call('browser', { evaluate: '() => innerWidth', on: page }, h), { value: 400 });
+    const shot = await call('browser', { screenshot: page }, h);
+    assert.equal(Buffer.from(shot.base64, 'base64').subarray(1, 4).toString(), 'PNG');
+    assert.deepEqual(await call('browser', { route: '**/routed', fulfill: { status: 201, contentType: 'text/plain', body: 'kept' }, on: page }, h), { done: true });
+    assert.deepEqual(await call('browser', { evaluate: 'async () => { const r = await fetch("/routed"); return [r.status, await r.text()]; }', on: page }, h), { value: [201, 'kept'] });
+    const thrown = await call('browser', { evaluate: '() => { throw new TypeError("no page value") }', on: page }, h);
+    assert.match(thrown.error.message, /no page value/);
+    assert.equal((await call('browser', { read: 'url', on: 'page-404' }, h)).error.code, 'NOT_HELD');
+    assert.equal((await call('browser', { read: 'url', on: context }, h)).error.code, 'NOT_HELD');
+    assert.deepEqual(await call('browser', { close: page }, h), { done: true });
+    assert.equal((await call('browser', { read: 'url', on: page }, h)).error.code, 'NOT_HELD');
+  } finally {
+    await call('browser', { close: launched.browser }, h);
+    server.close();
+  }
+});
+
 test('clock, timer and chance answer within their contracts', async () => {
   const h = hostsOf({ now: () => 5, wall: () => 1_700_000_000_000 });
   assert.deepEqual(await call('clock', { read: 'now' }, h), { now: 5 });

@@ -737,6 +737,644 @@
       }
     },
     {
+      "id": "browser",
+      "word": "Browser",
+      "glyph": "globe",
+      "effect": "browser",
+      "api": "playwright",
+      "says": "A real browser the tool drives one request at a time: launched, given a context and pages, sent to an address, asked to evaluate a page script given as its source, located, waited on, routed and closed. Each handle is the provider's own; the scenario holds only its id. Events are collected in the provider and drained on request, so nothing in the page calls the scenario back. A cookie value may be a classified reference, resolved only here.",
+      "request": {
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "launch"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "launch": {
+                "enum": [
+                  "chromium"
+                ]
+              },
+              "module": {
+                "type": "string",
+                "minLength": 1
+              },
+              "channel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "headless": {
+                "type": "boolean"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "context"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "context": {
+                "type": "string",
+                "minLength": 1
+              },
+              "viewport": {
+                "type": "object",
+                "required": [
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "baseURL": {
+                "type": "string"
+              },
+              "cookies": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "env"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "env": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "domain": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "httpOnly": {
+                      "type": "boolean"
+                    },
+                    "secure": {
+                      "type": "boolean"
+                    },
+                    "sameSite": {
+                      "enum": [
+                        "Strict",
+                        "Lax",
+                        "None"
+                      ]
+                    }
+                  }
+                }
+              },
+              "deviceScaleFactor": {
+                "type": "number",
+                "minimum": 0
+              },
+              "locale": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "required": [
+              "open"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "open": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "goto",
+              "on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "goto": {
+                "type": "string",
+                "minLength": 1
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1
+              },
+              "waitUntil": {
+                "enum": [
+                  "load",
+                  "domcontentloaded",
+                  "networkidle",
+                  "commit"
+                ]
+              },
+              "timeout": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "required": [
+              "evaluate",
+              "on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "evaluate": {
+                "type": "string",
+                "minLength": 1
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1
+              },
+              "arg": {}
+            }
+          },
+          {
+            "required": [
+              "wait",
+              "on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "wait": {
+                "type": "string",
+                "minLength": 1
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1
+              },
+              "arg": {},
+              "timeout": {
+                "type": "number",
+                "minimum": 0
+              },
+              "polling": {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "raf"
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "waitFor",
+              "on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "waitFor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1
+              },
+              "state": {
+                "enum": [
+                  "attached",
+                  "detached",
+                  "visible",
+                  "hidden"
+                ]
+              },
+              "timeout": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "required": [
+              "waitForURL",
+              "on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "waitForURL": {
+                "type": "string",
+                "minLength": 1
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1
+              },
+              "waitUntil": {
+                "enum": [
+                  "load",
+                  "domcontentloaded",
+                  "networkidle",
+                  "commit"
+                ]
+              },
+              "timeout": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "required": [
+              "locate",
+              "on",
+              "do"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "locate": {
+                "type": "string",
+                "minLength": 1
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1
+              },
+              "nth": {
+                "type": "integer"
+              },
+              "timeout": {
+                "type": "number",
+                "minimum": 0
+              },
+              "value": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "do": {
+                "enum": [
+                  "click",
+                  "fill",
+                  "check",
+                  "uncheck",
+                  "press",
+                  "hover",
+                  "count",
+                  "textContent",
+                  "innerText",
+                  "inputValue",
+                  "getAttribute",
+                  "isVisible",
+                  "isChecked",
+                  "allTextContents"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "viewport",
+              "on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "viewport": {
+                "type": "object",
+                "required": [
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "screenshot"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "screenshot": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fullPage": {
+                "type": "boolean"
+              },
+              "type": {
+                "enum": [
+                  "png",
+                  "jpeg"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "read",
+              "on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "read": {
+                "enum": [
+                  "url",
+                  "title",
+                  "content",
+                  "isClosed"
+                ]
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "navigate",
+              "on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "navigate": {
+                "enum": [
+                  "reload",
+                  "back",
+                  "forward"
+                ]
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1
+              },
+              "waitUntil": {
+                "enum": [
+                  "load",
+                  "domcontentloaded",
+                  "networkidle",
+                  "commit"
+                ]
+              },
+              "timeout": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "required": [
+              "route",
+              "on",
+              "fulfill"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "route": {
+                "type": "string",
+                "minLength": 1
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fulfill": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 599
+                  },
+                  "contentType": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  },
+                  "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "unroute",
+              "on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "unroute": {
+                "type": "string",
+                "minLength": 1
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "collect",
+              "on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "collect": {
+                "enum": [
+                  "console",
+                  "pageerror",
+                  "request",
+                  "response",
+                  "requestfailed",
+                  "dialog"
+                ]
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "collected",
+              "on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "collected": {
+                "enum": [
+                  "console",
+                  "pageerror",
+                  "request",
+                  "response",
+                  "requestfailed",
+                  "dialog"
+                ]
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "close"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "close": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      },
+      "answer": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "browser": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          },
+          "page": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "value": {},
+          "base64": {
+            "type": "string"
+          },
+          "viewport": {
+            "type": "object",
+            "required": [
+              "width",
+              "height"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "clock",
       "word": "Clock",
       "glyph": "clock",
