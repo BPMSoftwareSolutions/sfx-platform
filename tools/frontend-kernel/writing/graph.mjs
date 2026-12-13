@@ -51,8 +51,12 @@ function exportsOf(answer, selected) {
     const pure = type === 'function' && !descriptor.returnArgument && !descriptor.projectArguments &&
       steps.length === 1 && steps[0].expression && !steps[0].runs && !steps[0].provider &&
       outcomes.length === 1 && outcomes[0].when === true && outcomes[0].classification === 'success';
-    if (selected && (!pure || written.holes.some(h => h.source === source))) return;
+    const constant = written.n >= 22 && type === 'value' && steps.length === 1 &&
+      steps[0].expression?.op === 'object' && Number.isFinite(steps[0].expression.fields.value) &&
+      outcomes.length === 1 && outcomes[0].when === true && outcomes[0].classification === 'success';
+    if (selected && ((!pure && !constant) || written.holes.some(h => h.source === source))) return;
     bindings.push([name, { source, params: params.map(param => param.name), type,
+      ...(constant ? { number: steps[0].expression.fields.value } : {}),
       ...(pure ? { transform: { expression: steps[0].expression, named: named ?? [] } } : {}),
       ...(outcomes.some(o => o.classification === 'failure') ? { fallible: true } : {}) }]);
   }

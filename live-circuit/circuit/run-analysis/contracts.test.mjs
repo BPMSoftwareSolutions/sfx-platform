@@ -57,13 +57,19 @@ test('every fork\'s fixture says where each answer comes from, and names the out
 });
 
 test('every file the page reaches is served at its address, and no kept evidence is', async () => {
-  const served = new Map([...CIRCUIT_FILES].map(([route, [file]]) => [file, route]));
+  // Retired originals can also reach an active dependency by its comparison alias.
+  // Check the public route directly so that alias cannot hide a missing asset.
   for (const f of ['registry.json', ...registry.documents.map((/** @type {any} */ d) => d.file), ...registry.contracts, ...await filesOf('js/')]) {
-    assert.equal(served.get(`run-analysis/${f}`), `/circuit/run-analysis/${f}`, f);
+    const file = `run-analysis/${f}`;
+    assert.equal(CIRCUIT_FILES.get('/circuit/' + file)?.[0], file, f);
+    if (file.endsWith('.sej.json')) {
+      const entry = CIRCUIT_FILES.get('/circuit/' + file.slice(0, -9) + '.js');
+      assert.equal(entry?.[0], file, f);
+      assert(entry[2]?.length, f);
+    }
   }
-  const page = [...CIRCUIT_FILES].find(([route]) => route === '/circuit/run-analysis');
-  assert.equal(page?.[1][0], 'run-analysis.html');
-  assert.equal(served.get('run-analysis.css'), '/circuit/run-analysis.css');
+  assert.equal(CIRCUIT_FILES.get('/circuit/run-analysis')?.[0], 'run-analysis.html');
+  assert.equal(CIRCUIT_FILES.get('/circuit/run-analysis.css')?.[0], 'run-analysis.css');
   // The page's modules reach only what is served: every relative import resolves to a served file.
   for (const f of await filesOf('js/')) {
     const text = await readFile(new URL(f, here), 'utf8');

@@ -599,6 +599,21 @@
         "constructors": ["WeakMap", "WeakSet", "Map", "Set"],
         "arithmetic": ["+", "-", "*", "/", "%"]
       }
+    },
+    {
+      "revision": {
+        "n": 22,
+        "says": "Write numeric constants, UTC calendar arithmetic, bounded list construction, padded text and computed record fields."
+      },
+      "extension": "calendar",
+      "operations": {
+        "calendar": "utc-calendar",
+        "list": "map",
+        "limit": 256,
+        "fixed": "fixed",
+        "digits": 100,
+        "fields": "object-from-entries"
+      }
     }
   ]
 }
