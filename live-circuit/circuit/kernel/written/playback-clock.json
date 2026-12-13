@@ -1,0 +1,280 @@
+{
+  "$schema": "../contracts/written.schema.json",
+  "module": "playback-clock",
+  "revision": {
+    "n": 3,
+    "digest": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0"
+  },
+  "app": {
+    "state": {
+      "playbackClock": null
+    },
+    "views": [],
+    "ports": {
+      "apply": {
+        "says": "the apply callback",
+        "out": true
+      },
+      "changed": {
+        "says": "the changed callback",
+        "out": true
+      },
+      "load": {
+        "says": "new PlaybackClock(timeline, apply, changed, now, set, clear, frameMilliseconds)",
+        "source": "playback-clock-load",
+        "given": {
+          "op": "object",
+          "fields": {
+            "timeline": {
+              "op": "path",
+              "from": "event",
+              "path": "timeline"
+            },
+            "frameMilliseconds": {
+              "op": "path",
+              "from": "event",
+              "path": "frameMilliseconds"
+            }
+          }
+        },
+        "commit": "playbackClock",
+        "answer": "playbackClock",
+        "raises": "raises"
+      },
+      "cancel": {
+        "says": "cancel()",
+        "source": "playback-clock-cancel",
+        "given": {
+          "op": "object",
+          "fields": {
+            "playbackClock": {
+              "op": "path",
+              "from": "state",
+              "path": "playbackClock"
+            }
+          }
+        },
+        "commit": "playbackClock",
+        "answer": "playbackClock",
+        "raises": "raises"
+      },
+      "arm": {
+        "says": "arm()",
+        "source": "playback-clock-arm",
+        "given": {
+          "op": "object",
+          "fields": {
+            "playbackClock": {
+              "op": "path",
+              "from": "state",
+              "path": "playbackClock"
+            }
+          }
+        },
+        "commit": "playbackClock",
+        "answer": "playbackClock",
+        "raises": "raises"
+      },
+      "tick": {
+        "says": "tick()",
+        "source": "playback-clock-tick",
+        "given": {
+          "op": "object",
+          "fields": {
+            "playbackClock": {
+              "op": "path",
+              "from": "state",
+              "path": "playbackClock"
+            }
+          }
+        },
+        "commit": "playbackClock",
+        "answer": "playbackClock",
+        "raises": "raises"
+      },
+      "resume": {
+        "says": "resume()",
+        "source": "playback-clock-resume",
+        "given": {
+          "op": "object",
+          "fields": {
+            "playbackClock": {
+              "op": "path",
+              "from": "state",
+              "path": "playbackClock"
+            }
+          }
+        },
+        "commit": "playbackClock",
+        "answer": "playbackClock",
+        "raises": "raises"
+      },
+      "pause": {
+        "says": "pause()",
+        "source": "playback-clock-pause",
+        "given": {
+          "op": "object",
+          "fields": {
+            "playbackClock": {
+              "op": "path",
+              "from": "state",
+              "path": "playbackClock"
+            }
+          }
+        },
+        "commit": "playbackClock",
+        "answer": "playbackClock",
+        "raises": "raises"
+      },
+      "speed": {
+        "says": "speed(rate)",
+        "source": "playback-clock-speed",
+        "given": {
+          "op": "object",
+          "fields": {
+            "playbackClock": {
+              "op": "path",
+              "from": "state",
+              "path": "playbackClock"
+            },
+            "rate": {
+              "op": "path",
+              "from": "event",
+              "path": "rate"
+            }
+          }
+        },
+        "commit": "playbackClock",
+        "answer": "playbackClock",
+        "raises": "raises"
+      },
+      "next": {
+        "says": "next()",
+        "source": "playback-clock-next",
+        "given": {
+          "op": "object",
+          "fields": {
+            "playbackClock": {
+              "op": "path",
+              "from": "state",
+              "path": "playbackClock"
+            }
+          }
+        },
+        "commit": "playbackClock",
+        "answer": "playbackClock",
+        "raises": "raises"
+      },
+      "reset": {
+        "says": "the reset callback",
+        "out": true
+      },
+      "seek": {
+        "says": "seek(position)",
+        "source": "playback-clock-seek",
+        "given": {
+          "op": "object",
+          "fields": {
+            "playbackClock": {
+              "op": "path",
+              "from": "state",
+              "path": "playbackClock"
+            },
+            "position": {
+              "op": "path",
+              "from": "event",
+              "path": "position"
+            }
+          }
+        },
+        "commit": "playbackClock",
+        "answer": "playbackClock",
+        "raises": "raises"
+      },
+      "gap": {
+        "says": "the gap getter",
+        "source": "playback-clock-gap",
+        "given": {
+          "op": "object",
+          "fields": {
+            "playbackClock": {
+              "op": "path",
+              "from": "state",
+              "path": "playbackClock"
+            }
+          }
+        },
+        "commit": "playbackClock",
+        "answer": "playbackClock",
+        "raises": "raises"
+      },
+      "gap-value": {
+        "says": "what the gap getter answered",
+        "out": true
+      }
+    }
+  },
+  "original": {
+    "kind": "machine",
+    "call": "PlaybackClock",
+    "state": "playbackClock",
+    "construct": [
+      {
+        "param": "timeline",
+        "data": true
+      },
+      {
+        "param": "apply",
+        "port": "apply"
+      },
+      {
+        "param": "changed",
+        "port": "changed"
+      },
+      {
+        "options": [
+          {
+            "key": "now",
+            "host": {
+              "provider": "clock"
+            }
+          },
+          {
+            "key": "set",
+            "host": {
+              "provider": "timer",
+              "request": "set"
+            }
+          },
+          {
+            "key": "clear",
+            "host": {
+              "provider": "timer",
+              "request": "clear"
+            }
+          },
+          {
+            "key": "frameMilliseconds",
+            "data": true
+          }
+        ]
+      }
+    ],
+    "throws": {
+      "Invalid replay rate": "INVALID_REPLAY_RATE",
+      "Invalid replay position": "INVALID_REPLAY_POSITION"
+    }
+  },
+  "sources": [
+    "playback-clock-load",
+    "playback-clock-cancel",
+    "playback-clock-arm",
+    "playback-clock-tick",
+    "playback-clock-resume",
+    "playback-clock-pause",
+    "playback-clock-speed",
+    "playback-clock-next",
+    "playback-clock-seek",
+    "playback-clock-gap"
+  ]
+}

@@ -70,7 +70,7 @@
     "code": "The file",
     "codeAbout": "The coding agent's copy, in colour, with each member the reader found and what it does.",
     "sej": "Its SEJ",
-    "sejAbout": "The sources the agent has written, as the scene has them now. SEJ is written first; the circuit is drawn from it.",
+    "sejAbout": "The writing rules produce the SEJ that the shared engine draws as a circuit.",
     "circuit": "The circuit",
     "circuitAbout": "Drawn by the shared engine from the SEJ beside it. The frontend kernel stands over each host provider it calls.",
     "sources": "Sources",
@@ -82,7 +82,7 @@
     "edited": "This step's change",
     "members": "Members",
     "member": "lines {from}–{to}",
-    "noCircuit": "No circuit yet: it is drawn from the SEJ, once the agent has written it.",
+    "noCircuit": "No circuit yet: it is drawn from the SEJ, once the rules have written it.",
     "close": "Close"
   },
   "parity": {
@@ -149,7 +149,7 @@
   "mechanics": {
     "head": "Mechanics, detected by rule",
     "about": "The file is parsed into its syntax tree and every node is tested against the rules. Press a mechanic to light each line it was found on, with the rules that found it.",
-    "parsed": "{parser} {version} parsed {nodes} nodes: {found} found by rule, {plain} read plainly, {model} left to the model",
+    "parsed": "{parser} {version} parsed {nodes} nodes: {found} detections by rule, {plain} nodes read plainly, {model} left to the model",
     "pick": "Press a mechanic to light where the rules found it.",
     "rules": "The rules",
     "found": "Found here",
@@ -157,7 +157,9 @@
     "none": "Not in this file",
     "at": "line {line}, column {col}",
     "becomes": "Becomes",
-    "byRule": "Line {line} → {forms}",
+    "byRule": "Revision {n} · Line {line} → {forms}",
+    "edits": "{n} edits by the writer",
+    "edit": "1 edit by the writer",
     "read": "Read plainly",
     "model": "By the model",
     "spec": "the spec's sentences",
@@ -193,9 +195,9 @@
     "ask": "Ask the agent to convert a file",
     "send": "Ask",
     "plan": "The plan",
-    "read": "Read {file} by rule: {found} found, {plain} read plainly, {model} left to the model",
+    "read": "Read {file} by rule: {found} detections, {plain} nodes read plainly, {model} left to the model",
     "steps": {
-      "read": "Read by rule: {found} found, {model} left to the model",
+      "read": "Read by rule: {found} detections, {model} left to the model",
       "sej": "Write the SEJ: {rule} forms by rule, {read} read plainly, {byModel} by the model",
       "parity": "Run parity in the browser",
       "replace": "Replace the file"

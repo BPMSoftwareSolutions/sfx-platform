@@ -86,10 +86,12 @@ through the declarations that provide it and their results. Never require a sepa
 - The frontend kernel (`kernel/`) runs the console's converted files as SEJ: `node-page`, the Node kernel's law in the
   page over `sej/js/sej.js`, with host providers for what only a browser can do. It is part of the SFX platform, not
   the SDA kernel: it follows the SDA kernel's Node law by design, and never runs on, asks anything of or changes the
-  SDA kernel. A file's mechanics are detected by
-  rule by the estate's reading (`read-code-into-circuit`, `node-syntax-mappings`); no model writes a form a rule
-  writes. A file is removed only when parity holds and its fixtures reach every outcome; its importers use `standIn`,
-  driven by its module data. Read the [frontend kernel skill](docs/implementation-skills/frontend-kernel/README.md)
+  SDA kernel. The estate's reading
+  (`read-code-into-circuit`, `node-syntax-mappings`) detects mechanics and writes SEJ by rule. No SEJ is written by
+  hand, no model writes a form a rule writes, and parity differences require a revision of the rules. A file
+  leaves only when parity holds and fixtures reach every outcome. Its importers use `standIn` with the writer's
+  boundary. Convert in use-case order, approved by pattern, bringing back only exceptions. Visual sampling
+  never delays a conversion decided by parity and fixtures. Read the [frontend kernel skill](docs/implementation-skills/frontend-kernel/README.md)
   before working on it.
 - Run analysis (`/circuit/run-analysis`) reads every kept run the way an engineer reads a database. Its SQL is the API
   catalogue's one workspace (`live-circuit/circuit/sql/`), and its run views are Maintenance's drawing and the

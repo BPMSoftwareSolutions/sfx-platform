@@ -26,11 +26,13 @@ const get = (/** @type {string} */ p) => fetch(new URL(p, new URL('../', import.
 const reg = await get('registry.json');
 const ids = reg.documents.filter((/** @type {any} */ d) => d.as === 'module').map((/** @type {any} */ d) => d.file);
 const file = ids.find((/** @type {string} */ f) => f.endsWith(`/${q.get('module')}.json`)) ?? ids[0];
-const [m, K, KS, surface] = await Promise.all([get(file), get(reg.documents.find((/** @type {any} */ d) => d.as === 'kernel').file), get('../sej/data/kernels.json'), get('../agent/frontend/data/surface.json')]);
+const [data, K, KS, surface] = await Promise.all([get(file), get(reg.documents.find((/** @type {any} */ d) => d.as === 'kernel').file), get('../sej/data/kernels.json'), get('../agent/frontend/data/surface.json')]);
+const written = await get(reg.documents.find((/** @type {any} */ d) => d.as === 'written' && d.file.endsWith(`/${data.id}.json`)).file);
+const m = { ...data, ...written };
 const parity = await get(reg.documents.find((/** @type {any} */ d) => d.as === 'parity' && d.file.endsWith(`/${m.id}.json`)).file);
 const sources = Object.fromEntries(await Promise.all(m.sources.map(async (/** @type {string} */ s) => [s, await get(reg.documents.find((/** @type {any} */ d) => d.as === 'source' && d.file.endsWith(`/${s}.json`)).file)])));
 const W = surface.parity;
-const ex = m.examples[m.live.example], input = parity.revisions.at(-1).examples[m.live.example].input;
+const ex = m.examples[m.live.example], input = parity.revisions.find((/** @type {any} */ r) => r.digest === m.revision.digest).examples[m.live.example].input;
 const profiles = Object.fromEntries(K.hosts.map((/** @type {any} */ h) => [h.id, KS.profiles[h.id]]));
 const contracts = Object.fromEntries(K.hosts.map((/** @type {any} */ h) => [h.id, { request: h.request, answer: h.answer }]));
 
@@ -59,7 +61,12 @@ if (m.original.kind === 'machine') {
   // The class on its own defaults (performance.now and setTimeout), the kernel on its clock and timer hosts: each keeps its own time.
   const step = ex.actions.find((/** @type {any} */ a) => a.method === 'new');
   const Class = mod[m.original.call];
-  clock = new Class(input.timeline, (/** @type {any} */ f) => handed(logA, 'frame', f), () => handed(logA, 'changed', null), { frameMilliseconds: step.with.frameMilliseconds });
+  const given = { ...step.with, timeline: input.timeline };
+  clock = new Class(...m.original.construct.map((/** @type {any} */ c) => {
+    if (c.data) return given[c.param];
+    if (c.port) return (/** @type {any} */ x) => handed(logA, c.port, x);
+    return Object.fromEntries(c.options.filter((/** @type {any} */ x) => x.data && given[x.key] != null).map((/** @type {any} */ x) => [x.key, given[x.key]]));
+  }));
   await kernel.raise(step.port, { ...step.with, timeline: input.timeline });
   A.innerHTML = B.innerHTML = '<div class="lv-bar"><i></i></div><p class="lv-at"></p><pre class="lv-fields"></pre>';
   const show = (/** @type {HTMLElement} */ side, /** @type {any} */ c) => {
@@ -99,7 +106,7 @@ function elementOf(root, a) {
 /** One action on both sides, as the parity bench plays it. @param {any} a */
 async function act(a) {
   if (a.method) {
-    const args = (a.args ?? []).map((/** @type {any} */ x) => (x === '@reset' ? () => handed(logA, 'reset', null) : x));
+    const args = (a.args ?? []).map((/** @type {any} */ x) => (typeof x === 'string' && x.startsWith('@') ? () => handed(logA, x.slice(1), null) : x));
     try { clock[a.method](...args); } catch (e) { handed(logA, 'failed', m.original.throws?.[String(/** @type {any} */ (e).message)] ?? String(/** @type {any} */ (e).message)); }
     await kernel.raise(a.port, a.with ?? null);
     return;

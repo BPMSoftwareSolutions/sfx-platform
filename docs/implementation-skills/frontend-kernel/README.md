@@ -32,8 +32,8 @@ design is a reference only. Nothing in sfx-platform reads, imports, links or pin
    `node-syntax-mappings`, and answered by `read-code-into-circuit`. Each rule writes its SEJ form, a node no rule
    matches is read plainly by its kind, and every form is traced to the rule, the plain read or the model.
    Nothing in sfx-platform parses a file to detect its mechanics: the design's own reader is never run here.
-3. **The model's share is small and held.** A model names the parts, writes the spec's sentences and declares a failure
-   the code met only by crashing. A reply that writes an operator, a provider call, a step's `when` or a view field is
+3. **The model's share is small and held.** The model names outcomes, types inputs, writes spec sentences, declares
+   crash-only failures and reads only holes listed by the writer. A reply that writes an operator, a provider call, a step's `when` or a view field is
    turned back by the harness (`agent/js/frontend-loop.js`).
 4. **Nothing converted touches the page on its own.** A source draws only through `embody`, reads the time only through
    `clock` and sets a timer only through `timer`. The thirteen hosts are embody, measure, clock, timer, chance, keep,
@@ -44,14 +44,28 @@ design is a reference only. Nothing in sfx-platform reads, imports, links or pin
    `fixtureRunOf` on `node-page`. Then the file is removed, its sources pinned by digest in `kernel/manifest.json`, and
    `kernel/js/boot.js` runs only sources whose digest matches. A helper a removed file imported stays until the last
    file importing it has left (`dom.js` stays).
-6. **No words in code.** The view's words are `agent/frontend/data/surface.json`, a module's ports, calls and throws its
-   module data, and the kernel's hosts and contracts `kernel/data/kernel.json`. No module names a file, capability or
+6. **No words in code.** The view's words are `agent/frontend/data/surface.json`, a module's ports, calls and throws the
+   writer's boundary, and the kernel's hosts and contracts `kernel/data/kernel.json`. No module names a file, capability or
    source.
 7. **Every circuit stands its kernels.** `sej/data/kernels.json` gains `node-page` and a profile for each of the
    thirteen hosts. So `kernelOfProvider` stands `node-page` above every host provider in every circuit the view draws,
    and every fixture run's resolution names it.
 8. **No frozen panels.** The file's page declares five panels (`agent/frontend/data/look.json`): `circuit`, `reveal`,
    `panes`, `code` and `parity`, each drawn with its handle by the one splitter. The dock is the shell's panel `agent`.
+
+## Writing and converting in order
+
+The estate's writing rules select the first match for each expression. The boundary determines the app and
+original call shape. Each form records its source part and credit when written. Never edit SEJ by hand. A parity
+difference requires a new revision of the rules and another writing and parity run of every converted file.
+Navigation asked for ordered entries in revision 2 and playback for fraction arithmetic in revision 3.
+
+Use the order in `kernel/data/uses.json`. The other eight groups do not wait for more scenes. Record calls in
+both clients, build the hosts needed by the group, and admit replacements on the person's approval of the
+pattern, optionally continued automatically. Require parity, no holes and complete fixture coverage. Return
+unknown shapes to boundary rules, holes to the model and then to writing rules after proof, differences to
+rule revisions and missing hosts to their contracts. The first new boundary maps each exported function to
+a port, its parameters to inputs and its return to a value port. Mutable module bindings share one state.
 
 ## The loop
 
@@ -88,7 +102,7 @@ live-circuit/circuit/kernel/
   registry.json                                  every document and contract, each by its role; web-assets.mjs serves them
   js/kernel.js  js/hosts.js  js/operators.js  js/boot.js  js/stand-in.js
   contracts/  data/kernel.json  data/inventory.json  data/uses.json  data/vectors.json
-  modules/<module>.json  sources/<id>.json  manifest.json  parity/<module>.json  fixtures/<module>.json
+  modules/<module>.json  written/<module>.json  sources/<id>.json  manifest.json  parity/<module>.json  fixtures/<module>.json
   parity.html  js/parity.js                      the bench; ?module=<id>&example=<n> opens an example from served files
 live-circuit/circuit/agent/js/frontend.js  agent/js/frontend-loop.js  agent/frontend.css  agent/frontend/
 live-circuit/circuit/sej/data/kernels.json       node-page and the host profiles

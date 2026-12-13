@@ -9,13 +9,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { sha256 } from '../sej/js/declaration.js';
-import { modules, revisionsOf, runsDigest } from '../../../tools/frontend-kernel/compose.mjs';
+import { modules, moduleOf, revisionsOf, runsDigest } from '../../../tools/frontend-kernel/compose.mjs';
 
 const json = async (/** @type {string} */ p) => JSON.parse(await readFile(new URL(p, import.meta.url), 'utf8'));
 
 for (const id of modules()) {
   test(`${id}: parity is fresh by the file's digest and every revision's`, async () => {
-    const m = await json(`./modules/${id}.json`), p = await json(`./parity/${id}.json`);
+    const m = moduleOf(id), p = await json(`./parity/${id}.json`);
     const copy = await readFile(new URL(`../${m.copy}`, import.meta.url), 'utf8');
     assert.equal(p.copy.path, m.copy);
     assert.equal(p.copy.digest, sha256(copy), `${m.copy} changed since parity ran: run it again (tools/frontend-kernel/parity.mjs)`);
@@ -23,9 +23,16 @@ for (const id of modules()) {
   });
 
   test(`${id}: the last revision is the sources the kernel serves, and it holds on every example at every step`, async () => {
-    const m = await json(`./modules/${id}.json`), p = await json(`./parity/${id}.json`);
+    const m = moduleOf(id), p = await json(`./parity/${id}.json`);
     const served = Object.fromEntries(await Promise.all(m.sources.map(async (/** @type {string} */ s) => [s, await json(`./sources/${s}.json`)])));
-    const last = p.revisions.at(-1);
+    const last = p.revisions.find((/** @type {any} */ r) => r.n === m.revision.n);
+    for (const r of p.revisions.filter((/** @type {any} */ r) => r.again)) {
+      assert.ok(r.holds && r.examples.length === m.examples.length);
+      for (const [i, e] of r.examples.entries()) {
+        assert.deepEqual(e.steps.map((/** @type {any} */ s) => s.action), m.examples[i].actions);
+        assert.ok(e.holds && e.steps.every((/** @type {any} */ s) => s.same && s.pressed.a && s.pressed.b));
+      }
+    }
     assert.equal(last.digest, runsDigest(served));
     assert.equal(last.examples.length, m.examples.length);
     for (const [e, ex] of last.examples.entries()) {

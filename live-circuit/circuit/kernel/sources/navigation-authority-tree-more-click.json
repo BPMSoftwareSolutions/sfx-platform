@@ -1,0 +1,208 @@
+{
+  "id": "navigation-authority-tree-more-click",
+  "intent": "An event the authority-tree-more-click listener heard, kept with its instance by where it was made; the view replays it.",
+  "given": [
+    {
+      "name": "instances",
+      "type": "object"
+    },
+    {
+      "name": "path",
+      "type": "string"
+    },
+    {
+      "name": "read",
+      "type": "object"
+    }
+  ],
+  "steps": [
+    {
+      "name": "log",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "type",
+            "value": {
+              "op": "lookup",
+              "value": {
+                "op": "path",
+                "path": "instances"
+              },
+              "path": {
+                "op": "path",
+                "path": "path"
+              }
+            }
+          },
+          "right": "array"
+        },
+        "then": {
+          "op": "lookup",
+          "value": {
+            "op": "path",
+            "path": "instances"
+          },
+          "path": {
+            "op": "path",
+            "path": "path"
+          }
+        },
+        "else": {
+          "op": "literal",
+          "value": []
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "instances": {
+            "op": "merge",
+            "values": [
+              {
+                "op": "path",
+                "path": "instances"
+              },
+              {
+                "op": "object-from-entries",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "key": {
+                          "op": "path",
+                          "path": "path"
+                        },
+                        "value": {
+                          "op": "flat-map",
+                          "from": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "path",
+                                "path": "log"
+                              },
+                              {
+                                "op": "array",
+                                "items": [
+                                  {
+                                    "op": "object",
+                                    "fields": {
+                                      "on": "authority-tree-more-click",
+                                      "read": {
+                                        "op": "path",
+                                        "path": "read"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "as": "$part",
+                          "value": {
+                            "op": "path",
+                            "from": "$part",
+                            "path": ""
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "raises": {
+            "op": "literal",
+            "value": []
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "MORE",
+      "classification": "success",
+      "when": true
+    }
+  ],
+  "feature": {
+    "id": "navigation-authority-tree-more-click",
+    "title": "Show fifty more members of a tree",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "a person reading a long list",
+      "want": "fifty more members each time I ask",
+      "soThat": "nothing is drawn I haven't asked for"
+    },
+    "purpose": "Fifty more members of an open tree: the press is kept with the tree, and the view draws the next fifty.",
+    "input": {
+      "contract": "navigation-authority-tree-more-click-request.v1",
+      "fields": [
+        {
+          "name": "instances",
+          "type": "object",
+          "says": "What each part of the view heard, by where it was made."
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "says": "Where the tree was made, from the view's root."
+        },
+        {
+          "name": "read",
+          "type": "object",
+          "says": "What the button held when it was pressed."
+        }
+      ]
+    },
+    "event": {
+      "id": "navigation-authority-tree-more-click-requested",
+      "responsibility": "The press is kept with its tree, and the view draws fifty more."
+    },
+    "outcomes": [
+      {
+        "id": "MORE",
+        "classification": "success",
+        "says": "Fifty more members are shown, or the rest."
+      }
+    ],
+    "outcomeContract": "navigation-authority-tree-more-click-result.v1",
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "more",
+        "title": "More members of the callers",
+        "given": [
+          "an open tree with more members"
+        ],
+        "when": [
+          "more are asked for"
+        ],
+        "then": [
+          "it ends MORE"
+        ],
+        "fixtures": [
+          "More members of the callers"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "more-latency",
+        "sli": "The time from the press to the members drawn",
+        "slo": "95% under 30 ms",
+        "measures": "run",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

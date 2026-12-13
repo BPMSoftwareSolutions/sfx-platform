@@ -1,0 +1,431 @@
+{
+  "id": "playback-clock-arm",
+  "intent": "The arm method, run on the state.",
+  "given": [
+    {
+      "name": "playbackClock",
+      "type": "object"
+    }
+  ],
+  "steps": [
+    {
+      "name": "stop-waiting-1",
+      "provider": "timer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clear": {
+            "op": "path",
+            "path": "playbackClock.timer"
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel-1",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "state": {
+            "op": "object",
+            "fields": {
+              "timer": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "when-1",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "playbackClock.paused"
+        },
+        "then": {
+          "op": "path",
+          "path": "playbackClock.paused"
+        },
+        "else": {
+          "op": "path",
+          "path": "playbackClock.done"
+        }
+      }
+    },
+    {
+      "name": "next-1",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "when-1"
+          },
+          "then": false,
+          "else": true
+        },
+        "then": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "type",
+              "value": {
+                "op": "let",
+                "bindings": {
+                  "$1": {
+                    "op": "let",
+                    "bindings": {
+                      "$at": {
+                        "op": "slice",
+                        "value": {
+                          "op": "path",
+                          "path": "playbackClock.timeline.frames"
+                        },
+                        "from": {
+                          "op": "path",
+                          "path": "playbackClock.index"
+                        },
+                        "to": {
+                          "op": "add",
+                          "left": {
+                            "op": "path",
+                            "path": "playbackClock.index"
+                          },
+                          "right": 1
+                        }
+                      }
+                    },
+                    "value": {
+                      "op": "path",
+                      "from": "$at",
+                      "path": "0"
+                    }
+                  }
+                },
+                "value": {
+                  "op": "path",
+                  "from": "$1",
+                  "path": "at"
+                }
+              }
+            },
+            "right": "null"
+          },
+          "then": {
+            "op": "path",
+            "path": "playbackClock.timeline.duration"
+          },
+          "else": {
+            "op": "let",
+            "bindings": {
+              "$1": {
+                "op": "let",
+                "bindings": {
+                  "$at": {
+                    "op": "slice",
+                    "value": {
+                      "op": "path",
+                      "path": "playbackClock.timeline.frames"
+                    },
+                    "from": {
+                      "op": "path",
+                      "path": "playbackClock.index"
+                    },
+                    "to": {
+                      "op": "add",
+                      "left": {
+                        "op": "path",
+                        "path": "playbackClock.index"
+                      },
+                      "right": 1
+                    }
+                  }
+                },
+                "value": {
+                  "op": "path",
+                  "from": "$at",
+                  "path": "0"
+                }
+              }
+            },
+            "value": {
+              "op": "path",
+              "from": "$1",
+              "path": "at"
+            }
+          }
+        },
+        "else": null
+      }
+    },
+    {
+      "name": "wait-1",
+      "provider": "timer",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "when-1"
+        },
+        "then": false,
+        "else": true
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "set": {
+            "op": "object",
+            "fields": {
+              "port": "tick",
+              "after": {
+                "op": "if",
+                "when": {
+                  "op": "greater-than",
+                  "left": {
+                    "op": "path",
+                    "path": "playbackClock.frameMilliseconds"
+                  },
+                  "right": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": 0,
+                      "right": {
+                        "op": "fraction-divide",
+                        "left": {
+                          "op": "fraction-subtract",
+                          "left": {
+                            "op": "path",
+                            "path": "next-1"
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "playbackClock.position"
+                          }
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "playbackClock.rate"
+                        }
+                      }
+                    },
+                    "then": 0,
+                    "else": {
+                      "op": "fraction-divide",
+                      "left": {
+                        "op": "fraction-subtract",
+                        "left": {
+                          "op": "path",
+                          "path": "next-1"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "playbackClock.position"
+                        }
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "playbackClock.rate"
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "greater-than",
+                    "left": 0,
+                    "right": {
+                      "op": "fraction-divide",
+                      "left": {
+                        "op": "fraction-subtract",
+                        "left": {
+                          "op": "path",
+                          "path": "next-1"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "playbackClock.position"
+                        }
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "playbackClock.rate"
+                      }
+                    }
+                  },
+                  "then": 0,
+                  "else": {
+                    "op": "fraction-divide",
+                    "left": {
+                      "op": "fraction-subtract",
+                      "left": {
+                        "op": "path",
+                        "path": "next-1"
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "playbackClock.position"
+                      }
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "playbackClock.rate"
+                    }
+                  }
+                },
+                "else": {
+                  "op": "path",
+                  "path": "playbackClock.frameMilliseconds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "timer-1",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "when-1"
+          },
+          "then": false,
+          "else": true
+        },
+        "then": {
+          "op": "path",
+          "path": "wait-1.id"
+        },
+        "else": {
+          "op": "path",
+          "path": "cancel-1.state.timer"
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "playbackClock": {
+            "op": "merge",
+            "values": [
+              {
+                "op": "path",
+                "path": "playbackClock"
+              },
+              {
+                "op": "object",
+                "fields": {
+                  "timer": {
+                    "op": "path",
+                    "path": "timer-1"
+                  }
+                }
+              }
+            ]
+          },
+          "raises": {
+            "op": "array",
+            "items": []
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "ARMED",
+      "classification": "success",
+      "when": true
+    }
+  ],
+  "feature": {
+    "id": "playback-clock-arm",
+    "title": "Arm the next tick",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "the playback clock",
+      "want": "a tick when the next frame is due",
+      "soThat": "frames are handed out on time"
+    },
+    "purpose": "The next tick armed: the tick before cleared, then, unless the clock is paused or finished, a timer set for the next frame's moment at the rate, never longer than a frame.",
+    "input": {
+      "contract": "playback-clock-arm-request.v1",
+      "fields": [
+        {
+          "name": "playbackClock",
+          "type": "object",
+          "says": "The clock the kernel keeps."
+        }
+      ]
+    },
+    "event": {
+      "id": "playback-clock-arm-requested",
+      "responsibility": "The tick before is cleared, and the next is set for the next frame at the rate."
+    },
+    "outcomes": [
+      {
+        "id": "ARMED",
+        "classification": "success",
+        "says": "The next tick is set, or none while the clock is paused."
+      }
+    ],
+    "outcomeContract": "playback-clock-arm-result.v1",
+    "providers": [
+      {
+        "id": "timer",
+        "step": "stop-waiting-1",
+        "kind": "platform",
+        "says": "Clear the tick armed before.",
+        "takes": [
+          "clear"
+        ]
+      },
+      {
+        "id": "timer",
+        "step": "wait-1",
+        "kind": "platform",
+        "says": "Arm the next tick.",
+        "takes": [
+          "set"
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "armed",
+        "title": "A playing clock arms its tick",
+        "given": [
+          "a playing clock"
+        ],
+        "when": [
+          "it arms its next tick"
+        ],
+        "then": [
+          "it ends ARMED"
+        ],
+        "fixtures": [
+          "A playing clock arms its tick"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "tick-drift",
+        "sli": "How late a tick comes against its moment at the rate",
+        "slo": "95% within one frame period",
+        "measures": "step:wait-1",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

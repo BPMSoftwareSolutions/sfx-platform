@@ -1,6 +1,6 @@
 {
   "id": "playback-clock-load",
-  "intent": "A clock loaded with a run's timeline: paused at its start, at the normal rate.",
+  "intent": "The instance made: its fields, as the constructor sets them, become the state.",
   "given": [
     {
       "name": "timeline",
@@ -13,17 +13,17 @@
   ],
   "steps": [
     {
-      "name": "loaded",
+      "name": "answer",
       "expression": {
         "op": "object",
         "fields": {
-          "timeline": {
-            "op": "path",
-            "path": "timeline"
-          },
-          "clock": {
+          "playbackClock": {
             "op": "object",
             "fields": {
+              "timeline": {
+                "op": "path",
+                "path": "timeline"
+              },
               "frameMilliseconds": {
                 "op": "if",
                 "when": {
@@ -35,13 +35,13 @@
                       "path": "frameMilliseconds"
                     }
                   },
-                  "right": "number"
+                  "right": "null"
                 },
-                "then": {
+                "then": 100,
+                "else": {
                   "op": "path",
                   "path": "frameMilliseconds"
-                },
-                "else": 100
+                }
               },
               "index": 0,
               "position": 0,
@@ -51,27 +51,16 @@
               "wallElapsed": 0,
               "timer": null
             }
+          },
+          "raises": {
+            "op": "literal",
+            "value": []
           }
         }
       }
     }
   ],
   "outcomes": [
-    {
-      "id": "LOADED",
-      "classification": "success",
-      "when": {
-        "op": "equals",
-        "left": {
-          "op": "type",
-          "value": {
-            "op": "path",
-            "path": "timeline"
-          }
-        },
-        "right": "object"
-      }
-    },
     {
       "id": "NO_TIMELINE",
       "classification": "failure",
@@ -91,6 +80,11 @@
         "then": false,
         "else": true
       }
+    },
+    {
+      "id": "LOADED",
+      "classification": "success",
+      "when": true
     }
   ],
   "feature": {
@@ -124,14 +118,14 @@
     },
     "outcomes": [
       {
-        "id": "LOADED",
-        "classification": "success",
-        "says": "The clock stands at the start."
-      },
-      {
         "id": "NO_TIMELINE",
         "classification": "failure",
         "says": "There was no timeline; nothing is committed."
+      },
+      {
+        "id": "LOADED",
+        "classification": "success",
+        "says": "The clock stands at the start."
       }
     ],
     "outcomeContract": "playback-clock-load-result.v1",

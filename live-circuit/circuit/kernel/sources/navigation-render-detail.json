@@ -1,0 +1,2434 @@
+{
+  "id": "navigation-render-detail",
+  "intent": "renderDetail, run over what open kept and what its instances heard: its region’s members, drawn.",
+  "given": [
+    {
+      "name": "deck",
+      "type": "object"
+    },
+    {
+      "name": "detail",
+      "type": "object"
+    },
+    {
+      "name": "instances",
+      "type": "object"
+    }
+  ],
+  "steps": [
+    {
+      "name": "items-1",
+      "expression": {
+        "op": "map",
+        "from": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "type",
+              "value": {
+                "op": "path",
+                "path": "deck.navigation.items"
+              }
+            },
+            "right": "null"
+          },
+          "then": {
+            "op": "array",
+            "items": []
+          },
+          "else": {
+            "op": "path",
+            "path": "deck.navigation.items"
+          }
+        },
+        "as": "$4",
+        "value": {
+          "op": "array",
+          "items": [
+            {
+              "op": "path",
+              "from": "$4",
+              "path": "id"
+            },
+            {
+              "op": "path",
+              "from": "$4",
+              "path": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "each-1",
+      "expression": {
+        "op": "fold",
+        "from": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "type",
+              "value": {
+                "op": "path",
+                "path": "deck.navigation.links"
+              }
+            },
+            "right": "null"
+          },
+          "then": {
+            "op": "array",
+            "items": []
+          },
+          "else": {
+            "op": "path",
+            "path": "deck.navigation.links"
+          }
+        },
+        "as": "$x8",
+        "into": "$acc9",
+        "initial": {
+          "op": "object",
+          "fields": {
+            "links": {
+              "op": "literal",
+              "value": []
+            }
+          }
+        },
+        "value": {
+          "op": "let",
+          "bindings": {
+            "$when15": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "from": "$x8",
+                "path": "sourceId"
+              },
+              "right": {
+                "op": "path",
+                "path": "detail.id"
+              }
+            },
+            "$when18": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "$x8",
+                    "path": "targetKind"
+                  },
+                  "right": "detail"
+                },
+                "then": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "$x8",
+                    "path": "targetId"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "detail.id"
+                  }
+                },
+                "else": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "$x8",
+                    "path": "targetKind"
+                  },
+                  "right": "detail"
+                }
+              },
+              "then": {
+                "op": "some",
+                "from": {
+                  "op": "path",
+                  "path": "items-1"
+                },
+                "as": "$p17",
+                "where": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "$p17",
+                    "path": "0"
+                  },
+                  "right": {
+                    "op": "path",
+                    "from": "$x8",
+                    "path": "sourceId"
+                  }
+                }
+              },
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "$x8",
+                    "path": "targetKind"
+                  },
+                  "right": "detail"
+                },
+                "then": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "$x8",
+                    "path": "targetId"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "detail.id"
+                  }
+                },
+                "else": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "$x8",
+                    "path": "targetKind"
+                  },
+                  "right": "detail"
+                }
+              }
+            }
+          },
+          "value": {
+            "op": "object",
+            "fields": {
+              "links": {
+                "op": "flat-map",
+                "from": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "path",
+                      "from": "$acc9",
+                      "path": "links"
+                    },
+                    {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "$when15",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "if",
+                            "when": {
+                              "op": "path",
+                              "from": "$when15",
+                              "path": ""
+                            },
+                            "then": {
+                              "op": "object",
+                              "fields": {
+                                "tag": "a",
+                                "attrs": {
+                                  "op": "object",
+                                  "fields": {
+                                    "href": "#"
+                                  }
+                                },
+                                "children": {
+                                  "op": "array",
+                                  "items": [
+                                    {
+                                      "op": "to-text",
+                                      "value": {
+                                        "op": "path",
+                                        "from": "$x8",
+                                        "path": "label"
+                                      }
+                                    }
+                                  ]
+                                },
+                                "on": {
+                                  "op": "object",
+                                  "fields": {
+                                    "click": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "path",
+                                        "from": "$when15",
+                                        "path": ""
+                                      },
+                                      "then": {
+                                        "op": "object",
+                                        "fields": {
+                                          "port": "navigate",
+                                          "with": {
+                                            "op": "object",
+                                            "fields": {
+                                              "kind": {
+                                                "op": "path",
+                                                "from": "$x8",
+                                                "path": "targetKind"
+                                              },
+                                              "id": {
+                                                "op": "path",
+                                                "from": "$x8",
+                                                "path": "targetId"
+                                              }
+                                            }
+                                          },
+                                          "prevent": true
+                                        }
+                                      },
+                                      "else": null
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "else": null
+                          }
+                        ]
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": []
+                      }
+                    },
+                    {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "$when18",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "if",
+                            "when": {
+                              "op": "path",
+                              "from": "$when18",
+                              "path": ""
+                            },
+                            "then": {
+                              "op": "object",
+                              "fields": {
+                                "tag": "a",
+                                "attrs": {
+                                  "op": "object",
+                                  "fields": {
+                                    "href": "#"
+                                  }
+                                },
+                                "children": {
+                                  "op": "array",
+                                  "items": [
+                                    {
+                                      "op": "format",
+                                      "template": "Used by · {0}",
+                                      "values": {
+                                        "0": {
+                                          "op": "let",
+                                          "bindings": {
+                                            "$20": {
+                                              "op": "let",
+                                              "bindings": {
+                                                "$found": {
+                                                  "op": "find",
+                                                  "from": {
+                                                    "op": "path",
+                                                    "path": "items-1"
+                                                  },
+                                                  "as": "$p19",
+                                                  "where": {
+                                                    "op": "equals",
+                                                    "left": {
+                                                      "op": "path",
+                                                      "from": "$p19",
+                                                      "path": "0"
+                                                    },
+                                                    "right": {
+                                                      "op": "path",
+                                                      "from": "$x8",
+                                                      "path": "sourceId"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "value": {
+                                                "op": "path",
+                                                "from": "$found",
+                                                "path": "1"
+                                              }
+                                            }
+                                          },
+                                          "value": {
+                                            "op": "path",
+                                            "from": "$20",
+                                            "path": "label"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                "on": {
+                                  "op": "object",
+                                  "fields": {
+                                    "click": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "path",
+                                        "from": "$when18",
+                                        "path": ""
+                                      },
+                                      "then": {
+                                        "op": "object",
+                                        "fields": {
+                                          "port": "navigate",
+                                          "with": {
+                                            "op": "object",
+                                            "fields": {
+                                              "kind": "detail",
+                                              "id": {
+                                                "op": "path",
+                                                "from": "$x8",
+                                                "path": "sourceId"
+                                              }
+                                            }
+                                          },
+                                          "prevent": true
+                                        }
+                                      },
+                                      "else": null
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "else": null
+                          }
+                        ]
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": []
+                      }
+                    }
+                  ]
+                },
+                "as": "$part",
+                "value": {
+                  "op": "path",
+                  "from": "$part",
+                  "path": ""
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "identity-1",
+      "expression": {
+        "op": "find",
+        "from": {
+          "op": "path",
+          "path": "deck.navigation.items"
+        },
+        "as": "$23",
+        "where": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "from": "$23",
+            "path": "id"
+          },
+          "right": {
+            "op": "path",
+            "path": "detail.id"
+          }
+        }
+      }
+    },
+    {
+      "name": "each-2",
+      "expression": {
+        "op": "fold",
+        "from": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "type",
+              "value": {
+                "op": "path",
+                "path": "deck.navigation.findings"
+              }
+            },
+            "right": "null"
+          },
+          "then": {
+            "op": "array",
+            "items": []
+          },
+          "else": {
+            "op": "path",
+            "path": "deck.navigation.findings"
+          }
+        },
+        "as": "$x26",
+        "into": "$acc27",
+        "initial": {
+          "op": "object",
+          "fields": {
+            "root": {
+              "op": "literal",
+              "value": []
+            }
+          }
+        },
+        "value": {
+          "op": "let",
+          "bindings": {
+            "$when29": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "from": "$x26",
+                "path": "sourceId"
+              },
+              "right": {
+                "op": "path",
+                "path": "detail.id"
+              }
+            }
+          },
+          "value": {
+            "op": "object",
+            "fields": {
+              "root": {
+                "op": "flat-map",
+                "from": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "path",
+                      "from": "$acc27",
+                      "path": "root"
+                    },
+                    {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "$when29",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "object",
+                            "fields": {
+                              "tag": "p",
+                              "attrs": {
+                                "op": "object",
+                                "fields": {
+                                  "class": "warning"
+                                }
+                              },
+                              "children": {
+                                "op": "array",
+                                "items": [
+                                  {
+                                    "op": "format",
+                                    "template": "{0} · {1} · {2} candidate declarations",
+                                    "values": {
+                                      "0": {
+                                        "op": "path",
+                                        "from": "$x26",
+                                        "path": "code"
+                                      },
+                                      "1": {
+                                        "op": "path",
+                                        "from": "$x26",
+                                        "path": "declaredId"
+                                      },
+                                      "2": {
+                                        "op": "path",
+                                        "from": "$x26",
+                                        "path": "candidateCount"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": []
+                      }
+                    }
+                  ]
+                },
+                "as": "$part",
+                "value": {
+                  "op": "path",
+                  "from": "$part",
+                  "path": ""
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "tree-1",
+      "expression": {
+        "op": "call",
+        "target": "authority-tree",
+        "value": {
+          "op": "object",
+          "fields": {
+            "value": {
+              "op": "path",
+              "path": "detail.body"
+            },
+            "label": null,
+            "path": {
+              "op": "format",
+              "template": "{0}/{1}",
+              "values": {
+                "0": "~",
+                "1": {
+                  "op": "add",
+                  "left": 0,
+                  "right": 1
+                }
+              }
+            },
+            "instances": {
+              "op": "path",
+              "path": "instances"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "view",
+      "expression": {
+        "op": "flat-map",
+        "from": {
+          "op": "array",
+          "items": [
+            {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "tag": "h2",
+                    "attrs": {
+                      "op": "object",
+                      "fields": {}
+                    },
+                    "children": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "format",
+                          "template": "{0} · {1}",
+                          "values": {
+                            "0": {
+                              "op": "path",
+                              "path": "detail.kind"
+                            },
+                            "1": {
+                              "op": "path",
+                              "path": "detail.label"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "tag": "p",
+                    "attrs": {
+                      "op": "object",
+                      "fields": {
+                        "class": "muted"
+                      }
+                    },
+                    "children": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "format",
+                          "template": "{0} · Database declaration · {1}",
+                          "values": {
+                            "0": {
+                              "op": "path",
+                              "path": "detail.status"
+                            },
+                            "1": {
+                              "op": "path",
+                              "path": "detail.id"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "tag": "nav",
+                    "attrs": {
+                      "op": "object",
+                      "fields": {
+                        "aria-label": "Related declarations",
+                        "class": "related-links"
+                      }
+                    },
+                    "children": {
+                      "op": "flat-map",
+                      "from": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "path",
+                            "path": "each-1.links"
+                          }
+                        ]
+                      },
+                      "as": "$part",
+                      "value": {
+                        "op": "path",
+                        "from": "$part",
+                        "path": ""
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "identity-1.namespaceId"
+              },
+              "then": {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "object",
+                    "fields": {
+                      "tag": "p",
+                      "attrs": {
+                        "op": "object",
+                        "fields": {
+                          "class": "muted"
+                        }
+                      },
+                      "children": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "format",
+                            "template": "Namespace {0}",
+                            "values": {
+                              "0": {
+                                "op": "path",
+                                "path": "identity-1.namespaceId"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "else": {
+                "op": "literal",
+                "value": []
+              }
+            },
+            {
+              "op": "path",
+              "path": "each-2.root"
+            },
+            {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "identity-1.definitionDigest"
+              },
+              "then": {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "object",
+                    "fields": {
+                      "tag": "p",
+                      "attrs": {
+                        "op": "object",
+                        "fields": {
+                          "class": "muted"
+                        }
+                      },
+                      "children": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "format",
+                            "template": "Definition {0}",
+                            "values": {
+                              "0": {
+                                "op": "path",
+                                "path": "identity-1.definitionDigest"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "else": {
+                "op": "literal",
+                "value": []
+              }
+            },
+            {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "tag": "p",
+                    "attrs": {
+                      "op": "object",
+                      "fields": {}
+                    },
+                    "children": {
+                      "op": "array",
+                      "items": [
+                        "These are declared relationships and authority. They do not establish execution; the circuit’s testimony remains scoped to the selected scenario."
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "op": "array",
+              "items": [
+                {
+                  "op": "path",
+                  "path": "tree-1"
+                }
+              ]
+            },
+            {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "tag": "details",
+                    "attrs": {
+                      "op": "object",
+                      "fields": {}
+                    },
+                    "children": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "object",
+                          "fields": {
+                            "tag": "summary",
+                            "attrs": {
+                              "op": "object",
+                              "fields": {}
+                            },
+                            "children": {
+                              "op": "array",
+                              "items": [
+                                "Complete returned declaration JSON"
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "op": "object",
+                          "fields": {
+                            "tag": "pre",
+                            "attrs": {
+                              "op": "object",
+                              "fields": {}
+                            },
+                            "children": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "to-text",
+                                  "value": {
+                                    "op": "json-text",
+                                    "value": {
+                                      "op": "path",
+                                      "path": "detail.body"
+                                    },
+                                    "indent": 2
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "as": "$part",
+        "value": {
+          "op": "path",
+          "from": "$part",
+          "path": ""
+        }
+      }
+    },
+    {
+      "name": "drawn",
+      "provider": "embody",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "region": "render-detail",
+          "view": {
+            "op": "path",
+            "path": "view"
+          }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "path",
+        "path": "drawn"
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "NOT_DRAWN",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "drawn.drawn"
+        },
+        "right": 0
+      }
+    },
+    {
+      "id": "DRAWN",
+      "classification": "success",
+      "when": true
+    }
+  ],
+  "named": [
+    {
+      "id": "authority-tree",
+      "expression": {
+        "op": "let",
+        "bindings": {
+          "$when33": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": "value"
+                }
+              },
+              "right": "null"
+            },
+            "then": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": "value"
+                }
+              },
+              "right": "null"
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "if",
+                  "when": {
+                    "op": "includes",
+                    "in": [
+                      "array",
+                      "null"
+                    ],
+                    "value": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "value"
+                      }
+                    }
+                  },
+                  "then": "object",
+                  "else": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "value"
+                    }
+                  }
+                },
+                "right": "object"
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          "$entries39": {
+            "op": "if",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "from": "$when33",
+                "path": ""
+              },
+              "then": false,
+              "else": true
+            },
+            "then": {
+              "op": "map",
+              "from": {
+                "op": "entries",
+                "value": {
+                  "op": "path",
+                  "path": "value"
+                }
+              },
+              "as": "$e38",
+              "value": {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "path",
+                    "from": "$e38",
+                    "path": "key"
+                  },
+                  {
+                    "op": "path",
+                    "from": "$e38",
+                    "path": "value"
+                  }
+                ]
+              }
+            },
+            "else": null
+          },
+          "$heard86": {
+            "op": "fold",
+            "from": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "lookup",
+                    "value": {
+                      "op": "path",
+                      "path": "instances"
+                    },
+                    "path": {
+                      "op": "path",
+                      "path": "path"
+                    }
+                  }
+                },
+                "right": "array"
+              },
+              "then": {
+                "op": "lookup",
+                "value": {
+                  "op": "path",
+                  "path": "instances"
+                },
+                "path": {
+                  "op": "path",
+                  "path": "path"
+                }
+              },
+              "else": {
+                "op": "literal",
+                "value": []
+              }
+            },
+            "as": "$e58",
+            "into": "$acc59",
+            "initial": {
+              "op": "object",
+              "fields": {
+                "_made": 0,
+                "children": {
+                  "op": "literal",
+                  "value": []
+                },
+                "more_hidden": null,
+                "root_open": null,
+                "index": 0,
+                "loaded": false
+              }
+            },
+            "value": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "from": "$e58",
+                  "path": "on"
+                },
+                "right": "authority-tree-more-click"
+              },
+              "then": {
+                "op": "let",
+                "bindings": {
+                  "$end80": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "add",
+                        "left": {
+                          "op": "path",
+                          "from": "$acc59",
+                          "path": "index"
+                        },
+                        "right": 50
+                      },
+                      "right": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "from": "$entries39",
+                          "path": ""
+                        }
+                      }
+                    },
+                    "then": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "from": "$entries39",
+                        "path": ""
+                      }
+                    },
+                    "else": {
+                      "op": "add",
+                      "left": {
+                        "op": "path",
+                        "from": "$acc59",
+                        "path": "index"
+                      },
+                      "right": 50
+                    }
+                  },
+                  "$loop85": {
+                    "op": "iterate",
+                    "initial": {
+                      "op": "object",
+                      "fields": {
+                        "_made": {
+                          "op": "path",
+                          "from": "$acc59",
+                          "path": "_made"
+                        },
+                        "children": {
+                          "op": "literal",
+                          "value": []
+                        },
+                        "index": {
+                          "op": "path",
+                          "from": "$acc59",
+                          "path": "index"
+                        }
+                      }
+                    },
+                    "as": "$loop1",
+                    "while": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "path",
+                        "from": "$end80",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "$loop1",
+                        "path": "index"
+                      }
+                    },
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "_made": {
+                          "op": "add",
+                          "left": {
+                            "op": "path",
+                            "from": "$loop1",
+                            "path": "_made"
+                          },
+                          "right": 1
+                        },
+                        "children": {
+                          "op": "flat-map",
+                          "from": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "path",
+                                "from": "$loop1",
+                                "path": "children"
+                              },
+                              {
+                                "op": "array",
+                                "items": [
+                                  {
+                                    "op": "call",
+                                    "target": "authority-tree",
+                                    "value": {
+                                      "op": "object",
+                                      "fields": {
+                                        "value": {
+                                          "op": "let",
+                                          "bindings": {
+                                            "$83": {
+                                              "op": "let",
+                                              "bindings": {
+                                                "$at": {
+                                                  "op": "slice",
+                                                  "value": {
+                                                    "op": "path",
+                                                    "from": "$entries39",
+                                                    "path": ""
+                                                  },
+                                                  "from": {
+                                                    "op": "path",
+                                                    "from": "$loop1",
+                                                    "path": "index"
+                                                  },
+                                                  "to": {
+                                                    "op": "add",
+                                                    "left": {
+                                                      "op": "path",
+                                                      "from": "$loop1",
+                                                      "path": "index"
+                                                    },
+                                                    "right": 1
+                                                  }
+                                                }
+                                              },
+                                              "value": {
+                                                "op": "path",
+                                                "from": "$at",
+                                                "path": "0"
+                                              }
+                                            }
+                                          },
+                                          "value": {
+                                            "op": "path",
+                                            "from": "$83",
+                                            "path": "1"
+                                          }
+                                        },
+                                        "label": {
+                                          "op": "let",
+                                          "bindings": {
+                                            "$84": {
+                                              "op": "let",
+                                              "bindings": {
+                                                "$at": {
+                                                  "op": "slice",
+                                                  "value": {
+                                                    "op": "path",
+                                                    "from": "$entries39",
+                                                    "path": ""
+                                                  },
+                                                  "from": {
+                                                    "op": "path",
+                                                    "from": "$loop1",
+                                                    "path": "index"
+                                                  },
+                                                  "to": {
+                                                    "op": "add",
+                                                    "left": {
+                                                      "op": "path",
+                                                      "from": "$loop1",
+                                                      "path": "index"
+                                                    },
+                                                    "right": 1
+                                                  }
+                                                }
+                                              },
+                                              "value": {
+                                                "op": "path",
+                                                "from": "$at",
+                                                "path": "0"
+                                              }
+                                            }
+                                          },
+                                          "value": {
+                                            "op": "path",
+                                            "from": "$84",
+                                            "path": "0"
+                                          }
+                                        },
+                                        "path": {
+                                          "op": "format",
+                                          "template": "{0}/{1}",
+                                          "values": {
+                                            "0": {
+                                              "op": "path",
+                                              "path": "path"
+                                            },
+                                            "1": {
+                                              "op": "add",
+                                              "left": {
+                                                "op": "path",
+                                                "from": "$loop1",
+                                                "path": "_made"
+                                              },
+                                              "right": 1
+                                            }
+                                          }
+                                        },
+                                        "instances": {
+                                          "op": "path",
+                                          "path": "instances"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "as": "$part",
+                          "value": {
+                            "op": "path",
+                            "from": "$part",
+                            "path": ""
+                          }
+                        },
+                        "index": {
+                          "op": "add",
+                          "left": {
+                            "op": "path",
+                            "from": "$loop1",
+                            "path": "index"
+                          },
+                          "right": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                "value": {
+                  "op": "object",
+                  "fields": {
+                    "_made": {
+                      "op": "path",
+                      "from": "$loop85",
+                      "path": "_made"
+                    },
+                    "children": {
+                      "op": "flat-map",
+                      "from": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "path",
+                            "from": "$acc59",
+                            "path": "children"
+                          },
+                          {
+                            "op": "path",
+                            "from": "$loop85",
+                            "path": "children"
+                          }
+                        ]
+                      },
+                      "as": "$part",
+                      "value": {
+                        "op": "path",
+                        "from": "$part",
+                        "path": ""
+                      }
+                    },
+                    "more_hidden": {
+                      "op": "if",
+                      "when": {
+                        "op": "greater-than",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "from": "$entries39",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "path",
+                          "from": "$loop85",
+                          "path": "index"
+                        }
+                      },
+                      "then": false,
+                      "else": true
+                    },
+                    "root_open": {
+                      "op": "path",
+                      "from": "$acc59",
+                      "path": "root_open"
+                    },
+                    "index": {
+                      "op": "path",
+                      "from": "$loop85",
+                      "path": "index"
+                    },
+                    "loaded": {
+                      "op": "path",
+                      "from": "$acc59",
+                      "path": "loaded"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "$e58",
+                    "path": "on"
+                  },
+                  "right": "authority-tree-root-toggle"
+                },
+                "then": {
+                  "op": "let",
+                  "bindings": {
+                    "$when73": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "$e58",
+                        "path": "read.open"
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "$acc59",
+                          "path": "loaded"
+                        },
+                        "then": false,
+                        "else": true
+                      },
+                      "else": {
+                        "op": "path",
+                        "from": "$e58",
+                        "path": "read.open"
+                      }
+                    },
+                    "$end74": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "$when73",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "add",
+                            "left": {
+                              "op": "path",
+                              "from": "$acc59",
+                              "path": "index"
+                            },
+                            "right": 50
+                          },
+                          "right": {
+                            "op": "length",
+                            "value": {
+                              "op": "path",
+                              "from": "$entries39",
+                              "path": ""
+                            }
+                          }
+                        },
+                        "then": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "from": "$entries39",
+                            "path": ""
+                          }
+                        },
+                        "else": {
+                          "op": "add",
+                          "left": {
+                            "op": "path",
+                            "from": "$acc59",
+                            "path": "index"
+                          },
+                          "right": 50
+                        }
+                      },
+                      "else": null
+                    },
+                    "$loop79": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "$when73",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "iterate",
+                        "initial": {
+                          "op": "object",
+                          "fields": {
+                            "_made": {
+                              "op": "path",
+                              "from": "$acc59",
+                              "path": "_made"
+                            },
+                            "children": {
+                              "op": "literal",
+                              "value": []
+                            },
+                            "index": {
+                              "op": "path",
+                              "from": "$acc59",
+                              "path": "index"
+                            }
+                          }
+                        },
+                        "as": "$loop1",
+                        "while": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "path",
+                            "from": "$end74",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "path",
+                            "from": "$loop1",
+                            "path": "index"
+                          }
+                        },
+                        "value": {
+                          "op": "object",
+                          "fields": {
+                            "_made": {
+                              "op": "add",
+                              "left": {
+                                "op": "path",
+                                "from": "$loop1",
+                                "path": "_made"
+                              },
+                              "right": 1
+                            },
+                            "children": {
+                              "op": "flat-map",
+                              "from": {
+                                "op": "array",
+                                "items": [
+                                  {
+                                    "op": "path",
+                                    "from": "$loop1",
+                                    "path": "children"
+                                  },
+                                  {
+                                    "op": "array",
+                                    "items": [
+                                      {
+                                        "op": "call",
+                                        "target": "authority-tree",
+                                        "value": {
+                                          "op": "object",
+                                          "fields": {
+                                            "value": {
+                                              "op": "let",
+                                              "bindings": {
+                                                "$77": {
+                                                  "op": "let",
+                                                  "bindings": {
+                                                    "$at": {
+                                                      "op": "slice",
+                                                      "value": {
+                                                        "op": "path",
+                                                        "from": "$entries39",
+                                                        "path": ""
+                                                      },
+                                                      "from": {
+                                                        "op": "path",
+                                                        "from": "$loop1",
+                                                        "path": "index"
+                                                      },
+                                                      "to": {
+                                                        "op": "add",
+                                                        "left": {
+                                                          "op": "path",
+                                                          "from": "$loop1",
+                                                          "path": "index"
+                                                        },
+                                                        "right": 1
+                                                      }
+                                                    }
+                                                  },
+                                                  "value": {
+                                                    "op": "path",
+                                                    "from": "$at",
+                                                    "path": "0"
+                                                  }
+                                                }
+                                              },
+                                              "value": {
+                                                "op": "path",
+                                                "from": "$77",
+                                                "path": "1"
+                                              }
+                                            },
+                                            "label": {
+                                              "op": "let",
+                                              "bindings": {
+                                                "$78": {
+                                                  "op": "let",
+                                                  "bindings": {
+                                                    "$at": {
+                                                      "op": "slice",
+                                                      "value": {
+                                                        "op": "path",
+                                                        "from": "$entries39",
+                                                        "path": ""
+                                                      },
+                                                      "from": {
+                                                        "op": "path",
+                                                        "from": "$loop1",
+                                                        "path": "index"
+                                                      },
+                                                      "to": {
+                                                        "op": "add",
+                                                        "left": {
+                                                          "op": "path",
+                                                          "from": "$loop1",
+                                                          "path": "index"
+                                                        },
+                                                        "right": 1
+                                                      }
+                                                    }
+                                                  },
+                                                  "value": {
+                                                    "op": "path",
+                                                    "from": "$at",
+                                                    "path": "0"
+                                                  }
+                                                }
+                                              },
+                                              "value": {
+                                                "op": "path",
+                                                "from": "$78",
+                                                "path": "0"
+                                              }
+                                            },
+                                            "path": {
+                                              "op": "format",
+                                              "template": "{0}/{1}",
+                                              "values": {
+                                                "0": {
+                                                  "op": "path",
+                                                  "path": "path"
+                                                },
+                                                "1": {
+                                                  "op": "add",
+                                                  "left": {
+                                                    "op": "path",
+                                                    "from": "$loop1",
+                                                    "path": "_made"
+                                                  },
+                                                  "right": 1
+                                                }
+                                              }
+                                            },
+                                            "instances": {
+                                              "op": "path",
+                                              "path": "instances"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              "as": "$part",
+                              "value": {
+                                "op": "path",
+                                "from": "$part",
+                                "path": ""
+                              }
+                            },
+                            "index": {
+                              "op": "add",
+                              "left": {
+                                "op": "path",
+                                "from": "$loop1",
+                                "path": "index"
+                              },
+                              "right": 1
+                            }
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "object",
+                        "fields": {
+                          "_made": {
+                            "op": "path",
+                            "from": "$acc59",
+                            "path": "_made"
+                          },
+                          "children": {
+                            "op": "literal",
+                            "value": []
+                          },
+                          "index": {
+                            "op": "path",
+                            "from": "$acc59",
+                            "path": "index"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "_made": {
+                        "op": "path",
+                        "from": "$loop79",
+                        "path": "_made"
+                      },
+                      "children": {
+                        "op": "flat-map",
+                        "from": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "path",
+                              "from": "$acc59",
+                              "path": "children"
+                            },
+                            {
+                              "op": "path",
+                              "from": "$loop79",
+                              "path": "children"
+                            }
+                          ]
+                        },
+                        "as": "$part",
+                        "value": {
+                          "op": "path",
+                          "from": "$part",
+                          "path": ""
+                        }
+                      },
+                      "more_hidden": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "$when73",
+                          "path": ""
+                        },
+                        "then": {
+                          "op": "if",
+                          "when": {
+                            "op": "greater-than",
+                            "left": {
+                              "op": "length",
+                              "value": {
+                                "op": "path",
+                                "from": "$entries39",
+                                "path": ""
+                              }
+                            },
+                            "right": {
+                              "op": "path",
+                              "from": "$loop79",
+                              "path": "index"
+                            }
+                          },
+                          "then": false,
+                          "else": true
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "$acc59",
+                          "path": "more_hidden"
+                        }
+                      },
+                      "root_open": {
+                        "op": "path",
+                        "from": "$e58",
+                        "path": "read.open"
+                      },
+                      "index": {
+                        "op": "path",
+                        "from": "$loop79",
+                        "path": "index"
+                      },
+                      "loaded": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "$when73",
+                          "path": ""
+                        },
+                        "then": true,
+                        "else": {
+                          "op": "path",
+                          "from": "$acc59",
+                          "path": "loaded"
+                        }
+                      }
+                    }
+                  }
+                },
+                "else": {
+                  "op": "object",
+                  "fields": {
+                    "_made": {
+                      "op": "path",
+                      "from": "$acc59",
+                      "path": "_made"
+                    },
+                    "children": {
+                      "op": "path",
+                      "from": "$acc59",
+                      "path": "children"
+                    },
+                    "more_hidden": {
+                      "op": "path",
+                      "from": "$acc59",
+                      "path": "more_hidden"
+                    },
+                    "root_open": {
+                      "op": "path",
+                      "from": "$acc59",
+                      "path": "root_open"
+                    },
+                    "index": {
+                      "op": "path",
+                      "from": "$acc59",
+                      "path": "index"
+                    },
+                    "loaded": {
+                      "op": "path",
+                      "from": "$acc59",
+                      "path": "loaded"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "value": {
+          "op": "if",
+          "when": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "from": "$when33",
+              "path": ""
+            },
+            "then": false,
+            "else": true
+          },
+          "then": {
+            "op": "object",
+            "fields": {
+              "tag": "details",
+              "attrs": {
+                "op": "merge",
+                "values": [
+                  {
+                    "op": "object",
+                    "fields": {
+                      "class": "authority-tree"
+                    }
+                  },
+                  {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "$heard86",
+                      "path": "root_open"
+                    },
+                    "then": {
+                      "op": "object",
+                      "fields": {
+                        "open": ""
+                      }
+                    },
+                    "else": {
+                      "op": "object",
+                      "fields": {}
+                    }
+                  }
+                ]
+              },
+              "children": {
+                "op": "flat-map",
+                "from": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "object",
+                          "fields": {
+                            "tag": "summary",
+                            "attrs": {
+                              "op": "object",
+                              "fields": {}
+                            },
+                            "children": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "format",
+                                  "template": "{0} · {1} {2}",
+                                  "values": {
+                                    "0": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "equals",
+                                        "left": {
+                                          "op": "type",
+                                          "value": {
+                                            "op": "path",
+                                            "path": "label"
+                                          }
+                                        },
+                                        "right": "null"
+                                      },
+                                      "then": "Declared authority",
+                                      "else": {
+                                        "op": "path",
+                                        "path": "label"
+                                      }
+                                    },
+                                    "1": {
+                                      "op": "length",
+                                      "value": {
+                                        "op": "path",
+                                        "from": "$entries39",
+                                        "path": ""
+                                      }
+                                    },
+                                    "2": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "equals",
+                                        "left": {
+                                          "op": "type",
+                                          "value": {
+                                            "op": "path",
+                                            "path": "value"
+                                          }
+                                        },
+                                        "right": "array"
+                                      },
+                                      "then": "items",
+                                      "else": "members"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "op": "if",
+                      "when": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "$when33",
+                          "path": ""
+                        },
+                        "then": false,
+                        "else": true
+                      },
+                      "then": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "object",
+                            "fields": {
+                              "tag": "div",
+                              "attrs": {
+                                "op": "object",
+                                "fields": {
+                                  "class": "authority-children"
+                                }
+                              },
+                              "children": {
+                                "op": "flat-map",
+                                "from": {
+                                  "op": "array",
+                                  "items": [
+                                    {
+                                      "op": "path",
+                                      "from": "$heard86",
+                                      "path": "children"
+                                    }
+                                  ]
+                                },
+                                "as": "$part",
+                                "value": {
+                                  "op": "path",
+                                  "from": "$part",
+                                  "path": ""
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": []
+                      }
+                    },
+                    {
+                      "op": "if",
+                      "when": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "$when33",
+                          "path": ""
+                        },
+                        "then": false,
+                        "else": true
+                      },
+                      "then": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "object",
+                            "fields": {
+                              "tag": "button",
+                              "attrs": {
+                                "op": "merge",
+                                "values": [
+                                  {
+                                    "op": "object",
+                                    "fields": {
+                                      "type": "button"
+                                    }
+                                  },
+                                  {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "path",
+                                      "from": "$heard86",
+                                      "path": "more_hidden"
+                                    },
+                                    "then": {
+                                      "op": "object",
+                                      "fields": {
+                                        "hidden": ""
+                                      }
+                                    },
+                                    "else": {
+                                      "op": "object",
+                                      "fields": {}
+                                    }
+                                  }
+                                ]
+                              },
+                              "children": {
+                                "op": "array",
+                                "items": [
+                                  "Show more members"
+                                ]
+                              },
+                              "on": {
+                                "op": "object",
+                                "fields": {
+                                  "click": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "path",
+                                        "from": "$when33",
+                                        "path": ""
+                                      },
+                                      "then": false,
+                                      "else": true
+                                    },
+                                    "then": {
+                                      "op": "object",
+                                      "fields": {
+                                        "port": "authority-tree-more-click",
+                                        "with": {
+                                          "op": "object",
+                                          "fields": {
+                                            "path": {
+                                              "op": "path",
+                                              "path": "path"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "else": null
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": []
+                      }
+                    }
+                  ]
+                },
+                "as": "$part",
+                "value": {
+                  "op": "path",
+                  "from": "$part",
+                  "path": ""
+                }
+              },
+              "on": {
+                "op": "object",
+                "fields": {
+                  "toggle": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "$when33",
+                        "path": ""
+                      },
+                      "then": false,
+                      "else": true
+                    },
+                    "then": {
+                      "op": "object",
+                      "fields": {
+                        "port": "authority-tree-root-toggle",
+                        "with": {
+                          "op": "object",
+                          "fields": {
+                            "path": {
+                              "op": "path",
+                              "path": "path"
+                            }
+                          }
+                        },
+                        "read": {
+                          "op": "literal",
+                          "value": [
+                            "open"
+                          ]
+                        }
+                      }
+                    },
+                    "else": null
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "from": "$when33",
+              "path": ""
+            },
+            "then": {
+              "op": "object",
+              "fields": {
+                "tag": "div",
+                "attrs": {
+                  "op": "object",
+                  "fields": {
+                    "class": "authority-value"
+                  }
+                },
+                "children": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "tag": "strong",
+                        "attrs": {
+                          "op": "object",
+                          "fields": {}
+                        },
+                        "children": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "format",
+                              "template": "{0}: ",
+                              "values": {
+                                "0": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "label"
+                                      }
+                                    },
+                                    "right": "null"
+                                  },
+                                  "then": "Declared authority",
+                                  "else": {
+                                    "op": "path",
+                                    "path": "label"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "tag": "span",
+                        "attrs": {
+                          "op": "object",
+                          "fields": {}
+                        },
+                        "children": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "to-text",
+                              "value": {
+                                "op": "json-stringify",
+                                "value": {
+                                  "op": "path",
+                                  "path": "value"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "else": null
+          }
+        }
+      }
+    }
+  ],
+  "feature": {
+    "id": "navigation-render-detail",
+    "title": "Draw a returned declaration into its region",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "a person reading the console",
+      "want": "the declaration I opened drawn whole: its heading, its related declarations, its findings, its authority tree and its JSON",
+      "soThat": "I can read it and follow it to what it relates to"
+    },
+    "purpose": "Draw one returned declaration into the region: its heading, its related declarations, its findings, its authority tree and the whole JSON.",
+    "input": {
+      "contract": "navigation-render-detail-request.v1",
+      "fields": [
+        {
+          "name": "deck",
+          "type": "object",
+          "says": "The deck the console holds: every declaration it read, by id."
+        },
+        {
+          "name": "detail",
+          "type": "object",
+          "says": "The declaration opened: its id, kind and body."
+        },
+        {
+          "name": "instances",
+          "type": "object",
+          "says": "What each part of the view heard, kept by where it was made, so a redraw replays it."
+        }
+      ]
+    },
+    "event": {
+      "id": "navigation-render-detail-requested",
+      "responsibility": "The region is drawn from the declaration and what its parts heard, every link a port."
+    },
+    "outcomes": [
+      {
+        "id": "NOT_DRAWN",
+        "classification": "failure",
+        "says": "The page could not draw the region; nothing is committed."
+      },
+      {
+        "id": "DRAWN",
+        "classification": "success",
+        "says": "The region shows the declaration."
+      }
+    ],
+    "outcomeContract": "navigation-render-detail-result.v1",
+    "providers": [
+      {
+        "spec": "embody",
+        "id": "embody",
+        "step": "drawn",
+        "kind": "capability",
+        "says": "Draw the view tree into the region and bind each part to its port.",
+        "takes": [
+          "region",
+          "view"
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "drawn",
+        "title": "A declaration is drawn with its tree closed",
+        "given": [
+          "a capability its callers use is open"
+        ],
+        "when": [
+          "the region is drawn"
+        ],
+        "then": [
+          "it ends DRAWN"
+        ],
+        "fixtures": [
+          "A declaration is drawn with its tree closed"
+        ]
+      },
+      {
+        "id": "not-drawn",
+        "title": "The page cannot draw the region",
+        "given": [
+          "the region is gone"
+        ],
+        "when": [
+          "the region is drawn"
+        ],
+        "then": [
+          "it ends NOT_DRAWN"
+        ],
+        "fixtures": [
+          "The page cannot draw the region"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "detail-drawn",
+        "sli": "The share of opened declarations that end DRAWN",
+        "slo": "99.9% over a day",
+        "measures": "outcome:DRAWN",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      },
+      {
+        "id": "detail-latency",
+        "sli": "The time from the open port to the region drawn",
+        "slo": "95% under 50 ms",
+        "measures": "run",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

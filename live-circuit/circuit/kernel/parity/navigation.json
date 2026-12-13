@@ -9,13 +9,13 @@
  },
  "hosts": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08",
  "kernel": "sha256:48d0edc2b4b7d116cc6e0b9af0049262c0e76999c6d27a84936bd173362558d5",
- "ran": "2026-12-12T21:21:01.133Z",
+ "ran": "2026-12-13T01:57:20.703Z",
  "browser": "Chromium 158.0.8127.108, headless",
  "revisions": [
   {
    "n": 1,
    "beat": "ports",
-   "digest": "sha256:818eb19fe6a9a8b4c4e7545c8ca24e7ed37ba3c03d1fc5bb9c630eae9d9bd66a",
+   "digest": "sha256:d6712d3e1a138889a4555dc87d3a85fb3933442160f052cdca5fbb470c95bdae",
    "holds": false,
    "examples": [
     {
@@ -544,10 +544,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -590,10 +590,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -637,10 +637,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -684,10 +684,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -728,10 +728,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -744,10 +744,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -788,10 +788,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -804,10 +804,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -820,10 +820,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -863,10 +863,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -879,10 +879,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -895,26 +895,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
-          "side": "refused",
-          "errors": [
-           {
-            "at": "",
-            "message": "OPERAND_NOT_OBJECT"
-           }
-          ]
-         },
-         "outcome": null
-        },
-        {
-         "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
-         "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -971,10 +955,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -987,10 +971,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -1003,26 +987,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
-          "side": "refused",
-          "errors": [
-           {
-            "at": "",
-            "message": "OPERAND_NOT_OBJECT"
-           }
-          ]
-         },
-         "outcome": null
-        },
-        {
-         "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
-         "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -1093,10 +1061,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -1109,10 +1077,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -1125,26 +1093,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
-          "side": "refused",
-          "errors": [
-           {
-            "at": "",
-            "message": "OPERAND_NOT_OBJECT"
-           }
-          ]
-         },
-         "outcome": null
-        },
-        {
-         "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
-         "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -1566,10 +1518,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -1612,10 +1564,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -1659,10 +1611,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -1702,26 +1654,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
-          "side": "refused",
-          "errors": [
-           {
-            "at": "",
-            "message": "OPERAND_NOT_OBJECT"
-           }
-          ]
-         },
-         "outcome": null
-        },
-        {
-         "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
-         "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -1778,26 +1714,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
-          "side": "refused",
-          "errors": [
-           {
-            "at": "",
-            "message": "OPERAND_NOT_OBJECT"
-           }
-          ]
-         },
-         "outcome": null
-        },
-        {
-         "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
-         "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -2114,7 +2034,1577 @@
   {
    "n": 2,
    "beat": "mend",
-   "digest": "sha256:894bcbb9ca10fe765f37dea544efc9681dfe5c1815bcd577d67e76733ea6cd1e",
+   "digest": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd",
+   "holds": true,
+   "examples": [
+    {
+     "label": "A capability its callers use",
+     "input": {
+      "deck": {
+       "navigation": {
+        "items": [
+         {
+          "id": "sql-database-reader",
+          "label": "Sql database reader",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:c2c84c41191431f28368bf9415ba850c4359c8d33ea3bc220fc850682adfbae5"
+         },
+         {
+          "id": "sfx-vault-file-host",
+          "label": "Host vault file read (declared dependency provider)",
+          "kind": "Provider"
+         },
+         {
+          "id": "sfx-estate-database-credential",
+          "label": "Estate database credential (declared dependency provider)",
+          "kind": "Provider"
+         },
+         {
+          "id": "sfx-vault-secret-service-reference-carry",
+          "label": "Vault credential reference carry (declared dependency provider)",
+          "kind": "Provider"
+         },
+         {
+          "id": "sfx-estate-database-resolve-data-source",
+          "label": "Estate database DATA_SOURCE resolution (declared dependency provider)",
+          "kind": "Provider"
+         },
+         {
+          "id": "sql-server-client-statement",
+          "label": "SQL Server statement run (declared dependency provider)",
+          "kind": "Provider"
+         },
+         {
+          "id": "accept-worker-handoff",
+          "label": "Accept worker handoff",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:4d70c0b29810352734351214a8083233797120395e337688420b7063b3c83e40"
+         },
+         {
+          "id": "call-mcp-tool",
+          "label": "Call mcp tool",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:3fd75151b7e52bb635c03e114fcc5d146191762c11df39295e085b2d92bd0dc2"
+         },
+         {
+          "id": "connect-mcp-server",
+          "label": "Connect mcp server",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:7262a19510c099cf22cb99228481ca27d181b1b1474a89bf414b77045ec266e8"
+         },
+         {
+          "id": "open-api-run-stream",
+          "label": "Open api run stream",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:ae3334a7aa7585df7e3b6097529c6618c8d0e670bf78dba7cda4b6f206ca8486"
+         },
+         {
+          "id": "orchestrate-scoped-worker-flights",
+          "label": "Orchestrate scoped worker flights",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:f0bb373daa03035132d432dd5289306d36c143fde81c206c8606d457700628ec"
+         },
+         {
+          "id": "serve-api-request",
+          "label": "Serve api request",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:4b2fe5893734fde4203adff11ba51354057619e3b3f307ca98e93c16a84856f4"
+         }
+        ],
+        "links": [
+         {
+          "sourceId": "sql-database-reader",
+          "label": "Provider · Host vault file read (declared dependency provider)",
+          "targetKind": "detail",
+          "targetId": "sfx-vault-file-host"
+         },
+         {
+          "sourceId": "sql-database-reader",
+          "label": "Provider · Estate database credential (declared dependency provider)",
+          "targetKind": "detail",
+          "targetId": "sfx-estate-database-credential"
+         },
+         {
+          "sourceId": "sql-database-reader",
+          "label": "Provider · Vault credential reference carry (declared dependency provider)",
+          "targetKind": "detail",
+          "targetId": "sfx-vault-secret-service-reference-carry"
+         },
+         {
+          "sourceId": "sql-database-reader",
+          "label": "Provider · Estate database DATA_SOURCE resolution (declared dependency provider)",
+          "targetKind": "detail",
+          "targetId": "sfx-estate-database-resolve-data-source"
+         },
+         {
+          "sourceId": "sql-database-reader",
+          "label": "Provider · SQL Server statement run (declared dependency provider)",
+          "targetKind": "detail",
+          "targetId": "sql-server-client-statement"
+         },
+         {
+          "sourceId": "accept-worker-handoff",
+          "label": "Calls · Sql database reader",
+          "targetKind": "detail",
+          "targetId": "sql-database-reader"
+         },
+         {
+          "sourceId": "call-mcp-tool",
+          "label": "Calls · Sql database reader",
+          "targetKind": "detail",
+          "targetId": "sql-database-reader"
+         },
+         {
+          "sourceId": "connect-mcp-server",
+          "label": "Calls · Sql database reader",
+          "targetKind": "detail",
+          "targetId": "sql-database-reader"
+         },
+         {
+          "sourceId": "open-api-run-stream",
+          "label": "Calls · Sql database reader",
+          "targetKind": "detail",
+          "targetId": "sql-database-reader"
+         },
+         {
+          "sourceId": "orchestrate-scoped-worker-flights",
+          "label": "Calls · Sql database reader",
+          "targetKind": "detail",
+          "targetId": "sql-database-reader"
+         },
+         {
+          "sourceId": "serve-api-request",
+          "label": "Calls · Sql database reader",
+          "targetKind": "detail",
+          "targetId": "sql-database-reader"
+         }
+        ],
+        "findings": []
+       }
+      },
+      "detail": {
+       "id": "sql-database-reader",
+       "kind": "Capability",
+       "label": "Sql database reader",
+       "status": "stale",
+       "body": {
+        "id": "sql-database-reader",
+        "name": "Sql database reader",
+        "namespace": "sidefx:capabilities",
+        "source": {
+         "file": "designs/circuit-maintenance/scripts/capture.mjs",
+         "read": "2026-12-07T01:16:37.038Z",
+         "model": 34,
+         "definition": "sha256:c2c84c41191431f28368bf9415ba850c4359c8d33ea3bc220fc850682adfbae5",
+         "authority": {
+          "id": "sql-database-reader.v1",
+          "version": 124668,
+          "digest": "sha256:dc15b622c9b6af034005c1a16b41acbb4fe923bc0653d19b66b4b699073e4915"
+         }
+        },
+        "emblem": {
+         "id": "sql-database-reader",
+         "sha256": "b81184051bb165b4a1c2a5bbc7112c0d11b1e6ddff634ff42be403e81a857054"
+        },
+        "words": {
+         "actor": "caller",
+         "intent": "Run one declared statement on a declared DATA_SOURCE and return its result, through our own providers: the host vault is read (sfx-vault-file), the estate database credential is opened (sfx-vault-secret-service) to resolve the DATA_SOURCE the request names (sfx-estate-database), its credential is opened, and the statement runs on its connection with the request input bound to @input and its declared command timeout (sql-server-client)",
+         "outcome": "sql-database-reader-result.v1 READ with the value of the result column; a data source or statement failure is the runtime's named refusal",
+         "promise": "Run one declared statement on a declared DATA_SOURCE and return its result, through our own providers: the host vault is read (sfx-vault-file), the estate database credential is opened (sfx-vault-secret-service) to resolve the DATA_SOURCE the request names (sfx-estate-database), its credential is opened, and the statement runs on its connection with the request input bound to @input and its declared command timeout (sql-server-client)",
+         "columns": "definition-only"
+        },
+        "label": "stale",
+        "identity": {
+         "family": "sql-database-reader",
+         "siblings": [],
+         "callers": [
+          "accept-worker-handoff",
+          "admit-api-run",
+          "admit-api-run-live",
+          "analysis-read-execution-orphans",
+          "analyze-provider-bindings",
+          "append-api-run-trace",
+          "apply-data-source-revision",
+          "apply-verified-content-publication",
+          "assess-run-timing",
+          "assign-watcher-worker",
+          "assign-workflow-run",
+          "attach-run-to-recording",
+          "await-owner-decision",
+          "begin-flight-recording",
+          "bind-worker-flight",
+          "call-mcp-tool",
+          "check-api-session",
+          "complete-api-run",
+          "complete-flight-recording",
+          "connect-mcp-server",
+          "convert-markdown-to-html",
+          "declare-watcher-profile",
+          "delete-agent-memory",
+          "deliver-financial-report",
+          "discover-source-listings",
+          "first-absent-integer",
+          "fly-workflow-run",
+          "generate-project-plan-report",
+          "heartbeat-watcher",
+          "inspect-provider-surface",
+          "list-agent-memories",
+          "list-flight-recordings",
+          "list-watchers",
+          "manage-conversation",
+          "materialize-capability-outcome",
+          "observe-csharp-source",
+          "open-api-estate-stream",
+          "open-api-run-stream",
+          "orchestrate-scoped-worker-flights",
+          "project-agent-memory",
+          "project-violation-ledger",
+          "publish-provider-pages",
+          "publish-workflow-verification",
+          "put-agent-memory",
+          "read-agent-memory",
+          "read-content-publications",
+          "read-estate-execution-activity",
+          "read-flight-plan",
+          "read-flight-recording",
+          "read-identity-principal-runs",
+          "read-owned-html-source",
+          "read-principal-html-receipts",
+          "read-provider-registry",
+          "read-run-cell-testimony",
+          "read-run-terminal-states",
+          "read-step-lineage",
+          "read-violation-ledger",
+          "read-watcher-profile",
+          "read-watcher-worker",
+          "reconcile-capability-references",
+          "record-capability-outcome",
+          "record-flight-plan",
+          "record-owner-decision",
+          "record-violation-ledger-entries",
+          "register-watcher",
+          "resolve-capability-references",
+          "resolve-csharp-semantic-reuse",
+          "revoke-api-session",
+          "run-conversation-turn",
+          "search-provider-registry",
+          "serve-api-request",
+          "serve-published-site",
+          "shutdown-watcher-worker",
+          "start-workflow-run",
+          "stop-watcher",
+          "subscribe-estate-live-observation",
+          "summarize-release-checks",
+          "upsert-flight-plan",
+          "verify-provider-scenario"
+         ],
+         "product": true,
+         "domain": null,
+         "proposed": null,
+         "disposition": null
+        },
+        "experience": {
+         "id": "sql-database-reader.v1",
+         "source": "declared"
+        },
+        "given": {
+         "contract": "sql-database-reader-request.v1",
+         "fields": [
+          {
+           "name": "dataSource",
+           "type": "string",
+           "required": true
+          },
+          {
+           "name": "statement",
+           "type": "string",
+           "required": true
+          },
+          {
+           "name": "resultColumn",
+           "type": "string",
+           "required": false
+          },
+          {
+           "name": "input",
+           "type": "any",
+           "required": false
+          }
+         ]
+        },
+        "event": {
+         "id": "sql-database-reader-requested",
+         "state": "RESOLVED"
+        },
+        "providers": [
+         {
+          "id": "sfx-vault-file-host",
+          "name": "Host vault file read (declared dependency provider)",
+          "role": "platform",
+          "declared": true,
+          "fixture": false,
+          "via": null,
+          "emblem": {
+           "id": "sfx-vault-file-host",
+           "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2"
+          }
+         },
+         {
+          "id": "sfx-estate-database-credential",
+          "name": "Estate database credential (declared dependency provider)",
+          "role": "platform",
+          "declared": true,
+          "fixture": false,
+          "via": null,
+          "emblem": {
+           "id": "sfx-estate-database-credential",
+           "sha256": "3f56758931157784e129cebf2074d5dcf8d877e4ed7fe4e7d8b3344f00aa4726"
+          }
+         },
+         {
+          "id": "sfx-vault-secret-service-reference-carry",
+          "name": "Vault credential reference carry (declared dependency provider)",
+          "role": "platform",
+          "declared": true,
+          "fixture": false,
+          "via": null,
+          "emblem": {
+           "id": "sfx-vault-secret-service-reference-carry",
+           "sha256": "c6e54d9d1751c685fff7aa783fceb43766216674e0918e30cdac4fa28c9ef3b6"
+          }
+         },
+         {
+          "id": "sfx-estate-database-resolve-data-source",
+          "name": "Estate database DATA_SOURCE resolution (declared dependency provider)",
+          "role": "platform",
+          "declared": true,
+          "fixture": false,
+          "via": null,
+          "emblem": {
+           "id": "sfx-estate-database-resolve-data-source",
+           "sha256": "f9b3c570be6362ab3e168eeac8404b53391727f2212513ee0e168f2e7ffa0799"
+          }
+         },
+         {
+          "id": "sql-server-client-statement",
+          "name": "SQL Server statement run (declared dependency provider)",
+          "role": "platform",
+          "declared": true,
+          "fixture": false,
+          "via": null,
+          "emblem": {
+           "id": "sql-server-client-statement",
+           "sha256": "4c12a81fc8a9266d2a6140a56086f9067ed2d417988fc1eeeed4afc1c9c0108f"
+          }
+         }
+        ],
+        "slots": [
+         {
+          "id": "sql-database-reader-vault",
+          "platform": "sfx-vault-host-read-port.v1"
+         },
+         {
+          "id": "sql-database-reader-credential",
+          "platform": "sfx-estate-credential-port.v1"
+         },
+         {
+          "id": "sql-database-reader-open",
+          "platform": "sfx-vault-reference-carry-port.v1"
+         },
+         {
+          "id": "sql-database-reader-data-source",
+          "platform": "sfx-estate-data-source-port.v1"
+         },
+         {
+          "id": "sql-database-reader-open-data-source",
+          "platform": "sfx-vault-reference-carry-port.v1"
+         },
+         {
+          "id": "sql-database-reader-read",
+          "platform": "sfx-sqlserver-statement-port.v1"
+         }
+        ],
+        "operations": [
+         {
+          "name": "vault",
+          "kind": "other",
+          "slot": "sql-database-reader-vault",
+          "provider": "sfx-vault-file-host",
+          "calls": null,
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+          "digest": "sha256:4e1d6424fa4c65a3c3ee948085e455d6ab2cd10b7385bc1bdfefa201c1e49099"
+         },
+         {
+          "name": "credential",
+          "kind": "other",
+          "slot": "sql-database-reader-credential",
+          "provider": "sfx-estate-database-credential",
+          "calls": null,
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+          "digest": "sha256:6ee9791785da7218ebf4970e7a94f45f533d0a9f58782b03e3d355e421c60840"
+         },
+         {
+          "name": "open",
+          "kind": "other",
+          "slot": "sql-database-reader-open",
+          "provider": "sfx-vault-secret-service-reference-carry",
+          "calls": null,
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+          "digest": "sha256:0bf29e6b6b2876d5c52233793568b51c4f8435b3efdb15bbb77325a38be1a0fb"
+         },
+         {
+          "name": "data-source",
+          "kind": "other",
+          "slot": "sql-database-reader-data-source",
+          "provider": "sfx-estate-database-resolve-data-source",
+          "calls": null,
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"providerId\": \"sfx-estate-database-resolve-data-source\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+          "digest": "sha256:65689494b9ee5f3ff8114e792f02fbe605987832843301bb89bd80943fc7151d"
+         },
+         {
+          "name": "open-data-source",
+          "kind": "other",
+          "slot": "sql-database-reader-open-data-source",
+          "provider": "sfx-vault-secret-service-reference-carry",
+          "calls": null,
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+          "digest": "sha256:d4c5260449c3cdd0f491baaaa6966c8d97977cffda4be05af722f294619bf4c5"
+         },
+         {
+          "name": "read",
+          "kind": "other",
+          "slot": "sql-database-reader-read",
+          "provider": "sql-server-client-statement",
+          "calls": null,
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"providerId\": \"sql-server-client-statement\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sql-server-client\"\n  }\n}",
+          "digest": "sha256:a80a3d17cd37ee4480e32a35509e5e82db75a30b1e511906070e82dcea02fabf"
+         }
+        ],
+        "then": {
+         "contract": "sql-database-reader-result.v1",
+         "variants": [
+          {
+           "id": "READ",
+           "classification": "success"
+          }
+         ],
+         "named": []
+        }
+       }
+      }
+     },
+     "holds": true,
+     "steps": [
+      {
+       "action": {
+        "do": "open"
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:315bb615c20d020f2d4f7552293ccd670fef5729ac6fd99b9703de3a43b78535",
+        "b": "sha256:315bb615c20d020f2d4f7552293ccd670fef5729ac6fd99b9703de3a43b78535",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": []
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:1f2f758669111740b21ced7373eece43128e6967356e95f430fe3ffca8b58f7e",
+        "b": "sha256:1f2f758669111740b21ced7373eece43128e6967356e95f430fe3ffca8b58f7e",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": [
+         "identity"
+        ]
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:e5b5a4a8ae97117c6b959eae3315032e29908b10dea1dc348217bc8f7235b257",
+        "b": "sha256:e5b5a4a8ae97117c6b959eae3315032e29908b10dea1dc348217bc8f7235b257",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": [
+         "identity",
+         "callers"
+        ]
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:a93c3a6b03d8d1d939164d0ae26d89a95acec82475571f0c1f84f239769c2459",
+        "b": "sha256:a93c3a6b03d8d1d939164d0ae26d89a95acec82475571f0c1f84f239769c2459",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "more",
+        "at": [
+         "identity",
+         "callers"
+        ]
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:e9322cc50c8bbcbaf965ce33424af5452fdbb98912dd1baa15e7dc29b7e799b7",
+        "b": "sha256:e9322cc50c8bbcbaf965ce33424af5452fdbb98912dd1baa15e7dc29b7e799b7",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": []
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:0a4de61a51d2e9a6661328e9a881ffe274d34d941719f74d21a462c8dc65eb3e",
+        "b": "sha256:0a4de61a51d2e9a6661328e9a881ffe274d34d941719f74d21a462c8dc65eb3e",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": []
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:e9322cc50c8bbcbaf965ce33424af5452fdbb98912dd1baa15e7dc29b7e799b7",
+        "b": "sha256:e9322cc50c8bbcbaf965ce33424af5452fdbb98912dd1baa15e7dc29b7e799b7",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "json"
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:810b932f67264b2e1fb23189562e8bd1ae5b96054add127dcb39cefc9d954c01",
+        "b": "sha256:810b932f67264b2e1fb23189562e8bd1ae5b96054add127dcb39cefc9d954c01",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "link",
+        "n": 0
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:810b932f67264b2e1fb23189562e8bd1ae5b96054add127dcb39cefc9d954c01",
+        "b": "sha256:810b932f67264b2e1fb23189562e8bd1ae5b96054add127dcb39cefc9d954c01",
+        "parting": null
+       },
+       "out": {
+        "a": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "sfx-vault-file-host"
+          }
+         }
+        ],
+        "b": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "sfx-vault-file-host"
+          }
+         }
+        ],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "link",
+        "n": -1
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:810b932f67264b2e1fb23189562e8bd1ae5b96054add127dcb39cefc9d954c01",
+        "b": "sha256:810b932f67264b2e1fb23189562e8bd1ae5b96054add127dcb39cefc9d954c01",
+        "parting": null
+       },
+       "out": {
+        "a": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "sfx-vault-file-host"
+          }
+         },
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "serve-api-request"
+          }
+         }
+        ],
+        "b": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "sfx-vault-file-host"
+          }
+         },
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "serve-api-request"
+          }
+         }
+        ],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      }
+     ]
+    },
+    {
+     "label": "A capability with providers the catalogue doesn't name",
+     "input": {
+      "deck": {
+       "navigation": {
+        "items": [
+         {
+          "id": "request-capability-from-objective-v4",
+          "label": "Resolve one objective through the governed lane, summarized",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:1ead226cdf4a8ccc9ffb5ab70f988afd36e133dae7d4c88aaf60511ea18e402d"
+         },
+         {
+          "id": "google/gemini-select",
+          "label": "Google Gemini (Select)",
+          "kind": "Capability"
+         },
+         {
+          "id": "ScenarioKernel.NodePlatform",
+          "label": "ScenarioKernel.NodePlatform",
+          "kind": "Provider"
+         },
+         {
+          "id": "google/gemini-summary",
+          "label": "Google Gemini (Summary)",
+          "kind": "Capability"
+         }
+        ],
+        "links": [
+         {
+          "sourceId": "request-capability-from-objective-v4",
+          "label": "Provider · Google Gemini (Select)",
+          "targetKind": "detail",
+          "targetId": "google/gemini-select"
+         },
+         {
+          "sourceId": "request-capability-from-objective-v4",
+          "label": "Provider · ScenarioKernel.NodePlatform",
+          "targetKind": "detail",
+          "targetId": "ScenarioKernel.NodePlatform"
+         },
+         {
+          "sourceId": "request-capability-from-objective-v4",
+          "label": "Provider · Google Gemini (Summary)",
+          "targetKind": "detail",
+          "targetId": "google/gemini-summary"
+         }
+        ],
+        "findings": [
+         {
+          "sourceId": "request-capability-from-objective-v4",
+          "code": "PROVIDER_NOT_IN_CATALOGUE",
+          "declaredId": "google/gemini-select",
+          "candidateCount": 0
+         },
+         {
+          "sourceId": "request-capability-from-objective-v4",
+          "code": "PROVIDER_NOT_IN_CATALOGUE",
+          "declaredId": "google/gemini-summary",
+          "candidateCount": 0
+         }
+        ]
+       }
+      },
+      "detail": {
+       "id": "request-capability-from-objective-v4",
+       "kind": "Capability",
+       "label": "Resolve one objective through the governed lane, summarized",
+       "status": "current",
+       "body": {
+        "id": "request-capability-from-objective-v4",
+        "name": "Resolve one objective through the governed lane, summarized",
+        "namespace": "sidefx:capabilities",
+        "source": {
+         "file": "designs/circuit-maintenance/scripts/capture.mjs",
+         "read": "2026-12-07T01:17:19.937Z",
+         "model": 34,
+         "definition": "sha256:1ead226cdf4a8ccc9ffb5ab70f988afd36e133dae7d4c88aaf60511ea18e402d",
+         "authority": {
+          "id": "request-capability-from-objective-v4.v1",
+          "version": 112985,
+          "digest": "sha256:22801920707dac1fead30cb32bf53b04200f3672fc63e7e356a4ab5990112919"
+         }
+        },
+        "emblem": null,
+        "words": {
+         "actor": "caller",
+         "intent": "turn one caller objective into exactly one admitted governed capability invocation",
+         "outcome": "the invoked capability result returns to the caller as the scenario outcome",
+         "promise": "turn one caller objective into exactly one admitted governed capability invocation",
+         "columns": "definition-only"
+        },
+        "label": "current",
+        "identity": {
+         "family": "request-capability-from-objective",
+         "siblings": [
+          "request-capability-from-objective",
+          "request-capability-from-objective-v2",
+          "request-capability-from-objective-v3",
+          "request-capability-from-objective-v5"
+         ],
+         "callers": [],
+         "product": true,
+         "domain": null,
+         "proposed": "objective",
+         "disposition": null
+        },
+        "experience": {
+         "id": "request-capability-from-objective-v2.v1",
+         "source": "declared"
+        },
+        "given": {
+         "contract": "agent-objective-request.v1",
+         "fields": [
+          {
+           "name": "contractId",
+           "type": "const",
+           "required": true
+          },
+          {
+           "name": "payload",
+           "type": "object",
+           "required": true
+          }
+         ]
+        },
+        "event": {
+         "id": "agent-objective-requested",
+         "state": "RESOLVED"
+        },
+        "providers": [
+         {
+          "id": "google/gemini-select",
+          "name": "Google Gemini (Select)",
+          "role": "capability",
+          "declared": true,
+          "fixture": false,
+          "via": null,
+          "emblem": {
+           "id": "google-gemini-select",
+           "sha256": "ebfed2cefe84961a6ed7fd1177a08207737c3afd142a8f9aa49754fa78c71730"
+          }
+         },
+         {
+          "id": "ScenarioKernel.NodePlatform",
+          "name": "ScenarioKernel.NodePlatform",
+          "role": "platform",
+          "declared": true,
+          "fixture": false,
+          "via": null,
+          "emblem": {
+           "id": "sk-node-platform",
+           "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+          }
+         },
+         {
+          "id": "google/gemini-summary",
+          "name": "Google Gemini (Summary)",
+          "role": "capability",
+          "declared": true,
+          "fixture": false,
+          "via": null,
+          "emblem": {
+           "id": "google-gemini-summary",
+           "sha256": "c8cad9730fd7b7de11cad534f361de4af24ac7aacdab54526c9438762f8d9685"
+          }
+         }
+        ],
+        "slots": [
+         {
+          "id": "assemble-agent-relevance-port",
+          "platform": "sda-embodiment-plan-port.v1"
+         },
+         {
+          "id": "build-agent-model-request-port",
+          "platform": "sda-authority-transformation-port.v1"
+         },
+         {
+          "id": "compose-governed-model-invocation-port",
+          "platform": "sda-authority-transformation-port.v1"
+         },
+         {
+          "id": "select-capability-model-port",
+          "platform": "sda-projected-capability-invocation-port.v2"
+         },
+         {
+          "id": "resolve-proposed-capability-port",
+          "platform": "sda-embodiment-plan-port.v1"
+         },
+         {
+          "id": "decide-agent-route-inner-port",
+          "platform": "sda-authority-transformation-port.v1"
+         },
+         {
+          "id": "invoke-database-capability-port",
+          "platform": "sda-node-consumer-runtime.v1"
+         },
+         {
+          "id": "build-agent-summary-request-port",
+          "platform": "sda-authority-transformation-port.v1"
+         },
+         {
+          "id": "summarize-results-model-port",
+          "platform": "sda-projected-capability-invocation-port.v2"
+         },
+         {
+          "id": "shape-agent-summary-result-port",
+          "platform": "sda-authority-transformation-port.v1"
+         }
+        ],
+        "operations": [
+         {
+          "name": "operation.1",
+          "kind": "statement",
+          "slot": "assemble-agent-relevance-port",
+          "provider": null,
+          "calls": null,
+          "dispatch": false,
+          "language": "sql",
+          "binding": "\nDECLARE @objective nvarchar(max)=ISNULL(JSON_VALUE(@input,'$.payload.objective'),N'');\nDECLARE @relevance nvarchar(max)=analysis.capability_relevance(@objective);\nSELECT JSON_MODIFY(@input,'$.visibility',JSON_QUERY(@relevance)) AS value",
+          "digest": "sha256:47fcb394aba8af38468f6239716f9d03d49d4933f7e218be1fa191a1aa26801d"
+         },
+         {
+          "name": "operation.2",
+          "kind": "transformation",
+          "slot": "build-agent-model-request-port",
+          "provider": null,
+          "calls": null,
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"build-agent-model-request\"\n}",
+          "digest": "sha256:9ba67e9ef29d61c4ba07fe3fc6d7c80c9fca25c577e7b12fb8fa2a97d1c81f60"
+         },
+         {
+          "name": "operation.3",
+          "kind": "transformation",
+          "slot": "compose-governed-model-invocation-port",
+          "provider": null,
+          "calls": null,
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"compose-governed-model-invocation.v1\"\n}",
+          "digest": "sha256:c9700886f22d97174517ecb62ca473b9f965944035b2bfd80cdb85db7a051ecd"
+         },
+         {
+          "name": "operation.4",
+          "kind": "invocation",
+          "slot": "select-capability-model-port",
+          "provider": "google/gemini-select",
+          "calls": "google/gemini-select",
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"bindingDigest\": \"sha256:8c8e99a9c4347c2290d09bfd552e1d9487f60d9986a0af809804d1749e84cd57\",\n  \"capabilityAuthorityDigest\": \"sha256:752b661c8ee4a5a2f0e9af3267350695ee6648a053039683f7aa94d51b26402b\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"requestPath\": \".\",\n  \"resultMode\": \"replace-carrier\",\n  \"resultPath\": \"primaryModelEvidence\",\n  \"providerAuthorities\": [\n    {\n      \"providerId\": \"google/gemini-select\",…",
+          "digest": "sha256:cce6c6687d3672c69fefff3f71078adb9f742c78e47c5849b0938849119693d8"
+         },
+         {
+          "name": "operation.5",
+          "kind": "statement",
+          "slot": "resolve-proposed-capability-port",
+          "provider": null,
+          "calls": null,
+          "dispatch": false,
+          "language": "sql",
+          "binding": "\nDECLARE @proposed nvarchar(400)=JSON_VALUE(@input,'$.response.structuredValue.capability');\nDECLARE @proposedInput nvarchar(400)=JSON_VALUE(@input,'$.response.structuredValue.input');\nDECLARE @declared bit=CASE WHEN EXISTS(SELECT 1 FROM analysis.v_selected_semantic_definition d WHERE d.estate_model_pk=@estate_model_pk AND d.object_kind='CAPABILITY' AND d.declared_id=@proposed) THEN 1 ELSE 0 END;\nDECLARE @visibility…",
+          "digest": "sha256:de8ca33527a7ed53998e8d1025b53151937fa3144892b42580aa5d6ce0bed17a"
+         },
+         {
+          "name": "operation.6",
+          "kind": "transformation",
+          "slot": "decide-agent-route-inner-port",
+          "provider": null,
+          "calls": null,
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"decide-agent-route\"\n}",
+          "digest": "sha256:09a9e7055a27ab0f4879ea13953644785491903ec513e91ebfc98cd435fb8aa7"
+         },
+         {
+          "name": "operation.7",
+          "kind": "other",
+          "slot": "invoke-database-capability-port",
+          "provider": "ScenarioKernel.NodePlatform",
+          "calls": null,
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"proposal.namespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+          "digest": "sha256:68924a4b6c2adcc60d3e830d3964fe94c0da96b7b1979e0573469a0ba455bbd1"
+         },
+         {
+          "name": "operation.8",
+          "kind": "transformation",
+          "slot": "build-agent-summary-request-port",
+          "provider": null,
+          "calls": null,
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"build-agent-summary-request\"\n}",
+          "digest": "sha256:c75ef40ab8931a1e5401a47e05b47a738935d921df1b0e03ca18b0f58805890f"
+         },
+         {
+          "name": "operation.9",
+          "kind": "transformation",
+          "slot": "compose-governed-model-invocation-port",
+          "provider": null,
+          "calls": null,
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"compose-governed-model-invocation.v1\"\n}",
+          "digest": "sha256:c9700886f22d97174517ecb62ca473b9f965944035b2bfd80cdb85db7a051ecd"
+         },
+         {
+          "name": "operation.10",
+          "kind": "invocation",
+          "slot": "summarize-results-model-port",
+          "provider": "google/gemini-summary",
+          "calls": "google/gemini-summary",
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"bindingDigest\": \"sha256:8c8e99a9c4347c2290d09bfd552e1d9487f60d9986a0af809804d1749e84cd57\",\n  \"capabilityAuthorityDigest\": \"sha256:752b661c8ee4a5a2f0e9af3267350695ee6648a053039683f7aa94d51b26402b\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"requestPath\": \".\",\n  \"resultMode\": \"replace-carrier\",\n  \"resultPath\": \"primaryModelEvidence\",\n  \"providerAuthorities\": [\n    {\n      \"providerId\": \"google/gemini-summary\"…",
+          "digest": "sha256:954030fc9faac32b7d864c788d4a7d9f97fe85a4847b7d3a01269d32fade8555"
+         },
+         {
+          "name": "operation.11",
+          "kind": "transformation",
+          "slot": "shape-agent-summary-result-port",
+          "provider": null,
+          "calls": null,
+          "dispatch": false,
+          "language": "plain",
+          "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"shape-agent-summary-result\"\n}",
+          "digest": "sha256:0d53f5db68f330b889204eee591b1cf245cfd0d610a01001f52f3199a8ff1d99"
+         }
+        ],
+        "then": {
+         "contract": "invoke-database-capability-summary-result.v1",
+         "variants": [
+          {
+           "id": "ADMITTED",
+           "classification": "success"
+          },
+          {
+           "id": "PROVIDER_UNAVAILABLE",
+           "classification": "failure"
+          },
+          {
+           "id": "REFUSED",
+           "classification": "failure"
+          }
+         ],
+         "named": []
+        }
+       }
+      }
+     },
+     "holds": true,
+     "steps": [
+      {
+       "action": {
+        "do": "open"
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:21e2ee67e4198e5e2fc0a92c1279e7d3173d8fd77a9b535e3c91fb7a12c764d3",
+        "b": "sha256:21e2ee67e4198e5e2fc0a92c1279e7d3173d8fd77a9b535e3c91fb7a12c764d3",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": []
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:201838520b6fe056498132db04473272cd6cef72a8ffff527c9f436dcff6c0d6",
+        "b": "sha256:201838520b6fe056498132db04473272cd6cef72a8ffff527c9f436dcff6c0d6",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": [
+         "providers"
+        ]
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:c5cf17db21e572b3ba3b26dd6da7510b0a07f548fdf38d46feab7bf64cd576e0",
+        "b": "sha256:c5cf17db21e572b3ba3b26dd6da7510b0a07f548fdf38d46feab7bf64cd576e0",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": [
+         "providers",
+         "0"
+        ]
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:b123115d82e3e085c20e4e44be5a8fa00673f50db01323bbdf587561b7b13dd2",
+        "b": "sha256:b123115d82e3e085c20e4e44be5a8fa00673f50db01323bbdf587561b7b13dd2",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "json"
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:7769e63e09a9f08a8b8c476f8aaefc6ab81755e374c6278562658ce284b2236c",
+        "b": "sha256:7769e63e09a9f08a8b8c476f8aaefc6ab81755e374c6278562658ce284b2236c",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "link",
+        "n": 0
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:7769e63e09a9f08a8b8c476f8aaefc6ab81755e374c6278562658ce284b2236c",
+        "b": "sha256:7769e63e09a9f08a8b8c476f8aaefc6ab81755e374c6278562658ce284b2236c",
+        "parting": null
+       },
+       "out": {
+        "a": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "google/gemini-select"
+          }
+         }
+        ],
+        "b": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "google/gemini-select"
+          }
+         }
+        ],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      }
+     ]
+    },
+    {
+     "label": "A provider, with the capability that uses it",
+     "input": {
+      "deck": {
+       "navigation": {
+        "items": [
+         {
+          "id": "sql-database-reader",
+          "label": "Sql database reader",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:c2c84c41191431f28368bf9415ba850c4359c8d33ea3bc220fc850682adfbae5"
+         },
+         {
+          "id": "sfx-vault-file-host",
+          "label": "Host vault file read (declared dependency provider)",
+          "kind": "Provider"
+         },
+         {
+          "id": "sfx-estate-database-credential",
+          "label": "Estate database credential (declared dependency provider)",
+          "kind": "Provider"
+         },
+         {
+          "id": "sfx-vault-secret-service-reference-carry",
+          "label": "Vault credential reference carry (declared dependency provider)",
+          "kind": "Provider"
+         },
+         {
+          "id": "sfx-estate-database-resolve-data-source",
+          "label": "Estate database DATA_SOURCE resolution (declared dependency provider)",
+          "kind": "Provider"
+         },
+         {
+          "id": "sql-server-client-statement",
+          "label": "SQL Server statement run (declared dependency provider)",
+          "kind": "Provider"
+         },
+         {
+          "id": "accept-worker-handoff",
+          "label": "Accept worker handoff",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:4d70c0b29810352734351214a8083233797120395e337688420b7063b3c83e40"
+         },
+         {
+          "id": "call-mcp-tool",
+          "label": "Call mcp tool",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:3fd75151b7e52bb635c03e114fcc5d146191762c11df39295e085b2d92bd0dc2"
+         },
+         {
+          "id": "connect-mcp-server",
+          "label": "Connect mcp server",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:7262a19510c099cf22cb99228481ca27d181b1b1474a89bf414b77045ec266e8"
+         },
+         {
+          "id": "open-api-run-stream",
+          "label": "Open api run stream",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:ae3334a7aa7585df7e3b6097529c6618c8d0e670bf78dba7cda4b6f206ca8486"
+         },
+         {
+          "id": "orchestrate-scoped-worker-flights",
+          "label": "Orchestrate scoped worker flights",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:f0bb373daa03035132d432dd5289306d36c143fde81c206c8606d457700628ec"
+         },
+         {
+          "id": "serve-api-request",
+          "label": "Serve api request",
+          "kind": "Capability",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:4b2fe5893734fde4203adff11ba51354057619e3b3f307ca98e93c16a84856f4"
+         }
+        ],
+        "links": [
+         {
+          "sourceId": "sql-database-reader",
+          "label": "Provider · Host vault file read (declared dependency provider)",
+          "targetKind": "detail",
+          "targetId": "sfx-vault-file-host"
+         },
+         {
+          "sourceId": "sql-database-reader",
+          "label": "Provider · Estate database credential (declared dependency provider)",
+          "targetKind": "detail",
+          "targetId": "sfx-estate-database-credential"
+         },
+         {
+          "sourceId": "sql-database-reader",
+          "label": "Provider · Vault credential reference carry (declared dependency provider)",
+          "targetKind": "detail",
+          "targetId": "sfx-vault-secret-service-reference-carry"
+         },
+         {
+          "sourceId": "sql-database-reader",
+          "label": "Provider · Estate database DATA_SOURCE resolution (declared dependency provider)",
+          "targetKind": "detail",
+          "targetId": "sfx-estate-database-resolve-data-source"
+         },
+         {
+          "sourceId": "sql-database-reader",
+          "label": "Provider · SQL Server statement run (declared dependency provider)",
+          "targetKind": "detail",
+          "targetId": "sql-server-client-statement"
+         },
+         {
+          "sourceId": "accept-worker-handoff",
+          "label": "Calls · Sql database reader",
+          "targetKind": "detail",
+          "targetId": "sql-database-reader"
+         },
+         {
+          "sourceId": "call-mcp-tool",
+          "label": "Calls · Sql database reader",
+          "targetKind": "detail",
+          "targetId": "sql-database-reader"
+         },
+         {
+          "sourceId": "connect-mcp-server",
+          "label": "Calls · Sql database reader",
+          "targetKind": "detail",
+          "targetId": "sql-database-reader"
+         },
+         {
+          "sourceId": "open-api-run-stream",
+          "label": "Calls · Sql database reader",
+          "targetKind": "detail",
+          "targetId": "sql-database-reader"
+         },
+         {
+          "sourceId": "orchestrate-scoped-worker-flights",
+          "label": "Calls · Sql database reader",
+          "targetKind": "detail",
+          "targetId": "sql-database-reader"
+         },
+         {
+          "sourceId": "serve-api-request",
+          "label": "Calls · Sql database reader",
+          "targetKind": "detail",
+          "targetId": "sql-database-reader"
+         }
+        ],
+        "findings": []
+       }
+      },
+      "detail": {
+       "id": "sfx-vault-file-host",
+       "kind": "Provider",
+       "label": "Host vault file read (declared dependency provider)",
+       "status": "declared",
+       "body": {
+        "id": "sfx-vault-file-host",
+        "name": "Host vault file read (declared dependency provider)",
+        "role": "platform",
+        "declared": true,
+        "fixture": false,
+        "via": null,
+        "emblem": {
+         "id": "sfx-vault-file-host",
+         "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2"
+        }
+       }
+      }
+     },
+     "holds": true,
+     "steps": [
+      {
+       "action": {
+        "do": "open"
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:8128473316f2cdc183e90e1ed80e16ecb50e8870ed23f8868e6fab0dd2f4caab",
+        "b": "sha256:8128473316f2cdc183e90e1ed80e16ecb50e8870ed23f8868e6fab0dd2f4caab",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": []
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:e7fd378decde537c50645962a2de68d4e361dd6627468fcb01ae65a63aa3c769",
+        "b": "sha256:e7fd378decde537c50645962a2de68d4e361dd6627468fcb01ae65a63aa3c769",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": [
+         "emblem"
+        ]
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:7f7c02b108edda4365152a59ded4d5ddced312d9cdf250941329467b0c999f9e",
+        "b": "sha256:7f7c02b108edda4365152a59ded4d5ddced312d9cdf250941329467b0c999f9e",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "link",
+        "n": 0
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:7f7c02b108edda4365152a59ded4d5ddced312d9cdf250941329467b0c999f9e",
+        "b": "sha256:7f7c02b108edda4365152a59ded4d5ddced312d9cdf250941329467b0c999f9e",
+        "parting": null
+       },
+       "out": {
+        "a": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "sql-database-reader"
+          }
+         }
+        ],
+        "b": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "sql-database-reader"
+          }
+         }
+        ],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "again": true,
+   "beat": "mend",
+   "digest": "sha256:7fe6c3a4a4905a2ce1bd54b296dd4823e15c6d607ee9955d62cc09454274564c",
    "holds": true,
    "examples": [
     {

@@ -1,54 +1,923 @@
 {
   "id": "playback-clock-pause",
-  "intent": "Stop where the clock stands: a last tick, the timer cleared, and a change raised.",
+  "intent": "The pause method, run on the state.",
   "given": [
     {
-      "name": "clock",
-      "type": "object"
-    },
-    {
-      "name": "timeline",
+      "name": "playbackClock",
       "type": "object"
     }
   ],
   "steps": [
     {
-      "name": "ticked",
-      "runs": "playback-clock-tick",
+      "name": "when-1",
       "expression": {
-        "op": "object",
-        "fields": {
-          "clock": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "playbackClock.paused"
+        },
+        "then": {
+          "op": "path",
+          "path": "playbackClock.paused"
+        },
+        "else": {
+          "op": "path",
+          "path": "playbackClock.done"
+        }
+      }
+    },
+    {
+      "name": "now-1",
+      "provider": "clock",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "when-1"
+        },
+        "then": false,
+        "else": true
+      },
+      "expression": {
+        "op": "literal",
+        "value": {
+          "read": "now"
+        }
+      }
+    },
+    {
+      "name": "elapsed-1",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "if",
+          "when": {
             "op": "path",
-            "path": "clock"
+            "path": "when-1"
           },
-          "timeline": {
+          "then": false,
+          "else": true
+        },
+        "then": {
+          "op": "fraction-subtract",
+          "left": {
             "op": "path",
-            "path": "timeline"
+            "path": "now-1.now"
+          },
+          "right": {
+            "op": "path",
+            "path": "playbackClock.wallBase"
+          }
+        },
+        "else": null
+      }
+    },
+    {
+      "name": "wallElapsed-1",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "when-1"
+          },
+          "then": false,
+          "else": true
+        },
+        "then": {
+          "op": "fraction-add",
+          "left": {
+            "op": "path",
+            "path": "playbackClock.wallAccumulated"
+          },
+          "right": {
+            "op": "path",
+            "path": "elapsed-1"
+          }
+        },
+        "else": {
+          "op": "path",
+          "path": "playbackClock.wallElapsed"
+        }
+      }
+    },
+    {
+      "name": "position-1",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "when-1"
+          },
+          "then": false,
+          "else": true
+        },
+        "then": {
+          "op": "if",
+          "when": {
+            "op": "greater-than",
+            "left": {
+              "op": "path",
+              "path": "playbackClock.timeline.duration"
+            },
+            "right": {
+              "op": "fraction-add",
+              "left": {
+                "op": "path",
+                "path": "playbackClock.base"
+              },
+              "right": {
+                "op": "fraction-multiply",
+                "left": {
+                  "op": "path",
+                  "path": "elapsed-1"
+                },
+                "right": {
+                  "op": "path",
+                  "path": "playbackClock.rate"
+                }
+              }
+            }
+          },
+          "then": {
+            "op": "fraction-add",
+            "left": {
+              "op": "path",
+              "path": "playbackClock.base"
+            },
+            "right": {
+              "op": "fraction-multiply",
+              "left": {
+                "op": "path",
+                "path": "elapsed-1"
+              },
+              "right": {
+                "op": "path",
+                "path": "playbackClock.rate"
+              }
+            }
+          },
+          "else": {
+            "op": "path",
+            "path": "playbackClock.timeline.duration"
+          }
+        },
+        "else": {
+          "op": "path",
+          "path": "playbackClock.position"
+        }
+      }
+    },
+    {
+      "name": "loop-1",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "when-1"
+          },
+          "then": false,
+          "else": true
+        },
+        "then": {
+          "op": "iterate",
+          "initial": {
+            "op": "object",
+            "fields": {
+              "index": {
+                "op": "path",
+                "path": "playbackClock.index"
+              },
+              "raises": {
+                "op": "literal",
+                "value": []
+              }
+            }
+          },
+          "as": "$loop1",
+          "while": {
+            "op": "if",
+            "when": {
+              "op": "greater-than",
+              "left": {
+                "op": "length",
+                "value": {
+                  "op": "path",
+                  "path": "playbackClock.timeline.frames"
+                }
+              },
+              "right": {
+                "op": "path",
+                "from": "$loop1",
+                "path": "index"
+              }
+            },
+            "then": {
+              "op": "if",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "let",
+                  "bindings": {
+                    "$6": {
+                      "op": "let",
+                      "bindings": {
+                        "$at": {
+                          "op": "slice",
+                          "value": {
+                            "op": "path",
+                            "path": "playbackClock.timeline.frames"
+                          },
+                          "from": {
+                            "op": "path",
+                            "from": "$loop1",
+                            "path": "index"
+                          },
+                          "to": {
+                            "op": "add",
+                            "left": {
+                              "op": "path",
+                              "from": "$loop1",
+                              "path": "index"
+                            },
+                            "right": 1
+                          }
+                        }
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "$at",
+                        "path": "0"
+                      }
+                    }
+                  },
+                  "value": {
+                    "op": "path",
+                    "from": "$6",
+                    "path": "at"
+                  }
+                },
+                "right": {
+                  "op": "fraction-add",
+                  "left": {
+                    "op": "path",
+                    "path": "position-1"
+                  },
+                  "right": 1e-7
+                }
+              },
+              "then": false,
+              "else": true
+            },
+            "else": {
+              "op": "greater-than",
+              "left": {
+                "op": "length",
+                "value": {
+                  "op": "path",
+                  "path": "playbackClock.timeline.frames"
+                }
+              },
+              "right": {
+                "op": "path",
+                "from": "$loop1",
+                "path": "index"
+              }
+            }
+          },
+          "value": {
+            "op": "object",
+            "fields": {
+              "index": {
+                "op": "add",
+                "left": {
+                  "op": "path",
+                  "from": "$loop1",
+                  "path": "index"
+                },
+                "right": 1
+              },
+              "raises": {
+                "op": "flat-map",
+                "from": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "path",
+                      "from": "$loop1",
+                      "path": "raises"
+                    },
+                    {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "object",
+                          "fields": {
+                            "port": "apply",
+                            "with": {
+                              "op": "let",
+                              "bindings": {
+                                "$at": {
+                                  "op": "slice",
+                                  "value": {
+                                    "op": "path",
+                                    "path": "playbackClock.timeline.frames"
+                                  },
+                                  "from": {
+                                    "op": "path",
+                                    "from": "$loop1",
+                                    "path": "index"
+                                  },
+                                  "to": {
+                                    "op": "add",
+                                    "left": {
+                                      "op": "path",
+                                      "from": "$loop1",
+                                      "path": "index"
+                                    },
+                                    "right": 1
+                                  }
+                                }
+                              },
+                              "value": {
+                                "op": "path",
+                                "from": "$at",
+                                "path": "0"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "as": "$part",
+                "value": {
+                  "op": "path",
+                  "from": "$part",
+                  "path": ""
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "op": "object",
+          "fields": {
+            "index": {
+              "op": "path",
+              "path": "playbackClock.index"
+            },
+            "raises": {
+              "op": "literal",
+              "value": []
+            }
           }
         }
       }
     },
     {
-      "name": "cleared",
-      "provider": "timer",
-      "when": {
-        "op": "equals",
-        "left": {
-          "op": "type",
-          "value": {
+      "name": "done-1",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "if",
+          "when": {
             "op": "path",
-            "path": "ticked.clock.timer"
+            "path": "when-1"
+          },
+          "then": false,
+          "else": true
+        },
+        "then": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "loop-1.index"
+          },
+          "right": {
+            "op": "length",
+            "value": {
+              "op": "path",
+              "path": "playbackClock.timeline.frames"
+            }
           }
         },
-        "right": "number"
+        "else": {
+          "op": "path",
+          "path": "playbackClock.done"
+        }
+      }
+    },
+    {
+      "name": "position-2",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "done-1"
+          },
+          "then": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "when-1"
+            },
+            "then": false,
+            "else": true
+          },
+          "else": false
+        },
+        "then": {
+          "op": "path",
+          "path": "playbackClock.timeline.duration"
+        },
+        "else": {
+          "op": "path",
+          "path": "position-1"
+        }
+      }
+    },
+    {
+      "name": "stop-waiting-1",
+      "provider": "timer",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "when-1"
+        },
+        "then": false,
+        "else": true
       },
       "expression": {
         "op": "object",
         "fields": {
           "clear": {
             "op": "path",
-            "path": "ticked.clock.timer"
+            "path": "playbackClock.timer"
+          }
+        }
+      }
+    },
+    {
+      "name": "timer-1",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "when-1"
+          },
+          "then": false,
+          "else": true
+        },
+        "then": null,
+        "else": {
+          "op": "path",
+          "path": "playbackClock.timer"
+        }
+      }
+    },
+    {
+      "name": "cancel-1",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "state": {
+            "op": "object",
+            "fields": {
+              "timer": {
+                "op": "path",
+                "path": "timer-1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "when-2",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "playbackClock.paused"
+        },
+        "then": {
+          "op": "path",
+          "path": "playbackClock.paused"
+        },
+        "else": {
+          "op": "path",
+          "path": "done-1"
+        }
+      }
+    },
+    {
+      "name": "when-3",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "when-1"
+          },
+          "then": false,
+          "else": true
+        },
+        "then": {
+          "op": "path",
+          "path": "when-2"
+        },
+        "else": false
+      }
+    },
+    {
+      "name": "next-1",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "if",
+          "when": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "when-1"
+            },
+            "then": false,
+            "else": true
+          },
+          "then": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "when-3"
+            },
+            "then": false,
+            "else": true
+          },
+          "else": false
+        },
+        "then": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "type",
+              "value": {
+                "op": "let",
+                "bindings": {
+                  "$7": {
+                    "op": "let",
+                    "bindings": {
+                      "$at": {
+                        "op": "slice",
+                        "value": {
+                          "op": "path",
+                          "path": "playbackClock.timeline.frames"
+                        },
+                        "from": {
+                          "op": "path",
+                          "path": "loop-1.index"
+                        },
+                        "to": {
+                          "op": "add",
+                          "left": {
+                            "op": "path",
+                            "path": "loop-1.index"
+                          },
+                          "right": 1
+                        }
+                      }
+                    },
+                    "value": {
+                      "op": "path",
+                      "from": "$at",
+                      "path": "0"
+                    }
+                  }
+                },
+                "value": {
+                  "op": "path",
+                  "from": "$7",
+                  "path": "at"
+                }
+              }
+            },
+            "right": "null"
+          },
+          "then": {
+            "op": "path",
+            "path": "playbackClock.timeline.duration"
+          },
+          "else": {
+            "op": "let",
+            "bindings": {
+              "$7": {
+                "op": "let",
+                "bindings": {
+                  "$at": {
+                    "op": "slice",
+                    "value": {
+                      "op": "path",
+                      "path": "playbackClock.timeline.frames"
+                    },
+                    "from": {
+                      "op": "path",
+                      "path": "loop-1.index"
+                    },
+                    "to": {
+                      "op": "add",
+                      "left": {
+                        "op": "path",
+                        "path": "loop-1.index"
+                      },
+                      "right": 1
+                    }
+                  }
+                },
+                "value": {
+                  "op": "path",
+                  "from": "$at",
+                  "path": "0"
+                }
+              }
+            },
+            "value": {
+              "op": "path",
+              "from": "$7",
+              "path": "at"
+            }
+          }
+        },
+        "else": null
+      }
+    },
+    {
+      "name": "when-4",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "when-1"
+          },
+          "then": false,
+          "else": true
+        },
+        "then": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "when-3"
+          },
+          "then": false,
+          "else": true
+        },
+        "else": false
+      }
+    },
+    {
+      "name": "wait-1",
+      "provider": "timer",
+      "when": {
+        "op": "path",
+        "path": "when-4"
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "set": {
+            "op": "object",
+            "fields": {
+              "port": "tick",
+              "after": {
+                "op": "if",
+                "when": {
+                  "op": "greater-than",
+                  "left": {
+                    "op": "path",
+                    "path": "playbackClock.frameMilliseconds"
+                  },
+                  "right": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": 0,
+                      "right": {
+                        "op": "fraction-divide",
+                        "left": {
+                          "op": "fraction-subtract",
+                          "left": {
+                            "op": "path",
+                            "path": "next-1"
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "position-2"
+                          }
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "playbackClock.rate"
+                        }
+                      }
+                    },
+                    "then": 0,
+                    "else": {
+                      "op": "fraction-divide",
+                      "left": {
+                        "op": "fraction-subtract",
+                        "left": {
+                          "op": "path",
+                          "path": "next-1"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "position-2"
+                        }
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "playbackClock.rate"
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "greater-than",
+                    "left": 0,
+                    "right": {
+                      "op": "fraction-divide",
+                      "left": {
+                        "op": "fraction-subtract",
+                        "left": {
+                          "op": "path",
+                          "path": "next-1"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "position-2"
+                        }
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "playbackClock.rate"
+                      }
+                    }
+                  },
+                  "then": 0,
+                  "else": {
+                    "op": "fraction-divide",
+                    "left": {
+                      "op": "fraction-subtract",
+                      "left": {
+                        "op": "path",
+                        "path": "next-1"
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "position-2"
+                      }
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "playbackClock.rate"
+                    }
+                  }
+                },
+                "else": {
+                  "op": "path",
+                  "path": "playbackClock.frameMilliseconds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "timer-2",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "if",
+          "when": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "when-1"
+            },
+            "then": false,
+            "else": true
+          },
+          "then": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "when-3"
+            },
+            "then": false,
+            "else": true
+          },
+          "else": false
+        },
+        "then": {
+          "op": "path",
+          "path": "wait-1.id"
+        },
+        "else": {
+          "op": "path",
+          "path": "cancel-1.state.timer"
+        }
+      }
+    },
+    {
+      "name": "arm-1",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "state": {
+            "op": "object",
+            "fields": {
+              "timer": {
+                "op": "path",
+                "path": "timer-2"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "tick-1",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "state": {
+            "op": "object",
+            "fields": {
+              "wallElapsed": {
+                "op": "path",
+                "path": "wallElapsed-1"
+              },
+              "position": {
+                "op": "path",
+                "path": "position-2"
+              },
+              "index": {
+                "op": "path",
+                "path": "loop-1.index"
+              },
+              "done": {
+                "op": "path",
+                "path": "done-1"
+              },
+              "timer": {
+                "op": "path",
+                "path": "arm-1.state.timer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "stop-waiting-2",
+      "provider": "timer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clear": {
+            "op": "path",
+            "path": "tick-1.state.timer"
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel-2",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "state": {
+            "op": "object",
+            "fields": {
+              "timer": null
+            }
           }
         }
       }
@@ -58,46 +927,97 @@
       "expression": {
         "op": "object",
         "fields": {
-          "clock": {
+          "playbackClock": {
             "op": "merge",
             "values": [
               {
                 "op": "path",
-                "path": "ticked.clock"
+                "path": "playbackClock"
               },
               {
-                "op": "literal",
-                "value": {
-                  "paused": true,
-                  "timer": null
+                "op": "object",
+                "fields": {
+                  "wallElapsed": {
+                    "op": "path",
+                    "path": "tick-1.state.wallElapsed"
+                  },
+                  "position": {
+                    "op": "path",
+                    "path": "tick-1.state.position"
+                  },
+                  "index": {
+                    "op": "path",
+                    "path": "tick-1.state.index"
+                  },
+                  "done": {
+                    "op": "path",
+                    "path": "tick-1.state.done"
+                  },
+                  "timer": {
+                    "op": "path",
+                    "path": "cancel-2.state.timer"
+                  },
+                  "paused": true
                 }
               }
             ]
           },
           "raises": {
             "op": "flat-map",
-            "as": "part",
-            "value": {
-              "op": "path",
-              "from": "part",
-              "path": ""
-            },
             "from": {
               "op": "array",
               "items": [
                 {
                   "op": "path",
-                  "path": "ticked.raises"
+                  "path": "loop-1.raises"
                 },
                 {
-                  "op": "literal",
-                  "value": [
+                  "op": "if",
+                  "when": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "path": "when-1"
+                    },
+                    "then": false,
+                    "else": true
+                  },
+                  "then": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "object",
+                        "fields": {
+                          "port": "changed",
+                          "with": null
+                        }
+                      }
+                    ]
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": []
+                  }
+                },
+                {
+                  "op": "array",
+                  "items": [
                     {
-                      "port": "changed"
+                      "op": "object",
+                      "fields": {
+                        "port": "changed",
+                        "with": null
+                      }
                     }
                   ]
                 }
               ]
+            },
+            "as": "$part",
+            "value": {
+              "op": "path",
+              "from": "$part",
+              "path": ""
             }
           }
         }
@@ -108,17 +1028,7 @@
     {
       "id": "PAUSED",
       "classification": "success",
-      "when": {
-        "op": "equals",
-        "left": {
-          "op": "type",
-          "value": {
-            "op": "path",
-            "path": "answer"
-          }
-        },
-        "right": "object"
-      }
+      "when": true
     }
   ],
   "feature": {
@@ -135,14 +1045,9 @@
       "contract": "playback-clock-pause-request.v1",
       "fields": [
         {
-          "name": "clock",
+          "name": "playbackClock",
           "type": "object",
           "says": "The clock the kernel keeps."
-        },
-        {
-          "name": "timeline",
-          "type": "object",
-          "says": "The run's frames."
         }
       ]
     },
@@ -160,10 +1065,35 @@
     "outcomeContract": "playback-clock-pause-result.v1",
     "providers": [
       {
-        "id": "timer",
-        "step": "cleared",
+        "id": "clock",
+        "step": "now-1",
         "kind": "platform",
-        "says": "Clear the armed tick.",
+        "says": "The page's time now.",
+        "takes": []
+      },
+      {
+        "id": "timer",
+        "step": "stop-waiting-1",
+        "kind": "platform",
+        "says": "Clear the tick armed before.",
+        "takes": [
+          "clear"
+        ]
+      },
+      {
+        "id": "timer",
+        "step": "wait-1",
+        "kind": "platform",
+        "says": "Arm the next tick.",
+        "takes": [
+          "set"
+        ]
+      },
+      {
+        "id": "timer",
+        "step": "stop-waiting-2",
+        "kind": "platform",
+        "says": "Clear the tick armed before.",
         "takes": [
           "clear"
         ]

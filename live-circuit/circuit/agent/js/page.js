@@ -651,9 +651,9 @@ async function frontendRead() {
     if (!cmLoaded) throw new Error('/circuit/workbench/js/data.js');
     const files = (/** @type {string} */ as) => reg.documents.filter((/** @type {any} */ d) => d.as === as).map((/** @type {any} */ d) => `/circuit/kernel/${d.file}`);
     const byId = async (/** @type {string} */ as) => Object.fromEntries((await Promise.all(files(as).map(json))).map((d) => [d.id ?? d.module, d]));
-    const [kernel, inventory, uses, modules, sources, parity, fixtures, kernelJs, hostsJs] = await Promise.all([json(files('kernel')[0]), json(files('inventory')[0]), json(files('uses')[0]),
-      byId('module'), byId('source'), byId('parity'), byId('fixtures'), get('/circuit/kernel/js/kernel.js').then((r) => r.text()), get('/circuit/kernel/js/hosts.js').then((r) => r.text())]);
-    const D = frontend.dataOf({ W, cm: cmLoaded, kernel, inventory, uses, modules, parity, fixtures, sources, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) } });
+    const [kernel, inventory, uses, modules, written, sources, parity, fixtures, kernelJs, hostsJs] = await Promise.all([json(files('kernel')[0]), json(files('inventory')[0]), json(files('uses')[0]),
+      byId('module'), byId('written'), byId('source'), byId('parity'), byId('fixtures'), get('/circuit/kernel/js/kernel.js').then((r) => r.text()), get('/circuit/kernel/js/hosts.js').then((r) => r.text())]);
+    const D = frontend.dataOf({ W, cm: cmLoaded, kernel, inventory, uses, modules, written, parity, fixtures, sources, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) } });
     fk = { D, S: { ...frontend.initial(D, frontendAt()), dock: !!dockBody } };
   } catch (err) { fkFailed = String(/** @type {any} */ (err)?.message ?? err); }
   drawFrontend();

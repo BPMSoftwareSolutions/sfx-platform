@@ -30,7 +30,6 @@ time, host providers, and the page's state.
 | `host-providers` | Thirteen host providers, each with its request and answer contract | sfx-platform (`kernel/js/hosts.js`, `kernel/data/kernel.json`) | Embody, clock and timer now; each of the others with the first use case that calls it |
 | `frontend-operators` | `entries` and `json-text` | sfx-platform (`kernel/js/operators.js`) | Registered with `sej/js/sej.js`, held by its vectors (below) |
 | `sej-fraction` | Floating arithmetic, slices and iteration | The coding agent's declared operators (`agent/js/operators.js`) | Already registered with `sej/js/sej.js`; held by its vectors (below) |
-| `conditional-scenario` | A scenario entered only when its condition holds | The coding agent's `conditional-step` | Built under the coding agent's plan. Until then, the clock's speed raises a port of its own |
 | `kernel-manifest` | The kernel's manifest | sfx-platform (`kernel/manifest.json`, `kernel/js/boot.js`) | Built here |
 | `parity-check` | Parity as a check | sfx-platform (`tools/frontend-kernel/parity.mjs`) | Built here. The conversation uses the coding agent's `run-application-on-examples` once it is served |
 | `view-contract` | The view tree's contract | sfx-platform (`kernel/contracts/view.schema.json`) | Built here |
@@ -41,7 +40,7 @@ Only `read-by-rule` is asked of another owner. Everything else is sfx-platform's
 
 The estate's Node mapping authority gains, as a forward revision:
 
-- **One mapping per rule**, which holds:
+- **One mapping per detection rule**, which holds:
   - **The node types it matches, and what each node must hold.** That is one or more of:
     - an operator;
     - a callee by dotted name or method;
@@ -62,8 +61,11 @@ The estate's Node mapping authority gains, as a forward revision:
     or an out port.
 - **One mapping per plain kind:** the node kinds read directly as SEJ when no rule matched, and the operators each kind
   is read as.
+- **Writing rules** in order, each with its revisions, match a node and write a template or directive. The
+  boundary maps classes to machines, drawings to views and each callback to an out port. Calls on the instance
+  run in place. Revision 2 preserves member order with `entries`. Revision 3 uses fraction arithmetic.
 - **The model's share,** as the authority's typed questions:
-  - a name for each source, step and outcome where the code gives none;
+  - outcome names, input types and readings of holes listed by the writer;
   - the spec's sentences;
   - a failure the code met only by crashing, with the check that reaches it.
 
@@ -76,7 +78,7 @@ The estate's Node mapping authority gains, as a forward revision:
   the model.
 
 **Its fixtures** are the design's reading of 20 JavaScript files, each at its digest with every detection. They are
-kept in `docs/frontend-kernel/design/scenes.json.gz`, under `reading`. The revision is active only when it answers
+kept in `docs/frontend-kernel/design/scenes.json.gz`, under `reading`. Compare `written` as well, including each revision’s sources by canonical digest without the spec, boundary, holes and form credits with rule revision, line and part. Navigation runs at 1, 2 and 3 and the clock at 2 and 3. The revision is active only when it answers
 every one exactly. Across the 20 files that is 52,184 nodes:
 
 - 6,121 detections;

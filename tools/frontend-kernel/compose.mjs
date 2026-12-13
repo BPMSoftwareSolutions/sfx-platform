@@ -30,7 +30,12 @@ let evidence = null;
 export const kept = () => (evidence ??= JSON.parse(gunzipSync(fs.readFileSync(path.join(ROOT, 'docs/frontend-kernel/design/scenes.json.gz'))).toString('utf8')));
 
 /** @param {string} id */
-export const moduleOf = (id) => mine(`modules/${id}.json`);
+export const moduleOf = (id) => {
+  const m = mine(`modules/${id}.json`);
+  const { module, revision, app, original, sources } = mine(`written/${id}.json`);
+  if (module !== id) throw new Error(`Wrong boundary for ${id}`);
+  return { ...m, revision, app, original, sources };
+};
 /** Every module, by its file's order. */
 export const modules = () => fs.readdirSync(path.join(KERNEL, 'modules')).filter((f) => f.endsWith('.json')).sort().map((f) => f.replace(/\.json$/, ''));
 /** @param {any} s */
@@ -39,23 +44,39 @@ const beatsOf = (s) => s.chapters.flatMap((/** @type {any} */ c) => c.beats);
 /** The digest of what a revision runs: a spec's words and its examples change nothing parity proves, so they never make it stale. @param {Record<string, any>} sources */
 export const runsDigest = (sources) => sha256(canonical(Object.fromEntries(Object.entries(sources).map(([k, v]) => { const { feature, examples, ...x } = v; return [k, x]; }))));
 
-/** Each beat after which the sources stand complete enough to run, with their digest. @param {string} id */
+/** Replay the writer's edits. Each mend advances the rules' revision.
+ * Later writings without a scene also run on the bench with the original spec sentences.
+ * @param {string} id
+ */
 export function revisionsOf(id) {
-  const m = moduleOf(id);
-  const scene = kept().scenes[m.scene];
-  /** @type {{ beat: string, n: number, digest: string, sources: Record<string, any> }[]} */
-  const out = [];
+  const m = mine(`modules/${id}.json`), scene = kept().scenes[m.scene];
+  const written = kept().written[id];
   /** @type {Record<string, any>} */
   let world = {};
+  let n = scene.rules;
+  const out = [];
   for (const b of beatsOf(scene)) {
     if (!b.sej?.length) continue;
+    if (!b.write && !b.mend) throw new Error(`${id}/${b.id}: no writer selection`);
+    n = b.mend?.n ?? n;
     world = applySejEdits(world, b.sej);
-    if (!m.sources.every((/** @type {string} */ s) => world[s]?.outcomes?.length)) continue;
-    const sources = Object.fromEntries(m.sources.map((/** @type {string} */ s) => [s, world[s]]));
-    out.push({ beat: b.id, n: out.length + 1, digest: runsDigest(sources), sources });
+    const w = written.find((/** @type {any} */ x) => !x.again && x.n === n && x.beat === b.id);
+    if (!w) continue;
+    if (runsDigest(world) !== w.digest) throw new Error(`${id}/${b.id}: edits differ from writing ${n}`);
+    out.push({ ...w, sources: world });
   }
+  for (const w of written) {
+    if (w.holes.length || runsDigest(w.sources) !== w.digest) throw new Error(`${id}: incomplete writing ${w.n}`);
+    if (!w.again) continue;
+    const sources = Object.fromEntries(Object.entries(w.sources).map(([key, src]) => [key, { ...src, feature: world[key].feature }]));
+    out.push({ ...w, sources });
+  }
+  if (out.length !== written.length) throw new Error(`${id}: missing writing`);
   return out;
 }
+
+/** The revision served until a verified active reading supersedes the scene. @param {string} id */
+export const serving = (id) => revisionsOf(id).filter((r) => !r.again).at(-1);
 
 /** The e-th example's input, as it was composed when the evidence was kept. @param {string} id @param {number} e */
 export const exampleOf = (id, e) => kept().examples[id][e];

@@ -75,7 +75,8 @@ try {
         page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
         await page.goto(`${origin}/circuit/kernel/parity.html`);
         await page.waitForFunction('window.P && true', null, { timeout: 20000 });
-        const job = { kind, original: `/circuit/${m.copy}`, call: m.original.call, args: m.original.open ?? [], out: m.original.out ?? {}, region: m.original.region, stateAt: m.original.state, throws: m.original.throws ?? {}, app: m.app, sources: rev.sources, profiles, contracts, example: kind === 'view' ? input.data : null };
+        const { original, app } = rev;
+        const job = { kind, original: `/circuit/${m.copy}`, call: original.call, construct: original.construct, args: original.open ?? [], out: original.out ?? {}, region: original.region, stateAt: original.state, throws: original.throws ?? {}, app, sources: rev.sources, profiles, contracts, example: kind === 'view' ? input.data : null };
         await page.evaluate(`P.load(${JSON.stringify(job)})`);
         const steps = [];
         for (const a0 of ex.actions) {
@@ -100,16 +101,17 @@ try {
           await sleep(40);
           const s = await page.evaluate('P.snapshot()');
           const drew = parting(s.a ?? '', s.b ?? ''), out = parting(JSON.stringify(s.outA), JSON.stringify(s.outB)), timers = parting(JSON.stringify(s.timersA), JSON.stringify(s.timersB));
-          const same = !drew && !out && !timers && pressed.a === pressed.b && !s.faults.length && !s.href;
+          const same = !drew && !out && !timers && pressed.a && pressed.b && !s.faults.length && !s.href;
           steps.push({ action: a0, same, pressed, drew: { a: sha256(s.a ?? ''), b: sha256(s.b ?? ''), parting: drew }, out: { a: s.outA, b: s.outB, parting: out }, ...(s.timersA.length || s.timersB.length ? { timers: { a: s.timersA, b: s.timersB, parting: timers } } : {}), faults: s.faults, followedHref: s.href });
         }
         if (errors.length) steps.push({ errors });
         examples.push({ label: ex.label, input: kind === 'view' ? input.data : { timeline: input.timeline }, holds: steps.every((x) => x.same) && !errors.length, steps });
         await page.close();
       }
-      revisions.push({ n: rev.n, beat: rev.beat, digest: rev.digest, holds: examples.every((x) => x.holds), examples });
+      revisions.push({ n: rev.n, ...(rev.again ? { again: true } : {}), beat: rev.beat, digest: rev.digest, holds: examples.every((x) => x.holds), examples });
       console.log(`${id} revision ${rev.n} (${rev.beat}): ${examples.map((x) => `${x.label}: ${x.holds ? 'same' : `differs at step ${x.steps.findIndex((s) => !s.same) + 1} of ${x.steps.length}`}`).join('; ')}`);
     }
+    if (!revisions.filter((x) => !x.again).at(-1)?.holds || revisions.some((x) => x.again && !x.holds)) process.exitCode = 1;
     const out = { $schema: '../contracts/parity.schema.json', module: id, file: m.file, copy: { path: m.copy, digest: sha256(copy), bytes: Buffer.byteLength(copy) }, hosts: hostsDigest, kernel: kernelDigest, ran: new Date().toISOString(), browser: `Chromium ${browser.version()}, headless`, revisions };
     fs.mkdirSync(path.join(KERNEL, 'parity'), { recursive: true });
     fs.writeFileSync(path.join(KERNEL, `parity/${id}.json`), JSON.stringify(out, null, 1) + '\n');

@@ -26,7 +26,15 @@
       "as": "module"
     },
     {
-      "file": "sources/navigation-detail.json",
+      "file": "written/navigation.json",
+      "as": "written"
+    },
+    {
+      "file": "written/playback-clock.json",
+      "as": "written"
+    },
+    {
+      "file": "sources/navigation-render-detail.json",
       "as": "source"
     },
     {
@@ -34,15 +42,23 @@
       "as": "source"
     },
     {
-      "file": "sources/navigation-tree-toggle.json",
+      "file": "sources/navigation-authority-tree-root-toggle.json",
       "as": "source"
     },
     {
-      "file": "sources/navigation-tree-more.json",
+      "file": "sources/navigation-authority-tree-more-click.json",
       "as": "source"
     },
     {
       "file": "sources/playback-clock-load.json",
+      "as": "source"
+    },
+    {
+      "file": "sources/playback-clock-cancel.json",
+      "as": "source"
+    },
+    {
+      "file": "sources/playback-clock-arm.json",
       "as": "source"
     },
     {
@@ -59,10 +75,6 @@
     },
     {
       "file": "sources/playback-clock-speed.json",
-      "as": "source"
-    },
-    {
-      "file": "sources/playback-clock-rate.json",
       "as": "source"
     },
     {
@@ -103,6 +115,7 @@
     "contracts/registry.schema.json",
     "contracts/uses.schema.json",
     "contracts/vectors.schema.json",
-    "contracts/view.schema.json"
+    "contracts/view.schema.json",
+    "contracts/written.schema.json"
   ]
 }

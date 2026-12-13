@@ -3,7 +3,7 @@
   "module": "navigation",
   "revision": {
     "n": 2,
-    "digest": "sha256:894bcbb9ca10fe765f37dea544efc9681dfe5c1815bcd577d67e76733ea6cd1e"
+    "digest": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd"
   },
   "fixtures": [
     {
@@ -26,9 +26,9 @@
       }
     },
     {
-      "source": "navigation-detail",
+      "source": "navigation-render-detail",
       "label": "A declaration is drawn with its tree closed",
-      "from": "A capability its callers use · view:detail",
+      "from": "A capability its callers use · view:render-detail",
       "given": {
         "deck": {
           "$example": 0,
@@ -38,12 +38,12 @@
           "$example": 0,
           "at": "detail"
         },
-        "tree": {}
+        "instances": {}
       },
       "answers": {
         "drawn": {
           "drawn": 24,
-          "digest": "sha256:34a09ae9d35599d29bbe1c299a972f593c11be1984f6de1bb7b2e811c8a37991"
+          "digest": "sha256:7d2a8edbd3bd85b5abf8685bd04c848a3217eb87eee9890a0db90c918269fa49"
         }
       },
       "expect": {
@@ -51,13 +51,15 @@
       }
     },
     {
-      "source": "navigation-tree-toggle",
+      "source": "navigation-authority-tree-root-toggle",
       "label": "A tree opens for the first time",
-      "from": "A capability its callers use · port:tree-toggle",
+      "from": "A capability its callers use · port:authority-tree-root-toggle",
       "given": {
-        "tree": {},
-        "path": "",
-        "open": true
+        "instances": {},
+        "path": "~/1",
+        "read": {
+          "open": true
+        }
       },
       "answers": {},
       "expect": {
@@ -65,25 +67,38 @@
       }
     },
     {
-      "source": "navigation-tree-more",
+      "source": "navigation-authority-tree-more-click",
       "label": "More members of the callers",
-      "from": "A capability its callers use · port:tree-more",
+      "from": "A capability its callers use · port:authority-tree-more-click",
       "given": {
-        "tree": {
-          "": {
-            "open": true,
-            "batches": 1
-          },
-          "/identity": {
-            "open": true,
-            "batches": 1
-          },
-          "/identity/callers": {
-            "open": true,
-            "batches": 1
-          }
+        "instances": {
+          "~/1": [
+            {
+              "on": "authority-tree-root-toggle",
+              "read": {
+                "open": true
+              }
+            }
+          ],
+          "~/1/8": [
+            {
+              "on": "authority-tree-root-toggle",
+              "read": {
+                "open": true
+              }
+            }
+          ],
+          "~/1/8/3": [
+            {
+              "on": "authority-tree-root-toggle",
+              "read": {
+                "open": true
+              }
+            }
+          ]
         },
-        "path": "/identity/callers"
+        "path": "~/1/8/3",
+        "read": {}
       },
       "answers": {},
       "expect": {
@@ -91,7 +106,7 @@
       }
     },
     {
-      "source": "navigation-detail",
+      "source": "navigation-render-detail",
       "label": "The page cannot draw the region",
       "from": "case, from A declaration is drawn with its tree closed",
       "given": {
@@ -103,12 +118,12 @@
           "$example": 0,
           "at": "detail"
         },
-        "tree": {}
+        "instances": {}
       },
       "answers": {
         "drawn": {
           "drawn": 0,
-          "digest": "sha256:34a09ae9d35599d29bbe1c299a972f593c11be1984f6de1bb7b2e811c8a37991"
+          "digest": "sha256:7d2a8edbd3bd85b5abf8685bd04c848a3217eb87eee9890a0db90c918269fa49"
         }
       },
       "expect": {

@@ -2,8 +2,8 @@
   "$schema": "../contracts/fixtures.schema.json",
   "module": "playback-clock",
   "revision": {
-    "n": 2,
-    "digest": "sha256:284ab4c153b35c81d301abe4ecc0343387e1e4b32d70f991a48b84f818ab5e65"
+    "n": 3,
+    "digest": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0"
   },
   "fixtures": [
     {
@@ -27,7 +27,253 @@
       "label": "Play from the start",
       "from": "A run replayed at the normal rate, then four times faster, to its end · port:resume",
       "given": {
-        "clock": {
+        "playbackClock": {
+          "timeline": {
+            "run": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+            "start": 0,
+            "duration": 47683,
+            "frames": [
+              {
+                "at": 0,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 11,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "analyze",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21211,
+                "records": [
+                  {
+                    "step": "analyze",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "identify",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21221,
+                "records": [
+                  {
+                    "step": "identify",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "scrape",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23921,
+                "records": [
+                  {
+                    "step": "scrape",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23936,
+                "records": [
+                  {
+                    "step": "compose",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23939,
+                "records": [
+                  {
+                    "step": "compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35239,
+                "records": [
+                  {
+                    "step": "model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35300,
+                "records": [
+                  {
+                    "step": "review",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35303,
+                "records": [
+                  {
+                    "step": "review-compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46003,
+                "records": [
+                  {
+                    "step": "review-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "render",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46072,
+                "records": [
+                  {
+                    "step": "render",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46088,
+                "records": [
+                  {
+                    "step": "validate",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate-rules",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46139,
+                "records": [
+                  {
+                    "step": "validate-rules",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "finish",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46224,
+                "records": [
+                  {
+                    "step": "finish",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "retain",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46776,
+                "records": [
+                  {
+                    "step": "retain",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver-prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46786,
+                "records": [
+                  {
+                    "step": "deliver-prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47666,
+                "records": [
+                  {
+                    "step": "deliver",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "return",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47683,
+                "records": [
+                  {
+                    "step": "return",
+                    "state": "completed"
+                  }
+                ]
+              }
+            ]
+          },
           "frameMilliseconds": 100,
           "index": 0,
           "position": 0,
@@ -36,28 +282,20 @@
           "done": false,
           "wallElapsed": 0,
           "timer": null
-        },
-        "timeline": {
-          "$example": 0,
-          "at": "timeline"
         }
       },
       "answers": {
-        "start": {
+        "now-1": {
           "now": 1000.5
         },
-        "ticked": {
-          "answers": {
-            "read": {
-              "now": 1000.75
-            },
-            "armed": {
-              "id": 1
-            }
-          },
-          "expect": {
-            "outcome": "TICKED"
-          }
+        "now-2": {
+          "now": 1000.75
+        },
+        "stop-waiting-1": {
+          "cleared": null
+        },
+        "wait-1": {
+          "id": 1
         }
       },
       "expect": {
@@ -69,7 +307,253 @@
       "label": "A playing clock ticks",
       "from": "A run replayed at the normal rate, then four times faster, to its end · port:tick",
       "given": {
-        "clock": {
+        "playbackClock": {
+          "timeline": {
+            "run": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+            "start": 0,
+            "duration": 47683,
+            "frames": [
+              {
+                "at": 0,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 11,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "analyze",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21211,
+                "records": [
+                  {
+                    "step": "analyze",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "identify",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21221,
+                "records": [
+                  {
+                    "step": "identify",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "scrape",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23921,
+                "records": [
+                  {
+                    "step": "scrape",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23936,
+                "records": [
+                  {
+                    "step": "compose",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23939,
+                "records": [
+                  {
+                    "step": "compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35239,
+                "records": [
+                  {
+                    "step": "model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35300,
+                "records": [
+                  {
+                    "step": "review",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35303,
+                "records": [
+                  {
+                    "step": "review-compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46003,
+                "records": [
+                  {
+                    "step": "review-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "render",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46072,
+                "records": [
+                  {
+                    "step": "render",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46088,
+                "records": [
+                  {
+                    "step": "validate",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate-rules",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46139,
+                "records": [
+                  {
+                    "step": "validate-rules",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "finish",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46224,
+                "records": [
+                  {
+                    "step": "finish",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "retain",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46776,
+                "records": [
+                  {
+                    "step": "retain",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver-prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46786,
+                "records": [
+                  {
+                    "step": "deliver-prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47666,
+                "records": [
+                  {
+                    "step": "deliver",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "return",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47683,
+                "records": [
+                  {
+                    "step": "return",
+                    "state": "completed"
+                  }
+                ]
+              }
+            ]
+          },
           "frameMilliseconds": 100,
           "index": 1,
           "position": 0.25,
@@ -81,20 +565,16 @@
           "base": 0,
           "wallBase": 1000.5,
           "wallAccumulated": 0
-        },
-        "timeline": {
-          "$example": 0,
-          "at": "timeline"
         }
       },
       "answers": {
-        "read": {
+        "now-1": {
           "now": 1062.25
         },
-        "cleared": {
+        "stop-waiting-1": {
           "cleared": 1
         },
-        "armed": {
+        "wait-1": {
           "id": 2
         }
       },
@@ -107,7 +587,253 @@
       "label": "Four times faster",
       "from": "A run replayed at the normal rate, then four times faster, to its end · port:speed",
       "given": {
-        "clock": {
+        "playbackClock": {
+          "timeline": {
+            "run": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+            "start": 0,
+            "duration": 47683,
+            "frames": [
+              {
+                "at": 0,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 11,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "analyze",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21211,
+                "records": [
+                  {
+                    "step": "analyze",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "identify",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21221,
+                "records": [
+                  {
+                    "step": "identify",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "scrape",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23921,
+                "records": [
+                  {
+                    "step": "scrape",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23936,
+                "records": [
+                  {
+                    "step": "compose",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23939,
+                "records": [
+                  {
+                    "step": "compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35239,
+                "records": [
+                  {
+                    "step": "model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35300,
+                "records": [
+                  {
+                    "step": "review",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35303,
+                "records": [
+                  {
+                    "step": "review-compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46003,
+                "records": [
+                  {
+                    "step": "review-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "render",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46072,
+                "records": [
+                  {
+                    "step": "render",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46088,
+                "records": [
+                  {
+                    "step": "validate",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate-rules",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46139,
+                "records": [
+                  {
+                    "step": "validate-rules",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "finish",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46224,
+                "records": [
+                  {
+                    "step": "finish",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "retain",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46776,
+                "records": [
+                  {
+                    "step": "retain",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver-prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46786,
+                "records": [
+                  {
+                    "step": "deliver-prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47666,
+                "records": [
+                  {
+                    "step": "deliver",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "return",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47683,
+                "records": [
+                  {
+                    "step": "return",
+                    "state": "completed"
+                  }
+                ]
+              }
+            ]
+          },
           "frameMilliseconds": 100,
           "index": 2,
           "position": 180,
@@ -122,111 +848,34 @@
         },
         "rate": 4
       },
-      "answers": {},
-      "expect": {
-        "outcome": "CHANGING"
-      }
-    },
-    {
-      "source": "playback-clock-pause",
-      "label": "Pause while playing",
-      "from": "A run replayed at the normal rate, then four times faster, to its end · port:pause",
-      "given": {
-        "clock": {
-          "frameMilliseconds": 100,
-          "index": 2,
-          "position": 180,
-          "rate": 1,
-          "paused": false,
-          "done": false,
-          "wallElapsed": 180,
-          "timer": 3,
-          "base": 0,
-          "wallBase": 1000.5,
-          "wallAccumulated": 0
-        },
-        "timeline": {
-          "$example": 0,
-          "at": "timeline"
-        }
-      },
       "answers": {
-        "ticked": {
-          "answers": {
-            "read": {
-              "now": 1250.125
-            },
-            "cleared": {
-              "cleared": 3
-            },
-            "armed": {
-              "id": 4
-            }
-          },
-          "expect": {
-            "outcome": "TICKED"
-          }
+        "now-1": {
+          "now": 1250.125
         },
-        "cleared": {
+        "stop-waiting-1": {
+          "cleared": 3
+        },
+        "wait-1": {
+          "id": 4
+        },
+        "stop-waiting-2": {
           "cleared": 4
+        },
+        "now-2": {
+          "now": 1250.125
+        },
+        "now-3": {
+          "now": 1250.375
+        },
+        "stop-waiting-3": {
+          "cleared": null
+        },
+        "wait-2": {
+          "id": 5
         }
       },
-      "expect": {
-        "outcome": "PAUSED"
-      }
-    },
-    {
-      "source": "playback-clock-rate",
-      "label": "The rate set while playing",
-      "from": "A run replayed at the normal rate, then four times faster, to its end · port:set-rate",
-      "given": {
-        "clock": {
-          "frameMilliseconds": 100,
-          "index": 2,
-          "position": 249.625,
-          "rate": 1,
-          "paused": true,
-          "done": false,
-          "wallElapsed": 249.625,
-          "timer": null,
-          "base": 0,
-          "wallBase": 1000.5,
-          "wallAccumulated": 0
-        },
-        "rate": 4,
-        "playing": true
-      },
-      "answers": {},
       "expect": {
         "outcome": "RATE_SET"
-      }
-    },
-    {
-      "source": "playback-clock-tick",
-      "label": "A paused clock ticks",
-      "from": "A run replayed at the normal rate, then four times faster, to its end · port:tick",
-      "given": {
-        "clock": {
-          "frameMilliseconds": 100,
-          "index": 2,
-          "position": 249.625,
-          "rate": 4,
-          "paused": true,
-          "done": false,
-          "wallElapsed": 249.625,
-          "timer": null,
-          "base": 0,
-          "wallBase": 1000.5,
-          "wallAccumulated": 0
-        },
-        "timeline": {
-          "$example": 0,
-          "at": "timeline"
-        }
-      },
-      "answers": {},
-      "expect": {
-        "outcome": "IDLE"
       }
     },
     {
@@ -234,24 +883,270 @@
       "label": "A rate of zero",
       "from": "A run replayed at the normal rate, then four times faster, to its end · port:speed",
       "given": {
-        "clock": {
+        "playbackClock": {
+          "timeline": {
+            "run": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+            "start": 0,
+            "duration": 47683,
+            "frames": [
+              {
+                "at": 0,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 11,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "analyze",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21211,
+                "records": [
+                  {
+                    "step": "analyze",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "identify",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21221,
+                "records": [
+                  {
+                    "step": "identify",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "scrape",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23921,
+                "records": [
+                  {
+                    "step": "scrape",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23936,
+                "records": [
+                  {
+                    "step": "compose",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23939,
+                "records": [
+                  {
+                    "step": "compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35239,
+                "records": [
+                  {
+                    "step": "model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35300,
+                "records": [
+                  {
+                    "step": "review",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35303,
+                "records": [
+                  {
+                    "step": "review-compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46003,
+                "records": [
+                  {
+                    "step": "review-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "render",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46072,
+                "records": [
+                  {
+                    "step": "render",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46088,
+                "records": [
+                  {
+                    "step": "validate",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate-rules",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46139,
+                "records": [
+                  {
+                    "step": "validate-rules",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "finish",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46224,
+                "records": [
+                  {
+                    "step": "finish",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "retain",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46776,
+                "records": [
+                  {
+                    "step": "retain",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver-prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46786,
+                "records": [
+                  {
+                    "step": "deliver-prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47666,
+                "records": [
+                  {
+                    "step": "deliver",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "return",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47683,
+                "records": [
+                  {
+                    "step": "return",
+                    "state": "completed"
+                  }
+                ]
+              }
+            ]
+          },
           "frameMilliseconds": 100,
-          "index": 2,
-          "position": 249.625,
+          "index": 4,
+          "position": 21251.625,
           "rate": 4,
-          "paused": true,
+          "paused": false,
           "done": false,
-          "wallElapsed": 249.625,
-          "timer": null,
-          "base": 0,
-          "wallBase": 1000.5,
-          "wallAccumulated": 0
+          "wallElapsed": 5500.125,
+          "timer": 6,
+          "base": 249.625,
+          "wallBase": 1250.125,
+          "wallAccumulated": 249.625
         },
         "rate": 0
       },
       "answers": {},
       "expect": {
-        "outcome": "INVALID_RATE"
+        "outcome": "INVALID_REPLAY_RATE"
       }
     },
     {
@@ -259,37 +1154,278 @@
       "label": "A frame on",
       "from": "A run replayed at the normal rate, then four times faster, to its end · port:next",
       "given": {
-        "clock": {
+        "playbackClock": {
+          "timeline": {
+            "run": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+            "start": 0,
+            "duration": 47683,
+            "frames": [
+              {
+                "at": 0,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 11,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "analyze",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21211,
+                "records": [
+                  {
+                    "step": "analyze",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "identify",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21221,
+                "records": [
+                  {
+                    "step": "identify",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "scrape",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23921,
+                "records": [
+                  {
+                    "step": "scrape",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23936,
+                "records": [
+                  {
+                    "step": "compose",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23939,
+                "records": [
+                  {
+                    "step": "compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35239,
+                "records": [
+                  {
+                    "step": "model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35300,
+                "records": [
+                  {
+                    "step": "review",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35303,
+                "records": [
+                  {
+                    "step": "review-compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46003,
+                "records": [
+                  {
+                    "step": "review-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "render",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46072,
+                "records": [
+                  {
+                    "step": "render",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46088,
+                "records": [
+                  {
+                    "step": "validate",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate-rules",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46139,
+                "records": [
+                  {
+                    "step": "validate-rules",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "finish",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46224,
+                "records": [
+                  {
+                    "step": "finish",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "retain",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46776,
+                "records": [
+                  {
+                    "step": "retain",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver-prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46786,
+                "records": [
+                  {
+                    "step": "deliver-prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47666,
+                "records": [
+                  {
+                    "step": "deliver",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "return",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47683,
+                "records": [
+                  {
+                    "step": "return",
+                    "state": "completed"
+                  }
+                ]
+              }
+            ]
+          },
           "frameMilliseconds": 100,
-          "index": 2,
-          "position": 249.625,
+          "index": 4,
+          "position": 21251.625,
           "rate": 4,
-          "paused": true,
+          "paused": false,
           "done": false,
-          "wallElapsed": 249.625,
-          "timer": null,
-          "base": 0,
-          "wallBase": 1000.5,
-          "wallAccumulated": 0
-        },
-        "timeline": {
-          "$example": 0,
-          "at": "timeline"
+          "wallElapsed": 5500.125,
+          "timer": 6,
+          "base": 249.625,
+          "wallBase": 1250.125,
+          "wallAccumulated": 249.625
         }
       },
       "answers": {
-        "paused": {
-          "answers": {
-            "ticked": {
-              "answers": {},
-              "expect": {
-                "outcome": "IDLE"
-              }
-            }
-          },
-          "expect": {
-            "outcome": "PAUSED"
-          }
+        "now-1": {
+          "now": 6600.25
+        },
+        "stop-waiting-1": {
+          "cleared": 6
+        },
+        "wait-1": {
+          "id": 7
+        },
+        "stop-waiting-2": {
+          "cleared": 7
         }
       },
       "expect": {
@@ -301,23 +1437,265 @@
       "label": "The gap is measured",
       "from": "A run replayed at the normal rate, then four times faster, to its end · port:gap",
       "given": {
-        "clock": {
+        "playbackClock": {
+          "timeline": {
+            "run": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+            "start": 0,
+            "duration": 47683,
+            "frames": [
+              {
+                "at": 0,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 11,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "analyze",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21211,
+                "records": [
+                  {
+                    "step": "analyze",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "identify",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21221,
+                "records": [
+                  {
+                    "step": "identify",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "scrape",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23921,
+                "records": [
+                  {
+                    "step": "scrape",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23936,
+                "records": [
+                  {
+                    "step": "compose",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23939,
+                "records": [
+                  {
+                    "step": "compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35239,
+                "records": [
+                  {
+                    "step": "model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35300,
+                "records": [
+                  {
+                    "step": "review",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35303,
+                "records": [
+                  {
+                    "step": "review-compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46003,
+                "records": [
+                  {
+                    "step": "review-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "render",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46072,
+                "records": [
+                  {
+                    "step": "render",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46088,
+                "records": [
+                  {
+                    "step": "validate",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate-rules",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46139,
+                "records": [
+                  {
+                    "step": "validate-rules",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "finish",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46224,
+                "records": [
+                  {
+                    "step": "finish",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "retain",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46776,
+                "records": [
+                  {
+                    "step": "retain",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver-prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46786,
+                "records": [
+                  {
+                    "step": "deliver-prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47666,
+                "records": [
+                  {
+                    "step": "deliver",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "return",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47683,
+                "records": [
+                  {
+                    "step": "return",
+                    "state": "completed"
+                  }
+                ]
+              }
+            ]
+          },
           "frameMilliseconds": 100,
-          "index": 3,
-          "position": 21211,
+          "index": 5,
+          "position": 23921,
           "rate": 4,
           "paused": true,
           "done": false,
-          "wallElapsed": 249.625,
+          "wallElapsed": 5599.75,
           "timer": null,
-          "base": 0,
-          "wallBase": 1000.5,
-          "wallAccumulated": 0,
+          "base": 249.625,
+          "wallBase": 1250.125,
+          "wallAccumulated": 249.625,
           "stepped": true
-        },
-        "timeline": {
-          "$example": 0,
-          "at": "timeline"
         }
       },
       "answers": {},
@@ -330,27 +1708,273 @@
       "label": "Jump into analysis",
       "from": "A run replayed at the normal rate, then four times faster, to its end · port:seek",
       "given": {
-        "clock": {
+        "playbackClock": {
+          "timeline": {
+            "run": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+            "start": 0,
+            "duration": 47683,
+            "frames": [
+              {
+                "at": 0,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 11,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "analyze",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21211,
+                "records": [
+                  {
+                    "step": "analyze",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "identify",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21221,
+                "records": [
+                  {
+                    "step": "identify",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "scrape",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23921,
+                "records": [
+                  {
+                    "step": "scrape",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23936,
+                "records": [
+                  {
+                    "step": "compose",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23939,
+                "records": [
+                  {
+                    "step": "compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35239,
+                "records": [
+                  {
+                    "step": "model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35300,
+                "records": [
+                  {
+                    "step": "review",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35303,
+                "records": [
+                  {
+                    "step": "review-compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46003,
+                "records": [
+                  {
+                    "step": "review-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "render",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46072,
+                "records": [
+                  {
+                    "step": "render",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46088,
+                "records": [
+                  {
+                    "step": "validate",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate-rules",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46139,
+                "records": [
+                  {
+                    "step": "validate-rules",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "finish",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46224,
+                "records": [
+                  {
+                    "step": "finish",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "retain",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46776,
+                "records": [
+                  {
+                    "step": "retain",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver-prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46786,
+                "records": [
+                  {
+                    "step": "deliver-prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47666,
+                "records": [
+                  {
+                    "step": "deliver",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "return",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47683,
+                "records": [
+                  {
+                    "step": "return",
+                    "state": "completed"
+                  }
+                ]
+              }
+            ]
+          },
           "frameMilliseconds": 100,
-          "index": 3,
-          "position": 21211,
+          "index": 5,
+          "position": 23921,
           "rate": 4,
           "paused": true,
           "done": false,
-          "wallElapsed": 249.625,
+          "wallElapsed": 5599.75,
           "timer": null,
-          "base": 0,
-          "wallBase": 1000.5,
-          "wallAccumulated": 0,
+          "base": 249.625,
+          "wallBase": 1250.125,
+          "wallAccumulated": 249.625,
           "stepped": true
-        },
-        "timeline": {
-          "$example": 0,
-          "at": "timeline"
         },
         "position": 21300.5
       },
-      "answers": {},
+      "answers": {
+        "stop-waiting-1": {
+          "cleared": null
+        }
+      },
       "expect": {
         "outcome": "SOUGHT"
       }
@@ -360,7 +1984,253 @@
       "label": "Jump to nowhere",
       "from": "A run replayed at the normal rate, then four times faster, to its end · port:seek",
       "given": {
-        "clock": {
+        "playbackClock": {
+          "timeline": {
+            "run": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+            "start": 0,
+            "duration": 47683,
+            "frames": [
+              {
+                "at": 0,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 11,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "analyze",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21211,
+                "records": [
+                  {
+                    "step": "analyze",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "identify",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21221,
+                "records": [
+                  {
+                    "step": "identify",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "scrape",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23921,
+                "records": [
+                  {
+                    "step": "scrape",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23936,
+                "records": [
+                  {
+                    "step": "compose",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23939,
+                "records": [
+                  {
+                    "step": "compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35239,
+                "records": [
+                  {
+                    "step": "model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35300,
+                "records": [
+                  {
+                    "step": "review",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35303,
+                "records": [
+                  {
+                    "step": "review-compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46003,
+                "records": [
+                  {
+                    "step": "review-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "render",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46072,
+                "records": [
+                  {
+                    "step": "render",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46088,
+                "records": [
+                  {
+                    "step": "validate",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate-rules",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46139,
+                "records": [
+                  {
+                    "step": "validate-rules",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "finish",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46224,
+                "records": [
+                  {
+                    "step": "finish",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "retain",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46776,
+                "records": [
+                  {
+                    "step": "retain",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver-prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46786,
+                "records": [
+                  {
+                    "step": "deliver-prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47666,
+                "records": [
+                  {
+                    "step": "deliver",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "return",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47683,
+                "records": [
+                  {
+                    "step": "return",
+                    "state": "completed"
+                  }
+                ]
+              }
+            ]
+          },
           "frameMilliseconds": 100,
           "index": 4,
           "position": 21300.5,
@@ -369,28 +2239,270 @@
           "done": false,
           "wallElapsed": 0,
           "timer": null,
-          "base": 0,
-          "wallBase": 1000.5,
-          "wallAccumulated": 0,
+          "base": 249.625,
+          "wallBase": 1250.125,
+          "wallAccumulated": 249.625,
           "stepped": true
-        },
-        "timeline": {
-          "$example": 0,
-          "at": "timeline"
         },
         "position": "end"
       },
       "answers": {},
       "expect": {
-        "outcome": "INVALID_POSITION"
+        "outcome": "INVALID_REPLAY_POSITION"
       }
     },
     {
-      "source": "playback-clock-resume",
-      "label": "Play at the end",
-      "from": "A run replayed at the normal rate, then four times faster, to its end · port:resume",
+      "source": "playback-clock-pause",
+      "label": "Pause while playing",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:pause",
       "given": {
-        "clock": {
+        "playbackClock": {
+          "timeline": {
+            "run": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+            "start": 0,
+            "duration": 47683,
+            "frames": [
+              {
+                "at": 0,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 11,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "analyze",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21211,
+                "records": [
+                  {
+                    "step": "analyze",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "identify",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21221,
+                "records": [
+                  {
+                    "step": "identify",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "scrape",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23921,
+                "records": [
+                  {
+                    "step": "scrape",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23936,
+                "records": [
+                  {
+                    "step": "compose",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23939,
+                "records": [
+                  {
+                    "step": "compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35239,
+                "records": [
+                  {
+                    "step": "model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35300,
+                "records": [
+                  {
+                    "step": "review",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35303,
+                "records": [
+                  {
+                    "step": "review-compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46003,
+                "records": [
+                  {
+                    "step": "review-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "render",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46072,
+                "records": [
+                  {
+                    "step": "render",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46088,
+                "records": [
+                  {
+                    "step": "validate",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate-rules",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46139,
+                "records": [
+                  {
+                    "step": "validate-rules",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "finish",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46224,
+                "records": [
+                  {
+                    "step": "finish",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "retain",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46776,
+                "records": [
+                  {
+                    "step": "retain",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver-prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46786,
+                "records": [
+                  {
+                    "step": "deliver-prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47666,
+                "records": [
+                  {
+                    "step": "deliver",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "return",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47683,
+                "records": [
+                  {
+                    "step": "return",
+                    "state": "completed"
+                  }
+                ]
+              }
+            ]
+          },
           "frameMilliseconds": 100,
           "index": 19,
           "position": 47683,
@@ -403,65 +2515,568 @@
           "wallBase": 7000.5,
           "wallAccumulated": 0,
           "stepped": true
-        },
-        "timeline": {
-          "$example": 0,
-          "at": "timeline"
         }
       },
       "answers": {
-        "ticked": {
-          "answers": {},
-          "expect": {
-            "outcome": "IDLE"
-          }
+        "stop-waiting-2": {
+          "cleared": null
         }
       },
       "expect": {
-        "outcome": "ENDED"
+        "outcome": "PAUSED"
       }
     },
     {
-      "source": "playback-clock-next",
-      "label": "Step at the end",
-      "from": "A run replayed at the normal rate, then four times faster, to its end · port:next",
+      "source": "playback-clock-arm",
+      "label": "A playing clock arms its tick",
+      "from": "Stepping through frames, arming and cancelling the tick while playing, seeking back and changing the rate while paused · port:arm",
       "given": {
-        "clock": {
+        "playbackClock": {
+          "timeline": {
+            "run": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+            "start": 0,
+            "duration": 47683,
+            "frames": [
+              {
+                "at": 0,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 11,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "analyze",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21211,
+                "records": [
+                  {
+                    "step": "analyze",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "identify",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21221,
+                "records": [
+                  {
+                    "step": "identify",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "scrape",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23921,
+                "records": [
+                  {
+                    "step": "scrape",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23936,
+                "records": [
+                  {
+                    "step": "compose",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23939,
+                "records": [
+                  {
+                    "step": "compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35239,
+                "records": [
+                  {
+                    "step": "model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35300,
+                "records": [
+                  {
+                    "step": "review",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35303,
+                "records": [
+                  {
+                    "step": "review-compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46003,
+                "records": [
+                  {
+                    "step": "review-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "render",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46072,
+                "records": [
+                  {
+                    "step": "render",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46088,
+                "records": [
+                  {
+                    "step": "validate",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate-rules",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46139,
+                "records": [
+                  {
+                    "step": "validate-rules",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "finish",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46224,
+                "records": [
+                  {
+                    "step": "finish",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "retain",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46776,
+                "records": [
+                  {
+                    "step": "retain",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver-prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46786,
+                "records": [
+                  {
+                    "step": "deliver-prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47666,
+                "records": [
+                  {
+                    "step": "deliver",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "return",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47683,
+                "records": [
+                  {
+                    "step": "return",
+                    "state": "completed"
+                  }
+                ]
+              }
+            ]
+          },
           "frameMilliseconds": 100,
-          "index": 19,
-          "position": 47683,
-          "rate": 4,
-          "paused": true,
-          "done": true,
-          "wallElapsed": 12000.25,
-          "timer": null,
-          "base": 21300.5,
-          "wallBase": 7000.5,
-          "wallAccumulated": 0,
-          "stepped": true
-        },
-        "timeline": {
-          "$example": 0,
-          "at": "timeline"
+          "index": 3,
+          "position": 21215.25,
+          "rate": 1,
+          "paused": false,
+          "done": false,
+          "wallElapsed": 0.25,
+          "timer": 1,
+          "stepped": true,
+          "base": 21215,
+          "wallBase": 500.25,
+          "wallAccumulated": 0
         }
       },
       "answers": {
-        "paused": {
-          "answers": {
-            "ticked": {
-              "answers": {},
-              "expect": {
-                "outcome": "IDLE"
-              }
-            }
-          },
-          "expect": {
-            "outcome": "PAUSED"
-          }
+        "stop-waiting-1": {
+          "cleared": 1
+        },
+        "wait-1": {
+          "id": 2
         }
       },
       "expect": {
-        "outcome": "AT_END"
+        "outcome": "ARMED"
+      }
+    },
+    {
+      "source": "playback-clock-cancel",
+      "label": "The replay closes while playing",
+      "from": "Stepping through frames, arming and cancelling the tick while playing, seeking back and changing the rate while paused · port:cancel",
+      "given": {
+        "playbackClock": {
+          "timeline": {
+            "run": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+            "start": 0,
+            "duration": 47683,
+            "frames": [
+              {
+                "at": 0,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 11,
+                "records": [
+                  {
+                    "step": "prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "analyze",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21211,
+                "records": [
+                  {
+                    "step": "analyze",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "identify",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 21221,
+                "records": [
+                  {
+                    "step": "identify",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "scrape",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23921,
+                "records": [
+                  {
+                    "step": "scrape",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23936,
+                "records": [
+                  {
+                    "step": "compose",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 23939,
+                "records": [
+                  {
+                    "step": "compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35239,
+                "records": [
+                  {
+                    "step": "model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35300,
+                "records": [
+                  {
+                    "step": "review",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-compose-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 35303,
+                "records": [
+                  {
+                    "step": "review-compose-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "review-model",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46003,
+                "records": [
+                  {
+                    "step": "review-model",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "render",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46072,
+                "records": [
+                  {
+                    "step": "render",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46088,
+                "records": [
+                  {
+                    "step": "validate",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "validate-rules",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46139,
+                "records": [
+                  {
+                    "step": "validate-rules",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "finish",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46224,
+                "records": [
+                  {
+                    "step": "finish",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "retain",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46776,
+                "records": [
+                  {
+                    "step": "retain",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver-prepare",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 46786,
+                "records": [
+                  {
+                    "step": "deliver-prepare",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "deliver",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47666,
+                "records": [
+                  {
+                    "step": "deliver",
+                    "state": "completed"
+                  },
+                  {
+                    "step": "return",
+                    "state": "started"
+                  }
+                ]
+              },
+              {
+                "at": 47683,
+                "records": [
+                  {
+                    "step": "return",
+                    "state": "completed"
+                  }
+                ]
+              }
+            ]
+          },
+          "frameMilliseconds": 100,
+          "index": 3,
+          "position": 21215.25,
+          "rate": 1,
+          "paused": false,
+          "done": false,
+          "wallElapsed": 0.25,
+          "timer": 2,
+          "stepped": true,
+          "base": 21215,
+          "wallBase": 500.25,
+          "wallAccumulated": 0
+        }
+      },
+      "answers": {
+        "stop-waiting-1": {
+          "cleared": 2
+        }
+      },
+      "expect": {
+        "outcome": "CANCELLED"
       }
     },
     {

@@ -11,7 +11,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { problems, unknown } from '../contract-check.js';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
-import { modules, revisionsOf } from '../../../tools/frontend-kernel/compose.mjs';
+import { modules, moduleOf, serving } from '../../../tools/frontend-kernel/compose.mjs';
 
 const json = async (/** @type {string} */ p) => JSON.parse(await readFile(new URL(p, import.meta.url), 'utf8'));
 const registry = await json('./registry.json');
@@ -23,7 +23,7 @@ test('every document and contract is registered once, and every one registered i
   assert.deepEqual(problems(await json('./contracts/registry.schema.json'), registry), []);
   const listed = [...registry.documents.map((/** @type {any} */ d) => d.file), ...registry.contracts];
   assert.deepEqual(listed.filter((f, i) => listed.indexOf(f) !== i), [], 'registered twice');
-  const kept = (await Promise.all(['data', 'modules', 'sources', 'parity', 'fixtures', 'contracts'].map(filesIn))).flat();
+  const kept = (await Promise.all(['data', 'modules', 'written', 'sources', 'parity', 'fixtures', 'contracts'].map(filesIn))).flat();
   if (existsSync(new URL('./manifest.json', import.meta.url))) kept.push('manifest.json');
   assert.deepEqual(kept.filter((f) => !listed.includes(f)).sort(), [], 'kept but not registered');
   assert.deepEqual(listed.filter((f) => !kept.includes(f)).sort(), [], 'registered but not kept');
@@ -48,7 +48,7 @@ test('each module names the file it replaces, listed in the inventory, and every
   const listed = new Set(inventory.folders.flatMap((/** @type {any} */ f) => f.files.map((/** @type {any[]} */ x) => `${f.id}/${x[0]}`)));
   const sources = new Set(registry.documents.filter((/** @type {any} */ d) => d.as === 'source').map((/** @type {any} */ d) => d.file));
   for (const id of modules()) {
-    const m = await json(`./modules/${id}.json`);
+    const m = moduleOf(id);
     assert.ok(listed.has(m.file), `${id}: ${m.file} is not in the inventory`);
     assert.ok(existsSync(new URL(`../${m.copy}`, import.meta.url)), `${id}: ${m.copy} is not in the console`);
     for (const s of m.sources) assert.ok(sources.has(`sources/${s}.json`), `${id}: ${s} is not registered`);
@@ -57,7 +57,12 @@ test('each module names the file it replaces, listed in the inventory, and every
 
 test("the sources are the kept scenes' last revision, form for form", async () => {
   for (const id of modules()) {
-    const last = /** @type {any} */ (revisionsOf(id).at(-1));
+    const last = /** @type {any} */ (serving(id));
+    const m = moduleOf(id);
+    assert.deepEqual(m.app, last.app);
+    assert.deepEqual(m.original, last.original);
+    assert.deepEqual(m.sources, Object.keys(last.sources));
+    assert.deepEqual(m.revision, { n: last.n, digest: last.digest });
     for (const [s, src] of Object.entries(last.sources)) assert.deepEqual(await json(`./sources/${s}.json`), src, `${s} departs from its scene: write it again (tools/frontend-kernel/sources.mjs)`);
   }
 });

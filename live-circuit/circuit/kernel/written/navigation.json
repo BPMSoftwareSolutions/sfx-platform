@@ -1,0 +1,159 @@
+{
+  "$schema": "../contracts/written.schema.json",
+  "module": "navigation",
+  "revision": {
+    "n": 2,
+    "digest": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd"
+  },
+  "app": {
+    "state": {
+      "renderDetail": null
+    },
+    "views": [
+      {
+        "region": "render-detail",
+        "source": "navigation-render-detail",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "type",
+            "value": {
+              "op": "path",
+              "from": "state",
+              "path": "renderDetail"
+            }
+          },
+          "right": "object"
+        },
+        "given": {
+          "op": "object",
+          "fields": {
+            "deck": {
+              "op": "path",
+              "from": "state",
+              "path": "renderDetail.deck"
+            },
+            "detail": {
+              "op": "path",
+              "from": "state",
+              "path": "renderDetail.detail"
+            },
+            "instances": {
+              "op": "path",
+              "from": "state",
+              "path": "renderDetail.instances"
+            }
+          }
+        }
+      }
+    ],
+    "ports": {
+      "navigate": {
+        "says": "the navigate callback",
+        "out": true
+      },
+      "open": {
+        "says": "renderDetail(root, deck, detail, navigate)",
+        "source": "navigation-open",
+        "given": {
+          "op": "object",
+          "fields": {
+            "deck": {
+              "op": "path",
+              "from": "event",
+              "path": "deck"
+            },
+            "detail": {
+              "op": "path",
+              "from": "event",
+              "path": "detail"
+            }
+          }
+        },
+        "commit": "renderDetail",
+        "answer": "renderDetail",
+        "raises": "raises"
+      },
+      "authority-tree-more-click": {
+        "says": "An event the authority-tree-more-click listener heard, kept with its instance by where it was made; the view replays it.",
+        "source": "navigation-authority-tree-more-click",
+        "given": {
+          "op": "object",
+          "fields": {
+            "instances": {
+              "op": "path",
+              "from": "state",
+              "path": "renderDetail.instances"
+            },
+            "path": {
+              "op": "path",
+              "from": "event",
+              "path": "path"
+            },
+            "read": {
+              "op": "object",
+              "fields": {}
+            }
+          }
+        },
+        "commit": "renderDetail.instances",
+        "answer": "instances",
+        "raises": "raises"
+      },
+      "authority-tree-root-toggle": {
+        "says": "An event the authority-tree-root-toggle listener heard, kept with its instance by where it was made; the view replays it.",
+        "source": "navigation-authority-tree-root-toggle",
+        "given": {
+          "op": "object",
+          "fields": {
+            "instances": {
+              "op": "path",
+              "from": "state",
+              "path": "renderDetail.instances"
+            },
+            "path": {
+              "op": "path",
+              "from": "event",
+              "path": "path"
+            },
+            "read": {
+              "op": "object",
+              "fields": {
+                "open": {
+                  "op": "path",
+                  "from": "event",
+                  "path": "open"
+                }
+              }
+            }
+          }
+        },
+        "commit": "renderDetail.instances",
+        "answer": "instances",
+        "raises": "raises"
+      }
+    }
+  },
+  "original": {
+    "kind": "view",
+    "call": "renderDetail",
+    "region": "render-detail",
+    "state": "renderDetail",
+    "open": [
+      "root",
+      "deck",
+      "detail",
+      "navigate"
+    ],
+    "out": {
+      "navigate": "navigate"
+    },
+    "throws": {}
+  },
+  "sources": [
+    "navigation-render-detail",
+    "navigation-open",
+    "navigation-authority-tree-root-toggle",
+    "navigation-authority-tree-more-click"
+  ]
+}

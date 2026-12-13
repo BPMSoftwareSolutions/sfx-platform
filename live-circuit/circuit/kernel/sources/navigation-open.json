@@ -1,6 +1,6 @@
 {
   "id": "navigation-open",
-  "intent": "Open one returned declaration in the detail region, every tree in it closed.",
+  "intent": "The view opened: what the console called it with, kept; what its instances heard starts over, as a new call makes everything anew.",
   "given": [
     {
       "name": "deck",
@@ -13,42 +13,36 @@
   ],
   "steps": [
     {
-      "name": "opened",
+      "name": "answer",
       "expression": {
         "op": "object",
         "fields": {
-          "deck": {
-            "op": "path",
-            "path": "deck"
+          "renderDetail": {
+            "op": "object",
+            "fields": {
+              "deck": {
+                "op": "path",
+                "path": "deck"
+              },
+              "detail": {
+                "op": "path",
+                "path": "detail"
+              },
+              "instances": {
+                "op": "literal",
+                "value": {}
+              }
+            }
           },
-          "detail": {
-            "op": "path",
-            "path": "detail"
-          },
-          "tree": {
+          "raises": {
             "op": "literal",
-            "value": {}
+            "value": []
           }
         }
       }
     }
   ],
   "outcomes": [
-    {
-      "id": "OPENED",
-      "classification": "success",
-      "when": {
-        "op": "equals",
-        "left": {
-          "op": "type",
-          "value": {
-            "op": "path",
-            "path": "detail"
-          }
-        },
-        "right": "object"
-      }
-    },
     {
       "id": "NO_DETAIL",
       "classification": "failure",
@@ -68,6 +62,11 @@
         "then": false,
         "else": true
       }
+    },
+    {
+      "id": "OPENED",
+      "classification": "success",
+      "when": true
     }
   ],
   "feature": {
@@ -76,10 +75,10 @@
     "status": "proposed-for-review",
     "story": {
       "as": "the console",
-      "want": "to open a declaration in the detail region with every tree closed",
+      "want": "to open a declaration in the region with every tree closed",
       "soThat": "each declaration starts from the same view"
     },
-    "purpose": "Open one returned declaration in the detail region, every tree in it closed.",
+    "purpose": "Open one returned declaration in the region, with nothing its parts heard before.",
     "input": {
       "contract": "navigation-open-request.v1",
       "fields": [
@@ -97,18 +96,18 @@
     },
     "event": {
       "id": "navigation-open-requested",
-      "responsibility": "The state is set to the declaration, its trees closed."
+      "responsibility": "The state is set to the declaration, and what the view's parts heard starts over."
     },
     "outcomes": [
-      {
-        "id": "OPENED",
-        "classification": "success",
-        "says": "The declaration is the one shown."
-      },
       {
         "id": "NO_DETAIL",
         "classification": "failure",
         "says": "There was no declaration to open; the state is unchanged."
+      },
+      {
+        "id": "OPENED",
+        "classification": "success",
+        "says": "The declaration is the one shown."
       }
     ],
     "outcomeContract": "navigation-open-result.v1",

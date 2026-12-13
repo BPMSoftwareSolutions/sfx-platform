@@ -12,7 +12,7 @@ import { readFile } from 'node:fs/promises';
 import { sha256 } from '../sej/js/declaration.js';
 import { fixtureRunOf } from '../sej/js/from-sej.js';
 import { fixtureRun } from './js/kernel.js';
-import { modules, runsDigest, text } from '../../../tools/frontend-kernel/compose.mjs';
+import { modules, moduleOf, runsDigest, text } from '../../../tools/frontend-kernel/compose.mjs';
 
 const json = async (/** @type {string} */ p) => JSON.parse(await readFile(new URL(p, import.meta.url), 'utf8'));
 const K = await json('./data/kernel.json');
@@ -26,9 +26,9 @@ const callsOf = (r) => (r.steps ?? []).flatMap((/** @type {any} */ s) => (s.kind
 
 for (const id of modules()) {
   const load = async () => {
-    const m = await json(`./modules/${id}.json`), F = await json(`./fixtures/${id}.json`), P = await json(`./parity/${id}.json`);
+    const m = moduleOf(id), F = await json(`./fixtures/${id}.json`), P = await json(`./parity/${id}.json`);
     const sources = Object.fromEntries(await Promise.all(m.sources.map(async (/** @type {string} */ s) => [s, await json(`./sources/${s}.json`)])));
-    const inputs = P.revisions.at(-1).examples.map((/** @type {any} */ x) => x.input);
+    const inputs = P.revisions.find((/** @type {any} */ r) => r.digest === F.revision.digest).examples.map((/** @type {any} */ x) => x.input);
     /** @param {any} f */
     const givenOf = (f) => Object.fromEntries(Object.entries(f.given).map(([k, v]) => { const x = /** @type {any} */ (v); return [k, x && x.$example !== undefined ? (x.at === 'timeline' ? inputs[x.$example].timeline : at(inputs[x.$example], x.at)) : v]; }));
     return { m, F, sources, givenOf };

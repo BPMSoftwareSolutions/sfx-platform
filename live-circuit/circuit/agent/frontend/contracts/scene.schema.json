@@ -706,7 +706,7 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "pattern": "^[a-z][a-z0-9.-]*$",
+                    "pattern": "^[a-z][a-zA-Z0-9.-]*$",
                     "maxLength": 80
                   },
                   "provider": {
@@ -843,7 +843,14 @@
                     ]
                   },
                   "when": {
-                    "$ref": "#/$defs/sej-edit/$defs/source/$defs/sej"
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/sej-edit/$defs/source/$defs/sej"
+                      },
+                      {
+                        "const": true
+                      }
+                    ]
                   }
                 }
               }

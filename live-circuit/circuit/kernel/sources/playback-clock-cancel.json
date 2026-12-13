@@ -1,0 +1,130 @@
+{
+  "id": "playback-clock-cancel",
+  "intent": "The cancel method, run on the state.",
+  "given": [
+    {
+      "name": "playbackClock",
+      "type": "object"
+    }
+  ],
+  "steps": [
+    {
+      "name": "stop-waiting-1",
+      "provider": "timer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clear": {
+            "op": "path",
+            "path": "playbackClock.timer"
+          }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "playbackClock": {
+            "op": "merge",
+            "values": [
+              {
+                "op": "path",
+                "path": "playbackClock"
+              },
+              {
+                "op": "object",
+                "fields": {
+                  "timer": null
+                }
+              }
+            ]
+          },
+          "raises": {
+            "op": "array",
+            "items": []
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "CANCELLED",
+      "classification": "success",
+      "when": true
+    }
+  ],
+  "feature": {
+    "id": "playback-clock-cancel",
+    "title": "Clear the armed tick",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "the console",
+      "want": "to stop the replay's timer when the replay closes",
+      "soThat": "nothing ticks after it's gone"
+    },
+    "purpose": "The tick armed before is cleared, and the clock holds no timer.",
+    "input": {
+      "contract": "playback-clock-cancel-request.v1",
+      "fields": [
+        {
+          "name": "playbackClock",
+          "type": "object",
+          "says": "The clock the kernel keeps."
+        }
+      ]
+    },
+    "event": {
+      "id": "playback-clock-cancel-requested",
+      "responsibility": "The armed tick is cleared."
+    },
+    "outcomes": [
+      {
+        "id": "CANCELLED",
+        "classification": "success",
+        "says": "The clock holds no timer."
+      }
+    ],
+    "outcomeContract": "playback-clock-cancel-result.v1",
+    "providers": [
+      {
+        "id": "timer",
+        "step": "stop-waiting-1",
+        "kind": "platform",
+        "says": "Clear the tick armed before.",
+        "takes": [
+          "clear"
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "cancelled",
+        "title": "The replay closes while playing",
+        "given": [
+          "a playing clock"
+        ],
+        "when": [
+          "the replay closes"
+        ],
+        "then": [
+          "it ends CANCELLED"
+        ],
+        "fixtures": [
+          "The replay closes while playing"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "cancel-latency",
+        "sli": "The time from the call to the timer cleared",
+        "slo": "95% under 16 ms",
+        "measures": "run",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

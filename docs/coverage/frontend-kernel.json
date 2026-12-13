@@ -7,13 +7,13 @@
       "sej-engine",
       "coding-agent"
     ],
-    "about": "The console's own files run as SEJ on node-page, the Node kernel's law hosted in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected by rule in its syntax tree, each rule writing its SEJ form and the model only naming the parts and writing the spec. Each file is held to its original by parity in a real browser and by fixtures through the kernel, then replaced, pinned by digest. Frontend kernel, a view of the coding agent's place, shows every file, each file's page and the kernel; the conversion is a coding agent conversation in the one dock."
+    "about": "The console's files run as SEJ on node-page, the Node kernel's law in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected and its SEJ written by rule, every form credited; nothing is written by hand, and the model only names, types, writes the spec and reads what no rule writes. Each file is held by parity in a real browser and fixtures through the kernel, then replaced by digest, in use-case order, approved by pattern. Its view in the coding agent's place shows every file and the kernel, and the conversion is a conversation in the dock."
   },
   "designs": [
     {
       "id": "frontend-kernel",
       "scenes": 2,
-      "digest": "sha256:04844e79ac9cb7ace55da248ae269b9da15b7c0063a9d8183c6f0d439a24780a"
+      "digest": "sha256:4c9dcc6a336ae9691d18556acca4243235ab5347b1a3928f05003f13efdbac0a"
     }
   ],
   "surfaces": [
@@ -91,7 +91,7 @@
       "title": "A view becomes SEJ",
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "digest": "sha256:ce421c87a68b6e1c7a8ed231a49122be77448c5524df5b3bc80f814eaec4a80c",
+      "digest": "sha256:b42fca0802873c74e6183fde4479bb25e3444bf48f39ba29352fd8fa6bef2353",
       "chapters": [
         {
           "id": "file",
@@ -152,15 +152,6 @@
               "sej": 1
             },
             {
-              "id": "frontend-kernel/navigation/sej/identity",
-              "by": "agent",
-              "hooks": [
-                "member:renderDetail"
-              ],
-              "keys": [],
-              "sej": 1
-            },
-            {
               "id": "frontend-kernel/navigation/sej/links",
               "by": "agent",
               "hooks": [
@@ -168,7 +159,16 @@
                 "member:targetLink"
               ],
               "keys": [],
-              "sej": 3
+              "sej": 1
+            },
+            {
+              "id": "frontend-kernel/navigation/sej/identity",
+              "by": "agent",
+              "hooks": [
+                "member:renderDetail"
+              ],
+              "keys": [],
+              "sej": 1
             },
             {
               "id": "frontend-kernel/navigation/sej/findings",
@@ -186,7 +186,7 @@
                 "member:authorityTree"
               ],
               "keys": [],
-              "sej": 2
+              "sej": 1
             },
             {
               "id": "frontend-kernel/navigation/sej/view",
@@ -195,13 +195,13 @@
                 "part:provider:embody"
               ],
               "keys": [],
-              "sej": 7
+              "sej": 1
             },
             {
               "id": "frontend-kernel/navigation/sej/ports",
               "by": "agent",
               "hooks": [
-                "source:navigation-tree-toggle"
+                "source:navigation-authority-tree-root-toggle"
               ],
               "keys": [],
               "sej": 3
@@ -209,7 +209,7 @@
             {
               "id": "frontend-kernel/navigation/sej/reveal",
               "hooks": [
-                "source:navigation-detail",
+                "source:navigation-render-detail",
                 "part:provider:embody"
               ],
               "keys": [],
@@ -261,7 +261,7 @@
               "id": "frontend-kernel/navigation/parity/fixtures",
               "by": "agent",
               "hooks": [
-                "fixture:navigation-detail#NOT_DRAWN"
+                "fixture:navigation-render-detail#NOT_DRAWN"
               ],
               "keys": [],
               "sej": 0
@@ -320,7 +320,7 @@
       "title": "Time becomes SEJ",
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "digest": "sha256:ff427cbbdae0ae0972008503e9bf802378457b53ede4ffff6001275ed0860f88",
+      "digest": "sha256:737f909605dca45b2551e4f11d61249a58789a3676853526f79f223f098caac7",
       "chapters": [
         {
           "id": "file",
@@ -378,7 +378,7 @@
                 "part:provider:clock"
               ],
               "keys": [],
-              "sej": 1
+              "sej": 3
             },
             {
               "id": "frontend-kernel/playback-clock/sej/resume-pause",
@@ -396,7 +396,7 @@
                 "source:playback-clock-speed"
               ],
               "keys": [],
-              "sej": 3
+              "sej": 2
             },
             {
               "id": "frontend-kernel/playback-clock/sej/seek-gap",
@@ -447,7 +447,7 @@
                 "need:sej-fraction"
               ],
               "keys": [],
-              "sej": 3
+              "sej": 1
             },
             {
               "id": "frontend-kernel/playback-clock/parity/second-run",
@@ -462,7 +462,7 @@
               "id": "frontend-kernel/playback-clock/parity/fixtures",
               "by": "agent",
               "hooks": [
-                "fixture:playback-clock-speed#INVALID_RATE"
+                "fixture:playback-clock-speed#INVALID_REPLAY_RATE"
               ],
               "keys": [],
               "sej": 0
@@ -1395,17 +1395,17 @@
       {
         "design": "frontend-kernel",
         "name": "mechanics",
-        "digest": "sha256:060a3509c6faff32bc0bcc06f98cf362c8e29fc5cdc81a13e9bc204947a5b8e5"
+        "digest": "sha256:f6ca60cabc6cfd18b781957bb7d63312addb7dbc800ef44c090f218efaff8a5c"
       },
       {
         "design": "frontend-kernel",
         "name": "module",
-        "digest": "sha256:c0bdbee76073402e29a33182683f375036b9abe27cfe1c26d5d965c897269781"
+        "digest": "sha256:6fff1f922e76e57b80c4f5efc1a52e53efd25ea4510c85a7f82165961b4f69a7"
       },
       {
         "design": "frontend-kernel",
         "name": "parity",
-        "digest": "sha256:6cc50b14d9a175855e4910591d2ed61ea9a4cd8a0a52671720b5b361da768b14"
+        "digest": "sha256:1e7e22babb1a1854d2c6329dcc1ea971fd7914bb04c1b6365cc9baf9d1768a98"
       },
       {
         "design": "frontend-kernel",
@@ -1440,7 +1440,7 @@
       {
         "design": "frontend-kernel",
         "name": "scene",
-        "digest": "sha256:4c84912a5090958cd76e0ec848644b3553c7e85da5fac6567a9549d0e5564d84"
+        "digest": "sha256:b6dd246ace055d86ce54d6bfaaaec950f2f5fdd83ead091025f77b0a232c4f60"
       }
     ],
     "styles": [

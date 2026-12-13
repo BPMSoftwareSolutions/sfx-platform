@@ -64,7 +64,7 @@ const note = (words, g = 'info') => `<p class="ed-note">${icon(g)}<span>${esc(wo
  * (kernel/registry.json), the kernels and their profiles (sej/data/kernels.json), each module with its sources, parity and fixtures, and
  * what has been read of the files: the mapping authority's rules and each file's reading, each null until it is read. In a replay, the
  * scenes and the needs they reach.
- * @param {{ W: any, cm: any, kernel: any, inventory: any, uses: any, modules: Record<string, any>, parity: Record<string, any>,
+ * @param {{ W: any, cm: any, kernel: any, inventory: any, uses: any, modules: Record<string, any>, written: Record<string, any>, parity: Record<string, any>,
  *   fixtures: Record<string, any>, sources: Record<string, any>, digests: { kernel: string, hosts: string }, mechanics?: any,
  *   readings?: Record<string, any>, code?: Record<string, string>, needs?: any[], scenes?: Record<string, any>, authored?: Record<string, any>,
  *   manifest?: any }} o
@@ -83,8 +83,9 @@ export function dataOf(o) {
   const readings = o.readings ?? {};
   /** @type {Record<string, any>} */
   const modules = {};
-  for (const [id, m] of Object.entries(o.modules)) {
-    const parity = o.parity[id] ?? null, last = parity?.revisions.at(-1) ?? null, r = readings[m.file] ?? null, listed = all.find((/** @type {any} */ x) => x.id === m.file);
+  for (const [id, data] of Object.entries(o.modules)) {
+    const m = { ...data, ...o.written[id] };
+    const parity = o.parity[id] ?? null, last = parity?.revisions.find((/** @type {any} */ x) => x.digest === m.revision.digest) ?? null, r = readings[m.file] ?? null, listed = all.find((/** @type {any} */ x) => x.id === m.file);
     // Each example with what it ran on, as parity kept it: a view's declaration, a machine's timeline.
     const examples = m.examples.map((/** @type {any} */ ex, /** @type {number} */ i) => {
       const input = last?.examples[i]?.input ?? null;
@@ -92,7 +93,7 @@ export function dataOf(o) {
     });
     modules[id] = {
       ...m, examples, parity,
-      revisions: (parity?.revisions ?? []).map((/** @type {any} */ x) => ({ n: x.n, beat: x.beat, digest: x.digest })),
+      revisions: (parity?.revisions ?? []).filter((/** @type {any} */ x) => !x.again || x.digest === m.revision.digest).map((/** @type {any} */ x) => ({ n: x.n, beat: x.beat, digest: x.digest })),
       fixtures: o.fixtures[id]?.fixtures ?? [],
       pinned: Object.fromEntries(m.sources.filter((/** @type {string} */ s) => o.sources[s]).map((/** @type {string} */ s) => [s, o.sources[s]])),
       bytes: r?.bytes ?? listed?.bytes ?? parity?.copy.bytes ?? 0,
@@ -167,7 +168,7 @@ const holdsNow = (D, S) => { const r = revisionNow(D, S); return !!(r && S.parit
 /** Whether a module's file is replaced: approved in its scene, else pinned in the kernel's manifest. @param {any} D @param {any} S @param {any} m */
 const replacedOf = (D, S, m) => (S.scene ? m === moduleOf(D, S) && S.approved : !!D.manifest?.sources?.some((/** @type {any} */ s) => s.replaced?.file === m.copy));
 /** Whether a module's SEJ holds: the scene's as it stands, else its last revision as parity kept it. @param {any} D @param {any} S @param {any} m */
-const heldOf = (D, S, m) => (S.scene ? m === moduleOf(D, S) && holdsNow(D, S) : !!m.parity?.revisions.at(-1)?.holds);
+const heldOf = (D, S, m) => (S.scene ? m === moduleOf(D, S) && holdsNow(D, S) : !!m.parity?.revisions.find((/** @type {any} */ r) => r.digest === m.revision.digest)?.holds);
 /** The state of a file. @param {any} D @param {any} S @param {string} id */
 function stateOf(D, S, id) {
   const m = moduleOfFile(D, id);
@@ -396,7 +397,7 @@ function mechanicsHtml(D, S, m) {
     // Where each detection was written: the forms the edits made by now trace to this rule at this line.
     const made = historyOf(D, S).slice(0, S.at).flatMap((/** @type {any} */ b) => m.authored[b.id] ?? []);
     const dets = here.map((/** @type {any} */ d) => {
-      const r = g.rules.find((/** @type {any} */ x) => x.id === d.rule), into = [...new Set(made.flatMap((/** @type {any} */ e) => e.forms.filter((/** @type {any} */ f) => f.by === 'rule' && f.of === d.of && f.rule === d.rule && f.line === d.line).map(() => `${e.source} › ${e.names[0] ?? ''}`)))];
+      const r = g.rules.find((/** @type {any} */ x) => x.id === d.rule), into = [...new Set(made.flatMap((/** @type {any} */ e) => e.forms.filter((/** @type {any} */ f) => f.by === 'rule' && f.of === d.of && f.rule === d.rule && f.line === d.line).map(() => `${e.source} › ${e.parts.join(', ')}`)))];
       const forms = [...(r?.sej?.op ?? []), ...(r?.sej?.provider ?? []).map((/** @type {string} */ x) => `provider ${x}`), ...(r?.sej?.field ?? []).map((/** @type {string} */ x) => `field ${x}`), ...(r?.sej?.when ? ['when'] : []), ...(r?.sej?.failure ? ['failure'] : []), ...(r?.sej?.commit ? ['commit'] : []), ...(r?.sej?.out ? ['out port'] : [])];
       return `<li class="rp-item fk-det"><div class="tb-row">${icon(g.glyph)}<b>${esc(d.rule)}</b><small>${esc(fill(W.at, { line: d.line, col: d.col + 1 }))}${d.in ? ` · ${esc(d.in)}` : ''}</small></div><pre class="sej-out fk-excerpt">${paint(D, languageOf(D.languages, m.file), d.text)}</pre><small class="fk-became">${icon('arrow-right')}<span>${esc(forms.join(', '))}</span>${into.length ? `<span class="fk-into">${icon('braces')}${esc(into.join(' · '))}</span>` : ''}</small></li>`;
     }).join('');
@@ -601,7 +602,7 @@ export function linesOf(D, S) {
     lines.push({ lineId: id(b.id), at: k, kind: 'say', words: b.say, object: null, run: null });
     (b.sej ?? []).forEach((/** @type {any} */ e, /** @type {number} */ i) => {
       const a = m.authored[b.id]?.[i];
-      if (a) lines.push({ lineId: id(`${b.id}-${i + 1}`), at: k, kind: 'forms', words: e.note ? `${e.source} · ${e.note}` : e.source, object: null, run: null, edit: { source: a.source, forms: a.forms, names: a.names, spec: a.spec } });
+      if (a) lines.push({ lineId: id(`${b.id}-${i + 1}`), at: k, kind: 'forms', words: e.note ? `${e.source} · ${e.note}` : e.source, object: null, run: null, edit: a });
     });
   });
   const r = revisionNow(D, S);

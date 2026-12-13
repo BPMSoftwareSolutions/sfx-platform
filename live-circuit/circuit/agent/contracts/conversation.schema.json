@@ -523,9 +523,10 @@
       "source",
       "forms",
       "names",
-      "spec"
+      "spec",
+      "parts"
      ],
-     "description": "A forms line's edit: the SEJ source it wrote, each of its forms with who wrote it (a rule, by the mechanic or effect it found and the line it found it on; a plain read, by the node kind read; or the model), the names the model gave, and whether it wrote the source's spec.",
+     "description": "The source and parts this edit lands, each form credited as written by the rules, a plain read or the model.",
      "properties": {
       "source": {
        "type": "string",
@@ -539,7 +540,8 @@
         "additionalProperties": false,
         "required": [
          "form",
-         "by"
+         "by",
+         "at"
         ],
         "properties": {
          "form": {
@@ -555,14 +557,20 @@
           ]
          },
          "of": {
-          "type": "string",
+          "type": [
+           "string",
+           "null"
+          ],
           "pattern": "^[a-z][a-z-]*$",
           "maxLength": 60,
           "description": "The mechanic or effect the rule found."
          },
          "rule": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9-]*$",
+          "type": [
+           "string",
+           "null"
+          ],
+          "pattern": "^[a-z][a-z0-9.-]*$",
           "maxLength": 80,
           "description": "The rule, by its ID in the mapping authority."
          },
@@ -582,6 +590,17 @@
           "pattern": "^[A-Za-z]+$",
           "maxLength": 60,
           "description": "The node kind read plainly."
+         },
+         "at": {
+          "type": "string",
+          "minLength": 1
+         },
+         "n": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 1
          }
         },
         "allOf": [
@@ -597,8 +616,20 @@
            "required": [
             "of",
             "rule",
-            "line"
-           ]
+            "line",
+            "n"
+           ],
+           "properties": {
+            "of": {
+             "type": "string"
+            },
+            "rule": {
+             "type": "string"
+            },
+            "n": {
+             "type": "integer"
+            }
+           }
           }
          },
          {
@@ -611,7 +642,7 @@
           },
           "then": {
            "required": [
-            "node"
+            "line"
            ]
           }
          }
@@ -628,6 +659,13 @@
       },
       "spec": {
        "type": "boolean"
+      },
+      "parts": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       }
       }
      }
     }

@@ -62,10 +62,12 @@ function elementOf(root, a) {
     return true;
   },
   async open() {
-    const { deck, detail } = job.example;
-    const args = { root: A, deck, detail, [job.out.navigate ?? 'navigate']: (/** @type {any} */ t) => outA.push({ port: 'navigate', with: t ?? null }) };
-    try { mod[job.call](...job.args.map((/** @type {string} */ n) => /** @type {any} */ (args)[n])); } catch (e) { faults.push({ side: 'a', threw: String(/** @type {any} */ (e).message) }); }
-    await kernel.raise('open', { deck, detail });
+    const [region, ...rest] = job.args;
+    const args = job.args.map((/** @type {string} */ name) => name === region ? A : job.out[name]
+      ? (/** @type {any} */ x) => outA.push({ port: job.out[name], with: x ?? null }) : job.example[name]);
+    try { mod[job.call](...args); } catch (e) { faults.push({ side: 'a', threw: String(/** @type {any} */ (e).message) }); }
+    const data = rest.filter((/** @type {string} */ name) => !job.out[name]);
+    await kernel.raise('open', Object.fromEntries(data.map((/** @type {string} */ name) => [name, job.example[name]])));
   },
   /** @param {any} step */
   async call(step) {
@@ -73,7 +75,7 @@ function elementOf(root, a) {
     if (step.method === 'new') machine = original(step.with);
     else {
       machine.nowList = [...(step.now ?? [])];
-      const args = (step.args ?? []).map((/** @type {any} */ a) => (a === '@reset' ? () => outA.push({ port: 'reset', with: null }) : a));
+      const args = (step.args ?? []).map((/** @type {any} */ a) => (typeof a === 'string' && a.startsWith('@') ? () => outA.push({ port: a.slice(1), with: null }) : a));
       try {
         if (step.get) outA.push({ port: step.out, with: machine.clock[step.get] });
         else machine.clock[step.method](...args);
@@ -128,17 +130,24 @@ function original(w) {
   /** @type {any} */
   const m = { nowList: [], timers: [] };
   const Class = mod[job.call];
-  const timeline = w.timeline;
-  m.clock = new Class(timeline, (/** @type {any} */ frame) => outA.push({ port: 'frame', with: frame ?? null }), () => outA.push({ port: 'changed', with: null }), {
-    now: () => m.nowList.shift() ?? NaN,
-    set: (/** @type {any} */ fn, /** @type {number} */ after) => { const t = { id: m.timers.length + 1, fn, after, cleared: false }; m.timers.push(t); return t.id; },
-    clear: (/** @type {any} */ id) => { const t = m.timers.find((/** @type {any} */ x) => x.id === id); if (t) t.cleared = true; },
-    frameMilliseconds: w.frameMilliseconds,
+  const injected = /** @type {Record<string, any>} */ ({
+    clock: { _: () => m.nowList.shift() ?? NaN },
+    timer: {
+      set: (/** @type {any} */ fn, /** @type {number} */ after) => { const t = { id: m.timers.length + 1, fn, after, cleared: false }; m.timers.push(t); return t.id; },
+      clear: (/** @type {any} */ id) => { const t = m.timers.find((/** @type {any} */ x) => x.id === id); if (t) t.cleared = true; },
+    },
   });
+  const args = job.construct.map((/** @type {any} */ c) => {
+    if (c.data) return w[c.param];
+    if (c.port) return (/** @type {any} */ x) => outA.push({ port: c.port, with: x ?? null });
+    return Object.fromEntries(c.options.flatMap((/** @type {any} */ x) => x.data
+      ? (w[x.key] == null ? [] : [[x.key, w[x.key]]]) : [[x.key, injected[x.host.provider][x.host.request ?? '_']]]));
+  });
+  m.clock = new Class(...args);
   return m;
 }
 /** The fields of an instance, as a document: what the kernel keeps in its state instead. @param {any} o */
-const fieldsOf = (o) => Object.fromEntries(Object.entries(o).filter(([k, v]) => typeof v !== 'function' && !['timeline', 'apply', 'changed', 'now', 'set', 'clear', 'reset'].includes(k)));
+const fieldsOf = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v !== 'function'));
 /** A document as text with its keys in order, so two sides that keep the same fields compare equal. @param {any} v @returns {string} */
 const sorted = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
 
@@ -150,14 +159,15 @@ const sorted = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' &&
  */
 async function bench(id, e) {
   const get = (/** @type {string} */ p) => fetch(new URL(p, new URL('../', import.meta.url))).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${p}: ${r.status}`))));
-  const [m, parity, K, KS] = await Promise.all([get(`modules/${id}.json`), get(`parity/${id}.json`), get('data/kernel.json'), get('../sej/data/kernels.json')]);
+  const [module, written, parity, K, KS] = await Promise.all([get(`modules/${id}.json`), get(`written/${id}.json`), get(`parity/${id}.json`), get('data/kernel.json'), get('../sej/data/kernels.json')]);
+  const m = { ...module, ...written };
   const sources = Object.fromEntries(await Promise.all(m.sources.map(async (/** @type {string} */ s) => [s, await get(`sources/${s}.json`)])));
-  const ran = parity.revisions.at(-1).examples[e], ex = m.examples[e];
+  const ran = parity.revisions.find((/** @type {any} */ r) => r.digest === m.revision.digest).examples[e], ex = m.examples[e];
   if (!ran?.input || !ex) throw new Error(`${id} keeps no example ${e}`);
   const profiles = Object.fromEntries(K.hosts.map((/** @type {any} */ h) => [h.id, KS.profiles[h.id]]));
   const contracts = Object.fromEntries(K.hosts.map((/** @type {any} */ h) => [h.id, { request: h.request, answer: h.answer }]));
   const kind = m.original.kind ?? 'view';
-  await P.load({ kind, original: new URL(`../../${m.copy}`, import.meta.url).pathname, call: m.original.call, args: m.original.open ?? [], out: m.original.out ?? {}, region: m.original.region, stateAt: m.original.state, throws: m.original.throws ?? {}, app: m.app, sources, profiles, contracts, example: kind === 'view' ? ran.input : null });
+  await P.load({ kind, original: new URL(`../../${m.copy}`, import.meta.url).pathname, call: m.original.call, construct: m.original.construct, args: m.original.open ?? [], out: m.original.out ?? {}, region: m.original.region, stateAt: m.original.state, throws: m.original.throws ?? {}, app: m.app, sources, profiles, contracts, example: kind === 'view' ? ran.input : null });
   if (kind === 'view') { await P.open(); return; }
   const list = /** @type {HTMLElement} */ (document.getElementById('steps'));
   const code = (/** @type {any} */ v) => { const c = document.createElement('code'); c.textContent = typeof v === 'string' ? v : JSON.stringify(v); return c; };

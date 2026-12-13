@@ -9,48 +9,25 @@
  * outcome it expects before anything is written. Writes live-circuit/circuit/kernel/fixtures/<module>.json; run it when a module's sources
  * change (kernel/fixtures.test.mjs finds them stale by the revision's digest).
  *
- * Its runs move to the next action once a raise answers, while what that event raised may still be running (the parity bench waits until the
- * kernel is settled; tools/frontend-kernel/compose.mjs drive() waits until it is idle). So a tick can meet a clock a raised pause has just
- * paused, which is how playback-clock-tick's IDLE is reached; every fixture is then held through the kernel before anything is written.
- *
  *   node tools/frontend-kernel/fixtures.mjs [module…]
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { canonical, sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import { createKernel, fixtureRun } from '../../live-circuit/circuit/kernel/js/kernel.js';
-import { KERNEL, modules, moduleOf, revisionsOf, exampleOf, hostsOf, text } from './compose.mjs';
+import { KERNEL, modules, moduleOf, serving, drive, exampleOf, hostsOf, text } from './compose.mjs';
 
 // The host providers' profiles as the kernels document pins them, by the hosts module's digest.
 const { contracts, profiles } = hostsOf(sha256(text(path.join(KERNEL, 'js/hosts.js'))));
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : modules();
 
-/** How many elements a view draws, as the embody host counts them. @param {any[]} nodes @returns {number} */
-const count = (nodes) => nodes.reduce((s, n) => s + (typeof n === 'string' ? 0 : 1 + count(n.children ?? [])), 0);
 /** The value at a dotted path. @param {any} v @param {string} p */
 const at = (v, p) => p.split('.').reduce((x, k) => (x && typeof x === 'object' ? x[k] : undefined), v);
 /** A copy with the value set at a dotted path. @param {any} v @param {string} p @param {any} x */
 const setAt = (v, p, x) => { const out = structuredClone(v), keys = p.split('.'); let cur = out; for (const k of keys.slice(0, -1)) cur = cur[k] ??= {}; cur[/** @type {string} */ (keys.at(-1))] = x; return out; };
 
-/** The node an action presses in a view tree, as the parity bench finds the element: a tree by its path of member labels, its toggle or its
- * More button, the n-th related link. @param {any[]} view @param {any} a */
-function nodeOf(view, a) {
-  const kids = (/** @type {any} */ n) => (n.children ?? []).filter((/** @type {any} */ c) => typeof c !== 'string');
-  const cls = (/** @type {any} */ n, /** @type {string} */ c) => String(n.attrs?.class ?? '').split(/\s+/).includes(c);
-  const text = (/** @type {any} */ n) => (typeof n === 'string' ? n : n.text ?? (n.children ?? []).map(text).join(''));
-  let t = view.find((n) => typeof n !== 'string' && n.tag === 'details' && cls(n, 'authority-tree'));
-  for (const label of a.at ?? []) {
-    const box = t && kids(t).find((/** @type {any} */ c) => cls(c, 'authority-children'));
-    t = box && kids(box).find((/** @type {any} */ d) => d.tag === 'details' && cls(d, 'authority-tree') && text(kids(d).find((/** @type {any} */ s) => s.tag === 'summary') ?? '').startsWith(`${label} · `));
-  }
-  if (a.do === 'toggle') return t ? { node: t, event: 'toggle', open: !('open' in (t.attrs ?? {})) } : null;
-  if (a.do === 'more') { const b = t && kids(t).find((/** @type {any} */ c) => c.tag === 'button'); return b ? { node: b, event: 'click' } : null; }
-  if (a.do === 'link') { const nav = view.find((n) => typeof n !== 'string' && n.tag === 'nav'); const links = nav ? kids(nav).filter((/** @type {any} */ c) => c.tag === 'a') : []; const l = links.at(a.n); return l ? { node: l, event: 'click' } : null; }
-  return null;
-}
-
 for (const id of ids) {
-  const m = moduleOf(id), rev = /** @type {any} */ (revisionsOf(id).at(-1));
+  const m = moduleOf(id), rev = /** @type {any} */ (serving(id));
   /** @type {Map<string, any>} */
   const found = new Map();
   const examples = m.examples.map((/** @type {any} */ ex, /** @type {number} */ e) => {
@@ -63,29 +40,8 @@ for (const id of ids) {
   });
   /** @type {any[]} */
   const runs = [];
-  for (const { e, ex, composed, timeline, ref } of examples) {
-    const handed = /** @type {number[]} */ ([]);
-    /** @type {{ id: number, port: string }[]} */
-    const timers = [];
-    let view = /** @type {any[]} */ ([]);
-    const hosts = {
-      embody: (/** @type {any} */ req) => { view = req.view; return { drawn: count(req.view), digest: sha256(canonical(req.view)) }; },
-      clock: () => ({ now: handed.shift() ?? NaN }),
-      timer: (/** @type {any} */ req) => (req.set ? (timers.push({ id: timers.length + 1, port: req.set.port }), { id: timers.length }) : { cleared: req.clear ?? null }),
-    };
-    const kernel = createKernel({ app: m.app, sources: rev.sources, profiles, hosts, contracts });
-    if (m.original.kind !== 'machine') await kernel.mount(m.original.region, /** @type {any} */ ({}));
-    for (const a of ex.actions) {
-      handed.splice(0, handed.length, ...(a.now ?? []));
-      if (a.do === 'open') await kernel.raise('open', { deck: composed.deck, detail: composed.detail });
-      else if (a.method === 'new') await kernel.raise(a.port, { ...a.with, timeline });
-      else if (a.method || a.get) await kernel.raise(a.port, a.with ?? null);
-      else if (a.do === 'fire') { const t = timers.at(-1); if (t) await kernel.raise(t.port, null); }
-      else {
-        const hit = nodeOf(view, a), b = hit?.node.on?.[hit.event];
-        if (b) await kernel.raise(b.port, { ...(b.with ?? {}), ...Object.fromEntries((b.read ?? []).map((/** @type {string} */ p) => [p, p === 'open' ? hit.open : null])) });
-      }
-    }
+  for (const { e, ex, ref } of examples) {
+    const { kernel } = await drive(id, rev.sources, e, { createKernel, profiles, contracts });
     for (const r of kernel.runs) runs.push({ e, ex, ref, r });
   }
   // One fixture for each source and outcome, the first the runs reach; a scenario a step enters is answered as its own run was.
@@ -114,8 +70,9 @@ for (const id of ids) {
   }
   const outcomes = Object.values(rev.sources).flatMap((/** @type {any} */ s) => s.outcomes.map((/** @type {any} */ o) => `${s.id}#${o.id}`));
   const missing = outcomes.filter((o) => !found.has(o));
+  if (missing.length) throw new Error(`${id}: no fixture for ${missing.join(', ')}`);
   const doc = { $schema: '../contracts/fixtures.schema.json', module: id, revision: { n: rev.n, digest: rev.digest }, fixtures };
   fs.mkdirSync(path.join(KERNEL, 'fixtures'), { recursive: true });
   fs.writeFileSync(path.join(KERNEL, `fixtures/${id}.json`), JSON.stringify(doc, null, 2) + '\n');
-  console.log(`${id}: ${fixtures.length} fixtures on revision ${rev.n}, every one held through the kernel${missing.length ? `; no fixture yet for ${missing.join(', ')}` : ''}`);
+  console.log(`${id}: ${fixtures.length} fixtures on revision ${rev.n}, every one held through the kernel`);
 }
