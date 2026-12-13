@@ -184,7 +184,7 @@
     "shapesAbout": "Each effect the coding agent's reader marks, and the shape it takes on the frontend kernel.",
     "operators": "Operators it adds",
     "manifest": "The manifest",
-    "manifestAbout": "Every source the kernel runs, by digest, with the file it replaced.",
+    "manifestAbout": "Each source by digest, checked against the file and its parity revision.",
     "request": "Takes",
     "answer": "Answers",
     "api": "Host API"

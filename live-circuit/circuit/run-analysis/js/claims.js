@@ -76,7 +76,7 @@ export function claimOf(S, D, t) {
     const r = claimRead(D, t.claim), a = answerOf(S, r.key);
     if (a.state !== 'ok') return { id: t.claim, text: '', read: r, answer: a, refs: [], kept: [], recorded: true };
     const c = a.value.claim;
-    if (c.id !== t.claim) return { id: t.claim, text: '', read: r, answer: { state: 'refused', code: 'CLAIM_IDENTITY_MISMATCH' }, refs: [], kept: [], recorded: true };
+    if (c.id !== t.claim || (t.run != null && c.run !== t.run)) return { id: t.claim, text: '', read: r, answer: { state: 'refused', code: 'CLAIM_IDENTITY_MISMATCH' }, refs: [], kept: [], recorded: true };
     return {
       id: c.id, text: c.text, speaker: c.speaker ?? c.model ?? null, harness: c.harness ?? null, version: c.version ?? null, session: c.session ?? null, round: c.round ?? null,
       at: c.at ? ticksOf(c.at) : null, saidBy: c.run, refs: (c.references?.length ? c.references : refsIn(c.text)).map((/** @type {string} */ x) => x.toLowerCase()), read: r, answer: a, recorded: true,

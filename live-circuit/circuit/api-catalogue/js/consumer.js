@@ -154,7 +154,10 @@ function howOf(D, C, m) {
   return H.own;
 }
 /** The address of the consumer's place in the shell's navigation, or null where the navigation has no such place. @param {any} C */
-export const placeOf = (C) => navigation.places.find((/** @type {any} */ p) => p.id === C.place)?.address ?? null;
+export const placeOf = (C) => {
+  const address = navigation.places.find((/** @type {any} */ p) => p.id === C.place)?.address;
+  return address && C.query ? address + '?' + C.query : address ?? null;
+};
 
 /**
  * A template's own steps as the live catalogue's step form takes them, the make's ID filled: each operation with its slot's platform and its
@@ -415,9 +418,11 @@ export function consumerLensOf(S, D) {
       extra = '<p class="ed-note">' + esc(fill(F.coverage, evidence)) + '</p><p class="ed-note">' + source
         + '</p><ul>' + results + '</ul><p class="ed-note">' + esc(F.declare) + '</p>' + extra;
       for (const id of m.commands) {
-        const target = makeOf(C, id), status = statusOf(S, D, target);
+        const owner = C.commandConsumer ? D.consumers[C.commandConsumer] : C;
+        const target = makeOf(owner, id), status = statusOf(S, D, target);
         const go = S.E.commands.some((/** @type {any} */ x) => x.id === id && live(x)) ? { open: id }
-          : status === 'open' ? { make: id } : { sel: 'need:' + target.meets[0] };
+          : owner !== C ? { consumer: owner.id, sel: 'need:' + target.meets[0] }
+            : status === 'open' ? { make: id } : { sel: 'need:' + target.meets[0] };
         acts.push(btn('declare:' + id, go, '<span>' + esc(id + ' · ' + W.status[status].word) + '</span>', 'act'));
       }
     }

@@ -140,11 +140,41 @@ function whole(id) {
 /** The module a scene converts. @param {string} id */
 const moduleOfScene = (id) => /** @type {any} */ (Object.values(D.modules).find((/** @type {any} */ m) => m.scene === id));
 
+test('the use cases cover every listed file exactly once, including those without a scene', () => {
+  const listed = D.inventory.files.map((/** @type {any} */ f) => f.id);
+  const assigned = D.uses.flatMap((/** @type {any} */ u) => u.files);
+  assert.equal(new Set(assigned).size, assigned.length);
+  assert.deepEqual(assigned.sort(), listed.sort());
+});
+
+test('selecting a mechanic or effect lights precisely its detected lines in both files', () => {
+  for (const m of Object.values(D.modules)) {
+    const S = F.initial(D, { screen: 'file', file: m.file });
+    const groups = new Set(m.reading.found.map((/** @type {any} */ d) => d.of));
+    for (const group of groups) {
+      const target = `mech:${group}`;
+      assert(F.targets(D, S).has(target));
+      const expected = new Set();
+      for (const d of m.reading.found) {
+        if (d.of === group) for (let n = d.line; n <= d.end; n++) expected.add(n);
+      }
+      const html = F.viewHtml(D, F.apply(D, S, target));
+      const rows = [...html.matchAll(/class="fk-l( is-lit)?"/g)];
+      assert.equal(rows.length, m.code.split('\n').length);
+      assert.deepEqual(new Set(rows.flatMap((r, i) => r[1] ? [i + 1] : [])), expected, `${m.file} ${group}`);
+    }
+  }
+});
+
 test('the kept scenes are the map\'s, each the document its digest names, every beat naming the hooks the map names', () => {
   assert.deepEqual(LISTED.map((/** @type {any} */ s) => s.id.slice('frontend-kernel/'.length)).sort(), Object.keys(kept.scenes).sort());
   for (const s of LISTED) {
     const id = s.id.slice('frontend-kernel/'.length), scene = kept.scenes[id];
-    assert.equal(digestOf(scene), s.digest, `${s.id} is another document than the map's`);
+    // The map hashes the scene's selections. The kept evidence also carries the edits they produced.
+    const picks = structuredClone(scene);
+    for (const b of F.beatsOf(scene)) assert.equal(!!b.sej?.length, !!(b.write || b.mend), b.id);
+    for (const c of picks.chapters) for (const b of c.beats) delete b.sej;
+    assert.equal(digestOf(picks), s.digest, `${s.id} is another document than the map's`);
     const mapped = s.chapters.flatMap((/** @type {any} */ c) => c.beats.map((/** @type {any} */ b) => [b.id, b.hooks]));
     const ours = scene.chapters.flatMap((/** @type {any} */ c) => c.beats.map((/** @type {any} */ b) => [`${s.id}/${c.id}/${b.id}`, [...new Set((b.do ?? []).flatMap(hooksOf))]]));
     assert.deepEqual(ours, mapped);
@@ -187,11 +217,12 @@ for (const id of Object.keys(kept.scenes)) {
       if (reading.length !== 1 || JSON.stringify(reading[0].counts) !== JSON.stringify({ found: r.found.length, plain: r.plain, model: r.model.length })) out.push(`${b.id}: the reading line is not the kept reading`);
       const written = F.beatsOf(kept.scenes[id]).slice(0, S.at).flatMap((/** @type {any} */ x) => (x.sej ?? []).map((/** @type {any} */ _, /** @type {number} */ i) => m.authored[x.id]?.[i] ?? { lacking: `${x.id} #${i + 1}` }));
       const drawn = lines.filter((/** @type {any} */ l) => l.edit).map((/** @type {any} */ l) => l.edit);
-      if (JSON.stringify(drawn) !== JSON.stringify(written.map((/** @type {any} */ a) => (a.lacking ? a : { source: a.source, forms: a.forms, names: a.names, spec: a.spec })))) out.push(`${b.id}: the edits' lines are not the edits written by now, each with its kept forms`);
+      if (JSON.stringify(drawn) !== JSON.stringify(written)) out.push(`${b.id}: the edits' lines are not the edits written by now, each with its kept forms`);
       // What the dock draws of them: each edit's marks, and the ask.
       const h = conversionHtml(D, S, { unavailable });
       if (!h.includes(`<b>${F.esc(S.form.ask)}</b>`)) out.push(`${b.id}: the dock does not draw the ask`);
-      if ((h.match(/class="fk-marks fk-by"/g) ?? []).length !== drawn.length) out.push(`${b.id}: the dock does not mark each edit`);
+      const groups = new Set(lines.filter((/** @type {any} */ l) => l.edit).map((/** @type {any} */ l) => `${l.at}/${l.edit.source}`));
+      if ((h.match(/class="fk-marks fk-by"/g) ?? []).length !== groups.size) out.push(`${b.id}: the dock does not mark each edited source per turn`);
     }
     assert.deepEqual(out, []);
   });

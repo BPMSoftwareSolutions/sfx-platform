@@ -13,6 +13,7 @@
  *   P.settled()              true when the kernel has nothing left to run
  *   P.snapshot()             { a, b, outA, outB, faults, href } what each side shows now
  */
+import { verifiedSources } from './boot.js';
 import { createKernel } from './kernel.js';
 import { hostsOf } from './hosts.js';
 
@@ -161,7 +162,8 @@ async function bench(id, e) {
   const get = (/** @type {string} */ p) => fetch(new URL(p, new URL('../', import.meta.url))).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${p}: ${r.status}`))));
   const [module, written, parity, K, KS] = await Promise.all([get(`modules/${id}.json`), get(`written/${id}.json`), get(`parity/${id}.json`), get('data/kernel.json'), get('../sej/data/kernels.json')]);
   const m = { ...module, ...written };
-  const sources = Object.fromEntries(await Promise.all(m.sources.map(async (/** @type {string} */ s) => [s, await get(`sources/${s}.json`)])));
+  const loaded = Object.fromEntries(await Promise.all(m.sources.map(async (/** @type {string} */ s) => [s, await get(`sources/${s}.json`)])));
+  const sources = verifiedSources(await get('manifest.json'), written, parity, loaded);
   const ran = parity.revisions.find((/** @type {any} */ r) => r.digest === m.revision.digest).examples[e], ex = m.examples[e];
   if (!ran?.input || !ex) throw new Error(`${id} keeps no example ${e}`);
   const profiles = Object.fromEntries(K.hosts.map((/** @type {any} */ h) => [h.id, KS.profiles[h.id]]));

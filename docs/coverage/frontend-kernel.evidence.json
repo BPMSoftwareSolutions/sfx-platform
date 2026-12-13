@@ -1,18 +1,42 @@
 {
  "$schema": "evidence.schema.json",
  "plan": "frontend-kernel",
- "map": "sha256:0cca0a9e8564878458c657cf4777752b21205cab6767e83c0d32aaf75174bb94",
+ "map": "sha256:a7604b7f1aa0cc1c9ed39b8c36040078bc38dfdf1758926622f216b56bf6fad9",
  "platform": {
-  "commit": "58829bc19272",
-  "at": "2026-12-12T22:42:25.295Z"
+  "commit": "aa0003fe0f65",
+  "at": "2026-12-13T02:19:28.149Z"
  },
  "runs": [
+  {
+   "id": "contracts",
+   "tool": "tools/coverage/contracts.mjs",
+   "client": "node",
+   "started": "2026-12-13T02:09:35.884Z",
+   "ended": "2026-12-13T02:09:36.131Z",
+   "log": {
+    "path": ".coverage/frontend-kernel/contracts.log",
+    "sha256": "37d31617e1f9ccac87830eefb64ba24cc19aafd1e49cb2f59f448ddd8f4187f4"
+   },
+   "passed": true
+  },
+  {
+   "id": "styles",
+   "tool": "tools/coverage/styles.mjs",
+   "client": "node",
+   "started": "2026-12-13T02:09:36.265Z",
+   "ended": "2026-12-13T02:09:37.184Z",
+   "log": {
+    "path": ".coverage/frontend-kernel/styles.log",
+    "sha256": "734c3a8b7d0620b47cf75b8eac067d7c08ccc7407c49881843158c7d2e6227e5"
+   },
+   "passed": true
+  },
   {
    "id": "captures-web",
    "tool": "tools/coverage/capture.mjs",
    "client": "web",
-   "started": "2026-12-12T22:41:12.933Z",
-   "ended": "2026-12-12T22:42:15.874Z",
+   "started": "2026-12-13T02:09:51.355Z",
+   "ended": "2026-12-13T02:12:28.378Z",
    "log": {
     "path": ".coverage/frontend-kernel/captures-web.log",
     "sha256": "9b1cdeba967628a5cdf542e8b1a4ac9acd3cdf8fae7bb0493d7c0042a1792990"
@@ -23,8 +47,8 @@
    "id": "captures-desktop",
    "tool": "tools/coverage/capture.mjs",
    "client": "desktop",
-   "started": "2026-12-12T22:41:48.781Z",
-   "ended": "2026-12-12T22:42:15.875Z",
+   "started": "2026-12-13T02:11:14.157Z",
+   "ended": "2026-12-13T02:12:28.379Z",
    "log": {
     "path": ".coverage/frontend-kernel/captures-desktop.log",
     "sha256": "be87eb62641157031a177eb1777abfae38065a9ea8bb28c55f486a9471716aa8"
@@ -35,35 +59,11 @@
    "id": "frontend-kernel-scenes",
    "tool": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
    "client": "node",
-   "started": "2026-12-12T22:42:22.131Z",
-   "ended": "2026-12-12T22:42:23.844Z",
+   "started": "2026-12-13T02:17:10.839Z",
+   "ended": "2026-12-13T02:17:21.149Z",
    "log": {
     "path": ".coverage/frontend-kernel/frontend-kernel-scenes.log",
-    "sha256": "8ec2226693ed64f5060624c81de94226270160428afa175cdd0230ee0cf98b69"
-   },
-   "passed": true
-  },
-  {
-   "id": "styles",
-   "tool": "tools/coverage/styles.mjs",
-   "client": "node",
-   "started": "2026-12-12T22:42:24.615Z",
-   "ended": "2026-12-12T22:42:25.016Z",
-   "log": {
-    "path": ".coverage/frontend-kernel/styles.log",
-    "sha256": "734c3a8b7d0620b47cf75b8eac067d7c08ccc7407c49881843158c7d2e6227e5"
-   },
-   "passed": true
-  },
-  {
-   "id": "contracts",
-   "tool": "tools/coverage/contracts.mjs",
-   "client": "node",
-   "started": "2026-12-12T22:42:25.098Z",
-   "ended": "2026-12-12T22:42:25.170Z",
-   "log": {
-    "path": ".coverage/frontend-kernel/contracts.log",
-    "sha256": "37d31617e1f9ccac87830eefb64ba24cc19aafd1e49cb2f59f448ddd8f4187f4"
+    "sha256": "d73a314b72ad1d12bfd80fae2753dcaa10fc641246704f19370829bad6be7c29"
    },
    "passed": true
   }
@@ -86,7 +86,7 @@
     "file:circuit/navigation.js": "found",
     "member:renderDetail": "found"
    },
-   "view": "sha256:76847562a71d9c859d0a25e59dc9dc97ae172db12f09d409b87e2aca55a2b56a"
+   "view": "sha256:a81271ba07c4a9366c926d45cc2ac7dccbc187eb219a7ab145dab16b914bb9b3"
   },
   "frontend-kernel/navigation/file/detect": {
    "run": "frontend-kernel-scenes",
@@ -94,7 +94,7 @@
    "hooks": {
     "mech:iteration": "found"
    },
-   "view": "sha256:cb7bf43df44cfd6ab344d59aff082ee9c0f5b51622b3311b494c857139910371"
+   "view": "sha256:4c38c536e161fdf040f9155f8ce0e134b48b560b25b3301c9feb83180cbe2976"
   },
   "frontend-kernel/navigation/file/ask": {
    "run": "frontend-kernel-scenes",
@@ -104,7 +104,7 @@
     "input:ask": "found",
     "ask:go": "found"
    },
-   "view": "sha256:838546412a9958d99bf92959b1d98975d6c1ed8ab172b54ddf3945d6041b6fb4"
+   "view": "sha256:e60a525aa7c1267e4700e090edfe8a829b63ff101399f5628a93560a77f4c8a1"
   },
   "frontend-kernel/navigation/sej/skeleton": {
    "run": "frontend-kernel-scenes",
@@ -112,15 +112,7 @@
    "hooks": {
     "member:renderDetail": "found"
    },
-   "view": "sha256:2355fd90c63f281d5ea3601633bb53657a787850762949eb22f3cd9d030a5e11"
-  },
-  "frontend-kernel/navigation/sej/identity": {
-   "run": "frontend-kernel-scenes",
-   "held": true,
-   "hooks": {
-    "member:renderDetail": "found"
-   },
-   "view": "sha256:76fc8e1ae565edb7f5d225b841541937f86e8ec4408f761de57de305e6719a2d"
+   "view": "sha256:91d0bd171f6d34991987f512c3f34b150943c58fd975159ebd0738ad9f20573d"
   },
   "frontend-kernel/navigation/sej/links": {
    "run": "frontend-kernel-scenes",
@@ -129,7 +121,15 @@
     "member:relatedLinks": "found",
     "member:targetLink": "found"
    },
-   "view": "sha256:05b4389a38e17fd8eae5d6a7ccd3488eaa94f79975df20888d5cca7dea1ee5e5"
+   "view": "sha256:93e0b6ab67c294d063cc01ee3b8c78e070323a2531d22b178a56b1de5f69b9ac"
+  },
+  "frontend-kernel/navigation/sej/identity": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "member:renderDetail": "found"
+   },
+   "view": "sha256:d275680b5ca8c351dea7a28463c9d9eb39526dcb6b044884da9d99871919c50d"
   },
   "frontend-kernel/navigation/sej/findings": {
    "run": "frontend-kernel-scenes",
@@ -137,7 +137,7 @@
    "hooks": {
     "member:renderDetail": "found"
    },
-   "view": "sha256:113881f361e2d3f43ebfc2c015a43998c6912ea39f1f3d904276ec235770e7fa"
+   "view": "sha256:a488c8d5a5df2c1f8ca8eb4ea609f511872ca465f7cc5768916563710af67ab2"
   },
   "frontend-kernel/navigation/sej/tree": {
    "run": "frontend-kernel-scenes",
@@ -145,7 +145,7 @@
    "hooks": {
     "member:authorityTree": "found"
    },
-   "view": "sha256:875e3cb5eabc9598123d614c5f615de30e19d80320a2c8296c13f9dda021994f"
+   "view": "sha256:3bd1bc1b771478927e4c0d033ac6533821da4e7966d1b0b25c440595dd7e3982"
   },
   "frontend-kernel/navigation/sej/view": {
    "run": "frontend-kernel-scenes",
@@ -153,24 +153,24 @@
    "hooks": {
     "part:provider:embody": "found"
    },
-   "view": "sha256:a5e02a7f0fa0807150d743d06f7c5b32f9e2fe6b7a02ebde931f5c4067be4458"
+   "view": "sha256:c61bea4ebedcff7de32012a57fcea7f344e336e98a2850e1ae061c1a14656a04"
   },
   "frontend-kernel/navigation/sej/ports": {
    "run": "frontend-kernel-scenes",
    "held": true,
    "hooks": {
-    "source:navigation-tree-toggle": "found"
+    "source:navigation-authority-tree-root-toggle": "found"
    },
-   "view": "sha256:3d2708c533b8acb64e86172be3408ce4fb79c416d393cfe37cae05b33881e08d"
+   "view": "sha256:d223f1df0a7f32d3b04386d0ccbdec818cb478427fb5e2dd6ee7c433409c372c"
   },
   "frontend-kernel/navigation/sej/reveal": {
    "run": "frontend-kernel-scenes",
    "held": true,
    "hooks": {
-    "source:navigation-detail": "found",
+    "source:navigation-render-detail": "found",
     "part:provider:embody": "found"
    },
-   "view": "sha256:cf8eb20826e2ad7c2170c65298e9dae12b833054a988c0f5d548c065b8be92c1"
+   "view": "sha256:e4b36b7836d6c123791540c457c40e1ee2eca758a2ecc9d872f5df94c20c6ecb"
   },
   "frontend-kernel/navigation/parity/first-run": {
    "run": "frontend-kernel-scenes",
@@ -178,7 +178,7 @@
    "hooks": {
     "parity:run": "found"
    },
-   "view": "sha256:fd9f40d06998d74506ab626b4a4b23dbfdb94adb76255bf6e31521e8499b3212"
+   "view": "sha256:0cf4ef3aecb085314f93c199acf08a24fc663325ead096591e29cbb38ff17efc"
   },
   "frontend-kernel/navigation/parity/why": {
    "run": "frontend-kernel-scenes",
@@ -186,7 +186,7 @@
    "hooks": {
     "parity:diff": "found"
    },
-   "view": "sha256:df6c5dbc9946d83568be81dd6ca1bb60aa81e9d79d07daf231682a4b9b3266ae"
+   "view": "sha256:10679ac96e0079676d444882c8e9dffb76c9ec859d2e5dc313ad31c3caf3255d"
   },
   "frontend-kernel/navigation/parity/mend": {
    "run": "frontend-kernel-scenes",
@@ -194,7 +194,7 @@
    "hooks": {
     "need:frontend-operators": "found"
    },
-   "view": "sha256:1f80eb68b557bdc950ed9daa6530e4b11b53ea1ef59cbacde06734035e5de589"
+   "view": "sha256:9462537917cb5f7c2b1f26e0d08d6f16d37917f0b384826601dc9cf73348f564"
   },
   "frontend-kernel/navigation/parity/second-run": {
    "run": "frontend-kernel-scenes",
@@ -202,15 +202,15 @@
    "hooks": {
     "parity:run": "found"
    },
-   "view": "sha256:ad631610c38fac887adc3c39e89e54865deb4718f0db8457f91a6ab09a49dec0"
+   "view": "sha256:089028ee8bf2b13569a2238e6d4493560f636d104c703956dc6c127f93b3554a"
   },
   "frontend-kernel/navigation/parity/fixtures": {
    "run": "frontend-kernel-scenes",
    "held": true,
    "hooks": {
-    "fixture:navigation-detail#NOT_DRAWN": "found"
+    "fixture:navigation-render-detail#NOT_DRAWN": "found"
    },
-   "view": "sha256:85bb2259ee01ab5e220a64fece9ef8056de0cc4b12ffe2a46e472f7efc68d82e"
+   "view": "sha256:8b542c947f5e1868ceff4277de14b6584900822effd9c4ded3ed092ae4d44408"
   },
   "frontend-kernel/navigation/parity/try": {
    "run": "frontend-kernel-scenes",
@@ -220,7 +220,7 @@
     "live:more": "found",
     "live:link": "found"
    },
-   "view": "sha256:85bb2259ee01ab5e220a64fece9ef8056de0cc4b12ffe2a46e472f7efc68d82e"
+   "view": "sha256:8b542c947f5e1868ceff4277de14b6584900822effd9c4ded3ed092ae4d44408"
   },
   "frontend-kernel/navigation/replace/propose": {
    "run": "frontend-kernel-scenes",
@@ -228,7 +228,7 @@
    "hooks": {
     "approve:replace": "found"
    },
-   "view": "sha256:c9362ef90c5aa42a04ae58ff8d6cf9f35b0c20e5e51eda44fc0e322f9aa0b3ba"
+   "view": "sha256:aa796d301b98b5921c3bc4d14322254bfda3e4be44e418337ba8f7dc471def8a"
   },
   "frontend-kernel/navigation/replace/approve": {
    "run": "frontend-kernel-scenes",
@@ -236,7 +236,7 @@
    "hooks": {
     "approve:replace": "found"
    },
-   "view": "sha256:85ee9bee3fcf4cbdf21636f0d93429f0e714feb1b75760aeaa321433eb828edf"
+   "view": "sha256:7ad65225b8248b23cd31fa93437fb235dfdb3bb1f14b77c09fc69fa6dfb03830"
   },
   "frontend-kernel/navigation/replace/done": {
    "run": "frontend-kernel-scenes",
@@ -245,7 +245,7 @@
     "view:files": "found",
     "file:circuit/navigation.js": "found"
    },
-   "view": "sha256:ffda5b8449466e385852d5ce8cc824055d7ce35fa987fa3d0e57fa996668e4b7"
+   "view": "sha256:aee8ccc8bf5026e4ba985b51a66ce35c96670b132d3ec0cae6e3ed36fc498d98"
   },
   "frontend-kernel/playback-clock/file/open": {
    "run": "frontend-kernel-scenes",
@@ -255,7 +255,7 @@
     "file:circuit/playback-clock.js": "found",
     "member:PlaybackClock": "found"
    },
-   "view": "sha256:471ed45b53d16d89bdce41e9ddb4af6c2f420a5674555acd01e36d2910f3bed0"
+   "view": "sha256:cd371d482963d898670832006e9102a3b786c26f1c6e216d43c8cd1565661847"
   },
   "frontend-kernel/playback-clock/file/detect": {
    "run": "frontend-kernel-scenes",
@@ -263,7 +263,7 @@
    "hooks": {
     "mech:state-mutation": "found"
    },
-   "view": "sha256:f71522f18f66769c087fec428355fd7d0b184d367f006faf36feda14f7b601b9"
+   "view": "sha256:3812665f1a3106ed9dec41445432878fb57c16194fc9ff4c08afe9e54dc832be"
   },
   "frontend-kernel/playback-clock/file/ask": {
    "run": "frontend-kernel-scenes",
@@ -273,7 +273,7 @@
     "input:ask": "found",
     "ask:go": "found"
    },
-   "view": "sha256:29ec3c945baa87925409b066431c3a57b676e61810c96380e5768642f41e9607"
+   "view": "sha256:1a9a8d7d4e36dca114e4da6ed81e78d24dd0ad62f6de64c69a64a52ae3de98a8"
   },
   "frontend-kernel/playback-clock/sej/state": {
    "run": "frontend-kernel-scenes",
@@ -281,7 +281,7 @@
    "hooks": {
     "member:PlaybackClock": "found"
    },
-   "view": "sha256:78a00fbe0ed458b50bab6c538e1aae8afa165982f9913c886cc1e4a847cef9af"
+   "view": "sha256:a2093f155188577ff9adae32470abfcfbdcdd7795193d1d0c46a199c207e6828"
   },
   "frontend-kernel/playback-clock/sej/tick": {
    "run": "frontend-kernel-scenes",
@@ -289,7 +289,7 @@
    "hooks": {
     "part:provider:clock": "found"
    },
-   "view": "sha256:bf1015482326973f3527c0d5c38243b4e318baed053c3f299f04af6f322d77f5"
+   "view": "sha256:8bf2d9e22b7a0e45348302a8b2b120249c111355c10c8ac86b2c555fc94b4fdf"
   },
   "frontend-kernel/playback-clock/sej/resume-pause": {
    "run": "frontend-kernel-scenes",
@@ -297,7 +297,7 @@
    "hooks": {
     "source:playback-clock-pause": "found"
    },
-   "view": "sha256:f9f312352da0e9451d2203c91b3eda408c22fb9746c981764136c512aa0559c4"
+   "view": "sha256:2d9545719a43b032a7b7627c06f7b5a3f6b9d9a1f5ba175b86769803d419e90d"
   },
   "frontend-kernel/playback-clock/sej/speed-next": {
    "run": "frontend-kernel-scenes",
@@ -305,7 +305,7 @@
    "hooks": {
     "source:playback-clock-speed": "found"
    },
-   "view": "sha256:951e5ba76b1a60267bce40dac554994b34786e353f121b927225d4f779a94db4"
+   "view": "sha256:6eb580d94a9c0d9ea392f3a9d4decf4f82adaf3485bab031a89b79d59ffd4c40"
   },
   "frontend-kernel/playback-clock/sej/seek-gap": {
    "run": "frontend-kernel-scenes",
@@ -313,7 +313,7 @@
    "hooks": {
     "source:playback-clock-seek": "found"
    },
-   "view": "sha256:cfe18a19e42101bbefb0f1c2a565741ba4debef7e3e27a3eefee19bbfa415e5b"
+   "view": "sha256:d08bb609d32e0b5e1778ae937339eb3752846f93c790f637941921f545339b40"
   },
   "frontend-kernel/playback-clock/sej/reveal": {
    "run": "frontend-kernel-scenes",
@@ -322,7 +322,7 @@
     "source:playback-clock-tick": "found",
     "part:provider:clock": "found"
    },
-   "view": "sha256:e76801cd8c8f0d2bf567cfb1a3465fc82f38465c20b7c99c8aa0f7e33b303b53"
+   "view": "sha256:d8dab13c69ac6dd7aab44c377dac8648a793e158a78819706724f32b77748ddb"
   },
   "frontend-kernel/playback-clock/parity/first-run": {
    "run": "frontend-kernel-scenes",
@@ -330,7 +330,7 @@
    "hooks": {
     "parity:run": "found"
    },
-   "view": "sha256:73f202e7ae3bacb2b41eb0dde4ace71465796e6e3e32b7d2e0c5e4d7c792d351"
+   "view": "sha256:fd8ec34c40f3a807a46b828e26e1471b72a2e36bb1ac8e2618910665f28d2f6f"
   },
   "frontend-kernel/playback-clock/parity/why": {
    "run": "frontend-kernel-scenes",
@@ -338,7 +338,7 @@
    "hooks": {
     "parity:diff": "found"
    },
-   "view": "sha256:55c6257bfbb7a65adf49f14d0910517580337b9fb8bf2ba05dc2911cdff3ef53"
+   "view": "sha256:e43128073043b476f6c61cccd50790ebff038dee14cc85bb8a762c7d9893cbdc"
   },
   "frontend-kernel/playback-clock/parity/mend": {
    "run": "frontend-kernel-scenes",
@@ -346,7 +346,7 @@
    "hooks": {
     "need:sej-fraction": "found"
    },
-   "view": "sha256:a69bc7d953a8dbfa82db309fe414a42dff8e913ee33fd9fa2f48f325e91086f4"
+   "view": "sha256:208be0f15d682f010bf2c71b46608e15e6a53d681568236bd378f9168f9542af"
   },
   "frontend-kernel/playback-clock/parity/second-run": {
    "run": "frontend-kernel-scenes",
@@ -354,15 +354,15 @@
    "hooks": {
     "parity:run": "found"
    },
-   "view": "sha256:0791cab87da44c7a90030fd15ae333b98ab01654159b318a7a7476d04a8440fc"
+   "view": "sha256:e05fffe924ba5fb7157c97a8700c69e1beac8c4143f1db2d74538c680a335a5c"
   },
   "frontend-kernel/playback-clock/parity/fixtures": {
    "run": "frontend-kernel-scenes",
    "held": true,
    "hooks": {
-    "fixture:playback-clock-speed#INVALID_RATE": "found"
+    "fixture:playback-clock-speed#INVALID_REPLAY_RATE": "found"
    },
-   "view": "sha256:11180c3456f9900000f9f44a62c0b07826890da20927a3fa13f3b5e1a436221b"
+   "view": "sha256:ccf301f1f33d453646bb8a99913290311356daecd7e9bed54ef50c09dcada3af"
   },
   "frontend-kernel/playback-clock/parity/try": {
    "run": "frontend-kernel-scenes",
@@ -373,7 +373,7 @@
     "live:step": "found",
     "live:seek": "found"
    },
-   "view": "sha256:11180c3456f9900000f9f44a62c0b07826890da20927a3fa13f3b5e1a436221b"
+   "view": "sha256:ccf301f1f33d453646bb8a99913290311356daecd7e9bed54ef50c09dcada3af"
   },
   "frontend-kernel/playback-clock/replace/propose": {
    "run": "frontend-kernel-scenes",
@@ -381,7 +381,7 @@
    "hooks": {
     "approve:replace": "found"
    },
-   "view": "sha256:fb4e90b7c54b3e25dcd7d725c53dcced1ffbe58e64bd4a8d2fc777e76f316a10"
+   "view": "sha256:88aa859c7429445f22afc6b63b46c0160367ea70d9aa87a104065d5f14eceaf0"
   },
   "frontend-kernel/playback-clock/replace/approve": {
    "run": "frontend-kernel-scenes",
@@ -389,7 +389,7 @@
    "hooks": {
     "approve:replace": "found"
    },
-   "view": "sha256:525cc4ec5eec766d90e7a7ae396449d7b85edc9846982532f11da3834e629b2a"
+   "view": "sha256:14df1b6bb99bbc33c5f09b4bdaa140bfa8e00a6be32b6ba844c01704dac6d987"
   },
   "frontend-kernel/playback-clock/replace/done": {
    "run": "frontend-kernel-scenes",
@@ -398,7 +398,7 @@
     "view:kernel": "found",
     "host:clock": "found"
    },
-   "view": "sha256:7d30aeac2f68afad4953171f57f5184d9ed711422cf70f4ed4386b9cba7ae5ad"
+   "view": "sha256:84ad48ae9cfccf0f0e83b953fa2cb31ff18f2e7a2e2ae79f0644ef76077ca176"
   }
  },
  "captures": {
@@ -406,7 +406,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_file@web-dark-1600.png",
-    "sha256": "3a73b3d3f831eb42d5d61904af7ee5ec7f61cfc56cbc887e360e83c4e26fdeaf"
+    "sha256": "1ad6406812e3d979a96b867f4d79af628ff7f5b2e201eb75a88e239c8ddf5d30"
    },
    "console": {
     "errors": 0,
@@ -426,7 +426,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_sej@web-dark-1600.png",
-    "sha256": "2f34ab33ae0702238181aa93c34f1b395484ef51c71564ea69e244d8f0f3898e"
+    "sha256": "54e9ed4c3d68c1b73750af10eb75ddb2c2e7eea33cc2e899749970fc2a920f6e"
    },
    "console": {
     "errors": 0,
@@ -453,7 +453,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_parity@web-dark-1600.png",
-    "sha256": "1965834a72d41d8414c2fdcfc46633575ed78756bf623733b4891370d37cba10"
+    "sha256": "37d342b6956af9936ec8c01353e106d9b45334487a90fa472543e41beea8a08c"
    },
    "console": {
     "errors": 0,
@@ -480,7 +480,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@web-dark-1600.png",
-    "sha256": "62dcd9155bfe84b68e15b622aad605facc2efaca1d06f018a8399c0064b72a17"
+    "sha256": "41119c47a3b96433b730811ad9b0582dec737fe4f19bcc208dbb29d7131544bf"
    },
    "console": {
     "errors": 0,
@@ -500,7 +500,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_file@web-dark-1600.png",
-    "sha256": "be2d8cd8a5258bf1ad2a1efdb053e5171ae675792eaef0081081b8021f2a258b"
+    "sha256": "9d9d864bfbf3905909d35addfea9260a617139c6574c06844ca99890742fabda"
    },
    "console": {
     "errors": 0,
@@ -520,7 +520,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_sej@web-dark-1600.png",
-    "sha256": "4665e2a18a229343080793421c2209aca64cbfdebf3887a3eab812d4e0acf92f"
+    "sha256": "cee7f9920060aeb20a6e8227412f23db4a344be06d2d99f70c41b5981803e1e0"
    },
    "console": {
     "errors": 0,
@@ -553,7 +553,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_parity@web-dark-1600.png",
-    "sha256": "0ab9f7b47c28a687dd8106b226bda549a06859829f9c91bd19725e10cb47cf43"
+    "sha256": "ae69f0df64d0eb7ccde2936b4d735b9bad8fd395b3ca502868fe70272d751c54"
    },
    "console": {
     "errors": 0,
@@ -566,27 +566,14 @@
    "admitted": [],
    "kernels": {
     "run": null,
-    "providers": [
-     {
-      "id": "clock",
-      "kernel": "node-page",
-      "through": "profile",
-      "wires": 1
-     },
-     {
-      "id": "timer",
-      "kernel": "node-page",
-      "through": "profile",
-      "wires": 1
-     }
-    ]
+    "providers": []
    }
   },
   "frontend-kernel/playback-clock/replace@web-dark-1600": {
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@web-dark-1600.png",
-    "sha256": "19cab634ad52bd6667fd77f921c3909f0229d4699a34ac7c6611e236c532fa8b"
+    "sha256": "4311e937e5f510e9514434ce987cb7336684b29481578f10940fcc9502289781"
    },
    "console": {
     "errors": 0,
@@ -806,7 +793,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_file@web-light-1600.png",
-    "sha256": "d65fee29e65e39d1651e05d4180ab1f6f789ecdacdcf19f06288c87524c0affb"
+    "sha256": "3ac37c29aa3acfd9e1eaf1f7cac3e062e1932fe514217896f99b756f28490a05"
    },
    "console": {
     "errors": 0,
@@ -826,7 +813,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_sej@web-light-1600.png",
-    "sha256": "d3329e81a6618acb6619a7bcf31b570d60d0382ebd3b33f268754a2604d2e127"
+    "sha256": "cb5af2bc98646bbc9ed03cc1a3d5bd21e9970708fc81c034550891a392c4868c"
    },
    "console": {
     "errors": 0,
@@ -853,7 +840,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_parity@web-light-1600.png",
-    "sha256": "9dc389d8949317cee838cb9a66356ce4e3c1d185e3a739e5e608575d6aba53b2"
+    "sha256": "9575297b9f4109d546c8cf96272c96a264f09dcb9ad01ecaa9a15af6449ed06b"
    },
    "console": {
     "errors": 0,
@@ -880,7 +867,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@web-light-1600.png",
-    "sha256": "08244cdc8acf9f56976c32a4dedb9811f8cb7d77875cd45320ed7b0a00e144a8"
+    "sha256": "2a42886e63b01ee24d12af06072af44920f73d23fb005d328c3803bbbb8ef179"
    },
    "console": {
     "errors": 0,
@@ -900,7 +887,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_file@web-light-1600.png",
-    "sha256": "2afd3e2de242696f73a6adbea02eb023a5596449801f2e4e6c8e77ef69a60a3d"
+    "sha256": "38627a8b1ee96bb08873af3c44e94082fc778d25e9121cf997261169bfd42314"
    },
    "console": {
     "errors": 0,
@@ -920,7 +907,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_sej@web-light-1600.png",
-    "sha256": "eaecc4ff258e6ad886bfb9b23a17b4152d2bec749ab078c720f35e5182c2c006"
+    "sha256": "edb8cba6dec2986aec3db07f3c87488106d467218b39ac7d44888933941a6bdd"
    },
    "console": {
     "errors": 0,
@@ -953,7 +940,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_parity@web-light-1600.png",
-    "sha256": "8991bb737a7db5bb361878281662d6abeb0860005467a2ecf8436043a77408a0"
+    "sha256": "7671a8163e0963f1456474990f5d598d77f9e3ab3a26f287d0bb003463b1a230"
    },
    "console": {
     "errors": 0,
@@ -966,27 +953,14 @@
    "admitted": [],
    "kernels": {
     "run": null,
-    "providers": [
-     {
-      "id": "clock",
-      "kernel": "node-page",
-      "through": "profile",
-      "wires": 1
-     },
-     {
-      "id": "timer",
-      "kernel": "node-page",
-      "through": "profile",
-      "wires": 1
-     }
-    ]
+    "providers": []
    }
   },
   "frontend-kernel/playback-clock/replace@web-light-1600": {
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@web-light-1600.png",
-    "sha256": "a1edf0db0a4c14dbf814cbaa76d86c78725c6d27d263b122e5f02d3727d9d1af"
+    "sha256": "0c531f4136cd8f1699f51ec52b05a05d513a6fe04670aad98f139863ba459f70"
    },
    "console": {
     "errors": 0,
@@ -1206,7 +1180,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@web-dark-390.png",
-    "sha256": "e9ee5c734d48b83aa63dd4de37886ebc3d5b585308b718f47bdbaa581168627b"
+    "sha256": "3871c58b12bfd0c831bf4fd33b19d294047a4f235fc11de397c311b0b861c3f9"
    },
    "console": {
     "errors": 0,
@@ -1226,7 +1200,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@web-dark-390.png",
-    "sha256": "bc0b76f56127d04c2c1d57f02b9a3e2a1872d3d008224ef908c5373235ab0582"
+    "sha256": "7ad8036a9f7db603032f89f324000b072c30724d2251c1a8f9a1d92694307fe1"
    },
    "console": {
     "errors": 0,
@@ -1246,7 +1220,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@web-light-390.png",
-    "sha256": "d80d2163490af7b82f7044c3bb7cd6c5e444091a80a373567a2d836dbcbf1f95"
+    "sha256": "c5c419c87ba67f3e0ef9bfb31b1d8925e9dccf46d96c1b43b67afcb8ec167710"
    },
    "console": {
     "errors": 0,
@@ -1266,7 +1240,7 @@
    "run": "captures-web",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@web-light-390.png",
-    "sha256": "3b13650f9ee9861fe9f75c50041c9ca368907b7d22346f010695c241c8b39f2d"
+    "sha256": "6a20dac6c9bf703a2c943c3e9415b615a7d5356cb7267d7b574c6740d400df4c"
    },
    "console": {
     "errors": 0,
@@ -1286,7 +1260,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_file@desktop-dark-1600.png",
-    "sha256": "bd00942c1ad5dedba289af8313bfb0be366e810a487ad1551026fdd1dd6aba3f"
+    "sha256": "58f87be9a2e0c7eed500ecba9bc9c6b1b72e9825474ebc7f248cc60d35d1744d"
    },
    "console": {
     "errors": 0,
@@ -1306,7 +1280,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_sej@desktop-dark-1600.png",
-    "sha256": "87f2d333434c189497a35d5d7209298897db9fa1f05aadb8ba5f53026ad82f43"
+    "sha256": "c2cfbf07f52687439eb40a1379d4561686c0dd610ecf8706482581fd24441a49"
    },
    "console": {
     "errors": 0,
@@ -1333,7 +1307,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_parity@desktop-dark-1600.png",
-    "sha256": "3786acc3846d5f9c4f4ce90db59f7b049ee3e3e226b1e92263b6a2b11d7cb9e0"
+    "sha256": "043307d2510bba7b382c4349f835633a5d5ad1ae7c1ca1e07121cd46e7614b1b"
    },
    "console": {
     "errors": 0,
@@ -1360,7 +1334,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@desktop-dark-1600.png",
-    "sha256": "a84133802e837df2fa9e80b363ec7940025e405547814b4e78c5e74fb66a9461"
+    "sha256": "bfa9673785858f6542b7974d87f71719c8c4b4cf8a48366c3b6c1ba8a9d414e3"
    },
    "console": {
     "errors": 0,
@@ -1380,7 +1354,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_file@desktop-dark-1600.png",
-    "sha256": "b6dc339d8a34620dca44d1ff883b9827581c349d021443be9b16b6524551230a"
+    "sha256": "c859ca6e3e3c88dcb22c6bef0cb1d4ba23246dcf4e7b90171b95dfab65f43560"
    },
    "console": {
     "errors": 0,
@@ -1400,7 +1374,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_sej@desktop-dark-1600.png",
-    "sha256": "5ef8957e1f9be6f01b638d6e7c509ef88f477bd041a1699d11c1a5d5ffd880be"
+    "sha256": "379f57f7f4ba7db12e7697e62e3e36096f8aeba65b08cb515f9c044fffb3c4f7"
    },
    "console": {
     "errors": 0,
@@ -1433,7 +1407,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_parity@desktop-dark-1600.png",
-    "sha256": "12f806f8324be44eb2ad88c732a42d07fd766297458468e4e7df46d570e71473"
+    "sha256": "80605b589a699cb0a98a72f5d7bfcae4e13d379d0e3f2592f6702f8d11c1efe7"
    },
    "console": {
     "errors": 0,
@@ -1446,27 +1420,14 @@
    "admitted": [],
    "kernels": {
     "run": null,
-    "providers": [
-     {
-      "id": "clock",
-      "kernel": "node-page",
-      "through": "profile",
-      "wires": 1
-     },
-     {
-      "id": "timer",
-      "kernel": "node-page",
-      "through": "profile",
-      "wires": 1
-     }
-    ]
+    "providers": []
    }
   },
   "frontend-kernel/playback-clock/replace@desktop-dark-1600": {
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@desktop-dark-1600.png",
-    "sha256": "1a6dda3f1fcfd8cb550400f4177aa5366e79c80410e51b40a9b24b6ba0d01d1f"
+    "sha256": "bd7b8366ed1e10a907084ac50ecb8f4904c6af0a612b75067a5363a5ca97fa7b"
    },
    "console": {
     "errors": 0,
@@ -1666,7 +1627,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_kernel@desktop-dark-1600.png",
-    "sha256": "0eff5fd2fcc8f069f7d05a7e0ec571b671a7b98b1e7c3115140e9b270deab618"
+    "sha256": "5f882fb044289c64ffe01fe88a268726524d0cb2d567c0820edc4f09d12abf94"
    },
    "console": {
     "errors": 0,
@@ -1686,7 +1647,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_file@desktop-light-1600.png",
-    "sha256": "94721725933c0fbdce8b7185f6b2a18163689bcb7c141938a37a3694abe75058"
+    "sha256": "86db9a282847aa6f01621370c23be8384a400e1546702d3fc711717a431396f9"
    },
    "console": {
     "errors": 0,
@@ -1706,7 +1667,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_sej@desktop-light-1600.png",
-    "sha256": "65c7c81fef1ace9e8be49240abed99ce11511ca8c5546d9f11db7b22308ff49b"
+    "sha256": "457f060d8b44153505ed3fdc2fdb10d08ee9707aed4a3a6a945d12e239ddb212"
    },
    "console": {
     "errors": 0,
@@ -1733,7 +1694,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_parity@desktop-light-1600.png",
-    "sha256": "01b147a0e0eb99b00d6a4672f6cf1be3e5650d806c708cf080d2f1274e1cd611"
+    "sha256": "a45877778697a0477e358cef83158d5a30ca68bcfea2029738d1b5c4919925ba"
    },
    "console": {
     "errors": 0,
@@ -1760,7 +1721,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@desktop-light-1600.png",
-    "sha256": "a844933a6c62932c1fb1369f7e228ea3ca87528ff48cc9181dbbbbc03002721b"
+    "sha256": "bdc561f7677f0a045f1f1922786daf54b5c64381b9c604c095b07217a80ef62a"
    },
    "console": {
     "errors": 0,
@@ -1780,7 +1741,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_file@desktop-light-1600.png",
-    "sha256": "79e3d773936ef28619490e0ec8f5b6475191212c171a9d7f659d4adc02c823a8"
+    "sha256": "4feb3442c250663bd0d6bc65c2dd7509a178e636b1593d50dcecfa2d372049e5"
    },
    "console": {
     "errors": 0,
@@ -1800,7 +1761,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_sej@desktop-light-1600.png",
-    "sha256": "9d064e3d8854ce4a857983b4e4bfd58b01d67a0943c8d66f8779a305f089b1fb"
+    "sha256": "e9daede92ea1d753355cb5c93cb4cd079d078618a02a2383d4843db30fba84f9"
    },
    "console": {
     "errors": 0,
@@ -1833,7 +1794,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_parity@desktop-light-1600.png",
-    "sha256": "f4a8391e997fd9a214e0e92344b1806cc4c56ccb522a28beff8f7640e47e95cb"
+    "sha256": "367e50337bd16a4649dfb2b463931a62d5c324e16a0a70d858e8b7b94ed6eb66"
    },
    "console": {
     "errors": 0,
@@ -1846,27 +1807,14 @@
    "admitted": [],
    "kernels": {
     "run": null,
-    "providers": [
-     {
-      "id": "clock",
-      "kernel": "node-page",
-      "through": "profile",
-      "wires": 1
-     },
-     {
-      "id": "timer",
-      "kernel": "node-page",
-      "through": "profile",
-      "wires": 1
-     }
-    ]
+    "providers": []
    }
   },
   "frontend-kernel/playback-clock/replace@desktop-light-1600": {
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@desktop-light-1600.png",
-    "sha256": "afbf01d48e1889c84170ffb9515c896becb73c30e81dc5c74bbb850e83216a16"
+    "sha256": "cfb36df190da589aab52cceb3489f53035c855bf68b1bdf13a16ecafa6c097d7"
    },
    "console": {
     "errors": 0,
@@ -2066,7 +2014,7 @@
    "run": "captures-desktop",
    "screenshot": {
     "path": ".coverage/frontend-kernel/captures/frontend-kernel_kernel@desktop-light-1600.png",
-    "sha256": "f8a8f5ec4a66ab257574d3a8425cef45aa7d806191e5a68f154f895f0c0664fb"
+    "sha256": "e41b3d98e0531f47210fb29f8418346fed374efbdbccc5d6a0e2e6cac5bff381"
    },
    "console": {
     "errors": 0,

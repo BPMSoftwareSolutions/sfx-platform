@@ -1,34 +1,36 @@
-// Test 3 of the frontend kernel plan (docs/frontend-kernel/README.md), over the kept reading and the kept rules
-// (docs/frontend-kernel/design/scenes.json.gz: `reading`, `mechanics` and each edit's form trace, `authored`):
-// - every form a rule writes and every operator a plain kind is read as is an operator sej.js evaluates, with the frontend kernel's
-//   operators and the coding agent's declared ones registered;
-// - in each converted file, every mechanic the rules found is written into its SEJ, by a form one of the rules that found it writes;
-// - every form of every edit is traced: to a rule found in the file that writes it, else to a kind read plainly that is read as it, else
-//   to the model, whose forms are only a failure the code met by crashing and the operators of what it reads (never a host provider, a
-//   step's when, a view's field, a commit or an out port, which only a rule or a plain kind writes);
-// - and the reading is whole: each file's counts are its detections, and the kept totals are the files'.
-// read-code-into-circuit's answer for each file equal to the kept reading, once the authority's revision is active, is step 4's
-// (read-by-rule, published and activated from the API catalogue page): it stays a todo until that answer is served.
+// The estate writes the SEJ. Verify the kept writing, its forms and the scene's selections independently.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFile } from 'node:fs/promises';
+import { kept as evidence, modules as ids, moduleOf, revisionsOf, checkedWritings, activeWritings } from '../../../../tools/frontend-kernel/compose.mjs';
+import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { canonical, sha256 } from '../../sej/js/declaration.js';
+import { problems } from '../../contract-check.js';
+import { contracts } from '../js/data.js';
 import { W as MW } from '../../workbench/js/data.js';
 import { OPERATORS as CODING } from '../js/operators.js';
 import { OPERATORS as MINE } from '../../kernel/js/operators.js';
 
-const at = (/** @type {string} */ p) => new URL(p, import.meta.url);
-const kept = JSON.parse(gunzipSync(await readFile(at('../../../../docs/frontend-kernel/design/scenes.json.gz'))).toString('utf8'));
-const reg = JSON.parse(await readFile(at('../../kernel/registry.json'), 'utf8'));
-const modules = await Promise.all(reg.documents.filter((/** @type {any} */ d) => d.as === 'module').map(async (/** @type {any} */ d) => JSON.parse(await readFile(at(`../../kernel/${d.file}`), 'utf8'))));
+const kept = evidence(), modules = ids().map(moduleOf);
 const M = kept.mechanics, R = kept.reading;
 /** Every mechanic and effect, by id. */
 const groups = new Map([...M.mechanics, ...M.effects].map((/** @type {any} */ g) => [g.id, g]));
-/** The forms a rule writes, as a trace names them. @param {any} r */
-const writes = (r) => [...(r.sej?.op ?? []).map((/** @type {string} */ x) => `op:${x}`), ...(r.sej?.provider ?? []).map((/** @type {string} */ x) => `provider:${x}`), ...(r.sej?.field ?? []).map((/** @type {string} */ x) => `field:${x}`), ...(r.sej?.when ? ['when'] : []), ...(r.sej?.failure ? ['failure'] : [])];
-/** Every edit's form trace, with the module and the beat it is of. */
-const traced = Object.entries(kept.authored).flatMap(([scene, beats]) => Object.entries(/** @type {any} */ (beats)).flatMap(([beat, edits]) => /** @type {any[]} */ (edits).flatMap((e) => e.forms.map((/** @type {any} */ f) => ({ scene, beat, source: e.source, ...f })))));
-const moduleOf = (/** @type {string} */ scene) => modules.find((m) => m.scene === scene);
+const writer = M.writes;
+const rules = new Map(writer.rules.map((/** @type {any} */ r) => [r.id, r]));
+
+test('the rules hold the mapping contract, with unambiguous identities and ordered revisions', () => {
+  const schema = contracts.get('frontend/contracts/mechanics.schema.json');
+  // The design identifies its parser by module. A published mapping identifies the authority by digest.
+  const { module, ...parser } = M.parser;
+  assert.ok(module);
+  const shape = structuredClone(schema);
+  shape.properties.parser.required = shape.properties.parser.required.filter((/** @type {string} */ key) => key !== 'authority');
+  assert.deepEqual(problems(shape, { ...M, parser, $schema: shape.properties.$schema.const }), []);
+  assert.equal(rules.size, writer.rules.length);
+  const revisions = writer.revisions.map((/** @type {any} */ r) => r.n);
+  assert.deepEqual(revisions, [...new Set(revisions)].sort((a, b) => a - b));
+  for (const rule of rules.values()) for (const r of rule.revisions ?? []) assert.ok(revisions.includes(r.n));
+});
 
 test('every form a rule writes and every operator a plain kind is read as is one sej.js evaluates', () => {
   // The kernel's own operators (Maintenance's kernel, as the view's engine reads them), and the declared ones the kernel registers.
@@ -36,46 +38,81 @@ test('every form a rule writes and every operator a plain kind is read as is one
   const out = [];
   for (const g of groups.values()) for (const r of g.rules) for (const op of r.sej?.op ?? []) if (!known.has(op)) out.push(`${g.id}/${r.id} writes ${op}`);
   for (const r of M.reads) for (const op of r.op) if (!known.has(op)) out.push(`${r.node[0]} is read as ${op}`);
+  // A directive such as $push is resolved by the writer. Check actual operator templates at every revision.
+  function check(/** @type {any} */ v) {
+    if (!v || typeof v !== 'object') return;
+    if (typeof v.op === 'string' && !known.has(v.op)) out.push(v.op);
+    Object.values(v).forEach(check);
+  }
+  check(writer.rules);
+  for (const revisions of Object.values(kept.written)) for (const w of revisions) check(w.sources);
   assert(M.reads.length && groups.size, 'the kept rules are read');
   assert.deepEqual(out, []);
 });
 
-test('in each converted file, every mechanic the rules found is written into its SEJ by a form one of those rules writes', () => {
-  assert(modules.length, 'the kernel converts files');
-  const out = [];
-  for (const m of modules) {
-    const reading = R[m.file];
-    assert(reading, `${m.file} has no kept reading`);
-    const written = new Set(traced.filter((f) => f.scene === m.scene).map((f) => f.form));
-    for (const g of M.mechanics) {
-      const rules = g.rules.filter((/** @type {any} */ r) => reading.found.some((/** @type {any} */ d) => d.of === g.id && d.rule === r.id));
-      if (rules.length && !rules.some((/** @type {any} */ r) => writes(r).some((x) => written.has(x)))) out.push(`${m.file}: ${g.id} was found, and nothing its rules write is in its SEJ`);
+for (const m of modules) {
+  const scene = kept.scenes[m.scene];
+  test(`${m.file}: all writing revisions match, with no holes and every detected mechanic represented`, () => {
+    const revisions = revisionsOf(m.id);
+    for (const w of revisions) {
+      assert.deepEqual(w.holes, []);
+      assert.deepEqual(Object.keys(w.trace).sort(), Object.keys(w.sources).sort());
+      const forms = Object.values(w.trace).flat();
+      const operators = new Set();
+      function collect(/** @type {any} */ x) {
+        if (!x || typeof x !== 'object') return;
+        if (x.op) operators.add(x.op);
+        Object.values(x).forEach(collect);
+      }
+      collect(w.sources);
+      for (const g of M.mechanics) {
+        const found = R[m.file].found.filter((/** @type {any} */ d) => d.of === g.id);
+        if (!found.length) continue;
+        const mapped = g.rules.filter((/** @type {any} */ r) => found.some((/** @type {any} */ d) => d.rule === r.id));
+        assert.ok(forms.some((f) => f.of === g.id) || mapped.some((/** @type {any} */ r) => r.sej?.op?.some((/** @type {string} */ op) => operators.has(op))), g.id);
+      }
+      for (const [id, trace] of Object.entries(w.trace)) for (const f of trace) {
+        const ref = `${id} ${f.at} ${f.form}`;
+        if (f.by === 'model') {
+          const outcome = f.at.split(':')[1];
+          if (f.form === 'name') assert.equal(m.model.names[id + '#done'], outcome, ref);
+          else if (f.form === 'failure') assert.ok(m.model.failures.some((/** @type {any} */ x) => x.source === id && x.id === outcome), ref);
+          else assert.ok(f.form.startsWith('type:') && m.model.specs[id].input[f.form.slice(5)]?.type, ref);
+          continue;
+        }
+        assert.ok(Number.isInteger(f.line) && f.line > 0, ref);
+        if (!f.rule) { assert.equal(f.by, 'read', ref); continue; }
+        const rule = rules.get(f.rule);
+        if (!rule) {
+          assert.equal(f.rule, 'boundary.' + w.original.kind, ref);
+          assert.ok(writer.boundary[w.original.kind], ref);
+        } else {
+          assert.equal(f.of, rule.of, ref);
+          assert.equal(f.by, rule.of === 'read' ? 'read' : 'rule', ref);
+          const last = rule.revisions?.filter((/** @type {any} */ x) => x.n <= w.n).at(-1);
+          assert.equal(f.n, last?.n ?? writer.revisions[0].n, ref);
+        }
+      }
     }
-  }
-  assert.deepEqual(out, []);
-});
+  });
 
-test('every form of every edit is traced to a rule found in its file that writes it, a kind read plainly as it, or the model\'s share', () => {
-  assert(traced.length, 'the kept edits are traced');
-  const plain = new Map(M.reads.flatMap((/** @type {any} */ r) => r.node.map((/** @type {string} */ n) => [n, r])));
-  const out = [];
-  for (const f of traced) {
-    const where = `${f.scene} ${f.beat} ${f.source} ${f.form}`, m = moduleOf(f.scene), reading = R[m?.file];
-    if (f.by === 'rule') {
-      const r = groups.get(f.of)?.rules.find((/** @type {any} */ x) => x.id === f.rule);
-      if (!r) out.push(`${where}: by ${f.of}/${f.rule}, which the rules don't hold`);
-      else if (!writes(r).includes(f.form)) out.push(`${where}: by ${f.of}/${f.rule}, which writes ${writes(r).join(', ')}`);
-      if (!reading?.found.some((/** @type {any} */ d) => d.of === f.of && d.rule === f.rule && d.line === f.line)) out.push(`${where}: by ${f.of}/${f.rule} at line ${f.line}, where the reading found none`);
-    } else if (f.by === 'read') {
-      const r = plain.get(f.node);
-      if (!r) out.push(`${where}: read plainly from ${f.node}, a kind no plain read holds`);
-      else if (f.form.startsWith('op:') && !r.op.includes(f.form.slice(3))) out.push(`${where}: read plainly from ${f.node}, which is read as ${r.op.join(', ')}`);
-    } else if (f.by === 'model') {
-      if (!(f.form === 'failure' || f.form.startsWith('op:'))) out.push(`${where}: by the model, which writes only a failure and the operators of what it reads`);
-    } else out.push(`${where}: by ${f.by}, no one the trace knows`);
-  }
-  assert.deepEqual(out, []);
-});
+  test(`${m.file}: every edit is credited from its selected parts at that writing revision`, () => {
+    let n = scene.rules;
+    for (const beat of scene.chapters.flatMap((/** @type {any} */ c) => c.beats)) {
+      n = beat.mend?.n ?? n;
+      const w = kept.written[m.id].find((/** @type {any} */ x) => x.n === n);
+      const credits = kept.authored[m.scene][beat.id] ?? [];
+      assert.equal(credits.length, beat.sej?.length ?? 0, beat.id);
+      for (const [i, e] of credits.entries()) {
+        assert.equal(e.source, beat.sej[i].source);
+        if (beat.write) assert.ok(beat.write.some((/** @type {any} */ p) => p.source === e.source));
+        const relevant = w.trace[e.source].filter((/** @type {any} */ f) => e.parts.includes(f.at) && (!beat.mend || f.n === n));
+        const unique = new Map(relevant.map((/** @type {any} */ f) => [JSON.stringify(f), f]));
+        assert.deepEqual(e.forms, [...unique.values()], `${beat.id} edit ${i}`);
+      }
+    }
+  });
+}
 
 test('the kept reading is whole: each file\'s counts are its detections, and the totals are the files\'', () => {
   const files = Object.values(R);
@@ -87,6 +124,53 @@ test('the kept reading is whole: each file\'s counts are its detections, and the
   for (const [file, r] of Object.entries(R)) for (const d of /** @type {any} */ (r).found) assert(groups.get(d.of)?.rules.some((/** @type {any} */ x) => x.id === d.rule), `${file}: ${d.of}/${d.rule} is no rule the kept rules hold`);
 });
 
-test('read-code-into-circuit answers the kept reading for every file, from the authority\'s active revision', { todo: 'step 4: read-by-rule, published and activated from the API catalogue page' }, () => {
-  assert.fail('read-code-into-circuit\'s answer by rule is not served yet');
+const consumer = JSON.parse(readFileSync(new URL('../../api-catalogue/data/consumers/frontend-kernel.json', import.meta.url), 'utf8'));
+const foundation = consumer.makes.find((/** @type {any} */ m) => m.kind === 'foundation');
+const hash = (/** @type {any} */ v) => sha256(canonical(v));
+test('Consumers requires the exact reading and every writing, including repeat revisions and credits', () => {
+  assert.equal(foundation.addition.rules, hash(writer));
+  const expected = [];
+  for (const [file, r] of Object.entries(R)) {
+    const input = { file, digest: r.digest };
+    const reading = hash(r);
+    expected.push({ input, expected: { reading } });
+    const m = modules.find((x) => x.file === file);
+    if (!m) continue;
+    for (const w of kept.written[m.id]) expected.push({
+      input: { ...input, revision: w.n },
+      expected: { reading, sources: w.digest, boundary: hash({ app: w.app, original: w.original }), trace: hash(w.trace), holes: w.holes },
+    });
+  }
+  assert.deepEqual(foundation.fixtures.map((/** @type {any} */ f) => {
+    assert.equal(f.observation.command, foundation.commands[0]);
+    assert.deepEqual(f.input, f.observation.input);
+    return { input: f.input, expected: f.observation.expected };
+  }), expected);
+});
+
+const active = process.env.SFX_FRONTEND_READING;
+test('the active declaration and read-code-into-circuit answers match the kept evidence', {
+  skip: active ? false : 'Supply retained results of the active authority via SFX_FRONTEND_READING',
+}, () => {
+  const answer = JSON.parse(readFileSync(/** @type {string} */ (active), 'utf8'));
+  const actual = activeWritings(answer);
+  for (const m of modules) assert.deepEqual([...actual[m.id].keys()].sort(), kept.written[m.id].map((w) => w.n).sort());
+});
+
+test('the importer requires every reading, revision, boundary, trace and executable digest', () => {
+  const [m] = modules;
+  const rows = checkedWritings(kept);
+  assert.equal(rows[m.id].size, kept.written[m.id].length);
+  assert.throws(() => activeWritings(kept), /HOST_CATALOG_INCOMPLETE/);
+  const record = (/** @type {string} */ name) => JSON.parse(gunzipSync(readFileSync(new URL(
+    `../../../../docs/maintenance/evidence/2026-12-10/api-catalogue-fixtures/${name}.json.gz`, import.meta.url))).toString());
+  assert.throws(() => activeWritings({ ...kept, active: record('active-39'), receipts: [record('round-3-receipt')] }), /Activation/);
+  assert.throws(() => checkedWritings({ ...kept, reading: {} }), /Reading/);
+  const revisions = kept.written[m.id], [first, ...rest] = revisions;
+  const check = (/** @type {any[]} */ rs) => checkedWritings({ ...kept, written: { ...kept.written, [m.id]: rs } });
+  assert.throws(() => check(rest), /writings/);
+  assert.throws(() => check([rest[0], ...rest]), /writing/);
+  for (const key of ['app', 'original', 'trace', 'holes', 'sources']) {
+    assert.throws(() => check([{ ...first, [key]: {} }, ...rest]), /revision|writing/);
+  }
 });

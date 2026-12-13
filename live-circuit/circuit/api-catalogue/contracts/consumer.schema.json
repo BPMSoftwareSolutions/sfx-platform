@@ -72,7 +72,7 @@
     },
     "lanes": {
       "type": "array",
-      "minItems": 5,
+      "minItems": 1,
       "maxItems": 5,
       "description": "The ways a need is made, each a lane of the consumer's canvas, in the order drawn.",
       "items": {
@@ -331,6 +331,14 @@
           }
         }
       }
+    },
+    "commandConsumer": {
+      "$ref": "#/$defs/id",
+      "description": "A view shares its shell place and commands with this consumer."
+    },
+    "query": {
+      "type": "string",
+      "pattern": "^[a-z][a-z-]*=[a-z][a-z-]*$"
     }
   },
   "$defs": {

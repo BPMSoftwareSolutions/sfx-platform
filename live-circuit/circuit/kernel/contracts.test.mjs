@@ -6,6 +6,7 @@
 //   - each module names the file it replaces, listed in the owner's inventory, and every source it names is registered;
 //   - the sources are the kept scenes' last revision, form for form.
 import test from 'node:test';
+import { verifiedSources } from './js/boot.js';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -64,5 +65,24 @@ test("the sources are the kept scenes' last revision, form for form", async () =
     assert.deepEqual(m.sources, Object.keys(last.sources));
     assert.deepEqual(m.revision, { n: last.n, digest: last.digest });
     for (const [s, src] of Object.entries(last.sources)) assert.deepEqual(await json(`./sources/${s}.json`), src, `${s} departs from its scene: write it again (tools/frontend-kernel/sources.mjs)`);
+  }
+});
+
+test('the manifest pins every registered source once and rejects changes to the source, boundary or parity', async () => {
+  const manifest = await json('./manifest.json');
+  const registered = registry.documents.filter((d) => d.as === 'source').map((d) => d.file);
+  assert.deepEqual(manifest.sources.map((p) => `sources/${p.id}.json`).sort(), registered.sort());
+  for (const id of modules()) {
+    const written = await json(`./written/${id}.json`);
+    const parity = await json(`./parity/${id}.json`);
+    const sources = Object.fromEntries(await Promise.all(written.sources.map(async (s) => [s, await json(`./sources/${s}.json`)])));
+    assert.deepEqual(verifiedSources(manifest, written, parity, sources), sources);
+    for (const s of written.sources) {
+      const changed = { ...sources, [s]: { ...sources[s], feature: null } };
+      assert.throws(() => verifiedSources(manifest, written, parity, changed));
+    }
+    assert.throws(() => verifiedSources(manifest, { ...written, app: null }, parity, sources));
+    assert.throws(() => verifiedSources(manifest, written, { ...parity, revisions: [] }, sources));
+    assert.throws(() => verifiedSources(manifest, written, { ...parity, copy: {} }, sources));
   }
 });

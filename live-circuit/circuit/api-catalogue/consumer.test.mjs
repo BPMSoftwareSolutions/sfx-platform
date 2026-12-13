@@ -147,11 +147,37 @@ test('every authored capability is authored by one of the consumer\'s command ma
 
 test('every command the consumer\'s own place sends is one of its command makes', () => {
   for (const C of consumers) {
-    const file = new URL(`..${placeOf(C).replace(/^\/circuit/, '')}/data/commands.json`, import.meta.url);
+    const owner = C.commandConsumer ? A.consumers[C.commandConsumer] : C;
+    assert.equal(owner.place, C.place);
+    const file = new URL(`..${placeOf(owner).replace(/^\/circuit/, '')}/data/commands.json`, import.meta.url);
     if (!existsSync(file)) continue;
-    const made = new Set(C.makes.filter((/** @type {any} */ m) => m.kind === 'command').map((/** @type {any} */ m) => m.id));
+    const made = new Set(owner.makes.filter((/** @type {any} */ m) => m.kind === 'command').map((/** @type {any} */ m) => m.id));
     const own = JSON.parse(readFileSync(file, 'utf8')).commands.map((/** @type {any} */ c) => c.id);
     assert.deepEqual(own.filter((/** @type {string} */ id) => !made.has(id)), [], `${C.id}: its place sends a command it has no make for`);
+  }
+});
+
+test('a consumer sharing commands opens the owning declaration and links back to its own view', () => {
+  const D = live(published(), [...estateIds], {});
+  for (const C of consumers.filter((c) => c.commandConsumer)) {
+    const owner = A.consumers[C.commandConsumer];
+    assert.equal(placeOf(C), `${placeOf(owner)}?${C.query}`);
+    for (const m of C.makes.filter((x) => x.kind === 'foundation')) {
+      const S = step(initial(D, { consumer: C.id }), { make: m.id }, D);
+      const html = view(S, D);
+      assert.ok(html.includes(`href="${placeOf(C)}"`));
+      for (const id of m.commands) {
+        const button = [...html.matchAll(/<button [^>]+>/g)].find(([tag]) => tag.includes(`data-t="declare:${id}"`));
+        assert.ok(button, id);
+        const command = JSON.parse(button[0].match(/data-cmd="([^"]+)"/)[1].replaceAll('&quot;', '"'));
+        const opened = step(S, command, D);
+        if (command.open) assert.equal(command.open, id);
+        else {
+          assert.equal(opened.consumer, owner.id);
+          assert.equal(opened.sel, 'need:' + owner.makes.find((x) => x.id === id).meets[0]);
+        }
+      }
+    }
   }
 });
 
@@ -208,7 +234,7 @@ test('commands stage with their fixtures and behavior requirements lead to decla
         assert.equal(O.sel, 'need:' + m.meets[0]);
         assert.equal(O.editor, null);
         assert.deepEqual(O.found, []);
-        for (const id of m.commands) assert(C.makes.some((/** @type {any} */ x) => x.kind === 'command' && x.id === id));
+        for (const id of m.commands) assert((C.commandConsumer ? A.consumers[C.commandConsumer] : C).makes.some((/** @type {any} */ x) => x.kind === 'command' && x.id === id));
         continue;
       }
       const T = step(step(O, { form: answerForm(m) }, D), { commit: true }, D);

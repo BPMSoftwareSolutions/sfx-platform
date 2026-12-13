@@ -14,6 +14,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { activeRead, activationEvidence } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
+import { foundationEvidence } from '../../live-circuit/circuit/api-catalogue/js/consumer.js';
+import { problems } from '../../live-circuit/circuit/contract-check.js';
 import { applySejEdits } from '../../live-circuit/circuit/sej/js/from-sej.js';
 import { canonical, sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import '../../live-circuit/circuit/kernel/js/operators.js';
@@ -75,8 +78,69 @@ export function revisionsOf(id) {
   return out;
 }
 
-/** The revision served until a verified active reading supersedes the scene. @param {string} id */
-export const serving = (id) => revisionsOf(id).filter((r) => !r.again).at(-1);
+/** Check every observation before a tool writes any file. The executable digest excludes
+ * the feature and examples. Never import either from an answer into the client.
+ * @param {{reading: any, written: any}} answer */
+export function checkedWritings(answer) {
+  const expected = kept();
+  if (canonical(answer.reading) !== canonical(expected.reading)) throw new Error('Reading differs from the retained files');
+  const checked = /** @type {Record<string, Map<number, any>>} */ ({});
+  for (const [id, revisions] of Object.entries(expected.written)) {
+    const results = answer.written?.[id];
+    if (!Array.isArray(results) || results.length !== revisions.length) throw new Error(`${id}: missing or extra writings`);
+    const byRevision = new Map(results.map((r) => [r.n, r]));
+    for (const w of revisions) {
+      const result = byRevision.get(w.n);
+      if (!result || runsDigest(result.sources) !== w.digest) throw new Error(`${id}: writing ${w.n}`);
+      for (const key of ['app', 'original', 'trace', 'holes']) {
+        if (canonical(result[key]) !== canonical(w[key])) throw new Error(`${id}: ${key} at revision ${w.n}`);
+      }
+    }
+    checked[id] = byRevision;
+  }
+  return checked;
+}
+
+/** @param {any} answer */
+export function activeWritings(answer) {
+  const agent = path.join(CIRCUIT, 'agent/frontend/contracts/mechanics.schema.json');
+  const consumer = path.join(CIRCUIT, 'api-catalogue/data/consumers/frontend-kernel.json');
+  const foundation = JSON.parse(fs.readFileSync(consumer, 'utf8')).makes.find((/** @type {any} */ m) => m.kind === 'foundation');
+  // Use the catalogue's own ordinal, run and generation checks. The retained scenes cannot supply a receipt.
+  const active = activeRead(answer.active, answer.active?.catalogDigest);
+  const catalogue = { activation: activationEvidence(active, answer.receipts ?? []) };
+  const proof = foundationEvidence({ active, catalogue }, foundation);
+  if (!proof.served) throw new Error(`Activation has ${proof.passed}/${proof.total} matching observations`);
+  const errors = problems(JSON.parse(fs.readFileSync(agent, 'utf8')), answer.mechanics);
+  if (errors.length) throw new Error(errors.join('\n'));
+  const m = answer.mechanics, p = m.parser;
+  if (p.authority.id !== foundation.addition.authority || sha256(canonical(m.writes)) !== foundation.addition.rules)
+    throw new Error('Unexpected mapping authority or writing rules');
+  for (const key of ['word', 'version', 'options']) {
+    if (canonical(p[key]) !== canonical(kept().mechanics.parser[key])) throw new Error(`Parser differs: ${key}`);
+  }
+  for (const key of ['mechanics', 'effects', 'reads', 'model', 'writes']) {
+    if (canonical(m[key]) !== canonical(kept().mechanics[key])) throw new Error(`Mapping differs: ${key}`);
+  }
+  return checkedWritings(answer);
+}
+
+const readingPath = process.env.SFX_FRONTEND_READING;
+/** @type {ReturnType<typeof activeWritings> | undefined} */
+let active;
+
+/** Only the active authority may advance a scene to a later writing. @param {string} id */
+export function serving(id) {
+  const revisions = revisionsOf(id);
+  if (!readingPath) return revisions.filter((r) => !r.again).at(-1);
+  active ??= activeWritings(JSON.parse(fs.readFileSync(readingPath, 'utf8')));
+  const last = revisions.at(-1), result = active[id].get(last.n);
+  const sources = Object.fromEntries(Object.entries(last.sources).map(([key, src]) => {
+    const { feature, examples, ...executable } = result.sources[key];
+    return [key, { ...executable, feature: src.feature }];
+  }));
+  return { ...last, app: result.app, original: result.original, sources };
+}
 
 /** The e-th example's input, as it was composed when the evidence was kept. @param {string} id @param {number} e */
 export const exampleOf = (id, e) => kept().examples[id][e];

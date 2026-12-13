@@ -30,6 +30,7 @@
  *   addressOf(S)             the address the state stands at
  */
 import { applySejEdits, circuitDocOfSej, fixtureRunOf } from '../../sej/js/from-sej.js';
+import { verifiedSources } from '../../kernel/js/boot.js';
 import { stripOfSources, stripHtmlOf, revealOfDoc, fixtureHtmlOf, linkedRevealHtmlOf } from '../../sej/js/sej-strip.js';
 import { specOfPart } from '../../sej/js/feature.js';
 import { fill } from '../../sej/js/model.js';
@@ -67,7 +68,7 @@ const note = (words, g = 'info') => `<p class="ed-note">${icon(g)}<span>${esc(wo
  * @param {{ W: any, cm: any, kernel: any, inventory: any, uses: any, modules: Record<string, any>, written: Record<string, any>, parity: Record<string, any>,
  *   fixtures: Record<string, any>, sources: Record<string, any>, digests: { kernel: string, hosts: string }, mechanics?: any,
  *   readings?: Record<string, any>, code?: Record<string, string>, needs?: any[], scenes?: Record<string, any>, authored?: Record<string, any>,
- *   manifest?: any }} o
+ *   manifest: any }} o
  */
 export function dataOf(o) {
   const X = o.cm.x, K = X.kernels;
@@ -93,9 +94,9 @@ export function dataOf(o) {
     });
     modules[id] = {
       ...m, examples, parity,
-      revisions: (parity?.revisions ?? []).filter((/** @type {any} */ x) => !x.again || x.digest === m.revision.digest).map((/** @type {any} */ x) => ({ n: x.n, beat: x.beat, digest: x.digest })),
+      revisions: (parity?.revisions ?? []).filter((/** @type {any} */ x) => !x.again || (!o.scenes?.[m.scene] && x.digest === m.revision.digest)).map((/** @type {any} */ x) => ({ n: x.n, beat: x.beat, digest: x.digest })),
       fixtures: o.fixtures[id]?.fixtures ?? [],
-      pinned: Object.fromEntries(m.sources.filter((/** @type {string} */ s) => o.sources[s]).map((/** @type {string} */ s) => [s, o.sources[s]])),
+      pinned: verifiedSources(o.manifest, o.written[id], parity, o.sources),
       bytes: r?.bytes ?? listed?.bytes ?? parity?.copy.bytes ?? 0,
       digest: r?.digest ?? parity?.copy.digest ?? '',
       code: o.code?.[m.file] ?? null,
@@ -550,10 +551,9 @@ function kernelScreen(D, S) {
   const hosts = K.hosts.map((/** @type {any} */ h) => `<li class="tile tone-green fk-host" tabindex="0" data-t="host:${esc(h.id)}">${icon(h.glyph)}<span class="tile-l">${esc(h.id)}</span><span class="tile-v">${esc(h.word)}</span><span class="tile-s">${esc(h.effect)}</span><span class="pop" role="tooltip"><b>${esc(h.word)}</b><span>${esc(h.says)}${h.api ? `\n${W.api}: ${h.api}` : ''}\n${W.request}: ${Object.keys(h.request.properties ?? {}).join(', ')}\n${W.answer}: ${Object.keys(h.answer.properties ?? {}).join(', ')}</span></span></li>`).join('');
   const shapes = K.shapes.map((/** @type {any} */ s) => `<tr><td>${icon(s.glyph)} <b>${esc(s.effect)}</b></td><td>${esc(s.becomes)}</td></tr>`).join('');
   const ops = K.operators.map((/** @type {any} */ o) => `<tr><td><code>${esc(o.op)}</code></td><td>${esc(o.says)}</td><td>${guide('proposal', o.need, D.needs.find((/** @type {any} */ n) => n.id === o.need)?.what ?? '', 'icon-only')}</td></tr>`).join('');
-  // The manifest: every source pinned, by digest, with the file it replaced; in a scene, the module's once its replacement is approved.
+  // The bench lists checked candidates. A scene reveals its own pins on approval.
   const m = moduleOf(D, S);
-  const pinned = S.scene ? (S.approved ? Object.keys(sourcesAt(D, S)).map((id) => ({ id, digest: m.revisions.at(-1).digest, file: m.file })) : [])
-    : (D.manifest?.sources ?? []).map((/** @type {any} */ s) => ({ id: s.id, digest: s.digest, file: s.replaced?.file ?? '' }));
+  const pinned = D.manifest.sources.filter((/** @type {any} */ p) => !S.scene || (S.approved && p.module === m.id));
   const manifest = pinned.map((/** @type {any} */ s) => `<tr><td>${icon('braces')} ${esc(s.id)}</td><td class="fk-quiet">${esc(String(s.digest).slice(0, 19))}…</td><td>${esc(s.file)}</td></tr>`).join('');
   return `<div class="fk-page">`
     + lens('green', K.kernel.glyph, `${W.head} · ${K.kernel.word}`, W.line, `<p class="rp-proof">${icon('digest')}<span>${esc(K.evaluator.says)} · kernel.js ${esc(K.digests.kernel.slice(7, 19))} · hosts.js ${esc(K.digests.hosts.slice(7, 19))}</span></p><h4>${icon('loop')}<span>${esc(W.loop)}</span></h4><ol class="tiles fk-loop">${loop}</ol>`)

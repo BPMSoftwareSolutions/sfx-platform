@@ -14,8 +14,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { canonical, sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
+import { checkTurn, turnOf } from '../../live-circuit/circuit/agent/js/frontend-loop.js';
 import { createKernel, fixtureRun } from '../../live-circuit/circuit/kernel/js/kernel.js';
-import { KERNEL, modules, moduleOf, serving, drive, exampleOf, hostsOf, text } from './compose.mjs';
+import { KERNEL, kept, modules, moduleOf, serving, drive, exampleOf, hostsOf, text } from './compose.mjs';
 
 // The host providers' profiles as the kernels document pins them, by the hosts module's digest.
 const { contracts, profiles } = hostsOf(sha256(text(path.join(KERNEL, 'js/hosts.js'))));
@@ -71,6 +72,8 @@ for (const id of ids) {
   const outcomes = Object.values(rev.sources).flatMap((/** @type {any} */ s) => s.outcomes.map((/** @type {any} */ o) => `${s.id}#${o.id}`));
   const missing = outcomes.filter((o) => !found.has(o));
   if (missing.length) throw new Error(`${id}: no fixture for ${missing.join(', ')}`);
+  const failed = checkTurn(turnOf(m.model), { ...rev, mechanics: kept().mechanics, fixtures });
+  if (failed) throw new Error(`${id}: conversion reply failed ${failed}`);
   const doc = { $schema: '../contracts/fixtures.schema.json', module: id, revision: { n: rev.n, digest: rev.digest }, fixtures };
   fs.mkdirSync(path.join(KERNEL, 'fixtures'), { recursive: true });
   fs.writeFileSync(path.join(KERNEL, `fixtures/${id}.json`), JSON.stringify(doc, null, 2) + '\n');

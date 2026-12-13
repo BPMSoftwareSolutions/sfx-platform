@@ -104,12 +104,17 @@
     {
       "file": "fixtures/playback-clock.json",
       "as": "fixtures"
+    },
+    {
+      "file": "manifest.json",
+      "as": "manifest"
     }
   ],
   "contracts": [
     "contracts/fixtures.schema.json",
     "contracts/inventory.schema.json",
     "contracts/kernel.schema.json",
+    "contracts/manifest.schema.json",
     "contracts/module.schema.json",
     "contracts/parity.schema.json",
     "contracts/registry.schema.json",

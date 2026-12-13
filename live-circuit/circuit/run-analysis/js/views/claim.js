@@ -112,7 +112,7 @@ function entriesOf(S, D, t, cl, F) {
 }
 
 /** A kept finding's run, each row it cites as JSON in colour, the row exactly, and what it says is missing. @param {any} D @param {any} e */
-const keptRows = (D, e) => `<details class="en-ev" data-t="finding:${e.kept}"><summary>${idOf(D, e.run, { open: { open: { kind: 'run', run: e.run } }, t: `finding:${e.kept}:run` })}</summary>${e.evidence.map((/** @type {any} */ row) => `<pre class="jv">${jsonHtml(D.languages, row)}</pre>`).join('')}${e.missing ? `<p class="muted">${esc(e.missing)}</p>` : ''}</details>`;
+const keptRows = (D, e) => `<details class="en-ev" data-t="finding:${e.kept}"><summary>${idOf(D, e.run, { open: { open: { kind: 'run', run: e.run } }, t: `claim:finding-run:${e.kept}` })}</summary>${e.evidence.map((/** @type {any} */ row) => `<pre class="jv">${jsonHtml(D.languages, row)}</pre>`).join('')}${e.missing ? `<p class="muted">${esc(e.missing)}</p>` : ''}</details>`;
 
 /** A proposition's lines of inquiry, the last proven transition and the next observation. @param {any} S @param {any} D @param {any} t @param {any} p */
 function linesOf(S, D, t, p) {

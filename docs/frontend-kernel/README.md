@@ -4,10 +4,8 @@ Dated record, from 2026-12-12. It is kept up to date as each step lands. The cur
 [the frontend kernel skill](../implementation-skills/frontend-kernel/README.md), and the
 [product contract](../sla/product-contract.md) governs through its row *Frontend kernel*.
 
-The frontend kernel is adopted from the sfx-website frontend kernel design as it stood on 2026-12-12. Each adoption
-commit's message names the design commit it was read at, and no file does. The design was read once, as the
-specification, and written into sfx-platform's own source. From then on those files belong to sfx-platform and are
-changed in place. Nothing in sfx-platform reads, imports, links or pins sfx-website.
+The adopted design is retained as local evidence. All implementation and tests use sfx-platform's own
+source and that evidence. No other checkout is required.
 
 The frontend kernel, `node-page`, is part of the SFX platform. It is not the SDA kernel. It follows the SDA kernel's Node
 law by design, and never runs on, asks anything of or changes the SDA kernel.
@@ -15,74 +13,95 @@ law by design, and never runs on, asks anything of or changes the SDA kernel.
 [The request](../request-frontend-kernel-backends-2026-12-12.md) says where each need lands. Only `read-by-rule` is
 another owner's.
 
-## The steps
+## Adoption status
 
-| Step | What | State |
+| Step | Local result on 2026-12-12 | Still required |
 | --- | --- | --- |
-| 1 | The governing documents: the product contract's row *Frontend kernel*, `AGENTS.md`, the skill and its index row, the request and this record | Done, 2026-12-12 |
-| 2 | The kernel and the two files' sources: `kernel.js`, the hosts embody, clock and timer, the operators, `node-page` in `kernels.json`, the thirteen sources from the kept scenes, parity and fixtures on sfx-platform's own files. Tests 1, 2 and 5 | Done, 2026-12-12: tests 1, 2 and 5 pass (29 of 29); parity holds on the last revision of both files in headless Chrome |
-| 3 | Frontend kernel, the view, from the kept evidence: Files, a file and Kernel, the words and look, the five panels, the dock's conversation lines, and the replay of both scenes. Tests 3, 4 and 8 | Done, 2026-12-12: the view draws Files, a file and Kernel, with Try it live, and the dock draws the conversation's lines (`reading` and `forms` in `agent/contracts/conversation.schema.json`) through the adapter (`agent/js/repairs.js`). Tests 3 (on the kept reading), 4 and 8 pass. The gate is complete: 39 of 39 beats, 76 of 76 captures clean in both apps and both themes, 6 of 6 panels, 11 of 11 contracts and the stylesheet. Read by rule waits on step 4 |
-| 4 | `read-by-rule`, made from the Consumers view and activated with its fixtures passing; then the live verification of the reading | |
-| 5 | The loop, live, with `ask-model` rounds held to `frontend-turn`; then the live verification of the conversion | |
-| 6 | The replacement: `standIn`, the manifest, `boot.js`, both files removed, `circuit-runtime.js` through the stand-ins. Tests 6 and 9; then the live verification of the console | |
-| 7 | The owner's local proof, then one push on the owner's word | |
+| 1. Product contract and guides | The writing and replacement rules are recorded in the contract, agent notes, skill and [request](../request-frontend-kernel-backends-2026-12-12.md). | |
+| 2. Kernel and sources | The bench runs 14 sources from the retained writing. Browser parity and both fixture paths pass at the selected revisions. | |
+| 3. View and replay | The Files, file and Kernel screens use the shared agent dock. Both scenes replay through the page's own steps. | Check the published readings in both clients. |
+| 4. Read by rule | The API catalogue's Frontend kernel consumer specifies 20 readings and five writings through the coding agent's command. | Publish and activate the declarations on the person's word after the fixtures pass. Verify actual results and pin navigation at revision 3. |
+| 5. Conversation | The local turn contract and harness check both retained replies, rejections and repeated replies. | Connect the admitted conversation and verify real `ask-model` rounds in Run Analysis. |
+| 6. Replacement | The bench verifies source and boundary digests. Both originals and their imports remain in use. | Cover the caller requirements below, prove the stand-ins, obtain approval, replace the originals and record both clients. |
+| 7. Owner verification | Pending. | Local proof and the owner's word to push. |
+| 8. Remaining 179 files | The inventory groups them by use case. | Start with exported functions in use case 3. No further scenes are required. |
 
-## The two files, as sfx-platform holds them
+## What was run
 
-The design read both files at these digests. sfx-platform's own files hold the same digests on 2026-12-12, so parity
-runs on exactly the code the design converted:
+The original files under `live-circuit/circuit/` matched the retained reading.
 
-| File | Digest |
+| File | SHA-256 |
 | --- | --- |
-| `live-circuit/circuit/navigation.js` | `sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e` |
-| `live-circuit/circuit/playback-clock.js` | `sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b` |
+| `navigation.js` | `a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e` |
+| `playback-clock.js` | `c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b` |
 
-## Mends parity asked for
+Each scene selects parts of the writing. The retained edits replay through `applySejEdits`. Their executable
+forms must match the corresponding writing by digest. The module data keeps the model's contribution,
+examples, controls and cases. The writer supplies the state, ports, views and original call shape.
 
-Each mend is a revision of a file's SEJ, made where parity in the browser showed a difference. The design brought two:
+| File | Detections | Rule credits | Plain read credits | Model credits | Sources | Fixtures |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Navigation | 102 | 110 | 33 | 14 | 4 | 6 |
+| Playback clock | 82 | 215 | 283 | 15 | 10 | 13 |
 
-- navigation's `entries` keeps the order the data declares;
-- the clock's fraction operators keep floating time.
+Credits count the forms in the edits across each scene. A form can occur in several edits. Neither writing
+has a hole. Of 39 beats, 14 carry computed edits. The [coverage evidence](../coverage/frontend-kernel.evidence.json)
+covers 18 screens and 76 clean captures across browser and desktop, including both themes.
+All six panel checks include restoring a size after a reload. This evidence covers the retained replay.
+In a separate browser walk, selecting the drawing effect in navigation highlighted 19 lines and selecting
+fallback in the clock highlighted three. Both selections matched the reading in dark and light.
 
-sfx-platform's files equal the design's, so parity has asked for no mend of its own.
+### Browser parity and fixtures
 
-## Parity and fixtures, 2026-12-12
+`tools/frontend-kernel/parity.mjs` compared markup, outputs, timers and faults at 124 steps in headless
+Chromium. A difference calls for a writing rule revision. Every file is then written and compared again.
 
-`tools/frontend-kernel/parity.mjs` ran both files beside their SEJ in headless Chrome, served exactly as the clients serve
-them (`web-assets.mjs`). Each revision the kept scene writes was run:
+| File | Rules | Examples | Steps | Result |
+| --- | ---: | ---: | ---: | --- |
+| Navigation | 1 | 3 | 20 | Each example first differed at step 2. |
+| Navigation | 2 | 3 | 20 | All matched after `entries` preserved declaration order. |
+| Navigation | 3 | 3 | 20 | All matched on the repeat writing. |
+| Playback clock | 2 | 2 | 32 | The speed example first differed at step 2 and the stepping example at step 7. |
+| Playback clock | 3 | 2 | 32 | All matched after fraction arithmetic preserved browser time. |
 
-| File | Revision | Examples | Steps | Holds |
-| --- | --- | --- | --- | --- |
-| `navigation.js` | 1, the first reading (`ports`) | 3 | 20 | No: each example differs at step 2, as the design's did |
-| `navigation.js` | 2, the mend | 3 | 20 | Yes, at every step |
-| `playback-clock.js` | 1, the first reading (`seek-gap`) | 2 | 30 | No: the examples differ at steps 2 and 7, as the design's did |
-| `playback-clock.js` | 2, the mend | 2 | 30 | Yes, at every step |
+The scene selections pin navigation at revision 2 (`8e4094c6…`) and the clock at revision 3
+(`aa31e7e1…`). Navigation's repeat writing at revision 3 (`7fe6c3a4…`) has its own parity result.
+`kernel/manifest.json` identifies each candidate by its full digest, boundary, original and parity.
+A changed source or missing proof stops loading. A pin confers no replacement approval.
 
-All 100 steps match the design's own run, step for step:
+All 19 fixtures reached their declared outcomes through both `fixtureRun` and the shared engine's
+`fixtureRunOf`. Together they reach every outcome. The driver waits for `idle()` between actions,
+since `raise` can return before the events that action raised finish draining.
 
-- the revisions' digests;
-- the digests of what each side drew;
-- what each side handed out;
-- the timers each side set.
+### Catalogue evidence
 
-The sources sfx-platform wrote from the kept scenes are the design's, byte for byte. Their last revisions are
-`sha256:894bcbb9…` (navigation's four) and `sha256:284ab4c1…` (the clock's nine).
+On 2026-12-12, the staging catalogue read returned generation 57
+(`sha256:e0e3763fa0ee1dbadfe635b92c2c2cce2adc3e4a87d2cc68ce3a8ac0668b9040`).
+The `read-code-into-circuit` declaration at
+`sha256:332ada52ed0c7cb73fdc6dd1642bbe401ea3bebd1539c9550f5f6b71cfa4daae`
+listed one fixture. Retained run `1775cdaf-0440-aceb-896b-5157d2f7c894` reached `READ` and returned
+program constructs and calls. That result lacks the revisioned writing and form trace needed here.
 
-The fixtures are the design's: six for navigation and fifteen for the clock. Every outcome of every source is reached,
-and each fixture holds both through `node-page`'s `fixtureRun` and through the shared engine's `fixtureRunOf` on
-`node-page`.
+The [consumer](../../live-circuit/circuit/api-catalogue/data/consumers/frontend-kernel.json) names the
+`node-syntax-mappings` authority and the expected canonical digests. Check all 25 cases through
+`/circuit/api-catalogue?consumer=frontend-kernel`. The live comparison in `agent/frontend/reading.test.mjs`
+takes the retained authority and results via `SFX_FRONTEND_READING`. Without them it explicitly skips.
+No catalogue publication, activation, live model turn or replacement is evidenced by the local checks.
 
-**How a raise answers.** `createKernel`'s `raise` answers once its own event has run. The ports that event raised are
-still draining at that point, ahead of anything waiting outside. The design's kernel is taken whole, so this stands.
-Anything that drives the kernel waits until it is idle before its next action:
+### Caller requirements before replacement
 
-- the parity bench waits for `P.settled()`;
-- the tools' `drive()` waits for `kernel.idle()`.
+- `circuit-runtime.js` imports both `renderDetail` and `relatedLinks`. The written boundary exposes
+  only the first. Record the standalone call that returns a node for the inspector and extend the
+  boundary rule to represent it.
+- The replay code assigns `clock.rate` directly when loading and restoring a run. Calling `speed()`
+  instead would pause and notify listeners. Record both assignments, immediate reads after a step and
+  the ordering of the reset callback on seek. Preserve synchronous errors and the getter in the adapter.
+  The current `raise` returns a promise.
 
-The design's fixtures tool moves on at once. That is how its runs reach `playback-clock-tick`'s `IDLE`: a tick meets a
-clock that a raised pause has just paused. The tool is taken as it is, so the fixture is kept. It holds through the
-kernel both ways, and `IDLE` is a real outcome of the code (a tick on a paused clock does nothing). Driven idle to idle,
-no kept example reaches it. A module case for it would let the tool drive idle to idle.
+Prove these cases alongside the existing examples before changing the imports. Keep `dom.js` through
+its last importer. On the subsequent sweep, record each use case's calls in both clients, approve its
+pattern once and return exceptions to the applicable rules, host contracts or model checks. Continuing
+automatically requires the person's choice.
 
 ## The bench
 
@@ -137,12 +156,12 @@ These are changes the plan leaves open. Each follows the design where it can:
 - The coverage gate takes the design's kernels rule (the coverage and evidence contracts and the verifier at the
   plan's pin), and the contracts check finds the frontend kernel's contracts in the kernel and in the view.
 
-`docs/frontend-kernel/design/scenes.json.gz` is the kept evidence: 173,169 bytes (1,425,062 bytes of JSON). It holds:
+`docs/frontend-kernel/design/scenes.json.gz` is the kept evidence: 207,146 bytes (1,995,385 bytes of JSON). It holds:
 
 - both scenes;
 - each module's examples, composed as the design composes them;
 - the reading of the 20 files: 52,184 nodes, 6,121 detections, 46,168 read plainly, three left to the model;
-- the rules;
+- the detection, plain, writing and boundary rules, and each retained writing revision;
 - each edit's form trace;
 - the needs, each with the beats that reach it.
 

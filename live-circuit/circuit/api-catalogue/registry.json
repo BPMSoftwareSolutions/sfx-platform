@@ -260,6 +260,10 @@
   {
    "file": "data/lifecycle/circuits/verify-retained-delivery-bytes.json",
    "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/consumers/frontend-kernel.json",
+   "as": "consumer"
   }
  ],
  "contracts": [

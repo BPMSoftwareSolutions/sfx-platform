@@ -36,7 +36,7 @@ const byId = async (/** @type {string} */ as) => Object.fromEntries((await Promi
 export const modules = await byId('module');
 const base = {
   W, cm, kernel: await json(files('kernel')[0]), inventory: await json(files('inventory')[0]), uses: await json(files('uses')[0]), modules,
-  written: await byId('written'), sources: await byId('source'), parity: await byId('parity'), fixtures: await byId('fixtures'),
+  manifest: await json(files('manifest')[0]), written: await byId('written'), sources: await byId('source'), parity: await byId('parity'), fixtures: await byId('fixtures'),
   digests: { kernel: sha(await text('../../kernel/js/kernel.js')), hosts: sha(await text('../../kernel/js/hosts.js')) },
 };
 export const kept = JSON.parse(gunzipSync(await readFile(at('../../../../docs/frontend-kernel/design/scenes.json.gz'))).toString('utf8'));

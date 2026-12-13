@@ -1,0 +1,131 @@
+{
+  "$schema": "contracts/manifest.schema.json",
+  "sources": [
+    {
+      "module": "navigation",
+      "id": "navigation-render-detail",
+      "digest": "sha256:8e3d68813653712a8a36822c4ea7390d78dc82e4e9fbffb93ada846eab54a804",
+      "boundary": "sha256:4e1b202afad12c51daccfd0b4364739369f483c843582db277a615cab518051f",
+      "file": "navigation.js",
+      "original": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd"
+    },
+    {
+      "module": "navigation",
+      "id": "navigation-open",
+      "digest": "sha256:60c0815ac3565645b645f44c7c7fb463d5c5ebd779d777192cd2f54d34b37ee5",
+      "boundary": "sha256:4e1b202afad12c51daccfd0b4364739369f483c843582db277a615cab518051f",
+      "file": "navigation.js",
+      "original": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd"
+    },
+    {
+      "module": "navigation",
+      "id": "navigation-authority-tree-root-toggle",
+      "digest": "sha256:234a29e25e1ec0018e43dc825dcb879c55167ab7b70b96d7e3d9f80a93893d4b",
+      "boundary": "sha256:4e1b202afad12c51daccfd0b4364739369f483c843582db277a615cab518051f",
+      "file": "navigation.js",
+      "original": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd"
+    },
+    {
+      "module": "navigation",
+      "id": "navigation-authority-tree-more-click",
+      "digest": "sha256:678c7670aa51d88eadf7ee5a92ba8e9e11e2d31e5273ca12b0f48260228ae153",
+      "boundary": "sha256:4e1b202afad12c51daccfd0b4364739369f483c843582db277a615cab518051f",
+      "file": "navigation.js",
+      "original": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd"
+    },
+    {
+      "module": "playback-clock",
+      "id": "playback-clock-load",
+      "digest": "sha256:cdd02c530bd13e61c1a57f2d73e860be7b01e8791050a750c0a8cd5643e00f8b",
+      "boundary": "sha256:3e6a517b351040126ed79b2d932ece53b7a6e8246407b68278a7eee3184af897",
+      "file": "playback-clock.js",
+      "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+      "parity": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0"
+    },
+    {
+      "module": "playback-clock",
+      "id": "playback-clock-cancel",
+      "digest": "sha256:d3e0ecafbad9f62fa9b7928e225e129c23230c6f6b088ef409c7fd8bac6bb696",
+      "boundary": "sha256:3e6a517b351040126ed79b2d932ece53b7a6e8246407b68278a7eee3184af897",
+      "file": "playback-clock.js",
+      "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+      "parity": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0"
+    },
+    {
+      "module": "playback-clock",
+      "id": "playback-clock-arm",
+      "digest": "sha256:9090503d7951294e920aef7bbe5784bb6baf06a61126edfa886215e3c9a3023b",
+      "boundary": "sha256:3e6a517b351040126ed79b2d932ece53b7a6e8246407b68278a7eee3184af897",
+      "file": "playback-clock.js",
+      "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+      "parity": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0"
+    },
+    {
+      "module": "playback-clock",
+      "id": "playback-clock-tick",
+      "digest": "sha256:34454c4b7db0aec9e941d39db84102903f18ae66186f66dbee467765f96b85d8",
+      "boundary": "sha256:3e6a517b351040126ed79b2d932ece53b7a6e8246407b68278a7eee3184af897",
+      "file": "playback-clock.js",
+      "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+      "parity": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0"
+    },
+    {
+      "module": "playback-clock",
+      "id": "playback-clock-resume",
+      "digest": "sha256:add84392bf67206e1f7803f04b21876437be792689d4d984731e886c2098d54a",
+      "boundary": "sha256:3e6a517b351040126ed79b2d932ece53b7a6e8246407b68278a7eee3184af897",
+      "file": "playback-clock.js",
+      "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+      "parity": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0"
+    },
+    {
+      "module": "playback-clock",
+      "id": "playback-clock-pause",
+      "digest": "sha256:dff15b5c47d01c7b4f66e024c795fa344fc703001673a3ab6401bee78f37eabd",
+      "boundary": "sha256:3e6a517b351040126ed79b2d932ece53b7a6e8246407b68278a7eee3184af897",
+      "file": "playback-clock.js",
+      "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+      "parity": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0"
+    },
+    {
+      "module": "playback-clock",
+      "id": "playback-clock-speed",
+      "digest": "sha256:8df590c90cc6b51d1d10bf43a40548aa8eee0a3787813ed5d63d500acff85c37",
+      "boundary": "sha256:3e6a517b351040126ed79b2d932ece53b7a6e8246407b68278a7eee3184af897",
+      "file": "playback-clock.js",
+      "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+      "parity": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0"
+    },
+    {
+      "module": "playback-clock",
+      "id": "playback-clock-next",
+      "digest": "sha256:f4d386d0c99d9d514fbdc0b705c0232ab21dd9d9fdf6aa3ffcc92de55294ebbe",
+      "boundary": "sha256:3e6a517b351040126ed79b2d932ece53b7a6e8246407b68278a7eee3184af897",
+      "file": "playback-clock.js",
+      "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+      "parity": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0"
+    },
+    {
+      "module": "playback-clock",
+      "id": "playback-clock-seek",
+      "digest": "sha256:0c9f413b9c75a14ae699d67841f4f076876eb67ea62d2c79f233ace587abf600",
+      "boundary": "sha256:3e6a517b351040126ed79b2d932ece53b7a6e8246407b68278a7eee3184af897",
+      "file": "playback-clock.js",
+      "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+      "parity": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0"
+    },
+    {
+      "module": "playback-clock",
+      "id": "playback-clock-gap",
+      "digest": "sha256:a50c2944ca1f2f2e728dd3e72467534885792515618e4b59f4f488f0ad986d50",
+      "boundary": "sha256:3e6a517b351040126ed79b2d932ece53b7a6e8246407b68278a7eee3184af897",
+      "file": "playback-clock.js",
+      "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+      "parity": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0"
+    }
+  ]
+}

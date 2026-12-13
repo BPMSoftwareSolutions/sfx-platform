@@ -38,10 +38,10 @@ async function dataOf(bundle) {
   const cm = engineOf(MW, { layoutCircuit, drawCircuit, glyph, cut, routeOf, lightsOf, emblems: consoleReg.emblems ?? {}, J });
   const files = (/** @type {string} */ as) => reg.documents.filter((/** @type {any} */ d) => d.as === as).map((/** @type {any} */ d) => `/circuit/kernel/${d.file}`);
   const byId = async (/** @type {string} */ as) => Object.fromEntries((await Promise.all(files(as).map(json))).map((d) => [d.id ?? d.module, d]));
-  const [kernel, inventory, uses, modules, sources, parity, fixtures, kernelJs, hostsJs] = await Promise.all([json(files('kernel')[0]), json(files('inventory')[0]), json(files('uses')[0]),
-    byId('module'), byId('source'), byId('parity'), byId('fixtures'), text('/circuit/kernel/js/kernel.js'), text('/circuit/kernel/js/hosts.js')]);
+  const [kernel, inventory, uses, modules, written, sources, parity, fixtures, manifest, kernelJs, hostsJs] = await Promise.all([json(files('kernel')[0]), json(files('inventory')[0]), json(files('uses')[0]),
+    byId('module'), byId('written'), byId('source'), byId('parity'), byId('fixtures'), json(files('manifest')[0]), text('/circuit/kernel/js/kernel.js'), text('/circuit/kernel/js/hosts.js')]);
   const code = Object.fromEntries(await Promise.all(Object.values(modules).map(async (/** @type {any} */ m) => [m.file, await text(`/circuit/${m.copy}`)])));
-  return frontend.dataOf({ W, cm, kernel, inventory, uses, modules, parity, fixtures, sources, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) },
+  return frontend.dataOf({ W, cm, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) },
     mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs });
 }
 

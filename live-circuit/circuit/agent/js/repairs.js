@@ -254,7 +254,23 @@ export function conversionHtml(D, S, o = {}) {
   const plan = `<ol class="rp-list">${step('read', !!reading, 'eye')}${step('sej', d.wrote, 'braces')}${step('parity', d.held, 'comparison')}${step('replace', !!done, 'verified')}</ol>`;
   const turns = of('say').map((/** @type {any} */ l) => {
     const mine = forms.filter((/** @type {any} */ x) => x.at === l.at);
-    return `<li class="rp-item fk-turn">${ic(mine.length ? 'braces' : 'sparkle')}<div><span>${e(l.words)}</span>${mine.map((/** @type {any} */ x) => `<small class="fk-edit">${ic('pencil')} ${e(x.words)}</small>${marksHtml(D, x.edit)}`).join('')}</div></li>`;
+    const bySource = new Map();
+    for (const { edit } of mine) {
+      const x = bySource.get(edit.source) ?? { n: 0, parts: new Set(), forms: [], names: [], spec: false };
+      x.n++;
+      for (const p of edit.parts) x.parts.add(p);
+      x.forms.push(...edit.forms);
+      x.names.push(...edit.names);
+      x.spec ||= edit.spec;
+      bySource.set(edit.source, x);
+    }
+    const edits = [...bySource].map(([source, x]) => {
+      const count = fill(x.n === 1 ? D.surface.mechanics.edit : D.surface.mechanics.edits, { n: x.n });
+      const parts = [...x.parts, ...(x.spec ? [D.surface.mechanics.spec] : [])];
+      const preview = parts.slice(0, 6).join(', ') + (parts.length > 6 ? ' …' : '');
+      return `<small class="fk-edit" title="${e(parts.join(', '))}">${ic('pencil')} ${e(source)} · ${e(count)}${preview ? ` · ${e(preview)}` : ''}</small>${marksHtml(D, x)}`;
+    }).join('');
+    return `<li class="rp-item fk-turn">${ic(mine.length ? 'braces' : 'sparkle')}<div><span>${e(l.words)}</span>${edits}</div></li>`;
   }).join('');
   const needs = d.needs.map((/** @type {any} */ n) => `<span class="chips fk-g"><span class="chip tone-violet" tabindex="0" data-t="need:${e(n.id)}">${ic('proposal')}<span class="chip-w">${e(W.need)}: ${e(n.title)}</span><span class="pop" role="tooltip"><b>${e(n.title)}</b><span>${e(n.what)}</span></span></span></span>`).join('');
   const replace = decision ? `<div class="rp-item fk-replace">${ic('verified')}<div><b>${e(decision.words)}</b><small>${e(decision.consequence)}</small></div>${done ? `<span class="rp-done">${ic('check')}${e(done.words)}</span>` : `<span class="opts">${press('approve:replace', `${ic('check')}<span>${e(decision.approve.word)}</span>`, 'act primary')}</span>`}</div>` : '';
@@ -264,8 +280,8 @@ export function conversionHtml(D, S, o = {}) {
 /** Who wrote an edit's forms, as guides: each rule that wrote some, the plain reads, and the model's names and forms. @param {any} D @param {any} a */
 function marksHtml(D, a) {
   const { guide } = frontend.parts, W = D.surface.mechanics, rules = new Map();
-  for (const f of a.forms.filter((/** @type {any} */ x) => x.by === 'rule')) { const k = `${f.of}/${f.rule}`; rules.set(k, [...(rules.get(k) ?? []), f]); }
-  const chips = [...rules.values()].map((fs) => { const g = D.mechanics ? frontend.mechOf(D, fs[0].of) : null; return guide(g?.glyph ?? 'info', `${g?.word ?? fs[0].of} · ${fs[0].rule}`, fill(W.byRule, { line: fs[0].line, forms: fs.map((/** @type {any} */ f) => f.form).join(', ') }), 'icon-only'); });
+  for (const f of a.forms.filter((/** @type {any} */ x) => x.by === 'rule')) { const k = `${f.of}/${f.rule}/${f.n}`; rules.set(k, [...(rules.get(k) ?? []), f]); }
+  const chips = [...rules.values()].map((fs) => { const g = D.mechanics ? frontend.mechOf(D, fs[0].of) : null; return guide(g?.glyph ?? 'info', `${g?.word ?? fs[0].of} · ${fs[0].rule}`, fill(W.byRule, { n: fs[0].n, line: [...new Set(fs.map((/** @type {any} */ f) => f.line))].join(', '), forms: fs.map((/** @type {any} */ f) => f.form).join(', ') }), 'icon-only'); });
   const read = a.forms.filter((/** @type {any} */ x) => x.by === 'read'), model = a.forms.filter((/** @type {any} */ x) => x.by === 'model');
   if (read.length) chips.push(guide('eye', W.read, read.map((/** @type {any} */ f) => f.form).join(', '), 'icon-only'));
   const modelSays = [...a.names, ...model.map((/** @type {any} */ f) => f.form), ...(a.spec ? [W.spec] : [])];

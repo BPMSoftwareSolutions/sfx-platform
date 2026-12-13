@@ -1,0 +1,639 @@
+{
+  "$schema": "contracts/consumer.schema.json",
+  "id": "frontend-kernel",
+  "word": "Frontend kernel",
+  "glyph": "braces",
+  "about": "The console files become SEJ through the Node mapping authority. Browser parity and fixtures through the frontend kernel hold each conversion to its original.",
+  "place": "agent",
+  "query": "frontend=files",
+  "commandConsumer": "coding-agent",
+  "every": {
+    "about": "Every conversion begins with the reading and writing at a revision of the rules.",
+    "needs": [
+      "read-by-rule"
+    ]
+  },
+  "lanes": [
+    {
+      "id": "foundation",
+      "word": "Foundations",
+      "glyph": "basis",
+      "about": "Behavior provided by declared commands and estate declarations. Check the active declarations and their observed results against each required case."
+    }
+  ],
+  "domains": [
+    "code"
+  ],
+  "contracts": {
+    "profiles": {
+      "word": "Reading profiles, and what code becomes",
+      "glyph": "ledger",
+      "about": "The rules a reading of code follows for each language and framework, and what each construct becomes in a circuit, kept by revision.",
+      "kernels": false
+    }
+  },
+  "shared": {},
+  "capabilities": [],
+  "declarations": [],
+  "makes": [
+    {
+      "id": "read-by-rule",
+      "kind": "foundation",
+      "commands": [
+        "read-code-into-circuit"
+      ],
+      "meets": [
+        "read-by-rule"
+      ],
+      "contract": "profiles",
+      "word": "Mechanics detected by rule, and the SEJ written by rule",
+      "about": "Each file is read by digest. Compare its reading and every revision of the rule-written sources, boundary, form credits and holes with the kept evidence. Each comparison uses canonical SHA-256, excluding the feature sentences from the sources.",
+      "addition": {
+        "authority": "node-syntax-mappings",
+        "parser": {
+          "word": "acorn",
+          "version": "8.19.2"
+        },
+        "rules": "sha256:ea33abba7b382c2bf9eefbdc47fbd89c799ba54a4e22c18532356443efe675fe",
+        "revisions": [
+          {
+            "n": 1,
+            "says": "The first writing: every mechanic and effect the reading finds, and every kind it reads plainly."
+          },
+          {
+            "n": 2,
+            "says": "Object.entries writes entries: the members in the order they were written, and a list’s by index, as a page shows them. The kernels’ object-entries sorts its keys and takes no list. Navigation’s parity asked for it."
+          },
+          {
+            "n": 3,
+            "says": "Arithmetic writes the fraction operators: the browser’s time isn’t whole milliseconds, and the kernels’ arithmetic is whole numbers. The clock’s parity asked for it."
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/circuit-runtime.js",
+            "digest": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/circuit-runtime.js",
+              "digest": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2"
+            },
+            "expected": {
+              "reading": "sha256:7f27f0a004e20485f377cf20d48dd844bcee3537aa867d3dc64e3e57a5829c8b"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/console-blocks.js",
+            "digest": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/console-blocks.js",
+              "digest": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b"
+            },
+            "expected": {
+              "reading": "sha256:a5c321f07b1e4acd0d478cce896c97815ec3e65c444ceb3d3ab410d3d6b309e3"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/console-data.js",
+            "digest": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/console-data.js",
+              "digest": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7"
+            },
+            "expected": {
+              "reading": "sha256:349b15cf7035077cc87b6671c5fa2158c606cff7ec3ec3204d30dfcf138e9efb"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/console-documents.js",
+            "digest": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/console-documents.js",
+              "digest": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2"
+            },
+            "expected": {
+              "reading": "sha256:cda960059027322554719c54d49a0923a3ff1f5c592ebe04b3d7873386112e67"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/contract-check.js",
+            "digest": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/contract-check.js",
+              "digest": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4"
+            },
+            "expected": {
+              "reading": "sha256:1ee08f4182fa9582b2be3b747577d5b6f3923685e9fa80b785624e51031fcd36"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/deck-trace.js",
+            "digest": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/deck-trace.js",
+              "digest": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a"
+            },
+            "expected": {
+              "reading": "sha256:deb34b21c09a5fb55b4ac490cde1128a1b84fa35e5817481fdb9fe1001f1e387"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/dom.js",
+            "digest": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/dom.js",
+              "digest": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249"
+            },
+            "expected": {
+              "reading": "sha256:82b5a0503fc2a27a258c84ec5ad2e412c2fb49cd545a2b1cabd83959a8db6eb4"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/execution-cursor.js",
+            "digest": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/execution-cursor.js",
+              "digest": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017"
+            },
+            "expected": {
+              "reading": "sha256:b93d1dee324e013ba4e5407873b31f2a4eadf38628436f2f2cd02ecf03afab9f"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/navigation.js",
+            "digest": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/navigation.js",
+              "digest": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e"
+            },
+            "expected": {
+              "reading": "sha256:93cca43f3952b2db38bfa1f202e2d8c997af4e958d5116bddabd8cf08fe4d812"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/navigation.js",
+            "digest": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+            "revision": 1
+          },
+          "outcome": "WRITTEN",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/navigation.js",
+              "digest": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+              "revision": 1
+            },
+            "expected": {
+              "reading": "sha256:93cca43f3952b2db38bfa1f202e2d8c997af4e958d5116bddabd8cf08fe4d812",
+              "sources": "sha256:d6712d3e1a138889a4555dc87d3a85fb3933442160f052cdca5fbb470c95bdae",
+              "boundary": "sha256:f929f3e255b008c8ca1e0ddf494d6483968f2d5d441bb7cbbb8a0aa87e66d246",
+              "trace": "sha256:b66655f935800a0355b855c4cf9c7b56e14591133316a214841dbdecb5542077",
+              "holes": []
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/navigation.js",
+            "digest": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+            "revision": 2
+          },
+          "outcome": "WRITTEN",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/navigation.js",
+              "digest": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+              "revision": 2
+            },
+            "expected": {
+              "reading": "sha256:93cca43f3952b2db38bfa1f202e2d8c997af4e958d5116bddabd8cf08fe4d812",
+              "sources": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd",
+              "boundary": "sha256:f929f3e255b008c8ca1e0ddf494d6483968f2d5d441bb7cbbb8a0aa87e66d246",
+              "trace": "sha256:b08f0795beb3bf096380014853009dbe7edf2171ce01f001d57dacadb00e4c5b",
+              "holes": []
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/navigation.js",
+            "digest": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+            "revision": 3
+          },
+          "outcome": "WRITTEN",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/navigation.js",
+              "digest": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+              "revision": 3
+            },
+            "expected": {
+              "reading": "sha256:93cca43f3952b2db38bfa1f202e2d8c997af4e958d5116bddabd8cf08fe4d812",
+              "sources": "sha256:7fe6c3a4a4905a2ce1bd54b296dd4823e15c6d607ee9955d62cc09454274564c",
+              "boundary": "sha256:f929f3e255b008c8ca1e0ddf494d6483968f2d5d441bb7cbbb8a0aa87e66d246",
+              "trace": "sha256:b23413e79b468e156da542ab86e7d4e91235248b735c3525e0038958b5188adf",
+              "holes": []
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/nested-execution.js",
+            "digest": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/nested-execution.js",
+              "digest": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e"
+            },
+            "expected": {
+              "reading": "sha256:f6cb710d3c1d841238075b855c2a40f9be8ee7d5f367e87725093fc3ac9d5d0c"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/observe-panel.js",
+            "digest": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/observe-panel.js",
+              "digest": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79"
+            },
+            "expected": {
+              "reading": "sha256:9d0fd8f233f8060ae6bb916fc7956c96d158895e4efe53c78375b98e4b38a2ab"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/page-runtime.js",
+            "digest": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/page-runtime.js",
+              "digest": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba"
+            },
+            "expected": {
+              "reading": "sha256:54d39df6b964a2d80772f4d9f27f7deeb4d0524522434b522ee1be98143575c5"
+            }
+          }
+        },
+        {
+          "from": "playback-clock#detect",
+          "input": {
+            "file": "circuit/playback-clock.js",
+            "digest": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/playback-clock.js",
+              "digest": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b"
+            },
+            "expected": {
+              "reading": "sha256:8619b5e3b6dc7930f61eab6ae1e9b98c4fe415e537d65809d420427734cc5fd9"
+            }
+          }
+        },
+        {
+          "from": "playback-clock#detect",
+          "input": {
+            "file": "circuit/playback-clock.js",
+            "digest": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+            "revision": 2
+          },
+          "outcome": "WRITTEN",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/playback-clock.js",
+              "digest": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+              "revision": 2
+            },
+            "expected": {
+              "reading": "sha256:8619b5e3b6dc7930f61eab6ae1e9b98c4fe415e537d65809d420427734cc5fd9",
+              "sources": "sha256:185442b3cbc6e584b9e07ce59c9f7453bbc4807485d5e61e0ba1e4058b68899c",
+              "boundary": "sha256:aee4de531c9fc8c52ee4119073d4d4a53041c7bfc23e05d7c56c0cfd958605ac",
+              "trace": "sha256:9885df5f4a3a7012bf85f7ffc88452f0a66c610e6d3916790d861037e52bf3f8",
+              "holes": []
+            }
+          }
+        },
+        {
+          "from": "playback-clock#detect",
+          "input": {
+            "file": "circuit/playback-clock.js",
+            "digest": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+            "revision": 3
+          },
+          "outcome": "WRITTEN",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/playback-clock.js",
+              "digest": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+              "revision": 3
+            },
+            "expected": {
+              "reading": "sha256:8619b5e3b6dc7930f61eab6ae1e9b98c4fe415e537d65809d420427734cc5fd9",
+              "sources": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0",
+              "boundary": "sha256:aee4de531c9fc8c52ee4119073d4d4a53041c7bfc23e05d7c56c0cfd958605ac",
+              "trace": "sha256:c08fcff1ddfd75682716632a6e6eea628c5c9ef345f60ebcc6b1bf06af387663",
+              "holes": []
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/run-context.js",
+            "digest": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/run-context.js",
+              "digest": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96"
+            },
+            "expected": {
+              "reading": "sha256:48ca328e9672777a5a969684ef983e24ce47ed90e4b3f4862bb2c20257d2532f"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/run-surfaces.js",
+            "digest": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/run-surfaces.js",
+              "digest": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf"
+            },
+            "expected": {
+              "reading": "sha256:bc247f945e21df0320b9cb968ba1b55bf03ff90f22d7249b2cec5ac42617d101"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/site.js",
+            "digest": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/site.js",
+              "digest": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e"
+            },
+            "expected": {
+              "reading": "sha256:1d9ff7ec35fadcfcc0dc4520a83c77bdd3bec546b072573acef70d34a11d8613"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/traversal.js",
+            "digest": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/traversal.js",
+              "digest": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e"
+            },
+            "expected": {
+              "reading": "sha256:5411f1eb577bae17bc99d5c3463aff92741a2759e5bdeba695cb7997351eee77"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/ui-components.js",
+            "digest": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/ui-components.js",
+              "digest": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01"
+            },
+            "expected": {
+              "reading": "sha256:55aca6c4f9231a26fc4946940ad396b7fb5c5777039933f03bdab1eaf6163cfa"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/view-runtime.js",
+            "digest": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/view-runtime.js",
+              "digest": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187"
+            },
+            "expected": {
+              "reading": "sha256:69fbbcfa547c9ce64aafcc053a63154eb28e137950a29daab1ffd6fec1c67d06"
+            }
+          }
+        },
+        {
+          "from": "navigation#detect",
+          "input": {
+            "file": "circuit/workspace-reads.js",
+            "digest": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14"
+          },
+          "outcome": "READ",
+          "observation": {
+            "command": "read-code-into-circuit",
+            "input": {
+              "file": "circuit/workspace-reads.js",
+              "digest": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14"
+            },
+            "expected": {
+              "reading": "sha256:d436e8828ebaf651737521c5a2f0386bbc11d0c5b1677e22ebe8b6cd3088c32b"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "navigation",
+      "short": "A view becomes SEJ",
+      "title": "A view becomes SEJ",
+      "chapters": [
+        "The file",
+        "SEJ first",
+        "The same page, both ways",
+        "The file leaves"
+      ],
+      "beats": [
+        "files",
+        "open",
+        "detect",
+        "ask",
+        "skeleton",
+        "links",
+        "identity",
+        "findings",
+        "tree",
+        "view",
+        "ports",
+        "reveal",
+        "first-run",
+        "why",
+        "mend",
+        "second-run",
+        "fixtures",
+        "try",
+        "propose",
+        "approve",
+        "done"
+      ]
+    },
+    {
+      "id": "playback-clock",
+      "short": "Time becomes SEJ",
+      "title": "Time becomes SEJ",
+      "chapters": [
+        "The file",
+        "SEJ first",
+        "The same clock, both ways",
+        "The file leaves"
+      ],
+      "beats": [
+        "open",
+        "detect",
+        "ask",
+        "state",
+        "tick",
+        "resume-pause",
+        "speed-next",
+        "seek-gap",
+        "reveal",
+        "first-run",
+        "why",
+        "mend",
+        "second-run",
+        "fixtures",
+        "try",
+        "propose",
+        "approve",
+        "done"
+      ]
+    }
+  ],
+  "needs": [
+    {
+      "id": "read-by-rule",
+      "word": "Mechanics detected by rule, and the SEJ written by rule",
+      "what": "The reading of JavaScript (read-code-into-circuit) parses a file into its syntax tree and detects its eleven mechanics (branch, iteration, exception handling, throw, object construction, serialization, normalization, validation, fallback, retry and state mutation) and its effects by the rules in the estate’s node-syntax-mappings declaration: the same tree and the same detections every time. Then the writer writes the file's SEJ by the same data's writing rules (writes): each statement in order, each expression by the first rule that matches its node, a loop as iterate or fold over what its body changes, a class as a machine whose fields are one state and whose methods are ports, a module that draws as a view. Every form is credited as it is written, to its rule (its revision and the line it read), the plain read or the model. The model names the outcomes, types the inputs, writes the spec's sentences and declares a failure the code met only by crashing. The writer lists each node no rule writes. A rule is kept with its revisions, so a file is written at any revision, and when a revision lands every converted file is written again and its parity run again.",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "seen": [
+        "navigation#detect",
+        "playback-clock#detect"
+      ],
+      "shared": false
+    }
+  ]
+}

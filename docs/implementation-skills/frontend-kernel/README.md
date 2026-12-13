@@ -100,7 +100,7 @@ person's approval replaces a file.
 ```
 live-circuit/circuit/kernel/
   registry.json                                  every document and contract, each by its role; web-assets.mjs serves them
-  js/kernel.js  js/hosts.js  js/operators.js  js/boot.js  js/stand-in.js
+  js/kernel.js  js/hosts.js  js/operators.js  js/boot.js
   contracts/  data/kernel.json  data/inventory.json  data/uses.json  data/vectors.json
   modules/<module>.json  written/<module>.json  sources/<id>.json  manifest.json  parity/<module>.json  fixtures/<module>.json
   parity.html  js/parity.js                      the bench; ?module=<id>&example=<n> opens an example from served files
@@ -109,33 +109,46 @@ live-circuit/circuit/sej/data/kernels.json       node-page and the host profiles
 tools/frontend-kernel/sources.mjs  parity.mjs  fixtures.mjs  compose.mjs (what they and the tests share)
 api-catalogue/data/consumers/frontend-kernel.json
 docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: scenes, examples, reading, rules, form trace and
-                                                 needs; 173,169 bytes (1,425,062 of JSON); never served
+                                                 needs; 207,146 bytes (1,995,385 of JSON); never served
 ```
 
 ## Tests
 
 | Test | What it holds |
 |---|---|
-| `kernel/contracts.test.mjs` | Every file registered once and holding its contract; every served file in `web-assets.mjs`, and no kept evidence |
+| `kernel/contracts.test.mjs` | Registration, contracts, serving, per-source manifest digests and rejection of changed sources, boundaries and parity |
 | `kernel/kernel.test.mjs` | The loop as written above; `sej.js` answers every kernel vector with the two operators registered |
 | `agent/frontend/reading.test.mjs` | Every rule's forms are operators `sej.js` evaluates; every mechanic found is written into the SEJ; every form traced |
 | `agent/frontend/scenes.test.mjs` | Both scenes replayed, every beat, through the page's own step and the dock's |
 | `kernel/parity.test.mjs`, `kernel/fixtures.test.mjs` | Parity fresh by both digests and holding; every fixture holding both ways, every outcome reached |
-| `kernel/stand-in.test.mjs` | Both parity examples through `standIn` as `circuit-runtime.js` calls it |
+| Before replacement, `kernel/stand-in.test.mjs` | Require parity through `standIn` for all calls in `circuit-runtime.js`, including helper exports and direct field writes |
 | `agent/frontend/loop.test.mjs` | The harness on the kept rounds and on cases that each break one check |
 | `kernel/guard.test.mjs` | No module holds a word, a path, a source or capability id, or a glyph the sprite lacks |
 
-Run the tools in order when a scene or a file changes:
+For the retained replay leave `SFX_FRONTEND_READING` unset. For an active writing, set it for the tools
+and tests to the path of a retained JSON object. Its `active` is the complete active catalogue read,
+`receipts` the catalogue's array of run records, `mechanics` the mapping by authority revision and digest,
+`reading` the file results keyed by path and `written` the lists of writing revisions keyed by module.
+The importer uses the catalogue's own activation checks for every observation. It checks the reading,
+executable forms, boundary, trace and holes before writing. It keeps the accepted spec for each source.
+A run of the importer never publishes a declaration or grants a replacement.
+
+Run these tools in order whenever a scene, rule revision or file changes.
 
 1. `node tools/frontend-kernel/sources.mjs`;
 2. `node tools/frontend-kernel/parity.mjs`, which needs Chrome;
 3. `node tools/frontend-kernel/fixtures.mjs`.
 
+Run `node --test live-circuit/circuit/agent/frontend/reading.test.mjs` to check the reading. The live
+comparison skips when the retained results are absent. Keep the environment set for the whole active run.
+
 `node tools/frontend-kernel/parity.mjs --serve` serves the bench locally for a person to open. Whatever drives the kernel
 waits until it is idle before its next action: `raise` answers once its own event has run, while the ports it raised
 are still draining.
 
-The console's and the coding agent's own tests pass unchanged with the two files removed. The plan's coverage map
+The manifest currently pins candidates for the bench. Both original files remain. Before removal, prove the
+[caller requirements](../../frontend-kernel/README.md#caller-requirements-before-replacement), obtain approval and check
+that the console and coding agent tests still pass unchanged. The plan's coverage map
 is `docs/coverage/frontend-kernel.json`, and its gate is `node tools/coverage/coverage.mjs frontend-kernel`.
 
 ## What it needs from other owners

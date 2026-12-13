@@ -10,6 +10,7 @@
  *
  *   live.html?module=<id>&theme=dark|light      the view posts { control: <id> } to press a control
  */
+import { verifiedSources } from './boot.js';
 import { createKernel } from './kernel.js';
 import { hostsOf } from './hosts.js';
 import { fill } from '../../sej/js/model.js';
@@ -30,7 +31,8 @@ const [data, K, KS, surface] = await Promise.all([get(file), get(reg.documents.f
 const written = await get(reg.documents.find((/** @type {any} */ d) => d.as === 'written' && d.file.endsWith(`/${data.id}.json`)).file);
 const m = { ...data, ...written };
 const parity = await get(reg.documents.find((/** @type {any} */ d) => d.as === 'parity' && d.file.endsWith(`/${m.id}.json`)).file);
-const sources = Object.fromEntries(await Promise.all(m.sources.map(async (/** @type {string} */ s) => [s, await get(reg.documents.find((/** @type {any} */ d) => d.as === 'source' && d.file.endsWith(`/${s}.json`)).file)])));
+const loaded = Object.fromEntries(await Promise.all(m.sources.map(async (/** @type {string} */ s) => [s, await get(reg.documents.find((/** @type {any} */ d) => d.as === 'source' && d.file.endsWith(`/${s}.json`)).file)])));
+const sources = await get('manifest.json').then((manifest) => verifiedSources(manifest, written, parity, loaded)).catch(failed);
 const W = surface.parity;
 const ex = m.examples[m.live.example], input = parity.revisions.find((/** @type {any} */ r) => r.digest === m.revision.digest).examples[m.live.example].input;
 const profiles = Object.fromEntries(K.hosts.map((/** @type {any} */ h) => [h.id, KS.profiles[h.id]]));
