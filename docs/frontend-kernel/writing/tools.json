@@ -88,6 +88,10 @@
     {
       "n": 122,
       "says": "JSON.parse in a statement fails with the SyntaxError Node throws, its message and all."
+    },
+    {
+      "n": 123,
+      "says": "Take an object apart with a rest element: the members named, and the rest of its own entries. A spread of a value no rule reads is a hole at its list, and the writing goes on."
     }
   ],
   "rules": [
@@ -3000,6 +3004,38 @@
                   "sej": {
                     "op": "node-json"
                   }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 123,
+          "says": "An object pattern with a rest element.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "object-rest",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "const { a, ...rest } = value: rest is the value's own entries but those named, in the order Node keeps them.",
+                  "node": [
+                    "ObjectPattern"
+                  ],
+                  "sej": {
+                    "op": "node-object"
+                  }
+                },
+                {
+                  "id": "spread-of-hole",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A spread of a value no rule reads is a hole at its list; the writing goes on to find the rest.",
+                  "node": [
+                    "ArrayExpression"
+                  ],
+                  "sej": {}
                 }
               ]
             }

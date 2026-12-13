@@ -827,6 +827,21 @@ if (toolRule) {
     if (p.item) itemBind(s, env, p.item, value);
     if (p.index) itemBind(s, env, p.index, scalar(path('', value.expr.from + 'Index')));
   };
+  // const { a, b: c, ...rest } = value: the members named bound as ever, rest the value's own entries but those, in
+  // the order Node keeps them.
+  const restBind = bind;
+  bind = function toolBind(s, env, p, value) {
+    const rest = p?.type === 'ObjectPattern' && p.properties.at(-1)?.type === 'RestElement' ? p.properties.at(-1) : null;
+    if (!rest || !inTool) return restBind(s, env, p, value);
+    const named = p.properties.slice(0, -1);
+    if (!ruleOf('object-rest') || rest.argument.type !== 'Identifier' || named.some(x => x.type !== 'Property' || x.computed))
+      return hole(s, p);
+    mark(s, p, ruleOf('object-rest'), 'op:node-object');
+    restBind(s, env, { ...p, properties: named }, value);
+    const entries = { op: 'node-object', method: 'entries', args: array([emit(s, p, value)]) };
+    const kept = { op: 'filter', from: entries, as: '$entry', where: not({ op: 'includes', in: literal(named.map(x => keyOf(x.key))), value: path('0', '$entry') }) };
+    return restBind(s, env, rest.argument, scalar({ op: 'node-object', method: 'fromEntries', args: array([kept]) }));
+  };
   // The key of a comparator (a, b) => a.key.localeCompare(b.key), or null.
   const textKey = f => {
     if (!fn(f) || f.async || f.params.length !== 2 || f.params.some(p => p.type !== 'Identifier')) return null;
@@ -1119,6 +1134,13 @@ if (toolRule) {
       ports[port] = { says: name, source: id, given: object(events(data)), commit: '', answer: 'state' };
     }
     return { kind: 'library', call: Object.keys(out)[0] ?? 'initialize', out, construct, throws: {}, ...(Object.keys(linkedFailures).length ? { linkedFailures: { ...linkedFailures } } : {}) };
+  };
+  // A spread of a value no rule reads (a hole's null) is a hole at the list, and the writing goes on to find the rest.
+  const baseListOf = listOf;
+  listOf = function toolListOf(s, node, parts) {
+    if (!inTool || !ruleOf('spread-of-hole') || !parts.some(p => p.spread === null)) return baseListOf(s, node, parts);
+    hole(s, node);
+    return baseListOf(s, node, parts.filter(p => p.spread !== null));
   };
   if (revision !== undefined && ruleOf('library') && syntax.body.some(x => x.type.startsWith('Export'))) {
     inTool = true;
