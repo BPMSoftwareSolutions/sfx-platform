@@ -9,6 +9,7 @@ import { inspect, inventoryOf, proofFile, documentFile } from './migration.mjs';
 
 // Exercise an approved use case as a whole. Only the qualified patterns have checks.
 const required = {
+  'mounted-view': ['mounted-view'],
   'playback-clock': ['stand-in', 'console-replay', 'desktop-console'],
   navigation: ['navigation', 'desktop-console'],
 };
@@ -26,7 +27,7 @@ function run(...args) {
 
 function requireChecks(row) {
   if (!['prove', 'approval', 'retire', 'retired'].includes(row.stage)) throw Error(row.file + ': ' + row.next);
-  const expected = required[row.use];
+  const expected = required[row.pattern ?? row.use];
   if (!expected || row.checks.length !== expected.length || expected.some(name => !row.checks.includes(name)))
     throw Error('No qualified client checks for this use case: ' + row.use);
 }
@@ -40,7 +41,10 @@ function prove(batch) {
     if (name === 'desktop-console') run('desktop/scripts/prepare.mjs');
     run(...checks[name]);
   }
-  for (const row of batch) record(row);
+  for (const row of batch) {
+    if (row.pattern === 'mounted-view') run('tools/frontend-kernel/mounted-view.mjs', row.file);
+    record(row);
+  }
 }
 
 function record(row) {

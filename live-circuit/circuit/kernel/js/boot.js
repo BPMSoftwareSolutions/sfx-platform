@@ -60,7 +60,7 @@ export async function bootModule(id, read = readText, bundle) {
     profiles[host.id] = p;
     contracts[host.id] = { request: host.request, answer: host.answer };
   }
-  const [{ standIn }, { createKernel }, { hostsOf, regionOf }] = await Promise.all([
+  const [{ standIn }, { createKernel }, { hostsOf, regionOf, regionById }] = await Promise.all([
     import('./stand-in.js'), import('./kernel.js'), import('./hosts.js'),
   ]);
   const main = standIn(written, (bindings, mount) => createKernel({
@@ -71,6 +71,22 @@ export async function bootModule(id, read = readText, bundle) {
   const { call } = written.original;
   const result = Object.create(null);
   result[call] = main;
+  const mount = bundle.boundary.mount;
+  if (mount) {
+    const { regionId, values, defaults, absent } = mount;
+    if (sha256(canonical(mount)) !== bundle.boundary.approval.mount || !main.part || !regionId || absent !== 'return' || Object.hasOwn(values, call)) throw Error(id);
+    for (const [i, key] of Object.entries(/** @type {Record<string, string>} */ (defaults))) {
+      if (!/^(0|[1-9][0-9]*)$/.test(i) || +i >= written.original.open.length - 1 || !Object.hasOwn(values, key)) throw Error(id);
+    }
+    Object.assign(result, values);
+    result[call] = (/** @type {any[]} */ ...args) => {
+      const root = regionById(regionId);
+      if (!root) return;
+      for (const [i, key] of Object.entries(/** @type {Record<string, string>} */ (defaults)))
+        if (args[+i] === undefined) args[+i] = values[key];
+      return main(root, ...args);
+    };
+  }
   for (const [name, part] of Object.entries(/** @type {Record<string, any>} */ (bundle.boundary.parts ?? {}))) {
     if (name === call || part.view !== call || !main.part) throw Error(name);
     // The part declares only positional wiring into the verified view's open port.

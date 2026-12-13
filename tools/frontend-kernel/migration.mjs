@@ -90,6 +90,7 @@ function fingerprint(row, m, decision, parity, fixtures, pins) {
     'tools/frontend-kernel/migrate.mjs', 'tools/frontend-kernel/retire.mjs', 'live-circuit/circuit/kernel/fixtures.test.mjs');
   if (decision.checks.includes('navigation')) paths.push('tools/frontend-kernel/navigation.mjs',
     'live-circuit/circuit/dom.js');
+  if (decision.checks.includes('mounted-view')) paths.push('tools/frontend-kernel/mounted-view.mjs');
   paths.push('deploy/frontend/gateway.mjs', 'desktop/src/server.mjs');
   const inputs = Object.fromEntries(paths.map(file => {
     const original = path.join(ROOT, file);
@@ -100,6 +101,66 @@ function fingerprint(row, m, decision, parity, fixtures, pins) {
     fixtures, rules: kept().mechanics.writes, checks: decision.checks, callers: decision.callers, parts: decision.parts ?? {}, sources: pins.map(p => [p.id, p.digest]) });
 }
 
+// After the pilots there is no scene directory, module registry or shared
+// manifest entry. The generated document carries its own reading and examples.
+async function inspectDocument(row, location) {
+  const { proof, ...doc } = read(location);
+  const { written, sources, parity, manifest, evidence, boundary } = doc;
+  const { reading, trace, holes, examples, fixtures, writer } = evidence;
+  const { module: id, revision, original } = written;
+  if (doc.file !== row.relative || !/^[a-z][a-z0-9-]*$/.test(id) || original.kind !== 'view' || !boundary.mount ||
+      writer.command !== 'read-code-into-circuit' || writer.revision !== revision.n ||
+      !writer.mapping || !writer.program || reading.file !== row.file || !reading.digest)
+    throw Error('Missing writer identity or boundary');
+  row.module = id;
+  row.read = reading.digest === row.digest;
+  row.changed = !row.read;
+  if (!row.read) throw Error('Read the changed original again');
+  row.holes = holes.length;
+  row.sources = written.sources.length;
+  row.writing = runsDigest(sources);
+  row.revision = revision.n;
+  row.boundary = hash(written);
+  row.document = hash(doc);
+  const route = CIRCUIT_FILES.get('/circuit/' + row.relative);
+  const copy = 'retirement/' + row.relative;
+  if (!route || (row.retired ? (!route[2] || route[0] !== row.relative.slice(0, -3) + '.sej.json' ||
+      CIRCUIT_FILES.get('/circuit/' + copy)?.[0] !== copy) : route[0] !== row.relative))
+    throw Error('Missing module or comparison route');
+  if (hash(Object.keys(sources).sort()) !== hash([...written.sources].sort()) ||
+      !written.sources.every(s => trace[s]?.length && trace[s].every(t => ['rule', 'plain', 'model'].includes(t.by))))
+    throw Error('Missing source credits');
+  const run = parity.revisions.find(r => r.n === revision.n && r.digest === row.writing);
+  row.fresh = revision.digest === row.writing && parity.copy.digest === row.digest && parity.copy.path === copy &&
+    parity.kernel === engine && parity.hosts === hosts && run?.examples === examples.length &&
+    !!examples.length && run.digestOfExamples === hash(examples);
+  row.match = row.fresh && run.holds && examples.every(e => e.holds && e.steps.length &&
+    e.steps.every(s => s.same && s.original && s.original === s.generated));
+  if (!row.match) return;
+  verifiedSources(manifest, written, parity, sources);
+  // A use case lists the union of its hosts. A writing needs the hosts it calls.
+  const providers = new Set(Object.values(sources).flatMap(src => src.steps.map(s => s.provider).filter(Boolean)));
+  row.missingHosts = [...providers].filter(h => !available.includes(h));
+  row.fixtures = await verifyOutcomes(sources, fixtures, examples);
+  row.covered = true;
+  const callers = Object.keys(boundary.callers);
+  const exports = new Set([original.call, ...Object.keys(boundary.mount.values)]);
+  row.uncovered = callers.filter(f => !files.has(f) || !boundary.callers[f].includes(original.call) ||
+    boundary.callers[f].some(key => !exports.has(key)));
+  if (!callers.length) row.uncovered.push('caller');
+  row.checks = boundary.checks;
+  row.pattern = 'mounted-view';
+  row.fingerprint = fingerprint(row, { importedBy: callers }, boundary, { examples }, fixtures, manifest.sources);
+  const approval = boundary.approval;
+  row.approved = approval?.original === row.digest && approval.writing === row.writing &&
+    approval.boundary === row.boundary && approval.mount === hash(boundary.mount);
+  const receipt = proof?.fingerprint === row.fingerprint ? proof : fs.existsSync(proofFile(id)) && read(proofFile(id));
+  row.proven = receipt?.file === row.file && receipt.fingerprint === row.fingerprint &&
+    receipt.original === row.digest && receipt.writing === row.writing && receipt.boundary === row.boundary &&
+    receipt.revision === row.revision && receipt.sources === row.sources && receipt.fixtures === row.fixtures &&
+    hash(receipt.passed) === hash(row.checks);
+}
+
 export async function inspect(item) {
   const { file } = item, relative = files.get(file), m = items.get(file);
   const row = { ...item, relative, module: m?.id, retired: false, read: false };
@@ -108,11 +169,13 @@ export async function inspect(item) {
     const original = fs.existsSync(active), archived = fs.existsSync(retired);
     if (original === archived) throw Error(original ? 'Two copies of the original' : 'Original missing');
     row.retired = archived;
-    if (archived && !m) throw Error('Retired without a writing');
     row.digest = fileDigest(archived ? retired : active);
     const reading = kept().reading[file];
     row.read = reading?.digest === row.digest;
     row.changed = !!reading && !row.read;
+    const document = documentFile(relative, archived);
+    if (!m && fs.existsSync(document)) await inspectDocument(row, document);
+    else if (archived && !m) throw Error('Retired without a writing');
     if (m) {
       const route = CIRCUIT_FILES.get('/circuit/' + relative);
       const copy = (archived ? 'retirement/' : '') + relative;

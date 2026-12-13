@@ -179,6 +179,18 @@ export const CIRCUIT_FILES = new Map([
 ]);
 // Keep the original ESM address. Only registered modules can acquire a SEJ
 // replacement. The generated module contains import wiring, never feature code.
+export function moduleScript(url, { file, written, boundary }, seal) {
+  const names = [written.original.call, ...Object.keys(boundary.parts ?? {}), ...Object.keys(boundary.mount?.values ?? {})];
+  if (new Set(names).size !== names.length || names.some(n => !/^[a-zA-Z_$][\w$]*$/.test(n)))
+    throw Error('Invalid export: ' + file);
+  const code = [
+    "import { bootDocument } from '/circuit/kernel/js/boot.js';",
+    `const api = await bootDocument(${JSON.stringify(url)}, ${JSON.stringify(seal)});`,
+    ...names.map((key, i) => `const e${i} = api[${JSON.stringify(key)}]; export { e${i} as ${key} };`),
+  ].join('\n');
+  return Buffer.from(code);
+}
+
 export function resolveModules(routes, root) {
   const digest = file => 'sha256:' + createHash('sha256')
     .update(readFileSync(new URL(file, root), 'utf8').replace(/\r\n/g, '\n')).digest('hex');
@@ -197,16 +209,8 @@ export function resolveModules(routes, root) {
         parity.copy.path !== copy || parity.copy.digest !== digest(copy) || approval.original !== parity.copy.digest ||
         approval.writing !== written.revision.digest || !manifest.sources.length || manifest.sources.some(p =>
           p.file !== file || p.retired !== copy || p.boundary !== approval.boundary)) throw Error('Invalid migration: ' + file);
-    const names = [written.original.call, ...Object.keys(boundary.parts ?? {})];
-    if (new Set(names).size !== names.length || names.some(n => !/^[a-zA-Z_$][\w$]*$/.test(n)))
-      throw Error('Invalid export: ' + file);
     const url = '/circuit/' + name;
-    const code = [
-      "import { bootDocument } from '/circuit/kernel/js/boot.js';",
-      `const api = await bootDocument(${JSON.stringify(url)}, ${JSON.stringify(digest(name))});`,
-      ...names.map((key, i) => `const e${i} = api[${JSON.stringify(key)}]; export { e${i} as ${key} };`),
-    ].join('\n');
-    routes.set(route, [name, type, Buffer.from(code)]);
+    routes.set(route, [name, type, moduleScript(url, { file, written, boundary }, digest(name))]);
     routes.set(url, [name, 'application/json; charset=utf-8']);
     routes.set('/circuit/' + copy, [copy, type]);
     for (const dependency of imports) dependencies.add(dependency);
