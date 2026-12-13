@@ -3,13 +3,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PlaybackClock as Original } from '../retirement/playback-clock.js';
-import { bootModule } from './js/boot.js';
+import { sha256 } from '../sej/js/declaration.js';
+import { bootDocument, bootModule } from './js/boot.js';
 
 const read = url => readFile(url, 'utf8');
 const json = async name => JSON.parse(await read(new URL(name, import.meta.url)));
 const module = await json('modules/playback-clock.json');
 const parity = await json('parity/playback-clock.json');
-const Clock = await bootModule(module.id, read);
+const address = new URL('../playback-clock.sej.json', import.meta.url);
+const digest = sha256((await read(address)).replace(/\r\n/g, '\n'));
+const { PlaybackClock: Clock } = await bootDocument(address.href, digest, read);
 const examples = parity.revisions.at(-1).examples;
 const timeline = examples[0].input.timeline;
 
@@ -75,6 +78,10 @@ test('the console restores rate silently, resets before applying frames, and see
     assert.equal(clock.position, timeline.frames[1].at);
   }
   assert.deepEqual(pair[1].events, pair[0].events);
+});
+
+test('a document change after resolving the import fails before the kernel boots', async () => {
+  await assert.rejects(bootDocument(address.href, digest, async () => 'changed'), /changed SEJ/);
 });
 
 test('boot rejects a changed host, kernel, profile, source or parity before constructing a machine', async () => {

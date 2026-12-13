@@ -66,7 +66,7 @@ export async function bootModule(id, read = readText, bundle) {
   const main = standIn(written, (bindings, mount) => createKernel({
     app: written.app, sources, profiles, contracts, synchronous: true, retainRuns: false,
     hosts: hostsOf(globalThis.document, bindings, mount),
-  }));
+  }), bundle?.boundary.references);
   if (!bundle) return main;
   const { call } = written.original;
   const result = Object.create(null);

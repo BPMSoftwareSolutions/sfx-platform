@@ -4,9 +4,10 @@
 /**
  * @param {any} module the verified writing
  * @param {(bindings: Record<string, Record<string, Function>>, mount?: { part: boolean, signal: AbortSignal }) => ReturnType<typeof import('./kernel.js').createKernel>} kernel
+ * @param {Record<string, any>} [references] data the caller keeps by identity
  * @returns {any}
  */
-export function standIn(module, kernel) {
+export function standIn(module, kernel, references = {}) {
   // A port takes a JSON document. JavaScript's non-finite numbers cross that
   // boundary as null, so the source's own type guard selects its failure.
   const input = (/** @type {any} */ v) => typeof v === 'number' && !Number.isFinite(v) ? null : v;
@@ -72,8 +73,22 @@ export function standIn(module, kernel) {
       const data = {};
       /** @type {Record<string, Record<string, Function>>} */
       const bindings = {};
+      /** @type {Map<string, any[]>} */
+      const originals = new Map();
       for (const [i, param] of construct.entries()) {
-        if (param.data) data[param.param] = input(args[i]);
+        if (param.data) {
+          const key = param.param, value = input(args[i]), ref = references[key];
+          if (!ref) data[key] = value;
+          else {
+            // Keep opaque payloads in the caller. Only the fields the writing
+            // reads and an index for the outgoing callback cross the port.
+            const items = value[ref.list];
+            originals.set(ref.port, items);
+            data[key] = { ...value, [ref.list]: items.map((/** @type {any} */ item, /** @type {number} */ index) =>
+              ({ index, ...Object.fromEntries(ref.fields.map((/** @type {string} */ field) => [field, item[field]])) })) };
+            Object.defineProperty(this, key, { enumerable: true, value });
+          }
+        }
         for (const option of param.options ?? []) {
           const value = args[i]?.[option.key];
           if (value === undefined) continue;
@@ -87,7 +102,9 @@ export function standIn(module, kernel) {
       const k = kernel(bindings);
       instances.set(this, k);
       for (const [i, param] of construct.entries()) {
-        if (param.port) k.on(param.port, value => value === null ? args[i]() : args[i](value));
+        const items = originals.get(param.port);
+        if (items) k.on(param.port, value => args[i](items[value.index]));
+        else if (param.port) k.on(param.port, value => value === null ? args[i]() : args[i](value));
       }
       invoke(this, 'load', data);
     }

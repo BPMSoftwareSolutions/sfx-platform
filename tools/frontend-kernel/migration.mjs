@@ -7,14 +7,14 @@ import { fixtureRunOf } from '../../live-circuit/circuit/sej/js/from-sej.js';
 import { fixtureRun } from '../../live-circuit/circuit/kernel/js/kernel.js';
 import { hostsOf } from '../../live-circuit/circuit/kernel/js/hosts.js';
 import { verifiedSources } from '../../live-circuit/circuit/kernel/js/boot.js';
+import { documentOf } from './retire.mjs';
 import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
 import { CIRCUIT, KERNEL, ROOT, kept, mine, modules, runsDigest, serving, text } from './compose.mjs';
 
-const docs = path.join(ROOT, 'docs/frontend-kernel');
+const scratch = path.join(ROOT, 'artifacts/frontend-kernel');
 const read = file => JSON.parse(text(file));
 const hash = value => sha256(canonical(value));
 const fileDigest = file => sha256(text(file));
-const decisions = read(path.join(docs, 'migrations.json'));
 const inventory = mine('data/inventory.json');
 const uses = mine('data/uses.json').uses;
 const files = new Map(inventory.folders.flatMap(folder => folder.files.map(([name]) =>
@@ -32,7 +32,8 @@ const engine = fileDigest(path.join(KERNEL, 'js/kernel.js'));
 const manifest = mine('manifest.json');
 const placed = new Set(uses.flatMap(u => u.files));
 
-export const proofFile = id => path.join(docs, 'proofs', id + '.json');
+export const proofFile = id => path.join(scratch, 'proofs', id + '.json');
+export const documentFile = (relative, retired) => path.join(retired ? CIRCUIT : path.join(scratch, 'candidates'), relative.slice(0, -3) + '.sej.json');
 export function inventoryOf() {
   const rows = uses.flatMap(u => (u.rest ? [...files.keys()].filter(f => !placed.has(f)) : u.files)
     .map(file => ({ file, use: u.id, missingHosts: u.hosts.filter(h => !available.includes(h)) })));
@@ -72,7 +73,7 @@ export function nextStep(row) {
   if (!row.checks?.length) return ['caller', 'Record the callers and exercise the stand-in in both clients.'];
   if (!row.proven) return ['prove', 'Run migrate.mjs prove ' + row.file + ' on the current caller and writing.'];
   if (!row.approved) return ['approval', 'Present the original, writing and boundary digests for approval.'];
-  if (!row.retired) return ['retire', 'Move the approved original under retirement/ and refresh its pins.'];
+  if (!row.retired) return ['retire', 'Install the verified SEJ and move the original into retirement/.'];
   return ['retired', 'Keep the original for parity. Recheck when an input changes.'];
 }
 
@@ -87,17 +88,21 @@ function fingerprint(row, m, decision, parity, fixtures, pins) {
   ];
   paths.push('live-circuit/circuit/web-assets.mjs', 'tools/frontend-kernel/migration.mjs',
     'tools/frontend-kernel/migrate.mjs', 'tools/frontend-kernel/retire.mjs', 'live-circuit/circuit/kernel/fixtures.test.mjs');
-  if (decision.checks.includes('navigation')) paths.push('tools/frontend-kernel/navigation.mjs', 
+  if (decision.checks.includes('navigation')) paths.push('tools/frontend-kernel/navigation.mjs',
     'live-circuit/circuit/dom.js');
-  const inputs = Object.fromEntries(paths.map(file => [file, fileDigest(path.join(ROOT, file))]));
-  return hash({ inputs, original: row.digest, writing: row.writing, boundary: pins[0].boundary,
+  paths.push('deploy/frontend/gateway.mjs', 'desktop/src/server.mjs');
+  const inputs = Object.fromEntries(paths.map(file => {
+    const original = path.join(ROOT, file);
+    return [file, fileDigest(fs.existsSync(original) ? original : path.join(CIRCUIT, 'retirement', path.relative(CIRCUIT, original)))];
+  }));
+  return hash({ inputs, document: row.document, original: row.digest, writing: row.writing, boundary: pins[0].boundary,
     kernel: engine, hosts, profiles: kernels.profiles, contracts, examples: parity.examples,
     fixtures, rules: kept().mechanics.writes, checks: decision.checks, callers: decision.callers, parts: decision.parts ?? {}, sources: pins.map(p => [p.id, p.digest]) });
 }
 
 export async function inspect(item) {
   const { file } = item, relative = files.get(file), m = items.get(file);
-  const row = { ...item, module: m?.id, retired: false, read: false };
+  const row = { ...item, relative, module: m?.id, retired: false, read: false };
   try {
     const active = path.join(CIRCUIT, relative), retired = path.join(CIRCUIT, 'retirement', relative);
     const original = fs.existsSync(active), archived = fs.existsSync(retired);
@@ -109,8 +114,9 @@ export async function inspect(item) {
     row.read = reading?.digest === row.digest;
     row.changed = !!reading && !row.read;
     if (m) {
-      if (m.copy !== (archived ? 'retirement/' : '') + relative) throw Error('Wrong original path');
-      if (CIRCUIT_FILES.get('/circuit/' + m.copy)?.[0] !== m.copy || (archived && CIRCUIT_FILES.has('/circuit/' + relative)))
+      const route = CIRCUIT_FILES.get('/circuit/' + relative);
+      const copy = (archived ? 'retirement/' : '') + relative;
+      if (CIRCUIT_FILES.get('/circuit/' + copy)?.[0] !== copy || (archived && (!route?.[2] || route[0] !== relative.slice(0, -3) + '.sej.json')))
         throw Error('Check the original and parity asset routes');
       if (!row.read) throw Error('Read the changed original again');
       const id = m.id, chosen = serving(id);
@@ -140,7 +146,17 @@ export async function inspect(item) {
           row.covered = true;
         }
       }
-      const decision = decisions[file] ?? {};
+      const location = documentFile(relative, archived);
+      const { proof, ...payload } = fs.existsSync(location) ? read(location) : {};
+      const decision = payload.boundary ?? {};
+      if (row.match && (archived || payload.written)) {
+        // Compare the whole installed document to the writer and the observed
+        // examples. The original bench and its source pins remain read-only.
+        const expected = documentOf({ file: relative, imports: m.imports.map(id => files.get(id)),
+          written, sources, parity, boundary: decision });
+        row.document = hash(expected);
+        if (hash(payload) !== row.document) throw Error('SEJ differs from the verified writing or parity');
+      }
       row.uncovered = m.importedBy.flatMap(caller => {
         const calls = decision.callers?.[caller];
         if (!calls?.length) return [caller];
@@ -148,14 +164,14 @@ export async function inspect(item) {
           if (name === written.original.call) return false;
           const part = decision.parts?.[name];
           return written.original.kind !== 'view' || part?.view !== written.original.call ||
-            !part.tag || !decision.checks?.includes('navigation');
+            !part.tag || !Array.isArray(part.args);
         });
       });
       row.checks = decision.checks;
       if (row.uncovered.length === 0 && !m.importedBy.length) row.uncovered.push('caller');
       if (row.covered && row.checks?.length) {
         row.fingerprint = fingerprint(row, m, decision, run, fixtures, pins);
-        const receipt = fs.existsSync(proofFile(id)) && read(proofFile(id));
+        const receipt = proof?.fingerprint === row.fingerprint ? proof : fs.existsSync(proofFile(id)) && read(proofFile(id));
         row.proven = receipt?.file === file && receipt.fingerprint === row.fingerprint &&
           receipt.original === row.digest && receipt.boundary === row.boundary && receipt.writing === row.writing && receipt.revision === row.revision &&
           receipt.sources === row.sources && receipt.fixtures === row.fixtures && hash(receipt.passed) === hash(row.checks);

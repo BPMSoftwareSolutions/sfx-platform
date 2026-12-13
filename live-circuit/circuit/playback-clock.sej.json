@@ -16,7 +16,16 @@
       "stand-in",
       "console-replay",
       "desktop-console"
-    ]
+    ],
+    "references": {
+      "timeline": {
+        "list": "frames",
+        "fields": [
+          "at"
+        ],
+        "port": "apply"
+      }
+    }
   },
   "written": {
     "$schema": "../contracts/written.schema.json",

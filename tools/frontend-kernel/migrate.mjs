@@ -5,7 +5,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, CIRCUIT } from './compose.mjs';
 import { retire } from './retire.mjs';
-import { inspect, inventoryOf, proofFile } from './migration.mjs';
+import { inspect, inventoryOf, proofFile, documentFile } from './migration.mjs';
 
 const required = {
   'playback-clock': ['stand-in', 'console-replay', 'desktop-console'],
@@ -71,8 +71,9 @@ if (action === 'retire') {
   if (row.stage === 'retired') console.log(row.file + ' is already retired.');
   else {
     if (row.stage !== 'retire') throw Error(row.file + ': ' + row.next);
-    retire(CIRCUIT, row, id => {
-      run('tools/frontend-kernel/parity.mjs', id);
+    const doc = JSON.parse(fs.readFileSync(documentFile(row.relative, false), 'utf8'));
+    doc.proof = JSON.parse(fs.readFileSync(proofFile(row.module), 'utf8'));
+    retire(CIRCUIT, row, doc, () => {
       run('tools/frontend-kernel/migrate.mjs', 'prove', row.file);
       run('tools/frontend-kernel/migrate.mjs', 'check', row.file);
     });
