@@ -74,38 +74,122 @@
       "api": "document",
       "says": "Brings a region of the page to a view tree in place, and turns each browser event an element binds into its port's event. The only provider that touches the page.",
       "request": {
-        "type": "object",
-        "required": [
-          "region",
-          "view"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "region": {
-            "type": "string",
-            "minLength": 1
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "region",
+              "view"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "region": {
+                "type": "string",
+                "minLength": 1
+              },
+              "view": {
+                "type": "array"
+              }
+            }
           },
-          "view": {
-            "type": "array"
+          {
+            "type": "object",
+            "required": [
+              "action",
+              "target"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "enum": [
+                  "select",
+                  "listen",
+                  "focus",
+                  "read",
+                  "set",
+                  "attribute",
+                  "toggle"
+                ]
+              },
+              "target": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "css": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "window": {
+                    "const": true
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "css"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "window"
+                    ]
+                  }
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "value": {},
+              "port": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
           }
-        }
+        ]
       },
       "answer": {
-        "type": "object",
-        "required": [
-          "drawn",
-          "digest"
-        ],
-        "properties": {
-          "drawn": {
-            "type": "integer",
-            "minimum": 0
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "drawn",
+              "digest"
+            ],
+            "properties": {
+              "drawn": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
           },
-          "digest": {
-            "type": "string",
-            "pattern": "^sha256:[0-9a-f]{64}$"
+          {
+            "type": "object",
+            "required": [
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {}
+            }
           }
-        }
+        ]
       }
     },
     {
@@ -306,6 +390,9 @@
           },
           "title": {
             "type": "string"
+          },
+          "reload": {
+            "const": true
           }
         }
       },
@@ -313,6 +400,9 @@
         "type": "object",
         "properties": {
           "href": {
+            "type": "string"
+          },
+          "host": {
             "type": "string"
           }
         }
@@ -349,7 +439,13 @@
           "status": {
             "type": "integer"
           },
-          "body": {}
+          "body": {},
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
         }
       }
     },

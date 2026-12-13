@@ -90,16 +90,73 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
     for (const t of CAPTURED) root.addEventListener(t, on, { capture: true, signal: mount.signal });
   };
 
+  // Existing markup is addressed by a serializable selector. Never return a
+  // DOM node, an input value or the text of a keystroke to a scenario.
+  /** @param {any} q @param {any} ctx */
+  function element(q, ctx) {
+    const { action, target, name, value } = q;
+    const win = doc.defaultView;
+    if (!win) throw Error('Missing window');
+    if (action === 'select') return { value: Array.from(doc.querySelectorAll(target.css),
+      (_, index) => ({ css: target.css, index })) };
+    const node = target.window ? null : target.id !== undefined ? doc.getElementById(target.id)
+      : doc.querySelectorAll(target.css)[target.index ?? 0];
+    if (action === 'listen') {
+      const owner = target.window ? win : node;
+      if (owner) owner.addEventListener(name, (/** @type {Event} */ ev) => {
+        const data = { target, ...(ev instanceof win.PageTransitionEvent ? { persisted: ev.persisted } : {}),
+          ...(ev instanceof win.KeyboardEvent ? { key: ev.key === 'Escape' ? 'Escape' : null } : {}) };
+        ctx.raise(q.port, data);
+      }, { signal: mount.signal });
+      return { value: !!owner };
+    }
+    if (!(node instanceof win.HTMLElement)) throw Error('Missing element');
+    if (action === 'read') {
+      if (name === 'type' && node instanceof win.HTMLInputElement) return { value: node.type };
+      if (name === 'id') return { value: node.id };
+      if (name === 'textContent' && node instanceof win.HTMLLabelElement) return { value: node.textContent };
+      if (name === 'data-reveal' || name === 'aria-expanded') return { value: node.getAttribute(name) };
+    }
+    if (action === 'focus') node.focus();
+    else if (action === 'set' && name === 'textContent' && typeof value === 'string') node.textContent = value;
+    else if (action === 'set' && name === 'value' && value === '' && node instanceof win.HTMLInputElement) node.value = '';
+    else if (action === 'set' && name === 'type' && node instanceof win.HTMLInputElement &&
+        (value === 'text' || value === 'password')) node.type = value;
+    else if (action === 'attribute' && /^aria-(expanded|pressed|label)$/.test(name)) node.setAttribute(name, String(value));
+    else if (action === 'toggle' && name === 'data-open') node.toggleAttribute(name, value);
+    else throw Error('Unsupported element operation');
+    return { value: true };
+  }
+
   return {
-    /** @param {{ region: string, view: any[] }} req @param {any} ctx */
+    /** @param {{ read?: boolean, reload?: boolean }} q */
+    address(q) {
+      const win = doc.defaultView;
+      if (!win) throw Error('Missing window');
+      if (q.reload) win.location.reload();
+      else if (!q.read) throw Error('Unsupported address operation');
+      return { host: win.location.host };
+    },
+    /** @param {{ operation: string }} q */
+    async exchange(q) {
+      if (q.operation !== '/api/desktop/releases') throw Error('Unsupported public read');
+      try {
+        const response = await fetch(q.operation, { credentials: 'omit', redirect: 'error' });
+        return { ok: response.ok, status: response.status, body: response.ok ? await response.json() : null };
+      } catch (error) {
+        return { ok: false, status: 0, message: error instanceof Error ? error.message : String(error) };
+      }
+    },
+    /** @param {any} req @param {any} ctx */
     embody(req, ctx) {
+      if (req.action) return element(req, ctx);
       const root = ctx.region(req.region);
       if (!root) return { drawn: 0, digest: sha256(canonical(req.view)) };
       hear(root, ctx);
       // Some callers mount only one top-level element of the generated view.
       // Bind its events on that element so they still work after it is appended.
       if (mount.part) {
-        const matches = req.view.filter(node => node.tag === root.localName);
+        const matches = req.view.filter((/** @type {any} */ node) => node.tag === root.localName);
         if (matches.length !== 1) throw new Error(`${req.region}/${root.localName}`);
         fill(root, matches[0], root.namespaceURI === SVG);
         return { drawn: count(matches), digest: sha256(canonical(matches)) };

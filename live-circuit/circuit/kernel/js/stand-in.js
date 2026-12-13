@@ -12,6 +12,19 @@ export function standIn(module, kernel, references = {}) {
   // boundary as null, so the source's own type guard selects its failure.
   const input = (/** @type {any} */ v) => typeof v === 'number' && !Number.isFinite(v) ? null : v;
   const { original, app: { ports } } = module;
+  if (original.kind === 'script') {
+    const k = kernel({});
+    k.on('fault', error => { throw new Error(error.source + ' failed at ' + error.caught?.step); });
+    k.on('failed', error => { throw new Error(error.outcome); });
+    const api = Object.create(null);
+    for (const [name, port] of Object.entries(/** @type {Record<string, string>} */ (original.out))) {
+      if (!ports[port]?.source) throw Error(name);
+      api[name] = () => { k.raiseSync(port); };
+    }
+    if (!ports[original.call]?.source) throw Error(original.call);
+    if (original.async) return () => k.raise(original.call).then(() => api);
+    return () => { k.raiseSync(original.call); return api; };
+  }
   if (original.kind === 'view') {
     // A new open replaces the previous listeners on this root. Two visible
     // regions have separate kernels, instance paths and outgoing callbacks.

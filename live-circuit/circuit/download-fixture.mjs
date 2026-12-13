@@ -41,7 +41,7 @@ export async function startDownloadFixture({ packages, published = true } = {}) 
       if (await serve(req, res, url)) return;
       const asset = CIRCUIT_FILES.get(url.pathname);
       if (!asset) return res.writeHead(404).end();
-      res.writeHead(200, { 'content-type': asset[1] }).end(await readFile(new URL(asset[0], import.meta.url)));
+      res.writeHead(200, { 'content-type': asset[1] }).end(asset[2] ?? await readFile(new URL(asset[0], import.meta.url)));
     } catch (error) { res.writeHead(500); res.end(error.message); }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

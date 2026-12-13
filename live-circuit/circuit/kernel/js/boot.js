@@ -22,6 +22,35 @@ export function verifiedSources(manifest, written, parity, sources) {
   return result;
 }
 
+/** @param {string} id @param {any} bundle @param {any} spec @param {any} kernels @param {string} code @param {string} hosts */
+function verifiedModule(id, { manifest, written, parity, loaded }, spec, kernels, code, hosts) {
+  if (written.module !== id || code !== parity.kernel || hosts !== parity.hosts) throw new Error(id);
+  const sources = verifiedSources(manifest, written, parity, loaded);
+  /** @type {Record<string, any>} */
+  const profiles = {}, contracts = {};
+  for (const host of spec.hosts) {
+    const p = kernels.profiles[host.id];
+    if (p?.digest !== hosts || p.kernel !== spec.kernel.id || p.host !== host.id ||
+        p.profile !== `${spec.kernel.id}/${host.id}` || p.entry !== `kernel/js/hosts.js#${host.id}`) throw new Error(host.id);
+    profiles[host.id] = p;
+    contracts[host.id] = { request: host.request, answer: host.answer };
+  }
+  return { sources, profiles, contracts };
+}
+
+// A synchronous entry may be imported by a module that registers pageshow.
+// Static imports keep the browser from firing it before both modules run.
+// The asset resolver verifies the two code digests before exposing this route.
+/** @param {any} bundle @param {string} seal @param {any} spec @param {any} kernels @param {any} runtime */
+export function startDocument(bundle, seal, spec, kernels, runtime) {
+  const { written, parity, sources: loaded } = bundle;
+  if (sha256(JSON.stringify(bundle)) !== seal || written.original.kind !== 'script') throw Error('Changed script');
+  const verified = verifiedModule(written.module, { ...bundle, loaded }, spec, kernels, parity.kernel, parity.hosts);
+  return runtime.standIn(written, () => runtime.createKernel({
+    ...verified, app: written.app, synchronous: true, retainRuns: false, hosts: runtime.hostsOf(globalThis.document),
+  }))();
+}
+
 /** @param {URL} url */
 async function readText(url) {
   const response = await fetch(url, { credentials: 'same-origin' });
@@ -49,17 +78,7 @@ export async function bootModule(id, read = readText, bundle) {
   const [{ manifest, written, parity, sources: loaded }, spec, kernels, code, hosts] = await Promise.all([
     bundle ?? benchmark(), json('data/kernel.json'), json('../sej/data/kernels.json'), digest('js/kernel.js'), digest('js/hosts.js'),
   ]);
-  if (written.module !== id || code !== parity.kernel || hosts !== parity.hosts) throw new Error(id);
-  const sources = verifiedSources(manifest, written, parity, loaded);
-  /** @type {Record<string, any>} */
-  const profiles = {}, contracts = {};
-  for (const host of spec.hosts) {
-    const p = kernels.profiles[host.id];
-    if (p?.digest !== hosts || p.kernel !== spec.kernel.id || p.host !== host.id ||
-        p.profile !== `${spec.kernel.id}/${host.id}` || p.entry !== `kernel/js/hosts.js#${host.id}`) throw new Error(host.id);
-    profiles[host.id] = p;
-    contracts[host.id] = { request: host.request, answer: host.answer };
-  }
+  const { sources, profiles, contracts } = verifiedModule(id, { manifest, written, parity, loaded }, spec, kernels, code, hosts);
   const [{ standIn }, { createKernel }, { hostsOf, regionOf, regionById }] = await Promise.all([
     import('./stand-in.js'), import('./kernel.js'), import('./hosts.js'),
   ]);
@@ -67,6 +86,7 @@ export async function bootModule(id, read = readText, bundle) {
     app: written.app, sources, profiles, contracts, synchronous: true, retainRuns: false,
     hosts: hostsOf(globalThis.document, bindings, mount),
   }), bundle?.boundary.references);
+  if (written.original.kind === 'script') return main();
   if (!bundle) return main;
   const { call } = written.original;
   const result = Object.create(null);

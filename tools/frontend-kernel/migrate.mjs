@@ -9,6 +9,7 @@ import { inspect, inventoryOf, proofFile, documentFile } from './migration.mjs';
 
 // Exercise an approved use case as a whole. Only the qualified patterns have checks.
 const required = {
+  script: ['script'],
   'mounted-view': ['mounted-view'],
   'playback-clock': ['stand-in', 'console-replay', 'desktop-console'],
   navigation: ['navigation', 'desktop-console'],
@@ -42,6 +43,7 @@ function prove(batch) {
     run(...checks[name]);
   }
   for (const row of batch) {
+    if (row.pattern === 'script') run('tools/frontend-kernel/script.mjs', row.file);
     if (row.pattern === 'mounted-view') run('tools/frontend-kernel/mounted-view.mjs', row.file);
     record(row);
   }

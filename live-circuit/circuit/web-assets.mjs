@@ -179,21 +179,42 @@ export const CIRCUIT_FILES = new Map([
 ]);
 // Keep the original ESM address. Only registered modules can acquire a SEJ
 // replacement. The generated module contains import wiring, never feature code.
-export function moduleScript(url, { file, written, boundary }, seal) {
-  const names = [written.original.call, ...Object.keys(boundary.parts ?? {}), ...Object.keys(boundary.mount?.values ?? {})];
+const assetRoot = new URL(existsSync(new URL('./kernel/js/kernel.js', import.meta.url)) ? './' : '../../public/', import.meta.url);
+const sha = value => 'sha256:' + createHash('sha256').update(value).digest('hex');
+const codeDigest = (root, file) => sha(readFileSync(new URL(file, root), 'utf8').replace(/\r\n/g, '\n'));
+
+export function moduleScript(url, bundle, seal, root = assetRoot) {
+  const { file, written, boundary } = bundle;
+  const names = written.original.kind === 'script' ? Object.keys(written.original.out) :
+    [written.original.call, ...Object.keys(boundary.parts ?? {}), ...Object.keys(boundary.mount?.values ?? {})];
   if (new Set(names).size !== names.length || names.some(n => !/^[a-zA-Z_$][\w$]*$/.test(n)))
     throw Error('Invalid export: ' + file);
-  const code = [
+  const synchronous = written.original.kind === 'script' && !written.original.async;
+  if (synchronous && (bundle.parity.kernel !== codeDigest(root, 'kernel/js/kernel.js') ||
+      bundle.parity.hosts !== codeDigest(root, 'kernel/js/hosts.js'))) throw Error('Changed frontend kernel: ' + file);
+  const setup = synchronous ? [
+    "import { startDocument } from '/circuit/kernel/js/boot.js';",
+    "import { standIn } from '/circuit/kernel/js/stand-in.js';",
+    "import { createKernel } from '/circuit/kernel/js/kernel.js';",
+    "import { hostsOf } from '/circuit/kernel/js/hosts.js';",
+    "import spec from '/circuit/kernel/data/kernel.json' with { type: 'json' };",
+    "import profiles from '/circuit/sej/data/kernels.json' with { type: 'json' };",
+    "import bundle from " + JSON.stringify(url) + " with { type: 'json' };",
+    "const api = startDocument(bundle, " + JSON.stringify(sha(JSON.stringify(bundle))) +
+      ", spec, profiles, { standIn, createKernel, hostsOf });",
+  ] : [
     "import { bootDocument } from '/circuit/kernel/js/boot.js';",
     `const api = await bootDocument(${JSON.stringify(url)}, ${JSON.stringify(seal)});`,
+  ];
+  const code = [
+    ...setup,
     ...names.map((key, i) => `const e${i} = api[${JSON.stringify(key)}]; export { e${i} as ${key} };`),
   ].join('\n');
   return Buffer.from(code);
 }
 
 export function resolveModules(routes, root) {
-  const digest = file => 'sha256:' + createHash('sha256')
-    .update(readFileSync(new URL(file, root), 'utf8').replace(/\r\n/g, '\n')).digest('hex');
+  const digest = file => codeDigest(root, file);
   const dependencies = new Set();
   for (const [route, [file, type]] of [...routes]) {
     if (!file.endsWith('.js') || route !== '/circuit/' + file) continue;
@@ -201,7 +222,8 @@ export function resolveModules(routes, root) {
     const exists = path => existsSync(new URL(path, root));
     if (!exists(name) && !exists(copy)) continue;
     if (exists(file) || !exists(name) || !exists(copy)) throw Error('Incomplete migration: ' + file);
-    const { written, parity, boundary, imports, manifest, proof, file: subject } = JSON.parse(readFileSync(new URL(name, root), 'utf8'));
+    const bundle = JSON.parse(readFileSync(new URL(name, root), 'utf8'));
+    const { written, parity, boundary, imports, manifest, proof, file: subject } = bundle;
     const approval = boundary.approval;
     if (subject !== file || !proof?.fingerprint || proof.original !== approval.original || proof.writing !== approval.writing ||
         proof.boundary !== approval.boundary || proof.revision !== written.revision.n || proof.sources !== written.sources.length ||
@@ -210,7 +232,7 @@ export function resolveModules(routes, root) {
         approval.writing !== written.revision.digest || !manifest.sources.length || manifest.sources.some(p =>
           p.file !== file || p.retired !== copy || p.boundary !== approval.boundary)) throw Error('Invalid migration: ' + file);
     const url = '/circuit/' + name;
-    routes.set(route, [name, type, moduleScript(url, { file, written, boundary }, digest(name))]);
+    routes.set(route, [name, type, moduleScript(url, bundle, digest(name), root)]);
     routes.set(url, [name, 'application/json; charset=utf-8']);
     routes.set('/circuit/' + copy, [copy, type]);
     for (const dependency of imports) dependencies.add(dependency);
@@ -223,7 +245,7 @@ export function resolveModules(routes, root) {
     if (!routes.has(alias)) routes.set(alias, asset);
   }
 }
-resolveModules(CIRCUIT_FILES, new URL(existsSync(new URL('./kernel/js/kernel.js', import.meta.url)) ? './' : '../../public/', import.meta.url));
+resolveModules(CIRCUIT_FILES, assetRoot);
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.

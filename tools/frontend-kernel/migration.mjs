@@ -77,6 +77,16 @@ export function nextStep(row) {
   return ['retired', 'Keep the original for parity. Recheck when an input changes.'];
 }
 
+// Static entry pages can be callers too. Keep the path inside the registered client assets.
+function callerFile(file) {
+  if (files.has(file)) return files.get(file);
+  if (/^circuit\/[a-z][a-z0-9-]*\.html$/.test(file)) {
+    const relative = file.slice(8);
+    if ([...CIRCUIT_FILES.values()].some(([name]) => name === relative)) return relative;
+  }
+  throw Error('Unknown caller: ' + file);
+}
+
 function fingerprint(row, m, decision, parity, fixtures, pins) {
   const paths = [
     'live-circuit/circuit/kernel/js/stand-in.js', 'live-circuit/circuit/kernel/js/boot.js',
@@ -84,13 +94,20 @@ function fingerprint(row, m, decision, parity, fixtures, pins) {
     'live-circuit/circuit/sej/js/sej.js', 'live-circuit/circuit/sej/js/from-sej.js',
     'live-circuit/circuit/kernel/stand-in.test.mjs', 'tools/frontend-kernel/replay.mjs',
     'desktop/test/maintenance-desktop.mjs', 'deploy/frontend/prepare.test.mjs', 'deploy/frontend/prepare.mjs',
-    ...m.importedBy.map(f => 'live-circuit/circuit/' + files.get(f)),
+    ...m.importedBy.map(f => 'live-circuit/circuit/' + callerFile(f)),
   ];
   paths.push('live-circuit/circuit/web-assets.mjs', 'tools/frontend-kernel/migration.mjs',
     'tools/frontend-kernel/migrate.mjs', 'tools/frontend-kernel/retire.mjs', 'live-circuit/circuit/kernel/fixtures.test.mjs');
   if (decision.checks.includes('navigation')) paths.push('tools/frontend-kernel/navigation.mjs',
     'live-circuit/circuit/dom.js');
   if (decision.checks.includes('mounted-view')) paths.push('tools/frontend-kernel/mounted-view.mjs');
+  if (decision.checks.includes('script')) {
+    paths.push('tools/frontend-kernel/script.mjs', 'live-circuit/circuit/download-host.mjs');
+    for (const file of m.imports) {
+      if (!/^[a-z][a-z0-9-]*\.m?js$/.test(file) || !CIRCUIT_FILES.has('/circuit/' + file)) throw Error('Unknown import');
+      paths.push('live-circuit/circuit/' + file);
+    }
+  }
   paths.push('deploy/frontend/gateway.mjs', 'desktop/src/server.mjs');
   const inputs = Object.fromEntries(paths.map(file => {
     const original = path.join(ROOT, file);
@@ -108,7 +125,9 @@ async function inspectDocument(row, location) {
   const { written, sources, parity, manifest, evidence, boundary } = doc;
   const { reading, trace, holes, examples, fixtures, writer } = evidence;
   const { module: id, revision, original } = written;
-  if (doc.file !== row.relative || !/^[a-z][a-z0-9-]*$/.test(id) || original.kind !== 'view' || !boundary.mount ||
+  const script = original.kind === 'script';
+  if (doc.file !== row.relative || !/^[a-z][a-z0-9-]*$/.test(id) ||
+      (script ? !original.out || !written.app.ports[original.call] || !evidence.scenario : original.kind !== 'view' || !boundary.mount) ||
       writer.command !== 'read-code-into-circuit' || writer.revision !== revision.n ||
       !writer.mapping || !writer.program || reading.file !== row.file || !reading.digest)
     throw Error('Missing writer identity or boundary');
@@ -144,16 +163,19 @@ async function inspectDocument(row, location) {
   row.fixtures = await verifyOutcomes(sources, fixtures, examples);
   row.covered = true;
   const callers = Object.keys(boundary.callers);
-  const exports = new Set([original.call, ...Object.keys(boundary.mount.values)]);
-  row.uncovered = callers.filter(f => !files.has(f) || !boundary.callers[f].includes(original.call) ||
+  const exports = new Set([original.call, ...Object.keys(script ? original.out : boundary.mount.values)]);
+  row.uncovered = callers.filter(f => !boundary.callers[f].length ||
+    ((!script || f.endsWith('.html')) && !boundary.callers[f].includes(original.call)) ||
     boundary.callers[f].some(key => !exports.has(key)));
   if (!callers.length) row.uncovered.push('caller');
   row.checks = boundary.checks;
-  row.pattern = 'mounted-view';
-  row.fingerprint = fingerprint(row, { importedBy: callers }, boundary, { examples }, fixtures, manifest.sources);
+  row.pattern = script ? 'script' : 'mounted-view';
+  if (script && (hash(row.checks) !== hash(['script']) || !callers.includes('circuit/' + evidence.scenario.entry)))
+    throw Error('Missing entry check');
+  row.fingerprint = fingerprint(row, { importedBy: callers, imports: doc.imports }, boundary, { examples }, fixtures, manifest.sources);
   const approval = boundary.approval;
   row.approved = approval?.original === row.digest && approval.writing === row.writing &&
-    approval.boundary === row.boundary && approval.mount === hash(boundary.mount);
+    approval.boundary === row.boundary && (script || approval.mount === hash(boundary.mount));
   const receipt = proof?.fingerprint === row.fingerprint ? proof : fs.existsSync(proofFile(id)) && read(proofFile(id));
   row.proven = receipt?.file === row.file && receipt.fingerprint === row.fingerprint &&
     receipt.original === row.digest && receipt.writing === row.writing && receipt.boundary === row.boundary &&

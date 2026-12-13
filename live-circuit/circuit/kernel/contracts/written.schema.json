@@ -166,7 +166,8 @@
         "kind": {
           "enum": [
             "view",
-            "machine"
+            "machine",
+            "script"
           ]
         },
         "call": {
@@ -202,6 +203,9 @@
           "items": {
             "type": "object"
           }
+        },
+        "async": {
+          "type": "boolean"
         }
       }
     },
