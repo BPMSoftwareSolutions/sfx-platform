@@ -1,7 +1,7 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
+import { CIRCUIT_FILES, HELD } from '../../live-circuit/circuit/web-assets.mjs';
 
 const source = new URL('../../live-circuit/circuit/', import.meta.url);
 const publicPages = new Set(['/', '/index.html', '/circuit/home', '/circuit/login', '/get-started']);
@@ -35,11 +35,13 @@ export async function prepare(destination) {
     'live-circuit/circuit/download-delivery.mjs',
     'live-circuit/circuit/published-desktop-catalog.mjs',
     'live-circuit/circuit/download-catalog.mjs',
-    'clients/api/run-response.mjs', 'live-circuit/circuit/web-assets.mjs', 'live-circuit/circuit/console/registry.json', 'live-circuit/circuit/experience/registry.json', 'live-circuit/circuit/workbench/registry.json', 'live-circuit/circuit/api-catalogue/registry.json', 'live-circuit/circuit/api-catalogue/data/art.json', 'live-circuit/circuit/sej/registry.json', 'live-circuit/circuit/sej/data/art.json', 'live-circuit/circuit/agent/registry.json', 'live-circuit/circuit/run-analysis/registry.json', 'live-circuit/circuit/kernel/registry.json', 'live-circuit/circuit/shell/registry.json', 'live-circuit/circuit/shell/data/navigation.json', 'live-circuit/circuit/access-policy.mjs']) {
+    'clients/api/run-response.mjs', 'live-circuit/circuit/web-assets.mjs', '.sej.schema.json', 'live-circuit/circuit/kernel/js/contract.js', 'live-circuit/circuit/contract-check.js', 'live-circuit/circuit/console/registry.json', 'live-circuit/circuit/experience/registry.json', 'live-circuit/circuit/workbench/registry.json', 'live-circuit/circuit/api-catalogue/registry.json', 'live-circuit/circuit/api-catalogue/data/art.json', 'live-circuit/circuit/sej/registry.json', 'live-circuit/circuit/sej/data/art.json', 'live-circuit/circuit/agent/registry.json', 'live-circuit/circuit/run-analysis/registry.json', 'live-circuit/circuit/kernel/registry.json', 'live-circuit/circuit/shell/registry.json', 'live-circuit/circuit/shell/data/navigation.json', 'live-circuit/circuit/access-policy.mjs']) {
     const output = path.join(destination, name);
     await mkdir(path.dirname(output), { recursive: true });
     await copyFile(new URL('../../' + name, import.meta.url), output);
   }
+  // What was held here, so the image doesn't hold it again at each start (web-assets.mjs).
+  await writeFile(path.join(destination, 'live-circuit/circuit/sej-held.json'), JSON.stringify(HELD));
   await copyFile(new URL('./Dockerfile', import.meta.url), path.join(destination, 'Dockerfile'));
 }
 

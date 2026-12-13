@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/surface.json",
   "title": "The frontend kernel view's words",
-  "description": "agent/frontend/data/surface.json: every word the Frontend kernel view draws (agent/js/frontend.js), the design's sections files, file, parity, replace, mechanics, kernel and dock, and of its shell only the view's own place in the coding agent's (here) and its two screens (views). The one shell's bar, rail and dock words are the shell's, the scene player's and the review page's are the design's own pages', and the panels' are the coding agent's (its surface split). No word is a literal in a renderer.",
+  "description": "agent/frontend/data/surface.json: every word the Frontend kernel view draws (agent/js/frontend.js), the design's sections files, file, parity, replace, mechanics, kernel, dock, sejFile (a loaded document) and source (a source verified on its circuit), the words every board says (board, compare), and of its shell only the view's own place in the coding agent's (here) and its two screens (views). The one shell's bar, rail and dock words are the shell's, the scene player's and the review page's are the design's own pages', and the panels' are the coding agent's (its surface split). No word is a literal in a renderer.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -15,7 +15,11 @@
     "replace",
     "mechanics",
     "kernel",
-    "dock"
+    "dock",
+    "sejFile",
+    "source",
+    "board",
+    "compare"
   ],
   "properties": {
     "$schema": {
@@ -113,6 +117,115 @@
     },
     "dock": {
       "type": "object"
+    },
+    "sejFile": {
+      "type": "object",
+      "required": [
+        "line",
+        "kinds",
+        "load",
+        "boundary",
+        "credit",
+        "noSpec",
+        "proof",
+        "code",
+        "codeAbout",
+        "reading",
+        "unread"
+      ],
+      "description": "The words of a loaded SEJ document: its head, the checks it is loaded by, its module, who wrote each part, and its proof."
+    },
+    "source": {
+      "type": "object",
+      "description": "The words of a source verified on its own circuit (agent/js/frontend.js verifyHtml), a converted file's or a loaded document's: its head, the band before a run, the head of each group of ties, and each tie rule's words and its two ends (frontend/data/ties.json), by the rule's id.",
+      "required": [
+        "head",
+        "about",
+        "circuit",
+        "idle",
+        "runsNone",
+        "idleRun",
+        "idleNone",
+        "groups",
+        "ties",
+        "at"
+      ],
+      "properties": {
+        "groups": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "glyph",
+              "word",
+              "says"
+            ]
+          }
+        },
+        "ties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "at": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "board": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The words every verification board says (agent/js/board.js).",
+      "required": [
+        "tieHead",
+        "tieAbout",
+        "holds",
+        "waits",
+        "off",
+        "pick",
+        "fixtures",
+        "fxAbout",
+        "fxSays"
+      ]
+    },
+    "compare": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cols",
+        "same",
+        "differs"
+      ],
+      "properties": {
+        "cols": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "string"
+          }
+        },
+        "same": {
+          "type": "string"
+        },
+        "differs": {
+          "type": "string"
+        }
+      },
+      "description": "An expected value beside the observed one: its columns and its verdicts."
     }
   }
 }

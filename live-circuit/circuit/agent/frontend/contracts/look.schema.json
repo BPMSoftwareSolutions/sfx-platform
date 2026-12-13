@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/look.json",
   "title": "How the frontend kernel view looks",
-  "description": "agent/frontend/data/look.json: the unit a size is said in, the language a parting is painted in for each kind of original (a view draws markup, a machine answers values), how long the live pane waits for its page to load (the design's player.frameLoad), and the file page's five panels, each under the shared splitter's contract (sej/contracts/panels.schema.json): resizable, hidden to its edge and its size kept. The dock is the shell's panel agent; the design's scene player is its own page's.",
+  "description": "agent/frontend/data/look.json: the unit a size is said in, the language a parting is painted in for each kind of original (a view draws markup, a machine answers values), how long the live pane waits for its page to load (the design's player.frameLoad), the width a verification board's band is drawn for and how long its run stands at each step, and the file page's five panels, each under the shared splitter's contract (sej/contracts/panels.schema.json): resizable, hidden to its edge and its size kept. The dock is the shell's panel agent; the design's scene player is its own page's.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,6 +10,7 @@
     "files",
     "parting",
     "live",
+    "board",
     "panels"
   ],
   "properties": {
@@ -102,6 +103,26 @@
           "size": {
             "type": "integer"
           }
+        }
+      }
+    },
+    "board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "step"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The width of circuit a board's band, callouts and tie numbers are drawn for: a wider circuit draws them larger by its width over this, so they read at one size on the screen however wide the circuit."
+        },
+        "step": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Milliseconds a fixture run on a board stands at each step as it plays."
         }
       }
     }

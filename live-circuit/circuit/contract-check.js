@@ -12,7 +12,7 @@ const KEYWORDS=new Set(['type','enum','const','$ref','$defs','required','propert
 const patterns=new Map();
 const regex=p=>{ if(!patterns.has(p)) patterns.set(p,new RegExp(p,'u')); return patterns.get(p); };
 const kindOf=v=>v===null?'null':Array.isArray(v)?'array':typeof v;
-function equal(a,b) {
+export function equal(a,b) {
   if(a===b) return true;
   if(kindOf(a)!==kindOf(b) || typeof a!=='object' || a===null) return false;
   if(Array.isArray(a)) return a.length===b.length && a.every((v,i)=>equal(v,b[i]));

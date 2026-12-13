@@ -11,6 +11,7 @@ import runAnalysisRegistry from './run-analysis/registry.json' with { type: 'jso
 import kernelRegistry from './kernel/registry.json' with { type: 'json' };
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { contractOf } from './kernel/js/contract.js';
 import shellRegistry from './shell/registry.json' with { type: 'json' };
 import navigation from './shell/data/navigation.json' with { type: 'json' };
 const consoleType = { json: 'application/json; charset=utf-8', png: 'image/png' };
@@ -39,14 +40,14 @@ const apiCatalogueArtFiles = Object.values(apiCatalogueArt.pictures).map(p => p.
 const artType = { png: 'image/png', svg: 'image/svg+xml' };
 // The coding agent's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the stream reader and Maintenance's morph and runs).
 const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file), ...agentRegistry.contracts];
-const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs','frontend','frontend-loop','frontend-reading'];
+const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs','frontend','frontend-loop','frontend-reading','ties','board'];
 // Run analysis's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the one SQL workspace and Maintenance's morph and reads).
 const runAnalysisFiles = ['registry.json', ...runAnalysisRegistry.documents.map(d => d.file), ...runAnalysisRegistry.contracts];
 const runAnalysisModules = ['page','data','app','runs','time','when','ui','views/frame','views/absence','views/explorer','views/tree','views/inspector','inspect','views/run','dock','views/compare','views/analyze','views/newrun','claims','views/claim','investigation','views/package','views/session','views/object','views/sql','views/sqlagent'];
 // The frontend kernel's own files, exactly as its registry lists them, and its modules (it reaches the one SEJ engine's evaluator and the
 // coding agent's declared operators).
 const kernelFiles = ['registry.json', ...kernelRegistry.documents.map(d => d.file), ...kernelRegistry.contracts];
-const kernelModules = ['kernel','hosts','operators','parity','live','boot','stand-in'];
+const kernelModules = ['kernel','hosts','operators','parity','live','boot','stand-in','loads','contract'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).
@@ -213,9 +214,19 @@ export function moduleScript(url, bundle, seal, root = assetRoot) {
   return Buffer.from(code);
 }
 
+// The contract every SEJ document is held to, at the repository's root in a checkout and beside the packaged client in both apps.
+const schemaText = readFileSync(new URL('../../.sej.schema.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const contract = contractOf(JSON.parse(schemaText));
+// Holding every document takes most of a second, so each packager writes down what it held here, by digest: the schema's, and each document's
+// seal. A packaged app doesn't hold the same document to the same schema again. One whose bytes or schema differ is held as in a checkout.
+const heldFile = new URL('./sej-held.json', import.meta.url);
+const heldBefore = existsSync(heldFile) ? JSON.parse(readFileSync(heldFile, 'utf8')) : null;
+export const HELD = { schema: sha(schemaText), documents: {} };
+const jsonType = 'application/json; charset=utf-8';
+
 export function resolveModules(routes, root) {
   const digest = file => codeDigest(root, file);
-  const dependencies = new Set();
+  const dependencies = new Set(), documents = [];
   for (const [route, [file, type]] of [...routes]) {
     if (!file.endsWith('.js') || route !== '/circuit/' + file) continue;
     const name = file.slice(0, -3) + '.sej.json', copy = 'retirement/' + file;
@@ -231,9 +242,15 @@ export function resolveModules(routes, root) {
         parity.copy.path !== copy || parity.copy.digest !== digest(copy) || approval.original !== parity.copy.digest ||
         approval.writing !== written.revision.digest || !manifest.sources.length || manifest.sources.some(p =>
           p.file !== file || p.retired !== copy || p.boundary !== approval.boundary)) throw Error('Invalid migration: ' + file);
+    // The seal is given only to a document its schema holds, and the boot runs nothing else (kernel/js/boot.js bootDocument).
+    const seal = digest(name), before = heldBefore?.schema === HELD.schema && heldBefore.documents[file] === seal;
+    const refused = before ? [] : contract(bundle);
+    if (refused.length) throw Error('Refused by .sej.schema.json: ' + file + '\n' + refused.slice(0, 6).join('\n'));
+    HELD.documents[file] = seal;
     const url = '/circuit/' + name;
-    routes.set(route, [name, type, moduleScript(url, bundle, digest(name), root)]);
-    routes.set(url, [name, 'application/json; charset=utf-8']);
+    routes.set(route, [name, type, moduleScript(url, bundle, seal, root)]);
+    routes.set(url, [name, jsonType]);
+    documents.push({ file, kind: written.original.kind, revision: written.revision.n });
     routes.set('/circuit/' + copy, [copy, type]);
     for (const dependency of imports) dependencies.add(dependency);
   }
@@ -247,6 +264,11 @@ export function resolveModules(routes, root) {
     if (!routes.has(alias)) routes.set(alias, [asset[0], asset[1],
       Buffer.from('export * from ' + JSON.stringify('/circuit/' + file) + ';')]);
   }
+  // What the Frontend kernel view lists and opens: every document standing in this build (kernel/contracts/documents.schema.json), and the
+  // schema each one names. Both are made here, so each stands behind a file the client already ships.
+  const stand = (route, backing, text) => routes.set(route, [backing, jsonType, Buffer.from(text)]);
+  stand('/circuit/kernel/documents.json', 'kernel/registry.json', JSON.stringify({ $schema: 'contracts/documents.schema.json', documents: documents.sort((a, b) => a.file < b.file ? -1 : 1) }));
+  stand('/circuit/.sej.schema.json', 'sej/contracts/sej-source.schema.json', schemaText);
 }
 resolveModules(CIRCUIT_FILES, assetRoot);
 // Declared pages share one generic shell under /circuit/<slug>. Exact map

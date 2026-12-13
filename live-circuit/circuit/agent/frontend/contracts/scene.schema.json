@@ -2,17 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/scene.json",
   "title": "A frontend kernel scene",
-  "description": "data/scenes/<id>.json: one file moved onto the frontend kernel, played on the shell in circuit maintenance's scene grammar (its action, carried here): chapters of beats, each what is said and what is done, by the person or by the agent with a cursor of its own (by: agent). The scene holds no SEJ of its own: the file's SEJ is written by rule (read-code-into-circuit's writing, by the mapping authority's rules), and a beat that lands some of it names what (write), at the revision of the rules the scene writes at (rules); a mend lands what the next revision writes otherwise. The kept evidence carries each beat's SEJ edits as the design computed them from its writer (sej, the engine's SEJ edit contract, sej/contracts/sej-edit.schema.json, carried here), and every source, circuit, strip and parity revision comes from them. agent/frontend/scenes.test.mjs replays every beat against the state before it. Every say is written to be heard. A scene ends complete: parity held and the file replaced.",
+  "description": "One file moved onto the frontend kernel, or the files it has converted loaded as circuits, played on the view in circuit maintenance's scene grammar (its action, carried here): chapters of beats, each what is said and what is done, by the person or by the agent with a cursor of its own (by: agent). A scene that moves a file (file, rules, use) holds no SEJ of its own: a beat names what it lands (write) at the revision of the rules the scene writes at (rules), a mend lands what the next revision writes otherwise, and the kept evidence carries the edits the design computed for them (sej). A scene that loads (loads) opens converted files' SEJ documents where they stand, each checked as it loads, and writes nothing. agent/frontend/scenes.test.mjs replays every beat against the state before it. A scene ends complete: parity held and the file replaced, or every document it loads opened, checked and proven.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "$schema",
     "id",
-    "use",
     "title",
     "about",
-    "file",
-    "rules",
     "start",
     "chapters"
   ],
@@ -45,6 +42,16 @@
       "type": "integer",
       "minimum": 1,
       "description": "The revision of the rules (data/mechanics.json writes.revisions) the scene's writing starts at."
+    },
+    "loads": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "The converted files the scene opens, each by its document's path in data/sej-files without .sej.json, in the order the scene opens them.",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*(/[a-z][a-z0-9.-]*)*$"
+      }
     },
     "start": {
       "type": "object",
@@ -1478,5 +1485,47 @@
         }
       }
     }
-  }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "use",
+        "file",
+        "rules"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "loads"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "loads"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "use"
+            ]
+          },
+          {
+            "required": [
+              "file"
+            ]
+          },
+          {
+            "required": [
+              "rules"
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

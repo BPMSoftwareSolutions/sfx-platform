@@ -32,6 +32,10 @@
   {
    "file": "frontend/data/look.json",
    "as": "frontendLook"
+  },
+  {
+   "file": "frontend/data/ties.json",
+   "as": "frontendTies"
   }
  ],
  "contracts": [
@@ -56,6 +60,7 @@
   "frontend/contracts/look.schema.json",
   "frontend/contracts/mechanics.schema.json",
   "frontend/contracts/scene.schema.json",
-  "frontend/contracts/surface.schema.json"
+  "frontend/contracts/surface.schema.json",
+  "frontend/contracts/ties.schema.json"
  ]
 }

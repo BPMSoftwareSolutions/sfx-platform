@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import test from 'node:test';
-import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
+import { CIRCUIT_FILES, HELD } from '../../live-circuit/circuit/web-assets.mjs';
 import { prepare } from './prepare.mjs';
 
 test('the image ships exactly the registered browser assets and their local module dependencies', async t => {
@@ -14,6 +14,16 @@ test('the image ships exactly the registered browser assets and their local modu
   await prepare(context);
   const packaged = await import(pathToFileURL(path.join(context, 'live-circuit/circuit/web-assets.mjs')).href);
   assert.deepEqual(packaged.CIRCUIT_FILES, CIRCUIT_FILES, 'packaged imports resolve exactly as in the checkout');
+  // The image starts from what was held when it was made. A document changed since is held again, and refused when the schema refuses it.
+  const record = JSON.parse(await readFile(path.join(context, 'live-circuit/circuit/sej-held.json'), 'utf8'));
+  assert.deepEqual(record, HELD);
+  assert.deepEqual(Object.keys(record.documents).sort(), [...CIRCUIT_FILES.values()].map(([name]) => name).filter(name => name.endsWith('.sej.json')).filter((n, i, all) => all.indexOf(n) === i).map(name => name.replace(/\.sej\.json$/, '.js')).sort());
+  const subject = path.join(context, 'public', Object.keys(record.documents)[0].replace(/\.js$/, '.sej.json')), sound = await readFile(subject, 'utf8');
+  const broken = JSON.parse(sound);
+  Object.values(broken.sources)[0].steps[0].expression = { op: 'no-such-operator' };
+  await writeFile(subject, JSON.stringify(broken));
+  await assert.rejects(import(pathToFileURL(path.join(context, 'live-circuit/circuit/web-assets.mjs')).href + '?broken'), /Refused by \.sej\.schema\.json/);
+  await writeFile(subject, sound);
   const files = new Set([...CIRCUIT_FILES.values()].map(([name]) => name));
   const entries = await readdir(path.join(context, 'public'), { withFileTypes: true, recursive: true });
   const shipped = entries.filter(e => e.isFile()).map(e => path.relative(path.join(context, 'public'), path.join(e.parentPath, e.name)).split(path.sep).join('/'));

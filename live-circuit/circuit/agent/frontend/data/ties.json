@@ -1,0 +1,206 @@
+{
+  "$schema": "frontend/contracts/ties.schema.json",
+  "about": "The ties every SEJ source the view draws is verified by on its own circuit, a converted file's and a loaded document's, written by rule for each source (agent/js/ties.js ruled): the source as pinned, its boundary, the writing parity ran on, the original it retired, what the person approved, the schema's findings and the inputs its fixtures name by digest, from the records the source keeps; each parity example, the file's drawing beside the kernel's step by step; each host provider's calls held to its contracts and resolved by the kernel its profile designates; and the outcome a fixture reaches beside the one it declares. A rule that needs a record stands only where the source keeps it. Each tie is two SEJ expressions read off the run of whichever fixture is shown, by the kernels' evaluator, so a fixture pressed on the circuit lights each tie as the run reaches it.",
+  "rules": [
+    {
+      "id": "pinned",
+      "group": "proof",
+      "needs": "pin",
+      "at": [
+        "capability",
+        "capability"
+      ],
+      "expected": {
+        "op": "path",
+        "path": "pin.pinned"
+      },
+      "observed": {
+        "op": "path",
+        "path": "pin.computed"
+      }
+    },
+    {
+      "id": "boundary",
+      "group": "proof",
+      "needs": "boundary",
+      "at": [
+        "event",
+        "capability"
+      ],
+      "expected": {
+        "op": "path",
+        "path": "boundary.pinned"
+      },
+      "observed": {
+        "op": "path",
+        "path": "boundary.computed"
+      }
+    },
+    {
+      "id": "written",
+      "group": "proof",
+      "at": [
+        "capability",
+        "capability"
+      ],
+      "expected": {
+        "op": "path",
+        "path": "written.now"
+      },
+      "observed": {
+        "op": "path",
+        "path": "written.ran"
+      }
+    },
+    {
+      "id": "original",
+      "group": "proof",
+      "needs": "original",
+      "at": [
+        "capability",
+        "capability"
+      ],
+      "expected": {
+        "op": "path",
+        "path": "original.pinned"
+      },
+      "observed": {
+        "op": "path",
+        "path": "original.computed"
+      }
+    },
+    {
+      "id": "approved",
+      "group": "proof",
+      "needs": "approval",
+      "at": [
+        "capability",
+        "capability"
+      ],
+      "expected": {
+        "op": "path",
+        "path": "approval.approved"
+      },
+      "observed": {
+        "op": "path",
+        "path": "approval.holds"
+      }
+    },
+    {
+      "id": "contract",
+      "group": "proof",
+      "needs": "findings",
+      "at": [
+        "capability",
+        "capability"
+      ],
+      "expected": {
+        "op": "literal",
+        "value": []
+      },
+      "observed": {
+        "op": "path",
+        "path": "findings"
+      }
+    },
+    {
+      "id": "retained",
+      "group": "proof",
+      "needs": "retained",
+      "at": [
+        "given",
+        "given"
+      ],
+      "expected": {
+        "op": "path",
+        "path": "retained.named"
+      },
+      "observed": {
+        "op": "path",
+        "path": "retained.kept"
+      }
+    },
+    {
+      "id": "parity",
+      "each": "example",
+      "group": "parity",
+      "at": [
+        "event",
+        "then"
+      ],
+      "expected": {
+        "op": "path",
+        "path": "parity.{i}.file"
+      },
+      "observed": {
+        "op": "path",
+        "path": "parity.{i}.kernel"
+      }
+    },
+    {
+      "id": "calls",
+      "each": "provider",
+      "group": "calls",
+      "needs": "runs",
+      "at": [
+        "provider:{provider}",
+        "provider:{provider}"
+      ],
+      "expected": {
+        "op": "literal",
+        "value": {
+          "requests": 0,
+          "answers": 0
+        }
+      },
+      "observed": {
+        "op": "object",
+        "fields": {
+          "requests": {
+            "op": "path",
+            "path": "hosts.{provider}.requests"
+          },
+          "answers": {
+            "op": "path",
+            "path": "hosts.{provider}.answers"
+          }
+        }
+      }
+    },
+    {
+      "id": "kernel",
+      "each": "provider",
+      "group": "calls",
+      "needs": "runs",
+      "at": [
+        "kernel:{kernel}",
+        "provider:{provider}"
+      ],
+      "expected": {
+        "op": "path",
+        "path": "hosts.{provider}.designated"
+      },
+      "observed": {
+        "op": "path",
+        "path": "hosts.{provider}.resolved"
+      }
+    },
+    {
+      "id": "outcome",
+      "group": "end",
+      "needs": "runs",
+      "at": [
+        "outcome",
+        "outcome"
+      ],
+      "expected": {
+        "op": "path",
+        "path": "expect"
+      },
+      "observed": {
+        "op": "path",
+        "path": "outcome"
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/kernel/documents.json",
+  "title": "The SEJ documents standing in a build",
+  "description": "/circuit/kernel/documents.json, made by the asset resolver (web-assets.mjs) from the documents it sealed: each converted file by the path its code had under live-circuit/circuit, the kind of its module and the revision of the writing rules it was written at. The Frontend kernel view lists them and opens each from its own address.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "documents"],
+  "properties": {
+    "$schema": { "const": "contracts/documents.schema.json" },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "kind", "revision"],
+        "properties": {
+          "file": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(/[a-z][a-z0-9.-]*)*\\.js$" },
+          "kind": { "enum": ["view", "machine", "library", "script"] },
+          "revision": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}

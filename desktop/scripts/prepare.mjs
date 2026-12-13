@@ -1,7 +1,7 @@
 import { cp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
+import { CIRCUIT_FILES, HELD } from '../../live-circuit/circuit/web-assets.mjs';
 import { desktopRoot, platformRoot } from '../src/paths.mjs';
 const source = platformRoot(), vendor = path.join(desktopRoot, 'vendor');
 // Rebuild the generated directory so a previous build cannot leave host files in the installer.
@@ -15,6 +15,10 @@ for (const file of new Set([...CIRCUIT_FILES.values()].map(([file]) => file))) {
 // The desktop's server serves every page at the address the web serves it, from the web's own asset map; the files it
 // imports (the registries and the navigation) are among the files above.
 await cp(path.join(source, 'live-circuit/circuit/web-assets.mjs'), path.join(circuit, 'web-assets.mjs'));
+// The schema the asset map holds every SEJ document to, at the same place from it as in the checkout.
+await cp(path.join(source, '.sej.schema.json'), path.join(vendor, '.sej.schema.json'));
+// What was held here, so a launch doesn't hold it again (web-assets.mjs).
+await writeFile(path.join(circuit, 'sej-held.json'), JSON.stringify(HELD));
 await mkdir(path.join(vendor, 'clients/api'), { recursive: true });
 for (const file of ['sfx-api.mjs', 'hosted-acceptance.mjs', 'hosted-validators.cjs', 'strict-json.mjs', 'workspace.mjs', 'run-response.mjs', 'session-store.mjs', 'session-store.ps1', 'auth.mjs'])
   await cp(path.join(source, 'clients/api', file), path.join(vendor, 'clients/api', file));

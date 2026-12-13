@@ -30,6 +30,7 @@ on:
       - 'live-circuit/circuit/run-evidence.mjs'
       - 'live-circuit/circuit/estate-runs.mjs'
       - 'live-circuit/circuit/web-assets.mjs'
+      - '.sej.schema.json'
       - 'live-circuit/circuit/generated-page-session.mjs'
       - 'live-circuit/circuit/workspace-url.mjs'
       - 'clients/api/workspace.mjs'

@@ -111,6 +111,7 @@
     }
   ],
   "contracts": [
+    "contracts/documents.schema.json",
     "contracts/fixtures.schema.json",
     "contracts/inventory.schema.json",
     "contracts/kernel.schema.json",

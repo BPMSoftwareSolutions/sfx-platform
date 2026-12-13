@@ -2,24 +2,15 @@
 // A pin identifies one writing and the file parity ran against. Checking a candidate on the
 // bench grants no approval to change an importer.
 import { canonical, sha256 } from '../../sej/js/declaration.js';
+import { pinsOf } from './loads.js';
 
-/** @param {any} manifest @param {any} written @param {any} parity @param {Record<string, any>} sources */
+/** The sources a writing's pins hold, each check worked out in loads.js; any that fails stops the boot.
+ * @param {any} manifest @param {any} written @param {any} parity @param {Record<string, any>} sources */
 export function verifiedSources(manifest, written, parity, sources) {
-  const { module, revision } = written;
-  const boundary = sha256(canonical(written));
-  const pins = manifest.sources.filter((/** @type {any} */ p) => p.module === module);
-  const result = /** @type {Record<string, any>} */ ({});
-  const ran = parity.revisions.find((/** @type {any} */ r) => r.n === revision.n && r.digest === revision.digest);
-  if (parity.module !== module || !ran?.holds || !pins.length || pins.length !== written.sources.length) throw new Error(module);
-  for (const id of written.sources) {
-    const pin = pins.find((/** @type {any} */ p) => p.id === id), src = sources[id];
-    if (!pin || Object.hasOwn(result, id) || pin.boundary !== boundary || pin.parity !== revision.digest ||
-        (pin.retired ?? pin.file) !== parity.copy.path || pin.original !== parity.copy.digest ||
-        (pin.retired && pin.retired !== 'retirement/' + pin.file) ||
-        src?.id !== id || sha256(canonical(src)) !== pin.digest) throw new Error(`${module}/${id}: digest`);
-    result[id] = src;
-  }
-  return result;
+  const { holds } = pinsOf(manifest, written, parity, sources);
+  const failed = Object.entries(holds).filter(([, held]) => !held).map(([check]) => check);
+  if (failed.length) throw new Error(`${written.module}: ${failed.join(', ')}`);
+  return Object.fromEntries(written.sources.map((/** @type {string} */ id) => [id, sources[id]]));
 }
 
 /** @param {string} id @param {any} bundle @param {any} spec @param {any} kernels @param {string} code @param {string} hosts */
@@ -126,6 +117,8 @@ export async function bootModule(id, read = readText, bundle) {
   return result;
 }
 
+// The digest is the asset resolver's seal (web-assets.mjs), given only to a document that holds .sej.schema.json. Anything else is not run,
+// and no page pays for holding a document that was held when it was sealed.
 /** @param {string} url @param {string} digest @param {(url: URL) => Promise<string>} [read] */
 export async function bootDocument(url, digest, read = readText) {
   const body = (await read(new URL(url, import.meta.url))).replace(/\r\n/g, '\n');

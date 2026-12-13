@@ -10,6 +10,10 @@
   "live": {
     "frameLoad": 6000
   },
+  "board": {
+    "width": 1200,
+    "step": 650
+  },
   "panels": [
     {
       "id": "circuit",

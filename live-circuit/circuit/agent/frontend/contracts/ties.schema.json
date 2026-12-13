@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/ties.json",
+  "title": "The tie rules every SEJ source is verified by on its own circuit",
+  "description": "Rules as data, read by agent/js/ties.js (ruled): each rule stands once for a source, once for each provider it calls (each: provider, {provider} and {kernel} filled in its strings), or once for each parity example its records hold (each: example, {i} its index). A tie is two SEJ expressions, expected and observed, read off the run of the fixture shown: the records the source keeps (pin, boundary, written, original, approval, findings, retained, parity, runs), the given, each step by its name, calls, hosts (each provider's calls: requests and answers, the contract findings each met; designated and resolved, the kernel by call), outcome and expect. Its two ends are parts of the source's circuit, the expected end first; outcome is the outcome the run reached. Its words are in frontend/data/surface.json, under source.ties and source.at, by the rule's id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "rules"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "frontend/contracts/ties.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "group",
+          "at",
+          "expected",
+          "observed"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$",
+            "description": "The rule's id, the id of the tie it writes (followed by -<provider> or -<n> for a rule that stands for each)."
+          },
+          "each": {
+            "enum": [
+              "provider",
+              "example"
+            ],
+            "description": "Stand once for each provider the source calls, or each parity example its records hold."
+          },
+          "group": {
+            "enum": [
+              "proof",
+              "parity",
+              "calls",
+              "end"
+            ],
+            "description": "The question it answers, its head under source.groups."
+          },
+          "needs": {
+            "enum": [
+              "pin",
+              "boundary",
+              "original",
+              "approval",
+              "findings",
+              "retained",
+              "runs"
+            ],
+            "description": "The record it stands only where the source keeps: a module keeps no pins, a document's fixtures may all name their inputs by digest."
+          },
+          "at": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "string",
+              "pattern": "^(capability|event|given|then|outcome|(provider|kernel|operation|field|variant):[{}A-Za-z0-9_.-]+)$"
+            },
+            "description": "Its two ends, parts of the circuit: the expected end, then the observed."
+          },
+          "expected": {
+            "type": "object",
+            "required": [
+              "op"
+            ]
+          },
+          "observed": {
+            "type": "object",
+            "required": [
+              "op"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
