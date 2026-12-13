@@ -324,6 +324,9 @@ h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-0.035em;font-
 
 /* The capabilities a page can open. */
 .cx-caps{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.cx-cap-inspect,.cx-cap-inspect>span{display:inline-flex;align-items:center;gap:6px}
+.cx-cap-inspect{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.cx-cap-inspect>span{font-size:12px}
 .cx-cap{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:1px solid var(--line-2);border-radius:999px;background:var(--panel);color:var(--text);font-size:13px;text-decoration:none}
 .cx-cap:is(:hover,:focus-visible){border-color:var(--accent-light);outline:none}
 .cx-cap .ws-mark{width:26px;height:26px;border-radius:7px;object-fit:cover}

@@ -180,6 +180,12 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         writer = writer.replace(start, () => body + '\n' + start)
           .replace(inspect, () => '          if (' + extension + 'Inspect(x, inspectExpression)) return false;\n' + inspect);
       }
+      // A file that is one class has that class's boundary, in place of a library's exports.
+      if (moduleBindings >= 24) {
+        const opened = "  const out = Object.create(null), construct = [], used = new Set();\n";
+        assert.equal(writer.split(opened).length, 2, 'The module boundary changed');
+        writer = writer.replace(opened, () => opened + '  if (onlyClass) return component();\n');
+      }
     }
     modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
     const index = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/imports.js'), 'utf8')).replaceAll('\r\n', '\n');
@@ -203,6 +209,12 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       assert.equal(modules.lower.split('function visit(').length, 2, 'The tree walk changed');
       assert.match(modules.lower, walked);
       modules.lower = modules.lower.replace(walked, () => walk);
+      // A form or a place left as code names its file where that is not the file asked about.
+      const swap = (from, to) => { assert.equal(modules.lower.split(from).length, 2, 'The writer changed: ' + from); modules.lower = modules.lower.replace(from, () => to); };
+      swap("n: r?.n ?? null, line: node.loc.start.line,", "n: r?.n ?? null, line: node.loc.start.line, ...(node.loc.source ? { file: node.loc.source } : {}),");
+      swap("line: node.loc.start.line, node: node.type,", "line: node.loc.start.line, ...(node.loc.source ? { file: node.loc.source } : {}), node: node.type,");
+      swap("text: source.slice(node.start, node.end)", "text: (node.loc.source ? request.sourceOf(node.loc.source) : source).slice(node.start, node.end)");
+      swap("return { n, sources, trace, holes, app: { state: {}, views, ports }, original };", "return { n, sources, trace, holes, app: { state: original.state ? { [original.state]: null } : {}, views, ports }, original };");
       // The answer stands last: it is the program's value.
       const { answer } = modules;
       delete modules.answer;

@@ -1,5 +1,10 @@
-import {pages,C} from './console-data.js';
-import {mountSprite,scopeFor,workspaceBlock,drawCatalogue,slotsOf} from './console-blocks.js';
+import {pages,C,V} from './console-data.js';
+import {mountSprite,scopeFor,workspaceBlock,drawCatalogue,slotsOf,redraw} from './console-blocks.js';
+import {circuitOf} from './workbench/js/circuit-of.js';
+import {inspectButton,inspectSvg} from './sej/js/inspect.js';
+
+const inspection=(cap,id=cap.scenario.id)=>({id:`console:${cap.id}:${id}`,name:id,
+  resolve:()=>({doc:{...circuitOf(cap),id}})});
 
 // One persistent SVG per displayed drawing. Opening a level changes focus and
 // the lens without restarting the run, the chip reveal or the camera animation.
@@ -40,12 +45,15 @@ export function createConsole({bar,map,lens,navigate,linkFor,trail}) {
       a.setAttribute('href',linkFor(new URL(route,base(host))));
     }
   }
-  function show(input) {
+  function show(input, capability) {
     listing=false;
     const s=scopeFor(input), drawing=input.circuit.views[input.look];
     const [toolbar,circuit,...levels]=pages.capability.blocks;
-    bar.replaceChildren();lens.replaceChildren();
-    workspaceBlock(bar,toolbar,s);
+    lens.replaceChildren();
+    redraw(bar,host=>{
+      workspaceBlock(host,toolbar,s);
+      if(capability && !drawing?.cardDocuments) host.querySelector('.cm-tools')?.insertAdjacentHTML('beforeend',inspectButton(inspection(capability)));
+    });
     trail?.(stepsOf(pages.capability.top,s,'capability'));
     if(!drawing) {
       previous=null;nodes=[];hits=[];map.replaceChildren();rewrite(bar);
@@ -54,6 +62,11 @@ export function createConsole({bar,map,lens,navigate,linkFor,trail}) {
     if(previous!==drawing || !map.firstChild) {
       map.replaceChildren();
       workspaceBlock(map,circuit,s);
+      const svg=map.querySelector('svg.cm-circuit');
+      for(const {card,x,y,w} of drawing.chips ?? []) {
+        const doc=drawing.cardDocuments?.get(card);
+        if(doc) svg?.insertAdjacentHTML('beforeend',inspectSvg(inspection(doc,doc.id),x+w-106,y-V.views.estate.chip.sub-6));
+      }
       nodes=[...map.querySelectorAll('.cm-nodes > .cm-n')];
       hits=[...map.querySelectorAll('a.cm-hit')];
       previous=drawing;

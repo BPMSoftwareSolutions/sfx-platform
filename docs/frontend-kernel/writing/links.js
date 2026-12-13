@@ -14,7 +14,7 @@
     if (!error.refused) throw error;
     return { contractId: 'agent-occurrence.v1', command: 'read-code-into-circuit', status: 'REFUSED', code: error.refused };
   }
-  const { path: root, ...subject } = own, { file: _, links, frontend, ...shared } = request;
+  const { path: root, ...subject } = own, { file: _, links, frontend, project, ...shared } = request;
   const files = new Map([[root, subject], ...attached.map(({ path, ...x }) => [path, x])]);
   const folded = (path, specifier) => {
     const address = specifier.split(/[?#]/, 1)[0];
@@ -144,6 +144,16 @@
   globalThis.detect = () => null;
   for (const item of imports.get(root)) if (files.has(item.path) && !cycle.has(item.path)) whole(item.path);
   globalThis.detect = detect;
+  // A project's files are read together: the one asked about, and any it links to in its own place.
+  const { parser } = shared.mapping;
+  shared.path = root;
+  shared.project = project;
+  shared.sourceOf = at => files.get(at)?.source;
+  shared.tree = (from, specifier) => {
+    const to = folded(from, specifier);
+    if (!to) return null;
+    return files.has(to) ? { path: to, syntax: globalThis.acorn.parse(files.get(to).source, { ...parser.options, sourceFile: to }) } : { path: to, missing: true };
+  };
   const { answer, blocked } = write(root, { ...frontend, revision: frontend.revision ?? revision });
   return { ...answer, links: blocked };
 })(request);

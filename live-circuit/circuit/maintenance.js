@@ -754,7 +754,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     if(scene) try {
       // In the estate look, until the run's circuits are available at this position, the declaration stands alone.
       shown=lk==='estate' && now && !drawn ? scene.drawing(look) : traced(lk,drawn ?? scene.drawing(look,docs.runs));
-      view.show({...input,circuit:{views:{[lk]:shown},components:levels,dock:agentDock}});
+      view.show({...input,circuit:{views:{[lk]:shown},components:levels,dock:agentDock}},scene.cap);
       if(drawn) statuses(now);
       ready=true;
     } catch(e) { error=e.message; shown=null; }

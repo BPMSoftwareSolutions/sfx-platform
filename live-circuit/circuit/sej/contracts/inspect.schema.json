@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/inspect.json",
+  "title": "Circuit inspection and fixture verification in every view",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "inspect",
+    "title",
+    "close",
+    "fixtures",
+    "fixture",
+    "run",
+    "all",
+    "expected",
+    "observed",
+    "success",
+    "failure",
+    "failed",
+    "none",
+    "missing",
+    "retained",
+    "unread",
+    "unavailable",
+    "unresolved",
+    "about",
+    "steps",
+    "inputs",
+    "outcomes",
+    "revision",
+    "scenario",
+    "provider",
+    "stop",
+    "kernel",
+    "unmatched",
+    "noSteps",
+    "noResult",
+    "notRun",
+    "answers",
+    "executed",
+    "summary"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/inspect.schema.json"
+    },
+    "inspect": {
+      "$ref": "#/$defs/word"
+    },
+    "title": {
+      "$ref": "#/$defs/word"
+    },
+    "close": {
+      "$ref": "#/$defs/word"
+    },
+    "fixtures": {
+      "$ref": "#/$defs/word"
+    },
+    "fixture": {
+      "$ref": "#/$defs/word"
+    },
+    "run": {
+      "$ref": "#/$defs/word"
+    },
+    "all": {
+      "$ref": "#/$defs/word"
+    },
+    "expected": {
+      "$ref": "#/$defs/word"
+    },
+    "observed": {
+      "$ref": "#/$defs/word"
+    },
+    "success": {
+      "$ref": "#/$defs/word"
+    },
+    "failure": {
+      "$ref": "#/$defs/word"
+    },
+    "failed": {
+      "$ref": "#/$defs/word"
+    },
+    "none": {
+      "$ref": "#/$defs/word"
+    },
+    "missing": {
+      "$ref": "#/$defs/word"
+    },
+    "retained": {
+      "$ref": "#/$defs/word"
+    },
+    "unread": {
+      "$ref": "#/$defs/word"
+    },
+    "unavailable": {
+      "$ref": "#/$defs/word"
+    },
+    "unresolved": {
+      "$ref": "#/$defs/word"
+    },
+    "about": {
+      "$ref": "#/$defs/word"
+    },
+    "steps": {
+      "$ref": "#/$defs/word"
+    },
+    "inputs": {
+      "$ref": "#/$defs/word"
+    },
+    "outcomes": {
+      "$ref": "#/$defs/word"
+    },
+    "revision": {
+      "$ref": "#/$defs/word"
+    },
+    "scenario": {
+      "$ref": "#/$defs/word"
+    },
+    "provider": {
+      "$ref": "#/$defs/word"
+    },
+    "stop": {
+      "$ref": "#/$defs/word"
+    },
+    "kernel": {
+      "$ref": "#/$defs/word"
+    },
+    "unmatched": {
+      "$ref": "#/$defs/word"
+    },
+    "noSteps": {
+      "$ref": "#/$defs/word"
+    },
+    "noResult": {
+      "$ref": "#/$defs/word"
+    },
+    "notRun": {
+      "$ref": "#/$defs/word"
+    },
+    "answers": {
+      "$ref": "#/$defs/word"
+    },
+    "executed": {
+      "$ref": "#/$defs/word"
+    },
+    "summary": {
+      "$ref": "#/$defs/word"
+    }
+  },
+  "$defs": {
+    "word": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

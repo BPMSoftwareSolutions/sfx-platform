@@ -32,6 +32,7 @@
           "as": {
             "enum": [
               "sej",
+              "inspect",
               "operators",
               "kernels",
               "repairs",

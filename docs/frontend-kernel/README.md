@@ -397,6 +397,32 @@ frontend-kernel: complete
 holding, and both footer fixtures ran to their outcomes with every tie holding. Files took about 5
 seconds to open there, cached or not: the page asks for nearly 300 files each time.
 
+### Convert a file from the list
+
+Every JavaScript file in **Files** that is still code has a **Convert to SEJ** button, and opens to show its code.
+The app sends the file with the files it links to. The catalogue command `parse-frontend-syntax` measures each one,
+reads them as data by the rules it declares, and writes the SEJ. The page then shows each source on its circuit, who
+wrote every part, and every place the rules left as code, grouped by kind. Pressing a kind marks its lines. No model
+is asked, nothing in the repository changes, and the page says that nothing has been compared with the file yet.
+
+**What the rules reach today.** On December 13 all 157 remaining files were read without an error. Two convert whole,
+21 have ten places or fewer left, and most of what is left is calls: 6,866 of them in 138 files.
+
+**How we checked what they write.** We ran the repository's tests on the original files and recorded each call to a
+function the rules had written whole, then replayed the calls through the SEJ. Of 3,549 calls to 57 functions, five
+functions answered wrongly. Each came from a general fault, and [rules revision 23](writing/values.js) corrects them:
+
+| What the code does | What the rules wrote | Now |
+| --- | --- | --- |
+| `id + '.'` | A number addition, because the kind of `id` isn't shown | Joins when either side is text |
+| `if (list)` on an empty list | False, as SEJ counts it | True, as JavaScript counts it |
+| `s.conv?.turns.at(-1)` with no `conv` | Looked for a list that isn't there | Stops where the code stops |
+| `profiles?.[id]` with no `id` | Refused the missing key | Finds nothing |
+| A callback that fills a list declared outside it | Lost the list without saying so | Stays code, and is listed |
+
+All 3,546 calls to the 56 functions still written now match. No test calls the other 205 converted functions, so
+they are unproven. [These tests](../../tools/frontend-kernel/writing/linked.test.mjs) hold each case.
+
 ### Every source carries its spec
 
 Every source of the 24 converted files now carries its feature spec. Navigation and the clock had theirs. The other

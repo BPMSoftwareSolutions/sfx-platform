@@ -726,7 +726,7 @@ function codeScreen(D, S) {
   const act = `<span class="opts">${convertBtn(D, S, S.file)}</span>`;
   const left = d ? leftOf(d) : [];
   const state = at?.running ? fill(W.steps[at.step ?? 'reading'], { n: at.files ?? 1 }) : at?.failed ? fill(W.failed, { code: at.failed }) : d ? fill(d.holes.length ? W.some : W.all, { whole: d.whole, functions: d.functions, left: d.holes.length }) : W.none;
-  const head = lens(at?.failed ? 'amber' : d ? (d.holes.length ? 'amber' : 'green') : 'blue', 'file', S.file, `${size(D, d?.bytes ?? f.bytes)} · ${state}`, act + (at?.failed ? note(W.failedAbout, 'refused') : ''));
+  const head = lens(at?.failed ? 'amber' : d ? (d.holes.length ? 'amber' : 'green') : 'blue', 'file', S.file, `${size(D, d?.bytes ?? f.bytes)} · ${state}`, act + (at?.failed ? note(W.failedAbout, 'refused') : d ? note(W.unproven) : ''));
   const lit = new Map();
   if (d) {
     for (const h of d.holes) if (!S.left || S.left === (h.node ?? h.kind)) lit.set(h.line, `${W.left} · ${h.node ?? h.kind}`);

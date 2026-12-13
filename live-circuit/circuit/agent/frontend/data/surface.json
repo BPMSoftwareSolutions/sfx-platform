@@ -112,6 +112,7 @@
       "linked": "Reading the files it links to ({n} so far)",
       "rules": "The rules are reading and writing it, with {n} files"
     },
+    "unproven": "Written by rule, and not run yet. Nothing here has been compared with what the file does.",
     "failed": "Not converted: {code}",
     "failedAbout": "Nothing was written. Press Convert to SEJ to try again.",
     "reading": "Reading the file.",

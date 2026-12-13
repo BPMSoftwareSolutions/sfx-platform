@@ -593,6 +593,7 @@ function estateView(cap, runs, ex, decls, runsOf, consoles) {
   A.finish(width, height);
   A.d.class = 'cm-fit cm-dots';
   A.d.chips = chips;
+  Object.defineProperty(A.d, 'cardDocuments', { value: new Map(caps.map(c => [cardOf.get(c), blueprints.get(c).decl])) });
   Object.defineProperty(A.d, 'routes', { value: routes, enumerable: false });
   Object.defineProperty(A.d, 'status', { value: status, enumerable: false, configurable: true });
   return A.d;

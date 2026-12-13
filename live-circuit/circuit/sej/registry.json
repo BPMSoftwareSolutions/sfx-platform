@@ -2,6 +2,10 @@
   "$schema": "contracts/registry.schema.json",
   "documents": [
     {
+      "file": "data/inspect.json",
+      "as": "inspect"
+    },
+    {
       "file": "data/sej.json",
       "as": "sej"
     },
@@ -30,6 +34,7 @@
     "contracts/art.schema.json",
     "contracts/feature-spec.schema.json",
     "contracts/graph.schema.json",
+    "contracts/inspect.schema.json",
     "contracts/kernels.schema.json",
     "contracts/operators.schema.json",
     "contracts/panels.schema.json",

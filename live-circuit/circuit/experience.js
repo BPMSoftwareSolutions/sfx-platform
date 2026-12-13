@@ -3,7 +3,7 @@
 import { block, workspaceBlock, withBlocks, redraw, slotsOf } from './console-blocks.js';
 import { blocks, sizes, pages, W, K, model, authored, fill, walk, panels } from './experience-data.js';
 import { timelineOf, capabilitiesOf } from './experience-timeline.js';
-import { readCircuit, circuitDocument, graphsOf, contractFor } from './experience-derive.js';
+import { readCircuit, circuitDocument, documentOf, graphsOf, contractFor } from './experience-derive.js';
 import { align } from './experience-align.js';
 import { alignStage, vocabularyStage } from './experience-stage.js';
 import { playbackOf, experienceExport } from './experience-export.js';
@@ -12,6 +12,8 @@ import { capturedTimestamp } from './deck-trace.js';
 import { ended } from './estate-runs.mjs';
 import { download } from './run-surfaces.js';
 import { resizable } from './sej/js/splitter.js';
+import { inspectButton } from './sej/js/inspect.js';
+import { circuitOf } from './workbench/js/circuit-of.js';
 import { readEventStream } from './observe-panel.js';
 
 // The walk's states in its order (experience/data/repair/walk.json): closed, open, written, approved, estate, done.
@@ -176,6 +178,64 @@ export function createExperience({ hosts, runId, cap, read, trail = () => {}, do
   const frame = () => ({ id: 'frame', kind: 'run', label: W.page.reading, box: '0 0 0 0', dur: '1s',
     frames: [], wires: [], words: [], glyphs: [], marks: [], beats: [], rings: [], values: [], hits: [] });
 
+  function inspectOf(M, capability, reads, id) {
+    const graph = M.graphs.get(capability);
+    const scenario = graph?.scenarios.find(s => s.id === id);
+    const deck = reads?.scenarios.find(s => s.body.scenarioId === id)?.body;
+    let exact = null;
+    if (deck) try { exact = documentOf(deck, [], reads.details?.body ?? null); } catch { /* the graph still holds its scenario */ }
+    const capabilityDoc = M.capabilities.get(capability);
+    if (!exact && !scenario && capabilityDoc.scenario.id !== id) return { doc: { id } };
+    const doc = circuitOf(exact ?? capabilityDoc);
+    if (scenario) {
+      const known = new Map((exact ? doc.operations : []).map(op => [op.name, op]));
+      const authority = { ...doc.source.authority, ...scenario.authority };
+      doc.source = { ...doc.source, authority };
+      doc.operations = scenario.operations.map(o => {
+        const op = known.get(o.id);
+        return { provider: null, binding: null, language: null, digest: null, ...op,
+          name: o.id, kind: op?.kind ?? o.kind, slot: o.port, calls: o.targetScenarioId ?? op?.calls ?? null };
+      });
+      if (!exact) {
+        doc.given = { contract: scenario.input, fields: [] };
+        doc.event = { id: null, state: null };
+        doc.providers = [];
+        doc.slots = [];
+        doc.then = { contract: scenario.outcome, variants: scenario.outcomes, named: [] };
+        doc.unread = { ...doc.unread, '/event': 'unpublished', '/given/fields': 'unpublished', '/providers': 'unpublished' };
+      }
+    }
+    return { doc: { ...doc, id }, source: graph?.sej?.[id], world: graph?.sej };
+  }
+
+  function inspectCapabilities(host, scope) {
+    const M = S.P?.M;
+    const links = host.querySelectorAll('.cx-caps > a');
+    for (const [index, link] of (scope.caps ?? []).entries()) {
+      const capability = link.about, doc = M?.capabilities.get(capability);
+      const anchor = links[index];
+      if (!doc || !anchor) continue;
+      const reads = S.circuits?.find(r => r.capability === capability);
+      const graph = M.graphs.get(capability), contract = M.experiences.get(capability);
+      const aligned = page === 'alignment' && capability === cap;
+      const ids = aligned && graph
+        ? (contract.aligns.scenarios ?? graph.scenarios).map(s => s.id).filter(id => graph.scenarios.some(s => s.id === id))
+        : reads?.scenarios.map(s => s.body.scenarioId) ?? [doc.scenario.id];
+      if (!ids.length) continue;
+      const group = document.createElement('div');
+      group.className = 'cx-cap-inspect';
+      anchor.before(group);
+      group.append(anchor);
+      for (const id of new Set(ids)) {
+        const item = document.createElement('span');
+        if (ids.length > 1) item.append(id);
+        item.insertAdjacentHTML('beforeend', inspectButton({ id: `experience:${capability}:${id}`, name: id,
+          resolve: () => inspectOf(M, capability, reads, id) }));
+        group.append(item);
+      }
+    }
+  }
+
   function rootOf() {
     const M = S.P?.M, id = S.built?.timeline.executions[0]?.capability ?? null;
     const c = M?.experiences.get(id)?.component ?? null;
@@ -257,7 +317,10 @@ export function createExperience({ hosts, runId, cap, read, trail = () => {}, do
     const inDock = b => b.block === W.dock.block;
     withBlocks({ blocks, sizes }, () => {
       redraw(hosts.top, host => headRow(host));
-      redraw(hosts.page, host => { for (const b of pages[page].blocks) if (!inDock(b)) workspaceBlock(host, b, s); });
+      redraw(hosts.page, host => {
+        for (const b of pages[page].blocks) if (!inDock(b)) workspaceBlock(host, b, s);
+        inspectCapabilities(host, s);
+      });
       if (A.host) redraw(surfaceIn(A.host), host => {
         // A dock that could not be worked out says why, as the page says a module it could not load.
         if (A.failed && !s.agent) { const alert = document.createElement('pre'); alert.setAttribute('role', 'alert'); alert.textContent = A.failed; host.append(alert); return; }

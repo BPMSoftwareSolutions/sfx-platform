@@ -23,6 +23,6 @@ export async function linkedReader({ revision = latest, fetchImpl = fetch } = {}
   // What the command declares beside the caller's request. A caller supplies none of it.
   const declared = { mapping, authority: { id: AUTHORITY, revision, canonical: hash(mapping) }, status: 'READY',
     memberDigest: archive.member.digest, archiveDigest: archive.digest };
-  return { ...built, declared, read: ({ file, links, frontend }) =>
-    JSON.parse(JSON.stringify(script.runInNewContext({ request: { file, links, frontend, ...declared } }, run.arguments[1].value))) };
+  return { ...built, declared, read: ({ file, links, frontend, project }) =>
+    JSON.parse(JSON.stringify(script.runInNewContext({ request: { file, links, frontend, ...(project ? { project } : {}), ...structuredClone(declared) } }, run.arguments[1].value))) };
 }

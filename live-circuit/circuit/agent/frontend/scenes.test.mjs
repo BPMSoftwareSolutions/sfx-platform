@@ -356,3 +356,28 @@ test('outside a scene every file with a document is named by it, opens it and is
   assert.equal(F.initial(data, { screen: 'doc', doc: 'nothing-here' }).screen, 'files');
   assert.ok(row('circuit/dom.js').includes(data.surface.files.states.staying.label));
 });
+
+test('every file that is still code offers Convert to SEJ, and a converted one shows what was written and what was left', () => {
+  const data = dataOfKept(), W = data.surface.convert;
+  const folder = F.initial(data, { screen: 'files', folder: 'circuit' }), page = F.viewHtml(data, folder), offered = F.targets(data, folder);
+  const code = data.inventory.files.filter((/** @type {any} */ f) => f.folder === 'circuit' && F.convertible(data, folder, f.id));
+  assert(code.length > 20);
+  for (const f of code) assert.ok(offered.has(`rules:${f.id}`) && page.includes(`data-t="rules:${f.id}"`) && offered.has(`file:${f.id}`), f.id);
+  for (const file of Object.keys(data.documents)) assert.ok(!offered.has(`rules:${file}`), file);
+  // Opened before anything is asked of it: its code, and the press.
+  const id = 'circuit/dom.js', S = F.apply(data, folder, `file:${id}`);
+  data.codes[id] = { text: 'const a = 1;\nexport const b = () => a;\n' };
+  assert.ok(F.viewHtml(data, S).includes(F.esc(W.none)) && F.targets(data, S).has(`rules:${id}`));
+  assert.equal(F.initial(data, { screen: 'file', file: id }).screen, 'file');
+  // Converted: its source on its circuit, its lines left marked, and said not to be proven.
+  const source = { id: 'dom-b', intent: 'Return the value of b to its caller.', given: [{ name: 'x', type: 'string' }], steps: [{ name: 'answer', expression: { op: 'object', fields: { value: 1 } } }], outcomes: [{ id: 'B_DONE', classification: 'success', when: true }] };
+  data.converted[id] = { id: 'dom', path: 'dom.js', file: id, code: data.codes[id].text, digest: 'sha256:0', bytes: 40, kind: 'library', revision: 23, order: ['dom-b'], sources: { 'dom-b': source }, ports: { b: { says: 'b', source: 'dom-b' } }, views: [],
+    original: { construct: [] }, trace: { 'dom-b': [{ form: 'op:object', by: 'plain', line: 2, at: 'answer' }] }, holes: [{ source: 'dom-c', line: 1, node: 'CallExpression' }], callers: {}, unresolved: [{ dependency: 'circuit/x.js', reason: 'cycle' }], functions: 2, whole: 1, fixtures: [], examples: [], retained: [] };
+  const shown = F.viewHtml(data, S), targets = F.targets(data, S);
+  for (const words of [W.unproven, W.kinds.CallExpression, W.reasons.cycle, 'circuit/x.js']) assert.ok(shown.includes(F.esc(words)), words);
+  assert.ok(targets.has('left:CallExpression') && targets.has('source:dom-b') && /class="fk-l is-lit"/.test(shown));
+  const lit = F.viewHtml(data, F.apply(data, S, 'left:CallExpression'));
+  assert.ok(/aria-pressed="true"/.test(lit));
+  data.converted[id] = { failed: 'INVALID_SYNTAX' };
+  assert.ok(F.viewHtml(data, S).includes(F.esc(W.failedAbout)) && F.targets(data, S).has(`rules:${id}`));
+});

@@ -106,7 +106,7 @@
     "convert": {
       "type": "object",
       "description": "The words of Convert to SEJ: the press on a file that is still code, what it is doing, what the rules wrote and what they left as code, by the kind of syntax and by the file it links to.",
-      "required": ["act", "again", "running", "actAbout", "none", "all", "some", "steps", "failed", "failedAbout", "reading", "unread", "codeAbout", "left", "leftHead", "leftAbout", "lines", "blocked", "reasons", "kinds"]
+      "required": ["act", "again", "running", "actAbout", "none", "all", "some", "steps", "unproven", "failed", "failedAbout", "reading", "unread", "codeAbout", "left", "leftHead", "leftAbout", "lines", "blocked", "reasons", "kinds"]
     },
     "parity": {
       "type": "object"

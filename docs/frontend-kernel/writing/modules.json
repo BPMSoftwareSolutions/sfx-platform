@@ -632,6 +632,19 @@
           "list": ["Object.keys", "Object.values", "Object.entries", "Array.from", ".map", ".filter", ".flatMap", ".split", ".sort", ".reverse"]
         }
       }
+    },
+    {
+      "revision": {
+        "n": 24,
+        "says": "Read a class as the machine it is, with the method that draws it as its view, the files beside it in place, an awaited call as a step and an operation of a package as the provider it requires."
+      },
+      "extension": "component",
+      "operations": {
+        "rules": [
+          { "id": "await", "of": "promise", "says": "An answer waited for: the call it waits for is a step, and its answer is there once the step is done, so it reads as the answer.", "n": 24 },
+          { "id": "set-attribute", "of": "draws", "says": "An attribute set by its name: kept with the element, drawn as it stands.", "n": 24 }
+        ]
+      }
     }
   ]
 }
