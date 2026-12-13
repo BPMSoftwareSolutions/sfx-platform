@@ -14,6 +14,7 @@ const server = http.createServer((req, res) => {
   const asset = CIRCUIT_FILES.get(key);
   if (!asset) return res.writeHead(404).end();
   res.writeHead(200, { 'content-type': asset[1] });
+  if (asset[2]) return res.end(asset[2]);
   fs.createReadStream(path.join(CIRCUIT, asset[0])).pipe(res);
 });
 const m = mine('modules/navigation.json');
@@ -30,8 +31,7 @@ try {
   await page.goto('http://127.0.0.1:' + server.address().port + '/');
   const result = await page.evaluate(async ({ m, examples, captures }) => {
     const original = await import('/circuit/' + m.copy);
-    const { bootModule } = await import('/circuit/kernel/js/boot.js');
-    const render = await bootModule(m.id);
+    const { renderDetail: render, relatedLinks } = await import('/circuit/navigation.js');
     const a = document.createElement('section'), b = document.createElement('section');
     document.body.append(a, b);
     let calls = 0, links = 0, actions = 0;
@@ -68,7 +68,7 @@ try {
       for (const { id } of navigation.items) {
         const left = [], right = [];
         const before = original.relatedLinks(navigation, id, v => left.push(v));
-        const node = render.part(document.createElement('nav'), { navigation }, { id }, v => right.push(v));
+        const node = relatedLinks(navigation, id, v => right.push(v));
         a.replaceChildren(before);
         b.replaceChildren(node);
         same(before.outerHTML, node.outerHTML, 'inspector ' + id);
@@ -133,8 +133,8 @@ try {
     for (const [j, html] of items.entries()) assert.ok(actual.inspectors[i][j] === html, 'inspector ' + i + '/' + j);
   }
   for (const [i, html] of expected.details.entries()) assert.ok(actual.details[i] === html, 'authority ' + i + ': ' + actual.details[i].slice(0, 80));
-  assert.ok(![...requested].some(p => p.endsWith('/navigation.js') || p.startsWith('/circuit/retirement/')));
-  assert.equal([...requested].filter(p => p.startsWith('/circuit/kernel/sources/navigation-')).length, written.sources.length);
+  assert.ok(![...requested].some(p => p.startsWith('/circuit/retirement/') || p.startsWith('/circuit/kernel/sources/')));
+  assert.ok(requested.has('/circuit/navigation.js') && requested.has('/circuit/navigation.sej.json'));
   console.log('Navigation matched the original:', { ...result, details: actual.details.length, inspectors: actual.inspectors.flat().length });
 } finally {
   await browser.close();

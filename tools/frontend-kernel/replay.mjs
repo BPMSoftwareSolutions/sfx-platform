@@ -60,6 +60,7 @@ const server = http.createServer((req, res) => {
   if (!asset) return res.writeHead(404).end();
   loaded.add(key);
   res.writeHead(200, { 'content-type': asset[1] });
+  if (asset[2]) return res.end(asset[2]);
   fs.createReadStream(path.join(CIRCUIT, asset[0])).pipe(res);
 });
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
@@ -140,9 +141,10 @@ async function check(name) {
   await page.close();
   assert.deepEqual(errors, []);
   assert.deepEqual(steps, reference(deck, records));
-  assert.ok(![...loaded].some(s => s.endsWith('/playback-clock.js') || s.startsWith('/circuit/retirement/')), 'the console requested the original clock');
+  assert.ok(![...loaded].some(s => s.includes('/kernel/sources/') || s.startsWith('/circuit/retirement/')), 'the console requested the original clock');
   assert.ok(loaded.has('/circuit/kernel/js/stand-in.js'));
-  const sources = [...loaded].filter(s => s.includes('/kernel/sources/playback-clock-'));
+  assert.ok(loaded.has('/circuit/playback-clock.js') && loaded.has('/circuit/playback-clock.sej.json'));
+  const sources = JSON.parse(fs.readFileSync(path.join(CIRCUIT, 'playback-clock.sej.json'))).written.sources;
   assert.equal(sources.length, 10);
   const { index, receipts, done } = steps.at(-1);
   assert.ok(done);

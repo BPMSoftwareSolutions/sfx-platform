@@ -40,11 +40,11 @@ export async function startDesktopHost({ platform, ui, getConnection, ready = as
       const url = new URL(req.url, origin);
       route = url.pathname;
       // type: a file the web serves (web-assets.mjs) is typed as the web types it; the desktop's own files by their extension.
-      let root, file, type;
+      let root, file, type, generated;
       if (url.pathname === '/' && req.method === 'GET') { res.writeHead(302, { location: '/circuit/explorer', 'cache-control': 'no-store' }); return res.end(); }
       if (url.pathname.startsWith('/circuit/')) {
         root = path.join(platform, 'live-circuit/circuit');
-        [file, type] = CIRCUIT_FILES.get(url.pathname) ?? [];
+        [file, type, generated] = CIRCUIT_FILES.get(url.pathname) ?? [];
         if (!file) return send(res, 404, { error: 'NOT_FOUND' });
         if (file === 'explorer.html') res.setHeader('content-security-policy', policy.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"));
       } else if (url.pathname === '/desktop/catalog.json') {
@@ -59,7 +59,7 @@ export async function startDesktopHost({ platform, ui, getConnection, ready = as
         try {
           const actual = await realpath(absolute), inside = path.relative(await realpath(root), actual);
           if (inside.startsWith('..') || path.isAbsolute(inside)) throw new Error();
-          body = await readFile(actual);
+          body = generated ?? await readFile(actual);
         } catch { return send(res, 404, { error: 'NOT_FOUND' }); }
         if (root !== ui && file === 'place.html') body = Buffer.from(body.toString().replace('</head>', places + '</head>'));
         res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); return;

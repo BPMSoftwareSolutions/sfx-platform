@@ -179,7 +179,7 @@ export function gateway({ origin, assets, request = fetch }) {
       if (publicPages.has(file) || ['operator.html', 'enrollment.html'].includes(file)) res.setHeader('content-security-policy', websitePolicy);
       res.setHeader('content-type', type);
       if (/\.(?:m?js|css|json)$/.test(file)) {
-        const bytes = await readFile(resolve(assets, file));
+        const bytes = asset[2] ?? await readFile(resolve(assets, file));
         const tag = '"' + createHash('sha256').update(bytes).digest('hex') + '"';
         res.setHeader('cache-control', 'private, no-cache');
         res.setHeader('etag', tag);

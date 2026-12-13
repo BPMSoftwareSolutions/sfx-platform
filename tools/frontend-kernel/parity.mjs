@@ -47,6 +47,7 @@ const server = http.createServer((req, res) => {
   const asset = CIRCUIT_FILES.get(new URL(req.url ?? '/', 'http://local').pathname);
   if (!asset || !fs.existsSync(path.join(CIRCUIT, asset[0]))) { res.writeHead(404).end(); return; }
   res.writeHead(200, { 'content-type': asset[1], 'cache-control': 'no-store' });
+  if (asset[2]) return res.end(asset[2]);
   fs.createReadStream(path.join(CIRCUIT, asset[0])).pipe(res);
 });
 await new Promise((r) => server.listen(serve ? Number(args.find((a) => /^\d+$/.test(a)) ?? 4791) : 0, '127.0.0.1', () => r(undefined)));

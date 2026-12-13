@@ -16,6 +16,9 @@
  */
 import { sha256, canonical } from '../../sej/js/declaration.js';
 
+/** An independent region for an exported part of a view. @param {string} tag */
+export const regionOf = tag => document.createElement(tag);
+
 const SVG = 'http://www.w3.org/2000/svg';
 /** The browser events a view may bind, and those that don't bubble and are heard on the way down. */
 const EVENTS = ['click', 'input', 'change', 'keydown', 'submit', 'pointerdown', 'pointermove', 'pointerup', 'wheel'];

@@ -9,7 +9,8 @@ import sejArt from './sej/data/art.json' with { type: 'json' };
 import agentRegistry from './agent/registry.json' with { type: 'json' };
 import runAnalysisRegistry from './run-analysis/registry.json' with { type: 'json' };
 import kernelRegistry from './kernel/registry.json' with { type: 'json' };
-import kernelManifest from './kernel/manifest.json' with { type: 'json' };
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import shellRegistry from './shell/registry.json' with { type: 'json' };
 import navigation from './shell/data/navigation.json' with { type: 'json' };
 const consoleType = { json: 'application/json; charset=utf-8', png: 'image/png' };
@@ -133,8 +134,7 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/observe-panel.js', ['observe-panel.js', 'text/javascript; charset=utf-8']],
   ['/circuit/workspace-reads.js', ['workspace-reads.js', 'text/javascript; charset=utf-8']],
   ['/circuit/dom.js', ['dom.js', 'text/javascript; charset=utf-8']],
-  // The retired view still imports ./dom.js. Serve the same helper at that relative URL.
-  ['/circuit/retirement/dom.js', ['dom.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/playback-clock.js', ['playback-clock.js', 'text/javascript; charset=utf-8']],
   ['/circuit/navigation.js', ['navigation.js', 'text/javascript; charset=utf-8']],
   ['/circuit/deck-trace.js', ['deck-trace.js', 'text/javascript; charset=utf-8']],
   ['/circuit/execution-cursor.js', ['execution-cursor.js', 'text/javascript; charset=utf-8']],
@@ -177,22 +177,46 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/assets/sfx-logo-wordmark.png', ['assets/sfx-logo-wordmark.png', 'image/png']],
   ['/circuit/assets/sfx-emblem.png', ['assets/sfx-emblem.png', 'image/png']],
 ]);
-// A retired original has one route for comparison. No alias remains at its
-// production address. Multiple sources of a file must agree on the path.
-const retired = new Map();
-for (const pin of kernelManifest.sources) {
-  if (!pin.retired) continue;
-  if (pin.retired !== 'retirement/' + pin.file || !/^(?:[a-z0-9][a-z0-9.-]*\/)*[a-z0-9][a-z0-9.-]*\.js$/.test(pin.file))
-    throw Error('Invalid retirement path: ' + pin.file);
-  retired.set(pin.file, pin.retired);
+// Keep the original ESM address. Only registered modules can acquire a SEJ
+// replacement. The generated module contains import wiring, never feature code.
+export function resolveModules(routes, root) {
+  const digest = file => 'sha256:' + createHash('sha256')
+    .update(readFileSync(new URL(file, root), 'utf8').replace(/\r\n/g, '\n')).digest('hex');
+  const dependencies = new Set();
+  for (const [route, [file, type]] of [...routes]) {
+    if (!file.endsWith('.js') || route !== '/circuit/' + file) continue;
+    const name = file.slice(0, -3) + '.sej.json', copy = 'retirement/' + file;
+    const exists = path => existsSync(new URL(path, root));
+    if (!exists(name) && !exists(copy)) continue;
+    if (exists(file) || !exists(name) || !exists(copy)) throw Error('Incomplete migration: ' + file);
+    const { written, parity, boundary, imports, manifest } = JSON.parse(readFileSync(new URL(name, root), 'utf8'));
+    const approval = boundary.approval;
+    if (parity.copy.path !== copy || parity.copy.digest !== digest(copy) || approval.original !== parity.copy.digest ||
+        approval.writing !== written.revision.digest || !manifest.sources.length || manifest.sources.some(p =>
+          p.file !== file || p.retired !== copy || p.boundary !== approval.boundary)) throw Error('Invalid migration: ' + file);
+    const names = [written.original.call, ...Object.keys(boundary.parts ?? {})];
+    if (new Set(names).size !== names.length || names.some(n => !/^[a-zA-Z_$][\w$]*$/.test(n)))
+      throw Error('Invalid export: ' + file);
+    const url = '/circuit/' + name;
+    const code = [
+      "import { bootDocument } from '/circuit/kernel/js/boot.js';",
+      `const api = await bootDocument(${JSON.stringify(url)}, ${JSON.stringify(digest(name))});`,
+      ...names.map((key, i) => `const e${i} = api[${JSON.stringify(key)}]; export { e${i} as ${key} };`),
+    ].join('\n');
+    routes.set(route, [name, type, Buffer.from(code)]);
+    routes.set(url, [name, 'application/json; charset=utf-8']);
+    routes.set('/circuit/' + copy, [copy, type]);
+    for (const dependency of imports) dependencies.add(dependency);
+  }
+  // The comparison copy resolves relative imports against other originals.
+  for (const file of dependencies) {
+    const alias = '/circuit/retirement/' + file;
+    const asset = routes.get('/circuit/' + file);
+    if (!asset) throw Error('Missing dependency: ' + file);
+    if (!routes.has(alias)) routes.set(alias, asset);
+  }
 }
-for (const pin of kernelManifest.sources) {
-  if (retired.get(pin.file) !== pin.retired) throw Error('Inconsistent retirement: ' + pin.file);
-}
-for (const [file, copy] of retired) {
-  CIRCUIT_FILES.delete('/circuit/' + file);
-  CIRCUIT_FILES.set('/circuit/' + copy, [copy, 'text/javascript; charset=utf-8']);
-}
+resolveModules(CIRCUIT_FILES, new URL(existsSync(new URL('./kernel/js/kernel.js', import.meta.url)) ? './' : '../../public/', import.meta.url));
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.

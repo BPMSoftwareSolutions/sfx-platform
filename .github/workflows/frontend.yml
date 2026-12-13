@@ -5,6 +5,7 @@ on:
     paths: &frontend_paths
       - 'live-circuit/circuit/*.html'
       - 'live-circuit/circuit/*.js'
+      - 'live-circuit/circuit/*.sej.json'
       - 'live-circuit/circuit/*.css'
       - 'live-circuit/circuit/assets/**'
       - 'live-circuit/circuit/console/**'

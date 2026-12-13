@@ -30,21 +30,27 @@ async function readText(url) {
 }
 
 /** Load one verified writing. Every instance has its own state, listeners and host options.
- * @param {string} id @param {(url: URL) => Promise<string>} [read] */
-export async function bootModule(id, read = readText) {
+ * @param {string} id @param {(url: URL) => Promise<string>} [read] @param {any} [bundle] */
+export async function bootModule(id, read = readText, bundle) {
   if (!/^[a-z][a-z0-9-]*$/.test(id)) throw new Error(id);
   const root = new URL('../', import.meta.url);
   const json = async (/** @type {string} */ path) => JSON.parse(await read(new URL(path, root)));
   const digest = async (/** @type {string} */ path) => sha256((await read(new URL(path, root))).replace(/\r\n/g, '\n'));
-  const pins = json('manifest.json');
-  const files = pins.then(manifest => Promise.all(manifest.sources.filter((/** @type {any} */ p) => p.module === id)
-    .map(async (/** @type {any} */ p) => [p.id, await json(`sources/${p.id}.json`)])));
-  const [manifest, written, parity, loaded, spec, kernels, code, hosts] = await Promise.all([
-    pins, json(`written/${id}.json`), json(`parity/${id}.json`), files,
-    json('data/kernel.json'), json('../sej/data/kernels.json'), digest('js/kernel.js'), digest('js/hosts.js'),
+  // The bench reads historical revisions separately. A live import needs one document.
+  async function benchmark() {
+    const manifest = await json('manifest.json');
+    const [written, parity, entries] = await Promise.all([
+      json(`written/${id}.json`), json(`parity/${id}.json`),
+      Promise.all(manifest.sources.filter((/** @type {any} */ p) => p.module === id)
+        .map(async (/** @type {any} */ p) => [p.id, await json(`sources/${p.id}.json`)])),
+    ]);
+    return { manifest, written, parity, sources: Object.fromEntries(entries) };
+  }
+  const [{ manifest, written, parity, sources: loaded }, spec, kernels, code, hosts] = await Promise.all([
+    bundle ?? benchmark(), json('data/kernel.json'), json('../sej/data/kernels.json'), digest('js/kernel.js'), digest('js/hosts.js'),
   ]);
   if (written.module !== id || code !== parity.kernel || hosts !== parity.hosts) throw new Error(id);
-  const sources = verifiedSources(manifest, written, parity, Object.fromEntries(loaded));
+  const sources = verifiedSources(manifest, written, parity, loaded);
   /** @type {Record<string, any>} */
   const profiles = {}, contracts = {};
   for (const host of spec.hosts) {
@@ -54,11 +60,31 @@ export async function bootModule(id, read = readText) {
     profiles[host.id] = p;
     contracts[host.id] = { request: host.request, answer: host.answer };
   }
-  const [{ standIn }, { createKernel }, { hostsOf }] = await Promise.all([
+  const [{ standIn }, { createKernel }, { hostsOf, regionOf }] = await Promise.all([
     import('./stand-in.js'), import('./kernel.js'), import('./hosts.js'),
   ]);
-  return standIn(written, (bindings, mount) => createKernel({
+  const main = standIn(written, (bindings, mount) => createKernel({
     app: written.app, sources, profiles, contracts, synchronous: true, retainRuns: false,
     hosts: hostsOf(globalThis.document, bindings, mount),
   }));
+  if (!bundle) return main;
+  const { call } = written.original;
+  const result = Object.create(null);
+  result[call] = main;
+  for (const [name, part] of Object.entries(/** @type {Record<string, any>} */ (bundle.boundary.parts ?? {}))) {
+    if (name === call || part.view !== call || !main.part) throw Error(name);
+    // The part declares only positional wiring into the verified view's open port.
+    result[name] = (/** @type {any[]} */ ...args) => main.part(regionOf(part.tag),
+      ...part.args.map((/** @type {any} */ arg) => typeof arg === 'number' ? args[arg] :
+        Object.fromEntries(Object.entries(arg).map(([key, index]) => [key, args[index]]))));
+  }
+  return result;
+}
+
+/** @param {string} url @param {string} digest @param {(url: URL) => Promise<string>} [read] */
+export async function bootDocument(url, digest, read = readText) {
+  const body = (await read(new URL(url, import.meta.url))).replace(/\r\n/g, '\n');
+  if (sha256(body) !== digest) throw Error(url + ': changed SEJ');
+  const bundle = JSON.parse(body);
+  return bootModule(bundle.written.module, read, bundle);
 }

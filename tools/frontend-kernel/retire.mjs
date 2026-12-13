@@ -1,67 +1,74 @@
-// Preserve the exact original for parity. This transition accepts a checked
-// inventory row, never a path from the command line or a requested destination.
+// The writer and parity runner supply the data. No generated JavaScript, registry,
+// caller, manifest or test is written to the checkout by a retirement.
 import fs from 'node:fs';
 import path from 'node:path';
-import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
+import { canonical, sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
+import { verifiedSources } from '../../live-circuit/circuit/kernel/js/boot.js';
 
-const parse = bytes => JSON.parse(bytes.toString('utf8'));
 const encode = doc => Buffer.from(JSON.stringify(doc, null, 2) + '\n');
 const digest = bytes => sha256(bytes.toString('utf8').replace(/\r\n/g, '\n'));
 
-export function retire(root, row, verify) {
+export function documentOf({ file, imports, written, sources, parity, boundary }) {
+  const { module, revision } = written;
+  const run = parity.revisions.find(r => r.n === revision.n && r.digest === revision.digest);
+  if (!run?.holds || !run.examples.length || !run.examples.every(e => e.holds && e.steps.length && e.steps.every(s => s.same)))
+    throw Error('Incomplete parity');
+  const copy = { ...parity.copy, path: 'retirement/' + file };
+  const manifest = { sources: written.sources.map(id => ({
+    module, id, file, retired: copy.path, original: copy.digest, parity: revision.digest,
+    boundary: sha256(canonical(written)), digest: sha256(canonical(sources[id])),
+  })) };
+  return {
+    file, imports, boundary, written, manifest,
+    parity: { module, copy, kernel: parity.kernel, hosts: parity.hosts,
+      revisions: [{ ...revision, holds: true, examples: run.examples.length, digestOfExamples: sha256(canonical(run.examples)) }] },
+    sources,
+  };
+}
+
+export function retire(root, row, doc, verify) {
   if (row.stage !== 'retire' || row.retired || !row.proven || !row.approved || !row.covered ||
       !row.match || !row.fresh || row.uncovered.length || row.holes || typeof verify !== 'function')
     throw Error('Retirement is not qualified');
-  const id = row.module;
-  if (!/^[a-z][a-z0-9-]*$/.test(id)) throw Error('Invalid module');
-  const base = fs.realpathSync(root);
-  function inside(file) {
-    const name = path.resolve(base, file);
-    if (!name.startsWith(base + path.sep) || fs.realpathSync(name) !== name || !fs.statSync(name).isFile())
-      throw Error('Unexpected file: ' + file);
-    return name;
-  }
-  const mod = inside('kernel/modules/' + id + '.json'), pins = inside('kernel/manifest.json');
-  const parity = inside('kernel/parity/' + id + '.json');
-  const before = new Map([mod, pins, parity].map(f => [f, fs.readFileSync(f)]));
-  const data = parse(before.get(mod)), manifest = parse(before.get(pins));
-  const file = data.copy;
-  if (data.id !== id || data.file !== row.file || file.startsWith('retirement/') ||
+  const { proof, ...payload } = doc;
+  const { file, written, sources, parity, manifest, boundary } = payload;
+  if (file !== row.relative || file.startsWith('retirement/') ||
       !/^(?:[a-z0-9][a-z0-9.-]*\/)*[a-z0-9][a-z0-9.-]*\.js$/.test(file)) throw Error('Wrong file');
-  const original = inside(file);
+  const base = fs.realpathSync(root), original = path.join(base, file);
+  if (fs.realpathSync(original) !== original || !fs.statSync(original).isFile()) throw Error('Unexpected original');
   const content = fs.readFileSync(original);
   if (digest(content) !== row.digest) throw Error('Original changed before retirement');
-  data.copy = 'retirement/' + file;
-  const selected = manifest.sources.filter(p => p.module === id);
-  if (!selected.length || selected.length !== row.sources || selected.some(p =>
-    p.retired || p.file !== file || p.original !== row.digest || p.parity !== row.writing)) throw Error('Pins changed before retirement');
-  for (const pin of selected) pin.retired = data.copy;
-  const edits = new Map([[mod, encode(data)], [pins, encode(manifest)]]);
+  if (written.module !== row.module || parity.copy.path !== 'retirement/' + file ||
+      parity.copy.digest !== row.digest || written.revision.digest !== row.writing ||
+      sha256(canonical(written)) !== row.boundary || boundary.approval.original !== row.digest ||
+      boundary.approval.writing !== row.writing || boundary.approval.boundary !== row.boundary ||
+      proof?.fingerprint !== row.fingerprint || !row.fingerprint || proof.file !== row.file ||
+      sha256(canonical(payload)) !== row.document)
+    throw Error('Unproved document');
+  verifiedSources(manifest, written, parity, sources);
+  const output = original.slice(0, -3) + '.sej.json', body = encode(doc);
   let dir = base;
-  for (const part of data.copy.split('/').slice(0, -1)) {
+  for (const part of parity.copy.path.split('/').slice(0, -1)) {
     dir = path.join(dir, part);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir);
     if (fs.realpathSync(dir) !== dir || !fs.statSync(dir).isDirectory()) throw Error('Unexpected retirement directory');
   }
-  const target = path.join(base, data.copy);
-  // An exclusive copy cannot overwrite an earlier retirement. The live copy
-  // leaves only after a byte-for-byte readback, with rollback on failed proof.
+  const target = path.join(base, parity.copy.path);
   fs.copyFileSync(original, target, fs.constants.COPYFILE_EXCL);
-  let moved = false;
+  let added = false, moved = false;
   try {
+    fs.writeFileSync(output, body, { flag: 'wx' });
+    added = true;
     if (!fs.readFileSync(target).equals(content) || !fs.readFileSync(original).equals(content)) throw Error('Copy changed');
-    for (const [name, body] of edits) {
-      if (!fs.readFileSync(name).equals(before.get(name))) throw Error('Concurrent edit to ' + name);
-      fs.writeFileSync(name, body);
-    }
     fs.unlinkSync(original);
     moved = true;
-    verify(id);
+    verify();
+    if (!fs.readFileSync(target).equals(content) || !fs.readFileSync(output).equals(body) || fs.existsSync(original))
+      throw Error('Migration changed during verification');
   } catch (error) {
     if (moved && !fs.existsSync(original)) fs.writeFileSync(original, content, { flag: 'wx' });
-    for (const [name, body] of edits) if (fs.readFileSync(name).equals(body)) fs.writeFileSync(name, before.get(name));
-    if (fs.existsSync(parity) && parse(fs.readFileSync(parity)).copy.path === data.copy) fs.writeFileSync(parity, before.get(parity));
-    if (fs.readFileSync(original).equals(content) && fs.readFileSync(target).equals(content)) fs.unlinkSync(target);
+    if (added && fs.existsSync(output) && fs.readFileSync(output).equals(body)) fs.unlinkSync(output);
+    if (fs.readFileSync(original).equals(content) && fs.existsSync(target) && fs.readFileSync(target).equals(content)) fs.unlinkSync(target);
     throw error;
   }
 }
