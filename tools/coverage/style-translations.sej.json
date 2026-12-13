@@ -1,0 +1,392 @@
+{
+  "file": "tools/coverage/style-translations.mjs",
+  "retired": "tools/retirement/coverage/style-translations.mjs",
+  "original": "sha256:bebf07753a9ddb959b4cd01648b360652f9915517b53b5d41f6e24f394b4a25d",
+  "writer": {
+    "command": "read-code-into-circuit",
+    "revision": 115,
+    "modules": 10,
+    "bundle": "sha256:cd8e3425b8d774c6557bcfd3b4b6117d49f1d969d386bdf009b6f44e989a7744",
+    "tools": "sha256:37b1aba0c0d90bf31150c701971166a5be1262803747c1ee29f77edeb6329f37"
+  },
+  "written": {
+    "n": 115,
+    "sources": {
+      "tools-coverage-style-translations-translations": {
+        "id": "tools-coverage-style-translations-translations",
+        "intent": "Export TRANSLATIONS of a library of tools, after the module's own declarations: it answers its value, or the error it failed with.",
+        "given": [],
+        "steps": [
+          {
+            "name": "translations-1",
+            "expression": {
+              "fields": {
+                "capability-foundation/styles/lifecycle.css": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "fields": {
+                        "from": {
+                          "op": "literal",
+                          "value": {}
+                        },
+                        "to": ".stage.v-lifecycle",
+                        "why": "the dialog is drawn in the view's stage, so a rule for both is the stage's"
+                      },
+                      "op": "object"
+                    },
+                    {
+                      "fields": {
+                        "from": {
+                          "op": "literal",
+                          "value": {}
+                        },
+                        "to": ".stage.v-lifecycle .lc-dialog",
+                        "why": "the dialog is the view's section .lc-dialog"
+                      },
+                      "op": "object"
+                    },
+                    {
+                      "fields": {
+                        "from": {
+                          "op": "literal",
+                          "value": {}
+                        },
+                        "to": ".wb-surface:has(.stage.v-lifecycle) > .pop-float",
+                        "why": "what a part says on hover is the page's popup while the view is open"
+                      },
+                      "op": "object"
+                    },
+                    {
+                      "fields": {
+                        "from": {
+                          "op": "literal",
+                          "value": {}
+                        },
+                        "to": ".wb-surface:has([data-t=\"view:lifecycle\"])",
+                        "why": "the Lifecycle's tab is its segment of the page's view bar"
+                      },
+                      "op": "object"
+                    },
+                    {
+                      "fields": {
+                        "from": {
+                          "op": "literal",
+                          "value": {}
+                        },
+                        "to": ".stage.v-lifecycle .lc-head",
+                        "why": "the view's head is its header .lc-head"
+                      },
+                      "op": "object"
+                    },
+                    {
+                      "fields": {
+                        "from": {
+                          "op": "literal",
+                          "value": {}
+                        },
+                        "to": ".stage.v-lifecycle.has-below",
+                        "why": "the overlay's one scroll is the view's stage"
+                      },
+                      "op": "object"
+                    },
+                    {
+                      "fields": {
+                        "from": {
+                          "op": "literal",
+                          "value": {}
+                        },
+                        "to": ".stage.v-lifecycle .lc-lens",
+                        "why": "the lens is the view's aside .lc-lens"
+                      },
+                      "op": "object"
+                    },
+                    {
+                      "fields": {
+                        "from": {
+                          "op": "literal",
+                          "value": {}
+                        },
+                        "to": ".stage.v-lifecycle",
+                        "why": "the overlay is the view's stage"
+                      },
+                      "op": "object"
+                    },
+                    {
+                      "fields": {
+                        "from": {
+                          "op": "literal",
+                          "value": {}
+                        },
+                        "to": ".lc-$1",
+                        "why": "the view's parts carry the page's lc- prefix"
+                      },
+                      "op": "object"
+                    },
+                    {
+                      "fields": {
+                        "from": {
+                          "op": "literal",
+                          "value": {}
+                        },
+                        "to": ".is-$1",
+                        "why": "a drawing's state is an is- class, as every state the page draws"
+                      },
+                      "op": "object"
+                    },
+                    {
+                      "fields": {
+                        "from": {
+                          "op": "literal",
+                          "value": {}
+                        },
+                        "to": ".icon-only",
+                        "why": "a tool is the page's icon-only button"
+                      },
+                      "op": "object"
+                    },
+                    {
+                      "fields": {
+                        "from": {
+                          "op": "literal",
+                          "value": {}
+                        },
+                        "to": "[data-t='$1']",
+                        "why": "a part is named by its data-t, as every part the page draws"
+                      },
+                      "op": "object"
+                    }
+                  ]
+                }
+              },
+              "op": "object"
+            }
+          },
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "value": {
+                  "op": "path",
+                  "path": "translations-1"
+                },
+                "error": null
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "TRANSLATIONS_DONE",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      }
+    },
+    "trace": {
+      "tools-coverage-style-translations-translations": [
+        {
+          "form": "library",
+          "by": "rule",
+          "of": "node",
+          "rule": "library",
+          "n": 112,
+          "line": 9,
+          "at": "translations-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 17,
+          "at": "translations-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 18,
+          "at": "translations-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 19,
+          "at": "translations-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 20,
+          "at": "translations-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 21,
+          "at": "translations-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 22,
+          "at": "translations-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 23,
+          "at": "translations-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 24,
+          "at": "translations-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 25,
+          "at": "translations-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 26,
+          "at": "translations-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 27,
+          "at": "translations-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 28,
+          "at": "translations-1"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "array",
+          "n": 1,
+          "line": 16,
+          "at": "translations-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 9,
+          "at": "translations-1"
+        }
+      ]
+    },
+    "holes": [],
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "translations": {
+          "says": "TRANSLATIONS",
+          "source": "tools-coverage-style-translations-translations",
+          "given": {
+            "op": "object",
+            "fields": {}
+          },
+          "commit": "",
+          "answer": "state"
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "TRANSLATIONS",
+      "out": {
+        "TRANSLATIONS": "translations"
+      },
+      "construct": [
+        {
+          "port": "translations",
+          "params": [],
+          "type": "value"
+        }
+      ],
+      "throws": {}
+    }
+  },
+  "parity": {
+    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "hosts": "sha256:153ff0e5d182aada48397ec397c33febcabb31342dd6040078be901f6a5facab",
+    "examples": [
+      {
+        "label": "gives the style translations",
+        "call": "TRANSLATIONS",
+        "args": [],
+        "observed": {
+          "status": 0,
+          "stdout": "{\"returned\":{\"capability-foundation/styles/lifecycle.css\":[{\"from\":{},\"to\":\".stage.v-lifecycle\",\"why\":\"the dialog is drawn in the view's stage, so a rule for both is the stage's\"},{\"from\":{},\"to\":\".stage.v-lifecycle .lc-dialog\",\"why\":\"the dialog is the view's section .lc-dialog\"},{\"from\":{},\"to\":\".wb-surface:has(.stage.v-lifecycle) > .pop-float\",\"why\":\"what a part says on hover is the page's popup while the view is open\"},{\"from\":{},\"to\":\".wb-surface:has([data-t=\\\"view:lifecycle\\\"])\",\"why\":\"the Lifecycle's tab is its segment of the page's view bar\"},{\"from\":{},\"to\":\".stage.v-lifecycle .lc-head\",\"why\":\"the view's head is its header .lc-head\"},{\"from\":{},\"to\":\".stage.v-lifecycle.has-below\",\"why\":\"the overlay's one scroll is the view's stage\"},{\"from\":{},\"to\":\".stage.v-lifecycle .lc-lens\",\"why\":\"the lens is the view's aside .lc-lens\"},{\"from\":{},\"to\":\".stage.v-lifecycle\",\"why\":\"the overlay is the view's stage\"},{\"from\":{},\"to\":\".lc-$1\",\"why\":\"the view's parts carry the page's lc- prefix\"},{\"from\":{},\"to\":\".is-$1\",\"why\":\"a drawing's state is an is- class, as every state the page draws\"},{\"from\":{},\"to\":\".icon-only\",\"why\":\"a tool is the page's icon-only button\"},{\"from\":{},\"to\":\"[data-t='$1']\",\"why\":\"a part is named by its data-t, as every part the page draws\"}]}}\n",
+          "stderr": "",
+          "files": {},
+          "beside": {}
+        }
+      }
+    ],
+    "cases": []
+  },
+  "fixtures": [
+    {
+      "label": "gives the style translations: it ends TRANSLATIONS_DONE",
+      "from": "gives the style translations",
+      "port": "translations",
+      "given": {},
+      "answers": {},
+      "expect": {
+        "outcome": "TRANSLATIONS_DONE"
+      }
+    }
+  ],
+  "answers": {}
+}
