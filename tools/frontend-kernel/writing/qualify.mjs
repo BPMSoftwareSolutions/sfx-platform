@@ -10,7 +10,7 @@ import { ROOT, CIRCUIT } from '../compose.mjs';
 import { hash } from '../mapping.mjs';
 import { fixturesOf } from '../catalogue.mjs';
 import { verifyOutcomes } from '../migration.mjs';
-import { inventory, measure, qualifyModules } from './modules.mjs';
+import { inventory, latest, measure, qualifyModules } from './modules.mjs';
 
 import { standIn } from '../../../live-circuit/circuit/kernel/js/stand-in.js';
 import { graphOf } from './graph.mjs';
@@ -27,7 +27,7 @@ test('prior observations retain their detections, sources and credits', () => {
     const answer = read(name, Buffer.from(content, 'base64').toString('utf8'), input.frontend);
     const prior = structuredClone(expected);
     prior.authority = authority;
-    if (prior.written && !input.frontend.revision) prior.written.n = 8;
+    if (prior.written && !input.frontend.revision) prior.written.n = latest;
     assert.equal(hash(answer), hash(prior), name);
   }
 });
@@ -93,7 +93,7 @@ test('the same declaration answers actual callers through the frontend kernel an
   const cases = [
     ['sej/draw.js', 'esc', [
       ...text(path.join(CIRCUIT, 'explorer.html')).split('\n').filter(s => s.includes('<')).slice(0, 14),
-      '&<>"', '&amp;', null, 0, false, '',
+      '&<>"', '&amp;', null, 0, false, '', ['<', null, ['&', 2], false], { text: 'name' },
     ]],
     ['circuit/nested-execution.js', 'supportsNestedExecution',
       [json('docs/replay-timing-fidelity/scene.json'), json('docs/ui-landing-acceptance/scene.json')]],
@@ -136,6 +136,8 @@ test('local mutation and collection methods become pure values and folds', () =>
       [{ id: 'x', v: 3 }, { id: 'x', v: 81 }], 81],
     ['const seen = new Set(); for (const a of x) seen.add(a); return seen.size;', ['a','a','b'], 2],
     ['return x["a.b"];', { 'a.b': 1 }, 1],
+    ['return String(x);', [null, ' a ', [1, 2, {}]], ', a ,1,2,[object Object]'],
+    ['return String(x);', { name: 'value' }, '[object Object]'],
   ];
   for (const [body, input, expected] of table) {
     const w = read('test/library.js', 'export function transform(x) {' + body + '}').written;
@@ -173,18 +175,25 @@ test('the declared reader links aliases to a runs step and never substitutes mis
 
 const graph = await graphOf(reader);
 
-test('installed value modules can be rewritten from their retired originals', () => {
+test('installed value modules can be rewritten at their recorded rule revision', async () => {
+  const writers = new Map([[latest, { reader, graph }]]);
   for (const [file, location] of inventory({ includeRetired: true })) {
     if (files.has(file)) continue;
     const relative = path.relative(path.join(CIRCUIT, 'retirement'), location);
     const doc = json(path.join('live-circuit/circuit', relative.slice(0, -3) + '.sej.json'));
     if (!doc.boundary.checks.includes('values')) continue;
-    const answer = graph.read(file);
-    assert.deepEqual(graph.callers(file), doc.boundary.callers, file);
-    assert.deepEqual(graph.imports(file), doc.imports, file);
-    assert(!graph.bootstrap.has(file) && !graph.cycle.has(file), file);
-    assert.equal(doc.evidence.writer.program, reader.bundleDigest, file);
-    assert.equal(doc.evidence.writer.mapping, reader.authority.canonical, file);
+    const n = doc.written.revision.n;
+    if (!writers.has(n)) {
+      const prior = await qualifyModules(n);
+      writers.set(n, { reader: prior, graph: await graphOf(prior) });
+    }
+    const writer = writers.get(n);
+    const answer = writer.graph.read(file);
+    assert.deepEqual(writer.graph.callers(file), doc.boundary.callers, file);
+    assert.deepEqual(writer.graph.imports(file), doc.imports, file);
+    assert(!writer.graph.bootstrap.has(file) && !writer.graph.cycle.has(file), file);
+    assert.equal(doc.evidence.writer.program, writer.reader.bundleDigest, file);
+    assert.equal(doc.evidence.writer.mapping, writer.reader.authority.canonical, file);
     assert.equal(answer.reading.digest, doc.parity.copy.digest, file);
     assert.deepEqual(answer.written.sources, doc.sources, file);
     assert.deepEqual(answer.written.app, doc.written.app, file);

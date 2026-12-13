@@ -16,10 +16,26 @@ import { graphOf } from './graph.mjs';
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const change = json(new URL('../../../docs/frontend-kernel/writing/modules.json', import.meta.url));
 const schema = json(path.join(CIRCUIT, 'sej/contracts/sej-source.schema.json'));
-export function moduleProposal() {
+export const latest = change.updates.at(-1).revision.n;
+export function moduleProposal(revision = latest) {
   const mechanics = structuredClone(kept().mechanics);
   mechanics.writes.revisions.push(change.revision);
-  mechanics.writes.rules.push(...change.rules);
+  const rulesForModules = structuredClone(change.rules);
+  const boundary = rulesForModules.find(r => r.id === 'module-bindings');
+  for (const update of change.updates) {
+    if (update.revision.n > revision) break;
+    const sej = structuredClone(boundary.revisions.at(-1).sej);
+    for (const [id, template] of Object.entries(update.templates)) {
+      const rule = sej.$module.rules.find(r => r.id === id);
+      assert(rule, 'Unknown module rule ' + id);
+      rule.sej = template;
+    }
+    sej.$module.named = update.named;
+    boundary.revisions.push({ ...update.revision, sej });
+    mechanics.writes.revisions.push(update.revision);
+  }
+  assert.equal(mechanics.writes.revisions.at(-1).n, revision);
+  mechanics.writes.rules.push(...rulesForModules);
   const contract = json(path.join(CIRCUIT, 'agent/frontend/contracts/mechanics.schema.json'));
   const candidate = proposal(mechanics);
   const rules = candidate.definition.semantics.frontend;
@@ -28,7 +44,7 @@ export function moduleProposal() {
   const selected = { $schema: 'frontend/contracts/mechanics.schema.json', ...rules,
     parser: { ...rules.parser, authority } };
   assert.deepEqual(problems(contract, selected), []);
-  for (const rule of change.rules) {
+  for (const rule of rulesForModules) {
     for (const edit of rule.revisions ?? []) {
       for (const r of edit.sej.$module?.rules ?? []) assert.deepEqual(problems(contract.$defs.write, r), []);
     }
@@ -38,9 +54,9 @@ export function moduleProposal() {
 
 // Mirror the declared parser operation locally with exactly its sandbox options.
 // The proposal uses the existing authority basis. Its digest is not an activation.
-export async function qualifyModules() {
-  const { entry, dependency, bundleDigest } = await buildParserDeclaration({ moduleBindings: true });
-  const { definition } = moduleProposal();
+export async function qualifyModules(revision = latest) {
+  const { entry, dependency, bundleDigest } = await buildParserDeclaration({ moduleBindings: revision });
+  const { definition } = moduleProposal(revision);
   const mapping = definition.semantics.frontend;
   const { authority: id, basis } = foundation.addition;
   const authority = { id, revision: basis.revision + 1, canonical: hash(definition) };
@@ -53,7 +69,7 @@ export async function qualifyModules() {
     return JSON.parse(JSON.stringify(program.runInNewContext({ request }, run.arguments[1].value)));
   }
   function read(file, source, frontend = {
-    revision: change.revision.n, includeSource: false, model: { names: {}, failures: [], types: {} },
+    revision, includeSource: false, model: { names: {}, failures: [], types: {} },
   }, links = {}) {
     const result = execute(file, source, { frontend, links });
     if (result.written) {
@@ -81,7 +97,7 @@ export function inventory({ includeRetired = false } = {}) {
 
 export function measure(file, answer) {
   const w = answer.written;
-  if (!w || w.n !== change.revision.n) throw Error(file + ': ' + (answer.code ?? 'Unexpected writing revision'));
+  if (!w || w.n !== latest) throw Error(file + ': ' + (answer.code ?? 'Unexpected writing revision'));
   const functions = w.original.construct.filter(c => c.type === 'function');
   const translated = functions.filter(c => w.app.ports[c.port]?.source).length;
   const values = Object.keys(w.app.ports).length - translated;
@@ -135,7 +151,7 @@ async function main(args) {
       counts.set(key, (counts.get(key) ?? 0) + 1);
     return Object.fromEntries([...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b)).slice(0, 8));
   }
-  const summary = { revision: change.revision.n, files: report.length, functions: total('functions'),
+  const summary = { revision: latest, files: report.length, functions: total('functions'),
     translated: total('translated'), values: total('values'), filesWithFunctions: report.filter(x => x.translated).length,
     fullyWritten: report.filter(x => x.complete).map(x => x.file),
     bootstrap: report.filter(x => x.bootstrap).map(x => x.file), cycles: report.filter(x => x.cycle).length,

@@ -309,5 +309,127 @@
         }
       ]
     }
+  ],
+  "updates": [
+    {
+      "revision": {
+        "n": 9,
+        "says": "Convert JSON values as String does, including nested lists and records. Retain primitive-only conversions for operations that require them."
+      },
+      "templates": {
+        "to-string": {
+          "op": "call",
+          "target": "string-value",
+          "value": {
+            "$": "arguments.0"
+          }
+        }
+      },
+      "named": [
+        {
+          "id": "string-value",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              },
+              "right": "array"
+            },
+            "then": {
+              "op": "join",
+              "separator": ",",
+              "value": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": ""
+                },
+                "as": "element",
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "element",
+                        "path": ""
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": "",
+                  "else": {
+                    "op": "call",
+                    "target": "string-value",
+                    "value": {
+                      "op": "path",
+                      "from": "element",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": ""
+                  }
+                },
+                "right": "object"
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "some",
+                  "from": {
+                    "op": "object-entries",
+                    "value": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  "as": "field",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "key",
+                      "from": "field"
+                    },
+                    "right": "toString"
+                  }
+                },
+                "then": {
+                  "op": "refuse",
+                  "code": "OPERAND_NOT_CONVERTIBLE"
+                },
+                "else": "[object Object]"
+              },
+              "else": {
+                "op": "to-text",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
   ]
 }

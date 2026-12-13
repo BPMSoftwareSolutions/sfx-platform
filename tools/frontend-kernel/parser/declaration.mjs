@@ -42,7 +42,7 @@ function noDynamicSyntax(label, source) {
     throw new Error(`${label} must be a classic script for the admitted vm.Script profile`);
 }
 
-export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings = false } = {}) {
+export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings = 0 } = {}) {
   const acornResponse = await fetchImpl(ACORN_URL, { redirect: 'error' });
   if (!acornResponse.ok) throw new Error(`Acorn artifact fetch failed: ${acornResponse.status}`);
   const compressed = Buffer.from(await acornResponse.arrayBuffer());
@@ -73,7 +73,15 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
     noDynamicSyntax('writing/expressions.js', expressions);
     const slot = '  // Module operations';
     assert.equal(boundary.split(slot).length, 2, 'The export boundary changed');
-    modules.lower = modules.lower.replace(dispatch, () => boundary.replace(slot, () => expressions) + '\n' + dispatch);
+    let writer = boundary.replace(slot, () => expressions);
+    if (moduleBindings >= 9) {
+      const named = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/named.js'), 'utf8')).replaceAll('\r\n', '\n');
+      noDynamicSyntax('writing/named.js', named);
+      const end = '    for (const form of trace[id])';
+      assert.equal(writer.split(end).length, 2, 'The source completion changed');
+      writer = writer.replace(end, () => named + end);
+    }
+    modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
     const links = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/imports.js'), 'utf8')).replaceAll('\r\n', '\n');
     noDynamicSyntax('writing/imports.js', links);
     modules.answer = 'if (request.moduleIndex) {\n' + links + '\n} else {\n' + modules.answer + '\n}';

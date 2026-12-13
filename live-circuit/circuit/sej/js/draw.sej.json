@@ -186,8 +186,8 @@
     },
     "approval": {
       "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
-      "writing": "sha256:c83c3f52a44d433681b6d39fe77bdb5e5b970f5abe1079feb22fb99945b0daa0",
-      "boundary": "sha256:3bbc38b30732ae35f8f54d39aa430681adcc8b744cf9954e0cb8fc92c592f34d"
+      "writing": "sha256:e2492df1dbaa2bd9bd6f0fdd40d04889dd0deeb2e80aaac9188874c08fcda085",
+      "boundary": "sha256:4c93c357e5bd4a2c3ea48b93699b48fcab4f07abecd5761242047629cd61ed00"
     },
     "checks": [
       "values"
@@ -197,8 +197,8 @@
     "$schema": "../contracts/written.schema.json",
     "module": "sej-js-draw",
     "revision": {
-      "n": 8,
-      "digest": "sha256:c83c3f52a44d433681b6d39fe77bdb5e5b970f5abe1079feb22fb99945b0daa0"
+      "n": 9,
+      "digest": "sha256:e2492df1dbaa2bd9bd6f0fdd40d04889dd0deeb2e80aaac9188874c08fcda085"
     },
     "app": {
       "state": {},
@@ -254,9 +254,9 @@
         "file": "sej/js/draw.js",
         "retired": "retirement/sej/js/draw.js",
         "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
-        "parity": "sha256:c83c3f52a44d433681b6d39fe77bdb5e5b970f5abe1079feb22fb99945b0daa0",
-        "boundary": "sha256:3bbc38b30732ae35f8f54d39aa430681adcc8b744cf9954e0cb8fc92c592f34d",
-        "digest": "sha256:6f1555733c53fdd332d81ef61d75003400820203178687e3dfcc58eaf96f43c9"
+        "parity": "sha256:e2492df1dbaa2bd9bd6f0fdd40d04889dd0deeb2e80aaac9188874c08fcda085",
+        "boundary": "sha256:4c93c357e5bd4a2c3ea48b93699b48fcab4f07abecd5761242047629cd61ed00",
+        "digest": "sha256:a2b0062174e849cc451709c99e5854fd803a59059bad5d1232ee179a92eeeb21"
       }
     ]
   },
@@ -270,8 +270,8 @@
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
-        "n": 8,
-        "digest": "sha256:c83c3f52a44d433681b6d39fe77bdb5e5b970f5abe1079feb22fb99945b0daa0",
+        "n": 9,
+        "digest": "sha256:e2492df1dbaa2bd9bd6f0fdd40d04889dd0deeb2e80aaac9188874c08fcda085",
         "holds": true,
         "examples": 10,
         "digestOfExamples": "sha256:47af6c92753906df6aacd1885b41f01e17efe3d002752fee87dfe7016344326e"
@@ -314,7 +314,8 @@
                       "with": "&amp;",
                       "op": "replace",
                       "value": {
-                        "op": "to-text",
+                        "target": "string-value",
+                        "op": "call",
                         "value": {
                           "op": "if",
                           "when": {
@@ -349,6 +350,111 @@
           "classification": "success",
           "when": true
         }
+      ],
+      "named": [
+        {
+          "id": "string-value",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              },
+              "right": "array"
+            },
+            "then": {
+              "op": "join",
+              "separator": ",",
+              "value": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": ""
+                },
+                "as": "element",
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "element",
+                        "path": ""
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": "",
+                  "else": {
+                    "op": "call",
+                    "target": "string-value",
+                    "value": {
+                      "op": "path",
+                      "from": "element",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": ""
+                  }
+                },
+                "right": "object"
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "some",
+                  "from": {
+                    "op": "object-entries",
+                    "value": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  "as": "field",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "key",
+                      "from": "field"
+                    },
+                    "right": "toString"
+                  }
+                },
+                "then": {
+                  "op": "refuse",
+                  "code": "OPERAND_NOT_CONVERTIBLE"
+                },
+                "else": "[object Object]"
+              },
+              "else": {
+                "op": "to-text",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              }
+            }
+          }
+        }
       ]
     }
   },
@@ -362,10 +468,10 @@
     "writer": {
       "command": "read-code-into-circuit",
       "authority": "node-syntax-mappings.v1",
-      "revision": 8,
+      "revision": 9,
       "origin": "local declared-provider qualification",
-      "program": "sha256:a85ba7a09b9e4e5a0d5598694da8bce5a10ed167a18fa92a2a19996497c6de6c",
-      "mapping": "sha256:182a74c667b67f627b2cf7efc3910f84325d0a29c446356d54173e5223983145"
+      "program": "sha256:6985aeb0e4c561d6c5fe9d119ea054c6d55fa30f81cf3490e78579bbb48f0a13",
+      "mapping": "sha256:d4083fde78d8cc2f1e78deeaad926c7bf4f974afbaec4512fdbd8491bc02aba5"
     },
     "trace": {
       "sej-draw-esc": [
@@ -374,7 +480,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 8,
+          "n": 9,
           "line": 8,
           "at": "answer"
         },
@@ -406,11 +512,11 @@
           "at": "answer"
         },
         {
-          "form": "op:to-text",
+          "form": "op:call",
           "by": "rule",
           "of": "normalization",
           "rule": "to-string",
-          "n": 8,
+          "n": 9,
           "line": 8,
           "at": "answer"
         },
@@ -419,7 +525,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "text-substitution",
-          "n": 8,
+          "n": 9,
           "line": 8,
           "at": "answer"
         },
@@ -428,7 +534,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "text-substitution",
-          "n": 8,
+          "n": 9,
           "line": 8,
           "at": "answer"
         },
@@ -437,7 +543,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "text-substitution",
-          "n": 8,
+          "n": 9,
           "line": 8,
           "at": "answer"
         },
@@ -446,9 +552,243 @@
           "by": "rule",
           "of": "normalization",
           "rule": "text-substitution",
-          "n": 8,
+          "n": 9,
           "line": 8,
           "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:some",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:object-entries",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:refuse",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:to-text",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 9,
+          "line": 8,
+          "at": "named:string-value"
         }
       ]
     },
@@ -666,11 +1006,11 @@
   },
   "proof": {
     "file": "sej/draw.js",
-    "fingerprint": "sha256:0c7e3c181f0cc12d8ec5ce1b81a26c8d008645421ee35d5af79108bc4ff7be47",
+    "fingerprint": "sha256:799fa083c59fe492688a16b701dd9c440dc125e3a71d3d97363a46af277c91d3",
     "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
-    "writing": "sha256:c83c3f52a44d433681b6d39fe77bdb5e5b970f5abe1079feb22fb99945b0daa0",
-    "revision": 8,
-    "boundary": "sha256:3bbc38b30732ae35f8f54d39aa430681adcc8b744cf9954e0cb8fc92c592f34d",
+    "writing": "sha256:e2492df1dbaa2bd9bd6f0fdd40d04889dd0deeb2e80aaac9188874c08fcda085",
+    "revision": 9,
+    "boundary": "sha256:4c93c357e5bd4a2c3ea48b93699b48fcab4f07abecd5761242047629cd61ed00",
     "sources": 1,
     "fixtures": 1,
     "passed": [
