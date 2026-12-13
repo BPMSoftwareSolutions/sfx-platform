@@ -37,7 +37,8 @@
  *   node-map   {op, method, value, args?}     a Map held as its [key, value] entries: from (new Map(value)), get,
  *                                              has, size, keys, values, entries, and set, delete, clear or push (the
  *                                              list under a key given more items), each change answering the entries
- *                                              Node's Map then holds, in its order
+ *                                              Node's Map then holds, in its order; a key that is not a primitive
+ *                                              (it would be matched by identity) is refused
  *   node-set   {op, method, value, args?}     a Set held as its values, the same way: from, has, size, keys, values,
  *                                              entries, add, delete and clear
  */
@@ -59,6 +60,10 @@ function collected(Kind, x, ev) {
   if (!COLLECTIONS[Kind.name].has(x.method) || !Array.isArray(args)) refused('UNKNOWN_COLLECTION_METHOD');
   /** @type {any} */ let c;
   try { c = new Kind(value ?? undefined); } catch { refused(Kind === Map ? 'OPERAND_NOT_MAP' : 'OPERAND_NOT_SET'); }
+  // A value has no identity here, as it has in Node: a key or a member must be a primitive, or the collection refuses.
+  const primitive = (/** @type {any} */ v) => v === null || ['string', 'number', 'boolean'].includes(typeof v);
+  if (![...c.keys()].every(primitive) || (x.method !== 'from' && !['size', 'keys', 'values', 'entries', 'clear'].includes(x.method) && !primitive(args[0])))
+    refused('OPERAND_NOT_PRIMITIVE');
   switch (x.method) {
     case 'get': return c.get(args[0]) ?? null;
     case 'has': return c.has(args[0]);
