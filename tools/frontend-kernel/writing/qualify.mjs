@@ -16,7 +16,14 @@ import { inventory, latest, measure, qualifyModules } from './modules.mjs';
 import { standIn } from '../../../live-circuit/circuit/kernel/js/stand-in.js';
 import { graphOf } from './graph.mjs';
 
-const reader = await qualifyModules();
+// Share the pinned download within this test process. Every revision still
+// verifies the archive and the parser member before building its own reader.
+const downloads = new Map();
+async function archive(url, options) {
+  if (!downloads.has(url)) downloads.set(url, fetch(url, options));
+  return (await downloads.get(url)).clone();
+}
+const reader = await qualifyModules(latest, archive);
 const { read, authority } = reader;
 const files = inventory();
 const text = file => fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
@@ -205,30 +212,35 @@ let graph;
 
 test('installed value modules can be rewritten at their recorded rule revision', async () => {
   graph ??= await graphOf(reader);
-  const writers = new Map([[latest, { reader, graph }]]);
+  const writers = new Map();
   for (const [file, location] of inventory({ includeRetired: true })) {
     if (files.has(file)) continue;
     const relative = path.relative(path.join(CIRCUIT, 'retirement'), location);
     const doc = json(path.join('live-circuit/circuit', relative.slice(0, -3) + '.sej.json'));
     if (!doc.boundary.checks.includes('values')) continue;
     const n = doc.written.revision.n;
-    if (!writers.has(n)) {
-      const prior = await qualifyModules(n);
-      writers.set(n, { reader: prior, graph: await graphOf(prior) });
+    if (!writers.has(n)) writers.set(n, new Map());
+    writers.get(n).set(file, doc);
+  }
+  // Reverse imports describe today's callers. Only the forward dependency
+  // closure and kernel startup need to be read again at each old revision.
+  for (const [n, documents] of writers) {
+    const prior = n === latest ? reader : await qualifyModules(n, archive);
+    const historical = n === latest ? graph : await graphOf(prior, documents.keys());
+    for (const [file, doc] of documents) {
+      const answer = historical.read(file);
+      assert.deepEqual(graph.callers(file), doc.boundary.callers, file);
+      assert.deepEqual(historical.imports(file), doc.imports, file);
+      assert(!historical.bootstrap.has(file) && !historical.cycle.has(file), file);
+      assert.equal(doc.evidence.writer.program, prior.bundleDigest, file);
+      assert.equal(doc.evidence.writer.mapping, prior.authority.canonical, file);
+      assert.equal(answer.reading.digest, doc.parity.copy.digest, file);
+      assert.deepEqual(answer.written.sources, doc.sources, file);
+      assert.deepEqual(answer.written.app, doc.written.app, file);
+      assert.deepEqual(answer.written.original, doc.written.original, file);
+      assert.deepEqual(answer.written.trace, doc.evidence.trace, file);
+      assert.deepEqual(answer.written.holes, [], file);
     }
-    const writer = writers.get(n);
-    const answer = writer.graph.read(file);
-    assert.deepEqual(writer.graph.callers(file), doc.boundary.callers, file);
-    assert.deepEqual(writer.graph.imports(file), doc.imports, file);
-    assert(!writer.graph.bootstrap.has(file) && !writer.graph.cycle.has(file), file);
-    assert.equal(doc.evidence.writer.program, writer.reader.bundleDigest, file);
-    assert.equal(doc.evidence.writer.mapping, writer.reader.authority.canonical, file);
-    assert.equal(answer.reading.digest, doc.parity.copy.digest, file);
-    assert.deepEqual(answer.written.sources, doc.sources, file);
-    assert.deepEqual(answer.written.app, doc.written.app, file);
-    assert.deepEqual(answer.written.original, doc.written.original, file);
-    assert.deepEqual(answer.written.trace, doc.evidence.trace, file);
-    assert.deepEqual(answer.written.holes, [], file);
   }
 });
 

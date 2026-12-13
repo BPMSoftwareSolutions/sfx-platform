@@ -53,8 +53,16 @@ function install(row, retry) {
   const previous = process.env.GIT_INDEX_FILE;
   let deltaError;
   try {
+    // Reuse Git's stat cache for unchanged files. Reset the private copy
+    // to HEAD before including all working changes, even partially staged ones.
+    const index = git('rev-parse', '--path-format=absolute', '--git-path', 'index');
+    const reuse = fs.existsSync(index) && !git('rev-parse', '--shared-index-path') &&
+      !git('ls-files', '-v', '-z').split('\0').some(entry => entry && !entry.startsWith('H '));
     process.env.GIT_INDEX_FILE = path.join(temp, 'snapshot');
-    git('read-tree', 'HEAD');
+    if (reuse) {
+      fs.copyFileSync(index, process.env.GIT_INDEX_FILE, fs.constants.COPYFILE_EXCL);
+      git('read-tree', '-m', 'HEAD');
+    } else git('read-tree', 'HEAD');
     git('add', '--all', '--', '.');
     const base = git('write-tree');
     function verifyDelta() {

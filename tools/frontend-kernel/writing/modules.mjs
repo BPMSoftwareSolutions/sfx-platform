@@ -61,8 +61,8 @@ export function moduleProposal(revision = latest) {
 
 // Mirror the declared parser operation locally with exactly its sandbox options.
 // The proposal uses the existing authority basis. Its digest is not an activation.
-export async function qualifyModules(revision = latest) {
-  const { entry, dependency, bundleDigest } = await buildParserDeclaration({ moduleBindings: revision });
+export async function qualifyModules(revision = latest, fetchImpl = fetch) {
+  const { entry, dependency, bundleDigest } = await buildParserDeclaration({ moduleBindings: revision, fetchImpl });
   const { definition } = moduleProposal(revision);
   const mapping = definition.semantics.frontend;
   const { authority: id, basis } = foundation.addition;
