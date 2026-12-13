@@ -72,6 +72,10 @@
     {
       "n": 118,
       "says": "Read more than once for each mapped item, fold a forEach without effects, make a list by its length, order a list by a text key, and compute with Math. Join a template literal's parts."
+    },
+    {
+      "n": 119,
+      "says": "Read back the bytes a statement just wrote, iterate a list's entries with their indexes, and make a value its text with String. A map callback that takes its item apart by a pattern reads each name from the item."
     }
   ],
   "rules": [
@@ -2805,6 +2809,65 @@
                   "says": "A template literal is its parts joined, each value as its text: a value that holds a place's name or a replacement pattern stays itself.",
                   "node": [
                     "TemplateLiteral"
+                  ],
+                  "sej": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 119,
+          "says": "Read back what was just written; iterate a list's entries; make a value text.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "read-own-write",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A read of a file's bytes right after the statement that wrote it, in the same scope, answers the bytes written.",
+                  "node": [
+                    "VariableDeclaration"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "entries-of",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "for (const [index, item] of list.entries()) iterates the list, each item given with its index.",
+                  "node": [
+                    "ForOfStatement"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "string",
+                  "of": "node",
+                  "says": "String(value): its text, as JavaScript makes it.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "String"
+                  ],
+                  "args": 1,
+                  "gives": "text",
+                  "sej": {
+                    "op": "node-text",
+                    "value": {
+                      "$": "arguments.0"
+                    }
+                  }
+                },
+                {
+                  "id": "map-pattern-items",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A map callback that takes its item apart by a pattern reads each name from the item, by place or by key.",
+                  "node": [
+                    "CallExpression"
                   ],
                   "sej": {}
                 }

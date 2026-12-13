@@ -778,13 +778,26 @@ if (toolRule) {
     if (loop.failures.length) raise(s, node, test(s, and(guard(s), not(nothing(ref('#failure'))))), ref('#failure'), 'loop failed');
   };
   const baseIterate = iterate;
+  // for (const [index, item] of list.entries()): the list itself, each item given with its index.
+  const entriesOf = node => {
+    const r = node.type === 'ForOfStatement' ? node.right : null, d = node.left?.declarations?.[0]?.id;
+    if (!ruleOf('entries-of') || r?.type !== 'CallExpression' || r.callee.type !== 'MemberExpression' || r.callee.computed ||
+        r.callee.property.name !== 'entries' || r.arguments.length || d?.type !== 'ArrayPattern' || d.elements.length !== 2 ||
+        d.elements.some(e => e && e.type !== 'Identifier') || !d.elements[1]) return null;
+    return { list: r.callee.object, index: d.elements[0], item: d.elements[1] };
+  };
   iterate = function toolIterate(s, node) {
-    const v = node.left?.declarations?.[0]?.id ?? node.left;
+    const e = entriesOf(node);
+    if (e) {
+      mark(s, node.right, ruleOf('entries-of'), 'op:fold');
+      node = { ...node, right: e.list, left: { type: 'ForEachParameters', item: e.item, index: e.index } };
+    }
+    const v = e ? e.item : node.left?.declarations?.[0]?.id ?? node.left, index = e ? e.index : null;
     if (s.loop && s.c.top && node.type === 'ForOfStatement' && v?.type === 'Identifier' && effectsIn(s, node.body))
-      return toolLoop(s, node, v, null, s.loop);
+      return toolLoop(s, node, v, index, s.loop);
     if (!s.c.top || s.c !== s.c.top || node.type !== 'ForOfStatement' || v?.type !== 'Identifier' || !effectsIn(s, node.body))
       return baseIterate(s, node);
-    return toolLoop(s, node, v);
+    return toolLoop(s, node, v, index);
   };
   // list.forEach((item, index) => { ... }) at a tool's top level: the same loop.
   const eachLoop = (s, node) => {
@@ -833,6 +846,28 @@ if (toolRule) {
     return scalar({ op: 'map', from: list, as: item, value: wrap(sub, emit(sub, node, result)) });
   };
 
+  // A read of the file the statement before it wrote, in the same scope with nothing between, answers the bytes
+  // written. The written value is taken again only where taking it calls, assigns and awaits nothing.
+  const ownStatement = statement;
+  const sourceOf = n => request.source.slice(n.start, n.end);
+  const still = n => { let ok = true; visit(n, x => { if (['CallExpression', 'NewExpression', 'AssignmentExpression', 'UpdateExpression',
+    'AwaitExpression', 'TaggedTemplateExpression', 'YieldExpression'].includes(x.type) || fn(x)) ok = false; return ok; }); return ok; };
+  statement = function readOwnWrite(s, node) {
+    if (!s.c.top || !ruleOf('read-own-write')) return ownStatement(s, node);
+    const wrote = s.c.wrote, d = node.type === 'VariableDeclaration' && node.declarations.length === 1 ? node.declarations[0] : null;
+    s.c.wrote = null;
+    if (wrote && wrote.env === s.env && d?.id.type === 'Identifier' && d.init?.type === 'CallExpression' &&
+        matches(ruleOf('read-bytes'), d.init) && sourceOf(d.init.arguments[0]) === wrote.path) {
+      const v = read(s, wrote.content);
+      mark(s, d.init, ruleOf('read-own-write'), 'op:node-bytes');
+      const bytes = v.kind === 'bytes' ? v.expr : { op: 'node-bytes', value: emit(s, wrote.content, v), from: 'utf8' };
+      return ownStatement(s, { ...node, declarations: [{ ...d, init: { type: 'ToolValue', value: bytes, kind: 'bytes', start: d.init.start, end: d.init.end, loc: d.init.loc } }] });
+    }
+    const result = ownStatement(s, node), call = node.type === 'ExpressionStatement' ? node.expression : null;
+    if (call?.type === 'CallExpression' && ['write-file', 'write-file-encoding'].some(id => ruleOf(id) && matches(ruleOf(id), call)) && still(call.arguments[1]))
+      s.c.wrote = { path: sourceOf(call.arguments[0]), content: call.arguments[1], env: s.env };
+    return result;
+  };
   // A linked library's export runs its port's source as a step of this document. A runs step runs wherever the run
   // reaches it, so it is written only where no branch decides it, and a library that calls a host only where nothing
   // failed before it. The library's error is this run's failure; its value is the call's.
@@ -919,7 +954,7 @@ if (toolRule) {
         if (r) return expand(s, node, r);
         break;
       }
-      case 'ToolValue': return scalar(node.value);
+      case 'ToolValue': return scalar(node.value, node.kind);
       // A template is its parts joined, as + joins them: never a format, whose values can name its places or patterns.
       case 'TemplateLiteral':
         if (!ruleOf('template-join') || !node.expressions.length) break;
@@ -960,7 +995,8 @@ if (toolRule) {
           }
         }
         const h = matches(ruleOf('each'), node) && helper(s, node.arguments[0]), f = h?.f;
-        if (f && (usesEach(f.body, h.env) || failsIn(f.body))) return eachMap(s, node);
+        // A callback that takes its item apart by a pattern is mapped here, where each name is read from the item.
+        if (f && (usesEach(f.body, h.env) || failsIn(f.body) || (ruleOf('map-pattern-items') && f.params.some(p => p.type !== 'Identifier')))) return eachMap(s, node);
         if (f && node.arguments[0].type === 'Identifier') return mapNamed(s, node);
         break;
       }
