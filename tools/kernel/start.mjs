@@ -8,6 +8,7 @@
  *   import { startTool } from './start.mjs';
  *   await startTool(document.written, originalUrl);
  */
+import { AssertionError } from 'node:assert';
 import { createKernel } from '../../live-circuit/circuit/kernel/js/kernel.js';
 import { contractsOf, hostsOf, profilesOf } from './hosts.mjs';
 import './operators.mjs';
@@ -25,7 +26,8 @@ function settle(written, r) {
   }
   if (r.failed) {
     const e = run.result?.error;
-    const error = new (ERRORS[e?.name] ?? Error)(e?.message ?? run.outcome);
+    const error = e?.name === 'AssertionError' ? new AssertionError({ message: e.message })
+      : new (ERRORS[e?.name] ?? Error)(e?.message ?? run.outcome);
     if (e?.code) /** @type {any} */ (error).code = e.code;
     throw error;
   }

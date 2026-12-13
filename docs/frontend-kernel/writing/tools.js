@@ -61,6 +61,8 @@ if (toolRule) {
     if (w.literal) return n?.type === 'Literal' && !n.regex && typeof n.value === w.literal && !(w.without && n.value.includes(w.without));
     if (w.import) return same(bindingOf(n), w.import);
     if (w.unclassified) return typeof n === 'string' && !classified.test(n);
+    // Arguments that are values: no function, pattern literal or spread.
+    if (w.plain) return Array.isArray(n) && n.every(x => !fn(x) && !x.regex && x.type !== 'SpreadElement');
     if (w.regex) {
       if (!n?.regex || !/^g?$/.test(n.regex.flags) || (w.flags !== undefined && n.regex.flags !== w.flags)) return false;
       try { return !!new RegExp(n.regex.pattern, 'u'); } catch { return false; }
@@ -140,6 +142,7 @@ if (toolRule) {
       if ('$args' in x) return array([...x.$args.map(fill), ...node.arguments.map((_, i) => emit(s, node, valueOf('arguments.' + i)))]);
       if ('$cwd' in x) return hoisted(s, node, ruleOf('folder'));
       if ('$property' in x) return node.property.name;
+      if ('$name' in x) return at(node, x.$name).name;
       if ('$flag' in x) return at(node, 'arguments.0.regex.flags').includes(x.$flag);
       if ('$concat' in x) return concatText(s, node, x.$concat);
       // A pattern found anywhere in a text, as a whole-text match: [\s\S]*? before it, [\s\S]* after.
@@ -264,6 +267,37 @@ if (toolRule) {
       if (failed === false) c.error = kept;
     }
   };
+  // An assertion of node:assert: a failure with the message Node gives it. ok with no message quotes its call, as
+  // Node quotes it from the source; every other message is Node's own, computed from the values (node-assert).
+  const assertOf = call => {
+    if (!tool.asserts || call?.type !== 'CallExpression') return null;
+    const c = call.callee, member = c.type === 'MemberExpression' && !c.computed;
+    const base = c.type === 'Identifier' ? c : member && c.object.type === 'Identifier' ? c.object : null;
+    const b = base && builtins.get(base.name);
+    if (!b || !tool.asserts.modules.includes(b.from)) return null;
+    const whole = b.name === '*' || b.name === 'strict';
+    const method = member ? (whole ? c.property.name : null) : whole ? 'ok' : b.name;
+    return method && { method, call, strict: b.from === 'node:assert/strict' || b.name === 'strict' };
+  };
+  const toolAssert = (s, node, { method, call, strict }) => {
+    const args = call.arguments;
+    if (s.c.inline || !tool.asserts.methods.includes(method) || args.some(x => x.type === 'SpreadElement')) return hole(s, node);
+    const when = guard(s);
+    mark(s, node, ruleOf('assertion'), 'assertion');
+    let failed, message;
+    if (method === 'ok' && args.length === 1) {
+      const text = source.slice(call.start, call.end);
+      if (text.includes('\n')) return hole(s, node);
+      failed = not(bool(expression(s, args[0])));
+      message = 'The expression evaluated to a falsy value:\n\n  ' + text + '\n';
+    } else {
+      const ref = keep(s, 'assert', choose(when, { op: 'node-assert', strict, method,
+        args: array(args.map(x => expression(s, x))) }, null))();
+      failed = not(nothing(ref));
+      message = ref;
+    }
+    raise(s, node, test(s, and(when, failed)), object({ name: 'AssertionError', message, code: 'ERR_ASSERTION' }), 'assert ' + method);
+  };
   const baseStatement = statement;
   statement = function toolStatement(s, node) {
     if (!s.c.top) return baseStatement(s, node);
@@ -274,6 +308,8 @@ if (toolRule) {
       return baseStatement({ ...s, reads: loop }, node);
     }
     if (node.type === 'ThrowStatement') return toolThrow(s, node);
+    const assertion = node.type === 'ExpressionStatement' && assertOf(node.expression);
+    if (assertion) return toolAssert(s, node, assertion);
     if (node.type === 'TryStatement') return toolTry(s, node);
     return baseStatement(s, node);
   };

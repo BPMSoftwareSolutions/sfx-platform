@@ -12,12 +12,16 @@
  *   node-hash  {op, algorithm, value, from?, encoding}
  *                                              createHash(algorithm).update(value, from).digest(encoding)
  *   node-text  {op, value}                     String(value): a list joined with commas, an object [object Object]
+ *   node-method {op, method, value, args}     a text's or a list's own pure method (endsWith, split, includes,
+ *                                              replace with text arguments, $ patterns and all) as Node answers it
+ *   node-assert {op, strict, method, args}    the message node:assert (or node:assert/strict) fails with, else null
  *   node-object {op, method, args}            Object.keys, values, entries, fromEntries or hasOwn, in the order
  *                                              Node keeps an object's keys (SEJ's own object operators sort them)
  */
 import path from 'node:path';
 import { createHash, getHashes } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import assert from 'node:assert';
 import { declare } from '../../live-circuit/circuit/sej/js/sej.js';
 
 /** A refusal, carrying its code. @param {string} code @returns {never} */
@@ -30,6 +34,12 @@ function refused(code) {
 const PATH = new Set(['join', 'resolve', 'dirname', 'basename', 'extname', 'relative', 'normalize', 'isAbsolute', 'toNamespacedPath']);
 const URL_PARTS = new Set(['href', 'pathname', 'search', 'hash', 'host', 'hostname', 'origin', 'protocol', 'port']);
 const HASHES = new Set(getHashes());
+const TEXT_METHODS = new Set(['endsWith', 'startsWith', 'includes', 'indexOf', 'lastIndexOf', 'split', 'trim', 'trimStart',
+  'trimEnd', 'padStart', 'padEnd', 'toLowerCase', 'toUpperCase', 'repeat', 'at', 'charAt', 'charCodeAt', 'codePointAt', 'normalize',
+  'concat', 'replace', 'replaceAll']);
+const LIST_METHODS = new Set(['includes', 'indexOf', 'lastIndexOf', 'at', 'join', 'concat', 'flat']);
+const ASSERTS = new Set(['equal', 'notEqual', 'strictEqual', 'notStrictEqual', 'deepEqual', 'notDeepEqual', 'deepStrictEqual',
+  'notDeepStrictEqual', 'match', 'doesNotMatch', 'ok']);
 const OBJECT = new Set(['keys', 'values', 'entries', 'fromEntries', 'hasOwn']);
 
 /** @param {any} list */
@@ -70,6 +80,24 @@ export const OPERATORS = {
     return createHash(x.algorithm).update(value, x.from === 'base64' ? 'base64' : 'utf8').digest(x.encoding);
   },
   'node-text': (x, ev) => String(ev(x.value)),
+  'node-method': (x, ev) => {
+    const value = ev(x.value), args = ev(x.args);
+    const known = typeof value === 'string' ? TEXT_METHODS : Array.isArray(value) ? LIST_METHODS : null;
+    if (!known?.has(x.method) || !Array.isArray(args) || args.some(a => typeof a === 'function')) refused('OPERAND_NOT_METHOD');
+    return value[x.method](...args);
+  },
+  'node-assert': (x, ev) => {
+    if (!ASSERTS.has(x.method)) refused('UNKNOWN_ASSERTION');
+    const args = ev(x.args);
+    if (!Array.isArray(args)) refused('OPERAND_NOT_LIST');
+    try {
+      /** @type {any} */ (x.strict ? assert.strict : assert)[x.method](...args);
+      return null;
+    } catch (e) {
+      if (/** @type {any} */ (e).code !== 'ERR_ASSERTION') throw e;
+      return /** @type {Error} */ (e).message;
+    }
+  },
   'node-object': (x, ev) => {
     if (!OBJECT.has(x.method)) refused('UNKNOWN_OBJECT_METHOD');
     const args = ev(x.args);

@@ -16,6 +16,10 @@
     {
       "n": 104,
       "says": "Join a value into a text as JavaScript does: String(value), a list joined with commas."
+    },
+    {
+      "n": 105,
+      "says": "Read assertions as failures with Node's own messages, and a text's or a list's pure methods as Node answers them."
     }
   ],
   "rules": [
@@ -1728,6 +1732,97 @@
                 "op": "node-text"
               },
               "rules": []
+            }
+          }
+        },
+        {
+          "n": 105,
+          "says": "Read assertions as failures with Node's own messages, and a text's or a list's pure methods as Node answers them.",
+          "sej": {
+            "$tool": {
+              "asserts": {
+                "modules": [
+                  "node:assert",
+                  "node:assert/strict"
+                ],
+                "methods": [
+                  "equal",
+                  "notEqual",
+                  "strictEqual",
+                  "notStrictEqual",
+                  "deepEqual",
+                  "notDeepEqual",
+                  "deepStrictEqual",
+                  "notDeepStrictEqual",
+                  "match",
+                  "doesNotMatch",
+                  "ok"
+                ]
+              },
+              "rules": [
+                {
+                  "id": "node-method",
+                  "of": "node",
+                  "says": "A text's or a list's own pure method, as Node answers it.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".endsWith",
+                    ".startsWith",
+                    ".includes",
+                    ".indexOf",
+                    ".lastIndexOf",
+                    ".split",
+                    ".trim",
+                    ".trimStart",
+                    ".trimEnd",
+                    ".padStart",
+                    ".padEnd",
+                    ".toLowerCase",
+                    ".toUpperCase",
+                    ".repeat",
+                    ".at",
+                    ".charAt",
+                    ".charCodeAt",
+                    ".codePointAt",
+                    ".normalize",
+                    ".concat",
+                    ".replace",
+                    ".replaceAll",
+                    ".join",
+                    ".flat"
+                  ],
+                  "where": [
+                    {
+                      "at": "arguments",
+                      "plain": true
+                    }
+                  ],
+                  "sej": {
+                    "op": "node-method",
+                    "method": {
+                      "$name": "callee.property"
+                    },
+                    "value": {
+                      "$": "callee.object"
+                    },
+                    "args": {
+                      "$args": []
+                    }
+                  }
+                },
+                {
+                  "id": "assertion",
+                  "of": "node",
+                  "says": "An assertion: a failure with Node's own message when it does not hold.",
+                  "node": [
+                    "ExpressionStatement"
+                  ],
+                  "explicit": true,
+                  "sej": {}
+                }
+              ]
             }
           }
         }
