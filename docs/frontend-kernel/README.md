@@ -335,18 +335,42 @@ The earlier separate receipts and approval list remain historical records.
 
 ## A document opens as a circuit
 
-Each converted file's `.sej.json` opens at `/circuit/agent?frontend=doc&doc=<its path>`, in both
-clients, from its name in Files. For example, `?frontend=doc&doc=workbench/js/graph-of`.
+In the browser and desktop, open **Coding agent** and select **Frontend kernel** in the
+conversation header. The link keeps the open conversation. From **Files** you can
+
+- choose **A view becomes SEJ** for Navigation or **Time becomes SEJ** for Playback clock.
+  Under **Try it**, use one control and compare the original and SEJ side by side.
+- choose **Open an SEJ document** to find a converted file across all folders, or open
+  its name in the folder table. Each document also has an address such as
+  [workbench/js/graph-of](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=doc&doc=workbench/js/graph-of).
+- follow **Read by rule** to compare the selected case with the active catalogue's
+  activation receipt. Check the generation, case, request and answer. A missing
+  observation leaves the case unverified. Reproducing an expected refusal does
+  not establish that a command can perform the requested work.
+
+The comparison pages use the registered files and retained parity examples. Detection
+counts require a verified reading for the current conversation. **Not read yet** leaves
+the count unknown. Saved design scenes run in the test suite only.
 
 | On the screen | Where it comes from |
 | --- | --- |
-| Verified on its circuit | The source open, its fixtures above its circuit. Press one and it runs there through `node-page`. Each tie is one claim, expected beside observed, numbered on the two parts it ends on. |
+| Check the source on its circuit | Select a fixture to run it through `node-page`. Select a numbered comparison to see Expected and Observed on the circuit. The heading distinguishes a match, a difference, a waiting check and an expected failure. |
 | Checked as it loads | Seven checks, each worked out again in the page: seal, boundary, sources, parity, original, approved and schema. `boot.js` works them out with the same code (`kernel/js/loads.js`). |
 | The module | Its kind, a button for each port and each view, the files that call it and what proved it. |
 | The circuit | A part pressed shows its SEJ, its spec and who wrote it, and lights the lines it was read from in the original. |
-| Proven | The writer, parity's examples with both digests, and the fixtures. One that names its inputs by digest is shown by reference and never copied. |
+| Verification evidence | The writer, parity examples and fixtures. A fixture with inputs kept by reference shows its expected outcome and says that no fixture ran locally. |
 
-**What we checked.** All 24 documents standing in the build load with their seven checks holding. Every
+**What the agent saw on December 13, 2026.** In dark mode in Chrome on staging release
+`b9b037c`, the agent opened [Coding agent](https://sidefx-web-staging.azurewebsites.net/circuit/agent)
+and followed the new link to 24 documents among 181 files. On Footer revision 4,
+`OPEN_DONE` took the display from seven matches and one waiting to eight matches.
+Navigation revision 2 labeled `NOT_DRAWN` an expected failure even when all seven
+comparisons matched. On Playback clock revision 3 the agent selected **Four times faster**
+and **Step a frame**. Both panes showed 4× and frame 1 of 19. In the catalogue,
+generation 57 showed zero of 25 cases matched, including no observation for
+`workspace-reads.js`. These checks did not establish that the reader is ready.
+
+**Earlier document checks.** All 24 documents standing in the build load with their seven checks holding. Every
 fixture that carries its inputs runs in the page to the outcome it declares, the page scripts'
 included, and no tie differs on any source. The slowest document takes 0.3 seconds to check. In
 Chromium, at 1,600 pixels and 390 pixels and in both themes, the console stayed clean, a resized

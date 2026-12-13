@@ -74,7 +74,7 @@ import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf } from './app.js';
 import { activeOf, genId, genOf, moveBlock, neededOf } from './model.js';
-import { authoredOf, authorRequestOf, consumerOf, makeOf } from './consumer.js';
+import { authoredOf, authorRequestOf, consumerOf, makeFor, makeOf } from './consumer.js';
 import { priceReadOf } from './bill.js';
 import { partOf } from './lens.js';
 import { areaOf, draftOfEditor } from './areas.js';
@@ -372,10 +372,28 @@ let litWas = '';
 const svgOf = () => /** @type {SVGSVGElement | null} */ (app.querySelector('.canvas > svg'));
 const canvasOf = () => /** @type {HTMLElement | null} */ (app.querySelector('.canvas'));
 
+// One published identity read for the open need. Changing need or catalogue
+// discards an in-flight answer. The receipt cannot establish provider selection.
+function readInspection() {
+  const C = S.view === 'consumer' && S.sel?.startsWith('need:') && consumerOf(S, D);
+  const request = C && makeFor(C, S.sel.slice(5))?.inspection;
+  if (!request) { D.inspection = null; return; }
+  const basis = D.active?.catalogDigest;
+  if (D.inspection?.request === request && D.inspection.basis === basis) return;
+  const pending = { request, basis, reading: true };
+  D.inspection = pending;
+  void read('/workspace/providers/' + encodeURIComponent(request.id) + '/inspection').catch(() => null).then(body => {
+    if (D.inspection !== pending) return;
+    D.inspection = { request, basis, body, received: new Date().toISOString() };
+    render({ glide: false });
+  });
+}
+
 /** Draw the state in place: only what differs changes; keep the field typed into and the lens's scroll. @param {{ glide?: boolean }} [o] */
 function render(o = {}) {
   // Nothing is drawn before the page has read what it stands on: a resize, a key or the dock before then leaves the reading said.
   if (!S) return;
+  readInspection();
   const a = /** @type {any} */ (document.activeElement);
   const focus = a?.dataset?.form ? { name: a.dataset.form, s: a.selectionStart, e: a.selectionEnd } : null;
   const belowWas = app.querySelector('.below');

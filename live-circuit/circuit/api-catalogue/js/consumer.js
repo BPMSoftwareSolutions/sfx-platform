@@ -129,6 +129,25 @@ export function foundationEvidence(D, m) {
     served: passed > 0 && passed === matches.length && commands.every((/** @type {string} */ id) => ids.has(id)) };
 }
 
+/** The scoped selection has to be proven independently of this by-ID read.
+ * @param {any} D @param {any} m */
+function inspectionOf(D, m) {
+  const key = m.inspection;
+  if (!key) return '';
+  const W = D.surface.consumer.editor.foundation.provider;
+  const read = D.inspection?.request === key && D.inspection.basis === D.active?.catalogDigest ? D.inspection : null;
+  const body = read?.body;
+  const ok = body?.status === 'READ' && body.providerId === key.id && ['ABSENT', 'DECLARED'].includes(body.reported);
+  const report = ok ? fill(W.reported, { status: body.status, state: body.reported }) : read?.reading ? W.reading : W.unavailable;
+  return `<section class="cn-inspection">
+    <header><b>${esc(W.title)}</b><strong>${esc(W.verdict)}</strong></header>
+    <div>${esc(W.request)} <code>${esc(key.namespace + '/' + key.id)}</code> · ${esc(W.port)} <code>${esc(key.port)}</code></div>
+    <div role="status">${esc(report)}${ok ? ` <small>${esc(fill(W.source, { time: read.received }))}</small>` : ''}</div>
+    ${ok && body.definitionDigest ? `<code>${esc(body.definitionDigest)}</code>` : ''}
+    <div>${esc(W.why)}</div>
+  </section>`;
+}
+
 /** Show only digests and receipt positions. Never render an attachment or a provider's answer.
  * @param {any} S @param {any} D @param {any} m @param {any} evidence */
 function comparisonOf(S, D, m, evidence) {
@@ -436,7 +455,8 @@ function needIcon(S, D, C, n) {
  */
 function fixturesOf(D, C, m, S) {
   const W = D.surface.consumer.editor, F = D.surface.editors.fixture, asks = !!S && D.liveCatalogue;
-  return `<div class="fld cn-fx"><span>${esc(W.fixtures)}</span><ol class="cn-fixtures">${m.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => `<li><span class="cn-from" data-t="from:${esc(f.from)}">${icon('chat')}<span>${esc(fill(W.from, { at: f.from }))}</span></span>${inlineOf(D.languages, f.input)}<b class="cn-out">${icon('arrow-right')}<span>${esc(f.outcome)}</span></b>${asks ? input(S, `expected:${i}`, F.expected, { ...jsonIn(D), area: true, hint: F.expectedHint }) : ''}</li>`).join('')}</ol></div>`;
+  const expectations = D.liveCatalogue && m.kind === 'foundation';
+  return `<div class="fld cn-fx${expectations ? ' cn-expected' : ''}"><span>${esc(W.fixtures)}</span><ol class="cn-fixtures">${m.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => `<li><span class="cn-from" data-t="from:${esc(f.from)}">${icon('chat')}<span>${esc(fill(W.from, { at: f.from }))}</span></span>${inlineOf(D.languages, f.input)}<b class="cn-out">${icon('arrow-right')}<span>${expectations ? esc(W.foundation.expects) + ' ' : ''}${esc(f.outcome)}</span></b>${asks ? input(S, `expected:${i}`, F.expected, { ...jsonIn(D), area: true, hint: F.expectedHint }) : ''}</li>`).join('')}</ol></div>`;
 }
 
 /**
@@ -520,7 +540,7 @@ export function consumerLensOf(S, D) {
     // What it can do from here: make it, or open what makes it; and see it where the consumer shows it.
     if (D.liveCatalogue && m.kind === 'foundation') {
       const F = W.editor.foundation, evidence = foundationEvidence(D, m);
-      extra = comparisonOf(S, D, m, evidence) + '<p class="ed-note">' + esc(F.declare) + '</p>' + extra;
+      extra = comparisonOf(S, D, m, evidence) + inspectionOf(D, m) + '<p class="ed-note">' + esc(F.declare) + '</p>' + extra;
       if (loadable(m) && !evidence.served && D.active?.originals.has(m.commands[0]) && !S.publishing) {
         extra += '<label class="fld cn-fx"><span>' + esc(F.load) + '</span><input type="file" accept=".json,application/json" data-fixture-list="' +
           esc(m.id) + '"><small>' + esc(F.loadAbout) + '</small></label>';

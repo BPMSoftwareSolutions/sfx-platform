@@ -19,7 +19,7 @@ import { test } from 'node:test';
 import { readFile, readdir } from 'node:fs/promises';
 import { contracts } from '../js/data.js';
 import * as F from '../js/frontend.js';
-import { kept, dataOfKept } from './replay.mjs';
+import { kept, dataOfKept, loadDocument } from './replay.mjs';
 import { conversionHtml } from '../js/repairs.js';
 import { featureFindingsOf } from '../../sej/js/feature.js';
 import { kernelOfProvider } from '../../sej/js/kernels.js';
@@ -36,6 +36,23 @@ const text = async (/** @type {string} */ p) => (await readFile(at(p), 'utf8')).
 // The view's data as the page reads it (page.js frontendRead), with the kept evidence and each module's file as it is kept (replay.mjs,
 // as the capture tool replays it too).
 const D = dataOfKept();
+
+test('the live inventory opens both comparisons and reuses only the fixtures for the loaded writing', async () => {
+  const files = F.initial(D, { screen: 'files' });
+  const html = F.viewHtml(D, files);
+  for (const m of Object.values(D.modules)) {
+    const target = 'file:' + m.file;
+    assert.ok(html.includes('data-t="' + target + '"'));
+    assert.ok(F.targets(D, files).has(target));
+    const id = D.documents[m.file].id;
+    const doc = await loadDocument(id);
+    const fixtures = F.docFixtures(D, doc);
+    assert.equal(fixtures.length, doc.proof.fixtures);
+    assert.ok(fixtures.every(({ run }) => run.holds));
+    for (const patch of [{ digest: 'stale' }, { revision: { digest: 'stale' } }, { loads: [{ holds: false }] }])
+      assert.deepEqual(F.docFixtures(D, { ...doc, ...patch }), []);
+  }
+});
 
 // The words the view names by their keys: every property its module reads (a word looked up by a value of the data, such as an action's
 // own name, falls back to that value as the module says).
@@ -237,6 +254,11 @@ function loads(id) {
       for (const src of Object.values(d.sources)) standsUnder(src, out);
       out.push(...parted(S, d.order));
       const html = F.viewHtml(D, S), unspecified = d.order.filter((/** @type {string} */ s) => !d.sources[s].feature);
+      for (const { f, named } of fixtures) {
+        if (!named.length) continue;
+        const expected = F.esc(D.surface.sejFile.proof.expected.replace('{outcome}', f.expect.outcome));
+        assert.ok(html.includes(expected) && html.includes(F.esc(D.surface.sejFile.proof.retained)));
+      }
       for (const s of unspecified) if (!F.viewHtml(D, F.apply(D, F.apply(D, S, `source:${s}`), 'part:then')).includes(F.esc(D.surface.sejFile.noSpec))) out.push(`${s}: the screen does not say it carries no spec`);
       for (const x of d.loads) if (!html.includes(`data-check="${x.id}"`)) out.push(`${doc}: the check ${x.id} is not drawn`);
     }

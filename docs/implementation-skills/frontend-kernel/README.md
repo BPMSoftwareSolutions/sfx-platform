@@ -270,7 +270,10 @@ ports the run raised run next, before any event waiting outside. Every view is d
 
 ## Where it is drawn
 
-Frontend kernel is a view of the coding agent's place, in both apps, drawn by `agent/js/frontend.js`:
+Start at `/circuit/agent` in each client. Select **Frontend kernel** in the conversation
+header. Follow both comparison shortcuts and open a document through the picker.
+Check the rendered controls and the address. A working direct URL alone misses a broken
+entry point. Both clients draw these screens with `agent/js/frontend.js`.
 
 | Screen | Address | What it shows |
 |---|---|---|
@@ -317,6 +320,7 @@ docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: sce
 | `agent/frontend/scenes.test.mjs` | All three scenes replayed, every beat, through the page's own step and the dock's; the two documents `load` opens checked and proven |
 | `kernel/parity.test.mjs`, `kernel/fixtures.test.mjs` | Parity fresh by both digests and holding; every fixture holding both ways, every outcome reached |
 | `kernel/stand-in.test.mjs` | Verify clock calls, direct field writes, getters, exception and callback order, and rejection of changed sources and providers |
+| `node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/client-parity.mjs` | Follow the Coding agent entry in the local web image and Electron. Compare the document list, kernel hosts, both live controls, numbered checks, expected failure and reader cases using retained catalogue evidence. Append a screenshot directory for visual review. Inspect the deployed browser separately. |
 | `node tools/frontend-kernel/navigation.mjs` | Compare the original view and inspector links with the stand-in and the console, including returned targets |
 | `node tools/frontend-kernel/replay.mjs` | Compare the console's replay controls in Chromium against the original clock on two retained captures |
 | `npm --prefix desktop run verify:maintenance` | Exercise the desktop console and its replay strip on retained evidence |

@@ -1,5 +1,7 @@
 // node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/client-parity.mjs [screenshot-directory]
 // Navigate the shipped pages. Only the workspace reads are intercepted, never a renderer or a client asset.
+// Optionally point SFX_PROVIDER_OBSERVATION at a saved workspace identity projection.
+// It can demonstrate the lookup's wording, never confirm the selection or a catalogue generation.
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -19,12 +21,14 @@ const catalogue = '/circuit/api-catalogue?consumer=' + reader.id + '&sel=need:' 
 async function walk(start) {
   const C = await start();
   const { page, context, origin, name } = C;
-  const errors = [], results = {};
-  page.setDefaultTimeout(9000);
+  const errors = [], results = {}, inspections = [];
+  const inspection = process.env.SFX_PROVIDER_OBSERVATION
+    ? JSON.parse(readFileSync(process.env.SFX_PROVIDER_OBSERVATION, 'utf8')) : null;
+  page.setDefaultTimeout(15000);
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const shot = async id => {
-    if (out) await page.screenshot({ path: path.join(out, name + '-' + id + '.png') });
+    if (out) await page.screenshot({ path: path.join(out, name + '-' + id + '.png'), timeout: 22000 });
   };
   try {
     await context.route('**/*', route => {
@@ -34,6 +38,11 @@ async function walk(start) {
         return route.abort();
       }
       if (u.pathname === '/workspace/session' && name === 'web') return route.continue();
+      if (u.pathname.startsWith('/workspace/conversations')) return new Promise(() => {});
+      if (u.pathname === '/workspace/providers/' + need.inspection.id + '/inspection') {
+        inspections.push(u.pathname);
+        return route.fulfill({ contentType: 'application/json', body: JSON.stringify(inspection) });
+      }
       if (u.pathname === '/workspace/host-catalog/active') return route.fulfill({ json: active });
       if (u.pathname === '/workspace/retained-runs' && u.searchParams.get('capabilityId') === 'publish-host-capabilities')
         return route.fulfill({ json: { contractId: 'retained-run-list.v1', status: 'READ', runs: [
@@ -118,6 +127,15 @@ async function walk(start) {
       assert.ok(await page.locator('iframe.fk-frame').isVisible());
       results[module] = await frame.locator('h4').allTextContents();
       assert.ok(results[module][0].includes(module + '.js'));
+      const clock = module === 'playback-clock';
+      await press(clock ? 'live:speed' : 'live:toggle');
+      if (clock) {
+        await frame.locator('#b .lv-fields').filter({ hasText: '"rate":4' }).waitFor();
+        assert.equal(await frame.locator('#a .lv-fields').innerText(), await frame.locator('#b .lv-fields').innerText());
+      } else {
+        await frame.locator('#b details.authority-tree[open]').first().waitFor();
+        assert.equal(await frame.locator('#a').innerText(), await frame.locator('#b').innerText());
+      }
       await shot(module);
       await press('doc:' + module);
       await board.locator('button.fk-fx').first().waitFor();
@@ -147,11 +165,18 @@ async function walk(start) {
       assert.ok(results['catalogue' + i][1].includes(row.label));
     }
     await shot('catalogue');
+    const selection = page.locator('.cn-inspection');
+    const copy = JSON.parse(readFileSync(new URL('../../live-circuit/circuit/api-catalogue/data/surface.json', import.meta.url))).consumer.editor.foundation.provider;
+    await selection.getByText(inspection?.reported ?? copy.unavailable, { exact: !inspection }).first().waitFor();
+    assert.equal(await selection.locator('strong').innerText(), copy.verdict);
+    assert.equal(inspections.length, 1);
+    await selection.scrollIntoViewIfNeeded();
+    await shot('inspection');
     assert.deepEqual(errors, []);
     return results;
   } catch (e) {
-    console.log(name, page.url(), errors.slice(0,3), (await page.locator('body').innerText()).slice(-500));
-    await shot('failure');
+    console.error(name, page.url(), errors.slice(0, 3));
+    await shot('failure').catch(() => {});
     throw e;
   } finally { await C.close(); }
 }
@@ -159,4 +184,5 @@ async function walk(start) {
 const web = await walk(webClient);
 const desktop = await walk(desktopClient);
 assert.deepEqual(web, desktop);
-console.log('The browser and desktop report the same verification results.');
+console.log('Web and desktop agree on %d documents, %d hosts, both live comparisons, %s, %s and %d reader cases.',
+  web.documents.length, web.hosts.length, web.run.counts, web.negative.outcomes[0], need.fixtures.length);

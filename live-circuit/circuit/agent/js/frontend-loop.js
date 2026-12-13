@@ -218,10 +218,16 @@ async function converse(context, ask, review) {
   if (!Number.isSafeInteger(reading.plain) || holes.some((/** @type {any} */ x) =>
     !Number.isSafeInteger(x.line) || typeof (x.kind ?? x.node) !== 'string' ||
     !/^[A-Za-z][A-Za-z0-9]*$/.test(x.kind ?? x.node))) return { failed: 'reading' };
+  /** The inputs a port hands a source whole: what raised it, or what the file keeps between runs. @param {string} id */
+  const bound = (id) => {
+    const whole = Object.values(context.app?.ports ?? {}).filter((/** @type {any} */ p) => p.source === id).flatMap((/** @type {any} */ p) => Object.entries(p.given?.fields ?? {}))
+      .filter(([, x]) => x?.op === 'path' && x.path === '' && x.from).map(([name, x]) => [name, x.from]);
+    return originals && whole.length ? { bound: Object.fromEntries(whole) } : {};
+  };
   const given = {
     counts: { detections: reading.found.length, plain: reading.plain, model: reading.model.length },
     holes: holes.map((/** @type {any} */ x) => ({ line: x.line, kind: x.kind ?? x.node })),
-    outline: map(sources, (s, id) => ({ ...(originals ? { intent: s.intent, ...(originals[id]?.lines.length ? { original: originals[id].text, lines: originals[id].lines } : {}) } : {}), inputs: s.given.map((/** @type {any} */ x) => x.name),
+    outline: map(sources, (s, id) => ({ ...(originals ? { intent: s.intent, ...(originals[id]?.lines.length ? { original: originals[id].text, lines: originals[id].lines } : {}) } : {}), ...bound(id), inputs: s.given.map((/** @type {any} */ x) => x.name),
       success: s.outcomes.find((/** @type {any} */ x) => x.classification === 'success')?.id,
       outcomes: s.outcomes.map((/** @type {any} */ x) => x.id),
       providers: s.steps.filter((/** @type {any} */ step) => step.provider)
@@ -293,7 +299,7 @@ export function modelAdmission(given, selection, lineage, accepted) {
     schema.properties = Object.fromEntries(schema.required.map((/** @type {string} */ k) => [k, schema.properties[k]]));
   }
   const messages = [
-    { role: 'system', content: [role.instruction, ...(lines ? [role.original] : []), ...(shared ? [role.shared] : []), ...(lines && given.failed === 'spec' ? [role.respec] : []), JSON.stringify(schema), role.review, JSON.stringify(frame)].join('\n') },
+    { role: 'system', content: [role.instruction, ...(lines ? [role.original] : []), ...(shared ? [role.shared] : []), ...(outlined.some((s) => s.bound) ? [role.bound] : []), ...(lines && given.failed === 'spec' ? [role.respec] : []), JSON.stringify(schema), role.review, JSON.stringify(frame)].join('\n') },
     { role: 'user', content: JSON.stringify(given) },
   ];
   const { digest, revision, conversation } = selection;

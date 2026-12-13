@@ -817,8 +817,12 @@ function provenHtml(D, S, d) {
   const W = D.surface.sejFile.proof, pilot = pilotOf(D, S), held = Object.fromEntries(d.retained.map((/** @type {any} */ r) => [r.hash, r]));
   const examples = d.examples.map((/** @type {any} */ e, /** @type {number} */ i) => exampleHtml(D, exampleName(e, d.module), e.steps.map((/** @type {any} */ s) => ({ same: s.same, says: fill(W.digests, { original: brief(s.original), generated: brief(s.generated) }) })), i)).join('');
   const fixtures = docFixtures(D, d).map((/** @type {any} */ { f, named, run }) => {
-    const ok = !run || run.holds, inputs = named.map((/** @type {string} */ h) => `<small><code>${esc(h)}</code>${held[h] ? ` ${esc(held[h].file)} · ${esc(held[h].keys.join('.'))}` : ''}</small>`).join('');
-    return `<li class="rp-item${run?.holds ? ' is-done' : ''}"><div class="tb-row">${icon(run ? 'fixture' : 'link')}<b>${esc(f.label)}</b><span class="fk-st tone-${ok ? 'ok' : 'red'}">${icon(ok ? 'check-circle' : 'refused')}${esc(run?.outcome ?? f.expect.outcome)}</span></div><small>${esc(run ? fill(W.here, { kernel: D.kernel.kernel.word }) : W.retained)}</small>${inputs ? `<div class="fk-retained">${inputs}</div>` : ''}</li>`;
+    const success = d.sources[f.source]?.outcomes?.some((/** @type {any} */ x) => x.id === run?.outcome && x.classification === 'success');
+    const tone = !run ? 'plain' : !run.holds ? 'red' : success ? 'ok' : 'amber';
+    const mark = !run ? 'link' : !run.holds ? 'difference' : success ? 'check-circle' : 'refused';
+    const status = !run ? (named.length ? W.retained : W.notRun) : fill(W.here, { kernel: D.kernel.kernel.word });
+    const inputs = named.map((/** @type {string} */ h) => `<small><code>${esc(h)}</code>${held[h] ? ` ${esc(held[h].file)} · ${esc(held[h].keys.join('.'))}` : ''}</small>`).join('');
+    return `<li class="rp-item${tone === 'ok' ? ' is-done' : ''}"><div class="tb-row">${icon(run ? 'fixture' : 'link')}<b>${esc(f.label)}</b><span class="fk-st tone-${tone}">${icon(mark)}${esc(run?.outcome ?? fill(W.expected, { outcome: f.expect.outcome }))}</span></div><small>${esc(status)}</small>${inputs ? `<div class="fk-retained">${inputs}</div>` : ''}</li>`;
   }).join('');
   const passed = (d.proof?.passed ?? []).map((/** @type {string} */ c) => `<span class="fk-st tone-ok">${icon('check')}${esc(c)}</span>`).join('');
   const body = (d.writer ? `<p class="rp-proof">${icon('braces')}<span>${esc(fill(W.writer, { command: d.writer.command, authority: d.writer.authority, n: d.writer.revision }))}</span></p>` : '')

@@ -600,6 +600,29 @@ test('Author it\'s four answers are folded in by its template: a success stores 
   }
 });
 
+test('a provider lookup projects one identity and cannot verify a selection', async () => {
+  const C = A.consumers['frontend-kernel'], m = C.makes.find((/** @type {any} */ x) => x.inspection);
+  const { id } = m.inspection, path = '/workspace/providers/' + id + '/inspection';
+  const project = async (/** @type {any[]} */ rows) => declaredWorkspaceResponse(new URL('http://client' + path), 'GET', async (/** @type {string} */ q) => {
+    assert.equal(q, '/sfx/v1/providers/' + id + '/inspection');
+    return Response.json({ contractId: 'provider-inspection.v1', providerId: id, status: 'READ', identityResultSet: 'provider_identity',
+      resultSets: [{ name: 'provider_identity', rows }, { name: 'other', rows: [{}] }] });
+  }, {});
+  const row = { provider_id: id, provider_state: 'ABSENT', engagements: 0 };
+  const body = await (await project([row])).json();
+  assert.deepEqual(body, { status: 'READ', providerId: id, reported: 'ABSENT', definitionDigest: null });
+  for (const rows of [[], [row, row], [{ ...row, provider_id: 'other' }], [{ ...row, provider_state: 'DECLARED' }], [{ ...row, definition_digest: 'unexpected' }]])
+    assert.equal((await project(rows)).status, 502);
+  const D = liveD(retainedActive(), [...estateIds]);
+  const S = step(initial(D, { consumer: C.id }), { make: m.id }, D);
+  const inspected = { request: m.inspection, basis: D.active.catalogDigest, body, received: D.active.at };
+  const html = view(S, { ...D, inspection: inspected });
+  assert(html.includes('ABSENT'));
+  assert(html.includes(D.surface.consumer.editor.foundation.provider.verdict));
+  assert(!view(S, { ...D, inspection: { ...inspected, basis: 'stale' } }).includes('ABSENT'));
+  assert.equal(statusOf(S, { ...D, inspection: inspected }, m), 'open');
+});
+
 test('live behavior opens its commands and cannot stage a manifest addition', () => {
   const C = A.consumers['coding-agent'], m = C.makes.find((/** @type {any} */ x) => x.kind === 'foundation');
   const D = liveD(retainedActive({ foundations: [m] }), [...estateIds]);
