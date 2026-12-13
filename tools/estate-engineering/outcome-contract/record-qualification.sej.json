@@ -1,0 +1,1951 @@
+{
+  "file": "tools/estate-engineering/outcome-contract/record-qualification.mjs",
+  "retired": "tools/retirement/estate-engineering/outcome-contract/record-qualification.mjs",
+  "original": "sha256:0c99cbd5bd4bcb6a35502c87fbbdf53102ac06156759dfb0d51d3f8fbb6a9942",
+  "writer": {
+    "command": "read-code-into-circuit",
+    "revision": 111,
+    "modules": 10,
+    "bundle": "sha256:fd3b840eef27abe1b728d93e8575dbd655ab54ede8461171187a9468d8e83c97",
+    "tools": "sha256:202d2c563a6f032021b8d01625c2341d7e2fcffdc12c9d0e9f46d3da55bf3645"
+  },
+  "written": {
+    "n": 111,
+    "sources": {
+      "tools-estate-engineering-outcome-contract-record-qualification-start": {
+        "id": "tools-estate-engineering-outcome-contract-record-qualification-start",
+        "intent": "Start the tool on the address of its own module.",
+        "given": [
+          {
+            "name": "url"
+          }
+        ],
+        "steps": [
+          {
+            "name": "arguments-1",
+            "provider": "environment",
+            "expression": {
+              "op": "literal",
+              "value": {
+                "read": "argv"
+              }
+            }
+          },
+          {
+            "name": "dir-1",
+            "expression": {
+              "op": "node-path",
+              "method": "dirname",
+              "args": {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "node-url",
+                    "method": "fileURLToPath",
+                    "args": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "path",
+                          "path": "url"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "error-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "arguments-1.value.2"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "name": "Error",
+                  "message": "Usage: record-qualification.mjs <fixture-results.txt>",
+                  "code": null
+                }
+              },
+              "else": null
+            }
+          },
+          {
+            "name": "read-text-1",
+            "provider": "files",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "arguments-1.value.2"
+              },
+              "then": true,
+              "else": false
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "read": {
+                  "op": "node-path",
+                  "method": "join",
+                  "args": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "dir-1"
+                      },
+                      "manifest.json"
+                    ]
+                  }
+                },
+                "as": "text"
+              }
+            }
+          },
+          {
+            "name": "when-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "arguments-1.value.2"
+                },
+                "then": true,
+                "else": false
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "read-text-1.error"
+                    }
+                  },
+                  "right": "null"
+                },
+                "then": false,
+                "else": true
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-2",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "arguments-1.value.2"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": true,
+              "else": {
+                "op": "path",
+                "path": "when-1"
+              }
+            }
+          },
+          {
+            "name": "error-2",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-1"
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "name": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "read-text-1.error.name"
+                        }
+                      },
+                      "right": "null"
+                    },
+                    "then": "Error",
+                    "else": {
+                      "op": "path",
+                      "path": "read-text-1.error.name"
+                    }
+                  },
+                  "message": {
+                    "op": "path",
+                    "path": "read-text-1.error.message"
+                  },
+                  "code": {
+                    "op": "path",
+                    "path": "read-text-1.error.code"
+                  }
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "error-1"
+              }
+            }
+          },
+          {
+            "name": "m-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-2"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "parse-json",
+                "value": {
+                  "op": "path",
+                  "path": "read-text-1.text"
+                }
+              },
+              "else": null
+            }
+          },
+          {
+            "name": "read-text-2",
+            "provider": "files",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-2"
+              },
+              "then": false,
+              "else": true
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "read": {
+                  "op": "path",
+                  "path": "arguments-1.value.2"
+                },
+                "as": "text"
+              }
+            }
+          },
+          {
+            "name": "when-3",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-2"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "read-text-2.error"
+                    }
+                  },
+                  "right": "null"
+                },
+                "then": false,
+                "else": true
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-4",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-2"
+              },
+              "then": true,
+              "else": {
+                "op": "path",
+                "path": "when-3"
+              }
+            }
+          },
+          {
+            "name": "error-3",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-3"
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "name": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "read-text-2.error.name"
+                        }
+                      },
+                      "right": "null"
+                    },
+                    "then": "Error",
+                    "else": {
+                      "op": "path",
+                      "path": "read-text-2.error.name"
+                    }
+                  },
+                  "message": {
+                    "op": "path",
+                    "path": "read-text-2.error.message"
+                  },
+                  "code": {
+                    "op": "path",
+                    "path": "read-text-2.error.code"
+                  }
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "error-2"
+              }
+            }
+          },
+          {
+            "name": "passedChecks-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-4"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "filter",
+                "from": {
+                  "op": "node-pattern",
+                  "method": "split",
+                  "value": {
+                    "op": "path",
+                    "path": "read-text-2.text"
+                  },
+                  "pattern": "\\r?\\n",
+                  "flags": ""
+                },
+                "as": "$1",
+                "where": {
+                  "op": "node-method",
+                  "method": "startsWith",
+                  "value": {
+                    "op": "path",
+                    "from": "$1",
+                    "path": ""
+                  },
+                  "args": {
+                    "op": "array",
+                    "items": [
+                      "PASS "
+                    ]
+                  }
+                }
+              },
+              "else": null
+            }
+          },
+          {
+            "name": "when-5",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-4"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "if",
+                  "when": {
+                    "op": "node-pattern",
+                    "method": "test",
+                    "value": {
+                      "op": "path",
+                      "path": "read-text-2.text"
+                    },
+                    "pattern": "^Msg \\d+",
+                    "flags": "m"
+                  },
+                  "then": {
+                    "op": "node-pattern",
+                    "method": "test",
+                    "value": {
+                      "op": "path",
+                      "path": "read-text-2.text"
+                    },
+                    "pattern": "^Msg \\d+",
+                    "flags": "m"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "path": "passedChecks-1"
+                        }
+                      },
+                      "right": 9
+                    },
+                    "then": false,
+                    "else": true
+                  }
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "node-pattern",
+                    "method": "test",
+                    "value": {
+                      "op": "path",
+                      "path": "read-text-2.text"
+                    },
+                    "pattern": "^Msg \\d+",
+                    "flags": "m"
+                  },
+                  "then": {
+                    "op": "node-pattern",
+                    "method": "test",
+                    "value": {
+                      "op": "path",
+                      "path": "read-text-2.text"
+                    },
+                    "pattern": "^Msg \\d+",
+                    "flags": "m"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "path": "passedChecks-1"
+                        }
+                      },
+                      "right": 9
+                    },
+                    "then": false,
+                    "else": true
+                  }
+                },
+                "else": {
+                  "op": "if",
+                  "when": {
+                    "op": "node-method",
+                    "method": "includes",
+                    "value": {
+                      "op": "path",
+                      "path": "read-text-2.text"
+                    },
+                    "args": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "join",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              "EXACT_READBACK_PASSED_OV3_RESUME_PENDING ",
+                              {
+                                "op": "node-text",
+                                "value": {
+                                  "op": "path",
+                                  "path": "m-1.candidateDigest"
+                                }
+                              }
+                            ]
+                          },
+                          "separator": ""
+                        }
+                      ]
+                    }
+                  },
+                  "then": false,
+                  "else": true
+                }
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-6",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-4"
+              },
+              "then": true,
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-5"
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "when-4"
+                  },
+                  "then": false,
+                  "else": true
+                },
+                "else": false
+              }
+            }
+          },
+          {
+            "name": "error-4",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-5"
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "when-4"
+                  },
+                  "then": false,
+                  "else": true
+                },
+                "else": false
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "name": "Error",
+                  "message": "Complete successful SQL evidence for this exact candidate is required",
+                  "code": null
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "error-3"
+              }
+            }
+          },
+          {
+            "name": "write-file-1",
+            "provider": "files",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-6"
+              },
+              "then": false,
+              "else": true
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "write": {
+                  "op": "node-path",
+                  "method": "join",
+                  "args": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "dir-1"
+                      },
+                      "qualification/fixture-results.txt"
+                    ]
+                  }
+                },
+                "text": {
+                  "op": "path",
+                  "path": "read-text-2.text"
+                }
+              }
+            }
+          },
+          {
+            "name": "when-7",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-6"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "write-file-1.error"
+                    }
+                  },
+                  "right": "null"
+                },
+                "then": false,
+                "else": true
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-8",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-6"
+              },
+              "then": true,
+              "else": {
+                "op": "path",
+                "path": "when-7"
+              }
+            }
+          },
+          {
+            "name": "error-5",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-7"
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "name": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "write-file-1.error.name"
+                        }
+                      },
+                      "right": "null"
+                    },
+                    "then": "Error",
+                    "else": {
+                      "op": "path",
+                      "path": "write-file-1.error.name"
+                    }
+                  },
+                  "message": {
+                    "op": "path",
+                    "path": "write-file-1.error.message"
+                  },
+                  "code": {
+                    "op": "path",
+                    "path": "write-file-1.error.code"
+                  }
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "error-4"
+              }
+            }
+          },
+          {
+            "name": "date-iso-1",
+            "provider": "clock",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-8"
+              },
+              "then": false,
+              "else": true
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "read": "wall",
+                "as": "iso"
+              }
+            }
+          },
+          {
+            "name": "q-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-8"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "fields": {
+                  "document": "objective-outcome-contract-qualification.v1",
+                  "repairId": {
+                    "op": "path",
+                    "path": "m-1.repairId"
+                  },
+                  "candidateDigest": {
+                    "op": "path",
+                    "path": "m-1.candidateDigest"
+                  },
+                  "recordedAt": {
+                    "op": "path",
+                    "path": "date-iso-1.iso"
+                  },
+                  "environment": "isolated LocalDB SfxTypedLoopFixture; not staging",
+                  "localSqlQualification": "PASSED",
+                  "passedChecks": {
+                    "op": "path",
+                    "path": "passedChecks-1"
+                  },
+                  "fixtureDoubles": {
+                    "op": "array",
+                    "items": [
+                      "System One choice and bounded model arguments",
+                      "business result payloads and artifact writer",
+                      "selected definitions, model request composer, feature conformance and operator bindings"
+                    ]
+                  },
+                  "actualModules": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "m-1.modules"
+                    },
+                    "as": "$3",
+                    "value": {
+                      "fields": {
+                        "name": {
+                          "op": "path",
+                          "from": "$3",
+                          "path": "name"
+                        },
+                        "definitionDigestUtf16le": {
+                          "op": "path",
+                          "from": "$3",
+                          "path": "definitionDigestUtf16le"
+                        }
+                      },
+                      "op": "object"
+                    }
+                  },
+                  "evidence": {
+                    "fields": {
+                      "file": "qualification/fixture-results.txt",
+                      "sha256": {
+                        "op": "node-hash",
+                        "algorithm": "sha256",
+                        "value": {
+                          "op": "path",
+                          "path": "read-text-2.text"
+                        },
+                        "from": "utf8",
+                        "encoding": "hex"
+                      }
+                    },
+                    "op": "object"
+                  },
+                  "nativeQualification": "PENDING_OWNER_INSTALL_AND_OV3_RESUME",
+                  "sloAttainment": "NOT_ESTABLISHED",
+                  "limits": {
+                    "op": "array",
+                    "items": [
+                      "Native invocation owns full JSON Schema conformance; boundary tests do not replace it",
+                      "No live nested orchestration or provider execution in fixtures",
+                      "A contract success closes its delegated scope; does not silently satisfy unrelated obligations",
+                      "Original oversized verification projection remains unresolved"
+                    ]
+                  },
+                  "nextProof": {
+                    "op": "array",
+                    "items": [
+                      "exact staging module/profile readback",
+                      "resume retained MSFT outcome without another business effect or completion model",
+                      "retain actual ordinary-entry model-call and result-delivery evidence"
+                    ]
+                  }
+                },
+                "op": "object"
+              },
+              "else": null
+            }
+          },
+          {
+            "name": "write-file-2",
+            "provider": "files",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-8"
+              },
+              "then": false,
+              "else": true
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "write": {
+                  "op": "node-path",
+                  "method": "join",
+                  "args": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "dir-1"
+                      },
+                      "qualification.json"
+                    ]
+                  }
+                },
+                "text": {
+                  "op": "join",
+                  "value": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "indent": 2,
+                        "op": "json-text",
+                        "value": {
+                          "op": "path",
+                          "path": "q-1"
+                        }
+                      },
+                      "\n"
+                    ]
+                  },
+                  "separator": ""
+                }
+              }
+            }
+          },
+          {
+            "name": "when-9",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-8"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "write-file-2.error"
+                    }
+                  },
+                  "right": "null"
+                },
+                "then": false,
+                "else": true
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-10",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-8"
+              },
+              "then": true,
+              "else": {
+                "op": "path",
+                "path": "when-9"
+              }
+            }
+          },
+          {
+            "name": "error-6",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-9"
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "name": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "write-file-2.error.name"
+                        }
+                      },
+                      "right": "null"
+                    },
+                    "then": "Error",
+                    "else": {
+                      "op": "path",
+                      "path": "write-file-2.error.name"
+                    }
+                  },
+                  "message": {
+                    "op": "path",
+                    "path": "write-file-2.error.message"
+                  },
+                  "code": {
+                    "op": "path",
+                    "path": "write-file-2.error.code"
+                  }
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "error-5"
+              }
+            }
+          },
+          {
+            "name": "log-1",
+            "provider": "output",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-10"
+              },
+              "then": false,
+              "else": true
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "stdout": "Recorded isolated SQL qualification; native acceptance remains open.\n"
+              }
+            }
+          },
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "error": {
+                  "op": "path",
+                  "path": "error-6"
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "USAGE_RECORD_QUALIFICATION_MJS_FIXTURE_RESULTS_TXT",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "arguments-1.value.2"
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          {
+            "id": "READ_TEXT_REFUSED",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-1"
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "READ_TEXT_REFUSED_2",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-3"
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "COMPLETE_SUCCESSFUL_SQL_EVIDENCE_FOR_THIS_EXACT",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-5"
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "when-4"
+                  },
+                  "then": false,
+                  "else": true
+                },
+                "else": false
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "WRITE_FILE_REFUSED",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-7"
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "WRITE_FILE_REFUSED_2",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-9"
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "START_DONE",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      }
+    },
+    "trace": {
+      "tools-estate-engineering-outcome-contract-record-qualification-start": [
+        {
+          "form": "tool",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "tool-start",
+          "n": 111,
+          "line": 1,
+          "at": "dir-1"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "node",
+          "rule": "module-address",
+          "n": 101,
+          "line": 6,
+          "at": "dir-1"
+        },
+        {
+          "form": "op:node-url",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-to-path",
+          "n": 101,
+          "line": 6,
+          "at": "dir-1"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-to-path",
+          "n": 101,
+          "line": 6,
+          "at": "dir-1"
+        },
+        {
+          "form": "op:node-path",
+          "by": "rule",
+          "of": "node",
+          "rule": "path-folder",
+          "n": 101,
+          "line": 6,
+          "at": "dir-1"
+        },
+        {
+          "form": "provider:environment",
+          "by": "rule",
+          "of": "node",
+          "rule": "arguments",
+          "n": 101,
+          "line": 6,
+          "at": "error-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": "read",
+          "rule": "at-place",
+          "n": 1,
+          "line": 6,
+          "at": "error-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "not",
+          "n": 1,
+          "line": 7,
+          "at": "error-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "if",
+          "n": 1,
+          "line": 7,
+          "at": "error-1"
+        },
+        {
+          "form": "when",
+          "by": "rule",
+          "of": "branch",
+          "rule": "if",
+          "n": 1,
+          "line": 7,
+          "at": "error-1"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 7,
+          "at": "outcome:USAGE_RECORD_QUALIFICATION_MJS_FIXTURE_RESULTS_TXT"
+        },
+        {
+          "form": "op:node-path",
+          "by": "rule",
+          "of": "node",
+          "rule": "path-join",
+          "n": 101,
+          "line": 8,
+          "at": "when-1"
+        },
+        {
+          "form": "provider:files",
+          "by": "rule",
+          "of": "node",
+          "rule": "read-text",
+          "n": 101,
+          "line": 8,
+          "at": "read-text-1"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 8,
+          "at": "outcome:READ_TEXT_REFUSED"
+        },
+        {
+          "form": "op:parse-json",
+          "by": "rule",
+          "of": "node",
+          "rule": "json-parse",
+          "n": 101,
+          "line": 8,
+          "at": "m-1"
+        },
+        {
+          "form": "provider:files",
+          "by": "rule",
+          "of": "node",
+          "rule": "read-text",
+          "n": 101,
+          "line": 8,
+          "at": "read-text-2"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 8,
+          "at": "outcome:READ_TEXT_REFUSED_2"
+        },
+        {
+          "form": "op:node-pattern",
+          "by": "rule",
+          "of": "node",
+          "rule": "pattern-split",
+          "n": 111,
+          "line": 9,
+          "at": "passedChecks-1"
+        },
+        {
+          "form": "op:node-method",
+          "by": "rule",
+          "of": "node",
+          "rule": "node-method",
+          "n": 105,
+          "line": 9,
+          "at": "passedChecks-1"
+        },
+        {
+          "form": "op:filter",
+          "by": "rule",
+          "of": "iteration",
+          "rule": "filter",
+          "n": 1,
+          "line": 9,
+          "at": "passedChecks-1"
+        },
+        {
+          "form": "op:node-pattern",
+          "by": "rule",
+          "of": "node",
+          "rule": "pattern-test-flags",
+          "n": 111,
+          "line": 10,
+          "at": "when-5"
+        },
+        {
+          "form": "op:length",
+          "by": "plain",
+          "of": "read",
+          "rule": "length",
+          "n": 1,
+          "line": 10,
+          "at": "when-5"
+        },
+        {
+          "form": "op:if",
+          "by": "plain",
+          "of": "read",
+          "rule": "differs",
+          "n": 1,
+          "line": 10,
+          "at": "when-5"
+        },
+        {
+          "form": "op:equals",
+          "by": "plain",
+          "of": "read",
+          "rule": "differs",
+          "n": 1,
+          "line": 10,
+          "at": "when-5"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "fallback",
+          "rule": "or",
+          "n": 1,
+          "line": 10,
+          "at": "when-5"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 10,
+          "at": "when-5"
+        },
+        {
+          "form": "op:node-method",
+          "by": "rule",
+          "of": "node",
+          "rule": "node-method",
+          "n": 105,
+          "line": 10,
+          "at": "when-5"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "not",
+          "n": 1,
+          "line": 10,
+          "at": "when-5"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "fallback",
+          "rule": "or",
+          "n": 1,
+          "line": 10,
+          "at": "when-5"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "if",
+          "n": 1,
+          "line": 10,
+          "at": "when-5"
+        },
+        {
+          "form": "when",
+          "by": "rule",
+          "of": "branch",
+          "rule": "if",
+          "n": 1,
+          "line": 10,
+          "at": "when-5"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 10,
+          "at": "outcome:COMPLETE_SUCCESSFUL_SQL_EVIDENCE_FOR_THIS_EXACT"
+        },
+        {
+          "form": "op:node-path",
+          "by": "rule",
+          "of": "node",
+          "rule": "path-join",
+          "n": 101,
+          "line": 11,
+          "at": "when-7"
+        },
+        {
+          "form": "provider:files",
+          "by": "rule",
+          "of": "node",
+          "rule": "write-file",
+          "n": 101,
+          "line": 11,
+          "at": "write-file-1"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 11,
+          "at": "outcome:WRITE_FILE_REFUSED"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 12,
+          "at": "q-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 12,
+          "at": "q-1"
+        },
+        {
+          "form": "provider:clock",
+          "by": "rule",
+          "of": "node",
+          "rule": "date-iso",
+          "n": 111,
+          "line": 12,
+          "at": "date-iso-1"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "array",
+          "n": 1,
+          "line": 13,
+          "at": "q-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 14,
+          "at": "q-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 14,
+          "at": "q-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 14,
+          "at": "q-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 14,
+          "at": "q-1"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "iteration",
+          "rule": "map",
+          "n": 1,
+          "line": 14,
+          "at": "q-1"
+        },
+        {
+          "form": "op:node-hash",
+          "by": "rule",
+          "of": "node",
+          "rule": "digest",
+          "n": 107,
+          "line": 15,
+          "at": "q-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 15,
+          "at": "q-1"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "array",
+          "n": 1,
+          "line": 17,
+          "at": "q-1"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "array",
+          "n": 1,
+          "line": 18,
+          "at": "q-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 12,
+          "at": "q-1"
+        },
+        {
+          "form": "op:node-path",
+          "by": "rule",
+          "of": "node",
+          "rule": "path-join",
+          "n": 101,
+          "line": 19,
+          "at": "when-9"
+        },
+        {
+          "form": "op:json-text",
+          "by": "rule",
+          "of": "serialization",
+          "rule": "json-indented",
+          "n": 1,
+          "line": 19,
+          "at": "when-9"
+        },
+        {
+          "form": "provider:files",
+          "by": "rule",
+          "of": "node",
+          "rule": "write-file",
+          "n": 101,
+          "line": 19,
+          "at": "write-file-2"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 19,
+          "at": "outcome:WRITE_FILE_REFUSED_2"
+        },
+        {
+          "form": "provider:output",
+          "by": "rule",
+          "of": "node",
+          "rule": "log",
+          "n": 101,
+          "line": 20,
+          "at": "log-1"
+        }
+      ]
+    },
+    "holes": [],
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "start": {
+          "says": "Start the tool on the address of its own module.",
+          "source": "tools-estate-engineering-outcome-contract-record-qualification-start",
+          "given": {
+            "op": "object",
+            "fields": {
+              "url": {
+                "op": "path",
+                "from": "event",
+                "path": "url"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        }
+      }
+    },
+    "original": {
+      "kind": "tool",
+      "call": "start",
+      "async": false,
+      "given": "url",
+      "out": {}
+    }
+  },
+  "parity": {
+    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "hosts": "sha256:153ff0e5d182aada48397ec397c33febcabb31342dd6040078be901f6a5facab",
+    "examples": [
+      {
+        "label": "records the retained isolated SQL evidence",
+        "args": [
+          "tools/estate-engineering/outcome-contract/qualification/fixture-results.txt"
+        ],
+        "observed": {
+          "status": 0,
+          "stdout": "Recorded isolated SQL qualification; native acceptance remains open.\n",
+          "stderr": "",
+          "files": {},
+          "beside": {
+            "qualification.json": "sha256:a023221cff89d7b8532e497b376a35332344f181d7700905e6c0bbdd479d9e68",
+            "qualification/fixture-results.txt": "sha256:86bb47be50fbffe9783f36812372fd3b36778baedb89d57e9672d0341404bfe2"
+          }
+        }
+      },
+      {
+        "label": "asks for the fixture results",
+        "args": [],
+        "observed": {
+          "status": 1,
+          "stdout": "",
+          "stderr": "[uncaught] Error: Usage: record-qualification.mjs <fixture-results.txt>\n",
+          "files": {},
+          "beside": {}
+        }
+      },
+      {
+        "label": "refuses evidence that is not complete for this candidate",
+        "args": [
+          "{sandbox}/results.txt"
+        ],
+        "files": {
+          "results.txt": "PASS one check\n"
+        },
+        "observed": {
+          "status": 1,
+          "stdout": "",
+          "stderr": "[uncaught] Error: Complete successful SQL evidence for this exact candidate is required\n",
+          "files": {
+            "results.txt": "sha256:924c27cd574afbbb1740ece4b51e0be4f3c1a699dfb2b42ef6d16c229cf9f350"
+          },
+          "beside": {}
+        }
+      }
+    ],
+    "cases": []
+  },
+  "fixtures": [
+    {
+      "label": "asks for the fixture results: it ends USAGE_RECORD_QUALIFICATION_MJS_FIXTURE_RESULTS_TXT",
+      "from": "asks for the fixture results",
+      "given": {
+        "url": "file:///c:/lab/repos/sfx-platform/tools/estate-engineering/outcome-contract/record-qualification.mjs"
+      },
+      "answers": {
+        "arguments-1": {
+          "value": [
+            "C:\\nvm4w\\nodejs\\node.exe",
+            "c:\\lab\\repos\\sfx-platform\\tools\\estate-engineering\\outcome-contract\\record-qualification.mjs"
+          ]
+        }
+      },
+      "expect": {
+        "outcome": "USAGE_RECORD_QUALIFICATION_MJS_FIXTURE_RESULTS_TXT"
+      }
+    },
+    {
+      "label": "records the retained isolated SQL evidence, where read-text-1 is refused: it ends READ_TEXT_REFUSED",
+      "from": "records the retained isolated SQL evidence",
+      "given": {
+        "url": "file:///c:/lab/repos/sfx-platform/tools/estate-engineering/outcome-contract/record-qualification.mjs"
+      },
+      "answers": {
+        "arguments-1": {
+          "value": [
+            "C:\\nvm4w\\nodejs\\node.exe",
+            "c:\\lab\\repos\\sfx-platform\\tools\\estate-engineering\\outcome-contract\\record-qualification.mjs",
+            "tools/estate-engineering/outcome-contract/qualification/fixture-results.txt"
+          ]
+        },
+        "read-text-1": {
+          "error": {
+            "code": "ENOENT",
+            "message": "ENOENT: no such file or directory, open '{sandbox}\\absent-1\\manifest.json'"
+          }
+        },
+        "read-text-2": {
+          "$answer": "sha256:1b26488bfa147dce68cb77721878ac89e77c32bc746f70c0cfc50693cddcfbce"
+        },
+        "write-file-1": {
+          "bytes": 58614
+        },
+        "date-iso-1": {
+          "now": 1767225600000,
+          "iso": "2026-01-01T00:00:00.000Z"
+        },
+        "write-file-2": {
+          "bytes": 2941
+        },
+        "log-1": {
+          "written": 69
+        }
+      },
+      "expect": {
+        "outcome": "READ_TEXT_REFUSED"
+      }
+    },
+    {
+      "label": "records the retained isolated SQL evidence, where read-text-2 is refused: it ends READ_TEXT_REFUSED_2",
+      "from": "records the retained isolated SQL evidence",
+      "given": {
+        "url": "file:///c:/lab/repos/sfx-platform/tools/estate-engineering/outcome-contract/record-qualification.mjs"
+      },
+      "answers": {
+        "arguments-1": {
+          "value": [
+            "C:\\nvm4w\\nodejs\\node.exe",
+            "c:\\lab\\repos\\sfx-platform\\tools\\estate-engineering\\outcome-contract\\record-qualification.mjs",
+            "tools/estate-engineering/outcome-contract/qualification/fixture-results.txt"
+          ]
+        },
+        "read-text-1": {
+          "$answer": "sha256:1c91950c0d8e98dbec95335c3b988a0e0c8e8c480bcd84d0f5d2cb0093601d35"
+        },
+        "read-text-2": {
+          "error": {
+            "code": "ENOENT",
+            "message": "ENOENT: no such file or directory, open '{sandbox}\\absent-2\\fixture-results.txt'"
+          }
+        },
+        "write-file-1": {
+          "bytes": 58614
+        },
+        "date-iso-1": {
+          "now": 1767225600000,
+          "iso": "2026-01-01T00:00:00.000Z"
+        },
+        "write-file-2": {
+          "bytes": 2941
+        },
+        "log-1": {
+          "written": 69
+        }
+      },
+      "expect": {
+        "outcome": "READ_TEXT_REFUSED_2"
+      }
+    },
+    {
+      "label": "refuses evidence that is not complete for this candidate: it ends COMPLETE_SUCCESSFUL_SQL_EVIDENCE_FOR_THIS_EXACT",
+      "from": "refuses evidence that is not complete for this candidate",
+      "given": {
+        "url": "file:///c:/lab/repos/sfx-platform/tools/estate-engineering/outcome-contract/record-qualification.mjs"
+      },
+      "answers": {
+        "arguments-1": {
+          "value": [
+            "C:\\nvm4w\\nodejs\\node.exe",
+            "c:\\lab\\repos\\sfx-platform\\tools\\estate-engineering\\outcome-contract\\record-qualification.mjs",
+            "{sandbox}/results.txt"
+          ]
+        },
+        "read-text-1": {
+          "$answer": "sha256:1c91950c0d8e98dbec95335c3b988a0e0c8e8c480bcd84d0f5d2cb0093601d35"
+        },
+        "read-text-2": {
+          "text": "PASS one check\n"
+        }
+      },
+      "expect": {
+        "outcome": "COMPLETE_SUCCESSFUL_SQL_EVIDENCE_FOR_THIS_EXACT"
+      }
+    },
+    {
+      "label": "records the retained isolated SQL evidence, where write-file-1 is refused: it ends WRITE_FILE_REFUSED",
+      "from": "records the retained isolated SQL evidence",
+      "given": {
+        "url": "file:///c:/lab/repos/sfx-platform/tools/estate-engineering/outcome-contract/record-qualification.mjs"
+      },
+      "answers": {
+        "arguments-1": {
+          "value": [
+            "C:\\nvm4w\\nodejs\\node.exe",
+            "c:\\lab\\repos\\sfx-platform\\tools\\estate-engineering\\outcome-contract\\record-qualification.mjs",
+            "tools/estate-engineering/outcome-contract/qualification/fixture-results.txt"
+          ]
+        },
+        "read-text-1": {
+          "$answer": "sha256:1c91950c0d8e98dbec95335c3b988a0e0c8e8c480bcd84d0f5d2cb0093601d35"
+        },
+        "read-text-2": {
+          "$answer": "sha256:1b26488bfa147dce68cb77721878ac89e77c32bc746f70c0cfc50693cddcfbce"
+        },
+        "write-file-1": {
+          "error": {
+            "code": "ENOENT",
+            "message": "ENOENT: no such file or directory, open '{sandbox}\\absent-3\\fixture-results.txt'"
+          }
+        },
+        "date-iso-1": {
+          "now": 1767225600000,
+          "iso": "2026-01-01T00:00:00.000Z"
+        },
+        "write-file-2": {
+          "bytes": 2941
+        },
+        "log-1": {
+          "written": 69
+        }
+      },
+      "expect": {
+        "outcome": "WRITE_FILE_REFUSED"
+      }
+    },
+    {
+      "label": "records the retained isolated SQL evidence, where write-file-2 is refused: it ends WRITE_FILE_REFUSED_2",
+      "from": "records the retained isolated SQL evidence",
+      "given": {
+        "url": "file:///c:/lab/repos/sfx-platform/tools/estate-engineering/outcome-contract/record-qualification.mjs"
+      },
+      "answers": {
+        "arguments-1": {
+          "value": [
+            "C:\\nvm4w\\nodejs\\node.exe",
+            "c:\\lab\\repos\\sfx-platform\\tools\\estate-engineering\\outcome-contract\\record-qualification.mjs",
+            "tools/estate-engineering/outcome-contract/qualification/fixture-results.txt"
+          ]
+        },
+        "read-text-1": {
+          "$answer": "sha256:1c91950c0d8e98dbec95335c3b988a0e0c8e8c480bcd84d0f5d2cb0093601d35"
+        },
+        "read-text-2": {
+          "$answer": "sha256:1b26488bfa147dce68cb77721878ac89e77c32bc746f70c0cfc50693cddcfbce"
+        },
+        "write-file-1": {
+          "bytes": 58614
+        },
+        "date-iso-1": {
+          "now": 1767225600000,
+          "iso": "2026-01-01T00:00:00.000Z"
+        },
+        "write-file-2": {
+          "error": {
+            "code": "ENOENT",
+            "message": "ENOENT: no such file or directory, open '{sandbox}\\absent-4\\qualification.json'"
+          }
+        },
+        "log-1": {
+          "written": 69
+        }
+      },
+      "expect": {
+        "outcome": "WRITE_FILE_REFUSED_2"
+      }
+    },
+    {
+      "label": "records the retained isolated SQL evidence: it ends START_DONE",
+      "from": "records the retained isolated SQL evidence",
+      "given": {
+        "url": "file:///c:/lab/repos/sfx-platform/tools/estate-engineering/outcome-contract/record-qualification.mjs"
+      },
+      "answers": {
+        "arguments-1": {
+          "value": [
+            "C:\\nvm4w\\nodejs\\node.exe",
+            "c:\\lab\\repos\\sfx-platform\\tools\\estate-engineering\\outcome-contract\\record-qualification.mjs",
+            "tools/estate-engineering/outcome-contract/qualification/fixture-results.txt"
+          ]
+        },
+        "read-text-1": {
+          "$answer": "sha256:1c91950c0d8e98dbec95335c3b988a0e0c8e8c480bcd84d0f5d2cb0093601d35"
+        },
+        "read-text-2": {
+          "$answer": "sha256:1b26488bfa147dce68cb77721878ac89e77c32bc746f70c0cfc50693cddcfbce"
+        },
+        "write-file-1": {
+          "bytes": 58614
+        },
+        "date-iso-1": {
+          "now": 1767225600000,
+          "iso": "2026-01-01T00:00:00.000Z"
+        },
+        "write-file-2": {
+          "bytes": 2941
+        },
+        "log-1": {
+          "written": 69
+        }
+      },
+      "expect": {
+        "outcome": "START_DONE"
+      }
+    }
+  ],
+  "answers": {
+    "sha256:1b26488bfa147dce68cb77721878ac89e77c32bc746f70c0cfc50693cddcfbce": {
+      "text": "RETAINED 02-install-outcome-contract.sql\r\nENGINE_VERIFIED 03-activate-controller.sql\r\nACTIVATED_NATIVE_VERIFICATION_PENDING 04-readback.sql\r\nEXACT_READBACK_PASSED_OV3_RESUME_PENDING sha256:d6eb7be18012335cb178922e6bdb8b82f1bd3523aedfb88543ec01cb89b95868 e80a7608-df81-4020-bbc9-9cd85711a06c e80a7608-df81-4020-bbc9-9cd85711a06c\r\n{\"executionTarget\":\"apply-declared-change\",\"executionNamespace\":\"sidefx:capabilities\",\"executionScenario\":\"apply-declared-change\",\"inputType\":\"json\",\"dispatchRequest\":{\"contractId\":\"declared-change.v1\",\"changeKind\":\"content-artifact-change\",\"payload\":{\"contractId\":\"content-artifact-change.v1\",\"artifactKind\":\"objective-dispatch:979b52e0-ca48-4146-b35e-3e671259cb49#1\",\"text\":\"{\\\"contractId\\\":\\\"objective-dispatch-intent.v1\\\",\\\"conversationId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"turn\\\":1,\\\"principalId\\\":\\\"owner\\\",\\\"objective\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"originalStartedAt\\\":\\\"2026-11-09T13:40:20.1721896\\\",\\\"originalRequest\\\":{\\\"conversationId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"principalId\\\":\\\"owner\\\",\\\"objective\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"visibleCapabilities\\\":[\\\"inspect-procedure-fixture\\\"]},\\\"dispatch\\\":{\\\"executionTarget\\\":\\\"inspect-procedure-fixture\\\",\\\"executionNamespace\\\":\\\"sidefx:capabilities\\\",\\\"executionScenario\\\":\\\"inspect-procedure-fixture\\\",\\\"inputType\\\":\\\"json\\\",\\\"dispatchRequest\\\":{\\\"procedureName\\\":\\\"analysis.fixture_read\\\"}},\\\"pending\\\":{\\\"turn\\\":1,\\\"action\\\":\\\"CALL\\\",\\\"capability\\\":\\\"inspect-procedure-fixture\\\",\\\"inputText\\\":\\\"{\\\\\\\"procedureName\\\\\\\":\\\\\\\"analysis.fixture_read\\\\\\\"}\\\",\\\"reason\\\":\\\"Exact request values\\\",\\\"final\\\":false,\\\"control\\\":{\\\"contractId\\\":\\\"objective-loop-control.v1\\\",\\\"originalRequestId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"turnId\\\":1,\\\"attemptId\\\":1,\\\"controllerRevision\\\":\\\"sha256:b6a1c167b724165cc8744c41c6ebf6dedd80b0cf85ae42070ab8affc45cfa08a\\\",\\\"stateDigest\\\":\\\"sha256:a5ad250fb625aec5936051d921e822c94c90dae15d851652d19a4bc73303a440\\\",\\\"startedAt\\\":\\\"2026-11-09T13:40:21.2542843\\\",\\\"cataloguePage\\\":0,\\\"eligibleCapabilityCount\\\":1,\\\"admissibleChoices\\\":{\\\"C1V10\\\":\\\"inspect-procedure-fixture: Read a named procedure\\\",\\\"RETAIN_CONTINUATION\\\":\\\"An actual external decision, authority or unresolved effect reconciliation prevents a justified next dispatch. Preserve the original request and a continuation; never claim fulfillment.\\\"},\\\"segmentStart\\\":1,\\\"selectorCapability\\\":\\\"ask-system-one\\\",\\\"selectorRole\\\":\\\"objective-agent-control.v1\\\",\\\"variationRole\\\":\\\"objective-argument-variation\\\",\\\"toolSelection\\\":{\\\"mode\\\":\\\"BOUND\\\"},\\\"toolQuestions\\\":{\\\"next\\\":{\\\"type\\\":\\\"choice\\\",\\\"instructions\\\":\\\"Select one admitted tool only if it can fulfill the whole original request, including every condition, without planning additional work. No domain special cases. Otherwise select GENERAL_WORKFLOW. Tool identity\\\\\\/revision is fixed after selection; argument variation cannot change it.\\\",\\\"criteria\\\":{\\\"C1V10\\\":\\\"inspect-procedure-fixture: Read a named procedure\\\",\\\"GENERAL_WORKFLOW\\\":\\\"No single listed tool is sufficient; use the existing structured workflow and catalogue continuation. This is not evidence of a missing tool.\\\"}},\\\"coverage\\\":{\\\"type\\\":\\\"choice\\\",\\\"instructions\\\":\\\"Does the entire unchanged source request fit one delegated capability boundary, including a workflow or model orchestration, with no omitted constraints or separate obligations?\\\",\\\"criteria\\\":{\\\"ATOMIC\\\":\\\"One capability, regardless of its internal composition, can fulfill the entire unchanged request.\\\",\\\"COMPOSITE\\\":\\\"Requires decomposition, additional workflow or unresolved interpretation.\\\"}}},\\\"selectorCharacters\\\":1515,\\\"selectorBudgetExceeded\\\":false,\\\"objectiveState\\\":{\\\"stage\\\":\\\"ACTIVE\\\",\\\"contract\\\":{\\\"body\\\":{\\\"contractId\\\":\\\"structured-objective.v1\\\",\\\"entryKind\\\":\\\"ATOMIC_TOOL_REQUEST\\\",\\\"requestId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"principalId\\\":\\\"owner\\\",\\\"revision\\\":1,\\\"originalObjectiveDigest\\\":\\\"sha256:28dce70b478e5009883da4e97bad990510906da0e22c5b10cfb060a34409aeaf\\\",\\\"originalRequestDigest\\\":\\\"sha256:0e9b081c4cdace3aa2af77c6cf9f1028d0f3caf65971995b716784b6ea7d1c7f\\\",\\\"meaning\\\":{\\\"intendedOutcome\\\":{\\\"statement\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"sourceQuote\\\":\\\"Inspect analysis.fixture_read without changing it.\\\"},\\\"obligations\\\":[{\\\"id\\\":\\\"request\\\",\\\"outcome\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"sourceQuote\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"acceptance\\\":[{\\\"id\\\":\\\"request\\\",\\\"predicate\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"sourceQuote\\\":\\\"Inspect analysis.fixture_read without changing it.\\\"}]}],\\\"constraints\\\":[],\\\"unknowns\\\":[]},\\\"initialTool\\\":{\\\"capabilityId\\\":\\\"inspect-procedure-fixture\\\",\\\"capabilityVersionPk\\\":10,\\\"actionRef\\\":\\\"C1V10\\\",\\\"intent\\\":\\\"Read a named procedure\\\",\\\"exampleInquiries\\\":[\\\"Read procedure\\\",\\\"Inspect definition\\\",\\\"Show procedure\\\"],\\\"selectable\\\":true,\\\"inputSchema\\\":{\\\"type\\\":\\\"object\\\",\\\"additionalProperties\\\":false,\\\"required\\\":[\\\"procedureName\\\"],\\\"properties\\\":{\\\"procedureName\\\":{\\\"type\\\":\\\"string\\\"}}}},\\\"sourceReferences\\\":[{\\\"retainedRef\\\":\\\"objective-dispatch:979b52e0-ca48-4146-b35e-3e671259cb49#1\\\",\\\"path\\\":\\\"$.originalRequest\\\"}],\\\"attachmentReferences\\\":[]},\\\"revisionDigest\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\",\\\"semanticReview\\\":{\\\"status\\\":\\\"ANSWERED\\\",\\\"model\\\":\\\"jev-fixture\\\",\\\"context\\\":{\\\"conversationId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"turn\\\":1,\\\"stateDigest\\\":\\\"sha256:a5ad250fb625aec5936051d921e822c94c90dae15d851652d19a4bc73303a440\\\"},\\\"answers\\\":{\\\"next\\\":{\\\"choice\\\":\\\"C1V10\\\",\\\"confidence\\\":0.18},\\\"coverage\\\":{\\\"choice\\\":\\\"ATOMIC\\\",\\\"confidence\\\":0.18}}}}},\\\"handoffs\\\":[{\\\"requestId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"contractRevision\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\"},\\\"remaining\\\":[\\\"obligation\\\",\\\"action\\\",\\\"arguments\\\"]},{\\\"requestId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"contractRevision\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\",\\\"obligation\\\":\\\"request\\\",\\\"action\\\":\\\"C1V10\\\"},\\\"remaining\\\":[\\\"arguments\\\"]},{\\\"requestId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"contractRevision\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\",\\\"obligation\\\":\\\"request\\\",\\\"action\\\":\\\"C1V10\\\",\\\"arguments\\\":\\\"sha256:e1c7da2e81fbfb5d8451e83beff0ca468ec5c0018784d28b4f2c75bfe242d616\\\"},\\\"remaining\\\":[]}],\\\"selectedObligation\\\":{\\\"id\\\":\\\"request\\\",\\\"outcome\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"sourceQuote\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"acceptance\\\":[{\\\"id\\\":\\\"request\\\",\\\"predicate\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"sourceQuote\\\":\\\"Inspect analysis.fixture_read without changing it.\\\"}]},\\\"selectorReceipt\\\":{\\\"status\\\":\\\"ANSWERED\\\",\\\"model\\\":\\\"jev-fixture\\\",\\\"context\\\":{\\\"conversationId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"turn\\\":1,\\\"stateDigest\\\":\\\"sha256:a5ad250fb625aec5936051d921e822c94c90dae15d851652d19a4bc73303a440\\\"},\\\"answers\\\":{\\\"next\\\":{\\\"choice\\\":\\\"C1V10\\\",\\\"confidence\\\":0.18},\\\"coverage\\\":{\\\"choice\\\":\\\"ATOMIC\\\",\\\"confidence\\\":0.18}}},\\\"selectedAction\\\":\\\"C1V10\\\",\\\"selected\\\":{\\\"capabilityId\\\":\\\"inspect-procedure-fixture\\\",\\\"capabilityVersionPk\\\":10,\\\"actionRef\\\":\\\"C1V10\\\",\\\"intent\\\":\\\"Read a named procedure\\\",\\\"exampleInquiries\\\":[\\\"Read procedure\\\",\\\"Inspect definition\\\",\\\"Show procedure\\\"],\\\"selectable\\\":true,\\\"inputSchema\\\":{\\\"type\\\":\\\"object\\\",\\\"additionalProperties\\\":false,\\\"required\\\":[\\\"procedureName\\\"],\\\"properties\\\":{\\\"procedureName\\\":{\\\"type\\\":\\\"string\\\"}}},\\\"outcomeBinding\\\":{\\\"capabilityId\\\":\\\"inspect-procedure-fixture\\\",\\\"capabilityVersionPk\\\":10,\\\"scenarioVersionPk\\\":21,\\\"contractVersionPk\\\":880001,\\\"contractId\\\":\\\"fixture-definition.v1\\\",\\\"schemaDigest\\\":\\\"sha256:517e66802bb4a40bcc97851501117b7c8da31b066c7d21906fc3b3da3f98cda1\\\",\\\"variants\\\":[{\\\"variantId\\\":\\\"FAILED\\\",\\\"classification\\\":\\\"failure\\\"},{\\\"variantId\\\":\\\"READ\\\",\\\"classification\\\":\\\"success\\\"}]}},\\\"nextPage\\\":0,\\\"variationReceipt\\\":{\\\"requestLineage\\\":[\\\"objective-context:{\\\\\\\"conversationId\\\\\\\":\\\\\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\\\\\",\\\\\\\"turn\\\\\\\":1,\\\\\\\"stateDigest\\\\\\\":\\\\\\\"sha256:a5ad250fb625aec5936051d921e822c94c90dae15d851652d19a4bc73303a440\\\\\\\"}\\\"]},\\\"plannedAt\\\":\\\"2026-11-09T13:40:27.9940661\\\",\\\"progressDisposition\\\":\\\"DISPATCH_PLANNED\\\"}}}\",\"verificationCapabilityId\":\"read-harness-authoring-state\",\"preflight\":{\"input\":{\"changeKind\":\"content-artifact-change\",\"includeDefinitions\":true},\"expected\":{\"disposition\":\"terminated\"}},\"route\":{\"resolvedDisposition\":\"terminated\"}}}}\r\n{\"executionTarget\":\"apply-declared-change\",\"executionNamespace\":\"sidefx:capabilities\",\"executionScenario\":\"apply-declared-change\",\"inputType\":\"json\",\"dispatchRequest\":{\"contractId\":\"declared-change.v1\",\"changeKind\":\"content-artifact-change\",\"payload\":{\"contractId\":\"content-artifact-change.v1\",\"artifactKind\":\"objective-dispatch:979b52e0-ca48-4146-b35e-3e671259cb49#2\",\"text\":\"{\\\"contractId\\\":\\\"objective-dispatch-intent.v1\\\",\\\"conversationId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"turn\\\":2,\\\"principalId\\\":\\\"owner\\\",\\\"objective\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"originalStartedAt\\\":\\\"2026-11-09T13:40:20.1721896\\\",\\\"originalRequest\\\":{\\\"conversationId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"principalId\\\":\\\"owner\\\",\\\"objective\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"visibleCapabilities\\\":[\\\"inspect-procedure-fixture\\\"]},\\\"dispatch\\\":{\\\"executionTarget\\\":\\\"read-dsl-authoring-fingerprint\\\",\\\"executionNamespace\\\":\\\"sidefx:capabilities\\\",\\\"executionScenario\\\":\\\"read-dsl-authoring-fingerprint\\\",\\\"inputType\\\":\\\"json\\\",\\\"dispatchRequest\\\":{\\\"capabilityId\\\":\\\"request-capability-from-objective-v5\\\"}},\\\"pending\\\":{\\\"turn\\\":2,\\\"action\\\":\\\"ANSWER\\\",\\\"reason\\\":\\\"RETURN_OUTCOME\\\",\\\"toolVerification\\\":{\\\"contractId\\\":\\\"objective-verification.v1\\\",\\\"conversationId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"status\\\":\\\"FULFILLED\\\",\\\"objectiveHash\\\":\\\"sha256:28dce70b478e5009883da4e97bad990510906da0e22c5b10cfb060a34409aeaf\\\",\\\"objectiveRevision\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\",\\\"resultTurn\\\":\\\"1\\\",\\\"resultReceiptDigest\\\":\\\"sha256:6e2cf4f846e73b87a36809e1f7392f83555d64d0ce0754624fd2822cf29bbdc9\\\",\\\"outcomeReceipt\\\":{\\\"receiptContractId\\\":\\\"capability-outcome-receipt.v1\\\",\\\"binding\\\":{\\\"capabilityId\\\":\\\"inspect-procedure-fixture\\\",\\\"capabilityVersionPk\\\":10,\\\"scenarioVersionPk\\\":21,\\\"contractVersionPk\\\":880001,\\\"contractId\\\":\\\"fixture-definition.v1\\\",\\\"schemaDigest\\\":\\\"sha256:517e66802bb4a40bcc97851501117b7c8da31b066c7d21906fc3b3da3f98cda1\\\",\\\"variants\\\":[{\\\"variantId\\\":\\\"FAILED\\\",\\\"classification\\\":\\\"failure\\\"},{\\\"variantId\\\":\\\"READ\\\",\\\"classification\\\":\\\"success\\\"}]},\\\"variant\\\":\\\"READ\\\",\\\"classification\\\":\\\"success\\\",\\\"discriminator\\\":\\\"status\\\",\\\"resultDigest\\\":\\\"sha256:d96b781f75d7bb344c6ae2b1c3abbbdc1516a5db081575075633e543d21e7092\\\",\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"},\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"},\\\"control\\\":{\\\"contractId\\\":\\\"objective-loop-control.v1\\\",\\\"originalRequestId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"turnId\\\":2,\\\"attemptId\\\":1,\\\"controllerRevision\\\":\\\"sha256:b6a1c167b724165cc8744c41c6ebf6dedd80b0cf85ae42070ab8affc45cfa08a\\\",\\\"stateDigest\\\":\\\"sha256:8322aa817cb3d6d1e8615dbb526b19b7aa6876fe3e4f269de707768dd939f5f7\\\",\\\"startedAt\\\":\\\"2026-11-09T13:40:42.1987889\\\",\\\"cataloguePage\\\":0,\\\"eligibleCapabilityCount\\\":1,\\\"admissibleChoices\\\":{},\\\"segmentStart\\\":1,\\\"selectorCapability\\\":\\\"ask-system-one\\\",\\\"selectorRole\\\":\\\"objective-agent-control.v1\\\",\\\"variationRole\\\":\\\"objective-argument-variation\\\",\\\"objectiveState\\\":{\\\"stage\\\":\\\"ACTIVE\\\",\\\"contract\\\":{\\\"body\\\":{\\\"contractId\\\":\\\"structured-objective.v1\\\",\\\"entryKind\\\":\\\"ATOMIC_TOOL_REQUEST\\\",\\\"requestId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"principalId\\\":\\\"owner\\\",\\\"revision\\\":1,\\\"originalObjectiveDigest\\\":\\\"sha256:28dce70b478e5009883da4e97bad990510906da0e22c5b10cfb060a34409aeaf\\\",\\\"originalRequestDigest\\\":\\\"sha256:0e9b081c4cdace3aa2af77c6cf9f1028d0f3caf65971995b716784b6ea7d1c7f\\\",\\\"meaning\\\":{\\\"intendedOutcome\\\":{\\\"statement\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"sourceQuote\\\":\\\"Inspect analysis.fixture_read without changing it.\\\"},\\\"obligations\\\":[{\\\"id\\\":\\\"request\\\",\\\"outcome\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"sourceQuote\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"acceptance\\\":[{\\\"id\\\":\\\"request\\\",\\\"predicate\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"sourceQuote\\\":\\\"Inspect analysis.fixture_read without changing it.\\\"}]}],\\\"constraints\\\":[],\\\"unknowns\\\":[]},\\\"initialTool\\\":{\\\"capabilityId\\\":\\\"inspect-procedure-fixture\\\",\\\"capabilityVersionPk\\\":10,\\\"actionRef\\\":\\\"C1V10\\\",\\\"intent\\\":\\\"Read a named procedure\\\",\\\"exampleInquiries\\\":[\\\"Read procedure\\\",\\\"Inspect definition\\\",\\\"Show procedure\\\"],\\\"selectable\\\":true,\\\"inputSchema\\\":{\\\"type\\\":\\\"object\\\",\\\"additionalProperties\\\":false,\\\"required\\\":[\\\"procedureName\\\"],\\\"properties\\\":{\\\"procedureName\\\":{\\\"type\\\":\\\"string\\\"}}}},\\\"sourceReferences\\\":[{\\\"retainedRef\\\":\\\"objective-dispatch:979b52e0-ca48-4146-b35e-3e671259cb49#1\\\",\\\"path\\\":\\\"$.originalRequest\\\"}],\\\"attachmentReferences\\\":[]},\\\"revisionDigest\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\",\\\"semanticReview\\\":{\\\"status\\\":\\\"ANSWERED\\\",\\\"model\\\":\\\"jev-fixture\\\",\\\"context\\\":{\\\"conversationId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"turn\\\":1,\\\"stateDigest\\\":\\\"sha256:a5ad250fb625aec5936051d921e822c94c90dae15d851652d19a4bc73303a440\\\"},\\\"answers\\\":{\\\"next\\\":{\\\"choice\\\":\\\"C1V10\\\",\\\"confidence\\\":0.18},\\\"coverage\\\":{\\\"choice\\\":\\\"ATOMIC\\\",\\\"confidence\\\":0.18}}}}},\\\"handoffs\\\":[{\\\"requestId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"contractRevision\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\"},\\\"remaining\\\":[\\\"obligation\\\",\\\"action\\\",\\\"arguments\\\"]},{\\\"requestId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"contractRevision\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\",\\\"obligation\\\":\\\"request\\\",\\\"action\\\":\\\"C1V10\\\"},\\\"remaining\\\":[\\\"arguments\\\"]},{\\\"requestId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"contractRevision\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\",\\\"obligation\\\":\\\"request\\\",\\\"action\\\":\\\"C1V10\\\",\\\"arguments\\\":\\\"sha256:e1c7da2e81fbfb5d8451e83beff0ca468ec5c0018784d28b4f2c75bfe242d616\\\"},\\\"remaining\\\":[]}],\\\"toolSelection\\\":{\\\"mode\\\":\\\"OUTCOME\\\",\\\"resultTurn\\\":\\\"1\\\",\\\"resultDigest\\\":\\\"sha256:6e2cf4f846e73b87a36809e1f7392f83555d64d0ce0754624fd2822cf29bbdc9\\\",\\\"result\\\":{\\\"contractId\\\":\\\"fixture-definition.v1\\\",\\\"status\\\":\\\"READ\\\",\\\"procedureName\\\":\\\"analysis.fixture_read\\\",\\\"definition\\\":\\\"SELECT 1;\\\",\\\"changed\\\":false},\\\"outcomeReceipt\\\":{\\\"receiptContractId\\\":\\\"capability-outcome-receipt.v1\\\",\\\"binding\\\":{\\\"capabilityId\\\":\\\"inspect-procedure-fixture\\\",\\\"capabilityVersionPk\\\":10,\\\"scenarioVersionPk\\\":21,\\\"contractVersionPk\\\":880001,\\\"contractId\\\":\\\"fixture-definition.v1\\\",\\\"schemaDigest\\\":\\\"sha256:517e66802bb4a40bcc97851501117b7c8da31b066c7d21906fc3b3da3f98cda1\\\",\\\"variants\\\":[{\\\"variantId\\\":\\\"FAILED\\\",\\\"classification\\\":\\\"failure\\\"},{\\\"variantId\\\":\\\"READ\\\",\\\"classification\\\":\\\"success\\\"}]},\\\"variant\\\":\\\"READ\\\",\\\"classification\\\":\\\"success\\\",\\\"discriminator\\\":\\\"status\\\",\\\"resultDigest\\\":\\\"sha256:d96b781f75d7bb344c6ae2b1c3abbbdc1516a5db081575075633e543d21e7092\\\",\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"}},\\\"toolQuestions\\\":{},\\\"toolVerification\\\":{\\\"contractId\\\":\\\"objective-verification.v1\\\",\\\"conversationId\\\":\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\",\\\"status\\\":\\\"FULFILLED\\\",\\\"objectiveHash\\\":\\\"sha256:28dce70b478e5009883da4e97bad990510906da0e22c5b10cfb060a34409aeaf\\\",\\\"objectiveRevision\\\":\\\"sha256:1b2ebb6f3f44c0c3f52a05f1d155742f61ca4b1078bcb7f41cb6479f0b9b7081\\\",\\\"resultTurn\\\":\\\"1\\\",\\\"resultReceiptDigest\\\":\\\"sha256:6e2cf4f846e73b87a36809e1f7392f83555d64d0ce0754624fd2822cf29bbdc9\\\",\\\"outcomeReceipt\\\":{\\\"receiptContractId\\\":\\\"capability-outcome-receipt.v1\\\",\\\"binding\\\":{\\\"capabilityId\\\":\\\"inspect-procedure-fixture\\\",\\\"capabilityVersionPk\\\":10,\\\"scenarioVersionPk\\\":21,\\\"contractVersionPk\\\":880001,\\\"contractId\\\":\\\"fixture-definition.v1\\\",\\\"schemaDigest\\\":\\\"sha256:517e66802bb4a40bcc97851501117b7c8da31b066c7d21906fc3b3da3f98cda1\\\",\\\"variants\\\":[{\\\"variantId\\\":\\\"FAILED\\\",\\\"classification\\\":\\\"failure\\\"},{\\\"variantId\\\":\\\"READ\\\",\\\"classification\\\":\\\"success\\\"}]},\\\"variant\\\":\\\"READ\\\",\\\"classification\\\":\\\"success\\\",\\\"discriminator\\\":\\\"status\\\",\\\"resultDigest\\\":\\\"sha256:d96b781f75d7bb344c6ae2b1c3abbbdc1516a5db081575075633e543d21e7092\\\",\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"},\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"},\\\"selectorCharacters\\\":204,\\\"selectorBudgetExceeded\\\":false,\\\"selectedObligation\\\":{\\\"id\\\":\\\"request\\\",\\\"outcome\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"sourceQuote\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"acceptance\\\":[{\\\"id\\\":\\\"request\\\",\\\"predicate\\\":\\\"Inspect analysis.fixture_read without changing it.\\\",\\\"sourceQuote\\\":\\\"Inspect analysis.fixture_read without changing it.\\\"}]},\\\"selectedAction\\\":\\\"RETURN_OUTCOME\\\",\\\"nextPage\\\":0,\\\"variationReceipt\\\":{\\\"requestLineage\\\":[\\\"objective-context:{\\\\\\\"conversationId\\\\\\\":\\\\\\\"979b52e0-ca48-4146-b35e-3e671259cb49\\\\\\\",\\\\\\\"turn\\\\\\\":\\\\\\\"2\\\\\\\",\\\\\\\"stateDigest\\\\\\\":\\\\\\\"sha256:8322aa817cb3d6d1e8615dbb526b19b7aa6876fe3e4f269de707768dd939f5f7\\\\\\\"}\\\"],\\\"evidenceKind\\\":\\\"FIXED_CONTROL_TRANSITION_NO_INFERENCE\\\"},\\\"plannedAt\\\":\\\"2026-11-09T13:40:55.5864684\\\",\\\"progressDisposition\\\":\\\"CONTROL_TRANSITION\\\",\\\"reviewedTurn\\\":1}}}\",\"verificationCapabilityId\":\"read-harness-authoring-state\",\"preflight\":{\"input\":{\"changeKind\":\"content-artifact-change\",\"includeDefinitions\":true},\"expected\":{\"disposition\":\"terminated\"}},\"route\":{\"resolvedDisposition\":\"terminated\"}}}}\r\nPASS fresh call closes from its outcome; retained outcome resumes without selection, reply inference or redispatch: inspect-procedure-fixture\r\n{\"executionTarget\":\"apply-declared-change\",\"executionNamespace\":\"sidefx:capabilities\",\"executionScenario\":\"apply-declared-change\",\"inputType\":\"json\",\"dispatchRequest\":{\"contractId\":\"declared-change.v1\",\"changeKind\":\"content-artifact-change\",\"payload\":{\"contractId\":\"content-artifact-change.v1\",\"artifactKind\":\"objective-dispatch:c969edbb-9613-421d-b013-f35b3ac75671#1\",\"text\":\"{\\\"contractId\\\":\\\"objective-dispatch-intent.v1\\\",\\\"conversationId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"turn\\\":1,\\\"principalId\\\":\\\"owner\\\",\\\"objective\\\":\\\"What's MSFT price today?\\\",\\\"originalStartedAt\\\":\\\"2026-11-09T13:41:24.2053508\\\",\\\"originalRequest\\\":{\\\"conversationId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"principalId\\\":\\\"owner\\\",\\\"objective\\\":\\\"What's MSFT price today?\\\",\\\"visibleCapabilities\\\":[\\\"resolve-equity-market-price-evidence-v2\\\"]},\\\"dispatch\\\":{\\\"executionTarget\\\":\\\"resolve-equity-market-price-evidence-v2\\\",\\\"executionNamespace\\\":\\\"sidefx:capabilities\\\",\\\"executionScenario\\\":\\\"resolve-equity-market-price-evidence-v2\\\",\\\"inputType\\\":\\\"json\\\",\\\"dispatchRequest\\\":{\\\"contractId\\\":\\\"live-equity-price-request.v1\\\",\\\"payload\\\":{\\\"symbol\\\":\\\"MSFT\\\",\\\"region\\\":\\\"US\\\"}}},\\\"pending\\\":{\\\"turn\\\":1,\\\"action\\\":\\\"CALL\\\",\\\"capability\\\":\\\"resolve-equity-market-price-evidence-v2\\\",\\\"inputText\\\":\\\"{\\\\\\\"contractId\\\\\\\":\\\\\\\"live-equity-price-request.v1\\\\\\\",\\\\\\\"payload\\\\\\\":{\\\\\\\"symbol\\\\\\\":\\\\\\\"MSFT\\\\\\\",\\\\\\\"region\\\\\\\":\\\\\\\"US\\\\\\\"}}\\\",\\\"reason\\\":\\\"Exact request values\\\",\\\"final\\\":false,\\\"control\\\":{\\\"contractId\\\":\\\"objective-loop-control.v1\\\",\\\"originalRequestId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"turnId\\\":1,\\\"attemptId\\\":1,\\\"controllerRevision\\\":\\\"sha256:b6a1c167b724165cc8744c41c6ebf6dedd80b0cf85ae42070ab8affc45cfa08a\\\",\\\"stateDigest\\\":\\\"sha256:c3d285e8c64512018bb280e2793a4fe02ad0e59fad4ef603f4b36d79773934d1\\\",\\\"startedAt\\\":\\\"2026-11-09T13:41:25.1544912\\\",\\\"cataloguePage\\\":0,\\\"eligibleCapabilityCount\\\":1,\\\"admissibleChoices\\\":{\\\"C2V820002\\\":\\\"resolve-equity-market-price-evidence-v2: Read a named procedure\\\",\\\"RETAIN_CONTINUATION\\\":\\\"An actual external decision, authority or unresolved effect reconciliation prevents a justified next dispatch. Preserve the original request and a continuation; never claim fulfillment.\\\"},\\\"segmentStart\\\":1,\\\"selectorCapability\\\":\\\"ask-system-one\\\",\\\"selectorRole\\\":\\\"objective-agent-control.v1\\\",\\\"variationRole\\\":\\\"objective-argument-variation\\\",\\\"toolSelection\\\":{\\\"mode\\\":\\\"BOUND\\\"},\\\"toolQuestions\\\":{\\\"next\\\":{\\\"type\\\":\\\"choice\\\",\\\"instructions\\\":\\\"Select one admitted tool only if it can fulfill the whole original request, including every condition, without planning additional work. No domain special cases. Otherwise select GENERAL_WORKFLOW. Tool identity\\\\\\/revision is fixed after selection; argument variation cannot change it.\\\",\\\"criteria\\\":{\\\"C2V820002\\\":\\\"resolve-equity-market-price-evidence-v2: Read a named procedure\\\",\\\"GENERAL_WORKFLOW\\\":\\\"No single listed tool is sufficient; use the existing structured workflow and catalogue continuation. This is not evidence of a missing tool.\\\"}},\\\"coverage\\\":{\\\"type\\\":\\\"choice\\\",\\\"instructions\\\":\\\"Does the entire unchanged source request fit one delegated capability boundary, including a workflow or model orchestration, with no omitted constraints or separate obligations?\\\",\\\"criteria\\\":{\\\"ATOMIC\\\":\\\"One capability, regardless of its internal composition, can fulfill the entire unchanged request.\\\",\\\"COMPOSITE\\\":\\\"Requires decomposition, additional workflow or unresolved interpretation.\\\"}}},\\\"selectorCharacters\\\":1507,\\\"selectorBudgetExceeded\\\":false,\\\"objectiveState\\\":{\\\"stage\\\":\\\"ACTIVE\\\",\\\"contract\\\":{\\\"body\\\":{\\\"contractId\\\":\\\"structured-objective.v1\\\",\\\"entryKind\\\":\\\"ATOMIC_TOOL_REQUEST\\\",\\\"requestId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"principalId\\\":\\\"owner\\\",\\\"revision\\\":1,\\\"originalObjectiveDigest\\\":\\\"sha256:196c0df8f1b38b59d2552afd25e74d6af4cd6d3dca238e4359bc69e7621ea728\\\",\\\"originalRequestDigest\\\":\\\"sha256:7b8e8badcc2499357195f55fe4eb5dc7ba5012ac87f651468e86d1eb984fb847\\\",\\\"meaning\\\":{\\\"intendedOutcome\\\":{\\\"statement\\\":\\\"What's MSFT price today?\\\",\\\"sourceQuote\\\":\\\"What's MSFT price today?\\\"},\\\"obligations\\\":[{\\\"id\\\":\\\"request\\\",\\\"outcome\\\":\\\"What's MSFT price today?\\\",\\\"sourceQuote\\\":\\\"What's MSFT price today?\\\",\\\"acceptance\\\":[{\\\"id\\\":\\\"request\\\",\\\"predicate\\\":\\\"What's MSFT price today?\\\",\\\"sourceQuote\\\":\\\"What's MSFT price today?\\\"}]}],\\\"constraints\\\":[],\\\"unknowns\\\":[]},\\\"initialTool\\\":{\\\"capabilityId\\\":\\\"resolve-equity-market-price-evidence-v2\\\",\\\"capabilityVersionPk\\\":820002,\\\"actionRef\\\":\\\"C2V820002\\\",\\\"intent\\\":\\\"Read a named procedure\\\",\\\"selectable\\\":true,\\\"inputSchema\\\":{\\\"$schema\\\":\\\"https:\\/\\/json-schema.org\\/draft\\/2020-12\\/schema\\\",\\\"$id\\\":\\\"https:\\/\\/schemas.sidefx.local\\/contracts\\/live-equity-price-request.v1.schema.json\\\",\\\"title\\\":\\\"Live equity price request\\\",\\\"type\\\":\\\"object\\\",\\\"additionalProperties\\\":false,\\\"required\\\":[\\\"contractId\\\",\\\"payload\\\"],\\\"properties\\\":{\\\"contractId\\\":{\\\"const\\\":\\\"live-equity-price-request.v1\\\"},\\\"payload\\\":{\\\"type\\\":\\\"object\\\",\\\"additionalProperties\\\":false,\\\"required\\\":[\\\"symbol\\\",\\\"region\\\"],\\\"properties\\\":{\\\"symbol\\\":{\\\"type\\\":\\\"string\\\",\\\"minLength\\\":1,\\\"maxLength\\\":24,\\\"pattern\\\":\\\"^[A-Z0-9.^=-]{1,24}$\\\"},\\\"region\\\":{\\\"type\\\":\\\"string\\\",\\\"minLength\\\":2,\\\"maxLength\\\":2,\\\"enum\\\":[\\\"US\\\"]}}}}}},\\\"sourceReferences\\\":[{\\\"retainedRef\\\":\\\"objective-dispatch:c969edbb-9613-421d-b013-f35b3ac75671#1\\\",\\\"path\\\":\\\"$.originalRequest\\\"}],\\\"attachmentReferences\\\":[]},\\\"revisionDigest\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\",\\\"semanticReview\\\":{\\\"status\\\":\\\"ANSWERED\\\",\\\"model\\\":\\\"jev-fixture\\\",\\\"context\\\":{\\\"conversationId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"turn\\\":1,\\\"stateDigest\\\":\\\"sha256:c3d285e8c64512018bb280e2793a4fe02ad0e59fad4ef603f4b36d79773934d1\\\"},\\\"answers\\\":{\\\"next\\\":{\\\"choice\\\":\\\"C2V820002\\\",\\\"confidence\\\":0.18},\\\"coverage\\\":{\\\"choice\\\":\\\"ATOMIC\\\",\\\"confidence\\\":0.18}}}}},\\\"handoffs\\\":[{\\\"requestId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"contractRevision\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\"},\\\"remaining\\\":[\\\"obligation\\\",\\\"action\\\",\\\"arguments\\\"]},{\\\"requestId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"contractRevision\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\",\\\"obligation\\\":\\\"request\\\",\\\"action\\\":\\\"C2V820002\\\"},\\\"remaining\\\":[\\\"arguments\\\"]},{\\\"requestId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"contractRevision\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\",\\\"obligation\\\":\\\"request\\\",\\\"action\\\":\\\"C2V820002\\\",\\\"arguments\\\":\\\"sha256:679e9abc859ca4692a361433c79522c0bc0b67e583d00b29a10781aef46bb2a6\\\"},\\\"remaining\\\":[]}],\\\"selectedObligation\\\":{\\\"id\\\":\\\"request\\\",\\\"outcome\\\":\\\"What's MSFT price today?\\\",\\\"sourceQuote\\\":\\\"What's MSFT price today?\\\",\\\"acceptance\\\":[{\\\"id\\\":\\\"request\\\",\\\"predicate\\\":\\\"What's MSFT price today?\\\",\\\"sourceQuote\\\":\\\"What's MSFT price today?\\\"}]},\\\"selectorReceipt\\\":{\\\"status\\\":\\\"ANSWERED\\\",\\\"model\\\":\\\"jev-fixture\\\",\\\"context\\\":{\\\"conversationId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"turn\\\":1,\\\"stateDigest\\\":\\\"sha256:c3d285e8c64512018bb280e2793a4fe02ad0e59fad4ef603f4b36d79773934d1\\\"},\\\"answers\\\":{\\\"next\\\":{\\\"choice\\\":\\\"C2V820002\\\",\\\"confidence\\\":0.18},\\\"coverage\\\":{\\\"choice\\\":\\\"ATOMIC\\\",\\\"confidence\\\":0.18}}},\\\"selectedAction\\\":\\\"C2V820002\\\",\\\"selected\\\":{\\\"capabilityId\\\":\\\"resolve-equity-market-price-evidence-v2\\\",\\\"capabilityVersionPk\\\":820002,\\\"actionRef\\\":\\\"C2V820002\\\",\\\"intent\\\":\\\"Read a named procedure\\\",\\\"selectable\\\":true,\\\"inputSchema\\\":{\\\"$schema\\\":\\\"https:\\/\\/json-schema.org\\/draft\\/2020-12\\/schema\\\",\\\"$id\\\":\\\"https:\\/\\/schemas.sidefx.local\\/contracts\\/live-equity-price-request.v1.schema.json\\\",\\\"title\\\":\\\"Live equity price request\\\",\\\"type\\\":\\\"object\\\",\\\"additionalProperties\\\":false,\\\"required\\\":[\\\"contractId\\\",\\\"payload\\\"],\\\"properties\\\":{\\\"contractId\\\":{\\\"const\\\":\\\"live-equity-price-request.v1\\\"},\\\"payload\\\":{\\\"type\\\":\\\"object\\\",\\\"additionalProperties\\\":false,\\\"required\\\":[\\\"symbol\\\",\\\"region\\\"],\\\"properties\\\":{\\\"symbol\\\":{\\\"type\\\":\\\"string\\\",\\\"minLength\\\":1,\\\"maxLength\\\":24,\\\"pattern\\\":\\\"^[A-Z0-9.^=-]{1,24}$\\\"},\\\"region\\\":{\\\"type\\\":\\\"string\\\",\\\"minLength\\\":2,\\\"maxLength\\\":2,\\\"enum\\\":[\\\"US\\\"]}}}}},\\\"outcomeBinding\\\":{\\\"capabilityId\\\":\\\"resolve-equity-market-price-evidence-v2\\\",\\\"capabilityVersionPk\\\":820002,\\\"scenarioVersionPk\\\":23,\\\"contractVersionPk\\\":880002,\\\"contractId\\\":\\\"equity-market-price-evidence.v1\\\",\\\"schemaDigest\\\":\\\"sha256:af64c815377ad62d99ab682937ea60672d1383a710f3a6276a44ba87384d6b17\\\",\\\"variants\\\":[{\\\"variantId\\\":\\\"EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED\\\",\\\"classification\\\":\\\"success\\\"},{\\\"variantId\\\":\\\"FAILED\\\",\\\"classification\\\":\\\"failure\\\"}]}},\\\"nextPage\\\":0,\\\"variationReceipt\\\":{\\\"requestLineage\\\":[\\\"objective-context:{\\\\\\\"conversationId\\\\\\\":\\\\\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\\\\\",\\\\\\\"turn\\\\\\\":1,\\\\\\\"stateDigest\\\\\\\":\\\\\\\"sha256:c3d285e8c64512018bb280e2793a4fe02ad0e59fad4ef603f4b36d79773934d1\\\\\\\"}\\\"]},\\\"plannedAt\\\":\\\"2026-11-09T13:41:31.6396231\\\",\\\"progressDisposition\\\":\\\"DISPATCH_PLANNED\\\"}}}\",\"verificationCapabilityId\":\"read-harness-authoring-state\",\"preflight\":{\"input\":{\"changeKind\":\"content-artifact-change\",\"includeDefinitions\":true},\"expected\":{\"disposition\":\"terminated\"}},\"route\":{\"resolvedDisposition\":\"terminated\"}}}}\r\n{\"executionTarget\":\"apply-declared-change\",\"executionNamespace\":\"sidefx:capabilities\",\"executionScenario\":\"apply-declared-change\",\"inputType\":\"json\",\"dispatchRequest\":{\"contractId\":\"declared-change.v1\",\"changeKind\":\"content-artifact-change\",\"payload\":{\"contractId\":\"content-artifact-change.v1\",\"artifactKind\":\"objective-dispatch:c969edbb-9613-421d-b013-f35b3ac75671#2\",\"text\":\"{\\\"contractId\\\":\\\"objective-dispatch-intent.v1\\\",\\\"conversationId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"turn\\\":2,\\\"principalId\\\":\\\"owner\\\",\\\"objective\\\":\\\"What's MSFT price today?\\\",\\\"originalStartedAt\\\":\\\"2026-11-09T13:41:24.2053508\\\",\\\"originalRequest\\\":{\\\"conversationId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"principalId\\\":\\\"owner\\\",\\\"objective\\\":\\\"What's MSFT price today?\\\",\\\"visibleCapabilities\\\":[\\\"resolve-equity-market-price-evidence-v2\\\"]},\\\"dispatch\\\":{\\\"executionTarget\\\":\\\"read-dsl-authoring-fingerprint\\\",\\\"executionNamespace\\\":\\\"sidefx:capabilities\\\",\\\"executionScenario\\\":\\\"read-dsl-authoring-fingerprint\\\",\\\"inputType\\\":\\\"json\\\",\\\"dispatchRequest\\\":{\\\"capabilityId\\\":\\\"request-capability-from-objective-v5\\\"}},\\\"pending\\\":{\\\"turn\\\":2,\\\"action\\\":\\\"ANSWER\\\",\\\"reason\\\":\\\"RETURN_OUTCOME\\\",\\\"toolVerification\\\":{\\\"contractId\\\":\\\"objective-verification.v1\\\",\\\"conversationId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"status\\\":\\\"FULFILLED\\\",\\\"objectiveHash\\\":\\\"sha256:196c0df8f1b38b59d2552afd25e74d6af4cd6d3dca238e4359bc69e7621ea728\\\",\\\"objectiveRevision\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\",\\\"resultTurn\\\":\\\"1\\\",\\\"resultReceiptDigest\\\":\\\"sha256:430e4930964948234286b215da49533c148851249d34271e973cc75067b68dfb\\\",\\\"outcomeReceipt\\\":{\\\"receiptContractId\\\":\\\"capability-outcome-receipt.v1\\\",\\\"binding\\\":{\\\"capabilityId\\\":\\\"resolve-equity-market-price-evidence-v2\\\",\\\"capabilityVersionPk\\\":820002,\\\"scenarioVersionPk\\\":23,\\\"contractVersionPk\\\":880002,\\\"contractId\\\":\\\"equity-market-price-evidence.v1\\\",\\\"schemaDigest\\\":\\\"sha256:af64c815377ad62d99ab682937ea60672d1383a710f3a6276a44ba87384d6b17\\\",\\\"variants\\\":[{\\\"variantId\\\":\\\"EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED\\\",\\\"classification\\\":\\\"success\\\"},{\\\"variantId\\\":\\\"FAILED\\\",\\\"classification\\\":\\\"failure\\\"}]},\\\"variant\\\":\\\"EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED\\\",\\\"classification\\\":\\\"success\\\",\\\"discriminator\\\":\\\"disposition\\\",\\\"resultDigest\\\":\\\"sha256:691eec41400496acec7699ffe88f1f463556995af891d2f8cd17df8bb9a29ed1\\\",\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"},\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"},\\\"control\\\":{\\\"contractId\\\":\\\"objective-loop-control.v1\\\",\\\"originalRequestId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"turnId\\\":2,\\\"attemptId\\\":1,\\\"controllerRevision\\\":\\\"sha256:b6a1c167b724165cc8744c41c6ebf6dedd80b0cf85ae42070ab8affc45cfa08a\\\",\\\"stateDigest\\\":\\\"sha256:073f139abd1c21e1a918380998401ae6f254a8721d260af424f9b6f4b880e61b\\\",\\\"startedAt\\\":\\\"2026-11-09T13:41:44.0120249\\\",\\\"cataloguePage\\\":0,\\\"eligibleCapabilityCount\\\":1,\\\"admissibleChoices\\\":{},\\\"segmentStart\\\":1,\\\"selectorCapability\\\":\\\"ask-system-one\\\",\\\"selectorRole\\\":\\\"objective-agent-control.v1\\\",\\\"variationRole\\\":\\\"objective-argument-variation\\\",\\\"objectiveState\\\":{\\\"stage\\\":\\\"ACTIVE\\\",\\\"contract\\\":{\\\"body\\\":{\\\"contractId\\\":\\\"structured-objective.v1\\\",\\\"entryKind\\\":\\\"ATOMIC_TOOL_REQUEST\\\",\\\"requestId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"principalId\\\":\\\"owner\\\",\\\"revision\\\":1,\\\"originalObjectiveDigest\\\":\\\"sha256:196c0df8f1b38b59d2552afd25e74d6af4cd6d3dca238e4359bc69e7621ea728\\\",\\\"originalRequestDigest\\\":\\\"sha256:7b8e8badcc2499357195f55fe4eb5dc7ba5012ac87f651468e86d1eb984fb847\\\",\\\"meaning\\\":{\\\"intendedOutcome\\\":{\\\"statement\\\":\\\"What's MSFT price today?\\\",\\\"sourceQuote\\\":\\\"What's MSFT price today?\\\"},\\\"obligations\\\":[{\\\"id\\\":\\\"request\\\",\\\"outcome\\\":\\\"What's MSFT price today?\\\",\\\"sourceQuote\\\":\\\"What's MSFT price today?\\\",\\\"acceptance\\\":[{\\\"id\\\":\\\"request\\\",\\\"predicate\\\":\\\"What's MSFT price today?\\\",\\\"sourceQuote\\\":\\\"What's MSFT price today?\\\"}]}],\\\"constraints\\\":[],\\\"unknowns\\\":[]},\\\"initialTool\\\":{\\\"capabilityId\\\":\\\"resolve-equity-market-price-evidence-v2\\\",\\\"capabilityVersionPk\\\":820002,\\\"actionRef\\\":\\\"C2V820002\\\",\\\"intent\\\":\\\"Read a named procedure\\\",\\\"selectable\\\":true,\\\"inputSchema\\\":{\\\"$schema\\\":\\\"https:\\/\\/json-schema.org\\/draft\\/2020-12\\/schema\\\",\\\"$id\\\":\\\"https:\\/\\/schemas.sidefx.local\\/contracts\\/live-equity-price-request.v1.schema.json\\\",\\\"title\\\":\\\"Live equity price request\\\",\\\"type\\\":\\\"object\\\",\\\"additionalProperties\\\":false,\\\"required\\\":[\\\"contractId\\\",\\\"payload\\\"],\\\"properties\\\":{\\\"contractId\\\":{\\\"const\\\":\\\"live-equity-price-request.v1\\\"},\\\"payload\\\":{\\\"type\\\":\\\"object\\\",\\\"additionalProperties\\\":false,\\\"required\\\":[\\\"symbol\\\",\\\"region\\\"],\\\"properties\\\":{\\\"symbol\\\":{\\\"type\\\":\\\"string\\\",\\\"minLength\\\":1,\\\"maxLength\\\":24,\\\"pattern\\\":\\\"^[A-Z0-9.^=-]{1,24}$\\\"},\\\"region\\\":{\\\"type\\\":\\\"string\\\",\\\"minLength\\\":2,\\\"maxLength\\\":2,\\\"enum\\\":[\\\"US\\\"]}}}}}},\\\"sourceReferences\\\":[{\\\"retainedRef\\\":\\\"objective-dispatch:c969edbb-9613-421d-b013-f35b3ac75671#1\\\",\\\"path\\\":\\\"$.originalRequest\\\"}],\\\"attachmentReferences\\\":[]},\\\"revisionDigest\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\",\\\"semanticReview\\\":{\\\"status\\\":\\\"ANSWERED\\\",\\\"model\\\":\\\"jev-fixture\\\",\\\"context\\\":{\\\"conversationId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"turn\\\":1,\\\"stateDigest\\\":\\\"sha256:c3d285e8c64512018bb280e2793a4fe02ad0e59fad4ef603f4b36d79773934d1\\\"},\\\"answers\\\":{\\\"next\\\":{\\\"choice\\\":\\\"C2V820002\\\",\\\"confidence\\\":0.18},\\\"coverage\\\":{\\\"choice\\\":\\\"ATOMIC\\\",\\\"confidence\\\":0.18}}}}},\\\"handoffs\\\":[{\\\"requestId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"contractRevision\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\"},\\\"remaining\\\":[\\\"obligation\\\",\\\"action\\\",\\\"arguments\\\"]},{\\\"requestId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"contractRevision\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\",\\\"obligation\\\":\\\"request\\\",\\\"action\\\":\\\"C2V820002\\\"},\\\"remaining\\\":[\\\"arguments\\\"]},{\\\"requestId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"contractRevision\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\",\\\"obligation\\\":\\\"request\\\",\\\"action\\\":\\\"C2V820002\\\",\\\"arguments\\\":\\\"sha256:679e9abc859ca4692a361433c79522c0bc0b67e583d00b29a10781aef46bb2a6\\\"},\\\"remaining\\\":[]}],\\\"toolSelection\\\":{\\\"mode\\\":\\\"OUTCOME\\\",\\\"resultTurn\\\":\\\"1\\\",\\\"resultDigest\\\":\\\"sha256:430e4930964948234286b215da49533c148851249d34271e973cc75067b68dfb\\\",\\\"result\\\":{\\\"contractId\\\":\\\"equity-market-price-evidence.v1\\\",\\\"disposition\\\":\\\"EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED\\\",\\\"payload\\\":{\\\"symbol\\\":\\\"MSFT\\\",\\\"region\\\":\\\"US\\\",\\\"currency\\\":\\\"USD\\\",\\\"observedPrice\\\":123.45,\\\"observedMarketTime\\\":1794182400,\\\"marketState\\\":\\\"CLOSED\\\",\\\"exchange\\\":\\\"NMS\\\",\\\"sourceAttribution\\\":\\\"FIXTURE ONLY\\\"},\\\"providerTestimony\\\":{\\\"bindingId\\\":\\\"fixture\\\",\\\"providerId\\\":\\\"fixture\\\",\\\"nativeShape\\\":\\\"fixture\\\"}},\\\"outcomeReceipt\\\":{\\\"receiptContractId\\\":\\\"capability-outcome-receipt.v1\\\",\\\"binding\\\":{\\\"capabilityId\\\":\\\"resolve-equity-market-price-evidence-v2\\\",\\\"capabilityVersionPk\\\":820002,\\\"scenarioVersionPk\\\":23,\\\"contractVersionPk\\\":880002,\\\"contractId\\\":\\\"equity-market-price-evidence.v1\\\",\\\"schemaDigest\\\":\\\"sha256:af64c815377ad62d99ab682937ea60672d1383a710f3a6276a44ba87384d6b17\\\",\\\"variants\\\":[{\\\"variantId\\\":\\\"EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED\\\",\\\"classification\\\":\\\"success\\\"},{\\\"variantId\\\":\\\"FAILED\\\",\\\"classification\\\":\\\"failure\\\"}]},\\\"variant\\\":\\\"EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED\\\",\\\"classification\\\":\\\"success\\\",\\\"discriminator\\\":\\\"disposition\\\",\\\"resultDigest\\\":\\\"sha256:691eec41400496acec7699ffe88f1f463556995af891d2f8cd17df8bb9a29ed1\\\",\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"}},\\\"toolQuestions\\\":{},\\\"toolVerification\\\":{\\\"contractId\\\":\\\"objective-verification.v1\\\",\\\"conversationId\\\":\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\",\\\"status\\\":\\\"FULFILLED\\\",\\\"objectiveHash\\\":\\\"sha256:196c0df8f1b38b59d2552afd25e74d6af4cd6d3dca238e4359bc69e7621ea728\\\",\\\"objectiveRevision\\\":\\\"sha256:8f1a54270f81d6de5bb8bf6b8d9754b6e543cd46cbd4b872b4ea2157b0301cff\\\",\\\"resultTurn\\\":\\\"1\\\",\\\"resultReceiptDigest\\\":\\\"sha256:430e4930964948234286b215da49533c148851249d34271e973cc75067b68dfb\\\",\\\"outcomeReceipt\\\":{\\\"receiptContractId\\\":\\\"capability-outcome-receipt.v1\\\",\\\"binding\\\":{\\\"capabilityId\\\":\\\"resolve-equity-market-price-evidence-v2\\\",\\\"capabilityVersionPk\\\":820002,\\\"scenarioVersionPk\\\":23,\\\"contractVersionPk\\\":880002,\\\"contractId\\\":\\\"equity-market-price-evidence.v1\\\",\\\"schemaDigest\\\":\\\"sha256:af64c815377ad62d99ab682937ea60672d1383a710f3a6276a44ba87384d6b17\\\",\\\"variants\\\":[{\\\"variantId\\\":\\\"EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED\\\",\\\"classification\\\":\\\"success\\\"},{\\\"variantId\\\":\\\"FAILED\\\",\\\"classification\\\":\\\"failure\\\"}]},\\\"variant\\\":\\\"EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED\\\",\\\"classification\\\":\\\"success\\\",\\\"discriminator\\\":\\\"disposition\\\",\\\"resultDigest\\\":\\\"sha256:691eec41400496acec7699ffe88f1f463556995af891d2f8cd17df8bb9a29ed1\\\",\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"},\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"},\\\"selectorCharacters\\\":204,\\\"selectorBudgetExceeded\\\":false,\\\"selectedObligation\\\":{\\\"id\\\":\\\"request\\\",\\\"outcome\\\":\\\"What's MSFT price today?\\\",\\\"sourceQuote\\\":\\\"What's MSFT price today?\\\",\\\"acceptance\\\":[{\\\"id\\\":\\\"request\\\",\\\"predicate\\\":\\\"What's MSFT price today?\\\",\\\"sourceQuote\\\":\\\"What's MSFT price today?\\\"}]},\\\"selectedAction\\\":\\\"RETURN_OUTCOME\\\",\\\"nextPage\\\":0,\\\"variationReceipt\\\":{\\\"requestLineage\\\":[\\\"objective-context:{\\\\\\\"conversationId\\\\\\\":\\\\\\\"c969edbb-9613-421d-b013-f35b3ac75671\\\\\\\",\\\\\\\"turn\\\\\\\":\\\\\\\"2\\\\\\\",\\\\\\\"stateDigest\\\\\\\":\\\\\\\"sha256:073f139abd1c21e1a918380998401ae6f254a8721d260af424f9b6f4b880e61b\\\\\\\"}\\\"],\\\"evidenceKind\\\":\\\"FIXED_CONTROL_TRANSITION_NO_INFERENCE\\\"},\\\"plannedAt\\\":\\\"2026-11-09T13:41:57.5312252\\\",\\\"progressDisposition\\\":\\\"CONTROL_TRANSITION\\\",\\\"reviewedTurn\\\":1}}}\",\"verificationCapabilityId\":\"read-harness-authoring-state\",\"preflight\":{\"input\":{\"changeKind\":\"content-artifact-change\",\"includeDefinitions\":true},\"expected\":{\"disposition\":\"terminated\"}},\"route\":{\"resolvedDisposition\":\"terminated\"}}}}\r\nPASS fresh call closes from its outcome; retained outcome resumes without selection, reply inference or redispatch: resolve-equity-market-price-evidence-v2\r\n{\"executionTarget\":\"apply-declared-change\",\"executionNamespace\":\"sidefx:capabilities\",\"executionScenario\":\"apply-declared-change\",\"inputType\":\"json\",\"dispatchRequest\":{\"contractId\":\"declared-change.v1\",\"changeKind\":\"content-artifact-change\",\"payload\":{\"contractId\":\"content-artifact-change.v1\",\"artifactKind\":\"objective-dispatch:f811c6a4-78fe-4285-a526-f10b97ce4e60#1\",\"text\":\"{\\\"contractId\\\":\\\"objective-dispatch-intent.v1\\\",\\\"conversationId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"turn\\\":1,\\\"principalId\\\":\\\"owner\\\",\\\"objective\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"originalStartedAt\\\":\\\"2026-11-09T13:42:26.7220918\\\",\\\"originalRequest\\\":{\\\"conversationId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"principalId\\\":\\\"owner\\\",\\\"objective\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"visibleCapabilities\\\":[\\\"inspect-procedure-fixture\\\"]},\\\"dispatch\\\":{\\\"executionTarget\\\":\\\"inspect-procedure-fixture\\\",\\\"executionNamespace\\\":\\\"sidefx:capabilities\\\",\\\"executionScenario\\\":\\\"inspect-procedure-fixture\\\",\\\"inputType\\\":\\\"json\\\",\\\"dispatchRequest\\\":{\\\"procedureName\\\":\\\"analysis.fixture_read\\\"}},\\\"pending\\\":{\\\"turn\\\":1,\\\"action\\\":\\\"CALL\\\",\\\"capability\\\":\\\"inspect-procedure-fixture\\\",\\\"inputText\\\":\\\"{\\\\\\\"procedureName\\\\\\\":\\\\\\\"analysis.fixture_read\\\\\\\"}\\\",\\\"reason\\\":\\\"Exact request values\\\",\\\"final\\\":false,\\\"control\\\":{\\\"contractId\\\":\\\"objective-loop-control.v1\\\",\\\"originalRequestId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"turnId\\\":1,\\\"attemptId\\\":1,\\\"controllerRevision\\\":\\\"sha256:b6a1c167b724165cc8744c41c6ebf6dedd80b0cf85ae42070ab8affc45cfa08a\\\",\\\"stateDigest\\\":\\\"sha256:d2d026bbb3fbab3836bc9f3e97a596f551c9ea9e46eda20ebbc223207a23f8fa\\\",\\\"startedAt\\\":\\\"2026-11-09T13:42:27.5714524\\\",\\\"cataloguePage\\\":0,\\\"eligibleCapabilityCount\\\":1,\\\"admissibleChoices\\\":{\\\"C1V10\\\":\\\"inspect-procedure-fixture: Read a named procedure\\\",\\\"RETAIN_CONTINUATION\\\":\\\"An actual external decision, authority or unresolved effect reconciliation prevents a justified next dispatch. Preserve the original request and a continuation; never claim fulfillment.\\\"},\\\"segmentStart\\\":1,\\\"selectorCapability\\\":\\\"ask-system-one\\\",\\\"selectorRole\\\":\\\"objective-agent-control.v1\\\",\\\"variationRole\\\":\\\"objective-argument-variation\\\",\\\"toolSelection\\\":{\\\"mode\\\":\\\"BOUND\\\"},\\\"toolQuestions\\\":{\\\"next\\\":{\\\"type\\\":\\\"choice\\\",\\\"instructions\\\":\\\"Select one admitted tool only if it can fulfill the whole original request, including every condition, without planning additional work. No domain special cases. Otherwise select GENERAL_WORKFLOW. Tool identity\\\\\\/revision is fixed after selection; argument variation cannot change it.\\\",\\\"criteria\\\":{\\\"C1V10\\\":\\\"inspect-procedure-fixture: Read a named procedure\\\",\\\"GENERAL_WORKFLOW\\\":\\\"No single listed tool is sufficient; use the existing structured workflow and catalogue continuation. This is not evidence of a missing tool.\\\"}},\\\"coverage\\\":{\\\"type\\\":\\\"choice\\\",\\\"instructions\\\":\\\"Does the entire unchanged source request fit one delegated capability boundary, including a workflow or model orchestration, with no omitted constraints or separate obligations?\\\",\\\"criteria\\\":{\\\"ATOMIC\\\":\\\"One capability, regardless of its internal composition, can fulfill the entire unchanged request.\\\",\\\"COMPOSITE\\\":\\\"Requires decomposition, additional workflow or unresolved interpretation.\\\"}}},\\\"selectorCharacters\\\":1512,\\\"selectorBudgetExceeded\\\":false,\\\"objectiveState\\\":{\\\"stage\\\":\\\"ACTIVE\\\",\\\"contract\\\":{\\\"body\\\":{\\\"contractId\\\":\\\"structured-objective.v1\\\",\\\"entryKind\\\":\\\"ATOMIC_TOOL_REQUEST\\\",\\\"requestId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"principalId\\\":\\\"owner\\\",\\\"revision\\\":1,\\\"originalObjectiveDigest\\\":\\\"sha256:c997dd2e9149c0ad31c2a82c6696542caa8e30af5479c38f4bc4a5c37bbd8519\\\",\\\"originalRequestDigest\\\":\\\"sha256:f8af68096dce15212c1e5fb8ea2159b43907958a806fcecc26b4231ea287e6bf\\\",\\\"meaning\\\":{\\\"intendedOutcome\\\":{\\\"statement\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"sourceQuote\\\":\\\"Return the artifact from the composed workflow.\\\"},\\\"obligations\\\":[{\\\"id\\\":\\\"request\\\",\\\"outcome\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"sourceQuote\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"acceptance\\\":[{\\\"id\\\":\\\"request\\\",\\\"predicate\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"sourceQuote\\\":\\\"Return the artifact from the composed workflow.\\\"}]}],\\\"constraints\\\":[],\\\"unknowns\\\":[]},\\\"initialTool\\\":{\\\"capabilityId\\\":\\\"inspect-procedure-fixture\\\",\\\"capabilityVersionPk\\\":10,\\\"actionRef\\\":\\\"C1V10\\\",\\\"intent\\\":\\\"Read a named procedure\\\",\\\"exampleInquiries\\\":[\\\"Read procedure\\\",\\\"Inspect definition\\\",\\\"Show procedure\\\"],\\\"selectable\\\":true,\\\"inputSchema\\\":{\\\"type\\\":\\\"object\\\",\\\"additionalProperties\\\":false,\\\"required\\\":[\\\"procedureName\\\"],\\\"properties\\\":{\\\"procedureName\\\":{\\\"type\\\":\\\"string\\\"}}}},\\\"sourceReferences\\\":[{\\\"retainedRef\\\":\\\"objective-dispatch:f811c6a4-78fe-4285-a526-f10b97ce4e60#1\\\",\\\"path\\\":\\\"$.originalRequest\\\"}],\\\"attachmentReferences\\\":[]},\\\"revisionDigest\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\",\\\"semanticReview\\\":{\\\"status\\\":\\\"ANSWERED\\\",\\\"model\\\":\\\"jev-fixture\\\",\\\"context\\\":{\\\"conversationId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"turn\\\":1,\\\"stateDigest\\\":\\\"sha256:d2d026bbb3fbab3836bc9f3e97a596f551c9ea9e46eda20ebbc223207a23f8fa\\\"},\\\"answers\\\":{\\\"next\\\":{\\\"choice\\\":\\\"C1V10\\\",\\\"confidence\\\":0.18},\\\"coverage\\\":{\\\"choice\\\":\\\"ATOMIC\\\",\\\"confidence\\\":0.18}}}}},\\\"handoffs\\\":[{\\\"requestId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"contractRevision\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\"},\\\"remaining\\\":[\\\"obligation\\\",\\\"action\\\",\\\"arguments\\\"]},{\\\"requestId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"contractRevision\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\",\\\"obligation\\\":\\\"request\\\",\\\"action\\\":\\\"C1V10\\\"},\\\"remaining\\\":[\\\"arguments\\\"]},{\\\"requestId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"contractRevision\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\",\\\"obligation\\\":\\\"request\\\",\\\"action\\\":\\\"C1V10\\\",\\\"arguments\\\":\\\"sha256:e1c7da2e81fbfb5d8451e83beff0ca468ec5c0018784d28b4f2c75bfe242d616\\\"},\\\"remaining\\\":[]}],\\\"selectedObligation\\\":{\\\"id\\\":\\\"request\\\",\\\"outcome\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"sourceQuote\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"acceptance\\\":[{\\\"id\\\":\\\"request\\\",\\\"predicate\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"sourceQuote\\\":\\\"Return the artifact from the composed workflow.\\\"}]},\\\"selectorReceipt\\\":{\\\"status\\\":\\\"ANSWERED\\\",\\\"model\\\":\\\"jev-fixture\\\",\\\"context\\\":{\\\"conversationId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"turn\\\":1,\\\"stateDigest\\\":\\\"sha256:d2d026bbb3fbab3836bc9f3e97a596f551c9ea9e46eda20ebbc223207a23f8fa\\\"},\\\"answers\\\":{\\\"next\\\":{\\\"choice\\\":\\\"C1V10\\\",\\\"confidence\\\":0.18},\\\"coverage\\\":{\\\"choice\\\":\\\"ATOMIC\\\",\\\"confidence\\\":0.18}}},\\\"selectedAction\\\":\\\"C1V10\\\",\\\"selected\\\":{\\\"capabilityId\\\":\\\"inspect-procedure-fixture\\\",\\\"capabilityVersionPk\\\":10,\\\"actionRef\\\":\\\"C1V10\\\",\\\"intent\\\":\\\"Read a named procedure\\\",\\\"exampleInquiries\\\":[\\\"Read procedure\\\",\\\"Inspect definition\\\",\\\"Show procedure\\\"],\\\"selectable\\\":true,\\\"inputSchema\\\":{\\\"type\\\":\\\"object\\\",\\\"additionalProperties\\\":false,\\\"required\\\":[\\\"procedureName\\\"],\\\"properties\\\":{\\\"procedureName\\\":{\\\"type\\\":\\\"string\\\"}}},\\\"outcomeBinding\\\":{\\\"capabilityId\\\":\\\"inspect-procedure-fixture\\\",\\\"capabilityVersionPk\\\":10,\\\"scenarioVersionPk\\\":21,\\\"contractVersionPk\\\":880001,\\\"contractId\\\":\\\"fixture-definition.v1\\\",\\\"schemaDigest\\\":\\\"sha256:517e66802bb4a40bcc97851501117b7c8da31b066c7d21906fc3b3da3f98cda1\\\",\\\"variants\\\":[{\\\"variantId\\\":\\\"FAILED\\\",\\\"classification\\\":\\\"failure\\\"},{\\\"variantId\\\":\\\"READ\\\",\\\"classification\\\":\\\"success\\\"}]}},\\\"nextPage\\\":0,\\\"variationReceipt\\\":{\\\"requestLineage\\\":[\\\"objective-context:{\\\\\\\"conversationId\\\\\\\":\\\\\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\\\\\",\\\\\\\"turn\\\\\\\":1,\\\\\\\"stateDigest\\\\\\\":\\\\\\\"sha256:d2d026bbb3fbab3836bc9f3e97a596f551c9ea9e46eda20ebbc223207a23f8fa\\\\\\\"}\\\"]},\\\"plannedAt\\\":\\\"2026-11-09T13:42:33.6769004\\\",\\\"progressDisposition\\\":\\\"DISPATCH_PLANNED\\\"}}}\",\"verificationCapabilityId\":\"read-harness-authoring-state\",\"preflight\":{\"input\":{\"changeKind\":\"content-artifact-change\",\"includeDefinitions\":true},\"expected\":{\"disposition\":\"terminated\"}},\"route\":{\"resolvedDisposition\":\"terminated\"}}}}\r\n{\"executionTarget\":\"apply-declared-change\",\"executionNamespace\":\"sidefx:capabilities\",\"executionScenario\":\"apply-declared-change\",\"inputType\":\"json\",\"dispatchRequest\":{\"contractId\":\"declared-change.v1\",\"changeKind\":\"content-artifact-change\",\"payload\":{\"contractId\":\"content-artifact-change.v1\",\"artifactKind\":\"objective-dispatch:f811c6a4-78fe-4285-a526-f10b97ce4e60#2\",\"text\":\"{\\\"contractId\\\":\\\"objective-dispatch-intent.v1\\\",\\\"conversationId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"turn\\\":2,\\\"principalId\\\":\\\"owner\\\",\\\"objective\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"originalStartedAt\\\":\\\"2026-11-09T13:42:26.7220918\\\",\\\"originalRequest\\\":{\\\"conversationId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"principalId\\\":\\\"owner\\\",\\\"objective\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"visibleCapabilities\\\":[\\\"inspect-procedure-fixture\\\"]},\\\"dispatch\\\":{\\\"executionTarget\\\":\\\"read-dsl-authoring-fingerprint\\\",\\\"executionNamespace\\\":\\\"sidefx:capabilities\\\",\\\"executionScenario\\\":\\\"read-dsl-authoring-fingerprint\\\",\\\"inputType\\\":\\\"json\\\",\\\"dispatchRequest\\\":{\\\"capabilityId\\\":\\\"request-capability-from-objective-v5\\\"}},\\\"pending\\\":{\\\"turn\\\":2,\\\"action\\\":\\\"ANSWER\\\",\\\"reason\\\":\\\"RETURN_OUTCOME\\\",\\\"toolVerification\\\":{\\\"contractId\\\":\\\"objective-verification.v1\\\",\\\"conversationId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"status\\\":\\\"FULFILLED\\\",\\\"objectiveHash\\\":\\\"sha256:c997dd2e9149c0ad31c2a82c6696542caa8e30af5479c38f4bc4a5c37bbd8519\\\",\\\"objectiveRevision\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\",\\\"resultTurn\\\":\\\"1\\\",\\\"resultReceiptDigest\\\":\\\"sha256:f006865d0ba5aa54d947f1b0a3767f2c0e2e57db63d0577c35ffd6c49aedd438\\\",\\\"outcomeReceipt\\\":{\\\"receiptContractId\\\":\\\"capability-outcome-receipt.v1\\\",\\\"binding\\\":{\\\"capabilityId\\\":\\\"inspect-procedure-fixture\\\",\\\"capabilityVersionPk\\\":10,\\\"scenarioVersionPk\\\":21,\\\"contractVersionPk\\\":880001,\\\"contractId\\\":\\\"fixture-definition.v1\\\",\\\"schemaDigest\\\":\\\"sha256:517e66802bb4a40bcc97851501117b7c8da31b066c7d21906fc3b3da3f98cda1\\\",\\\"variants\\\":[{\\\"variantId\\\":\\\"FAILED\\\",\\\"classification\\\":\\\"failure\\\"},{\\\"variantId\\\":\\\"READ\\\",\\\"classification\\\":\\\"success\\\"}]},\\\"variant\\\":\\\"READ\\\",\\\"classification\\\":\\\"success\\\",\\\"discriminator\\\":\\\"status\\\",\\\"resultDigest\\\":\\\"sha256:32a43e17f669c3748386d48b561f0b4d28d9e7915ae8e8c111482c50f7928bcd\\\",\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"},\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"},\\\"control\\\":{\\\"contractId\\\":\\\"objective-loop-control.v1\\\",\\\"originalRequestId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"turnId\\\":2,\\\"attemptId\\\":1,\\\"controllerRevision\\\":\\\"sha256:b6a1c167b724165cc8744c41c6ebf6dedd80b0cf85ae42070ab8affc45cfa08a\\\",\\\"stateDigest\\\":\\\"sha256:e11b3b11c291b304e90b2e880081f95c7bf59bbbb61cf9ef43a7448d73bedb77\\\",\\\"startedAt\\\":\\\"2026-11-09T13:42:45.5559619\\\",\\\"cataloguePage\\\":0,\\\"eligibleCapabilityCount\\\":1,\\\"admissibleChoices\\\":{},\\\"segmentStart\\\":1,\\\"selectorCapability\\\":\\\"ask-system-one\\\",\\\"selectorRole\\\":\\\"objective-agent-control.v1\\\",\\\"variationRole\\\":\\\"objective-argument-variation\\\",\\\"objectiveState\\\":{\\\"stage\\\":\\\"ACTIVE\\\",\\\"contract\\\":{\\\"body\\\":{\\\"contractId\\\":\\\"structured-objective.v1\\\",\\\"entryKind\\\":\\\"ATOMIC_TOOL_REQUEST\\\",\\\"requestId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"principalId\\\":\\\"owner\\\",\\\"revision\\\":1,\\\"originalObjectiveDigest\\\":\\\"sha256:c997dd2e9149c0ad31c2a82c6696542caa8e30af5479c38f4bc4a5c37bbd8519\\\",\\\"originalRequestDigest\\\":\\\"sha256:f8af68096dce15212c1e5fb8ea2159b43907958a806fcecc26b4231ea287e6bf\\\",\\\"meaning\\\":{\\\"intendedOutcome\\\":{\\\"statement\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"sourceQuote\\\":\\\"Return the artifact from the composed workflow.\\\"},\\\"obligations\\\":[{\\\"id\\\":\\\"request\\\",\\\"outcome\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"sourceQuote\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"acceptance\\\":[{\\\"id\\\":\\\"request\\\",\\\"predicate\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"sourceQuote\\\":\\\"Return the artifact from the composed workflow.\\\"}]}],\\\"constraints\\\":[],\\\"unknowns\\\":[]},\\\"initialTool\\\":{\\\"capabilityId\\\":\\\"inspect-procedure-fixture\\\",\\\"capabilityVersionPk\\\":10,\\\"actionRef\\\":\\\"C1V10\\\",\\\"intent\\\":\\\"Read a named procedure\\\",\\\"exampleInquiries\\\":[\\\"Read procedure\\\",\\\"Inspect definition\\\",\\\"Show procedure\\\"],\\\"selectable\\\":true,\\\"inputSchema\\\":{\\\"type\\\":\\\"object\\\",\\\"additionalProperties\\\":false,\\\"required\\\":[\\\"procedureName\\\"],\\\"properties\\\":{\\\"procedureName\\\":{\\\"type\\\":\\\"string\\\"}}}},\\\"sourceReferences\\\":[{\\\"retainedRef\\\":\\\"objective-dispatch:f811c6a4-78fe-4285-a526-f10b97ce4e60#1\\\",\\\"path\\\":\\\"$.originalRequest\\\"}],\\\"attachmentReferences\\\":[]},\\\"revisionDigest\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\",\\\"semanticReview\\\":{\\\"status\\\":\\\"ANSWERED\\\",\\\"model\\\":\\\"jev-fixture\\\",\\\"context\\\":{\\\"conversationId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"turn\\\":1,\\\"stateDigest\\\":\\\"sha256:d2d026bbb3fbab3836bc9f3e97a596f551c9ea9e46eda20ebbc223207a23f8fa\\\"},\\\"answers\\\":{\\\"next\\\":{\\\"choice\\\":\\\"C1V10\\\",\\\"confidence\\\":0.18},\\\"coverage\\\":{\\\"choice\\\":\\\"ATOMIC\\\",\\\"confidence\\\":0.18}}}}},\\\"handoffs\\\":[{\\\"requestId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"contractRevision\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\"},\\\"remaining\\\":[\\\"obligation\\\",\\\"action\\\",\\\"arguments\\\"]},{\\\"requestId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"contractRevision\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\",\\\"obligation\\\":\\\"request\\\",\\\"action\\\":\\\"C1V10\\\"},\\\"remaining\\\":[\\\"arguments\\\"]},{\\\"requestId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"contractRevision\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\",\\\"fixed\\\":{\\\"principalId\\\":\\\"owner\\\",\\\"meaning\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\",\\\"obligation\\\":\\\"request\\\",\\\"action\\\":\\\"C1V10\\\",\\\"arguments\\\":\\\"sha256:e1c7da2e81fbfb5d8451e83beff0ca468ec5c0018784d28b4f2c75bfe242d616\\\"},\\\"remaining\\\":[]}],\\\"toolSelection\\\":{\\\"mode\\\":\\\"OUTCOME\\\",\\\"resultTurn\\\":\\\"1\\\",\\\"resultDigest\\\":\\\"sha256:f006865d0ba5aa54d947f1b0a3767f2c0e2e57db63d0577c35ffd6c49aedd438\\\",\\\"result\\\":{\\\"contractId\\\":\\\"fixture-definition.v1\\\",\\\"status\\\":\\\"READ\\\",\\\"procedureName\\\":\\\"analysis.fixture_read\\\",\\\"definition\\\":\\\"SELECT 1;\\\",\\\"changed\\\":false,\\\"contentDigest\\\":\\\"sha256:fixture-artifact\\\",\\\"url\\\":\\\"https:\\/\\/example.invalid\\/fixture\\\"},\\\"outcomeReceipt\\\":{\\\"receiptContractId\\\":\\\"capability-outcome-receipt.v1\\\",\\\"binding\\\":{\\\"capabilityId\\\":\\\"inspect-procedure-fixture\\\",\\\"capabilityVersionPk\\\":10,\\\"scenarioVersionPk\\\":21,\\\"contractVersionPk\\\":880001,\\\"contractId\\\":\\\"fixture-definition.v1\\\",\\\"schemaDigest\\\":\\\"sha256:517e66802bb4a40bcc97851501117b7c8da31b066c7d21906fc3b3da3f98cda1\\\",\\\"variants\\\":[{\\\"variantId\\\":\\\"FAILED\\\",\\\"classification\\\":\\\"failure\\\"},{\\\"variantId\\\":\\\"READ\\\",\\\"classification\\\":\\\"success\\\"}]},\\\"variant\\\":\\\"READ\\\",\\\"classification\\\":\\\"success\\\",\\\"discriminator\\\":\\\"status\\\",\\\"resultDigest\\\":\\\"sha256:32a43e17f669c3748386d48b561f0b4d28d9e7915ae8e8c111482c50f7928bcd\\\",\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"}},\\\"toolQuestions\\\":{},\\\"toolVerification\\\":{\\\"contractId\\\":\\\"objective-verification.v1\\\",\\\"conversationId\\\":\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\",\\\"status\\\":\\\"FULFILLED\\\",\\\"objectiveHash\\\":\\\"sha256:c997dd2e9149c0ad31c2a82c6696542caa8e30af5479c38f4bc4a5c37bbd8519\\\",\\\"objectiveRevision\\\":\\\"sha256:8bb72041cf65b67e9f0d86dd287dbd5c4fe6cc984ff3e84ee8f9b5845bd10729\\\",\\\"resultTurn\\\":\\\"1\\\",\\\"resultReceiptDigest\\\":\\\"sha256:f006865d0ba5aa54d947f1b0a3767f2c0e2e57db63d0577c35ffd6c49aedd438\\\",\\\"outcomeReceipt\\\":{\\\"receiptContractId\\\":\\\"capability-outcome-receipt.v1\\\",\\\"binding\\\":{\\\"capabilityId\\\":\\\"inspect-procedure-fixture\\\",\\\"capabilityVersionPk\\\":10,\\\"scenarioVersionPk\\\":21,\\\"contractVersionPk\\\":880001,\\\"contractId\\\":\\\"fixture-definition.v1\\\",\\\"schemaDigest\\\":\\\"sha256:517e66802bb4a40bcc97851501117b7c8da31b066c7d21906fc3b3da3f98cda1\\\",\\\"variants\\\":[{\\\"variantId\\\":\\\"FAILED\\\",\\\"classification\\\":\\\"failure\\\"},{\\\"variantId\\\":\\\"READ\\\",\\\"classification\\\":\\\"success\\\"}]},\\\"variant\\\":\\\"READ\\\",\\\"classification\\\":\\\"success\\\",\\\"discriminator\\\":\\\"status\\\",\\\"resultDigest\\\":\\\"sha256:32a43e17f669c3748386d48b561f0b4d28d9e7915ae8e8c111482c50f7928bcd\\\",\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"},\\\"successAuthority\\\":\\\"OUTCOME_CONTRACT\\\"},\\\"selectorCharacters\\\":204,\\\"selectorBudgetExceeded\\\":false,\\\"selectedObligation\\\":{\\\"id\\\":\\\"request\\\",\\\"outcome\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"sourceQuote\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"acceptance\\\":[{\\\"id\\\":\\\"request\\\",\\\"predicate\\\":\\\"Return the artifact from the composed workflow.\\\",\\\"sourceQuote\\\":\\\"Return the artifact from the composed workflow.\\\"}]},\\\"selectedAction\\\":\\\"RETURN_OUTCOME\\\",\\\"nextPage\\\":0,\\\"variationReceipt\\\":{\\\"requestLineage\\\":[\\\"objective-context:{\\\\\\\"conversationId\\\\\\\":\\\\\\\"f811c6a4-78fe-4285-a526-f10b97ce4e60\\\\\\\",\\\\\\\"turn\\\\\\\":\\\\\\\"2\\\\\\\",\\\\\\\"stateDigest\\\\\\\":\\\\\\\"sha256:e11b3b11c291b304e90b2e880081f95c7bf59bbbb61cf9ef43a7448d73bedb77\\\\\\\"}\\\"],\\\"evidenceKind\\\":\\\"FIXED_CONTROL_TRANSITION_NO_INFERENCE\\\"},\\\"plannedAt\\\":\\\"2026-11-09T13:42:56.8766199\\\",\\\"progressDisposition\\\":\\\"CONTROL_TRANSITION\\\",\\\"reviewedTurn\\\":1}}}\",\"verificationCapabilityId\":\"read-harness-authoring-state\",\"preflight\":{\"input\":{\"changeKind\":\"content-artifact-change\",\"includeDefinitions\":true},\"expected\":{\"disposition\":\"terminated\"}},\"route\":{\"resolvedDisposition\":\"terminated\"}}}}\r\nPASS fresh call closes from its outcome; retained outcome resumes without selection, reply inference or redispatch: inspect-procedure-fixture\r\nPASS declared non-success preserved without model voting\r\nPASS contract identity and declared variants determine outcome; success-looking words do not\r\nPASS missing required fields, failed transport and changed revisions do not manufacture success\r\nPASS single-outcome contracts require no invented variant or confidence gate\r\nRETAINED 02-install-outcome-contract.sql\r\nENGINE_VERIFIED 03-activate-controller.sql\r\nACTIVATED_NATIVE_VERIFICATION_PENDING 04-readback.sql\r\nEXACT_READBACK_PASSED_OV3_RESUME_PENDING sha256:d6eb7be18012335cb178922e6bdb8b82f1bd3523aedfb88543ec01cb89b95868 e80a7608-df81-4020-bbc9-9cd85711a06c e80a7608-df81-4020-bbc9-9cd85711a06c\r\nPASS exact packet replay adds no engineering effects\r\nPASS later activation conflict preserves completed earlier units\r\n"
+    },
+    "sha256:1c91950c0d8e98dbec95335c3b988a0e0c8e8c480bcd84d0f5d2cb0093601d35": {
+      "text": "{\n  \"format\": \"ov3-outcome-contract-repair.v1\",\n  \"repairId\": \"ov3-outcome-contract-20261109.1\",\n  \"baseCandidate\": \"ov3-typed-loop-20261108.1\",\n  \"requiresRepair\": \"ov3-two-turn-route-20261108.1\",\n  \"candidateDigest\": \"sha256:d6eb7be18012335cb178922e6bdb8b82f1bd3523aedfb88543ec01cb89b95868\",\n  \"workflowRevision\": \"sha256:b8f3b868067f9e83bee6cdf7642601c0abe30dbf1de85021da681cbe0744f8a9\",\n  \"featureDigest\": \"sha256:425f9e24ea8d7cdf1d99315c53b0de0d3e35f54342352e633748a089ee70ef7d\",\n  \"modules\": [\n    {\n      \"name\": \"analysis.objective_outcome_contract_v1\",\n      \"kind\": \"PROCEDURE\",\n      \"source\": \"inputs/outcome.sql\",\n      \"script\": \"02-install-outcome-contract.sql\",\n      \"sourceDigestUtf8\": \"sha256:6337f1385a60fc39434089aa94409dcd48a91e981718c368f1fdf5cbb0aa6d0f\",\n      \"definitionDigestUtf16le\": \"sha256:50c9f9c2150615aa3ec802099de337c3eadd61483a7c1391c918d10528ed9637\"\n    },\n    {\n      \"name\": \"analysis.objective_agent_step_typed_v1\",\n      \"kind\": \"PROCEDURE\",\n      \"source\": \"inputs/controller.sql\",\n      \"script\": \"03-activate-controller.sql\",\n      \"sourceDigestUtf8\": \"sha256:6c9e57a0e1885831f86d8be8863760a2cda64c8715371720299dcd84af122d7d\",\n      \"definitionDigestUtf16le\": \"sha256:b6a1c167b724165cc8744c41c6ebf6dedd80b0cf85ae42070ab8affc45cfa08a\"\n    },\n    {\n      \"name\": \"analysis.objective_tool_selection_v1\",\n      \"kind\": \"PROCEDURE\",\n      \"source\": \"inputs/tool-selection.sql\",\n      \"script\": \"02-install-outcome-contract.sql\",\n      \"sourceDigestUtf8\": \"sha256:188bfe21c7af5381c5e511c3494b68cbc70e3fa2c13f8bca37b3f16adb3ee703\",\n      \"definitionDigestUtf16le\": \"sha256:f0c0f9e00d3ae33c2dd2635953015236cc0db61a93e73de9df77840f7f73f766\"\n    }\n  ],\n  \"executionOrder\": [\n    \"00-progress.sql\",\n    \"01-retain-contract.sql\",\n    \"02-install-outcome-contract.sql\",\n    \"03-activate-controller.sql\",\n    \"04-readback.sql\",\n    \"05-inspect-evidence.sql\"\n  ],\n  \"files\": [\n    {\n      \"file\": \"00-progress.sql\",\n      \"sha256\": \"8d075a026b48f2a71ecf691700320eaac0fc46c6bbd61fdca30639997995d7e8\",\n      \"bytes\": 2282\n    },\n    {\n      \"file\": \"01-retain-contract.sql\",\n      \"sha256\": \"daf054f3da896473f035b4cc671685fc007fe3f6742f21382e598c4395d8fcf6\",\n      \"bytes\": 379035\n    },\n    {\n      \"file\": \"02-install-outcome-contract.sql\",\n      \"sha256\": \"8e19975783ef90577cd07b4faee16c4779771abb8cb8efc00f514730854f8e74\",\n      \"bytes\": 11815\n    },\n    {\n      \"file\": \"03-activate-controller.sql\",\n      \"sha256\": \"a37eb8ffbafb1e9fabf0ab2fda33d960b78b1a91784046ab525afdad3dde9827\",\n      \"bytes\": 36983\n    },\n    {\n      \"file\": \"04-readback.sql\",\n      \"sha256\": \"cecc010a8b15eec09498f40fce46ba7ef91016bf305dbc8e528454141c31078a\",\n      \"bytes\": 38589\n    },\n    {\n      \"file\": \"05-inspect-evidence.sql\",\n      \"sha256\": \"82315df772563d3f82f01f8537849f19a534570d6201b06abe62791ef64bc430\",\n      \"bytes\": 1479\n    }\n  ],\n  \"pendingContinuation\": {\n    \"sourceRunId\": \"737ba2e5-1de1-caf0-90b3-d64a4ed0f219\",\n    \"conversationId\": \"e80a7608-df81-4020-bbc9-9cd85711a06c\",\n    \"resumeInputDigest\": \"sha256:cc094720f73de566025acd7536f4738ca3bd7899ba8edf2b48d93604bcf12fbd\"\n  },\n  \"authority\": \"Owner executes maintained estate SQL. Native verification and acceptance remain open.\"\n}\n"
+    }
+  }
+}
