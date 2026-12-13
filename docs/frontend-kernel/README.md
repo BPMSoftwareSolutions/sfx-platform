@@ -21,28 +21,28 @@ This table follows the original integration plan. The counts describe that plan 
 the checks recorded here. For an individual file, use the
 [lifecycle guide](../implementation-skills/frontend-kernel/README.md#one-file-at-a-time).
 
-| Step | What happened | What still needs verification |
+| Step | What happened | Where to check or continue |
 | --- | --- | --- |
 | 1. Rules for conversion | The [product contract](../sla/product-contract.md), agent notes, [implementation guide](../implementation-skills/frontend-kernel/README.md) and [request](../request-frontend-kernel-backends-2026-12-12.md) describe who writes the SEJ and who approves retirement. | The *Frontend kernel* row of the product contract governs each migration. |
-| 2. Run the SEJ | The comparison page ran 14 sources. The browser examples matched at the selected revisions. Both ways of running fixtures reached all 19 expected outcomes. | [See the comparisons by revision](#browser-parity-and-fixtures). |
+| 2. Run the SEJ | The comparison page ran 14 sources. The browser examples matched at the selected revisions. Both runners passed all 19 fixtures. | [See the comparisons by revision](#browser-parity-and-fixtures). |
 | 3. Review a file | Both saved scenes replayed through the Files, file and Kernel screens and the shared agent dock. | Check the published readings in both clients. |
 | 4. Read by rule | The team prepared the mapping, dependency, 25 expected cases, activation check and conversation view. | [Verify the provider and reader](#outstanding-live-work), then regenerate the sources, select revision 3 for navigation, repeat the browser comparison and check both clients. |
 | 5. Ask the model | The [one-file conversion](sej-authoring.md#generate-sej-from-one-javascript-file) used a local reader and staging `ask-model`. [Both sequences of model replies](#model-rounds-on-2026-12-13) replayed successfully. | After step 4, use the live dock to convert the clock. Inspect each run and the correction in Run Analysis. |
 | 6. Replace the pilots | The console uses 10 clock sources and 4 navigation sources. [Local checks](#the-first-console-import) exercised the callers in Chromium and Electron. | Catalogue activation and the live conversation have their own checks. |
 | 7. Owner review | The owner approved the replay change. The wider review remains open. | Show the local proof and obtain the owner's decision on pushing the work. |
-| 8. Convert the remaining files | The original plan counted 179 other files and started with page startup, exported functions and the address and keep providers. | The [migration tool](../../tools/frontend-kernel/migrate.mjs) checks one file or the inventory in use-case order. The original count describes the starting point. |
+| 8. Convert the remaining files | The plan listed 179 more files after the two pilots. It put page startup first, including exported functions and the address and keep providers. | The [migration tool](../../tools/frontend-kernel/migrate.mjs) checks one file or the inventory in use-case order. |
 
 ## What a reviewer saw
 
 ### Agent review of the local design example
 
-On December 13, a coding agent opened the [review example](read-by-rule-review.html)
-in Chromium and inspected the rendered screens. The agent used a 1,280-pixel-wide
-window in the light theme and a 375-pixel-wide window in the dark theme.
+On December 13, a coding agent used Playwright to open the [review example](read-by-rule-review.html)
+in Chromium and operate the controls. The agent visually inspected the screenshots
+at two widths, 1,280 pixels in the light theme and 375 pixels in the dark theme.
 
 | What the agent did | What appeared on the screen | What the agent could verify |
 | --- | --- | --- |
-| Opened the provider inspection | The page showed `READ`, `ABSENT` and **Unverified**. The independent provider list was missing. | The page distinguished the reported state from the evidence available to check it. Whether the provider existed remained open. |
+| Opened the provider inspection | The page showed `READ` and `ABSENT`. The provider was marked **Unverified**. Under **Independent selection**, the agent saw **Evidence missing**. | The page explained that the provider list was missing. Whether the provider existed remained open. |
 | Expanded **Trace a file** | The page highlighted the expression on line 58 of the clock and showed `playback-clock-gap` → `next-1`. The wide view put them side by side. The narrow view stacked them. | The agent saw the narrow layout split `?.at` across lines. After the layout adjustment, the operator stayed together in both views. |
 | Expanded **Reconcile activation** | The example showed 25 matching local answers and 0 of 25 required matches for generation 57. | The two results were distinguishable on screen. The agent opened a saved example without contacting staging. |
 
@@ -61,8 +61,8 @@ observations but does not say who performed that walkthrough.
 
 The [coverage record](../coverage/frontend-kernel.evidence.json) covers the saved replay
 in both clients and themes. It includes 18 screens and 76 clean captures. All six panel
-checks included restoring the panel's size after a reload. The capture count describes
-the automated coverage. It tells us nothing about how many people reviewed the screens.
+checks included restoring the panel's size after a reload. The record counts the
+screens the tool captured. It leaves open which ones a reviewer inspected.
 
 ## What was run
 
@@ -149,7 +149,7 @@ explains how to regenerate the list and stage it again.
 
 ### Step 4 preparation
 
-The [read-by-rule design](read-by-rule.md) describes how a reviewer could trace one
+The [`read-by-rule` design](read-by-rule.md) describes how a reviewer could trace one
 file from the parser to the generated SEJ. The [original request](../request-frontend-kernel-backends-2026-12-12.md)
 assigns the reading rules to the estate and API catalogue. The platform owns the
 remaining frontend work.
@@ -355,7 +355,7 @@ decisions the original plan left open.
 
 | Where | What it does |
 | --- | --- |
-| `kernel/registry.json` and `web-assets.mjs` | The registry lists the documents and contracts the clients serve. It has its own contract. The registry checks each individual source against `sej-source`. The enclosing migration document carries the schema reference. |
+| `kernel/registry.json` and `web-assets.mjs` | The registry lists the documents and contracts the clients serve. It has its own contract. Individual sources omit `$schema`. The registry checks each one against `sej-source`. The enclosing SEJ document carries the schema reference. |
 | `kernel/data/vectors.json` and `kernel/kernel.test.mjs` | The document and contract define the requested cases. The test compares each result with JavaScript's own answer. |
 | `sej/contracts/kernels.schema.json` | The schema accepts host provider profiles alongside the estate's profiles. The shared engine's `fixtureRunOf` identifies the profile used for a call as `node-page/<host>`. |
 | Inventory and module contracts | The date uses a pattern because the validator lacks `format` support. The module's `copy` field identifies the console's own file. |

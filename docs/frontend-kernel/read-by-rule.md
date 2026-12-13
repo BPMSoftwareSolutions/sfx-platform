@@ -50,11 +50,13 @@ Looking at the condition tells you which behavior you have.
 
 ### What did the reviewer actually see?
 
-Both people and coding agents will check the screen. A visual check means opening the
-view, using the control and looking at the rendered result. An agent can inspect the
-rendered screen directly or examine a capture of it. When it uses a saved capture, it
-should identify who performed the action if the record says, and describe only what
-the capture shows.
+People and coding agents both verify the screen visually. The reviewer must look at
+the rendered view or a capture of it. A test can find the right words in the page
+even when a panel hides them.
+
+Record who operated the controls and who looked at the result. If an agent reviews
+a screenshot from an earlier run, identify that run and describe what the agent saw
+in the image. If the record doesn't say who took the action, leave that part open.
 
 For each check, the review should answer four questions.
 
@@ -67,9 +69,10 @@ For each check, the review should answer four questions.
 - **What remains open?** Name the part that couldn't be seen, the missing evidence or
   the disagreement. Keep the owner's approval separate from the reviewer's finding.
 
-For example, an agent can verify that the page shows **Unverified** beside a provider.
-To establish whether the provider exists, the agent needs the independent selection
-records below.
+For example, in the [local review](README.md#agent-review-of-the-local-design-example)
+the agent saw **Unverified** beside the provider and **Evidence missing** under
+**Independent selection**. That verifies how the page explained the uncertainty.
+To establish whether the provider exists, the agent needs the independent records below.
 
 ## How to tell whether a result is reliable
 
