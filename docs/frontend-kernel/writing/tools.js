@@ -187,6 +187,16 @@ if (toolRule) {
     mark(s, node, r, 'provider:' + r.sej.provider);
     return path(name + '.' + r.sej.answer);
   };
+  // A variable assigned under a guard is kept: its next value names this one, never writes it out again.
+  const baseAssign = assign;
+  assign = function toolAssign(s, target, value, node) {
+    const result = baseAssign(s, target, value, node);
+    if (!inTool || !ruleOf('kept-assignment') || target.type !== 'Identifier' || guard(s) === true) return result;
+    const map = lookup(s.env, target.name), now = map?.get(target.name);
+    if (now && Object.hasOwn(now, 'expr') && now.expr && typeof now.expr === 'object' && !['path', 'literal'].includes(now.expr.op))
+      write(map, target.name, scalar(keep(s, target.name, now.expr)(), now.kind));
+    return result;
+  };
   // A value is kept under its name in the form a step's name takes: TRANSLATIONS as translations.
   const baseKeep = keep;
   keep = function toolKeep(s, base, value, ordinal) {

@@ -52,6 +52,10 @@
     {
       "n": 113,
       "says": "Name one outcome for each place that fails, however often a helper reaches it."
+    },
+    {
+      "n": 114,
+      "says": "Keep a variable assigned under a guard, so a chain of guarded assignments grows by one step each."
     }
   ],
   "rules": [
@@ -2507,6 +2511,26 @@
                   "node": [
                     "ThrowStatement",
                     "ExpressionStatement"
+                  ],
+                  "sej": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 114,
+          "says": "Keep a variable assigned under a guard.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "kept-assignment",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A variable assigned under a guard is kept, so its next value names it and never writes it out again.",
+                  "node": [
+                    "AssignmentExpression"
                   ],
                   "sej": {}
                 }

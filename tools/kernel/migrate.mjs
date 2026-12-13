@@ -59,7 +59,10 @@ async function candidate(file, examplesFile) {
     };
     const out = candidateOf(file);
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.writeFileSync(out, JSON.stringify(document, null, 2) + '\n');
+    // A document this large means a rule writes a value out more than once: revise the rules.
+    const text = JSON.stringify(document, null, 2) + '\n';
+    if (text.length > 5_000_000) throw Error(`The document is ${(text.length / 1e6).toFixed(1)} MB: a rule writes a value out more than once`);
+    fs.writeFileSync(out, text);
     console.log('candidate', path.relative(ROOT, out));
   } finally { fs.rmSync(scratch, { recursive: true, force: true }); }
 }
