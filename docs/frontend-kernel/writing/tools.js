@@ -1405,6 +1405,8 @@ if (toolRule) {
         const h = matches(ruleOf('each'), node) && helper(s, node.arguments[0]), f = h?.f;
         // A callback that takes its item apart by a pattern is mapped here, where each name is read from the item.
         if (f && (usesEach(f.body, h.env) || failsIn(f.body) || (ruleOf('map-pattern-items') && f.params.some(p => p.type !== 'Identifier')))) return eachMap(s, node);
+        // A callback whose body is constants and a return is mapped the same way, its constants written where used.
+        if (f && ruleOf('map-block') && f.body.type === 'BlockStatement' && !s.c.inline) return eachMap(s, node);
         if (f && node.arguments[0].type === 'Identifier') return mapNamed(s, node);
         if (ruleOf('reduce') && node.callee.type === 'MemberExpression' && !node.callee.computed && !node.optional &&
             node.callee.property.name === 'reduce' && node.arguments.length === 2 && !node.arguments.some(a => a.type === 'SpreadElement'))
