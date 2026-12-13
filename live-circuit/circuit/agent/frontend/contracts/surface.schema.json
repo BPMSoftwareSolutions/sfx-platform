@@ -194,6 +194,7 @@
         "tieAbout",
         "holds",
         "waits",
+        "waitsGlyph",
         "off",
         "pick",
         "fixtures",

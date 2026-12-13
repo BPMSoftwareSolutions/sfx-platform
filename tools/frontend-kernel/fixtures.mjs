@@ -2,8 +2,9 @@
 /**
  * Each converted file's fixtures, written from the frontend kernel's own runs. The module's parity examples are replayed through the kernel
  * in Node on its last revision, with the hosts answering as the browser's do (embody answers what it would draw and the view's digest; the
- * clock and the timer the time and ids the example hands both sides). Every run the kernel makes is a candidate: the first run of each source
- * at each outcome becomes a fixture, its host calls' answers mocked, a scenario it enters held as that scenario's own answers and outcome.
+ * clock and the timer the time and ids the example hands both sides). Every run the kernel makes is a candidate: of each source's runs at
+ * each outcome, the one that calls the most of its host providers becomes a fixture (the first of those), so a fixture exercises every host its
+ * source reaches at that outcome; its host calls' answers are mocked, a scenario it enters held as that scenario's own answers and outcome.
  * The module's cases then give the failure outcomes no example reaches, each from a fixture with values set. A value the examples compose by
  * reference (a deck, a declaration, a timeline) is kept as that reference. Each fixture is run back through the kernel and must end at the
  * outcome it expects before anything is written. Writes live-circuit/circuit/kernel/fixtures/<module>.json; run it when a module's sources
@@ -45,12 +46,16 @@ for (const id of ids) {
     const { kernel } = await drive(id, rev.sources, e, { createKernel, profiles, contracts });
     for (const r of kernel.runs) runs.push({ e, ex, ref, r });
   }
-  // One fixture for each source and outcome, the first the runs reach; a scenario a step enters is answered as its own run was.
+  // One fixture for each source and outcome, the run that calls the most of the source's hosts; a scenario a step enters is answered as its own run was.
+  const reach = (/** @type {any} */ run) => new Set(run.steps.filter((/** @type {any} */ s) => s.kind === 'call' && !s.skipped).map((/** @type {any} */ s) => s.provider)).size;
+  /** @type {Map<string, number>} */
+  const most = new Map();
   const answersOf = (/** @type {any} */ run) => Object.fromEntries(run.steps.filter((/** @type {any} */ s) => s.kind === 'call' && !s.skipped || s.kind === 'scenario').map((/** @type {any} */ s) => [s.name, s.kind === 'scenario' ? { answers: answersOf(s.run), expect: { outcome: s.run.outcome } } : s.each ? s.calls.map((/** @type {any} */ c) => c.answer) : s.calls[0]?.answer]));
   for (const { ex, ref, r } of runs) {
     if (r.caught || !r.outcome) continue;
     const key = `${r.source}#${r.outcome}`;
-    if (found.has(key)) continue;
+    if (found.has(key) && reach(r) <= /** @type {number} */ (most.get(key))) continue;
+    most.set(key, reach(r));
     const spec = rev.sources[r.source].feature;
     const scenario = spec?.scenarios.find((/** @type {any} */ s) => s.then.includes(`it ends ${r.outcome}`));
     found.set(key, { source: r.source, label: scenario?.title ?? `${r.source} ends ${r.outcome}`, from: `${ex.label} · ${r.why}`, given: ref(r.given), answers: answersOf(r), expect: { outcome: r.outcome } });

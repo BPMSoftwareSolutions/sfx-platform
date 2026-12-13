@@ -475,7 +475,8 @@ export function mountShell(initial) {
     if (s.state !== 'verified' && s.state !== 'local' && needsSession() && initial.signIn !== false) st.overlay = 'sheet';
     render();
   });
-  carrier.release().then(r => { st.release = r; render(); });
+  const released = carrier.release();
+  released.then(r => { st.release = r; render(); });
 
   return {
     page: hosts.page,
@@ -487,6 +488,8 @@ export function mountShell(initial) {
     command: run,
     signIn() { st.overlay = 'sheet'; render(); },
     session: () => st.session,
+    // The commit this app was built at, once it's known: null where the client doesn't say.
+    release: () => released,
     // Whether the dock is open: a page draws its dock into the body dock() was handed while it is.
     docked: () => st.dock === 'open',
     // The page's view changed while the dock is open: the page is told null, then handed a new body, as when the dock opens.

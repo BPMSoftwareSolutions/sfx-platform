@@ -44,11 +44,11 @@ const full = (v) => (typeof v === 'string' ? v : inline(v));
 /** A value as a row shows it: a digest by its first digits. @param {any} v */
 const shown = (v) => (typeof v === 'string' && /^sha256:[0-9a-f]{64}$/.test(v) ? `${v.slice(7, 19)}…` : full(v));
 
-/** Each tie's two ends light when it is pointed at, and the tie lights when an end is, by rules written from the ties. @param {any} M */
+/** Each tie reached lights its two ends when it is pointed at, and lights when an end is, by rules written from the ties. @param {any} M */
 function tieStyle(M) {
   const b = `.fk-board.fk-b-${M.q}`;
   const lit = 'outline:2px solid var(--gold);outline-offset:1px;background-color:color-mix(in srgb,var(--gold) 14%,transparent)', glow = 'filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 6px var(--gold))';
-  return `<style>${M.ties.map((/** @type {any} */ t) => {
+  return `<style>${M.ties.filter((/** @type {any} */ t) => t.reached).map((/** @type {any} */ t) => {
     const ends = t.ends.map((/** @type {string} */ e) => `[data-tie~="${e}"]`).join(','), over = `:has([data-t="tie:${t.id}"]:is(:hover,.is-hover,:focus-visible))`;
     return `${b}.pin-${t.id} :is(${ends}){${lit}}${b}.pin-${t.id} svg :is(${ends}){${glow}}`
       + `${b}${over} :is(${ends}){${lit}}${b}${over} svg :is(${ends}){${glow}}`
@@ -122,10 +122,10 @@ function tieout(M, o) {
     const head = g ? `<li class="fk-tiegroup">${guide(g.glyph, g.word, g.says, 'icon-only')}<span>${esc(g.word)}</span></li>` : '';
     const values = t.reached ? `<small><code>${esc(shown(t.expected))}</code> ${icon('arrow-right')} <code>${esc(shown(t.observed))}</code></small>` : '';
     const about = t.reached ? `${C.cols[1]}: ${full(t.expected)}\n${C.cols[2]}: ${full(t.observed)}${t.source ? `\n${C.cols[3]}: ${t.source}` : ''}` : '';
-    return `${head}<li class="fk-tie${t.reached ? (t.same ? ' is-ok' : ' is-red') : t.off ? ' is-off' : ' is-wait'}${t.reached && o.tie === t.id ? ' is-pinned' : ''}"${t.reached ? ` data-t="tie:${esc(t.id)}" tabindex="0"` : ''}><i class="fk-tn">${t.n}</i><div><b>${esc(fill(o.W.ties[t.word], t.say))}</b>${values}</div>${guide(t.reached ? (t.same ? 'check' : 'difference') : t.off ? 'minus' : 'clock', word, about, 'icon-only')}</li>`;
+    return `${head}<li class="fk-tie${t.reached ? (t.same ? ' is-ok' : ' is-red') : t.off ? ' is-off' : ' is-wait'}${t.reached && o.tie === t.id ? ' is-pinned' : ''}"${t.reached ? ` data-t="tie:${esc(t.id)}" tabindex="0"` : ''}><i class="fk-tn">${t.n}</i><div><b>${esc(fill(o.W.ties[t.word], t.say))}</b>${values}</div>${guide(t.reached ? (t.same ? 'check' : 'difference') : t.off ? 'minus' : B.waitsGlyph, word, about, 'icon-only')}</li>`;
   }).join('');
   const held = M.ties.filter((/** @type {any} */ t) => t.reached && t.same).length, all = M.ties.filter((/** @type {any} */ t) => !t.off).length;
-  return `<div class="fk-bp fk-tieout" style="grid-area:ties"><h4>${icon('checklist')}<span>${esc(B.tieHead)}</span><small class="fk-tiesum">${icon(held === all ? 'check-circle' : 'clock')}${esc(fill(B.holds, { n: held, all }))}</small>${guide('info', B.tieHead, B.tieAbout, 'icon-only')}</h4><ol class="fk-ties">${rows}</ol></div>`;
+  return `<div class="fk-bp fk-tieout" style="grid-area:ties"><h4>${icon('checklist')}<span>${esc(B.tieHead)}</span><small class="fk-tiesum">${icon(held === all ? 'check-circle' : B.waitsGlyph)}${esc(fill(B.holds, { n: held, all }))}</small>${guide('info', B.tieHead, B.tieAbout, 'icon-only')}</h4><ol class="fk-ties">${rows}</ol></div>`;
 }
 
 /** The board: its circuit, its tie-out, and what stands beside them, on one grid that fits the view. @param {any} M @param {any} o */

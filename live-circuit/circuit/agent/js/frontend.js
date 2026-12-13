@@ -1,13 +1,18 @@
 // @ts-check
 /**
  * Frontend kernel, a view of the coding agent's place (/circuit/agent?frontend=files&folder=<folder>, ?frontend=kernel,
- * ?frontend=file&file=<path>): the coding agent design's Frontend kernel screens, taken whole, the platform's own. Pure: a state and the
- * view's data in, markup out; the page (js/page.js) and the scene replay (frontend/scenes.test.mjs) draw with the same code.
+ * ?frontend=file&file=<path>, ?frontend=doc&doc=<path>): the coding agent design's Frontend kernel screens, taken whole, the platform's own.
+ * Pure: a state and the view's data in, markup out; the page (js/page.js) and the scene replay (frontend/scenes.test.mjs) draw with the same
+ * code.
  *
- * Three screens, under a view bar of their own (Files, Kernel and the file open). Files is the owner's listing of the console's files by
- * folder (kernel/data/inventory.json): each file's size, when listed, the mechanics and effects its reading found by rule, and its state,
- * then the order the use cases move in (kernel/data/uses.json). A file's page is its mechanics, detected by rule (the mapping authority's
- * rules, read-declaration; the file's reading, read-code-into-circuit), a mechanic pressed lighting every line it was found on beside its
+ * Four screens, under a view bar of their own (Files, Kernel and the file or the document open). Files is the owner's listing of the console's
+ * files by folder (kernel/data/inventory.json): each file's size, when listed, the mechanics and effects its reading found by rule, and its
+ * state, a file that has its SEJ document named by it, then the order the use cases move in (kernel/data/uses.json). A document's screen is the
+ * document as it loads (kernel/js/loads.js, the checks the boot makes): its checks, its module, each source's circuit with who wrote every
+ * part, the original it replaced with those lines lit, and its proof. Every source, a file's or a document's, is verified on its own circuit
+ * (js/board.js): its fixtures run there through the kernel, and each tie (js/ties.js) lights as the run reaches it. A file's page is its
+ * mechanics, detected by rule (the mapping authority's rules, read-declaration; the file's reading, read-code-into-circuit), a mechanic pressed
+ * lighting every line it was found on beside its
  * rules; the circuit the shared engine draws from its SEJ with node-page over every host provider, a part's SEJ and spec on a click; the file
  * in colour by its members; its SEJ, a tab for each source and the strip of the last change; its ports; and parity as the headless browser
  * kept it (kernel/parity), its fixtures run through node-page (kernel/fixtures) and the live panes. Kernel is the loop, the thirteen host
@@ -31,7 +36,7 @@
  */
 import { applySejEdits, circuitDocOfSej, fixtureRunOf } from '../../sej/js/from-sej.js';
 import { verifiedSources } from '../../kernel/js/boot.js';
-import { stripOfSources, stripHtmlOf, revealOfDoc, fixtureHtmlOf, linkedRevealHtmlOf } from '../../sej/js/sej-strip.js';
+import { stripOfSources, stripHtmlOf, revealOfDoc, linkedRevealHtmlOf } from '../../sej/js/sej-strip.js';
 import { specOfPart } from '../../sej/js/feature.js';
 import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
@@ -39,6 +44,9 @@ import { paintOf, languageOf, valuesOf } from './syntax.js';
 import { OPERATORS as CODING } from './operators.js';
 import { OPERATORS as MINE } from '../../kernel/js/operators.js';
 import { verifiedWriting } from './frontend-loop.js';
+import { boardHtml } from './board.js';
+import { ruled, stillOf, tiesOfRun } from './ties.js';
+import { canonical, sha256 } from '../../sej/js/declaration.js';
 
 /** @param {any} v */
 export const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -64,12 +72,14 @@ const note = (words, g = 'info') => `<p class="ed-note">${icon(g)}<span>${esc(wo
 /**
  * The view's data from what the page read: its words and look, the engine it draws circuits, strips and fixtures with, the kernel's data
  * (kernel/registry.json), the kernels and their profiles (sej/data/kernels.json), each module with its sources, parity and fixtures, and
- * what has been read of the files: the mapping authority's rules and each file's reading, each null until it is read. In a replay, the
- * scenes and the needs they reach.
+ * what has been read of the files: the mapping authority's rules and each file's reading, each null until it is read. documents are those
+ * standing in this build (/circuit/kernel/documents.json), loaded keeps each one opened, as it loaded or why it couldn't be read, and release
+ * is the commit the app was built at. In a replay, the scenes and the needs they reach.
  * @param {{ W: any, cm: any, kernel: any, inventory: any, uses: any, modules: Record<string, any>, written: Record<string, any>, parity: Record<string, any>,
  *   fixtures: Record<string, any>, sources: Record<string, any>, digests: { kernel: string, hosts: string }, mechanics?: any,
  *   readFailed?: boolean, readings?: Record<string, any>, traces?: Record<string, any>, code?: Record<string, string>, needs?: any[], scenes?: Record<string, any>, authored?: Record<string, any>,
- *   writings?: Record<string, any>, manifest: any }} o
+ *   writings?: Record<string, any>, manifest: any, documents?: { file: string, kind: string, revision: number }[], loaded?: Record<string, any>,
+ *   release?: string | null }} o
  */
 export function dataOf(o) {
   const X = o.cm.x, K = X.kernels;
@@ -80,6 +90,9 @@ export function dataOf(o) {
   const contracts = Object.fromEntries(o.kernel.hosts.map((/** @type {any} */ h) => [h.id, { request: h.request, answer: h.answer }]));
   // The listing's files, each by its folder and name.
   const all = o.inventory.folders.flatMap((/** @type {any} */ f) => f.files.map((/** @type {any[]} */ x) => ({ id: `${f.id}/${x[0]}`, folder: f.id, name: x[0], bytes: x[1], listed: x[2] })));
+  // The documents, each under the name the listing gives the file it stands for.
+  const listed = new Map(o.inventory.folders.flatMap((/** @type {any} */ f) => f.files.map((/** @type {any[]} */ x) => [(f.path ? `${f.path}/` : '') + x[0], `${f.id}/${x[0]}`])));
+  const documents = Object.fromEntries((o.documents ?? []).filter((d) => listed.has(d.file)).map((d) => [listed.get(d.file), { id: d.file.slice(0, d.file.lastIndexOf('.')), file: listed.get(d.file), kind: d.kind, revision: d.revision }]));
   const placed = new Set(o.uses.uses.flatMap((/** @type {any} */ u) => (u.rest ? [] : u.files)));
   const uses = o.uses.uses.map((/** @type {any} */ u) => (u.rest ? { ...u, files: all.map((/** @type {any} */ x) => x.id).filter((f) => !placed.has(f)) } : u));
   const readings = o.readings ?? {};
@@ -115,25 +128,35 @@ export function dataOf(o) {
     // Each file the reading read: how many nodes, read plainly and left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readings).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: countsOf(r.found) }])),
     needs: o.needs ?? [], scenes: o.scenes ?? {}, manifest: o.manifest ?? null,
+    documents, loaded: o.loaded ?? {}, release: o.release ?? null, ties: o.W.frontendTies.rules,
   };
 }
 
 // ------------------------------------------------------------------ state
 
 /**
- * The state at an address (the screen, the folder open, the file open) or at a scene's start. On a file's page parity shows the last
+ * The state at an address (the screen, the folder open, the file or the document open) or at a scene's start. On a file's page parity shows the last
  * revision kept; in a scene it shows what the person ran.
- * @param {any} D @param {{ scene?: string, screen?: string, conversation?: string | null, folder?: string | null, file?: string | null }} at
+ * @param {any} D @param {{ scene?: string, screen?: string, conversation?: string | null, folder?: string | null, file?: string | null, doc?: string | null }} at
  */
 export function initial(D, at) {
   const sc = at.scene ? D.scenes[at.scene] : null;
   const base = { conversation: at.conversation ?? null, scene: at.scene ?? null, at: 0, screen: sc?.start.screen ?? at.screen ?? 'files', folder: at.folder ?? D.inventory.folders[0]?.id ?? null, file: at.file ?? null,
-    dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: /** @type {number | null} */ (null), diff: false, lives: [], fixture: null, approved: false, mech: null };
+    dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: /** @type {number | null} */ (null), diff: false, lives: [], approved: false, mech: null, doc: at.doc ?? null,
+    tie: null, fx: /** @type {Record<string, number>} */ ({}), fxAt: /** @type {number | null} */ (null), play: /** @type {string | null} */ (null) };
   if (sc) return base;
   const m = moduleOfFile(D, base.file);
-  if (base.screen === 'file' && !m) return { ...base, screen: 'files' };
+  if ((base.screen === 'file' && !m) || (base.screen === 'doc' && !standing(D, base.doc))) return { ...base, screen: 'files' };
   return { ...base, parity: m?.revisions.at(-1)?.n ?? null };
 }
+/** A scene that loads documents, not one that moves a file. @param {any} D @param {any} S */
+const loading = (D, S) => !!D.scenes[S.scene]?.loads;
+/** The document standing in this build by its id, its path without its ending. @param {any} D @param {string | null} id */
+const standing = (D, id) => Object.values(D.documents).find((/** @type {any} */ d) => d.id === id) ?? null;
+/** The document that stands for a file: none in a scene that moves one, where the file is code until it is replaced. @param {any} D @param {any} S @param {string} file */
+const standsFor = (D, S, file) => (S.scene && !loading(D, S) ? null : D.documents[file] ?? null);
+/** The document open, as it loaded: null until it is read, or when it couldn't be. @param {any} D @param {any} S */
+const docOf = (D, S) => (S.screen === 'doc' && D.loaded[S.doc]?.sources ? D.loaded[S.doc] : null);
 /** The module of a file, if it has one. @param {any} D @param {string | null} file */
 const moduleOfFile = (D, file) => (file ? Object.values(D.modules).find((/** @type {any} */ m) => m.file === file) ?? null : null);
 /** The module the state is about: the scene's, else the file's open. @param {any} D @param {any} S */
@@ -179,6 +202,7 @@ function replacedOf(D, S, m) {
 const heldOf = (D, S, m) => (S.scene ? m === moduleOf(D, S) && holdsNow(D, S) : !!m.parity?.revisions.find((/** @type {any} */ r) => r.digest === m.revision.digest)?.holds);
 /** The state of a file. @param {any} D @param {any} S @param {string} id */
 function stateOf(D, S, id) {
+  if (standsFor(D, S, id)) return 'document';
   const m = moduleOfFile(D, id);
   if (m) return replacedOf(D, S, m) ? 'replaced' : heldOf(D, S, m) ? 'sej' : 'code';
   if (Object.values(D.modules).some((/** @type {any} */ x) => replacedOf(D, S, x) && x.imports.includes(id))) return 'staying';
@@ -187,7 +211,8 @@ function stateOf(D, S, id) {
 
 /** @param {any} D @param {any} s0 @param {string} t */
 export function apply(D, s0, t) {
-  const s = { ...s0 };
+  // A run started on a board plays once, from the press that started it.
+  const s = { ...s0, play: null };
   const [k, ...rest] = t.split(':'), id = rest.join(':');
   if (t === 'agent') s.dock = !s.dock;
   else if (t === 'ask:go') s.asked = true;
@@ -196,16 +221,19 @@ export function apply(D, s0, t) {
   else if (k === 'folder') { s.screen = 'files'; s.folder = id; s.conversion = null; }
   else if (k === 'file') {
     // A file opened on the live page shows the parity its last revision kept.
-    if (!s.scene && s.file !== id) Object.assign(s, { conversion: null, asked: false, member: null, source: null, mech: null, diff: false, lives: [], fixture: null, parity: moduleOfFile(D, id)?.revisions.at(-1)?.n ?? null });
+    if (!s.scene && s.file !== id) Object.assign(s, { conversion: null, asked: false, member: null, source: null, mech: null, diff: false, lives: [], tie: null, fx: {}, parity: moduleOfFile(D, id)?.revisions.at(-1)?.n ?? null });
     s.screen = 'file'; s.file = id; s.sel = null;
   }
+  else if (k === 'doc') Object.assign(s, { screen: 'doc', doc: id, source: null, sel: null, tie: null, fx: {}, conversion: null });
   else if (k === 'member') s.member = id;
   else if (k === 'source') { s.source = id; s.sel = null; }
   else if (k === 'part') s.sel = id;
   else if (t === 'close') s.sel = null;
   else if (t === 'parity:run') { s.parity = revisionNow(D, s)?.n ?? null; s.diff = false; s.lives = []; }
   else if (t === 'parity:diff') s.diff = true;
-  else if (k === 'fixture') s.fixture = id;
+  // A tie pressed stays open until another is. A fixture pressed runs on its source's board, step by step.
+  else if (k === 'tie') s.tie = id;
+  else if (k === 'fx') { const [source, n] = id.split(':'); s.fx = { ...s.fx, [source]: Number(n) }; s.play = source; }
   else if (k === 'mech') s.mech = id;
   else if (k === 'live') s.lives = [...s.lives, id];
   else if (t === 'approve:replace') s.approved = true;
@@ -227,16 +255,23 @@ export function seek(D, id, k) {
     s = begin(D, s, i);
     for (const a of beats[i].do) {
       if (a.type) s = typeIn(s, a.type, a.text);
-      else if (a.click) s = apply(D, s, a.click);
+      else if (a.click) s = apply(D, reach(D, s, a.click), a.click);
     }
   }
   return s;
 }
-/** The address the state stands at: its screen, and the folder or the file open. @param {any} S */
+/** The state in which a target is drawn: each place on the way to it pressed first, as a person goes there (viaOf). @param {any} D @param {any} S @param {string} t */
+export function reach(D, S, t) {
+  let s = S;
+  for (let n = 0, via; n < 6 && !targets(D, s).has(t) && (via = viaOf(D, s, t)); n++) s = apply(D, s, via);
+  return s;
+}
+/** The address the state stands at: its screen, and the folder, the file or the document open. @param {any} S */
 export function addressOf(S) {
   const q = new URLSearchParams({ frontend: S.screen });
   if (S.screen === 'files' && S.folder) q.set('folder', S.folder);
   if (S.screen === 'file' && S.file) q.set('file', S.file);
+  if (S.screen === 'doc' && S.doc) q.set('doc', S.doc);
   if (S.conversation) q.set('conversation', S.conversation);
   return `/circuit/agent?${q}`;
 }
@@ -248,7 +283,24 @@ export function targets(D, S) {
   if (S.screen === 'files') {
     for (const f of D.inventory.folders) out.add(`folder:${f.id}`);
     const shown = D.inventory.files.filter((/** @type {any} */ f) => f.folder === folderOf(D, S).id).map((/** @type {any} */ f) => f.id);
-    for (const x of Object.values(D.modules)) if (shown.includes(/** @type {any} */ (x).file)) out.add(`file:${/** @type {any} */ (x).file}`);
+    for (const id of shown) {
+      const d = standsFor(D, S, id);
+      if (d) out.add(`doc:${d.id}`);
+      else if (!loading(D, S) && moduleOfFile(D, id)) out.add(`file:${id}`);
+    }
+  }
+  const d = docOf(D, S), on = boardSource(D, S);
+  if (d) {
+    for (const id of d.order) out.add(`source:${id}`);
+    for (const c of Object.keys(d.callers)) out.add(`caller:${c}`);
+    for (const p of circuitOf(D, docSource(D, S)).lay.parts) out.add(`part:${p.t}`);
+    if (S.sel) out.add('close');
+    if (pilotOf(D, S)) out.add(`file:${pilotOf(D, S).file}`);
+  }
+  if (on) {
+    const M = sourceBoard(D, S, on);
+    M.runs.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`fx:${on.id}:${i}`));
+    for (const x of M.ties) if (x.reached) out.add(`tie:${x.id}`);
   }
   if (S.screen === 'file' && m) {
     for (const x of m.members) out.add(`member:${x.name}`);
@@ -260,9 +312,8 @@ export function targets(D, S) {
     if (S.sel) out.add('close');
     const r = revisionNow(D, S);
     if (r && S.parity !== r.n) out.add('parity:run');
-    if (S.parity && !parityOf(D, S, S.parity)?.holds && !S.diff) out.add('parity:diff');
+    if (r && S.parity === r.n && !parityOf(D, S, r.n)?.holds && !S.diff) out.add('parity:diff');
     if (holdsNow(D, S)) for (const c of m.live.controls) out.add(`live:${c.id}`);
-    if (holdsNow(D, S)) for (const f of m.fixtures) out.add(`fixture:${f.source}#${f.expect.outcome}`);
   }
   if (S.screen === 'kernel') for (const h of D.kernel.hosts) out.add(`host:${h.id}`);
   if (S.dock) {
@@ -282,8 +333,11 @@ export function targets(D, S) {
 export function viaOf(D, S, t) {
   const k = t.split(':')[0];
   if (!S.dock && /^(input:ask|ask:go|need|approve)(:|$)/.test(t)) return 'agent';
-  if (/^(member|source|part|parity|live|mech)$/.test(k) && S.screen !== 'file') return `file:${moduleOf(D, S).file}`;
-  if ((k === 'folder' || k === 'file') && S.screen !== 'files') return 'view:files';
+  if (loading(D, S) && /^(source|part|caller|fx|tie)$/.test(k) && S.screen !== 'doc') return `doc:${S.doc ?? D.scenes[S.scene].loads[0]}`;
+  if (/^(member|source|part|parity|live|mech|fx|tie)$/.test(k) && S.screen !== 'file' && moduleOf(D, S)) return `file:${moduleOf(D, S).file}`;
+  // A source's fixture runs on that source's board: its circuit is opened first.
+  if (k === 'fx' && boardSource(D, S) && boardSource(D, S).id !== t.split(':')[1]) return `source:${t.split(':')[1]}`;
+  if ((k === 'folder' || k === 'file' || k === 'doc') && S.screen !== 'files') return 'view:files';
   if (k === 'host' && S.screen !== 'kernel') return 'view:kernel';
   return null;
 }
@@ -320,6 +374,129 @@ export function fixtureRuns(D, S) {
   return /** @type {any[]} */ (fxMemo.get(key));
 }
 
+/** @type {WeakMap<any, any[]>} */
+const docRuns = new WeakMap();
+/**
+ * A document's fixtures: each that carries its inputs run here through the frontend kernel, every host's answer mocked; each that names an
+ * input by digest by reference only. @param {any} D @param {any} d
+ */
+export function docFixtures(D, d) {
+  if (!docRuns.has(d)) {
+    const world = runnable(D, d.sources);
+    docRuns.set(d, d.fixtures.map((/** @type {any} */ f) => {
+      const named = inputsOf(f);
+      return { f, named, run: named.length || !world[f.source] ? null : fixtureRunOf(world[f.source], { label: f.label, given: f.given, answers: f.answers ?? {}, expect: f.expect }, { world, kernels: D.X.kernels, kernel: D.kernel.kernel.id }) };
+    }));
+  }
+  return /** @type {any[]} */ (docRuns.get(d));
+}
+/** The inputs a fixture names by digest, read where they are retained and never copied. @param {any} f @returns {string[]} */
+function inputsOf(f) {
+  const out = new Set();
+  (function walk(/** @type {any} */ v) { if (v && typeof v === 'object') { if (typeof v.$retainedInput === 'string') out.add(v.$retainedInput); else Object.values(v).forEach(walk); } })(f.given);
+  return [...out];
+}
+
+// ------------------------------------------------------------------ a source verified on its own circuit
+
+/** The source of the document open that its screen shows: the one picked, else the first. @param {any} D @param {any} S */
+const docSource = (D, S) => { const d = docOf(D, S); return d.sources[S.source] ?? d.sources[d.order[0]]; };
+/** The source a board stands on: the file's as it stands, or the document's. @param {any} D @param {any} S */
+export const boardSource = (D, S) => (docOf(D, S) ? docSource(D, S) : S.screen === 'file' && moduleOf(D, S) ? currentSource(D, S) : null);
+/** A digest, short. @param {any} v */
+const brief = (v) => String(v ?? '').replace(/^sha256:/, '').slice(0, 8);
+/** What one side of a parity step drew, handed out and met, short. @param {any} s @param {'a' | 'b'} side */
+const sideOf = (s, side) => brief(sha256(canonical({ drew: s.drew?.[side] ?? null, out: s.out?.[side] ?? null, pressed: s.pressed?.[side] ?? null, faults: (s.faults ?? []).map((/** @type {any} */ x) => x[side] ?? x) })));
+/** What a document's parity example ran, and on what. @param {any} e @param {string} module */
+function exampleName(e, module) {
+  const on = String(e.from ?? '').split(' ').at(-1) || module, ran = [...new Set(e.steps.map((/** @type {any} */ x) => x.action).filter((/** @type {any} */ x) => typeof x === 'string'))];
+  return ran.length ? `${ran.join(', ')} · ${on}` : on;
+}
+/**
+ * What a source keeps that its ties read beside a run: a document's pins beside what is worked out again (kernel/js/loads.js), what was
+ * approved beside what it holds, what its schema finds, the inputs its fixtures name beside those retained, and each parity example's steps,
+ * the original's beside the writing's; a file's writing as it stands beside the one parity ran, and each example the file's drawing beside the
+ * kernel's once parity has run. A record a source doesn't keep is null, and no tie that needs it stands.
+ * @param {any} D @param {any} S @param {any} src @param {boolean} runs
+ */
+function recordsOf(D, S, src, runs) {
+  const none = { pin: null, boundary: null, written: null, original: null, approval: null, findings: null, retained: null, parity: null, runs: runs || null }, d = docOf(D, S);
+  if (d) {
+    const { pin, boundary, written, original } = d.checked[src.id], kept = new Set(d.retained.map((/** @type {any} */ r) => r.hash));
+    const named = [...new Set(d.fixtures.filter((/** @type {any} */ f) => f.source === src.id).flatMap(inputsOf))];
+    return { ...none, pin, boundary, written, original, approval: d.approval,
+      findings: d.findings.filter((/** @type {any} */ x) => x.source === src.id || !d.order.includes(x.source)).map((/** @type {any} */ x) => `${x.at} ${x.says}`),
+      retained: named.length ? { named: named.map(brief), kept: named.filter((h) => kept.has(h)).map(brief) } : null,
+      parity: d.examples.map((/** @type {any} */ e) => ({ file: e.steps.map((/** @type {any} */ x) => brief(x.original)), kernel: e.steps.map((/** @type {any} */ x) => brief(x.generated)) })) };
+  }
+  const ran = S.parity ? parityOf(D, S, S.parity) : null;
+  return { ...none, written: ran ? { now: revisionNow(D, S)?.digest ?? null, ran: ran.digest } : null,
+    parity: ran ? ran.examples.map((/** @type {any} */ e) => ({ file: e.steps.map((/** @type {any} */ x) => sideOf(x, 'a')), kernel: e.steps.map((/** @type {any} */ x) => sideOf(x, 'b')) })) : null };
+}
+/** The parity examples a source's board ties, by name, known before parity runs. @param {any} D @param {any} S @returns {string[]} */
+function examplesOf(D, S) {
+  const d = docOf(D, S);
+  if (d) return d.examples.map((/** @type {any} */ e) => exampleName(e, d.module));
+  const rev = parityOf(D, S, S.parity ?? revisionNow(D, S)?.n ?? 0) ?? moduleOf(D, S).parity?.revisions[0];
+  return rev?.examples.map((/** @type {any} */ e) => e.label) ?? [];
+}
+/** @type {WeakMap<any, Map<string, any>>} */
+const boards = new WeakMap();
+/**
+ * A source's verification board (js/board.js): its circuit, its fixtures that run here, and the ties the rules write for it, each read off the
+ * run of the fixture shown, the ones that read only records standing before any run. @param {any} D @param {any} S @param {any} src
+ */
+export function sourceBoard(D, S, src) {
+  const key = `${S.screen}|${S.scene ?? ''}|${S.at}|${S.parity ?? ''}`;
+  let mine = boards.get(src);
+  if (!mine) boards.set(src, mine = new Map());
+  if (!mine.has(key)) {
+    const d = docOf(D, S), fx = (d ? docFixtures(D, d) : fixtureRuns(D, S)).filter((/** @type {any} */ x) => x.f.source === src.id && x.run), records = recordsOf(D, S, src, fx.length > 0);
+    const designated = (/** @type {string} */ p) => D.kernel.profiles[p]?.kernel ?? null, o = { designated, board: src.id };
+    const rules = ruled(D.ties, src, { kernelOf: (p) => designated(p) ?? D.kernel.kernel.id, examples: examplesOf(D, S), records });
+    const succeeds = (/** @type {string} */ id) => (src.outcomes ?? []).find((/** @type {any} */ y) => y.id === id)?.classification === 'success';
+    mine.set(key, {
+      runs: fx.map((/** @type {any} */ { f, run }) => ({ label: f.label, expect: f.expect.outcome, outcome: run.outcome, holds: run.holds, run, ok: succeeds(f.expect.outcome), ties: tiesOfRun(src, run, rules, records, o) })),
+      base: rules.map((/** @type {any} */ t, /** @type {number} */ i) => ({ id: t.id, word: t.word, group: t.group, say: t.say, n: i + 1, on: t.at, ends: [...new Set(t.at.map((/** @type {string} */ x) => `part:${x}`))] })),
+      still: stillOf(rules, records, o),
+    });
+  }
+  const B = mine.get(key), { doc, lay } = circuitOf(D, src), n = S.fx[src.id] ?? null, r = n == null ? null : B.runs[n] ?? null, at = S.fxAt ?? Infinity;
+  const ties = B.base.map((/** @type {any} */ t) => {
+    const v = r?.ties[t.id] ?? B.still[t.id];
+    return v ? { ...t, ...v, source: r?.label ?? '', reached: v.reached && v.step <= at, off: !!r && !v.reached && v.step <= at } : { ...t, reached: false };
+  });
+  return { q: src.id, id: src.id, src, doc, lay, runs: B.runs, n: r ? n : null, run: r?.run ?? null, ties, kernel: D.kernel.kernel.word };
+}
+/** How many steps the run just pressed on a board plays. @param {any} D @param {any} S */
+export const runSteps = (D, S) => (S.play && boardSource(D, S)?.id === S.play ? boardSource(D, S).steps.length : 0);
+/**
+ * A source verified on its circuit: a file's parity run and its first difference offered in the head, the difference beside the circuit once it
+ * is opened. @param {any} D @param {any} S @param {any} src
+ */
+function verifyHtml(D, S, src) {
+  const W = D.surface.source, M = sourceBoard(D, S, src), reached = M.ties.filter((/** @type {any} */ t) => t.reached), m = docOf(D, S) ? null : moduleOf(D, S);
+  const tone = reached.some((/** @type {any} */ t) => !t.same) ? 'red' : reached.length && reached.length === M.ties.filter((/** @type {any} */ t) => !t.off).length ? 'green' : 'blue';
+  // A difference is read off parity's run on the writing as it stands: once the file is written again, its written tie says the run is old.
+  const r = m ? revisionNow(D, S) : null, rev = r && S.parity === r.n ? parityOf(D, S, r.n) : null, parts = !!rev && !rev.holds;
+  const acts = m ? `${runBtn(D, S)}${parts && !S.diff ? btn('parity:diff', `${icon('difference')}<span>${esc(D.surface.parity.showDiff)}</span>`, 'act') : ''}` : '';
+  const beside = parts && S.diff ? `<div class="fk-bp fk-diffpane" style="grid-area:diff">${diffHtml(D, m, rev)}</div>` : '';
+  const idle = `<div class="rp-item fk-missing"><div class="tb-row">${icon('fixture')}<b>${esc(M.runs.length ? fill(W.idle, { kernel: D.kernel.kernel.word }) : W.runsNone)}</b></div><small>${esc(M.runs.length ? W.idleRun : W.idleNone)}</small></div>`;
+  return boardHtml(M, { W, words: D.surface, width: D.look.board.width, tie: S.tie, at: S.fxAt, tone, glyph: 'verified', acts, idle, beside, grid: beside ? 'srcdiff' : 'src', ui: { esc, icon, guide, lens, fill },
+    draw: (/** @type {any} */ b, /** @type {Map<string, string>} */ lights) => D.E.drawCircuit(b.lay, { D: D.E.D, c: b.doc, cap: b.id, sel: null, related: new Set(), lights }) });
+}
+/** A parity action as the view says it. @param {any} D @param {any} a */
+const actionOf = (D, a) => D.surface.parity.actions[a.do ?? a.method ?? a.get] ?? a.method ?? a.get ?? a.do;
+/** Parity's first difference, the file's drawing beside the kernel's where they part, and the fault the kernel met. @param {any} D @param {any} m @param {any} rev */
+function diffHtml(D, m, rev) {
+  const W = D.surface.parity, e = rev.examples.find((/** @type {any} */ x) => !x.holds), s = e.steps.find((/** @type {any} */ x) => !x.same), lang = D.look.parting[m.original.kind ?? 'view'];
+  const part = s.drew?.parting ?? s.out?.parting, fault = s.faults?.[0];
+  const side = (/** @type {string} */ g, /** @type {string} */ word, /** @type {string} */ text) => `<div class="fk-dside"><h5>${icon(g)}<span>${esc(word)}</span></h5><pre class="sej-out">${paint(D, lang, text)}</pre></div>`;
+  return `<h4 data-tie="part:event part:then">${icon('difference')}<span>${esc(W.diff)}</span><small>${esc(fill(W.diffAt, { n: rev.examples.indexOf(e) + 1, step: e.steps.indexOf(s) + 1, action: actionOf(D, s.action) }))}</small></h4>`
+    + (part ? side('file', W.file, part.a) + side('braces', W.kernel, part.b) : '')
+    + (fault ? `<p class="ed-note">${icon('refused')}<span><b>${esc(W.fault)}</b> ${esc(fault.source ?? '')} · ${esc(fault.caught?.step ?? '')} · ${esc(fault.caught?.errors?.[0]?.message ?? fault.outcome ?? '')}</span></p>` : '');
+}
+
 // ------------------------------------------------------------------ the circuit, from the SEJ
 
 /** The source the SEJ pane shows: the one picked, else the one written last, else the first. @param {any} D @param {any} S */
@@ -327,18 +504,17 @@ function currentSource(D, S) {
   const src = sourcesAt(D, S);
   return src[S.source] ?? Object.values(src)[0] ?? null;
 }
-/** @type {Map<string, any>} */
-const drawn = new Map();
+/** @type {WeakMap<any, any>} */
+const drawn = new WeakMap();
 /** A source's circuit as the shared engine draws it, its host providers named and run by the frontend kernel. @param {any} D @param {any} src */
 export function circuitOf(D, src) {
-  const key = JSON.stringify(src);
-  if (drawn.has(key)) return drawn.get(key);
+  if (drawn.has(src)) return drawn.get(src);
   const doc = circuitDocOfSej(src, { derives: D.X.D.sej.derives, namespace: 'sidefx:frontend' });
   const hosts = Object.fromEntries(D.kernel.hosts.map((/** @type {any} */ h) => [h.id, h]));
   doc.providers = doc.providers.map((/** @type {any} */ p) => (hosts[p.id] ? { ...p, name: hosts[p.id].word, role: 'platform', declared: true } : p));
   const lay = D.E.layoutCircuit(doc, [], D.E.D.look.layout, { edit: false, kernels: D.X.kernels, kernel: D.kernel.kernel.id });
   const out = { doc, lay };
-  drawn.set(key, out);
+  drawn.set(src, out);
   return out;
 }
 /** @param {any} D @param {any} S @param {any} src */
@@ -372,6 +548,8 @@ function revealHtml(D, S, src) {
     const outcome = (src.outcomes ?? []).find((/** @type {any} */ o) => o.id === id);
     body = r?.expression ? json(r.expression) : step ? json(step.expression ?? { runs: step.runs }) : outcome ? json(outcome.when) : json(src.given ?? []);
   }
+  const d = docOf(D, S);
+  if (d) body += creditHtml(D, creditOf(d, src, S.sel)) + (src.feature ? '' : note(D.surface.sejFile.noSpec));
   const spec = kind === 'kernel' ? null : specOfPart(src.feature ?? null, S.sel);
   const linked = linkedRevealHtmlOf(spec, `<div class="fk-sejof">${body}</div>`, { D: D.X.D, W: D.X.words.feature, paint: (/** @type {string} */ l, /** @type {string} */ t) => paint(D, l, t), icon });
   return `<aside class="fk-reveal">${lens('blue', 'inspect', W.reveal, `${src.id} · ${S.sel}`, `<span class="opts">${btn('close', `${icon('x')}<span>${esc(W.close)}</span>`, 'act')}</span>${linked}`)}</aside>`;
@@ -430,11 +608,14 @@ function paintLines(D, lang, text, from, lit) {
 
 // ------------------------------------------------------------------ the view bar
 
-/** The view's bar: Files, Kernel and the file open, under the view's own place in the coding agent's. @param {any} D @param {any} S */
+/** A document's path, from its id. @param {string} id */
+const pathOf = (id) => `${id}.sej.json`;
+/** The view's bar: Files, Kernel and the file or the document open, under the view's own place in the coding agent's. @param {any} D @param {any} S */
 function viewbar(D, S) {
   const H = D.surface.shell.here, m = S.screen === 'file' ? moduleOf(D, S) : null;
   const views = D.surface.shell.views.map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${S.screen === v.id ? ' on' : ''}`, v.about)).join('');
-  const file = m ? `<span class="seg-b on">${icon('file')}<span>${esc(m.file.split('/').at(-1))}</span></span>` : '';
+  const open = m?.file ?? (S.screen === 'doc' && S.doc ? pathOf(S.doc) : null);
+  const file = open ? `<span class="seg-b on">${icon(m ? 'file' : 'braces')}<span>${esc(open.split('/').at(-1))}</span></span>` : '';
   return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(H.label)}"><span class="seg-b on" title="${esc(H.about)}">${icon(H.glyph)}<span>${esc(H.label)}</span></span></div><div class="seg">${views}${file}</div><p class="hint">${esc(H.about)}</p></div>`;
 }
 
@@ -444,24 +625,25 @@ function viewbar(D, S) {
 function files(D, S) {
   const W = D.surface.files, I = D.inventory;
   const states = I.files.map((/** @type {any} */ f) => stateOf(D, S, f.id));
-  const done = I.files.filter((/** @type {any} */ f, /** @type {number} */ i) => states[i] === 'replaced' || states[i] === 'sej');
-  const replacedBytes = I.files.filter((/** @type {any} */ f, /** @type {number} */ i) => states[i] === 'replaced').reduce((/** @type {number} */ a, /** @type {any} */ f) => a + f.bytes, 0);
+  const done = I.files.filter((/** @type {any} */ f, /** @type {number} */ i) => ['replaced', 'sej', 'document'].includes(states[i]));
+  const replacedBytes = I.files.filter((/** @type {any} */ f, /** @type {number} */ i) => states[i] === 'replaced' || states[i] === 'document').reduce((/** @type {number} */ a, /** @type {any} */ f) => a + f.bytes, 0);
   const tiles = I.folders.map((/** @type {any} */ f) => {
     const n = I.files.filter((/** @type {any} */ x, /** @type {number} */ i) => x.folder === f.id && states[i] !== 'code').length;
     return `<button type="button" class="tile fk-folder${S.folder === f.id ? ' on' : ''} tone-${n ? 'ok' : 'plain'}" data-t="folder:${esc(f.id)}">${icon(f.glyph)}<span class="tile-l">${esc(f.word)}</span><span class="tile-v">${esc(f.total.files)}</span><span class="tile-s">${esc(fill(W.folder, { files: f.total.files, bytes: size(D, f.total.bytes) }))}${n ? ` · ${n} ✓` : ''}</span></button>`;
   }).join('');
   const folder = folderOf(D, S);
-  const modFiles = new Set(Object.values(D.modules).map((/** @type {any} */ m) => m.file));
+  const modFiles = new Set(loading(D, S) ? [] : Object.values(D.modules).map((/** @type {any} */ m) => m.file)), n = S.scene && !loading(D, S) ? 0 : Object.keys(D.documents).length;
   const rows = I.files.filter((/** @type {any} */ f) => f.folder === folder.id).map((/** @type {any} */ f) => {
     const st = W.states[stateOf(D, S, f.id)], read = D.read[f.id];
-    const name = modFiles.has(f.id) ? btn(`file:${f.id}`, `${icon('file')}<span>${esc(f.name)}</span>`, 'fk-link') : `<span class="fk-name">${icon('file')}<span>${esc(f.name)}</span></span>`;
+    const doc = standsFor(D, S, f.id);
+    const name = doc ? btn(`doc:${doc.id}`, `${icon('braces')}<span>${esc(pathOf(doc.id).split('/').at(-1))}</span>`, 'fk-link', W.openDoc) : modFiles.has(f.id) ? btn(`file:${f.id}`, `${icon('file')}<span>${esc(f.name)}</span>`, 'fk-link') : `<span class="fk-name">${icon('file')}<span>${esc(f.name)}</span></span>`;
     const marks = read && D.mechanics ? markGuides(D, read.found) : `<span class="fk-quiet" title="${esc(W.unreadAbout)}">${esc(W.unread)}</span>`;
     return `<tr data-file="${esc(f.id)}"><td>${name}</td><td class="num">${esc(size(D, f.bytes))}</td><td class="fk-quiet">${esc(f.listed)}</td><td><span class="fk-marks">${marks}</span></td><td><span class="fk-st tone-${st.tone}" title="${esc(st.about)}">${icon(st.glyph)}<span>${esc(st.label)}</span></span></td></tr>`;
   }).join('');
   const lit = moduleOf(D, S)?.scene ?? null;
   const plan = D.uses.map((/** @type {any} */ u, /** @type {number} */ i) => `<li class="tile fk-use tone-${u.scene && u.scene === lit ? 'ok' : u.scene ? 'blue' : 'plain'}" tabindex="0">${icon(u.glyph)}<span class="tile-l">${i + 1}. ${esc(u.title)}</span><span class="tile-v">${esc(u.files.length)}</span><span class="tile-s">${esc(u.hosts.join(' · ') || '—')}</span><span class="pop" role="tooltip"><b>${esc(u.title)}</b><span>${esc(u.teaches)}</span></span></li>`).join('');
   return `<div class="fk-page">${readingNotice(D)}`
-    + lens('blue', 'folders', W.head, fill(W.line, { files: I.total.files, bytes: size(D, I.total.bytes), listed: I.given }), `<p class="rp-proof">${icon('check-circle')}<span>${esc(fill(W.progress, { done: done.length, files: I.total.files, bytes: size(D, replacedBytes) }))}</span></p><div class="tiles fk-folders">${tiles}</div>`)
+    + lens('blue', 'folders', W.head, fill(W.line, { files: I.total.files, bytes: size(D, I.total.bytes), listed: I.given }), `<p class="rp-proof">${icon('check-circle')}<span>${esc(fill(W.progress, { done: done.length, files: I.total.files, bytes: size(D, replacedBytes) }))}</span></p>${n ? `<p class="rp-proof">${icon('braces')}<span>${esc(fill(D.release ? W.documents : W.documentsHere, { n, commit: D.release ?? '' }))}</span></p>` : ''}<div class="tiles fk-folders">${tiles}</div>`)
     + lens('plain', folder.glyph, folder.word, `${folder.path || I.root} · ${fill(W.folder, { files: folder.total.files, bytes: size(D, folder.total.bytes) })}`, `<table class="lk-table fk-table"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`)
     + lens('violet', 'route', W.plan, W.planAbout, `<ol class="tiles fk-plan">${plan}</ol>`)
     + `</div>`;
@@ -508,46 +690,25 @@ function fileScreen(D, S) {
   const circuitRow = `<section class="fk-circuitrow${cur && S.sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', W.circuit, W.circuitAbout, cur ? `<small>${esc(cur.id)}</small>` : '')}${cur ? circuitHtml(D, S, cur) : note(W.noCircuit)}</div>${cur ? revealHtml(D, S, cur) : ''}</section>`;
 
   const head = lens(st.tone === 'plain' ? 'blue' : 'green', 'file', m.file, `${size(D, m.bytes)} · ${m.digest.slice(0, 19)}… · ${st.label}`, '');
-  return `<div class="fk-page fk-filepage">${readingNotice(D)}${head}${mechanicsHtml(D, S, m)}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div>${lower(D, S)}</div>`;
+  return `<div class="fk-page fk-filepage">${readingNotice(D)}${head}${mechanicsHtml(D, S, m)}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div>${cur ? verifyHtml(D, S, cur) : ''}${lower(D, S)}</div>`;
 }
 
-/** Under the panes: parity when it has run, else the file's ports. @param {any} D @param {any} S */
+/** Under the board: parity once it has run, each example with its steps, the live panes once it holds, then the file's ports. @param {any} D @param {any} S */
 function lower(D, S) {
-  const W = D.surface.parity, m = moduleOf(D, S);
-  const rev = S.parity ? parityOf(D, S, S.parity) : null;
-  if (!rev) {
-    const P = D.surface.file;
-    const rows = Object.entries(m.app.ports).map(([id, p]) => `<tr><td>${icon(/** @type {any} */ (p).out ? 'arrow-right' : 'signal')} <b>${esc(id)}</b></td><td>${esc(/** @type {any} */ (p).says)}</td><td>${esc(/** @type {any} */ (p).source ?? '')}</td><td>${esc(/** @type {any} */ (p).out ? '' : /** @type {any} */ (p).commit === '' ? 'state' : /** @type {any} */ (p).commit)}</td></tr>`).join('');
-    return `<section class="fk-parity">${lens('cyan', 'binding', P.ports, P.portsAbout, `${runBtn(D, S)}<table class="lk-table"><tbody>${rows}</tbody></table>`)}</section>`;
-  }
-  const r = m.revisions.find((/** @type {any} */ x) => x.n === S.parity);
-  const name = (/** @type {any} */ a) => W.actions[a.do ?? a.method ?? a.get] ?? a.method ?? a.get ?? a.do;
-  const ex = rev.examples.map((/** @type {any} */ e, /** @type {number} */ i) => {
-    const same = e.steps.filter((/** @type {any} */ s) => s.same).length;
-    const marks = e.steps.filter((/** @type {any} */ s) => s.action).map((/** @type {any} */ s) => `<i class="fk-step ${s.same ? 'ok' : 'no'}" title="${esc(name(s.action))}">${icon(s.same ? 'check' : 'x')}</i>`).join('');
-    return `<li class="rp-item fk-ex ${e.holds ? 'is-done' : ''}" data-ex="${i}"><div class="tb-row">${icon(e.holds ? 'check-circle' : 'difference')}<b>${esc(e.label)}</b><span class="fk-st tone-${e.holds ? 'ok' : 'red'}">${esc(e.holds ? W.holds : W.differs)}</span></div><small>${esc(fill(W.steps, { same, steps: e.steps.length }))}</small><span class="fk-steps">${marks}</span></li>`;
-  }).join('');
-  let diff = '';
-  if (S.diff && !rev.holds) {
-    const e = rev.examples.find((/** @type {any} */ x) => !x.holds), s = e.steps.find((/** @type {any} */ x) => !x.same);
-    const lang = D.look.parting[m.original.kind ?? 'view'];
-    const part = s.drew?.parting ?? s.out?.parting;
-    const fault = s.faults?.[0];
-    diff = `<div class="fk-diff">${lens('red', 'difference', W.diff, `${e.label} · ${name(s.action)}`,
-      (part ? `<div class="fk-two"><div><h4>${icon('file')}<span>${esc(W.file)}</span></h4><pre class="sej-out">${paint(D, lang, part.a)}</pre></div><div><h4>${icon('braces')}<span>${esc(W.kernel)}</span></h4><pre class="sej-out">${paint(D, lang, part.b)}</pre></div></div>` : '')
-      + (fault ? `<p class="ed-note">${icon('refused')}<span><b>${esc(W.fault)}</b> ${esc(fault.source ?? '')} · ${esc(fault.caught?.step ?? '')} · ${esc(fault.caught?.errors?.[0]?.message ?? fault.outcome ?? '')}</span></p>` : ''))}</div>`;
-  }
-  const live = holdsNow(D, S) ? fixturesHtml(D, S) + liveHtml(D, S) : '';
-  return `<section class="fk-parity">${lens(rev.holds ? 'green' : 'red', 'comparison', `${W.head} · ${fill(W.revision, { n: S.parity })}`, `${fill(W.after, { beat: r?.beat ?? '' })} · ${fill(W.line, { ran: m.parity.ran.slice(0, 16).replace('T', ' ') })}`,
-    `<span class="opts">${runBtn(D, S)}${!rev.holds && !S.diff ? btn('parity:diff', `${icon('difference')}<span>${esc(W.showDiff)}</span>`, 'act') : ''}</span><p class="rp-proof">${icon('digest')}<span>${esc(fill(W.digests, { file: m.parity.copy.digest.slice(7, 19), sources: rev.digest.slice(7, 19) }))}</span></p><ol class="rp-list fk-exs">${ex}</ol>${diff}${live}`)}</section>`;
+  const W = D.surface.parity, P = D.surface.file, m = moduleOf(D, S), rev = S.parity ? parityOf(D, S, S.parity) : null;
+  const rows = Object.entries(m.app.ports).map(([id, p]) => `<tr><td>${icon(/** @type {any} */ (p).out ? 'arrow-right' : 'signal')} <b>${esc(id)}</b></td><td>${esc(/** @type {any} */ (p).says)}</td><td>${esc(/** @type {any} */ (p).source ?? '')}</td><td>${esc(/** @type {any} */ (p).out ? '' : /** @type {any} */ (p).commit === '' ? 'state' : /** @type {any} */ (p).commit)}</td></tr>`).join('');
+  const ports = lens('cyan', 'binding', P.ports, P.portsAbout, `<table class="lk-table"><tbody>${rows}</tbody></table>`);
+  if (!rev) return `<section class="fk-parity">${ports}</section>`;
+  const beat = m.revisions.find((/** @type {any} */ x) => x.n === S.parity)?.beat ?? '';
+  const ex = rev.examples.map((/** @type {any} */ e, /** @type {number} */ i) => exampleHtml(D, e.label, e.steps.map((/** @type {any} */ s) => ({ same: s.same, says: s.action ? actionOf(D, s.action) : null })), i)).join('');
+  return `<section class="fk-parity">${lens(rev.holds ? 'green' : 'red', 'comparison', `${W.head} · ${fill(W.revision, { n: S.parity })}`, `${fill(W.after, { beat })} · ${fill(W.line, { ran: m.parity.ran.slice(0, 16).replace('T', ' ') })}`,
+    `<p class="rp-proof">${icon('digest')}<span>${esc(fill(W.digests, { file: m.parity.copy.digest.slice(7, 19), sources: rev.digest.slice(7, 19) }))}</span></p><ol class="rp-list fk-exs">${ex}</ol>${holdsNow(D, S) ? liveHtml(D, S) : ''}`)}${ports}</section>`;
 }
-/** Its fixtures, each run through the kernel with every host's answer mocked; the one picked drawn whole. @param {any} D @param {any} S */
-function fixturesHtml(D, S) {
-  const W = D.surface.parity, runs = fixtureRuns(D, S);
-  const rows = runs.map((x) => `<li class="rp-item fk-fx${S.fixture === x.key ? ' is-open' : ''}${x.run?.holds ? ' is-done' : ''}" tabindex="0" data-t="fixture:${esc(x.key)}"><div class="tb-row">${icon('fixture')}<b>${esc(x.f.label)}</b><span class="fk-st tone-${x.run?.holds ? 'ok' : 'red'}">${icon(x.run?.holds ? 'check-circle' : 'refused')}${esc(x.f.expect.outcome)}</span></div><small>${esc(x.f.source)} · ${esc(fill(W.fixtureBy, { kernel: D.kernel.kernel.word }))}</small></li>`).join('');
-  const open = runs.find((x) => x.key === S.fixture);
-  const all = runs.filter((x) => x.run?.holds).length;
-  return `<div class="fk-fixtures"><h4>${icon('fixture')}<span>${esc(W.fixtures)}</span><small>${esc(fill(W.fixturesHold, { holds: all, of: runs.length }))}</small></h4><ol class="rp-list fk-fxs">${rows}</ol>${open?.run ? fixtureHtmlOf(open.run, { D: D.X.D, W: D.X.words.fixture, paint: (/** @type {string} */ l, /** @type {string} */ t) => paint(D, l, t), icon, kernels: D.X.kernels.kernels }) : ''}</div>`;
+/** A parity example: whether it holds, how many of its steps are the same, and each step that did something. @param {any} D @param {string} label @param {{ same: boolean, says: string | null }[]} steps @param {number} i */
+function exampleHtml(D, label, steps, i) {
+  const W = D.surface.parity, same = steps.filter((s) => s.same).length, holds = same === steps.length;
+  const marks = steps.filter((s) => s.says != null).map((s) => `<i class="fk-step ${s.same ? 'ok' : 'no'}" title="${esc(s.says)}">${icon(s.same ? 'check' : 'x')}</i>`).join('');
+  return `<li class="rp-item fk-ex ${holds ? 'is-done' : ''}" data-ex="${i}"><div class="tb-row">${icon(holds ? 'check-circle' : 'difference')}<b>${esc(label)}</b><span class="fk-st tone-${holds ? 'ok' : 'red'}">${esc(holds ? W.holds : W.differs)}</span></div><small>${esc(fill(W.steps, { same, steps: steps.length }))}</small><span class="fk-steps">${marks}</span></li>`;
 }
 /** Run parity on the SEJ as it stands, offered once there is a revision to run and it hasn't run. @param {any} D @param {any} S */
 const runBtn = (D, S) => { const r = revisionNow(D, S); return r && S.parity !== r.n ? btn('parity:run', `${icon('comparison')}<span>${esc(fill(D.surface.parity.runRevision, { n: r.n }))}</span>`, 'act primary') : ''; };
@@ -555,6 +716,98 @@ const runBtn = (D, S) => { const r = revisionNow(D, S); return r && S.parity !==
 function liveHtml(D, S) {
   const W = D.surface.parity, m = moduleOf(D, S);
   return `<div class="fk-livebox"><h4>${icon('play')}<span>${esc(W.live)}</span><small>${esc(m.original.kind === 'machine' ? W.liveClock : W.liveAbout)}</small></h4><span class="opts">${m.live.controls.map((/** @type {any} */ c) => btn(`live:${c.id}`, `${icon(c.glyph)}<span>${esc(W.controls[c.id])}</span>`, 'act')).join('')}</span><div class="fk-live fk-live-${esc(m.original.kind ?? 'view')}" data-live="${esc(m.id)}" data-preserve-children></div></div>`;
+}
+
+// ------------------------------------------------------------------ an SEJ document, loaded
+
+/** The module kept on the bench for the document's file, whose own page holds its parity and its readings. @param {any} D @param {any} S */
+const pilotOf = (D, S) => (S.scene ? null : moduleOfFile(D, standing(D, S.doc)?.file ?? null));
+/**
+ * The forms a part of a document's circuit holds, as the document credits them: a step's (its request's too), every step that calls a host
+ * provider, the given, an outcome, or the answer. @param {any} d @param {any} src @param {string} sel
+ */
+function creditOf(d, src, sel) {
+  const [kind, ...rest] = sel.split(':'), key = rest.join(':');
+  const at = kind === 'operation' ? [key, key.replace(/-request$/, '')] : kind === 'provider' ? (src.steps ?? []).filter((/** @type {any} */ s) => s.provider === key).map((/** @type {any} */ s) => s.name) : kind === 'given' || kind === 'field' ? ['given'] : kind === 'variant' ? [`outcome:${key}`] : kind === 'then' ? ['answer'] : [];
+  return (d.trace[src.id] ?? []).filter((/** @type {any} */ x) => at.includes(x.at));
+}
+/** Who wrote a part's forms: each rule with its mechanic, its revision and the lines it read, the plain reads, the model. @param {any} D @param {any[]} forms */
+function creditHtml(D, forms) {
+  const W = D.surface.sejFile.credit, head = `<h4>${icon('checklist')}<span>${esc(W.head)}</span>${guide('info', W.head, W.about, 'icon-only')}</h4>`;
+  if (!forms.length) return head + note(W.none);
+  /** @type {Map<string, any[]>} */
+  const by = new Map();
+  for (const x of forms) { const k = `${x.by}|${x.rule ?? ''}|${x.of ?? ''}`; by.set(k, [...(by.get(k) ?? []), x]); }
+  const glyph = /** @type {Record<string, string>} */ ({ rule: 'braces', plain: 'eye', model: 'sparkle' }), tone = /** @type {Record<string, string>} */ ({ rule: 'blue', plain: 'plain', model: 'violet' });
+  const rows = [...by.values()].map((xs) => {
+    const x = xs[0], g = x.of && D.mechanics ? mechOf(D, x.of) : null, lines = [...new Set(xs.map((y) => y.line).filter((l) => l != null))].sort((a, b) => a - b);
+    const who = x.by === 'rule' ? `${x.rule}${x.n ? ` · r${x.n}` : ''}` : W[x.by];
+    return `<li class="rp-item fk-credit tone-${tone[x.by]}"><div class="tb-row">${icon(glyph[x.by])}<b>${esc(who)}</b>${g ? guide(g.glyph, g.word, g.says, 'icon-only') : x.of ? `<small>${esc(x.of)}</small>` : ''}<small>${esc(fill(W.forms, { n: xs.length }))}${lines.length ? ` · ${esc(fill(W.line, { lines: lines.join(', ') }))}` : ''}</small></div><small class="fk-quiet">${esc([...new Set(xs.map((y) => y.form))].join(' · '))}</small></li>`;
+  }).join('');
+  return `${head}<ol class="rp-list fk-credits">${rows}</ol>`;
+}
+/** The seven checks it loads by, each with the value worked out again in its popup, and what its schema finds. @param {any} D @param {any} d */
+function checksHtml(D, d) {
+  const W = D.surface.sejFile.load, whole = d.loads.every((/** @type {any} */ x) => x.holds);
+  const tiles = d.loads.map((/** @type {any} */ x) => {
+    const c = W.checks[x.id];
+    return `<li class="tile tone-${x.holds ? 'ok' : 'amber'}" tabindex="0" data-check="${esc(x.id)}">${icon(c.glyph)}<span class="tile-l">${esc(c.label)}</span><span class="tile-v">${icon(x.holds ? 'check-circle' : 'difference')}</span><span class="tile-s">${esc(x.holds ? W.holds : W.differs)}</span><span class="pop" role="tooltip"><b>${esc(c.label)}</b><span>${esc(c.about)}\n${esc(x.value ?? '—')}</span></span></li>`;
+  }).join('');
+  // The same finding in many places is one row: its place, whichever item of a list it is in, and what it says.
+  /** @type {Map<string, any[]>} */
+  const by = new Map();
+  for (const x of d.findings) { const k = `${x.at.replace(/\[\d+\]/g, '[]')}|${x.says}`; by.set(k, [...(by.get(k) ?? []), x]); }
+  const count = fill(W.findingsN, { n: d.findings.length, sources: new Set(d.findings.map((/** @type {any} */ x) => x.source)).size });
+  const found = d.findings.length ? `<h4>${icon('finding')}<span>${esc(W.findings)}</span><small>${esc(count)}</small></h4><ol class="rp-list">${[...by.values()].map((xs) => `<li class="rp-item"><div class="tb-row">${icon('difference')}<b>${esc(xs[0].says)}</b><small>${xs.length}</small></div><small class="fk-quiet">${esc(xs[0].at)}</small></li>`).join('')}</ol>${note(W.route, 'route')}` : '';
+  return lens(whole ? 'green' : 'amber', 'verified', W.head, W.about, `<ol class="tiles fk-checks">${tiles}</ol>${found}`);
+}
+/** Proven: the writer, each parity example with both digests, each fixture run here or named by reference, and the checks it passed. @param {any} D @param {any} S @param {any} d */
+function provenHtml(D, S, d) {
+  const W = D.surface.sejFile.proof, pilot = pilotOf(D, S), held = Object.fromEntries(d.retained.map((/** @type {any} */ r) => [r.hash, r]));
+  const examples = d.examples.map((/** @type {any} */ e, /** @type {number} */ i) => exampleHtml(D, exampleName(e, d.module), e.steps.map((/** @type {any} */ s) => ({ same: s.same, says: fill(W.digests, { original: brief(s.original), generated: brief(s.generated) }) })), i)).join('');
+  const fixtures = docFixtures(D, d).map((/** @type {any} */ { f, named, run }) => {
+    const ok = !run || run.holds, inputs = named.map((/** @type {string} */ h) => `<small><code>${esc(h)}</code>${held[h] ? ` ${esc(held[h].file)} · ${esc(held[h].keys.join('.'))}` : ''}</small>`).join('');
+    return `<li class="rp-item${run?.holds ? ' is-done' : ''}"><div class="tb-row">${icon(run ? 'fixture' : 'link')}<b>${esc(f.label)}</b><span class="fk-st tone-${ok ? 'ok' : 'red'}">${icon(ok ? 'check-circle' : 'refused')}${esc(run?.outcome ?? f.expect.outcome)}</span></div><small>${esc(run ? fill(W.here, { kernel: D.kernel.kernel.word }) : W.retained)}</small>${inputs ? `<div class="fk-retained">${inputs}</div>` : ''}</li>`;
+  }).join('');
+  const passed = (d.proof?.passed ?? []).map((/** @type {string} */ c) => `<span class="fk-st tone-ok">${icon('check')}${esc(c)}</span>`).join('');
+  const body = (d.writer ? `<p class="rp-proof">${icon('braces')}<span>${esc(fill(W.writer, { command: d.writer.command, authority: d.writer.authority, n: d.writer.revision }))}</span></p>` : '')
+    + (pilot ? `${note(W.bench)}<span class="opts">${btn(`file:${pilot.file}`, `${icon('file')}<span>${esc(pilot.file)}</span>`, 'act')}</span>` : '')
+    + (examples ? `<h4>${icon('comparison')}<span>${esc(W.examples)}</span></h4><ol class="rp-list fk-exs">${examples}</ol>` : '')
+    + (fixtures ? `<h4>${icon('fixture')}<span>${esc(W.fixtures)}</span>${d.retained.length ? guide('info', W.retained, W.retainedAbout, 'icon-only') : ''}</h4><ol class="rp-list">${fixtures}</ol>` : '')
+    + (passed ? `<h4>${icon('verified')}<span>${esc(W.passed)}</span></h4><span class="fk-marks">${passed}</span>` : '');
+  return `<section class="fk-parity">${lens('green', 'comparison', W.head, W.about, body)}</section>`;
+}
+/**
+ * A document as it loads: its head, the source open verified on its circuit, the checks the boot makes, the module, the circuit with who wrote
+ * each part, the original beside its SEJ, and its proof. @param {any} D @param {any} S
+ */
+function docScreen(D, S) {
+  const W = D.surface.sejFile, F = D.surface.file, B = W.boundary, d = docOf(D, S);
+  if (!d) {
+    const failed = D.loaded[S.doc]?.failed;
+    return `<div class="fk-page fk-filepage fk-docpage">${lens(failed ? 'amber' : 'blue', 'braces', pathOf(S.doc), '', note(failed ? fill(W.unread, { error: failed }) : W.reading, failed ? 'refused' : 'info'))}</div>`;
+  }
+  const src = docSource(D, S), K = W.kinds[d.kind];
+  const head = lens(d.loads.every((/** @type {any} */ x) => x.holds) ? 'green' : 'amber', 'braces', d.path, fill(W.line, { bytes: size(D, d.bytes), seal: d.loads[0].value.slice(7, 19), file: d.file, kind: K.label, n: d.revision.n }), '');
+
+  // The module: its shape, a port for each thing its callers use, and the files that call it.
+  const ports = Object.entries(d.ports).filter(([, p]) => /** @type {any} */ (p).source).map(([id, p]) => btn(`source:${/** @type {any} */ (p).source}`, `${icon('signal')}<span>${esc(id)}</span>`, `act${src.id === /** @type {any} */ (p).source ? ' on' : ''}`, /** @type {any} */ (p).says)).join('');
+  const callers = Object.entries(d.callers).map(([file, names]) => guide('link', file, fill(B.callerNames, { names: /** @type {string[]} */ (names).join(', ') }), '', `caller:${file}`)).join('');
+  const proved = d.checks.map((/** @type {string} */ c) => `<span class="fk-st tone-ok">${icon('check')}${esc(c)}</span>`).join('');
+  const kind = `<div class="tiles fk-kind"><span class="tile tone-blue" tabindex="0">${icon(K.glyph)}<span class="tile-l">${esc(K.label)}</span><span class="tile-v">${esc(d.order.length)}</span><span class="tile-s">${esc(d.original.call ?? d.module)}</span><span class="pop" role="tooltip"><b>${esc(K.label)}</b><span>${esc(K.about)}</span></span></span></div>`;
+  const module = lens('cyan', K.glyph, `${B.head} · ${d.module}`, B.about, `${kind}<h4>${icon('signal')}<span>${esc(B.ports)}</span></h4><span class="opts fk-ports">${ports}</span><h4>${icon('link')}<span>${esc(B.callers)}</span></h4><span class="fk-marks fk-callers">${callers}</span><h4>${icon('verified')}<span>${esc(B.checks)}</span></h4><span class="fk-marks">${proved}</span>`);
+
+  // The circuit, a part clicked showing its SEJ, its spec and who wrote it.
+  const circuitRow = `<section class="fk-circuitrow${S.sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', F.circuit, F.circuitAbout, `<small>${esc(src.id)}</small>`)}${circuitHtml(D, S, src)}</div>${revealHtml(D, S, src)}</section>`;
+
+  // The original, the lines the part picked was read from lit; and the source as SEJ.
+  const lit = new Map();
+  if (S.sel) for (const x of creditOf(d, src, S.sel)) if (x.line != null) lit.set(x.line, x.rule ?? W.credit[x.by]);
+  const codePane = `<section class="fk-code fk-pane">${paneHead('file', W.code, W.codeAbout, `<small>${esc(d.retired)} · ${esc(d.digest.slice(7, 19))}…</small>`)}<div class="fk-src"><div class="fk-seg"><span class="fk-ln">1</span>${paintLines(D, languageOf(D.languages, d.file), d.code, 1, lit)}</div></div></section>`;
+  const tabs = d.order.map((/** @type {string} */ id) => btn(`source:${id}`, `${icon('braces')}<span>${esc(id)}</span>`, `seg-b${src.id === id ? ' on' : ''}`)).join('');
+  const { feature, ...shown } = src;
+  const sejPane = `<section class="fk-sej fk-pane">${paneHead('braces', F.sej, F.sejAbout)}<div class="seg fk-tabs">${tabs}</div><pre class="sej-out fk-json">${paint(D, null, JSON.stringify(shown, null, 2))}</pre></section>`;
+  return `<div class="fk-page fk-filepage fk-docpage">${head}${verifyHtml(D, S, src)}${checksHtml(D, d)}${module}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div>${provenHtml(D, S, d)}</div>`;
 }
 
 // ------------------------------------------------------------------ Kernel
@@ -568,7 +821,7 @@ function kernelScreen(D, S) {
   const ops = K.operators.map((/** @type {any} */ o) => `<tr><td><code>${esc(o.op)}</code></td><td>${esc(o.says)}</td><td>${guide('proposal', o.need, D.needs.find((/** @type {any} */ n) => n.id === o.need)?.what ?? '', 'icon-only')}</td></tr>`).join('');
   // The bench lists checked candidates. A scene reveals its own pins on approval.
   const m = moduleOf(D, S);
-  const pinned = D.manifest.sources.filter((/** @type {any} */ p) => !S.scene || (S.approved && p.module === m.id));
+  const pinned = D.manifest.sources.filter((/** @type {any} */ p) => !S.scene || (S.approved && p.module === m?.id));
   const manifest = pinned.map((/** @type {any} */ s) => `<tr><td>${icon('braces')} ${esc(s.id)}</td><td class="fk-quiet">${esc(String(s.digest).slice(0, 19))}…</td><td>${esc(s.file)}</td></tr>`).join('');
   return `<div class="fk-page">${readingNotice(D)}`
     + lens('green', K.kernel.glyph, `${W.head} · ${K.kernel.word}`, W.line, `<p class="rp-proof">${icon('digest')}<span>${esc(K.evaluator.says)} · kernel.js ${esc(K.digests.kernel.slice(7, 19))} · hosts.js ${esc(K.digests.hosts.slice(7, 19))}</span></p><h4>${icon('loop')}<span>${esc(W.loop)}</span></h4><ol class="tiles fk-loop">${loop}</ol>`)
@@ -652,6 +905,6 @@ const readingNotice = (D) => D.readFailed ? note(D.surface.files.unverified) : '
 
 /** The view: its bar, and the screen open on its stage. @param {any} D @param {any} S */
 export function viewHtml(D, S) {
-  const page = S.screen === 'file' && moduleOf(D, S) ? fileScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
+  const page = S.screen === 'file' && moduleOf(D, S) ? fileScreen(D, S) : S.screen === 'doc' && S.doc ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
   return `${viewbar(D, S)}<main class="stage fk-stage">${page}</main>`;
 }

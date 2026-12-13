@@ -15,7 +15,7 @@ const json = async (/** @type {string} */ p) => JSON.parse(await readFile(at(p),
 
 /** The modules guarded, each as text without its comments and the module each import names (code, not data). @returns {Promise<[string, string][]>} */
 async function modules() {
-  const files = [...(await readdir(at('js/'))).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`), '../agent/js/frontend.js', '../agent/js/frontend-loop.js', '../agent/js/repairs.js'];
+  const files = [...(await readdir(at('js/'))).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`), '../agent/js/frontend.js', '../agent/js/board.js', '../agent/js/ties.js', '../agent/js/frontend-loop.js', '../agent/js/repairs.js'];
   return Promise.all(files.map(async (f) => /** @type {[string, string]} */ ([f, (await readFile(at(f), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '$1').replace(/\b(?:from|import)\s*\(?\s*'[^'\n]*'\s*\)?/g, '')])));
 }
 /** A module's string literals: quoted strings and the fixed text of template literals. @param {string} text */
@@ -32,7 +32,7 @@ const stringsOf = (v) => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.fla
 const reg = await json('registry.json');
 const docs = await Promise.all(reg.documents.map((/** @type {any} */ d) => json(d.file)));
 const kept = JSON.parse(gunzipSync(await readFile(at('../../../docs/frontend-kernel/design/scenes.json.gz'))).toString('utf8'));
-const data = [...docs, W.frontend, W.frontendLook, kept.mechanics];
+const data = [...docs, W.frontend, W.frontendLook, W.frontendTies, kept.mechanics];
 const ofKind = (/** @type {string} */ as) => reg.documents.flatMap((/** @type {any} */ d, /** @type {number} */ i) => (d.as === as ? [docs[i]] : []));
 
 /** What no module may hold. */

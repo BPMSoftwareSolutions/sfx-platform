@@ -4,9 +4,13 @@
 //   - every document holds the contract of its role (a source the shared engine's sej-source), every contract is one the check knows, and
 //     the kernels document holds its own;
 //   - each module names the file it replaces, listed in the owner's inventory, and every source it names is registered;
-//   - the sources are the kept scenes' last revision, form for form.
+//   - the sources are the kept scenes' last revision, form for form;
+//   - every SEJ document standing in the build loads with all seven of its checks holding, through js/loads.js, as the boot and its screen
+//     check it, and a document changed in any of them fails that check.
 import test from 'node:test';
 import { verifiedSources } from './js/boot.js';
+import { contractOf as holdsTo } from './js/contract.js';
+import { loadedOf } from './js/loads.js';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -85,4 +89,40 @@ test('the manifest pins every registered source once and rejects changes to the 
     assert.throws(() => verifiedSources(manifest, written, { ...parity, revisions: [] }, sources));
     assert.throws(() => verifiedSources(manifest, written, { ...parity, copy: {} }, sources));
   }
+});
+
+const documents = JSON.parse(String(CIRCUIT_FILES.get('/circuit/kernel/documents.json')?.[2]));
+const schemaText = String(CIRCUIT_FILES.get('/circuit/.sej.schema.json')?.[2]);
+const contract = holdsTo(JSON.parse(schemaText));
+const textOf = (/** @type {string} */ p) => readFile(new URL(`../${p}`, import.meta.url), 'utf8');
+const loaded = async (/** @type {string} */ file, change = (/** @type {any} */ _) => {}) => {
+  const document = JSON.parse(await textOf(file.replace(/\.js$/, '.sej.json')));
+  change(document);
+  return loadedOf({ text: JSON.stringify(document), code: await textOf(`retirement/${file}`), contract, schema: 'schema' });
+};
+const failing = (/** @type {any} */ d) => d.loads.filter((/** @type {any} */ x) => !x.holds).map((/** @type {any} */ x) => x.id);
+
+test('the list of documents is every one standing in the build, and each loads with all seven checks holding', async () => {
+  assert.deepEqual(problems(await json('./contracts/documents.schema.json'), documents), []);
+  const standing = [...CIRCUIT_FILES.values()].map(([f]) => f).filter((f, i, all) => f.endsWith('.sej.json') && all.indexOf(f) === i).map((f) => f.replace(/\.sej\.json$/, '.js'));
+  assert.deepEqual(documents.documents.map((/** @type {any} */ d) => d.file).sort(), standing.sort());
+  for (const { file, kind, revision } of documents.documents) {
+    const d = await loaded(file);
+    assert.equal(d.loads.length, 7);
+    assert.deepEqual([failing(d), d.findings], [[], []], file);
+    assert.deepEqual([d.kind, d.revision.n], [kind, revision], file);
+  }
+});
+
+test('a document changed in what one check holds fails that check, and names the source and the place its schema finds', async () => {
+  const file = documents.documents.find((/** @type {any} */ d) => d.kind === 'view').file, source = (/** @type {any} */ d) => Object.values(d.sources)[0];
+  // A source's own words are no part of its shape: only its digest parts.
+  assert.deepEqual(failing(await loaded(file, (d) => { source(d).intent += '.'; })), ['sources']);
+  assert(failing(await loaded(file, (d) => { d.written.app.state.more = 1; })).includes('boundary'));
+  assert(failing(await loaded(file, (d) => { d.parity.revisions[0].holds = false; })).includes('parity'));
+  assert(failing(await loaded(file, (d) => { d.parity.copy.digest = d.parity.copy.digest.replace(/.$/, (/** @type {string} */ x) => (x === '0' ? '1' : '0')); })).includes('original'));
+  assert(failing(await loaded(file, (d) => { d.boundary.approval.writing = d.boundary.approval.boundary; })).includes('approved'));
+  const refused = await loaded(file, (d) => { source(d).steps[0].expression = { op: 'no-such-operator' }; });
+  assert(failing(refused).includes('contract'));
+  assert(refused.findings.some((/** @type {any} */ x) => x.source === refused.order.find((/** @type {string} */ id) => x.at.startsWith(`$.sources.${id}.steps[0]`)) && x.says));
 });

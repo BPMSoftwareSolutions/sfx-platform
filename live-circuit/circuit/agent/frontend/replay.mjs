@@ -4,7 +4,8 @@
  * (tools/coverage/capture.mjs) replay the frontend kernel design's scenes against it. The data is read as the page reads it (js/page.js
  * frontendRead: the engine, then every document kernel/registry.json lists, by what it is, and the code digests of kernel.js and hosts.js),
  * with the kept evidence (docs/frontend-kernel/design/scenes.json.gz: the reading, the rules, the scenes, each edit's form trace and the needs)
- * and each module's file as the client keeps it.
+ * and each module's file as the client keeps it. The documents a scene opens are the platform's own, read where they stand and loaded as the
+ * page loads them.
  *
  *   kept                      the kept evidence
  *   dataOfKept()              the view's data, fresh each call
@@ -22,6 +23,9 @@ import { layoutCircuit } from '../../workbench/js/layout.js';
 import { drawCircuit, glyph, cut } from '../../workbench/js/draw.js';
 import { routeOf, lightsOf } from '../../workbench/js/lights.js';
 import { J } from '../../sej/js/data.js';
+import { CIRCUIT_FILES } from '../../web-assets.mjs';
+import { contractOf } from '../../kernel/js/contract.js';
+import { loadedOf } from '../../kernel/js/loads.js';
 
 const at = (/** @type {string} */ p) => new URL(p, import.meta.url);
 const json = async (/** @type {string} */ p) => JSON.parse(await readFile(at(p), 'utf8'));
@@ -42,8 +46,17 @@ const base = {
 export const kept = JSON.parse(gunzipSync(await readFile(at('../../../../docs/frontend-kernel/design/scenes.json.gz'))).toString('utf8'));
 const code = Object.fromEntries(await Promise.all(Object.values(modules).map(async (/** @type {any} */ m) => [m.file, await text(`../../${m.copy}`)])));
 
+// The documents standing in this build and the schema they name, as both clients serve them.
+const { documents } = JSON.parse(String(CIRCUIT_FILES.get('/circuit/kernel/documents.json')?.[2])), schemaText = String(CIRCUIT_FILES.get('/circuit/.sej.schema.json')?.[2]);
+const contract = contractOf(JSON.parse(schemaText));
+/** A document as the page loads it. @param {string} id its path, without its ending */
+export const loadDocument = async (id) => loadedOf({ text: await text(`../../${id}.sej.json`), code: await text(`../../retirement/${id}.js`), contract, schema: sha(schemaText) });
+export const documentIds = documents.map((/** @type {any} */ d) => d.file.replace(/\.js$/, ''));
+const opened = [...new Set(Object.values(kept.scenes).flatMap((/** @type {any} */ s) => s.loads ?? []))];
+const loaded = Object.fromEntries(await Promise.all(opened.map(async (id) => [id, await loadDocument(id)])));
+
 /** The view's data with the kept evidence, fresh each call. */
-export const dataOfKept = () => F.dataOf({ ...base, mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs });
+export const dataOfKept = () => F.dataOf({ ...base, mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs, documents, loaded });
 
 /** The state after a beat of a scene. @param {any} D @param {string} scene @param {string} beat '<chapter>/<beat>' */
 export function beatOf(D, scene, beat) {

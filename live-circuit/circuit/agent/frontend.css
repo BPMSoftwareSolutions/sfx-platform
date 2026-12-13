@@ -1,5 +1,5 @@
 /*
- * The frontend kernel view (/circuit/agent?frontend=files|kernel|file), the coding agent design's Frontend kernel: the design's
+ * The frontend kernel view (/circuit/agent?frontend=files|kernel|file|doc), the coding agent design's Frontend kernel: the design's
  * styles/frontend.css, value for value, under the view's surface (.fk-app, the view's root, which wears Maintenance's look, workbench.css's
  * .wb-surface, and the shell's theme). Everything else is Maintenance's (workbench.css: .app .viewbar .stage .lens .tiles .chips .lk-table
  * .sej-out) and the engine's (sej/sej.css: the strip, the reveal, the fixtures). Every size a panel has is a variable the shared splitter sets
@@ -197,6 +197,171 @@
   .fk-page pre.sej-out.fk-excerpt, .fk-rule pre.sej-out { border-color: var(--line2); }
   .fk-mechdetail h4 > span { white-space: nowrap; }
 
+  /* A loaded SEJ document: a tile for each check it loads by (amber where the contract finds something), its module (kind, ports, callers),
+     who wrote each part beside its SEJ, and its proof (parity's examples, fixtures run here or given by reference). */
+  .fk-docpage > .lens + .lens { margin-top: 0; }
+  .fk-checks { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .fk-kind { grid-template-columns: minmax(180px, 260px); margin-bottom: 4px; }
+  .fk-ports { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fk-ports .act.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--panel)); }
+  .fk-callers .chip { cursor: default; }
+  .fk-callers .chip-w { font: 11.5px "JetBrains Mono", Consolas, monospace; }
+  .fk-credits { margin: 0 0 8px; }
+  .fk-credit { display: grid; gap: 2px; padding: 5px 8px; }
+  .fk-credit .tb-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .fk-credit .tb-row b { font: 600 12px/1.3 "JetBrains Mono", Consolas, monospace; }
+  .fk-credit .tb-row small { color: var(--ink3); }
+  .fk-credit > small { overflow-wrap: anywhere; font: 11px "JetBrains Mono", Consolas, monospace; }
+  .fk-credit.tone-blue { box-shadow: inset 3px 0 var(--blue); }
+  .fk-credit.tone-violet { box-shadow: inset 3px 0 var(--violet); }
+  .fk-credit.tone-plain { box-shadow: inset 3px 0 var(--line2); }
+  .fk-docpage .fk-ex { outline: none; }
+  .fk-docpage .fk-ex:hover, .fk-docpage .fk-ex:focus-visible, .fk-docpage .fk-ex.is-hover { border-color: var(--blue); }
+  .fk-retained { margin: 6px 0 10px; }
+  .fk-retained code { font: 11.5px "JetBrains Mono", Consolas, monospace; }
+  .fk-retained small { color: var(--ink3); overflow-wrap: anywhere; }
+  .fk-docpage .fk-fx .tb-row { flex-wrap: wrap; }
+  .fk-docpage .fk-fx .tb-row b { min-width: 0; overflow-wrap: anywhere; }
+
+  .fk-q { font: inherit; text-align: left; cursor: pointer; }
+  .fk-q.on { border-color: var(--blue); box-shadow: 0 0 0 1px color-mix(in srgb, var(--blue) 40%, transparent); }
+  .fk-q .tile-v { font-size: 13.5px; line-height: 1.3; }
+  .fk-qlens { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .fk-missing { border: 1px dashed color-mix(in srgb, var(--amber) 60%, var(--line)); border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+  .fk-missing .tb-row .fk-st { margin-left: auto; }
+  .fk-stage { min-width: 0; overflow: hidden; }
+  .fk-stage > .tb-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .fk-stage > .tb-row b { font-size: 13px; }
+  .fk-stage > .tb-row small { flex: 1 1 320px; color: var(--ink3); }
+  .fk-stage > .tb-row .opts { margin-left: auto; }
+
+  /* A verification board: everything a check is verified by stands on one screen, sized to the view above the player, so nobody scrolls to
+     follow it. Each tie of its tie-out is numbered on its two ends, which light when it is pointed at (the rules are written from the data). */
+  .fk-filepage { container-type: size; }
+  .fk-board { height: 100cqh; min-height: 0; min-width: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 8px 10px; }
+  .fk-board .lens-head { gap: 10px; }
+  .fk-board .medal { width: 32px; height: 32px; border-radius: 9px; }
+  .fk-board .medal .ic { width: 18px; height: 18px; }
+  .fk-board .lens-title h2 { font-size: 15px; }
+  .fk-board .lens-title p { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fk-bgrid { display: grid; gap: 8px; min-height: 0; }
+  .fk-bp { min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; background: color-mix(in srgb, var(--bg2) 40%, transparent); }
+  .fk-bp > h4 { margin: 0; min-width: 0; }
+  .fk-bp > h4 > span { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .fk-bp > h4 > .ic { flex: none; }
+  .fk-bp > h4 small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fk-bp > h4 .fk-g { margin-left: auto; }
+  .fk-bp .ed-note { margin: 0; }
+  .fk-tn { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--gold); color: #1d1500; font: 700 10px/1 "JetBrains Mono", Consolas, monospace; font-style: normal; letter-spacing: 0; text-transform: none; margin-left: 3px; flex: none; }
+  [data-tie] { border-radius: 4px; transition: outline-color .12s, background-color .12s; }
+  .fk-dets { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .fk-det { border: 1px solid var(--line); border-left: 3px solid var(--tone); border-radius: 8px; padding: 5px 8px; display: grid; gap: 4px; outline: none; }
+  .fk-det .tb-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .fk-det .tb-row small { color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fk-det .tb-row .ic { width: 14px; height: 14px; color: var(--tone); }
+  .fk-det.is-open { border-color: var(--tone); }
+  .fk-det .opts { display: flex; }
+  .fk-det .opts .act { padding: 3px 10px; font-size: 12px; }
+  .fk-board pre.sej-out.fk-json { margin: 0; padding: 6px 8px; flex: 1 1 auto; min-height: 0; max-height: none; overflow: hidden; font-size: 10.5px; line-height: 13.5px; white-space: pre; }
+  mark.fk-by { background: none; color: inherit; border-radius: 3px; margin: 0; padding: 0; }
+  mark.fk-by.is-rule { background: color-mix(in srgb, var(--blue) 26%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--blue) 60%, transparent); }
+  mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--violet) 60%, transparent); }
+  .fk-tieout .fk-tiesum { display: inline-flex; align-items: center; gap: 4px; color: var(--ink2); text-transform: none; letter-spacing: 0; font-size: 11px; }
+  .fk-tieout .fk-tiesum .ic { width: 12px; height: 12px; color: var(--green); }
+  .fk-tieout { gap: 4px; }
+  .fk-ties { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; flex: none; }
+  .fk-tie.is-pinned { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .fk-tie { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 6px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 7px; outline: none; cursor: pointer; }
+  .fk-tie > .fk-tn { margin: 1px 0 0; }
+  .fk-tie > div { min-width: 0; display: grid; gap: 1px; }
+  .fk-tie b { font-size: 11.5px; font-weight: 600; line-height: 1.3; }
+  .fk-tie small { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 10.5px; color: var(--ink3); white-space: nowrap; overflow: hidden; }
+  .fk-tie small code { font-size: 10.5px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; max-width: 38%; }
+  .fk-tie small .ic { width: 11px; height: 11px; flex: none; }
+  .fk-tie small span { overflow: hidden; text-overflow: ellipsis; }
+  .fk-tie .fk-g .chip.icon-only { height: 20px; width: 20px; }
+  .fk-tie.is-ok .fk-g .chip { --tone: var(--green); }
+  .fk-tie.is-red .fk-g .chip { --tone: var(--red); }
+  .fk-tie .fk-g .chip .pop { left: auto; right: 0; width: 340px; overflow-wrap: anywhere; }
+  .fk-tie dl { margin: 3px 0 1px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 8px; font-size: 10.5px; }
+  .fk-tie dt { color: var(--ink3); }
+  .fk-tie dd { margin: 0; min-width: 0; }
+  .fk-tie dd code { font-size: 10.5px; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--ink); }
+  .fk-tie.is-pinned { background: color-mix(in srgb, var(--gold) 7%, transparent); }
+  .fk-tie.is-ok { box-shadow: inset 3px 0 var(--green); }
+  .fk-tie.is-red { box-shadow: inset 3px 0 var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); }
+  .fk-tie.is-wait { border-style: dashed; }
+  .fk-tie.is-off { border-style: dotted; opacity: .62; }
+  .fk-tie.is-off > .fk-tn { background: var(--line2); color: var(--ink3); }
+  .fk-tie.is-wait > .fk-tn { background: var(--line2); color: var(--ink3); }
+  /* A check on its scenario circuit: the circuit fitted whole beside the tie-out; the tie pressed opens in the band above the circuit. */
+  .fk-srcgrid { grid-template-columns: minmax(0, 74fr) minmax(0, 26fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "circuit ties"; }
+  /* A source's board with parity's first difference open: the file's drawing beside the kernel's, left of the circuit. */
+  .fk-srcdiffgrid { grid-template-columns: minmax(0, 28fr) minmax(0, 50fr) minmax(0, 22fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "diff circuit ties"; }
+  .fk-diffpane { border-color: color-mix(in srgb, var(--red) 55%, var(--line)); }
+  .fk-diffpane .fk-dside { display: flex; flex-direction: column; min-height: 0; flex: 1 1 0; }
+  .fk-diffpane h5 { display: flex; align-items: center; gap: 6px; margin: 2px 0; font-size: 11px; color: var(--ink2); }
+  .fk-diffpane pre.sej-out { flex: 1 1 auto; min-height: 0; margin: 0; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 10.5px; line-height: 13.5px; }
+  .fk-csvg { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .fk-csvg > svg { width: 100%; height: 100%; max-width: none; display: block; }
+  .fk-band { fill: color-mix(in srgb, var(--bg2) 55%, transparent); stroke: var(--line); stroke-dasharray: 4 4; }
+  .fk-bandhint { fill: var(--ink3); font: 15px Inter, system-ui, sans-serif; text-anchor: middle; }
+  .fk-cbadge circle { fill: var(--gold); stroke: var(--bg); stroke-width: 2.5; }
+  .fk-cbadge.is-red circle { fill: var(--red); }
+  .fk-cbadge text { fill: #1d1500; font: 700 12px "JetBrains Mono", Consolas, monospace; text-anchor: middle; }
+  .fk-leader { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 6 5; }
+  .fk-bridge { stroke-width: 3; }
+  .fk-bridge.is-ok { stroke: var(--green); }
+  .fk-bridge.is-red { stroke: var(--red); }
+  .fk-vmark circle { fill: var(--bg); stroke-width: 3; }
+  .fk-vmark.is-ok circle { stroke: var(--green); }
+  .fk-vmark.is-red circle { stroke: var(--red); }
+  .fk-vmark text { font: 700 17px Inter, system-ui, sans-serif; text-anchor: middle; }
+  .fk-vmark.is-ok text { fill: var(--green); }
+  .fk-vmark.is-red text { fill: var(--red); }
+  .fk-hacts { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex: none; text-transform: none; letter-spacing: 0; }
+  .fk-hacts .act { padding: 3px 11px; font-size: 12px; }
+  .fk-bandnote { box-sizing: border-box; height: 100%; display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 15px; }
+  .fk-bandnote .fk-missing { max-width: 720px; padding: 8px 12px; }
+  .fk-bandnote .fk-missing .tb-row { display: flex; align-items: center; gap: 10px; }
+  .fk-bandnote .fk-missing small { font-size: 13px; }
+  .fk-bandnote .act { font-size: 15px; padding: 9px 16px; }
+  .fk-callout { box-sizing: border-box; height: 100%; padding: 6px 11px; border: 2px solid var(--gold); border-radius: 11px; background: var(--bg); color: var(--ink); display: grid; align-content: start; gap: 2px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 18%, transparent); }
+  .fk-callout .fk-ck { display: flex; align-items: center; gap: 7px; font: 600 14px/18px Inter, system-ui, sans-serif; }
+  .fk-callout .fk-ck small { margin-left: auto; font: 600 10.5px "JetBrains Mono", Consolas, monospace; letter-spacing: .07em; text-transform: uppercase; color: var(--ink3); }
+  .fk-callout .fk-tn { min-width: 20px; height: 20px; font-size: 12px; border-radius: 10px; margin: 0; }
+  .fk-callout code { font: 13.5px/18px "JetBrains Mono", Consolas, monospace; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--ink); }
+  .fk-tiegroup { display: flex; align-items: center; gap: 4px; height: 13px; margin-top: 0; font: 600 9.5px "JetBrains Mono", Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
+  .fk-tiegroup .fk-g { margin: 0; }
+  .fk-tiegroup .chip.icon-only { height: 15px; width: 15px; border: 0; background: none; }
+  .fk-tiegroup .chip.icon-only .ic { width: 12px; height: 12px; }
+  /* A board scales with the view it stands in, so it stays whole on a smaller screen: the page is its container, and each step down scales the
+     board's panes by the room the page has. */
+  @container (max-height: 625px) or (max-width: 1400px) { .fk-board > .fk-bgrid { zoom: .92; } }
+  @container (max-height: 580px) or (max-width: 1310px) { .fk-board > .fk-bgrid { zoom: .85; } }
+  @container (max-height: 535px) or (max-width: 1210px) { .fk-board > .fk-bgrid { zoom: .78; } }
+  @container (max-height: 491px) or (max-width: 1110px) { .fk-board > .fk-bgrid { zoom: .7; } }
+
+  /* A board's fixtures, on its circuit: each runs there when pressed; the one shown lit, its mark the run's state. */
+  .fk-fxstrip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; flex: none; min-width: 0; }
+  .fk-fxstrip > .fk-g { flex: none; margin: 0; }
+  .fk-fx { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--ink2); font: 500 11px/1.3 Inter, system-ui, sans-serif; cursor: pointer; text-align: left; }
+  .fk-fx > .ic { width: 13px; height: 13px; flex: none; color: var(--tone, var(--ink3)); }
+  .fk-fx.tone-ok { --tone: var(--green); }
+  .fk-fx.tone-amber { --tone: var(--amber); }
+  .fk-fx b { flex: none; font: 600 10px "JetBrains Mono", Consolas, monospace; letter-spacing: .03em; color: var(--tone); }
+  .fk-fx .fk-fxl { flex: 1 1 0; width: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Each chip keeps its outcome whole: the strip wraps before an outcome is cut, and the label takes what room is left. */
+  .fk-fxstrip > .fk-fx { min-width: min-content; }
+  .fk-fx:hover, .fk-fx:focus-visible { border-color: var(--line2); color: var(--ink); }
+  .fk-fx.on { border-color: var(--tone); color: var(--ink); background: color-mix(in srgb, var(--tone) 12%, transparent); box-shadow: inset 0 0 0 1px var(--tone); }
+  .fk-fx.is-playing > .ic { animation: fk-fxpulse .65s ease-in-out infinite alternate; }
+  .fk-fx .pop { top: calc(100% + 6px); bottom: auto; width: 320px; white-space: pre-line; }
+  .fk-fx:is(:hover, :focus-visible) .pop { display: grid; }
+
+  .fk-fxwait { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ink3); }
+  .fk-fxwait .ic { width: 12px; height: 12px; }
+
   /* The platform's own: the shell draws the bar, so the view's grid is its view bar and its stage; the dock is the shell's panel, its body the view's surface. */
   :scope:not(.fk-docked) { height: 100%; }
   #fk.app { grid-template-rows: 46px minmax(0, 1fr); }
@@ -205,3 +370,5 @@
   /* The shell's dock is narrower than the design's: a need's words wrap inside their chip, which grows with them. */
   :scope.fk-docked .fk-needs .chip { height: auto; min-height: 30px; padding-block: 5px; }
 }
+/* A fixture playing on a board beats, as the design has it. */
+@keyframes fk-fxpulse { from { opacity: .35; } to { opacity: 1; } }

@@ -338,7 +338,8 @@
       "retained": "Given by reference",
       "retainedAbout": "Its inputs are named by digest and read where they are retained, never copied. It reached this outcome through the frontend kernel when the conversion proved it.",
       "passed": "Proved by",
-      "writer": "Written by {command} · {authority} · revision {n}"
+      "writer": "Written by {command} · {authority} · revision {n}",
+      "bench": "Its parity, its fixtures and who wrote each form are kept with the bench’s own history, on the file’s page."
     },
     "code": "The original",
     "codeAbout": "The file the document replaced, kept in retirement by its digest, in colour. A part picked in the circuit lights the lines its forms were read from.",
@@ -370,7 +371,7 @@
         "says": "Every request and every mocked answer held to the host’s contracts, and every call resolved by the kernel the host’s profile designates."
       },
       "end": {
-        "glyph": "flag",
+        "glyph": "target",
         "word": "Where the run ends",
         "says": "The outcome the run reached, beside the one its fixture declares."
       }
@@ -440,6 +441,7 @@
     "tieAbout": "Each tie is one claim, expected beside observed, with its source. Point at one and its two ends light on the board; press it and they stay lit, its full values beside them.",
     "holds": "{n} of {all} ties hold",
     "waits": "Waits",
+    "waitsGlyph": "clock",
     "off": "Not on this run",
     "pick": "Press a tie, and its two ends open here, each over its part of the circuit",
     "fixtures": "Fixtures",

@@ -23,7 +23,7 @@ const viewHolds = (/** @type {any} */ S) => { const V = viewOf(S, W); holds('vie
 test('every document the registry lists holds the contract it names, and every contract it lists is a file', async () => {
   for (const d of registry.documents) assert(contracts.has(JSON.parse(await readFile(new URL(d.file, import.meta.url), 'utf8')).$schema), d.file);
   for (const file of registry.contracts) assert(contracts.get(file)?.$schema, file);
-  assert.deepEqual(Object.keys(W).sort(), ['commands', 'frontend', 'frontendLook', 'keys', 'languages', 'look', 'surface', 'transform']);
+  assert.deepEqual(Object.keys(W).sort(), ['commands', 'frontend', 'frontendLook', 'frontendTies', 'keys', 'languages', 'look', 'surface', 'transform']);
 });
 
 test('the commands are the twelve the design names, the reads with their routes, every run admitted through the catalogue', () => {

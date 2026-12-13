@@ -1,4 +1,4 @@
-// Test 4 of the frontend kernel plan (docs/frontend-kernel/README.md): both scenes of the frontend kernel design, replayed beat by beat
+// Test 4 of the frontend kernel plan (docs/frontend-kernel/README.md): every scene of the frontend kernel design, replayed beat by beat
 // against the Frontend kernel view (agent/js/frontend.js), as the kept evidence holds them (docs/frontend-kernel/design/scenes.json.gz:
 // each scene's beats and SEJ edits, the reading of the files, the rules and each edit's form trace; never served). Each beat begins as
 // the view begins it (its SEJ edits land), then each act is held to the screen the state before it draws (the view and, while it is
@@ -6,9 +6,11 @@
 // Nothing is answered by a model and nothing is admitted: the reading and the rules are the kept ones, parity is kernel/parity/, and the
 // fixtures run through node-page for real. After every beat the view draws exactly the targets the view's targets() gives (the shared
 // strip's own landmarks aside), every word it draws is a word of agent/frontend/data/surface.json or the data (a word the surface lacks
-// is drawn as ‹its path›, and found), and no screen draws undefined, NaN or an unfilled {name}. Each scene ends with parity run and held
-// on its last revision and the file replaced; every source carries its feature spec, in step with its SEJ; every circuit stands node-page
-// over each host provider, wired to it once; and every outcome of every source is reached by a fixture holding through both runners.
+// is drawn as ‹its path›, and found), and no screen draws undefined, NaN or an unfilled {name}. A scene that moves a file ends with parity
+// run and held on its last revision and the file replaced, every source carrying its feature spec, in step with its SEJ, and every outcome of
+// every source reached by a fixture holding through both runners. The scene that loads ends with each document it names opened, its seven
+// checks holding, every fixture that carries its inputs held through node-page and every other one's inputs retained, as its proof counts
+// them. Every circuit stands node-page over each host provider, wired to it once, and no tie a board reaches differs where the scene ends.
 // The kept scenes are the plan's coverage map's (docs/coverage/frontend-kernel.json), each the document its digest names, and each beat
 // names the hooks the map names. Run with SFX_COVERAGE=frontend-kernel, each beat is written to the plan's ledger
 // (tools/coverage/evidence.mjs): held, each hook found or missing on the screen before its act, and the view's digest.
@@ -107,6 +109,16 @@ function played(id) {
     scene: begun,
     start: () => F.initial(D, { scene: id }),
     screen: screenOf,
+    // A part drawn elsewhere is gone to first, each place on the way a part the screen before it draws.
+    way: (S, a) => {
+      const t = a.click ?? a.hover ?? a.type;
+      if (!t || t === AGENT) return S;
+      for (let n = 0, via; n < 6 && !F.targets(D, S).has(t) && (via = F.viaOf(D, S, t)); n++) {
+        if (via !== AGENT && !partIn(screenOf(S), via)) throw new Error(`nothing to press at ${via}, on the way to ${t}`);
+        S = F.apply(D, S, via);
+      }
+      return S;
+    },
     act: (S, a, html) => {
       if (a.begin != null) return F.begin(D, S, a.begin);
       const t = a.click ?? a.hover ?? a.type;
@@ -139,6 +151,24 @@ function whole(id) {
 }
 /** The module a scene converts. @param {string} id */
 const moduleOfScene = (id) => /** @type {any} */ (Object.values(D.modules).find((/** @type {any} */ m) => m.scene === id));
+/** The ties of every source a state's screen can stand on, where none may differ. @param {any} S @param {string[]} ids */
+function parted(S, ids) {
+  return ids.flatMap((id) => {
+    const s = F.apply(D, F.reach(D, S, `source:${id}`), `source:${id}`), src = F.boardSource(D, s), runs = F.sourceBoard(D, s, src).runs;
+    return [s, ...runs.map((/** @type {any} */ _, /** @type {number} */ i) => F.apply(D, s, `fx:${id}:${i}`))].flatMap((x) => F.sourceBoard(D, x, src).ties.filter((/** @type {any} */ t) => t.reached && !t.same).map((/** @type {any} */ t) => `${id}: the tie ${t.id} differs`));
+  });
+}
+/** Each host provider a source calls, stood under node-page by its profile and wired to it once. @param {any} src @param {string[]} out */
+function standsUnder(src, out) {
+  const { lay } = F.circuitOf(D, src), node = D.kernel.kernel.id, hosts = new Set((src.steps ?? []).filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.provider));
+  for (const h of hosts) {
+    const k = kernelOfProvider(D.X.kernels, h, null);
+    if (k?.kernel !== node || k.through !== 'profile') out.push(`${src.id}: ${h} stands under ${k?.kernel} by ${k?.through}, not ${node} by its profile`);
+    if (!lay.parts.some((/** @type {any} */ x) => x.t === `provider:${h}`)) out.push(`${src.id}: its circuit draws no ${h}`);
+    const wires = lay.wires.filter((/** @type {any} */ w) => w.kind === 'kernel' && [w.from, w.to].includes(`provider:${h}`) && [w.from, w.to].includes(`kernel:${node}`)).length;
+    if (wires !== 1) out.push(`${src.id}: ${h} has ${wires} wires to ${node}, not one`);
+  }
+}
 
 test('the use cases cover every listed file exactly once, including those without a scene', () => {
   const listed = D.inventory.files.map((/** @type {any} */ f) => f.id);
@@ -188,6 +218,32 @@ test('every kept scene holds the view\'s scene contract', () => {
   for (const [id, scene] of Object.entries(kept.scenes)) assert.deepEqual(problems(C, { ...scene, $schema: C.properties.$schema.const }), [], id);
 });
 
+/** A scene that loads: what it must leave. @param {string} id */
+function loads(id) {
+  test(`${id}: it ends with every document it names opened, checked and proven, and writes nothing`, () => {
+    const p = whole(id), opened = new Set(p.beats.map((/** @type {any} */ b) => p.after[b.id]).filter((/** @type {any} */ S) => S.screen === 'doc').map((/** @type {any} */ S) => S.doc)), out = /** @type {string[]} */ ([]);
+    assert.deepEqual([...opened].sort(), [...p.scene.loads].sort());
+    assert(p.beats.every((/** @type {any} */ b) => !b.sej && !b.write && !b.mend));
+    for (const doc of p.scene.loads) {
+      const d = D.loaded[doc], S = F.apply(D, p.S, `doc:${doc}`), kept = new Set(d.retained.map((/** @type {any} */ r) => r.hash));
+      for (const x of d.loads) if (!x.holds) out.push(`${doc}: the check ${x.id} does not hold`);
+      const fixtures = F.docFixtures(D, d);
+      for (const { f, named, run } of fixtures) {
+        if (named.length) { for (const h of named) if (!kept.has(h)) out.push(`${doc}: "${f.label}" names an input nothing retains`); continue; }
+        if (!run?.holds || run.outcome !== f.expect.outcome) out.push(`${doc}: "${f.label}" does not hold: ${run?.outcome}`);
+        if (!run?.steps.filter((/** @type {any} */ s) => s.provider && !s.skipped).every((/** @type {any} */ s) => s.resolution?.kernel === D.kernel.kernel.id)) out.push(`${doc}: "${f.label}" has a call node-page did not resolve`);
+      }
+      assert.equal(fixtures.length, d.proof.fixtures, `${doc}: its proof counts other fixtures`);
+      for (const src of Object.values(d.sources)) standsUnder(src, out);
+      out.push(...parted(S, d.order));
+      const html = F.viewHtml(D, S), unspecified = d.order.filter((/** @type {string} */ s) => !d.sources[s].feature);
+      for (const s of unspecified) if (!F.viewHtml(D, F.apply(D, F.apply(D, S, `source:${s}`), 'part:then')).includes(F.esc(D.surface.sejFile.noSpec))) out.push(`${s}: the screen does not say it carries no spec`);
+      for (const x of d.loads) if (!html.includes(`data-check="${x.id}"`)) out.push(`${doc}: the check ${x.id} is not drawn`);
+    }
+    assert.deepEqual(out, []);
+  });
+}
+
 for (const id of Object.keys(kept.scenes)) {
   test(`${id}: every beat plays on a clean screen, every part it presses drawn and enabled`, () => {
     const p = /** @type {any} */ (PLAYED.get(id));
@@ -203,6 +259,8 @@ for (const id of Object.keys(kept.scenes)) {
     }
     assert.deepEqual(out, []);
   });
+
+  if (!moduleOfScene(id)) { loads(id); continue; }
 
   test(`${id}: after every beat the dock's lines are the conversation's, each edit written by then marked by who wrote its forms`, () => {
     const p = whole(id), m = moduleOfScene(id), out = [];
@@ -236,20 +294,13 @@ for (const id of Object.keys(kept.scenes)) {
   });
 
   test(`${id}: every source carries its spec in step with its SEJ, and stands node-page over each host provider, wired once`, () => {
-    const { S } = whole(id), m = moduleOfScene(id), node = D.kernel.kernel.id, out = [];
+    const { S } = whole(id), m = moduleOfScene(id), out = /** @type {string[]} */ ([]);
     for (const src0 of Object.values(F.sourcesAt(D, S))) {
       const src = { ...src0, examples: m.fixtures.filter((/** @type {any} */ f) => f.source === src0.id).map((/** @type {any} */ f) => ({ label: f.label, given: F.givenOf(m, f), answers: f.answers, expect: f.expect })) };
       for (const f of featureFindingsOf(src.feature, src)) out.push(`${src.id}: its spec and SEJ disagree, ${f.rule}`);
-      const { lay } = F.circuitOf(D, src0);
-      const hosts = new Set((src0.steps ?? []).filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.provider));
-      for (const h of hosts) {
-        const k = kernelOfProvider(D.X.kernels, h, null);
-        if (k?.kernel !== node || k.through !== 'profile') out.push(`${src.id}: ${h} stands under ${k?.kernel} by ${k?.through}, not ${node} by its profile`);
-        if (!lay.parts.some((/** @type {any} */ x) => x.t === `provider:${h}`)) out.push(`${src.id}: its circuit draws no ${h}`);
-        const wires = lay.wires.filter((/** @type {any} */ w) => w.kind === 'kernel' && [w.from, w.to].includes(`provider:${h}`) && [w.from, w.to].includes(`kernel:${node}`)).length;
-        if (wires !== 1) out.push(`${src.id}: ${h} has ${wires} wires to ${node}, not one`);
-      }
+      standsUnder(src0, out);
     }
+    out.push(...parted(S, Object.keys(F.sourcesAt(D, S))));
     assert.deepEqual(out, []);
   });
 
@@ -267,11 +318,19 @@ for (const id of Object.keys(kept.scenes)) {
   });
 }
 
-test('outside a scene the Files view counts the retired files and keeps their shared helper active', () => {
+test('outside a scene every file with a document is named by it, opens it and is counted, and a shared helper stays', () => {
   const data = dataOfKept();
   const page = F.viewHtml(data, F.initial(data, { screen: 'files', folder: 'circuit' }));
   const row = file => page.split('data-file="' + file + '"')[1].split('</tr>')[0];
-  assert.ok(row('circuit/playback-clock.js').includes(data.surface.files.states.replaced.label));
-  assert.ok(row('circuit/navigation.js').includes(data.surface.files.states.replaced.label));
+  const here = data.inventory.files.filter((/** @type {any} */ f) => f.folder === 'circuit' && data.documents[f.id]);
+  assert(here.length > 1);
+  for (const f of here) {
+    const d = data.documents[f.id];
+    assert.ok(row(f.id).includes(data.surface.files.states.document.label) && row(f.id).includes(`data-t="doc:${d.id}"`), f.id);
+  }
+  assert.ok(page.includes(String(Object.keys(data.documents).length)));
+  const at = F.addressOf(F.apply(data, F.initial(data, { screen: 'files' }), `doc:${data.documents['circuit/footer.js'].id}`));
+  assert.equal(new URL(at, 'http://local').searchParams.get('doc'), 'footer');
+  assert.equal(F.initial(data, { screen: 'doc', doc: 'nothing-here' }).screen, 'files');
   assert.ok(row('circuit/dom.js').includes(data.surface.files.states.staying.label));
 });

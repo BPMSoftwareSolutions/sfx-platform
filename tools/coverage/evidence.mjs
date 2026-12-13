@@ -45,7 +45,8 @@ export const beatIdsOf = (design, scene) => scene.chapters.flatMap((/** @type {a
  * held when every act played on a clean screen and the screen it leaves is clean, and each hook found or missing on the screen the state
  * before its act draws. A scene stops
  * at the first act it cannot do; the beats after it are not played and have no evidence.
- * @param {{ design: string, scene: any, start: () => any, screen: (S: any) => string, act: (S: any, a: any, html: string) => any,
+ * An act whose target is drawn elsewhere goes its way there first where the page gives one (way), as the design's player does.
+ * @param {{ design: string, scene: any, start: () => any, screen: (S: any) => string, way?: (S: any, a: any) => any, act: (S: any, a: any, html: string) => any,
  *   found: (html: string, hook: string) => boolean, clean?: (html: string) => string | null }} o
  * @returns {{ beats: { id: string, held: boolean, hooks: Record<string, 'found' | 'missing'>, view?: string }[], stopped: string | null, S: any,
  *   after: Record<string, any> }} after: the state after each beat that held, by the scene's own beat id
@@ -63,6 +64,7 @@ export function playScene(o) {
     let held = true;
     for (const a of b.do ?? []) {
       let html;
+      try { if (o.way) S = o.way(S, a); } catch (e) { stopped = `${id}: ${/** @type {Error} */ (e).message}`; held = false; break; }
       try { html = o.screen(S); } catch (e) { stopped = `${id}: the screen before it throws ${/** @type {Error} */ (e).message}`; held = false; break; }
       for (const h of hooksOf(a)) if (hooks[h] !== 'found') hooks[h] = o.found(html, h) ? 'found' : 'missing';
       const dirty = o.clean?.(html) ?? null;

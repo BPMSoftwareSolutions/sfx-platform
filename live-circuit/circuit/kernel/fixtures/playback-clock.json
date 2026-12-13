@@ -2254,7 +2254,7 @@
     {
       "source": "playback-clock-pause",
       "label": "Pause while playing",
-      "from": "A run replayed at the normal rate, then four times faster, to its end · port:pause",
+      "from": "Stepping through frames, arming and cancelling the tick while playing, seeking back and changing the rate while paused · port:pause",
       "given": {
         "playbackClock": {
           "timeline": {
@@ -2504,22 +2504,31 @@
             ]
           },
           "frameMilliseconds": 100,
-          "index": 19,
-          "position": 47683,
-          "rate": 4,
+          "index": 3,
+          "position": 21215.25,
+          "rate": 1,
           "paused": false,
-          "done": true,
-          "wallElapsed": 12000.25,
+          "done": false,
+          "wallElapsed": 0.25,
           "timer": null,
-          "base": 21300.5,
-          "wallBase": 7000.5,
-          "wallAccumulated": 0,
-          "stepped": true
+          "stepped": true,
+          "base": 21215,
+          "wallBase": 500.25,
+          "wallAccumulated": 0
         }
       },
       "answers": {
-        "stop-waiting-2": {
+        "now-1": {
+          "now": 650.75
+        },
+        "stop-waiting-1": {
           "cleared": null
+        },
+        "wait-1": {
+          "id": 3
+        },
+        "stop-waiting-2": {
+          "cleared": 3
         }
       },
       "expect": {

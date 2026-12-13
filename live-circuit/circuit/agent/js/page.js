@@ -38,8 +38,8 @@ import { conversionHtml } from './repairs.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
-// Frontend kernel, a view of the coding agent's place (?frontend=files|kernel|file): drawn with js/frontend.js in place of the conversation.
-const FRONTEND = /^(files|kernel|file)$/.test(new URL(location.href).searchParams.get('frontend') ?? '');
+// Frontend kernel, a view of the coding agent's place (?frontend=files|kernel|file|doc): drawn with js/frontend.js in place of the conversation.
+const FRONTEND = /^(files|kernel|file|doc)$/.test(new URL(location.href).searchParams.get('frontend') ?? '');
 /** The view's data and state once its reads have answered, and why they could not. @type {{ D: any, S: any } | null} */
 let fk = null;
 let fkFailed = '';
@@ -635,13 +635,14 @@ function exportConversation() {
 
 // ------------------------------------------------------------------ Frontend kernel, a view of the coding agent's place
 
-/** The screen, the folder and the file the address names. */
-const frontendAt = () => { const q = new URL(location.href).searchParams; return { conversation: q.get(KEY), screen: q.get('frontend') ?? 'files', folder: q.get('folder'), file: q.get('file') }; };
+/** The screen, the folder and the file or the document the address names. */
+const frontendAt = () => { const q = new URL(location.href).searchParams; return { conversation: q.get(KEY), screen: q.get('frontend') ?? 'files', folder: q.get('folder'), file: q.get('file'), doc: q.get('doc') }; };
 /** A text's digest as the kernel's documents name one: its lines ended as the repository keeps them. @param {string} text */
 const shaOf = async (text) => `sha256:${[...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text.replace(/\r\n/g, '\n'))))].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 /**
  * The view's data, read once: the kernel's own documents (kernel/registry.json: the kernel, the listing, the use cases, each module, its
- * sources, parity and fixtures), the code digests of kernel.js and hosts.js, and Maintenance's engine with the kernels. Reads of the platform's
+ * sources, parity and fixtures), the SEJ documents standing in this app, the code digests of kernel.js and hosts.js, and Maintenance's engine
+ * with the kernels. Reads of the platform's
  * own files only: they admit nothing. The mapping authority's rules and each file's reading are read by rule (read-declaration,
  * read-code-into-circuit) once the catalogue answers them: until then each file says it is not read.
  */
@@ -650,15 +651,17 @@ async function frontendRead() {
   const get = (/** @type {string} */ p) => fetch(p, { credentials: 'same-origin', cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(`${p} answered ${r.status}`); return r; });
   const json = (/** @type {string} */ p) => get(p).then((r) => r.json());
   try {
-    const [cmLoaded, reg] = await Promise.all([loadEngine(), json('/circuit/kernel/registry.json')]);
+    const [cmLoaded, reg, standing] = await Promise.all([loadEngine(), json('/circuit/kernel/registry.json'), json('/circuit/kernel/documents.json')]);
     if (!cmLoaded) throw new Error('/circuit/workbench/js/data.js');
     const files = (/** @type {string} */ as) => reg.documents.filter((/** @type {any} */ d) => d.as === as).map((/** @type {any} */ d) => `/circuit/kernel/${d.file}`);
     const byId = async (/** @type {string} */ as) => Object.fromEntries((await Promise.all(files(as).map(json))).map((d) => [d.id ?? d.module, d]));
     const [kernel, inventory, uses, modules, written, sources, parity, fixtures, manifest, kernelJs, hostsJs] = await Promise.all([json(files('kernel')[0]), json(files('inventory')[0]), json(files('uses')[0]),
       byId('module'), byId('written'), byId('source'), byId('parity'), byId('fixtures'), json(files('manifest')[0]), get('/circuit/kernel/js/kernel.js').then((r) => r.text()), get('/circuit/kernel/js/hosts.js').then((r) => r.text())]);
-    const data = { W, cm: cmLoaded, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) } };
+    const data = /** @type {any} */ ({ W, cm: cmLoaded, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, documents: standing.documents, loaded: loadedDocs, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) } });
     const D = frontend.dataOf(data);
     fk = { D, S: { ...frontend.initial(D, selection), dock: !!dockBody } };
+    // Said once the client knows it: the commit this app, and every document in it, was built at.
+    shell.release().then((/** @type {string | null} */ r) => { data.release = r; if (fk) { fk.D.release = r; drawFrontend(); } });
     if (selection.conversation) {
       drawFrontend();
       const id = selection.conversation;
@@ -687,11 +690,49 @@ async function frontendRead() {
   }
   drawFrontend();
 }
+/** Each document opened, as it loaded or why it couldn't be read. @type {Record<string, any>} */
+const loadedDocs = {};
+/** The schema every document names, read once. @type {Promise<{ contract: any, schema: string }> | null} */
+let schemaRead = null;
+/**
+ * A document read as the boot reads it, the first time it is opened: its own text, the original it retired and the schema it names, every one a
+ * file this app serves. Its checks are worked out here from what it holds (kernel/js/loads.js), and nothing is admitted. @param {string} id
+ */
+async function readDocument(id) {
+  if (loadedDocs[id]) return;
+  loadedDocs[id] = { reading: true };
+  const text = (/** @type {string} */ p) => fetch(p, { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error(`${p} answered ${r.status}`); return r.text(); });
+  try {
+    schemaRead ??= Promise.all([text('/circuit/.sej.schema.json'), import('../../kernel/js/contract.js')]).then(async ([s, m]) => ({ contract: m.contractOf(JSON.parse(s)), schema: await shaOf(s) }));
+    const [{ contract, schema }, { loadedOf }, own, code] = await Promise.all([schemaRead, import('../../kernel/js/loads.js'), text(`/circuit/${id}.sej.json`), text(`/circuit/retirement/${id}.js`)]);
+    loadedDocs[id] = loadedOf({ text: own, code, contract, schema });
+  } catch (err) {
+    schemaRead = null;
+    loadedDocs[id] = { failed: String(/** @type {any} */ (err)?.message ?? err) };
+  }
+  if (fk?.S.screen === 'doc' && fk.S.doc === id) drawFrontend();
+}
+let playing = 0;
+/** A fixture run on a board, step by step at the look's pace. The view's state is the run's end all along, so any press shows it whole. */
+async function playRun() {
+  const token = ++playing, page = fk, steps = page ? frontend.runSteps(page.D, page.S) : 0;
+  if (!page || !steps || matchMedia('(prefers-reduced-motion: reduce)').matches) return drawFrontend();
+  const S1 = page.S;
+  for (let at = -1; at < steps; at++) {
+    if (token !== playing || fk !== page || page.S !== S1) return;
+    drawFrontend({ ...S1, fxAt: at });
+    await new Promise((ok) => setTimeout(ok, page.D.look.board.step));
+  }
+  if (token === playing && fk === page && page.S === S1) drawFrontend();
+}
 let shownSteps = '';
-/** The view, drawn in place: its bar and its screen, the five panels resized, the dock's conversation, the trail and the address. */
-function drawFrontend() {
+/**
+ * The view, drawn in place: its bar and its screen, the five panels resized, the dock's conversation, the trail and the address.
+ * @param {any} [state] the state drawn: the view's, or a run on a board part way, as it plays
+ */
+function drawFrontend(state = fk?.S) {
   const H = W.frontend.shell.here, themeNow = surface.dataset.theme ?? 'dark';
-  const body = fk ? frontend.viewHtml(fk.D, fk.S) : `<main class="stage fk-stage"><div class="fk-page"><p class="ed-note"><span>${fkFailed ? fkFailed.replace(/[<&]/g, '') : ''}</span></p></div></main>`;
+  const body = fk ? frontend.viewHtml(fk.D, state) : `<main class="stage fk-stage"><div class="fk-page"><p class="ed-note"><span>${fkFailed ? fkFailed.replace(/[<&]/g, '') : ''}</span></p></div></main>`;
   // The surfaces scope their looks to their roots' descendants (@scope), so the view's app stands inside them, as the design's does in its document.
   morph(root, `<div class="wb-surface fk-app" data-theme="${themeNow}"><div id="fk" class="app">${body}</div><div class="fk-framehost" data-preserve-children></div></div>`);
   root.removeAttribute('aria-busy');
@@ -700,9 +741,10 @@ function drawFrontend() {
     if (dockSurface.parentNode !== dockBody) dockBody.replaceChildren(dockSurface);
     morph(dockSurface, `<div class="wb-surface fk-app fk-docked" data-theme="${themeNow}">${conversionHtml(fk.D, fk.S, { unavailable: W.frontend.dock.unavailable })}</div>`);
   }
-  // The trail: the coding agent's place, then Frontend kernel, then the screen or the file open.
+  if (fk?.S.screen === 'doc') void readDocument(fk.S.doc);
+  // The trail: the coding agent's place, then Frontend kernel, then the screen, the file or the document open.
   const S1 = fk?.S, view = W.frontend.shell.views.find((/** @type {any} */ v) => v.id === S1?.screen);
-  const steps = [{ href: frontend.addressOf({ screen: 'files', conversation: S1?.conversation }), label: H.label, glyph: H.glyph }, ...(S1?.screen === 'file' && S1.file ? [{ href: frontend.addressOf(S1), label: S1.file, glyph: 'file' }] : view ? [{ href: frontend.addressOf(S1), label: view.label, glyph: view.glyph }] : [])];
+  const steps = [{ href: frontend.addressOf({ screen: 'files', conversation: S1?.conversation }), label: H.label, glyph: H.glyph }, ...(S1?.screen === 'file' && S1.file ? [{ href: frontend.addressOf(S1), label: S1.file, glyph: 'file' }] : S1?.screen === 'doc' ? [{ href: frontend.addressOf(S1), label: S1.doc, glyph: 'braces' }] : view ? [{ href: frontend.addressOf(S1), label: view.label, glyph: view.glyph }] : [])];
   const said = JSON.stringify(steps);
   if (said !== shownSteps) { shownSteps = said; shell.update({ steps, subject: H.label }); }
   const list = listOf(S, W), json = JSON.stringify(list);
@@ -810,8 +852,13 @@ function frontendClick(e) {
     fk.S.conversion.stopped = true;
     return drawFrontend();
   }
+  const onBoard = !!el.closest('.fk-board');
+  // A document that couldn't be read is read again when it is opened again.
+  if (t.startsWith('doc:') && loadedDocs[t.slice(4)]?.failed) delete loadedDocs[t.slice(4)];
   fk.S = frontend.apply(fk.D, fk.S, t);
-  drawFrontend();
+  void playRun();
+  // A board stands whole in the view: a press on one keeps it there.
+  if (onBoard) root.querySelector('.fk-board')?.scrollIntoView({ block: 'nearest' });
 }
 if (FRONTEND) {
   root.addEventListener('click', frontendClick);
