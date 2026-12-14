@@ -532,7 +532,8 @@ export function listOf(S, W) {
     cancel: { label: Sd.cancel, t: 'act:cancel-project', do: { menu: 'project-new' } }, create: { label: Sd.create, t: 'act:create-project', do: { create: 'project' }, ready: !!name.trim() } } : null;
   const said = S.list.state === 'reading' ? P.listReading : S.list.state === 'read' ? (items.length || groups.length ? '' : P.listNone)
     : refusalOf(W, { command: 'list-agent-conversations', state: S.list.state, code: S.list.code });
-  return { items, groups: { label: Sd.projects, fresh: { label: Sd.newProject, t: 'act:new-project', do: { newProject: true } }, none: Sd.noProjects, items: groups, naming },
+  // "No projects yet" only once the read has answered: while it reads, or when it couldn't, the list's own line says so.
+  return { items, groups: { label: Sd.projects, fresh: { label: Sd.newProject, t: 'act:new-project', do: { newProject: true } }, none: S.list.state === 'read' ? Sd.noProjects : '', items: groups, naming },
     current: page ? null : current, said };
 }
 
