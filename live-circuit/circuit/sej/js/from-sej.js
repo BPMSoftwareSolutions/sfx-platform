@@ -86,6 +86,7 @@ export function circuitOfSej(source) {
  */
 import { canonical, sha256 } from './declaration.js';
 import { preview } from './sej.js';
+import { passedOf, sentOf } from './published.js';
 // The engine's declared operators (redact), so every preview and fixture run meets them.
 import './operators.js';
 import { validate } from './schema.js';
@@ -453,6 +454,64 @@ export function applySejEdits(world, edits = []) {
  *       calls?: [{ item?, request?, refused?, holds: [errors], mocked?: true, answer?, unmocked?: true, answerHolds?: [errors] }] }],
  *       caught: { step, side: 'request'|'answer'|'refused'|'unmocked'|'limit', errors } | null, outcome, expect, holds }
  */
+/**
+ * The same for a published circuit, which passes one value along from step to step (published.js). Each call's contracts, its answer and its
+ * kernel are held exactly as a written circuit's are.
+ * @param {any} source @param {any} fixture @param {any} o @param {string[]} path @returns {Generator<{path:string[],index:number,provider?:string},any,void>}
+ */
+function* publishedSteps(source, fixture, o, path) {
+  const runKernel = o.kernel ?? o.kernels?.kernels?.[0]?.id ?? null, root = structuredClone(fixture.given ?? {});
+  const steps = /** @type {any[]} */ ([]);
+  let value = structuredClone(root), caught = /** @type {any} */ (null);
+  const stop = (/** @type {string} */ step, /** @type {string} */ side, /** @type {string} */ message = '') => { caught = { step, side, errors: [{ at: '', message }] }; };
+  for (const st of source.steps) {
+    yield { path: [...path, st.name], index: steps.length, provider: st.provider };
+    if (st.unread) { steps.push({ name: st.name, kind: 'value', unread: true }); stop(st.name, 'unread'); break; }
+    if (st.runs) {
+      // A scenario of its own capability is executed, never mocked: it takes the value and its answer is the value after it.
+      const inner = o.world?.[st.runs], nf = fixture.answers?.[st.name] ?? {};
+      if (!inner) { steps.push({ name: st.name, kind: 'scenario', scenario: st.runs, unread: true }); stop(st.name, 'unread', 'no source of scenario ' + st.runs); break; }
+      const run = yield* fixtureSteps(inner, { label: fixture.label + ' / ' + st.runs, given: value, answers: nf.answers ?? {}, expect: nf.expect ?? null }, o, [...path, st.name]);
+      steps.push({ name: st.name, kind: 'scenario', scenario: st.runs, run });
+      if (run.caught || run.outcome === null || (nf.expect && run.outcome !== nf.expect.outcome)) { stop(st.name, 'scenario', run.caught ? run.caught.errors.map((/** @type {any} */ e) => e.message).join('; ') : st.runs + ' ended at ' + (run.outcome ?? 'no outcome')); break; }
+      value = run.result;
+      continue;
+    }
+    if (st.expression) {
+      const r = preview(st.expression, { input: value, root });
+      steps.push({ name: st.name, kind: 'value', ...('refused' in r ? { refused: r.refused } : { value: r.value }) });
+      if ('refused' in r) { stop(st.name, 'refused', String(r.refused)); break; }
+      value = r.value;
+      continue;
+    }
+    const sent = sentOf(st, value), mock = fixture.answers?.[st.name], own = (source.providers ?? []).find((/** @type {any} */ x) => x.id === st.provider);
+    if (sent.passes) { steps.push({ name: st.name, kind: 'call', provider: st.provider, skipped: true, calls: [] }); continue; }
+    const contracts = { request: own?.request ?? null, answer: own?.answer ?? null }, each = !!st.bound.each;
+    const calls = (sent.calls ?? []).map((/** @type {any} */ c, /** @type {number} */ i) => {
+      if (c.refused) return { ...c, holds: [] };
+      const answer = each ? (Array.isArray(mock) ? mock[i] : undefined) : mock, holds = contracts.request ? validate(contracts.request, c.request) : [];
+      return holds.length ? { ...c, holds } : answer === undefined ? { ...c, holds, unmocked: true } : { ...c, holds, mocked: true, answer, answerHolds: contracts.answer ? validate(contracts.answer, answer) : [] };
+    });
+    steps.push({ name: st.name, kind: 'call', provider: st.provider, ...(each ? { each: true, limit: st.bound.limit } : {}), contracts, calls, ...(runKernel ? { resolution: resolutionOf(st.provider, o.kernels ?? {}, runKernel) } : {}) });
+    if (sent.refused) { stop(st.name, 'refused', sent.refused); break; }
+    if (sent.limit) { stop(st.name, 'limit', sent.limit); break; }
+    const bad = calls.find((/** @type {any} */ c) => c.refused || c.holds.length || c.unmocked || c.answerHolds?.length);
+    if (bad) { caught = { step: st.name, side: bad.refused ? 'refused' : bad.holds.length ? 'request' : bad.unmocked ? 'unmocked' : 'answer', errors: bad.holds.length ? bad.holds : bad.answerHolds?.length ? bad.answerHolds : [{ at: '', message: String(bad.refused ?? '') }] }; break; }
+    value = passedOf(st, value, each ? calls.map((/** @type {any} */ c) => c.answer) : calls[0].answer);
+  }
+  let outcome = caught ? null : (source.outcomes.find((/** @type {any} */ x) => x.when && preview(x.when, { input: value, root }).value === true)?.id ?? null);
+  // Where the circuit goes on to another scenario of its own, the run does: its answer is the last one's. A board that draws only this one
+  // has no part for those steps, so they are run and told, not lit. A scenario is entered once: one that comes back is not followed round.
+  const next = outcome && (source.goesOn ?? []).find((/** @type {any} */ t) => t.outcome === null || t.outcome === outcome)?.scenario, entered = fixture.entered ?? [source.id];
+  if (next && o.world?.[next] && !entered.includes(next)) {
+    const run = fixtureRunOf(o.world[next], { label: fixture.label + ' / ' + next, given: value, answers: fixture.answers?.[next]?.answers ?? {}, expect: null, entered: [...entered, next] }, o);
+    steps.push({ name: next, kind: 'scenario', scenario: next, run });
+    if (run.caught) { stop(next, 'scenario', run.caught.errors.map((/** @type {any} */ e) => e.message).join('; ')); outcome = null; } else { value = run.result; outcome = run.outcome; }
+  }
+  const expect = fixture.expect ?? null;
+  return { label: fixture.label, given: fixture.given ?? {}, kernel: runKernel, steps, caught, outcome, expect, holds: !caught && outcome !== null && (expect ? outcome === expect.outcome : true), result: caught ? null : value };
+}
+
 /** What a source on the screen takes, as a JSON Schema: an object of its inputs, each by its schema. @param {any} src */
 export const takesOf = (src) => ({
   type: 'object',
@@ -484,6 +543,7 @@ export function fixtureRunOf(source, fixture, o = {}) {
 /** @param {any} source @param {any} fixture @param {{ world?: Record<string, any>, kernels?: { kernels?: any[], profiles?: Record<string, any> }, kernel?: string }} [o]
  * @param {string[]} [path] @returns {Generator<{path:string[],index:number,provider?:string},any,void>} */
 export function* fixtureSteps(source, fixture, o = {}, path = []) {
+  if (source.carries) return yield* publishedSteps(source, fixture, o, path);
   // The run is resolved through a kernel (the one the capability's profile selects, o.kernel, else the first the host keeps), as a real run is.
   const runKernel = o.kernel ?? o.kernels?.kernels?.[0]?.id ?? null;
   const named = Object.fromEntries((source.named ?? []).map((/** @type {any} */ t) => [t.id, t]));

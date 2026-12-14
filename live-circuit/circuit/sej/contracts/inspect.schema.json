@@ -7,50 +7,11 @@
     "$schema",
     "close",
     "picker",
-    "fixture",
-    "run",
-    "all",
-    "expected",
-    "observed",
-    "success",
-    "failure",
-    "failed",
-    "none",
-    "missing",
-    "retained",
-    "unread",
-    "unavailable",
-    "unresolved",
-    "about",
-    "stop",
-    "kernel",
-    "unmatched",
-    "disagrees",
-    "noResult",
-    "notRun",
-    "executed",
-    "summary",
-    "responseMismatch",
-    "reading",
-    "readFailed",
-    "stale",
-    "dependency",
-    "running",
-    "cancel",
-    "traceMissing",
     "ask",
-    "asking",
-    "agentSent",
-    "agentFailed",
-    "agentDeclined",
-    "agentInvalid",
-    "agentReady",
     "runReady",
     "expectationReady",
     "recordedOnly",
     "recordedInput",
-    "openAgent",
-    "constraint",
     "applyAgent",
     "use",
     "scope",
@@ -95,8 +56,39 @@
     "duplicate",
     "malformed",
     "recorded",
-    "review",
-    "invalidSelection"
+    "invalidSelection",
+    "fixture",
+    "run",
+    "all",
+    "expected",
+    "observed",
+    "success",
+    "failure",
+    "failed",
+    "none",
+    "missing",
+    "retained",
+    "unread",
+    "unavailable",
+    "unresolved",
+    "about",
+    "stop",
+    "kernel",
+    "unmatched",
+    "disagrees",
+    "noResult",
+    "notRun",
+    "executed",
+    "summary",
+    "responseMismatch",
+    "reading",
+    "readFailed",
+    "stale",
+    "dependency",
+    "running",
+    "cancel",
+    "traceMissing",
+    "author"
   ],
   "properties": {
     "$schema": {
@@ -105,7 +97,9 @@
     "close": {
       "$ref": "#/$defs/word"
     },
-    "picker": { "$ref": "#/$defs/word" },
+    "picker": {
+      "$ref": "#/$defs/word"
+    },
     "fixture": {
       "$ref": "#/$defs/word"
     },
@@ -172,75 +166,503 @@
     "executed": {
       "$ref": "#/$defs/word"
     },
-    "responseMismatch": { "$ref": "#/$defs/word" },
-    "reading": { "$ref": "#/$defs/word" },
-    "readFailed": { "$ref": "#/$defs/word" },
-    "stale": { "$ref": "#/$defs/word" },
-    "dependency": { "$ref": "#/$defs/word" },
-    "running": { "$ref": "#/$defs/word" },
-    "cancel": { "$ref": "#/$defs/word" },
-    "traceMissing": { "$ref": "#/$defs/word" },
-    "ask": { "$ref": "#/$defs/word" },
-    "applyAgent": { "$ref": "#/$defs/word" },
-    "use": { "$ref": "#/$defs/word" },
-    "scope": { "$ref": "#/$defs/word" },
-    "paste": { "$ref": "#/$defs/word" },
-    "add": { "$ref": "#/$defs/word" },
-    "addData": { "$ref": "#/$defs/word" },
-    "scenarioMatch": { "$ref": "#/$defs/word" },
-    "intermediate": { "$ref": "#/$defs/word" },
-    "captured": { "$ref": "#/$defs/word" },
-    "draftFrom": { "$ref": "#/$defs/word" },
-    "edit": { "$ref": "#/$defs/word" },
-    "reviewDraft": { "$ref": "#/$defs/word" },
-    "remove": { "$ref": "#/$defs/word" },
-    "runs": { "$ref": "#/$defs/word" },
-    "choose": { "$ref": "#/$defs/word" },
-    "runId": { "$ref": "#/$defs/word" },
-    "load": { "$ref": "#/$defs/word" },
-    "waiting": { "$ref": "#/$defs/word" },
-    "empty": { "$ref": "#/$defs/word" },
-    "runFailed": { "$ref": "#/$defs/word" },
-    "listFailed": { "$ref": "#/$defs/word" },
-    "invalidRun": { "$ref": "#/$defs/word" },
-    "foreign": { "$ref": "#/$defs/word" },
-    "incomplete": { "$ref": "#/$defs/word" },
-    "mismatch": { "$ref": "#/$defs/word" },
-    "invalidDraft": { "$ref": "#/$defs/word" },
-    "digest": { "$ref": "#/$defs/word" },
-    "input": { "$ref": "#/$defs/word" },
-    "answers": { "$ref": "#/$defs/word" },
-    "pending": { "$ref": "#/$defs/word" },
-    "matched": { "$ref": "#/$defs/word" },
-    "expectation": { "$ref": "#/$defs/word" },
-    "expectedOutcome": { "$ref": "#/$defs/word" },
-    "rootOnly": { "$ref": "#/$defs/word" },
-    "draftBlocked": { "$ref": "#/$defs/word" },
-    "noSuccess": { "$ref": "#/$defs/word" },
-    "agentDraft": { "$ref": "#/$defs/word" },
-    "request": { "$ref": "#/$defs/word" },
-    "instruction": { "$ref": "#/$defs/word" },
-    "runRef": { "$ref": "#/$defs/word" },
-    "revision": { "$ref": "#/$defs/word" },
-    "duplicate": { "$ref": "#/$defs/word" },
-    "malformed": { "$ref": "#/$defs/word" },
-    "recorded": { "$ref": "#/$defs/word" },
-    "review": { "$ref": "#/$defs/word" },
-    "asking": { "$ref": "#/$defs/word" },
-    "agentSent": { "$ref": "#/$defs/word" },
-    "agentFailed": { "$ref": "#/$defs/word" },
-    "agentDeclined": { "$ref": "#/$defs/word" },
-    "agentInvalid": { "$ref": "#/$defs/word" },
-    "agentReady": { "$ref": "#/$defs/word" },
-    "runReady": { "$ref": "#/$defs/word" },
-    "expectationReady": { "$ref": "#/$defs/word" },
-    "recordedOnly": { "$ref": "#/$defs/word" },
-    "recordedInput": { "$ref": "#/$defs/word" },
-    "openAgent": { "$ref": "#/$defs/word" },
-    "constraint": { "$ref": "#/$defs/word" },
-    "invalidSelection": { "$ref": "#/$defs/word" },
+    "responseMismatch": {
+      "$ref": "#/$defs/word"
+    },
+    "reading": {
+      "$ref": "#/$defs/word"
+    },
+    "readFailed": {
+      "$ref": "#/$defs/word"
+    },
+    "stale": {
+      "$ref": "#/$defs/word"
+    },
+    "dependency": {
+      "$ref": "#/$defs/word"
+    },
+    "running": {
+      "$ref": "#/$defs/word"
+    },
+    "cancel": {
+      "$ref": "#/$defs/word"
+    },
+    "traceMissing": {
+      "$ref": "#/$defs/word"
+    },
+    "ask": {
+      "$ref": "#/$defs/word"
+    },
+    "applyAgent": {
+      "$ref": "#/$defs/word"
+    },
+    "use": {
+      "$ref": "#/$defs/word"
+    },
+    "scope": {
+      "$ref": "#/$defs/word"
+    },
+    "paste": {
+      "$ref": "#/$defs/word"
+    },
+    "add": {
+      "$ref": "#/$defs/word"
+    },
+    "addData": {
+      "$ref": "#/$defs/word"
+    },
+    "scenarioMatch": {
+      "$ref": "#/$defs/word"
+    },
+    "intermediate": {
+      "$ref": "#/$defs/word"
+    },
+    "captured": {
+      "$ref": "#/$defs/word"
+    },
+    "draftFrom": {
+      "$ref": "#/$defs/word"
+    },
+    "edit": {
+      "$ref": "#/$defs/word"
+    },
+    "reviewDraft": {
+      "$ref": "#/$defs/word"
+    },
+    "remove": {
+      "$ref": "#/$defs/word"
+    },
+    "runs": {
+      "$ref": "#/$defs/word"
+    },
+    "choose": {
+      "$ref": "#/$defs/word"
+    },
+    "runId": {
+      "$ref": "#/$defs/word"
+    },
+    "load": {
+      "$ref": "#/$defs/word"
+    },
+    "waiting": {
+      "$ref": "#/$defs/word"
+    },
+    "empty": {
+      "$ref": "#/$defs/word"
+    },
+    "runFailed": {
+      "$ref": "#/$defs/word"
+    },
+    "listFailed": {
+      "$ref": "#/$defs/word"
+    },
+    "invalidRun": {
+      "$ref": "#/$defs/word"
+    },
+    "foreign": {
+      "$ref": "#/$defs/word"
+    },
+    "incomplete": {
+      "$ref": "#/$defs/word"
+    },
+    "mismatch": {
+      "$ref": "#/$defs/word"
+    },
+    "invalidDraft": {
+      "$ref": "#/$defs/word"
+    },
+    "digest": {
+      "$ref": "#/$defs/word"
+    },
+    "input": {
+      "$ref": "#/$defs/word"
+    },
+    "answers": {
+      "$ref": "#/$defs/word"
+    },
+    "pending": {
+      "$ref": "#/$defs/word"
+    },
+    "matched": {
+      "$ref": "#/$defs/word"
+    },
+    "expectation": {
+      "$ref": "#/$defs/word"
+    },
+    "expectedOutcome": {
+      "$ref": "#/$defs/word"
+    },
+    "rootOnly": {
+      "$ref": "#/$defs/word"
+    },
+    "draftBlocked": {
+      "$ref": "#/$defs/word"
+    },
+    "noSuccess": {
+      "$ref": "#/$defs/word"
+    },
+    "agentDraft": {
+      "$ref": "#/$defs/word"
+    },
+    "request": {
+      "$ref": "#/$defs/word"
+    },
+    "instruction": {
+      "$ref": "#/$defs/word"
+    },
+    "runRef": {
+      "$ref": "#/$defs/word"
+    },
+    "revision": {
+      "$ref": "#/$defs/word"
+    },
+    "duplicate": {
+      "$ref": "#/$defs/word"
+    },
+    "malformed": {
+      "$ref": "#/$defs/word"
+    },
+    "recorded": {
+      "$ref": "#/$defs/word"
+    },
+    "runReady": {
+      "$ref": "#/$defs/word"
+    },
+    "expectationReady": {
+      "$ref": "#/$defs/word"
+    },
+    "recordedOnly": {
+      "$ref": "#/$defs/word"
+    },
+    "recordedInput": {
+      "$ref": "#/$defs/word"
+    },
+    "invalidSelection": {
+      "$ref": "#/$defs/word"
+    },
     "summary": {
       "$ref": "#/$defs/word"
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Asking the agent for a fixture: the command asked, what the model is told of each kind of circuit, what the board says as it works, why there is no draft, what a page controller’s page answers itself, and how much one ask may take.",
+      "required": [
+        "command",
+        "outcome",
+        "about",
+        "declaring",
+        "readingSteps",
+        "readingCode",
+        "again",
+        "refit",
+        "reshape",
+        "ready",
+        "run",
+        "passes",
+        "private",
+        "large",
+        "unanswered",
+        "unfinished",
+        "stops",
+        "onlyRefused",
+        "unread",
+        "undeclared",
+        "noAnswer",
+        "rounds",
+        "steps",
+        "maxCharacters",
+        "longest",
+        "packed",
+        "items",
+        "cases",
+        "instruction",
+        "published",
+        "passing",
+        "values",
+        "controller",
+        "plain",
+        "whole",
+        "missing",
+        "stopped",
+        "partial",
+        "malformed",
+        "refused",
+        "ruled"
+      ],
+      "properties": {
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "about": {
+          "type": "string",
+          "minLength": 1
+        },
+        "declaring": {
+          "type": "string",
+          "minLength": 1
+        },
+        "readingSteps": {
+          "type": "string",
+          "minLength": 1
+        },
+        "readingCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "again": {
+          "type": "string",
+          "minLength": 1
+        },
+        "refit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reshape": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ready": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run": {
+          "type": "string",
+          "minLength": 1
+        },
+        "passes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "private": {
+          "type": "string",
+          "minLength": 1
+        },
+        "large": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unanswered": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unfinished": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stops": {
+          "type": "string",
+          "minLength": 1
+        },
+        "onlyRefused": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unread": {
+          "type": "string",
+          "minLength": 1
+        },
+        "undeclared": {
+          "type": "string",
+          "minLength": 1
+        },
+        "noAnswer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxCharacters": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "longest": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "packed": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "items": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cases": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "published": {
+          "type": "string",
+          "minLength": 1
+        },
+        "passing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "names",
+            "becomes",
+            "runs",
+            "unread",
+            "envelope",
+            "placed",
+            "replaces",
+            "when",
+            "each",
+            "sends"
+          ],
+          "properties": {
+            "names": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "input",
+                "root"
+              ],
+              "properties": {
+                "input": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "root": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "becomes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "runs": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unread": {
+              "type": "string",
+              "minLength": 1
+            },
+            "envelope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "placed": {
+              "type": "string",
+              "minLength": 1
+            },
+            "replaces": {
+              "type": "string",
+              "minLength": 1
+            },
+            "when": {
+              "type": "string",
+              "minLength": 1
+            },
+            "each": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sends": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "values": {
+          "type": "string",
+          "minLength": 1
+        },
+        "controller": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "whole": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stopped": {
+          "type": "string",
+          "minLength": 1
+        },
+        "partial": {
+          "type": "string",
+          "minLength": 1
+        },
+        "malformed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "refused": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruled": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "makes",
+            "keep",
+            "write",
+            "each",
+            "take",
+            "read",
+            "timer"
+          ],
+          "properties": {
+            "makes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "keep": {
+              "type": "string",
+              "minLength": 1
+            },
+            "write": {
+              "type": "string",
+              "minLength": 1
+            },
+            "each": {
+              "type": "string",
+              "minLength": 1
+            },
+            "take": {
+              "type": "string",
+              "minLength": 1
+            },
+            "read": {
+              "type": "string",
+              "minLength": 1
+            },
+            "timer": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {

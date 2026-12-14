@@ -9,6 +9,7 @@ import { contracts as sejContracts } from '../../sej/js/data.js';
 import { featureFindingsOf, featureOfSource } from '../../sej/js/feature.js';
 import { contracts, W } from './data.js';
 import { hostAdmissionOf, RUNS } from '../../workbench/js/runs.js';
+import { holdsCredential, modelReply as replyOf, sensitive } from '../../sej/js/ask-model.js';
 
 /** @param {any} record @param {(v: any, k: string) => any} fn */
 const map = (record, fn) => Object.fromEntries(Object.entries(record).map(([key, v]) => [key, fn(v, key)]));
@@ -39,18 +40,6 @@ function operators(mechanics) {
   return ops;
 }
 
-/** @param {any} x */
-const sensitive = (x) => !!x && typeof x === 'object' && (
-  !!x['x-classification'] || !!x.schema?.['x-classification'] ||
-  Object.keys(x).some((key) => /^(secret|credential|password|token|classified)(value)?$/i.test(key))
-);
-
-/** Text that could hold a credential: a literal given to a name that says so, a bearer, a key block, a connection string, a token's form. */
-const CREDENTIAL = [
-  /\b(?:pass(?:word|wd)?|secret|token|api[-_]?key|credential|authorization)\w*["'`]?\s*[:=]\s*["'`][^"'`\s]{6,}["'`]/i,
-  /\bbearer\s+[A-Za-z0-9._~+/-]{16,}/i, /-----BEGIN [A-Z ]*KEY-----/, /\b(?:AccountKey|Password|Pwd)=[^;\s]{4,}/i,
-  /\b(?:gh[pousr]_|sk-|xox[abprs]-|AKIA|eyJ)[A-Za-z0-9_-]{12,}/,
-];
 /**
  * What the model reads of each source: the lines of the original it was written from, by the writer's own credit. A line inside a function
  * brings the whole function, and each piece brings the comment that stands on it. Every line is numbered, and lines are the source's own among
@@ -209,7 +198,7 @@ const classified = (v, context) => contains(v, sensitive) || (context.privateVal
 /** Both kinds of model question share the same disclosure boundary.
  * @param {any} given @param {any} context @param {Record<string,{text:string}>} [originals] */
 export const privateQuestion = (given, context, originals) => classified(given, context) ||
-  Object.values(originals ?? {}).some(({ text }) => CREDENTIAL.some(form => form.test(text)));
+  Object.values(originals ?? {}).some(({ text }) => holdsCredential(text));
 
 /** The first failed check is the only feedback. @param {any} turn @param {any} o */
 export function checkTurn(turn, o) {
@@ -319,17 +308,7 @@ export function modelAdmission(given, selection, lineage, accepted) {
 /** An HTTP success alone is insufficient. Reject an answer from another run
  * or another question before it enters the typed reply checks.
  * @param {any} output @param {any} admission */
-export function modelReply(output, admission) {
-  const role = W.frontend.dock.round;
-  const result = output?.contractId === role.outcome ? output.payload : output;
-  if (result?.carrierType !== 'governed-model-response-evidence.v1' || result.requestId !== admission.input.requestId ||
-      result.receipt?.requestId !== result.requestId || !same(result.receipt.requestLineage, admission.input.requestLineage) ||
-      (result.receipt.httpStatus != null && result.receipt.httpStatus !== 200) ||
-      result.response?.format !== 'json') return undefined;
-  if (result.disposition === 'RESPONSE_FORMAT_NOT_SATISFIED') return null;
-  if (result.disposition !== 'MODEL_RESPONSE_OBTAINED' || !result.response.structuredValue) return undefined;
-  return result.response.structuredValue;
-}
+export const modelReply = (output, admission) => replyOf(output, admission, W.frontend.dock.round.outcome);
 
 /** Every reply has its own run. A restored conversation follows the same
  * sequence, using retained outputs in place of new admissions.

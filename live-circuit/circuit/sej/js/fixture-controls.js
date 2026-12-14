@@ -1,20 +1,35 @@
 // @ts-check
 // Inline authoring on the same board as the picker. A read belongs only to
 // the open editor. Changing boards, runs or modes discards a late response.
+// An ask belongs to the circuit: a page that draws its board again neither
+// stops it nor loses what it brings. Only the person's Close does.
 import { esc } from './draw.js';
 import { agentDrafts, evidenceDraft, scopeOf, validRun } from './fixture-drafts.js';
-import { askForDrafts, boardExpectation, readEvidence } from './fixture-agent.js';
+import { boardExpectation, readEvidence } from './fixture-agent.js';
+import { draftFixtures } from './fixture-author.js';
+import { askModel } from './ask-model.js';
+import { inspectionOf } from './inspection.js';
+import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
-/** @type {WeakMap<object, any[]>} */
-const drafts = new WeakMap();
-/** @param {any} context */
-export function boardDrafts(context) {
-  const key = context.pin?.version ?? context.source ?? context.doc?.source ?? context.doc;
-  if (!key || typeof key !== 'object') return [];
-  if (!drafts.has(key)) drafts.set(key, []);
-  return /** @type {any[]} */ (drafts.get(key));
+/** @typedef {{ drafts: any[], ask: any }} Board */
+/** @type {WeakMap<object, Board>} */
+const byObject = new WeakMap();
+/** @type {Map<string, Board>} */
+const byRevision = new Map();
+/** What a board keeps, by the declaration it draws: its revision where it has one, so that reading it again keeps its drafts.
+ * @param {any} context @returns {Board} */
+function boardOf(context) {
+  const { pin, doc, recorded, source } = context;
+  const revision = pin?.version?.definitionDigest ? [pin.identity?.capabilityId, pin.version.id, pin.version.definitionDigest] :
+    recorded ? [recorded.scenarioId, 'run', recorded.runId] : context.wire && doc?.source?.definition ? [doc.id, doc.source.definition] : null;
+  const held = /** @type {any} */ (revision ? byRevision : byObject), key = revision ? revision.join('@') : source ?? doc?.source ?? doc;
+  if (!key) return { drafts: [], ask: null };
+  if (!held.has(key)) held.set(key, { drafts: [], ask: null });
+  return held.get(key);
 }
+/** @param {any} context @returns {any[]} */
+export const boardDrafts = context => boardOf(context).drafts;
 
 /** @param {string} text */
 function json(text) {
@@ -36,12 +51,12 @@ const field = (mode, label) => `<label>${esc(label)}<textarea rows="2" data-${mo
 /** @param {HTMLElement} body @param {any} view @param {any} context @param {AbortSignal} signal
  * @param {any[]} local @param {(i:number)=>void} refresh */
 export function authorFixtures(body, view, context, signal, local, refresh) {
-  const scope = scopeOf(view, context), base = view.examples.length - local.length;
+  const scope = scopeOf(view, context), base = view.examples.length - local.length, held = boardOf(context), A = W.author;
   const action = /** @type {HTMLElement} */ (body.querySelector('.si-actions'));
   const select = action.querySelector('select');
   const current = () => local[(select?.selectedIndex ?? -1) - base];
-  action.insertAdjacentHTML('beforeend', `<button type="button" data-ask title="${esc(context.author?.words.about ?? W.review)}">${esc(W.ask)}</button>
-    ${context.author ? '' : button('evidence', W.use)}${button('import', W.applyAgent)}`);
+  action.insertAdjacentHTML('beforeend', `<button type="button" data-ask title="${esc(A.about)}">${esc(W.ask)}</button>
+    ${context.reading ? '' : button('evidence', W.use)}${button('import', W.applyAgent)}`);
   const editor = document.createElement('div');
   editor.className = 'si-editor';
   body.append(editor);
@@ -53,13 +68,15 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
   const click = (el, key, fn) => { /** @type {HTMLButtonElement} */ (el.querySelector('[data-' + key + ']')).onclick = fn; };
   /** @type {AbortController | undefined} */
   let pending;
-  const close = () => { pending?.abort(); ask.disabled = false; editor.replaceChildren(); };
-  signal.addEventListener('abort', close, { once: true });
+  const close = () => { pending?.abort(); editor.replaceChildren(); };
+  // The board is drawn again, or closed: an ask goes on, and tells whichever toolbar is open on its circuit next.
+  const leave = () => { if (held.ask?.tell === told) held.ask.tell = null; close(); };
+  signal.addEventListener('abort', leave, { once: true });
   /** @param {string} html */
   function open(html) {
     close();
     editor.innerHTML = html + `<div class="si-actions">${button('close', W.close)}<span>${esc(W.scope)}</span></div><div role="status"></div>`;
-    click(editor, 'close', close);
+    click(editor, 'close', () => { if (held.ask) { held.ask.stop.abort(); held.ask = null; ask.disabled = false; } close(); });
   }
   /** @param {string} message */
   const say = message => { /** @type {HTMLElement} */ (editor.querySelector('[role=status]')).textContent = message; };
@@ -69,30 +86,27 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
   function apply(change) {
     try { change(); } catch (error) { say(reason(error, W.invalidDraft)); }
   }
-  /** @param {any[]} rows @param {any} [replace] @param {string} [note] @param {string} [conversation] @param {string | null} [run] */
-  function add(rows, replace, note, conversation, run) {
+  /** The drafts as the board keeps them. @param {any[]} rows @param {number} index @param {any} now the board's context @param {string} [note] @param {string | null} [run] */
+  const labelled = (rows, index, now, note, run) => rows.map((row, i) => ({ ...row,
+    label: row.evidence ? W.draftFrom + ' ' + row.evidence.id : W.agentDraft + ' ' + (index + i + 1),
+    note: [note, row.passes && fill(A.passes, { step: row.passes })].filter(Boolean).join(' '), run,
+    reason: now.recorded && !now.source && !view.source ? (row.given ? W.recordedOnly : W.recordedInput) :
+      row.reason || now.missing || now.notice || (!now.source && !view.source ? W.draftBlocked : '') }));
+  /** @param {any[]} rows @param {any} [replace] @param {string} [note] */
+  function add(rows, replace, note) {
     const index = replace ? local.indexOf(replace) : local.length;
-    const next = rows.map((row, i) => ({ ...row,
-      label: row.evidence ? W.draftFrom + ' ' + row.evidence.id : W.agentDraft + ' ' + (index + i + 1),
-      note, conversation, run,
-      reason: scope.recorded && !view.source ? (row.given ? W.recordedOnly : W.recordedInput) :
-        row.reason || context.missing || context.notice || (!view.source ? W.draftBlocked : '') }));
-    local.splice(index, replace ? 1 : 0, ...next);
+    local.splice(index, replace ? 1 : 0, ...labelled(rows, index, context, note));
+    shown(base + index);
+  }
+  /** @param {number} index @param {any} [next] the board's context, where asking read more of it */
+  function shown(index, next) {
     close();
-    signal.removeEventListener('abort', close);
-    refresh(base + index);
+    signal.removeEventListener('abort', leave);
+    if (held.ask?.tell === told) held.ask.tell = null;
+    refresh(index, next);
   }
   /** @param {string} key */
   const value = key => /** @type {HTMLTextAreaElement} */ (editor.querySelector('[data-' + key + ']')).value.trim();
-
-  /** @param {HTMLElement} host @param {string} [id] */
-  function link(host, id) {
-    if (!validRun(id)) return;
-    const a = document.createElement('a');
-    a.href = '/circuit/agent?conversation=' + encodeURIComponent(String(id));
-    a.textContent = W.openAgent;
-    host.append(' ', a);
-  }
 
   /** The run that answered, to open beside the board. @param {HTMLElement} host @param {string | null} [id] */
   function ran(host, id) {
@@ -101,61 +115,64 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
     a.href = '/circuit/run-analysis?run=' + encodeURIComponent(id);
     a.target = '_blank';
     a.rel = 'noopener';
-    a.textContent = context.author.words.run;
+    a.textContent = A.run;
     host.append(' ', a);
   }
 
-  /** A circuit that stands only on this page: whoever draws it asks for its fixture, with what it knows of it. */
-  async function askAuthor() {
-    open('');
-    const request = pending = new AbortController(), alive = () => !signal.aborted && !request.signal.aborted && editor.isConnected;
-    ask.disabled = true;
-    try {
-      const result = await context.author.draft(view, scope, { current: alive, say: (/** @type {string} */ words) => { if (alive()) say(words); } }).catch(() => ({ error: context.author.words.unanswered }));
-      if (!alive()) return;
-      if (result.drafts?.length) add(result.drafts, undefined, context.author.words.ready, undefined, result.run);
-      else { say(result.error ?? context.author.words.unanswered); ran(editor, result.run); }
-    } finally { if (alive()) ask.disabled = false; }
-  }
+  /** What an ask tells the toolbar that is open on its circuit. @param {any} job */
+  const told = (job) => {
+    if (signal.aborted || !editor.isConnected) return;
+    if (job.next && !job.error) return shown(job.next.index, job.next.context);
+    if (!editor.querySelector('[role=status]')) open('');
+    ask.disabled = !job.error;
+    say(job.error ?? job.said);
+    if (job.error) ran(editor, job.run);
+  };
+  // One asked for before this board was drawn again: where it stands, or what came of it.
+  if (held.ask) { held.ask.tell = told; queueMicrotask(() => held.ask && told(held.ask)); }
 
-  ask.onclick = async () => {
+  ask.onclick = () => {
     if (ask.disabled || signal.aborted) return;
-    if (context.author) return void askAuthor();
-    const selected = current();
+    // The run the board holds, named before the question, itself a run, can take its place on a live board.
     const detail = { capability: scope.capability, nested: scope.nested, runId: null };
     body.dispatchEvent(new CustomEvent('sej-fixture-request', { bubbles: true, detail }));
-    if (signal.aborted || !body.isConnected) return;
-    const id = selected?.evidence?.id ?? scope.recorded?.runId ?? detail.runId ??
-      (location.pathname === '/circuit/explorer' && !scope.nested ? new URL(location.href).searchParams.get('run') : null);
-    const runId = validRun(id) ? id : undefined;
+    const id = current()?.evidence?.id ?? scope.recorded?.runId ?? detail.runId, stop = new AbortController();
+    const job = held.ask = /** @type {any} */ ({ said: context.declare ? A.declaring : '', stop, tell: told, error: null, run: null, next: null });
     open('');
-    const request = pending = new AbortController();
-    const alive = () => !signal.aborted && !request.signal.aborted && editor.isConnected;
-    ask.disabled = true;
-    say(W.asking);
-    try {
-      // Prepare a draft from the actual run while the agent works. A refusal
-      // never becomes an agent answer or a successful verification.
-      const capture = boardExpectation(view, scope, runId, path => read(path, request.signal))
-        .then(draft => ({ draft, error: '' }), error => ({ draft: null, error: reason(error, W.runFailed) }));
-      say(W.agentSent);
-      const result = await askForDrafts(view, scope, runId, request.signal, capture).catch(error => ({ error }));
-      if (!alive()) return;
-      const conversation = 'conversation' in result ? result.conversation : undefined;
-      if ('drafts' in result && result.drafts?.length) {
-        const prior = scope.recorded ? local.find(f => f.evidence?.id === runId) : undefined;
-        add(result.drafts, prior, scope.recorded ? W.runReady : W.agentReady, conversation);
-        return;
-      }
-      const failure = 'error' in result ? result.error : null;
-      const why = reason(failure, W.agentFailed);
-      const captured = await capture;
-      if (!alive()) return;
-      const prior = captured.draft && local.find(f => f.evidence?.id === captured.draft.evidence.id);
-      if (captured.draft && !prior) add([captured.draft], undefined, (captured.draft.given ? W.runReady : W.expectationReady) + ' ' + why, conversation);
-      else { say([why, prior ? W.duplicate : captured.error].filter(Boolean).join(' ')); link(editor, conversation); }
-    } finally { if (alive()) ask.disabled = false; }
+    told(job);
+    void work(job, validRun(id) ? id : undefined);
   };
+
+  /** One ask, from the circuit to its draft. @param {any} job @param {string | undefined} runId */
+  async function work(job, runId) {
+    const reads = (/** @type {string} */ path) => read(path, job.stop.signal), over = () => job.stop.signal.aborted;
+    const say = (/** @type {string} */ words) => { job.said = words; job.tell?.(job); };
+    // A circuit opened from a run holds what the run did. Its steps are its declaration's, read only now that they are needed.
+    let now = context, on = view;
+    if (!on.source && context.declare) {
+      const declared = await context.declare(reads, job.stop.signal).catch(() => null);
+      if (over()) return;
+      if (declared) { now = declared; on = inspectionOf(now); }
+    }
+    const inner = scopeOf(on, now);
+    const result = /** @type {any} */ (!on.source ? { error: now.missing || now.notice || A.undeclared } : await draftFixtures({ view: on, scope: inner, context: now, ask: admission => askModel(admission, job.stop.signal), current: () => !over(), say })
+      .catch(() => ({ error: A.unanswered })));
+    if (over()) return;
+    // Where there is nothing to draft from, or no draft came, what a real run returned is still an expectation worth keeping.
+    let { drafts, error = A.unanswered, run } = result, note = A.ready;
+    if (!drafts?.length && !now.reading) {
+      const captured = await boardExpectation(on, inner, runId, reads).catch(() => null);
+      if (over()) return;
+      if (captured && !held.drafts.some(f => f.evidence?.id === captured.evidence.id)) { drafts = [captured]; note = [error, captured.given ? W.runReady : W.expectationReady].join(' '); }
+    }
+    if (drafts?.length) {
+      const index = held.drafts.length;
+      held.drafts.push(...labelled(drafts, index, now, note, run));
+      held.ask = null;
+      job.next = { index: inspectionOf(now).examples.length + index, context: now };
+    } else { Object.assign(job, { error, run }); }
+    job.tell?.(job);
+  }
 
   click(action, 'import', () => {
     open(field('proposal', W.paste) + button('add', W.add));
@@ -191,21 +208,18 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
     const draft = current();
     extras.innerHTML = draft ? (draft.evidence ? button('complete', draft.given ? W.reviewDraft : W.edit) : '') + button('remove', W.remove) : '';
     if (draft?.note) extras.append(' ',draft.note);
-    if (draft?.conversation) link(extras, draft.conversation);
     if (draft?.run) ran(extras, draft.run);
     if (draft?.evidence) click(extras, 'complete', () => review(draft.evidence, draft));
     if (draft) click(extras, 'remove', () => {
-      close();
-      signal.removeEventListener('abort', close);
       local.splice(local.indexOf(draft), 1);
-      refresh(-1);
+      shown(-1);
     });
   }
   select?.addEventListener('change', controls);
   select?.addEventListener('sej-select', controls);
   controls();
 
-  if (!context.author) click(action, 'evidence', () => {
+  if (!context.reading) click(action, 'evidence', () => {
     if (scope.nested) { open(''); say(W.rootOnly); return; }
     open(`<div class="si-actions"><select aria-label="${esc(W.runs)}" disabled><option value="">${esc(W.choose)}</option></select>
       <input aria-label="${esc(W.runId)}" placeholder="${esc(W.runId)}" autocomplete="off" spellcheck="false">

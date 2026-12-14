@@ -1,0 +1,279 @@
+// @ts-check
+/**
+ * A fixture for any circuit a board draws, written by the agent from the circuit itself. The board already holds what runs: its steps, what
+ * each takes and what each asks. The model is given those, and says what has to be decided: an input, what each call answers, and what the
+ * circuit returns, worked out from the steps. Three kinds of circuit, told apart by what they are:
+ *
+ *   published   a capability the estate or the API catalogue declares: one value passed along from step to step (published.js);
+ *   written     a circuit being written, or one the rules wrote from a function: each step by its name, with the function's own lines;
+ *   controller  one the rules wrote from a page's own code, whose steps ask the page.
+ *
+ * What follows from a step itself is not asked for. In a page controller a value kept is the value kept, an object a step makes is its own,
+ * and a field written is read back as it was written (kernel/js/controller.js answers them so), unless a function called in between changed
+ * it, which only the model could say. Those answers, and the form every answer takes, are the page's: byRule and wrapped.
+ *
+ * The kernel decides the rest. The draft is run here on its own answers to see that each call that runs has one, and the model is told only
+ * which still need one: never what the circuit answered, so that a fixture that holds says something. Nothing is admitted without the
+ * person's press, and nothing is sent when a line could hold a credential.
+ *
+ *   questionOf(view, context)   what the model reads of one circuit
+ *   draftFixtures({ … })        the drafts the board adds, or why there are none
+ *   saidOf(expression)          an expression as a person would say it
+ */
+import { canonical } from './declaration.js';
+import { agentDrafts, unsuccessful } from './fixture-drafts.js';
+import { fixtureRunOf } from './from-sej.js';
+import { fill } from './model.js';
+import { stepsOf } from './published.js';
+import { classifiedIn, holdsCredential, modelReply, questionFor, redacted } from './ask-model.js';
+import WORDS from '../data/inspect.json' with { type: 'json' };
+
+const W = WORDS.author;
+const object = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** A long text by its opening: prose and statements far enough to be followed, anything packed by its size alone. @param {string} s */
+const clipped = (s) => { const most = /\s/.test(s.slice(0, 200)) ? W.longest : W.packed; return s.length <= most ? s : `${s.slice(0, most)}… (${s.length} characters)`; };
+/** @param {any} v @returns {any} */
+const shown = (v) => (typeof v === 'string' ? clipped(v) : Array.isArray(v) ? [...v.slice(0, W.items).map(shown), ...(v.length > W.items ? [`… ${v.length} items`] : [])] : object(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shown(x)])) : v);
+
+/**
+ * An expression as a person would say it: what it reads, what it compares and what it gives. @param {any} x
+ * @param {Record<string, string>} [names] what its scopes are called, where a circuit passes one value along @returns {string}
+ */
+export function saidOf(x, names) {
+  const say = (/** @type {any} */ v) => saidOf(v, names);
+  if (x === null || typeof x !== 'object') return JSON.stringify(shown(x)) ?? 'null';
+  if (Array.isArray(x)) return `[${x.map(say).join(', ')}]`;
+  const members = (/** @type {Record<string, any>} */ o) => Object.entries(o).map(([k, v]) => `${k}: ${say(v)}`).join(', ');
+  switch (x.op) {
+    case undefined: return `{${members(x)}}`;
+    case 'literal': return JSON.stringify(shown(x.value)) ?? 'null';
+    case 'path': return [names ? names[x.from ?? 'input'] ?? x.from : x.from, x.path].filter(Boolean).join('.') || 'input';
+    case 'if': return `(${say(x.when)} ? ${say(x.then)} : ${say(x.else)})`;
+    case 'structural-equals': case 'equals': return `(${say(x.left)} = ${say(x.right)})`;
+    case 'object': return `{${members(x.fields)}}`;
+    case 'array': return `[${x.items.map(say).join(', ')}]`;
+    default: { const { op, ...rest } = x; return `${op}(${members(rest)})`; }
+  }
+}
+
+const ABSENT = { absent: true };
+/** The objects the steps make are numbered apart from any the model names. */
+const MADE = 1000;
+const MAKES = new Set(['list', 'record', 'create', 'construct', 'bind', 'pattern', 'predicate', 'imported']);
+/** What a step asks, where its request says it outright: the action of a page controller's step. @param {any} step */
+const actionOf = (step) => { const a = step.expression?.fields?.action; return typeof a === 'string' ? a : a?.value ?? null; };
+/** What the page answers itself for a step of a page controller, as the model is told it. @param {any} step @param {number} i */
+function ruledWords(step, i) {
+  const F = W.ruled, action = actionOf(step);
+  if (step.provider === 'embody') return MAKES.has(action) ? fill(F.makes, { ref: MADE + i }) : F[/** @type {keyof typeof F} */ (action)] ?? '';
+  if (step.provider === 'timer') return F.timer;
+  if (step.provider === 'stream' || (step.provider === 'exchange' && step.expression?.fields?.operation !== 'await')) return fill(F.makes, { ref: MADE + i });
+  return '';
+}
+
+/** @param {string} name @param {any} step @param {number} i @param {boolean} controller */
+function writtenWords(name, step, i, controller) {
+  const by = controller && step.provider ? ruledWords(step, i) : '';
+  return `${name}${step.provider ? ` [${step.provider}]` : ''}${step.when ? ` only if ${saidOf(step.when)}` : ''}: ${step.expression ? saidOf(step.expression) : step.runs ?? step.statement?.language ?? ''}${by ? ` -- ${by}` : ''}`;
+}
+
+/** One step of a published circuit, as it changes the value passed along. @param {string} name @param {any} step */
+function publishedWords(name, step) {
+  const P = W.passing, b = step.bound;
+  if (step.runs) return `${name}: ${fill(P.runs, { scenario: step.runs })}`;
+  if (step.expression) return `${name}: ${fill(P.becomes, { value: saidOf(step.expression, P.names) })}`;
+  if (!b) return `${name}: ${P.unread}`;
+  const item = b.each ? 'item' : 'value', at = (/** @type {string} */ p) => `${item}.${p}`;
+  const sends = b.request ? at(b.request) : item, after = b.names ? fill(P.envelope, { names: b.names, named: at(b.names), result: b.result ?? 'result' }) : b.result ? fill(P.placed, { at: at(b.result) }) : P.replaces;
+  const about = Object.entries(step.about ?? {}).map(([k, v]) => `${k}: ${JSON.stringify(shown(v))}`).join(', ');
+  return `${name} [call${step.calls ? ` ${step.calls}` : ''} ${step.provider}]: ${b.when ? `${fill(P.when, { path: at(b.when.path), value: JSON.stringify(b.when.equals) })} ` : ''}${b.each ? `${fill(P.each, { list: `value.${b.each.replace(/^\//, '')}`, limit: b.limit })} ` : ''}${fill(P.sends, { request: sends })} ${after}${about ? ` -- ${about}` : ''}`;
+}
+
+/** @param {any} view @param {any} context the board's own facts: its reading (the function's lines, its hosts), its contracts and its published cases */
+export function questionOf(view, context = {}) {
+  const { source, world = {}, doc } = view, { original = null, controller = false, hosts = {} } = context.reading ?? {}, ends = source.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification, ...(source.carries ? {} : { when: saidOf(o.when) }) }));
+  // A scenario's own steps stand under the step that runs it: an answer is given by that name.
+  const every = stepsOf(source, world);
+  if (source.carries) {
+    const cases = (context.cases ?? []).filter((/** @type {any} */ c) => Object.hasOwn(c, 'expected') && !unsuccessful(c.expected) && !classifiedIn(c) && !holdsCredential(JSON.stringify(c))).slice(0, W.cases).map((/** @type {any} */ c) => ({ given: shown(c.input), returns: shown(c.expected) }));
+    return redacted({
+      circuit: source.id, does: doc?.words?.intent ?? doc?.name ?? '',
+      takes: { contract: doc?.given?.contract ?? null, fields: source.given.map((/** @type {any} */ g) => g.name), ...(context.inputSchema ? { schema: shown(context.inputSchema) } : {}) },
+      returns: { contract: doc?.then?.contract ?? null, ...(context.outputSchema ? { schema: shown(context.outputSchema) } : {}) },
+      steps: every.map(({ name, step }) => publishedWords(name, step)), ends, ...(cases.length ? { cases } : {}),
+    });
+  }
+  const used = [...new Set(source.steps.map((/** @type {any} */ s) => s.provider).filter(Boolean))];
+  const answers = Object.fromEntries((source.providers ?? []).filter((/** @type {any} */ p) => p.answer).map((/** @type {any} */ p) => [p.id, p.answer]));
+  return {
+    circuit: source.id, does: source.intent ?? '',
+    takes: source.given.map((/** @type {any} */ g) => ({ name: g.name, ...(g.type ? { type: g.type } : {}) })),
+    steps: every.map(({ name, step }, i) => writtenWords(name, step, i, controller)), ends,
+    ...(controller || !used.length ? {} : { answers: Object.fromEntries(used.map((p) => [p, answers[/** @type {string} */ (p)] ?? hosts[/** @type {string} */ (p)] ?? {}])) }),
+    ...(original ? { code: original.text } : {}),
+  };
+}
+
+/** @param {any} view @param {boolean} controller */
+const kindOf = (view, controller) => (view.source.carries ? 'published' : controller ? 'controller' : 'written');
+
+/**
+ * What a circuit's last step gives, from what the function returns: a page controller says whether it failed, a function puts its value in one
+ * field, and a class's method gives the whole of what it leaves, which the model then writes field by field.
+ * @param {any} source @param {string} kind @returns {{ form: (v: any) => any, whole: boolean, fields: string[] }}
+ */
+function endingOf(source, kind) {
+  if (kind === 'published') return { form: (v) => v, whole: false, fields: [] };
+  if (kind === 'controller') return { form: (v) => ({ failed: false, value: v }), whole: false, fields: [] };
+  const x = source.steps.at(-1)?.expression, fields = x?.op === 'object' ? Object.keys(x.fields) : [];
+  return fields.length === 1 && fields[0] === 'value' ? { form: (v) => ({ value: v }), whole: false, fields: [] } : { form: (v) => v, whole: true, fields };
+}
+
+/** The form a page controller's host answers in. @param {string} provider @param {any} v */
+const wrapped = (provider, v) => {
+  const held = v && typeof v === 'object' && 'throws' in v ? { failed: true, error: v.throws } : { item: v };
+  return provider === 'clock' ? { now: typeof v === 'number' ? v : 0 } : provider === 'exchange' ? { status: 200, value: held } : provider === 'timer' || provider === 'stream' ? { id: held } : { value: held };
+};
+/** A value as the page passes one: itself, absent, or an object by its number. @param {any} v @returns {boolean} */
+const passed = (v) => v === null || ['string', 'number', 'boolean'].includes(typeof v) || (object(v) && Object.keys(v).length === 1 && (v.absent === true || (Number.isSafeInteger(v.ref) && v.ref > 0)));
+/**
+ * The model's value as the page passes it. One it put in a host's own form is the value inside, and an object it wrote out stands by a number
+ * of its own, the same wherever the same object stands: what its fields hold is told by the steps that read them.
+ * @param {any} v @param {Map<string, number>} written @returns {any}
+ */
+function passable(v, written) {
+  if (v === undefined || passed(v)) return v;
+  const keys = object(v) ? Object.keys(v) : [];
+  if (keys.length === 1 && keys[0] === 'throws') return { throws: passable(v.throws, written) };
+  if (keys.length === 1 && ['value', 'item', 'id'].includes(keys[0]) && object(v[keys[0]])) return passable(v[keys[0]], written);
+  const key = canonical(v);
+  if (!written.has(key)) written.set(key, 3 * MADE + written.size);
+  return { ref: written.get(key) };
+}
+
+/** Steps that call nothing: what an earlier step kept or wrote stands after them. */
+const QUIET = new Set(['take', 'keep', 'read', 'write', 'list', 'record', 'bind', 'pattern', 'predicate', 'imported']);
+/**
+ * A step's answer where the step decides it: the value it keeps or writes, the object it makes, a field or a kept value this run itself set.
+ * Undefined where only the page could say. @param {any} step @param {number} i @param {any} q what it asked
+ * @param {{ kept: Map<string, any>, fields: Map<number, { own: boolean, at: Map<string, any> }>, called: boolean }} seen called: a function ran since, which may have changed either
+ */
+function byRule(step, i, q, seen) {
+  if (step.provider !== 'embody' ? step.provider !== 'clock' : !QUIET.has(q.action)) seen.called = true;
+  const made = { ref: MADE + i };
+  if (step.provider === 'timer') return q.set ? MADE + i : ABSENT;
+  if (step.provider === 'stream') return q.open ? made : ABSENT;
+  if (step.provider === 'exchange') return q.operation === 'await' ? undefined : made;
+  if (step.provider !== 'embody') return undefined;
+  const of = (/** @type {any} */ ref, own = false) => { if (!seen.fields.has(ref)) seen.fields.set(ref, { own, at: new Map() }); return /** @type {{ own: boolean, at: Map<string, any> }} */ (seen.fields.get(ref)); };
+  switch (q.action) {
+    case 'keep': seen.kept.set(q.name, q.value); return q.value;
+    case 'take': return seen.kept.get(q.name);
+    case 'write': if (q.receiver?.ref) of(q.receiver.ref).at.set(String(q.name), q.value); return q.value;
+    case 'record': { const spread = q.parts.some((/** @type {any} */ p) => 'spread' in p), row = of(made.ref, !spread); for (const p of q.parts) if ('key' in p) row.at.set(String(p.key), p.item); return made; }
+    case 'read': { const row = q.receiver?.ref ? seen.fields.get(q.receiver.ref) : null; return row?.at.has(String(q.name)) ? row.at.get(String(q.name)) : row?.own && !seen.called ? ABSENT : undefined; }
+    case 'each': return ABSENT;
+    default: return MAKES.has(q.action) ? made : undefined;
+  }
+}
+
+/** Where a run stopped, by the name its answer is given under: inside a scenario a step runs, that scenario's own step. @param {any} run */
+function stoppedAt(run) {
+  const names = [];
+  let r = run, c = run.caught;
+  for (; c.side === 'scenario' && r.steps.at(-1)?.run?.caught; c = r.caught) { names.push(c.step); r = r.steps.at(-1).run; }
+  return { names: [...names, c.step], caught: c, last: r.steps.at(-1) };
+}
+/** An answer put where its step reads it. @param {Record<string, any>} answers @param {string[]} names @param {any} value */
+function answer(answers, names, value) {
+  let at = answers;
+  for (const name of names.slice(0, -1)) at = (at[name] ??= { answers: {} }).answers;
+  at[names[names.length - 1]] = value;
+}
+
+/**
+ * The draft with every answer its run takes: the page's own by rule, the model's where only it could say, and the steps that run with neither.
+ * A step with none is passed with something of its own, so that all that are missing are found at once.
+ * @param {any} view @param {any} own @param {string} kind @param {Map<string, number>} written the objects the model wrote out, by their number
+ * @returns {{ answers: Record<string, any>, missing: string[], stuck: { step: string, why: string } | null }} stuck: a step that cannot take what the draft gives it
+ */
+function answered(view, own, kind, written) {
+  const { source, world, kernel, kernels } = view, said = own.answers, at = new Map(source.steps.map((/** @type {any} */ s, /** @type {number} */ i) => [s.name, i]));
+  /** @type {Record<string, any>} */ const answers = {};
+  /** @type {string[]} */ const missing = [], done = new Set();
+  const seen = { kept: new Map(), fields: new Map(), called: false };
+  for (let k = 0; k <= W.steps; k++) {
+    const run = fixtureRunOf(source, { given: own.given, answers, expect: null }, { world, kernel, kernels });
+    if (!run.caught) return { answers, missing, stuck: null };
+    const { names, caught, last } = stoppedAt(run), name = names.join('/'), why = caught.errors.map((/** @type {any} */ e) => e.message).filter(Boolean).join('; ');
+    // An answer its host would not give is as good as none; past one that is missing, what stops the run is that one.
+    if (caught.side !== 'unmocked' || done.has(name)) {
+      if (caught.side === 'answer' && !missing.includes(name)) missing.push(name);
+      return { answers, missing, stuck: missing.length ? null : { step: name, why } };
+    }
+    done.add(name);
+    if (kind !== 'controller') {
+      const told = said[name], n = last.each ? last.calls.length : 0, whole = !last.each ? told !== undefined : Array.isArray(told) && told.length >= n;
+      if (!whole) missing.push(name);
+      answer(answers, names, whole ? told : last.each ? last.calls.map((/** @type {any} */ _, /** @type {number} */ i) => (Array.isArray(told) ? told[i] : undefined) ?? {}) : {});
+      continue;
+    }
+    const i = at.get(name), step = source.steps[i], q = last.calls?.[0]?.request;
+    const told = passable(said[name], written), called = seen.called, ruled = byRule(step, i, q, seen);
+    const v = ruled === undefined || (called && told !== undefined && ['take', 'read'].includes(q.action)) ? told : ruled;
+    if (v === undefined) missing.push(name);
+    answers[name] = wrapped(step.provider, v === undefined ? { ref: 2 * MADE + i } : v);
+  }
+  return { answers, missing, stuck: null };
+}
+
+/** @param {any} question @param {string} kind @param {boolean} whole returns is all the last step gives @param {string[]} lineage @param {any} again the last reply, and what was wrong with it */
+function admissionOf(question, kind, whole, lineage, again) {
+  const asks = again && (again.steps.length ? fill(W.missing, { steps: again.steps.join(', ') }) : again.stuck ? fill(W.stopped, again.stuck) : again.fields.length ? fill(W.partial, { fields: again.fields.join(', ') }) : again.refused ? W.refused : W.malformed);
+  return questionFor(W.command, lineage, [
+    { role: 'system', content: [kind === 'published' ? W.published : W.instruction, ...(kind === 'controller' ? [W.values, W.controller] : kind === 'written' ? [W.plain, ...(whole ? [W.whole] : [])] : [])].join('\n\n') },
+    { role: 'user', content: JSON.stringify(question) },
+    ...(again ? [{ role: 'user', content: `${asks}\n${JSON.stringify(again.reply ?? null)}` }] : []),
+  ], question.circuit);
+}
+
+/**
+ * @param {{ view: any, scope: any, context?: any, ask: (admission: any) => Promise<any>, current?: () => boolean, say?: (words: string) => void }} o
+ * @returns {Promise<{ drafts?: any[], error?: string, run?: string | null }>}
+ */
+export async function draftFixtures({ view, scope, context = {}, ask, current = () => true, say = () => {} }) {
+  const source = view.source, kind = kindOf(view, !!context.reading?.controller), ending = endingOf(source, kind);
+  if (source.unread?.length) return { error: fill(W.unread, { steps: source.unread.join(', ') }) };
+  const question = questionOf(view, context), sent = JSON.stringify(question);
+  if (holdsCredential(question.code ?? sent)) return { error: W.private };
+  if (sent.length > W.maxCharacters) return { error: W.large };
+  /** @type {string[]} */ const lineage = [];
+  let again = /** @type {any} */ (null), left = /** @type {string[]} */ ([]);
+  say(kind === 'published' ? W.readingSteps : W.readingCode);
+  for (let round = 0; round < W.rounds; round++) {
+    const admission = admissionOf(question, kind, ending.whole, lineage, again), r = await ask(admission);
+    if (!current()) return {};
+    const reply = modelReply(r?.output, admission, W.outcome), run = r?.runId ?? null;
+    if (run) lineage.push(run);
+    if (reply === undefined) return { error: W.unanswered, run };
+    left = [];
+    again = { reply, steps: left, stuck: null, fields: [], refused: false };
+    if (object(reply) && object(reply.given ?? {}) && object(reply.answers ?? {}) && 'returns' in reply) {
+      const own = { given: reply.given ?? {}, answers: reply.answers ?? {} }, written = new Map(), { answers, missing, stuck } = answered(view, own, kind, written);
+      const returns = kind === 'controller' ? passable(reply.returns, written) : reply.returns;
+      left.push(...missing);
+      again.stuck = stuck;
+      if (ending.fields.length && !(object(returns) && ending.fields.every((k) => k in returns))) again.fields = ending.fields;
+      else if (!stuck && !missing.length) {
+        const response = ending.form(returns);
+        // A refusal or an empty answer proves nothing, so a draft that ends in one is asked for again.
+        again.refused = unsuccessful(response);
+        // The circuit and its definition are the board's own: the model names neither.
+        if (!again.refused) try { return { drafts: agentDrafts(view, scope, { scenario: scope.scenario, definition: scope.definition, fixtures: [{ given: own.given, answers, expect: { outcome: reply.outcome, response } }] }), run }; } catch { /* not in the form the board takes */ }
+      }
+    }
+    say(left.length ? fill(W.again, { steps: left.slice(0, 3).join(', ') + (left.length > 3 ? '…' : '') }) : again.stuck ? fill(W.refit, again.stuck) : W.reshape);
+  }
+  return { error: left.length ? fill(W.unfinished, { steps: left.slice(0, 3).join(', ') }) : again?.stuck ? fill(W.stops, again.stuck) : again?.refused ? W.onlyRefused : W.unanswered, run: lineage.at(-1) ?? null };
+}

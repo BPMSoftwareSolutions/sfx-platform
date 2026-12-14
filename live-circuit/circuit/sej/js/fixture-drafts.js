@@ -2,7 +2,8 @@
 // A draft lives on the declaration that owns the board. No payload is sent to
 // the agent, put in an address, written to storage or treated as a verdict.
 import { canonical, sha256 } from './declaration.js';
-import { takesOf } from './from-sej.js';
+import { fixtureRunOf, takesOf } from './from-sej.js';
+import { valueAt } from './sej.js';
 import { validate } from './schema.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
@@ -133,7 +134,7 @@ export function fromTrace(scope, evidence, page) {
     const call = own[0];
     if (own.length === 1 && call.cellExecutionId && call.cellExecutionId !== end.cellExecutionId &&
         call.disposition === 'completed' && call.outcomeShape?.payload != null)
-      answers[binding.name] = call.outcomeShape.payload;
+      answers[binding.name] = binding.result ? valueAt(call.outcomeShape.payload, binding.result) : call.outcomeShape.payload;
   }
   return { ...input, variants, answers, response: end.outcomeShape.payload };
 }
@@ -145,13 +146,19 @@ function checked(view, scope, data) {
   if (!object(given) || !object(answers) || !object(expect) ||
       !scope.variants.some((/** @type {any} */ end) => end.id === expect.outcome) ||
       !Object.hasOwn(expect, 'response') || expect.response == null ||
-      (scope.wire && scope.output && expect.response.contractId !== scope.output) ||
+      (scope.wire && !view.source && scope.output && expect.response.contractId !== scope.output) ||
       (scope.input && given.contractId != null && given.contractId !== scope.input) ||
       (scope.inputSchema ? validate(scope.inputSchema, given).length :
         view.source && validate(takesOf(view.source), given).length)) throw Error(W.invalidDraft);
   if (Object.keys(answers).some(name => !view.source?.steps?.some((/** @type {any} */ s) =>
-    name === s.name && (s.provider || s.runs || s.statement)))) throw Error(W.invalidDraft);
+    name === s.name && (s.provider || s.runs || s.statement)) && !view.source?.goesOn?.some((/** @type {any} */ t) => t.scenario === name))) throw Error(W.invalidDraft);
   return { given, answers, intermediate: !!scope.continues, expect: { outcome: expect.outcome, response: expect.response } };
+}
+
+/** Whether the circuit returns what a call answers, whatever it is. @param {any} view @param {any} draft @param {string} name */
+function passesOn(view, draft, name) {
+  const mark = { answered: name }, run = fixtureRunOf(view.source, { ...draft, answers: { ...draft.answers, [name]: mark } }, view);
+  return !run.caught && canonical(run.result) === canonical(mark);
 }
 
 /** @param {any} view @param {any} scope @param {any} data */
@@ -161,9 +168,10 @@ export function agentDrafts(view, scope, data) {
     throw Error(W.invalidDraft);
   return data.fixtures.map((/** @type {any} */ f) => {
     const draft = checked(view, scope, f);
-    if (Object.values(draft.answers).some(value => canonical(value) === canonical(draft.expect.response)))
-      throw Error(W.invalidDraft);
-    return draft;
+    // The expected response is no answer of a call's, unless the circuit returns what that call answers: then the draft says so.
+    const same = Object.keys(draft.answers).find(name => canonical(draft.answers[name]) === canonical(draft.expect.response));
+    if (same && !passesOn(view, draft, same)) throw Error(W.invalidDraft);
+    return same ? { ...draft, passes: same } : draft;
   });
 }
 

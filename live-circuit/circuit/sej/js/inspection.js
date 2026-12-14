@@ -3,11 +3,13 @@
 // Only Run advances a fixture, with no capability admission.
 import { esc } from './draw.js';
 import { KERNELS } from './kernels.js';
-import { fixtureSteps, writingOfCircuit } from './from-sej.js';
-import { canonical } from './declaration.js';
+import { fixtureRunOf, fixtureSteps, writingOfCircuit } from './from-sej.js';
+import { publishedSource, publishedSourceOf, publishedWorldOf } from './published.js';
+import { canonical, configurationOf } from './declaration.js';
 import { authorFixtures, boardDrafts } from './fixture-controls.js';
 import { unsuccessful } from './fixture-drafts.js';
 import { sourceOfCircuit } from './dock.js';
+import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
 /** @param {any} value */
@@ -34,22 +36,19 @@ export function estateExamples(context, pin, fixtures, operations) {
     String(scenario.versionPk) !== String(version.versionPk) || !scenario.authority?.id ||
     (doc.source.authority.id && scenario.authority.id !== doc.source.authority.id) ||
     scenario.authority.operations?.length !== doc.operations.length) return refused(W.stale);
-  const steps = [];
+  // Every scenario the capability declares, by the published law: the one drawn, and those its steps run.
+  const named = (/** @type {any} */ s) => s === scenario ? doc.operations.map((/** @type {any} */ o) => o.name) : s.authority.operations.map((/** @type {any} */ op) => String(op.operationId).replace(s.id + '.', ''));
+  const declared = (/** @type {any} */ s, /** @type {any[]} */ outcomes) => publishedSource({ id: s.id, outcomes, given: s === scenario ? doc.given.fields : [],
+    operations: s.authority.operations.map((/** @type {any} */ op, /** @type {number} */ i) => {
+      const port = s.ports?.find((/** @type {any} */ p) => p.id === op.portId), name = named(s)[i];
+      return op.kind === 'invoke-scenario' ? { name, runs: op.scenarioId } : { name, kind: op.kind, platform: port?.platform ?? op.bodyCapabilityId ?? null, configuration: port?.configuration ?? op, calls: s === scenario ? doc.operations[i].calls ?? undefined : undefined };
+    }) });
   let missing = '';
   for (const [i, op] of scenario.authority.operations.entries()) {
-    const part = doc.operations[i], name = part.name;
-    if (op.kind === 'invoke-scenario' && part.calls === op.scenarioId) {
-      steps.push({ name, runs: op.scenarioId });
-      missing ||= W.dependency;
-      continue;
-    }
+    const part = doc.operations[i];
+    if (op.kind === 'invoke-scenario' && part.calls === op.scenarioId) continue;
     if (op.portId !== part.slot) return refused(W.stale);
-    const port = scenario.ports.find((/** @type {any} */ p) => p.id === op.portId);
-    const cfg = port?.configuration;
-    if (!port || !cfg || op.kind !== 'invoke-port') missing ||= W.unread;
-    if (cfg?.transformationAuthorityRef && !cfg.expression) missing ||= W.dependency;
-    steps.push({ name, ...(cfg?.expression ? { expression: cfg.expression } : { provider: port?.platform }),
-      ...(typeof cfg?.requestPath === 'string' ? { carrier: { request: cfg.requestPath, result: cfg.resultPath } } : {}) });
+    if (op.kind === 'invoke-port' && !scenario.ports.find((/** @type {any} */ p) => p.id === op.portId)?.configuration) missing ||= W.unread;
   }
   const variants = doc.then.variants;
   const end = variants.length === 1 && variants[0].id === 'RETURNED' && variants[0].classification === 'success' ? variants[0] : null;
@@ -80,11 +79,16 @@ export function estateExamples(context, pin, fixtures, operations) {
   const boundary = scenario.outcomes?.length === 1 ? scenario.outcomes[0] : null;
   const continues = boundary?.terminal === false && boundary.contract === doc.then.contract;
   const sole = end ?? (continues && variants.length === 1 && variants[0].classification === 'success' ? variants[0] : null);
-  const source = { id: version.id, given: doc.given.fields, steps, outcomes: sole ? [{ ...sole, when: { op: 'literal', value: true } }] : variants };
+  const source = declared(scenario, sole ? [{ ...sole, when: { op: 'literal', value: true } }] : variants);
+  const world = Object.fromEntries(operations.scenarios.filter((/** @type {any} */ s) => s !== scenario && s.authority?.operations?.length).map((/** @type {any} */ s) =>
+    [s.id, declared(s, [{ id: s.outcomes?.[0]?.id ?? 'RETURNED', classification: 'success', when: { op: 'literal', value: true } }])]));
+  if (!missing && (source.unread || source.steps.some((/** @type {any} */ s) => s.runs && !world[s.runs]))) missing = W.dependency;
+  // What a call answered is at its result, in the value its cell testified.
+  for (const x of examples) x.reason ||= missing;
   const bindings = scenario.authority.operations.flatMap((/** @type {any} */ op, /** @type {number} */ i) =>
-    steps[i].provider && op.operationId ? [{ cell: 'cell:mechanic:' + op.operationId, name: steps[i].name }] : []);
+    source.steps[i].provider && op.operationId ? [{ cell: 'cell:mechanic:' + op.operationId, name: source.steps[i].name, result: source.steps[i].bound.result ?? (source.steps[i].bound.names ? 'result' : null) }] : []);
   const inputSchema = scenario.inputs?.find((/** @type {any} */ item) => item.contract === doc.given.contract)?.schema;
-  return { ...context, pin, source, world: {}, examples, missing, revision: version.versionPk, continues, bindings, inputSchema };
+  return { ...context, pin, source, world, examples, missing, revision: version.versionPk, continues, bindings, inputSchema };
 }
 
 /** @param {any} context @param {any} pin @param {AbortSignal} signal */
@@ -111,17 +115,16 @@ function statusTokens(value) {
 
 /** @param {any} context */
 export function inspectionOf(context) {
-  const { doc, D, world = {}, kernel, kernels = KERNELS } = context;
+  const { doc, D, kernel, kernels = KERNELS } = context;
+  let { world = {} } = context;
   // The declaration omits the original named expressions and nested runs. Prefer
   // the writing itself, including the exact revision on a comparison board.
   const published = context.wire === true || context.cases?.some((/** @type {any} */ f) => Object.hasOwn(f, 'expected'));
   let source = context.source ?? writingOfCircuit(doc) ?? (published ? null : world?.[doc?.id]);
   if (!source && (published || doc?.fixtures?.examples?.length || context.cases?.length)) {
-    source = sourceOfCircuit({ circuits: { [doc.id]: doc }, roles: [] }, D, doc.id);
-    // An API command with a single RETURNED boundary returns the last
-    // operation's answer. Its wire response must still match in full below.
-    if (published && source.outcomes.length === 1 && source.outcomes[0].id === 'RETURNED' && !source.outcomes[0].when)
-      source.outcomes[0].when = { op: 'literal', value: true };
+    // A published circuit passes one value along, as its kernel does. One being written reads its steps by name.
+    const E = { circuits: { [doc.id]: doc }, roles: [] };
+    source = published ? publishedSourceOf(doc, op => configurationOf(E, D, doc.id, op)) : sourceOfCircuit(E, D, doc.id);
   }
   if (!doc && !source) throw new Error(W.unavailable);
   // A catalogue command carries its inputs and expected outcome separately.
@@ -135,10 +138,29 @@ export function inspectionOf(context) {
     const outcomes = doc.then.variants;
     const outcome = outcomes.length === 1 ? outcomes[0].id : outcomes.find((/** @type {any} */ x) => x.id === f.expected?.outcome)?.id;
     const status = statusTokens(f.expected);
-    return { label: [W.fixture + ' ' + (i + 1), ...status].join(' · '), given: f.input, answers: f.answers, expect: { outcome, response: f.expected } };
+    return { published: true, label: [W.fixture + ' ' + (i + 1), ...status].join(' · '), given: f.input, answers: f.answers, expect: { outcome, response: f.expected } };
   });
+  // Where the circuit goes on to another scenario, its whole declaration says which, and that scenario's steps.
+  if (published && context.graph && source?.carries && !source.goesOn) {
+    const whole = publishedWorldOf(context.graph), root = whole[source.id];
+    if (root?.goesOn) source = { ...source, goesOn: root.goesOn };
+    world = { ...world, ...whole };
+  }
   const examples = context.examples ?? (source?.examples?.length ? source.examples : doc?.fixtures?.examples ?? cases ?? []);
   return { doc, source, world, kernels, kernel, examples, wire: published };
+}
+
+/** A published fixture says what goes in and what comes out; the real kernel makes its calls. The call that nothing here answers, if it makes
+ * one. @type {WeakMap<any, string>} */
+const asked = new WeakMap();
+/** @param {any} view @param {any} fixture */
+function unanswered(view, fixture) {
+  if (!fixture.published || fixture.answers || !view.source.carries) return '';
+  if (!asked.has(fixture)) {
+    const { caught } = fixtureRunOf(view.source, fixture, { world: view.world });
+    asked.set(fixture, caught && ['unmocked', 'scenario'].includes(caught.side) ? caught.step : '');
+  }
+  return asked.get(fixture) ?? '';
 }
 
 /** @param {any} view @param {any} fixture */
@@ -148,6 +170,8 @@ export function unavailable(view, fixture) {
   if (!fixture) return W.missing;
   if (byReference(fixture.given) || byReference(fixture.answers)) return W.retained;
   if (!fixture.expect?.outcome) return W.unmatched;
+  const asks = unanswered(view, fixture);
+  if (asks) return fill(W.author.noAnswer, { step: asks });
   if (!view.kernels?.kernels?.some((/** @type {any} */ k) => k.id === (view.kernel ?? view.kernels.kernels[0]?.id))) return W.unresolved;
   return '';
 }
@@ -380,10 +404,10 @@ export function showFixtures(body, context, board, signal, dismiss) {
     <button type="button" data-verify>${esc(W.run)}</button>${examples.length > 1 ? `<button type="button" data-all>${esc(W.all)}</button>` : ''}
     <small>${esc(W.about)}</small>` : `<span role="status">${esc(context.notice ?? W.missing)}</span>`}</div><div class="si-results" role="status"></div>`;
   const select = body.querySelector('select');
-  authorFixtures(body, v, context, signal, local, index => {
+  authorFixtures(body, v, context, signal, local, (index, next = context) => {
     if (signal.aborted || !body.isConnected || !board.isConnected) return;
     if (board.hasAttribute('data-sej-trace')) stopTrace();
-    showFixtures(body, context, board, signal, dismiss);
+    showFixtures(body, next, board, signal, dismiss);
     const picker = body.querySelector('select');
     if (picker && index >= 0) {
       picker.selectedIndex = index;

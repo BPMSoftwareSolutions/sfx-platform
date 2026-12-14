@@ -20,7 +20,7 @@ function refused(code) {
 const isPrimitive = (/** @type {any} */ v) => v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
 const isObject = (/** @type {any} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** @param {any} source @param {string} path */
-const valueAt = (source, path = '') => String(path ?? '').split('.').filter(Boolean).reduce((v, s) => v?.[s], source) ?? null;
+export const valueAt = (source, path = '') => String(path ?? '').split('.').filter(Boolean).reduce((v, s) => v?.[s], source) ?? null;
 /** @param {any} v */
 function truthy(v) {
   if (v === null || v === undefined || v === false) return false;
@@ -50,7 +50,7 @@ function arithmetic(l, r, op) {
 }
 const PROTO = new Set(['__proto__', 'prototype', 'constructor']);
 /** @param {any} carrier @param {any} path @param {any} value */
-function bindPath(carrier, path, value) {
+export function bindPath(carrier, path, value) {
   if (typeof path !== 'string') refused('OPERAND_NOT_TEXT');
   const segs = path.split('.');
   if (path === '' || segs.some((s) => s === '')) refused('PATH_NOT_DECLARED');
