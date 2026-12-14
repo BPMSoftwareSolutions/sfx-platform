@@ -22,6 +22,12 @@ level beneath it. Every circuit is drawn at full opacity, and active and selecte
 components are highlighted (`console-design.css`, `console-theme.css`). Keep links,
 keyboard focus, the drill trail and sibling arrows usable in both clients.
 
+Keep each fixture toolbar bound to its own scenario and revision, including on estate
+chips. The shared SEJ engine owns [fixture creation and verification](../../maintenance/README.md#inspecting-a-scenario-circuit-2026-12-13).
+Only **Ask agent to create fixtures** sends a message. Hold the selected run while the
+agent works. A draft needs an independent expected response, and verification requires
+the executable declaration and a successful kernel result.
+
 | Module | Owns |
 |---|---|
 | `console-data.js` | The console's data, loaded from its registry and held to its contracts at load; a departure stops the console and is said in full |

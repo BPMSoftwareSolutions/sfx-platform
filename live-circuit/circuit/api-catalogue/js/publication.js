@@ -238,3 +238,21 @@ export function published(receipt, payload, runId) {
     && receipt.runId === runId && Array.isArray(receipt.failures) && !receipt.failures.length && receipt.previousCatalogDigest === payload.previousCatalogDigest
     && Number.isSafeInteger(receipt.generation) && receipt.generation > 0 && /^sha256:[a-f0-9]{64}$/.test(receipt.candidateDigest);
 }
+
+/** Recover the submitted catalogue only when the active read still identifies
+ * this exact publication and every write agrees. The fixture board must also
+ * check the request against the admission digest before using it.
+ * @param {any} receipt @param {string} runId @param {(path:string)=>Promise<any>} read */
+export async function publicationInput(receipt, runId, read) {
+  if (receipt?.contractId !== 'host-catalog-receipt.v1' || receipt.runId !== runId ||
+      !Array.isArray(receipt.failures) || receipt.failures.length) return;
+  const { operation, candidateDigest, previousCatalogDigest } = receipt;
+  if (operation === 'activate' || operation === 'rollback') return { operation, candidateDigest };
+  if (operation !== 'publish' || receipt.status !== 'PUBLISHED') return;
+  const answer = await read(ACTIVE);
+  if (answer?.catalogDigest !== candidateDigest) return;
+  const active = activeRead(answer, new Date().toISOString());
+  if (active.manifest.generation !== receipt.generation || active.manifest.previousCatalogDigest !== previousCatalogDigest) return;
+  const input = { operation, previousCatalogDigest, capabilities: [...active.originals.values()], operations: active.manifest.operations };
+  if (published(receipt, input, runId)) return input;
+}

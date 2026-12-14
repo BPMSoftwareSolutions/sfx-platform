@@ -2,7 +2,8 @@
 // Inline authoring on the same board as the picker. A read belongs only to
 // the open editor. Changing boards, runs or modes discards a late response.
 import { esc } from './draw.js';
-import { agentAddress, agentDrafts, evidenceDraft, fromTrace, runEvidence, scopeOf, validRun } from './fixture-drafts.js';
+import { agentDrafts, evidenceDraft, scopeOf, validRun } from './fixture-drafts.js';
+import { askForDrafts, boardExpectation, readEvidence } from './fixture-agent.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
 /** @type {WeakMap<object, any[]>} */
@@ -39,12 +40,12 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
   const action = /** @type {HTMLElement} */ (body.querySelector('.si-actions'));
   const select = action.querySelector('select');
   const current = () => local[(select?.selectedIndex ?? -1) - base];
-  action.insertAdjacentHTML('beforeend', `<a data-ask href="${esc(agentAddress(scope))}" title="${esc(W.review)}">${esc(W.ask)}</a>
+  action.insertAdjacentHTML('beforeend', `<button type="button" data-ask title="${esc(W.review)}">${esc(W.ask)}</button>
     ${button('evidence', W.use)}${button('import', W.applyAgent)}`);
   const editor = document.createElement('div');
   editor.className = 'si-editor';
   body.append(editor);
-  const ask = /** @type {HTMLAnchorElement} */ (action.querySelector('[data-ask]'));
+  const ask = /** @type {HTMLButtonElement} */ (action.querySelector('[data-ask]'));
   const extras = document.createElement('span');
   extras.className = 'si-extra';
   action.append(extras);
@@ -52,7 +53,7 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
   const click = (el, key, fn) => { /** @type {HTMLButtonElement} */ (el.querySelector('[data-' + key + ']')).onclick = fn; };
   /** @type {AbortController | undefined} */
   let pending;
-  const close = () => { pending?.abort(); editor.replaceChildren(); };
+  const close = () => { pending?.abort(); ask.disabled = false; editor.replaceChildren(); };
   signal.addEventListener('abort', close, { once: true });
   /** @param {string} html */
   function open(html) {
@@ -62,19 +63,20 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
   }
   /** @param {string} message */
   const say = message => { /** @type {HTMLElement} */ (editor.querySelector('[role=status]')).textContent = message; };
+  /** @param {unknown} error @param {string} fallback */
+  const reason = (error, fallback) => error instanceof Error && Object.values(W).includes(error.message) ? error.message : fallback;
   /** @param {()=>void} change */
   function apply(change) {
-    try { change(); } catch (error) {
-      const reason = error instanceof Error ? error.message : '';
-      say(Object.values(W).includes(reason) ? reason : W.invalidDraft);
-    }
+    try { change(); } catch (error) { say(reason(error, W.invalidDraft)); }
   }
-  /** @param {any[]} rows @param {any} [replace] */
-  function add(rows, replace) {
+  /** @param {any[]} rows @param {any} [replace] @param {string} [note] @param {string} [conversation] */
+  function add(rows, replace, note, conversation) {
     const index = replace ? local.indexOf(replace) : local.length;
     const next = rows.map((row, i) => ({ ...row,
       label: row.evidence ? W.draftFrom + ' ' + row.evidence.id : W.agentDraft + ' ' + (index + i + 1),
-      reason: row.reason || context.missing || context.notice || (!view.source ? W.draftBlocked : '') }));
+      note, conversation,
+      reason: scope.recorded && !view.source ? (row.given ? W.recordedOnly : W.recordedInput) :
+        row.reason || context.missing || context.notice || (!view.source ? W.draftBlocked : '') }));
     local.splice(index, replace ? 1 : 0, ...next);
     close();
     signal.removeEventListener('abort', close);
@@ -82,6 +84,53 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
   }
   /** @param {string} key */
   const value = key => /** @type {HTMLTextAreaElement} */ (editor.querySelector('[data-' + key + ']')).value.trim();
+
+  /** @param {HTMLElement} host @param {string} [id] */
+  function link(host, id) {
+    if (!validRun(id)) return;
+    const a = document.createElement('a');
+    a.href = '/circuit/agent?conversation=' + encodeURIComponent(String(id));
+    a.textContent = W.openAgent;
+    host.append(' ', a);
+  }
+
+  ask.onclick = async () => {
+    if (ask.disabled || signal.aborted) return;
+    const selected = current();
+    const detail = { capability: scope.capability, nested: scope.nested, runId: null };
+    body.dispatchEvent(new CustomEvent('sej-fixture-request', { bubbles: true, detail }));
+    if (signal.aborted || !body.isConnected) return;
+    const id = selected?.evidence?.id ?? scope.recorded?.runId ?? detail.runId ??
+      (location.pathname === '/circuit/explorer' && !scope.nested ? new URL(location.href).searchParams.get('run') : null);
+    const runId = validRun(id) ? id : undefined;
+    open('');
+    const request = pending = new AbortController();
+    const alive = () => !signal.aborted && !request.signal.aborted && editor.isConnected;
+    ask.disabled = true;
+    say(W.asking);
+    try {
+      // Prepare a draft from the actual run while the agent works. A refusal
+      // never becomes an agent answer or a successful verification.
+      const capture = boardExpectation(view, scope, runId, path => read(path, request.signal))
+        .then(draft => ({ draft, error: '' }), error => ({ draft: null, error: reason(error, W.runFailed) }));
+      say(W.agentSent);
+      const result = await askForDrafts(view, scope, runId, request.signal, capture).catch(error => ({ error }));
+      if (!alive()) return;
+      const conversation = 'conversation' in result ? result.conversation : undefined;
+      if ('drafts' in result && result.drafts?.length) {
+        const prior = scope.recorded ? local.find(f => f.evidence?.id === runId) : undefined;
+        add(result.drafts, prior, scope.recorded ? W.runReady : W.agentReady, conversation);
+        return;
+      }
+      const failure = 'error' in result ? result.error : null;
+      const why = reason(failure, W.agentFailed);
+      const captured = await capture;
+      if (!alive()) return;
+      const prior = captured.draft && local.find(f => f.evidence?.id === captured.draft.evidence.id);
+      if (captured.draft && !prior) add([captured.draft], undefined, (captured.draft.given ? W.runReady : W.expectationReady) + ' ' + why, conversation);
+      else { say([why, prior ? W.duplicate : captured.error].filter(Boolean).join(' ')); link(editor, conversation); }
+    } finally { if (alive()) ask.disabled = false; }
+  };
 
   click(action, 'import', () => {
     open(field('proposal', W.paste) + button('add', W.add));
@@ -115,8 +164,9 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
   function controls() {
     close();
     const draft = current();
-    ask.href = agentAddress(scope, draft?.evidence?.id);
     extras.innerHTML = draft ? (draft.evidence ? button('complete', draft.given ? W.reviewDraft : W.edit) : '') + button('remove', W.remove) : '';
+    if (draft?.note) extras.append(' ',draft.note);
+    if (draft?.conversation) link(extras, draft.conversation);
     if (draft?.evidence) click(extras, 'complete', () => review(draft.evidence, draft));
     if (draft) click(extras, 'remove', () => {
       close();
@@ -165,18 +215,9 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
       say(W.waiting);
       try {
         const currentRun = () => alive() && !loading.signal.aborted && input.value.trim() === id;
-        const data = await read('/workspace/retained-runs/' + encodeURIComponent(id), loading.signal);
-        if (!currentRun()) return;
-        /** @type {any} */
-        let evidence;
-        apply(() => { evidence = runEvidence(scope, id, data, view.examples); });
-        if (!evidence) return;
-        // Read only the start of the trace. If that read is unavailable, the
-        // user can still supply the exact request for the retained digest.
-        const page = (scope.continues || !evidence.given) &&
-          await read('/workspace/runs/' + id + '/events?limit=32', loading.signal).catch(() => null);
-        if (currentRun()) apply(() => review(fromTrace(scope, evidence, page)));
-      } catch { if (alive() && !loading.signal.aborted && input.value.trim() === id) say(W.runFailed); }
+        const evidence = await readEvidence(view, scope, id, path => read(path, loading.signal));
+        if (currentRun()) review(evidence);
+      } catch (error) { if (alive() && !loading.signal.aborted && input.value.trim() === id) say(reason(error, W.runFailed)); }
     });
   });
 }

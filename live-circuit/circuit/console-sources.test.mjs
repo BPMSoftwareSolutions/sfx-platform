@@ -9,6 +9,10 @@ import { fileCircuit, recordedCircuit, recordedRoot, resolveCircuit } from './co
 import { estateDrawing, runEstate, scenarioConsole } from './console-scene.js';
 import { recordsOf, runOf } from './experience-timeline.js';
 import { CIRCUIT_FILES } from './web-assets.mjs';
+import { ACTIVE, publicationInput, published } from './api-catalogue/js/publication.js';
+import { fixtureMessage, readEvidence } from './sej/js/fixture-agent.js';
+import { scopeOf } from './sej/js/fixture-drafts.js';
+import { inspectionOf, verifyFixture } from './sej/js/inspection.js';
 
 const kept = path => JSON.parse(gunzipSync(readFileSync(new URL('../../docs/maintenance/evidence/' + path, import.meta.url))));
 const page = kept('2026-12-07/api-catalogue-host/publisher-events.json.gz');
@@ -46,9 +50,35 @@ test('a selected run uses only that run, across event pages and without a root g
   const decls = new Map(plan.kept.map(x=>[x.capability,plan.chips.get(x.capability).scene]));
   const drawing = estateDrawing(parent,{run:{id:runId,state:'completed'},ms:plan.ms,executions:plan.kept},decls);
   assert.ok(drawing.nodes.length);
+  const root = drawing.inspectors.get(capabilityId)(), nested = drawing.inspectors.get(child.capabilityId)();
+  const scope = scopeOf(inspectionOf(root),root), inner = scopeOf(inspectionOf(nested),nested);
+  assert.equal(scope.recorded.runId,runId);
+  assert.equal(scope.recorded.outcome,'ACTIVATED');
+  assert.equal(scope.recorded.inputDigest,events[0].payload.capability.inputDigest);
+  assert.equal(inner.nested,true);
+  assert.equal(inner.capability,child.capabilityId);
+  assert.equal(inner.recorded.requestOf,undefined);
+  await assert.rejects(readEvidence(inspectionOf(nested), inner, runId, () => assert.fail('must not read the parent')), /nested/);
+  const request = fixtureMessage(scope,runId,crypto.randomUUID());
+  assert.ok(request.input.text.includes(runId) && request.input.text.includes(scope.scenario));
+  assert.ok(!request.input.text.includes(scope.recorded.inputDigest));
   const invoked = recordedCircuit(events,runId,{capabilityId:child.capabilityId,child:child.rootExecutionId});
   assert.equal(invoked.recorded.key,child.rootExecutionId);
   assert.equal(invoked.operationBindings.length,1);
+});
+
+test('a publisher request requires the matching active catalogue and every receipt write', async () => {
+  const { output, runId: id } = JSON.parse(readFileSync(new URL(
+    '../../docs/maintenance/evidence/2026-12-11/fixture-twins/publish-receipt-adc3c110.json',import.meta.url)));
+  const read = async path => { assert.equal(path, ACTIVE); return active; };
+  const input = await publicationInput(output,id,read);
+  assert.ok(published(output,input,id));
+  assert.equal(input.capabilities.length,active.documents.length);
+  assert.deepEqual(input.operations,active.manifest.operations);
+  assert.equal(await publicationInput(output,runId,read),undefined);
+  assert.equal(await publicationInput({...output,writes:output.writes.slice(1)},id,read),undefined);
+  assert.equal(await publicationInput({...output,generation:output.generation+1},id,read),undefined);
+  assert.equal(await publicationInput(output,id,async () => ({ ...active,catalogDigest:output.previousCatalogDigest })),undefined);
 });
 
 test('the selected stream is sufficient even when unrelated fixture graphs repeat', async () => {
@@ -99,6 +129,10 @@ test('a registered SEJ file opens its own verified sources through the same cons
   const id=deck.sources.at(-1);
   assert.equal(consoleOf([await fileCircuit(doc,{capabilityId:id},text)]).cap.id,id);
   const calls=consoleOf([await fileCircuit('agent/js/parts',{capabilityId:'agent-parts-icon'},text)]);
+  const view=inspectionOf(calls.inspect());
+  assert.equal(view.kernel,'node-page');
+  assert.deepEqual(view.examples.map(f=>f.source),['agent-parts-icon']);
+  assert.equal(verifyFixture(view,view.examples[0]).state,'success');
   const enter=calls.cap.authority.operations.find(o=>o.targetScenarioId==='sej-draw-esc');
   assert.ok(enter);
   assert.equal(enter.calls,null);

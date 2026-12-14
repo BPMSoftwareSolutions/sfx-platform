@@ -197,6 +197,19 @@ export function opensAt(D, R) {
   const ports = Object.keys(R.app.ports);
   return ports.find((p) => { const g = Object.keys(R.app.ports[p].given?.fields ?? {}); return g.length === data.length && data.every((k) => g.includes(k)); }) ?? ports[0];
 }
+/**
+ * A project that declares no fixture, once read, runs on its own examples: what it opens at is given, by name, the example of each name
+ * it takes (a view's open, a machine's constructor), and the run is expected to end in that source's success. Null when an example it
+ * takes isn't declared. @param {any} D @param {any} P @param {any} R a reading @param {string} label
+ */
+export function openedFixture(D, P, R, label) {
+  if (P.fixtures.length || !R?.ok) return null;
+  const port = opensAt(D, R), source = R.app.ports[port]?.source, src = source ? R.sources[source] : null;
+  const takes = Object.keys(R.app.ports[port]?.given?.fields ?? {});
+  if (!src || !takes.every((k) => k in P.examples)) return null;
+  const ok = (src.outcomes ?? []).find((/** @type {any} */ o) => o.classification === 'success');
+  return { id: 'opened', label, given: Object.fromEntries(takes.map((k) => [k, { $example: k }])), answers: {}, do: [], expect: { source, outcome: ok?.id ?? null } };
+}
 /** The act of a run that last ran a source, or null. @param {any} run @param {string} source */
 export const actOf = (run, source) => run.acts.findLast((/** @type {any} */ a) => a.source === source) ?? run.acts.findLast((/** @type {any} */ a) => a.view?.source === source) ?? null;
 /** The run of a source in an act: its port's or its view's. @param {any} act @param {string} source */

@@ -328,7 +328,7 @@ export function targets(D, S) {
   // Project with none chosen: the coding agent's projects, each opened in Project.
   // Project is the view's first screen wherever the person's projects can be read, read or not yet.
   if (D.places || D.offersProjects) out.add('view:ide');
-  if (D.places) { if (S.screen === 'ide') { for (const p of D.places.projects) out.add(`project:${p.projectId}`); return out; } }
+  if (D.places) { if (S.screen === 'ide') { out.add('input:project-name'); out.add('project:new'); for (const p of D.places.projects) out.add(`project:${p.projectId}`); return out; } }
   const m = moduleOf(D, S);
   if (S.screen === 'files') {
     for (const f of D.inventory.folders) out.add(`folder:${f.id}`);

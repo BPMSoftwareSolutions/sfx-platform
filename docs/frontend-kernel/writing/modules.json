@@ -664,6 +664,23 @@
         "n": 27,
         "says": "Read a project as its files: a function that fills its first parameter is a view with the files beside it in place, every form names its file, its span and the press it was written for, and every import is listed with what it brings."
       }
+    },
+    {
+      "revision": {
+        "n": 28,
+        "says": "Read a form control as a page has it: the properties a view sets on it, an attribute set only where a condition holds, a list spread into a call that takes any number of values, a forEach where a component draws, and a listener that reads its element when it fires as a port of its own that hands its call what it read."
+      },
+      "extension": "controls",
+      "operations": {
+        "reflects": { "min": { "attr": "min", "kind": "text" }, "max": { "attr": "max", "kind": "text" }, "value": { "attr": "value", "kind": "text" }, "selected": { "attr": "selected", "kind": "boolean" } },
+        "spread": { "callees": ["Math.max", "Math.min"], "fold": "fold" },
+        "targets": { "currentTarget": {}, "target": { "tags": ["input", "select", "textarea"], "events": ["input", "change"] } },
+        "heard": "What the {event} listener on {element} hands on when it fires: what it reads of its element, made into what its call is given, and that call's port raised.",
+        "rules": [
+          { "id": "spread", "of": "normalization", "says": "Values spread into a call that takes any number of them: the call's rule for two, folded over them all from a value given whole.", "n": 28 },
+          { "id": "listen-read", "of": "draws", "says": "A listener that reads its element when it fires: its own port, given what it read, makes what its call is given and raises that call's port.", "n": 28 }
+        ]
+      }
     }
   ]
 }

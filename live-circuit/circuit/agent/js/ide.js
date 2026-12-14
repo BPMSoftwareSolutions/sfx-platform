@@ -26,7 +26,7 @@ import { editOf as editIn, inlineOf as inlineIn, paintOf, valuesOf, languageOf }
 import { tiedCircuit as tiedOf, tieout, fixtureStrip as stripOf, tieStyle as styleOf, runLights } from './board.js';
 import { ruled, tiesOfRun, stillOf } from './ties.js';
 import { uiHtml } from '../../kernel/js/embodied.js';
-import { readProject, runApp, provenOf, says, drewOf, uiOf, hopsOf, partsAt, formsOf, diffLines, admissionOf, operationOf, actOf, sourceRun, composed, opensAt } from './project.js';
+import { readProject, runApp, provenOf, says, drewOf, uiOf, hopsOf, partsAt, formsOf, diffLines, admissionOf, operationOf, actOf, sourceRun, composed, opensAt, DECLARED } from './project.js';
 
 /** @param {any} v */
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -210,7 +210,8 @@ export function ideApply(D, s, k, id, t) {
   if (k === 'wide') { s.ide = { ...I, wide: I.wide === id ? null : id }; return true; }
   if (k === 'tab' || k === 'tree') { s.ide = { ...I, tab: id, open: [...new Set([...I.open, id])], hit: I.hit?.file === id ? I.hit : null }; return true; }
   if (k === 'shut') { const open = I.open.filter((/** @type {string} */ x) => x !== id); s.ide = { ...I, open, tab: I.tab === id ? open.at(-1) : I.tab }; return true; }
-  if (t === 'new:go') { const f = s.form.file; if (f && !(f in I.files)) { s.ide = edited(D, I, { ...I.files, [f]: '\n' }, f); s.form = { ...s.form, file: '' }; } return true; }
+  if (t === 'start:declare') { const entry = I.tab && code(I.tab) ? I.tab : Object.keys(I.files).filter(code)[0]; if (entry && !(DECLARED in I.files)) s.ide = edited(D, I, { ...I.files, [DECLARED]: `${JSON.stringify({ entry, examples: {} }, null, 1)}\n` }, DECLARED); return true; }
+  if (t === 'new:go') { const f = s.form.file || (Object.keys(I.files).some(code) ? '' : D.ide.start.file); if (f && !(f in I.files)) { s.ide = edited(D, I, { ...I.files, [f]: '\n' }, f); s.form = { ...s.form, file: '' }; } return true; }
   if (k === 'drop') { const { [id]: _, ...files } = I.files; s.ide = edited(D, I, files, I.tab === id ? P.entry : I.tab); return true; }
   if (t === 'diff') { s.ide = { ...I, diff: !I.diff }; return true; }
   if (t === 'undo') { const files = I.history.at(-1); s.ide = { ...edited(D, I, files, I.tab in files ? I.tab : P.entry), history: I.history.slice(0, -1) }; s.tie = null; return true; }
@@ -325,6 +326,7 @@ function unreadTargets(D, S, out) {
   if (I.history.length) out.add('undo');
   out.add('wide:src');
   if (readable(D, S)) out.add('run:go');
+  if (D.edits !== false && Object.keys(I.files).some(code) && !(DECLARED in I.files)) out.add('start:declare');
   const under = covered(D, S);
   for (const t of [...out]) if (under(t)) out.delete(t);
 }
@@ -659,7 +661,25 @@ export function ideChoose(D, S) {
   const body = L.code ? `<p class="ed-note">${icon('alert')}<span>${esc(fill(W.failed, { code: L.code }))}</span></p>`
     : !L.projects.length ? `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`
     : `<ul class="fk-tree">${L.projects.map((/** @type {any} */ p) => `<li class="fk-tf"><button type="button" class="fk-tfb" data-t="project:${esc(p.projectId)}" title="${esc(fill(W.open, { name: p.name }))}">${icon('cube')}<span>${esc(p.name)}</span></button></li>`).join('')}</ul>`;
-  return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${body}</section></div>`;
+  const making = D.making === true ? `<p class="ed-note">${icon('clock')}<span>${esc(W.creating)}</span></p>` : D.making ? `<p class="ed-note is-red">${icon('alert')}<span>${esc(fill(W.refused, { code: D.making }))}</span></p>` : '';
+  const make = `<div class="fk-newproj"><label><span>${esc(W.new)}</span><input data-t="input:project-name" data-form="projectName" value="${esc(S.form.projectName ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.name)}"${D.making === true ? ' disabled' : ''}></label>${btn('project:new', `${icon('plus')}<span>${esc(W.create)}</span>`, 'act primary', W.made)}</div>${making}`;
+  return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${make}${body}</section></div>`;
+}
+
+/** A file of the project's code. @param {string} f */
+const code = (f) => f !== DECLARED && /\.(m?js)$/.test(f);
+/**
+ * The steps to a project's first run, each said done or offered: its first file (named and made here), its declaration (one press adds
+ * it, from the first file), and Run circuit, with what it waits for. @param {any} D @param {any} S @param {string} why the reading's word
+ */
+function startHtml(D, S, why) {
+  const W = D.ide.start, I = S.ide, c = here(D, S), files = Object.keys(I.files).filter(code), declared = DECLARED in I.files && files.includes(c.P.entry);
+  const step = (/** @type {number} */ n, /** @type {any} */ x, /** @type {boolean} */ done, /** @type {string} */ said, /** @type {string} */ act) =>
+    `<li class="fk-startstep${done ? ' is-done' : ''}"><i>${done ? icon('check') : n}</i><div><b>${esc(x.word)}</b><span>${esc(done ? said : x.says)}</span>${done ? '' : act}</div></li>`;
+  const fileAct = `<div class="fk-newproj"><input data-t="input:file" data-form="file" value="${esc(S.form.file ?? '')}" placeholder="${esc(W.file)}" aria-label="${esc(W.steps.file.word)}">${btn('new:go', `${icon('plus')}<span>${esc(W.create)}</span>`, 'act primary', W.create)}</div>`;
+  const declareAct = files.length ? btn('start:declare', `${icon('braces')}<span>${esc(W.declare)}</span>`, 'act primary', W.declare) : `<small>${esc(W.waits.file)}</small>`;
+  const runAct = readable(D, S) ? btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary', W.steps.run.says) : `<small>${esc(!files.length ? W.waits.file : !declared ? W.waits.declare : why)}</small>`;
+  return `<div class="fk-start"><h3>${icon('sparkle')}<span>${esc(W.head)}</span></h3><p>${esc(W.about)}</p><ol>${step(1, W.steps.file, files.length > 0, fill(W.steps.file.done, { n: files.length }), fileAct)}${step(2, W.steps.declare, declared, fill(W.steps.declare.done, { entry: c.P.entry ?? '' }), declareAct)}${step(3, W.steps.run, false, '', runAct)}</ol>${why && declared && files.length ? `<p class="ed-note">${icon(D.reading ? 'clock' : 'info')}<span>${esc(why)}</span></p>` : ''}</div>`;
 }
 
 /**
@@ -670,7 +690,7 @@ function unreadScreen(D, S) {
   const W = D.ide.board, c = here(D, S), on = S.ide.wide === 'src', why = D.reading ? W.reading : c.R.error?.says ?? '';
   const lay = (/** @type {string} */ id, /** @type {string} */ html) => (on ? html.replace('<section class="', id === 'src' ? '<section class="is-wide ' : '<section inert class="') : html);
   const note = `<p class="ed-note">${icon('alert')}<span>${esc(W.unread)}${why ? ` ${esc(why)}` : ''}</span></p>`;
-  const board = `<section class="fk-idp fk-idboard" aria-label="${esc(W.circuit)}"><header class="fk-idh">${icon('route')}<b>${esc(W.circuit)}</b></header><div class="fk-idbody">${note}</div></section>`;
+  const board = `<section class="fk-idp fk-idboard" aria-label="${esc(W.circuit)}"><header class="fk-idh">${icon('route')}<b>${esc(W.circuit)}</b></header><div class="fk-idbody">${startHtml(D, S, why)}</div></section>`;
   const prev = `<section class="fk-idp fk-idprev" aria-label="${esc(D.ide.preview.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(D.ide.preview.head)}</b></header><div class="fk-uibox"><p class="ed-note">${icon('info')}<span>${esc(D.ide.preview.waits)}</span></p></div></section>`;
   const source = S.ide.tab in S.ide.files ? sourceHtml(D, S) : `<section class="fk-idp fk-idsrc" aria-label="${esc(D.ide.tree.head)}"><div class="fk-idbody"><p class="ed-note">${icon('info')}<span>${esc(D.ide.source.none)}</span></p></div></section>`;
   return `<div class="fk-page fk-idpage"><div class="fk-ide fk-board fk-b-ide${on ? ' has-wide' : ''}"><div class="fk-idleft">${lay('tree', treeHtml(D, S))}${lay('src', source)}</div><div class="fk-idright">${lay('board', board)}<div class="fk-idlow is-one">${lay('prev', prev)}</div></div></div></div>`;

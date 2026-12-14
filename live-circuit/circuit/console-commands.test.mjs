@@ -13,6 +13,7 @@ import { circuitOf } from './workbench/js/circuit-of.js';
 import { estateExamples, inspectionOf, verifyFixture } from './sej/js/inspection.js';
 import { scenarioReads } from './sej/js/inspect.js';
 import { boardDrafts } from './sej/js/fixture-controls.js';
+import { boardExpectation, fixtureMessage, recordedExpectation, returnedDrafts } from './sej/js/fixture-agent.js';
 import { agentAddress, agentDrafts, evidenceDraft, fixtureRequest, fromTrace, runEvidence, scopeOf } from './sej/js/fixture-drafts.js';
 
 const read = file => JSON.parse(gunzipSync(readFileSync(new URL('../../docs/maintenance/evidence/' + file, import.meta.url))));
@@ -106,7 +107,39 @@ test('a command with no examples can accept a reviewed agent draft and execute i
   boardDrafts(empty).length = 0;
 });
 
-test('run data needs matching admission, trace, request and outcome. Only identifiers enter the agent request', () => {
+test('Ask sends one scoped message and accepts only a matching completed turn with a usable draft', () => {
+  const context = scene('arrange-agent-conversation').inspect();
+  const view = inspectionOf({ ...context, cases: [] }), scope = scopeOf(view, context);
+  const [first, , refused] = context.cases;
+  const messageId = crypto.randomUUID(), request = fixtureMessage(scope, undefined, messageId);
+  assert.equal(request.subject, 'send-agent-message');
+  assert.equal(request.input.messageId, messageId);
+  assert.equal(request.input.conversationId, null);
+  assert.ok(request.input.text.includes(scope.definition) && request.input.text.includes(scope.scenario));
+  assert.throws(() => fixtureMessage({ ...scope, scenario: null }, undefined, messageId));
+  const answer = f => ({ given: f.input, answers: {}, expect: { outcome: 'RETURNED', response: f.expected } });
+  const data = { scenario: scope.scenario, definition: scope.definition, fixtures: [answer(first)] };
+  const occurrence = proposal => ({
+    contractId: 'agent-occurrence.v1', command: request.subject, status: 'KEPT', conversationId: messageId, messageId,
+    pursuit: { fulfillment: 'FULFILLED' },
+    turn: { turnId: messageId, state: 'done', lines: [{ kind: 'say', words: JSON.stringify(proposal) }, { kind: 'done' }] },
+  });
+  const take = output => returnedDrafts(view, scope, output, messageId);
+  const [draft] = take(occurrence(data));
+  assert.equal(verifyFixture(view, draft).state, 'success');
+  assert.equal(view.examples.length, 0);
+  const ok = occurrence(data);
+  for (const change of [{ status: 'REFUSED' }, { conversationId: crypto.randomUUID() },
+    { messageId: crypto.randomUUID() }, { turn: { ...ok.turn, turnId: crypto.randomUUID() } },
+    { turn: { ...ok.turn, state: 'running' } }, { pursuit: { fulfillment: 'NOT_FULFILLED' } }])
+    assert.throws(() => take({ ...ok, ...change }));
+  for (const change of [{ definition: undefined }, { definition: 'stale' }, { scenario: 'other' },
+    { fixtures: [] }, { fixtures: [answer(refused)] }, { fixtures: [{ ...answer(first), answers: { unknown: first.expected } }] }])
+    assert.throws(() => take(occurrence({ ...data, ...change })));
+  assert.throws(() => take(occurrence(null)));
+});
+
+test('run data needs matching admission, trace, request and outcome. Only identifiers enter the agent request', async () => {
   const runs = read('2026-12-07/submit-ontology-change-set/runs.json.gz');
   const inputs = JSON.parse(readFileSync(new URL('../../docs/maintenance/evidence/2026-12-07/host-capability-inputs/inputs.json', import.meta.url))).runs;
   const id = 'ebf1ac9b-2f04-1524-de34-cdd9d8153e81';
@@ -129,6 +162,27 @@ test('run data needs matching admission, trace, request and outcome. Only identi
   assert.deepEqual(draft(ready).expect.response, output);
   assert.deepEqual(draft(ready).answers, {});
   assert.deepEqual(draft(pending, request.input).given, draft(ready).given);
+  const auto = await recordedExpectation(view, scope, id, async path => {
+    if (path === '/workspace/retained-runs/' + id) return row;
+    assert.equal(path, '/workspace/runs/' + id + '/events?limit=32');
+    return trace;
+  });
+  assert.deepEqual(auto, draft(ready));
+  const list = { contractId: 'retained-run-list.v1', status: 'READ', runs: [
+    { ...row, state: 'completed', runId: other.runId, namespaceId: null },
+    { ...row, state: 'completed' },
+  ] };
+  const recent = await boardExpectation(view, scope, undefined, async path => {
+    if (path.startsWith('/workspace/retained-runs?')) return list;
+    if (path === '/workspace/retained-runs/' + id) return row;
+    assert.equal(path, '/workspace/runs/' + id + '/events?limit=32');
+    return trace;
+  });
+  assert.deepEqual(recent, auto);
+  await assert.rejects(boardExpectation(view, scope, other.runId, async path => {
+    assert.equal(path, '/workspace/retained-runs/' + other.runId);
+    return row;
+  }), /does not belong/);
   for (const patch of [{ namespaceId: null }, { runId: other.runId }, { traceComplete: false },
     { run: { ...run, partial: true } }, { output: inputs.find(x => x.as === 'refused').answer },
     { output: {} }, { output: { ...output, status: 'ABSENT' } }])
@@ -138,6 +192,8 @@ test('run data needs matching admission, trace, request and outcome. Only identi
   assert.deepEqual([...url.searchParams.keys()], ['fixture', 'definition', 'evidence']);
   for (const token of [scope.scenario, scope.definition, id]) assert.ok(prompt.includes(token));
   assert.ok(!prompt.includes(request.inputDigest) && !prompt.includes(output.changeSetId));
+  const message = fixtureMessage({ ...scope, ...ready }, id, crypto.randomUUID()).input.text;
+  assert.ok(message.includes(prompt) && !message.includes(request.inputDigest) && !message.includes(output.changeSetId));
 });
 
 test('an estate circuit never borrows another declaration’s examples or executable steps', () => {

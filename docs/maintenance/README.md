@@ -1197,10 +1197,19 @@ The capability experience links each scenario to its board in Explorer.
 
 **Creating fixtures on the board**
 
-- **Ask agent to create fixtures** opens an editable request in the Coding agent. Check the
-  scenario, definition and selected evidence ID before choosing **Send**. The link carries
-  identifiers only. A separate unsent conversation draft stays intact.
-- **Apply agent draft** accepts the reviewed JSON response. Its `scenario` must match the
+- **Ask agent to create fixtures** sends one Coding agent message for the selected board.
+  The message carries circuit and run identifiers only. The board stays open and selects
+  the returned draft when the conversation, turn, scenario, definition and fixture data
+  agree. **Open conversation** opens the exchange. A saved message alone proves nothing.
+- Explorer also prepares a draft from the selected run. Without a selection it can use
+  the latest complete capture of the same capability and namespace. If the agent supplies
+  no usable draft, the board identifies the run that supplied the data and reports the
+  agent's result separately. Changing boards discards a late reply.
+- For a recorded publication, the active catalogue can supply the original request only
+  when the generation, predecessor, catalogue digest, every write and the admission digest
+  agree. The receipt supplies the expected response. A drawing made from testimony alone
+  still needs the matching executable declaration before **Run fixture** is available.
+- **Apply agent draft** also accepts a reviewed JSON response. Its `scenario` must match the
   board. Each entry in `fixtures` supplies `given`, provider `answers` by operation and
   `expect` with an `outcome` and full `response`. The board ignores any claimed verdict.
 - **Use run evidence** lists recent runs for this capability or accepts a run ID. Choose
@@ -1215,7 +1224,7 @@ The capability experience links each scenario to its board in Explorer.
   not count toward verified capabilities.
 - Drafts live in memory for the open board, including when the published list is empty.
   **Remove draft** discards one. Leaving the page can discard them all. Adding a draft
-  neither publishes a declaration nor starts an execution.
+  leaves the target circuit and its published declaration untouched.
 
 **Run fixture** runs the selected example. **Run all** runs the examples in order.
 Watch the event, operation,

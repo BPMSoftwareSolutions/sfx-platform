@@ -566,6 +566,13 @@
   .fk-fx.tone-plain { --tone: var(--ink3); } .fk-fx.tone-plain b { color: var(--ink2); }
   /* Project with none chosen: the projects, one under another. The preview's own frame (kernel/preview.html): its box, the whole frame. */
   .fk-idlow.is-one { grid-template-columns: minmax(0, 1fr); } .fk-idlow.is-one > .fk-idprev { width: auto; }
+  /* New project, and the steps to a project's first run, each done or offered. */
+  .fk-newproj { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; } .fk-newproj label { display: flex; align-items: center; gap: 8px; font-weight: 600; } .fk-newproj input { font: 13px Inter, system-ui, sans-serif; padding: 6px 10px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); color: var(--ink); min-width: 220px; }
+  .fk-idchoose > .fk-newproj { padding: 10px 12px; border-bottom: 1px solid var(--line); margin: 0; } .fk-idchoose > .ed-note { margin: 8px 12px; }
+  .fk-start { padding: 16px 18px; max-width: 720px; } .fk-start h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 16px; } .fk-start > p { margin: 0 0 12px; color: var(--ink2); }
+  .fk-start ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .fk-startstep { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .fk-startstep > i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 12px; background: color-mix(in srgb, var(--blue) 16%, var(--panel)); color: var(--blue); }
+  .fk-startstep.is-done > i { background: color-mix(in srgb, var(--green) 18%, var(--panel)); color: var(--green); } .fk-startstep > div { display: grid; gap: 4px; } .fk-startstep > div > span { color: var(--ink2); } .fk-startstep.is-done > div > span { color: var(--green); } .fk-startstep small { color: var(--ink3); } .fk-startstep .act { justify-self: start; }
   .fk-idchoose { max-width: 640px; margin: 12px; } .fk-idchoose .fk-tree { padding: 6px; }
   .fk-prevpage { margin: 0; background: transparent; overflow: hidden; } .fk-idprev.fk-prevmain { width: auto; height: 100vh; display: flex; flex-direction: column; border: 0; } .fk-prevmain > .ed-note { margin: 8px 10px 0; font-size: 12px; }
   @media (max-width: 1000px) { .fk-idlow { grid-template-rows: none; } .fk-ide.has-wide :is(.fk-idleft, .fk-idright, .fk-idlow) { display: contents; } .fk-ide.has-wide .fk-idp[inert] { display: none; } .fk-ide.has-wide .fk-idp:is(.is-wide, .is-beside) { position: relative; inset: auto; right: auto; width: auto; min-height: 70vh; } .fk-way .fk-hops { flex-wrap: wrap; } }

@@ -186,6 +186,26 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         assert.equal(writer.split(opened).length, 2, 'The module boundary changed');
         writer = writer.replace(opened, () => opened + '  if (onlyClass || viewEntry) return component();\n');
       }
+      // A control's listener that reads its element when it fires is a port of its own, and an attribute set only where a
+      // condition holds is drawn only there (revision 28). The writer asks controls.js for both; an earlier revision never does.
+      if (moduleBindings >= 28) {
+        const swaps = [
+          ['  function render(s, node, id) {\n', '  let heardRead = null, drawnWhere = null;\n  function render(s, node, id) {\n'],
+          ["      if (kind === 'text') attrs.push(object({ [attr]: expr }));\n",
+            "      if (kind === 'text') attrs.push(n >= 28 && drawnWhere ? drawnWhere(attr, expr) : object({ [attr]: expr }));\n"],
+          ["    const probe = { id, entry: '$event', reads: new Set() };\n", "    const probe = { id, entry: '$event', reads: new Set(), event };\n"],
+          ["      invoke(sub, listener, [{ kind: 'event' }]);\n    }, true);\n",
+            "      const count = holes.length;\n      invoke(sub, listener, [{ kind: 'event' }]);\n      probe.whole = holes.length === count;\n    }, true);\n"],
+          ['    let binding;\n    if (!carry.length',
+            '    let binding = n >= 28 && heardRead ? heardRead(s, node, id, event, trial, carry, reads, probe.whole) : null;\n    if (!binding && !carry.length'],
+          ['      binding = { port: raise.port, with: wrap(trial, raise.with) };\n    } else {\n',
+            '      binding = { port: raise.port, with: wrap(trial, raise.with) };\n    } else if (!binding) {\n'],
+        ];
+        for (const [from, to] of swaps) {
+          assert.equal(modules.lower.split(from).length, 2, 'The writer changed: ' + from);
+          modules.lower = modules.lower.replace(from, () => to);
+        }
+      }
     }
     modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
     const index = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/imports.js'), 'utf8')).replaceAll('\r\n', '\n');

@@ -73,6 +73,12 @@ export function recordedCircuit(events, runId, selection, at = new Date().toISOS
     // The board owns this execution, even when several chips share a run.
     // Only its identifiers can be used in a fixture request.
     const recorded = {runId, scenarioId, nested:Boolean(child), outcome:returned?.outcomeVariant, inputDigest:subject.inputDigest};
+    if (!child && capabilityId === 'publish-host-capabilities' && c.namespace === 'sidefx:capabilities') {
+      recorded.requestOf = async (receipt, read) => {
+        const { publicationInput } = await import('./api-catalogue/js/publication.js');
+        return publicationInput(receipt, runId, read);
+      };
+    }
     const deck = circuitScene(c, { scenarioId, inputNodeId:c.given.contract, outcomeNodeId:c.then.contract,
       ids:cellIds, inspect:()=>({doc:c,recorded}) });
     const operations = testimony.flatMap(({payload:fact})=>{
@@ -158,8 +164,16 @@ export async function fileCircuit(doc, selection, text) {
   const id = selection.capabilityId || loaded.order[0];
   requireMatch(loaded.order.includes(id) && !selection.runId && !selection.child);
   matches(selection,'sidefx:frontend',id);
-  const source = loaded.sources[id];
+  const spec = JSON.parse(await text('/circuit/kernel/data/kernel.json'));
+  const hosts = new Map(spec.hosts.map(({id,request,answer})=>[id,{id,request,answer}]));
+  const world = Object.fromEntries(loaded.order.map(key=>{
+    const src = loaded.sources[key];
+    const providers = [...new Set(src.steps.map(s=>s.provider).filter(Boolean))].map(p=>hosts.get(p) ?? {id:p});
+    return [key,{...src,providers}];
+  }));
+  const source = world[id], examples = loaded.fixtures.filter(f=>f.source===id);
   const c = circuitDocOfSej(source,{namespace:'sidefx:frontend',file:loaded.path,read:new Date().toISOString()});
   return {...circuitScene(c,{scenarioId:id,inputNodeId:c.given.contract,eventNodeId:c.event.id,outcomeNodeId:c.then.contract,
-    ids:c.operations.map(o=>o.name),inspect:()=>({doc:c,source,world:loaded.sources})}),file:loaded.path,sources:loaded.order};
+    ids:c.operations.map(o=>o.name),inspect:()=>({doc:c,source,world,kernel:spec.kernel.id,
+      examples:examples.length ? examples : source.examples})}),file:loaded.path,sources:loaded.order};
 }

@@ -6,6 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { createKernel, runSource } from '../../../live-circuit/circuit/kernel/js/kernel.js';
 import { standIn } from '../../../live-circuit/circuit/kernel/js/stand-in.js';
+import { pressData, uiOf } from '../../../live-circuit/circuit/kernel/js/embodied.js';
 import { closureOf, convertedOf, leftOf, linksIn, linkedPath } from '../../../live-circuit/circuit/agent/js/converted.js';
 import { CIRCUIT } from '../compose.mjs';
 import { fixturesOf } from '../catalogue.mjs';
@@ -252,4 +253,105 @@ test('a project whose entry fills its first parameter reads as a view, with the 
   const forms = Object.values(w.trace).flat();
   assert.ok(forms.every(f => !f.line || f.file), 'every form with a line names its file');
   assert.ok(forms.some(f => f.file === 'list.js' && f.span) && forms.some(f => f.form === 'draw:listen' && f.port), 'spans, and the port a listener raises');
+});
+
+// A form a class draws: a range and a select it sets the properties of, an option chosen only where it is the one kept, a list drawn
+// with forEach, and listeners that read the control that heard them, one of them with the item it was drawn for.
+const FORM = `export class Picker {
+  constructor(items, sizes) { this.items = items; this.sizes = sizes; this.size = sizes[0]; this.count = 2; this.note = ''; }
+  resize(size) { this.size = size; }
+  show(count) { this.count = count; }
+  write(item, note) { this.note = item + ': ' + note; }
+  draw(root) {
+    const shown = this.items.slice(0, this.count);
+    const most = Math.max(...shown.map((x) => x.length), 1);
+    const range = document.createElement('input');
+    range.type = 'range';
+    range.min = '1';
+    range.max = String(this.items.length);
+    range.value = String(this.count);
+    range.setAttribute('aria-label', 'Count');
+    range.addEventListener('input', (e) => this.show(Number(e.target.value)));
+    const pick = document.createElement('select');
+    pick.setAttribute('aria-label', 'Size');
+    for (const s of this.sizes) {
+      const o = document.createElement('option');
+      o.value = s;
+      o.textContent = s;
+      if (s === this.size) o.selected = true;
+      if (s === this.size) o.setAttribute('aria-current', 'true');
+      pick.append(o);
+    }
+    pick.addEventListener('change', (e) => this.resize(e.currentTarget.value));
+    const list = document.createElement('ul');
+    shown.forEach((item, i) => {
+      const li = document.createElement('li');
+      li.textContent = \`\${i + 1}. \${item}\`;
+      const note = document.createElement('input');
+      note.setAttribute('aria-label', 'Note on ' + item);
+      note.addEventListener('change', (e) => this.write(item, e.target.value));
+      li.append(note);
+      list.append(li);
+    });
+    const line = document.createElement('output');
+    line.textContent = \`\${shown.length} of \${this.items.length}, longest \${most}, \${this.size}\`;
+    const said = document.createElement('p');
+    said.textContent = this.note;
+    root.replaceChildren(range, pick, list, line, said);
+  }
+}
+`;
+const picker = (source = FORM) => program.read({ file: file('src/picker.js', source), links: [], frontend, project: { id: 'pick', operations: [], outcomes: [] } }).written;
+const PICKED = { items: ['tea', 'coffee', 'cocoa'], sizes: ['S', 'M', 'L'] };
+/** The form run by the kernel: what it draws, and a control pressed as the page presses it. */
+async function drive(written) {
+  const views = [], embody = { kernel: 'node', profile: 'embody', entry: 'embody', digest: 'embody' };
+  const kernel = createKernel({ app: written.app, sources: written.sources, profiles: { embody }, hosts: { embody: request => { views.push(request.view); return { drawn: true }; } } });
+  for (const v of written.app.views) kernel.mountSync(v.region, {});
+  await kernel.raise('load', PICKED);
+  const press = async (name, value) => { const ui = uiOf(views.at(-1), new Set()).get(name), data = pressData(ui, value); await kernel.raise(ui.port, data); return { ...ui, data }; };
+  return { kernel, page: () => views.at(-1), press };
+}
+const said = n => (n == null ? '' : typeof n !== 'object' ? String(n) : Array.isArray(n) ? n.map(said).join(' ') : n.text != null ? String(n.text) : said(n.children)).replace(/\s+/g, ' ').trim();
+const found = (nodes, tag) => nodes.find(n => n.tag === tag);
+
+test('values spread into Math.max or Math.min are its rule for two, folded over them all', async () => {
+  await same('export function top(values) { return Math.max(...values, 1); }', 'top', [[[3, 9, 2]], [[]], [[-5, -1]]]);
+  await same('export const low = (values, cap) => Math.min(cap, ...values, ...values.map((v) => v * 2));', 'low', [[[4, 2, 8], 5], [[], 5], [[7], 3]]);
+});
+test('a view sets the properties of its controls, and an attribute set only where a condition holds is drawn only there', async () => {
+  const w = picker();
+  assert.deepEqual(w.holes, []);
+  const { page } = await drive(w), [range, pick] = page();
+  assert.deepEqual(range.attrs, { type: 'range', min: '1', max: '3', value: '2', 'aria-label': 'Count' });
+  assert.deepEqual(pick.children.map(o => [o.attrs.value, 'selected' in o.attrs, o.attrs['aria-current'] ?? null]), [['S', true, 'true'], ['M', false, null], ['L', false, null]]);
+});
+test('a forEach where a class draws is the loop it stands for, with each item and its place', async () => {
+  const w = picker(), { page } = await drive(w);
+  assert.ok(Object.values(w.trace).flat().some(f => f.form.startsWith('op:') && f.line === FORM.split('\n').findIndex(l => l.includes('forEach')) + 1), 'the forEach is written by rule');
+  assert.equal(said(found(page(), 'ul')), '1. tea 2. coffee');
+  assert.equal(said(found(page(), 'output')), '2 of 3, longest 6, S');
+});
+test('a listener that reads its control is its own port: given what it read when the event fires, it raises the method with what that makes', async () => {
+  const w = picker(), { kernel, page, press } = await drive(w), [range, pick] = page();
+  for (const [control, method] of [[range.on.input, 'show'], [pick.on.change, 'resize']]) {
+    assert.deepEqual(control.read, ['value']);
+    const port = w.app.ports[control.port];
+    assert.equal(port.commit, '');
+    assert.ok(JSON.stringify(w.sources[port.source].steps).includes(`"port":"${method}"`), control.port);
+  }
+  await press('count', '3');
+  assert.equal(kernel.state().picker.count, 3);
+  assert.equal(said(found(page(), 'ul')), '1. tea 2. coffee 3. cocoa');
+  await press('size', 'L');
+  assert.equal(kernel.state().picker.size, 'L');
+  assert.deepEqual(found(page(), 'select').children.map(o => 'selected' in o.attrs), [false, false, true]);
+  // What the view already knew when it drew (the item) is carried with the press; what the control holds is read when it fires.
+  const note = await press('note-on-coffee', 'hot');
+  assert.deepEqual(note.data, { 0: 'coffee', value: 'hot' });
+  assert.equal(kernel.state().picker.note, 'coffee: hot');
+  assert.equal(said(found(page(), 'p')), 'coffee: hot');
+  // A listener that reads its control and leaves code is left as code where it listens, never written with nothing read.
+  const left = picker(FORM.replace('this.show(Number(e.target.value))', 'this.show(Number(e.target.value) + e.key)'));
+  assert.ok(left.holes.some(h => h.text.startsWith("range.addEventListener('input'")), JSON.stringify(left.holes));
 });

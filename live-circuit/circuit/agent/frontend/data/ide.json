@@ -12,7 +12,43 @@
   "about": "The coding agent's projects. Pick one, and its files, its circuits and its running UI open side by side.",
   "none": "No project yet. Make one in the coding agent's list, and it opens here.",
   "failed": "The projects couldn't be read: {code}.",
-  "open": "Open {name} in Project"
+  "open": "Open {name} in Project",
+  "new": "New project",
+  "name": "Name it",
+  "create": "Create",
+  "creating": "Making it…",
+  "made": "It opens here once it is made.",
+  "refused": "It couldn't be made: {code}."
+ },
+ "start": {
+  "head": "Start the project",
+  "about": "A project is its code and what it declares about itself. Write a file, declare it, and Run circuit reads it into circuits and runs its UI in the preview.",
+  "steps": {
+   "file": {
+    "word": "Write its first file",
+    "done": "{n} files",
+    "says": "Name it with its folder, then write or paste its code in the editor. It is kept on this device as you leave the file or press Ctrl S."
+   },
+   "declare": {
+    "word": "Declare it",
+    "done": "project.json declares {entry}",
+    "says": "project.json says which file the project starts from, the examples it opens with, and its fixtures. One press adds it, starting from the first file; fill in the rest in the editor."
+   },
+   "run": {
+    "word": "Run circuit",
+    "done": "Read and run",
+    "says": "Run circuit reads the files by rule into circuits, then runs them, and the preview shows the UI they draw."
+   }
+  },
+  "file": "src/main.js",
+  "create": "Create file",
+  "declare": "Add project.json",
+  "run": "Run circuit",
+  "waits": {
+   "file": "Write a file first.",
+   "declare": "Add project.json first."
+  },
+  "opened": "Opened with its examples"
  },
  "bar": {
   "draft": "Draft",

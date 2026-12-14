@@ -22,7 +22,8 @@
   "receipt",
   "findings",
   "dock",
-  "ties"
+  "ties",
+  "start"
  ],
  "properties": {
   "$schema": {
@@ -64,7 +65,13 @@
     "about",
     "none",
     "failed",
-    "open"
+    "open",
+    "new",
+    "name",
+    "create",
+    "creating",
+    "made",
+    "refused"
    ],
    "description": "Project with no project chosen: the coding agent's own list of projects, each opened in Project.",
    "properties": {
@@ -81,6 +88,151 @@
      "$ref": "#/$defs/words"
     },
     "open": {
+     "$ref": "#/$defs/words"
+    },
+    "new": {
+     "$ref": "#/$defs/words"
+    },
+    "name": {
+     "$ref": "#/$defs/words"
+    },
+    "create": {
+     "$ref": "#/$defs/words"
+    },
+    "creating": {
+     "$ref": "#/$defs/words"
+    },
+    "made": {
+     "$ref": "#/$defs/words"
+    },
+    "refused": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "start": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "head",
+    "about",
+    "steps",
+    "file",
+    "create",
+    "declare",
+    "run",
+    "waits",
+    "opened"
+   ],
+   "description": "A project that can't run yet: the steps to its first run, each said done or offered, and the first file's suggested name.",
+   "properties": {
+    "head": {
+     "$ref": "#/$defs/words"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "steps": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "file",
+      "declare",
+      "run"
+     ],
+     "properties": {
+      "file": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "word",
+        "done",
+        "says"
+       ],
+       "properties": {
+        "word": {
+         "$ref": "#/$defs/words"
+        },
+        "done": {
+         "$ref": "#/$defs/words"
+        },
+        "says": {
+         "$ref": "#/$defs/words"
+        }
+       }
+      },
+      "declare": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "word",
+        "done",
+        "says"
+       ],
+       "properties": {
+        "word": {
+         "$ref": "#/$defs/words"
+        },
+        "done": {
+         "$ref": "#/$defs/words"
+        },
+        "says": {
+         "$ref": "#/$defs/words"
+        }
+       }
+      },
+      "run": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "word",
+        "done",
+        "says"
+       ],
+       "properties": {
+        "word": {
+         "$ref": "#/$defs/words"
+        },
+        "done": {
+         "$ref": "#/$defs/words"
+        },
+        "says": {
+         "$ref": "#/$defs/words"
+        }
+       }
+      }
+     }
+    },
+    "file": {
+     "type": "string",
+     "pattern": "^([a-z0-9-]+/)*[a-z0-9.-]+\\.js$"
+    },
+    "create": {
+     "$ref": "#/$defs/words"
+    },
+    "declare": {
+     "$ref": "#/$defs/words"
+    },
+    "run": {
+     "$ref": "#/$defs/words"
+    },
+    "waits": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "file",
+      "declare"
+     ],
+     "properties": {
+      "file": {
+       "$ref": "#/$defs/words"
+      },
+      "declare": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "opened": {
      "$ref": "#/$defs/words"
     }
    }

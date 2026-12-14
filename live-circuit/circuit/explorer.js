@@ -371,6 +371,15 @@ function heldRun() {
   const owning = runtime.state.playback?.allSource ?? runtime.owningRun?.() ?? null;
   return runtime.state.apiId ?? runtime.state.pinned ?? (owning ? runtime.runIdOf(owning) : null) ?? watch.circuitUrl().searchParams.get('run');
 }
+// An agent message is itself a run. Hold the circuit the person asked
+// about before that message can replace it on the live channel.
+$('region-console').addEventListener('sej-fixture-request', event => {
+  const id = heldRun();
+  if (!id) return;
+  const row = runtime.liveRuns().find(r => r.runId === id);
+  if (row?.capabilityId === event.detail.capability && !event.detail.nested) event.detail.runId = id;
+  if (!runtime.state.apiOwned && !runtime.state.pinned && !runtime.state.playback && runtime.held(id)) runtime.pin(id);
+});
 // The shell's trail and title follow the open view: on Live circuit the console's own steps (the capability, then each
 // level opened beneath it) and the capability as the subject; on Experience the experience's steps and the run. The
 // switch between the views links the same run, or the same capability, either way.

@@ -38,7 +38,7 @@ import { completeReading } from './frontend-loop.js';
 import { closureOf, convertedOf } from './converted.js';
 import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
-import { projectFrom, draftKey } from './project.js';
+import { projectFrom, draftKey, openedFixture } from './project.js';
 import { foldEdits, previewRun, here as ideHere } from './ide.js';
 
 const C = W.commands, LOOK = W.look;
@@ -765,6 +765,31 @@ function edits() {
     fk.S = { ...fk.S, ide: { ...fk.S.ide } };
   }
 }
+/**
+ * New project, on the person's word: arrange-agent-conversation makes it with the name typed (and the next of the list's colours), as the
+ * coding agent's list makes one, and it opens here at its address. Why it couldn't be made is said where it was asked.
+ */
+async function makeProject() {
+  const page = fk, name = String(page?.S.form.projectName ?? '').trim();
+  if (!page || !name || page.D.making === true) return;
+  const colors = W.look.projects.colors, color = colors[(page.D.places?.projects.length ?? 0) % colors.length];
+  page.D.making = true;
+  drawFrontend();
+  /** @type {string | null} */
+  let made = null;
+  try {
+    const r = await started(call, keptStream, hostAdmissionOf('arrange-agent-conversation', C.namespace, { project: { name, color } }), (runId) => { made = runId; });
+    if (!made || r.code) throw new Error(r.code ?? 'NOT_MADE');
+  } catch (err) {
+    page.D.making = String(/** @type {any} */ (err)?.message ?? err);
+    if (fk === page) drawFrontend();
+    return;
+  }
+  if (fk !== page) return;
+  history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: made }, conversation: page.S.conversation }));
+  fk = null;
+  void frontendRead();
+}
 /** What the reading answered for each draft read on the person's word, by the draft's digest: kept for this page only. @type {Map<string, any>} */
 const projectReads = new Map();
 /**
@@ -799,7 +824,10 @@ async function readProjectDraft() {
   if (fk !== page) return;
   // A fresh screen, so the draft is worked out again from what was read.
   page.S = { ...page.S, ide: { ...page.S.ide } };
-  // Read, it runs on its fixtures; with none declared, its circuits are drawn and the bar says what to declare.
+  // Read, it runs on its fixtures; with none declared, on its own examples, where it declares each it takes; otherwise its circuits are
+  // drawn and the bar says what to declare.
+  const opened = openedFixture(page.D, P, ideHere(page.D, page.S).R, W.frontendIde.start.opened);
+  if (opened) { P.fixtures = [opened]; page.S = { ...page.S, ide: { ...page.S.ide, fixtures: [opened.id] } }; }
   if (!ideHere(page.D, page.S).unread && P.fixtures.length) { page.S = frontend.apply(page.D, page.S, 'run:go'); void playRun(); } else drawFrontend();
 }
 /** Each document opened, as it loaded or why it couldn't be read. @type {Record<string, any>} */
@@ -1098,6 +1126,7 @@ function frontendAction(t, onBoard) {
   if (t.startsWith('doc:') && loadedDocs[t.slice(4)]?.failed) delete loadedDocs[t.slice(4)];
   // A draft no reading has answered is read first, on the same press.
   if (t === 'run:go' && fk.S.ide && notRead(fk.D, fk.S)) return void readProjectDraft();
+  if (t === 'project:new') return void makeProject();
   // Project from another screen opens at its address, where the person's projects are read.
   if (t === 'view:ide' && !fk.D.places) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: null, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
   // A project chosen opens in Project, read afresh at its address.
@@ -1159,13 +1188,14 @@ if (FRONTEND) {
   };
   root.addEventListener('input', (e) => {
     const el = e.target;
-    if (fk && el instanceof HTMLInputElement && el.dataset.form === 'file') fk.S = { ...fk.S, form: { ...fk.S.form, file: el.value } };
+    if (fk && el instanceof HTMLInputElement && (el.dataset.form === 'file' || el.dataset.form === 'projectName')) fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.value } };
   });
   root.addEventListener('change', (e) => { if (e.target instanceof HTMLTextAreaElement && e.target.dataset.form === 'code') typed(e.target); });
   root.addEventListener('keydown', (e) => {
     const el = e.target;
     if (el instanceof HTMLTextAreaElement && el.dataset.form === 'code' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); typed(el); }
     if (el instanceof HTMLInputElement && el.dataset.form === 'file' && e.key === 'Enter') { e.preventDefault(); frontendAction('new:go', false); }
+    if (el instanceof HTMLInputElement && el.dataset.form === 'projectName' && e.key === 'Enter') { e.preventDefault(); frontendAction('project:new', false); }
   });
   root.addEventListener('change', e => {
     const el = e.target;

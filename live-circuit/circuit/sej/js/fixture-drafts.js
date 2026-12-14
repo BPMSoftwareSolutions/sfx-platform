@@ -24,12 +24,16 @@ const identifier = value => typeof value === 'string' && /^[\w.:/-]{1,256}$/.tes
 export const validRun = value => typeof value === 'string' && /^[a-zA-Z0-9-]{1,128}$/.test(value);
 
 /** Share only declaration identifiers with the Coding agent. @param {any} scope @param {string} [runId] */
-export function agentAddress(scope, runId) {
-  const query = new URLSearchParams({ fixture: scope.scenario });
+export function fixtureQuery(scope, runId) {
+  const query = new URLSearchParams();
+  if (identifier(scope.scenario)) query.set('fixture', scope.scenario);
   if (identifier(scope.definition)) query.set('definition', scope.definition);
   if (validRun(runId)) query.set('evidence', String(runId));
-  return '/circuit/agent?' + query;
+  return query;
 }
+
+/** @param {any} scope @param {string} [runId] */
+export const agentAddress = (scope, runId) => '/circuit/agent?' + fixtureQuery(scope, runId);
 
 /** @param {URLSearchParams} query */
 export function fixtureRequest(query) {
@@ -45,14 +49,14 @@ export function scopeOf(view, context) {
   const scenario = version?.id ?? context.recorded?.scenarioId ?? doc?.id ?? source?.id;
   return { scenario, capability: identity?.capabilityId ?? doc?.id ?? scenario,
     namespace: identity?.namespaceId ?? doc?.namespace, definition: version?.definitionDigest ?? doc?.source?.definition,
-    nested: context.recorded?.nested ?? (!!identity && identity.rootScenarioId !== scenario), input: identity && doc?.given?.contract,
+    nested: context.recorded?.nested ?? (!!identity && identity.rootScenarioId !== scenario), input: doc?.given?.contract,
     recorded: context.recorded,
     output: doc?.then?.contract, wire: view.wire, variants: doc?.then?.variants ?? source?.outcomes ?? [],
     continues: context.continues, bindings: context.bindings ?? [], inputSchema: context.inputSchema };
 }
 
 /** @param {any} value @param {string} digest */
-function matches(value, digest) {
+export function matches(value, digest) {
   return object(value) && (sha256(JSON.stringify(value)) === digest || sha256(canonical(value)) === digest);
 }
 
@@ -145,7 +149,7 @@ function checked(view, scope, data) {
       (scope.input && given.contractId != null && given.contractId !== scope.input) ||
       (scope.inputSchema ? validate(scope.inputSchema, given).length :
         view.source && validate(takesOf(view.source), given).length)) throw Error(W.invalidDraft);
-  if (view.source && Object.keys(answers).some(name => !view.source.steps.some((/** @type {any} */ s) =>
+  if (Object.keys(answers).some(name => !view.source?.steps?.some((/** @type {any} */ s) =>
     name === s.name && (s.provider || s.runs || s.statement)))) throw Error(W.invalidDraft);
   return { given, answers, intermediate: !!scope.continues, expect: { outcome: expect.outcome, response: expect.response } };
 }
@@ -155,7 +159,12 @@ export function agentDrafts(view, scope, data) {
   if (data?.scenario !== scope.scenario || (data.definition && data.definition !== scope.definition) ||
       !Array.isArray(data.fixtures) || !data.fixtures.length)
     throw Error(W.invalidDraft);
-  return data.fixtures.map((/** @type {any} */ f) => checked(view, scope, f));
+  return data.fixtures.map((/** @type {any} */ f) => {
+    const draft = checked(view, scope, f);
+    if (Object.values(draft.answers).some(value => canonical(value) === canonical(draft.expect.response)))
+      throw Error(W.invalidDraft);
+    return draft;
+  });
 }
 
 /** @param {any} view @param {any} scope @param {any} evidence @param {string} outcome @param {any} input @param {any} answers */
