@@ -747,6 +747,9 @@
     "circuit-declaration-until": "Showing the declaration until the run’s circuits are available at this position.",
     "circuit-open-run": "Open or start a run to draw every capability it executes.",
     "circuit-unavailable": "Circuit unavailable ({error}).",
+    "circuit-run-source": "Recorded circuit · run {id}",
+    "circuit-run-details": "This circuit shows the steps recorded by the run. The run carries no declaration sections.",
+    "circuit-source-details": "This circuit has no estate declaration sections.",
     "circuit-reading": "Reading the circuit…",
     "circuit-choose": "Choose a capability from the catalogue.",
     "home-title": "The estate",
@@ -1130,6 +1133,12 @@
       }
     },
     "why": {
+      "file-source": {
+        "label": "This source runs in the frontend kernel. Use its fixture controls to inspect it.",
+        "tone": "quiet",
+        "glyph": "cube",
+        "about": "A source in a file has no API admission."
+      },
       "no-capability": {
         "label": "Open a capability first: its circuit and input contract say what to run.",
         "tone": "quiet",

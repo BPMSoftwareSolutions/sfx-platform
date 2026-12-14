@@ -45,14 +45,22 @@ export function scenarioConsole(deck,more=[],details=null) {
 //   read(capabilityId, scenarioId|null, invocation) → {state:'ready',deck} | {state:'loading'} | {state:'error',error}
 //   consoleOf(decks) → scenarioConsole(decks[0], decks.slice(1)), kept by the caller
 //   notes: [{ capability, kind: unavailable (with error) | reading | unplaced (with host) }], each what keeps an execution undrawn
-export function runEstate(run,{read,consoleOf}) {
-  const all=runExecutions(run),chips=new Map();
+export function runEstate(run,{read,consoleOf,recorded}) {
+  const all=runExecutions(run,recorded?.entry),chips=new Map();
   for(const x of all) {
     if(!chips.has(x.capability)) chips.set(x.capability,{capability:x.capability,executions:[]});
     chips.get(x.capability).executions.push(x);
   }
   for(const chip of chips.values()) {
-    const fact=chip.executions[0].invocation,base=read(chip.capability,fact?.scenarioId ?? null,fact);
+    const fact=chip.executions[0].invocation;
+    if(recorded) {
+      try {
+        const deck=recorded.scene(chip.capability,fact?.rootExecutionId);
+        Object.assign(chip,{state:'ready',decks:[deck],scene:consoleOf([deck])});
+      } catch(e) { Object.assign(chip,{state:'error',error:e.message}); }
+      continue;
+    }
+    const base=read(chip.capability,fact?.scenarioId ?? null,fact);
     if(base?.state!=='ready') { Object.assign(chip,{state:base?.state ?? 'loading',error:base?.error}); continue; }
     const ids=[base.deck.scenarioId];
     for(const x of chip.executions)

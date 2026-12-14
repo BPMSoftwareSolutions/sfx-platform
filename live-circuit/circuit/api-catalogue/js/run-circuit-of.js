@@ -37,8 +37,8 @@ const isStep = (cellId) => /^cell:mechanic:[^:]+$/.test(String(cellId ?? ''));
 const str = (/** @type {any} */ v) => (typeof v === 'string' && v ? v : null);
 
 /** The graph the run captured for the capability, where it captured it whole (a truncated capture keeps no cells). @param {string} id @param {any[]} events */
-function graphOf(id, events) {
-  const g = events.find((e) => e?.kind === 'execution-graph-captured.v1' && e.payload?.graphId === `graph:${id}` && Array.isArray(e.payload.cells))?.payload;
+function graphOf(id, events, root = '') {
+  const g = events.find((e) => e?.kind === 'execution-graph-captured.v1' && e.payload?.graphId === `graph:${id}` && (!root || e.payload.rootExecutionId === root) && Array.isArray(e.payload.cells))?.payload;
   const scenario = g?.cells.find((/** @type {any} */ c) => c?.altitude === 'scenario' && !c.parentCellId);
   return g && scenario ? { g, scenario } : null;
 }
@@ -59,22 +59,28 @@ function invokedOf(events, root) {
 const callOf = (callees) => ({ calls: callees.length === 1 ? callees[0] : null, dispatch: callees.length > 1 });
 
 /** @param {string} id @param {any[]} events @param {{ runId?: string, at?: string, catalogue?: string[] | null, emblems?: Record<string, string>, checks?: any, platforms?: Record<string, any> }} [o] */
-export function runCircuitOf(id, events, { runId = '', at = new Date().toISOString(), catalogue = null, emblems = {}, checks = null, platforms = {} } = {}) {
+export function runCircuitOf(id, events, options = {}) {
+  return runCircuitSource(id, events, options)?.circuit ?? null;
+}
+
+/** Keep the cell identities beside the circuit so Explorer can join the exact invocation and its testimony.
+ * @param {string} id @param {any[]} events @param {{ runId?: string, rootExecutionId?: string, at?: string, catalogue?: string[] | null, emblems?: Record<string, string>, checks?: any, platforms?: Record<string, any> }} [options] */
+export function runCircuitSource(id, events, { runId = '', rootExecutionId = '', at = new Date().toISOString(), catalogue = null, emblems = {}, checks = null, platforms = {} } = {}) {
   const ev = (Array.isArray(events) ? events : []).filter((e) => e && typeof e === 'object');
   /** @type {Record<string, string>} */
   const unread = {};
   const not = (/** @type {string} */ at_, /** @type {string} */ why = UNPUBLISHED) => { unread[at_] = why; return null; };
   const kindOf = (/** @type {string | null} */ platform) => Object.entries(platforms).find(([, p]) => p?.binds?.includes(platform))?.[0] ?? 'other';
 
-  const captured = graphOf(id, ev);
-  const root = captured ? str(captured.g.rootExecutionId) ?? `execution:graph:${id}` : `execution:graph:${id}`;
+  const captured = graphOf(id, ev, rootExecutionId);
+  const root = rootExecutionId || str(captured?.g.rootExecutionId) || `execution:graph:${id}`;
   const testimony = ev.filter((e) => e.payload?.testimonyType === TESTIMONY && e.payload.rootExecutionId === root && e.payload.cellAltitude === 'mechanic' && isStep(e.payload.cellId));
   if (!captured && !testimony.length) return null;
 
   // The namespace the capability ran in: as a nested invocation names it, else the run's own (a capability the run crossed into, contained,
   // runs in the host the run runs in).
   const admitted = ev.find((e) => e.kind === 'run.admitted')?.payload?.capability;
-  const namespace = str(ev.find((e) => e.kind === 'nested-capability-invocation.v1' && e.payload?.capabilityId === id)?.payload?.namespaceId) ?? str(admitted?.namespace);
+  const namespace = str(ev.find((e) => e.kind === 'nested-capability-invocation.v1' && e.payload?.capabilityId === id && (!rootExecutionId || e.payload.rootExecutionId === root))?.payload?.namespaceId) ?? str(admitted?.namespace);
   if (!namespace) return null;
 
   const invoked = invokedOf(ev, root);
@@ -90,6 +96,8 @@ export function runCircuitOf(id, events, { runId = '', at = new Date().toISOStri
 
   /** @type {any[]} */
   const operations = [];
+  /** @type {string[]} */
+  const cellIds = [];
   let given = null, then = null, authority = null;
   /** @type {{ id: string, classification: string | null }[]} */
   let variants = [];
@@ -105,6 +113,7 @@ export function runCircuitOf(id, events, { runId = '', at = new Date().toISOStri
     order.forEach((c, i) => {
       const callees = calleesOf(c.cellId), provider = callees.length ? null : testifiedBy(c.cellId);
       const platform = String(c.authorityId ?? '').replace(/^operation:/, '') || null;
+      cellIds.push(c.cellId);
       operations.push({ name: localName(c.cellId, id), kind: callees.length ? 'invocation' : kindOf(platform), provider, ...callOf(callees), callees });
       if (!callees.length && !provider) { not(`/operations/${i}/provider`); not(`/operations/${i}/calls`); }
     });
@@ -119,6 +128,7 @@ export function runCircuitOf(id, events, { runId = '', at = new Date().toISOStri
     for (const t of testimony) {
       const name = localName(t.payload.cellId, id);
       if (operations.some((o) => o.name === name)) continue;
+      cellIds.push(t.payload.cellId);
       const callees = calleesOf(t.payload.cellId);
       operations.push({ name, kind: callees.length ? 'invocation' : 'other', provider: callees.length ? null : str(t.payload.providerProfileId), ...callOf(callees), callees });
       if (!callees.length) not(`/operations/${operations.length - 1}/kind`);
@@ -178,5 +188,5 @@ export function runCircuitOf(id, events, { runId = '', at = new Date().toISOStri
   for (const k of ['slot', 'language', 'binding', 'digest']) not(`/operations/${k}`);
   // Whether a step calls a capability it names or one its request names at run time, a run does not say: a step that called one calls it.
   if (operations.some((o) => o.calls)) not('/operations/dispatch');
-  return circuit;
+  return { circuit, root, cellIds, testimony };
 }

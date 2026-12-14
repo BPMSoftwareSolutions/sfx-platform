@@ -168,6 +168,7 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/circuit-runtime.js', ['circuit-runtime.js', 'text/javascript; charset=utf-8']],
   ['/circuit/nested-execution.js', ['nested-execution.js', 'text/javascript; charset=utf-8']],
   ['/circuit/explorer-model.mjs', ['explorer-model.mjs', 'text/javascript; charset=utf-8']],
+  ['/circuit/console-sources.js', ['console-sources.js', 'text/javascript; charset=utf-8']],
   ['/circuit/objective-run.js', ['objective-run.js', 'text/javascript; charset=utf-8']],
   ['/circuit/run-surfaces.js', ['run-surfaces.js', 'text/javascript; charset=utf-8']],
   ['/circuit/site.js', ['site.js', 'text/javascript; charset=utf-8']],

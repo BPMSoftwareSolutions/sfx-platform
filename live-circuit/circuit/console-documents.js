@@ -19,6 +19,24 @@ const kindOf=platform=>Object.entries(C.platforms).find(([,p])=>p.binds?.include
 const rowsOf=(details,set)=>(details?.sets?.[set] ?? []).filter(r=>r.row_state==null || r.row_state==='ROW');
 const boundaryOf=deck=>deck.observationMap?.boundaries?.find(b=>b.scenarioId===deck.scenarioId);
 
+// The SEJ engine, the catalogue and a run's own evidence all supply circuit documents.
+// Keep the source's identifiers. A missing field is never an invented declaration.
+export function circuitScene(c,{scenarioId,inputNodeId,eventNodeId,outcomeNodeId,ids,inspect}) {
+  const variants=c.then.variants.map(v=>({nodeId:v.id,variantId:v.id,classification:v.classification}));
+  const boundary={scenarioId,inputNodeId,inputContractId:c.given.contract,eventNodeId,outcomeNodeId,
+    outcomeContractId:c.then.contract,variants,fields:c.given.fields.map(f=>({nodeId:f.name,caption:f.name}))};
+  const nodes=c.operations.map((op,i)=>({id:ids[i],kind:'operation',label:op.name,
+    ordinal:i+1,authorityId:c.source.authority.id,scenarioId}));
+  if(!nodes.length || new Set(ids).size!==nodes.length || ids.some(id=>!id)) throw new Error('CIRCUIT_OPERATIONS_UNREAD');
+  const operationBindings=c.operations.map((op,i)=>({nodeId:ids[i],ordinal:i+1,portId:op.slot,
+    platformId:c.slots.find(s=>s.id===op.slot)?.platform ?? null,providerId:op.provider}));
+  for(const [kind,id] of [['input',inputNodeId],['event',eventNodeId],['outcome',outcomeNodeId]]) if(id) nodes.push({kind,id});
+  nodes.push(...variants.map(v=>({kind:'variant',id:v.nodeId})),
+    ...c.providers.map(p=>({kind:'provider',id:'provider:'+p.id,label:p.name})));
+  return {capabilityId:c.id,namespaceId:c.namespace,scenarioId,readAt:c.source.read,definition:c.source.definition,
+    nodes,operationBindings,observationMap:{boundaries:[boundary]},inspect};
+}
+
 // API commands live in the active catalogue, outside the estate's scenario reader.
 // Project only the declared root and its bindings from activeRead's verified documents.
 // No slides, evidence or execution policy are implied by a declaration.
@@ -30,21 +48,12 @@ export function commandScene(active,{capabilityId,namespaceId,scenarioId}) {
   if(scenarioId && scenarioId!==doc.rootScenarioId) throw new Error('SCENARIO_NOT_FOUND');
   const graph=doc.graphSource,root=graph.scenarios.find(s=>s.scenarioId===doc.rootScenarioId);
   const authority=graph.executionAuthorities.find(a=>a.id===root.event.executionAuthorityId);
-  const variants=c.then.variants.map(v=>({nodeId:v.id,variantId:v.id,classification:v.classification}));
-  const boundary={scenarioId:root.scenarioId,inputNodeId:root.input.inputId,inputContractId:c.given.contract,
-    eventNodeId:c.event.id,outcomeNodeId:root.outcome.outcomeId,outcomeContractId:c.then.contract,variants};
-  const nodes=authority.operations.map((op,i)=>({id:op.operationId,kind:'operation',label:c.operations[i].name,
-    ordinal:i+1,authorityId:authority.id,scenarioId:root.scenarioId}));
-  if(!nodes.length || new Set(nodes.map(n=>n.id)).size!==nodes.length || !variants.length ||
-    ![boundary.inputNodeId,boundary.eventNodeId,boundary.outcomeNodeId,...nodes.map(n=>n.id),...variants.map(v=>v.nodeId)]
+  const ids=authority.operations.map(op=>op.operationId);
+  if(!ids.length || new Set(ids).size!==ids.length || !c.then.variants.length ||
+    ![root.input.inputId,c.event.id,root.outcome.outcomeId,...ids,...c.then.variants.map(v=>v.id)]
       .every(id=>typeof id==='string' && id)) throw new Error('HOST_CATALOG_INCOMPLETE');
-  const operationBindings=c.operations.map((op,i)=>({nodeId:nodes[i].id,ordinal:i+1,portId:op.slot,platformId:op.provider,providerId:op.provider}));
-  nodes.push({kind:'input',id:boundary.inputNodeId},{kind:'event',id:c.event.id},{kind:'outcome',id:boundary.outcomeNodeId},
-    ...variants.map(v=>({kind:'variant',id:v.nodeId})),
-    ...c.providers.map(p=>({kind:'provider',id:'provider:'+p.id,label:p.name})));
-  return {capabilityId,namespaceId:doc.namespaceId,scenarioId:root.scenarioId,readAt:c.source.read,
-    generation:active.manifest.generation,definition:c.source.definition,nodes,operationBindings,observationMap:{boundaries:[boundary]},
-    inspect:()=>({doc:c,cases:fixtures,wire:true})};
+  return {...circuitScene(c,{scenarioId:root.scenarioId,inputNodeId:root.input.inputId,eventNodeId:c.event.id,
+    outcomeNodeId:root.outcome.outcomeId,ids,inspect:()=>({doc:c,cases:fixtures,wire:true})}),generation:active.manifest.generation};
 }
 
 // The capability one or more scenario reads draw: the first read's input, every operation of each in
@@ -107,14 +116,15 @@ export function capabilityDocument(decks,details=null) {
   const columns={actor:intent.actor ?? null,intent:intent.intent ?? null,outcome:intent.outcome ?? null,experience:intent.experience_id ?? null};
   const steps=scenarioRow ? [['Given',scenarioRow.given],['When',scenarioRow.when],['Then',scenarioRow.then]].filter(([,t])=>t).map(([keyword,text])=>({keyword,text})) : null;
   const eventNode=nodes.get(boundary.eventNodeId);
-  scenes.set('given-1',boundary.inputNodeId);scenes.set('event-1',boundary.eventNodeId);
+  if(boundary.inputNodeId) scenes.set('given-1',boundary.inputNodeId);
+  if(boundary.eventNodeId) scenes.set('event-1',boundary.eventNodeId);
   (boundary.fields ?? []).forEach((f,i)=>scenes.set('field-'+(i+1),f.nodeId));
   const variants=(end.variants ?? []).map((v,i)=>{
     scenes.set('outcome-'+(i+1),v.nodeId);
     const row=variantRows.get(v.variantId);
     return {id:v.variantId ?? v.caption,terminal:row ? Boolean(row.terminal) : null,classification:v.classification ?? row?.classification ?? null};
   });
-  scenes.set('outcome-'+(variants.length+1),end.outcomeNodeId);
+  if(end.outcomeNodeId) scenes.set('outcome-'+(variants.length+1),end.outcomeNodeId);
   if(variants.some(v=>v.terminal===null)) not('/then/variants/terminal',D ? 'unpublished' : 'details-unavailable');
   const named=[...new Set(operations.map(o=>o.calls).filter(Boolean))];
   const document={
@@ -244,7 +254,7 @@ export function playerDocument(s) {
     ...(plain(r.id) ? {to:'/circuit/explorer?run='+r.id+(plain(r.capability) ? '&capability='+r.capability : '')+(plain(r.namespace) ? '&namespace='+r.namespace : '')+'&at=observe'} : {})} : null;
   const blocked={},records=!run ? 'no-run' : !c ? 'no-records' : null;
   const going=run?.state==='running' && s.mode==='live' ? 'running' : null;
-  if(home) blocked.start='no-capability'; else if(!s.signedIn) blocked.start='signed-out';
+  if(s.file) blocked.start='file-source'; else if(home) blocked.start='no-capability'; else if(!s.signedIn) blocked.start='signed-out';
   // With no run held, Replay asks the live channel for the newest run of the open capability it keeps.
   const replay=!run ? (home || s.observer?.connection!=='open' ? 'no-run' : !s.policy ? 'no-policy' : null)
     : s.held ? 'held' : going ?? (home ? null : !s.policy ? 'no-policy' : records);

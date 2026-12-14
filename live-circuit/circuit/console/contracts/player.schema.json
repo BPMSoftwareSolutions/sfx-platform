@@ -426,6 +426,7 @@
   "$defs": {
     "why": {
       "enum": [
+        "file-source",
         "no-capability",
         "no-run",
         "no-records",

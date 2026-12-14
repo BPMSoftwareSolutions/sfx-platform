@@ -13,7 +13,7 @@ import { createObjectiveRun, admissionBody, OBJECTIVE_CAPABILITY } from './objec
 import { mountPane, consoleSlots } from './explorer-shell.js';
 import { mountSprite } from './console-blocks.js';
 import { C } from './console-data.js';
-import { commandScene } from './console-documents.js';
+import { fileCircuit, resolveCircuit } from './console-sources.js';
 import { mountShell } from './shell.js';
 import { keptRead } from './workspace-reads.js';
 import kinds from './experience/data/kinds.json' with { type: 'json' };
@@ -26,7 +26,7 @@ const params = initialExperience && history.state?.circuit ? new URL(history.sta
 const requestedFrom = p => ({ detail: p.get('detail'), pointer: p.get('pointer') ?? '', run: p.get('run'), child: p.get('child') });
 const state = { capability: params.get('capability') ?? (params.has('run') ? '' : params.get('cap') ?? ''), namespace: params.get('namespace') ?? '', scenario: params.get('scenario') ?? '',
   catalog: [], catalogAt: null, catalogError: null, catalogRetry: null, document: null, ws: null, detailsError: null, detailsMs: null, sceneError: null,
-  serial: 0, sceneSerial: 0, command: null, health: null };
+  serial: 0, sceneSerial: 0, command: null, doc: params.get('doc'), health: null };
 // The unavailable state belongs to the reader that failed.
 const read = path => json(path).catch(() => ({ ok: false, status: 0 }));
 const readError = result => result.body?.error?.code ?? (typeof result.body?.error === 'string' ? result.body.error : result.status ? `HTTP ${result.status}` : 'connection unavailable');
@@ -91,6 +91,12 @@ async function bodyOf(reading) {
   if (!r.ok) throw new Error(readError(r));
   return r.body;
 }
+const workspaceRead = path => bodyOf(read(path));
+async function assetText(path) {
+  const r = await fetch(path, { redirect: 'error' });
+  if (!r.ok) throw new Error('SEJ_DOCUMENT_UNREAD');
+  return r.text();
+}
 // The universal capability's objective composer, always in the run strip. Run
 // admits it, then Explorer opens that capability's Runs level and follows the run.
 const objective = createObjectiveRun({
@@ -149,7 +155,7 @@ $('cm-bar').addEventListener('click', event => {
 function syncUrl(push = false) {
   const url = watch.circuitUrl(), circuit = pendingSelection ?? runtime.selection();
   for (const key of ['node', 'row', 'page', 'detailPage', 'view', 'nestedLayout', 'display']) url.searchParams.delete(key);
-  for (const [key, value] of [['capability', state.capability], ['namespace', state.namespace], ['scenario', state.scenario],
+  for (const [key, value] of [['capability', state.capability], ['namespace', state.namespace], ['scenario', state.scenario], ['doc', state.doc],
     ['detail', circuit.detail], ['pointer', circuit.pointer], ['run', circuit.run], ['child', circuit.child]])
     if (value !== null && value !== undefined && value !== '') url.searchParams.set(key, value); else url.searchParams.delete(key);
   maintenance?.write(url);
@@ -168,6 +174,23 @@ async function open(refresh = false, requested = {}) {
   const serial = ++state.serial;
   Object.assign(state, { document: null, ws: null, command: null, detailsError: null, detailsMs: null });
   render();
+  if (state.doc) {
+    ++state.sceneSerial;
+    state.sceneError = null;
+    runtime.clear(C.words['circuit-reading']);
+    try {
+      const scene = await fileCircuit(state.doc, { capabilityId:state.capability, namespaceId:state.namespace,
+        scenarioId:state.scenario, runId:requested.run, child:requested.child }, assetText);
+      if (serial !== state.serial) return;
+      Object.assign(state, { capability:scene.capabilityId, namespace:scene.namespaceId, command:scene });
+      syncUrl();
+    } catch (error) {
+      if (serial !== state.serial) return;
+      state.sceneError = error.message;
+    }
+    render();
+    return;
+  }
   // No capability selected: the estate home follows every run the API host
   // publishes, whatever capability it executes.
   if (!state.capability) { ++state.sceneSerial; runtime.clear('Waiting for the next run anywhere in the estate.'); render(); return; }
@@ -186,22 +209,18 @@ async function open(refresh = false, requested = {}) {
   });
   await Promise.allSettled([details, readScene(refresh, requested, details)]);
 }
-// A successful estate read always wins. Only a missing capability and a missing
-// scene together can select an API command. Never substitute today's declaration
-// for a run, a drill-down or a refused read.
+// Preserve a successful estate read and every refusal. Only a confirmed pair
+// of misses can select another source, pinned to the requested run if present.
 async function readCommand(result, details, requested, serial) {
   if (result.status !== 404 || !['CELL_EXECUTION_FAILED', 'CAPABILITY_NOT_FOUND'].includes(readError(result)) ||
-      requested.run || requested.child || requested.pin || requested.detail || requested.pointer) return null;
+      requested.detail || requested.pointer) return null;
   const missing = await details;
   if (serial !== state.sceneSerial || missing?.status !== 404 || readError(missing) !== 'CAPABILITY_NOT_FOUND') return null;
-  const selection = { capabilityId: state.capability, namespaceId: state.namespace, scenarioId: state.scenario };
+  const selection = { capabilityId: state.capability, namespaceId: state.namespace, scenarioId: state.scenario,
+    runId: requested.run || requested.pin, child: requested.child };
   state.detailsError = null;
-  runtime.clear('Reading the active API catalogue…'); render();
-  const { ACTIVE, activeRead } = await import('./api-catalogue/js/publication.js');
-  if (serial !== state.sceneSerial) return null;
-  const answer = await bodyOf(read(ACTIVE));
-  if (serial !== state.sceneSerial) return null;
-  return commandScene(activeRead(answer, new Date().toISOString()), selection);
+  runtime.clear(C.words['circuit-reading']); render();
+  return resolveCircuit(workspaceRead, selection);
 }
 async function readScene(refresh = false, requested = {}, details) {
   const serial = ++state.sceneSerial;
@@ -228,6 +247,7 @@ async function readScene(refresh = false, requested = {}, details) {
       state.command = command;
       state.namespace ||= command.namespaceId;
       runtime.clear('');
+      if (requested.pin) runtime.pin(requested.pin);
     } else {
       state.sceneError = reason;
       runtime.clear(`Circuit unavailable (${reason}).`);
@@ -253,6 +273,10 @@ async function readScene(refresh = false, requested = {}, details) {
   render(); runtime.render();
 }
 function changeScenario(id) {
+  if (state.doc) {
+    if (state.command?.sources?.includes(id)) openCapability({ capabilityId:id, namespaceId:state.namespace, doc:state.doc });
+    return;
+  }
   maintenance.reset();
   state.scenario = id;
   syncUrl(true); render(); readScene(false, {});
@@ -262,7 +286,7 @@ function openCapability(item, requested = {}) {
   if (id !== state.capability || requested.run !== runtime.state.apiId) { declarations.clear(); retainedSince = null; }
   maintenance.reset(requested.at, requested.n, requested.look);
   if (id !== state.capability || (item.namespaceId ?? '') !== state.namespace || requested.run) runtime.reset();
-  Object.assign(state, { capability: id, namespace: item.namespaceId ?? '', scenario: requested.scenario ?? '' });
+  Object.assign(state, { capability: id, namespace: item.namespaceId ?? '', scenario: requested.scenario ?? '', doc:item.doc ?? null });
   pendingSelection = requested;
   syncUrl(true); open(false, requested);
 }
@@ -361,6 +385,7 @@ function reload() {
 // The open capability's scenarios for the run strip's choice, offered where it
 // declares more than one or a called scenario is open.
 function scenarioChoices() {
+  if (state.command?.file) return state.command.sources.map(id=>({id,label:id,selected:id===state.capability}));
   const scenarios = state.ws?.scenarios ?? [], current = scenario();
   if (scenarios.length < 2 && !(state.scenario && !current)) return [];
   const names = new Map((runtime.state.deck?.scenarios ?? []).map(s => [s.id, s.name]));
@@ -380,7 +405,10 @@ function renderStatus() {
   else if (state.detailsError) parts.push(el('span', { class: 'error', text: `Details: ${state.detailsError}` }));
   else if (state.command) {
     const count = state.command.operationBindings.length;
-    parts.push(el('span', { text: `API catalogue · generation ${state.command.generation} · ${state.command.definition.slice(7, 19)} · ${count} ${count === 1 ? 'operation' : 'operations'}` }));
+    const c = state.command;
+    const source = c.recorded ? C.words['circuit-run-source'].replace('{id}', c.recorded.runId.slice(0,8)) +
+      (c.recorded.outcome ? ' · ' + c.recorded.outcome : '') : c.file ?? `API catalogue · generation ${c.generation}`;
+    parts.push(el('span', { text: [source,c.definition?.slice(7,19),`${count} ${count === 1 ? 'operation' : 'operations'}`].filter(Boolean).join(' · ') }));
   }
   else if (state.capability && !state.sceneError) parts.push(el('span', { text: 'Reading capability details…' }));
   if (deck) parts.push(el('span', { text: `Circuit: database scene ${deck.snapshotDigest?.slice(0, 12) ?? ''} · read ${deck.readAt ? new Date(deck.readAt).toLocaleTimeString() : 'time not reported'}` }));
@@ -413,8 +441,9 @@ window.addEventListener('popstate', () => {
   const p = target.searchParams, previous = { ...state }, requested = requestedFrom(p), circuit = runtime.selection();
   pendingSelection = null;
   maintenance.restore(p);
-  Object.assign(state, { capability: p.get('capability') ?? '', namespace: p.get('namespace') ?? '', scenario: p.get('scenario') ?? '' });
-  if (state.capability !== previous.capability || state.namespace !== previous.namespace || (requested.child ?? null) !== circuit.child) {
+  Object.assign(state, { capability: p.get('capability') ?? '', namespace: p.get('namespace') ?? '', scenario: p.get('scenario') ?? '', doc:p.get('doc') });
+  if (state.capability !== previous.capability || state.namespace !== previous.namespace || (requested.child ?? null) !== circuit.child ||
+      state.doc !== previous.doc || ((requested.run ?? null) !== circuit.run && !runtime.state.deck)) {
     runtime.reset(); open(false, requested); return;
   }
   if (state.scenario !== previous.scenario) { render(); readScene(false, requested); return; }

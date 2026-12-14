@@ -225,7 +225,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     return {mode:!playback ? 'live' : playback.preparing ? 'replay' : clock.done ? 'ended' : clock.paused ? 'paused' : 'replay',run,
       clock:src && Number.isFinite(length) ? {at:Math.min(Math.max(0,at),length),length,paused:Boolean(playback && !playback.preparing && !clock.done && clock.paused),steps} : null,
       speed:cap ? rs.rate : null,rates:cap ? policy?.replayRates ?? {} : {},policy:Boolean(policy),preparing:Boolean(playback?.preparing),
-      capability:cap,signedIn:signedIn(),held:Boolean(model?.held && src?.ended),estate:Boolean(owning?.graph && !owning.ambiguous),
+      capability:cap,file:Boolean(state.doc),signedIn:signedIn(),held:Boolean(model?.held && src?.ended),estate:Boolean(!state.command && owning?.graph && !owning.ambiguous),
       observer:{connection,seen:rs.apiOwned ? Number(Boolean(rs.apiRun)) : runtime.liveRuns().length,lag:lagOf(runtime.lag?.())},
       objective:objective.state(),scenarios:cap ? scenarios() : []};
   }
@@ -359,7 +359,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     // keep following the run so its circuits appear as it reaches them.
     // In the estate home the run's route grows as its root execution reaches another step, and ends with it.
     if(home()) { const now=estateNow(); if(estateKey(now)!==estateShown || homeKey(now)!==homeShown) later(); else if(phasesOf(now)!==phasesShown) statuses(now); }
-    if(!ready || source!==deck) return;
+    if(!ready || source!==(deck ?? state.command)) return;
     // The run clock starts before the first graph. The declaration drawn
     // there has no cards. Keep following the prefix even in that state so
     // the first graph, later admissions and backward seeks can redraw it.
@@ -453,6 +453,11 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // the design can draw them.
   const consoles=new Map();
   function consoleOf(decks) {
+    if(decks[0]?.recorded) {
+      const deck=decks[0];
+      if(deck===source && scene) return scene;
+      return deck.recorded.console ??= scenarioConsole(deck);
+    }
     const key=decks.map(d=>d.capabilityId+'/'+d.scenarioId+'@'+d.snapshotDigest).join('|');
     if(!consoles.has(key)) {
       const s=decks.length===1 && decks[0]===source && scene ? scene : scenarioConsole(decks[0],decks.slice(1));
@@ -491,16 +496,17 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   const why=n=>say('estate-why-'+n.kind,n);
   function estateNow() {
     const {source:src,playback}=runSource();
-    const sig=[src?.id,src?.events.length,src?.ended,playback?.id ?? '',state.capability,...[...scenes].map(([c,e])=>c+':'+e.state)].join('|');
+    const recorded=state.command?.recorded;
+    const sig=[src?.id,src?.events.length,src?.ended,playback?.id ?? '',state.capability,recorded?.runId,...[...scenes].map(([c,e])=>c+':'+e.state)].join('|');
     if(est.sig===sig) return est;
-    const plan=src ? runEstate(src,{read,consoleOf}) : {all:[],chips:new Map(),kept:[],notes:[],hidden:0,ms:null};
+    const plan=src && (!state.command || recorded?.runId===runtime.runIdOf(src)) ? runEstate(src,{read,consoleOf,recorded}) : {all:[],chips:new Map(),kept:[],notes:[],hidden:0,ms:null};
     const key=JSON.stringify([state.capability,src?.id,plan.ms,src?.ended,plan.kept.map(x=>[x.key,x.capability,x.parent,x.by,[...x.calls]])]);
     let drawing=est.key===key ? est.drawing : null,error=est.key===key ? est.error : null;
     // In the estate home the run's own chip is the root of its drawing.
     const root=scene ?? plan.chips.get(plan.kept[0]?.capability)?.scene;
     if(est.key!==key && plan.kept.length && root) try {
       const decls=new Map(plan.kept.map(x=>[x.capability,plan.chips.get(x.capability).scene]));
-      drawing=estateDrawing(root,{run:{id:runtime.state.apiId ?? runtime.runIdOf(src) ?? src.id,state:src.ended?'completed':'running'},ms:plan.ms,executions:plan.kept},decls);
+      drawing=estateDrawing(root,{run:{id:runtime.state.apiId ?? runtime.runIdOf(src) ?? src.id,state:recorded?.model.state ?? (src.ended?'completed':'running')},ms:plan.ms,executions:plan.kept},decls);
     } catch(e) { drawing=null; error=e.message; }
     est={...plan,sig,runId:src?.id,key,drawing,error,source:src,playback};
     return est;
@@ -547,8 +553,8 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     if(m.sig===sig && m.scene===scene) return m.out;
     const docs=new Map(),pending=new Set();
     if(scene) docs.set(scene.cap.id,scene.cap);
-    if(src) {
-      const plan=runEstate(src,{consoleOf,read:(capabilityId,scenarioId,fact)=>{
+    if(src && (!state.command || state.command.recorded?.runId===runtime.runIdOf(src))) {
+      const plan=runEstate(src,{consoleOf,recorded:state.command?.recorded,read:(capabilityId,scenarioId,fact)=>{
         if(!ask && !scenes.has(sceneKey(capabilityId,scenarioId))) return {state:'loading'};
         const entry=read(capabilityId,scenarioId,fact);
         if(entry.state==='loading' && entry.pending) pending.add(entry.pending);
@@ -568,7 +574,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // Run this capability: its input contract opens at the Given level, or in
   // its own step when no circuit is available, with the first field focused.
   function runForm() {
-    if(!state.capability) return;
+    if(!state.capability || state.doc) return;
     prepare();
     go(ready && scene?.byLevel?.has('given-1') ? [['level','given','1']] : [['run']],false);
     const fields=[...($('payload-fields')?.querySelectorAll('input,select,textarea') ?? [])];
@@ -580,7 +586,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   function remember(cap) {
     if(!cap) return;
     const i=recent.findIndex(c=>c.capabilityId===cap);
-    const item=i>=0 ? recent.splice(i,1)[0] : {capabilityId:cap,namespaceId:state.namespace};
+    const item=i>=0 ? recent.splice(i,1)[0] : {capabilityId:cap,namespaceId:state.namespace,doc:state.doc};
     recent.unshift(item);recent.length=Math.min(recent.length,5);
   }
 
@@ -606,19 +612,26 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // changes. A report that cannot be built leaves the run without one, and says why at its Runs level.
   let runsCache={},reportError=null;
   function runsNow() {
-    const model=runtime.evidence?.(),rs=runtime.state,owning=runtime.owningRun?.() ?? null;
+    const rs=runtime.state,owning=runtime.owningRun?.() ?? null;
+    const recorded=source?.recorded?.runId===runtime.runIdOf(owning) ? source?.recorded : null;
+    const model=recorded?.model ?? runtime.evidence?.();
     const scoped=Boolean(rs.childRoot),running=model && model.state==='running' && !(scoped && model.terminal);
-    const key=[scene?.cap.id,rs.apiId ?? '',rs.childRoot ?? '',rs.replayError ?? '',owning?.events.length ?? 0,running ? Math.max(1,stepOf(lastFrame?.traversal)) : 0].join('|');
+    const key=[scene?.cap.id,rs.apiId ?? '',rs.childRoot ?? '',rs.replayError ?? '',owning?.events.length ?? 0,rs.output!==undefined,running ? Math.max(1,stepOf(lastFrame?.traversal)) : 0].join('|');
     if(runsCache.model===model && runsCache.scene===scene && runsCache.key===key) return runsCache.doc;
     const id=scene.cap.id;
     let run=null,doc=null;
     reportError=null;
-    if(model) try {
+    if(recorded) {
+      run={id:recorded.runId,state:model.state,how:recorded.outcome ?? model.state,source:recorded.source,
+        ...(recorded.outcome ? {outcome:recorded.outcome} : {}),
+        ...(Number.isFinite(model.duration) ? {seconds:model.duration/1000} : {}),
+        operations:Object.fromEntries(model.operations.map(o=>[o.label,Math.round(o.to-o.from)]))};
+    } else if(model) try {
       run=runFromEvidence(scene.cap,scene.scenes,model,rs.apiId ? '/workspace/runs/'+rs.apiId : 'observer',{scoped});
       if(run.state==='running') run.steps=Math.max(1,stepOf(lastFrame?.traversal));
     } catch(e) { error=e.message; run=null; }
     if(run) try {
-      const snap=runtime.snapshot(),report=runReport(model,{run:snap.run,api:snap.api,output:snap.output,scenes:scene.scenes,
+      const snap=runtime.snapshot(),report=runReport(model,{run:recorded ? owning : snap.run,api:snap.api,output:snap.output,scenes:scene.scenes,
         rejected:runtime.testimony?.().evidence?.rejectedEdges?.length ?? 0});
       if(rs.replayError && !report.notes.includes('held')) { report.notes.push('held'); report.held=String(rs.replayError).slice(0,600); }
       const executions=executionsNow(owning);
@@ -637,11 +650,11 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // The executions in the open run where it reached another capability, each opening its own console scoped to
   // its execution in the same run; a child's tile names the operation that invoked it, where the circuit shows it.
   function executionsNow(owning) {
-    if(!owning?.graph) return null;
-    const all=runExecutions(owning);
+    if(!owning) return null;
+    const all=runExecutions(owning,source?.recorded?.entry);
     if(all.length<2) return null;
     const rs=runtime.state,runId=rs.apiId ?? runtime.runIdOf(owning),graph=executionGraph(owning,state.capability,rs.childRoot ?? undefined),by=new Map();
-    if(graph && source) for(const x of all) if(x.parent===graph.rootExecutionId) {
+    if(graph || source?.recorded) for(const x of all) if(x.parent===(source?.recorded?.key ?? graph.rootExecutionId)) {
       const at=invokingNode(source,graph,x.invocation),label=at ? source.nodes.find(n=>n.id===at)?.label : null;
       if(label) by.set(x.key,label);
     }
@@ -661,6 +674,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // evidence model. Kept until the run, or a scenario read it needs, changes.
   let timed={key:'',timing:null};
   function timingFor(estate) {
+    if(source?.recorded) return null;
     if(!estate) return timingOf(scene.scenes,runtime.evidence?.());
     const owning=runtime.owningRun?.(),key=[owning?.id,owning?.events.length,owning?.ended,...[...scenes].map(([c,e])=>c+':'+e.state)].join('|');
     if(timed.key!==key) timed={key,timing:owning ? estateTiming(owning,runEstate(owning,{read,consoleOf}),runtime.snapshot?.()?.api ?? null) : null};
@@ -871,10 +885,12 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   }
 
   function sectionsEntry(ws) {
+    if(state.command) return lens.append(line(say(state.command.recorded ? 'circuit-run-details' : 'circuit-source-details')));
     lens.append(grid(say('declaration'),tile(say('declaration-sections'),state.detailsError ?? (ws ? say('sections-count',{n:ws.nodes.size}) : say('reading')),()=>go([['sections']]),'rows')));
   }
 
   function sections(type,id,ws,sc) {
+    if(state.command) return sectionsEntry(ws);
     if (!ws) return lens.append(line(state.detailsError || say('sections-reading')));
     const coordinates = [...new Set([...ws.nodes.values()].map(n => n.coordinate ?? n.node.split('.')[0]))];
     const title=k=>ws.coordinates.find(c=>c.id===k)?.label || k;

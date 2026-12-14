@@ -476,6 +476,7 @@
      "type": "object",
      "additionalProperties": false,
      "required": [
+      "file-source",
       "no-capability",
       "no-run",
       "no-records",
@@ -491,6 +492,9 @@
       "no-rates"
      ],
      "properties": {
+      "file-source": {
+       "$ref": "#/$defs/said"
+      },
       "no-capability": {
        "$ref": "#/$defs/said"
       },

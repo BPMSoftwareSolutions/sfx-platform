@@ -64,9 +64,9 @@ export function nestedInvocations(run, parentRootExecutionId) {
 // then each nested execution in the order the run admitted it, from the
 // kernel's parent/root identities only. Each says how far it has got in this
 // prefix of the run: input received, testimony observed, or outcome returned.
-export function runExecutions(run) {
+export function runExecutions(run, entry = null) {
   const top = run?.graph;
-  if (!top?.graphId || run.ambiguous) return [];
+  if (!run || (!entry && !top?.graphId) || run.ambiguous) return [];
   const returned = new Map(), observed = new Set();
   for (const { record } of run.events) {
     const fact = record.payload;
@@ -74,7 +74,9 @@ export function runExecutions(run) {
       returned.set(fact.rootExecutionId, capturedTimestamp(fact.occurredAt ?? fact.observedAt));
   }
   for (const fact of run.cells.values()) if (fact.rootExecutionId) observed.add(fact.rootExecutionId);
-  const root = { key: top.rootExecutionId ?? null, capability: top.graphId.replace(/^graph:/, ''), parent: null, depth: 0, invocation: null, admittedAt: null };
+  // The first captured graph can belong to a child. A verified admission
+  // and its root testimony identify the owner even without its graph.
+  const root = { key: entry?.key ?? top.rootExecutionId ?? null, capability: entry?.capability ?? top.graphId.replace(/^graph:/, ''), parent: null, depth: 0, invocation: null, admittedAt: null };
   const all = [root], seen = new Set([root.key]);
   const visit = parent => {
     for (const fact of nestedInvocations(run, parent.key)) {
@@ -116,6 +118,8 @@ export function executedScenarios(graph, deck) {
 }
 
 export function invokingNode(deck, graph, invocation) {
+  if (deck?.recorded && invocation?.parentRootExecutionId === deck.recorded.key)
+    return deck.nodes.find(n=>n.kind==='operation' && n.id===invocation.invokingCellId)?.id ?? null;
   let cell = graph?.cells?.find(candidate => candidate.cellId === invocation?.invokingCellId);
   const visited = new Set();
   while (cell && !visited.has(cell.cellId)) {
