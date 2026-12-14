@@ -91,6 +91,15 @@ every circuit of `circuit-runtime.js` must still reach a verified success from s
 circuit doesn't state, such as a sample date. A value of a shape the code checks but never states is the agent's to
 propose.
 
+A finished conversion is kept for the person by the route `keep-sej-conversion` and read back by `read-sej-conversion`
+when the file opens ([kept conversions](../../frontend-kernel/README.md#convert-a-file-from-the-list)). Both run in C#,
+as every route does, and the host gives them the caller's principal, which the page never sends. Change their steps in
+`tools/frontend-kernel/keeping/commands.mjs` and their providers in `objects.mjs`, and run
+`node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/keeping/keeping.test.mjs`. A provider
+change is a new chain in the estate before the catalogue revision that names it. Run the new program through the
+kernel's C# runner against a stub first. Every address it reaches stays a literal of the program, and the token
+stays out of what it answers.
+
 For a page controller, also run
 `node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/writing/controller.test.mjs`.
 The check compares isolated pages on the retained captures, rejects incomplete bindings and replays observed
