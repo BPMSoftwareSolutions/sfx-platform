@@ -346,6 +346,13 @@ export function fromWritten(view, context, o = {}) {
       caught = run.caught;
     }
     const message = String(caught?.errors?.[0]?.message ?? '').trim(), step = src.steps.find((/** @type {any} */ s) => s.name === caught?.step), own = Object.fromEntries((src.named ?? []).map((/** @type {any} */ t) => [t.id, t]));
+    // A request its host's contract refused names the field and the kind it needed: the value that stood there gets one of that kind.
+    if (caught?.side === 'request') {
+      const e = caught.errors?.[0], call = run.steps.at(-1)?.calls?.find((/** @type {any} */ c) => c.holds?.length);
+      const needs = /string/.test(String(e?.message)) ? 'text' : /integer|number/.test(String(e?.message)) ? 'number' : /array/.test(String(e?.message)) ? 'list' : /object/.test(String(e?.message)) ? 'object' : null;
+      const value = call && typeof e?.at === 'string' ? e.at.split('/').slice(1).reduce((/** @type {any} */ a, /** @type {string} */ k) => a?.[k.replace(/~1/g, '/').replace(/~0/g, '~')], call.request) : undefined;
+      return !!needs && value !== undefined && teach(needs, [canonical(value)], root);
+    }
     // An operator that takes a list and is handed something else (map, find …) says so in its own words.
     const kind = REFUSED[message] ?? (/\b(?:map|find|filter|some|every|reduce|flatMap|forEach|slice|join)\b is not a function|reading '(?:map|find|filter|some|length)'/.test(message) ? 'list' : null);
     if (!kind || !step?.expression) return false;
@@ -396,7 +403,14 @@ export function fromWritten(view, context, o = {}) {
       const paths = (x) => (!x || typeof x !== 'object' ? [] : Array.isArray(x) ? x.flatMap(paths) : x.op === 'path' && (!x.from || x.from === 'input') ? [x] : Object.entries(x).filter(([k]) => k !== 'op').flatMap(([, v]) => paths(v)));
       refusedValues = around ? paths(around).map((p) => preview(p, scope, own)).filter((v) => 'value' in v && !fits(v.value)).map((v) => canonical(v.value)) : [];
     }
-    // Where each value stands in the circuit's own run: an input or a field of one, a call's answer (a page's item) or a field of it.
+    return teach(kind, refusedValues, root);
+  };
+  /**
+   * Where each refused value stands in the circuit's own run (an input or a field of one, a call's answer, a page's item, or a field of it):
+   * that place is given a value of the kind first. @param {string} kind @param {string[]} refusedValues @param {any} root @returns {boolean}
+   */
+  const teach = (kind, refusedValues, root) => {
+    const fits = (/** @type {any} */ v) => (kind === 'number' ? typeof v === 'number' : kind === 'text' ? typeof v === 'string' : kind === 'list' ? Array.isArray(v) : object(v));
     const dig = (/** @type {any} */ v, /** @type {string} */ p) => p.split('.').reduce((/** @type {any} */ a, k) => a?.[k], v);
     const held = /** @type {[string, string, any][]} */ ([...given.keys(), ...byStructure].flatMap((head) => {
       const v = given.has(head) || !page ? root[head] : root[head]?.value?.item ?? root[head]?.id?.item;
@@ -447,7 +461,7 @@ export function fromWritten(view, context, o = {}) {
       if (r.caught) {
         stop ??= r.caught;
         // A refusal names the kind of value it needed: the places it reads are given one, and the choices start again.
-        if ((r.caught.side === 'refused' || r.caught.side === 'scenario') && learn(r)) { pick = new Map(); stop = null; continue; }
+        if ((r.caught.side === 'refused' || r.caught.side === 'scenario' || r.caught.side === 'request') && learn(r)) { pick = new Map(); stop = null; continue; }
       } else {
         const end = r.run.outcome, reached = ends.find((/** @type {any} */ e) => e.id === end);
         if (reached && !unsuccessful(r.run.result)) {

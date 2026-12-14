@@ -2,80 +2,208 @@
 // callback is a source. Its branches, guards, argument lists, completion and
 // exception paths are SEJ. A binding can retain a caller-owned identity. No
 // syntax, source text or function object crosses a scenario boundary.
-function writeController(spec) {
+// From revision 31 a whole module is read the same way when its plain reading
+// leaves places as code: its top-level statements are one port that runs once,
+// as the module loads, and each export is a port of its own.
+function writeController(spec, whole) {
+  const module = !!whole && n >= 31;
   if (!spec || n < 30 || !request.path || request.project || !request.tree || request.linkOnly ||
-      request.checkInitialization || exports.length !== 1) return;
-  const owner = exports[0];
-  if (owner?.type !== 'FunctionDeclaration' || owner.async || owner.generator ||
-      !owner.id || owner.params.length !== 1 || owner.params[0].type !== 'Identifier') return;
-  const api = owner.body.body.at(-1)?.argument;
-  if (api?.type !== 'ObjectExpression' || !api.properties.some(p => fn(p.value))) return;
+      request.checkInitialization || !module && exports.length !== 1) return;
+  const loads = [], loaded = [];
+  const owner = module ? moduleOwner() : exports[0];
+  if (!owner) return;
+  if (!module) {
+    if (owner?.type !== 'FunctionDeclaration' || owner.async || owner.generator ||
+        !owner.id || owner.params.length !== 1 || owner.params[0].type !== 'Identifier') return;
+    const api = owner.body.body.at(-1)?.argument;
+    if (api?.type !== 'ObjectExpression' || !api.properties.some(p => fn(p.value))) return;
+  }
+  // The module's own statements, in order, as the body of one function. A JSON
+  // import is that function's first wait. Nothing outside the file is added.
+  function moduleOwner() {
+    const body = [];
+    for (const item of syntax.body) {
+      if (item.type === 'ImportDeclaration') {
+        const kind = (item.attributes ?? item.assertions ?? []).find(a => keyOf(a.key) === 'type')?.value.value;
+        if (kind === undefined) continue;
+        const [s, ...more] = item.specifiers;
+        if (kind !== 'json' || more.length || s?.type !== 'ImportDefaultSpecifier') return;
+        const at = { loc: item.loc, start: item.start, end: item.end };
+        const options = { type: 'ObjectExpression', ...at, properties: [{ type: 'Property', kind: 'init', ...at,
+          key: { type: 'Identifier', name: 'with', ...at }, value: { type: 'ObjectExpression', ...at,
+            properties: [{ type: 'Property', kind: 'init', ...at, key: { type: 'Identifier', name: 'type', ...at },
+              value: { type: 'Literal', value: 'json', ...at } }] } }] };
+        const read = { type: 'MemberExpression', computed: false, optional: false, ...at,
+          object: { type: 'AwaitExpression', ...at, argument: { type: 'ImportExpression', ...at, source: item.source, options } },
+          property: { type: 'Identifier', name: 'default', ...at } };
+        loads.push(s.local.name);
+        loaded.push(item.source.value);
+        body.push({ type: 'VariableDeclaration', kind: 'const', ...at,
+          declarations: [{ type: 'VariableDeclarator', ...at, id: { type: 'Identifier', name: s.local.name, ...at }, init: read }] });
+      } else if (item.type === 'ExportNamedDeclaration') {
+        if (item.source) return;
+        if (item.declaration) body.push(item.declaration);
+      } else if (item.type === 'ExportDefaultDeclaration' || item.type === 'ExportAllDeclaration') return;
+      else if (item.type !== 'EmptyStatement') body.push(item);
+    }
+    const first = syntax.body[0], last = syntax.body.at(-1);
+    if (!first) return;
+    let waits = loads.length > 0;
+    const seek = y => {
+      if (!y || typeof y !== 'object') return;
+      if (Array.isArray(y)) return y.forEach(seek);
+      if (!y.type || fn(y)) return;
+      if (y.type === 'AwaitExpression') waits = true;
+      for (const [k, v] of Object.entries(y)) if (k !== 'loc' && typeof v === 'object') seek(v);
+    };
+    seek(body);
+    return { type: 'FunctionDeclaration', id: { type: 'Identifier', name: 'initialize' }, async: waits, generator: false,
+      params: [], body: { type: 'BlockStatement', body }, loc: { start: first.loc.start, end: last.loc.end },
+      start: first.start, end: last.end };
+  }
   // Resolve only named imports with a measured implementation and an
   // explicit page binding. A partial library never supplies an invented port.
-  const imports = new Map(), definitions = new Map(), shared = new Set([owner.params[0].name]);
+  // A module's named imports are bound to the measured file that exports them.
+  const imports = new Map(), definitions = new Map(), shared = new Set(module ? loads : [owner.params[0].name]);
   const bindings = [];
   for (const item of syntax.body) {
     if (item.type === 'ImportDeclaration' && item.specifiers.length) {
+      if (module && item.specifiers[0].type === 'ImportDefaultSpecifier' && loads.includes(item.specifiers[0].local.name)) continue;
       const target = request.tree(request.path, item.source.value);
-      if (!target?.syntax || !Object.hasOwn(spec.imports, target.path)) return;
+      if (!target?.syntax || !module && !Object.hasOwn(spec.imports, target.path)) return;
       const found = new Set();
       for (const e of target.syntax.body) if (e.type === 'ExportNamedDeclaration') {
         if (e.declaration?.id) found.add(e.declaration.id.name);
-        for (const d of e.declaration?.declarations ?? []) found.add(d.id.name);
+        for (const d of e.declaration?.declarations ?? []) {
+          found.add(d.id.name);
+          if (module) for (const name of names(d.id)) found.add(name);
+        }
         for (const p of e.specifiers ?? []) found.add(p.exported.name);
       }
       for (const s of item.specifiers) {
+        if (module && s.type !== 'ImportSpecifier') return;
         const name = s.imported?.name;
-        if (!found.has(name) || !spec.imports[target.path].includes(name)) return;
+        if (!found.has(name) || !module && !spec.imports[target.path].includes(name)) return;
         const link = { path: target.path, digest: target.digest, name, local: s.local.name };
         imports.set(link.local, link);
         bindings.push(link);
       }
-    } else if (item.type === 'ExportNamedDeclaration' && item.declaration === owner) continue;
+    } else if (module) continue;
+    else if (item.type === 'ExportNamedDeclaration' && item.declaration === owner) continue;
     else if (item.type === 'VariableDeclaration' && item.kind === 'const' &&
         item.declarations.every(d => d.id.name && fn(d.init))) {
       for (const d of item.declarations) definitions.set(d.id.name, d.init);
     } else return;
   }
-  if (!bindings.length) return;
+  if (!bindings.length && !module) return;
   for (const item of owner.body.body) {
     if (item.type === 'FunctionDeclaration') definitions.set(item.id.name, item);
     if (item.type === 'VariableDeclaration') for (const d of item.declarations) {
-      if (!d.id.name) return;
+      if (!d.id.name) {
+        if (!module) return;
+        for (const name of names(d.id)) shared.add(name);
+        continue;
+      }
       if (fn(d.init) && item.kind === 'const') definitions.set(d.id.name, d.init);
       else shared.add(d.id.name);
     }
   }
-  if (![...bindings].some(b => spec.construct.includes(b.name))) return;
+  if (!module && ![...bindings].some(b => spec.construct.includes(b.name))) return;
   const missing = x => { const e = Error(x.type + ' at ' + x.loc.start.line); e.unwritten = x; throw e; };
   const validKey = (x, name) => {
     if (!name || ['__proto__', 'prototype', 'constructor', 'caller', 'callee', 'arguments'].includes(name)) missing(x);
     return name;
   };
+  // A module's input that is a pattern, or whose name an input cannot take, is
+  // named by its place; the pattern is then read from it.
+  const plainName = (p, i) => {
+    const name = p.name ?? (p.type === 'AssignmentPattern' ? p.left.name : undefined);
+    return name && /^[a-zA-Z][a-zA-Z0-9_]*$/.test(name) &&
+      !['__proto__', 'prototype', 'constructor', 'caller', 'callee', 'arguments', 'captures'].includes(name) ? name : 'given-' + (i + 1);
+  };
   const top = new Map(), pending = [], held = new Set();
   const scenarios = {}, credits = {}, eventsByName = {}, entries = {};
-  function register(f, label, captured = []) {
+  function register(f, label, captured = [], cells = []) {
     const base = kebab(label).replace(/[^a-z0-9-]/g, '-').replace(/^-+/, '') || 'callback';
     let port = /^[a-z]/.test(base) ? base : 'on-' + base;
     for (let k = 2; held.has(port); k++) port = base + '-' + k;
     held.add(port);
-    pending.push({ f, port, captured, label });
+    pending.push({ f, port, captured, label, ...(cells.length ? { cells } : {}) });
     return port;
   }
   const main = register(owner, owner.id.name);
   for (const [key, f] of definitions) top.set(key, register(f, key));
+  // Each export of a module is a port: a function's own, or one that answers
+  // the value the module keeps under that name once it has loaded.
+  const out = {}, construct = [];
+  if (module) {
+    const exported = [];
+    for (const item of syntax.body) {
+      if (item.type !== 'ExportNamedDeclaration') continue;
+      const d = item.declaration;
+      if (d?.type === 'FunctionDeclaration') exported.push([d.id.name, d.id.name, d]);
+      for (const v of d?.declarations ?? []) for (const name of names(v.id)) exported.push([name, name, v]);
+      for (const s of item.specifiers) exported.push([s.exported.name ?? s.exported.value, s.local.name, s]);
+    }
+    if (!exported.length) return;
+    construct.push({ port: main, params: [], type: 'function' });
+    for (const [name, local, at] of exported) {
+      if (Object.hasOwn(out, name)) return;
+      const f = definitions.get(local);
+      if (f) {
+        out[name] = top.get(local);
+        construct.push({ port: out[name], params: f.params.map((p, i) => ({ name: plainName(p, i), mode: 'value' })), type: 'function' });
+        continue;
+      }
+      if (!shared.has(local) && !imports.has(local)) return;
+      const where = { loc: at.loc, start: at.start, end: at.end };
+      out[name] = register({ type: 'ArrowFunctionExpression', params: [], expression: true, ...where,
+        body: { type: 'Identifier', name: local, ...where } }, name);
+      construct.push({ port: out[name], params: [], type: 'value' });
+    }
+  }
   const absent = literal({ absent: true });
   const eq = (left, right) => ({ op: 'structural-equals', left, right });
   const emptyValue = x => or(eq(x, absent), eq(x, null));
   const yes = x => and(not(eq(x, absent)), choose(x, true, false));
   const rule = id => spec.rules.find(r => r.id === 'controller-' + id);
   const prefix = file.replace(/\.m?js$/, '').replace(/[^a-zA-Z0-9-]/g, '-').toLowerCase();
-  function compile({ f, port, captured, label }) {
-    if (f.generator || f.params.some(p => !(p.name || p.type === 'AssignmentPattern' && p.left.name))) missing(f);
-    const params = f.params.map(p => validKey(p, p.name ?? p.left.name));
+  // A local that a nested function or loop body reads, and that changes after
+  // it is made, is held in a cell on the page; so is a nested function, which
+  // can call itself. Every port that shares the local shares its cell.
+  function cellsOf(f) {
+    const own = new Set(), assigned = new Set(), inner = new Set(), hoisted = new Set();
+    for (const p of f.params) for (const k of names(p)) own.add(k);
+    const walk = (y, nested) => {
+      if (!y || typeof y !== 'object') return;
+      if (Array.isArray(y)) { for (const z of y) walk(z, nested); return; }
+      if (!y.type) return;
+      if (fn(y)) {
+        if (!nested && y.type === 'FunctionDeclaration') { own.add(y.id.name); hoisted.add(y.id.name); }
+        walk(y.params, true);
+        walk(y.body, true);
+        return;
+      }
+      if (y.type === 'ForOfStatement') { walk(y.right, nested); walk(y.left, true); walk(y.body, true); return; }
+      if (y.type === 'WhileStatement') { walk(y.test, true); walk(y.body, true); return; }
+      if (!nested && y.type === 'VariableDeclarator') for (const k of names(y.id)) own.add(k);
+      if (!nested && y.type === 'CatchClause' && y.param) for (const k of names(y.param)) own.add(k);
+      if (y.type === 'AssignmentExpression') for (const k of names(y.left)) assigned.add(k);
+      if (y.type === 'UpdateExpression' && y.argument.type === 'Identifier') assigned.add(y.argument.name);
+      if (nested && y.type === 'Identifier') inner.add(y.name);
+      for (const [k, v] of Object.entries(y)) if (k !== 'loc' && v && typeof v === 'object') walk(v, nested);
+    };
+    walk(f.body, false);
+    return new Set([...own].filter(k => hoisted.has(k) || assigned.has(k) && inner.has(k)));
+  }
+  function compile({ f, port, captured, label, cells: carried = [] }) {
+    if (f.generator || !module && f.params.some(p => !(p.name || p.type === 'AssignmentPattern' && p.left.name)) ||
+        module && f.params.some(p => p.type === 'RestElement')) missing(f);
+    const params = module ? f.params.map(plainName) : f.params.map(p => validKey(p, p.name ?? p.left.name));
     const id = prefix + '-' + port;
     if (params.includes('captures') || id.length > 120) missing(f);
     const forms = [], steps = [], given = [], frame = new Map();
+    const cells = new Set(carried), cellNames = module && f !== owner ? cellsOf(f) : new Set();
     const completion = 'completion';
     let active = true, ended = null, index = 0, catching = 0, canReject = false;
     const unique = stem => {
@@ -139,21 +267,69 @@ function writeController(spec) {
       const names = new Set();
       visit(x, y => { if (y.type === 'Identifier' && frame.has(y.name)) names.add(y.name); });
       const captures = [...names];
-      return bind(x, register(x, label || 'on-line-' + x.loc.start.line, captures),
+      return bind(x, register(x, label || 'on-line-' + x.loc.start.line, captures, module ? captures.filter(k => cells.has(k)) : []),
         object(record(captures.map(key => [key, frame.get(key)]))));
     }
+    const makeCell = (x, value) => send(x, 'record', { parts: array([object({ key: 'value', item: value })]) });
     function readName(x) {
       const name = x.name;
       if (name === 'undefined') return absent;
-      if (frame.has(name)) return frame.get(name);
+      if (frame.has(name)) return module && cells.has(name) ? readField(x, frame.get(name), 'value') : frame.get(name);
       if (shared.has(name)) return send(x, 'take', { name });
       if (top.has(name)) return bind(x, top.get(name));
       if (imports.has(name)) return send(x, 'imported', { name });
       if (name === 'Boolean') return send(x, 'predicate', { name });
+      if (module && spec.globals?.includes(name)) return send(x, 'global', { name });
       missing(x);
     }
+    // A pattern reads each name it binds from the value: a list by place, a
+    // record by key, and the rest as a new list or record.
+    function bindPattern(p, value, declare) {
+      switch (p.type) {
+        case 'Identifier': return assignName(p, value, declare);
+        case 'AssignmentPattern': {
+          const gap = saved(p, 'test', eq(value, absent), 'test');
+          const fallback = under(p, gap, () => valueOf(p.right, false, p.left.name));
+          return bindPattern(p.left, compute(p, choose(gap, fallback, value)), declare);
+        }
+        case 'ArrayPattern':
+          p.elements.forEach((e, i) => {
+            if (!e) return;
+            if (e.type === 'RestElement') bindPattern(e.argument, send(e, 'method',
+              { receiver: value, name: 'slice', optional: false, args: array([object({ item: i })]) }), declare);
+            else bindPattern(e, readField(e, value, i), declare);
+          });
+          return value;
+        case 'ObjectPattern': {
+          const taken = [];
+          for (const prop of p.properties) {
+            if (prop.type === 'RestElement') {
+              bindPattern(prop.argument, send(prop, 'rest', { receiver: value, omit: array([...taken]) }), declare);
+              continue;
+            }
+            if (prop.computed) missing(prop);
+            const key = validKey(prop, keyOf(prop.key));
+            taken.push(key);
+            bindPattern(prop.value, readField(prop, value, key), declare);
+          }
+          return value;
+        }
+        default: missing(p);
+      }
+    }
+    // An operator the page applies exactly as the language does.
+    const operate = (x, name, ...values) => send(x, 'operate', { name, args: array(values.map(item => object({ item }))) });
     function assignName(x, value, declare = false) {
       const name = validKey(x, x.name);
+      if (module) {
+        if (cells.has(name) && frame.has(name) && (!declare || cellNames.has(name))) return setField(x, frame.get(name), 'value', value);
+        if (declare && cellNames.has(name)) {
+          frame.set(name, makeCell(x, value));
+          cells.add(name);
+          return value;
+        }
+        if (declare) cells.delete(name);
+      }
       if (!declare && !frame.has(name) && shared.has(name) || f === owner && shared.has(name) && !frame.has(name))
         return send(x, 'keep', { name, value });
       if (!declare && (!frame.has(name) || captured.includes(name))) missing(x);
@@ -172,11 +348,14 @@ function writeController(spec) {
       if (newObject && !imports.has(simple) && !spec.constructors.includes(simple)) missing(x);
       if (imports.has(simple) && !frame.has(simple)) {
         const target = imports.get(simple);
-        if (newObject !== spec.construct.includes(target.name)) missing(x);
+        if (!module && newObject !== spec.construct.includes(target.name)) missing(x);
         return send(x, newObject ? 'construct' : 'import', { name: simple, args: argsOf(x.arguments) },
           ['readView', 'createViewRuntime'].includes(target.name) ? 'exchange' : 'embody');
       }
-      if (spec.statics.includes(simple) || newObject) {
+      const base = c.type === 'Identifier' ? c.name : c.object?.name;
+      const bound = module && (frame.has(base) || shared.has(base) || top.has(base) || imports.has(base));
+      if (bound && newObject) missing(x);
+      if (spec.statics.includes(simple) && !bound || newObject) {
         if (simple === 'performance.now' || simple === 'Date.now') return send(x, simple === 'Date.now' ? 'wall' : 'now', {}, 'clock');
         if (['requestAnimationFrame','cancelAnimationFrame','setTimeout','clearTimeout'].includes(simple)) {
           const [a, b] = x.arguments;
@@ -190,12 +369,21 @@ function writeController(spec) {
       if (c.type === 'Identifier' && top.has(simple) && !frame.has(simple)) {
         return send(x, 'raise', { port: top.get(simple), args: argsOf(x.arguments) });
       }
+      // A module calls a function it holds, such as one it was given, as it is.
+      if (module && c.type === 'Identifier') {
+        const held = readName(c);
+        const call = () => send(x, 'apply', { receiver: held, args: argsOf(x.arguments) });
+        if (!chain && !x.optional) return call();
+        const called = under(x, not(emptyValue(held)), call);
+        return compute(x, choose(emptyValue(held), absent, called));
+      }
       if (c.type !== 'MemberExpression' || c.computed) missing(x);
       const name = validKey(c, c.property.name), receiver = valueOf(c.object, chain);
-      const caller = c.object.type === 'Identifier' && c.object.name === owner.params[0].name;
-      if (!(caller ? spec.caller : spec.methods).includes(name)) missing(x);
-      const call = () => send(x, name === 'close' ? 'close' : caller ? 'caller' : 'method',
-        { receiver, name, optional: !!x.optional, args: argsOf(x.arguments) }, name === 'close' ? 'stream' : 'embody');
+      const caller = c.object.type === 'Identifier' && c.object.name === owner.params[0]?.name;
+      if (module ? (spec.unsafe ?? []).includes(name) : !(caller ? spec.caller : spec.methods).includes(name)) missing(x);
+      const closing = name === 'close' && !module;
+      const call = () => send(x, closing ? 'close' : caller ? 'caller' : 'method',
+        { receiver, name, optional: !!x.optional, args: argsOf(x.arguments) }, closing ? 'stream' : 'embody');
       if (!chain && !c.optional) return call();
       const called = under(x, not(emptyValue(receiver)), call);
       return compute(x, choose(emptyValue(receiver), absent, called));
@@ -205,6 +393,7 @@ function writeController(spec) {
       if (fn(x)) return local(x, hint);
       switch (x.type) {
         case 'Literal':
+          if (x.regex && module) return send(x, 'pattern', { pattern: x.regex.pattern, flags: x.regex.flags });
           if (x.regex) {
             if (x.regex.flags !== 'g' || !/^\([a-z]\+\)$/.test(x.regex.pattern)) missing(x);
             return send(x, 'pattern', { pattern: x.regex.pattern });
@@ -212,6 +401,12 @@ function writeController(spec) {
           if (x.bigint) missing(x);
           return x.value;
         case 'Identifier': return readName(x);
+        case 'MetaProperty':
+          if (!module || x.meta.name !== 'import' || x.property.name !== 'meta') missing(x);
+          return send(x, 'meta', {});
+        case 'ImportExpression':
+          if (!module) missing(x);
+          return send(x, 'load', { args: argsOf([x.source, ...(x.options ? [x.options] : [])]) });
         case 'ChainExpression': return valueOf(x.expression, true);
         case 'MemberExpression': {
           const receiver = valueOf(x.object, chain);
@@ -223,6 +418,7 @@ function writeController(spec) {
         case 'ObjectExpression': {
           const parts = x.properties.map(p => {
             if (p.type === 'SpreadElement') return object({ spread: valueOf(p.argument) });
+            if (p.computed && module && p.kind === 'init') return object({ key: valueOf(p.key), item: valueOf(p.value) });
             if (p.computed || p.kind !== 'init') missing(p);
             const key = validKey(p, keyOf(p.key));
             return object({ key, item: valueOf(p.value, false, key) });
@@ -234,13 +430,17 @@ function writeController(spec) {
           const items = [x.quasis[0].value.cooked];
           x.expressions.forEach((e, i) => {
             const v = valueOf(e);
-            items.push(choose(eq(v, absent), 'undefined', text(v)), x.quasis[i + 1].value.cooked);
+            items.push(module ? send(e, 'static', { name: 'String', args: array([object({ item: v })]) })
+              : choose(eq(v, absent), 'undefined', text(v)), x.quasis[i + 1].value.cooked);
           });
           return compute(x, { op: 'join', separator: '', value: array(items) });
         }
         case 'UnaryExpression': {
+          if (module && x.operator === 'delete') missing(x);
           const v = valueOf(x.argument);
           if (x.operator === '!') return compute(x, not(yes(v)));
+          if (module && !(x.operator === '-' && typeof v === 'number'))
+            return operate(x, ['-', '+'].includes(x.operator) ? 'unary' + x.operator : x.operator, v);
           if (x.operator === 'typeof') return compute(x, choose(eq(v, absent), 'undefined', { op: 'type', value: v }));
           if (x.operator === '-' && typeof v === 'number') return -v;
           missing(x);
@@ -249,6 +449,7 @@ function writeController(spec) {
           const a = valueOf(x.left), b = valueOf(x.right), op = x.operator;
           if (op === '===') return compute(x, eq(a, b));
           if (op === '!==') return compute(x, not(eq(a, b)));
+          if (module) return operate(x, op, a, b);
           if (['<','>','<=','>='].includes(op)) {
             const leftFirst = op === '>' || op === '<=';
             const gt = { op: 'greater-than', left: leftFirst ? a : b, right: leftFirst ? b : a };
@@ -270,14 +471,35 @@ function writeController(spec) {
           return compute(x, choose(test, a, b));
         }
         case 'AssignmentExpression': {
-          if (x.operator !== '=') missing(x);
           const left = x.left;
+          if (module && x.operator !== '=') {
+            if (!/^(?:[-+*/%&|^]|\*\*|<<|>>>?)=$/.test(x.operator)) missing(x);
+            const op = x.operator.slice(0, -1);
+            if (left.type === 'Identifier') return assignName(left, operate(x, op, readName(left), valueOf(x.right)));
+            if (left.type !== 'MemberExpression') missing(x);
+            const receiver = valueOf(left.object), key = left.computed ? valueOf(left.property) : validKey(left, left.property.name);
+            return setField(x, receiver, key, operate(x, op, readField(x, receiver, key), valueOf(x.right)));
+          }
+          if (x.operator !== '=') missing(x);
           if (left.type === 'Identifier') return assignName(left, valueOf(x.right));
-          if (left.type !== 'MemberExpression' || left.computed) missing(x);
-          const receiver = valueOf(left.object), name = validKey(left, left.property.name);
-          return setField(x, receiver, name, valueOf(x.right, false, name));
+          if (module && (left.type === 'ObjectPattern' || left.type === 'ArrayPattern')) return bindPattern(left, valueOf(x.right), false);
+          if (left.type !== 'MemberExpression' || left.computed && !module) missing(x);
+          const receiver = valueOf(left.object), name = left.computed ? valueOf(left.property) : validKey(left, left.property.name);
+          if (module && typeof name === 'string' && (spec.unsafe ?? []).includes(name)) missing(x);
+          return setField(x, receiver, name, valueOf(x.right, false, typeof name === 'string' ? name : undefined));
         }
         case 'UpdateExpression': {
+          if (module) {
+            const op = x.operator === '++' ? '+' : '-', at = x.argument;
+            if (at.type === 'Identifier') {
+              const prior = readName(at), next = assignName(at, operate(x, op, prior, 1));
+              return x.prefix ? next : prior;
+            }
+            if (at.type !== 'MemberExpression') missing(x);
+            const receiver = valueOf(at.object), key = at.computed ? valueOf(at.property) : validKey(at, at.property.name);
+            const prior = readField(x, receiver, key), next = setField(x, receiver, key, operate(x, op, prior, 1));
+            return x.prefix ? next : prior;
+          }
           if (x.argument.type !== 'Identifier' || x.operator !== '++') missing(x);
           const prior = readName(x.argument);
           const next = assignName(x.argument, compute(x, { op: spec.arithmetic['+'], left: prior, right: 1 }));
@@ -292,17 +514,37 @@ function writeController(spec) {
     }
     function block(list) {
       const outer = new Map(frame);
+      if (module && f !== owner) hoist(list);
       for (const x of list) execute(x);
       for (const key of frame.keys()) if (!outer.has(key)) frame.delete(key);
     }
+    // A block's cells exist before its first statement, and a function it
+    // declares is in its cell then, as the language hoists it.
+    function hoist(list) {
+      for (const x of list) {
+        const declared = x.type === 'FunctionDeclaration' ? [x.id.name]
+          : x.type === 'VariableDeclaration' ? x.declarations.flatMap(d => names(d.id)) : [];
+        for (const key of declared) if (cellNames.has(key)) {
+          frame.set(key, makeCell(x, absent));
+          cells.add(key);
+        }
+      }
+      for (const x of list) if (x.type === 'FunctionDeclaration') setField(x, frame.get(x.id.name), 'value', local(x, x.id.name));
+    }
+    // A loop's body runs as a port of its own, once for each pass.
+    const loopBody = (x, params) => ({ type: 'ArrowFunctionExpression', params, loop: true, loc: x.loc,
+      body: x.type === 'BlockStatement' ? x : { type: 'BlockStatement', body: [x], loc: x.loc } });
     function execute(x) {
       switch (x.type) {
         case 'BlockStatement': block(x.body); break;
         case 'FunctionDeclaration':
+          if (module && f !== owner) break;
           if (f !== owner || definitions.get(x.id.name) !== x) missing(x);
           break;
+        case 'EmptyStatement': if (!module) missing(x); break;
         case 'VariableDeclaration':
           for (const d of x.declarations) {
+            if (!d.id.name && module) { bindPattern(d.id, valueOf(d.init), true); continue; }
             if (!d.id.name) missing(d);
             if (f === owner && definitions.get(d.id.name) === d.init) continue;
             assignName(d.id, valueOf(d.init, false, d.id.name), true);
@@ -315,29 +557,59 @@ function writeController(spec) {
           if (x.alternate) under(x.alternate, not(test), () => execute(x.alternate));
           break;
         }
+        case 'ContinueStatement':
+          if (!module || !f.loop || x.label) missing(x);
+          end(x, 'return', absent);
+          break;
         case 'ReturnStatement': case 'ThrowStatement':
+          if (module && f.loop && x.type === 'ReturnStatement') missing(x);
           if (x.type === 'ThrowStatement' && !catching) canReject = true;
           end(x, x.type === 'ReturnStatement' ? 'return' : 'throw', valueOf(x.argument));
           break;
         case 'TryStatement': {
-          if (x.finalizer || !x.handler?.param?.name) missing(x);
+          if (!module && (x.finalizer || !x.handler?.param?.name) || x.handler?.param && !x.handler.param.name) missing(x);
           const enter = saved(x, 'enter', live(), 'test');
           catching++;
           execute(x.block);
-          catching--;
-          const caught = saved(x, 'caught', and(enter, eq(member(ended, 'kind'), 'throw')), 'test');
-          const error = member(ended, 'value');
-          ended = saved(x, 'resume', choose(caught, null, ended), 'test');
-          const key = x.handler.param.name, old = frame.get(key);
-          frame.set(key, error);
-          under(x.handler, caught, () => execute(x.handler.body));
-          if (old) frame.set(key, old); else frame.delete(key);
+          if (!x.finalizer) catching--;
+          if (x.handler) {
+            const caught = saved(x, 'caught', and(enter, eq(member(ended, 'kind'), 'throw')), 'test');
+            const error = member(ended, 'value');
+            ended = saved(x, 'resume', choose(caught, null, ended), 'test');
+            const key = x.handler.param?.name, old = key && frame.get(key);
+            if (key) frame.set(key, error);
+            under(x.handler, caught, () => execute(x.handler.body));
+            if (old) frame.set(key, old); else if (key) frame.delete(key);
+          }
+          if (x.finalizer) {
+            // The finalizer runs whenever the block was entered; the way the
+            // block or its handler ended stands after it, unless it ends itself.
+            catching--;
+            const held = ended;
+            if (held !== null) ended = saved(x, 'finally', choose(enter, null, held), 'test');
+            execute(x.finalizer);
+            if (held !== null) ended = saved(x, completion, choose(eq(ended, null), held, ended), 'test');
+            if (!catching) canReject = true;
+          }
+          break;
+        }
+        case 'WhileStatement': {
+          if (!module) missing(x);
+          const test = local({ type: 'ArrowFunctionExpression', params: [], expression: true, body: x.test, loc: x.test.loc },
+            'while-line-' + x.loc.start.line);
+          const handler = local(loopBody(x.body, []), 'repeat-line-' + x.loc.start.line);
+          send(x, 'repeat', { test, handler });
           break;
         }
         case 'ForOfStatement': {
           const p = x.left.declarations?.[0]?.id;
-          if (!p?.name || x.await || x.left.kind !== 'const') missing(x);
+          if (module && (x.await || x.left.type !== 'VariableDeclaration' || x.left.declarations.length !== 1)) missing(x);
+          if (!module && (!p?.name || x.await || x.left.kind !== 'const')) missing(x);
           const list = valueOf(x.right);
+          if (module) {
+            send(x, 'each', { list, handler: local({ ...loopBody(x.body, [p]), loc: x.loc }, 'each-line-' + x.loc.start.line) });
+            break;
+          }
           const body = { type: 'ArrowFunctionExpression', params: [p], body: x.body.type === 'BlockStatement' ? x.body :
             { type: 'BlockStatement', body: [x.body], loc: x.body.loc }, loc: x.loc };
           const handler = local(body, 'each-line-' + x.loc.start.line);
@@ -348,6 +620,7 @@ function writeController(spec) {
       }
     }
     for (const key of captured) frame.set(key, path('captures.' + key));
+    if (module) for (const key of f.params.flatMap(p => names(p))) { frame.delete(key); cells.delete(key); }
     for (const [i, p] of f.params.entries()) {
       const name = params[i];
       let arg = path(name);
@@ -356,7 +629,9 @@ function writeController(spec) {
         const fallback = under(p, gap, () => valueOf(p.right));
         arg = compute(p, choose(gap, fallback, arg));
       }
-      if (f === owner) assignName(p, arg, true); else frame.set(name, arg);
+      const target = p.type === 'AssignmentPattern' ? p.left : p;
+      if (module && (target.name !== name || cellNames.has(name))) bindPattern(target, arg, true);
+      else if (f === owner) assignName(p, arg, true); else frame.set(name, arg);
       given.push(f === owner ? { name, type: 'object' } : { name });
     }
     if (captured.length) given.push({ name: 'captures', type: 'object' });
@@ -385,7 +660,7 @@ function writeController(spec) {
     entries[port] = { params, async: !!f.async, captured, line: f.loc.start.line, end: f.loc.end.line };
     eventsByName[port] = { says: label, source: id, given: path('', 'event'), answer: 'state', commit: '' };
     credits[id] = forms;
-    scenarios[id] = { id, intent: rule('port').says.replace('{name}', () => label), given, steps, outcomes };
+    scenarios[id] = { id, intent: rule(module && f === owner ? 'module' : 'port').says.replace('{name}', () => label), given, steps, outcomes };
   }
   try {
     for (const row of pending) compile(row);
@@ -394,7 +669,8 @@ function writeController(spec) {
     return;
   }
   return { n, sources: scenarios, trace: credits, holes: [], app: { state: {}, views: [], ports: eventsByName },
-    original: { kind: 'library', call: main, out: { [owner.id.name]: main },
-      construct: [{ port: main, params: [{ name: owner.params[0].name, mode: 'slots' }] }], throws: {} },
-    controller: { bindings, entries, shared: [...shared] } };
+    original: module ? { kind: 'library', call: main, out, construct, throws: {}, ...(owner.async ? { async: true } : {}) }
+      : { kind: 'library', call: main, out: { [owner.id.name]: main },
+        construct: [{ port: main, params: [{ name: owner.params[0].name, mode: 'slots' }] }], throws: {} },
+    controller: { bindings, entries, shared: [...shared], ...(module ? { module: true, loads: loaded } : {}) } };
 }

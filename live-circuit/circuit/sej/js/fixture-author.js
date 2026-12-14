@@ -63,7 +63,7 @@ export function expressionWords(x, names) {
 export const ABSENT = { absent: true };
 /** The objects the steps make are numbered apart from any the model names. */
 export const MADE = 1000;
-const MAKES = new Set(['list', 'record', 'create', 'construct', 'bind', 'pattern', 'predicate', 'imported']);
+const MAKES = new Set(['list', 'record', 'create', 'construct', 'bind', 'pattern', 'predicate', 'imported', 'global', 'meta', 'load', 'rest']);
 /** What a step asks, where its request says it outright: the action of a page controller's step. @param {any} step */
 const actionOf = (step) => { const a = step.expression?.fields?.action; return typeof a === 'string' ? a : a?.value ?? null; };
 /** What the page answers itself for a step of a page controller, as the model is told it. @param {any} step @param {number} i */
@@ -160,7 +160,21 @@ function passable(v, written) {
 }
 
 /** Steps that call nothing: what an earlier step kept or wrote stands after them. */
-const QUIET = new Set(['take', 'keep', 'read', 'write', 'list', 'record', 'bind', 'pattern', 'predicate', 'imported']);
+const QUIET = new Set(['take', 'keep', 'read', 'write', 'list', 'record', 'bind', 'pattern', 'predicate', 'imported', 'global', 'meta', 'rest', 'operate']);
+/** The operators a whole module's page applies (revision 31), on values the run holds outright. */
+const OPERATORS = /** @type {Record<string, (a: any, b: any) => any>} */ ({
+  '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => a / b, '%': (a, b) => a % b, '**': (a, b) => a ** b,
+  '<': (a, b) => a < b, '>': (a, b) => a > b, '<=': (a, b) => a <= b, '>=': (a, b) => a >= b, '==': (a, b) => a == b, '!=': (a, b) => a != b,
+  '&': (a, b) => a & b, '|': (a, b) => a | b, '^': (a, b) => a ^ b, '<<': (a, b) => a << b, '>>': (a, b) => a >> b, '>>>': (a, b) => a >>> b,
+  typeof: (a) => typeof a, void: () => undefined, '~': (a) => ~a, 'unary-': (a) => -a, 'unary+': (a) => +a,
+});
+/** An operator's value where each operand is held outright (no page object), in the form the page answers it. @param {any} q */
+function operated(q) {
+  const op = OPERATORS[q.name], values = (q.args ?? []).map((/** @type {any} */ p) => p.item);
+  if (!op || values.some((/** @type {any} */ v) => v !== null && typeof v === 'object' && v.absent !== true)) return undefined;
+  const v = op(...values.map((/** @type {any} */ x) => (x !== null && typeof x === 'object' ? undefined : x)));
+  return v === undefined ? ABSENT : typeof v === 'number' && !Number.isFinite(v) ? null : v;
+}
 /**
  * A step's answer where the step decides it: the value it keeps or writes, the object it makes, a field or a kept value this run itself set.
  * Undefined where only the page could say. @param {any} step @param {number} i @param {any} q what it asked
@@ -180,7 +194,8 @@ function byRule(step, i, q, seen) {
     case 'write': if (q.receiver?.ref) of(q.receiver.ref).at.set(String(q.name), q.value); return q.value;
     case 'record': { const spread = q.parts.some((/** @type {any} */ p) => 'spread' in p), row = of(made.ref, !spread); for (const p of q.parts) if ('key' in p) row.at.set(String(p.key), p.item); return made; }
     case 'read': { const row = q.receiver?.ref ? seen.fields.get(q.receiver.ref) : null; return row?.at.has(String(q.name)) ? row.at.get(String(q.name)) : row?.own && !seen.called ? ABSENT : undefined; }
-    case 'each': return ABSENT;
+    case 'each': case 'repeat': return ABSENT;
+    case 'operate': return operated(q);
     default: return MAKES.has(q.action) ? made : undefined;
   }
 }

@@ -10,6 +10,14 @@ function key(name) {
   return name;
 }
 const own = (row, name) => Object.hasOwn(row, key(name)) ? row[name] : undefined;
+// The operators a whole module's page applies, exactly as the language does (revision 31).
+const OPERATORS = {
+  '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => a / b, '%': (a, b) => a % b, '**': (a, b) => a ** b,
+  '<': (a, b) => a < b, '>': (a, b) => a > b, '<=': (a, b) => a <= b, '>=': (a, b) => a >= b, '==': (a, b) => a == b, '!=': (a, b) => a != b,
+  '&': (a, b) => a & b, '|': (a, b) => a | b, '^': (a, b) => a ^ b, '<<': (a, b) => a << b, '>>': (a, b) => a >> b, '>>>': (a, b) => a >>> b,
+  in: (a, b) => a in b, instanceof: (a, b) => a instanceof b,
+  typeof: a => typeof a, void: () => undefined, '~': a => ~a, 'unary-': a => -a, 'unary+': a => +a,
+};
 
 // Each invocation has its own short-lived reference table. A listener
 // retains precisely the objects captured by its own port, never the table.
@@ -37,16 +45,30 @@ function references() {
 // Only the dependencies selected in the trusted binding declaration are
 // available. Module URLs, function bodies and arbitrary globals are never
 // accepted from a draft. A caller supplies the actual verified imports.
-export function controllerFactory(written, { registry, modules, profiles, contracts, window: win, observe }) {
+// A whole module (controller.module) is opened at its own address: url is
+// where its relative loads resolve, and modules are the files it imports.
+export function controllerFactory(written, { registry, modules, profiles, contracts, window: win, observe, url }) {
   const { controller, sources, app, original } = written;
   const { entries, bindings } = controller;
+  const whole = controller.module === true;
+  if (whole && !url) throw Error('Missing module address');
   const imported = new Map();
   for (const { path, name, local } of bindings) {
-    if (!own(registry.imports, path)?.includes(name) || !modules.has(path)) throw Error('Undeclared page import');
+    if (!whole && !own(registry.imports, path)?.includes(name) || !modules.has(path)) throw Error('Undeclared page import');
     const value = own(modules.get(path), name);
-    if (typeof value !== 'function' || imported.has(local)) throw Error('Missing page binding');
+    if (!whole && typeof value !== 'function' || imported.has(local) || !Object.hasOwn(modules.get(path), name)) throw Error('Missing page binding');
     imported.set(local, { value, name });
   }
+  const unsafe = new Set(registry.unsafe ?? []);
+  // Code is never made from text: not by eval, a Function, a timer given
+  // text, an attribute that names a listener, or markup written as HTML.
+  const refused = (fn, params) => fn === win.eval || fn === win.Function ||
+    (fn === win.setTimeout || fn === win.setInterval) && typeof params[0] !== 'function';
+  const path = name => {
+    const parts = name.split('.'), last = parts.pop();
+    const holder = parts.reduce((at, part) => at?.[key(part)], win);
+    return { holder: holder ?? win, fn: (holder ?? win)?.[key(last)] };
+  };
   for (const [port, row] of Object.entries(entries)) {
     const source = own(sources, own(app.ports, port)?.source);
     if (!source || !Array.isArray(row.params)) throw Error('Unresolved page port');
@@ -64,6 +86,7 @@ export function controllerFactory(written, { registry, modules, profiles, contra
   };
   const constructors = { Map, Set, Error, URLSearchParams, AbortController: win.AbortController };
   return function open(caller) {
+    if (whole) caller = undefined;
     const shared = new Map(), callbacks = new Map(), allowed = new WeakMap(), writable = new WeakSet();
     const authorize = (obj, methods) => {
       if (obj && typeof obj === 'object') allowed.set(obj, new Set(methods));
@@ -94,12 +117,21 @@ export function controllerFactory(written, { registry, modules, profiles, contra
       const get = (receiver, name) => {
         if (receiver == null) throw new TypeError('Missing receiver for ' + name);
         key(name);
+        if (whole) return receiver[name];
         if (receiver instanceof win.Node && ['ownerDocument', 'parentNode', 'innerHTML', 'outerHTML', 'value'].includes(name))
           throw Error('Unsupported node field');
         return receiver[name];
       };
+      // A whole module writes what it made, a node's own fields and plain data.
+      const plain = obj => obj && typeof obj === 'object' && (Array.isArray(obj) ||
+        [Object.prototype, null].includes(Object.getPrototypeOf(obj)));
       const put = (receiver, name, value) => {
         key(name);
+        if (whole && !unsafe.has(name) && (writable.has(receiver) || receiver instanceof win.Node && receiver !== win.document ||
+            receiver instanceof win.DOMStringMap || receiver instanceof win.CSSStyleDeclaration || plain(receiver))) {
+          receiver[name] = value;
+          return value;
+        }
         if (!(writable.has(receiver) || receiver instanceof win.HTMLElement && ['open','hidden'].includes(name) ||
             receiver instanceof win.DOMStringMap && name === 'refusal' ||
             receiver instanceof win.EventSource && ['onopen','onmessage','onerror'].includes(name) ||
@@ -110,6 +142,14 @@ export function controllerFactory(written, { registry, modules, profiles, contra
       };
       function callPage(q) {
         const name = key(q.name), receiver = decode(q.receiver), params = unpack(q.args);
+        if (whole) {
+          if (receiver == null) throw new TypeError('Missing receiver for ' + name);
+          if (q.optional && receiver[name] == null) return;
+          const method = receiver[name];
+          if (typeof method !== 'function' || unsafe.has(name) || refused(method, params) ||
+              ['setAttribute', 'setAttributeNS'].includes(name) && /^on/i.test(String(params.at(-2)))) throw Error('Unresolved method ' + name);
+          return method.apply(receiver, params);
+        }
         if (q.action === 'caller' && receiver !== caller) throw Error('Wrong caller');
         if (!(q.action === 'caller' ? registry.caller : registry.methods).includes(name)) throw Error('Undeclared method');
         if (q.optional && receiver[name] == null) return;
@@ -132,7 +172,8 @@ export function controllerFactory(written, { registry, modules, profiles, contra
         if (!target) throw Error('Unknown binding');
         const { value: fn, name } = target;
         const params = unpack(q.args);
-        if ((q.action === 'construct') !== registry.construct.includes(name)) throw Error('Wrong binding mode');
+        if (!whole && (q.action === 'construct') !== registry.construct.includes(name)) throw Error('Wrong binding mode');
+        if (whole) return q.action === 'construct' ? new fn(...params) : fn(...params);
         const result = q.action === 'construct' ? new fn(...params) : fn(...params);
         if (registry.exposes[name]) {
           const bind = obj => authorize(obj, registry.exposes[name]);
@@ -169,21 +210,38 @@ export function controllerFactory(written, { registry, modules, profiles, contra
             return;
           }
           case 'pattern':
+            if (whole) return new RegExp(q.pattern, q.flags ?? '');
             if (!/^\([a-z]\+\)$/.test(q.pattern)) throw Error('Unbound pattern');
             return new RegExp(q.pattern, 'g');
           case 'imported': {
             const target = imported.get(name);
-            if (!target || registry.construct.includes(target.name)) throw Error('Missing callback');
+            if (!target || !whole && registry.construct.includes(target.name)) throw Error('Missing callback');
             return target.value;
           }
           case 'predicate': if (name === 'Boolean') return Boolean; break;
           case 'create': {
+            if (whole) {
+              const C = registry.constructors.includes(name) ? win[name] : undefined;
+              if (typeof C !== 'function') throw Error('Unregistered constructor');
+              return new C(...unpack(q.args));
+            }
             const C = own(constructors, name);
             if (!C) throw Error('Unregistered constructor');
             return new C(...unpack(q.args));
           }
           case 'static': {
             const args = unpack(q.args);
+            if (whole) {
+              if (!registry.statics.includes(name)) throw Error('Unregistered page call ' + name);
+              if (name === 'Object.assign') {
+                const [to, ...rest] = args;
+                for (const from of rest) for (const [k, v] of Object.entries(from ?? {})) put(to, k, v);
+                return to;
+              }
+              const { holder, fn } = path(name);
+              if (typeof fn !== 'function' || refused(fn, args)) throw Error('Unregistered page call ' + name);
+              return fn.apply(holder, args);
+            }
             if (name === 'Object.assign') {
               const [to, ...rest] = args;
               if (!writable.has(to) && !(to instanceof win.DOMStringMap)) throw Error('Unbound assignment');
@@ -195,6 +253,40 @@ export function controllerFactory(written, { registry, modules, profiles, contra
             return method(...args);
           }
           case 'method': case 'caller': return callPage(q);
+          case 'apply': {
+            const fn = decode(q.receiver), args = unpack(q.args);
+            if (!whole || typeof fn !== 'function' || refused(fn, args)) throw Error('Unbound call');
+            return fn(...args);
+          }
+          case 'global':
+            if (!whole || !registry.globals?.includes(name)) throw Error('Unregistered global');
+            return name === 'document' ? doc : win;
+          case 'meta':
+            if (!whole) break;
+            return Object.freeze({ url });
+          case 'load': {
+            const [specifier, options] = unpack(q.args), target = new URL(specifier, url);
+            if (!whole || target.origin !== new URL(url).origin || !/\.json$/.test(target.pathname) || options?.with?.type !== 'json')
+              throw Error('Unregistered load');
+            return import(target.href, { with: { type: 'json' } });
+          }
+          case 'operate': {
+            const op = Object.hasOwn(OPERATORS, name) && OPERATORS[name];
+            if (!whole || !op) throw Error('Unregistered operator');
+            return op(...unpack(q.args));
+          }
+          case 'rest': {
+            if (!whole) break;
+            const from = decode(q.receiver), omit = new Set(q.omit.map(String)), value = record({});
+            for (const k of Object.keys(from)) if (!omit.has(k)) value[key(k)] = from[k];
+            return value;
+          }
+          case 'repeat': {
+            const test = decode(q.test), body = decode(q.handler);
+            if (!whole || typeof test !== 'function' || typeof body !== 'function') throw Error('Unbound loop');
+            while (test()) body();
+            return;
+          }
           case 'construct': case 'import': return dependency(q);
         }
         throw Error('Unregistered binding');
@@ -290,6 +382,11 @@ export function controllerFactory(written, { registry, modules, profiles, contra
         }
       })();
     }
-    return invoke(original.call, [caller]);
+    if (!whole) return invoke(original.call, [caller]);
+    // The module runs once; then each export is its port, or the value it kept.
+    const exported = () => Object.fromEntries(Object.entries(original.out).map(([name, port]) => [name,
+      original.construct.find(c => c.port === port)?.type === 'value' ? invoke(port, []) : materialize(port, {})]));
+    const loaded = invoke(original.call, []);
+    return loaded instanceof Promise ? loaded.then(exported) : exported();
   };
 }

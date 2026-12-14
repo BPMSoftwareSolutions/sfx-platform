@@ -191,6 +191,8 @@
       "keep": "the page answers the value it keeps",
       "write": "the page answers the value it writes",
       "each": "the page answers {\"absent\": true}",
+      "repeat": "the page answers {\"absent\": true}",
+      "operate": "the page answers the operator’s value where every operand is held here outright. Answer it yourself where an operand is a page object",
       "take": "the page answers the value an earlier step kept under this name. Answer it yourself when no earlier step did, or when a function called since then changed it",
       "read": "the page answers a field that an earlier step here made or wrote. Answer it yourself for any other object, or when a function called since then changed it",
       "timer": "the page answers"

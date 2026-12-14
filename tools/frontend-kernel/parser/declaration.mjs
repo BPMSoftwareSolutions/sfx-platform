@@ -222,6 +222,14 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       writer = controller + '\n' + writer.replace(select, () =>
         '  const controller = writeController(selected.sej.$module.controller);\n  if (controller) return controller;\n' + select);
     }
+    if (moduleBindings >= 31 && links) {
+      // A module of which the plain rules write no complete export is read whole: its
+      // statements as the port that loads it, each export as a port (revision 31).
+      const after = '  const original = moduleBoundary(selected);\n';
+      assert.equal(writer.split(after).length, 2);
+      writer = writer.replace(after, () => after + '  if (n >= 31 && holes.length && !Object.keys(ports).length) {\n' +
+        '    const whole = writeController(selected.sej.$module.controller, true);\n    if (whole) return whole;\n  }\n');
+    }
     modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
     const index = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/imports.js'), 'utf8')).replaceAll('\r\n', '\n');
     noDynamicSyntax('writing/imports.js', index);
@@ -250,6 +258,13 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
     return { ...answer, ...outside(answer.written, outstanding) };
   }
 ` + result);
+      }
+      if (moduleBindings >= 31) {
+        // A JSON document a module imports is read as it loads: it is no file left to convert.
+        const covered = "    const outstanding = blocked.filter(b => !(['incomplete dependency', 'missing export'].includes(b.reason) &&";
+        assert.equal(follow.split(covered).length, 2);
+        follow = follow.replace(covered, () => "    const outstanding = blocked.filter(b => !(b.reason === 'outside graph' && answer.written.controller.loads?.includes(b.dependency)) &&\n" +
+          "      !(['incomplete dependency', 'missing export'].includes(b.reason) &&");
       }
       noDynamicSyntax('writing/links.js', follow);
       const measure = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/measure.js'), 'utf8')).replaceAll('\r\n', '\n');

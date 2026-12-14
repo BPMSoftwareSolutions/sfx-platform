@@ -333,7 +333,9 @@ async function check(page, url, input, draft) {
 }
 
 test('the generated controller matches the original on the console captures in Chromium', async t => {
-  const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
+  // Visible where a person runs it; CI has no screen.
+  const shown = { headless: !!process.env.CI };
+  const browser = await chromium.launch(shown).catch(() => chromium.launch({ ...shown, channel: 'chrome' }));
   const server = http.createServer(serve);
   try {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

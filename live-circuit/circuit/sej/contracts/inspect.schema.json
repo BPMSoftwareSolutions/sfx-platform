@@ -872,7 +872,9 @@
             "each",
             "take",
             "read",
-            "timer"
+            "timer",
+            "repeat",
+            "operate"
           ],
           "properties": {
             "makes": {
@@ -900,6 +902,14 @@
               "minLength": 1
             },
             "timer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "repeat": {
+              "type": "string",
+              "minLength": 1
+            },
+            "operate": {
               "type": "string",
               "minLength": 1
             }

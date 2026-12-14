@@ -59,10 +59,16 @@ test('an optional chain stops at the first value that is not there', async () =>
 test('a missing key finds nothing', async () => {
   await same('export function profile(k, id) { return k?.profiles?.[id]?.kernel ?? null; }', 'profile', [[{ profiles: { a: { kernel: 'node' } } }, 'a'], [{ profiles: { a: {} } }, null], [null, 'a'], [{}, 'a']]);
 });
-test('a callback that also changes a value outside it stays code', () => {
-  const { written } = read('export function names(list) { const open = []; const all = list.map((x) => { if (!x.on) open.push(x.id); return x.id; }); return { all, open }; }');
-  assert.ok(written.holes.length, 'the list it fills would be lost');
-  assert.deepEqual(written.sources, {});
+test('a callback that also changes a value outside it stays code until its module is read whole', () => {
+  const source = 'export function names(list) { const open = []; const all = list.map((x) => { if (!x.on) open.push(x.id); return x.id; }); return { all, open }; }';
+  const before = program.read({ file: file('test/values.js', source), links: [], frontend: { ...frontend, revision: 30 } }).written;
+  assert.ok(before.holes.length, 'the list it fills would be lost');
+  assert.deepEqual(before.sources, {});
+  // Revision 31 reads the module whole: the list is the page's, so the callback's push and the function's answer reach the same list.
+  const { written } = read(source);
+  assert.deepEqual(written.holes, []);
+  assert.equal(written.controller.module, true);
+  assert.deepEqual(Object.keys(written.original.out), ['names']);
 });
 
 test('the twenty-five pinned cases answer the same through this program', () => {

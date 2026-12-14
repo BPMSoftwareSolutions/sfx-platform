@@ -165,14 +165,14 @@ export async function convertModule({ file, links, code, previous, attach, curre
     const { controller, app, original, trace, sources } = result.written;
     if (controller) {
       // A controller also needs a complete port table and the very same
-      // dependencies that accompanied this read. No port may disappear
+      // dependencies that accompanied this read (a whole module may have none). No port may disappear
       // into a callback or borrow a different member's source lines.
       const ports = Object.keys(app?.ports ?? {});
       const measured = new Map(linked.map(link => [link.path, link.digest]));
       const lineCount = code.split('\n').length;
       if (contract(app, 'app').length || contract(original, 'shape').length || contract(trace, 'trace').length ||
           !Object.hasOwn(app.ports, original.call) || !Array.isArray(controller.bindings) ||
-          !controller.bindings.length || controller.bindings.some((/** @type {any} */ b) =>
+          (!controller.module && !controller.bindings.length) || controller.bindings.some((/** @type {any} */ b) =>
             !measured.has(b.path) || measured.get(b.path) !== b.digest) ||
           !same(ports.sort(), Object.keys(controller.entries ?? {}).sort()) ||
           !same(ports.map(port => app.ports[port].source).sort(), Object.keys(sources).sort()) ||
