@@ -379,7 +379,9 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
       const how = document.createElement('details');
       how.className = 'si-asks-done';
       how.innerHTML = '<summary></summary>';
-      /** @type {HTMLElement} */ (how.firstElementChild).textContent = fill(A.asks.how, { n: draft.asks.filter((/** @type {any} */ x) => !x.title).length });
+      // A draft no model wrote says how it was worked out; one the agent wrote, how many asks it took.
+      const asked = draft.asks.filter((/** @type {any} */ x) => !x.title).length;
+      /** @type {HTMLElement} */ (how.firstElementChild).textContent = asked ? fill(A.asks.how, { n: asked }) : A.asks.worked;
       editor.append(how);
       watched(draft.asks, view, how);
     }

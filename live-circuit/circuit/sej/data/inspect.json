@@ -104,6 +104,7 @@
       "drawing": "Reading the run’s circuit…",
       "undrawn": "The run’s circuit could not be read: {why}",
       "how": "How the agent wrote it: {n} asks",
+      "worked": "How it was worked out",
       "said": {
         "told": "What the model received",
         "proposed": "What it proposed",

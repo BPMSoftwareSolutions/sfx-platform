@@ -450,6 +450,7 @@
             "drawing",
             "undrawn",
             "how",
+            "worked",
             "said",
             "model"
           ],
@@ -495,6 +496,10 @@
               "minLength": 1
             },
             "how": {
+              "type": "string",
+              "minLength": 1
+            },
+            "worked": {
               "type": "string",
               "minLength": 1
             },
