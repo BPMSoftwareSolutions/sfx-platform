@@ -399,7 +399,8 @@
         "madeBy",
         "recompute",
         "paths",
-        "fromRun"
+        "fromRun",
+        "structure"
       ],
       "properties": {
         "command": {
@@ -1023,6 +1024,137 @@
             "valueless": {
               "type": "string",
               "minLength": 1
+            }
+          }
+        },
+        "structure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "label",
+            "case",
+            "schema",
+            "reached",
+            "unreached",
+            "why",
+            "choose"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "case": {
+              "type": "string",
+              "minLength": 1
+            },
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reached": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unreached": {
+              "type": "string",
+              "minLength": 1
+            },
+            "why": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "refusal",
+                "end",
+                "step"
+              ],
+              "properties": {
+                "refusal": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "end": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "step": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "choose": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "command",
+                "outcome",
+                "answered",
+                "most",
+                "characters",
+                "title",
+                "instruction",
+                "criteria",
+                "abstain",
+                "chose",
+                "unknown",
+                "failed"
+              ],
+              "properties": {
+                "command": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "outcome": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "answered": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "most": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "characters": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "instruction": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "criteria": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "abstain": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "chose": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "unknown": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "failed": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
             }
           }
         }

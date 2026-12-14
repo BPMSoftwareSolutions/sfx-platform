@@ -38,7 +38,7 @@ const engineOf = () => (engine ??= (() => {
 
 /** The part of an ask's run that put the question to the model, or its chip, where the run is drawn. @param {Element} row */
 function modelPart(row) {
-  const M = A.model, chip = row.querySelector(`.si-ask-run [data-t="chip:${CSS.escape(M.capability)}"]`);
+  const M = A.model, chip = row.querySelector(`.si-ask-run [data-t="chip:${CSS.escape(/** @type {HTMLElement} */ (row).dataset.command || M.capability)}"]`);
   return chip?.querySelector(`[data-sej-part="${CSS.escape(M.part)}"]`) ?? chip ?? null;
 }
 /** Each bubble's leader, from its foot to the top of the part it is about. @param {Element} row */
@@ -108,7 +108,7 @@ export async function followRun(one, events, signal) {
  * @param {any} one @param {'told' | 'proposed'} which @param {string | null} text
  */
 function bubble(one, which, text) {
-  const S = A.said, tone = which === 'told' ? 'told' : one.state === 'failed' ? 'red' : /held|holds/i.test(one.verdict ?? '') ? 'ok' : one.ms == null ? 'wait' : 'amber';
+  const S = A.said, tone = which === 'told' ? 'told' : one.state === 'failed' ? 'red' : one.ok || /held|holds/i.test(one.verdict ?? '') ? 'ok' : one.ms == null ? 'wait' : 'amber';
   return `<section class="si-said is-${tone}" data-said="${which}"><header><i class="si-pin">${esc(String(one.n))}</i><b>${esc(S[which])}</b><small>${esc(S[which === 'told' ? 'asked' : 'answered'])}</small></header>
     <pre>${esc(text ?? S.waiting)}</pre>${text && text.split('\n').length > S.lines ? `<button type="button" data-whole>${esc(S.whole)}</button>` : ''}</section>`;
 }
@@ -140,10 +140,11 @@ export function showAsks(host, asks, { theme, play }) {
       sizing?.observe(/** @type {Element} */ (row.querySelector('.si-ask-run')));
     }
     row.dataset.state = one.state;
+    row.dataset.command = one.command ?? '';
     const link = one.run && validRun(one.run) ? ` · <a href="/circuit/run-analysis?run=${encodeURIComponent(one.run)}" target="_blank" rel="noopener">${esc(A.run)} ${esc(one.run.slice(0, 8))}</a>` : '';
     const state = one.ms != null ? fill(A.took, { s: (one.ms / 1000).toFixed(1) }) : one.run ? A.admitted : A.asking;
     // A read made to find what to ask about is a row of its own: its title, and how long it took.
-    /** @type {HTMLElement} */ (row.querySelector('.si-ask-head')).innerHTML = one.title ? `<b>${esc(one.title)}</b> · ${esc(state)}` : `<b>${esc(fill(A.ask, { n: one.n }))}</b> · ${esc(A.command)} · ${esc(state)}${link}`;
+    /** @type {HTMLElement} */ (row.querySelector('.si-ask-head')).innerHTML = one.title ? `<b>${esc(one.title)}</b> · ${esc(state)}` : `<b>${esc(one.title ?? fill(A.ask, { n: one.n }))}</b> · ${esc(one.command ?? A.command)} · ${esc(state)}${link}`;
     const verdict = /** @type {HTMLElement} */ (row.querySelector('.si-ask-verdict'));
     verdict.textContent = one.verdict;
     if (one.check && play && !verdict.querySelector('button')) {
@@ -157,7 +158,7 @@ export function showAsks(host, asks, { theme, play }) {
     if (one.run && run.getAttribute('data-run') !== one.run) { run.setAttribute('data-run', one.run); run.removeAttribute('data-shown'); }
     // What the model received and what it proposed, over the run that asked it. A read has neither.
     const bubbles = /** @type {HTMLElement} */ (row.querySelector('.si-ask-said')), key = [one.state, one.verdict, (one.read ?? '').length, (one.reply ?? '').length].join('|');
-    if (!one.title && bubbles.getAttribute('data-key') !== key) {
+    if ((!one.title || one.command) && bubbles.getAttribute('data-key') !== key) {
       bubbles.setAttribute('data-key', key);
       bubbles.innerHTML = bubble(one, 'told', one.told ? `${one.told}\n\n${one.read}` : one.read) + bubble(one, 'proposed', one.reply);
       for (const b of bubbles.querySelectorAll('[data-whole]')) /** @type {HTMLButtonElement} */ (b).onclick = () => { const card = /** @type {HTMLElement} */ (b.closest('.si-said')); card.classList.toggle('is-whole'); b.textContent = card.classList.contains('is-whole') ? A.said.less : A.said.whole; lead(/** @type {Element} */ (row)); };

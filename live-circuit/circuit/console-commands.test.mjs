@@ -19,6 +19,8 @@ import { draftFixtures } from './sej/js/fixture-author.js';
 import { fixtureRunOf } from './sej/js/from-sej.js';
 import { endOf, publishedSource, stepsOf } from './sej/js/published.js';
 import { fixtureFromRun } from './sej/js/from-run.js';
+import { fromStructure, needsOf } from './sej/js/from-structure.js';
+import { targetQuestion, targetsChosen } from './sej/js/choose.js';
 import WORDS from './sej/data/inspect.json' with { type: 'json' };
 import { agentAddress, agentDrafts, evidenceDraft, fixtureRequest, fromTrace, runEvidence, scopeOf } from './sej/js/fixture-drafts.js';
 
@@ -389,4 +391,51 @@ test('a run that ended in a refusal makes no fixture, nor one whose records are 
   assert.equal(fixtureFromRun(prepared, {}, recorded({ status: 'REFUSED', code: 'NOT_FOUND' }), 'run-2').why, 'unsuccessful');
   assert.equal(fixtureFromRun(prepared, {}, recorded({ status: 'READ', rows: [] }).slice(0, 2), 'run-3').why, 'incomplete');
   assert.equal(fixtureFromRun(prepared, {}, [], 'run-4').why, 'unrecorded');
+});
+
+test('a published command\'s fixture is worked out from its own structure, and every one it reaches holds', () => {
+  let reached = 0, all = 0;
+  for (const { id } of active.commands) {
+    const context = scene(id).inspect(), view = inspectionOf(context);
+    if (view.source.unread) continue;
+    all++;
+    const r = fromStructure(view, context);
+    if (!r.drafts) continue;
+    reached++;
+    for (const d of r.drafts) {
+      assert.equal(verifyFixture(view, d.fixture).state, 'success', id + ' ' + d.end);
+    }
+  }
+  assert.ok(reached / all > 0.85, reached + ' of ' + all);
+});
+
+test('what each call must answer is read off the steps after it, with the values they compare it with', () => {
+  const n = needsOf(prepared);
+  assert.deepEqual([...n.calls.keys()], ['read']);
+  assert.equal(n.passes, 'read');
+  const choosing = publishedSource({ id: 'pick', outcomes: [{ id: 'RETURNED', classification: 'success', when: { op: 'literal', value: true } }], operations: [
+    { name: 'read', kind: 'invoke-port', platform: 'a-port.v1', configuration: {} },
+    { name: 'answer', kind: 'invoke-port', platform: 'sda-authority-transformation-port.v1', configuration: { expression: { op: 'if', when: { op: 'equals', left: { op: 'path', path: 'state' }, right: { op: 'literal', value: 'READY' } }, then: { op: 'object', fields: { status: { op: 'literal', value: 'DONE' } } }, else: { op: 'object', fields: { status: { op: 'literal', value: 'REFUSED' } } } } } }] });
+  assert.deepEqual([...needsOf(choosing).calls.get('read').get('state')], ['"READY"']);
+  const r = fromStructure(inspectionOf({ source: choosing, world: {} }), {});
+  assert.deepEqual(r.drafts[0].fixture.answers, { read: { state: 'READY' } });
+  assert.deepEqual(r.drafts[0].fixture.expect.response, { status: 'DONE' });
+});
+
+test('a capability the structure leaves open is asked of System One from its statement\'s own ids, and its answer is taken only as one of them', () => {
+  const source = publishedSource({ id: 'compose-then-call', outcomes: [{ id: 'RETURNED', classification: 'success', when: { op: 'literal', value: true } }], operations: [
+    { name: 'compose', kind: 'invoke-port', platform: 'a-statement-port.v1', configuration: { statement: '-- The result is the dispatch envelope of generic-capability-invocation.v1 (executionTarget http-exchange).\nselect 1' } },
+    { name: 'exchange', kind: 'invoke-port', platform: 'generic-capability-invocation.v1', configuration: { capabilityIdPath: 'executionTarget', namespacePath: 'executionNamespace', requestPath: 'dispatchRequest', resultPath: 'result' } }] });
+  const view = inspectionOf({ source, world: {} }), first = fromStructure(view, {});
+  assert.deepEqual(first.open.map(o => [o.step, o.caller]), [['exchange', 'compose']]);
+  const plan = targetQuestion(source, first.open), q = plan.admission.input.questions.q0;
+  assert.equal(plan.admission.subject, 'ask-system-one');
+  assert.deepEqual(Object.keys(q.criteria), ['generic-capability-invocation', 'http-exchange', 'unknown']);
+  const { context } = plan.admission.input, answered = choice => ({ contractId: 'system-one-answers.v1', status: 'ANSWERED', context, answers: { q0: { type: 'choice', choice, probabilities: { [choice]: 0.9 } } } });
+  assert.deepEqual(targetsChosen(plan, answered('http-exchange')), { exchange: { id: 'http-exchange', p: 0.9 } });
+  assert.throws(() => targetsChosen(plan, answered('elsewhere')));
+  assert.throws(() => targetsChosen(plan, { ...answered('http-exchange'), context: { requestId: 'another' } }));
+  const r = fromStructure(view, {}, { targets: { exchange: 'http-exchange' } });
+  assert.equal(r.drafts[0].fixture.answers.compose.executionTarget, 'http-exchange');
+  assert.equal(verifyFixture(view, r.drafts[0].fixture).state, 'success');
 });

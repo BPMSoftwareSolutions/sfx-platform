@@ -220,6 +220,33 @@
       "differs": "Made from run {run}, but the declared steps give another answer than the run did, at {paths}.",
       "label": "From run {run}",
       "valueless": "Its records name each step’s contract, but not the value it was given or left."
+    },
+    "structure": {
+      "title": "Worked out from its structure",
+      "label": "From its structure",
+      "case": "published case {n}",
+      "schema": "an input its schema accepts",
+      "reached": "From {input}, every call answered with what later steps read of it ({calls} in all): it reaches {ends}, found on try {tried}.",
+      "unreached": "No choice of what its steps read reaches a success in {tried} tries: {why}.",
+      "why": {
+        "refusal": "every end it reached was a refusal or an empty answer",
+        "end": "it reaches no declared end",
+        "step": "{step} stops it ({why})"
+      },
+      "choose": {
+        "command": "ask-system-one",
+        "outcome": "system-one-answers.v1",
+        "answered": "ANSWERED",
+        "most": 12,
+        "characters": 6000,
+        "title": "Asked TypeSafe System One which capability {step} calls",
+        "instruction": "Using only the text in {piece}, the statement of the step {caller}: the step {step} calls the capability whose id is at {at} in the value {caller} leaves. Which capability id does the statement put there? It is the capability called, never the port or provider that carries the call. Choose unknown if the text does not say.",
+        "criteria": "The statement puts {id} at {at}.",
+        "abstain": "The text does not say.",
+        "chose": "{step} calls {choice} (probability {p}).",
+        "unknown": "It could not tell from the statement; the request names unknown-capability.",
+        "failed": "Its answer could not be taken ({code})."
+      }
     }
   }
 }

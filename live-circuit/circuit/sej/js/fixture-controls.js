@@ -8,6 +8,8 @@ import { agentDrafts, evidenceDraft, scopeOf, validRun } from './fixture-drafts.
 import { boardExpectation, readEvidence } from './fixture-agent.js';
 import { differsAt, draftFixtures } from './fixture-author.js';
 import { fixtureFromRun } from './from-run.js';
+import { fromStructure } from './from-structure.js';
+import { targetQuestion, targetsChosen } from './choose.js';
 import { retainedRows } from '../../estate-runs.mjs';
 import { askModel } from './ask-model.js';
 import { inspectionOf, playFixture, verifyFixture } from './inspection.js';
@@ -107,7 +109,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
   }
   /** The drafts as the board keeps them, each with the asks that wrote it. @param {any[]} rows @param {number} index @param {any} now the board's context @param {string} [note] @param {string | null} [run] @param {any[]} [asks] @param {any} [on] the view it was written on */
   const labelled = (rows, index, now, note, run, asks, on = view) => rows.map((row, i) => ({ ...row, ...(asks?.length ? { asks } : {}),
-    label: row.fromRun ? fill(A.fromRun.label, { run: row.fromRun.slice(0, 8) }) : row.evidence ? W.draftFrom + ' ' + row.evidence.id : W.agentDraft + ' ' + (index + i + 1),
+    label: row.fromStructure ? A.structure.label : row.fromRun ? fill(A.fromRun.label, { run: row.fromRun.slice(0, 8) }) : row.evidence ? W.draftFrom + ' ' + row.evidence.id : W.agentDraft + ' ' + (index + i + 1),
     note: [note, row.passes && fill(A.passes, { step: row.passes })].filter(Boolean).join(' '), run,
     reason: now.recorded && !on.source ? (row.given ? W.recordedOnly : W.recordedInput) :
       row.reason || now.missing || now.notice || (!on.source ? W.draftBlocked : '') }));
@@ -207,7 +209,10 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     // A published circuit that has run is its own fixture: its records hold every step's payload. The agent is asked only where none will do.
     const recorded = on.source?.carries ? await fromRuns(job, on, inner, runId, reads) : null;
     if (over()) return;
-    const result = /** @type {any} */ (recorded ? { drafts: [recorded.fixture], note: recorded.note } : !on.source ? { error: now.missing || now.notice || A.undeclared } : await draftFixtures({ view: on, scope: inner, context: now, ask, current: () => !over(), say, observe })
+    // Else its structure: each call answered with what later steps read of it, a typed choice put to System One where the structure leaves one.
+    const worked = !recorded && on.source?.carries ? await fromItsStructure(job, on, now, ask, observe) : null;
+    if (over()) return;
+    const result = /** @type {any} */ (recorded ? { drafts: [recorded.fixture], note: recorded.note } : worked ? worked : !on.source ? { error: now.missing || now.notice || A.undeclared } : await draftFixtures({ view: on, scope: inner, context: now, ask, current: () => !over(), say, observe })
       .catch(() => ({ error: A.unanswered })));
     if (over()) return;
     // Where there is nothing to draft from, or no draft came, what a real run returned is still an expectation worth keeping.
@@ -271,6 +276,39 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
       } catch (error) { row(title, 'failed', fill(A.reads.failed, { code: /** @type {any} */ (error)?.code ?? 'UNREADABLE' }), began); }
     }
     return null;
+  }
+
+  /**
+   * A published circuit's fixture worked out from its own structure (from-structure.js); where it leaves a step's capability open, a typed
+   * question to System One, its run drawn as every ask's is (choose.js). @param {any} job @param {any} on @param {any} now @param {any} ask @param {any} observe
+   * @returns {Promise<{ drafts?: any[], note?: string, error?: string }>}
+   */
+  async function fromItsStructure(job, on, now, ask, observe) {
+    const S = A.structure, began = Date.now(), first = /** @type {any} */ (fromStructure(on, now));
+    /** @type {Record<string, string>} */ const targets = {};
+    const plan = first.open?.length ? targetQuestion(on.source, first.open) : null;
+    if (plan) {
+      const one = /** @type {any} */ ({ n: 'c1', command: S.choose.command, title: fill(S.choose.title, { step: Object.values(plan.slots).join(', ') }), state: 'asking', run: null, ms: null,
+        told: Object.values(plan.admission.input.questions).map((/** @type {any} */ q) => `${q.instructions}\n${Object.entries(q.criteria).map(([k, v]) => `  ${k}: ${v}`).join('\n')}`).join('\n\n'),
+        read: Object.values(plan.admission.input.state).join('\n\n'), reply: null, verdict: '', check: null });
+      const asks = [...job.asks, one];
+      observe(asks);
+      const t = Date.now(), r = await ask(plan.admission, { admitted: (/** @type {string} */ run) => { one.run = run; observe(asks); } }).catch(() => null);
+      if (job.stop.signal.aborted) return {};
+      Object.assign(one, { run: r?.runId ?? one.run, ms: Date.now() - t, reply: r?.output ? JSON.stringify(r.output.answers ?? r.output, null, 2) : null });
+      try {
+        const chosen = targetsChosen(plan, r?.output);
+        for (const [step, c] of Object.entries(chosen)) targets[step] = c.id;
+        Object.assign(one, { state: 'answered', ok: true, verdict: Object.entries(chosen).map(([step, c]) => fill(S.choose.chose, { step, choice: c.id, p: c.p == null ? '–' : c.p.toFixed(2) })).join(' ') || S.choose.unknown });
+      } catch (error) { Object.assign(one, { state: 'failed', verdict: fill(S.choose.failed, { code: /** @type {any} */ (error)?.message ?? r?.code ?? 'UNANSWERED' }) }); }
+      observe(asks);
+    }
+    const worked = /** @type {any} */ (Object.keys(targets).length ? fromStructure(on, now, { targets }) : first);
+    const said = worked.drafts ? fill(S.reached, { input: worked.input === 'schema' ? S.schema : fill(S.case, { n: String(worked.input).replace('case ', '') }), calls: worked.calls, ends: worked.drafts.map((/** @type {any} */ d) => d.end).join(', '), tried: worked.tried })
+      : fill(S.unreached, { tried: worked.tried ?? 0, why: !worked.stop ? S.why.refusal : worked.stop.side === 'end' ? S.why.end : fill(S.why.step, { step: worked.stop.step, why: (worked.stop.errors ?? []).map((/** @type {any} */ e) => e.message).filter(Boolean).join('; ') || worked.stop.side }) });
+    job.reads.push({ n: 'r' + (job.reads.length + 1), title: S.title, state: worked.drafts ? 'found' : 'failed', run: null, ms: Date.now() - began, read: null, reply: null, verdict: said });
+    job.tell?.(job);
+    return worked.drafts ? { drafts: worked.drafts.map((/** @type {any} */ d) => d.fixture), note: said } : { error: said };
   }
 
   click(action, 'import', () => {
