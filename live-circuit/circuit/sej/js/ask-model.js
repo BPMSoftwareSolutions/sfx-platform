@@ -7,7 +7,8 @@
  *   modelReply(output, admission, outcome)          the model's value; null where it was not in the form asked for; undefined for none of ours
  *   holdsCredential(text), redacted(value)          text that could hold one, and a value with each withheld
  *   classifiedIn(value)                             a member that says it is classified, or names a secret
- *   askModel(admission, signal)                     the run, followed: { runId, output } or { runId?, code }
+ *   replyText(output, outcome)                      what the model answered, as it came, for the person to read
+ *   askModel(admission, signal, watch)              the run, followed: { runId, output } or { runId?, code }; watch sees it admitted and each event
  */
 import { hostAdmissionOf, RUNS, started } from '../../workbench/js/runs.js';
 import { readEventStream } from '../../observe-panel.js';
@@ -49,8 +50,17 @@ export function modelReply(output, admission, outcome) {
   return result.response.structuredValue;
 }
 
-/** @param {any} admission @param {AbortSignal} signal */
-export function askModel(admission, signal) {
+/** What the model answered, as it came: the value, or the text where it was not the JSON asked for. @param {any} output @param {string} outcome */
+export function replyText(output, outcome) {
+  const response = (output?.contractId === outcome ? output.payload : output)?.response;
+  return response?.structuredValue !== undefined ? JSON.stringify(response.structuredValue, null, 2) : typeof response?.text === 'string' ? response.text : null;
+}
+
+/**
+ * @param {any} admission @param {AbortSignal} signal
+ * @param {{ admitted?: (run: string) => void, event?: (event: any) => void }} [watch] the run as it is admitted, and each event its stream sends
+ */
+export function askModel(admission, signal, watch = {}) {
   const options = /** @type {const} */ ({ credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
   const call = async (/** @type {string} */ path, init = {}) => {
     signal.throwIfAborted();
@@ -58,6 +68,6 @@ export function askModel(admission, signal) {
     return { status: response.status, body: await response.json().catch(() => null) };
   };
   const stream = async (/** @type {string} */ path, /** @type {any} */ on, /** @type {AbortSignal} */ stop) =>
-    readEventStream(await fetch(path, { ...options, signal: AbortSignal.any([signal, stop]) }), on);
-  return started(call, stream, admission, undefined, (ms) => { signal.throwIfAborted(); return new Promise((done) => setTimeout(done, ms)); });
+    readEventStream(await fetch(path, { ...options, signal: AbortSignal.any([signal, stop]) }), (/** @type {string} */ kind, /** @type {any} */ event) => { if (event && typeof event === 'object' && Number.isFinite(event.cursor)) watch.event?.(event); on(kind, event); });
+  return started(call, stream, admission, watch.admitted, (ms) => { signal.throwIfAborted(); return new Promise((done) => setTimeout(done, ms)); });
 }

@@ -9,7 +9,7 @@ import { contracts as sejContracts } from '../../sej/js/data.js';
 import { featureFindingsOf, featureOfSource } from '../../sej/js/feature.js';
 import { contracts, W } from './data.js';
 import { hostAdmissionOf, RUNS } from '../../workbench/js/runs.js';
-import { holdsCredential, modelReply as replyOf, sensitive } from '../../sej/js/ask-model.js';
+import { holdsCredential, modelReply, sensitive } from '../../sej/js/ask-model.js';
 
 /** @param {any} record @param {(v: any, k: string) => any} fn */
 const map = (record, fn) => Object.fromEntries(Object.entries(record).map(([key, v]) => [key, fn(v, key)]));
@@ -305,11 +305,6 @@ export function modelAdmission(given, selection, lineage, accepted) {
   });
 }
 
-/** An HTTP success alone is insufficient. Reject an answer from another run
- * or another question before it enters the typed reply checks.
- * @param {any} output @param {any} admission */
-export const modelReply = (output, admission) => replyOf(output, admission, W.frontend.dock.round.outcome);
-
 /** Every reply has its own run. A restored conversation follows the same
  * sequence, using retained outputs in place of new admissions.
  * @param {any} selection @param {(admission: any) => Promise<any>} invoke
@@ -321,7 +316,7 @@ export function conversationRounds(selection, invoke, observe = () => {}) {
     const response = await invoke(admission);
     if (typeof response?.runId !== 'string' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(response.runId) ||
         lineage.includes(response.runId)) return undefined;
-    const reply = modelReply(response.output, admission);
+    const reply = modelReply(response.output, admission, W.frontend.dock.round.outcome);
     observe({ run: response.runId, request: admission.input.requestId, failed: given.failed, answered: reply !== undefined });
     if (reply !== undefined) lineage.push(response.runId);
     return reply;

@@ -130,17 +130,57 @@ test('a published circuit answers here what it answers in its kernel, wherever i
   assert.ok(same >= 15 && asks >= 15, same + ' the same, ' + asks + ' that make a call');
 });
 
-/** One circuit's board, with a model that answers as told. */
+/** One circuit's board, with a model that answers as told: a value, or text that is not JSON (a reply cut off). */
 function asking(id, reply) {
-  const context = scene(id).inspect(), view = inspectionOf({ ...context, cases: [] }), scope = scopeOf(view, context), asked = [];
-  const ask = async admission => {
+  const context = scene(id).inspect(), view = inspectionOf({ ...context, cases: [] }), scope = scopeOf(view, context), asked = [], seen = [];
+  const ask = async (admission, watch) => {
     asked.push(admission);
-    const { requestId, requestLineage } = admission.input;
-    return { runId: '00000000-0000-4000-8000-00000000000' + asked.length, output: { carrierType: 'governed-model-response-evidence.v1', requestId,
-      disposition: 'MODEL_RESPONSE_OBTAINED', receipt: { requestId, requestLineage, httpStatus: 200 }, response: { format: 'json', structuredValue: reply(admission, asked.length) } } };
+    const { requestId, requestLineage } = admission.input, runId = '00000000-0000-4000-8000-00000000000' + asked.length, value = reply(admission, asked.length);
+    watch?.admitted(runId);
+    const cut = typeof value === 'string';
+    return { runId, output: { carrierType: 'governed-model-response-evidence.v1', requestId, disposition: cut ? 'RESPONSE_FORMAT_NOT_SATISFIED' : 'MODEL_RESPONSE_OBTAINED',
+      receipt: { requestId, requestLineage, httpStatus: 200 }, response: cut ? { format: 'json', text: value } : { format: 'json', structuredValue: value } } };
   };
-  return { context, view, scope, asked, sent: n => asked[n].input.modelRequest.interaction.messages.map(m => m.content), draft: () => draftFixtures({ view, scope, context, ask }) };
+  return { context, view, scope, asked, seen, sent: n => asked[n].input.modelRequest.interaction.messages.map(m => m.content),
+    draft: () => draftFixtures({ view, scope, context, ask, observe: asks => seen.push(structuredClone(asks.map(({ check, ...one }) => ({ ...one, check: !!check })))) }) };
 }
+
+test('every ask is reported as it goes: its run, what the agent read and answered, and what running its draft found', async () => {
+  const call = { capabilities: [{ capabilityId: 'a-capability', namespaceId: 'sidefx:capabilities' }] };
+  const b = asking('list-ontology-declarations', (_, n) => ({ given: {}, answers: n === 1 ? {} : { read: call }, outcome: 'RETURNED', returns: { status: 'NONE' } }));
+  const { asks } = await b.draft(), [first, second] = asks;
+  assert.deepEqual(b.seen[0].map(x => x.state), ['asking']);
+  assert.ok(b.seen.some(s => s[0].state === 'asking' && s[0].run === '00000000-0000-4000-8000-000000000001'));
+  assert.equal(first.state, 'answered');
+  assert.ok(first.ms >= 0 && first.read.includes('answerUnder') && JSON.parse(first.reply).answers);
+  assert.equal(first.verdict, WORDS.author.verdict.missing.replace('{steps}', 'read'));
+  // The draft as it stood stops where its answer is missing, as the board plays it.
+  const stood = verifyFixture(b.view, first.check);
+  assert.equal(stood.run.caught.step, 'read');
+  assert.equal(stood.run.caught.side, 'unmocked');
+  assert.match(second.verdict, /./);
+});
+
+test('an answer under the name of what a single step calls is taken as that step’s; one under no step’s name is said back', async () => {
+  const call = { capabilities: [{ capabilityId: 'a-capability', namespaceId: 'sidefx:capabilities' }] };
+  const by = asking('list-ontology-declarations', () => ({ given: {}, answers: { 'generic-capability-invocation.v1': call }, outcome: 'RETURNED', returns: { status: 'NONE' } }));
+  const { asks } = await by.draft();
+  assert.equal(asks.length, 1);
+  assert.doesNotMatch(asks[0].verdict, /no answer/);
+  const lost = asking('list-ontology-declarations', () => ({ given: {}, answers: { elsewhere: call }, outcome: 'RETURNED', returns: { status: 'NONE' } }));
+  await lost.draft();
+  assert.match(lost.seen.at(-1)[0].verdict, /answered under elsewhere, which no step is named/);
+  assert.match(lost.sent(1)[2], /not step names\. Give each answer under the exact name of its step, one of: read/);
+});
+
+test('a reply cut off before it ends is shown as it came, and asked for again shorter', async () => {
+  const b = asking('list-ontology-declarations', () => '{"given":{"file":{"content":"// @ts-check');
+  const { asks, drafts } = await b.draft();
+  assert.equal(drafts, undefined);
+  assert.equal(asks[0].verdict, WORDS.author.verdict.cutOff);
+  assert.equal(asks[0].reply, '{"given":{"file":{"content":"// @ts-check');
+  assert.equal(b.sent(1)[2], WORDS.author.cutOff);
+});
 
 test('the agent drafts from the circuit’s own steps, and is told which call has no answer, never what the circuit returned', async () => {
   const call = { capabilities: [{ capabilityId: 'a-capability', namespaceId: 'sidefx:capabilities' }] };

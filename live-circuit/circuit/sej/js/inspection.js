@@ -233,6 +233,14 @@ function report(f, { state, reason, run }) {
     ${reason ? `<p>${esc(reason)}</p>` : ''}${run ? `<details><summary>${esc(W.executed)} · ${esc(W.kernel)} <b>${esc(run.kernel)}</b></summary>${trace(run)}</details>` : ''}</section>`;
 }
 
+/** One fixture played on its board as Run fixture plays it, the board's theme its own: a check the page made, shown where it ran.
+ * @param {Element} board @param {any} view @param {any} fixture @param {AbortSignal} [signal] */
+export function playFixture(board, view, fixture, signal) {
+  if (!board?.isConnected || !board.querySelector('[data-sej-part]')) return;
+  const theme = board.closest('[data-theme]')?.getAttribute('data-theme') ?? document.documentElement.dataset.theme ?? 'dark';
+  void play(board, view, [fixture], theme, signal);
+}
+
 // The mounted board owns the trace. A second run, a new selection or removing
 // that board ends the old execution before it can publish another frame.
 let stopTrace = () => {};
@@ -414,7 +422,7 @@ export function showFixtures(body, context, board, signal, dismiss) {
       picker.dispatchEvent(new Event('change'));
       picker.focus({ preventScroll: true });
     }
-  });
+  }, board);
   if (!select) return;
   const run = /** @type {HTMLButtonElement} */ (body.querySelector('[data-verify]'));
   const all = /** @type {HTMLButtonElement | null} */ (body.querySelector('[data-all]'));

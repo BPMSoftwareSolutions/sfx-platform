@@ -354,9 +354,10 @@
         "declaring",
         "readingSteps",
         "readingCode",
-        "again",
-        "refit",
-        "reshape",
+        "asking",
+        "checked",
+        "asks",
+        "verdict",
         "ready",
         "run",
         "passes",
@@ -390,6 +391,8 @@
         "partial",
         "malformed",
         "refused",
+        "cutOff",
+        "unknown",
         "ruled"
       ],
       "properties": {
@@ -417,17 +420,144 @@
           "type": "string",
           "minLength": 1
         },
-        "again": {
+        "asking": {
           "type": "string",
           "minLength": 1
         },
-        "refit": {
+        "checked": {
           "type": "string",
           "minLength": 1
         },
-        "reshape": {
-          "type": "string",
-          "minLength": 1
+        "asks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "ask",
+            "command",
+            "asking",
+            "admitted",
+            "took",
+            "run",
+            "read",
+            "reply",
+            "play",
+            "drawing",
+            "undrawn",
+            "how"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ask": {
+              "type": "string",
+              "minLength": 1
+            },
+            "command": {
+              "type": "string",
+              "minLength": 1
+            },
+            "asking": {
+              "type": "string",
+              "minLength": 1
+            },
+            "admitted": {
+              "type": "string",
+              "minLength": 1
+            },
+            "took": {
+              "type": "string",
+              "minLength": 1
+            },
+            "run": {
+              "type": "string",
+              "minLength": 1
+            },
+            "read": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reply": {
+              "type": "string",
+              "minLength": 1
+            },
+            "play": {
+              "type": "string",
+              "minLength": 1
+            },
+            "drawing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "undrawn": {
+              "type": "string",
+              "minLength": 1
+            },
+            "how": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "verdict": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "none",
+            "cutOff",
+            "lacks",
+            "missing",
+            "unknown",
+            "stuck",
+            "partial",
+            "refused",
+            "rejected",
+            "held"
+          ],
+          "properties": {
+            "none": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cutOff": {
+              "type": "string",
+              "minLength": 1
+            },
+            "lacks": {
+              "type": "string",
+              "minLength": 1
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unknown": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stuck": {
+              "type": "string",
+              "minLength": 1
+            },
+            "partial": {
+              "type": "string",
+              "minLength": 1
+            },
+            "refused": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rejected": {
+              "type": "string",
+              "minLength": 1
+            },
+            "held": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
         },
         "ready": {
           "type": "string",
@@ -626,6 +756,14 @@
           "minLength": 1
         },
         "refused": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cutOff": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unknown": {
           "type": "string",
           "minLength": 1
         },

@@ -8,7 +8,8 @@ import { agentDrafts, evidenceDraft, scopeOf, validRun } from './fixture-drafts.
 import { boardExpectation, readEvidence } from './fixture-agent.js';
 import { draftFixtures } from './fixture-author.js';
 import { askModel } from './ask-model.js';
-import { inspectionOf } from './inspection.js';
+import { inspectionOf, playFixture } from './inspection.js';
+import { followRun, showAsks } from './fixture-watch.js';
 import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
@@ -49,8 +50,8 @@ const button = (key, label) => `<button type="button" data-${key}>${esc(label)}<
 const field = (mode, label) => `<label>${esc(label)}<textarea rows="2" data-${mode} spellcheck="false" autocomplete="off"></textarea></label>`;
 
 /** @param {HTMLElement} body @param {any} view @param {any} context @param {AbortSignal} signal
- * @param {any[]} local @param {(i:number)=>void} refresh */
-export function authorFixtures(body, view, context, signal, local, refresh) {
+ * @param {any[]} local @param {(i:number, next?:any)=>void} refresh @param {Element} [board] the circuit drawn, where a check the page makes is played */
+export function authorFixtures(body, view, context, signal, local, refresh, board) {
   const scope = scopeOf(view, context), base = view.examples.length - local.length, held = boardOf(context), A = W.author;
   const action = /** @type {HTMLElement} */ (body.querySelector('.si-actions'));
   const select = action.querySelector('select');
@@ -86,12 +87,12 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
   function apply(change) {
     try { change(); } catch (error) { say(reason(error, W.invalidDraft)); }
   }
-  /** The drafts as the board keeps them. @param {any[]} rows @param {number} index @param {any} now the board's context @param {string} [note] @param {string | null} [run] */
-  const labelled = (rows, index, now, note, run) => rows.map((row, i) => ({ ...row,
+  /** The drafts as the board keeps them, each with the asks that wrote it. @param {any[]} rows @param {number} index @param {any} now the board's context @param {string} [note] @param {string | null} [run] @param {any[]} [asks] @param {any} [on] the view it was written on */
+  const labelled = (rows, index, now, note, run, asks, on = view) => rows.map((row, i) => ({ ...row, ...(asks?.length ? { asks } : {}),
     label: row.evidence ? W.draftFrom + ' ' + row.evidence.id : W.agentDraft + ' ' + (index + i + 1),
     note: [note, row.passes && fill(A.passes, { step: row.passes })].filter(Boolean).join(' '), run,
-    reason: now.recorded && !now.source && !view.source ? (row.given ? W.recordedOnly : W.recordedInput) :
-      row.reason || now.missing || now.notice || (!now.source && !view.source ? W.draftBlocked : '') }));
+    reason: now.recorded && !on.source ? (row.given ? W.recordedOnly : W.recordedInput) :
+      row.reason || now.missing || now.notice || (!on.source ? W.draftBlocked : '') }));
   /** @param {any[]} rows @param {any} [replace] @param {string} [note] */
   function add(rows, replace, note) {
     const index = replace ? local.indexOf(replace) : local.length;
@@ -100,6 +101,7 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
   }
   /** @param {number} index @param {any} [next] the board's context, where asking read more of it */
   function shown(index, next) {
+    body.removeAttribute('data-asking');
     close();
     signal.removeEventListener('abort', leave);
     if (held.ask?.tell === told) held.ask.tell = null;
@@ -125,9 +127,22 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
     if (job.next && !job.error) return shown(job.next.index, job.next.context);
     if (!editor.querySelector('[role=status]')) open('');
     ask.disabled = !job.error;
+    // While it asks, a check played on the circuit stands beside the toolbar and does not take its place.
+    body.toggleAttribute('data-asking', held.ask === job && !job.error);
     say(job.error ?? job.said);
+    watched(job.asks, job.view);
     if (job.error) ran(editor, job.run);
   };
+  const theme = () => body.closest('[data-theme]')?.getAttribute('data-theme') ?? document.documentElement.dataset.theme ?? 'dark';
+  /** Each ask as it goes, and each check the page made, played on the circuit the moment it is made. @param {any[] | undefined} asks @param {any} on @param {HTMLElement} [into] */
+  function watched(asks, on, into = editor) {
+    if (!asks?.length) return;
+    let host = /** @type {HTMLElement | null} */ (into.querySelector(':scope > .si-asks-host'));
+    if (!host) { host = document.createElement('div'); host.className = 'si-asks-host'; into.append(host); }
+    const play = (/** @type {any} */ one) => board && on && playFixture(board, on, one.check, signal);
+    showAsks(host, asks, { theme: theme(), play });
+    for (const one of asks) if (one.check && !one.played && held.ask) { one.played = true; play(one); }
+  }
   // One asked for before this board was drawn again: where it stands, or what came of it.
   if (held.ask) { held.ask.tell = told; queueMicrotask(() => held.ask && told(held.ask)); }
 
@@ -137,7 +152,7 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
     const detail = { capability: scope.capability, nested: scope.nested, runId: null };
     body.dispatchEvent(new CustomEvent('sej-fixture-request', { bubbles: true, detail }));
     const id = current()?.evidence?.id ?? scope.recorded?.runId ?? detail.runId, stop = new AbortController();
-    const job = held.ask = /** @type {any} */ ({ said: context.declare ? A.declaring : '', stop, tell: told, error: null, run: null, next: null });
+    const job = held.ask = /** @type {any} */ ({ said: context.declare ? A.declaring : '', stop, tell: told, error: null, run: null, next: null, asks: [], view });
     open('');
     told(job);
     void work(job, validRun(id) ? id : undefined);
@@ -155,7 +170,17 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
       if (declared) { now = declared; on = inspectionOf(now); }
     }
     const inner = scopeOf(on, now);
-    const result = /** @type {any} */ (!on.source ? { error: now.missing || now.notice || A.undeclared } : await draftFixtures({ view: on, scope: inner, context: now, ask: admission => askModel(admission, job.stop.signal), current: () => !over(), say })
+    job.view = on;
+    // Each ask is a run: its events are kept as its stream sends them, and it is drawn on its circuits while it runs.
+    /** @type {Map<string, any[]>} */ const events = new Map();
+    let live = /** @type {any[] | null} */ (null);
+    const ask = (/** @type {any} */ admission, /** @type {any} */ w) => askModel(admission, job.stop.signal, { admitted: run => { live = []; events.set(run, live); w.admitted(run); }, event: e => live?.push(e) });
+    const observe = (/** @type {any[]} */ asks) => {
+      job.asks = asks;
+      for (const one of asks) if (one.run && !one.followed) { one.followed = true; void followRun(one, events.get(one.run) ?? [], job.stop.signal); }
+      job.tell?.(job);
+    };
+    const result = /** @type {any} */ (!on.source ? { error: now.missing || now.notice || A.undeclared } : await draftFixtures({ view: on, scope: inner, context: now, ask, current: () => !over(), say, observe })
       .catch(() => ({ error: A.unanswered })));
     if (over()) return;
     // Where there is nothing to draft from, or no draft came, what a real run returned is still an expectation worth keeping.
@@ -167,7 +192,7 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
     }
     if (drafts?.length) {
       const index = held.drafts.length;
-      held.drafts.push(...labelled(drafts, index, now, note, run));
+      held.drafts.push(...labelled(drafts, index, now, note, run, job.asks, on));
       held.ask = null;
       job.next = { index: inspectionOf(now).examples.length + index, context: now };
     } else { Object.assign(job, { error, run }); }
@@ -209,6 +234,15 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
     extras.innerHTML = draft ? (draft.evidence ? button('complete', draft.given ? W.reviewDraft : W.edit) : '') + button('remove', W.remove) : '';
     if (draft?.note) extras.append(' ',draft.note);
     if (draft?.run) ran(extras, draft.run);
+    // How the agent wrote it, each ask as it went.
+    if (draft?.asks) {
+      const how = document.createElement('details');
+      how.className = 'si-asks-done';
+      how.innerHTML = '<summary></summary>';
+      /** @type {HTMLElement} */ (how.firstElementChild).textContent = fill(A.asks.how, { n: draft.asks.length });
+      editor.append(how);
+      watched(draft.asks, view, how);
+    }
     if (draft?.evidence) click(extras, 'complete', () => review(draft.evidence, draft));
     if (draft) click(extras, 'remove', () => {
       local.splice(local.indexOf(draft), 1);

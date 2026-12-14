@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { randomUUID } from 'node:crypto';
-import { checkTurn, completeReading, conversationRounds, generate, modelReply, originalsOf, rounds, turnOf } from '../js/frontend-loop.js';
+import { checkTurn, completeReading, conversationRounds, generate, originalsOf, rounds, turnOf } from '../js/frontend-loop.js';
+import { modelReply as replyOf } from '../../sej/js/ask-model.js';
+
+/** The model's answer to one round, as the governed command answers it. @param {any} output @param {any} admission */
+const reply = (output, admission) => replyOf(output, admission, 'model-ask-evidence.v1');
 import { apply, canConvert, initial, sourcesAt, targets } from '../js/frontend.js';
 import { conversionHtml } from '../js/repairs.js';
 import { dataOfKept } from './replay.mjs';
@@ -104,10 +108,10 @@ for (const id of modules()) {
       }
     }
     const request = requests.at(-1), output = envelope(request, valid);
-    assert.equal(modelReply(output, requests[0]), undefined);
-    assert.equal(modelReply({ ...output, receipt: { ...output.receipt, requestLineage: [] } }, request), undefined);
-    assert.equal(modelReply({ ...output, receipt: { ...output.receipt, httpStatus: 422 } }, request), undefined);
-    assert.equal(modelReply({ ...output, disposition: 'RESPONSE_FORMAT_NOT_SATISFIED' }, request), null);
+    assert.equal(reply(output, requests[0]), undefined);
+    assert.equal(reply({ ...output, receipt: { ...output.receipt, requestLineage: [] } }, request), undefined);
+    assert.equal(reply({ ...output, receipt: { ...output.receipt, httpStatus: 422 } }, request), undefined);
+    assert.equal(reply({ ...output, disposition: 'RESPONSE_FORMAT_NOT_SATISFIED' }, request), null);
     const runId = randomUUID();
     const ask = conversationRounds(selection, async a => ({ runId, output: envelope(a, valid) }));
     assert.deepEqual(await ask({ outline: {} }), valid);

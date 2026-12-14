@@ -1,0 +1,107 @@
+// @ts-check
+/**
+ * Asking the agent for a fixture, as the person watches it: each ask a run of its own, drawn on its circuits while it runs, as Maintenance's In
+ * the estate draws a run (workbench/js/run-circuits.js) and as the Coding agent draws one under a turn; what the agent read; what it answered,
+ * as it came; and what the page found when it ran the draft. Reads only: it admits nothing.
+ *
+ *   showAsks(host, asks, o)                     the asks, drawn into host and kept up to date as they go
+ *   followRun(ask, events, signal)              one ask's run drawn on its circuits, from the events its stream sends, then whole
+ */
+import { esc } from './draw.js';
+import { fill } from './model.js';
+import { validRun } from './fixture-drafts.js';
+import WORDS from '../data/inspect.json' with { type: 'json' };
+
+const A = WORDS.author.asks;
+
+/** @param {string} path */
+async function fetched(path) {
+  const r = await fetch(path, { credentials: 'same-origin', cache: 'no-store', redirect: 'error' }).catch(() => null);
+  const body = r ? await r.json().catch(() => null) : null;
+  if (!r?.ok) throw Object.assign(new Error(`${path} answered ${r?.status ?? 0}`), { status: r?.status ?? 0, code: body?.error ?? body?.code ?? `HTTP_${r?.status ?? 0}` });
+  return body;
+}
+
+/** What drawing a run takes, read once, and only when an ask first runs. @type {Promise<any> | null} */
+let engine = null;
+const engineOf = () => (engine ??= (() => {
+  // The drawing is Maintenance's, styled by its own sheet, scoped to its surface: a page that does not load it yet loads it now.
+  if (!document.querySelector('link[href$="/circuit/workbench.css"]')) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/circuit/workbench.css' }));
+  return Promise.all([import('../../workbench/js/run-circuits.js'), import('../../workbench/js/reads.js'), import('../../workbench/js/data.js'),
+    fetch('/circuit/console/registry.json').then((r) => r.json()).then((r) => r.emblems ?? {}, () => ({}))])
+    .then(([m, reads, data, emblems]) => ({ runCircuits: m.runCircuits, circuitCache: m.circuitCache, read: reads.paced(fetched, 2), shared: reads.declarationReads(), W: data.W, emblems }));
+})());
+
+/** Every place an ask's run is drawn on the page now: a board drawn again draws it again. @param {any} one */
+function paint(one) {
+  for (const host of document.querySelectorAll(`.si-ask-run[data-run="${CSS.escape(one.run ?? '')}"]`)) {
+    if (host.getAttribute('data-shown') === String(one.shown)) continue;
+    host.setAttribute('data-shown', String(one.shown));
+    host.innerHTML = one.svg ?? `<p class="si-ask-wait">${esc(one.undrawn ? fill(A.undrawn, { why: one.undrawn }) : A.drawing)}</p>`;
+  }
+}
+
+/**
+ * One ask's run on its circuits: drawn from the events its stream has sent, again as more arrive while it runs, then once more whole.
+ * @param {any} one the ask @param {any[]} events its run's events, as they arrive @param {AbortSignal} signal
+ */
+export async function followRun(one, events, signal) {
+  one.shown = 0;
+  try {
+    const e = await engineOf(), cache = e.circuitCache(), drawn = (/** @type {any} */ d) => { one.svg = d.svg; one.shown += 1; paint(one); };
+    const options = { project: true, shared: e.shared, emblems: e.emblems, drawn, cache };
+    for (let seen = -1; one.state === 'asking' && !signal.aborted; await new Promise((r) => setTimeout(r, 700))) {
+      if (events.length === seen) continue;
+      seen = events.length;
+      await e.runCircuits(e.read, one.run, e.W, { ...options, events: events.slice(), working: true, wait: false }).catch(() => null);
+    }
+    if (signal.aborted) return;
+    // Whole: from the events its stream sent to the run's exit, or, where it sent none, from the run's kept events.
+    await e.runCircuits(e.read, one.run, e.W, events.some((x) => x?.kind === 'run.exited') ? { ...options, events, working: false } : options);
+  } catch (x) {
+    one.undrawn = /** @type {any} */ (x)?.code ?? /** @type {any} */ (x)?.message ?? 'UNREADABLE';
+    one.shown += 1;
+    paint(one);
+  }
+}
+
+/** @param {string} label @param {string | null} text */
+const shownText = (label, text) => (text ? `<details><summary>${esc(label)}</summary><pre>${esc(text)}</pre></details>` : '');
+
+/**
+ * The asks, each its own row: its number and run, how long it took, what the page found, its run drawn, and what the agent read and answered.
+ * @param {HTMLElement} host @param {any[]} asks @param {{ theme: string, play?: (one: any) => void }} o
+ */
+export function showAsks(host, asks, { theme, play }) {
+  let list = host.querySelector(':scope > ol.si-asks');
+  if (!list) {
+    host.insertAdjacentHTML('beforeend', `<strong class="si-asks-title">${esc(A.title)}</strong><ol class="si-asks"></ol>`);
+    list = /** @type {HTMLElement} */ (host.querySelector(':scope > ol.si-asks'));
+  }
+  for (const one of asks) {
+    let row = /** @type {HTMLElement | null} */ (list.querySelector(`:scope > li[data-n="${one.n}"]`));
+    if (!row) {
+      list.insertAdjacentHTML('beforeend', `<li data-n="${one.n}"><div class="si-ask-head"></div><p class="si-ask-verdict"></p>
+        <div class="wb-surface si-ask-run" data-theme="${esc(theme)}"></div><div class="si-ask-texts"></div></li>`);
+      row = /** @type {HTMLElement} */ (list.lastElementChild);
+    }
+    row.dataset.state = one.state;
+    const link = one.run && validRun(one.run) ? ` · <a href="/circuit/run-analysis?run=${encodeURIComponent(one.run)}" target="_blank" rel="noopener">${esc(A.run)} ${esc(one.run.slice(0, 8))}</a>` : '';
+    const state = one.ms != null ? fill(A.took, { s: (one.ms / 1000).toFixed(1) }) : one.run ? A.admitted : A.asking;
+    /** @type {HTMLElement} */ (row.querySelector('.si-ask-head')).innerHTML = `<b>${esc(fill(A.ask, { n: one.n }))}</b> · ${esc(A.command)} · ${esc(state)}${link}`;
+    const verdict = /** @type {HTMLElement} */ (row.querySelector('.si-ask-verdict'));
+    verdict.textContent = one.verdict;
+    if (one.check && play && !verdict.querySelector('button')) {
+      const again = document.createElement('button');
+      again.type = 'button';
+      again.textContent = A.play;
+      again.onclick = () => play(one);
+      verdict.append(' ', again);
+    }
+    const run = /** @type {HTMLElement} */ (row.querySelector('.si-ask-run'));
+    if (one.run && run.getAttribute('data-run') !== one.run) { run.setAttribute('data-run', one.run); run.removeAttribute('data-shown'); }
+    const texts = /** @type {HTMLElement} */ (row.querySelector('.si-ask-texts')), said = (one.read ?? '') + '\u0000' + (one.reply ?? '');
+    if (texts.getAttribute('data-said') !== String(said.length)) { texts.setAttribute('data-said', String(said.length)); texts.innerHTML = shownText(A.read, one.read) + shownText(A.reply, one.reply); }
+    if (one.run) paint(one);
+  }
+}
