@@ -699,28 +699,35 @@ function exportConversation() {
 const frontendAt = () => { const q = new URL(location.href).searchParams, f = q.get('frontend'); return { conversation: q.get(KEY), screen: f === 'project' ? 'ide' : f ?? 'files', project: f === 'project' ? q.get(PROJECT) : null, folder: q.get('folder'), file: q.get('file'), doc: q.get('doc') }; };
 /** A text's digest as the kernel's documents name one: its lines ended as the repository keeps them. @param {string} text */
 const shaOf = async (text) => `sha256:${[...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text.replace(/\r\n/g, '\n'))))].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+/** @type {Promise<any> | null} */
+let ownRead = null;
 /**
- * The view's data, read once: the kernel's own documents (kernel/registry.json: the kernel, the listing, the use cases, each module, its
+ * The view's own data, read once for this page, so opening another project reads only that project: the kernel's own documents (kernel/registry.json: the kernel, the listing, the use cases, each module, its
  * sources, parity and fixtures), the SEJ documents standing in this app, the code digests of kernel.js and hosts.js, and Maintenance's engine
  * with the kernels. Reads of the platform's
  * own files only: they admit nothing. The mapping authority's rules and each file's reading are read by rule (read-declaration,
  * read-code-into-circuit) once the catalogue answers them: until then each file says it is not read.
  */
-async function frontendRead() {
-  const selection = frontendAt();
+const ownFiles = () => (ownRead ??= readOwnFiles().catch((err) => { ownRead = null; throw err; }));
+async function readOwnFiles() {
   const get = (/** @type {string} */ p) => fetch(p, { credentials: 'same-origin', cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(`${p} answered ${r.status}`); return r; });
   const json = (/** @type {string} */ p) => get(p).then((r) => r.json());
+  const [cmLoaded, reg, standing] = await Promise.all([loadEngine(), json('/circuit/kernel/registry.json'), json('/circuit/kernel/documents.json')]);
+  if (!cmLoaded) throw new Error('/circuit/workbench/js/data.js');
+  const files = (/** @type {string} */ as) => reg.documents.filter((/** @type {any} */ d) => d.as === as).map((/** @type {any} */ d) => `/circuit/kernel/${d.file}`);
+  const byId = async (/** @type {string} */ as) => Object.fromEntries((await Promise.all(files(as).map(json))).map((d) => [d.id ?? d.module, d]));
+  const [kernel, inventory, uses, modules, written, sources, parity, fixtures, manifest, kernelJs, hostsJs] = await Promise.all([json(files('kernel')[0]), json(files('inventory')[0]), json(files('uses')[0]),
+    byId('module'), byId('written'), byId('source'), byId('parity'), byId('fixtures'), json(files('manifest')[0]), get('/circuit/kernel/js/kernel.js').then((r) => r.text()), get('/circuit/kernel/js/hosts.js').then((r) => r.text())]);
+  return { cm: cmLoaded, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, documents: standing.documents, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) } };
+}
+/** What the address names, read and drawn: the screen, and where it is a project, that project and its draft. */
+async function frontendRead() {
+  const selection = frontendAt();
   try {
-    const [cmLoaded, reg, standing] = await Promise.all([loadEngine(), json('/circuit/kernel/registry.json'), json('/circuit/kernel/documents.json')]);
-    if (!cmLoaded) throw new Error('/circuit/workbench/js/data.js');
-    const files = (/** @type {string} */ as) => reg.documents.filter((/** @type {any} */ d) => d.as === as).map((/** @type {any} */ d) => `/circuit/kernel/${d.file}`);
-    const byId = async (/** @type {string} */ as) => Object.fromEntries((await Promise.all(files(as).map(json))).map((d) => [d.id ?? d.module, d]));
-    const [kernel, inventory, uses, modules, written, sources, parity, fixtures, manifest, kernelJs, hostsJs] = await Promise.all([json(files('kernel')[0]), json(files('inventory')[0]), json(files('uses')[0]),
-      byId('module'), byId('written'), byId('source'), byId('parity'), byId('fixtures'), json(files('manifest')[0]), get('/circuit/kernel/js/kernel.js').then((r) => r.text()), get('/circuit/kernel/js/hosts.js').then((r) => r.text())]);
-    const data = /** @type {any} */ ({ W, cm: cmLoaded, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, documents: standing.documents, loaded: loadedDocs, codes, converted, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) } });
+    const own = await ownFiles(), data = /** @type {any} */ ({ W, ...own, loaded: loadedDocs, codes, converted });
     // Project is offered on every screen; the person's projects are read when it opens.
     data.offersProjects = true;
-    if (selection.screen === 'ide') await projectRead(data, selection.project, cmLoaded.x.kernels);
+    if (selection.screen === 'ide') await projectRead(data, selection.project, own.cm.x.kernels);
     const D = frontend.dataOf(data);
     fk = { D, S: { ...frontend.initial(D, selection), dock: !!dockBody } };
     if (fk.S.ide && born.has(fk.S.ide.project) && !born.get(fk.S.ide.project)?.made) D.keeping = keepingOf(fk.S.ide.project);
@@ -747,11 +754,11 @@ async function frontendRead() {
         D.readFailed = true;
         return drawFrontend();
       }
-      const consumer = await json('/circuit/api-catalogue/data/consumers/frontend-kernel.json');
+      const consumer = await fetch('/circuit/api-catalogue/data/consumers/frontend-kernel.json', { credentials: 'same-origin', cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(`frontend-kernel.json answered ${r.status}`); return r.json(); });
       const need = consumer.makes.find((/** @type {any} */ m) => m.kind === 'foundation');
       const { paced } = await import('../../workbench/js/reads.js');
       const fetchOutput = paced(read, 2).forTurn(() => fk?.D === D ? 0 : -1);
-      const result = await fromConversation(conv, need, manifest, contracts, (as, key) => fetchOutput(OUTPUT_PATH(as, key)));
+      const result = await fromConversation(conv, need, own.manifest, contracts, (as, key) => fetchOutput(OUTPUT_PATH(as, key)));
       if (fk?.D !== D || frontendAt().conversation !== id) return;
       fk.D = frontend.dataOf({ ...data, ...result });
     }
@@ -771,14 +778,14 @@ async function frontendRead() {
  */
 async function projectRead(data, id, kernels) {
   const read = async (/** @type {string} */ path) => { const r = await call(path).catch(() => null); return r?.status === 200 ? r.body : null; };
-  const r = await call('/workspace/conversations').catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
-  const h = r.status === 200 ? held('contracts/list.schema.json', r.body) : null;
+  // A project just made here stands from its admission, beside the projects this page has read: nothing is read of it until it is made.
+  const isNew = id ? born.get(id) : null;
+  const standing = !!isNew && !isNew.made, r = standing ? { status: 200, body: { conversations: [], projects: isNew.beside } } : await call('/workspace/conversations').catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
+  const h = standing ? { ok: true, code: null } : r.status === 200 ? held('contracts/list.schema.json', r.body) : null;
   data.places = h?.ok ? { code: null, projects: r.body.projects ?? [] } : { code: h?.code ?? failureOf(r).code, projects: [] };
   // An edit is kept on this device, as the person's screen is, until the project's conversation keeps it as a line.
   data.edits = true;
-  // A project just made here stands from its admission, before the person's list holds it.
-  const isNew = id ? born.get(id)?.record : null;
-  if (h?.ok && isNew && !data.places.projects.some((/** @type {any} */ p) => p.projectId === id)) data.places.projects = [...data.places.projects, isNew];
+  if (h?.ok && isNew && !data.places.projects.some((/** @type {any} */ p) => p.projectId === id)) data.places.projects = [...data.places.projects, isNew.record];
   const record = h?.ok && id ? data.places.projects.find((/** @type {any} */ p) => p.projectId === id) : null;
   if (!record) return;
   /** @type {Record<string, string>} */
@@ -835,7 +842,7 @@ function edits() {
   }
 }
 let keeping = Promise.resolve();
-/** The projects made on this page: each one's record, whether it is made, and why not. @type {Map<string, { record: any, made: boolean, code: string | null }>} */
+/** The projects made on this page: each one's record, the projects beside it, whether it is made, and why not. @type {Map<string, { record: any, beside: any[], made: boolean, code: string | null }>} */
 const born = new Map();
 /**
  * New project, on the person's word: arrange-agent-conversation makes it with the name typed (and the next of the list's colours), as the
@@ -850,10 +857,12 @@ async function makeProject(again = null) {
   page.D.making = true;
   drawFrontend();
   /** @type {string | null} */
-  let id = null;
+  let id = null, opening = Promise.resolve();
   const opens = (/** @type {string} */ runId) => {
     id = runId;
-    born.set(id, { record: { projectId: id, name, color }, made: false, code: null });
+    const record = { projectId: id, name, color }, others = S.list.projects.filter((/** @type {any} */ p) => p.projectId !== again);
+    born.set(id, { record, beside: others, made: false, code: null });
+    S = { ...S, list: { ...S.list, projects: [...others, record] } };
     if (again) for (const k of ['draft', 'unkept']) {
       const v = localStorage.getItem(`sfx.project.${again}.${k}`);
       if (v !== null) localStorage.setItem(`sfx.project.${id}.${k}`, v);
@@ -863,7 +872,7 @@ async function makeProject(again = null) {
     const at = frontend.addressOf({ screen: 'ide', ide: { project: id }, conversation: page.S.conversation });
     if (again) history.replaceState(null, '', at); else history.pushState(null, '', at);
     fk = null;
-    void frontendRead();
+    opening = frontendRead();
   };
   const answer = started(call, keptStream, hostAdmissionOf('arrange-agent-conversation', C.namespace, { project: { name, color } }), opens).catch((err) => ({ code: String(err?.message ?? err) }));
   keeping = keeping.then(() => answer).then(() => undefined);
@@ -876,6 +885,8 @@ async function makeProject(again = null) {
   }
   // A run whose end wasn't heard may have made it: what is written to it finds out.
   if (code && code !== 'RUN_UNFINISHED') one.code = code; else one.made = true;
+  await opening;
+  if (one.made) void readList();
   if (fk?.S.ide?.project !== id) return;
   if (one.made && !onWay && Object.keys(unkeptOf(id)).length) return keepAgain();
   fk.D.keeping = keepingOf(id);

@@ -19,7 +19,7 @@
   "creating": "Making the project…",
   "made": "It opens here at once.",
   "refused": "The project couldn't be made: {code}.",
-  "again": "Not made yet. Make it now"
+  "again": "Make it again"
  },
  "start": {
   "head": "Start the project",
