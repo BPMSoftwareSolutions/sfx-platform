@@ -1,0 +1,161 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "A project's code as it stands",
+ "description": "What read-agent-project answers: for each file of one of the person's projects, the change that last wrote or dropped it whole and those made to it since, in order. No earlier version of a file is in it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "projectId",
+  "conversationId",
+  "changes"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "agent-project-code.v1"
+  },
+  "projectId": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$"
+  },
+  "conversationId": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "description": "The conversation that keeps the project's code; null where it keeps none."
+  },
+  "changes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "file"
+    ],
+    "properties": {
+     "file": {
+      "type": "string",
+      "pattern": "^([A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+$",
+      "maxLength": 200
+     },
+     "write": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "maxLength": 100000
+      }
+     },
+     "find": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "maxLength": 100000
+      }
+     },
+     "put": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "maxLength": 100000
+      }
+     },
+     "drop": {
+      "const": true
+     },
+     "fixtures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "required": [
+        "id"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9-]*$",
+         "maxLength": 120
+        }
+       }
+      }
+     }
+    },
+    "oneOf": [
+     {
+      "required": [
+       "write"
+      ],
+      "not": {
+       "anyOf": [
+        {
+         "required": [
+          "find"
+         ]
+        },
+        {
+         "required": [
+          "put"
+         ]
+        },
+        {
+         "required": [
+          "drop"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "required": [
+       "find",
+       "put"
+      ],
+      "not": {
+       "anyOf": [
+        {
+         "required": [
+          "write"
+         ]
+        },
+        {
+         "required": [
+          "drop"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "required": [
+       "drop"
+      ],
+      "not": {
+       "anyOf": [
+        {
+         "required": [
+          "write"
+         ]
+        },
+        {
+         "required": [
+          "find"
+         ]
+        },
+        {
+         "required": [
+          "put"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}

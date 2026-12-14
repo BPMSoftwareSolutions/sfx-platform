@@ -96,9 +96,10 @@
   "fresh": "New since revision {n}",
   "kept": {
    "wrote": "Wrote {file}",
+   "many": "Wrote {n} files",
    "dropped": "Dropped {file}",
    "saving": "Keeping {n}…",
-   "saved": "Kept in the project",
+   "saved": "Kept",
    "failed": "Not kept yet ({code})",
    "again": "{n} not kept yet. Keep now"
   },

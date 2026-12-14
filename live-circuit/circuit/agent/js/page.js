@@ -532,7 +532,10 @@ async function digestOf(buffer) {
 
 // ------------------------------------------------------------------ reads
 
-async function readList() {
+/** The list being read: whatever else needs the person's projects waits for this one reading. @type {Promise<void>} */
+let listing = Promise.resolve();
+const readList = () => (listing = readTheList());
+async function readTheList() {
   const r = await call('/workspace/conversations').catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
   if (r.status !== 200) { S = failed(S, 'list', failureOf(r)); return draw(); }
   const h = held('contracts/list.schema.json', r.body);
@@ -737,12 +740,14 @@ async function readRecordFiles() {
 const NO_RECORDS = { modules: {}, written: {}, sources: {}, parity: {}, fixtures: {} };
 /** What the address names, read and drawn: the screen, and where it is a project, that project and its draft. */
 async function frontendRead() {
-  const selection = frontendAt();
+  const selection = frontendAt(), id = selection.screen === 'ide' ? selection.project : null;
+  // Asked for at once, beside the page's own files. One just made here has none to read until it is made.
+  const code = id && !(born.get(id) && !born.get(id)?.made) ? call(`/workspace/agent-projects/${encodeURIComponent(id)}`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' })) : null;
   try {
     const whole = selection.screen !== 'ide', [own, records] = await Promise.all([ownFiles(), whole ? recordFiles() : NO_RECORDS]), data = /** @type {any} */ ({ W, ...own, ...records, whole, loaded: loadedDocs, codes, converted });
     // Project is offered on every screen; the person's projects are read when it opens.
     data.offersProjects = true;
-    if (selection.screen === 'ide') await projectRead(data, selection.project, own.cm.x.kernels);
+    if (selection.screen === 'ide') await projectRead(data, selection.project, own.cm.x.kernels, code);
     const D = frontend.dataOf(data);
     D.whole = whole;
     fk = { D, S: { ...frontend.initial(D, selection), dock: !!dockBody } };
@@ -787,33 +792,33 @@ async function frontendRead() {
   drawFrontend();
 }
 /**
- * Project's reads, beside the view's own: the person's projects (list-agent-conversations), and, for the project named, its draft: the
- * repository it holds (the output of the run that read it, by its record's repo) with every edit line of its conversations folded over it in
- * the order they were written. Reads only: they admit nothing. No reading is admitted to open a project, so a draft no reading kept for says
+ * Project's reads, beside the view's own: the person's projects, as the page's one list has them, and, for the project named, its draft: the
+ * repository it holds (the output of the run that read it, by its record's repo) with the changes its files stand at folded over it
+ * (read-agent-project: each file's last whole writing and what was changed since, never an earlier version). Reads only: they admit nothing. No reading is admitted to open a project, so a draft no reading kept for says
  * why it can't be read yet; and an edit can't be kept until send-agent-message keeps edit lines, so the editor is read only.
  * @param {any} data the view's data, filled in @param {string | null} id @param {any} kernels the kernels every provider can stand under
+ * @param {Promise<any> | null} code the project's code, being read
  */
-async function projectRead(data, id, kernels) {
+async function projectRead(data, id, kernels, code) {
   const read = async (/** @type {string} */ path) => { const r = await call(path).catch(() => null); return r?.status === 200 ? r.body : null; };
   // A project just made here stands from its admission, beside the projects this page has read: nothing is read of it until it is made.
-  const isNew = id ? born.get(id) : null;
-  const standing = !!isNew && !isNew.made, r = standing ? { status: 200, body: { conversations: [], projects: isNew.beside } } : await call('/workspace/conversations').catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
-  const h = standing ? { ok: true, code: null } : r.status === 200 ? held('contracts/list.schema.json', r.body) : null;
-  data.places = h?.ok ? { code: null, projects: r.body.projects ?? [] } : { code: h?.code ?? failureOf(r).code, projects: [] };
+  const isNew = id ? born.get(id) : null, standing = !!isNew && !isNew.made;
+  if (!standing && S.list.state !== 'read') await listing;
+  const listed = standing || S.list.state === 'read';
+  data.places = listed ? { code: null, projects: standing ? isNew.beside : S.list.projects } : { code: S.list.code ?? 'API_UNREACHABLE', projects: [] };
   // An edit is kept on this device, as the person's screen is, until the project's conversation keeps it as a line.
   data.edits = true;
-  if (h?.ok && isNew && !data.places.projects.some((/** @type {any} */ p) => p.projectId === id)) data.places.projects = [...data.places.projects, isNew.record];
-  const record = h?.ok && id ? data.places.projects.find((/** @type {any} */ p) => p.projectId === id) : null;
+  if (listed && isNew && !data.places.projects.some((/** @type {any} */ p) => p.projectId === id)) data.places.projects = [...data.places.projects, isNew.record];
+  const record = listed && id ? data.places.projects.find((/** @type {any} */ p) => p.projectId === id) : null;
   if (!record) return;
+  // What it keeps is known before any of it is drawn: a project whose code couldn't be read is never shown as one with none.
+  const c = code ? await code : null, known = c?.status === 200 ? held('contracts/project-code.schema.json', c.body) : null;
+  if (code && !known?.ok) { data.places = { code: known?.code ?? failureOf(c).code, projects: data.places.projects }; return; }
   /** @type {Record<string, string>} */
   const files = {};
   const holding = record.repository?.repo ? programOf(await read(OUTPUT_PATH('repository', record.repository.repo))) : null;
   if (holding && held('contracts/repository.schema.json', holding).ok) for (const f of holding.files) files[f.path] = f.text.replace(/\r\n/g, '\n');
-  const docs = await Promise.all(r.body.conversations.filter((/** @type {any} */ c) => c.project === id).map((/** @type {any} */ c) => read(`/workspace/conversations/${encodeURIComponent(c.conversationId)}`)));
-  // The project's edits are the lines of the conversation that keeps them, in the order their turns were sent.
-  const kept = docs.filter((d) => d && held('contracts/conversation.schema.json', d).ok)
-    .find((d) => d.turns.some((/** @type {any} */ t) => t.lines.some((/** @type {any} */ l) => l.kind === 'edit'))) ?? null;
-  const edits = kept ? kept.turns.flatMap((/** @type {any} */ t) => t.lines.filter((/** @type {any} */ l) => l.kind === 'edit').map((/** @type {any} */ l) => l.change)) : [];
+  const edits = c?.body.changes ?? [];
   let draft = files, unfolded = '';
   try { draft = foldEdits(files, edits); } catch (err) { unfolded = String(/** @type {any} */ (err)?.message ?? err); }
   // What the conversation keeps is the draft on every device, with what this device has written since and not kept over it (all it has,
@@ -823,7 +828,7 @@ async function projectRead(data, id, kernels) {
   if (Object.keys(unkeptOf(id)).length) data.keeping = keepingOf(id);
   data.adds = true;
   data.plays = true;
-  data.editsIn = kept?.conversationId ?? null;
+  data.editsIn = c?.body.conversationId ?? null;
   const { P, refused } = projectFrom(record, draft, contracts.get('frontend/contracts/project.schema.json'), kernels);
   const B = W.frontendIde.board, why = [B.unreadYet, ...(refused.length ? [fill(B.declared, { list: refused.join(', ') })] : []), ...(unfolded ? [unfolded] : [])].join(' ');
   data.projects = { [id]: P };
@@ -848,10 +853,13 @@ function edits() {
   const was = keptFiles ? JSON.parse(keptFiles) : fk.D.projects[id]?.texts ?? null;
   keptFiles = now;
   try { localStorage.setItem(`sfx.project.${id}.draft`, now); } catch { /* the device keeps nothing more */ }
+  let wrote = false;
   if (was) for (const f of new Set([...Object.keys(was), ...Object.keys(files)])) {
     if (was[f] === files[f]) continue;
-    keepEdit(id, f in files ? { file: f, write: files[f].replace(/\n$/, '').split('\n') } : { file: f, drop: true });
+    setUnkept(id, { ...unkeptOf(id), [f]: files[f] ?? null });
+    wrote = true;
   }
+  if (wrote) void keepWritten(id);
   if (was && was['project.json'] !== files['project.json']) {
     const record = fk.D.places?.projects.find((/** @type {any} */ p) => p.projectId === id), P = fk.D.projects[id];
     if (record && P) fk.D.projects[id] = projectFrom(record, files, contracts.get('frontend/contracts/project.schema.json'), fk.D.X.kernels).P;
@@ -860,8 +868,7 @@ function edits() {
     fk.S = { ...fk.S, ide: { ...fk.S.ide, fixtures: ids, run: run && !run.live && !ids.includes(run.fixture) ? null : run } };
   }
 }
-let keeping = Promise.resolve();
-/** The projects made on this page: each one's record, the projects beside it, whether it is made, and why not. @type {Map<string, { record: any, beside: any[], made: boolean, code: string | null }>} */
+/** The projects made on this page: each one's record, the projects beside it, whether it is made, why not, and the answer it waits for. @type {Map<string, { record: any, beside: any[], made: boolean, code: string | null, answered: Promise<any> }>} */
 const born = new Map();
 /**
  * New project, on the person's word: arrange-agent-conversation makes it with the name typed (and the next of the list's colours), as the
@@ -876,11 +883,11 @@ async function makeProject(again = null) {
   page.D.making = true;
   drawFrontend();
   /** @type {string | null} */
-  let id = null, opening = Promise.resolve();
+  let id = null, opening = Promise.resolve(), answers = /** @type {(v?: any) => void} */ (() => {});
   const opens = (/** @type {string} */ runId) => {
     id = runId;
     const record = { projectId: id, name, color }, others = S.list.projects.filter((/** @type {any} */ p) => p.projectId !== again);
-    born.set(id, { record, beside: others, made: false, code: null });
+    born.set(id, { record, beside: others, made: false, code: null, answered: new Promise((ok) => { answers = ok; }) });
     S = { ...S, list: { ...S.list, projects: [...others, record] } };
     if (again) for (const k of ['draft', 'unkept']) {
       const v = localStorage.getItem(`sfx.project.${again}.${k}`);
@@ -894,7 +901,6 @@ async function makeProject(again = null) {
     opening = frontendRead();
   };
   const answer = started(call, keptStream, hostAdmissionOf('arrange-agent-conversation', C.namespace, { project: { name, color } }), opens).catch((err) => ({ code: String(err?.message ?? err) }));
-  keeping = keeping.then(() => answer).then(() => undefined);
   const { code = null } = /** @type {any} */ (await answer);
   const one = id ? born.get(id) : null;
   if (!id || !one) {
@@ -904,15 +910,17 @@ async function makeProject(again = null) {
   }
   // A run whose end wasn't heard may have made it: what is written to it finds out.
   if (code && code !== 'RUN_UNFINISHED') one.code = code; else one.made = true;
+  answers();
   await opening;
   if (one.made) void readList();
   if (fk?.S.ide?.project !== id) return;
-  if (one.made && !onWay && Object.keys(unkeptOf(id)).length) return keepAgain();
+  if (one.made && Object.keys(unkeptOf(id)).length) return void keepWritten(id);
   fk.D.keeping = keepingOf(id);
   drawFrontend();
 }
-/** How many edits are on their way, and why the last that failed did. */
-let onWay = 0, notKept = '';
+/** The projects whose files are on their way to being kept, and why the last that wasn't kept wasn't. @type {Set<string>} */
+const onWay = new Set();
+let notKept = '';
 /** What this device has written to a project that its conversation doesn't keep yet: each file's text, or null where it was dropped. @param {string} id @returns {Record<string, string | null>} */
 const unkeptOf = (id) => { try { return JSON.parse(localStorage.getItem(`sfx.project.${id}.unkept`) ?? '{}') ?? {}; } catch { return {}; } };
 /** @param {string} id @param {Record<string, string | null>} files */
@@ -922,46 +930,48 @@ function keepingOf(id) {
   const K = W.frontendIde.tree.kept, left = Object.keys(unkeptOf(id)).length, one = born.get(id), Q = W.frontendIde.projects;
   if (one?.code) return { state: 'failed', words: Q.again, why: fill(Q.refused, { code: one.code }) };
   if (one && !one.made) return { state: 'saving', words: Q.creating };
-  return onWay ? { state: 'saving', words: fill(K.saving, { n: onWay }) } : left ? { state: 'failed', words: fill(K.again, { n: left }), why: notKept ? fill(K.failed, { code: notKept }) : '' } : { state: 'saved', words: K.saved };
+  return onWay.has(id) && left ? { state: 'saving', words: fill(K.saving, { n: left }) } : left ? { state: 'failed', words: fill(K.again, { n: left }), why: notKept ? fill(K.failed, { code: notKept }) : '' } : { state: 'saved', words: K.saved };
 }
 /**
- * One change to a project's files kept as a line of its conversation (send-agent-message, as an edit). The first starts the conversation in
- * the project, so it is answered before the next is sent; every other goes as soon as the one before it is admitted, in the order made.
- * Until it is kept it is in what this device hasn't kept, so closing the page or a failure loses nothing. @param {string} id @param {any} change
+ * What was written to a project and isn't kept yet, kept as lines of its conversation: one run for all of it (send-agent-message, as an
+ * edit), then one for what was written meanwhile, until nothing is left. The first starts the conversation in the project. Until it is kept
+ * it is in what this device hasn't kept, so closing the page or a failure loses nothing. @param {string} id
  */
-function keepEdit(id, change) {
-  const text = change.drop ? null : `${change.write.join('\n')}\n`, K = W.frontendIde.tree.kept;
-  setUnkept(id, { ...unkeptOf(id), [change.file]: text });
-  const said = (/** @type {any} */ D) => { D.keeping = keepingOf(id); if (fk?.D === D) drawFrontend(); };
-  onWay++;
-  keeping = keeping.then(() => new Promise((next) => {
-    const D = fk?.S.ide?.project === id ? fk.D : null;
-    if (!D) { onWay--; return next(undefined); }
-    // A project that couldn't be made keeps nothing: it stays on this device until it is made again.
-    if (born.get(id)?.code) { onWay--; said(D); return next(undefined); }
-    said(D);
-    const messageId = crypto.randomUUID(), conversationId = D.editsIn ?? null;
-    const request = { conversationId, messageId, text: fill(change.drop ? K.dropped : K.wrote, { file: change.file }), attach: null, as: 'edit', about: null, ...(conversationId ? {} : { project: id }), edit: change };
-    void started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request), () => { if (conversationId) next(undefined); }).catch(() => ({ code: 'RUN_UNFINISHED' })).then((r) => {
-      const out = /** @type {any} */ (r).output;
-      onWay--;
-      if (out?.status === 'KEPT') {
-        D.editsIn ??= out.conversationId;
-        // Written again since, the later text is still to keep.
-        const left = unkeptOf(id);
-        if (left[change.file] === text) { delete left[change.file]; setUnkept(id, left); }
-      } else notKept = out?.detail ?? out?.code ?? /** @type {any} */ (r).code ?? 'NOT_KEPT';
-      said(D);
-      next(undefined);
-    });
-  }));
+async function keepWritten(id) {
+  if (onWay.has(id)) return;
+  onWay.add(id);
+  notKept = '';
+  const K = W.frontendIde.tree.kept, said = () => { if (fk?.S.ide?.project !== id) return; fk.D.keeping = keepingOf(id); drawFrontend(); };
+  let into = fk?.S.ide?.project === id ? fk.D.editsIn ?? null : null;
+  await born.get(id)?.answered;
+  // A project that couldn't be made keeps nothing: it stays on this device until it is made again.
+  while (!born.get(id)?.code) {
+    /** @type {[string, string | null][]} */ const some = [];
+    let size = 0;
+    for (const [file, text] of Object.entries(unkeptOf(id))) { size += text?.length ?? 0; if (some.length === 100 || (some.length && size > 1000000)) break; some.push([file, text]); }
+    if (!some.length) break;
+    const changes = some.map(([file, text]) => (text === null ? { file, drop: true } : { file, write: text.replace(/\n$/, '').split('\n') })), [first] = changes;
+    const text = changes.length > 1 ? fill(K.many, { n: changes.length }) : fill('drop' in first ? K.dropped : K.wrote, { file: first.file });
+    const request = { conversationId: into, messageId: crypto.randomUUID(), text, attach: null, as: 'edit', about: null, ...(into ? {} : { project: id }), edit: changes.length > 1 ? changes : first };
+    said();
+    const r = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request)).catch(() => ({ code: 'RUN_UNFINISHED' }))), out = r.output;
+    if (out?.status !== 'KEPT') { notKept = out?.detail ?? out?.code ?? r.code ?? 'NOT_KEPT'; break; }
+    into ??= out.conversationId;
+    if (fk?.S.ide?.project === id) fk.D.editsIn ??= into;
+    // Written again since, the later text is still to keep.
+    const left = unkeptOf(id);
+    for (const [file, was] of some) if (left[file] === was) delete left[file];
+    setUnkept(id, left);
+  }
+  onWay.delete(id);
+  said();
 }
 /** Every file this device hasn't kept in the project, kept now, on the person's press. */
 function keepAgain() {
   const id = fk?.S.ide?.project;
-  if (!id || onWay) return;
+  if (!id || onWay.has(id)) return;
   if (born.get(id)?.code) return void makeProject(id);
-  for (const [file, text] of Object.entries(unkeptOf(id))) keepEdit(id, text === null ? { file, drop: true } : { file, write: text.replace(/\n$/, '').split('\n') });
+  void keepWritten(id);
 }
 /** The names the project's conversation keeps, and the files a project is made of. */
 const NAMED = /^([A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+$/, TAKEN = /(\.m?js|(^|\/)project\.json)$/;
@@ -1511,9 +1521,9 @@ if (FRONTEND) {
 
 // ------------------------------------------------------------------ mount, then read
 
+void readList();
 if (FRONTEND) void frontendRead();
 draw();
-void readList();
 if (at) void readConversation(at);
 // Frontend kernel's screens draw no live conversation, so they follow none.
 if (!FRONTEND) void follow();

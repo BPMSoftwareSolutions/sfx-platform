@@ -361,6 +361,9 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
       }
       return forward('/sfx/v1/conversation-events' + (query.size ? '?' + query : ''));
     }
+    // One of the person's projects: its code as it stands (read-agent-project), never an earlier version of a file. Only its ID leaves.
+    const project = /^\/workspace\/agent-projects\/([A-Za-z0-9-]{1,80})$/.exec(path);
+    if (project) return forward('/sfx/v1/agent-projects/' + project[1]);
     const conversation = /^\/workspace\/conversations\/([A-Za-z0-9-]{1,80})$/.exec(path);
     if (conversation) return forward('/sfx/v1/conversations/' + conversation[1]);
     // A declaration at a revision, by the digest a line of a conversation pins (read-declaration): only a SHA-256 digest,

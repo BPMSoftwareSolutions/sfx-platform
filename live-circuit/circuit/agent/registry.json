@@ -50,6 +50,7 @@
   "contracts/inspection.schema.json",
   "contracts/keys.schema.json",
   "contracts/languages.schema.json",
+  "contracts/project-code.schema.json",
   "contracts/list.schema.json",
   "contracts/look.schema.json",
   "contracts/program.schema.json",
