@@ -674,6 +674,8 @@ async function frontendRead() {
     const [kernel, inventory, uses, modules, written, sources, parity, fixtures, manifest, kernelJs, hostsJs] = await Promise.all([json(files('kernel')[0]), json(files('inventory')[0]), json(files('uses')[0]),
       byId('module'), byId('written'), byId('source'), byId('parity'), byId('fixtures'), json(files('manifest')[0]), get('/circuit/kernel/js/kernel.js').then((r) => r.text()), get('/circuit/kernel/js/hosts.js').then((r) => r.text())]);
     const data = /** @type {any} */ ({ W, cm: cmLoaded, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, documents: standing.documents, loaded: loadedDocs, codes, converted, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) } });
+    // Project is offered on every screen; the person's projects are read when it opens.
+    data.offersProjects = true;
     if (selection.screen === 'ide') await projectRead(data, selection.project, cmLoaded.x.kernels);
     const D = frontend.dataOf(data);
     fk = { D, S: { ...frontend.initial(D, selection), dock: !!dockBody } };
@@ -1096,6 +1098,8 @@ function frontendAction(t, onBoard) {
   if (t.startsWith('doc:') && loadedDocs[t.slice(4)]?.failed) delete loadedDocs[t.slice(4)];
   // A draft no reading has answered is read first, on the same press.
   if (t === 'run:go' && fk.S.ide && notRead(fk.D, fk.S)) return void readProjectDraft();
+  // Project from another screen opens at its address, where the person's projects are read.
+  if (t === 'view:ide' && !fk.D.places) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: null, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
   // A project chosen opens in Project, read afresh at its address.
   if (t.startsWith('project:')) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: t.slice(8) }, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
   fk.S = frontend.apply(fk.D, fk.S, t);
