@@ -18,6 +18,7 @@
   "export": "Export this conversation"
  },
  "thread": {
+  "addCode": {"label":"Add to project","file":"File","where":"Add it to","fresh":"New project","bad":"Name a .js or .mjs file, with its folder: src/app.js."},
   "hello": "What are you working on?",
   "example": "Try an example",
   "revision": "r{n}",
@@ -323,6 +324,7 @@
   "archiveMany": "Archive {n}",
   "archived": "Archived",
   "archivedSaid": "{n} archived.",
+  "archiving": "Archiving {n}…",
   "archiveFailed": "{n} couldn't be archived or restored ({code}). They are back where they were.",
   "restoreOne": "Restore {title}",
   "undo": "Undo",

@@ -39,7 +39,7 @@ import { closureOf, convertedOf } from './converted.js';
 import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
 import { projectFrom, draftKey, openedFixture } from './project.js';
-import { foldEdits, previewRun, here as ideHere } from './ide.js';
+import { foldEdits, previewRun, here as ideHere, ideAdd } from './ide.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
@@ -383,6 +383,10 @@ function keep() {
   try { localStorage.setItem(kept(S.at, S.project), JSON.stringify({ open: s.open, anchor: s.anchor, follow: s.follow, draft: s.draft })); } catch { /* the device keeps nothing more */ }
 }
 
+/** Where a script on its way from a conversation to a project waits, in this tab only. */
+const CARRIED = 'sfx.project.carried';
+/** @returns {{ project: string | null, file: string, text: string } | null} */
+const carried = () => { try { return JSON.parse(sessionStorage.getItem(CARRIED) ?? 'null'); } catch { return null; } };
 /** @param {any} cmd */
 function act(cmd) {
   if (cmd.detach) selection++;
@@ -397,21 +401,45 @@ function act(cmd) {
   }
   draw();
   if (r.send) void admit(r.send);
-  if (r.aside) { asides.push(...r.aside); while (arranging < 3 && asides.length) void arrange(); }
+  // A script taken to a project: carried to Project in this tab, which opens there and adds it.
+  if (r.place) { sessionStorage.setItem(CARRIED, JSON.stringify(r.place)); location.assign(`/circuit/agent?${new URLSearchParams({ frontend: 'project', ...(r.place.project ? { project: r.place.project } : {}) })}`); return; }
+  if (r.aside) { asides.push(...r.aside); while (asking < 4 && asides.length) void arrange(); }
 }
 
-/** Conversations archived or restored, each a command of its own, sent beside whatever else is: three at a time, in the order asked. @type {{ command: string, request: any }[]} */
+/**
+ * Conversations archived or restored, each a command of its own, sent beside whatever else is. Four are asked at a time, the next as soon as
+ * one is admitted, never waiting for an answer, so a long clearing is on its way in seconds; one conversation's go in the order asked.
+ * Their runs are followed two at a time, and the list is read again once after the last. @type {{ command: string, request: any }[]}
+ */
 const asides = [];
-let arranging = 0;
+let asking = 0, answering = 0, following = 0;
+/** @type {(() => void)[]} */
+const waiting = [];
+/** @type {Map<string, Promise<void>>} */
+const askedOf = new Map();
+/** A run's stream, opened when fewer than two others are. @type {typeof keptStream} */
+const inTurn = async (...a) => {
+  if (following >= 2) await new Promise((ok) => waiting.push(() => ok(undefined)));
+  following++;
+  try { return await keptStream(...a); } finally { following--; waiting.shift()?.(); }
+};
 async function arrange() {
-  arranging++;
+  asking++;
   for (let s = asides.shift(); s; s = asides.shift()) {
-    const { conversationId: id, archived: to } = s.request;
-    const r = await started(call, keptStream, hostAdmissionOf(s.command, C.namespace, s.request), () => {}).catch(() => ({ code: 'RUN_UNFINISHED' })), sent = sentOf(s.command, r, C.absent);
-    act({ arranged: { id, to, ok: sent.ok, code: sent.ok ? null : sent.code } });
+    const { conversationId: id, archived: to } = s.request, command = s.command, request = s.request, before = askedOf.get(id);
+    const asked = new Promise((/** @type {(v: void) => void} */ ok) => void (before ?? Promise.resolve()).then(() => {
+      answering++;
+      void started(call, inTurn, hostAdmissionOf(command, C.namespace, request), () => { act({ arranged: { id, to, asked: true } }); ok(); }).catch(() => ({ code: 'RUN_UNFINISHED' })).then((r) => {
+        const sent = sentOf(command, r, C.absent);
+        ok();
+        act({ arranged: { id, to, ok: sent.ok, code: sent.ok ? null : sent.code } });
+        if (!--answering && !asides.length) void readList();
+      });
+    }));
+    askedOf.set(id, asked);
+    await asked;
   }
-  // The list is read again once, after the last of them.
-  if (!--arranging) void readList();
+  asking--;
 }
 
 // The clock moves only while some turn works, a message asked is sent or worked, or the stream is down.
@@ -694,6 +722,14 @@ async function frontendRead() {
     if (selection.screen === 'ide') await projectRead(data, selection.project, cmLoaded.x.kernels);
     const D = frontend.dataOf(data);
     fk = { D, S: { ...frontend.initial(D, selection), dock: !!dockBody } };
+    // A script brought from a conversation is added to the project it was brought to, or to the one chosen or made for it.
+    const brought = selection.screen === 'ide' ? carried() : null;
+    if (brought && fk.S.ide && (!brought.project || brought.project === fk.S.ide.project)) {
+      sessionStorage.removeItem(CARRIED);
+      fk.S = ideAdd(D, fk.S, { [brought.file]: brought.text });
+      D.added = fill(W.frontendIde.tree.add.brought, { file: brought.file });
+      edits();
+    } else if (brought) D.added = fill(W.frontendIde.tree.add.waiting, { file: brought.file });
     // Said once the client knows it: the commit this app, and every document in it, was built at.
     shell.release().then((/** @type {string | null} */ r) => { data.release = r; if (fk) { fk.D.release = r; drawFrontend(); } });
     if (selection.conversation) {
@@ -751,8 +787,12 @@ async function projectRead(data, id, kernels) {
   const edits = kept ? kept.turns.flatMap((/** @type {any} */ t) => t.lines.filter((/** @type {any} */ l) => l.kind === 'edit').map((/** @type {any} */ l) => l.change)) : [];
   let draft = files, unfolded = '';
   try { draft = foldEdits(files, edits); } catch (err) { unfolded = String(/** @type {any} */ (err)?.message ?? err); }
-  // What the conversation keeps is the draft on every device; this device's own copy stands in only where nothing is kept yet.
-  if (!edits.length) draft = keptDraft(id) ?? draft;
+  // What the conversation keeps is the draft on every device, with what this device has written since and not kept over it (all it has,
+  // where nothing is kept yet).
+  if (!edits.length && !Object.keys(unkeptOf(id)).length) setUnkept(id, keptDraft(id) ?? {});
+  for (const [f, text] of Object.entries(unkeptOf(id))) { draft = { ...draft }; if (text === null) delete draft[f]; else draft[f] = text; }
+  if (Object.keys(unkeptOf(id)).length) data.keeping = keepingOf(id);
+  data.adds = true;
   data.editsIn = kept?.conversationId ?? null;
   const { P, refused } = projectFrom(record, draft, contracts.get('frontend/contracts/project.schema.json'), kernels);
   const B = W.frontendIde.board, why = [B.unreadYet, ...(refused.length ? [fill(B.declared, { list: refused.join(', ') })] : []), ...(unfolded ? [unfolded] : [])].join(' ');
@@ -814,30 +854,99 @@ async function makeProject() {
   void frontendRead();
 }
 let keeping = Promise.resolve();
+/** How many edits are on their way, and why the last that failed did. */
+let onWay = 0, notKept = '';
+/** What this device has written to a project that its conversation doesn't keep yet: each file's text, or null where it was dropped. @param {string} id @returns {Record<string, string | null>} */
+const unkeptOf = (id) => { try { return JSON.parse(localStorage.getItem(`sfx.project.${id}.unkept`) ?? '{}') ?? {}; } catch { return {}; } };
+/** @param {string} id @param {Record<string, string | null>} files */
+const setUnkept = (id, files) => { try { localStorage.setItem(`sfx.project.${id}.unkept`, JSON.stringify(files)); } catch { /* the device keeps nothing more */ } };
+/** What the Files header says of the edits: on their way, not kept (a press keeps them), or kept. @param {string} id */
+function keepingOf(id) {
+  const K = W.frontendIde.tree.kept, left = Object.keys(unkeptOf(id)).length;
+  return onWay ? { state: 'saving', words: fill(K.saving, { n: onWay }) } : left ? { state: 'failed', words: fill(K.again, { n: left }), why: notKept ? fill(K.failed, { code: notKept }) : '' } : { state: 'saved', words: K.saved };
+}
 /**
- * One change to a project's files kept as a line of its conversation (send-agent-message, as an edit): the first starts the conversation in
- * the project, the rest go to it. Sent one after another, so the lines stand in the order they were made; the Files header says whether
- * the last is kept, or why not (it stays on this device). @param {string} id @param {any} change
+ * One change to a project's files kept as a line of its conversation (send-agent-message, as an edit). The first starts the conversation in
+ * the project, so it is answered before the next is sent; every other goes as soon as the one before it is admitted, in the order made.
+ * Until it is kept it is in what this device hasn't kept, so closing the page or a failure loses nothing. @param {string} id @param {any} change
  */
 function keepEdit(id, change) {
-  keeping = keeping.then(async () => {
-    const page = fk, K = W.frontendIde.tree.kept;
-    if (!page?.D.places) return;
-    page.D.keeping = { state: 'saving', words: K.saving };
-    drawFrontend();
-    const messageId = crypto.randomUUID(), conversationId = page.D.editsIn ?? null;
+  const text = change.drop ? null : `${change.write.join('\n')}\n`, K = W.frontendIde.tree.kept;
+  setUnkept(id, { ...unkeptOf(id), [change.file]: text });
+  const said = (/** @type {any} */ D) => { D.keeping = keepingOf(id); if (fk?.D === D) drawFrontend(); };
+  onWay++;
+  keeping = keeping.then(() => new Promise((next) => {
+    const D = fk?.S.ide?.project === id ? fk.D : null;
+    if (!D) { onWay--; return next(undefined); }
+    said(D);
+    const messageId = crypto.randomUUID(), conversationId = D.editsIn ?? null;
     const request = { conversationId, messageId, text: fill(change.drop ? K.dropped : K.wrote, { file: change.file }), attach: null, as: 'edit', about: null, ...(conversationId ? {} : { project: id }), edit: change };
-    try {
-      const r = await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request), () => {});
-      const out = r.output;
-      if (out?.status !== 'KEPT') throw new Error(out?.code ?? r.code ?? 'NOT_KEPT');
-      page.D.editsIn = out.conversationId ?? conversationId;
-      page.D.keeping = { state: 'saved', words: K.saved };
-    } catch (err) {
-      page.D.keeping = { state: 'failed', words: fill(K.failed, { code: String(/** @type {any} */ (err)?.message ?? err) }) };
-    }
-    if (fk === page) drawFrontend();
-  });
+    void started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request), () => { if (conversationId) next(undefined); }).catch(() => ({ code: 'RUN_UNFINISHED' })).then((r) => {
+      const out = /** @type {any} */ (r).output;
+      onWay--;
+      if (out?.status === 'KEPT') {
+        D.editsIn ??= out.conversationId;
+        // Written again since, the later text is still to keep.
+        const left = unkeptOf(id);
+        if (left[change.file] === text) { delete left[change.file]; setUnkept(id, left); }
+      } else notKept = out?.detail ?? out?.code ?? /** @type {any} */ (r).code ?? 'NOT_KEPT';
+      said(D);
+      next(undefined);
+    });
+  }));
+}
+/** Every file this device hasn't kept in the project, kept now, on the person's press. */
+function keepAgain() {
+  const id = fk?.S.ide?.project;
+  if (!id || onWay) return;
+  for (const [file, text] of Object.entries(unkeptOf(id))) keepEdit(id, text === null ? { file, drop: true } : { file, write: text.replace(/\n$/, '').split('\n') });
+}
+/** The names the project's conversation keeps, and the files a project is made of. */
+const NAMED = /^([A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+$/, TAKEN = /(\.m?js|(^|\/)project\.json)$/;
+/**
+ * The person's own files added to the project together: picked or dropped alone, each goes beside the file open (src to begin with), and
+ * project.json at the root; from a folder, each keeps its place in it. What a project doesn't take is named, and nothing of it is read.
+ * @param {{ path: string, file: File }[]} found
+ */
+async function addFiles(found) {
+  const page = fk;
+  if (!page?.S.ide || !found.length) return;
+  const A = W.frontendIde.tree.add, tab = page.S.ide.tab ?? W.frontendIde.start.file, beside = tab.includes('/') ? tab.slice(0, tab.lastIndexOf('/') + 1) : '';
+  // A folder that is the project itself (it holds project.json, package.json or src) gives its files their places from its root; any other keeps its own name.
+  const tops = new Set(found.filter((f) => /^[^/]+\/(project\.json|package\.json|src\/)/.test(f.path)).map((f) => f.path.split('/')[0]));
+  /** @type {Record<string, string>} */ const added = {};
+  /** @type {string[]} */ const left = [];
+  for (const { path, file } of found) {
+    if (/(^|\/)(node_modules|\.[^/]+)\//.test(path)) continue;
+    const to = !path.includes('/') ? (path === 'project.json' ? path : beside + path) : tops.has(path.split('/')[0]) ? path.slice(path.indexOf('/') + 1) : path;
+    if (!TAKEN.test(to) || !NAMED.test(to) || file.size > 1000000 || Object.keys(added).length >= 100) { left.push(path); continue; }
+    try { added[to] = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()).replace(/\r\n/g, '\n').replace(/\n*$/, '\n'); } catch { left.push(path); }
+  }
+  if (fk !== page) return;
+  page.S = ideAdd(page.D, page.S, added);
+  page.D.added = [fill(A.added, { n: Object.keys(added).length }), ...(left.length ? [fill(A.left, { n: left.length, list: left.slice(0, 3).join(', ') + (left.length > 3 ? '…' : '') })] : [])].join(' ');
+  edits();
+  drawFrontend();
+}
+/** The picker for the person's own files, or a folder of them. @param {boolean} folder */
+function pickFiles(folder) {
+  const el = document.createElement('input');
+  el.type = 'file'; el.multiple = true;
+  if (folder) el.webkitdirectory = true; else el.accept = '.js,.mjs,.json';
+  el.addEventListener('change', () => void addFiles([...(el.files ?? [])].map((file) => ({ path: file.webkitRelativePath || file.name, file }))));
+  el.click();
+}
+/** The files of what was dropped, a folder's all the way down. @param {DataTransfer} data */
+async function droppedOf(data) {
+  /** @type {{ path: string, file: File }[]} */ const out = [];
+  const walk = async (/** @type {any} */ e) => {
+    if (e.isFile) return void out.push({ path: e.fullPath.replace(/^\//, ''), file: await new Promise((ok, no) => e.file(ok, no)) });
+    if (/^(node_modules|\..+)$/.test(e.name)) return;
+    const r = e.createReader();
+    for (let some = [null]; some.length;) { some = await new Promise((ok, no) => r.readEntries(ok, no)); for (const x of some) await walk(x); }
+  };
+  for (const e of [...data.items].map((i) => i.webkitGetAsEntry()).filter(Boolean)) await walk(e);
+  return out;
 }
 /** What the reading answered for each draft read on the person's word, by the draft's digest: kept for this page only. @type {Map<string, any>} */
 const projectReads = new Map();
@@ -1176,6 +1285,9 @@ function frontendAction(t, onBoard) {
   // A draft no reading has answered is read first, on the same press.
   if (t === 'run:go' && fk.S.ide && notRead(fk.D, fk.S)) return void readProjectDraft();
   if (t === 'project:new') return void makeProject();
+  if (t === 'add:files' || t === 'add:folder') return pickFiles(t === 'add:folder');
+  if (t === 'keep:again') return keepAgain();
+  if (fk.D.added) fk.D.added = null;
   // Project from another screen opens at its address, where the person's projects are read.
   if (t === 'view:ide' && !fk.D.places) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: null, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
   // A project chosen opens in Project, read afresh at its address.
@@ -1240,6 +1352,16 @@ if (FRONTEND) {
     if (fk && el instanceof HTMLInputElement && (el.dataset.form === 'file' || el.dataset.form === 'projectName')) fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.value } };
   });
   root.addEventListener('change', (e) => { if (e.target instanceof HTMLTextAreaElement && e.target.dataset.form === 'code') typed(e.target); });
+  // Files dropped anywhere on the project are added to it.
+  const dropping = (/** @type {DragEvent} */ e, /** @type {boolean} */ on) => {
+    if (!fk?.S.ide || !fk.D.adds || !e.dataTransfer?.types.includes('Files')) return false;
+    e.preventDefault();
+    root.querySelector('.fk-idpage')?.classList.toggle('is-dropping', on);
+    return true;
+  };
+  root.addEventListener('dragover', (e) => void dropping(e, true));
+  root.addEventListener('dragleave', (e) => { if (!root.contains(/** @type {Node | null} */ (e.relatedTarget))) dropping(e, false); });
+  root.addEventListener('drop', (e) => { if (dropping(e, false) && e.dataTransfer) void droppedOf(e.dataTransfer).then(addFiles); });
   root.addEventListener('keydown', (e) => {
     const el = e.target;
     if (el instanceof HTMLTextAreaElement && el.dataset.form === 'code' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); typed(el); }

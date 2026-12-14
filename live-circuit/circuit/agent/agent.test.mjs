@@ -678,3 +678,29 @@ test('the stream reader hands on each event with its ID, and the reconnection ti
   await readEventStream(new Response(body), (kind) => plain.push(kind));
   assert.deepEqual(plain, ['conversation', 'live']);
 });
+
+test('a script the agent wrote is added to a project from the conversation: its own project first, its file named by its fence or its first comment', () => {
+  const doc = { projects: [{ projectId: 'p-1', name: 'Ledger', color: 'gold', repository: null }, { projectId: 'p-2', name: 'Feeds', color: 'green', repository: null }], conversations: [{ conversationId: 'c-1', title: 'Chart', working: false, project: 'p-2' }] };
+  const say = (/** @type {string} */ lineId, /** @type {string} */ words) => ({ lineId, at: 1, kind: 'say', words, object: null, run: null });
+  const turn = { turnId: 't-1', messageId: 't-1', text: 'Draw a chart', attach: null, startedAt: '2026-12-13T00:00:00Z', state: 'done', elapsed: 2, status: null, stop: null, steers: [],
+    lines: [say('a', 'Here it is.\n```js src/chart.js\nexport const one = 1;\n```\nAnd its data:\n```json\n{"a":1}\n```'), say('b', '```javascript\n// src/other.mjs\nexport const two = 2;\n```')] };
+  const conv = { conversationId: 'c-1', title: 'Chart', working: false, turns: [turn], queue: [] };
+  holds('conversation', conv);
+  let S = read(listed(initial('c-1', null, 0), doc), conv);
+  const offered = [...view(S, W).matchAll(/data-t="(code:[^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(offered, ['code:t-1/a/0', 'code:t-1/b/0'], 'each script, and nothing that is not one');
+  S = step(S, { menu: offered[0] }, W).S;
+  const html = view(S, W);
+  assert.deepEqual([...html.matchAll(/data-t="(place:[^"]+)"/g)].map((m) => m[1]), ['place:p-2', 'place:p-1', 'place:new']);
+  assert.match(html, /data-form="code" value="src\/chart\.js"/);
+  const add = { addCode: { turn: 't-1', line: 'a', n: 0, project: 'p-2' } };
+  assert.deepEqual(step(S, add, W).place, { project: 'p-2', file: 'src/chart.js', text: 'export const one = 1;\n' });
+  assert.equal(step(step(S, { form: { code: 'lib/bars.js' } }, W).S, add, W).place?.file, 'lib/bars.js');
+  assert.equal(step(step(S, { form: { code: 'not a script' } }, W).S, add, W).place, undefined);
+  assert.equal(step(S, { addCode: { turn: 't-1', line: 'b', n: 0, project: null } }, W).place?.file, 'src/other.mjs');
+});
+
+test('the conversation holds every file a project keeps, its declaration among them', () => {
+  for (const file of ['project.json', 'src/Chart.js', 'src/lib/data.mjs']) holds('conversation', { conversationId: 'c-1', title: 'x', working: false, queue: [], turns: [{ turnId: 't-1', messageId: 't-1', text: 'Wrote', attach: null, startedAt: '2026-12-13T00:00:00Z', state: 'done', elapsed: 1, status: null, stop: null, steers: [],
+    lines: [{ lineId: 'edit', at: 1, kind: 'edit', words: 'Wrote', object: null, run: null, change: { file, write: ['', 'x'.repeat(5000)] } }] }] });
+});

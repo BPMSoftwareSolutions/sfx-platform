@@ -683,7 +683,7 @@
      "properties": {
       "file": {
        "type": "string",
-       "pattern": "^([a-z0-9-]+/)*[a-z0-9.-]+\\.js$",
+       "pattern": "^([A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+$",
        "maxLength": 200
       },
       "write": {
@@ -886,7 +886,7 @@
       },
       "file": {
        "type": "string",
-       "pattern": "^([a-z0-9-]+/)*[a-z0-9.-]+\\.js$",
+       "pattern": "^([A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+$",
        "maxLength": 200
       },
       "line": {

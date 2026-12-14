@@ -9,7 +9,7 @@
  * or whose condition (when) fails on it, is off that run. A tie that reads only records stands before any run (still), and waits while a
  * record it reads isn't there yet.
  *
- *   scopeOf(src, run, records, o) · tiesOfRun(src, run, ties, records, o) · stillOf(ties, records, o) · ruled(rules, src, o) · hostsOf(src)
+ *   runScopeOf(src, run, records, o) · tiesOfRun(src, run, ties, records, o) · stillOf(ties, records, o) · ruled(rules, src, o) · hostsOf(src)
  */
 import { preview } from '../../sej/js/sej.js';
 import { canonical } from '../../sej/js/declaration.js';
@@ -25,7 +25,7 @@ export const hostsOf = (src) => [...new Set((src.steps ?? []).filter((/** @type 
  * The scope a tie reads on a run. @param {any} src @param {any} run @param {Record<string, any>} [records]
  * @param {{ designated?: (p: string) => string | null }} [o] the kernel each provider's profile designates
  */
-export function scopeOf(src, run, records = {}, o = {}) {
+export function runScopeOf(src, run, records = {}, o = {}) {
   const ran = run.steps.filter((/** @type {any} */ x) => !x.skipped), called = ran.filter((/** @type {any} */ x) => x.kind === 'call');
   const calls = Object.fromEntries(called.map((/** @type {any} */ x) => [x.name, { provider: x.provider, request: x.calls?.[0]?.request ?? null, resolution: x.resolution ?? null }]));
   /** @type {Record<string, any>} */
@@ -59,7 +59,7 @@ export function tiesOfRun(src, run, ties, records = {}, o = {}) {
   // The step a name is read at: a step's own, a call's step, a provider's last call this run (none when the run never called it), the end.
   const stepOf = (/** @type {string} */ n) => (n.startsWith('calls.') ? names.indexOf(n.slice(6)) : n.startsWith('hosts.') ? lastCall(n.slice(6)) : n === 'outcome' ? names.length - 1 : own(n) ? -1 : names.indexOf(n));
   const endOf = (/** @type {string} */ x) => (x === 'outcome' ? names.length - 1 : x.startsWith('operation:') ? names.indexOf(x.slice(10)) : -1);
-  const scope = scopeOf(src, run, records, o), what = (/** @type {string} */ id, /** @type {string} */ part) => `${o.board ?? src.id}: the tie ${id}'s ${part} on "${run.label}"`;
+  const scope = runScopeOf(src, run, records, o), what = (/** @type {string} */ id, /** @type {string} */ part) => `${o.board ?? src.id}: the tie ${id}'s ${part} on "${run.label}"`;
   return Object.fromEntries(ties.map((/** @type {any} */ t) => {
     const xs = [t.expected, t.observed, ...(t.when ? [t.when] : []), ...Object.values(t.vars ?? {})];
     const read$ = xs.flatMap((x) => readsOf(x, new Set(), reads)), named = read$.filter((n) => !(n in records));

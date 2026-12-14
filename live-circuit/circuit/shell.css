@@ -148,8 +148,9 @@ html[data-theme="dark"] .pp-pc-orchid { --pp-pc: #d08bf0; } html[data-theme="lig
 .pp-list-link { padding: .15rem .45rem; border: 0; border-radius: .35rem; background: none; color: var(--pp-accent); font: inherit; font-size: .76rem; font-weight: 600; cursor: pointer; }
 .pp-list-link:hover, .pp-list-link:focus-visible { background: var(--pp-accent-soft); outline: 0; }
 .pp-list-tidy-head > .pp-list-link { margin: .55rem .2rem 0 0; }
-.pp-list-tidy { position: sticky; z-index: 3; top: 0; display: flex; gap: .35rem; padding: .35rem .3rem; background: var(--pp-bg); }
-.pp-list-tidy > .pp-list-btn-go { margin-left: auto; }
+.pp-list-tidy { position: sticky; z-index: 3; top: 0; display: flex; flex-wrap: wrap; gap: .35rem; padding: .35rem .3rem; background: var(--pp-bg); }
+.pp-list-tidy > .pp-list-btn { white-space: nowrap; } .pp-list-tidy > .pp-list-btn-go { margin-left: auto; }
+.pp-list-row:hover .pp-list-pick, .pp-list-row:focus-within .pp-list-pick { padding-right: .55rem; }
 .pp-list-away { margin-top: .6rem; border-top: 1px solid var(--pp-line); padding-top: .35rem; }
 .pp-list-away-head { display: flex; align-items: center; gap: .55rem; width: 100%; padding: .42rem .55rem; border: 0; border-radius: .45rem; background: none; color: var(--pp-muted); font: inherit; font-size: .86rem; text-align: left; cursor: pointer; }
 .pp-list-away-head:hover, .pp-list-away-head:focus-visible { background: var(--pp-accent-soft); color: var(--pp-ink); outline: 0; }

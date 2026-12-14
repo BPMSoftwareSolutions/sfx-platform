@@ -136,6 +136,15 @@ function edit(files, e) {
   if (text.split(find).length !== 2) throw new Error(`${e.file}: the edit's place is there ${text.split(find).length - 1} times: ${find.slice(0, 80)}`);
   return { ...files, [e.file]: text.replace(find, () => e.put.join('\n')) };
 }
+/** Files added together, the person's own from this device: one change, so Undo takes them all back. The one that reads as a start (main, index or app) opens, else the first. @param {any} D @param {any} S @param {Record<string, string>} added */
+export function ideAdd(D, S, added) {
+  const names = Object.keys(added), I = S.ide, tab = names.find((f) => /(^|\/)(main|index|app)\.m?js$/i.test(f)) ?? names.find(code) ?? names[0];
+  return names.length ? { ...S, ide: edited(D, I, { ...I.files, ...added }, tab) } : S;
+}
+/** Whether what was written is kept in the project; what isn't is a press that keeps it. @param {any} D */
+const keptHtml = (D) => { const k = D.keeping; if (!k) return ''; const inner = `${icon(k.state === 'saved' ? 'check' : k.state === 'failed' ? 'alert' : 'stopwatch')}<span>${esc(k.words)}</span>`; return k.state === 'failed' ? `<button type="button" class="fk-kept is-failed" data-t="keep:again" title="${esc(k.why ?? k.words)}">${inner}</button>` : `<small class="fk-kept is-${esc(k.state)}" title="${esc(k.words)}">${inner}</small>`; };
+/** The person's own files, picked one by one or as a folder. @param {any} D @param {string} cls @param {boolean} worded */
+const addsHtml = (D, cls, worded) => (!D.adds ? '' : [['files', 'clip'], ['folder', 'folder-plus']].map(([k, g]) => btn(`add:${k}`, `${icon(g)}${worded ? `<span>${esc(D.ide.tree.add[k])}</span>` : ''}`, cls, D.ide.tree.add[k])).join(''));
 /** The files with each edit folded over them in order: the draft, from what a project holds and its edit lines. @param {Record<string, string>} files @param {any[]} edits */
 export const foldEdits = (files, edits) => edits.reduce(edit, files);
 /** A beat begins: the agent's edits land in the files, and any fixture it adds. @param {any} D @param {any} s @param {any} b */
@@ -285,6 +294,8 @@ export function ideTargets(D, S, out) {
   if (c.unread) return unreadTargets(D, S, out);
   for (const f of I.open) { out.add(`tab:${f}`); if (I.open.length > 1) out.add(`shut:${f}`); }
   if (D.edits !== false) { out.add('new:go'); out.add('input:file'); }
+  if (D.adds) { out.add('add:files'); out.add('add:folder'); }
+  if (D.keeping?.state === 'failed') out.add('keep:again');
   out.add('diff');
   // A project runs on what a fixture gives it: with none declared there is nothing to run.
   if (c.P.fixtures.length) out.add('run:go');
@@ -322,6 +333,8 @@ function unreadTargets(D, S, out) {
   const I = S.ide;
   for (const f of I.open) { out.add(`tab:${f}`); if (I.open.length > 1) out.add(`shut:${f}`); }
   if (D.edits !== false) { out.add('new:go'); out.add('input:file'); }
+  if (D.adds) { out.add('add:files'); out.add('add:folder'); }
+  if (D.keeping?.state === 'failed') out.add('keep:again');
   if (I.tab in I.files) { out.add('diff'); if (!I.diff && D.edits !== false) out.add(`code:${I.tab}`); for (let n = 1; n <= I.files[I.tab].split('\n').length; n++) out.add(`at:${I.tab}:${n}`); }
   if (I.history.length) out.add('undo');
   out.add('wide:src');
@@ -446,7 +459,7 @@ function treeHtml(D, S) {
     const calls = [...new Map(i.calls.map((/** @type {any} */ x) => [x.call, x])).values()].map((/** @type {any} */ x) => { const op = x.provider ? operationOf(c.P, x.provider) : null; return op ? `<span class="fk-dep tone-${op.effect === 'read' ? 'green' : 'red'}">${guide(op.glyph, op.word, fill(W.bound, { call: x.call, provider: op.provider, effect: effect(op.effect) }), 'icon-only', `dep:${op.provider}`)}</span>` : guide('question', x.call, W.unbound, 'icon-only tone-amber'); }).join('');
     return `<li class="fk-tf is-mod"><span class="fk-tfb">${icon('cube')}<span>${esc(i.from)}</span></span><span class="fk-marks">${calls}</span></li>`;
   }).join('');
-  return `<section class="fk-idp fk-idtree" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${D.keeping ? `<small class="fk-kept is-${esc(D.keeping.state)}" title="${esc(D.keeping.words)}">${icon(D.keeping.state === 'saved' ? 'check' : D.keeping.state === 'failed' ? 'alert' : 'clock')}<span>${esc(D.keeping.words)}</span></small>` : ''}${D.edits === false ? '' : `<input class="fk-newf" data-t="input:file" data-form="file" value="${esc(S.form.file ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.new)}">${btn('new:go', icon('plus'), 'tb icon-only', W.new)}`}${guide('info', W.head, W.about, 'icon-only')}</header><ul class="fk-tree">${rows}${missing}${mods}</ul></section>`;
+  return `<section class="fk-idp fk-idtree" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${keptHtml(D)}${D.edits === false ? '' : `${addsHtml(D, 'tb icon-only', false)}<input class="fk-newf" data-t="input:file" data-form="file" value="${esc(S.form.file ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.new)}">${btn('new:go', icon('plus'), 'tb icon-only', W.new)}`}${guide('info', W.head, W.about, 'icon-only')}</header>${D.added ? `<p class="fk-added" role="status">${esc(D.added)}</p>` : ''}<ul class="fk-tree">${rows}${missing}${mods}</ul></section>`;
 }
 
 /** A file's lines in colour, each on its own. @param {any} D @param {string} file @param {string} text */
@@ -661,9 +674,10 @@ export function ideChoose(D, S) {
   const body = L.code ? `<p class="ed-note">${icon('alert')}<span>${esc(fill(W.failed, { code: L.code }))}</span></p>`
     : !L.projects.length ? `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`
     : `<ul class="fk-tree">${L.projects.map((/** @type {any} */ p) => `<li class="fk-tf"><button type="button" class="fk-tfb" data-t="project:${esc(p.projectId)}" title="${esc(fill(W.open, { name: p.name }))}">${icon('cube')}<span>${esc(p.name)}</span></button></li>`).join('')}</ul>`;
-  const making = D.making === true ? `<p class="ed-note">${icon('clock')}<span>${esc(W.creating)}</span></p>` : D.making ? `<p class="ed-note is-red">${icon('alert')}<span>${esc(fill(W.refused, { code: D.making }))}</span></p>` : '';
+  const making = D.making === true ? `<p class="ed-note">${icon('stopwatch')}<span>${esc(W.creating)}</span></p>` : D.making ? `<p class="ed-note is-red">${icon('alert')}<span>${esc(fill(W.refused, { code: D.making }))}</span></p>` : '';
   const make = `<div class="fk-newproj"><label><span>${esc(W.new)}</span><input data-t="input:project-name" data-form="projectName" value="${esc(S.form.projectName ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.name)}"${D.making === true ? ' disabled' : ''}></label>${btn('project:new', `${icon('plus')}<span>${esc(W.create)}</span>`, 'act primary', W.made)}</div>${making}`;
-  return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${make}${body}</section></div>`;
+  const waits = D.added ? `<p class="fk-added" role="status">${esc(D.added)}</p>` : '';
+  return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${waits}${make}${body}</section></div>`;
 }
 
 /** A file of the project's code. @param {string} f */
@@ -676,10 +690,10 @@ function startHtml(D, S, why) {
   const W = D.ide.start, I = S.ide, c = here(D, S), files = Object.keys(I.files).filter(code), declared = DECLARED in I.files && files.includes(c.P.entry);
   const step = (/** @type {number} */ n, /** @type {any} */ x, /** @type {boolean} */ done, /** @type {string} */ said, /** @type {string} */ act) =>
     `<li class="fk-startstep${done ? ' is-done' : ''}"><i>${done ? icon('check') : n}</i><div><b>${esc(x.word)}</b><span>${esc(done ? said : x.says)}</span>${done ? '' : act}</div></li>`;
-  const fileAct = `<div class="fk-newproj"><input data-t="input:file" data-form="file" value="${esc(S.form.file ?? '')}" placeholder="${esc(W.file)}" aria-label="${esc(W.steps.file.word)}">${btn('new:go', `${icon('plus')}<span>${esc(W.create)}</span>`, 'act primary', W.create)}</div>`;
+  const fileAct = `<div class="fk-newproj"><input data-t="input:file" data-form="file" value="${esc(S.form.file ?? '')}" placeholder="${esc(W.file)}" aria-label="${esc(W.steps.file.word)}">${btn('new:go', `${icon('plus')}<span>${esc(W.create)}</span>`, 'act primary', W.create)}${addsHtml(D, 'act', true)}</div>${D.adds ? `<small>${esc(D.ide.tree.add.drop)}</small>` : ''}`;
   const declareAct = files.length ? btn('start:declare', `${icon('braces')}<span>${esc(W.declare)}</span>`, 'act primary', W.declare) : `<small>${esc(W.waits.file)}</small>`;
   const runAct = readable(D, S) ? btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary', W.steps.run.says) : `<small>${esc(!files.length ? W.waits.file : !declared ? W.waits.declare : why)}</small>`;
-  return `<div class="fk-start"><h3>${icon('sparkle')}<span>${esc(W.head)}</span></h3><p>${esc(W.about)}</p><ol>${step(1, W.steps.file, files.length > 0, fill(W.steps.file.done, { n: files.length }), fileAct)}${step(2, W.steps.declare, declared, fill(W.steps.declare.done, { entry: c.P.entry ?? '' }), declareAct)}${step(3, W.steps.run, false, '', runAct)}</ol>${why && declared && files.length ? `<p class="ed-note">${icon(D.reading ? 'clock' : 'info')}<span>${esc(why)}</span></p>` : ''}</div>`;
+  return `<div class="fk-start"><h3>${icon('sparkle')}<span>${esc(W.head)}</span></h3><p>${esc(W.about)}</p><ol>${step(1, W.steps.file, files.length > 0, fill(W.steps.file.done, { n: files.length }), fileAct)}${step(2, W.steps.declare, declared, fill(W.steps.declare.done, { entry: c.P.entry ?? '' }), declareAct)}${step(3, W.steps.run, false, '', runAct)}</ol>${why && declared && files.length ? `<p class="ed-note">${icon(D.reading ? 'stopwatch' : 'info')}<span>${esc(why)}</span></p>` : ''}</div>`;
 }
 
 /**

@@ -94,9 +94,19 @@
   "kept": {
    "wrote": "Wrote {file}",
    "dropped": "Dropped {file}",
-   "saving": "Keeping…",
+   "saving": "Keeping {n}…",
    "saved": "Kept in the project",
-   "failed": "Not kept yet: {code}. It stays on this device."
+   "failed": "Not kept yet ({code})",
+   "again": "{n} not kept yet. Keep now"
+  },
+  "add": {
+   "files": "Add files",
+   "folder": "Add folder",
+   "drop": "Drop JavaScript files or a folder anywhere here.",
+   "added": "{n} added.",
+   "left": "Left out {n}: {list}. Project takes JavaScript (.js, .mjs) and project.json.",
+   "brought": "{file} added from the conversation.",
+   "waiting": "Choose a project for {file}, or make a new one."
   }
  },
  "source": {

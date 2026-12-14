@@ -394,7 +394,10 @@ export function mountShell(initial) {
   root.addEventListener('click', e => {
     const b = e.target.closest('[data-pp-list-do]');
     if (!b || b.disabled || !hosts.sections.contains(b)) return;
+    const opens = b.matches('.pp-list-away-head[aria-expanded="false"]');
     e.preventDefault(); listDo(JSON.parse(b.dataset.ppListDo));
+    // What was put away opens at the foot of the list, below what is in view: brought up, so a press shows what it opened.
+    if (opens) hosts.sections.querySelector('.pp-list-away')?.scrollIntoView({ block: 'start' });
   });
   root.addEventListener('input', e => { const f = e.target.dataset?.ppListForm; if (f) listDo({ form: { [f]: e.target.value } }); });
   root.addEventListener('keydown', e => {

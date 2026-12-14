@@ -41,7 +41,7 @@
  * revealOf). The repair agent's commands (`repair`) are js/repairs.js's: a repair approved on a program not yet declared is sent to the
  * conversation as the person's message, so its turn writes it at the next revision; the words typed into a repair (rp-<id>) are the dock's.
  */
-import { proseOf, codeOf, textOf, valuesOf } from './syntax.js';
+import { proseOf, codeOf, textOf, valuesOf, languageOf } from './syntax.js';
 import { icon, fill, guide, said as saidHtml } from './parts.js';
 import { PROGRAM_KINDS, KEY, blockingOf, programNode, withProgram } from './program.js';
 import { agentHtml, repairStep, wantedOf as dockWanted } from './repairs.js';
@@ -80,13 +80,16 @@ export function initial(at = null, screen = null, now = 0, project = null) {
     selecting: false,
     /** The menu open: the composer's (plus), a conversation's in the list (conv:<id>), or the form that names a new project (project-new). */
     menu: /** @type {string | null} */ (null),
-    /** Each conversation the person archived or restored whose command isn't in the list yet: what they asked (to), and whether it is kept (done). */
-    arranging: /** @type {Record<string, { to: boolean, done: boolean }>} */ ({}),
+    /** Each conversation the person archived or restored whose command isn't in the list yet: what they asked (to), whether the API host
+     * has it (asked), and whether it is kept (done). */
+    arranging: /** @type {Record<string, { to: boolean, done: boolean, asked?: boolean }>} */ ({}),
     /** The conversations ticked while the person selects; null: not selecting. */
     picking: /** @type {string[] | null} */ (null),
     /** The ones just archived together, offered back (Undo), and what could not be archived or restored. */
     tidied: /** @type {string[] | null} */ (null),
     untidied: /** @type {{ n: number, code: string } | null} */ (null),
+    /** The name typed for a block of code being added to a project; null: the one its block suggests. */
+    codeName: /** @type {string | null} */ (null),
     /** Whether the archived conversations are shown at the foot of the list. */
     showArchived: false,
     /** The name typed for a new project while its form is open. */
@@ -334,7 +337,7 @@ function messageOf(S, W, messageId, text, as) {
  * that a message that starts a turn is drawn at once as the person's turn, SideFX working on it, until the conversation's read holds it,
  * and a steer or a follow-up waits under the composer while it is sent. A message not sent comes back to the composer.
  * An archiving or a restoring is sent beside the rest (`aside`), and its outcome comes back as `arranged`.
- * @param {any} S @param {any} c @param {any} W @returns {{ S: any, send?: { command: string, request: any }[], aside?: { command: string, request: any }[] }}
+ * @param {any} S @param {any} c @param {any} W @returns {{ S: any, send?: { command: string, request: any }[], aside?: { command: string, request: any }[], place?: { project: string | null, file: string, text: string } }}
  */
 export function step(S, c, W) {
   if (c.tick != null) return { S: { ...S, now: Number(c.tick) } };
@@ -351,6 +354,7 @@ export function step(S, c, W) {
     const text = `${fill(W.surface.repair.mend, { caps: r.mend.caps })}\n\`\`\`${valuesOf(W.languages.languages)}\n${JSON.stringify(r.mend.edits, null, 2)}\n\`\`\``;
     return { S: r.S, send: [{ command: 'send-agent-message', request: { conversationId: id, messageId: String(c.messageId), text, attach: null, as: busyOf(lastOf(r.S)) ? 'steer' : 'turn', about: null } }] };
   }
+  if (c.form && 'code' in c.form) return { S: { ...S, codeName: String(c.form.code) } };
   if (c.form && 'project' in c.form) return { S: { ...S, naming: String(c.form.project) } };
   if (c.form) return { S: withScreen(S, (s) => ({ ...s, draft: String(c.form.prompt ?? s.draft) })) };
   if (c.newProject) return { S: { ...S, menu: 'project-new', naming: '' } };
@@ -368,7 +372,8 @@ export function step(S, c, W) {
     const { id, to, ok, code } = c.arranged;
     // Asked again the other way meanwhile: the later ask stands.
     if (S.arranging[id]?.to !== to) return { S };
-    if (ok) return { S: { ...S, arranging: { ...S.arranging, [id]: { to, done: true } }, list: { ...S.list, items: S.list.items.map((/** @type {any} */ i) => (i.id === id ? { ...i, archived: to } : i)) } } };
+    if (c.arranged.asked) return { S: { ...S, arranging: { ...S.arranging, [id]: { ...S.arranging[id], asked: true } } } };
+    if (ok) return { S: { ...S, arranging: { ...S.arranging, [id]: { to, done: true, asked: true } }, list: { ...S.list, items: S.list.items.map((/** @type {any} */ i) => (i.id === id ? { ...i, archived: to } : i)) } } };
     const { [id]: _, ...arranging } = S.arranging, tidied = S.tidied?.filter((/** @type {string} */ x) => x !== id) ?? null;
     return { S: { ...S, arranging, tidied: tidied?.length ? tidied : null, untidied: { n: (S.untidied?.n ?? 0) + 1, code: code ?? '' } } };
   }
@@ -471,9 +476,14 @@ export function step(S, c, W) {
     return x ? { S: { ...withScreen(S, (s) => ({ ...s, draft: x.text, attach: x.attach ?? s.attach })), menu: null } } : { S };
   }
   if (c.detach) return { S: { ...withScreen(S, (s) => ({ ...s, attach: null })), selecting: false, refused: S.refused?.state === 'local' ? null : S.refused } };
+  // A block of code the conversation holds, put in a project (or a new one, project null): the page carries it there, where it is added and kept.
+  if (c.addCode) {
+    const b = codeIn(S, W, c.addCode.turn, c.addCode.line, Number(c.addCode.n)), file = (S.codeName ?? b?.file ?? '').trim().replace(/^\/+/, '');
+    return b && PLACED.test(file) ? { S: { ...S, menu: null, codeName: null }, place: { project: c.addCode.project ?? null, file, text: `${b.text}\n` } } : { S };
+  }
   if (c.menu !== undefined) {
     const menu = S.menu === c.menu ? null : c.menu;
-    return { S: { ...S, menu, naming: menu === 'project-new' ? S.naming ?? '' : null } };
+    return { S: { ...S, menu, codeName: null, naming: menu === 'project-new' ? S.naming ?? '' : null } };
   }
   return { S };
 }
@@ -566,7 +576,8 @@ export function listOf(S, W) {
   const name = S.naming ?? '';
   const naming = S.menu === 'project-new' ? { value: name, label: Sd.newProject, placeholder: Sd.namePlaceholder, t: 'input:project', form: 'project',
     cancel: { label: Sd.cancel, t: 'act:cancel-project', do: { menu: 'project-new' } }, create: { label: Sd.create, t: 'act:create-project', do: { create: 'project' }, ready: !!name.trim() } } : null;
-  const told = S.untidied ? fill(Sd.archiveFailed, S.untidied) : S.tidied ? fill(Sd.archivedSaid, { n: S.tidied.length }) : '';
+  const going = (S.tidied ?? []).filter((/** @type {string} */ id) => S.arranging[id] && !S.arranging[id].asked).length;
+  const told = going ? fill(Sd.archiving, { n: going }) : S.untidied ? fill(Sd.archiveFailed, S.untidied) : S.tidied ? fill(Sd.archivedSaid, { n: S.tidied.length }) : '';
   const said = told ? told : S.list.state === 'reading' ? P.listReading : S.list.state === 'read' ? (items.length || groups.length || away.length ? '' : P.listNone)
     : refusalOf(W, { command: 'list-agent-conversations', state: S.list.state, code: S.list.code });
   // "No projects yet" only once the read has answered: while it reads, or when it couldn't, the list's own line says so.
@@ -806,6 +817,32 @@ function insideOf(S, W, t, e, key, open, wanted) {
   return parts.length ? parts.join('') : `<p class="ca-p ca-quiet">${esc(I.nothing)}</p>`;
 }
 
+/** A script's path in a project. */
+const PLACED = /^([A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+\.m?js$/;
+/** The name a block of code suggests for its file: the path its fence or its first comment names, else the one a project starts from. @param {any} W @param {{ info: string, text: string }} b */
+const fileOf = (W, b) => [b.info.trim().split(/\s+/)[1], /^\s*(?:\/\/|\/\*)\s*([\w./-]+\.m?js)\b/.exec(b.text)?.[1]].find((x) => x && PLACED.test(x)) ?? W.frontendIde.start.file;
+/** One block of code of a line, by its number. @param {any} S @param {any} W @param {string} turn @param {string} line @param {number} n */
+function codeIn(S, W, turn, line, n) {
+  const l = S.conv?.turns.find((/** @type {any} */ t) => t.turnId === turn)?.lines.find((/** @type {any} */ x) => x.lineId === line);
+  /** @type {any} */ let found = null;
+  proseOf(W.languages.languages, l?.words ?? '', (i, b) => { if (i === n) found = { ...b, file: fileOf(W, b) }; return ''; });
+  return found;
+}
+/**
+ * Under a script the conversation holds: Add to project. Open, it asks the file's name and which project, this conversation's own first, or
+ * a new one. @param {any} S @param {any} W @param {any} t @param {any} e
+ */
+const addCode = (S, W, t, e) => (/** @type {number} */ n, /** @type {{ language: string, info: string, text: string }} */ b) => {
+  const A = W.surface.thread.addCode, key = `code:${t.turnId}/${e.key}/${n}`, open = S.menu === key;
+  // A project takes what it starts from: a script.
+  if (b.language !== languageOf(W.languages.languages, W.frontendIde.start.file)) return '';
+  const own = S.list.items.find((/** @type {any} */ i) => i.id === S.conv?.conversationId)?.project ?? null, name = S.codeName ?? fileOf(W, b), bad = !PLACED.test(name.trim());
+  const at = (/** @type {string | null} */ project) => ({ addCode: { turn: t.turnId, line: e.key, n, project } });
+  const projects = [...S.list.projects].sort((/** @type {any} */ x, /** @type {any} */ y) => Number(y.projectId === own) - Number(x.projectId === own));
+  const pop = !open ? '' : `<div class="ca-place" role="group" aria-label="${esc(A.label)}"><label><span>${esc(A.file)}</span><input data-t="input:code" data-form="code" value="${esc(name)}" aria-invalid="${bad}" spellcheck="false"></label>${bad ? `<small>${esc(A.bad)}</small>` : ''}<p>${esc(A.where)}</p><div class="ca-places">${projects.map((/** @type {any} */ p) => btn(`place:${p.projectId}`, at(p.projectId), `${icon('folder', 'wb-i-sm')}<span>${esc(p.name)}</span>`, `wb-btn wb-btn-quiet wb-btn-sm wb-pc-${esc(p.color)}`, '', bad)).join('')}${btn('place:new', at(null), `${icon('folder-plus', 'wb-i-sm')}<span>${esc(A.fresh)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm', '', bad)}</div></div>`;
+  return `<div class="ca-code-do">${btn(key, { menu: key }, `${icon('folder-plus', 'wb-i-xs')}<span>${esc(A.label)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm')}</div>${pop}`;
+};
+
 /** One shown occurrence of a turn. @param {any} S @param {any} W @param {any} t @param {any} v the occurrence's view @param {boolean} answered @param {Wanted[]} wanted */
 function entryHtml(S, W, t, v, answered, wanted) {
   const T = W.surface.thread, e = occurrencesOf(t).find((x) => x.key === v.id);
@@ -817,7 +854,7 @@ function entryHtml(S, W, t, v, answered, wanted) {
   switch (v.kind) {
     case 'say':
       // Words with a fenced block draw it in colour, in the profile its fence names.
-      if (!v.inspectable) return FENCE.test(v.words) ? `<div class="ca-words" ${tag}${before}>${proseOf(W.languages.languages, v.words)}</div>` : `<p class="ca-say" ${tag}${before}>${esc(v.words)}</p>`;
+      if (!v.inspectable) return FENCE.test(v.words) ? `<div class="ca-words" ${tag}${before}>${proseOf(W.languages.languages, v.words, addCode(S, W, t, e))}</div>` : `<p class="ca-say" ${tag}${before}>${esc(v.words)}</p>`;
       return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `<span class="ca-prose">${esc(v.words)}</span>${icon('chev-right', 'wb-i-xs ca-chev')}`, v.open ? inner() : '', v.open, 'ca-say-d')}</div>`;
     case 'did':
       return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(v.words)}</span>${rev}`, v.open ? inner() : '', v.open, 'ca-did')}</div>`;
@@ -841,7 +878,7 @@ function entryHtml(S, W, t, v, answered, wanted) {
       return `<div class="ca-decision" ${tag}><p class="ca-say">${esc(v.words)}</p><p class="ca-consequence">${icon('info', 'wb-i-xs')}<span>${esc(e.consequence)}</span></p><div class="ca-decide">${btn(`approve:${v.key}`, cmd, `${icon('check', 'wb-i-xs')}<span>${esc(e.approve.word)}</span><span class="ca-rev">${esc(e.approve.revision)}</span>`, 'wb-btn wb-btn-accent wb-btn-sm', '', answered || !!S.pending || blocks.length > 0)}<span class="ca-quiet">${esc(answered ? T.answered : T.approveOr)}</span></div>${blocks.map((x) => `<p class="ca-refused" data-finding="${esc(x.rule)}">${icon('alert', 'wb-i-xs')}<span>${esc(x.words)}</span></p>`).join('')}</div>`;
     }
     case 'done':
-      return `<div class="ca-done" ${tag}>${v.words ? (FENCE.test(v.words) ? proseOf(W.languages.languages, v.words) : `<p class="ca-say">${esc(v.words)}</p>`) : ''}${(v.rows ?? []).map((/** @type {any} */ r) => `<p class="ca-done-row">${icon(/** @type {string} */ (DONE.find(([k]) => k === r.k)?.[1]), 'wb-i-xs')}<b>${esc(T.done[r.k])}</b><span>${esc(r.text)}</span></p>`).join('')}</div>`;
+      return `<div class="ca-done" ${tag}>${v.words ? (FENCE.test(v.words) ? proseOf(W.languages.languages, v.words, addCode(S, W, t, e)) : `<p class="ca-say">${esc(v.words)}</p>`) : ''}${(v.rows ?? []).map((/** @type {any} */ r) => `<p class="ca-done-row">${icon(/** @type {string} */ (DONE.find(([k]) => k === r.k)?.[1]), 'wb-i-xs')}<b>${esc(T.done[r.k])}</b><span>${esc(r.text)}</span></p>`).join('')}</div>`;
     case 'show':
       return `<div class="ca-show" ${tag}>${v.words ? `<p class="ca-say">${esc(v.words)}</p>` : ''}${inner()}</div>`;
     // A file read by rule, and one SEJ edit with who wrote its forms: compact lines of what was done, opened as a did line is.

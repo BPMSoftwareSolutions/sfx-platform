@@ -100,6 +100,7 @@
    "type": "object",
    "additionalProperties": false,
    "required": [
+    "addCode",
     "hello",
     "example",
     "revision",
@@ -125,6 +126,7 @@
     "unqueue"
    ],
    "properties": {
+    "addCode": {"type":"object","additionalProperties":false,"required":["label","file","where","fresh","bad"],"properties":{"label":{"$ref":"#/$defs/words"},"file":{"$ref":"#/$defs/words"},"where":{"$ref":"#/$defs/words"},"fresh":{"$ref":"#/$defs/words"},"bad":{"$ref":"#/$defs/words"}}},
     "hello": {
      "$ref": "#/$defs/words"
     },
@@ -1159,6 +1161,7 @@
     "archiveMany",
     "archived",
     "archivedSaid",
+    "archiving",
     "archiveFailed",
     "restoreOne",
     "undo",
@@ -1210,6 +1213,9 @@
      "$ref": "#/$defs/words"
     },
     "archivedSaid": {
+     "$ref": "#/$defs/words"
+    },
+    "archiving": {
      "$ref": "#/$defs/words"
     },
     "archiveFailed": {

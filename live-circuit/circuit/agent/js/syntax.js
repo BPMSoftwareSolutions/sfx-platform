@@ -166,7 +166,8 @@ export function editOf(L, language, text, attrs = '') {
 
 /** The profile a fence names, or JSON for an unnamed fence whose text is JSON; null where none does. @param {any} L @param {string} name @param {string} text */
 function fenced(L, name, text) {
-  const n = name.trim().toLowerCase();
+  // The first word names the language; a fence may go on to name its file (```js src/app.js).
+  const n = name.trim().split(/\s+/)[0].toLowerCase();
   if (n) return Object.keys(L).find((id) => L[id].fences.includes(n)) ?? null;
   try { JSON.parse(text); return valuesOf(L); } catch { return null; }
 }
@@ -174,16 +175,16 @@ function fenced(L, name, text) {
 /**
  * Words as a line of the conversation says them: each paragraph as words, and each fenced block (```name … ```) in colour in the profile
  * whose fences name it. A fence no profile names stays words, as it was written.
- * @param {any} L @param {string} words
+ * @param {any} L @param {string} words @param {(n: number, block: { language: string, info: string, text: string }) => string} [after] what stands under a block
  */
-export function proseOf(L, words) {
+export function proseOf(L, words, after = () => '') {
   const out = [], para = (/** @type {string} */ s) => { if (s.trim()) out.push(`<p class="ca-say">${esc(s.trim())}</p>`); };
   const re = /^```[ \t]*([^\n`]*)\n([\s\S]*?)\n?^```[ \t]*$/gm;
-  let at = 0;
+  let at = 0, blocks = 0;
   for (const m of String(words ?? '').matchAll(re)) {
     para(words.slice(at, m.index));
     const language = fenced(L, m[1], m[2]);
-    if (language) out.push(textOf(L, language, m[2]));
+    if (language) out.push(textOf(L, language, m[2]) + after(blocks++, { language, info: m[1], text: m[2] }));
     else para(m[0]);
     at = (m.index ?? 0) + m[0].length;
   }
