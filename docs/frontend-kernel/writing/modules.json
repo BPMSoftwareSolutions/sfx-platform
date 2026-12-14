@@ -668,7 +668,7 @@
     {
       "revision": {
         "n": 28,
-        "says": "Read a form control as a page has it: the properties a view sets on it, an attribute set only where a condition holds, a list spread into a call that takes any number of values, a forEach where a component draws, and a listener that reads its element when it fires as a port of its own that hands its call what it read."
+        "says": "Read a form control as a page has it: the properties a view sets on it, an attribute set only where a condition holds, a list spread into a call that takes any number of values, a forEach where a component draws, a pattern a component tests a value against, and a listener that reads its element when it fires as a port of its own that hands its call what it read."
       },
       "extension": "controls",
       "operations": {

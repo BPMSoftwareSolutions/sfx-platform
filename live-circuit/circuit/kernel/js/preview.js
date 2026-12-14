@@ -20,17 +20,36 @@ const box = /** @type {HTMLElement} */ (document.querySelector('[data-ui]'));
 const caught = /** @type {HTMLElement} */ (document.querySelector('[data-caught]'));
 
 let token = 0;
+/** What each control was last heard to hold, and whether the person has typed since. @type {Map<string, string>} */
+const heardAs = new Map();
+let unheard = false, waiting = 0;
+/**
+ * The page drawn, without taking anything from the person: the part they are in keeps the focus, and, while they are typing or a run still
+ * plays, what they have typed and where the cursor is. @param {string} html @param {boolean} partWay
+ */
+function draw(html, partWay) {
+  const el = /** @type {any} */ (document.activeElement), t = box.contains(el) ? el.getAttribute('data-t') : null, at = t && 'value' in el ? { value: el.value, from: el.selectionStart, to: el.selectionEnd } : null;
+  box.innerHTML = `<div class="fk-ui">${html}</div>`;
+  const now = t ? /** @type {any} */ ([...box.querySelectorAll('[data-t]')].find((x) => x.getAttribute('data-t') === t)) : null;
+  if (!now) return;
+  now.focus({ preventScroll: true });
+  if (!at || !/^(input|textarea)$/i.test(now.tagName)) return;
+  if ((partWay || unheard) && now.value !== at.value) now.value = at.value;
+  try { now.setSelectionRange(at.from, at.to); } catch { /* a range or a box has no cursor */ }
+}
 /**
  * One revision run on one fixture, then each press, and what the view last drew drawn here.
  * @param {{ key: string, app: any, sources: any, profiles: any, answers: Record<string, any>, given: any, opens: string, presses: string[], fresh: boolean, wide: boolean, caught: string | null, tree?: any[], open?: string[] }} p
  */
 async function run(p) {
   const mine = ++token;
-  // The run stands at one of its steps: the page as far as that step worked it out, drawn as it is handed over. Nothing in it is pressed.
+  // The run stands at one of its steps: the page as far as that step worked it out, drawn as it is handed over. A press in it
+  // goes on from where the run ends.
   if (p.tree) {
     main.classList.toggle('is-wide', !!p.wide);
     caught.hidden = true;
-    box.innerHTML = `<div class="fk-ui">${uiHtml(p.tree, new Map(), new Set(p.open), new Set(p.fresh))}</div>`;
+    const open = new Set(p.open);
+    draw(uiHtml(p.tree, new Map([...uiOf(p.tree, open)].map(([n, v]) => [v.node, n])), open, new Set(p.fresh)), true);
     document.body.dataset.shown = p.key;
     return;
   }
@@ -58,7 +77,7 @@ async function run(p) {
   main.classList.toggle('is-wide', !!p.wide);
   caught.hidden = !p.caught;
   /** @type {HTMLElement} */ (caught.firstElementChild).textContent = p.caught ?? '';
-  box.innerHTML = `<div class="fk-ui">${uiHtml(tree, names, open, new Set([...anew.added, ...anew.changed.map((x) => x.node)]))}</div>`;
+  draw(uiHtml(tree, names, open, new Set([...anew.added, ...anew.changed.map((x) => x.node)])), false);
   document.body.dataset.shown = p.key;
 }
 
@@ -68,5 +87,23 @@ addEventListener('message', (ev) => {
 });
 box.addEventListener('click', (ev) => { heard(ev, (t) => parent.postMessage({ pressed: t }, location.origin)); });
 // A control's value, once it is given (a range let go of, an option chosen, a field left), is a press with that value.
-box.addEventListener('change', (ev) => { changed(ev, (t) => parent.postMessage({ pressed: t }, location.origin)); });
+const given = (/** @type {any} */ ev) => {
+  clearTimeout(waiting);
+  unheard = false;
+  changed(ev, (t) => {
+    const [part, value] = [t.slice(0, t.indexOf('=')), t.slice(t.indexOf('=') + 1)];
+    if (heardAs.get(part) === value && document.activeElement === ev.target) return;
+    heardAs.set(part, value);
+    parent.postMessage({ pressed: t }, location.origin);
+  });
+};
+box.addEventListener('change', given);
+// One that listens as it is typed in or moved is heard so, when the person pauses a moment.
+box.addEventListener('input', (ev) => {
+  const el = /** @type {HTMLElement} */ (ev.target);
+  unheard = true;
+  if (!el.matches?.('[data-hears="input"]')) return;
+  clearTimeout(waiting);
+  waiting = window.setTimeout(() => given({ target: el }), 160);
+});
 document.body.dataset.ready = '1';

@@ -154,6 +154,7 @@ export function runApp(D, P, R, fx, presses) {
   let state = copy(R.app.state), tree = /** @type {any[]} */ ([]), caught = /** @type {any} */ (null);
   /** @type {any[]} */ const acts = [];
   /** @type {Set<string>} */ const open = new Set();
+  /** @type {Set<string>} */ const secrets = new Set();
   const raise = (/** @type {string} */ port, /** @type {any} */ data, /** @type {any} */ from) => {
     const b = R.app.ports[port], act = /** @type {any} */ ({ port, data, ...from, source: b?.source ?? null, run: null, before: state, after: state, raised: [], out: [], view: null, fresh: null });
     acts.push(act);
@@ -182,9 +183,11 @@ export function runApp(D, P, R, fx, presses) {
     const { name, value } = pressOf(t), ui = uiOf(tree, open).get(name);
     if (!ui) { acts.push({ ui: name, missing: true, port: null, data: null, source: null, run: null, before: state, after: state, raised: [], out: [], view: null, fresh: null }); continue; }
     if (ui.event === 'toggle') { if (ui.data.open) open.add(ui.key); else open.delete(ui.key); }
+    // What is typed where a page hides it is hidden wherever the run is shown.
+    if (value && ui.node.attrs?.type === 'password') secrets.add(value);
     raise(ui.port, pressData(ui, value), { ui: name, word: ui.word, event: ui.event, ...(value === null ? {} : { value }) });
   }
-  const out = { acts, tree, state, open, caught };
+  const out = { acts, tree, state, open, caught, secrets };
   runs.set(key, out);
   if (runs.size > 600) runs.delete(/** @type {string} */ (runs.keys().next().value));
   return out;

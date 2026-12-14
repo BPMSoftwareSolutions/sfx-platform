@@ -53,6 +53,8 @@ export function uiOf(tree, open) {
   };
   const walk = (/** @type {any[]} */ nodes) => { for (const n of nodes) {
     if (typeof n === 'string') continue;
+    // What is disabled hears nothing, as in the browser.
+    if (n.attrs?.disabled != null && n.attrs.disabled !== false) continue;
     if (n.on?.click) add(n, 'click', n.on.click, {});
     for (const e of ['input', 'change']) if (n.on?.[e]) add(n, e, n.on[e], {});
     if (n.tag === 'details' && n.on?.toggle) { const s = (n.children ?? []).find((/** @type {any} */ c) => c.tag === 'summary'); if (s) add(s, 'toggle', n.on.toggle, { open: !open.has(bound(n.on.toggle)) }); }
@@ -94,7 +96,7 @@ export const uiHtml = (nodes, names, open, fresh) => nodes.map((n) => {
   if (EXCLUDED.test(n.tag) || !/^[a-z][a-z0-9]*$/.test(n.tag)) return '';
   const { class: cls, ...attrs } = n.attrs ?? {}, t = names.get(n), seen = [cls, fresh.has(n) ? 'is-fresh' : ''].filter(Boolean).join(' ');
   const at = Object.entries(attrs).filter(([k]) => /^[a-zA-Z][a-zA-Z0-9-]*$/.test(k) && !REFUSED.test(k.toLowerCase())).map(([k, v]) => ` ${k}="${esc(k === 'href' ? '#' : v)}"`).join('');
-  return `<${n.tag}${seen ? ` class="${esc(seen)}"` : ''}${at}${isOpen(n, open) ? ' open' : ''}${t ? ` data-t="ui:${esc(t)}"` : ''}>${n.text != null ? esc(n.text) : uiHtml(n.children ?? [], names, open, fresh)}</${n.tag}>`;
+  return `<${n.tag}${seen ? ` class="${esc(seen)}"` : ''}${at}${isOpen(n, open) ? ' open' : ''}${t ? ` data-t="ui:${esc(t)}"${n.on?.input ? ' data-hears="input"' : ''}` : ''}>${n.text != null ? esc(n.text) : uiHtml(n.children ?? [], names, open, fresh)}</${n.tag}>`;
 }).join('');
 
 /**

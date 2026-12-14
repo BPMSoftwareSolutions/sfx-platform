@@ -1037,7 +1037,8 @@ async function playRun() {
     fk.S = { ...fk.S, frame: null, fxAt: null, rest: null, playing: false };
     const from = answersFrom(fk.D, fk.S);
     if (!framesNow(fk.D, fk.S).length || matchMedia('(prefers-reduced-motion: reduce)').matches) return drawFrontend();
-    return void playFrom(from, from ? fk.D.look.board.press : fk.D.look.board.run);
+    const typed = from && fk.S.ide.run.presses.at(-1)?.includes('=');
+    return void playFrom(from, typed ? fk.D.look.board.typed : from ? fk.D.look.board.press : fk.D.look.board.run);
   }
   const token = ++playing, page = fk, steps = page ? frontend.runSteps(page.D, page.S) : 0;
   if (!page || !steps || matchMedia('(prefers-reduced-motion: reduce)').matches) return drawFrontend();

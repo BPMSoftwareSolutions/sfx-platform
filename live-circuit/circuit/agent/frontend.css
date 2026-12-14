@@ -508,6 +508,10 @@
   .fk-ui button { font: 600 12.5px Inter, system-ui, sans-serif; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); color: var(--ink); padding: 5px 11px; cursor: pointer; justify-self: start; }
   .fk-ui button:hover, .fk-ui button.is-hover, .fk-ui summary:hover, .fk-ui summary.is-hover { border-color: var(--blue); } .fk-ui button[aria-pressed="true"] { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 16%, var(--panel)); }
   .fk-ui button[type="submit"] { background: var(--accent); border-color: var(--accent); color: #fff; } .fk-ui button.is-press, .fk-ui summary.is-press { transform: translateY(1px); filter: brightness(1.2); }
+  .fk-ui button:disabled { opacity: .45; cursor: default; border-color: var(--line2); }
+  .fk-ui section { display: grid; gap: 6px; } .fk-ui label { font-weight: 600; font-size: 12.5px; margin-top: 4px; }
+  .fk-ui :is(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea) { font: 13px Inter, system-ui, sans-serif; width: 100%; max-width: 340px; box-sizing: border-box; padding: 7px 10px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); color: var(--ink); } .fk-ui select { width: auto; }
+  .fk-ui :is(input, select, textarea):focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; } .fk-ui [role="alert"] { color: var(--red); font-size: 12px; }
   .fk-ui output { font-size: 17px; font-weight: 700; } .fk-ui .is-fresh { animation: fk-fresh 1.6s ease-out; }
   @keyframes fk-fresh { from { background: color-mix(in srgb, var(--gold) 45%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 45%, transparent); } to { background: transparent; box-shadow: none; } }
 

@@ -247,7 +247,8 @@ export function ideApply(D, s, k, id, t) {
     return press(s, { ...I, run: { ...I.run, live: false, fixture: f.id, presses: f.do }, source: f.expect.source, side: 'run', part: null, hit: null, hop: null, act: null, found: null, pane: 'checks' });
   }
   if (k === 'ui') {
-    const c = here(D, s), presses = [...I.run.presses, t], act = runApp(D, c.P, c.RR, c.fx, presses).acts.findLast((/** @type {any} */ a) => a.ui === id.split('=')[0]);
+    // A control heard as it is typed in gives one value that grows, not a press for each key.
+    const c = here(D, s), [part, value] = id.split('='), grows = value !== undefined && c.app && uiOf(c.app.tree, c.app.open).get(part)?.event === 'input' && I.run.presses.at(-1)?.startsWith(`ui:${part}=`), presses = [...(grows ? I.run.presses.slice(0, -1) : I.run.presses), t], act = runApp(D, c.P, c.RR, c.fx, presses).acts.findLast((/** @type {any} */ a) => a.ui === id.split('=')[0]);
     return press(s, { ...I, run: { ...I.run, presses }, source: act.source ?? c.source, side: 'run', part: null, hit: null, hop: null, act: null, found: null, pane: 'path' });
   }
   if (k === 'hop') {
@@ -470,8 +471,8 @@ const toldOf = (D, value) => { const n = partsOf(value); if (n) return fill(D.id
 function playedAt(D, S) {
   const frames = S.frame == null ? [] : framesNow(D, S), f = frames[S.frame];
   if (!f) return null;
-  const c = here(D, S), value = toldOf(D, f.value);
-  return { page: pageAt(c.app, frames, S.frame), said: `<span class="fk-pin is-at">${icon(S.playing ? 'play' : 'pause')}<b>${esc(shortOf(c.P, f.source))} · ${esc(f.name)}</b>${value && value !== 'null' ? `<code title="${esc(value)}">${esc(value)}</code>` : ''}</span>` };
+  const c = here(D, S), hide = hiding(D, S), value = toldOf(D, f.value);
+  return { page: pageAt(c.app, frames, S.frame), said: `<span class="fk-pin is-at">${icon(S.playing ? 'play' : 'pause')}<b>${esc(shortOf(c.P, f.source))} · ${esc(f.name)}</b>${value && value !== 'null' ? hide(`<code title="${esc(value)}">${esc(value)}</code>`) : ''}</span>` };
 }
 /** The run's transport: to its start, a step back, play or pause, a step on, to its end, its pace, and a slider over every step, with the circuits it ran named along it. @param {any} D @param {any} S */
 function transportHtml(D, S) {
@@ -701,12 +702,18 @@ const guideWord = (g, word, about, cls) => guide(g, word, about, `fk-gw ${cls}`)
 const PANES = { src: sourceHtml, board: (D, S) => boardHtml(D, S, boardOf(D, S)), prev: previewHtml, pane: (D, S) => paneHtml(D, S, boardOf(D, S)) };
 
 /** The project: its files and source, its circuit on the board, its preview, and the pane that says what holds, what a part is, what changed and the way a press went. @param {any} D @param {any} S */
+/** What was typed where the page hides it, hidden in what the IDE says of the run: never in the code, or in the field itself. @param {any} D @param {any} S @returns {(html: string) => string} */
+function hiding(D, S) {
+  const all = [...(here(D, S).app?.secrets ?? [])].sort((a, b) => b.length - a.length);
+  return (html) => all.reduce((h, s) => { const e = esc(s), q = esc(JSON.stringify(s)); const x = h.split(q).join(esc('"••••••"')); return s.length > 4 ? x.split(e).join('••••••') : x; }, html);
+}
 export function ideScreen(D, S) {
   if (here(D, S).unread) return unreadScreen(D, S);
+  const hide = hiding(D, S);
   const M = boardOf(D, S), pinned = M.ties.some((/** @type {any} */ t) => t.id === S.tie && t.reached);
   // A view given the screen is laid over the others, which keep their place and their scroll beneath it, and can't be reached while it is.
   const on = wideOf(S), lay = (/** @type {string} */ id, /** @type {string} */ html) => (on.length ? html.replace('<section class="', on[0] === id ? '<section class="is-wide ' : on.includes(id) ? '<section class="is-beside ' : '<section inert class="') : html);
-  return `<div class="fk-page fk-idpage"><div class="fk-ide fk-board fk-b-ide${pinned ? ` pin-${S.tie}` : ''}${on.length ? ' has-wide' : ''}${on.length > 1 ? ' has-side' : ''}">${tieStyle('ide', M.ties)}<div class="fk-idleft">${lay('tree', treeHtml(D, S))}${lay('src', sourceHtml(D, S))}</div><div class="fk-idright">${lay('board', boardHtml(D, S, M))}<div class="fk-idlow">${lay('prev', previewHtml(D, S))}${lay('pane', paneHtml(D, S, M))}</div></div></div></div>`;
+  return `<div class="fk-page fk-idpage"><div class="fk-ide fk-board fk-b-ide${pinned ? ` pin-${S.tie}` : ''}${on.length ? ' has-wide' : ''}${on.length > 1 ? ' has-side' : ''}">${tieStyle('ide', M.ties)}<div class="fk-idleft">${lay('tree', treeHtml(D, S))}${lay('src', sourceHtml(D, S))}</div><div class="fk-idright">${lay('board', hide(boardHtml(D, S, M)))}<div class="fk-idlow">${lay('prev', previewHtml(D, S))}${lay('pane', hide(paneHtml(D, S, M)))}</div></div></div></div>`;
 }
 
 /**

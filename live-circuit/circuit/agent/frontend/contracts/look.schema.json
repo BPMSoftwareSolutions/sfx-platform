@@ -114,7 +114,8 @@
         "step",
         "run",
         "press",
-        "speeds"
+        "speeds",
+        "typed"
       ],
       "properties": {
         "width": {
@@ -145,6 +146,11 @@
             "exclusiveMinimum": 0
           },
           "description": "The speeds its transport offers, in order."
+        },
+        "typed": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The most that typing in its preview takes to play."
         }
       }
     }

@@ -133,3 +133,19 @@ test('nothing of a project file reaches the frame but the values its view trees 
   assert.ok(posted > 0, 'no kept beat runs a revision in the preview');
   assert.deepEqual([...new Set(out)], []);
 });
+
+test('what is disabled is not pressed, a control says when it is heard as it is typed in, and what is typed where a page hides it is hidden wherever the run is shown', () => {
+  const on = { port: 'go', with: null, read: ['value'] }, tree = [{ tag: 'button', attrs: { disabled: '' }, on: { click: on }, text: 'Off' }, { tag: 'button', attrs: {}, on: { click: on }, text: 'On' }, { tag: 'input', attrs: { 'aria-label': 'Secret', type: 'password' }, on: { input: on } }, { tag: 'input', attrs: { 'aria-label': 'Later' }, on: { change: on } }];
+  const ui = uiOf(tree, new Set()), html = uiHtml(tree, new Map([...ui].map(([n, v]) => [v.node, n])), new Set(), new Set());
+  assert.deepEqual([...ui.keys()], ['on', 'secret', 'later']);
+  assert.deepEqual([...html.matchAll(/data-t="ui:([^"]+)"( data-hears="input")?/g)].map((m) => [m[1], !!m[2]]), [['on', false], ['secret', true], ['later', false]]);
+  // A machine that keeps what its field is given, as a reading writes one, run on a fixture that types a secret.
+  const path = (/** @type {string} */ p, /** @type {string} */ from) => ({ op: 'path', path: p, ...(from ? { from } : {}) }), obj = (/** @type {any} */ fields) => ({ op: 'object', fields }), done = { id: 'DONE', classification: 'success', when: { op: 'literal', value: true } };
+  const source = (/** @type {string} */ id, /** @type {any[]} */ steps, /** @type {string[]} */ given) => ({ id, given: given.map((name) => ({ name, type: 'object' })), steps, answer: null, outcomes: [done] });
+  const sources = { 'box-load': source('box-load', [{ name: 'answer', expression: obj({ box: obj({ word: '' }) }) }], ['title']), 'box-keep': source('box-keep', [{ name: 'answer', expression: obj({ box: obj({ word: path('value', '') }) }) }], ['value']),
+    'box-draw': source('box-draw', [{ name: 'view', expression: { op: 'array', items: [obj({ tag: 'input', attrs: obj({ type: 'password', 'aria-label': 'Word' }), on: obj({ input: obj({ port: 'keep', with: obj({}), read: { op: 'literal', value: ['value'] } }) }) })] } }, { name: 'drawn', provider: 'embody', expression: obj({ region: 'draw', view: path('view', '') }) }, { name: 'answer', expression: path('drawn', '') }], ['box']) };
+  const app = { state: { box: null }, views: [{ region: 'draw', source: 'box-draw', given: obj({ box: path('box', 'state') }) }], ports: { load: { says: '', source: 'box-load', given: obj({ title: path('title', 'event') }), commit: 'box', answer: 'box' }, keep: { says: '', source: 'box-keep', given: obj({ value: path('value', 'event') }), commit: 'box', answer: 'box' } } };
+  const P = { id: 'box', examples: {}, operations: [], contracts: {}, kernels: D.X.kernels, intent: { properties: [], outcomes: [], only: '' } }, R = { ok: true, digest: 'sha256:box', shape: { kind: 'component', construct: [{ param: 'title', data: true }] }, app, sources };
+  const run = runApp(D, P, R, { id: 'f', label: 'f', given: { title: '' }, answers: {} }, ['ui:word=Trial-9']);
+  assert.deepEqual([run.state, [...run.secrets]], [{ box: { word: 'Trial-9' } }, ['Trial-9']]);
+});

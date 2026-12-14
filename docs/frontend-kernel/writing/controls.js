@@ -2,7 +2,9 @@
   // properties: a range's bounds and value, the option chosen, an attribute only
   // where a condition holds. A list spread into
   // a call that takes any number of values is that call's rule for two, folded
-  // over them all. A forEach where a component draws is the loop it stands for.
+  // over them all. A forEach where a component draws is the loop it stands for,
+  // and a pattern it tests a value against (a name, a password) is read as a
+  // module reads one.
   // A listener that reads its element when it fires is a port of its own: given
   // what it read, it makes what its call is given and raises that call's port.
   // A writing at an earlier revision has none of this, and is written as it was.
@@ -40,6 +42,7 @@
   read = function readControl(s, x) {
     if (!controls || !x) return controlsRead(s, x);
     if (spreads(x)) return spreadOver(s, x);
+    if (controlling && x.type === 'CallExpression' && !captures.has(x)) inspectPattern(x, () => {});
     if (controlling && s.c.listener && x.type === 'MemberExpression' && !x.computed && x.object.type === 'Identifier' &&
         lookup(s.env, x.object.name)?.get(x.object.name)?.kind === 'event' && heardAt(s.c.listener, x.property.name))
       return { kind: 'el', id: s.c.listener.id };

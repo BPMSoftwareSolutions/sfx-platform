@@ -355,3 +355,19 @@ test('a listener that reads its control is its own port: given what it read when
   const left = picker(FORM.replace('this.show(Number(e.target.value))', 'this.show(Number(e.target.value) + e.key)'));
   assert.ok(left.holes.some(h => h.text.startsWith("range.addEventListener('input'")), JSON.stringify(left.holes));
 });
+
+test('a pattern a component tests a value against is read, in its own file or one beside it', () => {
+  const entry = `import { wrong } from './rules.js';
+export class Field {
+  constructor(name) { this.name = name; this.said = ''; }
+  check(name) { this.name = name; this.said = wrong(name); }
+  draw(root) { const p = document.createElement('p'); p.textContent = /^[a-z]+$/.test(this.name) ? this.said : 'x'; root.replaceChildren(p); }
+}
+`, beside = `export function wrong(name) { if (!/[0-9]/.test(name)) return 'Add a number.'; return ''; }\n`;
+  const read = (/** @type {any} */ p) => p.read({ file: attachmentOf({ name: 'src/field.js', path: 'src/field.js', source: entry }), links: [attachmentOf({ name: 'src/rules.js', path: 'src/rules.js', source: beside })],
+    frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } }, project: { id: 'field', operations: [], outcomes: [] } });
+  const { written } = read(reader);
+  assert.deepEqual(written.holes, []);
+  const patterns = [...JSON.stringify(written.sources).matchAll(/"op":"matches-all","pattern":"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`));
+  assert.deepEqual([...new Set(patterns)].sort(), ['[0-9]', '^[a-z]+$']);
+});
