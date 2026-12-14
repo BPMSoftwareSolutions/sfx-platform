@@ -366,7 +366,7 @@ export class Field {
 `, beside = `export function wrong(name) { if (!/[0-9]/.test(name)) return 'Add a number.'; return ''; }\n`;
   const read = (/** @type {any} */ p) => p.read({ file: attachmentOf({ name: 'src/field.js', path: 'src/field.js', source: entry }), links: [attachmentOf({ name: 'src/rules.js', path: 'src/rules.js', source: beside })],
     frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } }, project: { id: 'field', operations: [], outcomes: [] } });
-  const { written } = read(reader);
+  const { written } = read(program);
   assert.deepEqual(written.holes, []);
   const patterns = [...JSON.stringify(written.sources).matchAll(/"op":"matches-all","pattern":"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`));
   assert.deepEqual([...new Set(patterns)].sort(), ['[0-9]', '^[a-z]+$']);
