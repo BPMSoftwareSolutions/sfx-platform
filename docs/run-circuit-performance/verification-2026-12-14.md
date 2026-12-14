@@ -77,6 +77,20 @@ The same screens in the web app, before the release and after it:
 Every entry and press in Login ran its own circuit again. Each figure is one or two observations. The saves are not
 alike: two files in the desktop app before, one file in the web app after.
 
+## HTTP/2 for the web app
+
+A page of the web app loads about 280 files, and a browser asks for only six at a time over HTTP/1.1. On December 14, with the
+owner's approval, HTTP/2 was turned on for `sidefx-web-staging` (`az webapp config set --http20-enabled true`). It is a setting
+of the Azure app, not of the image. A release changes only the image, so it stays on. It took effect within five minutes.
+
+Three fresh loads each, in a visible browser, over HTTP/2 and with the browser told to use HTTP/1.1. The time is until the page
+first draws, not until its data has arrived:
+
+| Page | HTTP/1.1 | HTTP/2 |
+| --- | --- | --- |
+| Coding agent | 3.9 to 4.1 s | 2.5 to 3.0 s |
+| Project code | 3.8 to 4.4 s | 2.4 to 2.5 s |
+
 ## What is left
 
 **`evidence.run` had no index that leads with the person**, so each of the person's reads scanned it once, 4,196 pages.
