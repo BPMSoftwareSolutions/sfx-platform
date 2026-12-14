@@ -106,7 +106,8 @@ export function controllerFactory(written, { registry, modules, profiles, contra
       const row = own(entries, port);
       if (!row) throw Error('Missing controller port');
       const { encode, decode } = references();
-      const given = Object.fromEntries(row.params.map((p, i) => [p, encode(args[i])]));
+      // A port whose last input gathers the rest (revision 32) is given what is left, as a list.
+      const given = Object.fromEntries(row.params.map((p, i) => [p, encode(row.rest === true && i === row.params.length - 1 ? args.slice(i) : args[i])]));
       if (row.captured.length) given.captures = Object.fromEntries(row.captured.map(name => [name, encode(own(captures, name))]));
       const unpack = parts => {
         const items = [];
@@ -125,10 +126,15 @@ export function controllerFactory(written, { registry, modules, profiles, contra
       // A whole module writes what it made, a node's own fields and plain data.
       const plain = obj => obj && typeof obj === 'object' && (Array.isArray(obj) ||
         [Object.prototype, null].includes(Object.getPrototypeOf(obj)));
+      // A pass of a loop that may end itself (revision 32) answers how it ended: a return ends the loop with
+      // the pass's own answer, which the port the loop is in returns from; a break ends it with nothing.
+      const exited = r => r !== null && typeof r === 'object' && (r.exit === 'return' || r.exit === 'break')
+        ? { value: r.exit === 'return' ? r : undefined } : null;
+      const mine = (receiver, name) => whole && !unsafe.has(name) && (writable.has(receiver) || receiver instanceof win.Node && receiver !== win.document ||
+        receiver instanceof win.DOMStringMap || receiver instanceof win.CSSStyleDeclaration || plain(receiver));
       const put = (receiver, name, value) => {
         key(name);
-        if (whole && !unsafe.has(name) && (writable.has(receiver) || receiver instanceof win.Node && receiver !== win.document ||
-            receiver instanceof win.DOMStringMap || receiver instanceof win.CSSStyleDeclaration || plain(receiver))) {
+        if (mine(receiver, name)) {
           receiver[name] = value;
           return value;
         }
@@ -206,8 +212,16 @@ export function controllerFactory(written, { registry, modules, profiles, contra
           }
           case 'each': {
             const callback = decode(q.handler);
+            if (q.waits) return (async list => { for (const item of list) { const r = exited(await callback(item)); if (r) return r.value; } })(decode(q.list));
+            if (q.exits) { for (const item of decode(q.list)) { const r = exited(callback(item)); if (r) return r.value; } return; }
             for (const item of decode(q.list)) callback(item);
             return;
+          }
+          case 'remove': {
+            if (!whole) break;
+            const receiver = decode(q.receiver);
+            if (!mine(receiver, key(name))) throw Error('Undeclared writable field ' + name);
+            return delete receiver[name];
           }
           case 'pattern':
             if (whole) return new RegExp(q.pattern, q.flags ?? '');
@@ -221,7 +235,7 @@ export function controllerFactory(written, { registry, modules, profiles, contra
           case 'predicate': if (name === 'Boolean') return Boolean; break;
           case 'create': {
             if (whole) {
-              const C = registry.constructors.includes(name) ? win[name] : undefined;
+              const C = registry.constructors.includes(name) ? path(name).fn : undefined;
               if (typeof C !== 'function') throw Error('Unregistered constructor');
               return new C(...unpack(q.args));
             }
@@ -260,7 +274,7 @@ export function controllerFactory(written, { registry, modules, profiles, contra
           }
           case 'global':
             if (!whole || !registry.globals?.includes(name)) throw Error('Unregistered global');
-            return name === 'document' ? doc : win;
+            return name === 'document' ? doc : name === 'window' || name === 'globalThis' ? win : win[key(name)];
           case 'meta':
             if (!whole) break;
             return Object.freeze({ url });
@@ -284,6 +298,8 @@ export function controllerFactory(written, { registry, modules, profiles, contra
           case 'repeat': {
             const test = decode(q.test), body = decode(q.handler);
             if (!whole || typeof test !== 'function' || typeof body !== 'function') throw Error('Unbound loop');
+            if (q.waits) return (async () => { while (await test()) { const r = exited(await body()); if (r) return r.value; } })();
+            if (q.exits) { while (test()) { const r = exited(body()); if (r) return r.value; } return; }
             while (test()) body();
             return;
           }

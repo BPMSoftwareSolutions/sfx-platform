@@ -4,7 +4,8 @@
 // syntax, source text or function object crosses a scenario boundary.
 // From revision 31 a whole module is read the same way when its plain reading
 // leaves places as code: its top-level statements are one port that runs once,
-// as the module loads, and each export is a port of its own.
+// as the module loads, and each export is a port of its own. From revision 32 a
+// function's last input may gather the rest of its arguments, as a list.
 function writeController(spec, whole) {
   const module = !!whole && n >= 31;
   if (!spec || n < 30 || !request.path || request.project || !request.tree || request.linkOnly ||
@@ -117,7 +118,7 @@ function writeController(spec, whole) {
   // A module's input that is a pattern, or whose name an input cannot take, is
   // named by its place; the pattern is then read from it.
   const plainName = (p, i) => {
-    const name = p.name ?? (p.type === 'AssignmentPattern' ? p.left.name : undefined);
+    const name = p.name ?? (p.type === 'AssignmentPattern' ? p.left.name : p.type === 'RestElement' && n >= 32 ? p.argument.name : undefined);
     return name && /^[a-zA-Z][a-zA-Z0-9_]*$/.test(name) &&
       !['__proto__', 'prototype', 'constructor', 'caller', 'callee', 'arguments', 'captures'].includes(name) ? name : 'given-' + (i + 1);
   };
@@ -171,34 +172,55 @@ function writeController(spec, whole) {
   // A local that a nested function or loop body reads, and that changes after
   // it is made, is held in a cell on the page; so is a nested function, which
   // can call itself. Every port that shares the local shares its cell.
+  // From revision 32 a name a function declares for its whole body, as an input
+  // or in its own statements, is its own, never the one it is made beside.
+  function ownNames(g) {
+    const own = new Set(g.params.flatMap(p => names(p)));
+    if (g.body?.type === 'BlockStatement') for (const s of g.body.body) {
+      if (s.type === 'VariableDeclaration') for (const d of s.declarations) for (const k of names(d.id)) own.add(k);
+      if (s.type === 'FunctionDeclaration') own.add(s.id.name);
+    }
+    return own;
+  }
+  // From revision 32 so is a local that a nested function reads when that
+  // function is made before the local is declared: a declared function is made
+  // as its block begins, any other function where it stands.
   function cellsOf(f) {
-    const own = new Set(), assigned = new Set(), inner = new Set(), hoisted = new Set();
+    const own = new Set(), assigned = new Set(), inner = new Set(), hoisted = new Set(), early = new Map(), declaredAt = [];
     for (const p of f.params) for (const k of names(p)) own.add(k);
-    const walk = (y, nested) => {
+    const walk = (y, nested, made, begins, theirs) => {
       if (!y || typeof y !== 'object') return;
-      if (Array.isArray(y)) { for (const z of y) walk(z, nested); return; }
+      if (Array.isArray(y)) { for (const z of y) walk(z, nested, made, begins, theirs); return; }
       if (!y.type) return;
       if (fn(y)) {
         if (!nested && y.type === 'FunctionDeclaration') { own.add(y.id.name); hoisted.add(y.id.name); }
-        walk(y.params, true);
-        walk(y.body, true);
+        const at = nested ? made : y.type === 'FunctionDeclaration' ? begins : y.start;
+        const mine = n >= 32 ? new Set([...(theirs ?? []), ...ownNames(y)]) : theirs;
+        walk(y.params, true, at, begins, mine);
+        walk(y.body, true, at, begins, mine);
         return;
       }
-      if (y.type === 'ForOfStatement') { walk(y.right, nested); walk(y.left, true); walk(y.body, true); return; }
-      if (y.type === 'WhileStatement') { walk(y.test, true); walk(y.body, true); return; }
-      if (!nested && y.type === 'VariableDeclarator') for (const k of names(y.id)) own.add(k);
+      const opens = y.type === 'BlockStatement' && !nested ? y.start : begins;
+      if (y.type === 'ForOfStatement') { walk(y.right, nested, made, opens, theirs); walk(y.left, true, nested ? made : y.start, opens, theirs); walk(y.body, true, nested ? made : y.start, opens, theirs); return; }
+      if (y.type === 'WhileStatement') { walk(y.test, true, nested ? made : y.start, opens, theirs); walk(y.body, true, nested ? made : y.start, opens, theirs); return; }
+      if (y.type === 'ForStatement' && n >= 32) { walk(y.init, nested, made, opens, theirs); for (const z of [y.test, y.update, y.body]) walk(z, true, nested ? made : y.start, opens, theirs); return; }
+      if (!nested && y.type === 'VariableDeclarator') for (const k of names(y.id)) { own.add(k); declaredAt.push([k, y.start]); }
       if (!nested && y.type === 'CatchClause' && y.param) for (const k of names(y.param)) own.add(k);
       if (y.type === 'AssignmentExpression') for (const k of names(y.left)) assigned.add(k);
       if (y.type === 'UpdateExpression' && y.argument.type === 'Identifier') assigned.add(y.argument.name);
-      if (nested && y.type === 'Identifier') inner.add(y.name);
-      for (const [k, v] of Object.entries(y)) if (k !== 'loc' && v && typeof v === 'object') walk(v, nested);
+      if (nested && y.type === 'Identifier') {
+        inner.add(y.name);
+        if (made !== undefined && !theirs?.has(y.name)) early.set(y.name, Math.min(early.get(y.name) ?? Infinity, made));
+      }
+      for (const [k, v] of Object.entries(y)) if (k !== 'loc' && v && typeof v === 'object') walk(v, nested, made, opens, theirs);
     };
-    walk(f.body, false);
-    return new Set([...own].filter(k => hoisted.has(k) || assigned.has(k) && inner.has(k)));
+    walk(f.body, false, undefined, f.body.start, null);
+    const before = new Set(n >= 32 ? declaredAt.filter(([k, at]) => early.has(k) && early.get(k) < at).map(([k]) => k) : []);
+    return new Set([...own].filter(k => hoisted.has(k) || assigned.has(k) && inner.has(k) || before.has(k)));
   }
   function compile({ f, port, captured, label, cells: carried = [] }) {
     if (f.generator || !module && f.params.some(p => !(p.name || p.type === 'AssignmentPattern' && p.left.name)) ||
-        module && f.params.some(p => p.type === 'RestElement')) missing(f);
+        module && f.params.some(p => p.type === 'RestElement') && n < 32) missing(f);
     const params = module ? f.params.map(plainName) : f.params.map(p => validKey(p, p.name ?? p.left.name));
     const id = prefix + '-' + port;
     if (params.includes('captures') || id.length > 120) missing(f);
@@ -264,8 +286,8 @@ function writeController(spec, whole) {
     const readField = (x, receiver, name) => send(x, 'read', { receiver, name });
     const setField = (x, receiver, name, value) => send(x, 'write', { receiver, name, value });
     function local(x, label) {
-      const names = new Set();
-      visit(x, y => { if (y.type === 'Identifier' && frame.has(y.name)) names.add(y.name); });
+      const names = new Set(), mine = module && n >= 32 ? ownNames(x) : null;
+      visit(x, y => { if (y.type === 'Identifier' && frame.has(y.name) && !mine?.has(y.name)) names.add(y.name); });
       const captures = [...names];
       return bind(x, register(x, label || 'on-line-' + x.loc.start.line, captures, module ? captures.filter(k => cells.has(k)) : []),
         object(record(captures.map(key => [key, frame.get(key)]))));
@@ -377,6 +399,23 @@ function writeController(spec, whole) {
         const called = under(x, not(emptyValue(held)), call);
         return compute(x, choose(emptyValue(held), absent, called));
       }
+      // From revision 32 a module calls any value it makes, such as a function
+      // written where it is called, and a method it names by a value.
+      if (module && n >= 32 && !newObject && c.type !== 'MemberExpression') {
+        const held = valueOf(c, chain);
+        const call = () => send(x, 'apply', { receiver: held, args: argsOf(x.arguments) });
+        if (!chain && !x.optional) return call();
+        const called = under(x, not(emptyValue(held)), call);
+        return compute(x, choose(emptyValue(held), absent, called));
+      }
+      if (module && n >= 32 && !newObject && c.type === 'MemberExpression' && c.computed) {
+        const receiver = valueOf(c.object, chain), name = valueOf(c.property);
+        if (typeof name === 'string' && (spec.unsafe ?? []).includes(name)) missing(x);
+        const call = () => send(x, 'method', { receiver, name, optional: !!x.optional, args: argsOf(x.arguments) });
+        if (!chain && !c.optional) return call();
+        const called = under(x, not(emptyValue(receiver)), call);
+        return compute(x, choose(emptyValue(receiver), absent, called));
+      }
       if (c.type !== 'MemberExpression' || c.computed) missing(x);
       const name = validKey(c, c.property.name), receiver = valueOf(c.object, chain);
       const caller = c.object.type === 'Identifier' && c.object.name === owner.params[0]?.name;
@@ -435,7 +474,20 @@ function writeController(spec, whole) {
           });
           return compute(x, { op: 'join', separator: '', value: array(items) });
         }
+        // From revision 32 a module removes a field the page lets it write, and
+        // a sequence answers its last value after each before it.
+        case 'SequenceExpression': {
+          if (!module || n < 32) missing(x);
+          let last = absent;
+          for (const e of x.expressions) last = valueOf(e);
+          return last;
+        }
         case 'UnaryExpression': {
+          if (module && x.operator === 'delete' && n >= 32 && x.argument.type === 'MemberExpression' && !x.argument.optional) {
+            const at = x.argument, receiver = valueOf(at.object), key = at.computed ? valueOf(at.property) : validKey(at, at.property.name);
+            if (typeof key === 'string' && (spec.unsafe ?? []).includes(key)) missing(x);
+            return send(x, 'remove', { receiver, name: key });
+          }
           if (module && x.operator === 'delete') missing(x);
           const v = valueOf(x.argument);
           if (x.operator === '!') return compute(x, not(yes(v)));
@@ -472,6 +524,23 @@ function writeController(spec, whole) {
         }
         case 'AssignmentExpression': {
           const left = x.left;
+          // From revision 32 a logical assignment assigns only when its test
+          // holds, and answers the value that stands after it.
+          if (module && n >= 32 && ['??=', '||=', '&&='].includes(x.operator)) {
+            const op = x.operator.slice(0, -1);
+            const testOf = prior => saved(x, 'test', op === '??' ? emptyValue(prior) : op === '&&' ? yes(prior) : not(yes(prior)), 'test');
+            if (left.type === 'Identifier') {
+              const prior = readName(left), more = testOf(prior);
+              const next = under(x, more, () => assignName(left, valueOf(x.right, false, left.name)));
+              return compute(x, choose(more, next, prior));
+            }
+            if (left.type !== 'MemberExpression') missing(x);
+            const receiver = valueOf(left.object), key = left.computed ? valueOf(left.property) : validKey(left, left.property.name);
+            if (typeof key === 'string' && (spec.unsafe ?? []).includes(key)) missing(x);
+            const prior = readField(x, receiver, key), more = testOf(prior);
+            const next = under(x, more, () => setField(x, receiver, key, valueOf(x.right, false, typeof key === 'string' ? key : undefined)));
+            return compute(x, choose(more, next, prior));
+          }
           if (module && x.operator !== '=') {
             if (!/^(?:[-+*/%&|^]|\*\*|<<|>>>?)=$/.test(x.operator)) missing(x);
             const op = x.operator.slice(0, -1);
@@ -532,8 +601,38 @@ function writeController(spec, whole) {
       for (const x of list) if (x.type === 'FunctionDeclaration') setField(x, frame.get(x.id.name), 'value', local(x, x.id.name));
     }
     // A loop's body runs as a port of its own, once for each pass.
-    const loopBody = (x, params) => ({ type: 'ArrowFunctionExpression', params, loop: true, loc: x.loc,
-      body: x.type === 'BlockStatement' ? x : { type: 'BlockStatement', body: [x], loc: x.loc } });
+    const loopBody = (x, params, waits) => ({ type: 'ArrowFunctionExpression', params, loop: true, loc: x.loc,
+      body: x.type === 'BlockStatement' ? x : { type: 'BlockStatement', body: [x], loc: x.loc }, ...(waits ? { async: true } : {}) });
+    // From revision 32 a loop's body may wait, end its loop or end the function
+    // that holds it. A pass answers how it ended: a break or a return, with the
+    // value returned; the loop answers a return as it was given, and a function
+    // the loop is in returns that value.
+    function reachOf(body) {
+      const found = { returns: false, breaks: false, waits: false };
+      const reach = (y, depth) => {
+        if (!y || typeof y !== 'object') return;
+        if (Array.isArray(y)) { for (const z of y) reach(z, depth); return; }
+        if (!y.type || fn(y)) return;
+        if (y.type === 'ReturnStatement') found.returns = true;
+        if (y.type === 'BreakStatement' && depth === 0) found.breaks = true;
+        if (y.type === 'AwaitExpression') found.waits = true;
+        const deeper = ['WhileStatement', 'ForStatement', 'ForOfStatement', 'ForInStatement', 'DoWhileStatement', 'SwitchStatement'].includes(y.type);
+        for (const [k, v] of Object.entries(y)) if (k !== 'loc' && v && typeof v === 'object') reach(v, deeper ? depth + 1 : depth);
+      };
+      reach(body, 0);
+      return found;
+    }
+    const exit = (x, kind, value) => send(x, 'record', { parts: array([object({ key: 'exit', item: kind }),
+      ...(kind === 'return' ? [object({ key: 'value', item: value })] : [])]) });
+    const loopFlags = (shape, test) => ({ ...(shape.returns || shape.breaks ? { exits: true } : {}),
+      ...(shape.waits || test ? { waits: true } : {}) });
+    function afterLoop(x, result, shape, test) {
+      const r = shape.waits || test ? send(x, 'await', { value: result }, 'exchange') : result;
+      if (!shape.returns) return;
+      const exited = saved(x, 'test', not(emptyValue(r)), 'test');
+      if (f.loop) return end(x, 'return', r, and(live(), exited));
+      end(x, 'return', under(x, exited, () => readField(x, r, 'value')), and(live(), exited));
+    }
     function execute(x) {
       switch (x.type) {
         case 'BlockStatement': block(x.body); break;
@@ -561,7 +660,15 @@ function writeController(spec, whole) {
           if (!module || !f.loop || x.label) missing(x);
           end(x, 'return', absent);
           break;
+        case 'BreakStatement':
+          if (!module || !f.loop || x.label || n < 32) missing(x);
+          end(x, 'return', exit(x, 'break'));
+          break;
         case 'ReturnStatement': case 'ThrowStatement':
+          if (module && f.loop && x.type === 'ReturnStatement' && n >= 32) {
+            end(x, 'return', exit(x, 'return', valueOf(x.argument)));
+            break;
+          }
           if (module && f.loop && x.type === 'ReturnStatement') missing(x);
           if (x.type === 'ThrowStatement' && !catching) canReject = true;
           end(x, x.type === 'ReturnStatement' ? 'return' : 'throw', valueOf(x.argument));
@@ -595,10 +702,30 @@ function writeController(spec, whole) {
         }
         case 'WhileStatement': {
           if (!module) missing(x);
+          if (n >= 32) {
+            const shape = reachOf(x.body), waits = reachOf(x.test).waits;
+            const test = local({ type: 'ArrowFunctionExpression', params: [], expression: true, body: x.test, loc: x.test.loc,
+              ...(waits ? { async: true } : {}) }, 'while-line-' + x.loc.start.line);
+            const handler = local(loopBody(x.body, [], shape.waits), 'repeat-line-' + x.loc.start.line);
+            afterLoop(x, send(x, 'repeat', { test, handler, ...loopFlags(shape, waits) }), shape, waits);
+            break;
+          }
           const test = local({ type: 'ArrowFunctionExpression', params: [], expression: true, body: x.test, loc: x.test.loc },
             'while-line-' + x.loc.start.line);
           const handler = local(loopBody(x.body, []), 'repeat-line-' + x.loc.start.line);
           send(x, 'repeat', { test, handler });
+          break;
+        }
+        // From revision 32 a loop written with for and no first or next part
+        // is that while loop; with no test it runs until its body ends it.
+        case 'ForStatement': {
+          if (!module || n < 32 || x.init || x.update) missing(x);
+          const shape = reachOf(x.body), waits = reachOf(x.test).waits;
+          const test = local({ type: 'ArrowFunctionExpression', params: [], expression: true, loc: (x.test ?? x).loc,
+            body: x.test ?? { type: 'Literal', value: true, raw: 'true', loc: x.loc, start: x.start, end: x.start },
+            ...(waits ? { async: true } : {}) }, 'for-line-' + x.loc.start.line);
+          const handler = local(loopBody(x.body, [], shape.waits), 'repeat-line-' + x.loc.start.line);
+          afterLoop(x, send(x, 'repeat', { test, handler, ...loopFlags(shape, waits) }), shape, waits);
           break;
         }
         case 'ForOfStatement': {
@@ -606,6 +733,12 @@ function writeController(spec, whole) {
           if (module && (x.await || x.left.type !== 'VariableDeclaration' || x.left.declarations.length !== 1)) missing(x);
           if (!module && (!p?.name || x.await || x.left.kind !== 'const')) missing(x);
           const list = valueOf(x.right);
+          if (module && n >= 32) {
+            const shape = reachOf(x.body);
+            const handler = local({ ...loopBody(x.body, [p], shape.waits), loc: x.loc }, 'each-line-' + x.loc.start.line);
+            afterLoop(x, send(x, 'each', { list, handler, ...loopFlags(shape, false) }), shape, false);
+            break;
+          }
           if (module) {
             send(x, 'each', { list, handler: local({ ...loopBody(x.body, [p]), loc: x.loc }, 'each-line-' + x.loc.start.line) });
             break;
@@ -629,7 +762,7 @@ function writeController(spec, whole) {
         const fallback = under(p, gap, () => valueOf(p.right));
         arg = compute(p, choose(gap, fallback, arg));
       }
-      const target = p.type === 'AssignmentPattern' ? p.left : p;
+      const target = p.type === 'AssignmentPattern' ? p.left : p.type === 'RestElement' ? p.argument : p;
       if (module && (target.name !== name || cellNames.has(name))) bindPattern(target, arg, true);
       else if (f === owner) assignName(p, arg, true); else frame.set(name, arg);
       given.push(f === owner ? { name, type: 'object' } : { name });
@@ -657,7 +790,8 @@ function writeController(spec, whole) {
       input.type = type;
       forms.push({ form: 'type:' + input.name, by: 'model', at: 'given' });
     }
-    entries[port] = { params, async: !!f.async, captured, line: f.loc.start.line, end: f.loc.end.line };
+    entries[port] = { params, async: !!f.async, captured, line: f.loc.start.line, end: f.loc.end.line,
+      ...(f.params.at(-1)?.type === 'RestElement' ? { rest: true } : {}) };
     eventsByName[port] = { says: label, source: id, given: path('', 'event'), answer: 'state', commit: '' };
     credits[id] = forms;
     scenarios[id] = { id, intent: rule(module && f === owner ? 'module' : 'port').says.replace('{name}', () => label), given, steps, outcomes };

@@ -19,6 +19,7 @@ import { agentDrafts, scopeOf } from '../../../live-circuit/circuit/sej/js/fixtu
 import { fromWritten } from '../../../live-circuit/circuit/sej/js/from-structure.js';
 import { sejProblems } from '../validate-sej.mjs';
 import { linkedReader, attachmentOf } from './linked.mjs';
+import { latest } from './modules.mjs';
 
 const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const text = name => [name, 'retirement/' + name].map(p => path.join(CIRCUIT, p)).find(p => fs.existsSync(p));
@@ -38,7 +39,7 @@ test('a module with no complete export is read whole: its load and each export a
   for (const [root, { request, written, doc, answer }] of Object.entries(files)) {
     const before = earlier.read(request).written;
     assert.ok(before.holes.length && !Object.keys(before.sources).length, root + ' was code at revision 30');
-    assert.equal(written.n, 31);
+    assert.equal(written.n, latest);
     assert.deepEqual(written.holes, [], root);
     assert.equal(written.controller.module, true);
     assert.equal(written.original.call, 'initialize');

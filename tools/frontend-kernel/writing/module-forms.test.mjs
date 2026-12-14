@@ -1,0 +1,275 @@
+// Revision 32 reads what a page module does as it is written, so the console's console-view.js and Explorer's maintenance.js are read whole.
+// Their circuits are written by rule, every circuit's fixture is worked out from its structure and holds, and in Chromium the SEJ, run on the
+// page adapter, answers what the JavaScript does: each form revision 32 adds, and console-view.js's console over the console's own data.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import { test } from 'node:test';
+import { chromium } from '../../../desktop/node_modules/playwright/index.mjs';
+import { CIRCUIT_FILES } from '../../../live-circuit/circuit/web-assets.mjs';
+import { CIRCUIT } from '../compose.mjs';
+import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
+import { closureOf, convertedOf } from '../../../live-circuit/circuit/agent/js/converted.js';
+import { convertModule } from '../../../live-circuit/circuit/agent/js/convert-module.js';
+import { dataOfKept } from '../../../live-circuit/circuit/agent/frontend/replay.mjs';
+import * as F from '../../../live-circuit/circuit/agent/js/frontend.js';
+import { inspectionOf, verifyFixture } from '../../../live-circuit/circuit/sej/js/inspection.js';
+import { agentDrafts, scopeOf } from '../../../live-circuit/circuit/sej/js/fixture-drafts.js';
+import { fromWritten } from '../../../live-circuit/circuit/sej/js/from-structure.js';
+import { sejProblems } from '../validate-sej.mjs';
+import { linkedReader, attachmentOf } from './linked.mjs';
+import { latest } from './modules.mjs';
+
+const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+const text = name => [name, 'retirement/' + name].map(p => path.join(CIRCUIT, p)).find(p => fs.existsSync(p));
+const reader = await linkedReader(), earlier = await linkedReader({ revision: 31 });
+const registry = reader.declared.mapping.writes.rules.find(r => r.id === 'module-bindings').revisions.at(-1).sej.$module.controller;
+const frontend = { includeSource: false, model: { names: {}, types: {}, failures: [] } };
+
+// Each form revision 32 adds, in a module of its own: every export needs the whole reading, so the module is read whole.
+const FORMS = `export function gather(first, ...rest) { return [first, rest.length, ...rest]; }
+export function early(n) {
+  function twice() { return later * 2 + n; }
+  const later = 21;
+  let r;
+  r ??= twice();
+  return r;
+}
+export function made(list) {
+  const out = [];
+  const add = x => { out.push(x + offset); };
+  const offset = 100;
+  for (const x of list) (add(x), x);
+  return out;
+}
+export async function until(list) {
+  let i = 0;
+  for (;;) {
+    const v = await Promise.resolve(list[i]);
+    i++;
+    if (v === undefined) return 'none';
+    if (v > 2) return v * 10;
+  }
+}
+export async function drain(list) {
+  let n = 0;
+  while (await Promise.resolve(list.length)) { list.pop(); n++; }
+  return n;
+}
+export function count(n) {
+  let i = 0;
+  for (;;) { i++; if (i >= n) break; }
+  return i;
+}
+export function first(list) {
+  for (const x of list) {
+    if (x < 0) break;
+    if (x > 10) return x;
+  }
+  return null;
+}
+export function find(grid, v) {
+  for (const row of grid) {
+    for (const x of row) if (x === v) return [grid.indexOf(row), row.indexOf(x)];
+  }
+  return null;
+}
+export function settle(o) {
+  o.a ??= 1;
+  o.b ||= 2;
+  o.c &&= 3;
+  let k;
+  k ??= 'k';
+  let j = 'j';
+  j ||= 'not';
+  return [o, k, j];
+}
+export function drop(o) { delete o.x; return [o, 'x' in o]; }
+export function seq(a) { return (a.push(1), a.length); }
+export const called = (c => ({ ...c, more: true }))({ id: 1 });
+export function pick(name) { return ({ a: () => 'A', b: () => 'B' })[name]?.(); }
+export function where() { return [location.origin, typeof navigator.userAgent]; }
+export function option() { const o = new Option('x', 'y'); return [o.text, o.value]; }
+export function zone() { return typeof Intl.DateTimeFormat().resolvedOptions().timeZone; }
+export function time(ms) { return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' }).format(ms); }
+export function escape(s) { return CSS.escape(s); }
+export function soon(list) { return new Promise(resolve => queueMicrotask(() => resolve(list.length))); }
+export function shadow() {
+  let error = 'outer';
+  function inner() {
+    let error = 'inner';
+    try { throw new Error('caught'); } catch (e) { error = e.message; }
+    return error;
+  }
+  return [inner(), error];
+}
+export function tagged(node) {
+  node.dataset.placed = 'yes';
+  const had = node.dataset.placed;
+  delete node.dataset.placed;
+  return [had, 'placed' in node.dataset];
+}
+`;
+
+const files = {};
+for (const root of ['console-view.js', 'maintenance.js']) {
+  const held = await closureOf(root, async name => { const at = text(name); return at ? read(at) : null; });
+  const attach = p => attachmentOf({ name: p === root ? 'circuit/' + p : 'client/' + p, path: p, source: held.get(p) });
+  const request = { file: attach(root), links: [...held.keys()].filter(p => p !== root).map(attach), frontend };
+  const answer = reader.read(request);
+  files[root] = { held, request, answer, written: answer.written, doc: convertedOf({ answer, code: held.get(root), path: root, run: null }) };
+}
+const forms = reader.read({ file: attachmentOf({ name: 'test/forms.js', path: 'test/forms.js', source: FORMS }), links: [], frontend }).written;
+
+test('console-view.js and maintenance.js were code at revision 31 and are read whole now, every step credited to a rule', () => {
+  for (const [root, { request, written, doc, answer }] of Object.entries(files)) {
+    const before = earlier.read(request).written;
+    assert.ok(before.holes.length && !before.controller?.module, root + ' was code at revision 31');
+    assert.equal(written.n, latest);
+    assert.deepEqual(written.holes, [], root);
+    assert.equal(written.controller.module, true, root);
+    assert.equal(written.original.call, 'initialize');
+    assert.deepEqual(answer.links, [], root + ' leaves no file it links to unconverted');
+    assert.equal(doc.whole, doc.functions, root);
+    for (const source of Object.values(written.sources)) {
+      assert.deepEqual(sejProblems(source, 'source'), [], source.id);
+      assert.ok(source.steps.every(st => written.trace[source.id].some(form => form.at === st.name && form.by === 'rule')), source.id);
+    }
+  }
+  assert.deepEqual(Object.keys(files['console-view.js'].written.original.out), ['createConsole']);
+  assert.deepEqual(Object.keys(files['maintenance.js'].written.original.out), ['createMaintenance']);
+  // The forms module is read whole too, and its rest input is gathered by the page.
+  assert.equal(forms.controller.module, true);
+  assert.deepEqual(forms.holes, []);
+  assert.equal(Object.values(forms.controller.entries).filter(e => e.rest).length, 1);
+});
+
+test('the Coding agent\'s conversion takes each whole, with nothing left as code', async () => {
+  for (const [root, { held, request }] of Object.entries(files)) {
+    const result = await convertModule({ file: request.file, links: request.links, code: held.get(root), current: () => true,
+      contract: sejProblems, schema: sha256(read(path.join(CIRCUIT, '../../.sej.schema.json'))),
+      invoke: async ({ input }, step) => step === 'types'
+        ? { runId: step, output: { contractId: 'system-one-answers.v1', status: 'ANSWERED', httpStatus: 200, context: input.context,
+          answers: Object.fromEntries(Object.keys(input.questions).map(k => [k, { type: 'choice', choice: 'unknown' }])) } }
+        : { runId: step, output: reader.read(input) } });
+    assert.equal(result.holes.length, 0, root);
+    assert.equal(result.whole, result.functions, root);
+    assert.deepEqual(result.unresolved, [], root);
+  }
+});
+
+test('every circuit of both files has a fixture worked out from its structure that reaches a success and holds, and no model is asked', t => {
+  let n = 0;
+  for (const { doc } of Object.values(files)) {
+    const D = dataOfKept({ converted: { ['circuit/' + doc.path]: doc } }), S = F.initial(D, { screen: 'file', file: 'circuit/' + doc.path });
+    for (const [id, src] of Object.entries(doc.sources)) {
+      const context = { ...F.inspectSource(D, S, src), doc: F.circuitOf(D, src).doc }, view = inspectionOf(context), scope = scopeOf(view, context);
+      const r = /** @type {any} */ (fromWritten(view, context));
+      assert.ok(r.drafts, id + ' ' + JSON.stringify(r.stop));
+      const kept = agentDrafts(view, scope, { scenario: scope.scenario, definition: scope.definition,
+        fixtures: r.drafts.map((/** @type {any} */ d) => { const { fromStructure, ...rest } = d.fixture; return rest; }) })[0];
+      assert.equal(verifyFixture(view, kept).state, 'success', id);
+      n++;
+    }
+  }
+  t.diagnostic(n + ' circuits, each with a fixture that holds');
+});
+
+// The SEJ in the page: each file's ports opened by the adapter, bound to the original files it imports.
+const kernel = JSON.parse(read(path.join(CIRCUIT, 'kernel/data/kernel.json')));
+const adapter = read(path.join(CIRCUIT, 'kernel/js/controller.js')), digest = sha256(adapter);
+function wrapper(written, root) {
+  const providers = new Set(Object.values(written.sources).flatMap(s => s.steps.map(st => st.provider).filter(Boolean)));
+  const profiles = {}, contracts = {};
+  for (const host of kernel.hosts.filter(h => providers.has(h.id))) {
+    profiles[host.id] = { kernel: kernel.kernel.id, profile: kernel.kernel.id + '/' + host.id, entry: 'kernel/js/controller.js#' + host.id, digest };
+    contracts[host.id] = { request: host.id === 'embody' ? registry.pageRequest : host.request, answer: host.answer };
+  }
+  const bound = [...new Set(written.controller.bindings.map(b => b.path))];
+  return [
+    `import { controllerFactory } from '/circuit/kernel/js/controller.js';`,
+    ...bound.map((f, i) => `import * as m${i} from '/circuit/${f}';`),
+    `const draft = ${JSON.stringify({ written, profiles, contracts, registry })};`,
+    `const open = controllerFactory(draft.written, { ...draft, window, url: new URL('/circuit/${root}', location.href).href,`,
+    `  modules: new Map([${bound.map((f, i) => `[${JSON.stringify(f)}, m${i}]`).join(', ')}]) });`,
+    `const e = await open();`,
+    ...Object.keys(written.original.out).map(name => `export const ${name} = e[${JSON.stringify(name)}];`),
+  ].join('\n');
+}
+function serve(req, res) {
+  const key = new URL(req.url, 'http://localhost').pathname, js = { 'content-type': 'text/javascript' };
+  if (key === '/') return res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><main></main>');
+  if (key === '/circuit/kernel/js/controller.js') return res.writeHead(200, js).end(adapter);
+  if (key === '/forms.js') return res.writeHead(200, js).end(FORMS);
+  if (key === '/sej/forms.js') return res.writeHead(200, js).end(wrapper(forms, 'forms.js'));
+  if (key === '/sej/console-view.js') return res.writeHead(200, js).end(wrapper(files['console-view.js'].written, 'console-view.js'));
+  const asset = CIRCUIT_FILES.get(key);
+  if (!asset) return res.writeHead(404).end();
+  res.writeHead(200, { 'content-type': asset[1] });
+  if (asset[2]) return res.end(asset[2]);
+  fs.createReadStream(path.join(CIRCUIT, asset[0])).pipe(res);
+}
+
+test('in Chromium the SEJ answers what the JavaScript does: each form revision 32 adds, and the console console-view.js draws', async t => {
+  // Visible where a person runs it; CI has no screen.
+  const shown = { headless: !!process.env.CI };
+  const browser = await chromium.launch(shown).catch(() => chromium.launch({ ...shown, channel: 'chrome' }));
+  const server = http.createServer(serve);
+  try {
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    const page = await browser.newPage(), errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto('http://127.0.0.1:' + server.address().port + '/');
+    const result = await page.evaluate(async () => {
+      const [js, sej] = await Promise.all([import('/forms.js'), import('/sej/forms.js')]);
+      const cases = [
+        ['gather', [1, 2, 3]], ['gather', [1]], ['early', [1]], ['made', [[1, 2]]], ['until', [[1, 2, 5, 7]]], ['until', [[1]]],
+        ['drain', [[1, 2, 3]]], ['count', [3]], ['count', [1]], ['first', [[1, 20, 30]]], ['first', [[1, -1, 30]]], ['first', [[1]]],
+        ['find', [[[1, 2], [3, 4]], 4]], ['find', [[[1]], 9]], ['settle', [{ a: null, b: 0, c: 'x' }]], ['settle', [{ a: 5, b: 'b', c: 0 }]],
+        ['drop', [{ x: 1, y: 2 }]], ['seq', [[0]]], ['pick', ['a']], ['pick', ['b']], ['pick', ['z']], ['where', []], ['option', []],
+        ['zone', []], ['time', [0]], ['escape', ['a b#1']], ['soon', [[1, 2]]], ['shadow', []], ['tagged', ['NODE']],
+      ];
+      const given = a => a === 'NODE' ? document.createElement('div') : structuredClone(a);
+      const answer = async (lib, name, args) => {
+        try { return JSON.stringify(await lib[name](...args.map(given))) ?? 'undefined'; } catch (e) { return 'threw ' + e.message; }
+      };
+      const differ = [];
+      for (const [name, args] of cases) {
+        const a = await answer(js, name, args), b = await answer(sej, name, args);
+        if (a !== b) differ.push([name, JSON.stringify(args), a, b]);
+      }
+      if (JSON.stringify(js.called) !== JSON.stringify(sej.called)) differ.push(['called', '', JSON.stringify(js.called), JSON.stringify(sej.called)]);
+      // The console console-view.js draws, as its JavaScript draws it: the catalogue, a capability with no drawing, its links read again.
+      const [jsView, sejView, data] = await Promise.all([import('/circuit/console-view.js'), import('/sej/console-view.js'), import('/circuit/console-data.js')]);
+      document.addEventListener('click', e => e.preventDefault());
+      const facet = data.pages.catalogue.inputs.facet.options[0].id, look = data.pages.capability.inputs.look.options[0].id;
+      function drive(lib) {
+        const main = document.querySelector('main'), [bar, map, lens] = [0, 1, 2].map(() => main.appendChild(document.createElement('div')));
+        const went = [], trailed = [], out = [];
+        const view = lib.createConsole({ bar, map, lens, navigate: u => went.push(String(u)), linkFor: u => '/linked' + u.pathname + u.search, trail: steps => trailed.push(steps) });
+        const snap = (name, value) => out.push([name, bar.innerHTML, map.innerHTML, lens.innerHTML, JSON.stringify(value ?? null), JSON.stringify(trailed.at(-1) ?? null), JSON.stringify(went)]);
+        view.catalogue({}, { facet, page: 1, filter: '', shown: {} }, { typed: w => went.push('typed:' + w) });
+        snap('catalogue');
+        const a = lens.appendChild(document.createElement('a'));
+        a.setAttribute('href', '?facet=' + facet + '&page=2');
+        a.click();
+        snap('clicked');
+        const nodes = view.show({ cap: 'x', look, circuit: { views: {} }, choices: [] }, null, null);
+        snap('show', nodes);
+        view.rewrite(lens);
+        snap('rewrite');
+        for (const host of [bar, map, lens]) host.remove();
+        return out;
+      }
+      const a = drive(jsView), b = drive(sejView);
+      return { differ, count: cases.length + 1, views: a.length, viewsDiffer: a.filter((row, i) => JSON.stringify(row) !== JSON.stringify(b[i])).map(row => row[0]),
+        drawnChars: a.reduce((n, row) => n + row[1].length + row[2].length + row[3].length, 0) };
+    });
+    t.diagnostic(result.count + ' calls of the forms compared; ' + result.views + ' console states, ' + result.drawnChars + ' characters drawn');
+    assert.deepEqual(result.differ, []);
+    assert.deepEqual(result.viewsDiffer, []);
+    assert.ok(result.drawnChars > 1000);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); server.close(); }
+});

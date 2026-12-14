@@ -248,7 +248,8 @@ export function answered(view, own, kind, written) {
   /** @type {Record<string, any>} */ const answers = {}, stood = {};
   /** @type {string[]} */ const missing = [], done = new Set();
   const seen = { kept: new Map(), fields: new Map(), called: false };
-  for (let k = 0; k <= W.steps; k++) {
+  // Each step is answered once at most, so a circuit with more steps than the usual bound is still answered whole.
+  for (let k = 0; k <= Math.max(W.steps, source.steps.length); k++) {
     const run = fixtureRunOf(source, { given: own.given, answers, expect: null }, { world, kernel, kernels });
     if (!run.caught) return { answers, stood, missing, stuck: null };
     const { names, caught, last } = stoppedAt(run), name = names.join('/'), why = caught.errors.map((/** @type {any} */ e) => e.message).filter(Boolean).join('; ');

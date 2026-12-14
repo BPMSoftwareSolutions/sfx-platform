@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "What a page controller's step asks of the page",
- "description": "The request the embody host takes from a circuit written from a page controller or a whole module (the rules' module-bindings, pageRequest): a field read or written, a call of the page's own, a value kept between calls, an operator the page applies, a loop it runs. A view's own drawing is held to the host's contract in kernel/data/kernel.json.",
+ "description": "The request the embody host takes from a circuit written from a page controller or a whole module (the rules' module-bindings, pageRequest): a field read or written, a call of the page's own, a value kept between calls, an operator the page applies, a field it removes, a loop it runs (from revision 32 one that may wait, or end itself or its function). A view's own drawing is held to the host's contract in kernel/data/kernel.json.",
  "type": "object",
  "required": [
   "action"
@@ -34,7 +34,8 @@
     "load",
     "operate",
     "rest",
-    "repeat"
+    "repeat",
+    "remove"
    ]
   },
   "args": {
@@ -73,6 +74,12 @@
   "handler": {},
   "test": {},
   "catch": {
+   "const": true
+  },
+  "exits": {
+   "const": true
+  },
+  "waits": {
    "const": true
   }
  }

@@ -394,7 +394,9 @@ export function fromWritten(view, context, o = {}) {
     }
     if (!node) return false;
     const fits = (/** @type {any} */ v) => (kind === 'number' ? typeof v === 'number' : kind === 'text' ? typeof v === 'string' : kind === 'list' ? Array.isArray(v) : object(v));
-    const children = Object.entries(node).filter(([k, v]) => k !== 'op' && v && typeof v === 'object').flatMap(([, v]) => (Array.isArray(v) ? v : [v]));
+    // A list written in place (the parts a join puts together, say) is refused for one of its items: each is an operand too.
+    const children = Object.entries(node).filter(([k, v]) => k !== 'op' && v && typeof v === 'object').flatMap(([, v]) => (Array.isArray(v) ? v : [v]))
+      .flatMap((v) => (v?.op === 'array' && Array.isArray(v.items) ? [v, ...v.items.filter((/** @type {any} */ i) => i && typeof i === 'object')] : [v]));
     let refusedValues = children.filter(closed).map((v) => preview(v, scope, own)).filter((v) => 'value' in v && !fits(v.value)).map((v) => canonical(v.value));
     if (!refusedValues.length) {
       // The smallest part around it that can be evaluated alone: every value it reads straight from what it was given.
