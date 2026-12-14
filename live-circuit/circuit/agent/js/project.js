@@ -68,7 +68,8 @@ export function projectFrom(record, files, contract, kernels) {
   const code = Object.fromEntries(Object.entries(files).filter(([f]) => f === DECLARED || /\.(m?js)$/.test(f)));
   const first = Object.keys(code).filter((f) => f !== DECLARED).sort()[0] ?? null, operations = own.operations ?? [];
   const P = {
-    id: record.projectId, name: record.name, glyph: 'cube', about: '', entry: own.entry ?? first, open: own.entry && own.entry in code ? own.entry : first ?? (DECLARED in code ? DECLARED : null),
+    // A project's revisions are counted from its first: the IDE numbers each the last plus one.
+    id: record.projectId, name: record.name, glyph: 'cube', about: '', revision: 1, entry: own.entry ?? first, open: own.entry && own.entry in code ? own.entry : first ?? (DECLARED in code ? DECLARED : null),
     texts: code, intent: own.intent ?? { asks: '', only: '', outcomes: [], properties: [] }, operations, examples: own.examples ?? {},
     fixtures: (own.fixtures ?? []).map((/** @type {any} */ f) => { const { added: _, ...rest } = f; return rest; }), live: own.live ?? null, names: {},
     contracts: Object.fromEntries(operations.map((/** @type {any} */ o) => [o.provider, { request: o.request, answer: o.answer }])),
@@ -141,7 +142,8 @@ export function runApp(D, P, R, fx, presses) {
     const src = world[id], own = Object.fromEntries((src.steps ?? []).filter((/** @type {any} */ s) => s.provider && fx.answers?.[s.provider] !== undefined).map((/** @type {any} */ s) => [s.name, fx.answers[s.provider]]));
     const go = (/** @type {any} */ answers) => fixtureRunOf(src, { label: fx.label, given, answers, expect: null }, { world, kernels: P.kernels, kernel: D.kernel.kernel.id });
     const r = go(own), draw = r.caught?.side === 'unmocked' ? r.steps.at(-1) : null;
-    if (draw?.provider !== D.mechanics.writes.boundary.view.draw.provider) return r;
+    // The step the run stopped at draws when it hands its host a view tree.
+    if (!draw?.calls?.[0]?.request?.view) return r;
     const view = draw.calls[0].request.view;
     return go({ ...own, [draw.name]: { drawn: count(view), digest: sha256(canonical(view)) } });
   };
@@ -170,7 +172,7 @@ export function runApp(D, P, R, fx, presses) {
       tree = next;
     }
   };
-  raise(R.shape.kind === 'view' ? 'open' : D.mechanics.writes.boundary.machine.load, composed(P, fx.given), { opens: true });
+  raise(opensAt(D, R), composed(P, fx.given), { opens: true });
   for (const t of presses) {
     // A press names its part, and a control's carries what was typed or chosen in it.
     const { name, value } = pressOf(t), ui = uiOf(tree, open).get(name);
@@ -182,6 +184,18 @@ export function runApp(D, P, R, fx, presses) {
   runs.set(key, out);
   if (runs.size > 600) runs.delete(/** @type {string} */ (runs.keys().next().value));
   return out;
+}
+/**
+ * The port a reading opens at: a view's open, and a machine's load, which is the port its constructor became (the one given exactly the
+ * data its constructor takes), as the writing rules name it where the page holds them. @param {any} D @param {any} R
+ */
+export function opensAt(D, R) {
+  if (R.shape.kind === 'view') return 'open';
+  const named = D.mechanics?.writes?.boundary?.machine?.load;
+  if (named && R.app.ports[named]) return named;
+  const data = (R.shape.construct ?? []).filter((/** @type {any} */ c) => c.data).map((/** @type {any} */ c) => c.param);
+  const ports = Object.keys(R.app.ports);
+  return ports.find((p) => { const g = Object.keys(R.app.ports[p].given?.fields ?? {}); return g.length === data.length && data.every((k) => g.includes(k)); }) ?? ports[0];
 }
 /** The act of a run that last ran a source, or null. @param {any} run @param {string} source */
 export const actOf = (run, source) => run.acts.findLast((/** @type {any} */ a) => a.source === source) ?? run.acts.findLast((/** @type {any} */ a) => a.view?.source === source) ?? null;

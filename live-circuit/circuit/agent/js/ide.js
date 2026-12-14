@@ -26,7 +26,7 @@ import { editOf as editIn, inlineOf as inlineIn, paintOf, valuesOf, languageOf }
 import { tiedCircuit as tiedOf, tieout, fixtureStrip as stripOf, tieStyle as styleOf, runLights } from './board.js';
 import { ruled, tiesOfRun, stillOf } from './ties.js';
 import { uiHtml } from '../../kernel/js/embodied.js';
-import { readProject, runApp, provenOf, says, drewOf, uiOf, hopsOf, partsAt, formsOf, diffLines, admissionOf, operationOf, actOf, sourceRun, composed } from './project.js';
+import { readProject, runApp, provenOf, says, drewOf, uiOf, hopsOf, partsAt, formsOf, diffLines, admissionOf, operationOf, actOf, sourceRun, composed, opensAt } from './project.js';
 
 /** @param {any} v */
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -502,7 +502,7 @@ export function previewRun(D, S) {
   return {
     key: [c.RR.digest, c.fx.id, presses.length, busy ? 'on' : '', wide ? 'wide' : ''].join('|'), app: c.RR.app, sources: c.RR.sources,
     profiles: { ...D.X.kernels.profiles, ...c.P.kernels.profiles }, answers: c.fx.answers ?? {}, given: composed(c.P, c.fx.given),
-    opens: c.RR.shape.kind === 'view' ? 'open' : D.mechanics.writes.boundary.machine.load, presses, fresh: !busy, wide,
+    opens: opensAt(D, c.RR), presses, fresh: !busy, wide,
     caught: app.caught ? fill(D.ide.preview.caught, { step: app.caught.step ?? app.caught.side }) : null,
   };
 }
