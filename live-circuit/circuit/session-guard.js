@@ -1,7 +1,10 @@
 // Mounted only by the protected page host. Server authorization remains the
 // access boundary; this also removes stale private views after session end.
 import { loginLocation } from './access-policy.mjs';
-let timer, expiryTimer, checking = false, stopped = false;
+// A session that has run out ends here on time, and every read is refused without one, so the server is asked again only once a minute, and
+// only by a page the person is looking at: one behind another asks when it is looked at again.
+const EVERY = 60000;
+let timer, expiryTimer, checking = false, stopped = false, asked = 0;
 function ended() {
   stopped = true;
   clearTimeout(timer); clearTimeout(expiryTimer);
@@ -10,7 +13,7 @@ function ended() {
 }
 async function check() {
   if (checking || stopped) return;
-  checking = true; clearTimeout(timer);
+  checking = true; asked = Date.now(); clearTimeout(timer);
   try {
     const response = await fetch('/workspace/session', { credentials: 'same-origin', redirect: 'error', cache: 'no-store' });
     if (stopped) return;
@@ -24,14 +27,18 @@ async function check() {
     if (remaining <= 0) return ended();
     clearTimeout(expiryTimer);
     expiryTimer = setTimeout(ended, remaining);
-    timer = setTimeout(check, 15000);
+    timer = setTimeout(due, EVERY);
   } catch {
     // A transient connection failure grants no new data access. Server streams
     // fail closed; retry the status check without repeating any mutation.
-    if (!stopped) timer = setTimeout(check, 5000);
+    if (!stopped) timer = setTimeout(due, 5000);
   } finally { checking = false; }
 }
-window.addEventListener('focus', check);
+function due() { if (document.hidden) asked = 0; else void check(); }
+/** Looked at again: asked where the last answer is as old as that. */
+const seen = () => { if (!document.hidden && Date.now() - asked >= EVERY) void check(); };
+window.addEventListener('focus', seen);
+document.addEventListener('visibilitychange', seen);
 window.addEventListener('pageshow', () => { stopped = false; void check(); });
 window.addEventListener('pagehide', () => { stopped = true; clearTimeout(timer); });
 await check();

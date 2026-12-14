@@ -3,6 +3,7 @@
 import { Script } from 'node:vm';
 import { hash } from '../mapping.mjs';
 import { buildParserDeclaration } from '../parser/declaration.mjs';
+import { slim } from '../parser/held.mjs';
 import { latest, moduleProposal } from './modules.mjs';
 
 export { attachmentOf } from './attachment.mjs';
@@ -13,11 +14,13 @@ export const AUTHORITY = 'node-module-mappings.v1';
 export async function linkedReader({ revision = latest, fetchImpl = fetch } = {}) {
   const mapping = moduleProposal(revision).definition.semantics.frontend;
   const built = await buildParserDeclaration({ moduleBindings: revision, links: true, fetchImpl });
-  const [compile, run] = built.entry.operations[0].program, [archive] = built.dependency.artifacts;
-  const script = new Script(compile.arguments[0].value);
+  const run = built.entry.operations[0].program.at(-1), [archive] = built.dependency.artifacts;
+  // The entry stands in the binding every run reads, so it holds a guard and the program's digest. The command's own step holds the program.
+  const held = slim(built), step = { providerId: built.entry.providerProfileId, dependency: { objectKind: 'DEPENDENCY', namespace: 'sidefx:dependencies', id: built.dependency.dependencyId }, program: held.program };
+  const script = new Script(held.program);
   // What the command declares beside the caller's request. A caller supplies none of it.
   const declared = { mapping, authority: { id: AUTHORITY, revision, canonical: hash(mapping) }, status: 'READY',
     memberDigest: archive.member.digest, archiveDigest: archive.digest };
-  return { ...built, declared, read: ({ file, links, frontend, project, declared: other }) =>
+  return { ...built, ...held, step, declared, read: ({ file, links, frontend, project, declared: other }) =>
     JSON.parse(JSON.stringify(script.runInNewContext({ request: { file, links, frontend, ...(project ? { project } : {}), ...structuredClone(other ? { ...declared, ...other } : declared) } }, run.arguments[1].value))) };
 }

@@ -553,6 +553,11 @@ async function readConversation(id) {
 // and the stream is followed again, waiting longer each time; a stream the catalogue does not publish is said, and not asked for again.
 let streaming = /** @type {AbortController | null} */ (null);
 let wait = LOOK.stream.retry;
+/** Once the person is looking: a page behind another asks for nothing, and what it missed is sent after its last ID. */
+const looking = () => new Promise((ok) => {
+  if (!document.hidden) return ok(undefined);
+  document.addEventListener('visibilitychange', function on() { if (document.hidden) return; document.removeEventListener('visibilitychange', on); ok(undefined); });
+});
 /** @param {boolean} [restart] */
 async function follow(restart = false) {
   if (restart) streaming?.abort();
@@ -588,12 +593,12 @@ async function follow(restart = false) {
     // (server-sent events). One that closed without naming it dropped.
     if (again === null || mine.signal.aborted || streaming !== mine) throw new Error('STREAM_ENDED');
     const after = Math.min(Math.max(again, LOOK.stream.least), LOOK.stream.most);
-    setTimeout(() => { if (streaming === mine) void follow(); }, after);
+    setTimeout(() => void looking().then(() => { if (streaming === mine) void follow(); }), after);
     return;
   } catch {
     if (mine.signal.aborted || streaming !== mine) return;
     S = lost({ ...S, now: Date.now() }); draw();
-    setTimeout(() => { if (streaming === mine) void follow(); }, wait);
+    setTimeout(() => void looking().then(() => { if (streaming === mine) void follow(); }), wait);
     wait = Math.min(wait * 2, LOOK.stream.most);
   }
 }
@@ -684,7 +689,7 @@ function resetCircuits() {
   S = { ...S, circuits: {} };
 }
 document.addEventListener('pp-signed-out', () => { signedOut = true; resetCircuits(); draw(); });
-document.addEventListener('pp-signed-in', (e) => { signedOut = false; resetCircuits(); e.preventDefault(); void readList(); if (S.at) void readConversation(S.at); void follow(true); });
+document.addEventListener('pp-signed-in', (e) => { signedOut = false; resetCircuits(); e.preventDefault(); void readList(); if (S.at) void readConversation(S.at); if (!FRONTEND) void follow(true); });
 
 function exportConversation() {
   const blob = new Blob([transcriptOf(S, W)], { type: 'text/markdown' });
@@ -1496,4 +1501,5 @@ if (FRONTEND) void frontendRead();
 draw();
 void readList();
 if (at) void readConversation(at);
-void follow();
+// Frontend kernel's screens draw no live conversation, so they follow none.
+if (!FRONTEND) void follow();
