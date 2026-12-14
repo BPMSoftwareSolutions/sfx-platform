@@ -354,7 +354,8 @@ the count unknown. Saved design scenes run in the test suite only.
 A circuit written by **Convert to SEJ** stands only in the page until it is kept. Through December 14, 2026,
 **Ask agent to create fixtures** sent the Coding agent the circuit's name alone, so the agent found nothing and
 saved the request. Even a correct fixture could not run, because a page controller's steps were held to the
-request contract of a view. Both are fixed in `agent/js/fixture-author.js`:
+request contract of a view. Both are fixed in the shared engine's `sej/js/fixture-author.js`, which every board
+now uses (see [Asking the agent for a fixture, on every board](../maintenance/README.md#asking-the-agent-for-a-fixture-on-every-board-2026-12-14)):
 
 - **What the agent decides.** It is given the circuit's steps and the function's numbered lines. It chooses an
   input, says what the page holds where a step asks for it, and reads off the code what the function returns.

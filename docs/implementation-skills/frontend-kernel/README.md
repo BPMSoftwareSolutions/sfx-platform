@@ -70,7 +70,7 @@ design is a reference only. Nothing in sfx-platform reads, imports, links or pin
     (`agent/frontend/data/ties.json`), read by `agent/js/ties.js`. A tie that reads a record the source doesn't keep
     yet waits: nothing against nothing is never a hold.
 11. **A fixture is asked for with the circuit, not its name.** A converted circuit stands only in the page, so
-    `agent/js/fixture-author.js` gives the model its steps and lines. The page answers what follows from a step and
+    `sej/js/fixture-author.js`, shared by every board, gives the model its steps and lines. The page answers what follows from a step and
     puts every answer in its host's form. The model is told which steps lack an answer, never what the circuit answered.
 
 ## Writing and converting in order

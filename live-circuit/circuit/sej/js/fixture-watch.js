@@ -1,6 +1,7 @@
 // @ts-check
 /**
- * Asking the agent for a fixture, as the person watches it: each ask a run of its own, drawn on its circuits while it runs, as Maintenance's In
+ * Asking the agent for a fixture, as the person watches it, with nothing to scroll: the newest ask open and its run drawn whole, fitted to its
+ * row; each earlier ask one line, opened with a press. each ask a run of its own, drawn on its circuits while it runs, as Maintenance's In
  * the estate draws a run (workbench/js/run-circuits.js) and as the Coding agent draws one under a turn; what the agent read; what it answered,
  * as it came; and what the page found when it ran the draft. Reads only: it admits nothing.
  *
@@ -32,12 +33,26 @@ const engineOf = () => (engine ??= (() => {
     .then(([m, reads, data, emblems]) => ({ runCircuits: m.runCircuits, circuitCache: m.circuitCache, read: reads.paced(fetched, 2), shared: reads.declarationReads(), W: data.W, emblems }));
 })());
 
+/** A run drawn whole in its row: as wide as the row, no taller than the row allows (--si-ask-height), never larger than it is.
+ * @param {Element} host */
+function fit(host) {
+  const svg = /** @type {SVGSVGElement | null} */ (host.querySelector(':scope > svg'));
+  if (!svg || !(host instanceof HTMLElement) || !host.clientWidth) return;
+  const w = Number(svg.getAttribute('width')) || svg.viewBox.baseVal.width, h = Number(svg.getAttribute('height')) || svg.viewBox.baseVal.height;
+  const most = parseFloat(getComputedStyle(host).getPropertyValue('--si-ask-height')) || 240, s = Math.min(host.clientWidth / w, most / h, 1);
+  svg.style.width = `${Math.floor(w * s)}px`;
+  svg.style.height = `${Math.floor(h * s)}px`;
+}
+/** Each drawing fitted again when its row's width changes. */
+const sizing = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((rows) => { for (const r of rows) fit(r.target); });
+
 /** Every place an ask's run is drawn on the page now: a board drawn again draws it again. @param {any} one */
 function paint(one) {
   for (const host of document.querySelectorAll(`.si-ask-run[data-run="${CSS.escape(one.run ?? '')}"]`)) {
     if (host.getAttribute('data-shown') === String(one.shown)) continue;
     host.setAttribute('data-shown', String(one.shown));
     host.innerHTML = one.svg ?? `<p class="si-ask-wait">${esc(one.undrawn ? fill(A.undrawn, { why: one.undrawn }) : A.drawing)}</p>`;
+    fit(host);
   }
 }
 
@@ -70,6 +85,7 @@ const shownText = (label, text) => (text ? `<details><summary>${esc(label)}</sum
 
 /**
  * The asks, each its own row: its number and run, how long it took, what the page found, its run drawn, and what the agent read and answered.
+ * The newest is open; one the person presses opens in its place, until another ask begins.
  * @param {HTMLElement} host @param {any[]} asks @param {{ theme: string, play?: (one: any) => void }} o
  */
 export function showAsks(host, asks, { theme, play }) {
@@ -78,12 +94,20 @@ export function showAsks(host, asks, { theme, play }) {
     host.insertAdjacentHTML('beforeend', `<strong class="si-asks-title">${esc(A.title)}</strong><ol class="si-asks"></ol>`);
     list = /** @type {HTMLElement} */ (host.querySelector(':scope > ol.si-asks'));
   }
+  const began = list.childElementCount !== asks.length;
   for (const one of asks) {
     let row = /** @type {HTMLElement | null} */ (list.querySelector(`:scope > li[data-n="${one.n}"]`));
     if (!row) {
       list.insertAdjacentHTML('beforeend', `<li data-n="${one.n}"><div class="si-ask-head"></div><p class="si-ask-verdict"></p>
         <div class="wb-surface si-ask-run" data-theme="${esc(theme)}"></div><div class="si-ask-texts"></div></li>`);
       row = /** @type {HTMLElement} */ (list.lastElementChild);
+      const head = /** @type {HTMLElement} */ (row.querySelector('.si-ask-head')), mine = row;
+      head.tabIndex = 0;
+      head.setAttribute('role', 'button');
+      const choose = () => { for (const x of /** @type {HTMLElement} */ (list).children) x.toggleAttribute('data-chosen', x === mine); opened(/** @type {HTMLElement} */ (list)); };
+      head.onclick = (e) => { if (!(/** @type {Element} */ (e.target)).closest('a')) choose(); };
+      head.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } };
+      sizing?.observe(/** @type {Element} */ (row.querySelector('.si-ask-run')));
     }
     row.dataset.state = one.state;
     const link = one.run && validRun(one.run) ? ` · <a href="/circuit/run-analysis?run=${encodeURIComponent(one.run)}" target="_blank" rel="noopener">${esc(A.run)} ${esc(one.run.slice(0, 8))}</a>` : '';
@@ -104,4 +128,14 @@ export function showAsks(host, asks, { theme, play }) {
     if (texts.getAttribute('data-said') !== String(said.length)) { texts.setAttribute('data-said', String(said.length)); texts.innerHTML = shownText(A.read, one.read) + shownText(A.reply, one.reply); }
     if (one.run) paint(one);
   }
+  if (began) for (const x of list.children) x.removeAttribute('data-chosen');
+  opened(list);
+}
+
+/** The one row open: the one pressed, else the newest. @param {Element} list */
+function opened(list) {
+  const open = list.querySelector(':scope > li[data-chosen]') ?? list.lastElementChild;
+  for (const x of list.children) x.classList.toggle('is-open', x === open);
+  const run = open?.querySelector('.si-ask-run');
+  if (run) fit(run);
 }

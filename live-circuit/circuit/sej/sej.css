@@ -236,21 +236,29 @@ svg g.sej-fixtures:is(:hover,:focus-visible) rect { stroke-width:3; }
 .si-trace [data-verdict=success] strong { color:var(--good); }
 .si-trace [data-verdict=failed] strong { color:var(--bad); }
 
-/* Asking the agent for a fixture, as it goes (js/fixture-watch.js): each ask a row, its run drawn on its circuits beneath it, what the agent
-   read and answered folded under it. A row still asking is blue; one that ended without a draft amber; the one that held green. */
-.si-asks-host { margin-top:8px; display:flex; flex-direction:column; gap:6px; }
-.si-asks-title { font-size:12px; letter-spacing:.04em; text-transform:uppercase; opacity:.8; }
-.si-asks { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; max-height:min(34vh,380px); overflow:auto; }
-.si-asks > li { border:1px solid rgba(127,140,170,.35); border-left:3px solid #59a8ff; border-radius:8px; padding:8px 10px; display:flex; flex-direction:column; gap:6px; }
+/* Asking the agent for a fixture, as it goes (js/fixture-watch.js), with nothing to scroll: the newest ask open, its run drawn whole and
+   fitted to the row; each earlier ask one line, opened with a press. A row still asking is blue, one answered without a draft amber, one
+   that failed red. While it asks, the toolbar takes the height it needs. */
+.si-toolbar .si-editor:has(.si-asks-host) { max-height:none; overflow:visible; }
+.si-asks-host { margin-top:4px; display:flex; flex-direction:column; gap:4px; }
+.si-asks-title { font-size:11px; letter-spacing:.05em; text-transform:uppercase; opacity:.75; }
+.si-asks { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
+.si-asks > li { --si-ask-height:min(240px,26vh); border:1px solid rgba(127,140,170,.35); border-left:3px solid #59a8ff; border-radius:8px; padding:5px 10px; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:10px; row-gap:6px; }
 .si-asks > li[data-state="answered"] { border-left-color:#ffb547; }
 .si-asks > li[data-state="failed"] { border-left-color:#ff6b6b; }
 .si-asks > li:has(.si-ask-verdict:empty)[data-state="answered"] { border-left-color:#59a8ff; }
-.si-ask-head a { margin-left:2px; }
-.si-ask-verdict { margin:0; }
+.si-ask-head { cursor:pointer; white-space:nowrap; }
+.si-ask-head::before { content:"▸"; display:inline-block; width:1em; opacity:.7; }
+.si-asks > li.is-open > .si-ask-head::before { content:"▾"; }
+.si-ask-verdict { margin:0; flex:1 1 300px; }
 .si-ask-verdict:empty { display:none; }
-.si-ask-run.wb-surface { height:auto; min-height:0; max-height:190px; overflow:auto; border-radius:6px; }
+.si-ask-run, .si-ask-texts { flex:1 0 100%; }
+.si-asks > li:not(.is-open) :is(.si-ask-run, .si-ask-texts, .si-ask-verdict button) { display:none; }
+.si-ask-run.wb-surface { height:auto; min-height:0; overflow:hidden; border-radius:6px; display:flex; justify-content:center; }
 .si-ask-run:not([data-run]) { display:none; }
-.si-ask-run svg.estate { display:block; width:100%; height:auto; }
+.si-ask-run > svg.estate { display:block; flex:none; }
 .si-ask-wait { margin:6px 8px; opacity:.75; }
-.si-ask-texts pre { margin:4px 0 0; max-height:220px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; }
-.si-asks-done { margin-top:8px; }
+.si-ask-texts { display:flex; gap:16px; flex-wrap:wrap; }
+.si-ask-texts details[open] { flex:1 0 100%; }
+.si-ask-texts pre { margin:4px 0 0; max-height:40vh; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; }
+.si-asks-done { margin-top:6px; }

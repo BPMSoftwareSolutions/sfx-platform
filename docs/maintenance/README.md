@@ -1789,6 +1789,66 @@ member where the served twin differs from its command. On generation 55, 14 memb
 - generation 55's active read;
 - `predict.mjs` and `twin-drift.mjs`.
 
+## Asking the agent for a fixture, on every board, 2026-12-14
+
+The owner, 2026-12-14: "The agent creating fixtures needs to work in the explorer as well. Needs to work everywhere there
+are circuits," and then "the agent executions need to be observable as well." Every board's **Ask agent to create
+fixtures** is now the shared engine's, in `sej/js/`. Explorer, the API catalogue, Maintenance, Run analysis and the
+Frontend kernel's converted files all ask the same way.
+
+### What the agent is given
+
+It reads the circuit itself, not its name. Until this change Explorer sent `send-agent-message` the circuit's
+identifiers alone. The Coding agent could find nothing by them, so it saved the request and wrote no fixture. Now
+`fixture-author.js` asks `ask-model` with the circuit's steps, what it takes and returns, how it ends and, where they
+fit, the catalogue's own cases. It names every call the agent must answer. It asks again, at most five times, naming what
+was wrong. It is never told what the circuit answered, so a fixture that holds is a comparison.
+
+### A published circuit runs as its kernel runs it
+
+A circuit the estate or the catalogue publishes passes one value from step to step, as the SDA kernel does. A
+transformation replaces the value. A named call answers an envelope with its result at `resultPath`. A for-each makes one
+call for each item. Until this change the page ran these by the law of a circuit being written, in which each step reads
+the others by name, so no fixture on such a board could run. `published.js` holds the law, and `from-sej.js` runs it.
+Of generation 67's 78 published fixtures, every one that makes no call answers exactly what the catalogue expects. The
+others name the call nothing here answers, rather than failing.
+
+A board opened from a run holds only what the run did. When the agent is asked, it reads the run's declaration, from the
+catalogue or the estate, and uses it only where it declares the same steps in the same order.
+
+### What the person watches
+
+Each ask is a row on the board while it goes:
+
+- its `ask-model` run, linked to Run analysis and drawn on its circuits from its stream, as the Coding agent draws a
+  turn's run (`workbench/js/run-circuits.js`), fitted whole to the row;
+- how long it took, and what the page found when it ran the draft: a call with no answer, an answer under no step's
+  name, a reply cut off, or a refusal;
+- what the agent read and what it answered, as it came.
+
+The page's check of each draft is played on the circuit itself, as **Run fixture** plays one. It lights each step and
+shows where it stopped. The newest ask is open and earlier ones fold to one line, so nothing in the toolbar scrolls. A
+draft keeps its asks under **How the agent wrote it**.
+
+### What the replies showed
+
+On 2026-12-14 the agent's first replies failed for two reasons, and both are now handled:
+
+- It filed a call's answer under the provider's name. The page now takes it as the step's where only one step calls
+  that provider, and names the steps outright.
+- It copied a whole published example into a reply that was then cut off. The cases shown are now short, and a reply
+  that was not JSON is asked for again, shorter.
+
+Checked in the desktop app from this checkout:
+
+| Board | Circuit | Asks | Result |
+| --- | --- | --- | --- |
+| Explorer, opened from its run | `parse-frontend-syntax` | 1 | added in 5.7 s; before, 5 asks and no fixture |
+| Explorer | `list-ontology-declarations` | 2 | the first expected a refusal and was asked again |
+| API catalogue | `list-ontology-declarations` | 2 | added |
+| Maintenance | `ask-system-one` | 1 | added |
+| Run analysis | `ask-model` in a run | 1 | added |
+
 ## The engine's own evidence, the rest of its tests and Maintenance's panels, 2026-12-12
 
 The shared engine plan at sfx-website `5bc7d284` (`docs/sej-engine-integration.md`, unchanged there since `72ec4e04`), taken to the
