@@ -926,8 +926,10 @@ export function render(S, W, separate = false) {
   // The project the open conversation is kept in, as a crumb before its title (none on the project's own page).
   const crumb = V.crumb ? `<a class="wb-crumb ca-crumb wb-pc-${esc(V.crumb.color)}" href="${esc(projectHref(V.crumb.id))}" data-t="crumb:${esc(V.crumb.id)}">${icon('folder', 'wb-i-sm')}<span>${esc(V.crumb.name)}</span></a><span class="wb-crumb-sep" aria-hidden="true">/</span>` : '';
   const H = W.frontend.shell.here;
-  const files = frontendAddress({ screen: 'files', conversation: S.at });
-  const kernel = `<a class="wb-btn wb-btn-sm wb-btn-ghost" href="${esc(files)}" title="${esc(H.about)}">${icon(H.glyph, 'wb-i-sm')}${esc(H.label)}</a>`;
+  // In a project (its page, or a conversation kept in it) the way into Frontend kernel opens that project in Project, to build on it.
+  const inProject = V.page?.id ?? V.crumb?.id ?? null, X = W.frontendIde.view;
+  const files = inProject ? frontendAddress({ screen: 'ide', ide: { project: inProject }, conversation: null }) : frontendAddress({ screen: 'files', conversation: S.at });
+  const kernel = inProject ? `<a class="wb-btn wb-btn-sm wb-btn-ghost" href="${esc(files)}" title="${esc(X.about)}">${icon(X.glyph, 'wb-i-sm')}${esc(X.label)}</a>` : `<a class="wb-btn wb-btn-sm wb-btn-ghost" href="${esc(files)}" title="${esc(H.about)}">${icon(H.glyph, 'wb-i-sm')}${esc(H.label)}</a>`;
   const top = `<header class="wb-top"><div class="wb-tb-left">${crumb}<h1 class="wb-tb-title"><span class="wb-t">${esc(V.title)}</span></h1>${V.empty || V.page ? '' : btn('act:export', { export: true }, icon('download', 'wb-i-xs'), 'wb-icon-btn wb-sm', W.surface.top.export)}</div>${kernel}</header>`;
   const said = V.said ? `<p class="ca-said" role="status">${esc(V.said)}</p>` : '';
   const body = V.page ? projectPage(S, W, V, wanted) : `<div class="wb-thread" data-t="thread">${thread}</div>`;
