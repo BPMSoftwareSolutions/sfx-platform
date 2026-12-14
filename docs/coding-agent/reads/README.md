@@ -19,5 +19,6 @@ character for character.
 | One conversation | 94 to 123 ms, 6,700 pages | 53 to 89 ms, 5,000 pages |
 | A project's code | 60 KB, every version of every file | 25 KB, the files as they stand |
 
-`evidence.run` has no index that leads with the person, so each read still scans it once (4,196 pages). An index on
-`(principal_id, capability_id, admitted_at)` would end that. It has not been added.
+The numbers above were measured while each read still scanned `evidence.run` once (4,196 pages). On December 14 the index
+`IX_evidence_run_principal_capability` on `(principal_id, capability_id, admitted_at DESC)` was added from the API catalogue's
+SQL page. The reads have not been timed again since.

@@ -56,7 +56,9 @@ The kernel already has the setting that ends it. A configured capability at the 
 too. The host's Java authority does. Its C# authority does not. That authority is in the API host's image, so it is the
 owner's decision and nothing here changed it.
 
-**`evidence.run` has no index that leads with the person.** Each of the person's reads scans it once, 4,196 pages.
+**`evidence.run` had no index that leads with the person**, so each of the person's reads scanned it once, 4,196 pages.
+`IX_evidence_run_principal_capability` was added later that day from the API catalogue's SQL page. Its effect has not been
+measured.
 
 **An older host still polls the same database.** `1faf4ea51db2`, at an Azure address, takes about 5% of the database's
 capacity.
