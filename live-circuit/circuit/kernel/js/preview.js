@@ -23,12 +23,14 @@ let token = 0;
 /** What each control was last heard to hold, and whether the person has typed since. @type {Map<string, string>} */
 const heardAs = new Map();
 let unheard = false, waiting = 0;
+/** The control the person is in, by its name, though a page part way doesn't draw it yet. @type {string | null} */
+let inside = null;
 /**
  * The page drawn, without taking anything from the person: the part they are in keeps the focus, and, while they are typing or a run still
  * plays, what they have typed and where the cursor is. @param {string} html @param {boolean} partWay
  */
 function draw(html, partWay) {
-  const el = /** @type {any} */ (document.activeElement), t = box.contains(el) ? el.getAttribute('data-t') : null, at = t && 'value' in el ? { value: el.value, from: el.selectionStart, to: el.selectionEnd } : null;
+  const el = /** @type {any} */ (document.activeElement), t = box.contains(el) ? el.getAttribute('data-t') : el === document.body || !el ? inside : null, at = t && el && box.contains(el) && 'value' in el ? { value: el.value, from: el.selectionStart, to: el.selectionEnd } : null;
   box.innerHTML = `<div class="fk-ui">${html}</div>`;
   const now = t ? /** @type {any} */ ([...box.querySelectorAll('[data-t]')].find((x) => x.getAttribute('data-t') === t)) : null;
   if (!now) return;
@@ -85,6 +87,8 @@ addEventListener('message', (ev) => {
   if (ev.origin !== location.origin || ev.source !== parent || !ev.data?.preview) return;
   void run(ev.data.preview);
 });
+box.addEventListener('focusin', (ev) => { inside = /** @type {HTMLElement} */ (ev.target).getAttribute('data-t'); });
+addEventListener('pointerdown', (ev) => { if (!/** @type {HTMLElement} */ (ev.target).closest?.('[data-t]')) inside = null; });
 box.addEventListener('click', (ev) => { heard(ev, (t) => parent.postMessage({ pressed: t }, location.origin)); });
 // A control's value, once it is given (a range let go of, an option chosen, a field left), is a press with that value.
 const given = (/** @type {any} */ ev) => {

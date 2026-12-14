@@ -27,7 +27,7 @@ import { tiedCircuit as tiedOf, tieout, fixtureStrip as stripOf, tieStyle as sty
 import { ruled, tiesOfRun, stillOf } from './ties.js';
 import { uiHtml } from '../../kernel/js/embodied.js';
 import { framesOf, segmentsOf, pageAt, partsOf } from './playback.js';
-import { readProject, runApp, provenOf, says, drewOf, uiOf, hopsOf, partsAt, formsOf, diffLines, admissionOf, operationOf, actOf, sourceRun, composed, opensAt, DECLARED } from './project.js';
+import { readProject, runApp, provenOf, says, drewOf, uiOf, hopsOf, answerOf, answeredBy, partsAt, formsOf, diffLines, admissionOf, operationOf, actOf, sourceRun, composed, opensAt, DECLARED } from './project.js';
 
 /** @param {any} v */
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -183,11 +183,11 @@ function lineNow(D, S, file, line) {
 }
 /** The line a hop of the last press was written at: what it drew is credited to the one statement that drew it. @param {any} D @param {any} S @param {any} h */
 function lineOfHop(D, S, h) {
-  const c = here(D, S), I = S.ide, i = c.app.acts.findLastIndex((/** @type {any} */ a) => a.ui);
-  const drew = h.kind === 'draw' || h.kind === 'shows' ? drewOf(D, c.P, c.rev.files, c.fx, I.run.presses, i < 0 ? c.app.acts.length - 1 : i) : null;
+  const c = here(D, S), I = S.ide;
+  const drew = h.kind === 'draw' || h.kind === 'shows' ? drewOf(D, c.P, c.rev.files, c.fx, I.run.presses, h.act) : null;
   // A press is credited to the line that listened for it, and so is what that line alone kept.
-  const act = c.app.acts[i < 0 ? c.app.acts.length - 1 : i], heard = Object.values(c.RR.trace).flat().find((/** @type {any} */ f) => f.form === 'draw:listen' && f.port === act.port && f.file) ?? null;
-  return h.kind === 'event' && heard ? heard : drew ?? mainOf(formsOf(c.RR, h.source, h.part)) ?? (h.kind === 'state' ? heard : null);
+  const act = c.app.acts[h.act], heard = Object.values(c.RR.trace).flat().find((/** @type {any} */ f) => f.form === 'draw:listen' && f.port === act.port && f.file) ?? null;
+  return /^(event|entered)$/.test(h.kind) && heard ? heard : drew ?? mainOf(formsOf(c.RR, h.source, h.part)) ?? (h.kind === 'state' ? heard : null);
 }
 /** The line that says a part plainest: the package's call, then an element put on the page, then the first line the part was read from. @param {any[]} forms */
 const mainOf = (forms) => { const fs = forms.filter((f) => f.file); return fs.find((f) => f.by === 'binding') ?? fs.findLast((f) => f.form === 'draw:append' || f.form === 'draw:replace') ?? fs[0] ?? null; };
@@ -248,13 +248,13 @@ export function ideApply(D, s, k, id, t) {
   }
   if (k === 'ui') {
     // A control heard as it is typed in gives one value that grows, not a press for each key.
-    const c = here(D, s), [part, value] = id.split('='), grows = value !== undefined && c.app && uiOf(c.app.tree, c.app.open).get(part)?.event === 'input' && I.run.presses.at(-1)?.startsWith(`ui:${part}=`), presses = [...(grows ? I.run.presses.slice(0, -1) : I.run.presses), t], act = runApp(D, c.P, c.RR, c.fx, presses).acts.findLast((/** @type {any} */ a) => a.ui === id.split('=')[0]);
-    return press(s, { ...I, run: { ...I.run, presses }, source: act.source ?? c.source, side: 'run', part: null, hit: null, hop: null, act: null, found: null, pane: 'path' });
+    const c = here(D, s), [part, value] = id.split('='), grows = value !== undefined && c.app && uiOf(c.app.tree, c.app.open).get(part)?.event === 'input' && I.run.presses.at(-1)?.startsWith(`ui:${part}=`), presses = [...(grows ? I.run.presses.slice(0, -1) : I.run.presses), t];
+    return press(s, { ...I, run: { ...I.run, presses }, source: answeredBy(runApp(D, c.P, c.RR, c.fx, presses)) ?? c.source, side: 'run', part: null, hit: null, hop: null, act: null, found: null, pane: 'path' });
   }
   if (k === 'hop') {
-    const c = here(D, s), act = c.app.acts.findLast((/** @type {any} */ a) => a.ui) ?? c.app.acts.at(-1), h = hopsOf(D, c.P, c.RR, act).find((/** @type {any} */ x) => x.id === id), s1 = { ...s, ide: { ...I, side: 'run', source: h.source } };
+    const c = here(D, s), h = hopsOf(D, c.P, c.RR, c.app).find((/** @type {any} */ x) => x.id === id), s1 = { ...s, ide: { ...I, side: 'run', source: h.source } };
     s.tie = null;
-    s.ide = { ...openPart(D, s1, h.source, h.part, lineOfHop(D, s1, h)), act: c.app.acts.indexOf(act), hop: id, also: null, wide: null, pane: 'path' };
+    s.ide = { ...openPart(D, s1, h.source, h.part, lineOfHop(D, s1, h)), act: h.act, hop: id, also: null, wide: null, pane: 'path' };
     return true;
   }
   if (k === 'find') {
@@ -282,7 +282,7 @@ function admitWaits(D, S) {
   return p ? fill(W.properties, { word: p.word }) : c.draft.runs.every((/** @type {any} */ x) => x.holds) ? null : W.fixtures;
 }
 /** The way the last press went. @param {any} D @param {any} S */
-const hopsNow = (D, S) => { const c = here(D, S), act = c.app && (c.app.acts.findLast((/** @type {any} */ a) => a.ui) ?? c.app.acts.at(-1)); return act ? hopsOf(D, c.P, c.RR, act) : []; };
+const hopsNow = (D, S) => { const c = here(D, S); return c.app ? hopsOf(D, c.P, c.RR, c.app) : []; };
 
 /** Every part the IDE draws a press on. @param {any} D @param {any} S @param {Set<string>} out */
 export function ideTargets(D, S, out) {
@@ -453,15 +453,15 @@ function boardHtml(D, S, M) {
 const shortOf = (P, source) => source.replace(new RegExp(`^(${P.slug ?? P.id}|${P.id})-`), '');
 /** The steps of the run shown, where the view plays runs (D.plays). @param {any} D @param {any} S */
 export const framesNow = (D, S) => (D.plays && S.ide?.run ? framesOf(here(D, S).app) : []);
-/** Where the run began to answer the last press, or its start. @param {any} D @param {any} S */
+/** Where the run began to answer the last press, or its start: what was entered, from the circuit that answered it. @param {any} D @param {any} S */
 export function answersFrom(D, S) {
-  const acts = here(D, S).app?.acts ?? [], last = acts.findLastIndex((/** @type {any} */ a) => a.ui), i = S.ide.run?.presses.length ? framesNow(D, S).findIndex((f) => f.act === last) : 0;
+  const app = here(D, S).app, acts = app?.acts ?? [], entered = answerOf(app)[0]?.value !== undefined, last = entered ? acts.findLastIndex((/** @type {any} */ a) => a.source) : acts.findLastIndex((/** @type {any} */ a) => a.ui), i = S.ide.run?.presses.length ? framesNow(D, S).findIndex((f) => f.act === last) : 0;
   return Math.max(0, i);
 }
 /** The state with the run at a step: the board on that step's circuit, lit as far as it. Null: at its end, as a run stands. @param {any} D @param {any} S @param {number | null} at */
 export function playTo(D, S, at) {
   const frames = framesNow(D, S), I = S.ide, rest = S.rest ?? { source: I.source, act: I.act };
-  if (at === null || at >= frames.length - 1 || !frames.length) return { ...S, frame: null, fxAt: null, playing: false, rest: null, ide: { ...I, source: rest.source, act: rest.act } };
+  if (at === null || at >= frames.length - 1 || !frames.length) return { ...S, frame: null, fxAt: null, playing: false, still: false, rest: null, ide: { ...I, source: rest.source, act: rest.act } };
   const f = frames[Math.max(0, at)], moved = f.source !== I.source || f.act !== I.act;
   return { ...S, frame: Math.max(0, at), fxAt: f.step, rest, ide: moved ? { ...I, source: f.source, act: f.act, side: 'run', part: null, hop: null, hit: null } : I };
 }
@@ -553,30 +553,33 @@ function sourceHtml(D, S) {
 export function previewRun(D, S) {
   const c = here(D, S), I = S.ide;
   if (!c.app || !c.RR || !c.fx) return null;
-  const at = playedAt(D, S);
-  if (at) return { key: [c.RR.digest, c.fx.id, I.run.presses.length, I.wide === 'prev' ? 'wide' : '', `at${S.frame}`].join('|'), tree: at.page.tree, fresh: [...at.page.fresh], open: [...c.app.open], wide: I.wide === 'prev', caught: null };
-  const busy = S.fxAt != null && S.fxAt < ideSteps(D, S) - 1, presses = busy ? I.run.presses.slice(0, -1) : I.run.presses;
+  const at = S.still ? null : playedAt(D, S);
+  if (at) return { key: [c.RR.digest, c.fx.id, pressedAs(I.run.presses), I.wide === 'prev' ? 'wide' : '', `at${S.frame}`].join('|'), tree: at.page.tree, fresh: [...at.page.fresh], open: [...c.app.open], wide: I.wide === 'prev', caught: null };
+  const busy = !S.still && S.fxAt != null && S.fxAt < ideSteps(D, S) - 1, presses = busy ? I.run.presses.slice(0, -1) : I.run.presses;
   const app = busy ? runApp(D, c.P, c.RR, c.fx, presses) : c.app, wide = I.wide === 'prev';
   return {
-    key: [c.RR.digest, c.fx.id, presses.length, busy ? 'on' : '', wide ? 'wide' : ''].join('|'), app: c.RR.app, sources: c.RR.sources,
+    key: [c.RR.digest, c.fx.id, pressedAs(presses), busy ? 'on' : '', wide ? 'wide' : ''].join('|'), app: c.RR.app, sources: c.RR.sources,
     profiles: { ...D.X.kernels.profiles, ...c.P.kernels.profiles }, answers: c.fx.answers ?? {}, given: composed(c.P, c.fx.given),
     opens: opensAt(D, c.RR), presses, fresh: !busy, wide,
     caught: app.caught ? fill(D.ide.preview.caught, { step: app.caught.step ?? app.caught.side }) : null,
   };
 }
+/** The presses a page stands after, by their number and what was entered in them, never said as it was entered. @param {string[]} presses */
+const pressedAs = (presses) => `${presses.length}-${sha256(presses.join('|')).slice(7, 19)}`;
 /** @param {any} D @param {any} S */
 function previewHtml(D, S) {
   const W = D.ide.preview, c = here(D, S), I = S.ide;
   // While a press plays on the board, the preview is as it was before it, and changes when the run reaches its end.
-  const busy = S.fxAt != null && c.app && S.fxAt < ideSteps(D, S) - 1, app = busy ? runApp(D, c.P, c.RR, c.fx, I.run.presses.slice(0, -1)) : c.app;
-  const names = new Map(app ? [...uiOf(app.tree, app.open)].map(([k, v]) => [v.node, k]) : []), act = app?.acts.at(-1), fresh = new Set(!busy && act?.ui && act.fresh ? [...act.fresh.added, ...act.fresh.changed.map((/** @type {any} */ x) => x.node)] : []);
+  const busy = !S.still && S.fxAt != null && c.app && S.fxAt < ideSteps(D, S) - 1, app = busy ? runApp(D, c.P, c.RR, c.fx, I.run.presses.slice(0, -1)) : c.app;
+  const names = new Map(app ? [...uiOf(app.tree, app.open)].map(([k, v]) => [v.node, k]) : []), act = answerOf(app)[0], drawn = act?.ui ? app.acts.at(-1).fresh : null, fresh = new Set(!busy && drawn ? [...drawn.added, ...drawn.changed.map((/** @type {any} */ x) => x.node)] : []);
   const pin = c.rev ? `<span class="fk-pin${c.changed ? ' is-old' : ''}">${icon(c.changed ? 'stale' : 'pin')}${esc(fill(c.changed ? W.changed : W.running, { n: c.rev.n }))}</span>` : '';
   // Stopped or playing at a step, it is the page as far as that step has worked it out, and nothing in it is pressed.
-  const at = playedAt(D, S);
+  // While something is typed, its board plays beside a page that stays the person's: what it shows is where the run ends.
+  const said = playedAt(D, S), at = S.still ? null : said;
   const body = at ? `<div class="fk-ui">${uiHtml(at.page.tree, new Map(), app.open, at.page.fresh)}</div>` : !app ? `<p class="ed-note">${icon('info')}<span>${esc(W.waits)}</span></p>` : `${app.caught ? `<p class="ed-note is-red">${icon('alert')}<span>${esc(fill(W.caught, { step: app.caught.step ?? app.caught.side }))}</span></p>` : ''}<div class="fk-ui">${uiHtml(app.tree, names, app.open, fresh)}</div>`;
   // Given the whole screen it keeps what a person needs to go on using it: its fixtures above, and the way the last press went below.
   const wide = I.wide === 'prev';
-  return `<section class="fk-idp fk-idprev" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(W.head)}</b>${c.fx ? `<small class="fk-on">${icon(I.run.live ? 'bolt' : 'fixture')}<span>${esc(I.run.live ? fill(W.live, { at: c.P.live.receipt.at.slice(11, 16) }) : c.fx.label)}</span></small>` : ''}${guide('info', W.head, W.about, 'icon-only')}${wideBtn(D, S, 'prev')}</header>${wide ? fixtureStrip(D, S, boardOf(D, S)) + transportHtml(D, S) : ''}${at ? at.said : pin}<div class="fk-uibox" data-press="${busy ? '' : esc(act?.ui ?? '')}" data-shown="${c.rev ? esc(`${c.rev.n}|${c.fx.id}|${I.run.presses.length}|${wide ? 'wide' : ''}|${at ? `at${S.frame}` : busy ? 'on' : ''}`) : ''}">${body}</div>${wide && c.app?.acts.some((/** @type {any} */ a) => a.ui) ? `<div class="fk-way">${pathHtml(D, S)}</div>` : ''}</section>`;
+  return `<section class="fk-idp fk-idprev" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(W.head)}</b>${c.fx ? `<small class="fk-on">${icon(I.run.live ? 'bolt' : 'fixture')}<span>${esc(I.run.live ? fill(W.live, { at: c.P.live.receipt.at.slice(11, 16) }) : c.fx.label)}</span></small>` : ''}${guide('info', W.head, W.about, 'icon-only')}${wideBtn(D, S, 'prev')}</header>${wide ? fixtureStrip(D, S, boardOf(D, S)) + transportHtml(D, S) : ''}${said ? said.said : pin}<div class="fk-uibox" data-press="${busy ? '' : esc(act?.ui ?? '')}" data-shown="${c.rev ? esc(`${c.rev.n}|${c.fx.id}|${pressedAs(I.run.presses)}|${wide ? 'wide' : ''}|${at ? `at${S.frame}` : busy ? 'on' : ''}`) : ''}">${body}</div>${wide && c.app?.acts.some((/** @type {any} */ a) => a.ui) ? `<div class="fk-way">${pathHtml(D, S)}</div>` : ''}</section>`;
 }
 
 // ------------------------------------------------------------------ the pane under the board
@@ -658,14 +661,15 @@ function pathHtml(D, S) {
   if (!hops.length) return `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`;
   const say = (/** @type {any} */ v) => inlineOf(D, v);
   const says = (/** @type {any} */ h) => {
-    if (h.kind === 'event' || h.kind === 'opens') return `<b>${esc(h.word)}</b>${say(h.value ?? {})}`;
+    if (/^(event|opens|entered|handed)$/.test(h.kind)) return `<b>${esc(h.word)}</b>${h.value && (typeof h.value !== 'object' || Object.keys(h.value).length) ? say(h.value) : ''}`;
+    if (h.kind === 'ended') return `<b>${esc(h.word)}</b>${h.value ? `<span>${esc(h.value)}</span>` : ''}`;
     if (h.kind === 'call') return `<b>${esc(operationOf(c.P, h.provider)?.word ?? h.provider)}</b>${say(h.value)}`;
     if (h.kind === 'state') return h.value.length ? h.value.slice(0, 2).map((/** @type {any} */ x) => `<b>${esc(x.at.split('.').slice(1).join('.') || x.at)}</b>${say(x.was)}${icon('arrow-right')}${say(x.now)}`).join('') : `<b>${esc(W.same)}</b>`;
     if (h.kind === 'draw') return `<b>${esc(fill(W.elements, { n: h.value?.drawn ?? 0 }))}</b>`;
     const { added, changed } = h.value;
     return added.length ? `<b>${esc(fill(W.added, { n: added.length }))}</b><span>${esc(added.slice(0, 3).join(' · '))}</span>` : changed.length ? `<b>${esc(changed[0].now)}</b>` : `<b>${esc(W.nothing)}</b>`;
   };
-  return `<ol class="fk-hops">${hops.map((/** @type {any} */ h) => { const K = W.kinds[h.kind], none = h.kind === 'shows' && !h.value.added.length && !h.value.changed.length, f = h.source && !none ? lineOfHop(D, S, h) : null, code = f && /^(event|call|draw)$/.test(h.kind) ? (c.rev.files[f.file] ?? '').split('\n')[f.line - 1].trim() : ''; return `<li class="fk-hop tone-${h.kind === 'call' ? 'violet' : h.kind === 'state' ? 'green' : h.kind === 'draw' ? 'cyan' : 'gold'}${S.ide.hop === h.id ? ' on' : ''}${playing ? ' is-wait' : ''}" data-t="hop:${esc(h.id)}" tabindex="0" title="${esc(h.source?.replace(`${c.P.id}-`, '') ?? '')}"><header>${icon(K.glyph)}<small>${esc(K.word)}</small>${f && h.kind !== 'opens' ? `<code><span>${esc(last(f.file))}</span>:${f.line}</code>` : ''}</header><span class="fk-hv">${says(h)}</span>${code ? `<span class="fk-hc">${paint(D, f.file, code)}</span>` : ''}</li>`; }).join(`<li class="fk-harrow" aria-hidden="true">${icon('arrow-right')}</li>`)}</ol>`;
+  return `<ol class="fk-hops">${hops.map((/** @type {any} */ h) => { const K = W.kinds[h.kind], none = h.kind === 'shows' && !h.value.added.length && !h.value.changed.length, f = h.source && !none ? lineOfHop(D, S, h) : null, code = f && /^(event|entered|handed|call|draw)$/.test(h.kind) ? (c.rev.files[f.file] ?? '').split('\n')[f.line - 1].trim() : ''; return `<li class="fk-hop tone-${h.kind === 'call' ? 'violet' : h.kind === 'state' || h.kind === 'ended' ? 'green' : h.kind === 'draw' ? 'cyan' : 'gold'}${S.ide.hop === h.id ? ' on' : ''}${playing ? ' is-wait' : ''}" data-t="hop:${esc(h.id)}" tabindex="0" title="${esc(h.source ? shortOf(c.P, h.source) : '')}"><header>${icon(K.glyph)}<small>${esc(K.word)}</small>${f && h.kind !== 'opens' ? `<code><span>${esc(last(f.file))}</span>:${f.line}</code>` : ''}</header><span class="fk-hv">${says(h)}</span>${code ? `<span class="fk-hc">${paint(D, f.file, code)}</span>` : ''}</li>`; }).join(`<li class="fk-harrow" aria-hidden="true">${icon('arrow-right')}</li>`)}</ol>`;
 }
 /** The receipt of the live run, and whether it still covers the draft. @param {any} D @param {any} S */
 function receiptHtml(D, S) {

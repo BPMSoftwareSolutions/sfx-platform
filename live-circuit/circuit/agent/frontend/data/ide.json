@@ -295,7 +295,7 @@
   "gap": "… {n} lines the same"
  },
  "path": {
-  "none": "Press something in the preview.",
+  "none": "Press something in the preview, or type in it.",
   "kinds": {
    "opens": {
     "glyph": "page",
@@ -304,6 +304,18 @@
    "event": {
     "glyph": "pointer",
     "word": "You pressed"
+   },
+   "entered": {
+    "glyph": "pencil",
+    "word": "You entered"
+   },
+   "handed": {
+    "glyph": "signal",
+    "word": "Ran"
+   },
+   "ended": {
+    "glyph": "target",
+    "word": "Ended"
    },
    "call": {
     "glyph": "plug",

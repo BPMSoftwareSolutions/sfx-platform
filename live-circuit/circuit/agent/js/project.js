@@ -166,7 +166,6 @@ export function runApp(D, P, R, fx, presses) {
     const answer = at(act.run.result, b.answer);
     state = b.commit === '' ? { ...state, ...copy(answer ?? {}) } : b.commit ? setAt(state, b.commit, answer) : state;
     act.after = state;
-    for (const r of b.raises ? at(act.run.result, b.raises) ?? [] : []) { act.raised.push(r); const p = R.app.ports[r.port]; if (!p || p.out) act.out.push({ port: r.port, data: r.with ?? null }); else raise(r.port, r.with ?? null, { by: port }); }
     for (const v of R.app.views) {
       if (v.when && preview(v.when, { state }).value !== true) continue;
       const run = one(v.source, preview(v.given, { state }).value), call = run.steps.findLast((/** @type {any} */ s) => s.kind === 'call' && s.calls?.[0]?.request?.view);
@@ -176,6 +175,9 @@ export function runApp(D, P, R, fx, presses) {
       act.view = { source: v.source, run, step: call?.name ?? null, provider: call?.provider ?? null };
       tree = next;
     }
+    if (caught) return;
+    // As the kernel does: the page is drawn from what the act kept, then each event it raised is run in turn.
+    for (const r of b.raises ? at(act.run.result, b.raises) ?? [] : []) { act.raised.push(r); const p = R.app.ports[r.port]; if (!p || p.out) act.out.push({ port: r.port, data: r.with ?? null }); else { act.hands = true; raise(r.port, r.with ?? null, { by: port }); } }
   };
   raise(opensAt(D, R), composed(P, fx.given), { opens: true });
   for (const t of presses) {
@@ -286,18 +288,31 @@ function changesOf(a, b, p = '') {
   if (!plain(a) || !plain(b)) return [{ at: p, was: a ?? null, now: b ?? null }];
   return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => changesOf(a[k], b[k], p ? `${p}.${k}` : k));
 }
+/** What the last press came to: its own act, then each circuit it was handed on to, in the order they ran; the opening's, where nothing is pressed. @param {any} app @returns {any[]} */
+export const answerOf = (app) => (app ? app.acts.slice(Math.max(0, app.acts.findLastIndex((/** @type {any} */ a) => a.ui))) : []);
+/** The circuit that answered the last press: the last it was handed on to. @param {any} app @returns {string | null} */
+export const answeredBy = (app) => answerOf(app).findLast((a) => a.source)?.source ?? null;
 /**
- * The way one act went, hop by hop: the event, each provider called with what it answered, what it wrote into the state, the call that drew,
- * and what was drawn anew; each at the part of the circuit that did it. @param {any} D @param {any} P @param {any} R @param {any} act
+ * The way the last press went, hop by hop, through every circuit it was handed on to: the event, each provider called with what it answered,
+ * what was written into the state, how the circuit ended, the call that drew, and what was drawn anew; each at the part of the circuit that
+ * did it, with its act's place in the run. @param {any} D @param {any} P @param {any} R @param {any} app
  */
-export function hopsOf(D, P, R, act) {
+export function hopsOf(D, P, R, app) {
+  const all = answerOf(app);
+  return all.flatMap((act, n) => hopsOfAct(P, R, act, n > 0).map((h) => ({ ...h, id: n ? `${h.id}@${n}` : h.id, act: app.acts.length - all.length + n })));
+}
+/** @param {any} P @param {any} R @param {any} act @param {boolean} handed */
+function hopsOfAct(P, R, act, handed) {
   if (!act || act.missing) return [];
-  const last = (/** @type {string} */ source) => R.sources[source].steps.at(-1)?.name;
+  const last = (/** @type {string} */ source) => R.sources[source].steps.at(-1)?.name, entered = act.value !== undefined;
   /** @type {any[]} */
-  const out = [{ id: 'event', kind: act.opens ? 'opens' : 'event', source: act.source, part: 'event', word: act.word ?? act.port, port: act.port, value: act.data }];
+  const out = [{ id: 'event', kind: act.opens ? 'opens' : handed ? 'handed' : entered ? 'entered' : 'event', source: act.source, part: 'event', word: handed ? R.app.ports[act.port].says : act.word ?? act.port, port: act.port, value: entered ? act.value : act.data }];
+  // One that only hands on what it heard is told by what it handed on to.
+  if (act.hands && !act.run.steps.some((/** @type {any} */ s) => s.kind === 'call' && !s.skipped) && !changesOf(act.before, act.after).length) return out;
   for (const s of act.run?.steps ?? []) if (s.kind === 'call' && !s.skipped) out.push({ id: `call-${s.name}`, kind: 'call', source: act.source, part: `provider:${s.provider}`, step: s.name, provider: s.provider, request: s.calls[0]?.request ?? null, value: s.calls[0]?.answer ?? null });
   const wrote = changesOf(act.before, act.after);
   if (act.run) out.push({ id: 'state', kind: 'state', source: act.source, part: `operation:${last(act.source)}`, value: wrote });
+  if (act.run?.outcome) out.push({ id: 'ended', kind: 'ended', source: act.source, part: `variant:${act.run.outcome}`, word: act.run.outcome, value: P.intent.outcomes.find((/** @type {any} */ o) => o.source === act.source && o.id === act.run.outcome)?.says ?? '' });
   if (act.view?.step) out.push({ id: 'draw', kind: 'draw', source: act.view.source, part: `provider:${act.view.provider}`, step: act.view.step, provider: act.view.provider, value: act.view.run.steps.find((/** @type {any} */ s) => s.name === act.view.step)?.calls[0]?.answer ?? null });
   if (act.fresh) out.push({ id: 'shows', kind: 'shows', source: act.view?.source ?? null, part: act.view?.step ? `provider:${act.view.provider}` : null, value: { added: act.fresh.added.map(spokenOf), changed: act.fresh.changed.map((/** @type {any} */ c) => ({ was: c.was, now: c.now })) } });
   return out;

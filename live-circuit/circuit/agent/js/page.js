@@ -1085,10 +1085,12 @@ let playing = 0;
 async function playRun() {
   // A project's run plays on its transport: the whole of it when it is run, and a press from the event it raised, at a pace that keeps the page answering.
   if (fk?.S.play === 'ide' && fk.D.plays) {
-    fk.S = { ...fk.S, frame: null, fxAt: null, rest: null, playing: false };
+    fk.S = { ...fk.S, frame: null, fxAt: null, rest: null, playing: false, still: false };
     const from = answersFrom(fk.D, fk.S);
     if (!framesNow(fk.D, fk.S).length || matchMedia('(prefers-reduced-motion: reduce)').matches) return drawFrontend();
-    const typed = from && fk.S.ide.run.presses.at(-1)?.includes('=');
+    // What is entered in the page is answered in it at once, and its circuit plays beside it.
+    const typed = !!from && !!fk.S.ide.run.presses.at(-1)?.includes('=');
+    fk.S.still = typed;
     return void playFrom(from, typed ? fk.D.look.board.typed : from ? fk.D.look.board.press : fk.D.look.board.run);
   }
   const token = ++playing, page = fk, steps = page ? frontend.runSteps(page.D, page.S) : 0;
@@ -1105,8 +1107,9 @@ async function playRun() {
 async function playFrom(from, within = fk?.D.look.board.run) {
   const token = ++playing, page = fk;
   if (!page) return;
-  const frames = framesNow(page.D, page.S), pace = Math.min(page.D.look.board.step, within / Math.max(1, frames.length - from));
-  for (let at = from; at < frames.length; at++) {
+  const frames = framesNow(page.D, page.S), pace = Math.min(page.D.look.board.step, within / Math.max(1, frames.length - from)), began = performance.now();
+  // Beside typing it keeps its time: a step there was no time to draw is passed over.
+  for (let at = from; at < frames.length; at = page.S.still ? Math.min(Math.max(at + 1, from + Math.floor((performance.now() - began) / pace)), at === frames.length - 1 ? frames.length : frames.length - 1) : at + 1) {
     if (token !== playing || fk !== page) return;
     page.S = { ...playTo(page.D, page.S, at), playing: at < frames.length - 1 };
     drawFrontend();
@@ -1119,10 +1122,10 @@ function transport(what) {
   const S0 = fk.S, last = framesNow(fk.D, S0).length - 1, at = S0.frame ?? last;
   if (last < 0) return;
   if (what === 'speed') { const all = fk.D.look.board.speeds; fk.S = { ...S0, speed: all[(all.indexOf(S0.speed ?? 1) + 1) % all.length] }; return drawFrontend(); }
-  if (what === 'toggle' && !S0.playing) return void playFrom(at >= last ? 0 : at);
+  if (what === 'toggle' && !S0.playing) { fk.S = { ...S0, still: false }; return void playFrom(at >= last ? 0 : at); }
   playing++;
   const to = what === 'toggle' ? at : what === 'start' ? 0 : what === 'back' ? Math.max(0, at - 1) : what === 'next' ? at + 1 : Number(what.replace('from:', ''));
-  fk.S = { ...playTo(fk.D, S0, to), playing: false };
+  fk.S = { ...playTo(fk.D, S0, to), playing: false, still: false };
   drawFrontend();
 }
 let shownSteps = '';
