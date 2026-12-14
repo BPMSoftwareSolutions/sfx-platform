@@ -45,6 +45,8 @@ import { OPERATORS as CODING } from './operators.js';
 import { OPERATORS as MINE } from '../../kernel/js/operators.js';
 import { verifiedWriting } from './frontend-loop.js';
 import { fixtureButton } from '../../sej/js/inspect.js';
+import { draftFixtures, writtenFrom } from './fixture-author.js';
+import { contracts as held } from './data.js';
 import { boardHtml } from './board.js';
 import { ruled, stillOf, tiesOfRun } from './ties.js';
 import { leftOf } from './converted.js';
@@ -150,11 +152,13 @@ function docExamples(D, d) {
  * @param {any} D @param {any} S @param {any} src */
 export function inspectSource(D, S, src) {
   const d = docOf(D, S), m = d ? null : moduleOf(D, S);
-  const world = runnable(D, d?.sources ?? sourcesAt(D, S));
+  const world = runnable(D, d?.sources ?? sourcesAt(D, S), !!d?.entries), code = d?.code ?? D.codes[S.file]?.text ?? null, ask = D.ask;
   const fixtures = d ? docExamples(D, d) : m?.fixtures ?? [];
   const examples = fixtures.filter((/** @type {any} */ f) => f.source === src.id)
     .map((/** @type {any} */ f) => m ? { ...f, given: givenOf(m, f) } : f);
-  return { source: world[src.id], world, examples, kernels: D.X.kernels, kernel: D.kernel.kernel.id, revision: d?.revision?.n ?? (typeof d?.revision === 'number' ? d.revision : m ? revisionNow(D, S)?.n : undefined) };
+  // This circuit stands only here, so its fixture is asked for with its own steps and lines, not by its name.
+  const author = ask ? { words: D.surface.fixture, draft: (/** @type {any} */ view, /** @type {any} */ scope, /** @type {any} */ o) => draftFixtures({ ...o, view, scope, original: writtenFrom(d, src.id, code), controller: !!d?.entries, hosts: Object.fromEntries(Object.entries(D.kernel.contracts).map(([p, x]) => [p, /** @type {any} */ (x).answer])), ask }) } : undefined;
+  return { source: world[src.id], world, author, examples, kernels: D.X.kernels, kernel: D.kernel.kernel.id, revision: d?.revision?.n ?? (typeof d?.revision === 'number' ? d.revision : m ? revisionNow(D, S)?.n : undefined) };
 }
 
 // ------------------------------------------------------------------ state
@@ -434,7 +438,18 @@ export function givenOf(m, f) {
   }));
 }
 /** The sources as a fixture runs them: each with its host providers' contracts, the kernel's. @param {any} D @param {Record<string, any>} sources */
-export const runnable = (D, sources) => Object.fromEntries(Object.entries(sources).map(([id, src]) => [id, { ...src, providers: [...new Set((src.steps ?? []).filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.provider))].map((p) => ({ id: p, ...D.kernel.contracts[p] })) }]));
+export function runnable(D, sources, controller = false) {
+  let by = worlds.get(sources);
+  if (!by) worlds.set(sources, by = new Map());
+  if (!by.has(controller)) {
+    // A page controller's steps ask the page as the rules' bindings say; a view's draw as its host takes them.
+    const contract = (/** @type {string} */ p) => ({ ...D.kernel.contracts[p], ...(controller && p === 'embody' ? { request: held.get('frontend/contracts/page-request.schema.json') } : {}) });
+    by.set(controller, Object.fromEntries(Object.entries(sources).map(([id, src]) => [id, { ...src, providers: [...new Set((src.steps ?? []).filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.provider))].map((p) => ({ id: p, ...contract(/** @type {string} */ (p)) })) }])));
+  }
+  return by.get(controller);
+}
+/** Each writing's sources as they run, worked out once: a board keeps its draft fixtures with the source it runs. @type {WeakMap<any, Map<boolean, any>>} */
+const worlds = new WeakMap();
 /** @type {Map<string, any[]>} */
 const fxMemo = new Map();
 /** Every fixture of the module run on the sources as they stand, with every host's answer mocked, resolved by the frontend kernel. @param {any} D @param {any} S */

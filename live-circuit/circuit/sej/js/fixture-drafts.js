@@ -11,7 +11,7 @@ export function unsuccessful(result) {
   if (result == null || (typeof result === 'string' && !result.trim()) ||
       (typeof result === 'object' && !Object.keys(result).length)) return true;
   const status = Number(result.statusCode ?? result.status);
-  return (status >= 400 && status < 600) || result.success === false || result.ok === false || !!result.refused ||
+  return (status >= 400 && status < 600) || result.success === false || result.ok === false || result.failed === true || !!result.refused ||
     [result, result.code, result.status, result.outcome, result.disposition, result.error?.code].some(v =>
       typeof v === 'string' && /^(?:ABSENT|(?:[A-Z0-9_]+_)?NOT_FOUND|REFUSED|FAILED|ERROR)$/i.test(v.trim()));
 }

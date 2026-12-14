@@ -738,6 +738,8 @@ async function readRecordFiles() {
   return { modules, written, sources, parity, fixtures };
 }
 const NO_RECORDS = { modules: {}, written: {}, sources: {}, parity: {}, fixtures: {} };
+/** One question the person's press asks a model, followed to its answer. @param {any} admission */
+const askModel = (admission) => started(call, keptStream, admission);
 /** What the address names, read and drawn: the screen, and where it is a project, that project and its draft. */
 async function frontendRead() {
   const selection = frontendAt(), id = selection.screen === 'ide' ? selection.project : null;
@@ -750,6 +752,7 @@ async function frontendRead() {
     if (selection.screen === 'ide') await projectRead(data, selection.project, own.cm.x.kernels, code);
     const D = frontend.dataOf(data);
     D.whole = whole;
+    D.ask = askModel;
     fk = { D, S: { ...frontend.initial(D, selection), dock: !!dockBody } };
     if (fk.S.ide && born.has(fk.S.ide.project) && !born.get(fk.S.ide.project)?.made) D.keeping = keepingOf(fk.S.ide.project);
     // A script brought from a conversation is added to the project it was brought to, or to the one chosen or made for it.
@@ -783,6 +786,7 @@ async function frontendRead() {
       if (fk?.D !== D || frontendAt().conversation !== id) return;
       fk.D = frontend.dataOf({ ...data, ...result });
       fk.D.whole = whole;
+      fk.D.ask = askModel;
     }
   } catch (err) {
     if (frontendAt().conversation !== selection.conversation) return;

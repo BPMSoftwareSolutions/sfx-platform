@@ -40,8 +40,8 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
   const action = /** @type {HTMLElement} */ (body.querySelector('.si-actions'));
   const select = action.querySelector('select');
   const current = () => local[(select?.selectedIndex ?? -1) - base];
-  action.insertAdjacentHTML('beforeend', `<button type="button" data-ask title="${esc(W.review)}">${esc(W.ask)}</button>
-    ${button('evidence', W.use)}${button('import', W.applyAgent)}`);
+  action.insertAdjacentHTML('beforeend', `<button type="button" data-ask title="${esc(context.author?.words.about ?? W.review)}">${esc(W.ask)}</button>
+    ${context.author ? '' : button('evidence', W.use)}${button('import', W.applyAgent)}`);
   const editor = document.createElement('div');
   editor.className = 'si-editor';
   body.append(editor);
@@ -69,12 +69,12 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
   function apply(change) {
     try { change(); } catch (error) { say(reason(error, W.invalidDraft)); }
   }
-  /** @param {any[]} rows @param {any} [replace] @param {string} [note] @param {string} [conversation] */
-  function add(rows, replace, note, conversation) {
+  /** @param {any[]} rows @param {any} [replace] @param {string} [note] @param {string} [conversation] @param {string | null} [run] */
+  function add(rows, replace, note, conversation, run) {
     const index = replace ? local.indexOf(replace) : local.length;
     const next = rows.map((row, i) => ({ ...row,
       label: row.evidence ? W.draftFrom + ' ' + row.evidence.id : W.agentDraft + ' ' + (index + i + 1),
-      note, conversation,
+      note, conversation, run,
       reason: scope.recorded && !view.source ? (row.given ? W.recordedOnly : W.recordedInput) :
         row.reason || context.missing || context.notice || (!view.source ? W.draftBlocked : '') }));
     local.splice(index, replace ? 1 : 0, ...next);
@@ -94,8 +94,33 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
     host.append(' ', a);
   }
 
+  /** The run that answered, to open beside the board. @param {HTMLElement} host @param {string | null} [id] */
+  function ran(host, id) {
+    if (!id || !validRun(id)) return;
+    const a = document.createElement('a');
+    a.href = '/circuit/run-analysis?run=' + encodeURIComponent(id);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = context.author.words.run;
+    host.append(' ', a);
+  }
+
+  /** A circuit that stands only on this page: whoever draws it asks for its fixture, with what it knows of it. */
+  async function askAuthor() {
+    open('');
+    const request = pending = new AbortController(), alive = () => !signal.aborted && !request.signal.aborted && editor.isConnected;
+    ask.disabled = true;
+    try {
+      const result = await context.author.draft(view, scope, { current: alive, say: (/** @type {string} */ words) => { if (alive()) say(words); } }).catch(() => ({ error: context.author.words.unanswered }));
+      if (!alive()) return;
+      if (result.drafts?.length) add(result.drafts, undefined, context.author.words.ready, undefined, result.run);
+      else { say(result.error ?? context.author.words.unanswered); ran(editor, result.run); }
+    } finally { if (alive()) ask.disabled = false; }
+  }
+
   ask.onclick = async () => {
     if (ask.disabled || signal.aborted) return;
+    if (context.author) return void askAuthor();
     const selected = current();
     const detail = { capability: scope.capability, nested: scope.nested, runId: null };
     body.dispatchEvent(new CustomEvent('sej-fixture-request', { bubbles: true, detail }));
@@ -167,6 +192,7 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
     extras.innerHTML = draft ? (draft.evidence ? button('complete', draft.given ? W.reviewDraft : W.edit) : '') + button('remove', W.remove) : '';
     if (draft?.note) extras.append(' ',draft.note);
     if (draft?.conversation) link(extras, draft.conversation);
+    if (draft?.run) ran(extras, draft.run);
     if (draft?.evidence) click(extras, 'complete', () => review(draft.evidence, draft));
     if (draft) click(extras, 'remove', () => {
       close();
@@ -179,7 +205,7 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
   select?.addEventListener('sej-select', controls);
   controls();
 
-  click(action, 'evidence', () => {
+  if (!context.author) click(action, 'evidence', () => {
     if (scope.nested) { open(''); say(W.rootOnly); return; }
     open(`<div class="si-actions"><select aria-label="${esc(W.runs)}" disabled><option value="">${esc(W.choose)}</option></select>
       <input aria-label="${esc(W.runId)}" placeholder="${esc(W.runId)}" autocomplete="off" spellcheck="false">

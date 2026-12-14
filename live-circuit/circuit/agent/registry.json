@@ -62,6 +62,7 @@
   "contracts/transform.schema.json",
   "contracts/view.schema.json",
   "frontend/contracts/frontend-turn.schema.json",
+  "frontend/contracts/page-request.schema.json",
   "frontend/contracts/ide.schema.json",
   "frontend/contracts/look.schema.json",
   "frontend/contracts/mechanics.schema.json",

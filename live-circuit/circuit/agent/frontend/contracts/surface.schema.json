@@ -12,6 +12,7 @@
     "files",
     "file",
     "convert",
+    "fixture",
     "parity",
     "replace",
     "mechanics",
@@ -119,6 +120,174 @@
             "maxQuestions": { "type": "integer", "minimum": 1 },
             "maxCharacters": { "type": "integer", "minimum": 1 },
             "criteria": { "type": "object", "required": ["string","boolean","integer","number","array","object","unknown"], "maxProperties": 7 }
+          }
+        }
+      }
+    },
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The words of asking for a fixture on a circuit written from one of the console’s own files: what the model is told, what the board says as it works, why there is no draft, what the page answers itself, and how many rounds and how many characters one ask may take.",
+      "required": [
+        "about",
+        "reading",
+        "again",
+        "refit",
+        "reshape",
+        "ready",
+        "run",
+        "private",
+        "large",
+        "unanswered",
+        "unfinished",
+        "stops",
+        "rounds",
+        "maxCharacters",
+        "instruction",
+        "values",
+        "controller",
+        "plain",
+        "whole",
+        "missing",
+        "stopped",
+        "partial",
+        "malformed",
+        "ruled"
+      ],
+      "properties": {
+        "about": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reading": {
+          "type": "string",
+          "minLength": 1
+        },
+        "again": {
+          "type": "string",
+          "minLength": 1
+        },
+        "refit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reshape": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ready": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run": {
+          "type": "string",
+          "minLength": 1
+        },
+        "private": {
+          "type": "string",
+          "minLength": 1
+        },
+        "large": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unanswered": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unfinished": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stops": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxCharacters": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "values": {
+          "type": "string",
+          "minLength": 1
+        },
+        "controller": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "whole": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stopped": {
+          "type": "string",
+          "minLength": 1
+        },
+        "partial": {
+          "type": "string",
+          "minLength": 1
+        },
+        "malformed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruled": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "makes",
+            "keep",
+            "write",
+            "each",
+            "take",
+            "read",
+            "timer"
+          ],
+          "properties": {
+            "makes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "keep": {
+              "type": "string",
+              "minLength": 1
+            },
+            "write": {
+              "type": "string",
+              "minLength": 1
+            },
+            "each": {
+              "type": "string",
+              "minLength": 1
+            },
+            "take": {
+              "type": "string",
+              "minLength": 1
+            },
+            "read": {
+              "type": "string",
+              "minLength": 1
+            },
+            "timer": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         }
       }

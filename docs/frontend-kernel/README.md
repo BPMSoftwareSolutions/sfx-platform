@@ -346,7 +346,31 @@ the count unknown. Saved design scenes run in the test suite only.
 | Checked as it loads | Seven checks, each worked out again in the page: seal, boundary, sources, parity, original, approved and schema. `boot.js` works them out with the same code (`kernel/js/loads.js`). |
 | The module | Its kind, a button for each port and each view, the files that call it and what proved it. |
 | The circuit | A part pressed shows its SEJ, its spec and who wrote it, and lights the lines it was read from in the original. |
+| Ask agent to create fixtures | The circuit’s steps and the function’s own lines go to `ask-model`. The draft is added to the picker for you to run. See [below](#a-fixture-for-a-converted-circuit). |
 | Verification evidence | The writer, parity examples and fixtures. A fixture with inputs kept by reference shows its expected outcome and says that no fixture ran locally. |
+
+#### A fixture for a converted circuit
+
+A circuit written by **Convert to SEJ** stands only in the page until it is kept. Through December 14, 2026,
+**Ask agent to create fixtures** sent the Coding agent the circuit's name alone, so the agent found nothing and
+saved the request. Even a correct fixture could not run, because a page controller's steps were held to the
+request contract of a view. Both are fixed in `agent/js/fixture-author.js`:
+
+- **What the agent decides.** It is given the circuit's steps and the function's numbered lines. It chooses an
+  input, says what the page holds where a step asks for it, and reads off the code what the function returns.
+- **What the page decides.** A value a step keeps, an object it makes and a field it wrote follow from the step
+  itself, as `kernel/js/controller.js` answers them. If a function called since then may have changed one, the
+  agent's answer stands. The page also puts each answer in its host's form. `createCircuitRuntime` has 73 host
+  steps and asks the agent about six.
+- **How a draft is checked before it is added.** The page runs it on its own answers and asks again, at most five
+  times in all, naming every step with no answer or the step that cannot take what it was given. The agent is
+  never told what the circuit answered, so a fixture that holds is a comparison and not an echo.
+- **What it proves.** The circuit does what the agent read in the code, with the page's answers mocked. It is not
+  parity with the file, which still needs observed calls.
+
+In the desktop app on December 14, 2026, the agent's drafts for six circuits of `circuit-runtime.js`, the first of
+them `createCircuitRuntime`, and for the first circuits of `nested-execution.js` and `execution-cursor.js` ran to
+**Verified**. Each took 5 to 13 seconds.
 
 **What the agent saw on December 13, 2026.** In dark mode in Chrome on staging release
 `b9b037c`, the agent opened [Coding agent](https://sidefx-web-staging.azurewebsites.net/circuit/agent)

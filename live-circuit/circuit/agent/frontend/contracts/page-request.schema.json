@@ -1,0 +1,65 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "What a page controller's step asks of the page",
+ "description": "The request the embody host takes from a circuit written from a page controller (the rules' module-bindings, pageRequest): a field read or written, a call of the page's own, a value kept between calls. A view's own drawing is held to the host's contract in kernel/data/kernel.json.",
+ "type": "object",
+ "required": [
+  "action"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "action": {
+   "enum": [
+    "bind",
+    "raise",
+    "take",
+    "keep",
+    "read",
+    "write",
+    "list",
+    "record",
+    "each",
+    "pattern",
+    "imported",
+    "predicate",
+    "create",
+    "static",
+    "method",
+    "caller",
+    "construct",
+    "import"
+   ]
+  },
+  "args": {
+   "type": "array"
+  },
+  "name": {
+   "type": [
+    "string",
+    "integer"
+   ]
+  },
+  "captures": {
+   "type": "object"
+  },
+  "port": {
+   "type": "string"
+  },
+  "pattern": {
+   "type": "string"
+  },
+  "parts": {
+   "type": "array"
+  },
+  "optional": {
+   "type": "boolean"
+  },
+  "receiver": {},
+  "value": {},
+  "list": {},
+  "handler": {},
+  "catch": {
+   "const": true
+  }
+ }
+}
