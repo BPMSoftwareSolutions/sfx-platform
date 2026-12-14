@@ -40,14 +40,14 @@ const apiCatalogueArtFiles = Object.values(apiCatalogueArt.pictures).map(p => p.
 const artType = { png: 'image/png', svg: 'image/svg+xml' };
 // The coding agent's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the stream reader and Maintenance's morph and runs).
 const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file), ...agentRegistry.contracts];
-const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs','frontend','frontend-loop','frontend-reading','ties','board','converted','convert-module','ide','project','playback'];
+const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs','frontend','frontend-loop','frontend-reading','ties','board','converted','convert-module','kept','ide','project','playback'];
 // Run analysis's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the one SQL workspace and Maintenance's morph and reads).
 const runAnalysisFiles = ['registry.json', ...runAnalysisRegistry.documents.map(d => d.file), ...runAnalysisRegistry.contracts];
 const runAnalysisModules = ['page','data','app','runs','time','when','ui','views/frame','views/absence','views/explorer','views/tree','views/inspector','inspect','views/run','dock','views/compare','views/analyze','views/newrun','claims','views/claim','investigation','views/package','views/session','views/object','views/sql','views/sqlagent'];
 // The frontend kernel's own files, exactly as its registry lists them, and its modules (it reaches the one SEJ engine's evaluator and the
 // coding agent's declared operators).
 const kernelFiles = ['registry.json', ...kernelRegistry.documents.map(d => d.file), ...kernelRegistry.contracts];
-const kernelModules = ['kernel','hosts','operators','parity','live','boot','stand-in','loads','contract','embodied','preview'];
+const kernelModules = ['kernel','hosts','operators','parity','live','boot','stand-in','loads','contract','embodied','preview','controller'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).

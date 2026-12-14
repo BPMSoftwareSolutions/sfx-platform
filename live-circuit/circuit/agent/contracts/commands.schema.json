@@ -35,8 +35,8 @@
   },
   "commands": {
    "type": "array",
-   "minItems": 12,
-   "maxItems": 12,
+   "minItems": 14,
+   "maxItems": 14,
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -59,7 +59,9 @@
        "keep-agent-attachment",
        "read-code-into-circuit",
        "read-repository-into-circuits",
-       "read-declaration"
+       "read-declaration",
+       "keep-frontend-conversion",
+       "read-frontend-conversions"
       ]
      },
      "kind": {
@@ -70,7 +72,7 @@
      },
      "route": {
       "type": "string",
-      "pattern": "^/workspace/(conversations(/\\{conversationId\\}|/events)?|declarations/\\{digest\\})$",
+      "pattern": "^/workspace/(conversations(/\\{conversationId\\}|/events)?|declarations/\\{digest\\}|frontend-conversions)$",
       "description": "A read's route through the workspace adapter, which forwards it to /sfx/v1 under the same path."
      },
      "reads": {

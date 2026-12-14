@@ -37,6 +37,7 @@ import { fromConversation } from './frontend-reading.js';
 import { completeReading } from './frontend-loop.js';
 import { closureOf } from './converted.js';
 import { convertModule } from './convert-module.js';
+import { packOf, unpackOf } from './kept.js';
 import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
 import { projectFrom, draftKey, openedFixture } from './project.js';
@@ -1296,7 +1297,7 @@ if (FRONTEND) {
   root.addEventListener('scroll', () => placeLive(), true);
   window.addEventListener('resize', () => placeLive());
 }
-/** Each file of the list as the app serves it, read when it is opened, and each one converted since the page opened. @type {Record<string, any>} */
+/** Each file of the list as the app serves it, read when it is opened, and each one converted: since the page opened, or kept before. @type {Record<string, any>} */
 const codes = {}, converted = {};
 /** A file the app serves, as the repository keeps its lines: one that is a document by now is read as the original it replaced. @param {string} path */
 async function servedCode(path) {
@@ -1309,9 +1310,55 @@ async function readCode(id) {
   const f = fk && frontend.fileOf(fk.D, id);
   if (!f || codes[id]) return;
   codes[id] = { reading: true };
+  void readKept(id);
   const text = await servedCode(f.path);
   codes[id] = text == null ? { failed: f.path } : { text };
   if (fk?.S.screen === 'file' && fk.S.file === id) drawFrontend();
+}
+/**
+ * The conversion the person kept of the file open, read when it opens (read-frontend-conversions): a read, which admits nothing. A press
+ * of Convert to SEJ while it is read takes the file's place, and what the read answers then is left. @param {string} id
+ */
+async function readKept(id) {
+  const f = fk && frontend.fileOf(fk.D, id);
+  if (!f || converted[id]) return;
+  const reading = converted[id] = { kept: { state: 'reading' } };
+  const r = await call(`/workspace/frontend-conversions?${new URLSearchParams({ path: f.path })}`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
+  /** @type {any} */
+  let next = { kept: { state: absentOf(r.code) ? 'absent' : 'unread', code: r.code ?? `HTTP_${r.status}` } };
+  if (r.status === 200 && r.body?.contractId === 'frontend-conversions.v1') {
+    const k = r.body.kept;
+    next = { kept: { state: 'none' } };
+    if (k) next = await unpackOf(k, f.path).then((doc) => ({ ...doc, kept: { state: 'opened', at: doc.keptAt ?? null } }), (err) => ({ kept: { state: 'unread', code: err.message } }));
+  }
+  if (converted[id] !== reading) return;
+  converted[id] = next;
+  if (fk?.S.screen === 'file' && fk.S.file === id) drawFrontend();
+}
+/**
+ * Kept on the same press as the conversion (keep-frontend-conversion): the file's path and the document packed. The host keeps it under
+ * the caller's principal. Said on the file's screen while it is kept, and once it is or isn't. @param {string} id @param {string} path @param {any} doc
+ */
+async function keepConversion(id, path, conversion) {
+  // When it was kept goes with it, so reading it back answers the same each time.
+  const doc = { ...conversion, keptAt: new Date().toISOString() };
+  let shown = conversion;
+  const mark = (/** @type {any} */ kept) => {
+    if (converted[id] !== shown) return false;
+    shown = converted[id] = { ...doc, kept };
+    if (fk?.S.screen === 'file' && fk.S.file === id) drawFrontend();
+    return true;
+  };
+  if (!mark({ state: 'keeping' })) return;
+  /** @type {any} */
+  let r;
+  try {
+    const { content, digest } = await packOf(doc);
+    r = await started(call, keptStream, hostAdmissionOf('keep-frontend-conversion', C.namespace, { path, digest, content }), () => {});
+  } catch (err) { r = { code: String(/** @type {any} */ (err)?.message ?? err) }; }
+  const o = r?.output;
+  mark(o?.contractId === 'frontend-conversion-kept.v1' ? { state: 'kept', at: doc.keptAt, name: o.name }
+    : { state: absentOf(r?.code) ? 'absent' : 'refused', code: o?.reason ?? o?.code ?? r?.code ?? 'RUN_UNFINISHED' });
 }
 /**
  * Only a press admits a conversion. Each subsequent step belongs to the
@@ -1340,12 +1387,14 @@ async function convertCode(id) {
     const file = await attached(f.path, code);
     const links = await Promise.all([...held].filter(([p]) => p !== f.path).map(([p, text]) => attached(p, text)));
     let preview = {};
-    say(await convertModule({ file, links, code, current, previous, contract, schema, attach: text => attached(f.path, text),
+    const doc = await convertModule({ file, links, code, current, previous, contract, schema, attach: text => attached(f.path, text),
       preview: doc => { preview = doc; },
       invoke: (request, step, files) => {
         say({ ...preview, running: true, step, files });
         return started(call, keptStream, request, run => say({ ...preview, running: true, step, files, run }));
-      } }));
+      } });
+    say(doc);
+    if (doc?.sources && !doc.failed) void keepConversion(id, f.path, doc);
   } catch (err) {
     say({ failed: String(/** @type {any} */ (err)?.message ?? err) });
   }

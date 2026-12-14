@@ -49,6 +49,7 @@ import { contracts as held } from './data.js';
 import { boardHtml } from './board.js';
 import { ruled, stillOf, tiesOfRun } from './ties.js';
 import { leftOf } from './converted.js';
+import { keptWhen } from './kept.js';
 import { ideInitial, ideApply, ideBegin, ideType, ideTargets, ideVia, ideSteps, ideBar, ideScreen, ideDock, ideChoose } from './ide.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 
@@ -797,13 +798,18 @@ function convertBtn(D, S, id) {
   const W = D.surface.convert, at = D.converted[id];
   return btn(`rules:${id}`, `${at?.running ? icon('clock') : icon('braces')}<span>${esc(at?.running ? W.running : at?.sources ? W.again : W.act)}</span>`, 'act fk-convert', fill(W.actAbout, { file: id }), !!at?.running);
 }
+/** Whether a conversion is kept for the next time its file opens, or what is known of the kept one while it is read. @param {any} D @param {any} k */
+function keptNote(D, k) {
+  const K = D.surface.convert.kept;
+  return k && K[k.state] ? note(fill(K[k.state], { when: keptWhen(k.at), code: k.code ?? '' }), ['refused', 'unread'].includes(k.state) ? 'refused' : 'info') : '';
+}
 /**
  * A file of the list that is still code: the file in colour, and Convert to SEJ. Converted, the circuit of each source the rules wrote with
  * who wrote every part, and every place they left as code, each kind of syntax lighting its lines. @param {any} D @param {any} S
  */
 function codeScreen(D, S) {
   const W = D.surface.convert, F = D.surface.file, f = fileOf(D, S.file), at = D.converted[S.file], d = convertedAt(D, S), code = d?.code ?? D.codes[S.file]?.text ?? null;
-  const act = `<span class="opts">${convertBtn(D, S, S.file)}</span>`;
+  const act = `<span class="opts">${convertBtn(D, S, S.file)}</span>` + keptNote(D, at?.kept);
   const left = d ? leftOf(d) : [];
   const state = at?.running ? fill(W.steps[at.step ?? 'reading'], { n: at.files ?? 1 }) : at?.failed ? fill(W.failed, { code: at.failed }) : d ? fill(d.holes.length ? W.some : W.all, { whole: d.whole, functions: d.functions, left: d.holes.length }) : W.none;
   const review = d?.review, words = W.review;

@@ -83,6 +83,17 @@
    "kind": "read",
    "route": "/workspace/declarations/{digest}",
    "why": "A line that pins a declaration opens onto it at its revision once it is."
+  },
+  {
+   "id": "keep-frontend-conversion",
+   "kind": "run",
+   "why": "The conversion is drawn, and lasts until the page closes."
+  },
+  {
+   "id": "read-frontend-conversions",
+   "kind": "read",
+   "route": "/workspace/frontend-conversions",
+   "why": "A file opens as code; Convert to SEJ reads it again."
   }
  ]
 }

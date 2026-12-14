@@ -106,10 +106,11 @@
     "convert": {
       "type": "object",
       "description": "The words of Convert to SEJ: the press on a file that is still code, what it is doing, what the rules wrote and what they left as code, by the kind of syntax and by the file it links to.",
-      "required": ["act", "again", "running", "actAbout", "none", "all", "some", "steps", "unproven", "failed", "failedAbout", "reading", "unread", "codeAbout", "left", "leftHead", "leftAbout", "lines", "blocked", "bindings", "ports", "reasons", "kinds", "review", "inference"],
+      "required": ["act", "again", "running", "actAbout", "none", "all", "some", "steps", "unproven", "failed", "failedAbout", "kept", "reading", "unread", "codeAbout", "left", "leftHead", "leftAbout", "lines", "blocked", "bindings", "ports", "reasons", "kinds", "review", "inference"],
       "properties": {
         "bindings": { "type": "string" },
         "ports": { "type": "string" },
+        "kept": { "type": "object", "description": "Whether a conversion is kept for the next time its file opens (keep-frontend-conversion), and what is known of the kept one while a file's screen reads it (read-frontend-conversions).", "required": ["reading", "keeping", "kept", "opened", "absent", "refused", "unread"], "additionalProperties": { "type": "string" } },
         "review": { "type": "object", "required": ["rules","helpers","types","checked","partial","empty","applied","declined","private","unavailable","unread","limited","reused"] },
         "inference": {
           "type": "object",

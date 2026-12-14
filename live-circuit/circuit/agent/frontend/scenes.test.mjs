@@ -19,6 +19,7 @@ import { test } from 'node:test';
 import { readFile, readdir } from 'node:fs/promises';
 import { contracts } from '../js/data.js';
 import * as F from '../js/frontend.js';
+import { fill } from '../../sej/js/model.js';
 import { kept, dataOfKept, loadDocument } from './replay.mjs';
 import { conversionHtml } from '../js/repairs.js';
 import { featureFindingsOf } from '../../sej/js/feature.js';
@@ -481,4 +482,39 @@ test('every file that is still code offers Convert to SEJ, and a converted one s
   assert.equal(F.apply(data, S, open).file, dependency);
   data.converted[id] = { failed: 'INVALID_SYNTAX' };
   assert.ok(F.viewHtml(data, S).includes(F.esc(W.failedAbout)) && F.targets(data, S).has(`rules:${id}`));
+});
+
+test('a conversion says whether it is kept for the next time its file opens, and a file opened with one kept draws it', () => {
+  const data = dataOfKept(), W = data.surface.convert, K = W.kept, id = 'circuit/dom.js';
+  const S = F.apply(data, F.initial(data, { screen: 'files', folder: 'circuit' }), `file:${id}`);
+  data.codes[id] = { text: 'export const b = () => 1;\n' };
+  const source = { id: 'dom-b', intent: 'Return 1.', given: [], steps: [{ name: 'answer', expression: { op: 'literal', value: 1 } }], outcomes: [{ id: 'B_DONE', classification: 'success', when: true, value: { op: 'path', path: 'answer' } }] };
+  const doc = { id: 'dom', path: 'dom.js', file: id, code: data.codes[id].text, digest: 'sha256:0', bytes: 26, kind: 'library', revision: 31, order: ['dom-b'],
+    sources: { 'dom-b': source }, ports: { b: { says: 'b', source: 'dom-b' } }, views: [], original: { construct: [] }, trace: { 'dom-b': [] }, holes: [],
+    callers: {}, unresolved: [], linked: {}, members: [], functions: 1, whole: 1, fixtures: [], examples: [], retained: [] };
+  const when = '2026-12-14 19:05 UTC';
+  for (const [kept, words] of [
+    [{ state: 'keeping' }, K.keeping],
+    [{ state: 'kept', at: '2026-12-14T19:05:00Z' }, fill(K.kept, { when })],
+    [{ state: 'opened', at: '2026-12-14T19:05:00Z' }, fill(K.opened, { when })],
+    [{ state: 'absent' }, K.absent],
+    [{ state: 'refused', code: 'FRONTEND_CONVERSION_NOT_KEPT' }, fill(K.refused, { code: 'FRONTEND_CONVERSION_NOT_KEPT' })],
+  ]) {
+    data.converted[id] = { ...doc, kept };
+    const shown = F.viewHtml(data, S);
+    assert.ok(shown.includes(F.esc(words)), words);
+    assert.ok(shown.includes(F.esc(W.again)) && F.targets(data, S).has(`rules:${id}`), 'it can be converted again');
+  }
+  // Nothing kept for it, or no kept one could be read: the file as code, said why, and the press.
+  for (const [kept, words] of [[{ state: 'absent' }, K.absent], [{ state: 'unread', code: 'KEPT_DIGEST_MISMATCH' }, fill(K.unread, { code: 'KEPT_DIGEST_MISMATCH' })]]) {
+    data.converted[id] = { kept };
+    const shown = F.viewHtml(data, S);
+    assert.ok(shown.includes(F.esc(W.none)) && shown.includes(F.esc(words)), words);
+    assert.ok(F.targets(data, S).has(`rules:${id}`));
+  }
+  // A kept one being read draws nothing of it yet, and nothing at all once none is kept.
+  data.converted[id] = { kept: { state: 'reading' } };
+  assert.ok(F.viewHtml(data, S).includes(F.esc(K.reading)));
+  data.converted[id] = { kept: { state: 'none' } };
+  assert.ok(!Object.values(K).some((w) => F.viewHtml(data, S).includes(F.esc(fill(w, { when: '', code: '' })))));
 });

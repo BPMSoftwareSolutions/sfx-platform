@@ -12,8 +12,9 @@ import { createHash } from 'node:crypto';
 const literal = (value) => ({ op: 'literal', value }), scope = (path) => ({ op: 'path', from: 'scope', path });
 const REFUSED = "({ contractId: 'agent-occurrence.v1', command: 'read-code-into-circuit', status: 'REFUSED', code: 'PROGRAM_NOT_ADMITTED' })";
 
-/** The guard: the program where its digest is one admitted, else a refusal in its place. Only the language's own functions. @param {string | string[]} digests sha256:<hex> */
-export const guardOf = (digests) => `(() => {
+/** The guard: the program where its digest is one admitted, else a refusal in its place. Only the language's own functions.
+ * @param {string | string[]} digests sha256:<hex> @param {string} [refused] the program that stands in its place */
+export const guardOf = (digests, refused = REFUSED) => `(() => {
   const text = unescape(encodeURIComponent(String(program))), size = text.length, K = [], H = [];
   for (let n = 2; K.length < 64; n++) { let prime = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; } if (!prime) continue; if (H.length < 8) H.push((Math.sqrt(n) * 4294967296) | 0); K.push((Math.cbrt(n) * 4294967296) | 0); }
   const words = new Uint32Array((((size + 8) >> 6) + 1) * 16), w = new Uint32Array(64);
@@ -30,7 +31,7 @@ export const guardOf = (digests) => `(() => {
     }
     [a, b, c, d, e, f, g, h].forEach((x, i) => { H[i] = (H[i] + x) | 0; });
   }
-  return ${JSON.stringify([digests].flat())}.includes('sha256:' + H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('')) ? program : ${JSON.stringify(REFUSED)};
+  return ${JSON.stringify([digests].flat())}.includes('sha256:' + H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('')) ? program : ${JSON.stringify(refused)};
 })()`;
 
 /**

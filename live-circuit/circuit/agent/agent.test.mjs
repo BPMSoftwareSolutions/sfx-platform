@@ -26,12 +26,15 @@ test('every document the registry lists holds the contract it names, and every c
   assert.deepEqual(Object.keys(W).sort(), ['commands', 'frontend', 'frontendIde', 'frontendLook', 'frontendTies', 'keys', 'languages', 'look', 'surface', 'transform']);
 });
 
-test('the commands are the twelve the design names, the reads with their routes, every run admitted through the catalogue', () => {
+test('the commands are the twelve the design names and the two that keep a conversion, the reads with their routes, every run admitted through the catalogue', () => {
   const ids = W.commands.commands.map((/** @type {any} */ c) => c.id);
   assert.deepEqual(ids, ['list-agent-conversations', 'read-agent-conversation', 'follow-agent-conversations', 'send-agent-message',
     'withdraw-agent-message', 'stop-agent-turn', 'resume-agent-turn', 'arrange-agent-conversation', 'keep-agent-attachment',
-    'read-code-into-circuit', 'read-repository-into-circuits', 'read-declaration']);
+    'read-code-into-circuit', 'read-repository-into-circuits', 'read-declaration', 'keep-frontend-conversion', 'read-frontend-conversions']);
   assert.equal(W.commands.commands.find((/** @type {any} */ c) => c.id === 'read-declaration').route, '/workspace/declarations/{digest}');
+  // Convert to SEJ keeps what it wrote on the same press, and a file's screen reads it back when it opens: a read, which admits nothing.
+  assert.equal(W.commands.commands.find((/** @type {any} */ c) => c.id === 'keep-frontend-conversion').kind, 'run');
+  assert.equal(W.commands.commands.find((/** @type {any} */ c) => c.id === 'read-frontend-conversions').route, '/workspace/frontend-conversions');
   // A file is read by one command at most, so the page sends each kind of file one way.
   const reads = W.commands.commands.flatMap((/** @type {any} */ c) => c.reads ?? []);
   assert.equal(new Set(reads).size, reads.length, 'no extension is read by two commands');
@@ -97,6 +100,17 @@ test('catalogue search forwards only the query, kinds and page offset', async ()
     const r = await forwarded('/workspace/catalogue/search?' + query);
     assert.equal(r.status, 400);
     assert.equal(r.to, null);
+  }
+});
+
+test('the kept conversions read goes to its route with only a file\'s path, and a path that leaves its folder goes nowhere', async () => {
+  assert.equal((await forwarded('/workspace/frontend-conversions')).to, '/sfx/v1/frontend-conversions');
+  assert.equal((await forwarded('/workspace/frontend-conversions?path=console-blocks.js')).to, '/sfx/v1/frontend-conversions?path=console-blocks.js');
+  assert.equal((await forwarded('/workspace/frontend-conversions?path=sej/js/model.js')).to, '/sfx/v1/frontend-conversions?path=sej%2Fjs%2Fmodel.js');
+  for (const bad of ['?path=../x.js', '?path=a/./b.js', '?path=/x.js', '?path=a&path=b', '?path=x.js&principalId=00000000-0000-0000-0000-000000000000', '?path=' + 'x'.repeat(401)]) {
+    const r = await forwarded('/workspace/frontend-conversions' + bad);
+    assert.equal(r.to, null, bad);
+    assert.equal(r.status, 400, bad);
   }
 });
 

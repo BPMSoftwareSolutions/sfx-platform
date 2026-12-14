@@ -158,6 +158,15 @@
     "unproven": "Written by rule, and not run yet. Nothing here has been compared with what the file does.",
     "failed": "Not converted: {code}",
     "failedAbout": "Nothing was written. Press Convert to SEJ to try again.",
+    "kept": {
+      "reading": "Looking for the conversion you kept of this file.",
+      "keeping": "Keeping this conversion for the next time this file opens.",
+      "kept": "Kept {when}: this conversion opens with the file next time.",
+      "opened": "The conversion you kept {when}. Convert again to read the file as it is now.",
+      "absent": "Keeping conversions isn't available yet: a conversion lasts until the page closes.",
+      "refused": "Not kept ({code}): this conversion lasts until the page closes.",
+      "unread": "The conversion you kept couldn't be read ({code}). Convert to SEJ reads the file again."
+    },
     "reading": "Reading the file.",
     "unread": "The app does not serve {error}.",
     "codeAbout": "The file as the app serves it. Once it is converted, every line the rules left as code is marked; pick a part of the circuit to light the lines it was read from.",

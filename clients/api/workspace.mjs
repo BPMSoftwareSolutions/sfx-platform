@@ -366,6 +366,15 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     if (project) return forward('/sfx/v1/agent-projects/' + project[1]);
     const conversation = /^\/workspace\/conversations\/([A-Za-z0-9-]{1,80})$/.exec(path);
     if (conversation) return forward('/sfx/v1/conversations/' + conversation[1]);
+    // The person's kept conversions to SEJ (read-frontend-conversions): with a file's path, the newest kept for that file; without
+    // one, the newest kept for each. Only the path leaves in its place: the host gives the read its caller's principal.
+    if (path === '/workspace/frontend-conversions') {
+      const given = new URLSearchParams(url.search), file = given.get('path');
+      if ([...given.keys()].some(k => k !== 'path') || given.getAll('path').length > 1 || (file != null && (file.length > 400
+          || !file.split('/').every(s => /^[A-Za-z0-9._@-]+$/.test(s) && s !== '.' && s !== '..'))))
+        return Response.json({ error: 'FRONTEND_CONVERSIONS_QUERY_INVALID' }, { status: 400 });
+      return forward('/sfx/v1/frontend-conversions' + (file ? '?' + new URLSearchParams({ path: file }) : ''));
+    }
     // A declaration at a revision, by the digest a line of a conversation pins (read-declaration): only a SHA-256 digest,
     // as it is written, leaves in its place.
     const declaration = /^\/workspace\/declarations\/(sha256:[0-9a-f]{64})$/.exec(path);
