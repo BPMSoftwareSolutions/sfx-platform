@@ -33,8 +33,10 @@ const object = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.
 
 /** A long text by its opening: prose and statements far enough to be followed, anything packed by its size alone. @param {string} s */
 const clipped = (s) => { const most = /\s/.test(s.slice(0, 200)) ? W.longest : W.packed; return s.length <= most ? s : `${s.slice(0, most)}… (${s.length} characters)`; };
-/** @param {any} v @returns {any} */
-const shown = (v) => (typeof v === 'string' ? clipped(v) : Array.isArray(v) ? [...v.slice(0, W.items).map(shown), ...(v.length > W.items ? [`… ${v.length} items`] : [])] : object(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shown(x)])) : v);
+/** A value as the model is shown it: each text by its opening, each list by its first items, and below a few levels each object by its fields' names.
+ * @param {any} v @returns {any} */
+const shown = (v, depth = 0) => (typeof v === 'string' ? clipped(v) : Array.isArray(v) ? (depth >= W.depth ? `[… ${v.length} items]` : [...v.slice(0, W.items).map((x) => shown(x, depth + 1)), ...(v.length > W.items ? [`… ${v.length} items`] : [])])
+  : object(v) ? (depth >= W.depth ? `{${Object.keys(v).join(', ')}}` : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shown(x, depth + 1)]))) : v);
 
 /**
  * An expression as a person would say it: what it reads, what it compares and what it gives. @param {any} x
@@ -96,7 +98,7 @@ export function questionOf(view, context = {}) {
   // A scenario's own steps stand under the step that runs it: an answer is given by that name.
   const every = stepsOf(source, world);
   if (source.carries) {
-    const cases = (context.cases ?? []).filter((/** @type {any} */ c) => Object.hasOwn(c, 'expected') && !unsuccessful(c.expected) && !classifiedIn(c) && !holdsCredential(JSON.stringify(c))).slice(0, W.cases).map((/** @type {any} */ c) => ({ given: shown(c.input), returns: shown(c.expected) }));
+    const cases = (context.cases ?? []).filter((/** @type {any} */ c) => Object.hasOwn(c, 'expected') && !unsuccessful(c.expected) && !classifiedIn(c) && !holdsCredential(JSON.stringify(c))).map((/** @type {any} */ c) => ({ given: shown(c.input), returns: shown(c.expected) })).filter((/** @type {any} */ c) => JSON.stringify(c).length <= W.caseCharacters).slice(0, W.cases);
     return redacted({
       circuit: source.id, does: doc?.words?.intent ?? doc?.name ?? '',
       takes: { contract: doc?.given?.contract ?? null, fields: source.given.map((/** @type {any} */ g) => g.name), ...(context.inputSchema ? { schema: shown(context.inputSchema) } : {}) },

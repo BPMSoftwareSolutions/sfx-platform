@@ -375,7 +375,9 @@
         "longest",
         "packed",
         "items",
+        "depth",
         "cases",
+        "caseCharacters",
         "instruction",
         "published",
         "passing",
@@ -499,7 +501,15 @@
           "type": "integer",
           "minimum": 1
         },
+        "depth": {
+          "type": "integer",
+          "minimum": 1
+        },
         "cases": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "caseCharacters": {
           "type": "integer",
           "minimum": 1
         },
