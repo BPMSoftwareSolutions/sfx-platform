@@ -19,7 +19,7 @@
  *   publishedWorldOf(graph)                   every scenario of a capability's whole declaration, each with the one it goes on to
  *   declaredWith(graph)                       what it says beyond the scenario a board draws, for that board
  *   stepsOf(source, world)                    every step that can run, by the name an answer is given under
- *   sentOf(step, value) and passedOf(step, value, answer)   what a call sends, and the value after it
+ *   callsOf(step, value) and passedOf(step, value, answer)   what a call sends, and the value after it
  */
 import { bindPath, valueAt } from './sej.js';
 
@@ -99,7 +99,7 @@ export function stepsOf(source, world, under = '', entered = [source.id]) {
 }
 
 /** What a call sends of the value: one request, one for each item, or why it can't be made. @param {any} step @param {any} value */
-export function sentOf({ bound: b }, value) {
+export function callsOf({ bound: b }, value) {
   if (b.when && at(value, b.when.path) !== b.when.equals) return { passes: true };
   const one = (/** @type {any} */ v) => {
     if (b.names && !text(at(v, b.names))) return { refused: 'REQUEST_NAMED_INVOCATION_CAPABILITY_ID_MISSING' };

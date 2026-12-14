@@ -18,7 +18,7 @@
  *
  *   questionOf(view, context)   what the model reads of one circuit
  *   draftFixtures({ … })        the drafts the board adds, or why there are none
- *   saidOf(expression)          an expression as a person would say it
+ *   expressionWords(expression)          an expression as a person would say it
  */
 import { canonical } from './declaration.js';
 import { agentDrafts, unsuccessful } from './fixture-drafts.js';
@@ -42,8 +42,8 @@ const shown = (v, depth = 0) => (typeof v === 'string' ? clipped(v) : Array.isAr
  * An expression as a person would say it: what it reads, what it compares and what it gives. @param {any} x
  * @param {Record<string, string>} [names] what its scopes are called, where a circuit passes one value along @returns {string}
  */
-export function saidOf(x, names) {
-  const say = (/** @type {any} */ v) => saidOf(v, names);
+export function expressionWords(x, names) {
+  const say = (/** @type {any} */ v) => expressionWords(v, names);
   if (x === null || typeof x !== 'object') return JSON.stringify(shown(x)) ?? 'null';
   if (Array.isArray(x)) return `[${x.map(say).join(', ')}]`;
   const members = (/** @type {Record<string, any>} */ o) => Object.entries(o).map(([k, v]) => `${k}: ${say(v)}`).join(', ');
@@ -77,14 +77,14 @@ function ruledWords(step, i) {
 /** @param {string} name @param {any} step @param {number} i @param {boolean} controller */
 function writtenWords(name, step, i, controller) {
   const by = controller && step.provider ? ruledWords(step, i) : '';
-  return `${name}${step.provider ? ` [${step.provider}]` : ''}${step.when ? ` only if ${saidOf(step.when)}` : ''}: ${step.expression ? saidOf(step.expression) : step.runs ?? step.statement?.language ?? ''}${by ? ` -- ${by}` : ''}`;
+  return `${name}${step.provider ? ` [${step.provider}]` : ''}${step.when ? ` only if ${expressionWords(step.when)}` : ''}: ${step.expression ? expressionWords(step.expression) : step.runs ?? step.statement?.language ?? ''}${by ? ` -- ${by}` : ''}`;
 }
 
 /** One step of a published circuit, as it changes the value passed along. @param {string} name @param {any} step */
 function publishedWords(name, step) {
   const P = W.passing, b = step.bound;
   if (step.runs) return `${name}: ${fill(P.runs, { scenario: step.runs })}`;
-  if (step.expression) return `${name}: ${fill(P.becomes, { value: saidOf(step.expression, P.names) })}`;
+  if (step.expression) return `${name}: ${fill(P.becomes, { value: expressionWords(step.expression, P.names) })}`;
   if (!b) return `${name}: ${P.unread}`;
   const item = b.each ? 'item' : 'value', at = (/** @type {string} */ p) => `${item}.${p}`;
   const sends = b.request ? at(b.request) : item, after = b.names ? fill(P.envelope, { names: b.names, named: at(b.names), result: b.result ?? 'result' }) : b.result ? fill(P.placed, { at: at(b.result) }) : P.replaces;
@@ -94,7 +94,7 @@ function publishedWords(name, step) {
 
 /** @param {any} view @param {any} context the board's own facts: its reading (the function's lines, its hosts), its contracts and its published cases */
 export function questionOf(view, context = {}) {
-  const { source, world = {}, doc } = view, { original = null, controller = false, hosts = {} } = context.reading ?? {}, ends = source.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification, ...(source.carries ? {} : { when: saidOf(o.when) }) }));
+  const { source, world = {}, doc } = view, { original = null, controller = false, hosts = {} } = context.reading ?? {}, ends = source.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification, ...(source.carries ? {} : { when: expressionWords(o.when) }) }));
   // A scenario's own steps stand under the step that runs it: an answer is given by that name.
   const every = stepsOf(source, world);
   if (source.carries) {

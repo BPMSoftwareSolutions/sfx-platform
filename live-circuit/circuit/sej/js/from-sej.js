@@ -86,7 +86,7 @@ export function circuitOfSej(source) {
  */
 import { canonical, sha256 } from './declaration.js';
 import { preview } from './sej.js';
-import { passedOf, sentOf } from './published.js';
+import { passedOf, callsOf } from './published.js';
 // The engine's declared operators (redact), so every preview and fixture run meets them.
 import './operators.js';
 import { validate } from './schema.js';
@@ -484,7 +484,7 @@ function* publishedSteps(source, fixture, o, path) {
       value = r.value;
       continue;
     }
-    const sent = sentOf(st, value), mock = fixture.answers?.[st.name], own = (source.providers ?? []).find((/** @type {any} */ x) => x.id === st.provider);
+    const sent = callsOf(st, value), mock = fixture.answers?.[st.name], own = (source.providers ?? []).find((/** @type {any} */ x) => x.id === st.provider);
     if (sent.passes) { steps.push({ name: st.name, kind: 'call', provider: st.provider, skipped: true, calls: [] }); continue; }
     const contracts = { request: own?.request ?? null, answer: own?.answer ?? null }, each = !!st.bound.each;
     const calls = (sent.calls ?? []).map((/** @type {any} */ c, /** @type {number} */ i) => {
