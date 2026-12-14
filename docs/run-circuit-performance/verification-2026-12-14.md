@@ -54,8 +54,8 @@ nothing was declared, 110 requests made 69 of these reads.
 
 The kernel already has the setting that ends it. A configured capability at the declared-read port may carry its runner
 (`runnerGraphSource`, rule D13), and SDA's `request-java-at-the-declared-read-port.md` says the other languages may carry it
-too. The host's Java authority does. Its C# authority does not. Host revision 17, released on the owner's approval, carries the runner in the C#, Node and Python
-authorities. The kernels, the bundle and the catalogue generation did not change.
+too. The host's Java authority already did. Host revision 17, released on the owner's approval, carries the runner in the C#,
+Node and Python authorities as well. The kernels, the bundle and the catalogue generation did not change.
 
 The release's own measurement, around 30 warm requests each time (sfx-api `docs/gke-staging-2026-12-14/`):
 
@@ -74,8 +74,8 @@ The same screens in the web app, before the release and after it:
 | Run circuit, reading changed code | 13 to 20 s | 6.5 to 7.7 s |
 | Estate database CPU on average | 60% over 5 min | 17% over 10 min |
 
-Every entry and press in Login ran its own circuit again. Each figure is one or two observations, and the saves held
-different files: two before, one after.
+Every entry and press in Login ran its own circuit again. Each figure is one or two observations. The saves are not
+alike: two files in the desktop app before, one file in the web app after.
 
 ## What is left
 
