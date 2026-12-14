@@ -1035,8 +1035,12 @@
             "label",
             "case",
             "schema",
+            "example",
+            "compared",
             "reached",
+            "page",
             "unreached",
+            "agent",
             "why",
             "choose"
           ],
@@ -1057,11 +1061,27 @@
               "type": "string",
               "minLength": 1
             },
+            "example": {
+              "type": "string",
+              "minLength": 1
+            },
+            "compared": {
+              "type": "string",
+              "minLength": 1
+            },
             "reached": {
               "type": "string",
               "minLength": 1
             },
+            "page": {
+              "type": "string",
+              "minLength": 1
+            },
             "unreached": {
+              "type": "string",
+              "minLength": 1
+            },
+            "agent": {
               "type": "string",
               "minLength": 1
             },

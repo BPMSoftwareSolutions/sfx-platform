@@ -84,6 +84,13 @@ unchanged. Local functions can be inspected separately and never count as comple
 `node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/writing/convert-module.test.mjs`
 for the conversion checks. A local rule proposal still needs publication and activation through the API catalogue.
 
+A converted circuit's fixture is worked out from its structure first (`sej/js/from-structure.js fromWritten`), and the
+agent is asked only where that reaches no success. To change it, run
+`node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/writing/fixture-author.test.mjs`:
+every circuit of `circuit-runtime.js` must still reach a verified success from structure alone. Never add a value the
+circuit doesn't state, such as a sample date. A value of a shape the code checks but never states is the agent's to
+propose.
+
 For a page controller, also run
 `node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/writing/controller.test.mjs`.
 The check compares isolated pages on the retained captures, rejects incomplete bindings and replays observed

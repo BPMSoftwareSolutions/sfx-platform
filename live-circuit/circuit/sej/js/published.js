@@ -21,7 +21,7 @@
  *   publishedWorldOf(graph)                   every scenario of a capability's whole declaration, each with the one it goes on to
  *   declaredWith(graph)                       what it says beyond the scenario a board draws, for that board
  *   stepsOf(source, world)                    every step that can run, by the name an answer is given under
- *   endOf(value, ends)                        the end a circuit reached, by its answer
+ *   endReached(value, ends)                        the end a circuit reached, by its answer
  *   callsOf(step, value) and passedOf(step, value, answer)   what a call sends, and the value after it
  */
 import { bindPath, valueAt } from './sej.js';
@@ -102,7 +102,7 @@ export function stepsOf(source, world, under = '', entered = [source.id]) {
 }
 
 /** @param {any} value @param {{ id: string }[]} ends @returns {string | null} */
-export function endOf(value, ends) {
+export function endReached(value, ends) {
   const ids = ends.map((e) => e.id);
   if (typeof value === 'boolean') return pick(value ? 'TRUE' : 'FALSE', ids);
   if (typeof value === 'string' && ids.includes(value)) return value;

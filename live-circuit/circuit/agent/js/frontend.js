@@ -159,7 +159,7 @@ export function writtenFrom(doc, id, code) {
  * @param {any} D @param {any} S @param {any} src */
 export function inspectSource(D, S, src) {
   const d = docOf(D, S), m = d ? null : moduleOf(D, S);
-  const world = runnable(D, d?.sources ?? sourcesAt(D, S), !!d?.entries), code = d?.code ?? D.codes[S.file]?.text ?? null;
+  const world = runnable(D, d ? withLinked(d) : sourcesAt(D, S), !!d?.entries), code = d?.code ?? D.codes[S.file]?.text ?? null;
   const fixtures = d ? docExamples(D, d) : m?.fixtures ?? [];
   const examples = fixtures.filter((/** @type {any} */ f) => f.source === src.id)
     .map((/** @type {any} */ f) => m ? { ...f, given: givenOf(m, f) } : f);
@@ -457,6 +457,14 @@ export function runnable(D, sources, controller = false) {
 }
 /** Each writing's sources as they run, worked out once: a board keeps its draft fixtures with the source it runs. @type {WeakMap<any, Map<boolean, any>>} */
 const worlds = new WeakMap();
+/** A document's sources with those of the files it links to, which its steps run as the kernel does: the same object each time. @type {WeakMap<any, any>} */
+const linkedWorlds = new WeakMap();
+/** @param {any} d */
+const withLinked = (d) => {
+  if (!d.linked || !Object.keys(d.linked).length) return d.sources;
+  if (!linkedWorlds.has(d.sources)) linkedWorlds.set(d.sources, { ...d.linked, ...d.sources });
+  return linkedWorlds.get(d.sources);
+};
 /** @type {Map<string, any[]>} */
 const fxMemo = new Map();
 /** Every fixture of the module run on the sources as they stand, with every host's answer mocked, resolved by the frontend kernel. @param {any} D @param {any} S */

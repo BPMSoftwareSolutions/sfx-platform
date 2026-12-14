@@ -369,6 +369,13 @@ now uses (see [Asking the agent for a fixture, on every board](../maintenance/RE
 - **What it proves.** The circuit does what the agent read in the code, with the page's answers mocked. It is not
   parity with the file, which still needs observed calls.
 
+**From December 14, 2026, the structure comes first.** Before the agent is asked, the page works the fixture out from the
+circuit itself (`sej/js/from-structure.js fromWritten`). The page's own rules answer what they decide. Every other call
+gives what later steps read of it. An operator's refusal names the kind of value it needed. All 99 circuits of
+`circuit-runtime.js` reach a success this way and verify, and no model is asked. The agent is asked only where the
+structure reaches no success, for example an input that must be a date. See
+[Worked out from the circuit before any model is asked](../maintenance/README.md#worked-out-from-the-circuit-before-any-model-is-asked).
+
 In the desktop app on December 14, 2026, the agent's drafts for six circuits of `circuit-runtime.js`, the first of
 them `createCircuitRuntime`, and for the first circuits of `nested-execution.js` and `execution-cursor.js` ran to
 **Verified**. Each took 5 to 13 seconds.

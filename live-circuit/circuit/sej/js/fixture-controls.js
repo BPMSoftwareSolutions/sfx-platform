@@ -8,7 +8,7 @@ import { agentDrafts, evidenceDraft, scopeOf, validRun } from './fixture-drafts.
 import { boardExpectation, readEvidence } from './fixture-agent.js';
 import { differsAt, draftFixtures } from './fixture-author.js';
 import { fixtureFromRun } from './from-run.js';
-import { fromStructure } from './from-structure.js';
+import { fromStructure, fromWritten } from './from-structure.js';
 import { targetQuestion, targetsChosen } from './choose.js';
 import { retainedRows } from '../../estate-runs.mjs';
 import { askModel } from './ask-model.js';
@@ -210,9 +210,11 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     const recorded = on.source?.carries ? await fromRuns(job, on, inner, runId, reads) : null;
     if (over()) return;
     // Else its structure: each call answered with what later steps read of it, a typed choice put to System One where the structure leaves one.
-    const worked = !recorded && on.source?.carries ? await fromItsStructure(job, on, now, ask, observe) : null;
+    // A circuit the rules wrote from code is worked out the same way, the page's own rules answering what they decide; the agent is asked only
+    // where no choice reaches a success, and the row says where it stopped.
+    const worked = recorded || !on.source ? null : on.source.carries ? await fromItsStructure(job, on, now, ask, observe) : await fromItsWriting(job, on, inner, now);
     if (over()) return;
-    const result = /** @type {any} */ (recorded ? { drafts: [recorded.fixture], note: recorded.note } : worked ? worked : !on.source ? { error: now.missing || now.notice || A.undeclared } : await draftFixtures({ view: on, scope: inner, context: now, ask, current: () => !over(), say, observe })
+    const result = /** @type {any} */ (recorded ? { drafts: [recorded.fixture], note: recorded.note } : worked?.drafts || on.source?.carries ? worked : !on.source ? { error: now.missing || now.notice || A.undeclared } : await draftFixtures({ view: on, scope: inner, context: now, ask, current: () => !over(), say, observe })
       .catch(() => ({ error: A.unanswered })));
     if (over()) return;
     // Where there is nothing to draft from, or no draft came, what a real run returned is still an expectation worth keeping.
@@ -309,6 +311,32 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     job.reads.push({ n: 'r' + (job.reads.length + 1), title: S.title, state: worked.drafts ? 'found' : 'failed', run: null, ms: Date.now() - began, read: null, reply: null, verdict: said });
     job.tell?.(job);
     return worked.drafts ? { drafts: worked.drafts.map((/** @type {any} */ d) => d.fixture), note: said } : { error: said };
+  }
+
+  /**
+   * A circuit the rules wrote from code, its fixture worked out from its structure (from-structure.js fromWritten): one row, what it reached or
+   * where it stopped. Only a draft that runs and holds here is kept. @param {any} job @param {any} on @param {any} inner @param {any} now
+   * @returns {Promise<{ drafts?: any[], note?: string, error?: string } | null>}
+   */
+  async function fromItsWriting(job, on, inner, now) {
+    const S = A.structure, began = Date.now();
+    // What it is doing is said before the work, which runs here, on the page.
+    job.said = S.title;
+    job.tell?.(job);
+    await new Promise((go) => setTimeout(go, 0));
+    if (job.stop.signal.aborted) return null;
+    const worked = /** @type {any} */ (fromWritten(on, now));
+    let drafts = null, why = '';
+    if (worked.drafts) {
+      try { drafts = agentDrafts(on, inner, { scenario: inner.scenario, definition: inner.definition, fixtures: worked.drafts.map((/** @type {any} */ d) => { const { fromStructure: _, ...f } = d.fixture; return f; }) }).map((d) => ({ ...d, fromStructure: worked.input })); }
+      catch (error) { why = error instanceof Error ? error.message : String(error); }
+    }
+    const input = worked.input === 'structure' ? S.compared : String(worked.input ?? '').startsWith('example ') ? fill(S.example, { n: String(worked.input).slice(8) }) : S.compared;
+    const stop = worked.stop, said = drafts ? fill(worked.ruled ? S.page : S.reached, { input, ruled: worked.ruled, calls: worked.calls, ends: worked.drafts.map((/** @type {any} */ d) => d.end).join(', '), tried: worked.tried })
+      : fill(S.unreached, { tried: worked.tried ?? 0, why: why || (worked.why === 'noSuccess' ? S.why.end : !stop ? S.why.refusal : stop.side === 'end' ? S.why.end : fill(S.why.step, { step: stop.step, why: (stop.errors ?? []).map((/** @type {any} */ e) => e.message).filter(Boolean).join('; ') || stop.side })) });
+    job.reads.push({ n: 'r' + (job.reads.length + 1), title: S.title, state: drafts ? 'found' : 'failed', run: null, ms: Date.now() - began, read: null, reply: null, verdict: drafts ? said : `${said} ${S.agent}` });
+    job.tell?.(job);
+    return drafts ? { drafts, note: said } : { error: said };
   }
 
   click(action, 'import', () => {

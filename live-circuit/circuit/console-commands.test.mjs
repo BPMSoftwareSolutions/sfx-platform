@@ -17,7 +17,7 @@ import { boardExpectation, recordedExpectation } from './sej/js/fixture-agent.js
 import { boardContext, declaredOn } from './sej/js/fixture-controls.js';
 import { draftFixtures } from './sej/js/fixture-author.js';
 import { fixtureRunOf } from './sej/js/from-sej.js';
-import { endOf, publishedSource, stepsOf } from './sej/js/published.js';
+import { endReached, publishedSource, stepsOf } from './sej/js/published.js';
 import { fixtureFromRun } from './sej/js/from-run.js';
 import { fromStructure, needsOf } from './sej/js/from-structure.js';
 import { targetQuestion, targetsChosen } from './sej/js/choose.js';
@@ -309,11 +309,11 @@ test('an estate circuit never borrows another declaration’s examples or execut
 
 test('a published circuit reaches the end its answer names, as the kernel reads it', () => {
   const ends = [{ id: 'ANSWERED', classification: 'success', when: null }, { id: 'REFUSED', classification: 'failure', when: null }];
-  assert.equal(endOf({ status: 'ANSWERED', answers: {} }, ends), 'ANSWERED');
-  assert.equal(endOf({ outcomeVariant: 'REFUSED', status: 'ANSWERED' }, ends), 'REFUSED');
-  assert.equal(endOf({ status: 'OVERLOADED' }, ends), null);
-  assert.equal(endOf({ anything: 1 }, [{ id: 'RETURNED' }]), 'RETURNED');
-  assert.equal(endOf(true, [{ id: 'TRUE' }, { id: 'FALSE' }]), 'TRUE');
+  assert.equal(endReached({ status: 'ANSWERED', answers: {} }, ends), 'ANSWERED');
+  assert.equal(endReached({ outcomeVariant: 'REFUSED', status: 'ANSWERED' }, ends), 'REFUSED');
+  assert.equal(endReached({ status: 'OVERLOADED' }, ends), null);
+  assert.equal(endReached({ anything: 1 }, [{ id: 'RETURNED' }]), 'RETURNED');
+  assert.equal(endReached(true, [{ id: 'TRUE' }, { id: 'FALSE' }]), 'TRUE');
   // One call, its answer the circuit's: the run ends where that answer says.
   const source = publishedSource({ id: 'two-ends', operations: [{ name: 'ask', kind: 'invoke-port', platform: 'a-port.v1', configuration: {} }], outcomes: ends });
   const run = answer => fixtureRunOf(source, { given: {}, answers: { ask: answer } }, {});

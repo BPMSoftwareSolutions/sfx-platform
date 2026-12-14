@@ -12,7 +12,8 @@ import { contracts } from '../../../live-circuit/circuit/agent/js/data.js';
 import WORDS from '../../../live-circuit/circuit/sej/data/inspect.json' with { type: 'json' };
 import { draftFixtures } from '../../../live-circuit/circuit/sej/js/fixture-author.js';
 import { inspectionOf, verifyFixture } from '../../../live-circuit/circuit/sej/js/inspection.js';
-import { scopeOf } from '../../../live-circuit/circuit/sej/js/fixture-drafts.js';
+import { agentDrafts, scopeOf } from '../../../live-circuit/circuit/sej/js/fixture-drafts.js';
+import { fromWritten } from '../../../live-circuit/circuit/sej/js/from-structure.js';
 import { boardDrafts } from '../../../live-circuit/circuit/sej/js/fixture-controls.js';
 
 const W = WORDS.author;
@@ -34,7 +35,7 @@ function board(name, reply = () => null, of = doc) {
     const structuredValue = reply(admission, asked.length), { requestId, requestLineage } = admission.input;
     return { runId: `00000000-0000-4000-8000-00000000000${asked.length}`, output: { carrierType: 'governed-model-response-evidence.v1', requestId, disposition: 'MODEL_RESPONSE_OBTAINED', receipt: { requestId, requestLineage, httpStatus: 200 }, response: { format: 'json', structuredValue } } };
   };
-  const resolve = () => { const src = of.sources[`circuit-${of.id}-${name}`]; return { ...F.inspectSource(D, S, src), doc: F.circuitOf(D, src).doc }; }, context = resolve(), view = inspectionOf(context), scope = scopeOf(view, context), said = /** @type {string[]} */ ([]);
+  const resolve = () => { const src = of.sources[name] ?? of.sources[`circuit-${of.id}-${name}`]; return { ...F.inspectSource(D, S, src), doc: F.circuitOf(D, src).doc }; }, context = resolve(), view = inspectionOf(context), scope = scopeOf(view, context), said = /** @type {string[]} */ ([]);
   return { context, resolve, view, scope, asked, said, draft: () => draftFixtures({ view, scope, context, ask, say: (/** @type {string} */ w) => said.push(w) }) };
 }
 const sentTo = (/** @type {any} */ admission) => admission.input.modelRequest.interaction.messages.map((/** @type {any} */ m) => m.content).join('\n');
@@ -160,4 +161,46 @@ test('an answer that says it failed is never a success', () => {
   const b = board('callback'), thrown = { ...KEPT, answers: {}, expect: { outcome: 'RETURNED', response: { failed: true, value: { ref: 1 } } } };
   const view = { ...b.view, source: { ...b.view.source, steps: [{ name: 'answer', expression: { op: 'literal', value: { failed: true, value: { ref: 1 } } } }] } };
   assert.notEqual(verifyFixture(view, thrown).state, 'success');
+});
+
+/** The structure's draft as the board keeps it: held to the board's own check of a draft, then run. @param {any} b @param {any} r */
+const kept = (b, r) => agentDrafts(b.view, b.scope, { scenario: b.scope.scenario, definition: b.scope.definition, fixtures: r.drafts.map((/** @type {any} */ d) => { const { fromStructure, ...rest } = d.fixture; return rest; }) })[0];
+
+test('a page controller\'s fixture is worked out from its structure: every circuit of the file reaches a success that holds, and no model is asked', () => {
+  for (const id of Object.keys(doc.sources)) {
+    const b = board(id.replace('circuit-circuit-runtime-', '')), r = /** @type {any} */ (fromWritten(b.view, b.context));
+    assert.ok(r.drafts, `${id}: ${JSON.stringify(r.stop)}`);
+    assert.equal(verifyFixture(b.view, kept(b, r)).state, 'success', id);
+    assert.equal(b.asked.length, 0);
+  }
+  // json(url, signal): the page's own rules answer what they decide (a record made, a call's request), what later steps read answers the rest.
+  const json = board('json'), r = /** @type {any} */ (fromWritten(json.view, json.context));
+  assert.ok(r.ruled > 0 && r.calls > 0, JSON.stringify(r));
+  assert.deepEqual(r.drafts[0].fixture.expect.response.failed, false);
+});
+
+test('an operator that refuses a value says the kind it needed, and the input that held it is given one', async () => {
+  const twice = await converted('twice.js', 'export function twice(n) {\n  return n * 2;\n}\n'), b = board('twice', () => null, twice), r = /** @type {any} */ (fromWritten(b.view, b.context));
+  assert.ok(r.drafts, JSON.stringify(r.stop));
+  assert.equal(typeof r.drafts[0].fixture.given.n, 'number');
+  assert.deepEqual(r.drafts[0].fixture.expect.response, { value: 2 * r.drafts[0].fixture.given.n });
+  assert.equal(verifyFixture(b.view, kept(b, r)).state, 'success');
+});
+
+test('where no choice reaches a success, it says which step stopped it and why', async () => {
+  // A date is read by its parts: no value the steps compare it with is one, so nothing the structure makes reaches the end.
+  const when = await converted('run-analysis/js/when.js'), b = board('circuit-run-analysis-js-when-add-days', () => null, { ...when, path: 'when.js' }), r = /** @type {any} */ (fromWritten(b.view, b.context));
+  assert.equal(r.drafts, undefined);
+  assert.equal(r.why, 'unreached');
+  assert.match(JSON.stringify(r.stop), /OPERAND_NOT_NUMBER/);
+});
+
+test('a converted file\'s circuits run the circuits of the files it links to, as the kernel does', async () => {
+  // parts.js runs sej/js/draw.js's esc: the reader writes that circuit beside the file's own, and the board runs it. parts.js is a document by
+  // now, so here its conversion stands where the list offers a file to convert.
+  const parts = await converted('agent/js/parts.js');
+  assert.ok(Object.keys(parts.linked).length);
+  const b = board('circuit-agent-js-parts-icon', () => null, { ...parts, path: 'circuit-runtime.js' }), r = /** @type {any} */ (fromWritten(b.view, b.context));
+  assert.ok(r.drafts, JSON.stringify(r.stop));
+  assert.equal(verifyFixture(b.view, kept(b, r)).state, 'success');
 });

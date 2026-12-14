@@ -226,8 +226,12 @@
       "label": "From its structure",
       "case": "published case {n}",
       "schema": "an input its schema accepts",
+      "example": "the board's example {n}",
+      "compared": "an input made of what its steps compare it with",
       "reached": "From {input}, every call answered with what later steps read of it ({calls} in all): it reaches {ends}, found on try {tried}.",
+      "page": "From {input}, {ruled} calls answered by the page’s own rules and {calls} with what later steps read of them: it reaches {ends}, found on try {tried}.",
       "unreached": "No choice of what its steps read reaches a success in {tried} tries: {why}.",
+      "agent": "The agent is asked instead, reading the code.",
       "why": {
         "refusal": "every end it reached was a refusal or an empty answer",
         "end": "it reaches no declared end",

@@ -66,6 +66,8 @@ export function convertedOf({ answer, code, path, run }) {
   return {
     id: path.replace(/\.m?js$/, ''), path, file, run, code, digest: reading?.digest ?? sha256(code), bytes: new TextEncoder().encode(code).length,
     kind: original.kind, revision: written.n, order, sources, ports: app.ports, views: app.views ?? [], original, trace, holes, callers: {}, unresolved: answer.links ?? [],
+    // The circuits of the files it links to, which its own steps run: as the reader wrote them, never drawn as its own.
+    linked: answer.linked?.sources ?? {},
     ...(written.controller ? { bindings: written.controller.bindings, entries: written.controller.entries } : {}),
     members: reading?.members ?? [],
     functions: functions.length, whole: functions.filter((/** @type {any} */ c) => sourceOf(c) && !holes.some((/** @type {any} */ h) => h.source === sourceOf(c))).length,

@@ -9,10 +9,22 @@
  *   needsOf(source)                       what each call's answer, and the input, must hold, and the values each field is compared with
  *   fromStructure(view, context, o)       → { drafts: [{ fixture, end, tried }], open: [{ step, names, options }] } or { why }
  *   o: { input?, targets?: { [step]: id } }   a chosen input; each named call's capability, where System One chose it
+ *
+ * A circuit the rules wrote from code names each answer by its step instead of passing one value along: a function's, or a page
+ * controller's, whose steps ask the page. The same holds there. What later steps read of a call's answer, and compare it with, says what it
+ * answers; in a page controller the page's own rules answer every step they decide (a value kept, an object made, a field written back).
+ * Where nothing compares an answer, the call gives what its kind gives: an object the page makes, or the fields read of it. Where an operator
+ * refuses a value, the engine's refusal says the kind it needed, and the input or answer that held it is given one. No model is asked: where no
+ * choice reaches a success, the board says where it stopped and why, and asks the agent, who reads the code.
+ *
+ *   readsByName(source)                   by each input and step, each path read below it and the values it is compared with
+ *   fromWritten(view, context, o)         → { drafts, tried, ruled, calls } or { why, tried, stop }
  */
-import { fixtureRunOf } from './from-sej.js';
+import { fixtureRunOf, stepOfPath } from './from-sej.js';
 import { unsuccessful } from './fixture-drafts.js';
 import { canonical } from './declaration.js';
+import { ABSENT, MADE, answered } from './fixture-author.js';
+import { preview } from './sej.js';
 
 const object = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const tidy = (/** @type {string} */ p) => String(p ?? '').replace(/^\//, '').replace(/\//g, '.');
@@ -203,4 +215,255 @@ export function fromStructure(view, context, o = {}) {
   }
   const open = [...scopes].flatMap(([scope, n]) => [.../** @type {Map<string, any>} */ (n.names)].filter(([, m]) => m.caller).map(([step, m]) => ({ step: scope === source.id ? step : `${scope}/${step}`, caller: m.caller, scope, at: m.at })));
   return drafts.length ? { drafts, tried: drafts.at(-1).tried, input: drafts[0].fixture.fromStructure, calls: [...scopes.values()].reduce((t, n) => t + n.calls.size, 0), open } : { why: 'unreached', tried, stop, input: input.from, open };
+}
+
+/** A value an expression compares with: one written as a literal, or a bare value. @param {any} x @returns {{ v: any } | null} */
+const literalOf = (x) => (x?.op === 'literal' ? { v: x.value } : x === null || typeof x !== 'object' ? { v: x } : null);
+
+/**
+ * What a circuit that names each answer by its step reads of each: by the input or step a path starts at, each path below it, with the values
+ * it is compared with ('type:<t>' for a type it is held to, 'truthy' where its truth decides a branch).
+ * @param {any} source @returns {Map<string, Map<string, Set<string>>>}
+ */
+export function readsByName(source) {
+  const names = new Set([...(source.given ?? []).map((/** @type {any} */ g) => g.name), ...source.steps.map((/** @type {any} */ s) => s.name)]);
+  /** @type {Map<string, Map<string, Set<string>>>} */ const out = new Map();
+  const isPath = (/** @type {any} */ y) => y?.op === 'path' && (!y.from || y.from === 'input') && typeof y.path === 'string';
+  const note = (/** @type {string} */ path, /** @type {string} */ [value] = []) => {
+    const head = stepOfPath(path, names);
+    if (!names.has(head)) return;
+    const rest = path.slice(head.length + 1);
+    if (!out.has(head)) out.set(head, new Map());
+    const m = /** @type {Map<string, Set<string>>} */ (out.get(head));
+    if (!m.has(rest)) m.set(rest, new Set());
+    if (value !== undefined) /** @type {Set<string>} */ (m.get(rest)).add(value);
+  };
+  const walk = (/** @type {any} */ x) => {
+    if (!x || typeof x !== 'object') return;
+    if (Array.isArray(x)) { for (const y of x) walk(y); return; }
+    if (isPath(x)) { note(x.path); return; }
+    if ((x.op === 'equals' || x.op === 'structural-equals') && 'left' in x && 'right' in x) {
+      for (const [a, b] of [[x.left, x.right], [x.right, x.left]]) {
+        const lit = literalOf(b);
+        if (!lit) continue;
+        if (isPath(a)) note(a.path, [canonical(lit.v)]);
+        if (a?.op === 'type' && isPath(a.value) && typeof lit.v === 'string') note(a.value.path, [`type:${lit.v}`]);
+      }
+    }
+    if (x.op === 'if' && isPath(x.when)) note(x.when.path, ['truthy']);
+    if (x.op === 'includes' && isPath(x.value) && x.in?.op === 'literal' && Array.isArray(x.in.value)) for (const v of x.in.value) note(x.value.path, [canonical(v)]);
+    for (const [k, v] of Object.entries(x)) if (k !== 'op') walk(v);
+  };
+  for (const s of source.steps) { walk(s.expression); walk(s.when); walk(s.each); }
+  for (const o of source.outcomes ?? []) walk(o.when);
+  return out;
+}
+
+/** The value a kind stands for. A page passes an object, a list included, by a number of its own. @param {string} kind @param {string} name @param {any} made @param {boolean} page */
+const kindValue = (kind, name, made, page) => ({ object: page ? made : {}, list: page ? made : [], text: name, number: 1, true: true, false: false, nothing: page ? ABSENT : null, throws: page ? { throws: made } : undefined })[kind];
+/** What a compared value stands for: itself, or one of the type it is held to. @param {string} c @param {string} name @param {any} made @param {boolean} page */
+function comparedValue(c, name, made, page) {
+  if (c === 'truthy') return page ? ABSENT : null;
+  if (!c.startsWith('type:')) return JSON.parse(c);
+  const t = c.slice(5);
+  return t === 'string' ? name : t === 'number' ? 1 : t === 'boolean' ? true : t === 'undefined' ? (page ? ABSENT : null) : t === 'null' ? null : t === 'array' ? (page ? made : []) : page ? made : {};
+}
+/** Each value once, in the order first given. @param {any[]} list */
+const once = (list) => { const seen = new Set(); return list.filter((v) => { if (v === undefined) return false; const k = canonical(v); if (seen.has(k)) return false; seen.add(k); return true; }); };
+/** The kind of value an operator refused, by the engine's own refusal: what an operand it reads must be instead. */
+const REFUSED = /** @type {Record<string, string>} */ ({ OPERAND_NOT_NUMBER: 'number', OPERAND_NOT_INTEGER: 'number', OPERAND_NOT_SAFE_INTEGER: 'number', OPERAND_NOT_ORDERED: 'number', OPERAND_NOT_TEXT: 'text', OPERAND_NOT_KEY: 'text', OPERAND_NOT_MEASURABLE: 'text', OPERAND_NOT_PRIMITIVE: 'text', OPERAND_NOT_LIST: 'list', OPERAND_NOT_ARRAY: 'list', OPERAND_NOT_OBJECT: 'object' });
+
+/**
+ * A fixture for a circuit the rules wrote from code, worked out from its structure (see the head of this file). Each value it chooses is one
+ * place: an input or a field of one, a call's answer or a field of it. Each place's choices, in order: the kind an operator that refused it
+ * asked for, what its kind gives, then each value the steps compare it with.
+ * @param {any} view the board's view: its source, its world, its kernels @param {any} context its reading (whether it is a page controller) and examples
+ * @param {{ most?: number, ms?: number }} [o] the most choices tried, and for how long
+ */
+export function fromWritten(view, context, o = {}) {
+  const { source, world = {}, kernel, kernels } = view, page = !!context.reading?.controller, most = o.most ?? 256, until = Date.now() + (o.ms ?? 1500);
+  if (source.unread?.length) return { why: 'unread', tried: 0 };
+  const ends = source.outcomes.filter((/** @type {any} */ e) => e.classification === 'success');
+  if (!ends.length) return { why: 'noSuccess', tried: 0 };
+  const reads = readsByName(source), at = new Map(source.steps.map((/** @type {any} */ s, /** @type {number} */ i) => [s.name, i]));
+  const given = new Map((source.given ?? []).map((/** @type {any} */ g, /** @type {number} */ k) => [g.name, { g, k }]));
+  const names = new Set([...given.keys(), ...at.keys()]), named = Object.fromEntries((source.named ?? []).map((/** @type {any} */ t) => [t.id, t]));
+  /** @type {Map<string, any[]>} what a refusal asked of a place, first */ const learned = new Map();
+  /** @type {Set<string>} the calls the structure answers, as they are met */ const byStructure = new Set();
+  const key = (/** @type {string} */ head, /** @type {string} */ rest) => `${head}\u0000${rest}`;
+  /** The fields read below a place's head: of an input that is an object, or of a written call's answer. @param {string} head */
+  const below = (head) => {
+    const d = given.get(head)?.g;
+    if (d ? d.schema || (d.type && d.type !== 'object') : page) return [];
+    return [...(reads.get(head) ?? new Map()).keys()].filter((p) => p);
+  };
+  /** Each place's choices. @param {string} head @param {string} rest @returns {any[]} */
+  const optionsAt = (head, rest) => {
+    const m = reads.get(head) ?? new Map(), first = [...(learned.get(key(head, rest)) ?? [])], d = given.get(head);
+    const compared = (/** @type {Set<string> | undefined} */ v, /** @type {string} */ name, /** @type {any} */ made) => [...(v ?? [])].map((c) => comparedValue(c, name, made, page));
+    if (d) {
+      const made = { ref: 4 * MADE + d.k }, name = rest ? rest.split('.').at(-1) ?? rest : d.g.name;
+      if (rest) return once([...first, page ? { ref: 4 * MADE + 100 * (d.k + 1) + below(head).indexOf(rest) } : name, ...compared(m.get(rest), name, made)]);
+      const typed = d.g.schema ? sampleOf(d.g.schema) : d.g.type ? comparedValue(`type:${d.g.type}`, name, made, page) : undefined;
+      return once([...first, below(head).length ? {} : typed ?? name, ...compared(m.get(''), name, made), ...(page && typed === undefined ? [made] : [])]);
+    }
+    const made = { ref: 2 * MADE + (at.get(head) ?? 0) };
+    if (page) {
+      // A page answers in its host's form: what the steps read is its item, and whether it failed.
+      const held = [...m].filter(([p]) => /(^|\.)item$/.test(p)).flatMap(([p, v]) => compared(v, head, made)), fails = [...m].some(([p, v]) => /(^|\.)failed$/.test(p) && v.has('true'));
+      return once([...first, made, ...held, ...(fails ? [{ throws: made }] : [])]);
+    }
+    if (rest) return once([...first, rest.split('.').at(-1), ...compared(m.get(rest), rest, null)]);
+    return once([...first, {}, ...compared(m.get(''), head, null)]);
+  };
+  /** A place's value for one choice of every place. @param {string} head @param {string} rest @param {Map<string, number>} pick */
+  const valueAt = (head, rest, pick) => optionsAt(head, rest)[pick.get(key(head, rest)) ?? 0];
+  /** An input or a written call's answer, whole: its own value, with each field read below it. @param {string} head @param {Map<string, number>} pick */
+  const whole = (head, pick) => {
+    let out = valueAt(head, '', pick);
+    if (object(out)) for (const p of below(head)) out = put(out, p, valueAt(head, p, pick));
+    return out;
+  };
+  /** The places a choice is made at, as they are known. @returns {[string, number][]} */
+  const places = () => [...given.keys(), ...byStructure].flatMap((head) => ['', ...(given.has(head) || !page ? below(head) : [])].map((rest) => /** @type {[string, number]} */ ([key(head, rest), optionsAt(head, rest).length])));
+  /**
+   * What a refused step asked for. The engine names the part that refused; its operands, evaluated on this run's own values, say which value it
+   * refused, and its refusal the kind it needed. The input or answer that holds that value gets one of the kind first. Where an operand can't be
+   * evaluated alone (an item of a map, say), each input and answer read by the smallest part around it that can is given one. A refusal inside
+   * a scenario the circuit runs, or a named transformation it calls, is followed there: what it was handed passes the same values on.
+   * @param {any} r the attempt: its run and where it stopped @returns {boolean} whether anything was learned
+   */
+  const learn = (r) => {
+    if (!r.run) return false;
+    /** The values each step of a run had, by its name. @param {any} run */
+    const valuesOf = (run) => { const out = { ...(run.given ?? {}) }; for (const s of run.steps) out[s.name] = s.kind === 'value' ? s.value : s.kind === 'call' ? (s.each ? s.calls.map((/** @type {any} */ c) => c.answer) : s.calls?.[0]?.answer) : s.run?.result; return out; };
+    const root = valuesOf(r.run);
+    let run = r.run, caught = r.caught, src = source;
+    for (let depth = 0; caught?.side === 'scenario' && run.steps.at(-1)?.run?.caught && depth < 8; depth++) {
+      const last = run.steps.at(-1);
+      src = world[last.scenario] ?? src;
+      run = last.run;
+      caught = run.caught;
+    }
+    const message = String(caught?.errors?.[0]?.message ?? '').trim(), step = src.steps.find((/** @type {any} */ s) => s.name === caught?.step), own = Object.fromEntries((src.named ?? []).map((/** @type {any} */ t) => [t.id, t]));
+    // An operator that takes a list and is handed something else (map, find …) says so in its own words.
+    const kind = REFUSED[message] ?? (/\b(?:map|find|filter|some|every|reduce|flatMap|forEach|slice|join)\b is not a function|reading '(?:map|find|filter|some|length)'/.test(message) ? 'list' : null);
+    if (!kind || !step?.expression) return false;
+    let scope = /** @type {any} */ ({ input: valuesOf(run) }), within = step.expression;
+    const holds = (/** @type {any} */ x, /** @type {any} */ y) => x === y || (!!x && typeof x === 'object' && Object.values(x).some((v) => holds(v, y)));
+    /** The calls an expression makes of named transformations. @param {any} x @returns {any[]} */
+    const calls = (x) => (!x || typeof x !== 'object' ? [] : Array.isArray(x) ? x.flatMap(calls) : [...(x.op === 'call' && own[x.target] ? [x] : []), ...Object.entries(x).filter(([k]) => k !== 'op').flatMap(([, v]) => calls(v))]);
+    // A part is evaluated alone only where it binds every name it reads (a let's, a map's or a fold's): any other is not what ran.
+    const closed = (/** @type {any} */ x) => {
+      const bound = new Set(), used = new Set();
+      const w = (/** @type {any} */ y) => {
+        if (!y || typeof y !== 'object') return;
+        if (Array.isArray(y)) { y.forEach(w); return; }
+        if (y.op === 'path') { if (y.from && y.from !== 'input') used.add(y.from); return; }
+        if (y.op === 'let') for (const k of Object.keys(y.bindings ?? {})) bound.add(k);
+        for (const [k, v] of Object.entries(y)) { if (typeof v === 'string' && /^\$/.test(v) && k !== 'op') bound.add(v); else if (k !== 'op') w(v); }
+      };
+      w(x);
+      return [...used].every((u) => bound.has(u));
+    };
+    let node = /** @type {any} */ (preview(within, scope, own)).node;
+    if (node && !holds(within, node)) {
+      const call = calls(within).find((c) => holds(own[c.target].expression, node)), handed = call && closed(call.value) && preview(call.value, scope, own);
+      if (!handed || !('value' in handed)) return false;
+      scope = { input: handed.value };
+      within = own[call.target].expression;
+    }
+    // An operator that failed in its own words names no part: the innermost part that fails so, of those that can be evaluated alone.
+    if (!node) {
+      const deepest = (/** @type {any} */ x) => {
+        if (!x || typeof x !== 'object') return;
+        if (Array.isArray(x)) { x.forEach(deepest); return; }
+        if (typeof x.op === 'string' && closed(x)) { const v = preview(x, scope, own); if ('refused' in v && String(v.refused).trim() === message) node = x; }
+        for (const [k, v] of Object.entries(x)) if (k !== 'op') deepest(v);
+      };
+      deepest(within);
+    }
+    if (!node) return false;
+    const fits = (/** @type {any} */ v) => (kind === 'number' ? typeof v === 'number' : kind === 'text' ? typeof v === 'string' : kind === 'list' ? Array.isArray(v) : object(v));
+    const children = Object.entries(node).filter(([k, v]) => k !== 'op' && v && typeof v === 'object').flatMap(([, v]) => (Array.isArray(v) ? v : [v]));
+    let refusedValues = children.filter(closed).map((v) => preview(v, scope, own)).filter((v) => 'value' in v && !fits(v.value)).map((v) => canonical(v.value));
+    if (!refusedValues.length) {
+      // The smallest part around it that can be evaluated alone: every value it reads straight from what it was given.
+      /** @param {any} x @param {any[]} trail @returns {any[] | null} */
+      const trailTo = (x, trail) => { if (x === node) return trail; if (!x || typeof x !== 'object') return null; for (const v of Object.values(x)) { const t = trailTo(v, x.op ? [...trail, x] : trail); if (t) return t; } return null; };
+      const around = (trailTo(within, []) ?? []).reverse().find(closed);
+      /** @param {any} x @returns {any[]} */
+      const paths = (x) => (!x || typeof x !== 'object' ? [] : Array.isArray(x) ? x.flatMap(paths) : x.op === 'path' && (!x.from || x.from === 'input') ? [x] : Object.entries(x).filter(([k]) => k !== 'op').flatMap(([, v]) => paths(v)));
+      refusedValues = around ? paths(around).map((p) => preview(p, scope, own)).filter((v) => 'value' in v && !fits(v.value)).map((v) => canonical(v.value)) : [];
+    }
+    // Where each value stands in the circuit's own run: an input or a field of one, a call's answer (a page's item) or a field of it.
+    const dig = (/** @type {any} */ v, /** @type {string} */ p) => p.split('.').reduce((/** @type {any} */ a, k) => a?.[k], v);
+    const held = /** @type {[string, string, any][]} */ ([...given.keys(), ...byStructure].flatMap((head) => {
+      const v = given.has(head) || !page ? root[head] : root[head]?.value?.item ?? root[head]?.id?.item;
+      return [[head, '', v], ...(given.has(head) || !page ? below(head).map((p) => /** @type {[string, string, any]} */ ([head, p, dig(v, p)])) : [])];
+    }));
+    let more = false;
+    for (const [head, rest, v] of held) {
+      if (v === undefined || !refusedValues.includes(canonical(v))) continue;
+      const k = key(head, rest), now = kindValue(kind, rest.split('.').at(-1) || head, page ? { ref: 2 * MADE + (at.get(head) ?? 0) } : {}, page && !given.has(head));
+      const was = learned.get(k) ?? [];
+      if (now !== undefined && fits(now) && !was.some((w) => canonical(w) === canonical(now))) { learned.set(k, [now, ...was]); more = true; }
+    }
+    return more;
+  };
+  /** One choice run: the input, every call answered. @param {any} base @param {Map<string, number>} pick @returns {{ run?: any, fixture?: any, caught?: any }} */
+  const attempt = (base, pick) => {
+    let input = structuredClone(base ?? {});
+    for (const name of given.keys()) if (!base || pick.has(key(name, ''))) input[name] = whole(name, pick);
+    if (page) {
+      const said = Object.fromEntries([...byStructure].map((s) => [s, valueAt(s, '', pick)]));
+      const { answers, missing, stuck } = answered(view, { given: input, answers: said }, 'controller', new Map());
+      for (const s of missing) byStructure.add(s);
+      // Where the page's answers stop it, the run says where and why: a refusal there names what it needed.
+      const run = fixtureRunOf(source, { given: input, answers, expect: null }, { world, kernel, kernels });
+      if (stuck && !run.caught) return { caught: { step: stuck.step, side: 'stuck', errors: [{ at: '', message: stuck.why }] } };
+      return run.caught ? { run, caught: run.caught } : { run, fixture: { given: input, answers } };
+    }
+    /** @type {Record<string, any>} */ const answers = {};
+    for (let k = 0; k <= 4 * source.steps.length + 8; k++) {
+      const run = fixtureRunOf(source, { given: input, answers, expect: null }, { world, kernel, kernels });
+      if (!run.caught) return { run, fixture: { given: input, answers } };
+      const c = run.caught, last = run.steps.at(-1);
+      if (c.side !== 'unmocked' || c.step in answers) return { run, caught: c };
+      byStructure.add(c.step);
+      const one = whole(c.step, pick);
+      answers[c.step] = last?.each ? last.calls.map(() => one) : one;
+    }
+    return { caught: { step: '', side: 'limit', errors: [] } };
+  };
+  const bases = [...(context.examples ?? view.examples ?? []).filter((/** @type {any} */ f) => object(f.given)).map((/** @type {any} */ f, /** @type {number} */ i) => ({ given: f.given, from: `example ${i + 1}` })), { given: null, from: 'structure' }];
+  // A success that returns nothing is kept; a little more is tried for one that returns something, as the function may return nothing at all.
+  const empty = (/** @type {any} */ r) => object(r) && Object.keys(r).length <= 2 && 'value' in r && (r.value === null || canonical(r.value) === canonical(ABSENT));
+  let tried = 0, stop = /** @type {any} */ (null), best = /** @type {any} */ (null), from = bases[0], after = Infinity;
+  for (from of bases) {
+    let pick = new Map();
+    for (; tried < most && Date.now() < until && tried < after; tried++) {
+      const r = attempt(from.given, pick);
+      if (r.caught) {
+        stop ??= r.caught;
+        // A refusal names the kind of value it needed: the places it reads are given one, and the choices start again.
+        if ((r.caught.side === 'refused' || r.caught.side === 'scenario') && learn(r)) { pick = new Map(); stop = null; continue; }
+      } else {
+        const end = r.run.outcome, reached = ends.find((/** @type {any} */ e) => e.id === end);
+        if (reached && !unsuccessful(r.run.result)) {
+          const draft = { fixture: { ...r.fixture, expect: { outcome: end, response: r.run.result }, fromStructure: from.from }, end, tried: tried + 1 };
+          if (!empty(r.run.result)) { best = draft; break; }
+          if (!best) { best = draft; after = tried + 24; }
+        } else if (!reached && !stop) stop = { step: '', side: 'end', end };
+      }
+      // The next choice: the first place that has one more, every one before it back to its first.
+      const d = places();
+      let i = 0;
+      for (; i < d.length; i++) { const [k, n] = d[i], v = (pick.get(k) ?? 0) + 1; if (v < n) { pick.set(k, v); break; } pick.set(k, 0); }
+      if (i === d.length) { tried += 1; break; }
+    }
+    if (best) break;
+  }
+  const ruled = best ? Object.keys(best.fixture.answers).filter((s) => !byStructure.has(s)).length : 0;
+  return best ? { drafts: [best], tried: best.tried, input: best.fixture.fromStructure, ruled, calls: Object.keys(best.fixture.answers).length - ruled } : { why: 'unreached', tried, stop, input: from?.from, ruled, calls: byStructure.size };
 }

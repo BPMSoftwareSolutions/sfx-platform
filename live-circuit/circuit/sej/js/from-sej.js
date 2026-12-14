@@ -86,7 +86,7 @@ export function circuitOfSej(source) {
  */
 import { canonical, sha256 } from './declaration.js';
 import { preview } from './sej.js';
-import { callsOf, endOf, passedOf } from './published.js';
+import { callsOf, endReached, passedOf } from './published.js';
 // The engine's declared operators (redact), so every preview and fixture run meets them.
 import './operators.js';
 import { validate } from './schema.js';
@@ -500,7 +500,7 @@ function* publishedSteps(source, fixture, o, path) {
     value = passedOf(st, value, each ? calls.map((/** @type {any} */ c) => c.answer) : calls[0].answer);
   }
   // An end a selection names is reached where it holds; any other, by the answer, as the kernel reads it.
-  let outcome = caught ? null : (source.outcomes.find((/** @type {any} */ x) => x.when && preview(x.when, { input: value, root }).value === true)?.id ?? (source.outcomes.some((/** @type {any} */ x) => x.when) ? null : endOf(value, source.outcomes)));
+  let outcome = caught ? null : (source.outcomes.find((/** @type {any} */ x) => x.when && preview(x.when, { input: value, root }).value === true)?.id ?? (source.outcomes.some((/** @type {any} */ x) => x.when) ? null : endReached(value, source.outcomes)));
   // Where the circuit goes on to another scenario of its own, the run does: its answer is the last one's. A board that draws only this one
   // has no part for those steps, so they are run and told, not lit. A scenario is entered once: one that comes back is not followed round.
   const next = outcome && (source.goesOn ?? []).find((/** @type {any} */ t) => t.outcome === null || t.outcome === outcome)?.scenario, entered = fixture.entered ?? [source.id];

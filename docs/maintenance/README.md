@@ -1849,6 +1849,45 @@ Checked in the desktop app from this checkout:
 | Maintenance | `ask-system-one` | 1 | added |
 | Run analysis | `ask-model` in a run | 1 | added |
 
+### Worked out from the circuit before any model is asked
+
+The owner, 2026-12-14: "The scenario circuit already has a freakin input shape and outcome shape so the payloads are very
+predictable." A press of **Ask agent to create fixtures** now tries three sources in turn, each a row on the board:
+
+1. **A run of the circuit.** Its records hold every step's payload (`from-run.js`). Staging's runs record each step's
+   contract but no values today, so the row says so after the first run it reads.
+2. **The circuit's own structure** (`from-structure.js`). Each step says what it reads of an answer and what it compares
+   it with. Each call is answered with exactly that, and every choice of those values is run on the steps until one reaches
+   a declared success. No model writes any part of it.
+3. **The agent**, as above, only where the structure reaches no success. The structure's row says which step stopped it
+   and why.
+
+A published circuit takes its input from a published case, else one its schema accepts. Where a step names the capability
+the next one calls, and its structure can't say which, TypeSafe System One is asked one typed question per step: which of
+the ids that step's own statement names, or unknown (`choose.js`). Of generation 67's 70 commands, 64 are worked out this
+way and verify.
+
+A circuit the rules wrote from code takes the same approach:
+
+- In a page controller, the page's own rules answer every step they decide (`fixture-author.js answered`).
+- A call nothing else decides gives what its kind gives: an object the page makes, or the fields read of it.
+- When an operator refuses a value, the engine names the part that refused. The page evaluates that part's operands on the
+  run's own values. The input or answer that held the refused value gets one of the kind the refusal names, and the search
+  starts again. For example, `OPERAND_NOT_NUMBER` gives a number and `OPERAND_NOT_LIST` gives a list.
+
+A converted file's circuits also run the circuits of the files it links to: `convertedOf` now keeps the reader's
+`linked` sources, and the board's world holds them.
+
+Checked over 21 files as Convert to SEJ reads them, with the local reader (`tools/frontend-kernel/writing/linked.mjs`):
+
+| Files | Circuits | Verified from structure | Left to the agent, and why |
+| --- | --- | --- | --- |
+| `circuit-runtime.js` | 99 | 99, each in under 0.2 s but `render` (239 steps, 1.1 s) | none |
+| 20 others, page controllers and libraries | 60 | 53 | 4 in `when.js` need a date such as `2026-12-14`; 1 in `playback-clock.js` needs a position inside its range; 2 more |
+
+System One is asked nothing for these. No choice in them is left open by structure that a typed question could settle:
+the seven left need a value of a shape the code checks but never states.
+
 ## The engine's own evidence, the rest of its tests and Maintenance's panels, 2026-12-12
 
 The shared engine plan at sfx-website `5bc7d284` (`docs/sej-engine-integration.md`, unchanged there since `72ec4e04`), taken to the

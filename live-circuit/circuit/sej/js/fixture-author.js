@@ -19,6 +19,7 @@
  *   questionOf(view, context)   what the model reads of one circuit
  *   draftFixtures({ … })        the drafts the board adds, or why there are none
  *   expressionWords(expression)          an expression as a person would say it
+ *   answered(view, own, kind, written)    every answer a draft's run takes: the page's own by rule, the draft's, and which are missing
  */
 import { canonical } from './declaration.js';
 import { agentDrafts, unsuccessful } from './fixture-drafts.js';
@@ -59,9 +60,9 @@ export function expressionWords(x, names) {
   }
 }
 
-const ABSENT = { absent: true };
+export const ABSENT = { absent: true };
 /** The objects the steps make are numbered apart from any the model names. */
-const MADE = 1000;
+export const MADE = 1000;
 const MAKES = new Set(['list', 'record', 'create', 'construct', 'bind', 'pattern', 'predicate', 'imported']);
 /** What a step asks, where its request says it outright: the action of a page controller's step. @param {any} step */
 const actionOf = (step) => { const a = step.expression?.fields?.action; return typeof a === 'string' ? a : a?.value ?? null; };
@@ -227,7 +228,7 @@ function answer(answers, names, value) {
  * @returns {{ answers: Record<string, any>, stood: Record<string, any>, missing: string[], stuck: { step: string, why: string } | null }} stuck: a step that cannot take what the draft gives it;
  *   stood: the answers as the draft gave them, without those the page put in to find every one that is missing
  */
-function answered(view, own, kind, written) {
+export function answered(view, own, kind, written) {
   const { source, world, kernel, kernels } = view, said = own.answers, at = new Map(source.steps.map((/** @type {any} */ s, /** @type {number} */ i) => [s.name, i]));
   /** @type {Record<string, any>} */ const answers = {}, stood = {};
   /** @type {string[]} */ const missing = [], done = new Set();
