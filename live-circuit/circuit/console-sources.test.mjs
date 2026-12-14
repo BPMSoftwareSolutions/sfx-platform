@@ -10,7 +10,7 @@ import { estateDrawing, runEstate, scenarioConsole } from './console-scene.js';
 import { recordsOf, runOf } from './experience-timeline.js';
 import { CIRCUIT_FILES } from './web-assets.mjs';
 import { ACTIVE, publicationInput, published } from './api-catalogue/js/publication.js';
-import { fixtureMessage, readEvidence } from './sej/js/fixture-agent.js';
+import { readEvidence } from './sej/js/fixture-agent.js';
 import { scopeOf } from './sej/js/fixture-drafts.js';
 import { inspectionOf, verifyFixture } from './sej/js/inspection.js';
 
@@ -59,9 +59,17 @@ test('a selected run uses only that run, across event pages and without a root g
   assert.equal(inner.capability,child.capabilityId);
   assert.equal(inner.recorded.requestOf,undefined);
   await assert.rejects(readEvidence(inspectionOf(nested), inner, runId, () => assert.fail('must not read the parent')), /nested/);
-  const request = fixtureMessage(scope,runId,crypto.randomUUID());
-  assert.ok(request.input.text.includes(runId) && request.input.text.includes(scope.scenario));
-  assert.ok(!request.input.text.includes(scope.recorded.inputDigest));
+  // A run says what it did, not how: its steps are its declaration's, read only when a fixture is asked for. The publisher has none here.
+  assert.ok(!inspectionOf(root).source);
+  const asked = [], signal = new AbortController().signal;
+  await assert.rejects(root.declare(async path => {
+    asked.push(path);
+    if (path === ACTIVE) return active;
+    throw new Error('CAPABILITY_NOT_FOUND');
+  },signal), /CAPABILITY_NOT_FOUND/);
+  assert.equal(asked[0],ACTIVE);
+  assert.match(asked[1],/^\/workspace\/circuits\/publish-host-capabilities\/scenario\?/);
+  assert.ok(!inspectionOf(drawing.inspectors.get(capabilityId)()).source);
   const invoked = recordedCircuit(events,runId,{capabilityId:child.capabilityId,child:child.rootExecutionId});
   assert.equal(invoked.recorded.key,child.rootExecutionId);
   assert.equal(invoked.operationBindings.length,1);

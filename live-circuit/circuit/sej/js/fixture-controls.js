@@ -21,8 +21,8 @@ const byRevision = new Map();
  * @param {any} context @returns {Board} */
 function boardOf(context) {
   const { pin, doc, recorded, source } = context;
-  const revision = pin?.version?.definitionDigest ? [pin.identity?.capabilityId, pin.version.id, pin.version.definitionDigest] :
-    recorded ? [recorded.scenarioId, 'run', recorded.runId] : context.wire && doc?.source?.definition ? [doc.id, doc.source.definition] : null;
+  const revision = recorded ? [recorded.scenarioId, 'run', recorded.runId] : pin?.version?.definitionDigest ?
+    [pin.identity?.capabilityId, pin.version.id, pin.version.definitionDigest] : context.wire && doc?.source?.definition ? [doc.id, doc.source.definition] : null;
   const held = /** @type {any} */ (revision ? byRevision : byObject), key = revision ? revision.join('@') : source ?? doc?.source ?? doc;
   if (!key) return { drafts: [], ask: null };
   if (!held.has(key)) held.set(key, { drafts: [], ask: null });

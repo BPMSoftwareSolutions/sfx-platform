@@ -13,7 +13,11 @@ import { circuitOf } from './workbench/js/circuit-of.js';
 import { estateExamples, inspectionOf, verifyFixture } from './sej/js/inspection.js';
 import { scenarioReads } from './sej/js/inspect.js';
 import { boardDrafts } from './sej/js/fixture-controls.js';
-import { boardExpectation, fixtureMessage, recordedExpectation, returnedDrafts } from './sej/js/fixture-agent.js';
+import { boardExpectation, recordedExpectation } from './sej/js/fixture-agent.js';
+import { draftFixtures } from './sej/js/fixture-author.js';
+import { fixtureRunOf } from './sej/js/from-sej.js';
+import { stepsOf } from './sej/js/published.js';
+import WORDS from './sej/data/inspect.json' with { type: 'json' };
 import { agentAddress, agentDrafts, evidenceDraft, fixtureRequest, fromTrace, runEvidence, scopeOf } from './sej/js/fixture-drafts.js';
 
 const read = file => JSON.parse(gunzipSync(readFileSync(new URL('../../docs/maintenance/evidence/' + file, import.meta.url))));
@@ -77,9 +81,9 @@ test('Explorer verifies only successful wire responses, even when every fixture 
   assert.deepEqual(rows.map(r => r.state), ['success', 'success', 'failed', 'failed', 'success']);
   const reader = inspectionOf(scene('read-code-into-circuit').inspect());
   const stopped = verifyFixture(reader, reader.examples[0]);
-  assert.equal(stopped.state, 'failed');
-  assert.equal(stopped.run.caught.step, 'measure');
-  assert.equal(stopped.run.caught.side, 'unmocked');
+  // The real kernel makes this fixture's calls. Nothing here answers them, and that is no failure of the circuit.
+  assert.equal(stopped.state, 'notRun');
+  assert.match(stopped.reason, /no answer for measure/);
   assert.throws(() => commandScene(active, { capabilityId, scenarioId: reader.doc.id }), /SCENARIO_NOT_FOUND/);
   assert.throws(() => commandScene(active, { capabilityId, namespaceId: reader.doc.id }), /CAPABILITY_NAMESPACE_MISMATCH/);
 });
@@ -102,41 +106,84 @@ test('a command with no examples can accept a reviewed agent draft and execute i
   assert.throws(() => agentDrafts(v, scope, { ...proposal, fixtures: [first] }));
   boardDrafts(empty).push(...drafts);
   assert.equal(boardDrafts(context).length, 2);
-  assert.equal(boardDrafts(structuredClone(empty)).length, 0);
+  // The same revision read again is the same board. Another revision is not.
+  const again = structuredClone(empty), other = structuredClone(empty);
+  other.doc.source.definition = 'sha256:' + '0'.repeat(64);
+  assert.equal(boardDrafts(again).length, 2);
+  assert.equal(boardDrafts(other).length, 0);
   assert.equal(inspectionOf(context).examples.length, context.cases.length);
   boardDrafts(empty).length = 0;
 });
 
-test('Ask sends one scoped message and accepts only a matching completed turn with a usable draft', () => {
-  const context = scene('arrange-agent-conversation').inspect();
-  const view = inspectionOf({ ...context, cases: [] }), scope = scopeOf(view, context);
-  const [first, , refused] = context.cases;
-  const messageId = crypto.randomUUID(), request = fixtureMessage(scope, undefined, messageId);
-  assert.equal(request.subject, 'send-agent-message');
-  assert.equal(request.input.messageId, messageId);
-  assert.equal(request.input.conversationId, null);
-  assert.ok(request.input.text.includes(scope.definition) && request.input.text.includes(scope.scenario));
-  assert.throws(() => fixtureMessage({ ...scope, scenario: null }, undefined, messageId));
-  const answer = f => ({ given: f.input, answers: {}, expect: { outcome: 'RETURNED', response: f.expected } });
-  const data = { scenario: scope.scenario, definition: scope.definition, fixtures: [answer(first)] };
-  const occurrence = proposal => ({
-    contractId: 'agent-occurrence.v1', command: request.subject, status: 'KEPT', conversationId: messageId, messageId,
-    pursuit: { fulfillment: 'FULFILLED' },
-    turn: { turnId: messageId, state: 'done', lines: [{ kind: 'say', words: JSON.stringify(proposal) }, { kind: 'done' }] },
-  });
-  const take = output => returnedDrafts(view, scope, output, messageId);
-  const [draft] = take(occurrence(data));
-  assert.equal(verifyFixture(view, draft).state, 'success');
-  assert.equal(view.examples.length, 0);
-  const ok = occurrence(data);
-  for (const change of [{ status: 'REFUSED' }, { conversationId: crypto.randomUUID() },
-    { messageId: crypto.randomUUID() }, { turn: { ...ok.turn, turnId: crypto.randomUUID() } },
-    { turn: { ...ok.turn, state: 'running' } }, { pursuit: { fulfillment: 'NOT_FULFILLED' } }])
-    assert.throws(() => take({ ...ok, ...change }));
-  for (const change of [{ definition: undefined }, { definition: 'stale' }, { scenario: 'other' },
-    { fixtures: [] }, { fixtures: [answer(refused)] }, { fixtures: [{ ...answer(first), answers: { unknown: first.expected } }] }])
-    assert.throws(() => take(occurrence({ ...data, ...change })));
-  assert.throws(() => take(occurrence(null)));
+test('a published circuit answers here what it answers in its kernel, wherever its fixture needs no call answered', () => {
+  // Every fixture the catalogue published passed in the real kernel.
+  let same = 0, asks = 0;
+  for (const { id } of active.commands) {
+    const view = inspectionOf(scene(id).inspect());
+    for (const f of view.examples) {
+      const run = fixtureRunOf(view.source, f, view);
+      if (run.caught) { assert.ok(['unmocked', 'scenario'].includes(run.caught.side), id + ' ' + JSON.stringify(run.caught)); asks++; continue; }
+      assert.deepEqual(run.result, f.expect.response, id + ' ' + f.label);
+      same++;
+    }
+  }
+  assert.ok(same >= 15 && asks >= 15, same + ' the same, ' + asks + ' that make a call');
+});
+
+/** One circuit's board, with a model that answers as told. */
+function asking(id, reply) {
+  const context = scene(id).inspect(), view = inspectionOf({ ...context, cases: [] }), scope = scopeOf(view, context), asked = [];
+  const ask = async admission => {
+    asked.push(admission);
+    const { requestId, requestLineage } = admission.input;
+    return { runId: '00000000-0000-4000-8000-00000000000' + asked.length, output: { carrierType: 'governed-model-response-evidence.v1', requestId,
+      disposition: 'MODEL_RESPONSE_OBTAINED', receipt: { requestId, requestLineage, httpStatus: 200 }, response: { format: 'json', structuredValue: reply(admission, asked.length) } } };
+  };
+  return { context, view, scope, asked, sent: n => asked[n].input.modelRequest.interaction.messages.map(m => m.content), draft: () => draftFixtures({ view, scope, context, ask }) };
+}
+
+test('the agent drafts from the circuit’s own steps, and is told which call has no answer, never what the circuit returned', async () => {
+  const call = { capabilities: [{ capabilityId: 'a-capability', namespaceId: 'sidefx:capabilities' }] };
+  const b = asking('list-ontology-declarations', (_, n) => ({ given: {}, answers: n === 1 ? {} : { read: call }, outcome: 'RETURNED', returns: { status: 'NONE' } }));
+  const { drafts, error } = await b.draft();
+  assert.equal(error, undefined);
+  assert.equal(b.asked[0].subject, 'ask-model');
+  assert.match(b.sent(0)[1], /read \[call .*generic-capability-invocation/);
+  assert.match(b.sent(1)[2], /no answer in the form asked for: read\./);
+  // What it expects is not what the circuit returns: the draft keeps it, running it says so, and no question carried the circuit's answer.
+  const run = verifyFixture(b.view, drafts[0]);
+  assert.equal(run.state, 'failed');
+  assert.ok(run.run.result && !b.asked.some((_, i) => b.sent(i).slice(1).join().includes(JSON.stringify(run.run.result).slice(1, -1))));
+  // The same answer, expected as the circuit returns it, holds.
+  const right = asking('list-ontology-declarations', () => ({ given: {}, answers: { read: call }, outcome: 'RETURNED', returns: run.run.result }));
+  assert.equal(verifyFixture(right.view, (await right.draft()).drafts[0]).state, 'success');
+});
+
+test('a draft that ends in a refusal is asked for again, and is never added', async () => {
+  const refused = scene('arrange-agent-conversation').inspect().cases.find(f => f.expected.status === 'REFUSED');
+  const b = asking('arrange-agent-conversation', () => ({ given: refused.input, answers: {}, outcome: 'RETURNED', returns: refused.expected })), { drafts, error } = await b.draft();
+  assert.equal(drafts, undefined);
+  assert.equal(error, WORDS.author.onlyRefused);
+  assert.match(b.sent(1)[2], /refusal or an empty answer/);
+});
+
+test('a circuit that returns what a call answers says so, and no other may expect a call’s answer', async () => {
+  const id = 'describe-numbers', answered = { contractId: 'describe-numbers-result.v1', status: 'DESCRIBED', mean: 2 };
+  const b = asking(id, () => ({ given: { numbers: [1, 2, 3] }, answers: { describe: answered }, outcome: 'RETURNED', returns: answered })), { drafts } = await b.draft();
+  const run = verifyFixture(b.view, { given: { numbers: [1, 2, 3] }, answers: { describe: answered }, expect: { outcome: 'RETURNED' } }).run;
+  if (JSON.stringify(run.result) === JSON.stringify(answered)) assert.equal(drafts[0].passes, 'describe');
+  else assert.equal(drafts, undefined);
+});
+
+test('every command in the catalogue can be asked about: each call is named once, nothing is withheld, and none is too large', async () => {
+  for (const { id } of active.commands) {
+    const b = asking(id, () => null), calls = stepsOf(b.view.source, b.view.world).filter(x => x.step.provider);
+    const { error } = await b.draft();
+    if (b.view.source.unread) { assert.match(error, /leaves out/); continue; }
+    assert.ok(b.asked.length, id + ': ' + error);
+    const steps = JSON.parse(b.sent(0)[1]).steps;
+    for (const { name } of calls) assert.equal(steps.filter(x => x.startsWith(name + ' [call')).length, 1, id + ' ' + name);
+  }
 });
 
 test('run data needs matching admission, trace, request and outcome. Only identifiers enter the agent request', async () => {
@@ -192,8 +239,6 @@ test('run data needs matching admission, trace, request and outcome. Only identi
   assert.deepEqual([...url.searchParams.keys()], ['fixture', 'definition', 'evidence']);
   for (const token of [scope.scenario, scope.definition, id]) assert.ok(prompt.includes(token));
   assert.ok(!prompt.includes(request.inputDigest) && !prompt.includes(output.changeSetId));
-  const message = fixtureMessage({ ...scope, ...ready }, id, crypto.randomUUID()).input.text;
-  assert.ok(message.includes(prompt) && !message.includes(request.inputDigest) && !message.includes(output.changeSetId));
 });
 
 test('an estate circuit never borrows another declaration’s examples or executable steps', () => {

@@ -6,6 +6,7 @@ import { runCircuitSource } from './api-catalogue/js/run-circuit-of.js';
 import { apiRecord, eventRunId } from './observe-panel.js';
 import { applyRecord, capturedTimestamp, newRun } from './deck-trace.js';
 import { retainedRows } from './estate-runs.mjs';
+import { workspaceUrl } from './workspace-url.mjs';
 
 const requireMatch = (match, code = 'CIRCUIT_SELECTION_MISMATCH') => {
   if (!match) throw new Error(code);
@@ -79,8 +80,12 @@ export function recordedCircuit(events, runId, selection, at = new Date().toISOS
         return publicationInput(receipt, runId, read);
       };
     }
+    let declared = null;
     const deck = circuitScene(c, { scenarioId, inputNodeId:c.given.contract, outcomeNodeId:c.then.contract,
-      ids:cellIds, inspect:()=>({doc:c,recorded}) });
+      ids:cellIds, inspect:()=>declared ? {...declared,recorded} : {doc:c,recorded,declare:async (read,signal)=>{
+        declared = await declarationOf(read,signal,c,{capabilityId,namespaceId:c.namespace,scenarioId});
+        return declared && {...declared,recorded};
+      }} });
     const operations = testimony.flatMap(({payload:fact})=>{
       const from=capturedTimestamp(fact.startedAt)-start, to=capturedTimestamp(fact.completedAt)-start;
       const op=c.operations[cellIds.indexOf(fact.cellId)];
@@ -96,6 +101,27 @@ export function recordedCircuit(events, runId, selection, at = new Date().toISOS
   const deck = scene(selection.capabilityId, selection.child);
   matches(selection,deck.namespaceId,deck.scenarioId);
   return deck;
+}
+
+// The steps a run's circuit took are its declaration's. Nothing reads that to draw a run: it is read when a fixture is asked for, and it
+// is used only where it declares the same steps in the same order. @returns the board's context, or null where none matches
+let declaredNow;
+async function declarationOf(read, signal, c, {capabilityId, namespaceId, scenarioId}) {
+  const same = doc => doc?.operations.length === c.operations.length && doc.operations.every((op,i)=>op.name === c.operations[i].name);
+  const { ACTIVE, activeRead } = await import('./api-catalogue/js/publication.js');
+  declaredNow ??= read(ACTIVE).then(answer=>activeRead(answer,new Date().toISOString())).catch(error=>{ declaredNow=undefined; throw error; });
+  const active = await declaredNow.catch(()=>null);
+  if (active?.originals.has(capabilityId)) {
+    const declared = commandScene(active,{capabilityId,namespaceId,scenarioId}).inspect();
+    return same(declared.doc) ? declared : null;
+  }
+  const q = new URLSearchParams({capabilityId, ...(namespaceId ? {namespaceId} : {}), ...(scenarioId ? {scenarioId} : {})});
+  const deck = await read(workspaceUrl('/workspace/circuits/{capabilityId}/scenario',q));
+  const version = deck?.scenarios?.find(s=>s.id===scenarioId && s.owned);
+  if (!version || deck.identity?.capabilityId !== capabilityId) return null;
+  const { readExamples } = await import('./sej/js/inspection.js');
+  const declared = await readExamples({doc:c},{identity:deck.identity,version},signal);
+  return declared.source ? declared : null;
 }
 
 // The selected stream already holds the original API events. Reuse those

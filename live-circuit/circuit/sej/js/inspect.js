@@ -39,6 +39,12 @@ export function fixtureSvg(target, x, y) {
   return `<g class="sej-fixtures" ${attrs(target)} tabindex="0" role="button" transform="translate(${x} ${y})"><rect width="106" height="34" rx="8"/><path d="M13 10L24 17L13 24Z"/><text x="34" y="22">${esc(words.picker)}</text></g>`;
 }
 
+/** The one control now drawn for a circuit whose page drew its board again. @param {string} id @param {Element} was */
+function redrawn(id, was) {
+  const now = [...document.querySelectorAll(selector)].filter(x => x !== was && x.getAttribute('data-sej-target') === id);
+  return now.length === 1 ? now[0] : null;
+}
+
 /** @param {Event} event */
 function activate(event) {
   const el = event.target instanceof Element && event.target.closest(selector);
@@ -48,6 +54,11 @@ function activate(event) {
   if (event.type === 'pointerdown' || event.type === 'mousedown') return;
   event.preventDefault();
   if (event instanceof KeyboardEvent && event.repeat) return;
+  show(el);
+}
+
+/** The toolbar of one circuit, on the pane it is drawn in. @param {Element} el its control */
+function show(el) {
   const target = pending.get(el.getAttribute('data-sej-fixtures') ?? '') ?? mounted.get(el);
   const board = target?.board?.(el) ?? el.closest('svg');
   if (!target || !board) return;
@@ -75,7 +86,13 @@ function activate(event) {
     if (el instanceof HTMLElement || el instanceof SVGElement) el.focus({ preventScroll: true });
   };
   const observer = new MutationObserver(() => {
-    if (!board.isConnected || !el.isConnected || !strip.isConnected || el.getAttribute('data-sej-target') !== target.id) dismiss();
+    const stands = board.isConnected && el.isConnected && host.isConnected && el.getAttribute('data-sej-target') === target.id;
+    if (stands && strip.isConnected) return;
+    // Drawing the page again takes out what the drawing didn't put there. The person closed nothing.
+    if (stands) { host.prepend(strip); return; }
+    const again = redrawn(target.id, el);
+    dismiss();
+    if (again) requestAnimationFrame(() => { if (again.isConnected && !selected) show(again); });
   });
   const controller = new AbortController();
   selected = { control: el, close: dismiss };

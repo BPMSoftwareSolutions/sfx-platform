@@ -17,6 +17,7 @@
  *     operations  in order: { name, kind, platform, configuration, calls?, runs? }
  *   publishedSourceOf(doc, configurationOf)   the same from a circuit document whose steps keep their binding
  *   publishedWorldOf(graph)                   every scenario of a capability's whole declaration, each with the one it goes on to
+ *   declaredWith(graph)                       what it says beyond the scenario a board draws, for that board
  *   stepsOf(source, world)                    every step that can run, by the name an answer is given under
  *   sentOf(step, value) and passedOf(step, value, answer)   what a call sends, and the value after it
  */
@@ -60,6 +61,12 @@ export function publishedSourceOf(doc, configurationOf) {
   const ends = doc.then?.variants ?? [];
   // A single end is reached by finishing. Which of several is, the steps alone don't say.
   return publishedSource({ id: doc.id, operations, outcomes: ends.map((/** @type {any} */ v) => ({ ...v, when: ends.length === 1 ? { op: 'literal', value: true } : null })) });
+}
+
+/** What a whole declaration says beyond the scenario a board draws: itself, and the contracts it takes and returns. @param {any} graph */
+export function declaredWith(graph) {
+  const root = graph.scenarios.find((/** @type {any} */ s) => s.scenarioId === graph.rootScenarioId), contracts = graph.contractAuthorities?.contracts ?? {};
+  return { graph, inputSchema: contracts[root?.input.contract.contractId]?.schema, outputSchema: contracts[root?.outcome.contract.contractId]?.schema };
 }
 
 /** @param {any} graph a declaration's graphSource @returns {Record<string, any>} */

@@ -8,11 +8,14 @@ import { linkedReader, attachmentOf } from './linked.mjs';
 import { dataOfKept } from '../../../live-circuit/circuit/agent/frontend/replay.mjs';
 import * as F from '../../../live-circuit/circuit/agent/js/frontend.js';
 import { closureOf, convertedOf } from '../../../live-circuit/circuit/agent/js/converted.js';
-import { contracts, W } from '../../../live-circuit/circuit/agent/js/data.js';
+import { contracts } from '../../../live-circuit/circuit/agent/js/data.js';
+import WORDS from '../../../live-circuit/circuit/sej/data/inspect.json' with { type: 'json' };
+import { draftFixtures } from '../../../live-circuit/circuit/sej/js/fixture-author.js';
 import { inspectionOf, verifyFixture } from '../../../live-circuit/circuit/sej/js/inspection.js';
 import { scopeOf } from '../../../live-circuit/circuit/sej/js/fixture-drafts.js';
 import { boardDrafts } from '../../../live-circuit/circuit/sej/js/fixture-controls.js';
 
+const W = WORDS.author;
 const at = (/** @type {string} */ p) => new URL(`../../../live-circuit/circuit/${p}`, import.meta.url), text = (/** @type {string} */ p) => { for (const x of [p, `retirement/${p}`]) try { return readFileSync(at(x), 'utf8').replace(/\r\n/g, '\n'); } catch { /* the other place */ } return null; };
 const reader = await linkedReader();
 /** One of the console's own files as Convert to SEJ reads it, with the files it imports. @param {string} path @param {string} [code] a file of this test's own */
@@ -26,13 +29,13 @@ const doc = await converted('circuit-runtime.js');
 /** The board's own view of one circuit, with a model that answers as told. @param {string} name @param {(admission: any, n: number) => any} reply @param {any} of the file */
 function board(name, reply = () => null, of = doc) {
   const D = dataOfKept({ converted: { [`circuit/${of.path}`]: of } }), S = F.initial(D, { screen: 'file', file: `circuit/${of.path}` }), asked = /** @type {any[]} */ ([]);
-  D.ask = async (/** @type {any} */ admission) => {
+  const ask = async (/** @type {any} */ admission) => {
     asked.push(admission);
     const structuredValue = reply(admission, asked.length), { requestId, requestLineage } = admission.input;
     return { runId: `00000000-0000-4000-8000-00000000000${asked.length}`, output: { carrierType: 'governed-model-response-evidence.v1', requestId, disposition: 'MODEL_RESPONSE_OBTAINED', receipt: { requestId, requestLineage, httpStatus: 200 }, response: { format: 'json', structuredValue } } };
   };
   const resolve = () => { const src = of.sources[`circuit-${of.id}-${name}`]; return { ...F.inspectSource(D, S, src), doc: F.circuitOf(D, src).doc }; }, context = resolve(), view = inspectionOf(context), scope = scopeOf(view, context), said = /** @type {string[]} */ ([]);
-  return { context, resolve, view, scope, asked, said, draft: () => context.author.draft(view, scope, { say: (/** @type {string} */ w) => said.push(w) }) };
+  return { context, resolve, view, scope, asked, said, draft: () => draftFixtures({ view, scope, context, ask, say: (/** @type {string} */ w) => said.push(w) }) };
 }
 const sentTo = (/** @type {any} */ admission) => admission.input.modelRequest.interaction.messages.map((/** @type {any} */ m) => m.content).join('\n');
 const CALLBACK = { given: { id: 'cm-map' }, answers: { 'static-1': { ref: 1 } }, outcome: 'RETURNED', returns: { ref: 1 } };
@@ -81,13 +84,22 @@ test('every circuit of the file takes only answers in its hosts\' forms, and one
   }
 });
 
+test('the form is the page\'s: an answer in its host\'s form, and an object written out, are taken as they are meant', async () => {
+  const wrapped = board('paragraph', () => ({ given: { text: 'No run yet', className: 'empty' }, answers: { 'import-4': { value: { item: { ref: 2 } } } }, outcome: 'RETURNED', returns: { ref: 2 } }));
+  assert.equal(verifyFixture(wrapped.view, (await wrapped.draft()).drafts[0]).state, 'success');
+  const out = { tagName: 'P', className: 'empty' }, spelled = board('paragraph', () => ({ given: { text: 'No run yet', className: 'empty' }, answers: { 'import-4': out }, outcome: 'RETURNED', returns: out })), { drafts } = await spelled.draft();
+  assert.equal(spelled.asked.length, 1);
+  assert.ok(Number.isSafeInteger(drafts[0].answers['import-4'].value.item.ref));
+  assert.equal(verifyFixture(spelled.view, drafts[0]).state, 'success');
+});
+
 test('a plain function is asked what it returns, and its value is put where its last step gives it', async () => {
   const nested = await converted('nested-execution.js'), reply = { given: { deck: { operationBindings: [{ providerId: 'ScenarioKernel.NodePlatform' }] } }, answers: { answer: true }, outcome: 'SUPPORTS_NESTED_EXECUTION_DONE', returns: true };
   const b = board('supports-nested-execution', () => reply, nested), { drafts, error } = await b.draft();
   assert.equal(error, undefined);
   assert.deepEqual([drafts[0].answers, drafts[0].expect.response], [{}, { value: true }]);
   assert.equal(verifyFixture(b.view, drafts[0]).state, 'success');
-  assert.ok(!sentTo(b.asked[0]).includes(W.frontend.fixture.whole));
+  assert.ok(!sentTo(b.asked[0]).includes(W.whole));
 });
 
 test('a method that leaves its object changed is asked for all its last step gives, and a part of it is asked for again', async () => {
@@ -97,15 +109,14 @@ test('a method that leaves its object changed is asked for all its last step giv
     return { given: { by: 3, [key]: held }, answers: {}, outcome: count.sources[name].outcomes[0].id, returns: n === 1 ? { total: 5 } : { [key]: after, raises: [] } };
   }, count), { drafts, error } = await b.draft();
   assert.equal(error, undefined);
-  assert.ok(sentTo(b.asked[0]).includes(W.frontend.fixture.whole));
+  assert.ok(sentTo(b.asked[0]).includes(W.whole));
   assert.match(sentTo(b.asked[1]), /which has the fields \w+, raises\./);
   assert.equal(verifyFixture(b.view, drafts[0]).state, 'success');
 });
 
 test('a step left without an answer is asked for by its name, and what the circuit answers is never told', async () => {
   const full = { given: { text: 'No run yet', className: 'empty' }, answers: { 'import-4': { ref: 2 } }, outcome: 'RETURNED', returns: { ref: 7 } };
-  // The first reply writes its answer in a form the page does not take: that is no answer either.
-  const b = board('paragraph', (_, n) => (n === 1 ? { ...full, answers: { 'import-4': { value: { ref: 2 } } } } : full)), { drafts } = await b.draft();
+  const b = board('paragraph', (_, n) => (n === 1 ? { ...full, answers: {} } : full)), { drafts } = await b.draft();
   assert.equal(b.asked.length, 2);
   assert.match(sentTo(b.asked[1]), /no answer in the form asked for: import-4\./);
   assert.ok(b.said.some((w) => w.includes('import-4')));
@@ -126,7 +137,7 @@ test('a step that cannot take what the draft gives it is asked for again, with w
 test('a draft that never answers every step that runs is not added, and says which step is missing', async () => {
   const b = board('callback', () => ({ ...CALLBACK, answers: {} })), { drafts, error } = await b.draft();
   assert.equal(drafts, undefined);
-  assert.equal(b.asked.length, W.frontend.fixture.rounds);
+  assert.equal(b.asked.length, W.rounds);
   assert.match(error, /static-1/);
 });
 

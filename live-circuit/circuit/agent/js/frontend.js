@@ -43,9 +43,8 @@ import { icon } from '../../workbench/js/lens.js';
 import { paintOf, languageOf, valuesOf } from './syntax.js';
 import { OPERATORS as CODING } from './operators.js';
 import { OPERATORS as MINE } from '../../kernel/js/operators.js';
-import { verifiedWriting } from './frontend-loop.js';
+import { originalsOf, verifiedWriting } from './frontend-loop.js';
 import { fixtureButton } from '../../sej/js/inspect.js';
-import { draftFixtures, writtenFrom } from './fixture-author.js';
 import { contracts as held } from './data.js';
 import { boardHtml } from './board.js';
 import { ruled, stillOf, tiesOfRun } from './ties.js';
@@ -148,17 +147,25 @@ function docExamples(D, d) {
   return same ? m.fixtures.map((/** @type {any} */ f) => ({ ...f, given: givenOf(m, f) })) : d.fixtures;
 }
 
+/** The lines a circuit was written from: its own port's where the file is a page controller, else its function's. @param {any} doc @param {string} id @param {string | null} code */
+export function writtenFrom(doc, id, code) {
+  const trace = doc?.trace?.[id];
+  if (!code || !trace) return null;
+  const port = Object.entries(doc.ports ?? {}).find(([, p]) => p.source === id)?.[0], span = port && doc.entries?.[port];
+  const original = originalsOf(code, span ? [span] : doc.members ?? [], { [id]: trace })[id];
+  return original.lines.length ? original : null;
+}
 /** The same fixtures and provider contracts as this revision's board, without running any.
  * @param {any} D @param {any} S @param {any} src */
 export function inspectSource(D, S, src) {
   const d = docOf(D, S), m = d ? null : moduleOf(D, S);
-  const world = runnable(D, d?.sources ?? sourcesAt(D, S), !!d?.entries), code = d?.code ?? D.codes[S.file]?.text ?? null, ask = D.ask;
+  const world = runnable(D, d?.sources ?? sourcesAt(D, S), !!d?.entries), code = d?.code ?? D.codes[S.file]?.text ?? null;
   const fixtures = d ? docExamples(D, d) : m?.fixtures ?? [];
   const examples = fixtures.filter((/** @type {any} */ f) => f.source === src.id)
     .map((/** @type {any} */ f) => m ? { ...f, given: givenOf(m, f) } : f);
-  // This circuit stands only here, so its fixture is asked for with its own steps and lines, not by its name.
-  const author = ask ? { words: D.surface.fixture, draft: (/** @type {any} */ view, /** @type {any} */ scope, /** @type {any} */ o) => draftFixtures({ ...o, view, scope, original: writtenFrom(d, src.id, code), controller: !!d?.entries, hosts: Object.fromEntries(Object.entries(D.kernel.contracts).map(([p, x]) => [p, /** @type {any} */ (x).answer])), ask }) } : undefined;
-  return { source: world[src.id], world, author, examples, kernels: D.X.kernels, kernel: D.kernel.kernel.id, revision: d?.revision?.n ?? (typeof d?.revision === 'number' ? d.revision : m ? revisionNow(D, S)?.n : undefined) };
+  // What the agent reads of it beside its steps: the function's own lines, and whether its steps ask the page.
+  const reading = { original: writtenFrom(d, src.id, code), controller: !!d?.entries };
+  return { source: world[src.id], world, reading, examples, kernels: D.X.kernels, kernel: D.kernel.kernel.id, revision: d?.revision?.n ?? (typeof d?.revision === 'number' ? d.revision : m ? revisionNow(D, S)?.n : undefined) };
 }
 
 // ------------------------------------------------------------------ state

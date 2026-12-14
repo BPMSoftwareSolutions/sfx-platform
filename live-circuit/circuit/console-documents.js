@@ -7,6 +7,7 @@
 import {C,contracts,marks} from './console-data.js';
 import {problems} from './contract-check.js';
 import {scenarioReads} from './sej/js/inspect.js';
+import {declaredWith} from './sej/js/published.js';
 
 const held=(name,doc)=>{
   const found=problems(contracts.get('contracts/'+name+'.schema.json'),doc);
@@ -54,7 +55,7 @@ export function commandScene(active,{capabilityId,namespaceId,scenarioId}) {
     ![root.input.inputId,c.event.id,root.outcome.outcomeId,...ids,...c.then.variants.map(v=>v.id)]
       .every(id=>typeof id==='string' && id)) throw new Error('HOST_CATALOG_INCOMPLETE');
   return {...circuitScene(c,{scenarioId:root.scenarioId,inputNodeId:root.input.inputId,eventNodeId:c.event.id,
-    outcomeNodeId:root.outcome.outcomeId,ids,inspect:()=>({doc:c,cases:fixtures,wire:true})}),generation:active.manifest.generation};
+    outcomeNodeId:root.outcome.outcomeId,ids,inspect:()=>({doc:c,cases:fixtures,wire:true,...declaredWith(graph)})}),generation:active.manifest.generation};
 }
 
 // The capability one or more scenario reads draw: the first read's input, every operation of each in
