@@ -207,6 +207,13 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         }
       }
     }
+    if (moduleBindings >= 29 && links) {
+      // Only an explicit root reading may expose inspection sources. Keep them
+      // separate from every exported port and from the module initializer.
+      const end = '  for (const x of effects) hole(begin(\'initialize\'), x);';
+      assert.equal(writer.split(end).length, 2);
+      writer = 'const inspected = {};\n' + writer.replace(end, () => end + '\n  inspectLocals();');
+    }
     modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
     const index = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/imports.js'), 'utf8')).replaceAll('\r\n', '\n');
     noDynamicSyntax('writing/imports.js', index);
@@ -241,6 +248,8 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       swap("line: node.loc.start.line, node: node.type,", "line: node.loc.start.line, ...(node.loc.source ? { file: node.loc.source } : {}), node: node.type,");
       swap("text: source.slice(node.start, node.end)", "text: (node.loc.source ? request.sourceOf(node.loc.source) : source).slice(node.start, node.end)");
       swap("return { n, sources, trace, holes, app: { state: {}, views, ports }, original };", "return { n, sources, trace, holes, app: { state: original.state ? { [original.state]: null } : {}, views, ports }, original };");
+      if (moduleBindings >= 29) swap('return { n, sources, trace, holes, app: { state: original.state',
+        'return { n, sources, trace, holes, ...(Object.keys(inspected).length ? { locals: inspected } : {}), app: { state: original.state');
       // The answer stands last: it is the program's value.
       const { answer } = modules;
       delete modules.answer;

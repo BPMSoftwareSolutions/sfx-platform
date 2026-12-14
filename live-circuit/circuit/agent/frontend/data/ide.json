@@ -16,9 +16,10 @@
   "new": "New project",
   "name": "Name it",
   "create": "Create",
-  "creating": "Making it…",
-  "made": "It opens here once it is made.",
-  "refused": "It couldn't be made: {code}."
+  "creating": "Making the project…",
+  "made": "It opens here at once.",
+  "refused": "The project couldn't be made: {code}.",
+  "again": "Not made yet. Make it now"
  },
  "start": {
   "head": "Start the project",

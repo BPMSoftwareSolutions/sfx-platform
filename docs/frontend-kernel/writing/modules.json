@@ -681,6 +681,21 @@
           { "id": "listen-read", "of": "draws", "says": "A listener that reads its element when it fires: its own port, given what it read, makes what its call is given and raises that call's port.", "n": 28 }
         ]
       }
+    },
+    {
+      "revision": {
+        "n": 29,
+        "says": "When a module has no complete export, keep closed local expressions for inspection in the same reading. A last match by a pure field comparison keeps the last matching element."
+      },
+      "extension": "locals",
+      "operations": {
+        "expressions": ["ArrayExpression", "SpreadElement", "LogicalExpression", "ChainExpression", "ConditionalExpression", "BinaryExpression"],
+        "last": { "method": "findLast", "op": "fold" },
+        "rules": [
+          { "id": "local-function", "of": "boundary", "says": "Inspect the return value of {name} from its own arguments.", "n": 29 },
+          { "id": "last-match", "of": "normalization", "says": "Keep the last element whose field matches the literal.", "n": 29 }
+        ]
+      }
     }
   ]
 }

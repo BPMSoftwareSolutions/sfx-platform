@@ -466,6 +466,13 @@ test('every file that is still code offers Convert to SEJ, and a converted one s
   assert.ok(targets.has('left:CallExpression') && targets.has('source:dom-b') && /class="fk-l is-lit"/.test(shown));
   const lit = F.viewHtml(data, F.apply(data, S, 'left:CallExpression'));
   assert.ok(/aria-pressed="true"/.test(lit));
+  // The runtime controller's reading had no complete port. A missing
+  // drawing must not disable line inspection, navigation or a retry.
+  data.converted[id] = { ...data.converted[id], sources: {}, ports: {}, order: [], trace: {}, whole: 0, functions: 1 };
+  const empty = F.targets(data, S);
+  assert.ok(empty.has('left:CallExpression') && empty.has('rules:' + id));
+  assert.ok(![...empty].some(x => x.startsWith('part:')));
+  assert.ok(F.viewHtml(data, S).includes(F.esc(W.review.empty)));
   data.converted[id] = { failed: 'INVALID_SYNTAX' };
   assert.ok(F.viewHtml(data, S).includes(F.esc(W.failedAbout)) && F.targets(data, S).has(`rules:${id}`));
 });

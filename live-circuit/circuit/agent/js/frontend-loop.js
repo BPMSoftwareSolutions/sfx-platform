@@ -206,6 +206,11 @@ function project(turn, o) {
 /** @param {any} v @param {any} context */
 const classified = (v, context) => contains(v, sensitive) || (context.privateValue && contains(v, context.privateValue));
 
+/** Both kinds of model question share the same disclosure boundary.
+ * @param {any} given @param {any} context @param {Record<string,{text:string}>} [originals] */
+export const privateQuestion = (given, context, originals) => classified(given, context) ||
+  Object.values(originals ?? {}).some(({ text }) => CREDENTIAL.some(form => form.test(text)));
+
 /** The first failed check is the only feedback. @param {any} turn @param {any} o */
 export function checkTurn(turn, o) {
   return preflight(turn, o) ?? project(turn, o).failed ?? (classified(turn, o) ? 'classified' : null);
@@ -233,7 +238,7 @@ async function converse(context, ask, review) {
       providers: s.steps.filter((/** @type {any} */ step) => step.provider)
         .map((/** @type {any} */ step) => providerOf(step, mechanics)) })),
   };
-  if (classified(given, context) || Object.values(originals ?? {}).some(({ text }) => CREDENTIAL.some((form) => form.test(text)))) return { failed: 'classified' };
+  if (privateQuestion(given, context, originals)) return { failed: 'classified' };
   let previous, result, accepted;
   for (;;) {
     const turn = await ask({ ...structuredClone(given), failed: result?.failed ?? null }, accepted);

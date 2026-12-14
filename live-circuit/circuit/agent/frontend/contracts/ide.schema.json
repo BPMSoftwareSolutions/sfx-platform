@@ -72,7 +72,8 @@
     "create",
     "creating",
     "made",
-    "refused"
+    "refused",
+    "again"
    ],
    "description": "Project with no project chosen: the coding agent's own list of projects, each opened in Project.",
    "properties": {
@@ -107,6 +108,9 @@
      "$ref": "#/$defs/words"
     },
     "refused": {
+     "$ref": "#/$defs/words"
+    },
+    "again": {
      "$ref": "#/$defs/words"
     }
    }

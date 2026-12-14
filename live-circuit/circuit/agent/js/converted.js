@@ -64,7 +64,7 @@ export function convertedOf({ answer, code, path, run }) {
   const first = [...Object.values(app.ports), ...(app.views ?? [])].map((/** @type {any} */ p) => p.source).filter((/** @type {any} */ id) => id && sources[id]);
   const order = [...new Set([...first, ...Object.keys(sources)])];
   return {
-    id: path.replace(/\.m?js$/, ''), path, file, run, code, digest: reading?.digest ?? `sha256:${sha256(code)}`, bytes: new TextEncoder().encode(code).length,
+    id: path.replace(/\.m?js$/, ''), path, file, run, code, digest: reading?.digest ?? sha256(code), bytes: new TextEncoder().encode(code).length,
     kind: original.kind, revision: written.n, order, sources, ports: app.ports, views: app.views ?? [], original, trace, holes, callers: {}, unresolved: answer.links ?? [],
     functions: functions.length, whole: functions.filter((/** @type {any} */ c) => sourceOf(c) && !holes.some((/** @type {any} */ h) => h.source === sourceOf(c))).length,
     fixtures: [], examples: [], retained: [],

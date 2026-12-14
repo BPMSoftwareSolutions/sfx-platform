@@ -186,6 +186,13 @@ const standsFor = (D, S, file) => (S.scene && !loading(D, S) ? null : D.document
 export const fileOf = (D, id) => D.inventory.files.find((/** @type {any} */ f) => f.id === id) ?? null;
 /** Whether a file of the list is still code the rules can be asked to convert: no document stands for it, and it has no page of its own from its conversion. @param {any} D @param {any} S @param {string | null} id */
 export const convertible = (D, S, id) => !S.scene && !!id && !!fileOf(D, id) && !D.documents[id] && !moduleOfFile(D, id);
+/** Only navigate to dependencies that this build actually lists.
+ * @param {any} D @param {any} S @param {string} id */
+function dependencyTarget(D, S, id) {
+  if (S.scene || !fileOf(D, id) || id === S.file) return null;
+  const doc = standsFor(D, S, id);
+  return doc ? `doc:${doc.id}` : `file:${id}`;
+}
 /** What the rules wrote of the file open, once the person has had it converted. @param {any} D @param {any} S */
 const convertedAt = (D, S) => (S.screen === 'file' && convertible(D, S, S.file) && D.converted[S.file]?.sources ? D.converted[S.file] : null);
 /** The document open, as it loaded, or the file open as it was converted: null until it is read, or when it couldn't be. @param {any} D @param {any} S */
@@ -348,10 +355,17 @@ export function targets(D, S) {
   if (d) {
     for (const id of d.order) out.add(`source:${id}`);
     for (const c of Object.keys(d.callers)) out.add(`caller:${c}`);
-    for (const p of circuitOf(D, docSource(D, S)).lay.parts) out.add(`part:${p.t}`);
+    const source = docSource(D, S);
+    if (source) for (const p of circuitOf(D, source).lay.parts) out.add(`part:${p.t}`);
     if (S.sel) out.add('close');
     if (S.screen === 'doc' && pilotOf(D, S)) out.add(`file:${pilotOf(D, S).file}`);
-    if (S.screen === 'file') for (const x of leftOf(d)) out.add(`left:${x.kind}`);
+    if (S.screen === 'file') {
+      for (const x of leftOf(d)) out.add(`left:${x.kind}`);
+      for (const x of d.unresolved) {
+        const target = dependencyTarget(D, S, x.dependency);
+        if (target) out.add(target);
+      }
+    }
   }
   if (S.screen === 'file' && convertible(D, S, S.file) && !D.converted[S.file]?.running) out.add(`rules:${S.file}`);
   if (on) {
@@ -762,18 +776,30 @@ function codeScreen(D, S) {
   const act = `<span class="opts">${convertBtn(D, S, S.file)}</span>`;
   const left = d ? leftOf(d) : [];
   const state = at?.running ? fill(W.steps[at.step ?? 'reading'], { n: at.files ?? 1 }) : at?.failed ? fill(W.failed, { code: at.failed }) : d ? fill(d.holes.length ? W.some : W.all, { whole: d.whole, functions: d.functions, left: d.holes.length }) : W.none;
-  const head = lens(at?.failed ? 'amber' : d ? (d.holes.length ? 'amber' : 'green') : 'blue', 'file', S.file, `${size(D, d?.bytes ?? f.bytes)} · ${state}`, act + (at?.failed ? note(W.failedAbout, 'refused') : d ? note(W.unproven) : ''));
+  const review = d?.review, words = W.review;
+  const runs = Object.entries(review?.runs ?? {}).map(([step, run]) =>
+    `<a class="fk-edit" href="/circuit/run-analysis?run=${encodeURIComponent(String(run))}" target="_blank" rel="noopener">${esc(words[step])} · ${esc(String(run).slice(0, 8))}</a>`).join(' ');
+  const partial = review?.helpers?.length && fill(words.partial, { names: Object.values(review.names).join(', '), exports: Object.keys(d.original.out).join(', ') });
+  const progress = d ? note(!d.order.length ? words.empty : partial || W.unproven) +
+    (review?.reason ? note(fill(review.reused ? words.reused : words[review.reason], { n: review.count, total: review.total })) : '') +
+    (review?.choices ? note(review.choices.join(' · ')) : '') +
+    (review?.limited ? note(words.limited) : '') + (runs ? `<div class="opts">${runs}</div>` : '') : '';
+  const head = lens(at?.failed ? 'amber' : d ? (d.holes.length ? 'amber' : 'green') : 'blue', 'file', S.file, `${size(D, d?.bytes ?? f.bytes)} · ${state}`, act + (at?.failed ? note(W.failedAbout, 'refused') : progress));
   const lit = new Map();
   if (d) {
     for (const h of d.holes) if (!S.left || S.left === (h.node ?? h.kind)) lit.set(h.line, `${W.left} · ${h.node ?? h.kind}`);
-    if (S.sel) { lit.clear(); for (const x of creditOf(d, docSource(D, S), S.sel)) if (x.line != null) lit.set(x.line, x.rule ?? D.surface.sejFile.credit[x.by]); }
+    if (S.sel && docSource(D, S)) { lit.clear(); for (const x of creditOf(d, docSource(D, S), S.sel)) if (x.line != null) lit.set(x.line, x.rule ?? D.surface.sejFile.credit[x.by]); }
   }
   const codePane = `<section class="fk-code fk-pane${d && !S.sel ? ' fk-left' : ''}">${paneHead('file', F.code, W.codeAbout, `<small>${esc(f.path)}</small>`)}${code == null ? note(D.codes[S.file]?.failed ? fill(W.unread, { error: D.codes[S.file].failed }) : W.reading) : `<div class="fk-src"><div class="fk-seg"><span class="fk-ln">1</span>${paintLines(D, languageOf(D.languages, f.path), code, 1, lit)}</div></div>`}</section>`;
   if (!d) return `<div class="fk-page fk-filepage">${head}<div class="fk-panes fk-one">${codePane}</div></div>`;
   const src = docSource(D, S), holes = (/** @type {string} */ id) => d.holes.filter((/** @type {any} */ h) => h.source === id).length;
   const kinds = left.map((x) => `<button type="button" class="tile tone-amber${S.left === x.kind ? ' on' : ''}" data-t="left:${esc(x.kind)}" aria-pressed="${S.left === x.kind}">${icon('difference')}<span class="tile-l">${esc(W.kinds[x.kind] ?? x.kind)}</span><span class="tile-v">${esc(x.count)}</span><span class="tile-s">${esc(fill(W.lines, { lines: x.lines.slice(0, 6).join(', ') + (x.lines.length > 6 ? '…' : '') }))}</span></button>`).join('');
-  const blocked = d.unresolved.map((/** @type {any} */ x) => `<li class="rp-item"><div class="tb-row">${icon('link')}<b>${esc(x.dependency)}</b><small>${esc(W.reasons[x.reason] ?? x.reason)}</small></div></li>`).join('');
-  const leftLens = left.length || blocked ? lens('amber', 'difference', fill(W.leftHead, { n: d.holes.length }), W.leftAbout, `<div class="tiles fk-kinds">${kinds}</div>${blocked ? `<h4>${icon('link')}<span>${esc(W.blocked)}</span></h4><ol class="rp-list">${blocked}</ol>` : ''}`) : '';
+  const blocked = d.unresolved.map((/** @type {any} */ x) => {
+    const target = dependencyTarget(D, S, x.dependency);
+    const name = target ? btn(target, esc(x.dependency), 'fk-link') : `<b>${esc(x.dependency)}</b>`;
+    return `<li class="rp-item"><div class="tb-row">${icon('link')}${name}<small>${esc(W.reasons[x.reason] ?? x.reason)}</small></div>${x.names?.length ? `<code>${esc(x.names.join(', '))}</code>` : ''}</li>`;
+  }).join('');
+  const leftLens = left.length || blocked ? lens('amber', 'difference', fill(W.leftHead, { n: d.holes.length }), W.leftAbout, `<div class="tiles fk-kinds">${kinds}</div>${blocked ? `<details><summary>${icon('link')} ${esc(W.blocked)} · ${d.unresolved.length}</summary><ol class="rp-list">${blocked}</ol></details>` : ''}`) : '';
   const tabs = d.order.map((/** @type {string} */ id) => btn(`source:${id}`, `${icon(holes(id) ? 'difference' : 'check-circle')}<span>${esc(id)}</span>${holes(id) ? `<small>${holes(id)}</small>` : ''}`, `seg-b${src?.id === id ? ' on' : ''}`)).join('');
   if (!src) return `<div class="fk-page fk-filepage">${head}${leftLens}<div class="fk-panes fk-one">${codePane}</div></div>`;
   const circuitRow = `<section class="fk-circuitrow${S.sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', F.circuit, F.circuitAbout, `<small>${esc(src.id)}</small>`)}<div class="seg fk-tabs">${tabs}</div>${circuitHtml(D, S, src)}</div>${revealHtml(D, S, src)}</section>`;

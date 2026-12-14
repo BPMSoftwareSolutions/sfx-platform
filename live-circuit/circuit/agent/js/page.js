@@ -35,7 +35,8 @@ import { initial, read, listed, failed, linked, lost, apply, step, render, listO
 import * as frontend from './frontend.js';
 import { fromConversation } from './frontend-reading.js';
 import { completeReading } from './frontend-loop.js';
-import { closureOf, convertedOf } from './converted.js';
+import { closureOf } from './converted.js';
+import { convertModule } from './convert-module.js';
 import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
 import { projectFrom, draftKey, openedFixture } from './project.js';
@@ -722,6 +723,7 @@ async function frontendRead() {
     if (selection.screen === 'ide') await projectRead(data, selection.project, cmLoaded.x.kernels);
     const D = frontend.dataOf(data);
     fk = { D, S: { ...frontend.initial(D, selection), dock: !!dockBody } };
+    if (fk.S.ide && born.has(fk.S.ide.project) && !born.get(fk.S.ide.project)?.made) D.keeping = keepingOf(fk.S.ide.project);
     // A script brought from a conversation is added to the project it was brought to, or to the one chosen or made for it.
     const brought = selection.screen === 'ide' ? carried() : null;
     if (brought && fk.S.ide && (!brought.project || brought.project === fk.S.ide.project)) {
@@ -774,6 +776,9 @@ async function projectRead(data, id, kernels) {
   data.places = h?.ok ? { code: null, projects: r.body.projects ?? [] } : { code: h?.code ?? failureOf(r).code, projects: [] };
   // An edit is kept on this device, as the person's screen is, until the project's conversation keeps it as a line.
   data.edits = true;
+  // A project just made here stands from its admission, before the person's list holds it.
+  const isNew = id ? born.get(id)?.record : null;
+  if (h?.ok && isNew && !data.places.projects.some((/** @type {any} */ p) => p.projectId === id)) data.places.projects = [...data.places.projects, isNew];
   const record = h?.ok && id ? data.places.projects.find((/** @type {any} */ p) => p.projectId === id) : null;
   if (!record) return;
   /** @type {Record<string, string>} */
@@ -829,32 +834,53 @@ function edits() {
     fk.S = { ...fk.S, ide: { ...fk.S.ide } };
   }
 }
+let keeping = Promise.resolve();
+/** The projects made on this page: each one's record, whether it is made, and why not. @type {Map<string, { record: any, made: boolean, code: string | null }>} */
+const born = new Map();
 /**
  * New project, on the person's word: arrange-agent-conversation makes it with the name typed (and the next of the list's colours), as the
- * coding agent's list makes one, and it opens here at its address. Why it couldn't be made is said where it was asked.
+ * coding agent's list makes one. Its id is its run's, so it opens at its address on admission; what is written to it meanwhile stays on this
+ * device and is sent once it is made. One that couldn't be made says why, and is made again on a press with everything written to it.
+ * @param {string | null} [again] the project that couldn't be made
  */
-async function makeProject() {
-  const page = fk, name = String(page?.S.form.projectName ?? '').trim();
+async function makeProject(again = null) {
+  const page = fk, before = again ? born.get(again)?.record : null, name = before?.name ?? String(page?.S.form.projectName ?? '').trim();
   if (!page || !name || page.D.making === true) return;
-  const colors = W.look.projects.colors, color = colors[(page.D.places?.projects.length ?? 0) % colors.length];
+  const colors = W.look.projects.colors, color = before?.color ?? colors[(page.D.places?.projects.length ?? 0) % colors.length];
   page.D.making = true;
   drawFrontend();
   /** @type {string | null} */
-  let made = null;
-  try {
-    const r = await started(call, keptStream, hostAdmissionOf('arrange-agent-conversation', C.namespace, { project: { name, color } }), (runId) => { made = runId; });
-    if (!made || r.code) throw new Error(r.code ?? 'NOT_MADE');
-  } catch (err) {
-    page.D.making = String(/** @type {any} */ (err)?.message ?? err);
+  let id = null;
+  const opens = (/** @type {string} */ runId) => {
+    id = runId;
+    born.set(id, { record: { projectId: id, name, color }, made: false, code: null });
+    if (again) for (const k of ['draft', 'unkept']) {
+      const v = localStorage.getItem(`sfx.project.${again}.${k}`);
+      if (v !== null) localStorage.setItem(`sfx.project.${id}.${k}`, v);
+      localStorage.removeItem(`sfx.project.${again}.${k}`);
+    }
+    if (fk !== page) return;
+    const at = frontend.addressOf({ screen: 'ide', ide: { project: id }, conversation: page.S.conversation });
+    if (again) history.replaceState(null, '', at); else history.pushState(null, '', at);
+    fk = null;
+    void frontendRead();
+  };
+  const answer = started(call, keptStream, hostAdmissionOf('arrange-agent-conversation', C.namespace, { project: { name, color } }), opens).catch((err) => ({ code: String(err?.message ?? err) }));
+  keeping = keeping.then(() => answer).then(() => undefined);
+  const { code = null } = /** @type {any} */ (await answer);
+  const one = id ? born.get(id) : null;
+  if (!id || !one) {
+    page.D.making = code ?? 'NOT_MADE';
     if (fk === page) drawFrontend();
     return;
   }
-  if (fk !== page) return;
-  history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: made }, conversation: page.S.conversation }));
-  fk = null;
-  void frontendRead();
+  // A run whose end wasn't heard may have made it: what is written to it finds out.
+  if (code && code !== 'RUN_UNFINISHED') one.code = code; else one.made = true;
+  if (fk?.S.ide?.project !== id) return;
+  if (one.made && !onWay && Object.keys(unkeptOf(id)).length) return keepAgain();
+  fk.D.keeping = keepingOf(id);
+  drawFrontend();
 }
-let keeping = Promise.resolve();
 /** How many edits are on their way, and why the last that failed did. */
 let onWay = 0, notKept = '';
 /** What this device has written to a project that its conversation doesn't keep yet: each file's text, or null where it was dropped. @param {string} id @returns {Record<string, string | null>} */
@@ -863,7 +889,9 @@ const unkeptOf = (id) => { try { return JSON.parse(localStorage.getItem(`sfx.pro
 const setUnkept = (id, files) => { try { localStorage.setItem(`sfx.project.${id}.unkept`, JSON.stringify(files)); } catch { /* the device keeps nothing more */ } };
 /** What the Files header says of the edits: on their way, not kept (a press keeps them), or kept. @param {string} id */
 function keepingOf(id) {
-  const K = W.frontendIde.tree.kept, left = Object.keys(unkeptOf(id)).length;
+  const K = W.frontendIde.tree.kept, left = Object.keys(unkeptOf(id)).length, one = born.get(id), Q = W.frontendIde.projects;
+  if (one?.code) return { state: 'failed', words: Q.again, why: fill(Q.refused, { code: one.code }) };
+  if (one && !one.made) return { state: 'saving', words: Q.creating };
   return onWay ? { state: 'saving', words: fill(K.saving, { n: onWay }) } : left ? { state: 'failed', words: fill(K.again, { n: left }), why: notKept ? fill(K.failed, { code: notKept }) : '' } : { state: 'saved', words: K.saved };
 }
 /**
@@ -879,6 +907,8 @@ function keepEdit(id, change) {
   keeping = keeping.then(() => new Promise((next) => {
     const D = fk?.S.ide?.project === id ? fk.D : null;
     if (!D) { onWay--; return next(undefined); }
+    // A project that couldn't be made keeps nothing: it stays on this device until it is made again.
+    if (born.get(id)?.code) { onWay--; said(D); return next(undefined); }
     said(D);
     const messageId = crypto.randomUUID(), conversationId = D.editsIn ?? null;
     const request = { conversationId, messageId, text: fill(change.drop ? K.dropped : K.wrote, { file: change.file }), attach: null, as: 'edit', about: null, ...(conversationId ? {} : { project: id }), edit: change };
@@ -900,6 +930,7 @@ function keepEdit(id, change) {
 function keepAgain() {
   const id = fk?.S.ide?.project;
   if (!id || onWay) return;
+  if (born.get(id)?.code) return void makeProject(id);
   for (const [file, text] of Object.entries(unkeptOf(id))) keepEdit(id, text === null ? { file, drop: true } : { file, write: text.replace(/\n$/, '').split('\n') });
 }
 /** The names the project's conversation keeps, and the files a project is made of. */
@@ -1230,13 +1261,15 @@ async function readCode(id) {
   if (fk?.S.screen === 'file' && fk.S.file === id) drawFrontend();
 }
 /**
- * Convert to SEJ, on the person's word: the file goes to parse-frontend-syntax with the files it links to, and the rules that command declares read it and
- * write it. No model is asked anything, and nothing in the repository changes. @param {string} id
+ * Only a press admits a conversion. Each subsequent step belongs to the
+ * same open file and conversation. @param {string} id
  */
 async function convertCode(id) {
   const f = fk && frontend.fileOf(fk.D, id);
   if (!f || converted[id]?.running) return;
-  const say = (/** @type {any} */ v) => { converted[id] = v; if (fk) drawFrontend(); };
+  const page = fk, conversation = page?.S.conversation, previous = converted[id];
+  const current = () => !!fk && fk === page && fk.S.screen === 'file' && fk.S.file === id && fk.S.conversation === conversation;
+  const say = (/** @type {any} */ v) => { converted[id] = v; if (current()) drawFrontend(); };
   say({ running: true, step: 'reading' });
   try {
     const held = await closureOf(f.path, servedCode, (n) => say({ running: true, step: 'linked', files: n }));
@@ -1250,13 +1283,11 @@ async function convertCode(id) {
     };
     const file = await attached(f.path, code);
     const links = await Promise.all([...held].filter(([p]) => p !== f.path).map(([p, text]) => attached(p, text)));
-    const request = { file, links, frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } } };
-    /** @type {string | null} */
-    let run = null;
-    const r = await started(call, keptStream, hostAdmissionOf('parse-frontend-syntax', C.namespace, request), (runId) => { run = runId; say({ running: true, step: 'rules', files: held.size, run }); });
-    const answer = r.output;
-    if (!answer?.written || answer.reading?.digest !== file.digest) throw new Error(answer?.code ?? r.code ?? 'NOT_WRITTEN');
-    say(convertedOf({ answer, code, path: f.path, run }));
+    say(await convertModule({ file, links, code, current, previous, attach: text => attached(f.path, text),
+      invoke: (request, step, files) => {
+        say({ running: true, step, files });
+        return started(call, keptStream, request, run => say({ running: true, step, files, run }));
+      } }));
   } catch (err) {
     say({ failed: String(/** @type {any} */ (err)?.message ?? err) });
   }

@@ -106,7 +106,20 @@
     "convert": {
       "type": "object",
       "description": "The words of Convert to SEJ: the press on a file that is still code, what it is doing, what the rules wrote and what they left as code, by the kind of syntax and by the file it links to.",
-      "required": ["act", "again", "running", "actAbout", "none", "all", "some", "steps", "unproven", "failed", "failedAbout", "reading", "unread", "codeAbout", "left", "leftHead", "leftAbout", "lines", "blocked", "reasons", "kinds"]
+      "required": ["act", "again", "running", "actAbout", "none", "all", "some", "steps", "unproven", "failed", "failedAbout", "reading", "unread", "codeAbout", "left", "leftHead", "leftAbout", "lines", "blocked", "reasons", "kinds", "review", "inference"],
+      "properties": {
+        "review": { "type": "object", "required": ["rules","helpers","types","checked","partial","empty","applied","declined","private","unavailable","unread","limited","reused"] },
+        "inference": {
+          "type": "object",
+          "required": ["reader","readContract","command","written","localRevision","member","capability","outcome","answered","type","abstain","maxQuestions","maxCharacters","instruction","criteria"],
+          "properties": {
+            "localRevision": { "type": "integer", "minimum": 1 },
+            "maxQuestions": { "type": "integer", "minimum": 1 },
+            "maxCharacters": { "type": "integer", "minimum": 1 },
+            "criteria": { "type": "object", "required": ["string","boolean","integer","number","array","object","unknown"], "maxProperties": 7 }
+          }
+        }
+      }
     },
     "parity": {
       "type": "object"
