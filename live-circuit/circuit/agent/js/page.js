@@ -838,7 +838,9 @@ function edits() {
   if (was && was['project.json'] !== files['project.json']) {
     const record = fk.D.places?.projects.find((/** @type {any} */ p) => p.projectId === id), P = fk.D.projects[id];
     if (record && P) fk.D.projects[id] = projectFrom(record, files, contracts.get('frontend/contracts/project.schema.json'), fk.D.X.kernels).P;
-    fk.S = { ...fk.S, ide: { ...fk.S.ide } };
+    // The fixtures it runs on are the ones it declares now; one no longer declared is not the run's.
+    const ids = fk.D.projects[id].fixtures.map((/** @type {any} */ x) => x.id), run = fk.S.ide.run;
+    fk.S = { ...fk.S, ide: { ...fk.S.ide, fixtures: ids, run: run && !run.live && !ids.includes(run.fixture) ? null : run } };
   }
 }
 let keeping = Promise.resolve();
