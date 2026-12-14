@@ -364,8 +364,12 @@ export function createCircuitRuntime(shell) {
     },
     failed: message => { state.outputError = message; schedule(); },
     authenticationRequired: () => shell.authenticationRequired?.(),
-    record: record => {
-      if (record.kind === 'run-start') { state.apiRun = newRun(record); state.apiRun.ambiguous = Boolean(state.apiGap); }
+    record: (record,admission) => {
+      if (record.kind === 'run-start') {
+        state.apiRun = newRun(record);
+        state.apiRun.admission = admission;
+        state.apiRun.ambiguous = Boolean(state.apiGap);
+      }
       else if (state.apiRun) applyRecord(state.apiRun, record);
       else state.apiGap = true;
       schedule();

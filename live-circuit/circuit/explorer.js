@@ -13,7 +13,7 @@ import { createObjectiveRun, admissionBody, OBJECTIVE_CAPABILITY } from './objec
 import { mountPane, consoleSlots } from './explorer-shell.js';
 import { mountSprite } from './console-blocks.js';
 import { C } from './console-data.js';
-import { fileCircuit, resolveCircuit } from './console-sources.js';
+import { fileCircuit, observedCircuit, readRecordedCircuit, resolveCircuit } from './console-sources.js';
 import { mountShell } from './shell.js';
 import { keptRead } from './workspace-reads.js';
 import kinds from './experience/data/kinds.json' with { type: 'json' };
@@ -124,6 +124,7 @@ const runtime = createCircuitRuntime({
   authenticationRequired: () => identity().catch(() => {})
 });
 maintenance = createMaintenance({ state, runtime, scenario: () => scenario(), sync: syncUrl, openCapability, openChild, readScene: readExecutedScene,
+  readRecording: selection => readRecordedCircuit(workspaceRead,selection),
   objective, openRun, openRecordedRun, changeScenario, scenarios: scenarioChoices, signedIn: () => signedIn,
   trail: steps => { consoleSteps = steps; renderShell(); }, channel, agent: () => consoleDock?.agent() ?? null });
 maintenance.restore(params);
@@ -201,17 +202,26 @@ async function open(refresh = false, requested = {}) {
   const details = declaration(workspaceUrl('/workspace/circuits/{capabilityId}/details', q)).then(r => {
     if (serial !== state.serial) return;
     state.detailsMs = Math.round(performance.now() - started);
-    if (!r.ok) state.detailsError = readError(r);
+    if (!r.ok) {
+      // Wait for the scenario before reporting a missing estate entry. Another
+      // source may already be resolving this same selection.
+      if (r.status === 404 && readError(r) === 'CAPABILITY_NOT_FOUND') return r;
+      state.detailsError = readError(r);
+    }
     else try { state.document = r.body; state.ws = workspace(r.body); state.namespace ||= r.body.namespaceId ?? ''; }
     catch (error) { state.detailsError = error.message; }
     render();
     return r;
   });
-  await Promise.allSettled([details, readScene(refresh, requested, details)]);
+  const [result] = await Promise.allSettled([details, readScene(refresh, requested, details)]);
+  if (serial === state.serial && !state.command && result.value?.status === 404 && !state.detailsError) {
+    state.detailsError = readError(result.value);
+    render();
+  }
 }
 // Preserve a successful estate read and every refusal. Only a confirmed pair
 // of misses can select another source, pinned to the requested run if present.
-async function readCommand(result, details, requested, serial) {
+async function readOtherSource(result, details, requested, serial, following) {
   if (result.status !== 404 || !['CELL_EXECUTION_FAILED', 'CAPABILITY_NOT_FOUND'].includes(readError(result)) ||
       requested.detail || requested.pointer) return null;
   const missing = await details;
@@ -220,7 +230,9 @@ async function readCommand(result, details, requested, serial) {
     runId: requested.run || requested.pin, child: requested.child };
   state.detailsError = null;
   runtime.clear(C.words['circuit-reading']); render();
-  return resolveCircuit(workspaceRead, selection);
+  if (ended(requested.initial?.run)) await following;
+  if (serial !== state.sceneSerial) return null;
+  return resolveCircuit(workspaceRead, selection, runtime.owningRun());
 }
 async function readScene(refresh = false, requested = {}, details) {
   const serial = ++state.sceneSerial;
@@ -240,19 +252,22 @@ async function readScene(refresh = false, requested = {}, details) {
   if (serial !== state.sceneSerial) return;
   if (!r.ok) {
     let command, reason = readError(r);
-    try { command = await readCommand(r, details, requested, serial); }
+    try { command = await readOtherSource(r, details, requested, serial, following); }
     catch (error) { reason = error.message; }
     if (serial !== state.sceneSerial) return;
     if (command) {
       state.command = command;
       state.namespace ||= command.namespaceId;
       runtime.clear('');
+      runtime.state.childRoot = requested.child || null;
+      if (command.recorded && !requested.run) requested.run = command.recorded.runId;
       if (requested.pin) runtime.pin(requested.pin);
     } else {
       state.sceneError = reason;
       runtime.clear(`Circuit unavailable (${reason}).`);
     }
-    runtime.selectInput({ capabilityId: state.capability, namespaceId: state.namespace }, requested.run);
+    runtime.selectInput(state.command ?? { capabilityId: state.capability, namespaceId: state.namespace }, requested.run);
+    render();
   }
   else {
     state.namespace ||= r.body.namespaceId ?? '';
@@ -269,6 +284,14 @@ async function readScene(refresh = false, requested = {}, details) {
   if (following) await following;
   else if (requested.run && requested.run !== runtime.selection().run) await follow();
   if (serial !== state.sceneSerial) return;
+  // Admit no job to refresh a live circuit. Its own stream supplies the
+  // remaining steps and the returned outcome when the run ends.
+  if (state.command?.recorded?.model.state === 'running' && runtime.owningRun()?.ended) {
+    const selection = {capabilityId:state.capability, namespaceId:state.namespace, scenarioId:state.scenario,
+      runId:requested.run, child:requested.child};
+    try { state.command = observedCircuit(runtime.owningRun(),selection) ?? state.command; }
+    catch (error) { state.command = null; state.sceneError = error.message; }
+  }
   if (r.ok && requested.replay) runtime.replay();
   render(); runtime.render();
 }
@@ -471,7 +494,7 @@ async function loadCatalog() {
 async function openInitial() {
   const requested = requestedFrom(params);
   if (initialExperience) requested.run = initialUrl.searchParams.get('run');
-  if (initialExperience && requested.run) {
+  if (requested.run && (initialExperience || (!state.capability && !state.doc))) {
     const generation = state.serial;
     try {
       const path = '/workspace/runs/' + encodeURIComponent(requested.run);
@@ -487,7 +510,10 @@ async function openInitial() {
       if (ended(run)) retainedSince = Date.parse(run.startedAt);
       requested.initial = { run, endedAtRead: reuse ? cached.at : new Date().toISOString() };
     } catch (error) {
-      if (generation === state.serial) watch.failed(error.message);
+      if (generation === state.serial) {
+        if (initialExperience) watch.failed(error.message);
+        else maintenance.opening({ state:'refused', id:requested.run, code:error.message });
+      }
       return;
     }
   }

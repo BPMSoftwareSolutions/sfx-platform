@@ -29,7 +29,8 @@ export function circuitScene(c,{scenarioId,inputNodeId,eventNodeId,outcomeNodeId
     ordinal:i+1,authorityId:c.source.authority.id,scenarioId}));
   if(!nodes.length || new Set(ids).size!==nodes.length || ids.some(id=>!id)) throw new Error('CIRCUIT_OPERATIONS_UNREAD');
   const operationBindings=c.operations.map((op,i)=>({nodeId:ids[i],ordinal:i+1,portId:op.slot,
-    platformId:c.slots.find(s=>s.id===op.slot)?.platform ?? null,providerId:op.provider}));
+    platformId:c.slots.find(s=>s.id===op.slot)?.platform ?? null,providerId:op.provider,
+    ...(op.kind==='invoke-scenario' ? {targetScenarioId:op.calls} : {calls:op.calls,kind:op.kind})}));
   for(const [kind,id] of [['input',inputNodeId],['event',eventNodeId],['outcome',outcomeNodeId]]) if(id) nodes.push({kind,id});
   nodes.push(...variants.map(v=>({kind:'variant',id:v.nodeId})),
     ...c.providers.map(p=>({kind:'provider',id:'provider:'+p.id,label:p.name})));
@@ -86,7 +87,7 @@ export function capabilityDocument(decks,details=null) {
     const b=bindings.get(node.id) ?? {},candidates=ports.get(node.id);
     const providerNode=nodes.get(candidates?.size===1 ? [...candidates][0] : null) ?? nodes.get('provider:'+b.providerId);
     const route=D && node.scenarioId===deck.scenarioId ? dispatch.get(b.portId+'@'+(b.ordinal-1)) : null;
-    const target=route?.literal_target ?? null;
+    const target=route?.literal_target ?? b.calls ?? null;
     // An operation is served by the capability its request names, else the provider its port binds, else its platform.
     const id=target ?? providerNode?.id.replace(/^provider:/,'') ?? b.providerId ?? b.platformId ?? null;
     if(id && !providers.has(id)) {
@@ -96,7 +97,7 @@ export function capabilityDocument(decks,details=null) {
     if(id) providers.get(id).p.operations++;
     scenes.set('operation-'+(i+1),node.id);
     return {ordinal:i+1,id:node.semanticId ?? node.id,name:node.label ?? node.id,port:b.portId ?? node.portId ?? null,platform:b.platformId ?? null,
-      kind:kindOf(b.platformId),provider:id,calls:target,dispatch:route?.target_state==='RUNTIME_DATA' ? route.capability_id_path ?? null : null,
+      kind:b.kind ?? kindOf(b.platformId),provider:id,calls:target,dispatch:route?.target_state==='RUNTIME_DATA' ? route.capability_id_path ?? null : null,
       emblem:id ? providers.get(id).p.emblem : null,digest:sha(b.portDigest),namespace:null,config:null,language:null,
       // The scenario it runs (invoke-scenario), as the scenario read publishes it: kept, never dropped.
       ...(b.targetScenarioId ? {targetScenarioId:b.targetScenarioId} : {})};
@@ -105,7 +106,7 @@ export function capabilityDocument(decks,details=null) {
   // An operation the scenario read publishes no binding for: its port, platform, provider and digest are not read. One that runs a scenario
   // has none of them: it runs on no port.
   operations.forEach((o,i)=>{ if(!o.targetScenarioId) for(const k of ['port','platform','provider','digest']) if(o[k]===null) not('/authority/operations/'+i+'/'+k,'unpublished'); });
-  if(!D) for(const k of ['calls','dispatch']) not('/authority/operations/'+k,'details-unavailable');
+  if(!D) for(const k of ['calls','dispatch']) if(k!=='calls' || !operations.some(o=>o.calls)) not('/authority/operations/'+k,'details-unavailable');
   [...providers.values()].forEach(({scene},i)=>{ if(scene) scenes.set('provider-'+(i+1),scene); });
   const intent=Object.fromEntries(rowsOf(D,'capability_intent').filter(r=>r.scope==='CAPABILITY').map(r=>[r.field,r.value ?? null]));
   const variantRows=new Map(rowsOf(D,'capability_intent').filter(r=>r.scope==='ROOT_SCENARIO' && r.field==='variant').map(r=>[r.value,r]));
@@ -147,7 +148,7 @@ export function capabilityDocument(decks,details=null) {
       digest:D ? sha(coverage?.authority_digest) : not('/authority/digest','details-unavailable'),operations},
     versions:not('/versions','unpublished'),label:not('/label','unpublished'),
     providers:[...providers.values()].map(({p})=>p),
-    calls:D ? named : not('/calls','details-unavailable'),
+    calls:D || named.length ? named : not('/calls','details-unavailable'),
     dispatches:D ? operations.filter(o=>o.dispatch).length : not('/dispatches','details-unavailable'),
     dependents:not('/dependents','unpublished'),media:not('/media','unpublished'),checks:not('/checks','unpublished'),
     status:{tooling:'unpublished',debt:'unpublished',inquiries:['unpublished','unpublished','unpublished'],

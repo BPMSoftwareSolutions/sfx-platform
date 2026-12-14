@@ -35,7 +35,7 @@ export function scenarioConsole(deck,more=[],details=null) {
     const q=new URLSearchParams(node.href);
     return scenes.get(q.get('at')+'-'+(q.get('n') || 1)) ?? null;
   }
-  return {cap,scenes,drawing,byLevel,evidenceId};
+  return {cap,scenes,drawing,byLevel,evidenceId,inspect:deck.inspect};
 }
 
 // What the open run's estate draws. Every execution comes from the run's
@@ -46,6 +46,7 @@ export function scenarioConsole(deck,more=[],details=null) {
 //   consoleOf(decks) → scenarioConsole(decks[0], decks.slice(1)), kept by the caller
 //   notes: [{ capability, kind: unavailable (with error) | reading | unplaced (with host) }], each what keeps an execution undrawn
 export function runEstate(run,{read,consoleOf,recorded}) {
+  if(recorded) run=recorded.run;
   const all=runExecutions(run,recorded?.entry),chips=new Map();
   for(const x of all) {
     if(!chips.has(x.capability)) chips.set(x.capability,{capability:x.capability,executions:[]});
@@ -73,6 +74,8 @@ export function runEstate(run,{read,consoleOf,recorded}) {
     catch(e) { Object.assign(chip,{state:'error',error:e.message}); }
   }
   const by=new Map(),kept=[],notes=[];
+  for(const capability of recorded?.missing ?? [])
+    notes.push({capability,kind:'unavailable',error:'RUN_INVOCATION_MISMATCH'});
   for(const x of all) {
     const chip=chips.get(x.capability),parent=x.parent ? by.get(x.parent) : null;
     if(x.parent && !parent) continue;
@@ -160,6 +163,7 @@ export function estateDrawing(root,model,scenes) {
   // Which capability each card is (the playback export reads it), kept with the drawing, not drawn: the circuit contract
   // allows no member beyond what is drawn.
   Object.defineProperty(d,'cards',{value:cards});
+  Object.defineProperty(d,'inspectors',{value:new Map([...scenes].map(([id,s])=>[id,s.inspect]))});
   delete d.status;
   // The executions the dot's route goes through (traceOf), kept with the drawing.
   Object.defineProperty(d,'executions',{value:X});

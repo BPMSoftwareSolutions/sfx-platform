@@ -238,7 +238,10 @@ export function createObservePanel(hooks) {
         if (kind === 'end') { if(event.runId !== selected.id) throw new Error('Run completion identity is invalid.'); terminal = true; return; }
         if (eventRunId(event) !== selected.id) throw new Error('Run event identity is invalid.');
         if (event.cursor <= selected.cursor) return;
-        if (event.kind === 'run.admitted') selected.admittedAt ??= event.payload?.admittedAt;
+        if (event.kind === 'run.admitted') {
+          selected.admittedAt ??= event.payload?.admittedAt;
+          selected.admission = event;
+        }
         if (event.truncated || event.payload?.truncated || event.cursor !== selected.cursor + 1) { selected.gap = true; hooks.gap(); }
         const marker = event.kind === 'graph.captured' ? event.payload : null;
         const markerRoot = typeof marker?.rootExecutionId === 'string' && marker.rootExecutionId ? marker.rootExecutionId : null;
@@ -260,7 +263,7 @@ export function createObservePanel(hooks) {
           }
         }
         const record = apiRecord(event, graph);
-        if (record) hooks.record(record);
+        if (record) hooks.record(record,selected.admission);
         selected.cursor = event.cursor;
         if (event.kind === 'run.exited') {
           selected.exit = event.payload;
@@ -422,7 +425,9 @@ export function createObservePanel(hooks) {
       $('payload').value = drafts.get(key) ?? '';
       $('payload-contract').textContent = 'Reading the capability input contract…'; $('payload-schema').textContent = ''; renderFields();
       try {
-        if (!deck.snapshotDigest) throw new Error('The circuit read failed, so its input contract is unavailable. Enter the capability’s JSON input directly.');
+        if (!deck.snapshotDigest) throw new Error(deck.inspect
+          ? 'This circuit has no input form. Enter the capability’s JSON input directly.'
+          : 'The circuit read failed, so its input contract is unavailable. Enter the capability’s JSON input directly.');
         const query = new URLSearchParams({ capabilityId: deck.capabilityId, namespaceId: deck.namespaceId });
         const root = deck.scenarioId === deck.rootScenarioId ? deck : await request(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', query));
         const boundary = root.observationMap?.boundaries?.find(item => item.scenarioId === root.rootScenarioId);

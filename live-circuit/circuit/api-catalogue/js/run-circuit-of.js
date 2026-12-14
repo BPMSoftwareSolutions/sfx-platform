@@ -58,7 +58,7 @@ function invokedOf(events, root) {
 /** A step's call: the one capability it called, or a dispatch where it called several. @param {string[]} callees */
 const callOf = (callees) => ({ calls: callees.length === 1 ? callees[0] : null, dispatch: callees.length > 1 });
 
-/** @param {string} id @param {any[]} events @param {{ runId?: string, at?: string, catalogue?: string[] | null, emblems?: Record<string, string>, checks?: any, platforms?: Record<string, any> }} [o] */
+/** @param {string} id @param {any[]} events @param {{ runId?: string, at?: string, catalogue?: string[] | null, emblems?: Record<string, string>, checks?: any, platforms?: Record<string, any> }} [options] */
 export function runCircuitOf(id, events, options = {}) {
   return runCircuitSource(id, events, options)?.circuit ?? null;
 }

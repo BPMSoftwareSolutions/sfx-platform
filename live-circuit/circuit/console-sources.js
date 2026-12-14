@@ -3,8 +3,8 @@
 import { circuitScene, commandScene } from './console-documents.js';
 import { C } from './console-data.js';
 import { runCircuitSource } from './api-catalogue/js/run-circuit-of.js';
-import { eventRunId } from './observe-panel.js';
-import { capturedTimestamp } from './deck-trace.js';
+import { apiRecord, eventRunId } from './observe-panel.js';
+import { applyRecord, capturedTimestamp, newRun } from './deck-trace.js';
 import { retainedRows } from './estate-runs.mjs';
 
 const requireMatch = (match, code = 'CIRCUIT_SELECTION_MISMATCH') => {
@@ -15,20 +15,49 @@ const matches = (selection, namespace, scenario) => {
   requireMatch(!selection.scenarioId || scenario === selection.scenarioId, 'SCENARIO_NOT_FOUND');
 };
 
+// A publisher may run several independent fixture graphs with the same ID.
+// Only a nested invocation connects a graph to the selected execution. Keep
+// the observer's duplicate-graph check on that tree, without borrowing a
+// fixture's graph or treating it as a second capture of the selected one.
+function invocationTree(events, entry) {
+  const start = events.find(e => e.kind === 'run.started');
+  requireMatch(start, 'RUN_START_UNREAD');
+  const run = newRun(apiRecord(start)), children = new Map(), repeated = new Set(), seen = new Set(), missing = new Set();
+  for (const {kind, payload} of events) if (kind === 'nested-capability-invocation.v1') {
+    if (seen.has(payload.rootExecutionId)) repeated.add(payload.rootExecutionId);
+    seen.add(payload.rootExecutionId);
+  }
+  for (const event of events) {
+    const fact = event.payload;
+    if (event.kind === 'nested-capability-invocation.v1' &&
+        (fact.parentRootExecutionId === entry.key || children.has(fact.parentRootExecutionId))) {
+      requireMatch(fact.rootExecutionId && fact.rootExecutionId !== entry.key, 'RUN_INVOCATION_MISMATCH');
+      if (repeated.has(fact.rootExecutionId)) { missing.add(fact.capabilityId); continue; }
+      children.set(fact.rootExecutionId, fact);
+    }
+    if (event.kind === 'run.exited' || fact?.rootExecutionId === entry.key || children.has(fact?.rootExecutionId))
+      applyRecord(run, apiRecord(event), capturedTimestamp(event.at));
+  }
+  requireMatch(!run.ambiguous, 'RUN_INVOCATION_MISMATCH');
+  return { run, children, missing };
+}
+
 // A run carries the circuit it actually used. An event belonging to another
 // run, or a missing page, cannot be evidence for this selection.
 export function recordedCircuit(events, runId, selection, at = new Date().toISOString()) {
   const admission = events[0], exit = events.at(-1);
-  requireMatch(admission?.kind === 'run.admitted' && events.every((e,i) =>
-    e.cursor === i+1 && eventRunId(e) === runId), 'RUN_EVIDENCE_MISMATCH');
+  requireMatch(runId && admission?.kind === 'run.admitted' && events.every((e,i) =>
+    e?.cursor === i+1 && eventRunId(e) === runId && (e.kind !== 'run.exited' || e === exit)), 'RUN_EVIDENCE_MISMATCH');
   const subject = admission.payload?.capability;
   requireMatch(subject?.subject && subject.namespace);
   const entry = { capability: subject.subject, key: 'execution:graph:' + subject.subject };
+  const { run, children, missing } = invocationTree(events, entry);
+  const start = capturedTimestamp(run.startedAt);
+  const duration = run.ended ? capturedTimestamp(exit.at)-start : null;
   const sources = new Map();
   function scene(capabilityId, child) {
     const key = child || entry.key;
-    const invoked = child && events.find(e => e.kind === 'nested-capability-invocation.v1' &&
-      e.payload?.rootExecutionId === child)?.payload;
+    const invoked = children.get(child);
     requireMatch(child ? invoked?.capabilityId === capabilityId : entry.capability === capabilityId);
     if (sources.has(key)) return sources.get(key);
     const source = runCircuitSource(capabilityId, events, { runId, at, rootExecutionId:key, platforms:C.platforms });
@@ -40,26 +69,47 @@ export function recordedCircuit(events, runId, selection, at = new Date().toISOS
     const scenarioId = invoked?.scenarioId || authority?.scenarioId ||
       (first?.[0] === capabilityId && first[1] === 'scenario' ? first[2] : null);
     requireMatch(scenarioId, 'RUN_SCENARIO_UNREAD');
-    const deck = circuitScene(c, { scenarioId, inputNodeId:c.given.contract, outcomeNodeId:c.then.contract,
-      ids:cellIds, inspect:()=>({doc:c}) });
     const returned = events.find(e=>e.kind==='execution-outcome-returned.v1' && e.payload?.rootExecutionId===key)?.payload;
-    const start = capturedTimestamp(events.find(e=>e.kind==='run.started')?.at);
-    const duration = exit.kind === 'run.exited' ? capturedTimestamp(exit.at)-start : null;
+    // The board owns this execution, even when several chips share a run.
+    // Only its identifiers can be used in a fixture request.
+    const recorded = {runId, scenarioId, nested:Boolean(child), outcome:returned?.outcomeVariant, inputDigest:subject.inputDigest};
+    const deck = circuitScene(c, { scenarioId, inputNodeId:c.given.contract, outcomeNodeId:c.then.contract,
+      ids:cellIds, inspect:()=>({doc:c,recorded}) });
     const operations = testimony.flatMap(({payload:fact})=>{
       const from=capturedTimestamp(fact.startedAt)-start, to=capturedTimestamp(fact.completedAt)-start;
       const op=c.operations[cellIds.indexOf(fact.cellId)];
-      return op && Number.isFinite(from) && to>=from ? [{nodeId:fact.cellId,label:op.name,from,to}] : [];
+      return op && Number.isFinite(from) && Number.isFinite(to) && to>=from ? [{nodeId:fact.cellId,label:op.name,from,to}] : [];
     });
     const state = exit.kind==='run.exited' ? exit.payload.state : 'running';
     const model = {runId,capabilityId,namespaceId:c.namespace,state,exitCode:exit.kind==='run.exited' ? exit.payload.exitCode : null,
       operations,providers:[],duration:Number.isFinite(duration) ? duration : null,receipts:events.length};
-    deck.recorded = {runId,entry,key,scene,model,outcome:returned?.outcomeVariant,source:c.source.file};
+    deck.recorded = {runId,entry,key,scene,model,run,missing,outcome:returned?.outcomeVariant,source:c.source.file};
     sources.set(key,deck);
     return deck;
   }
   const deck = scene(selection.capabilityId, selection.child);
   matches(selection,deck.namespaceId,deck.scenarioId);
   return deck;
+}
+
+// The selected stream already holds the original API events. Reuse those
+// when complete. A live channel joined mid-run needs the retained read.
+export function observedCircuit(run,selection) {
+  if (!run?.ended || !run.admission || eventRunId(run.admission) !== selection.runId) return null;
+  const events = [run.admission,run.startRecord.apiEvent,...run.events.map(e=>e.record.apiEvent)];
+  if (!events.every((event,i)=>event?.cursor === i+1) || events.at(-1)?.kind!=='run.exited') return null;
+  return recordedCircuit(events,selection.runId,selection);
+}
+
+// A channel can carry a nested graph before it carries the parent's
+// testimony. Never show that graph as the capability the channel admitted.
+export function recordedRoot(run) {
+  const {runId,subject} = run?.startRecord?.api ?? {};
+  const capabilityId = subject?.capabilityId;
+  if (!runId || !capabilityId || run.graph?.graphId === 'graph:'+capabilityId) return null;
+  const key = 'execution:graph:'+capabilityId;
+  if (!run.graph && ![...run.cells.values()].some(c=>c.rootExecutionId===key)) return null;
+  return {runId,capabilityId,namespaceId:subject.namespaceId};
 }
 
 export async function readRecordedCircuit(read, selection) {
@@ -69,7 +119,8 @@ export async function readRecordedCircuit(read, selection) {
   for (;;) {
     const page = await read('/workspace/runs/'+id+'/events?after='+events.length);
     requireMatch(page?.runId===id && Array.isArray(page.events), 'RUN_EVIDENCE_MISMATCH');
-    events.push(...page.events);
+    for (const event of page.events) events.push(event);
+    requireMatch(page.hasMore || page.latestCursor == null || page.latestCursor === events.length, 'RUN_EVIDENCE_MISMATCH');
     if (!page.hasMore) break;
     requireMatch(page.events.length && page.nextCursor===events.length, 'RUN_EVIDENCE_MISMATCH');
   }
@@ -78,8 +129,8 @@ export async function readRecordedCircuit(read, selection) {
 
 // A direct link with no run can open the active command, or the latest
 // completed run of that exact subject. A pinned selection never takes either.
-export async function resolveCircuit(read, selection) {
-  if (selection.runId) return readRecordedCircuit(read,selection);
+export async function resolveCircuit(read, selection, observed) {
+  if (selection.runId) return observedCircuit(observed,selection) ?? readRecordedCircuit(read,selection);
   requireMatch(!selection.child);
   const { ACTIVE, activeRead } = await import('./api-catalogue/js/publication.js');
   const active = activeRead(await read(ACTIVE),new Date().toISOString());

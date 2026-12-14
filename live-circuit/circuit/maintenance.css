@@ -27,9 +27,13 @@ body.console-page { min-height: 100vh; display: flex; flex-direction: column; ba
 /* On the screen the canvas fills it, every circuit held to the screen's room (--cm-room) and centred on the canvas,
    a component's level among them: the level itself opens beneath the circuit, back in the console. */
 #cm-stage:fullscreen { box-sizing: border-box; width: 100%; height: 100%; padding: 12px; background: var(--bg); overflow: hidden; }
+/* Full screen keeps the controls inside the canvas. The drawing still
+   reserves their height, clear of the observation band. */
+#cm-stage:fullscreen > .cm-fixtures { display: none; }
+#cm-stage:fullscreen > #cm-camera { position: absolute; bottom: 16px; right: 16px; max-width: calc(100% - 32px); }
 #cm-stage:fullscreen > #cm-map { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #cm-stage:fullscreen > #cm-map > .cm-circuit-frame, #cm-stage:fullscreen > #cm-map > .cm-empty { flex: 1; min-height: 0; }
-#cm-stage:fullscreen > #cm-map > .cm-circuit-frame { display: grid; align-content: center; }
+#cm-stage:fullscreen > #cm-map > .cm-circuit-frame { display: grid; align-content: center; padding-bottom: 46px; }
 #cm-stage:fullscreen .cm-circuit.cm-focus { max-height: var(--cm-room); }
 #cm-lens { margin-top: 14px; overflow-wrap: anywhere; scroll-margin-top: 80px; }
 #cm-lens:focus { outline: none; }

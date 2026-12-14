@@ -64,10 +64,11 @@ export function projectFrom(record, files, contract, kernels) {
     try { own = JSON.parse(files[DECLARED]); } catch { refused.push(DECLARED); own = {}; }
   }
   for (const k of DECLARES) if (k in own && problems({ $defs: contract.$defs, ...contract.properties[k] }, own[k]).length) { refused.push(k); delete own[k]; }
-  const code = Object.fromEntries(Object.entries(files).filter(([f]) => f !== DECLARED && /\.(m?js)$/.test(f)));
-  const first = Object.keys(code).sort()[0] ?? null, operations = own.operations ?? [];
+  // The files the IDE opens: its code, and its declaration, which the person edits like any other.
+  const code = Object.fromEntries(Object.entries(files).filter(([f]) => f === DECLARED || /\.(m?js)$/.test(f)));
+  const first = Object.keys(code).filter((f) => f !== DECLARED).sort()[0] ?? null, operations = own.operations ?? [];
   const P = {
-    id: record.projectId, name: record.name, glyph: 'cube', about: '', entry: own.entry ?? first, open: own.entry && own.entry in code ? own.entry : first,
+    id: record.projectId, name: record.name, glyph: 'cube', about: '', entry: own.entry ?? first, open: own.entry && own.entry in code ? own.entry : first ?? (DECLARED in code ? DECLARED : null),
     texts: code, intent: own.intent ?? { asks: '', only: '', outcomes: [], properties: [] }, operations, examples: own.examples ?? {},
     fixtures: (own.fixtures ?? []).map((/** @type {any} */ f) => { const { added: _, ...rest } = f; return rest; }), live: own.live ?? null, names: {},
     contracts: Object.fromEntries(operations.map((/** @type {any} */ o) => [o.provider, { request: o.request, answer: o.answer }])),

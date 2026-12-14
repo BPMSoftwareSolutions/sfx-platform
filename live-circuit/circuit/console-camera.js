@@ -62,8 +62,9 @@ export function cameraSlots(c,P,{drawn,screen}) {
 // drawn into it, patched so a pressed control keeps focus. show(view, key) after every draw: view the look shown (its
 // camera, or none), key the circuit it is (a look, capability, child and run newly drawn opens fitted). full() says
 // whether the canvas is on the screen; windowed() returns it to the console, settled when it has.
-// The least room a circuit is drawn in (console-design.css holds the estate's canvas to it too).
-const FLOOR=320;
+// Leave the zoom and full-screen controls in reach when the run strip and
+// fixtures wrap. On very short windows the stage itself still scrolls.
+const FLOOR=120;
 export function mountCamera({map,host,stage,draw,foot=null}) {
   let P=null,key=null,cam=null,drag=null,swallow=false,said='',refused='';
   const svg=()=>map.querySelector('svg.cm-circuit');
@@ -224,7 +225,7 @@ export function mountCamera({map,host,stage,draw,foot=null}) {
     show(view,k) {
       P=view?.camera ?? null;
       if(k!==key) { key=k; cam=null; }
-      paint();
+      paint(); measure();
     },
     full,
     windowed

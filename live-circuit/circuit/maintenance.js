@@ -11,6 +11,7 @@ import {block,redraw} from './console-blocks.js';
 import {theme as shellTheme} from './shell.js';
 import {mountCamera} from './console-camera.js';
 import {createConsole} from './console-view.js';
+import {recordedRoot} from './console-sources.js';
 import {scenarioConsole,estateDrawing,runEstate,statusesOf,timingOf,estateTiming} from './console-scene.js';
 import {components,traceOf,runOf as runStates,executionsOf,placeOf,routeLength,stepOf as reached} from './console-layout.js';
 import {runFromEvidence,runsDocument,workDocument,catalogueDocument,runReport,playerDocument,executionsOf as executionsRead} from './console-documents.js';
@@ -70,7 +71,7 @@ const PART_LEVELS=new Set(['given','field','event','operation','provider','outco
 // level opened beneath it) for the shell's trail; channel({label, tone, glyph}), the live channel as the strip
 // says it, for the shell's status bar; and agent(), the repair agent's Agent in the toolbar as the console's dock gives it
 // (console-dock.js: its name, how many findings stand, and what it does), or null while the dock is not loaded.
-export function createMaintenance({state,runtime,scenario,sync,openCapability,openChild,readScene,objective,openRun,openRecordedRun,changeScenario,scenarios=()=>[],signedIn=()=>true,trail:toTrail=()=>{},channel=()=>{},agent=()=>null}) {
+export function createMaintenance({state,runtime,scenario,sync,openCapability,openChild,readScene,readRecording,objective,openRun,openRecordedRun,changeScenario,scenarios=()=>[],signedIn=()=>true,trail:toTrail=()=>{},channel=()=>{},agent=()=>null}) {
   const bar=$('cm-bar'),lens=$('cm-lens'),map=$('cm-map'),dock=$('cm-dock'),surface=$('region-console') ?? map.parentElement;
   const drafts=new Map(),pending=new Map(),recent=[];
   // The person's camera over a look that holds one, and full screen in every look, its controls drawn from the camera
@@ -83,10 +84,12 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   const later=()=>{ if(queued) return; queued=true; queueMicrotask(()=>{ queued=false; render(); }); };
   // With no capability selected the console is the estate home: the estate
   // look of the newest run anywhere in the estate, or the run the reader picked.
-  const home=()=>!state.capability;
+  const home=()=>!state.capability && !state.doc;
   const looking=()=>home() ? 'estate' : look;
   // The lens says what the open run says; it is rebuilt when that run starts or ends, not on every receipt.
-  const evidenceOf=()=>{const e=runtime.evidence?.();return e?[e.runId,e.state,e.duration!=null,e.terminal?.kind ?? ''].join('|'):'';};
+  const recording=()=>source?.recorded && source.recorded.runId===runtime.runIdOf(runtime.owningRun()) ? source.recorded : null;
+  const evidence=()=>recording()?.model ?? runtime.evidence?.();
+  const evidenceOf=()=>{const e=evidence();return e?[e.runId,e.state,e.duration!=null,e.terminal?.kind ?? ''].join('|'):'';};
   const current=()=>trail.at(-1) ?? [];
   const panelOf=name=>dock.querySelector(`[data-panel="${name}"]`) ?? lens.querySelector(`[data-panel="${name}"]`);
   const show=(...names)=>{for(const name of names) lens.append(panelOf(name));};
@@ -201,7 +204,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // What the strip shows, from the client's own state: how the console follows runs, the run it holds, that run's
   // clock and steps, the live channel, the objective and the capability's scenarios.
   function stripInput() {
-    const rs=runtime.state,playback=rs.playback,clock=playback?.clock,model=runtime.evidence?.();
+    const rs=runtime.state,playback=rs.playback,clock=playback?.clock,model=evidence();
     const owning=runtime.owningRun?.() ?? null,src=playback?.source ?? runtime.latestRun?.() ?? null;
     const policy=rs.deck?.observationMap?.flowPolicy ?? null,cap=state.capability || null;
     const doc=src && cap && scene ? runsNow().runs[0] : null;
@@ -324,9 +327,13 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   actOn(lens,{
     run(name) {
       if(name==='replay') return runtime.replayLatest();
-      if(name==='download') return download('run-evidence.json',JSON.stringify(evidenceExport({snapshot:runtime.snapshot(),model:runtime.evidence(),testimony:runtime.testimony()}),null,2));
+      if(name==='download') {
+        const snapshot=runtime.snapshot();
+        const capture=recording() ? {...snapshot,run:runtime.owningRun(),deck:source} : snapshot;
+        return download('run-evidence.json',JSON.stringify(evidenceExport({snapshot:capture,model:evidence(),testimony:runtime.testimony()}),null,2));
+      }
       if(name==='copy') {
-        const snap=runtime.snapshot(),m=runtime.evidence();
+        const snap=runtime.snapshot(),m=evidence();
         Promise.resolve().then(()=>navigator.clipboard.writeText(runLink({...m,childRoot:snap?.childRoot},location.href))).then(()=>tell({kind:'copied'}),()=>tell({kind:'uncopied'}));
       }
       if(name==='export') return exportEstate();
@@ -368,7 +375,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     else if(now && phasesOf(now)!==phasesShown) statuses(now);
     if(evidenceOf()!==evidenceKey) later();
     // A run still going draws its route again each time it reaches another step.
-    if(!home() && opened?.state==='running' && Math.max(1,stepOf(traversal))!==opened.steps) later();
+    if(!home() && !source?.recorded && opened?.state==='running' && Math.max(1,stepOf(traversal))!==opened.steps) later();
     place();
   }
   // The step of the open capability's run a traversal has reached: its furthest operation under way or passed.
@@ -494,12 +501,28 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   }
   const estateKey=e=>e.key+'|'+e.notes.map(n=>n.capability+':'+n.kind+':'+(n.error ?? n.host ?? '')).join(',')+'|'+(e.error ?? '');
   const why=n=>say('estate-why-'+n.kind,n);
+  // Read the retained events once when the followed run ends without a
+  // root graph. The live channel continues to own which run is in view.
+  const recordings=new WeakMap();
+  function homeRecording(src) {
+    if(!home() || !src || !readRecording) return null;
+    if(recordings.has(src)) return recordings.get(src);
+    const selection=recordedRoot(src);
+    if(!selection) return null;
+    const entry={};
+    if(src.ended) {
+      recordings.set(src,entry);
+      entry.pending=readRecording(selection).then(deck=>{entry.recorded=deck.recorded;})
+        .catch(e=>{entry.error=e.message;}).finally(later);
+    }
+    return entry;
+  }
   function estateNow() {
     const {source:src,playback}=runSource();
-    const recorded=state.command?.recorded;
-    const sig=[src?.id,src?.events.length,src?.ended,playback?.id ?? '',state.capability,recorded?.runId,...[...scenes].map(([c,e])=>c+':'+e.state)].join('|');
+    const followed=homeRecording(src),recorded=state.command?.recorded ?? followed?.recorded;
+    const sig=[src?.id,src?.events.length,src?.ended,playback?.id ?? '',state.capability,recorded?.runId,followed?.error,...[...scenes].map(([c,e])=>c+':'+e.state)].join('|');
     if(est.sig===sig) return est;
-    const plan=src && (!state.command || recorded?.runId===runtime.runIdOf(src)) ? runEstate(src,{read,consoleOf,recorded}) : {all:[],chips:new Map(),kept:[],notes:[],hidden:0,ms:null};
+    const plan=src && ((!state.command && !followed) || recorded?.runId===runtime.runIdOf(src)) ? runEstate(src,{read,consoleOf,recorded}) : {all:[],chips:new Map(),kept:[],notes:[],hidden:0,ms:null};
     const key=JSON.stringify([state.capability,src?.id,plan.ms,src?.ended,plan.kept.map(x=>[x.key,x.capability,x.parent,x.by,[...x.calls]])]);
     let drawing=est.key===key ? est.drawing : null,error=est.key===key ? est.error : null;
     // In the estate home the run's own chip is the root of its drawing.
@@ -508,7 +531,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       const decls=new Map(plan.kept.map(x=>[x.capability,plan.chips.get(x.capability).scene]));
       drawing=estateDrawing(root,{run:{id:runtime.state.apiId ?? runtime.runIdOf(src) ?? src.id,state:recorded?.model.state ?? (src.ended?'completed':'running')},ms:plan.ms,executions:plan.kept},decls);
     } catch(e) { drawing=null; error=e.message; }
-    est={...plan,sig,runId:src?.id,key,drawing,error,source:src,playback};
+    est={...plan,sig,runId:src?.id,key,drawing,error:followed?.error ?? error,source:src,playback,recorded};
     return est;
   }
   // What the estate drawing leaves out, said in the lens beneath it.
@@ -549,12 +572,14 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   function circuits(ask=false) {
     prepare();
     const src=runtime.state.playback?.allSource ?? runtime.owningRun?.() ?? null,m=made[ask?1:0];
-    const sig=[src?.id,src?.events.length,src?.ended,...[...scenes].map(([k,e])=>k+':'+e.state)].join('|');
+    const followed=homeRecording(src),recorded=state.command?.recorded ?? followed?.recorded;
+    const sig=[src?.id,src?.events.length,src?.ended,recorded?.runId,followed?.error,...[...scenes].map(([k,e])=>k+':'+e.state)].join('|');
     if(m.sig===sig && m.scene===scene) return m.out;
     const docs=new Map(),pending=new Set();
     if(scene) docs.set(scene.cap.id,scene.cap);
-    if(src && (!state.command || state.command.recorded?.runId===runtime.runIdOf(src))) {
-      const plan=runEstate(src,{consoleOf,recorded:state.command?.recorded,read:(capabilityId,scenarioId,fact)=>{
+    if(followed?.pending && !recorded && !followed.error) pending.add(followed.pending);
+    if(src && ((!state.command && !followed) || recorded?.runId===runtime.runIdOf(src))) {
+      const plan=runEstate(src,{consoleOf,recorded,read:(capabilityId,scenarioId,fact)=>{
         if(!ask && !scenes.has(sceneKey(capabilityId,scenarioId))) return {state:'loading'};
         const entry=read(capabilityId,scenarioId,fact);
         if(entry.state==='loading' && entry.pending) pending.add(entry.pending);
@@ -611,9 +636,16 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // it. Built again only when the run's evidence model, the run it belongs to or the step a running run reached
   // changes. A report that cannot be built leaves the run without one, and says why at its Runs level.
   let runsCache={},reportError=null;
+  function recordedRun({runId,model,outcome,source}) {
+    return {id:runId,state:model.state,how:outcome ?? model.state,source,
+      ...(outcome ? {outcome} : {}),
+      ...(model.state==='running' ? {steps:model.operations.length} : {}),
+      ...(Number.isFinite(model.duration) ? {seconds:model.duration/1000} : {}),
+      operations:Object.fromEntries(model.operations.map(o=>[o.label,Math.round(o.to-o.from)]))};
+  }
   function runsNow() {
     const rs=runtime.state,owning=runtime.owningRun?.() ?? null;
-    const recorded=source?.recorded?.runId===runtime.runIdOf(owning) ? source?.recorded : null;
+    const recorded=recording();
     const model=recorded?.model ?? runtime.evidence?.();
     const scoped=Boolean(rs.childRoot),running=model && model.state==='running' && !(scoped && model.terminal);
     const key=[scene?.cap.id,rs.apiId ?? '',rs.childRoot ?? '',rs.replayError ?? '',owning?.events.length ?? 0,rs.output!==undefined,running ? Math.max(1,stepOf(lastFrame?.traversal)) : 0].join('|');
@@ -621,12 +653,8 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const id=scene.cap.id;
     let run=null,doc=null;
     reportError=null;
-    if(recorded) {
-      run={id:recorded.runId,state:model.state,how:recorded.outcome ?? model.state,source:recorded.source,
-        ...(recorded.outcome ? {outcome:recorded.outcome} : {}),
-        ...(Number.isFinite(model.duration) ? {seconds:model.duration/1000} : {}),
-        operations:Object.fromEntries(model.operations.map(o=>[o.label,Math.round(o.to-o.from)]))};
-    } else if(model) try {
+    if(recorded) run=recordedRun(recorded);
+    else if(model) try {
       run=runFromEvidence(scene.cap,scene.scenes,model,rs.apiId ? '/workspace/runs/'+rs.apiId : 'observer',{scoped});
       if(run.state==='running') run.steps=Math.max(1,stepOf(lastFrame?.traversal));
     } catch(e) { error=e.message; run=null; }
@@ -651,7 +679,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // its execution in the same run; a child's tile names the operation that invoked it, where the circuit shows it.
   function executionsNow(owning) {
     if(!owning) return null;
-    const all=runExecutions(owning,source?.recorded?.entry);
+    const all=runExecutions(source?.recorded?.run ?? owning,source?.recorded?.entry);
     if(all.length<2) return null;
     const rs=runtime.state,runId=rs.apiId ?? runtime.runIdOf(owning),graph=executionGraph(owning,state.capability,rs.childRoot ?? undefined),by=new Map();
     if(graph || source?.recorded) for(const x of all) if(x.parent===(source?.recorded?.key ?? graph.rootExecutionId)) {
@@ -674,7 +702,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // evidence model. Kept until the run, or a scenario read it needs, changes.
   let timed={key:'',timing:null};
   function timingFor(estate) {
-    if(source?.recorded) return null;
+    if(source?.recorded || (estate && est.recorded)) return null;
     if(!estate) return timingOf(scene.scenes,runtime.evidence?.());
     const owning=runtime.owningRun?.(),key=[owning?.id,owning?.events.length,owning?.ended,...[...scenes].map(([c,e])=>c+':'+e.state)].join('|');
     if(timed.key!==key) timed={key,timing:owning ? estateTiming(owning,runEstate(owning,{read,consoleOf}),runtime.snapshot?.()?.api ?? null) : null};
@@ -691,7 +719,12 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     if(!src || chip?.state!=='ready') return homed.key ? homed={key:'',run:null,drawing:null,cap:null,error:null} : homed;
     const deck=chip.decks[0],key=[src.id,src.events.length,src.ended,deck.capabilityId,deck.scenarioId,deck.snapshotDigest].join('|');
     if(homed.key===key) return homed;
-    const own=consoleOf([deck]),scoped=scopeExecution(src,executionGraph(src,own.cap.id));
+    const own=consoleOf([deck]);
+    if(deck.recorded) {
+      const run=recordedRun(deck.recorded);
+      return homed={key,run,drawing:runsDocument(own.cap.id,[run]).runs[0],cap:own.cap,error:null};
+    }
+    const scoped=scopeExecution(src,executionGraph(src,own.cap.id));
     let run=null,drawing=null,error=null;
     try {
       const e=evidenceModel(deck,scoped,null);
@@ -847,7 +880,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       else if(at==='page') return;
       else if(PART_LEVELS.has(at)) {
         id=selected();type='part';
-        if(at==='given') show('observe');
+        if(at==='given' && !state.doc) show('observe');
         if(!id) return;
       } else return;
     }
@@ -860,7 +893,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       trail.forEach((step,i)=>crumbs.append(' › ',button(title(step),()=>go(trail.slice(0,i+1)))));
       lens.replaceChildren(crumbs);
     }
-    if (type === 'run') return show('observe');
+    if (type === 'run') return state.doc ? missing() : show('observe');
     if (type === 'sections' || type === 'coordinate') return sections(type,id,ws,sc);
     if (type === 'part') return part(id,deck,doc,ws,sc);
     if (type === 'binding') {

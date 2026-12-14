@@ -719,7 +719,8 @@ async function projectRead(data, id, kernels) {
   const r = await call('/workspace/conversations').catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
   const h = r.status === 200 ? held('contracts/list.schema.json', r.body) : null;
   data.places = h?.ok ? { code: null, projects: r.body.projects ?? [] } : { code: h?.code ?? failureOf(r).code, projects: [] };
-  data.edits = false;
+  // An edit is kept on this device, as the person's screen is, until the project's conversation keeps it as a line.
+  data.edits = true;
   const record = h?.ok && id ? data.places.projects.find((/** @type {any} */ p) => p.projectId === id) : null;
   if (!record) return;
   /** @type {Record<string, string>} */
@@ -731,11 +732,36 @@ async function projectRead(data, id, kernels) {
     .filter((/** @type {any} */ l) => l.kind === 'edit').sort((/** @type {any} */ a, /** @type {any} */ b) => a.at - b.at).map((/** @type {any} */ l) => l.change);
   let draft = files, unfolded = '';
   try { draft = foldEdits(files, edits); } catch (err) { unfolded = String(/** @type {any} */ (err)?.message ?? err); }
+  draft = keptDraft(id) ?? draft;
   const { P, refused } = projectFrom(record, draft, contracts.get('frontend/contracts/project.schema.json'), kernels);
   const B = W.frontendIde.board, why = [B.unreadYet, ...(refused.length ? [fill(B.declared, { list: refused.join(', ') })] : []), ...(unfolded ? [unfolded] : [])].join(' ');
   data.projects = { [id]: P };
   data.reads = true;
   data.readDraft = (/** @type {any} */ Q, /** @type {Record<string, string>} */ fs) => projectReads.get(draftKey(Q, fs)) ?? { unserved: true, code: why };
+}
+/** A draft nothing has read yet: no reading kept for it, the last one that read whole or not. @param {any} D @param {any} S */
+const notRead = (D, S) => { const c = ideHere(D, S); return c.unread || (!c.R.ok && c.R.error?.file === null); };
+/** The draft this device keeps for a project, or null. @param {string} id */
+function keptDraft(id) {
+  try { const v = JSON.parse(localStorage.getItem(`sfx.project.${id}.draft`) ?? 'null'); return v && typeof v === 'object' && Object.values(v).every((x) => typeof x === 'string') ? v : null; } catch { return null; }
+}
+let keptFiles = '';
+/**
+ * After an edit: the draft kept on this device, and, where the project's declaration changed, the project worked out again from it, so its
+ * entry, fixtures and examples are the ones just written.
+ */
+function edits() {
+  if (!fk?.S.ide) return;
+  const id = fk.S.ide.project, files = fk.S.ide.files, now = JSON.stringify(files);
+  if (now === keptFiles) return;
+  const was = keptFiles ? JSON.parse(keptFiles) : fk.D.projects[id]?.texts ?? null;
+  keptFiles = now;
+  try { localStorage.setItem(`sfx.project.${id}.draft`, now); } catch { /* the device keeps nothing more */ }
+  if (was && was['project.json'] !== files['project.json']) {
+    const record = fk.D.places?.projects.find((/** @type {any} */ p) => p.projectId === id), P = fk.D.projects[id];
+    if (record && P) fk.D.projects[id] = projectFrom(record, files, contracts.get('frontend/contracts/project.schema.json'), fk.D.X.kernels).P;
+    fk.S = { ...fk.S, ide: { ...fk.S.ide } };
+  }
 }
 /** What the reading answered for each draft read on the person's word, by the draft's digest: kept for this page only. @type {Map<string, any>} */
 const projectReads = new Map();
@@ -754,7 +780,8 @@ async function readProjectDraft() {
   const B = W.frontendIde.board;
   try {
     const attached = async (/** @type {string} */ path, /** @type {string} */ text) => { const bytes = new TextEncoder().encode(text).buffer; return { name: path, path, digest: await digestOf(bytes), content: base64(bytes) }; };
-    const file = await attached(P.entry, files[P.entry]), links = await Promise.all(Object.keys(files).filter((f) => f !== P.entry).sort().map((f) => attached(f, files[f])));
+    // Its code is read: the entry, and every other script beside it. Its declaration goes as what the request declares.
+    const file = await attached(P.entry, files[P.entry]), links = await Promise.all(Object.keys(files).filter((f) => f !== P.entry && /\.(m?js)$/.test(f)).sort().map((f) => attached(f, files[f])));
     const request = { file, links, frontend: { includeSource: false, model: { names: P.names ?? {}, types: {}, failures: [] } },
       project: { id: P.id, operations: P.operations.map((/** @type {any} */ o) => ({ module: o.module, call: o.call, step: o.step, provider: o.provider, effect: o.effect ?? 'read' })),
         outcomes: P.intent.outcomes.map((/** @type {any} */ o) => ({ source: o.source, id: o.id, when: o.when, ...(o.classification ? { classification: o.classification } : {}) })) } };
@@ -1068,10 +1095,11 @@ function frontendAction(t, onBoard) {
   // A document that couldn't be read is read again when it is opened again.
   if (t.startsWith('doc:') && loadedDocs[t.slice(4)]?.failed) delete loadedDocs[t.slice(4)];
   // A draft no reading has answered is read first, on the same press.
-  if (t === 'run:go' && fk.S.ide && ideHere(fk.D, fk.S).unread) return void readProjectDraft();
+  if (t === 'run:go' && fk.S.ide && notRead(fk.D, fk.S)) return void readProjectDraft();
   // A project chosen opens in Project, read afresh at its address.
   if (t.startsWith('project:')) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: t.slice(8) }, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
   fk.S = frontend.apply(fk.D, fk.S, t);
+  edits();
   void playRun();
   if (/^(part|mech):/.test(t)) settle();
   // A board stands whole in the view: a press on one keeps it there.
@@ -1116,6 +1144,25 @@ if (FRONTEND) {
     step(-1);
   });
   root.addEventListener('click', frontendClick);
+  // Project's editor: what is typed lands in the draft when the person leaves the file or keeps it (Ctrl S), not on each key; a new file's
+  // name is taken as it is typed, and Enter makes it.
+  /** @param {HTMLTextAreaElement} el */
+  const typed = (el) => {
+    if (!fk?.S.ide || el.readOnly) return;
+    fk.S = frontend.typeInto(fk.D, fk.S, `code:${el.dataset.code}`, el.value.replace(/\r\n/g, '\n'));
+    edits();
+    drawFrontend();
+  };
+  root.addEventListener('input', (e) => {
+    const el = e.target;
+    if (fk && el instanceof HTMLInputElement && el.dataset.form === 'file') fk.S = { ...fk.S, form: { ...fk.S.form, file: el.value } };
+  });
+  root.addEventListener('change', (e) => { if (e.target instanceof HTMLTextAreaElement && e.target.dataset.form === 'code') typed(e.target); });
+  root.addEventListener('keydown', (e) => {
+    const el = e.target;
+    if (el instanceof HTMLTextAreaElement && el.dataset.form === 'code' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); typed(el); }
+    if (el instanceof HTMLInputElement && el.dataset.form === 'file' && e.key === 'Enter') { e.preventDefault(); frontendAction('new:go', false); }
+  });
   root.addEventListener('change', e => {
     const el = e.target;
     if (el instanceof HTMLSelectElement && el.hasAttribute('data-document') && el.value) frontendAction(el.value, false);

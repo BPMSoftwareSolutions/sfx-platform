@@ -42,10 +42,11 @@ export function fixtureRequest(query) {
 /** @param {any} view @param {any} context */
 export function scopeOf(view, context) {
   const { doc, source } = view, { identity, version } = context.pin ?? {};
-  const scenario = version?.id ?? doc?.id ?? source?.id;
+  const scenario = version?.id ?? context.recorded?.scenarioId ?? doc?.id ?? source?.id;
   return { scenario, capability: identity?.capabilityId ?? doc?.id ?? scenario,
     namespace: identity?.namespaceId ?? doc?.namespace, definition: version?.definitionDigest ?? doc?.source?.definition,
-    nested: !!identity && identity.rootScenarioId !== scenario, input: identity && doc?.given?.contract,
+    nested: context.recorded?.nested ?? (!!identity && identity.rootScenarioId !== scenario), input: identity && doc?.given?.contract,
+    recorded: context.recorded,
     output: doc?.then?.contract, wire: view.wire, variants: doc?.then?.variants ?? source?.outcomes ?? [],
     continues: context.continues, bindings: context.bindings ?? [], inputSchema: context.inputSchema };
 }
@@ -69,7 +70,13 @@ export function runEvidence(scope, id, row, examples) {
       run.exitCode !== 0 || run.partial !== false || run.output?.available !== true) throw Error(W.incomplete);
   if (unsuccessful(response)) throw Error(W.noSuccess);
   if (!scope.continues && scope.output && response.contractId !== scope.output) throw Error(W.mismatch);
-  const variants = scope.variants.filter((/** @type {any} */ end) => end.classification === 'success');
+  // A testimony-only board can hold the outcome returned by the selected
+  // run as an expectation. It cannot infer a success classification.
+  const record = scope.recorded;
+  if (record && (record.runId !== id || record.inputDigest !== cap.inputDigest ||
+      (response.runId != null && response.runId !== id))) throw Error(W.foreign);
+  const variants = scope.variants.filter((/** @type {any} */ end) => record ?
+    end.id === record.outcome && end.classification !== 'failure' : end.classification === 'success');
   if (!variants.length) throw Error(W.mismatch);
   const digest = cap.inputDigest;
   if (!/^sha256:[0-9a-f]{64}$/.test(digest)) throw Error(W.incomplete);

@@ -120,7 +120,7 @@ export function createConsole({bar,map,lens,navigate,linkFor,trail}) {
       for(const [i,{card,blueprint}] of (drawing.chips ?? []).entries()) {
         const doc=drawing.cardDocuments?.get(card);
         if(!doc) continue;
-        const own=doc===capability ? inspect : undefined;
+        const own=drawing.inspectors?.get(doc.id) ?? (doc===capability ? inspect : undefined);
         traceParts(chips[i],blueprint,doc);
         if(chips[i]) targets.push({doc,board:chips[i],resolve:own});
       }

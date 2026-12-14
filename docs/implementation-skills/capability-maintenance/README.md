@@ -27,6 +27,7 @@ keyboard focus, the drill trail and sibling arrows usable in both clients.
 | `console-data.js` | The console's data, loaded from its registry and held to its contracts at load; a departure stops the console and is said in full |
 | `contract-check.js` | Holding a document to its contract, in the browser and in Node, with no dependency |
 | `console-documents.js` | The adapter: the capability, runs (with each run's report), change set, catalogue, run strip and run list documents built from the API host's reads and the client's state, and held to their contracts |
+| `console-sources.js` | Opens verified SEJ documents, active catalogue documents and recorded circuits in the same console as estate scenarios. A file link uses `?doc=<registered path without .js>` and optionally `&capability=<source id>`. A run link uses `?run=<run id>`. Preserve its exact identity, including the child execution when selected. |
 | `console-layout.js` | The layout engine: the five views, each component's level, the run's route and its lights |
 | `console-camera.js` | The person's camera over the circuit (zoom, pan and Fit) for a view that declares one, full screen in every look, and the canvas's room in the window or on the screen |
 | `explorer-shell.js` | The mounted landmarks: console bar, run strip, circuit (the stage that holds the canvas and its controls), lens, panel dock and status line |
