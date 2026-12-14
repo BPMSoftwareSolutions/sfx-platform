@@ -1,6 +1,7 @@
 // Resolve a circuit only from a read that identifies it. The estate scene, a
 // catalogue document and a verified SEJ source all enter the same console.
-import { circuitScene, commandScene } from './console-documents.js';
+import { capabilityDocument, circuitScene, commandScene } from './console-documents.js';
+import { scenarioReads } from './sej/js/inspect.js';
 import { C } from './console-data.js';
 import { runCircuitSource } from './api-catalogue/js/run-circuit-of.js';
 import { apiRecord, eventRunId } from './observe-panel.js';
@@ -82,8 +83,8 @@ export function recordedCircuit(events, runId, selection, at = new Date().toISOS
     }
     let declared = null;
     const deck = circuitScene(c, { scenarioId, inputNodeId:c.given.contract, outcomeNodeId:c.then.contract,
-      ids:cellIds, inspect:()=>declared ? {...declared,recorded} : {doc:c,recorded,declare:async (read,signal)=>{
-        declared = await declarationOf(read,signal,c,{capabilityId,namespaceId:c.namespace,scenarioId});
+      ids:cellIds, inspect:()=>declared ? {...declared,recorded} : {doc:c,recorded,declare:async (read,signal,note)=>{
+        declared = await declarationOf(read,signal,c,{capabilityId,namespaceId:c.namespace,scenarioId},note);
         return declared && {...declared,recorded};
       }} });
     const operations = testimony.flatMap(({payload:fact})=>{
@@ -104,24 +105,43 @@ export function recordedCircuit(events, runId, selection, at = new Date().toISOS
 }
 
 // The steps a run's circuit took are its declaration's. Nothing reads that to draw a run: it is read when a fixture is asked for, and it
-// is used only where it declares the same steps in the same order. @returns the board's context, or null where none matches
+// is used only where it declares the same steps in the same order. Each read is said to note as it answers, for the board to show:
+//   { read: 'catalogue' | 'estate', said: 'same' | 'other' | 'none' | 'unowned' | 'failed', id, n, code?, ms }
+// @returns the board's context, or null where none matches
 let declaredNow;
-async function declarationOf(read, signal, c, {capabilityId, namespaceId, scenarioId}) {
+export async function declarationOf(read, signal, c, {capabilityId, namespaceId, scenarioId}, note = () => {}) {
   const same = doc => doc?.operations.length === c.operations.length && doc.operations.every((op,i)=>op.name === c.operations[i].name);
+  const said = (where, began, what, more = {}) => note({read:where, said:what, id:capabilityId, n:c.operations.length, ms:Date.now()-began, ...more});
+  const failure = error => ({code:error?.code ?? (error?.status ? 'HTTP_'+error.status : String(error?.message ?? 'UNREADABLE'))});
+  // The API catalogue's commands, read once for the page.
+  let began = Date.now();
   const { ACTIVE, activeRead } = await import('./api-catalogue/js/publication.js');
   declaredNow ??= read(ACTIVE).then(answer=>activeRead(answer,new Date().toISOString())).catch(error=>{ declaredNow=undefined; throw error; });
-  const active = await declaredNow.catch(()=>null);
+  const active = await declaredNow.catch(error=>{ said('catalogue', began, 'failed', failure(error)); return null; });
   if (active?.originals.has(capabilityId)) {
     const declared = commandScene(active,{capabilityId,namespaceId,scenarioId}).inspect();
+    said('catalogue', began, same(declared.doc) ? 'same' : 'other');
     return same(declared.doc) ? declared : null;
   }
+  if (active) said('catalogue', began, 'none');
+  // The estate's: its scenario read, made into the board Explorer draws of it, with that board's published fixtures and operations.
+  began = Date.now();
   const q = new URLSearchParams({capabilityId, ...(namespaceId ? {namespaceId} : {}), ...(scenarioId ? {scenarioId} : {})});
-  const deck = await read(workspaceUrl('/workspace/circuits/{capabilityId}/scenario',q));
-  const version = deck?.scenarios?.find(s=>s.id===scenarioId && s.owned);
-  if (!version || deck.identity?.capabilityId !== capabilityId) return null;
+  const deck = await read(workspaceUrl('/workspace/circuits/{capabilityId}/scenario',q)).catch(error=>{
+    said('estate', began, error?.status === 404 ? 'none' : 'failed', failure(error));
+    return null;
+  });
+  if (!deck) return null;
+  let document;
+  try { ({document} = capabilityDocument([deck])); } catch (error) { said('estate', began, 'failed', failure(error)); return null; }
+  const pin = scenarioReads.get(document);
+  if (!pin || deck.identity?.capabilityId !== capabilityId || (scenarioId && pin.version.id !== scenarioId)) { said('estate', began, 'unowned'); return null; }
+  const { circuitOf } = await import('./workbench/js/circuit-of.js');
   const { readExamples } = await import('./sej/js/inspection.js');
-  const declared = await readExamples({doc:c},{identity:deck.identity,version},signal);
-  return declared.source ? declared : null;
+  const declared = await readExamples({doc:{...circuitOf(document),id:document.scenario.id,given:document.given}},pin,signal);
+  const holds = !!declared.source && same(declared.doc);
+  said('estate', began, !declared.source ? 'failed' : holds ? 'same' : 'other', declared.source ? {} : {code:declared.notice ?? 'UNREAD'});
+  return holds ? declared : null;
 }
 
 // The selected stream already holds the original API events. Reuse those

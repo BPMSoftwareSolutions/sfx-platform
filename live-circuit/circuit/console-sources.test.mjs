@@ -5,7 +5,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { fileCircuit, recordedCircuit, recordedRoot, resolveCircuit } from './console-sources.js';
+import { declarationOf, fileCircuit, recordedCircuit, recordedRoot, resolveCircuit } from './console-sources.js';
+import { capabilityDocument, commandScene } from './console-documents.js';
+import { circuitOf } from './workbench/js/circuit-of.js';
+import { activeRead } from './api-catalogue/js/publication.js';
+import { estateExamples } from './sej/js/inspection.js';
 import { estateDrawing, runEstate, scenarioConsole } from './console-scene.js';
 import { recordsOf, runOf } from './experience-timeline.js';
 import { CIRCUIT_FILES } from './web-assets.mjs';
@@ -61,14 +65,16 @@ test('a selected run uses only that run, across event pages and without a root g
   await assert.rejects(readEvidence(inspectionOf(nested), inner, runId, () => assert.fail('must not read the parent')), /nested/);
   // A run says what it did, not how: its steps are its declaration's, read only when a fixture is asked for. The publisher has none here.
   assert.ok(!inspectionOf(root).source);
-  const asked = [], signal = new AbortController().signal;
-  await assert.rejects(root.declare(async path => {
+  // The host keeps the publisher: the catalogue lists no command of it, and the estate has no declaration of it. Each read is said.
+  const asked = [], said = [], signal = new AbortController().signal;
+  const none = await root.declare(async path => {
     asked.push(path);
     if (path === ACTIVE) return active;
-    throw new Error('CAPABILITY_NOT_FOUND');
-  },signal), /CAPABILITY_NOT_FOUND/);
-  assert.equal(asked[0],ACTIVE);
-  assert.match(asked[1],/^\/workspace\/circuits\/publish-host-capabilities\/scenario\?/);
+    throw Object.assign(new Error('CAPABILITY_NOT_FOUND'), { status: 404, code: 'CAPABILITY_NOT_FOUND' });
+  },signal,note => said.push(note));
+  assert.equal(none,null);
+  assert.match(asked.at(-1),/^\/workspace\/circuits\/publish-host-capabilities\/scenario\?/);
+  assert.deepEqual(said.map(x => [x.read,x.said,x.code]), [['catalogue','none',undefined],['estate','none','CAPABILITY_NOT_FOUND']]);
   assert.ok(!inspectionOf(drawing.inspectors.get(capabilityId)()).source);
   const invoked = recordedCircuit(events,runId,{capabilityId:child.capabilityId,child:child.rootExecutionId});
   assert.equal(invoked.recorded.key,child.rootExecutionId);
@@ -147,4 +153,46 @@ test('a registered SEJ file opens its own verified sources through the same cons
   await assert.rejects(fileCircuit(doc,selected,text),/CIRCUIT_SELECTION_MISMATCH/);
   await assert.rejects(fileCircuit('../'+doc,{},text),/SEJ_DOCUMENT_NOT_FOUND/);
   await assert.rejects(fileCircuit(doc,{},path=>path.endsWith('/retirement/playback-clock.js') ? '' : text(path)),/SEJ_DOCUMENT_UNVERIFIED/);
+});
+
+// A board opened from a run holds what the run did: its steps by name, and no ports. Its declaration is the one Explorer's own board of the
+// capability draws, from the same reads.
+const estateReads = kept('2026-12-12/estate-reads/reads.json.gz').answers;
+const estate = path => estateReads.find(a => a.path === path)?.body;
+
+test('a run of an estate capability finds the declaration Explorer\'s own board of it reads, and runs by it', async () => {
+  const deck = estate('/circuits/analyze-provider-bindings/scenario?scenarioId=analyze-provider-bindings'), operations = estate('/circuits/analyze-provider-bindings/operations');
+  const { document } = capabilityDocument([deck]), drawn = circuitOf(document);
+  // The run's circuit: the same steps in the same order, and nothing of their ports.
+  const ran = { ...drawn, operations: drawn.operations.map(o => ({ ...o, slot: null })) }, pin = { identity: deck.identity, version: deck.scenarios.find(x => x.owned) };
+  // The estate has published no fixture of it: its fixtures read answers an empty list.
+  const fixtures = { contractId: 'capability-fixtures.v1', capabilityId: deck.capabilityId, model: deck.identity.estateModelId, fixtures: [] };
+  // Its apply step is a for-each, which has no port: it is matched by its name, on the run's circuit as on Explorer's own board.
+  const own = estateExamples({ doc: drawn }, pin, fixtures, operations), fromRun = estateExamples({ doc: ran }, pin, fixtures, operations);
+  assert.ok(!own.notice && !fromRun.notice, own.notice ?? fromRun.notice);
+  assert.deepEqual(fromRun.source.steps, own.source.steps);
+  assert.ok(own.source.steps.find(x => x.name === 'apply').bound.each);
+  const realFetch = globalThis.fetch, said = [];
+  globalThis.fetch = async path => Response.json(String(path).endsWith('/fixtures') ? fixtures : operations);
+  try {
+    const declared = await declarationOf(async path => {
+      if (path === ACTIVE) return active;
+      assert.match(path, /^\/workspace\/circuits\/analyze-provider-bindings\/scenario\?/);
+      return deck;
+    }, new AbortController().signal, ran, { capabilityId: deck.capabilityId, namespaceId: deck.namespaceId, scenarioId: pin.version.id }, note => said.push(note));
+    assert.ok(declared, JSON.stringify(said));
+    const view = inspectionOf(declared);
+    assert.equal(view.source.carries, true);
+    assert.deepEqual(view.source.steps.map(x => x.name), ran.operations.map(o => o.name));
+    assert.deepEqual(said.map(x => [x.read,x.said]), [['catalogue','none'],['estate','same']]);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('a run of a catalogue command finds it in the catalogue, and nothing else is read', async () => {
+  const catalogue = activeRead(active, new Date().toISOString()), id = 'arrange-agent-conversation', scene = commandScene(catalogue, { capabilityId: id });
+  const ran = { ...scene.inspect().doc, operations: scene.inspect().doc.operations.map(o => ({ ...o, slot: null })) }, asked = [], said = [];
+  const declared = await declarationOf(async path => { asked.push(path); return active; }, new AbortController().signal, ran, { capabilityId: id }, note => said.push(note));
+  assert.ok(inspectionOf(declared).source.carries);
+  assert.ok(asked.every(p => p === ACTIVE));
+  assert.deepEqual(said.map(x => [x.read,x.said]), [['catalogue','same']]);
 });

@@ -129,7 +129,7 @@
     "stops": "Step {step} cannot take what the agent’s draft gives it. Ask again, or paste a fixture.",
     "onlyRefused": "The agent’s drafts only end in a refusal or an empty answer, which proves nothing. Ask again, or paste a fixture.",
     "unread": "This circuit’s read leaves out what {steps} does, so no fixture can run here.",
-    "undeclared": "This circuit is known only from its run. No published declaration matches it, so the agent has no steps to read.",
+    "undeclared": "No published declaration has this circuit’s steps, so the agent has nothing to read and no fixture can run here. Its run records which steps ran and what each was given and returned, not what each step does.",
     "noAnswer": "This published fixture has no answer for {step}, which asks something outside the circuit. Ask the agent for one that can run here.",
     "rounds": 5,
     "steps": 400,
@@ -176,6 +176,15 @@
       "take": "the page answers the value an earlier step kept under this name. Answer it yourself when no earlier step did, or when a function called since then changed it",
       "read": "the page answers a field that an earlier step here made or wrote. Answer it yourself for any other object, or when a function called since then changed it",
       "timer": "the page answers"
+    },
+    "reads": {
+      "catalogue": "Read the API catalogue’s commands",
+      "estate": "Read the estate’s declaration of {id}",
+      "same": "It declares {id} with the same {n} steps this run took.",
+      "other": "It declares {id}, but not with the steps this run took.",
+      "none": "It has no declaration of {id}.",
+      "unowned": "It declares {id}, but not the scenario this run took.",
+      "failed": "The read did not answer ({code})."
     }
   }
 }

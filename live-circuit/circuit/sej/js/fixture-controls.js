@@ -40,7 +40,10 @@ function json(text) {
 /** @param {string} path @param {AbortSignal} signal */
 async function read(path, signal) {
   const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store', redirect: 'error', signal });
-  if (!response.ok) throw Error(W.runFailed);
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw Object.assign(Error(W.runFailed), { status: response.status, code: body?.error ?? body?.code ?? null });
+  }
   return response.json();
 }
 
@@ -130,7 +133,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     // While it asks, a check played on the circuit stands beside the toolbar and does not take its place.
     body.toggleAttribute('data-asking', held.ask === job && !job.error);
     say(job.error ?? job.said);
-    watched(job.asks, job.view);
+    watched([...job.reads ?? [], ...job.asks], job.view);
     if (job.error) ran(editor, job.run);
   };
   const theme = () => body.closest('[data-theme]')?.getAttribute('data-theme') ?? document.documentElement.dataset.theme ?? 'dark';
@@ -152,7 +155,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     const detail = { capability: scope.capability, nested: scope.nested, runId: null };
     body.dispatchEvent(new CustomEvent('sej-fixture-request', { bubbles: true, detail }));
     const id = current()?.evidence?.id ?? scope.recorded?.runId ?? detail.runId, stop = new AbortController();
-    const job = held.ask = /** @type {any} */ ({ said: context.declare ? A.declaring : '', stop, tell: told, error: null, run: null, next: null, asks: [], view });
+    const job = held.ask = /** @type {any} */ ({ said: context.declare ? A.declaring : '', stop, tell: told, error: null, run: null, next: null, asks: [], reads: [], view });
     open('');
     told(job);
     void work(job, validRun(id) ? id : undefined);
@@ -165,7 +168,13 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     // A circuit opened from a run holds what the run did. Its steps are its declaration's, read only now that they are needed.
     let now = context, on = view;
     if (!on.source && context.declare) {
-      const declared = await context.declare(reads, job.stop.signal).catch(() => null);
+      // Each read made to find it is a row on the board, with what it answered.
+      const note = (/** @type {any} */ r) => {
+        const R = A.reads;
+        job.reads.push({ n: 'r' + (job.reads.length + 1), title: fill(R[/** @type {'catalogue' | 'estate'} */ (r.read)], r), state: r.said === 'same' ? 'found' : r.said === 'failed' ? 'failed' : 'read', run: null, ms: r.ms, read: null, reply: null, verdict: fill(R[/** @type {keyof typeof R} */ (r.said)], r) });
+        job.tell?.(job);
+      };
+      const declared = await context.declare(reads, job.stop.signal, note).catch(() => null);
       if (over()) return;
       if (declared) { now = declared; on = inspectionOf(now); }
     }
@@ -185,14 +194,14 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     if (over()) return;
     // Where there is nothing to draft from, or no draft came, what a real run returned is still an expectation worth keeping.
     let { drafts, error = A.unanswered, run } = result, note = A.ready;
-    if (!drafts?.length && !now.reading) {
+    if (!drafts?.length && !now.reading && on.source) {
       const captured = await boardExpectation(on, inner, runId, reads).catch(() => null);
       if (over()) return;
       if (captured && !held.drafts.some(f => f.evidence?.id === captured.evidence.id)) { drafts = [captured]; note = [error, captured.given ? W.runReady : W.expectationReady].join(' '); }
     }
     if (drafts?.length) {
       const index = held.drafts.length;
-      held.drafts.push(...labelled(drafts, index, now, note, run, job.asks, on));
+      held.drafts.push(...labelled(drafts, index, now, note, run, [...job.reads, ...job.asks], on));
       held.ask = null;
       job.next = { index: inspectionOf(now).examples.length + index, context: now };
     } else { Object.assign(job, { error, run }); }
@@ -239,7 +248,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
       const how = document.createElement('details');
       how.className = 'si-asks-done';
       how.innerHTML = '<summary></summary>';
-      /** @type {HTMLElement} */ (how.firstElementChild).textContent = fill(A.asks.how, { n: draft.asks.length });
+      /** @type {HTMLElement} */ (how.firstElementChild).textContent = fill(A.asks.how, { n: draft.asks.filter((/** @type {any} */ x) => !x.title).length });
       editor.append(how);
       watched(draft.asks, view, how);
     }

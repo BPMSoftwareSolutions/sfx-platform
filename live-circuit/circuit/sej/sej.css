@@ -246,6 +246,8 @@ svg g.sej-fixtures:is(:hover,:focus-visible) rect { stroke-width:3; }
 .si-asks > li { --si-ask-height:min(240px,26vh); border:1px solid rgba(127,140,170,.35); border-left:3px solid #59a8ff; border-radius:8px; padding:5px 10px; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:10px; row-gap:6px; }
 .si-asks > li[data-state="answered"] { border-left-color:#ffb547; }
 .si-asks > li[data-state="failed"] { border-left-color:#ff6b6b; }
+.si-asks > li[data-state="read"] { border-left-color:#8a96ad; }
+.si-asks > li[data-state="found"] { border-left-color:#3ddc97; }
 .si-asks > li:has(.si-ask-verdict:empty)[data-state="answered"] { border-left-color:#59a8ff; }
 .si-ask-head { cursor:pointer; white-space:nowrap; }
 .si-ask-head::before { content:"▸"; display:inline-block; width:1em; opacity:.7; }

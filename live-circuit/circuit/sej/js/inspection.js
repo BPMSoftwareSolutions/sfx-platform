@@ -47,7 +47,8 @@ export function estateExamples(context, pin, fixtures, operations) {
   for (const [i, op] of scenario.authority.operations.entries()) {
     const part = doc.operations[i];
     if (op.kind === 'invoke-scenario' && part.calls === op.scenarioId) continue;
-    if (op.portId !== part.slot) return refused(W.stale);
+    // A step on a port is matched by its port; a for-each, which has none, by its name.
+    if (part.slot ? op.portId !== part.slot : String(op.operationId) !== scenario.id + '.' + part.name) return refused(W.stale);
     if (op.kind === 'invoke-port' && !scenario.ports.find((/** @type {any} */ p) => p.id === op.portId)?.configuration) missing ||= W.unread;
   }
   const variants = doc.then.variants;

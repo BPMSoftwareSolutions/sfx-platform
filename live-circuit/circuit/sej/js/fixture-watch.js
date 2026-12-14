@@ -112,7 +112,8 @@ export function showAsks(host, asks, { theme, play }) {
     row.dataset.state = one.state;
     const link = one.run && validRun(one.run) ? ` · <a href="/circuit/run-analysis?run=${encodeURIComponent(one.run)}" target="_blank" rel="noopener">${esc(A.run)} ${esc(one.run.slice(0, 8))}</a>` : '';
     const state = one.ms != null ? fill(A.took, { s: (one.ms / 1000).toFixed(1) }) : one.run ? A.admitted : A.asking;
-    /** @type {HTMLElement} */ (row.querySelector('.si-ask-head')).innerHTML = `<b>${esc(fill(A.ask, { n: one.n }))}</b> · ${esc(A.command)} · ${esc(state)}${link}`;
+    // A read made to find what to ask about is a row of its own: its title, and how long it took.
+    /** @type {HTMLElement} */ (row.querySelector('.si-ask-head')).innerHTML = one.title ? `<b>${esc(one.title)}</b> · ${esc(state)}` : `<b>${esc(fill(A.ask, { n: one.n }))}</b> · ${esc(A.command)} · ${esc(state)}${link}`;
     const verdict = /** @type {HTMLElement} */ (row.querySelector('.si-ask-verdict'));
     verdict.textContent = one.verdict;
     if (one.check && play && !verdict.querySelector('button')) {

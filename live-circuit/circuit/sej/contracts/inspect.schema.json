@@ -393,7 +393,8 @@
         "refused",
         "cutOff",
         "unknown",
-        "ruled"
+        "ruled",
+        "reads"
       ],
       "properties": {
         "command": {
@@ -805,6 +806,49 @@
               "minLength": 1
             },
             "timer": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "reads": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "catalogue",
+            "estate",
+            "same",
+            "other",
+            "none",
+            "unowned",
+            "failed"
+          ],
+          "properties": {
+            "catalogue": {
+              "type": "string",
+              "minLength": 1
+            },
+            "estate": {
+              "type": "string",
+              "minLength": 1
+            },
+            "same": {
+              "type": "string",
+              "minLength": 1
+            },
+            "other": {
+              "type": "string",
+              "minLength": 1
+            },
+            "none": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unowned": {
+              "type": "string",
+              "minLength": 1
+            },
+            "failed": {
               "type": "string",
               "minLength": 1
             }
