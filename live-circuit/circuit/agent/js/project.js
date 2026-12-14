@@ -105,7 +105,8 @@ export function readProject(D, P, files) {
     const bindings = Object.fromEntries([...new Set(effects.map((e) => e.provider))].sort().map((p) => [p, { contract: sha256(canonical(P.contracts[p] ?? D.kernel.contracts?.[p] ?? null)), kernel: P.kernels.profiles[p]?.kernel ?? null }]));
     R = { ok: true, error: null, shape: w.original, app: w.app, sources, trace, imports: w.original.imports ?? [], holes: w.holes, effects, bindings, places, digest: sha256(canonical({ app: w.app, sources, bindings })) };
   }
-  reads.set(key, R);
+  // A draft not read yet is asked again: the page may hold its reading next time.
+  if (answer && !answer.unserved) reads.set(key, R);
   if (reads.size > 400) reads.delete(/** @type {string} */ (reads.keys().next().value));
   return R;
 }

@@ -38,8 +38,8 @@ import { completeReading } from './frontend-loop.js';
 import { closureOf, convertedOf } from './converted.js';
 import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
-import { projectFrom } from './project.js';
-import { foldEdits, previewRun } from './ide.js';
+import { projectFrom, draftKey } from './project.js';
+import { foldEdits, previewRun, here as ideHere } from './ide.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
@@ -732,9 +732,45 @@ async function projectRead(data, id, kernels) {
   let draft = files, unfolded = '';
   try { draft = foldEdits(files, edits); } catch (err) { unfolded = String(/** @type {any} */ (err)?.message ?? err); }
   const { P, refused } = projectFrom(record, draft, contracts.get('frontend/contracts/project.schema.json'), kernels);
-  const B = W.frontendIde.board, why = [B.unserved, ...(refused.length ? [fill(B.declared, { list: refused.join(', ') })] : []), ...(unfolded ? [unfolded] : [])].join(' ');
+  const B = W.frontendIde.board, why = [B.unreadYet, ...(refused.length ? [fill(B.declared, { list: refused.join(', ') })] : []), ...(unfolded ? [unfolded] : [])].join(' ');
   data.projects = { [id]: P };
-  data.readDraft = () => ({ unserved: true, code: why });
+  data.reads = true;
+  data.readDraft = (/** @type {any} */ Q, /** @type {Record<string, string>} */ fs) => projectReads.get(draftKey(Q, fs)) ?? { unserved: true, code: why };
+}
+/** What the reading answered for each draft read on the person's word, by the draft's digest: kept for this page only. @type {Map<string, any>} */
+const projectReads = new Map();
+/**
+ * Run circuit on a draft no reading has answered: the person's word admits parse-frontend-syntax with the draft's files (its entry, the
+ * rest beside it) and what the project declares; the reading's answer, kept by the draft's digest, is the draft's circuits, and the run
+ * goes on to its fixtures on node-page. An answer that didn't read it as a project says why, and nothing more is run.
+ */
+async function readProjectDraft() {
+  const page = fk;
+  if (!page?.S.ide) return;
+  const P = page.D.projects[page.S.ide.project], files = page.S.ide.files, key = draftKey(P, files);
+  if (typeof files[P.entry] !== 'string') return;
+  page.D.reading = true;
+  drawFrontend();
+  const B = W.frontendIde.board;
+  try {
+    const attached = async (/** @type {string} */ path, /** @type {string} */ text) => { const bytes = new TextEncoder().encode(text).buffer; return { name: path, path, digest: await digestOf(bytes), content: base64(bytes) }; };
+    const file = await attached(P.entry, files[P.entry]), links = await Promise.all(Object.keys(files).filter((f) => f !== P.entry).sort().map((f) => attached(f, files[f])));
+    const request = { file, links, frontend: { includeSource: false, model: { names: P.names ?? {}, types: {}, failures: [] } },
+      project: { id: P.id, operations: P.operations.map((/** @type {any} */ o) => ({ module: o.module, call: o.call, step: o.step, provider: o.provider, effect: o.effect ?? 'read' })),
+        outcomes: P.intent.outcomes.map((/** @type {any} */ o) => ({ source: o.source, id: o.id, when: o.when, ...(o.classification ? { classification: o.classification } : {}) })) } };
+    const r = await started(call, keptStream, hostAdmissionOf('parse-frontend-syntax', C.namespace, request), () => {});
+    const a = r.output;
+    // A project read as one answers what each file imports; a reading of one file alone doesn't.
+    projectReads.set(key, a?.written && Array.isArray(a.written.original?.imports) ? { written: a.written, linked: a.linked, links: a.links }
+      : a?.written ? { unserved: true, code: B.unserved } : { code: a?.code ?? r.code ?? 'NOT_WRITTEN', at: a?.at ?? null });
+  } catch (err) {
+    projectReads.set(key, { unserved: true, code: String(/** @type {any} */ (err)?.message ?? err) });
+  }
+  page.D.reading = false;
+  if (fk !== page) return;
+  // A fresh screen, so the draft is worked out again from what was read.
+  page.S = { ...page.S, ide: { ...page.S.ide } };
+  if (!ideHere(page.D, page.S).unread) { page.S = frontend.apply(page.D, page.S, 'run:go'); void playRun(); } else drawFrontend();
 }
 /** Each document opened, as it loaded or why it couldn't be read. @type {Record<string, any>} */
 const loadedDocs = {};
@@ -1029,6 +1065,8 @@ function frontendAction(t, onBoard) {
   }
   // A document that couldn't be read is read again when it is opened again.
   if (t.startsWith('doc:') && loadedDocs[t.slice(4)]?.failed) delete loadedDocs[t.slice(4)];
+  // A draft no reading has answered is read first, on the same press.
+  if (t === 'run:go' && fk.S.ide && ideHere(fk.D, fk.S).unread) return void readProjectDraft();
   // A project chosen opens in Project, read afresh at its address.
   if (t.startsWith('project:')) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: t.slice(8) }, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
   fk.S = frontend.apply(fk.D, fk.S, t);

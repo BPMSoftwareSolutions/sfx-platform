@@ -322,9 +322,12 @@ function unreadTargets(D, S, out) {
   if (I.tab in I.files) { out.add('diff'); if (!I.diff && D.edits !== false) out.add(`code:${I.tab}`); for (let n = 1; n <= I.files[I.tab].split('\n').length; n++) out.add(`at:${I.tab}:${n}`); }
   if (I.history.length) out.add('undo');
   out.add('wide:src');
+  if (readable(D, S)) out.add('run:go');
   const under = covered(D, S);
   for (const t of [...out]) if (under(t)) out.delete(t);
 }
+/** Whether a draft no reading has answered can be read on the person's word: the page reads drafts (D.reads), none is being read, and its entry is a file of it. @param {any} D @param {any} S */
+const readable = (D, S) => !!D.reads && !D.reading && typeof S.ide.files[here(D, S).P.entry] === 'string';
 /** The views on the screen while one has it: that one, and the pane beside the circuit, since a check is read at its two ends on the board. @param {any} S @returns {string[]} */
 const wideOf = (S) => (!S.ide.wide ? [] : S.ide.wide === 'board' ? ['board', 'pane'] : [S.ide.wide]);
 /** Whether the view that has the screen covers a part: anything but what it draws itself, the bar over it and the agent beside it. @param {any} D @param {any} S @returns {(t: string) => boolean} */
@@ -628,7 +631,7 @@ export function ideBar(D, S) {
   const rev = I.revs.find((/** @type {any} */ r) => r.digest === c.R.digest), state = !c.R.ok ? guideWord('alert', W.unread, '', 'tone-red') : rev ? guideWord('revision', fill(W.revision, { n: rev.n }), fill(W.revisionSays, { digest: short(c.R.digest) }), 'tone-green') : guideWord('pencil', c.rev ? W.changed : W.draft, W.draftSays, 'tone-amber');
   const props = c.draft.properties.map((/** @type {any} */ p) => guideWord(p.breaks.length ? 'alert' : p.glyph, p.word, `${p.says}\n${p.breaks.length ? fill(W.breaks, { list: p.breaks.map((/** @type {any} */ b) => b.provider).join(', ') }) : W.holds}`, p.breaks.length ? 'tone-red' : 'tone-green')).join('');
   const admit = c.P.live ? (waits === null ? btn('admit:go', `${icon('bolt')}<span>${esc(W.admit)}</span>`, 'act', fill(W.admitSays, { grant: c.P.live.grant.says })) : `<button type="button" class="act" disabled title="${esc(waits)}">${icon('bolt')}<span>${esc(W.admit)}</span></button>`) : '';
-  return `<span class="fk-idbar">${state}${props}<span class="fk-idacts">${I.history.length ? btn('undo', `${icon('undo')}<span class="sr">${esc(W.undo)}</span>`, 'tb icon-only', W.undo) : ''}${c.unread ? `<button type="button" class="act primary" disabled title="${esc(D.ide.board.unread)}">${icon('play')}<span>${esc(W.run)}</span></button>` : btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, `act primary${c.changed || !c.rev ? ' is-due' : ''}`, W.runSays)}${admit}</span></span>`;
+  return `<span class="fk-idbar">${state}${props}<span class="fk-idacts">${I.history.length ? btn('undo', `${icon('undo')}<span class="sr">${esc(W.undo)}</span>`, 'tb icon-only', W.undo) : ''}${c.unread && !readable(D, S) ? `<button type="button" class="act primary" disabled title="${esc(D.reading ? D.ide.board.reading : D.ide.board.unread)}">${icon('play')}<span>${esc(W.run)}</span></button>` : c.unread ? btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary is-due', W.runSays) : btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, `act primary${c.changed || !c.rev ? ' is-due' : ''}`, W.runSays)}${admit}</span></span>`;
 }
 /** A guide that shows its word beside its icon. @param {string} g @param {string} word @param {string} about @param {string} cls */
 const guideWord = (g, word, about, cls) => guide(g, word, about, `fk-gw ${cls}`);
@@ -662,7 +665,7 @@ export function ideChoose(D, S) {
  * that the code can't be read yet and why. @param {any} D @param {any} S
  */
 function unreadScreen(D, S) {
-  const W = D.ide.board, c = here(D, S), on = S.ide.wide === 'src', why = c.R.error?.says ?? '';
+  const W = D.ide.board, c = here(D, S), on = S.ide.wide === 'src', why = D.reading ? W.reading : c.R.error?.says ?? '';
   const lay = (/** @type {string} */ id, /** @type {string} */ html) => (on ? html.replace('<section class="', id === 'src' ? '<section class="is-wide ' : '<section inert class="') : html);
   const note = `<p class="ed-note">${icon('alert')}<span>${esc(W.unread)}${why ? ` ${esc(why)}` : ''}</span></p>`;
   const board = `<section class="fk-idp fk-idboard" aria-label="${esc(W.circuit)}"><header class="fk-idh">${icon('route')}<b>${esc(W.circuit)}</b></header><div class="fk-idbody">${note}</div></section>`;

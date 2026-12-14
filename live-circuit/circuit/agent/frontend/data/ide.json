@@ -159,7 +159,9 @@
    ]
   },
   "unserved": "read-code-into-circuit reads one file at a time, and doesn't take a project's files and its entry yet (project-reading).",
-  "declared": "project.json declares {list} in a form the project contract doesn't hold, so each is read as not declared."
+  "declared": "project.json declares {list} in a form the project contract doesn't hold, so each is read as not declared.",
+  "unreadYet": "Nothing has read this draft yet. Run circuit reads it by rule, then runs it on its fixtures.",
+  "reading": "Reading the draft by rule…"
  },
  "preview": {
   "head": "Preview",
