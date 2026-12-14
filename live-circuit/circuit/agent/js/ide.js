@@ -27,7 +27,7 @@ import { tiedCircuit as tiedOf, tieout, fixtureStrip as stripOf, tieStyle as sty
 import { ruled, tiesOfRun, stillOf } from './ties.js';
 import { uiHtml } from '../../kernel/js/embodied.js';
 import { framesOf, segmentsOf, pageAt, partsOf } from './playback.js';
-import { readProject, runApp, provenOf, says, drewOf, uiOf, hopsOf, answerOf, answeredBy, partsAt, formsOf, diffLines, admissionOf, operationOf, actOf, sourceRun, composed, opensAt, DECLARED } from './project.js';
+import { readProject, runApp, provenOf, says, drewOf, uiOf, hopsOf, actsSincePress, answeredBy, partsAt, formsOf, diffLines, admissionOf, operationOf, actOf, sourceRun, composed, opensAt, DECLARED } from './project.js';
 
 /** @param {any} v */
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -455,7 +455,7 @@ const shortOf = (P, source) => source.replace(new RegExp(`^(${P.slug ?? P.id}|${
 export const framesNow = (D, S) => (D.plays && S.ide?.run ? framesOf(here(D, S).app) : []);
 /** Where the run began to answer the last press, or its start: what was entered, from the circuit that answered it. @param {any} D @param {any} S */
 export function answersFrom(D, S) {
-  const app = here(D, S).app, acts = app?.acts ?? [], entered = answerOf(app)[0]?.value !== undefined, last = entered ? acts.findLastIndex((/** @type {any} */ a) => a.source) : acts.findLastIndex((/** @type {any} */ a) => a.ui), i = S.ide.run?.presses.length ? framesNow(D, S).findIndex((f) => f.act === last) : 0;
+  const app = here(D, S).app, acts = app?.acts ?? [], entered = actsSincePress(app)[0]?.value !== undefined, last = entered ? acts.findLastIndex((/** @type {any} */ a) => a.source) : acts.findLastIndex((/** @type {any} */ a) => a.ui), i = S.ide.run?.presses.length ? framesNow(D, S).findIndex((f) => f.act === last) : 0;
   return Math.max(0, i);
 }
 /** The state with the run at a step: the board on that step's circuit, lit as far as it. Null: at its end, as a run stands. @param {any} D @param {any} S @param {number | null} at */
@@ -571,7 +571,7 @@ function previewHtml(D, S) {
   const W = D.ide.preview, c = here(D, S), I = S.ide;
   // While a press plays on the board, the preview is as it was before it, and changes when the run reaches its end.
   const busy = !S.still && S.fxAt != null && c.app && S.fxAt < ideSteps(D, S) - 1, app = busy ? runApp(D, c.P, c.RR, c.fx, I.run.presses.slice(0, -1)) : c.app;
-  const names = new Map(app ? [...uiOf(app.tree, app.open)].map(([k, v]) => [v.node, k]) : []), act = answerOf(app)[0], drawn = act?.ui ? app.acts.at(-1).fresh : null, fresh = new Set(!busy && drawn ? [...drawn.added, ...drawn.changed.map((/** @type {any} */ x) => x.node)] : []);
+  const names = new Map(app ? [...uiOf(app.tree, app.open)].map(([k, v]) => [v.node, k]) : []), act = actsSincePress(app)[0], drawn = act?.ui ? app.acts.at(-1).fresh : null, fresh = new Set(!busy && drawn ? [...drawn.added, ...drawn.changed.map((/** @type {any} */ x) => x.node)] : []);
   const pin = c.rev ? `<span class="fk-pin${c.changed ? ' is-old' : ''}">${icon(c.changed ? 'stale' : 'pin')}${esc(fill(c.changed ? W.changed : W.running, { n: c.rev.n }))}</span>` : '';
   // Stopped or playing at a step, it is the page as far as that step has worked it out, and nothing in it is pressed.
   // While something is typed, its board plays beside a page that stays the person's: what it shows is where the run ends.

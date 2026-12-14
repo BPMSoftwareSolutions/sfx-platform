@@ -66,6 +66,7 @@ export function convertedOf({ answer, code, path, run }) {
   return {
     id: path.replace(/\.m?js$/, ''), path, file, run, code, digest: reading?.digest ?? sha256(code), bytes: new TextEncoder().encode(code).length,
     kind: original.kind, revision: written.n, order, sources, ports: app.ports, views: app.views ?? [], original, trace, holes, callers: {}, unresolved: answer.links ?? [],
+    ...(written.controller ? { bindings: written.controller.bindings } : {}),
     functions: functions.length, whole: functions.filter((/** @type {any} */ c) => sourceOf(c) && !holes.some((/** @type {any} */ h) => h.source === sourceOf(c))).length,
     fixtures: [], examples: [], retained: [],
   };

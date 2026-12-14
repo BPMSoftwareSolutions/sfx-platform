@@ -442,8 +442,24 @@ constructors, two try statements and an async function unresolved. The independe
 System One run `9c90b00e-2905-a952-1ece-78e2cb9a5bea` chose object for `slide`, and reader run
 `292bd631-705e-8323-bfc7-f2c2a6e46a78` credited only that type. Four retained slides matched through `node-page`.
 The local revision 29 proposal also read `endOf` with a restricted `findLast` rule. System One run
-`db0c323a-3c6f-9360-bfd2-9177a44cad84` answered both questions in a single batch. The controller still has 79 gaps.
-This is a partial reading. It gives no authority to retire the controller.
+`db0c323a-3c6f-9360-bfd2-9177a44cad84` answered both questions in a single batch. Revision 29 left 79 gaps.
+
+**Controller proposal, revision 30.** The active catalogue read at generation 63 selected revision 28.
+The [proposed rule](writing/controller.js) recognizes a factory returning methods with shared state. It gives the
+factory, functions, methods and callbacks individual ports. It records each named import against the measured file
+that exports it. A missing module, undeclared operation or unsupported statement keeps the ordinary reader's gaps.
+Convert checks the app, exported shape and trace with the corresponding definitions in the SEJ schema, and checks
+that the ports cover the sources and that the binding digests match the attachments. A callback contributes its own
+lines to the type review. System One run `4a628fe2-5a40-1ebd-067f-655dbe397484` supplied 13 types in 24 questions
+and left 11 open. Another 57 inputs fell outside that batch. No choice supplied an executable form.
+
+The [controller check](../../tools/frontend-kernel/writing/controller.test.mjs) reads the controller with its links,
+then loads the original and generated ports in separate pages. The [qualification adapter](../../live-circuit/circuit/kernel/js/controller.js)
+keeps references inside the page and lets `node-page` run the sources. The page still supplies 21 imports from
+12 modules. A suspended port resumes with its earlier provider answers so a cancellation cannot repeat a side effect.
+Both capture sets together reach 99 ports. Replaying observed calls through both fixture paths checks 99 returns
+and two rejections. The rejections are negative checks. The controller remains in JavaScript pending catalogue
+activation, qualification of the shared installation boundary and approval of the migration.
 
 **What the rules reach today.** On December 13 all 157 remaining files were read without an error. Two convert whole, and
 281 of their 1,097 functions do. Most of what is left is calls, and most of those are to a function in another file that

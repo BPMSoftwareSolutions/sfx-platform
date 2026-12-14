@@ -780,10 +780,17 @@ function codeScreen(D, S) {
   const runs = Object.entries(review?.runs ?? {}).map(([step, run]) =>
     `<a class="fk-edit" href="/circuit/run-analysis?run=${encodeURIComponent(String(run))}" target="_blank" rel="noopener">${esc(words[step])} · ${esc(String(run).slice(0, 8))}</a>`).join(' ');
   const partial = review?.helpers?.length && fill(words.partial, { names: Object.values(review.names).join(', '), exports: Object.keys(d.original.out).join(', ') });
-  const progress = d ? note(!d.order.length ? words.empty : partial || W.unproven) +
-    (review?.reason ? note(fill(review.reused ? words.reused : words[review.reason], { n: review.count, total: review.total })) : '') +
+  const imports = new Map();
+  for (const binding of d?.bindings ?? []) {
+    if (!imports.has(binding.path)) imports.set(binding.path, []);
+    imports.get(binding.path).push(binding.name);
+  }
+  const bindings = imports.size ? `<details><summary>${icon('link')} ${esc(fill(W.bindings, { count: d.bindings.length, files: imports.size }))}</summary><ul class="rp-list">${[...imports].map(([path, names]) =>
+    `<li class="rp-item"><b>${esc(path)}</b> <code>${esc(names.join(', '))}</code></li>`).join('')}</ul></details>` : '';
+  const progress = d ? note(!d.order.length ? words.empty : partial || W.unproven) + bindings +
+    (review?.reason ? note(fill(review.reused ? words.reused : words[review.reason], { n: review.count, total: review.total, asked: review.asked })) : '') +
     (review?.choices ? note(review.choices.join(' · ')) : '') +
-    (review?.limited ? note(words.limited) : '') + (runs ? `<div class="opts">${runs}</div>` : '') : '';
+    (review?.limited ? note(fill(words.limited, { asked: review.asked, total: review.total })) : '') + (runs ? `<div class="opts">${runs}</div>` : '') : '';
   const head = lens(at?.failed ? 'amber' : d ? (d.holes.length ? 'amber' : 'green') : 'blue', 'file', S.file, `${size(D, d?.bytes ?? f.bytes)} · ${state}`, act + (at?.failed ? note(W.failedAbout, 'refused') : progress));
   const lit = new Map();
   if (d) {
@@ -802,7 +809,9 @@ function codeScreen(D, S) {
   const leftLens = left.length || blocked ? lens('amber', 'difference', fill(W.leftHead, { n: d.holes.length }), W.leftAbout, `<div class="tiles fk-kinds">${kinds}</div>${blocked ? `<details><summary>${icon('link')} ${esc(W.blocked)} · ${d.unresolved.length}</summary><ol class="rp-list">${blocked}</ol></details>` : ''}`) : '';
   const tabs = d.order.map((/** @type {string} */ id) => btn(`source:${id}`, `${icon(holes(id) ? 'difference' : 'check-circle')}<span>${esc(id)}</span>${holes(id) ? `<small>${holes(id)}</small>` : ''}`, `seg-b${src?.id === id ? ' on' : ''}`)).join('');
   if (!src) return `<div class="fk-page fk-filepage">${head}${leftLens}<div class="fk-panes fk-one">${codePane}</div></div>`;
-  const circuitRow = `<section class="fk-circuitrow${S.sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', F.circuit, F.circuitAbout, `<small>${esc(src.id)}</small>`)}<div class="seg fk-tabs">${tabs}</div>${circuitHtml(D, S, src)}</div>${revealHtml(D, S, src)}</section>`;
+  const list = `<div class="seg fk-tabs">${tabs}</div>`;
+  const browse = d.bindings ? `<details><summary>${esc(fill(W.ports, { count: d.order.length }))}</summary>${list}</details>` : list;
+  const circuitRow = `<section class="fk-circuitrow${S.sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', F.circuit, F.circuitAbout, `<small>${esc(src.id)}</small>`)}${browse}${circuitHtml(D, S, src)}</div>${revealHtml(D, S, src)}</section>`;
   const sejPane = `<section class="fk-sej fk-pane">${paneHead('braces', F.sej, F.sejAbout, `<small>${esc(src.id)}</small>`)}<pre class="sej-out fk-json">${paint(D, null, JSON.stringify(src, null, 2))}</pre></section>`;
   return `<div class="fk-page fk-filepage">${head}${leftLens}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div></div>`;
 }

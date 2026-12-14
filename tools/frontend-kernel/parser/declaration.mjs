@@ -214,6 +214,14 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       assert.equal(writer.split(end).length, 2);
       writer = 'const inspected = {};\n' + writer.replace(end, () => end + '\n  inspectLocals();');
     }
+    if (moduleBindings >= 30 && links) {
+      const controller = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/controller.js'), 'utf8')).replaceAll('\r\n', '\n');
+      noDynamicSyntax('writing/controller.js', controller);
+      const select = '  const original = moduleBoundary(selected);';
+      assert.equal(writer.split(select).length, 2);
+      writer = controller + '\n' + writer.replace(select, () =>
+        '  const controller = writeController(selected.sej.$module.controller);\n  if (controller) return controller;\n' + select);
+    }
     modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
     const index = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/imports.js'), 'utf8')).replaceAll('\r\n', '\n');
     noDynamicSyntax('writing/imports.js', index);
@@ -225,7 +233,24 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         assert.equal(text.split(open).length, 2, 'The ' + name + ' expression changed');
         return text.replace(open, () => '\nreturn (function ' + name + '(');
       };
-      const follow = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/links.js'), 'utf8')).replaceAll('\r\n', '\n');
+      let follow = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/links.js'), 'utf8')).replaceAll('\r\n', '\n');
+      if (moduleBindings >= 30) {
+        const tree = '{ path: to, syntax: globalThis.acorn.parse';
+        assert.equal(follow.split(tree).length, 2);
+        follow = follow.replace(tree, '{ path: to, digest: files.get(to).digest, syntax: globalThis.acorn.parse');
+        const result = '  return { ...answer, ...outside(answer.written, blocked) };';
+        assert.equal(follow.split(result).length, 2);
+        follow = follow.replace(result, () => `  if (answer.written.controller) {
+    // A measured page import covers only the same named export of that
+    // dependency. Preserve all other diagnostics, including absent files.
+    const { bindings } = answer.written.controller;
+    const outstanding = blocked.filter(b => !(['incomplete dependency', 'missing export'].includes(b.reason) &&
+      b.names?.length && b.names.every(name => bindings.some(link =>
+        files.get(link.path)?.file === b.dependency && link.name === name))));
+    return { ...answer, ...outside(answer.written, outstanding) };
+  }
+` + result);
+      }
       noDynamicSyntax('writing/links.js', follow);
       const measure = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/measure.js'), 'utf8')).replaceAll('\r\n', '\n');
       noDynamicSyntax('writing/measure.js', measure);

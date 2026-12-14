@@ -38,6 +38,7 @@ export function moduleProposal(revision = latest) {
     if (update.transforms) sej.$module.transforms = update.transforms;
     if (update.branches) sej.$module.branches = update.branches;
     if (update.extension) sej.$module[update.extension] = update.operations;
+    if (update.controller) sej.$module.controller = update.controller;
     boundary.revisions.push({ ...update.revision, sej });
     mechanics.writes.revisions.push(update.revision);
   }

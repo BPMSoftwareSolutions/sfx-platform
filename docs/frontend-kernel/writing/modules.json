@@ -696,6 +696,64 @@
           { "id": "last-match", "of": "normalization", "says": "Keep the last element whose field matches the literal.", "n": 29 }
         ]
       }
+    },
+    {
+      "revision": {
+        "n": 30,
+        "says": "Read a page controller as one factory and the ports of its returned methods and callbacks. Keep caller identities at their registered page bindings."
+      },
+      "controller": {
+        "imports": {
+          "workspace-url.mjs": ["workspaceUrl"],
+          "dom.js": ["el"],
+          "deck-trace.js": ["newRun", "applyRecord", "observeRecord"],
+          "run-evidence.mjs": ["runReplayTimeline"],
+          "playback-clock.js": ["PlaybackClock"],
+          "navigation.js": ["relatedLinks", "renderDetail"],
+          "traversal.js": ["buildTraversal", "traversalState", "LiveMotion"],
+          "observe-panel.js": ["createObservePanel"],
+          "run-context.js": ["createRunContext"],
+          "view-runtime.js": ["createViewRuntime", "readView"],
+          "nested-execution.js": ["executionGraph", "scopeExecution"],
+          "estate-runs.mjs": ["liveRow", "joinedRow", "bareRunId"]
+        },
+        "construct": ["LiveMotion", "PlaybackClock"],
+        "exposes": {
+          "LiveMotion": ["reset", "update"],
+          "PlaybackClock": ["pause", "resume", "next", "seek", "speed", "cancel"],
+          "createRunContext": ["model", "snapshot", "update"],
+          "createObservePanel": ["select", "reset", "open"],
+          "createViewRuntime": ["render"]
+        },
+        "mutable": ["newRun"],
+        "pageRequest": {
+          "type": "object",
+          "required": ["action"],
+          "additionalProperties": false,
+          "properties": {
+            "action": { "enum": ["bind","raise","take","keep","read","write","list","record","each","pattern","imported","predicate","create","static","method","caller","construct","import"] },
+            "args": { "type": "array" },
+            "name": { "type": ["string","integer"] },
+            "captures": { "type": "object" },
+            "port": { "type": "string" },
+            "pattern": { "type": "string" },
+            "parts": { "type": "array" },
+            "optional": { "type": "boolean" },
+            "receiver": {}, "value": {}, "list": {}, "handler": {}, "catch": { "const": true }
+          }
+        },
+        "constructors": ["Set", "Map", "AbortController", "EventSource", "Error", "URLSearchParams"],
+        "statics": ["Boolean", "String", "Array.isArray", "Number.isFinite", "Object.assign", "Object.values", "JSON.parse", "JSON.stringify", "Date.parse", "Math.max", "document.getElementById", "document.querySelectorAll", "performance.now", "Date.now", "matchMedia", "fetch", "encodeURIComponent", "setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"],
+        "methods": ["abort", "append", "at", "cancel", "catch", "close", "delete", "filter", "find", "findIndex", "findLast", "flatMap", "get", "has", "join", "json", "keys", "map", "model", "next", "open", "pause", "querySelector", "reduce", "render", "replace", "replaceChildren", "reset", "resume", "seek", "select", "set", "slice", "snapshot", "some", "speed", "splice", "split", "then", "toUpperCase", "update", "values"],
+        "caller": ["selection", "location", "component", "scenario", "prepareReplay", "frame", "openRun", "loadRoot", "authenticationRequired", "runsChanged"],
+        "arithmetic": { "+": "fraction-add", "-": "fraction-subtract", "*": "fraction-multiply", "/": "fraction-divide" },
+        "rules": [
+          { "id": "controller-port", "of": "boundary", "says": "Run {name} on the page instance that owns this port.", "n": 30 },
+          { "id": "controller-test", "of": "branch", "says": "Only the selected branch can reach a call or return.", "n": 30 },
+          { "id": "controller-value", "of": "normalization", "says": "Compute a value using this port's input and the answers before it.", "n": 30 },
+          { "id": "controller-binding", "of": "boundary", "says": "Exchange data at a declared page binding. A caller's reference stays on its page.", "n": 30 }
+        ]
+      }
     }
   ]
 }

@@ -27,23 +27,33 @@ const nameOf = (/** @type {any} */ value) => typeof value === 'string' && /^[a-z
 export function typeQuestions(answer, code, ids) {
   const { written, reading } = answer;
   if (sha256(code) !== reading.digest) throw Error('READING_MISMATCH');
-  const originals = originalsOf(code, written.locals ? Object.values(written.locals) : reading.members,
+  // A nested callback has its own span. Expanding through the enclosing
+  // factory would repeat the whole file for each parameter.
+  const spans = new Map(Object.entries(written.controller?.entries ?? {}).map(([port, span]) => [written.app.ports[port].source, span]));
+  const originals = spans.size ? {} : originalsOf(code, written.locals ? Object.values(written.locals) : reading.members,
     Object.fromEntries(ids.map(id => [id, written.trace[id]])));
   /** @type {Record<string,any>} */
   const state = {}, questions = {}, slots = {};
+  const pieces = new Map();
   let total = 0, size = 0;
   for (const id of ids) {
-    const source = written.sources[id], original = originals[id];
+    const source = written.sources[id];
     const fields = source.given.filter((/** @type {any} */ g) => !Object.hasOwn(g, 'type') && !Object.hasOwn(g, 'schema') && nameOf(g.name));
-    if (!fields.length || !original.lines.length) continue;
+    if (!fields.length) continue;
+    const original = spans.size ? originalsOf(code, [spans.get(id)], { [id]: written.trace[id] })[id] : originals[id];
+    if (!original.lines.length) continue;
     total += fields.length;
     if (privateQuestion(source, {}, { original }) ||
         /(?:passw(?:or)?d|secret|credential|authorization|api[-_]?key|classification|classified|token)/i.test(original.text))
       return { reason: 'private' };
-    if (size + original.text.length > policy.maxCharacters || Object.keys(slots).length + fields.length > policy.maxQuestions) continue;
-    const piece = 's' + Object.keys(state).length;
-    state[piece] = original.text;
-    size += original.text.length;
+    let piece = pieces.get(original.text);
+    if (size + (piece ? 0 : original.text.length) > policy.maxCharacters || Object.keys(slots).length + fields.length > policy.maxQuestions) continue;
+    if (!piece) {
+      piece = 's' + pieces.size;
+      pieces.set(original.text, piece);
+      state[piece] = original.text;
+      size += original.text.length;
+    }
     for (const { name } of fields) {
       const key = 'q' + Object.keys(slots).length;
       slots[key] = { id, name };
@@ -152,6 +162,28 @@ export async function convertModule({ file, links, code, previous, attach, curre
         (revision && result.written.n !== revision)) throw Error(result.code ?? 'NOT_WRITTEN');
     if (!validSources(result.written, types, contract) || (result.linked && !validSources(result.linked, {}, contract)))
       throw Error('INVALID_SEJ_SOURCE');
+    const { controller, app, original, trace, sources } = result.written;
+    if (controller) {
+      // A controller also needs a complete port table and the very same
+      // dependencies that accompanied this read. No port may disappear
+      // into a callback or borrow a different member's source lines.
+      const ports = Object.keys(app?.ports ?? {});
+      const measured = new Map(linked.map(link => [link.path, link.digest]));
+      const lineCount = code.split('\n').length;
+      if (contract(app, 'app').length || contract(original, 'shape').length || contract(trace, 'trace').length ||
+          !Object.hasOwn(app.ports, original.call) || !Array.isArray(controller.bindings) ||
+          !controller.bindings.length || controller.bindings.some((/** @type {any} */ b) =>
+            !measured.has(b.path) || measured.get(b.path) !== b.digest) ||
+          !same(ports.sort(), Object.keys(controller.entries ?? {}).sort()) ||
+          !same(ports.map(port => app.ports[port].source).sort(), Object.keys(sources).sort()) ||
+          ports.some(port => {
+            const entry = controller.entries[port];
+            return !entry || !Number.isInteger(entry.line) || !Number.isInteger(entry.end) ||
+              entry.line < 1 || entry.end < entry.line || entry.end > lineCount ||
+              trace[app.ports[port].source].some((/** @type {any} */ t) => t.by === 'rule' &&
+                (!Number.isInteger(t.line) || t.line < entry.line || t.line > entry.end));
+          })) throw Error('INVALID_SEJ_SOURCE');
+    }
     return result;
   };
   const base = await write('rules', file, links);
@@ -197,6 +229,7 @@ export async function convertModule({ file, links, code, previous, attach, curre
       const amount = Object.keys(plan.slots).length;
       const selected = selectedTypes(plan, await ask('types', plan.admission, amount));
       review.total = plan.total;
+      review.asked = amount;
       review.limited = amount < plan.total;
       review.count = Object.values(selected).reduce((sum, fields) => sum + Object.keys(fields).length, 0);
       if (review.count) {

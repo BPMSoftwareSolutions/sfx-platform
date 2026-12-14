@@ -83,10 +83,10 @@ test('the previous mapping retains its blockers and recovers an independently ru
   assert.notEqual(again.run, doc.run);
 });
 
-test('the proposed mapping reads closed expressions inside and outside the blocked controller without changing the file or its ports', async () => {
+test('revision 29 reads closed expressions inside and outside the blocked controller without changing the file or its ports', async () => {
   const file = 'circuit-runtime.js', held = await closureOf(file, served), code = held.get(file);
   const links = [...held].slice(1).map(([name, source]) => attachment(name, source));
-  const { options, calls } = conversion(file, code, links);
+  const { options, calls } = conversion(file, code, links, undefined, await linkedReader({ revision: 29, fetchImpl }));
   const previews = [];
   const doc = await convertModule({ ...options, preview: d => previews.push([calls.length, d]) });
   assert.deepEqual(calls.map(c => c.step), ['rules', 'types', 'checked']);

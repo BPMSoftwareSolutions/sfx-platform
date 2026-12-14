@@ -148,12 +148,12 @@
       "partial": "Local circuits available for inspection only — {names}. Still incomplete — {exports}.",
       "reused": "The source and rules match the last reading. Reused the checked types.",
       "empty": "The reader found no complete circuit for this file. Select a group below to inspect its lines.",
-      "applied": "TypeSafe proposed {n} of {total} missing input types. The reader checked that the executable steps stayed the same.",
+      "applied": "TypeSafe proposed types for {n} of {asked} inputs reviewed. The reader verified that the executable steps stayed the same.",
       "declined": "TypeSafe left the input types open. The rule reading is unchanged.",
       "private": "Source protection prevented a model request.",
       "unavailable": "The typed answer could not be verified. The rule reading is unchanged.",
       "unread": "The additional functions could not be read independently.",
-      "limited": "Some inputs exceeded the review limit and remain untyped."
+      "limited": "The review covered {asked} of {total} untyped inputs. The remaining inputs are still open."
     },
     "unproven": "Written by rule, and not run yet. Nothing here has been compared with what the file does.",
     "failed": "Not converted: {code}",
@@ -166,6 +166,8 @@
     "leftAbout": "What the rules could not write yet, by the kind of code. Press one to light its lines.",
     "lines": "lines {lines}",
     "blocked": "Files it links to that are not converted whole",
+    "bindings": "{count} named imports still supplied by {files} page modules",
+    "ports": "Browse all {count} SEJ sources",
     "reasons": {
       "outside graph": "Not one of the console’s files",
       "cycle": "It links back to this file",

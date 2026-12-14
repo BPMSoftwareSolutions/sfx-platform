@@ -39,14 +39,15 @@ export function contractOf(given) {
 
   /** @type {Record<string, any>} */
   const targets = { document: schema };
-  for (const profile of ['source', 'toolSource', 'candidate'])
+  const fragments = ['app', 'shape', 'trace'];
+  for (const profile of ['source', 'toolSource', 'candidate', ...fragments])
     targets[profile] = { $defs: schema.$defs, $ref: '#/$defs/' + profile };
 
   /** @param {any} document @param {string} [profile] @returns {string[]} */
   return function sejProblems(document, profile = 'document') {
     if (!Object.hasOwn(targets, profile)) throw Error('Unknown SEJ profile');
     const errors = problems(targets[profile], document);
-    if (errors.length) return errors;
+    if (errors.length || fragments.includes(profile)) return errors;
     const equal = (at, actual, expected) => {
       if (!equals(actual, expected)) errors.push(at + ' does not match its declaration');
     };

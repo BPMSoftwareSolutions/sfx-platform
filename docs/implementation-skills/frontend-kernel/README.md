@@ -81,6 +81,12 @@ unchanged. Local functions can be inspected separately and never count as comple
 `node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/writing/convert-module.test.mjs`
 for the conversion checks. A local rule proposal still needs publication and activation through the API catalogue.
 
+For a page controller, also run
+`node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/writing/controller.test.mjs`.
+The check compares isolated pages on the retained captures, rejects incomplete bindings and replays observed
+provider answers through both fixture runners. Keep the qualification adapter separate from the installed loader.
+An import supplied by the page remains a dependency even when the controller has no syntax gaps.
+
 The estate's writing rules select the first match for each expression. The boundary determines the app and
 original call shape. Each form records its source part and credit when written. Never edit SEJ by hand. A parity
 difference requires a new revision of the rules and another writing and parity run of every converted file.

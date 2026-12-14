@@ -289,16 +289,16 @@ function changesOf(a, b, p = '') {
   return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => changesOf(a[k], b[k], p ? `${p}.${k}` : k));
 }
 /** What the last press came to: its own act, then each circuit it was handed on to, in the order they ran; the opening's, where nothing is pressed. @param {any} app @returns {any[]} */
-export const answerOf = (app) => (app ? app.acts.slice(Math.max(0, app.acts.findLastIndex((/** @type {any} */ a) => a.ui))) : []);
+export const actsSincePress = (app) => (app ? app.acts.slice(Math.max(0, app.acts.findLastIndex((/** @type {any} */ a) => a.ui))) : []);
 /** The circuit that answered the last press: the last it was handed on to. @param {any} app @returns {string | null} */
-export const answeredBy = (app) => answerOf(app).findLast((a) => a.source)?.source ?? null;
+export const answeredBy = (app) => actsSincePress(app).findLast((a) => a.source)?.source ?? null;
 /**
  * The way the last press went, hop by hop, through every circuit it was handed on to: the event, each provider called with what it answered,
  * what was written into the state, how the circuit ended, the call that drew, and what was drawn anew; each at the part of the circuit that
  * did it, with its act's place in the run. @param {any} D @param {any} P @param {any} R @param {any} app
  */
 export function hopsOf(D, P, R, app) {
-  const all = answerOf(app);
+  const all = actsSincePress(app);
   return all.flatMap((act, n) => hopsOfAct(P, R, act, n > 0).map((h) => ({ ...h, id: n ? `${h.id}@${n}` : h.id, act: app.acts.length - all.length + n })));
 }
 /** @param {any} P @param {any} R @param {any} act @param {boolean} handed */
