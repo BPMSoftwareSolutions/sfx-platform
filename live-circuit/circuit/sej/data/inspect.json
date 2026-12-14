@@ -100,12 +100,24 @@
       "admitted": "running",
       "took": "{s} s",
       "run": "See the run",
-      "read": "What the agent read",
-      "reply": "What it answered",
       "play": "Play the check on the circuit",
       "drawing": "Reading the run’s circuit…",
       "undrawn": "The run’s circuit could not be read: {why}",
-      "how": "How the agent wrote it: {n} asks"
+      "how": "How the agent wrote it: {n} asks",
+      "said": {
+        "told": "What the model received",
+        "proposed": "What it proposed",
+        "asked": "Instruction",
+        "answered": "Proposal",
+        "waiting": "Waiting for its answer…",
+        "whole": "Show all of it",
+        "less": "Show less",
+        "lines": 6
+      },
+      "model": {
+        "capability": "ask-model",
+        "part": "operation:exchange"
+      }
     },
     "verdict": {
       "none": "No answer came back ({code}).",
@@ -117,7 +129,9 @@
       "partial": "Its returns lacks {fields}.",
       "refused": "What it expects is a refusal or an empty answer, which proves nothing.",
       "rejected": "The board could not take it: {why}",
-      "held": "It holds: added as a draft."
+      "held": "It holds: added as a draft.",
+      "differs": "Ran the draft: what it expects differs from what its own answers give, at {paths}.",
+      "differsKept": "Added as a draft, though what it expects still differs from what its answers give, at {paths}."
     },
     "ready": "Added the agent’s draft. What it expects was worked out from the circuit’s own steps. Run the fixture to check it.",
     "run": "See the run",
@@ -155,7 +169,10 @@
       "replaces": "Then the value is your answer.",
       "when": "Runs only when {path} is {value}; otherwise the value passes on unchanged.",
       "each": "Calls once for each item of {list}, {limit} at most. Give a list with one answer for each item; the value becomes the list of what follows for each.",
-      "sends": "Sends {request}."
+      "sends": "Sends {request}.",
+      "names_": "It calls the capability whose id, as text, is at {named}. {beside} The step before it must leave these in the value.",
+      "space": "Its namespace, as text, is at {at}.",
+      "scenario": "Its scenario, as text, is at {at}."
     },
     "values": "How a value is written, in given, answers and returns. A string, a number, true, false or null is itself. undefined, and what a function that returns nothing returns, is {\"absent\": true}. Every object, array, function, page element, event, error or promise is {\"ref\": n}: choose a whole number n from 1 to 999 for each different one, and write the same n wherever the same one appears. Never write its contents. What one of its fields holds is told by the answer of the step that reads the field. Where takes lists captures, give a plain object with one value for each name the steps read from captures.",
     "controller": "A step’s answer is one value. Some steps end with --, which says what the page answers for them: give those no answer, and use the value it names wherever that result is used, in returns too. Otherwise, by the step’s action: read gives what the field holds; take gives the value this file keeps under that name; static, import, raise, method and caller give what that call returns; an await gives what the promise resolves to; a clock gives its time as a number. A step that can throw may be answered {\"throws\": value}.",
@@ -185,6 +202,10 @@
       "none": "It has no declaration of {id}.",
       "unowned": "It declares {id}, but not the scenario this run took.",
       "failed": "The read did not answer ({code})."
-    }
+    },
+    "leftBy": "That value is what {step} left: its answer must carry it",
+    "madeBy": "That value is what {step} makes of what {call} answered: change {call}’s answer so {step} leaves it",
+    "recompute": "Your last reply is below. When it was run, what its own answers give differs from your returns at: {paths}. Work those out again from the steps, one at a time, and return the whole object again.",
+    "paths": 6
   }
 }

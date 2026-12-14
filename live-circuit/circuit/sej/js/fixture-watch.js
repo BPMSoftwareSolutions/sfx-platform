@@ -7,6 +7,9 @@
  *
  *   showAsks(host, asks, o)                     the asks, drawn into host and kept up to date as they go
  *   followRun(ask, events, signal)              one ask's run drawn on its circuits, from the events its stream sends, then whole
+ *
+ * Over each ask's run, two bubbles, as a board's ties are drawn (agent/js/board.js): what the model received, its instruction and the question,
+ * and what it proposed, each led to the part of the run that put the question to the model (data/inspect.json author.asks.model).
  */
 import { esc } from './draw.js';
 import { fill } from './model.js';
@@ -33,6 +36,24 @@ const engineOf = () => (engine ??= (() => {
     .then(([m, reads, data, emblems]) => ({ runCircuits: m.runCircuits, circuitCache: m.circuitCache, read: reads.paced(fetched, 2), shared: reads.declarationReads(), W: data.W, emblems }));
 })());
 
+/** The part of an ask's run that put the question to the model, or its chip, where the run is drawn. @param {Element} row */
+function modelPart(row) {
+  const M = A.model, chip = row.querySelector(`.si-ask-run [data-t="chip:${CSS.escape(M.capability)}"]`);
+  return chip?.querySelector(`[data-sej-part="${CSS.escape(M.part)}"]`) ?? chip ?? null;
+}
+/** Each bubble's leader, from its foot to the top of the part it is about. @param {Element} row */
+function lead(row) {
+  const over = row.querySelector(':scope > svg.si-ask-leaders'), part = modelPart(row);
+  if (!(over instanceof SVGSVGElement) || !(row instanceof HTMLElement)) return;
+  if (!part || !row.classList.contains('is-open')) { over.innerHTML = ''; return; }
+  const box = row.getBoundingClientRect(), to = part.getBoundingClientRect(), x = to.left + to.width / 2 - box.left, y = to.top - box.top;
+  over.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+  over.innerHTML = [...row.querySelectorAll(':scope > .si-ask-said > .si-said')].map((card) => {
+    const c = card.getBoundingClientRect(), fx = c.left + c.width / 2 - box.left, fy = c.bottom - box.top;
+    return `<path d="M${fx} ${fy} C${fx} ${(fy + y) / 2} ${x} ${(fy + y) / 2} ${x} ${y}"/><circle cx="${x}" cy="${y}" r="3.5"/>`;
+  }).join('');
+}
+
 /** A run drawn whole in its row: as wide as the row, no taller than the row allows (--si-ask-height), never larger than it is.
  * @param {Element} host */
 function fit(host) {
@@ -44,7 +65,7 @@ function fit(host) {
   svg.style.height = `${Math.floor(h * s)}px`;
 }
 /** Each drawing fitted again when its row's width changes. */
-const sizing = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((rows) => { for (const r of rows) fit(r.target); });
+const sizing = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((rows) => { for (const r of rows) { fit(r.target); const row = r.target.closest('li'); if (row) lead(row); } });
 
 /** Every place an ask's run is drawn on the page now: a board drawn again draws it again. @param {any} one */
 function paint(one) {
@@ -53,6 +74,8 @@ function paint(one) {
     host.setAttribute('data-shown', String(one.shown));
     host.innerHTML = one.svg ?? `<p class="si-ask-wait">${esc(one.undrawn ? fill(A.undrawn, { why: one.undrawn }) : A.drawing)}</p>`;
     fit(host);
+    const row = host.closest('li');
+    if (row) lead(row);
   }
 }
 
@@ -80,8 +103,15 @@ export async function followRun(one, events, signal) {
   }
 }
 
-/** @param {string} label @param {string | null} text */
-const shownText = (label, text) => (text ? `<details><summary>${esc(label)}</summary><pre>${esc(text)}</pre></details>` : '');
+/**
+ * One bubble: its number, what it is, and the text, a few lines of it until the person asks for all of it.
+ * @param {any} one @param {'told' | 'proposed'} which @param {string | null} text
+ */
+function bubble(one, which, text) {
+  const S = A.said, tone = which === 'told' ? 'told' : one.state === 'failed' ? 'red' : /held|holds/i.test(one.verdict ?? '') ? 'ok' : one.ms == null ? 'wait' : 'amber';
+  return `<section class="si-said is-${tone}" data-said="${which}"><header><i class="si-pin">${esc(String(one.n))}</i><b>${esc(S[which])}</b><small>${esc(S[which === 'told' ? 'asked' : 'answered'])}</small></header>
+    <pre>${esc(text ?? S.waiting)}</pre>${text && text.split('\n').length > S.lines ? `<button type="button" data-whole>${esc(S.whole)}</button>` : ''}</section>`;
+}
 
 /**
  * The asks, each its own row: its number and run, how long it took, what the page found, its run drawn, and what the agent read and answered.
@@ -99,7 +129,7 @@ export function showAsks(host, asks, { theme, play }) {
     let row = /** @type {HTMLElement | null} */ (list.querySelector(`:scope > li[data-n="${one.n}"]`));
     if (!row) {
       list.insertAdjacentHTML('beforeend', `<li data-n="${one.n}"><div class="si-ask-head"></div><p class="si-ask-verdict"></p>
-        <div class="wb-surface si-ask-run" data-theme="${esc(theme)}"></div><div class="si-ask-texts"></div></li>`);
+        <div class="si-ask-said"></div><div class="wb-surface si-ask-run" data-theme="${esc(theme)}"></div><svg class="si-ask-leaders" aria-hidden="true"></svg></li>`);
       row = /** @type {HTMLElement} */ (list.lastElementChild);
       const head = /** @type {HTMLElement} */ (row.querySelector('.si-ask-head')), mine = row;
       head.tabIndex = 0;
@@ -125,18 +155,29 @@ export function showAsks(host, asks, { theme, play }) {
     }
     const run = /** @type {HTMLElement} */ (row.querySelector('.si-ask-run'));
     if (one.run && run.getAttribute('data-run') !== one.run) { run.setAttribute('data-run', one.run); run.removeAttribute('data-shown'); }
-    const texts = /** @type {HTMLElement} */ (row.querySelector('.si-ask-texts')), said = (one.read ?? '') + '\u0000' + (one.reply ?? '');
-    if (texts.getAttribute('data-said') !== String(said.length)) { texts.setAttribute('data-said', String(said.length)); texts.innerHTML = shownText(A.read, one.read) + shownText(A.reply, one.reply); }
+    // What the model received and what it proposed, over the run that asked it. A read has neither.
+    const bubbles = /** @type {HTMLElement} */ (row.querySelector('.si-ask-said')), key = [one.state, one.verdict, (one.read ?? '').length, (one.reply ?? '').length].join('|');
+    if (!one.title && bubbles.getAttribute('data-key') !== key) {
+      bubbles.setAttribute('data-key', key);
+      bubbles.innerHTML = bubble(one, 'told', one.told ? `${one.told}\n\n${one.read}` : one.read) + bubble(one, 'proposed', one.reply);
+      for (const b of bubbles.querySelectorAll('[data-whole]')) /** @type {HTMLButtonElement} */ (b).onclick = () => { const card = /** @type {HTMLElement} */ (b.closest('.si-said')); card.classList.toggle('is-whole'); b.textContent = card.classList.contains('is-whole') ? A.said.less : A.said.whole; lead(/** @type {Element} */ (row)); };
+    }
+    lead(row);
     if (one.run) paint(one);
   }
   if (began) for (const x of list.children) x.removeAttribute('data-chosen');
   opened(list);
 }
 
-/** The one row open: the one pressed, else the newest. @param {Element} list */
+/**
+ * The one row open: the one pressed; else, while an ask waits for its answer, the last that answered, so that what it proposed stays in view
+ * until the next proposal arrives; else the newest. @param {Element} list
+ */
 function opened(list) {
-  const open = list.querySelector(':scope > li[data-chosen]') ?? list.lastElementChild;
+  const rows = [...list.children], newest = rows.at(-1), answered = rows.findLast((x) => x instanceof HTMLElement && x.dataset.state === 'answered' && !x.querySelector('.si-ask-said:empty'));
+  const open = list.querySelector(':scope > li[data-chosen]') ?? (newest instanceof HTMLElement && newest.dataset.state === 'asking' && answered ? answered : newest);
   for (const x of list.children) x.classList.toggle('is-open', x === open);
   const run = open?.querySelector('.si-ask-run');
   if (run) fit(run);
+  for (const x of list.children) lead(x);
 }

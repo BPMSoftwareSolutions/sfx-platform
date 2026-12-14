@@ -117,10 +117,11 @@ test('a method that leaves its object changed is asked for all its last step giv
 test('a step left without an answer is asked for by its name, and what the circuit answers is never told', async () => {
   const full = { given: { text: 'No run yet', className: 'empty' }, answers: { 'import-4': { ref: 2 } }, outcome: 'RETURNED', returns: { ref: 7 } };
   const b = board('paragraph', (_, n) => (n === 1 ? { ...full, answers: {} } : full)), { drafts } = await b.draft();
-  assert.equal(b.asked.length, 2);
   assert.match(sentTo(b.asked[1]), /no answer in the form asked for: import-4\./);
   assert.ok(b.said.some((w) => w.includes('import-4')));
-  // The draft expects another element than the one the circuit returns: it is kept as it was written, and running it says so.
+  // It expects another element than the one its answers give: asked again by where it differs, then kept as it was written, saying so.
+  assert.match(sentTo(b.asked[2]), /differs from your returns at: /);
+  assert.equal(b.asked.length, W.rounds);
   assert.equal(verifyFixture(b.view, drafts[0]).state, 'failed');
   assert.ok(!b.asked.some((a) => /"failed":\s*false/.test(sentTo(a))));
 });

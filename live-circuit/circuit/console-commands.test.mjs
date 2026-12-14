@@ -14,9 +14,10 @@ import { estateExamples, inspectionOf, verifyFixture } from './sej/js/inspection
 import { scenarioReads } from './sej/js/inspect.js';
 import { boardDrafts } from './sej/js/fixture-controls.js';
 import { boardExpectation, recordedExpectation } from './sej/js/fixture-agent.js';
+import { boardContext, declaredOn } from './sej/js/fixture-controls.js';
 import { draftFixtures } from './sej/js/fixture-author.js';
 import { fixtureRunOf } from './sej/js/from-sej.js';
-import { stepsOf } from './sej/js/published.js';
+import { endOf, publishedSource, stepsOf } from './sej/js/published.js';
 import WORDS from './sej/data/inspect.json' with { type: 'json' };
 import { agentAddress, agentDrafts, evidenceDraft, fixtureRequest, fromTrace, runEvidence, scopeOf } from './sej/js/fixture-drafts.js';
 
@@ -165,8 +166,9 @@ test('an answer under the name of what a single step calls is taken as that step
   const call = { capabilities: [{ capabilityId: 'a-capability', namespaceId: 'sidefx:capabilities' }] };
   const by = asking('list-ontology-declarations', () => ({ given: {}, answers: { 'generic-capability-invocation.v1': call }, outcome: 'RETURNED', returns: { status: 'NONE' } }));
   const { asks } = await by.draft();
-  assert.equal(asks.length, 1);
+  // Taken as read's: its draft runs through, and what it expects is all that is asked again.
   assert.doesNotMatch(asks[0].verdict, /no answer/);
+  assert.match(asks[0].verdict, /differs from what its own answers give/);
   const lost = asking('list-ontology-declarations', () => ({ given: {}, answers: { elsewhere: call }, outcome: 'RETURNED', returns: { status: 'NONE' } }));
   await lost.draft();
   assert.match(lost.seen.at(-1)[0].verdict, /answered under elsewhere, which no step is named/);
@@ -190,10 +192,14 @@ test('the agent drafts from the circuit’s own steps, and is told which call ha
   assert.equal(b.asked[0].subject, 'ask-model');
   assert.match(b.sent(0)[1], /read \[call .*generic-capability-invocation/);
   assert.match(b.sent(1)[2], /no answer in the form asked for: read\./);
-  // What it expects is not what the circuit returns: the draft keeps it, running it says so, and no question carried the circuit's answer.
+  // What it expects is not what its answers give: it is asked again by where it differs, never told what is there, and the draft it last
+  // gave is kept as it wrote it, saying so. Running it says so too.
   const run = verifyFixture(b.view, drafts[0]);
   assert.equal(run.state, 'failed');
-  assert.ok(run.run.result && !b.asked.some((_, i) => b.sent(i).slice(1).join().includes(JSON.stringify(run.run.result).slice(1, -1))));
+  assert.match(b.sent(2)[2], /differs from your returns at: /);
+  // The page's own words in each follow-up: the agent's reply is quoted back below them, but nothing of what the circuit gave is said.
+  const truth = JSON.stringify(run.run.result), said = b.asked.slice(1).map((_, i) => b.sent(i + 1)[2].split('\n')[0]);
+  assert.ok(said.length && said.every(m => !m.includes(truth) && !m.includes(truth.slice(1, -1))));
   // The same answer, expected as the circuit returns it, holds.
   const right = asking('list-ontology-declarations', () => ({ given: {}, answers: { read: call }, outcome: 'RETURNED', returns: run.run.result }));
   assert.equal(verifyFixture(right.view, (await right.draft()).drafts[0]).state, 'success');
@@ -296,4 +302,61 @@ test('an estate circuit never borrows another declaration’s examples or execut
   const view = inspectionOf(readback);
   assert.deepEqual(view.examples, []);
   assert.ok(!view.source);
+});
+
+test('a published circuit reaches the end its answer names, as the kernel reads it', () => {
+  const ends = [{ id: 'ANSWERED', classification: 'success', when: null }, { id: 'REFUSED', classification: 'failure', when: null }];
+  assert.equal(endOf({ status: 'ANSWERED', answers: {} }, ends), 'ANSWERED');
+  assert.equal(endOf({ outcomeVariant: 'REFUSED', status: 'ANSWERED' }, ends), 'REFUSED');
+  assert.equal(endOf({ status: 'OVERLOADED' }, ends), null);
+  assert.equal(endOf({ anything: 1 }, [{ id: 'RETURNED' }]), 'RETURNED');
+  assert.equal(endOf(true, [{ id: 'TRUE' }, { id: 'FALSE' }]), 'TRUE');
+  // One call, its answer the circuit's: the run ends where that answer says.
+  const source = publishedSource({ id: 'two-ends', operations: [{ name: 'ask', kind: 'invoke-port', platform: 'a-port.v1', configuration: {} }], outcomes: ends });
+  const run = answer => fixtureRunOf(source, { given: {}, answers: { ask: answer } }, {});
+  assert.equal(run({ status: 'ANSWERED' }).outcome, 'ANSWERED');
+  assert.equal(run({ status: 'REFUSED' }).outcome, 'REFUSED');
+  assert.equal(run({ status: 'ELSEWHERE' }).outcome, null);
+});
+
+test('a board that found its declaration keeps it, and its drafts stay that board\'s however it is drawn again', () => {
+  const own = { doc: { id: 'a-circuit', source: {}, operations: [] } }, declared = scene('arrange-agent-conversation').inspect();
+  const now = declaredOn(own, declared);
+  boardDrafts(now).push({ label: 'kept' });
+  // Drawn again, the board has only its own circuit: it holds the declaration it found, and the draft.
+  const again = boardContext({ ...own });
+  assert.equal(again.doc, declared.doc);
+  assert.deepEqual(boardDrafts(again).map(x => x.label), ['kept']);
+  assert.ok(inspectionOf(again).source.carries);
+  boardDrafts(now).length = 0;
+});
+
+test('a call that names what it calls says so, and a stop for want of it names the step that left the value', async () => {
+  const source = publishedSource({ id: 'compose-then-call', outcomes: [{ id: 'RETURNED', classification: 'success', when: { op: 'literal', value: true } }], operations: [
+    { name: 'compose', kind: 'invoke-port', platform: 'a-statement-port.v1', configuration: { statement: 'select 1' } },
+    { name: 'exchange', kind: 'invoke-port', platform: 'generic-capability-invocation.v1', configuration: { capabilityIdPath: 'executionTarget', requestPath: 'dispatchRequest', resultPath: 'result' } }] });
+  const view = { source, world: {}, examples: [] }, scope = { scenario: 'compose-then-call', variants: source.outcomes };
+  const asked = [], ask = async admission => {
+    asked.push(admission);
+    const { requestId, requestLineage } = admission.input;
+    return { runId: '00000000-0000-4000-8000-00000000000' + asked.length, output: { carrierType: 'governed-model-response-evidence.v1', requestId, disposition: 'MODEL_RESPONSE_OBTAINED',
+      receipt: { requestId, requestLineage, httpStatus: 200 }, response: { format: 'json', structuredValue: { given: {}, answers: { compose: { body: 1 } }, outcome: 'RETURNED', returns: { status: 'OK' } } } } };
+  };
+  const { asks } = await draftFixtures({ view, scope, ask });
+  const told = asked[0].input.modelRequest.interaction.messages[1].content;
+  assert.match(told, /exchange \[call generic-capability-invocation\.v1\]: It calls the capability whose id, as text, is at value\.executionTarget/);
+  assert.match(asks[0].verdict, /value\.executionTarget is missing, but must be the id of the capability it calls, as text\. That value is what compose left/);
+});
+
+test('a draft whose expectation differs from what its answers give is asked again by where, and holds once it is right', async () => {
+  const call = { capabilities: [{ capabilityId: 'a-capability', namespaceId: 'sidefx:capabilities' }] };
+  const view = inspectionOf({ ...scene('list-ontology-declarations').inspect(), cases: [] });
+  const truth = fixtureRunOf(view.source, { given: {}, answers: { read: call } }, view).result;
+  const b = asking('list-ontology-declarations', (_, n) => ({ given: {}, answers: { read: call }, outcome: 'RETURNED', returns: n === 1 ? { ...truth, status: 'WRONG' } : truth }));
+  const { drafts, asks } = await b.draft();
+  assert.equal(asks.length, 2);
+  assert.match(asks[0].verdict, /differs from what its own answers give, at status/);
+  assert.match(b.sent(1)[2], /differs from your returns at: status\./);
+  assert.ok(!b.sent(1)[2].includes(JSON.stringify(truth.status)));
+  assert.equal(verifyFixture(b.view, drafts[0]).state, 'success');
 });

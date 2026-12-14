@@ -13,7 +13,7 @@ import { followRun, showAsks } from './fixture-watch.js';
 import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
-/** @typedef {{ drafts: any[], ask: any }} Board */
+/** @typedef {{ drafts: any[], ask: any, declared?: any }} Board */
 /** @type {WeakMap<object, Board>} */
 const byObject = new WeakMap();
 /** @type {Map<string, Board>} */
@@ -21,6 +21,7 @@ const byRevision = new Map();
 /** What a board keeps, by the declaration it draws: its revision where it has one, so that reading it again keeps its drafts.
  * @param {any} context @returns {Board} */
 function boardOf(context) {
+  if (context.held) return context.held;
   const { pin, doc, recorded, source } = context;
   const revision = recorded ? [recorded.scenarioId, 'run', recorded.runId] : pin?.version?.definitionDigest ?
     [pin.identity?.capabilityId, pin.version.id, pin.version.definitionDigest] : context.wire && doc?.source?.definition ? [doc.id, doc.source.definition] : null;
@@ -31,6 +32,18 @@ function boardOf(context) {
 }
 /** @param {any} context @returns {any[]} */
 export const boardDrafts = context => boardOf(context).drafts;
+/** A board drawn again holds what its first drawing found: the declaration a fixture was asked for with, where it has none of its own.
+ * @param {any} context */
+/** The declaration a board found, kept with it: a redraw holds it, and its drafts stay this board's. @param {any} context @param {any} declared */
+export function declaredOn(context, declared) {
+  const held = boardOf(context);
+  return (held.declared = { ...declared, held });
+}
+/** @param {any} context */
+export function boardContext(context) {
+  const held = boardOf(context);
+  return held.declared && !context.source && !context.pin ? { ...held.declared, held } : context;
+}
 
 /** @param {string} text */
 function json(text) {
@@ -176,7 +189,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
       };
       const declared = await context.declare(reads, job.stop.signal, note).catch(() => null);
       if (over()) return;
-      if (declared) { now = declared; on = inspectionOf(now); }
+      if (declared) { now = declaredOn(context, declared); on = inspectionOf(now); }
     }
     const inner = scopeOf(on, now);
     job.view = on;
@@ -194,10 +207,11 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     if (over()) return;
     // Where there is nothing to draft from, or no draft came, what a real run returned is still an expectation worth keeping.
     let { drafts, error = A.unanswered, run } = result, note = A.ready;
+    // Only a draft that can run here: a run's request and its answer, where the run carries the request.
     if (!drafts?.length && !now.reading && on.source) {
       const captured = await boardExpectation(on, inner, runId, reads).catch(() => null);
       if (over()) return;
-      if (captured && !held.drafts.some(f => f.evidence?.id === captured.evidence.id)) { drafts = [captured]; note = [error, captured.given ? W.runReady : W.expectationReady].join(' '); }
+      if (captured?.given && !captured.reason && !held.drafts.some(f => f.evidence?.id === captured.evidence.id)) { drafts = [captured]; note = [error, captured.given ? W.runReady : W.expectationReady].join(' '); }
     }
     if (drafts?.length) {
       const index = held.drafts.length;

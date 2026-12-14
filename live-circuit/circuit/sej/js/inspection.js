@@ -6,7 +6,7 @@ import { KERNELS } from './kernels.js';
 import { fixtureRunOf, fixtureSteps, writingOfCircuit } from './from-sej.js';
 import { publishedSource, publishedSourceOf, publishedWorldOf } from './published.js';
 import { canonical, configurationOf } from './declaration.js';
-import { authorFixtures, boardDrafts } from './fixture-controls.js';
+import { authorFixtures, boardContext, boardDrafts } from './fixture-controls.js';
 import { unsuccessful } from './fixture-drafts.js';
 import { sourceOfCircuit } from './dock.js';
 import { fill } from './model.js';
@@ -92,17 +92,24 @@ export function estateExamples(context, pin, fixtures, operations) {
   return { ...context, pin, source, world, examples, missing, revision: version.versionPk, continues, bindings, inputSchema };
 }
 
+/** A revision's fixtures and operations, read once: a board drawn again reads neither again. @type {Map<string, Promise<[any, any]>>} */
+const revisions = new Map();
 /** @param {any} context @param {any} pin @param {AbortSignal} signal */
 export async function readExamples(context, pin, signal) {
   const path = '/workspace/circuits/' + encodeURIComponent(pin.identity.capabilityId) + '/';
   const get = async (/** @type {string} */ kind) => {
-    const response = await fetch(path + kind, { credentials: 'same-origin', redirect: 'error', signal });
+    const response = await fetch(path + kind, { credentials: 'same-origin', redirect: 'error' });
     if (!response.ok) throw Error(W.readFailed);
     return response.json();
   };
-  try {
+  const key = [pin.identity.capabilityId, pin.version.id, pin.version.definitionDigest, pin.identity.estateModelId].join('@');
+  if (!revisions.has(key)) revisions.set(key, (async () => {
     const fixtures = await get('fixtures');
-    const operations = Array.isArray(fixtures?.fixtures) ? await get('operations') : null;
+    return /** @type {[any, any]} */ ([fixtures, Array.isArray(fixtures?.fixtures) ? await get('operations') : null]);
+  })().catch((error) => { revisions.delete(key); throw error; }));
+  try {
+    const [fixtures, operations] = await /** @type {Promise<[any, any]>} */ (revisions.get(key));
+    signal.throwIfAborted();
     return estateExamples(context, pin, fixtures, operations);
   } catch {
     return { ...context, pin, world: {}, examples: [], notice: W.readFailed };
@@ -121,7 +128,10 @@ export function inspectionOf(context) {
   // The declaration omits the original named expressions and nested runs. Prefer
   // the writing itself, including the exact revision on a comparison board.
   const published = context.wire === true || context.cases?.some((/** @type {any} */ f) => Object.hasOwn(f, 'expected'));
-  let source = context.source ?? writingOfCircuit(doc) ?? (published ? null : world?.[doc?.id]);
+  // A circuit the estate publishes passes one value along: never run as one being written. Without its scenario's reads, its declaration is
+  // looked up when a fixture is asked for (declared.js).
+  const estate = !published && typeof doc?.source?.file === 'string' && doc.source.file.startsWith('GET /sfx/v1/circuits/') && doc._state !== 'added';
+  let source = context.source ?? writingOfCircuit(doc) ?? (published || estate ? null : world?.[doc?.id]);
   if (!source && (published || doc?.fixtures?.examples?.length || context.cases?.length)) {
     // A published circuit passes one value along, as its kernel does. One being written reads its steps by name.
     const E = { circuits: { [doc.id]: doc }, roles: [] };
@@ -404,6 +414,7 @@ async function play(board, view, fixtures, theme, signal) {
 
 /** @param {HTMLElement} body @param {any} context @param {Element} board @param {AbortSignal} signal @param {()=>void} [dismiss] */
 export function showFixtures(body, context, board, signal, dismiss) {
+  context = boardContext(context);
   const v = inspectionOf(context), local = boardDrafts(context);
   const examples = v.examples = [...v.examples, ...local];
   const options = examples.map((/** @type {any} */ f, /** @type {number} */ i) =>

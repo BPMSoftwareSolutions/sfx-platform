@@ -243,7 +243,7 @@ svg g.sej-fixtures:is(:hover,:focus-visible) rect { stroke-width:3; }
 .si-asks-host { margin-top:4px; display:flex; flex-direction:column; gap:4px; }
 .si-asks-title { font-size:11px; letter-spacing:.05em; text-transform:uppercase; opacity:.75; }
 .si-asks { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
-.si-asks > li { --si-ask-height:min(240px,26vh); border:1px solid rgba(127,140,170,.35); border-left:3px solid #59a8ff; border-radius:8px; padding:5px 10px; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:10px; row-gap:6px; }
+.si-asks > li { position:relative; --si-ask-height:min(240px,26vh); border:1px solid rgba(127,140,170,.35); border-left:3px solid #59a8ff; border-radius:8px; padding:5px 10px; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:10px; row-gap:6px; }
 .si-asks > li[data-state="answered"] { border-left-color:#ffb547; }
 .si-asks > li[data-state="failed"] { border-left-color:#ff6b6b; }
 .si-asks > li[data-state="read"] { border-left-color:#8a96ad; }
@@ -254,13 +254,26 @@ svg g.sej-fixtures:is(:hover,:focus-visible) rect { stroke-width:3; }
 .si-asks > li.is-open > .si-ask-head::before { content:"▾"; }
 .si-ask-verdict { margin:0; flex:1 1 300px; }
 .si-ask-verdict:empty { display:none; }
-.si-ask-run, .si-ask-texts { flex:1 0 100%; }
-.si-asks > li:not(.is-open) :is(.si-ask-run, .si-ask-texts, .si-ask-verdict button) { display:none; }
+.si-ask-run, .si-ask-said { flex:1 0 100%; }
+.si-asks > li:not(.is-open) :is(.si-ask-run, .si-ask-said, .si-ask-leaders, .si-ask-verdict button) { display:none; }
 .si-ask-run.wb-surface { height:auto; min-height:0; overflow:hidden; border-radius:6px; display:flex; justify-content:center; }
 .si-ask-run:not([data-run]) { display:none; }
 .si-ask-run > svg.estate { display:block; flex:none; }
 .si-ask-wait { margin:6px 8px; opacity:.75; }
-.si-ask-texts { display:flex; gap:16px; flex-wrap:wrap; }
-.si-ask-texts details[open] { flex:1 0 100%; }
-.si-ask-texts pre { margin:4px 0 0; max-height:40vh; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; }
 .si-asks-done { margin-top:6px; }
+/* Over each ask's run, what the model received and what it proposed, each a bubble led to the part of the run that asked it, as a board's
+   ties are drawn: a numbered pin, a dashed leader, gold for the question; the answer green where it held, amber where it did not, red where
+   none came. A few lines of each until the person asks for all of it. */
+.si-ask-said { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:28px; margin:2px 0 12px; }
+.si-ask-said:empty { display:none; }
+.si-said { --tone:#f5c542; border:2px solid var(--tone); border-radius:11px; padding:6px 10px; background:var(--bg, var(--panel, #0b1222)); display:grid; gap:4px; min-width:0; }
+.si-said.is-ok { --tone:#3ddc97; } .si-said.is-amber { --tone:#ffb547; } .si-said.is-red { --tone:#ff6b6b; } .si-said.is-wait { --tone:#59a8ff; }
+.si-said header { display:flex; align-items:center; gap:7px; font:600 13px/18px Inter, system-ui, sans-serif; }
+.si-said header small { margin-left:auto; font:600 10.5px "JetBrains Mono", Consolas, monospace; letter-spacing:.07em; text-transform:uppercase; opacity:.7; }
+.si-pin { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 4px; border-radius:10px; background:var(--tone); color:#1d1500; font:700 11px/1 "JetBrains Mono", Consolas, monospace; font-style:normal; }
+.si-said pre { margin:0; font:12px/17px "JetBrains Mono", Consolas, monospace; white-space:pre-wrap; overflow-wrap:anywhere; max-height:calc(17px * 6); overflow:hidden; }
+.si-said.is-whole pre { max-height:none; }
+.si-said button { justify-self:start; }
+.si-ask-leaders { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+.si-ask-leaders path { fill:none; stroke:#f5c542; stroke-width:2; stroke-dasharray:6 5; }
+.si-ask-leaders circle { fill:#f5c542; }

@@ -87,9 +87,10 @@ function publishedWords(name, step) {
   if (step.expression) return `${name}: ${fill(P.becomes, { value: expressionWords(step.expression, P.names) })}`;
   if (!b) return `${name}: ${P.unread}`;
   const item = b.each ? 'item' : 'value', at = (/** @type {string} */ p) => `${item}.${p}`;
+  const reads = b.names ? fill(P.names_, { named: at(b.names), beside: [b.space && fill(P.space, { at: at(b.space) }), b.scenario && fill(P.scenario, { at: at(b.scenario) })].filter(Boolean).join(' ') }) + ' ' : '';
   const sends = b.request ? at(b.request) : item, after = b.names ? fill(P.envelope, { names: b.names, named: at(b.names), result: b.result ?? 'result' }) : b.result ? fill(P.placed, { at: at(b.result) }) : P.replaces;
   const about = Object.entries(step.about ?? {}).map(([k, v]) => `${k}: ${JSON.stringify(shown(v))}`).join(', ');
-  return `${name} [call${step.calls ? ` ${step.calls}` : ''} ${step.provider}]: ${b.when ? `${fill(P.when, { path: at(b.when.path), value: JSON.stringify(b.when.equals) })} ` : ''}${b.each ? `${fill(P.each, { list: `value.${b.each.replace(/^\//, '')}`, limit: b.limit })} ` : ''}${fill(P.sends, { request: sends })} ${after}${about ? ` -- ${about}` : ''}`;
+  return `${name} [call${step.calls ? ` ${step.calls}` : ''} ${step.provider}]: ${b.when ? `${fill(P.when, { path: at(b.when.path), value: JSON.stringify(b.when.equals) })} ` : ''}${b.each ? `${fill(P.each, { list: `value.${b.each.replace(/^\//, '')}`, limit: b.limit })} ` : ''}${reads}${fill(P.sends, { request: sends })} ${after}${about ? ` -- ${about}` : ''}`;
 }
 
 /** @param {any} view @param {any} context the board's own facts: its reading (the function's lines, its hosts), its contracts and its published cases */
@@ -190,6 +191,28 @@ function stoppedAt(run) {
   for (; c.side === 'scenario' && r.steps.at(-1)?.run?.caught; c = r.caught) { names.push(c.step); r = r.steps.at(-1).run; }
   return { names: [...names, c.step], caught: c, last: r.steps.at(-1) };
 }
+/** The step before this one that left the whole value it reads: a call whose answer replaces it, or an expression. @param {any} source @param {string} name */
+function before(source, name) {
+  const i = source.steps.findIndex((/** @type {any} */ s) => s.name === name), left = (/** @type {any} */ s) => s.expression || s.runs || (s.bound && !s.bound.result && !s.bound.when);
+  for (let k = i - 1; k >= 0; k--) {
+    const s = source.steps[k];
+    if (!left(s)) continue;
+    if (!s.expression) return fill(W.leftBy, { step: s.name });
+    // An expression makes the value from what an earlier call answered: that answer is the one to change.
+    for (let j = k - 1; j >= 0; j--) if (source.steps[j].bound && !source.steps[j].bound.when) return fill(W.madeBy, { step: s.name, call: source.steps[j].name });
+    return fill(W.leftBy, { step: s.name });
+  }
+  return '';
+}
+
+/** Where two values differ, by path, a few at most: never what either holds. @param {any} a @param {any} b @param {string} [at] @returns {string[]} */
+export function differsAt(a, b, at = '') {
+  if (canonical(a) === canonical(b)) return [];
+  if (Array.isArray(a) && Array.isArray(b) && a.length === b.length) return a.flatMap((x, i) => differsAt(x, b[i], `${at}[${i}]`)).slice(0, W.paths);
+  if (object(a) && object(b)) return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => differsAt(a[k], b[k], at ? `${at}.${k}` : k)).slice(0, W.paths);
+  return [at || 'returns'];
+}
+
 /** An answer put where its step reads it. @param {Record<string, any>} answers @param {string[]} names @param {any} value */
 function answer(answers, names, value) {
   let at = answers;
@@ -216,7 +239,7 @@ function answered(view, own, kind, written) {
     // An answer its host would not give is as good as none; past one that is missing, what stops the run is that one.
     if (caught.side !== 'unmocked' || done.has(name)) {
       if (caught.side === 'answer' && !missing.includes(name)) missing.push(name);
-      return { answers, stood, missing, stuck: missing.length ? null : { step: name, why } };
+      return { answers, stood, missing, stuck: missing.length ? null : { step: name, why: before(source, names[0]) ? `${why}. ${before(source, names[0])}` : why } };
     }
     done.add(name);
     if (kind !== 'controller') {
@@ -236,7 +259,7 @@ function answered(view, own, kind, written) {
 
 /** @param {any} question @param {string} kind @param {boolean} whole returns is all the last step gives @param {string[]} lineage @param {any} again the last reply, and what was wrong with it */
 function admissionOf(question, kind, whole, lineage, again) {
-  const asks = again && [again.reply === null ? W.cutOff : again.steps.length ? fill(W.missing, { steps: again.steps.join(', ') }) : again.stuck ? fill(W.stopped, again.stuck) : again.fields.length ? fill(W.partial, { fields: again.fields.join(', ') }) : again.refused ? W.refused : W.malformed,
+  const asks = again && [again.reply === null ? W.cutOff : again.steps.length ? fill(W.missing, { steps: again.steps.join(', ') }) : again.stuck ? fill(W.stopped, again.stuck) : again.fields.length ? fill(W.partial, { fields: again.fields.join(', ') }) : again.refused ? W.refused : again.differs?.length ? fill(W.recompute, { paths: again.differs.join(', ') }) : W.malformed,
     ...(again.unknown?.length ? [fill(W.unknown, { keys: again.unknown.join(', '), steps: question.answerUnder?.join(', ') ?? '' })] : [])].join(' ');
   return questionFor(W.command, lineage, [
     { role: 'system', content: [kind === 'published' ? W.published : W.instruction, ...(kind === 'controller' ? [W.values, W.controller] : kind === 'written' ? [W.plain, ...(whole ? [W.whole] : [])] : [])].join('\n\n') },
@@ -262,7 +285,8 @@ function underSteps(said, every) {
 /**
  * Each ask, as the board shows it while it goes: the run it is, what the model read, what it answered, what the page found when it ran the
  * draft, and the draft as it stood (check), which the board plays on the circuit.
- * @typedef {{ n: number, state: 'asking' | 'answered' | 'failed', run: string | null, ms: number | null, read: string, reply: string | null, verdict: string, check: any }} Ask
+ * told: the instruction the model was given; read: the question and what it was told since; reply: what it proposed, as it came.
+ * @typedef {{ n: number, state: 'asking' | 'answered' | 'failed', run: string | null, ms: number | null, told: string, read: string, reply: string | null, verdict: string, check: any }} Ask
  */
 
 /**
@@ -281,7 +305,7 @@ export async function draftFixtures({ view, scope, context = {}, ask, current = 
   say(kind === 'published' ? W.readingSteps : W.readingCode);
   for (let round = 0; round < W.rounds; round++) {
     const admission = admissionOf(question, kind, ending.whole, lineage, again), messages = admission.input.modelRequest.interaction.messages;
-    /** @type {Ask} */ const one = { n: round + 1, state: 'asking', run: null, ms: null, read: messages.slice(1).map((/** @type {any} */ m) => m.content).join('\n\n'), reply: null, verdict: '', check: null };
+    /** @type {Ask} */ const one = { n: round + 1, state: 'asking', run: null, ms: null, told: messages[0].content, read: messages.slice(1).map((/** @type {any} */ m) => m.content).join('\n\n'), reply: null, verdict: '', check: null };
     asks.push(one);
     observe(asks);
     const began = Date.now(), r = await ask(admission, { admitted: (run) => { one.run = run; observe(asks); } });
@@ -292,7 +316,7 @@ export async function draftFixtures({ view, scope, context = {}, ask, current = 
     if (reply === undefined) { Object.assign(one, { state: 'failed', verdict: fill(V.none, { code: r?.code ?? '' }) }); observe(asks); return { error: W.unanswered, run, asks }; }
     one.state = 'answered';
     left = [];
-    again = { reply, steps: left, stuck: null, fields: [], refused: false, unknown: [] };
+    again = { reply, steps: left, stuck: null, fields: [], refused: false, unknown: [], differs: /** @type {string[]} */ ([]) };
     const lacks = ['given', 'answers', 'outcome', 'returns'].filter((k) => !object(reply) || !(k in reply) || (['given', 'answers'].includes(k) && !object(reply[k])));
     if (reply === null) one.verdict = V.cutOff;
     else if (lacks.length) one.verdict = fill(V.lacks, { fields: lacks.join(', ') });
@@ -318,9 +342,16 @@ export async function draftFixtures({ view, scope, context = {}, ask, current = 
           // The circuit and its definition are the board's own: the model names neither.
           try {
             const drafts = agentDrafts(view, scope, { scenario: scope.scenario, definition: scope.definition, fixtures: [{ given: own.given, answers, expect: { outcome: reply.outcome, response } }] });
-            Object.assign(one, { verdict: V.held, check: null });
-            observe(asks);
-            return { drafts, run, asks };
+            // What it expects is checked against what its own answers give, by place only: it is told where it differs, never what is there.
+            const ran = fixtureRunOf(source, { given: own.given, answers, expect: null }, { world: view.world, kernel: view.kernel, kernels: view.kernels });
+            again.differs = ran.caught ? [] : differsAt(response, ran.result);
+            if (ran.outcome && ran.outcome !== reply.outcome) again.differs.unshift('outcome');
+            if (again.differs.length && round < W.rounds - 1) one.verdict = fill(V.differs, { paths: again.differs.join(', ') });
+            else {
+              Object.assign(one, { verdict: again.differs.length ? fill(V.differsKept, { paths: again.differs.join(', ') }) : V.held, check: null });
+              observe(asks);
+              return { drafts, run, asks };
+            }
           } catch (error) { one.verdict = fill(V.rejected, { why: error instanceof Error ? error.message : String(error) }); }
         }
       }

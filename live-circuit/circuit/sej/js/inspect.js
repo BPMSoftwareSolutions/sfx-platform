@@ -129,6 +129,13 @@ export async function mountFixtures(host, target, board, signal, dismiss) {
     const pin = scenarioReads.get(context.doc?.source);
     if (pin && !context.source && !context.examples && !context.cases && !context.doc?.fixtures?.examples?.length)
       context = await readExamples(context, pin, signal);
+    // A published estate circuit without its scenario's reads: its declaration is looked up when a fixture is asked for.
+    const doc = context.doc;
+    if (!pin && !context.source && !context.declare && !context.wire && doc?.id && String(doc.source?.file ?? '').startsWith('GET /sfx/v1/circuits/') && doc._state !== 'added') {
+      const { declarationOf } = await import('./declared.js');
+      const at = { capabilityId: doc.id, namespaceId: doc.namespace ?? null };
+      context = { ...context, declare: (/** @type {any} */ read, /** @type {AbortSignal} */ s, /** @type {any} */ note) => declarationOf(read, s, doc, at, note) };
+    }
     if (current()) showFixtures(host, context, board, signal, dismiss);
   } catch {
     if (current()) host.textContent = words.unavailable;

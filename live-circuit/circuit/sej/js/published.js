@@ -12,6 +12,8 @@
  *   a for-each         makes its call once for each item of the list it names, and the list of those answers replaces the value.
  *
  * Only what a call answers is the fixture's. What the last step leaves is the circuit's answer, or what the scenario it goes on to starts from.
+ * Which of its declared ends it reached is read off that answer as the kernel reads it (semantic-execution-graph/scheduler.js inferVariant):
+ * its outcomeVariant, variant, route, disposition, status or kind, the first that is text; its only end where it declares one.
  *
  *   publishedSource({ id, given, operations, outcomes })   a circuit's declaration → a source a fixture runs by this law (carries: true)
  *     operations  in order: { name, kind, platform, configuration, calls?, runs? }
@@ -19,6 +21,7 @@
  *   publishedWorldOf(graph)                   every scenario of a capability's whole declaration, each with the one it goes on to
  *   declaredWith(graph)                       what it says beyond the scenario a board draws, for that board
  *   stepsOf(source, world)                    every step that can run, by the name an answer is given under
+ *   endOf(value, ends)                        the end a circuit reached, by its answer
  *   callsOf(step, value) and passedOf(step, value, answer)   what a call sends, and the value after it
  */
 import { bindPath, valueAt } from './sej.js';
@@ -29,7 +32,7 @@ const at = (v, path) => valueAt(v, path.replace(/^\//, '').replace(/\//g, '.'));
 const text = (/** @type {any} */ v) => (typeof v === 'string' && v ? v : null);
 /** What a binding says of where its value goes, and of who resolves it: the rest of it says what the call does. */
 const PATHS = new Set(['capabilityIdPath', 'namespacePath', 'scenarioPath', 'requestPath', 'resultPath', 'resultMode', 'collectionValuePath', 'maximumIterations', 'invocationCondition', 'lineageMode', 'authoritySource',
-  'providerId', 'dependency', 'kind', 'operationId', 'portId', 'bodyCapabilityId', 'collectionContractId', 'elementContractId', 'commandTimeout']);
+  'providerId', 'dependency', 'kind', 'operationId', 'portId', 'bodyCapabilityId', 'collectionContractId', 'elementContractId', 'commandTimeout', 'resultColumn']);
 
 /** @param {{ id: string, given?: any[], operations: any[], outcomes: any[] }} c */
 export function publishedSource({ id, given = [], operations, outcomes }) {
@@ -40,10 +43,10 @@ export function publishedSource({ id, given = [], operations, outcomes }) {
     if (conf.expression) return { name: op.name, expression: conf.expression };
     // A step whose rule is kept elsewhere and wasn't read: no fixture may answer for it.
     if (!op.platform || conf.transformationAuthorityRef) { unread.push(op.name); return { name: op.name, unread: true }; }
-    const { capabilityIdPath, requestPath, resultPath, resultMode, invocationCondition: when } = conf;
+    const { capabilityIdPath, namespacePath, scenarioPath, requestPath, resultPath, resultMode, invocationCondition: when } = conf;
     const about = Object.fromEntries(Object.entries(conf).filter(([k, v]) => !PATHS.has(k) && ['string', 'number', 'boolean'].includes(typeof v)));
     return { name: op.name, provider: op.platform, ...(op.calls ? { calls: op.calls } : {}), bound: {
-      ...(text(capabilityIdPath) ? { names: capabilityIdPath } : {}), ...(text(requestPath) ? { request: requestPath } : {}),
+      ...(text(capabilityIdPath) ? { names: capabilityIdPath, ...(text(namespacePath) ? { space: namespacePath } : {}), ...(text(scenarioPath) ? { scenario: scenarioPath } : {}) } : {}), ...(text(requestPath) ? { request: requestPath } : {}),
       ...(text(resultPath) && resultMode !== 'replace-carrier' ? { result: resultPath } : {}),
       ...(when ? { when: { path: when.path, equals: when.equals } } : {}),
       ...(each ? { each: conf.collectionValuePath, limit: conf.maximumIterations } : {}),
@@ -98,18 +101,33 @@ export function stepsOf(source, world, under = '', entered = [source.id]) {
     ...(source.goesOn ?? []).flatMap((/** @type {any} */ t) => inside(t.scenario, t.scenario))];
 }
 
+/** @param {any} value @param {{ id: string }[]} ends @returns {string | null} */
+export function endOf(value, ends) {
+  const ids = ends.map((e) => e.id);
+  if (typeof value === 'boolean') return pick(value ? 'TRUE' : 'FALSE', ids);
+  if (typeof value === 'string' && ids.includes(value)) return value;
+  if (object(value)) for (const key of ['outcomeVariant', 'variant', 'route', 'disposition', 'status', 'kind']) if (typeof value[key] === 'string') return pick(value[key], ids);
+  return ids.length === 1 ? ids[0] : pick('SUCCESS', ids);
+}
+/** A variant the kernel names, where the circuit declares it. @param {string} id @param {string[]} ids */
+const pick = (id, ids) => (ids.includes(id) ? id : null);
+
+/** What a value is, in a person's words. @param {any} v */
+const kindOf = (v) => (v == null ? 'missing' : Array.isArray(v) ? 'a list' : object(v) ? `an object (${Object.keys(v).slice(0, 4).join(', ')})` : typeof v === 'string' ? 'empty text' : `a ${typeof v}`);
+
 /** What a call sends of the value: one request, one for each item, or why it can't be made. @param {any} step @param {any} value */
 export function callsOf({ bound: b }, value) {
   if (b.when && at(value, b.when.path) !== b.when.equals) return { passes: true };
   const one = (/** @type {any} */ v) => {
-    if (b.names && !text(at(v, b.names))) return { refused: 'REQUEST_NAMED_INVOCATION_CAPABILITY_ID_MISSING' };
+    // What it found, said plainly: the capability is named by its id, as text.
+    if (b.names && !text(at(v, b.names))) return { refused: `REQUEST_NAMED_INVOCATION_CAPABILITY_ID_MISSING: value.${b.names} is ${kindOf(at(v, b.names))}, but must be the id of the capability it calls, as text` };
     const request = b.request ? at(v, b.request) : v;
-    if (request == null && b.request && !b.names) return b.result ? { refused: 'DIRECT_PROVIDER_REQUEST_PATH_MISSING' } : { request: v };
+    if (request == null && b.request && !b.names) return b.result ? { refused: `DIRECT_PROVIDER_REQUEST_PATH_MISSING: value.${b.request} is empty` } : { request: v };
     return { request: request ?? v };
   };
   if (!b.each) return { calls: [one(value)] };
   const items = at(value, b.each);
-  if (!Array.isArray(items)) return { refused: 'FOR_EACH_COLLECTION_REJECTED' };
+  if (!Array.isArray(items)) return { refused: `FOR_EACH_COLLECTION_REJECTED: value.${String(b.each).replace(/^\//, '')} is not a list` };
   if (items.length > b.limit) return { limit: items.length + ' > ' + b.limit };
   return { calls: items.map((/** @type {any} */ item) => ({ item, ...one(item) })) };
 }

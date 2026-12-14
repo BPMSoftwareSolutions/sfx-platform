@@ -32,7 +32,8 @@ function fixtureControls(map, targets) {
 // and language looks group operations under the provider that serves them.
 function traceParts(svg,drawing,cap) {
   if(!svg || !drawing || !cap) return;
-  const keys=new Map(),ops=circuitOf(cap).operations;
+  // A circuit drawn from a run carries its steps by their cells: each part is keyed by the step's own name, as a fixture names it.
+  const keys=new Map(),ops=circuitOf(cap).operations.map(o=>({...o,name:String(o.name).replace(/^cell:mechanic:/,'').replace(cap.id+'.','')}));
   const individual=drawing.nodes.some(n=>n.part==='operation');
   svg.querySelectorAll(':scope > .cm-nodes > .cm-n').forEach((node,i)=>{
     const part=drawing.nodes[i];

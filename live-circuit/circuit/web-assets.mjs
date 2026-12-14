@@ -32,7 +32,7 @@ const sqlModules = ['sql','sql-text','sql-grid','sql-draw','sql-studio','sql-age
 const sqlFiles = ['contracts/sql-draft.schema.json'];
 // The one SEJ engine (sej/), that creates every circuit the API catalogue draws from SEJ: its own files, exactly as its registry lists them, and its modules.
 const sejFiles = ['registry.json', ...sejRegistry.documents.map(d => d.file), ...sejRegistry.contracts];
-const sejModules = ['data','declaration','model','draw','schema','operators','sej','from-sej','feature','sej-strip','repair','dock','splitter','kernels','published','ask-model','fixture-author','fixture-watch','inspect','inspection','fixture-drafts','fixture-controls','fixture-agent'];
+const sejModules = ['data','declaration','model','draw','schema','operators','sej','from-sej','feature','sej-strip','repair','dock','splitter','kernels','published','declared','ask-model','fixture-author','fixture-watch','inspect','inspection','fixture-drafts','fixture-controls','fixture-agent'];
 // Its pictures: each runtime kernel's language mark, the file data/art.json names.
 const sejArtFiles = Object.values(sejArt.pictures).map(p => p.file);
 // Its pictures, each the file data/art.json names (a logo's tile, an emblem or a crafted tile).

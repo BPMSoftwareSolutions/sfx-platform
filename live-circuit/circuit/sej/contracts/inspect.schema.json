@@ -394,7 +394,11 @@
         "cutOff",
         "unknown",
         "ruled",
-        "reads"
+        "reads",
+        "leftBy",
+        "madeBy",
+        "recompute",
+        "paths"
       ],
       "properties": {
         "command": {
@@ -440,12 +444,12 @@
             "admitted",
             "took",
             "run",
-            "read",
-            "reply",
             "play",
             "drawing",
             "undrawn",
-            "how"
+            "how",
+            "said",
+            "model"
           ],
           "properties": {
             "title": {
@@ -476,14 +480,6 @@
               "type": "string",
               "minLength": 1
             },
-            "read": {
-              "type": "string",
-              "minLength": 1
-            },
-            "reply": {
-              "type": "string",
-              "minLength": 1
-            },
             "play": {
               "type": "string",
               "minLength": 1
@@ -499,6 +495,72 @@
             "how": {
               "type": "string",
               "minLength": 1
+            },
+            "said": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "told",
+                "proposed",
+                "asked",
+                "answered",
+                "waiting",
+                "whole",
+                "less",
+                "lines"
+              ],
+              "properties": {
+                "told": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "proposed": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "asked": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "answered": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "waiting": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "whole": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "less": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "lines": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "model": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capability",
+                "part"
+              ],
+              "properties": {
+                "capability": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "part": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
             }
           }
         },
@@ -515,7 +577,9 @@
             "partial",
             "refused",
             "rejected",
-            "held"
+            "held",
+            "differs",
+            "differsKept"
           ],
           "properties": {
             "none": {
@@ -555,6 +619,14 @@
               "minLength": 1
             },
             "held": {
+              "type": "string",
+              "minLength": 1
+            },
+            "differs": {
+              "type": "string",
+              "minLength": 1
+            },
+            "differsKept": {
               "type": "string",
               "minLength": 1
             }
@@ -665,7 +737,10 @@
             "replaces",
             "when",
             "each",
-            "sends"
+            "sends",
+            "names_",
+            "space",
+            "scenario"
           ],
           "properties": {
             "names": {
@@ -719,6 +794,18 @@
               "minLength": 1
             },
             "sends": {
+              "type": "string",
+              "minLength": 1
+            },
+            "names_": {
+              "type": "string",
+              "minLength": 1
+            },
+            "space": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scenario": {
               "type": "string",
               "minLength": 1
             }
@@ -853,6 +940,22 @@
               "minLength": 1
             }
           }
+        },
+        "leftBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "madeBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recompute": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paths": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     }
