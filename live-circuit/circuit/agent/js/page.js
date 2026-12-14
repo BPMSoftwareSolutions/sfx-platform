@@ -1316,17 +1316,17 @@ async function readCode(id) {
   if (fk?.S.screen === 'file' && fk.S.file === id) drawFrontend();
 }
 /**
- * The conversion the person kept of the file open, read when it opens (read-frontend-conversions): a read, which admits nothing. A press
+ * The conversion the person kept of the file open, read when it opens (read-sej-conversion): a read, which admits nothing. A press
  * of Convert to SEJ while it is read takes the file's place, and what the read answers then is left. @param {string} id
  */
 async function readKept(id) {
   const f = fk && frontend.fileOf(fk.D, id);
   if (!f || converted[id]) return;
   const reading = converted[id] = { kept: { state: 'reading' } };
-  const r = await call(`/workspace/frontend-conversions?${new URLSearchParams({ path: f.path })}`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
+  const r = await call(`/workspace/sej-conversions?${new URLSearchParams({ path: f.path })}`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
   /** @type {any} */
   let next = { kept: { state: absentOf(r.code) ? 'absent' : 'unread', code: r.code ?? `HTTP_${r.status}` } };
-  if (r.status === 200 && r.body?.contractId === 'frontend-conversions.v1') {
+  if (r.status === 200 && r.body?.contractId === 'sej-conversion.v1') {
     const k = r.body.kept;
     next = { kept: { state: 'none' } };
     if (k) next = await unpackOf(k, f.path).then((doc) => ({ ...doc, kept: { state: 'opened', at: doc.keptAt ?? null } }), (err) => ({ kept: { state: 'unread', code: err.message } }));
@@ -1336,8 +1336,9 @@ async function readKept(id) {
   if (fk?.S.screen === 'file' && fk.S.file === id) drawFrontend();
 }
 /**
- * Kept on the same press as the conversion (keep-frontend-conversion): the file's path and the document packed. The host keeps it under
- * the caller's principal. Said on the file's screen while it is kept, and once it is or isn't. @param {string} id @param {string} path @param {any} doc
+ * Kept on the same press as the conversion (keep-sej-conversion): the file's path and the document packed, replacing the one kept before.
+ * The host keeps it under the caller's principal. Said on the file's screen while it is kept, and once it is or isn't.
+ * @param {string} id @param {string} path @param {any} conversion
  */
 async function keepConversion(id, path, conversion) {
   // When it was kept goes with it, so reading it back answers the same each time.
@@ -1353,12 +1354,11 @@ async function keepConversion(id, path, conversion) {
   /** @type {any} */
   let r;
   try {
-    const { content, digest } = await packOf(doc);
-    r = await started(call, keptStream, hostAdmissionOf('keep-frontend-conversion', C.namespace, { path, digest, content }), () => {});
-  } catch (err) { r = { code: String(/** @type {any} */ (err)?.message ?? err) }; }
-  const o = r?.output;
-  mark(o?.contractId === 'frontend-conversion-kept.v1' ? { state: 'kept', at: doc.keptAt, name: o.name }
-    : { state: absentOf(r?.code) ? 'absent' : 'refused', code: o?.reason ?? o?.code ?? r?.code ?? 'RUN_UNFINISHED' });
+    const { content } = await packOf(doc);
+    r = await call('/workspace/sej-conversions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path, content }) });
+  } catch (err) { r = { status: 0, body: null, code: String(/** @type {any} */ (err)?.message ?? err) }; }
+  mark(r.status === 200 && r.body?.contractId === 'sej-conversion-kept.v1' ? { state: 'kept', at: doc.keptAt, name: r.body.name }
+    : { state: absentOf(r.code) ? 'absent' : 'refused', code: r.code ?? `HTTP_${r.status}` });
 }
 /**
  * Only a press admits a conversion. Each subsequent step belongs to the

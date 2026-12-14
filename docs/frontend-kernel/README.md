@@ -520,6 +520,58 @@ Every fixture was worked out from its circuit's structure, with no model asked, 
 its first 16 tries, and the clock bounds only the tries after them. The same circuit therefore gets the same fixture,
 however busy the page is.
 
+**Kept conversions** (catalogue generation 70@252035da, activated December 14 by run bf9a8e02). A conversion
+lasts beyond the page. When Convert to SEJ finishes, the page keeps what it drew. When the file opens again, in either
+app or on another device, the page reads it back and draws it: "The conversion you kept 2026-12-14 21:16 UTC. Convert
+again to read the file as it is now." Nothing about this is a run the page admits:
+- `keep-sej-conversion` is `POST /sej-conversions`, sent once a conversion finishes. Its body is the file's path and
+  the document, gzip-compressed, in base64.
+- `read-sej-conversion` is `GET /sej-conversions?path=`, asked when a file's screen opens. It answers the kept document,
+  or `kept: null`.
+
+Both are routes, so each runs as the caller and in the C# language, as every route does. The host binds the caller's
+principal (`$caller.principalId`), and the page never sends one. Each person's file has one object in the platform's
+bucket, `gs://sidefx-514513-sfx-staging-sej`, named `conversions/<principalId>/<path>.json.gz`. Each keep replaces it,
+and the bucket's versioning keeps the replaced copy. Before anything is sent, each command's first step refuses:
+- a missing or malformed principal;
+- a path that is not segments of `[A-Za-z0-9._@-]`, that has a `.` or `..` segment, or that is longer than 400 characters;
+- content over 8 MiB.
+
+The workspace adapter and both apps forward only this POST body besides a run's admission.
+
+The bytes go through two providers declared in the estate, `sej-object-put-v1` and `sej-object-get-v1`. Each is a
+program of the language's own types (`System.Net.Http`), run by the kernel's declared-provider runner, and nothing was
+added to the kernel or its image ([objects.mjs](../../tools/frontend-kernel/keeping/objects.mjs)). Each program asks
+the metadata server for the kernel's workload-identity token inside the call, and sends it only to
+`storage.googleapis.com`: every address is a literal of the program followed by the bucket and a name. The programs
+answer the status Cloud Storage gave and, for a read, the bytes. The token never appears in an answer or in a run's
+evidence. In the bucket, that identity holds `roles/storage.objectUser`, which lets it replace an object, and nothing
+outside the bucket.
+
+The estate chains committed both providers:
+
+| Provider | Dependency | Port | Provider | Label | Runner binding |
+| --- | --- | --- | --- | --- | --- |
+| `sej-object-put-v1`, `sha256:55218669…` | `5f9d88b7` | `9fc999c1` | `5c8e853a` | `a06c41b0` | `ae94d524` |
+| `sej-object-get-v1`, `sha256:7a911b2d…` | `ff1a9886` | `c4ccad12` | `aa4cd892` | `ab4d28e9` | `329ff74a` |
+
+Before the chains ran, both programs ran through a copy of the kernel's own C# runner, `DeclaredProviderResolver`,
+unchanged, against a stub of the metadata server and Cloud Storage. They kept, replaced and read back the gzip bytes
+exactly. A name holding nothing answered 404, and content that is not base64 bound no constructor, so nothing was sent.
+The commands were declared, and the run-era `keep-frontend-conversion` and `read-frontend-conversions` retired, in
+the web app's API catalogue. Its two fixtures prove a success. The keep fixture keeps a real rules revision 31
+conversion of `sej/js/model.js` under the zero principal. The read fixture reads it back byte for byte. The keep runs
+first, because activation runs fixtures in catalogue order.
+
+The first design kept each conversion as a run, through two Node providers, and failed on staging. A run's input
+carries no principal, so the name could not be the person's. Routes run only in C#, so the read could not reach a
+Node provider. Those providers stay declared in the estate, and no command names them.
+
+In the desktop, Convert to SEJ on `console-data.js` said "Kept 2026-12-14 21:16 UTC" and named
+`conversions/565de6d4-…/console-data.js.json.gz`. A fresh launch then opened the file with its 25 circuits and
+nothing converted again. [keeping.test.mjs](../../tools/frontend-kernel/keeping/keeping.test.mjs) holds both commands'
+steps, refusals and answers, and what the programs may reach and answer.
+
 **What the rules reach today.** On December 13 all 157 remaining files were read without an error. Two convert whole, and
 281 of their 1,097 functions do. Most of what is left is calls, and most of those are to a function in another file that
 still holds something left as code. Two revisions changed only how files link, and took the places left from 10,226 to

@@ -1,9 +1,8 @@
-// A conversion kept for the next time its file opens: packed for keep-frontend-conversion as the page drew it, and read back from
-// read-frontend-conversions whole, only when its bytes are the digest it was kept by and it is the file's own.
+// A conversion kept for the next time its file opens: packed for keep-sej-conversion as the page drew it, and read back from
+// read-sej-conversion whole, only when it is a conversion and the file's own.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createHash } from 'node:crypto';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { packOf, unpackOf, keptWhen } from './js/kept.js';
 
 const doc = { id: 'console-data', path: 'console-data.js', file: 'circuit/console-data.js', run: 'r-1', code: 'export const a = 1;\n',
@@ -11,21 +10,20 @@ const doc = { id: 'console-data', path: 'console-data.js', file: 'circuit/consol
   original: {}, trace: {}, holes: [], callers: {}, unresolved: [], linked: {}, members: [], functions: 1, whole: 1, fixtures: [], examples: [],
   retained: [], review: { runs: { rules: 'r-1' }, key: 'k' } };
 
-test('a conversion is kept gzip-compressed and named by the SHA-256 of what is kept, without what only this page knows', async () => {
+test('a conversion is kept gzip-compressed, without what only this page knows', async () => {
   const packed = await packOf({ ...doc, kept: { state: 'kept', at: '2026-12-14T19:05:00Z' }, running: false });
-  const bytes = Buffer.from(packed.content, 'base64');
-  assert.equal(packed.digest, createHash('sha256').update(bytes).digest('hex'));
-  assert.deepEqual(JSON.parse(gunzipSync(bytes).toString('utf8')), doc);
-  assert.deepEqual(await packOf(doc), packed, 'the same conversion is kept by the same name');
+  assert.deepEqual(Object.keys(packed), ['content']);
+  assert.deepEqual(JSON.parse(gunzipSync(Buffer.from(packed.content, 'base64')).toString('utf8')), doc);
+  assert.deepEqual(await packOf(doc), packed, 'the same conversion is kept as the same bytes');
 });
 
-test('what is read back is the conversion whole, only when its bytes are its digest and it is the file\'s own', async () => {
-  const packed = await packOf(doc), kept = { content: packed.content, digest: `sha256:${packed.digest}`, kept: '2026-12-14T19:05:00Z' };
+test('what is read back is the conversion whole, only when it is a conversion and the file\'s own', async () => {
+  const kept = await packOf(doc);
   assert.deepEqual(await unpackOf(kept, 'console-data.js'), doc);
-  await assert.rejects(unpackOf({ ...kept, digest: `sha256:${'0'.repeat(64)}` }, 'console-data.js'), /KEPT_DIGEST_MISMATCH/);
   await assert.rejects(unpackOf(kept, 'console-blocks.js'), /KEPT_CONVERSION_INVALID/);
-  const other = await packOf({ ...doc, sources: null });
-  await assert.rejects(unpackOf({ content: other.content, digest: `sha256:${other.digest}` }, 'console-data.js'), /KEPT_CONVERSION_INVALID/);
+  await assert.rejects(unpackOf(await packOf({ ...doc, sources: null }), 'console-data.js'), /KEPT_CONVERSION_INVALID/);
+  await assert.rejects(unpackOf({ content: gzipSync(Buffer.from('not json')).toString('base64') }, 'console-data.js'), /KEPT_CONVERSION_INVALID/);
+  await assert.rejects(unpackOf({ content: Buffer.from('not gzip').toString('base64') }, 'console-data.js'), /KEPT_CONVERSION_INVALID/);
 });
 
 test('when a conversion was kept is said the same way on every device', () => {

@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "The API capability catalogue's commands the coding agent calls",
- "description": "The coding agent design's commands, each as the page calls it: a read by its route through the workspace adapter, or a run admitted through POST /runs on the person's word, its request whole at its input's root, under the namespace named here. Each says, in `why`, what follows while the catalogue does not publish it.",
+ "description": "The coding agent design's commands, each as the page calls it: a read by its route through the workspace adapter, a write by its route on the person's word, or a run admitted through POST /runs on the person's word, its request whole at its input's root, under the namespace named here. Each says, in `why`, what follows while the catalogue does not publish it.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -60,20 +60,21 @@
        "read-code-into-circuit",
        "read-repository-into-circuits",
        "read-declaration",
-       "keep-frontend-conversion",
-       "read-frontend-conversions"
+       "keep-sej-conversion",
+       "read-sej-conversion"
       ]
      },
      "kind": {
       "enum": [
        "read",
+       "write",
        "run"
       ]
      },
      "route": {
       "type": "string",
-      "pattern": "^/workspace/(conversations(/\\{conversationId\\}|/events)?|declarations/\\{digest\\}|frontend-conversions)$",
-      "description": "A read's route through the workspace adapter, which forwards it to /sfx/v1 under the same path."
+      "pattern": "^/workspace/(conversations(/\\{conversationId\\}|/events)?|declarations/\\{digest\\}|sej-conversions)$",
+      "description": "A read's or a write's route through the workspace adapter, which forwards it to /sfx/v1 under the same path."
      },
      "reads": {
       "type": "array",
@@ -95,7 +96,10 @@
     "if": {
      "properties": {
       "kind": {
-       "const": "read"
+       "enum": [
+        "read",
+        "write"
+       ]
       }
      }
     },

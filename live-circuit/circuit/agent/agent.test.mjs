@@ -30,18 +30,20 @@ test('the commands are the twelve the design names and the two that keep a conve
   const ids = W.commands.commands.map((/** @type {any} */ c) => c.id);
   assert.deepEqual(ids, ['list-agent-conversations', 'read-agent-conversation', 'follow-agent-conversations', 'send-agent-message',
     'withdraw-agent-message', 'stop-agent-turn', 'resume-agent-turn', 'arrange-agent-conversation', 'keep-agent-attachment',
-    'read-code-into-circuit', 'read-repository-into-circuits', 'read-declaration', 'keep-frontend-conversion', 'read-frontend-conversions']);
+    'read-code-into-circuit', 'read-repository-into-circuits', 'read-declaration', 'keep-sej-conversion', 'read-sej-conversion']);
   assert.equal(W.commands.commands.find((/** @type {any} */ c) => c.id === 'read-declaration').route, '/workspace/declarations/{digest}');
-  // Convert to SEJ keeps what it wrote on the same press, and a file's screen reads it back when it opens: a read, which admits nothing.
-  assert.equal(W.commands.commands.find((/** @type {any} */ c) => c.id === 'keep-frontend-conversion').kind, 'run');
-  assert.equal(W.commands.commands.find((/** @type {any} */ c) => c.id === 'read-frontend-conversions').route, '/workspace/frontend-conversions');
+  // Convert to SEJ keeps what it wrote on the same press, by its route as the person who converted it, and a file's screen reads it back
+  // when it opens: a read, which admits nothing.
+  const sej = (/** @type {string} */ id) => W.commands.commands.find((/** @type {any} */ c) => c.id === id);
+  assert.deepEqual([sej('keep-sej-conversion').kind, sej('keep-sej-conversion').route], ['write', '/workspace/sej-conversions']);
+  assert.deepEqual([sej('read-sej-conversion').kind, sej('read-sej-conversion').route], ['read', '/workspace/sej-conversions']);
   // A file is read by one command at most, so the page sends each kind of file one way.
   const reads = W.commands.commands.flatMap((/** @type {any} */ c) => c.reads ?? []);
   assert.equal(new Set(reads).size, reads.length, 'no extension is read by two commands');
   // The composer takes every kind of file a command reads.
   for (const e of reads) assert(W.surface.composer.accept.includes(e), `the composer takes ${e}`);
   for (const c of W.commands.commands) {
-    assert.equal(c.kind === 'read', !!c.route, c.id);
+    assert.equal(c.kind === 'read' || c.kind === 'write', !!c.route, c.id);
     assert(c.why.trim(), `${c.id} says what follows when it is not there`);
   }
   // A code file is read into a circuit in a language the kernels run: each extension the command reads is a language profile's own.
@@ -86,9 +88,9 @@ test('the web and the desktop serve the page, its look, its modules and every fi
 // ------------------------------------------------------------------ the workspace adapter
 
 /** What the adapter forwards a path to, or its own answer. @param {string} path */
-async function forwarded(path) {
+async function forwarded(path, method = 'GET') {
   const seen = [];
-  const response = await declaredWorkspaceResponse(new URL(`http://client${path}`), 'GET', async (/** @type {string} */ p) => { seen.push(p); return Response.json({}); }, {});
+  const response = await declaredWorkspaceResponse(new URL(`http://client${path}`), method, async (/** @type {string} */ p) => { seen.push(p); return Response.json({}); }, {});
   return { to: seen[0] ?? null, status: response.status, body: seen.length ? null : await response.json().catch(() => null) };
 }
 
@@ -103,12 +105,13 @@ test('catalogue search forwards only the query, kinds and page offset', async ()
   }
 });
 
-test('the kept conversions read goes to its route with only a file\'s path, and a path that leaves its folder goes nowhere', async () => {
-  assert.equal((await forwarded('/workspace/frontend-conversions')).to, '/sfx/v1/frontend-conversions');
-  assert.equal((await forwarded('/workspace/frontend-conversions?path=console-blocks.js')).to, '/sfx/v1/frontend-conversions?path=console-blocks.js');
-  assert.equal((await forwarded('/workspace/frontend-conversions?path=sej/js/model.js')).to, '/sfx/v1/frontend-conversions?path=sej%2Fjs%2Fmodel.js');
-  for (const bad of ['?path=../x.js', '?path=a/./b.js', '?path=/x.js', '?path=a&path=b', '?path=x.js&principalId=00000000-0000-0000-0000-000000000000', '?path=' + 'x'.repeat(401)]) {
-    const r = await forwarded('/workspace/frontend-conversions' + bad);
+test('a kept conversion is read by its route with only a file\'s path, and kept by the same route; a path that leaves its folder goes nowhere', async () => {
+  assert.equal((await forwarded('/workspace/sej-conversions?path=console-blocks.js')).to, '/sfx/v1/sej-conversions?path=console-blocks.js');
+  assert.equal((await forwarded('/workspace/sej-conversions?path=sej/js/model.js')).to, '/sfx/v1/sej-conversions?path=sej%2Fjs%2Fmodel.js');
+  assert.equal((await forwarded('/workspace/sej-conversions', 'POST')).to, '/sfx/v1/sej-conversions');
+  assert.equal((await forwarded('/workspace/sej-conversions?principalId=00000000-0000-0000-0000-000000000000', 'POST')).to, null);
+  for (const bad of ['', '?path=', '?path=../x.js', '?path=a/./b.js', '?path=/x.js', '?path=a&path=b', '?path=x.js&principalId=00000000-0000-0000-0000-000000000000', '?path=' + 'x'.repeat(401)]) {
+    const r = await forwarded('/workspace/sej-conversions' + bad);
     assert.equal(r.to, null, bad);
     assert.equal(r.status, 400, bad);
   }

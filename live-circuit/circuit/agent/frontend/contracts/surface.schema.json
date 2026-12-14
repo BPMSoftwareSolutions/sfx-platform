@@ -110,7 +110,7 @@
       "properties": {
         "bindings": { "type": "string" },
         "ports": { "type": "string" },
-        "kept": { "type": "object", "description": "Whether a conversion is kept for the next time its file opens (keep-frontend-conversion), and what is known of the kept one while a file's screen reads it (read-frontend-conversions).", "required": ["reading", "keeping", "kept", "opened", "absent", "refused", "unread"], "additionalProperties": { "type": "string" } },
+        "kept": { "type": "object", "description": "Whether a conversion is kept for the next time its file opens (keep-sej-conversion), and what is known of the kept one while a file's screen reads it (read-sej-conversion).", "required": ["reading", "keeping", "kept", "opened", "absent", "refused", "unread"], "additionalProperties": { "type": "string" } },
         "review": { "type": "object", "required": ["rules","helpers","types","checked","partial","empty","applied","declined","private","unavailable","unread","limited","reused"] },
         "inference": {
           "type": "object",

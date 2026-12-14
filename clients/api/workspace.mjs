@@ -254,6 +254,11 @@ export function runAnalysisRoute(path, search = '') {
   return undefined;
 }
 
+/** A file's path in the platform's tree, as keep-sej-conversion and read-sej-conversion hold it: at most 400 characters, segments of
+ * [A-Za-z0-9._@-], none of them . or .. */
+export const sejConversionPath = (file) => typeof file === 'string' && file.length >= 1 && file.length <= 400
+  && file.split('/').every(s => /^[A-Za-z0-9._@-]+$/.test(s) && s !== '.' && s !== '..');
+
 // The price read's parameters, each validated: one region, one currency and at least one service, nothing else.
 function pricesRoute(given) {
   const region = given.getAll('region'), currency = given.getAll('currency'), services = given.getAll('services');
@@ -366,14 +371,13 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     if (project) return forward('/sfx/v1/agent-projects/' + project[1]);
     const conversation = /^\/workspace\/conversations\/([A-Za-z0-9-]{1,80})$/.exec(path);
     if (conversation) return forward('/sfx/v1/conversations/' + conversation[1]);
-    // The person's kept conversions to SEJ (read-frontend-conversions): with a file's path, the newest kept for that file; without
-    // one, the newest kept for each. Only the path leaves in its place: the host gives the read its caller's principal.
-    if (path === '/workspace/frontend-conversions') {
+    // The conversion to SEJ the person kept of a file (read-sej-conversion). Only the file's path leaves in its place: the host gives
+    // the read its caller's principal.
+    if (path === '/workspace/sej-conversions') {
       const given = new URLSearchParams(url.search), file = given.get('path');
-      if ([...given.keys()].some(k => k !== 'path') || given.getAll('path').length > 1 || (file != null && (file.length > 400
-          || !file.split('/').every(s => /^[A-Za-z0-9._@-]+$/.test(s) && s !== '.' && s !== '..'))))
-        return Response.json({ error: 'FRONTEND_CONVERSIONS_QUERY_INVALID' }, { status: 400 });
-      return forward('/sfx/v1/frontend-conversions' + (file ? '?' + new URLSearchParams({ path: file }) : ''));
+      if ([...given.keys()].some(k => k !== 'path') || given.getAll('path').length !== 1 || !sejConversionPath(file))
+        return Response.json({ error: 'SEJ_CONVERSION_QUERY_INVALID' }, { status: 400 });
+      return forward('/sfx/v1/sej-conversions?' + new URLSearchParams({ path: file }));
     }
     // A declaration at a revision, by the digest a line of a conversation pins (read-declaration): only a SHA-256 digest,
     // as it is written, leaves in its place.
@@ -409,6 +413,12 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
         return Response.json({ error: error.code }, { status: error.status });
       }
     }
+  }
+  // A file's conversion to SEJ, kept for the person who converted it (keep-sej-conversion): the body the page sends, {path, content},
+  // goes as it is; the command holds it to its form and keeps it under the caller's principal, which the host gives it.
+  if (method === 'POST' && path === '/workspace/sej-conversions') {
+    if (url.search) return Response.json({ error: 'SEJ_CONVERSION_QUERY_INVALID' }, { status: 400 });
+    return forward('/sfx/v1/sej-conversions');
   }
   // Only operations with a declared path may leave the desktop.
   const prefix = '/workspace';
