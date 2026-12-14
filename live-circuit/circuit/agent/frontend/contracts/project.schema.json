@@ -307,9 +307,9 @@
       "type": "array",
       "items": {
        "type": "string",
-       "pattern": "^ui:[a-z0-9-]+$"
+       "pattern": "^ui:[a-z0-9-]+(=.*)?$"
       },
-      "description": "What it presses in the UI once it's open."
+      "description": "What it presses in the UI once it's open: ui:<name>, or ui:<name>=<value> for a control, with what is typed or chosen in it."
      },
      "expect": {
       "type": "object",
