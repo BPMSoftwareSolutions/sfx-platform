@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { createGzip, constants } from 'node:zlib';
+import { createGzip, constants, gzipSync } from 'node:zlib';
 import http from 'node:http';
 import { createReadStream } from 'node:fs';
 import { Readable } from 'node:stream';
@@ -47,6 +47,14 @@ function publicIdentity(data) {
   const expiresAt = data?.sessionExpiresAt ?? data?.expiresAt;
   if (!uuid.test(data?.sessionId) || !uuid.test(data?.principalId) || !(Date.parse(expiresAt) > Date.now())) return null;
   return { sessionId: data.sessionId, principalId: data.principalId, expiresAt };
+}
+
+/** A file's text compressed once, by the digest of its bytes: a release serves the same few hundred files to everyone. */
+const packed = new Map();
+function packedOf(digest, bytes) {
+  let held = packed.get(digest);
+  if (!held) { held = gzipSync(bytes, { level: 9 }); if (packed.size >= 2000) packed.delete(packed.keys().next().value); packed.set(digest, held); }
+  return held;
 }
 
 function acceptsGzip(header = '') {
@@ -180,12 +188,16 @@ export function gateway({ origin, assets, request = fetch }) {
       res.setHeader('content-type', type);
       if (/\.(?:m?js|css|json)$/.test(file)) {
         const bytes = asset[2] ?? await readFile(resolve(assets, file));
-        const tag = '"' + createHash('sha256').update(bytes).digest('hex') + '"';
+        const digest = createHash('sha256').update(bytes).digest('hex'), zip = bytes.length > 1024 && acceptsGzip(req.headers['accept-encoding']);
+        // The compressed form is another representation of the same file, so it has a tag of its own.
+        const tag = `"${digest}${zip ? '-gzip' : ''}"`;
         res.setHeader('cache-control', 'private, no-cache');
+        res.setHeader('vary', 'Accept-Encoding');
         res.setHeader('etag', tag);
         const tags = (req.headers['if-none-match'] ?? '').split(',').map(t => t.trim().replace(/^W\//, ''));
         if (tags.includes(tag) || tags.includes('*')) return res.writeHead(304).end();
-        return res.end(method === 'HEAD' ? undefined : bytes);
+        if (zip) res.setHeader('content-encoding', 'gzip');
+        return res.end(method === 'HEAD' ? undefined : zip ? packedOf(digest, Buffer.from(bytes)) : bytes);
       }
       if (method === 'HEAD') return res.end();
       await pipeline(createReadStream(resolve(assets, file)), res);

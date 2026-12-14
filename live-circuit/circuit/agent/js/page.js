@@ -720,20 +720,31 @@ async function readOwnFiles() {
   const [cmLoaded, reg, standing] = await Promise.all([loadEngine(), json('/circuit/kernel/registry.json'), json('/circuit/kernel/documents.json')]);
   if (!cmLoaded) throw new Error('/circuit/workbench/js/data.js');
   const files = (/** @type {string} */ as) => reg.documents.filter((/** @type {any} */ d) => d.as === as).map((/** @type {any} */ d) => `/circuit/kernel/${d.file}`);
-  const byId = async (/** @type {string} */ as) => Object.fromEntries((await Promise.all(files(as).map(json))).map((d) => [d.id ?? d.module, d]));
-  const [kernel, inventory, uses, modules, written, sources, parity, fixtures, manifest, kernelJs, hostsJs] = await Promise.all([json(files('kernel')[0]), json(files('inventory')[0]), json(files('uses')[0]),
-    byId('module'), byId('written'), byId('source'), byId('parity'), byId('fixtures'), json(files('manifest')[0]), get('/circuit/kernel/js/kernel.js').then((r) => r.text()), get('/circuit/kernel/js/hosts.js').then((r) => r.text())]);
-  return { cm: cmLoaded, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, documents: standing.documents, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) } };
+  const [kernel, inventory, uses, manifest, kernelJs, hostsJs] = await Promise.all([json(files('kernel')[0]), json(files('inventory')[0]), json(files('uses')[0]), json(files('manifest')[0]),
+    get('/circuit/kernel/js/kernel.js').then((r) => r.text()), get('/circuit/kernel/js/hosts.js').then((r) => r.text())]);
+  return { cm: cmLoaded, kernel, inventory, uses, manifest, documents: standing.documents, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) }, files, json };
 }
+/** @type {Promise<any> | null} */
+let recordsRead = null;
+/** What the screens of the console's own files draw and Project doesn't: each converted file's module, sources, parity and fixtures, read once when such a screen is first opened. */
+const recordFiles = () => (recordsRead ??= readRecordFiles().catch((err) => { recordsRead = null; throw err; }));
+async function readRecordFiles() {
+  const { files, json } = await ownFiles();
+  const byId = async (/** @type {string} */ as) => Object.fromEntries((await Promise.all(files(as).map(json))).map((/** @type {any} */ d) => [d.id ?? d.module, d]));
+  const [modules, written, sources, parity, fixtures] = await Promise.all(['module', 'written', 'source', 'parity', 'fixtures'].map(byId));
+  return { modules, written, sources, parity, fixtures };
+}
+const NO_RECORDS = { modules: {}, written: {}, sources: {}, parity: {}, fixtures: {} };
 /** What the address names, read and drawn: the screen, and where it is a project, that project and its draft. */
 async function frontendRead() {
   const selection = frontendAt();
   try {
-    const own = await ownFiles(), data = /** @type {any} */ ({ W, ...own, loaded: loadedDocs, codes, converted });
+    const whole = selection.screen !== 'ide', [own, records] = await Promise.all([ownFiles(), whole ? recordFiles() : NO_RECORDS]), data = /** @type {any} */ ({ W, ...own, ...records, whole, loaded: loadedDocs, codes, converted });
     // Project is offered on every screen; the person's projects are read when it opens.
     data.offersProjects = true;
     if (selection.screen === 'ide') await projectRead(data, selection.project, own.cm.x.kernels);
     const D = frontend.dataOf(data);
+    D.whole = whole;
     fk = { D, S: { ...frontend.initial(D, selection), dock: !!dockBody } };
     if (fk.S.ide && born.has(fk.S.ide.project) && !born.get(fk.S.ide.project)?.made) D.keeping = keepingOf(fk.S.ide.project);
     // A script brought from a conversation is added to the project it was brought to, or to the one chosen or made for it.
@@ -766,6 +777,7 @@ async function frontendRead() {
       const result = await fromConversation(conv, need, own.manifest, contracts, (as, key) => fetchOutput(OUTPUT_PATH(as, key)));
       if (fk?.D !== D || frontendAt().conversation !== id) return;
       fk.D = frontend.dataOf({ ...data, ...result });
+      fk.D.whole = whole;
     }
   } catch (err) {
     if (frontendAt().conversation !== selection.conversation) return;
@@ -1399,6 +1411,8 @@ function frontendAction(t, onBoard) {
   // A project chosen opens in Project, read afresh at its address.
   if (t.startsWith('project:')) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: t.slice(8) }, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
   fk.S = frontend.apply(fk.D, fk.S, t);
+  // From Project to a screen of the console's own files: it opens at its address, once what it draws is read.
+  if (!fk.D.whole && fk.S.screen !== 'ide') { history.pushState(null, '', frontend.addressOf(fk.S)); fk = null; return void frontendRead(); }
   edits();
   void playRun();
   if (/^(part|mech):/.test(t)) settle();
@@ -1488,7 +1502,7 @@ if (FRONTEND) {
   window.addEventListener('popstate', () => {
     if (!fk) return;
     const back = frontendAt();
-    if (fk.S.conversation !== back.conversation || (back.screen === 'ide' && (back.project ?? null) !== (fk.S.ide?.project ?? null))) { fk = null; void frontendRead(); return; }
+    if (fk.S.conversation !== back.conversation || (back.screen === 'ide' && (back.project ?? null) !== (fk.S.ide?.project ?? null)) || (back.screen !== 'ide' && !fk.D.whole)) { fk = null; void frontendRead(); return; }
     fk.S = { ...frontend.initial(fk.D, frontendAt()), dock: fk.S.dock };
     drawFrontend();
   });

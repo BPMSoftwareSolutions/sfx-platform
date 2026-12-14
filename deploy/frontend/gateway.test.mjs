@@ -250,3 +250,22 @@ test('static modules revalidate by content and answer matching validators withou
   assert.equal(await same.text(), '');
   assert.equal((await fetch(url, { headers: { 'if-none-match': '"old"' } })).status, 200);
 });
+
+test('a script, a style or a document is sent compressed to a browser that takes it, as the same file, and asked for again by its own tag', async t => {
+  const { fileURLToPath } = await import('node:url');
+  const server = gateway({ origin: 'https://staging.example', assets: fileURLToPath(new URL('../../live-circuit/circuit/', import.meta.url)) });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const { request: ask } = await import('node:http'), { gunzipSync } = await import('node:zlib');
+  const get = (path, headers = {}) => new Promise((ok, no) => ask({ host: '127.0.0.1', port: server.address().port, path, headers }, (r) => { const parts = []; r.on('data', (c) => parts.push(c)); r.on('end', () => ok({ status: r.statusCode, headers: r.headers, body: Buffer.concat(parts) })); }).on('error', no).end());
+  const path = '/circuit/shell.js', plain = await get(path), zip = await get(path, { 'accept-encoding': 'gzip, br' });
+  assert.equal(plain.headers['content-encoding'], undefined);
+  assert.equal(zip.headers['content-encoding'], 'gzip');
+  assert.match(zip.headers.vary, /Accept-Encoding/i);
+  assert.ok(zip.body.length < plain.body.length / 2);
+  assert.ok(gunzipSync(zip.body).equals(plain.body));
+  assert.notEqual(zip.headers.etag, plain.headers.etag);
+  assert.equal((await get(path, { 'accept-encoding': 'gzip', 'if-none-match': zip.headers.etag })).status, 304);
+  assert.equal((await get(path, { 'if-none-match': plain.headers.etag })).status, 304);
+});
