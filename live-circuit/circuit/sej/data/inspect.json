@@ -206,6 +206,20 @@
     "leftBy": "That value is what {step} left: its answer must carry it",
     "madeBy": "That value is what {step} makes of what {call} answered: change {call}’s answer so {step} leaves it",
     "recompute": "Your last reply is below. When it was run, what its own answers give differs from your returns at: {paths}. Work those out again from the steps, one at a time, and return the whole object again.",
-    "paths": 6
+    "paths": 6,
+    "fromRun": {
+      "list": "Read this circuit’s recent runs",
+      "listed": "{n} completed runs are kept.",
+      "none": "No completed run of it is kept.",
+      "read": "Read the records of run {run}",
+      "found": "It recorded {steps} steps; {calls} calls are answered as they were answered there.",
+      "unrecorded": "Of its {events} events, none records a step of this circuit: it holds {held} step records, the first {of}.",
+      "incomplete": "It has no record of every step.",
+      "unsuccessful": "It ended in a refusal or an empty answer, which proves nothing.",
+      "holds": "Made from run {run}: run through the declared steps, it reaches {outcome} with the run’s own answer.",
+      "differs": "Made from run {run}, but the declared steps give another answer than the run did, at {paths}.",
+      "label": "From run {run}",
+      "valueless": "Its records name each step’s contract, but not the value it was given or left."
+    }
   }
 }

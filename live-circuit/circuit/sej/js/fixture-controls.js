@@ -6,9 +6,11 @@
 import { esc } from './draw.js';
 import { agentDrafts, evidenceDraft, scopeOf, validRun } from './fixture-drafts.js';
 import { boardExpectation, readEvidence } from './fixture-agent.js';
-import { draftFixtures } from './fixture-author.js';
+import { differsAt, draftFixtures } from './fixture-author.js';
+import { fixtureFromRun } from './from-run.js';
+import { retainedRows } from '../../estate-runs.mjs';
 import { askModel } from './ask-model.js';
-import { inspectionOf, playFixture } from './inspection.js';
+import { inspectionOf, playFixture, verifyFixture } from './inspection.js';
 import { followRun, showAsks } from './fixture-watch.js';
 import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
@@ -105,7 +107,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
   }
   /** The drafts as the board keeps them, each with the asks that wrote it. @param {any[]} rows @param {number} index @param {any} now the board's context @param {string} [note] @param {string | null} [run] @param {any[]} [asks] @param {any} [on] the view it was written on */
   const labelled = (rows, index, now, note, run, asks, on = view) => rows.map((row, i) => ({ ...row, ...(asks?.length ? { asks } : {}),
-    label: row.evidence ? W.draftFrom + ' ' + row.evidence.id : W.agentDraft + ' ' + (index + i + 1),
+    label: row.fromRun ? fill(A.fromRun.label, { run: row.fromRun.slice(0, 8) }) : row.evidence ? W.draftFrom + ' ' + row.evidence.id : W.agentDraft + ' ' + (index + i + 1),
     note: [note, row.passes && fill(A.passes, { step: row.passes })].filter(Boolean).join(' '), run,
     reason: now.recorded && !on.source ? (row.given ? W.recordedOnly : W.recordedInput) :
       row.reason || now.missing || now.notice || (!on.source ? W.draftBlocked : '') }));
@@ -202,11 +204,14 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
       for (const one of asks) if (one.run && !one.followed) { one.followed = true; void followRun(one, events.get(one.run) ?? [], job.stop.signal); }
       job.tell?.(job);
     };
-    const result = /** @type {any} */ (!on.source ? { error: now.missing || now.notice || A.undeclared } : await draftFixtures({ view: on, scope: inner, context: now, ask, current: () => !over(), say, observe })
+    // A published circuit that has run is its own fixture: its records hold every step's payload. The agent is asked only where none will do.
+    const recorded = on.source?.carries ? await fromRuns(job, on, inner, runId, reads) : null;
+    if (over()) return;
+    const result = /** @type {any} */ (recorded ? { drafts: [recorded.fixture], note: recorded.note } : !on.source ? { error: now.missing || now.notice || A.undeclared } : await draftFixtures({ view: on, scope: inner, context: now, ask, current: () => !over(), say, observe })
       .catch(() => ({ error: A.unanswered })));
     if (over()) return;
     // Where there is nothing to draft from, or no draft came, what a real run returned is still an expectation worth keeping.
-    let { drafts, error = A.unanswered, run } = result, note = A.ready;
+    let { drafts, error = A.unanswered, run } = result, note = result.note ?? A.ready;
     // Only a draft that can run here: a run's request and its answer, where the run carries the request.
     if (!drafts?.length && !now.reading && on.source) {
       const captured = await boardExpectation(on, inner, runId, reads).catch(() => null);
@@ -220,6 +225,52 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
       job.next = { index: inspectionOf(now).examples.length + index, context: now };
     } else { Object.assign(job, { error, run }); }
     job.tell?.(job);
+  }
+
+  /**
+   * A fixture made from a run of the circuit: the run the board holds, else the newest completed ones, three at most. Each read is a row.
+   * @param {any} job @param {any} on @param {any} inner @param {string | undefined} runId @param {(path: string) => Promise<any>} reads
+   * @returns {Promise<{ fixture: any, note: string } | null>}
+   */
+  async function fromRuns(job, on, inner, runId, reads) {
+    const R = A.fromRun, row = (/** @type {string} */ title, /** @type {string} */ state, /** @type {string} */ verdict, /** @type {number} */ began) => {
+      job.reads.push({ n: 'r' + (job.reads.length + 1), title, state, run: null, ms: Date.now() - began, read: null, reply: null, verdict });
+      job.tell?.(job);
+    };
+    const ids = validRun(runId) ? [/** @type {string} */ (runId)] : [];
+    let began = Date.now();
+    try {
+      const listed = retainedRows(await reads('/workspace/retained-runs?' + new URLSearchParams({ capabilityId: inner.capability, limit: '30' }))) ?? [];
+      const done = listed.filter(r => r.capabilityId === inner.capability && (!inner.namespace || r.namespaceId === inner.namespace) && r.state === 'completed' && validRun(r.runId));
+      for (const r of done) if (!ids.includes(r.runId)) ids.push(r.runId);
+      row(R.list, done.length ? 'found' : 'read', done.length ? fill(R.listed, { n: done.length }) : R.none, began);
+    } catch (error) { row(R.list, 'failed', fill(A.reads.failed, { code: /** @type {any} */ (error)?.code ?? 'UNREADABLE' }), began); }
+    for (const id of ids.slice(0, 3)) {
+      if (job.stop.signal.aborted) return null;
+      began = Date.now();
+      const title = fill(R.read, { run: id.slice(0, 8) });
+      try {
+        /** @type {any[]} */ const events = [];
+        for (;;) {
+          const page = await reads(`/workspace/runs/${encodeURIComponent(id)}/events?after=${events.length}`);
+          if (page?.runId !== id || !Array.isArray(page.events)) throw Object.assign(Error(), { code: 'RUN_EVIDENCE_MISMATCH' });
+          events.push(...page.events);
+          if (!page.hasMore || !page.events.length) break;
+        }
+        const made = /** @type {any} */ (fixtureFromRun(on.source, on.world ?? {}, events, id));
+        if (!made.fixture) {
+          row(title, 'read', fill(R[/** @type {'unrecorded' | 'valueless' | 'incomplete' | 'unsuccessful'} */ (made.why)], { ...made, events: events.length }), began);
+          // A run that keeps no values says so of every run the host records alike: one is enough to know.
+          if (made.why === 'valueless') break;
+          continue;
+        }
+        row(title, 'found', fill(R.found, { steps: made.steps, calls: made.calls }), began);
+        // Run through the declared steps: it holds only where the declaration does what the kernel did.
+        const ran = verifyFixture(on, made.fixture), paths = ran.run && !ran.run.caught ? differsAt(made.fixture.expect.response, ran.run.result) : [];
+        return { fixture: made.fixture, note: ran.state === 'success' ? fill(R.holds, { run: id.slice(0, 8), outcome: made.fixture.expect.outcome }) : fill(R.differs, { run: id.slice(0, 8), paths: paths.join(', ') || ran.reason || ran.run?.caught?.step || '' }) };
+      } catch (error) { row(title, 'failed', fill(A.reads.failed, { code: /** @type {any} */ (error)?.code ?? 'UNREADABLE' }), began); }
+    }
+    return null;
   }
 
   click(action, 'import', () => {

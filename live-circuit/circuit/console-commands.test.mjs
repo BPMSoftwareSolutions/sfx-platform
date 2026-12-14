@@ -18,6 +18,7 @@ import { boardContext, declaredOn } from './sej/js/fixture-controls.js';
 import { draftFixtures } from './sej/js/fixture-author.js';
 import { fixtureRunOf } from './sej/js/from-sej.js';
 import { endOf, publishedSource, stepsOf } from './sej/js/published.js';
+import { fixtureFromRun } from './sej/js/from-run.js';
 import WORDS from './sej/data/inspect.json' with { type: 'json' };
 import { agentAddress, agentDrafts, evidenceDraft, fixtureRequest, fromTrace, runEvidence, scopeOf } from './sej/js/fixture-drafts.js';
 
@@ -359,4 +360,33 @@ test('a draft whose expectation differs from what its answers give is asked agai
   assert.match(b.sent(1)[2], /differs from your returns at: status\./);
   assert.ok(!b.sent(1)[2].includes(JSON.stringify(truth.status)));
   assert.equal(verifyFixture(b.view, drafts[0]).state, 'success');
+});
+
+// A circuit that prepares a named call, makes it, and answers what it returned; and what a run of it recorded at each step.
+const prepared = publishedSource({ id: 'read-rows', outcomes: [{ id: 'RETURNED', classification: 'success', when: { op: 'literal', value: true } }], operations: [
+  { name: 'prepare', kind: 'invoke-port', platform: 'sda-authority-transformation-port.v1', configuration: { expression: { op: 'object', fields: { executionTarget: { op: 'literal', value: 'sql-reader' }, dispatchRequest: { op: 'path', path: '' } } } } },
+  { name: 'read', kind: 'invoke-port', platform: 'generic-capability-invocation.v1', configuration: { capabilityIdPath: 'executionTarget', requestPath: 'dispatchRequest', resultPath: 'result' } },
+  { name: 'answer', kind: 'invoke-port', platform: 'sda-authority-transformation-port.v1', configuration: { expression: { op: 'path', path: 'result' } } }] });
+const recorded = (rows, end = 'RETURNED') => {
+  const given = { q: 'all' }, made = { executionTarget: 'sql-reader', dispatchRequest: given }, read = { executionTarget: 'sql-reader', disposition: 'terminated', result: rows };
+  const cell = (name, input, output) => ({ payload: { testimonyType: 'cell-execution-testimony.v1', cellAltitude: 'mechanic', cellId: 'cell:mechanic:read-rows.' + name, inputShape: { contractId: 'semantic-value.v1', payload: input }, outcomeShape: { contractId: 'semantic-value.v1', payload: output } } });
+  return [cell('prepare', given, made), cell('read', made, read), cell('answer', read, rows),
+    { payload: { testimonyType: 'cell-execution-testimony.v1', cellAltitude: 'scenario', cellId: 'cell:scenario:read-rows', outcomeVariant: end } }];
+};
+
+test('a run\'s records make the fixture whole: its input, each call answered as it was, and its own end and answer', () => {
+  const rows = { contractId: 'rows.v1', status: 'READ', rows: [{ id: 1 }] };
+  const made = fixtureFromRun(prepared, {}, recorded(rows), 'run-1');
+  assert.deepEqual(made.fixture.given, { q: 'all' });
+  assert.deepEqual(made.fixture.answers, { read: rows });
+  assert.deepEqual(made.fixture.expect, { outcome: 'RETURNED', response: rows });
+  assert.deepEqual([made.steps, made.calls], [3, 1]);
+  // Run through the declared steps, it reaches the run's own end with the run's own answer.
+  assert.equal(verifyFixture(inspectionOf({ source: prepared, world: {} }), made.fixture).state, 'success');
+});
+
+test('a run that ended in a refusal makes no fixture, nor one whose records are not whole', () => {
+  assert.equal(fixtureFromRun(prepared, {}, recorded({ status: 'REFUSED', code: 'NOT_FOUND' }), 'run-2').why, 'unsuccessful');
+  assert.equal(fixtureFromRun(prepared, {}, recorded({ status: 'READ', rows: [] }).slice(0, 2), 'run-3').why, 'incomplete');
+  assert.equal(fixtureFromRun(prepared, {}, [], 'run-4').why, 'unrecorded');
 });

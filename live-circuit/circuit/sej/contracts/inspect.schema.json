@@ -398,7 +398,8 @@
         "leftBy",
         "madeBy",
         "recompute",
-        "paths"
+        "paths",
+        "fromRun"
       ],
       "properties": {
         "command": {
@@ -956,6 +957,74 @@
         "paths": {
           "type": "integer",
           "minimum": 1
+        },
+        "fromRun": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "list",
+            "listed",
+            "none",
+            "read",
+            "found",
+            "unrecorded",
+            "incomplete",
+            "unsuccessful",
+            "holds",
+            "differs",
+            "label",
+            "valueless"
+          ],
+          "properties": {
+            "list": {
+              "type": "string",
+              "minLength": 1
+            },
+            "listed": {
+              "type": "string",
+              "minLength": 1
+            },
+            "none": {
+              "type": "string",
+              "minLength": 1
+            },
+            "read": {
+              "type": "string",
+              "minLength": 1
+            },
+            "found": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unrecorded": {
+              "type": "string",
+              "minLength": 1
+            },
+            "incomplete": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unsuccessful": {
+              "type": "string",
+              "minLength": 1
+            },
+            "holds": {
+              "type": "string",
+              "minLength": 1
+            },
+            "differs": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "valueless": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
         }
       }
     }
