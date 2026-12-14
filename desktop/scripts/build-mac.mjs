@@ -40,7 +40,13 @@ const files = await build({
   targets: Platform.MAC.createTarget(['dmg'], arch === 'arm64' ? Arch.arm64 : Arch.x64),
   publish: 'never',
   config: { extraMetadata: { version }, forceCodeSigning: release,
-    mac: { identity: release ? process.env.CSC_NAME.replace(/^Developer ID Application:\s*/, '') : '-', notarize: false },
+    mac: {
+      identity: release ? process.env.CSC_NAME.replace(/^Developer ID Application:\s*/, '') : '-',
+      notarize: false,
+      // The app signature seals these browser resources. osx-sign otherwise
+      // requests a separate Apple timestamp for each file it detects as binary.
+      signIgnore: ['\\.app/Contents/Resources/platform/live-circuit/circuit/.+\\.(?:png|webp|wasm)$'],
+    },
     // Own ticket retrieval so an Apple network failure retries that operation,
     // not the build or notarization submission. Signing remains mandatory.
     afterSign: release ? async ({ appOutDir, packager }) => {
