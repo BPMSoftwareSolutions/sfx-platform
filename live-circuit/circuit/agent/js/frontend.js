@@ -131,7 +131,7 @@ export function dataOf(o) {
     // Each file the reading read: how many nodes, read plainly and left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readings).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: countsOf(r.found) }])),
     needs: o.needs ?? [], scenes: o.scenes ?? {}, manifest: o.manifest ?? null,
-    documents, loaded: o.loaded ?? {}, codes: o.codes ?? {}, converted: o.converted ?? {}, ide: o.W.frontendIde, projects: o.projects ?? {}, drafts: o.drafts ?? {}, ...(o.readDraft ? { readDraft: o.readDraft } : {}), places: o.places ?? null, offersProjects: !!o.offersProjects, editsIn: o.editsIn ?? null, keeping: o.keeping ?? null, adds: !!o.adds, added: null, edits: o.edits ?? true, reads: o.reads ?? false, reading: false, release: o.release ?? null, ties: o.W.frontendTies.rules,
+    documents, loaded: o.loaded ?? {}, codes: o.codes ?? {}, converted: o.converted ?? {}, ide: o.W.frontendIde, projects: o.projects ?? {}, drafts: o.drafts ?? {}, ...(o.readDraft ? { readDraft: o.readDraft } : {}), places: o.places ?? null, offersProjects: !!o.offersProjects, editsIn: o.editsIn ?? null, keeping: o.keeping ?? null, adds: !!o.adds, added: null, plays: !!o.plays, edits: o.edits ?? true, reads: o.reads ?? false, reading: false, release: o.release ?? null, ties: o.W.frontendTies.rules,
   };
 }
 
@@ -691,7 +691,7 @@ function viewbar(D, S) {
   const views = [...(S.ide || D.places || D.offersProjects ? [D.ide.view] : []), ...D.surface.shell.views].map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${S.screen === v.id ? ' on' : ''}`, v.about)).join('');
   const open = m?.file ?? (S.screen === 'doc' && S.doc ? pathOf(S.doc) : S.screen === 'file' ? S.file : null);
   const file = open ? `<span class="seg-b on">${icon(S.screen === 'file' ? 'file' : 'braces')}<span>${esc(open.split('/').at(-1))}</span></span>` : '';
-  return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(H.label)}"><span class="seg-b on" title="${esc(H.about)}">${icon(H.glyph)}<span>${esc(H.label)}</span></span></div><div class="seg">${views}${file}</div>${S.ide && S.screen === 'ide' ? ideBar(D, S) : `<p class="hint">${esc(H.about)}</p>`}</div>`;
+  return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(H.label)}"><span class="seg-b on" title="${esc(H.about)}">${icon(H.glyph)}<span>${esc(H.label)}</span></span></div><div class="seg">${views}${file}</div>${S.ide && S.screen === 'ide' ? `${D.places ? `<a class="act fk-other" href="/circuit/agent?${new URLSearchParams({ project: S.ide.project })}" title="${esc(D.ide.bar.conversationsSays)}">${icon('chat')}<span>${esc(D.ide.bar.conversations)}</span></a>` : ''}${ideBar(D, S)}` : `<p class="hint">${esc(H.about)}</p>`}</div>`;
 }
 
 // ------------------------------------------------------------------ Files

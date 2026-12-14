@@ -111,7 +111,10 @@
       "additionalProperties": false,
       "required": [
         "width",
-        "step"
+        "step",
+        "run",
+        "press",
+        "speeds"
       ],
       "properties": {
         "width": {
@@ -123,6 +126,25 @@
           "type": "integer",
           "minimum": 1,
           "description": "Milliseconds a fixture run on a board stands at each step as it plays."
+        },
+        "run": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The most milliseconds a project's run takes to play at its own speed."
+        },
+        "press": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The most a press in its preview takes to play, so the page keeps answering."
+        },
+        "speeds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "description": "The speeds its transport offers, in order."
         }
       }
     }

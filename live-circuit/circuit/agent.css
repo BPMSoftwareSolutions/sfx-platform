@@ -222,6 +222,7 @@ h1.wb-tb-title{display:flex;min-width:0;max-width:none;margin:0;padding:0 2px 0 
    frame is the conversation's. */
 .ca-code{font: 12.5px/1.7 var(--mono); color: var(--text); overflow: auto; padding: 8px 12px; margin: 6px 0; background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; max-height: 340px; scrollbar-width: thin;}
 .ca-code > code{font: inherit; color: inherit;}
+.ca-proj-none .ca-open-code{flex: none; margin: 12px auto 0; padding: 7px 16px; border: 1px solid var(--accent, currentColor); border-radius: 8px; font-weight: 600; text-decoration: none;}
 .ca-code-do{display: flex; justify-content: flex-end; margin: -2px 0 8px;}
 .ca-place{display: grid; gap: 8px; margin: 0 0 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2);}
 .ca-place label{display: flex; align-items: center; gap: 8px;} .ca-place label input{flex: 1; min-width: 0; font: 12.5px var(--mono); padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text);}

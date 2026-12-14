@@ -1156,6 +1156,7 @@
     "showProject",
     "emptyProject",
     "count",
+    "code",
     "noProjects",
     "archiveOne",
     "archiveMany",
@@ -1198,6 +1199,9 @@
      "$ref": "#/$defs/words"
     },
     "count": {
+     "$ref": "#/$defs/words"
+    },
+    "code": {
      "$ref": "#/$defs/words"
     },
     "noProjects": {
@@ -1264,6 +1268,7 @@
     "many",
     "source",
     "sourceSub",
+    "openCode",
     "noSource",
     "noSourceText",
     "group",
@@ -1286,6 +1291,9 @@
      "$ref": "#/$defs/words"
     },
     "sourceSub": {
+     "$ref": "#/$defs/words"
+    },
+    "openCode": {
      "$ref": "#/$defs/words"
     },
     "noSource": {

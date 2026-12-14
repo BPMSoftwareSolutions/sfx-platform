@@ -26,6 +26,7 @@ import { editOf as editIn, inlineOf as inlineIn, paintOf, valuesOf, languageOf }
 import { tiedCircuit as tiedOf, tieout, fixtureStrip as stripOf, tieStyle as styleOf, runLights } from './board.js';
 import { ruled, tiesOfRun, stillOf } from './ties.js';
 import { uiHtml } from '../../kernel/js/embodied.js';
+import { framesOf, segmentsOf, pageAt, partsOf } from './playback.js';
 import { readProject, runApp, provenOf, says, drewOf, uiOf, hopsOf, partsAt, formsOf, diffLines, admissionOf, operationOf, actOf, sourceRun, composed, opensAt, DECLARED } from './project.js';
 
 /** @param {any} v */
@@ -219,7 +220,7 @@ export function ideApply(D, s, k, id, t) {
   if (k === 'wide') { s.ide = { ...I, wide: I.wide === id ? null : id }; return true; }
   if (k === 'tab' || k === 'tree') { s.ide = { ...I, tab: id, open: [...new Set([...I.open, id])], hit: I.hit?.file === id ? I.hit : null }; return true; }
   if (k === 'shut') { const open = I.open.filter((/** @type {string} */ x) => x !== id); s.ide = { ...I, open, tab: I.tab === id ? open.at(-1) : I.tab }; return true; }
-  if (t === 'start:declare') { const entry = I.tab && code(I.tab) ? I.tab : Object.keys(I.files).filter(code)[0]; if (entry && !(DECLARED in I.files)) s.ide = edited(D, I, { ...I.files, [DECLARED]: `${JSON.stringify({ entry, examples: {} }, null, 1)}\n` }, DECLARED); return true; }
+  if (t === 'start:declare') { const entry = I.tab && code(I.tab) ? I.tab : Object.keys(I.files).filter(code)[0]; if (entry && !(DECLARED in I.files)) s.ide = edited(D, I, { ...I.files, [DECLARED]: `${JSON.stringify({ id: P.slug ?? P.id, entry, examples: {} }, null, 1)}\n` }, DECLARED); return true; }
   if (t === 'new:go') { const f = s.form.file || (Object.keys(I.files).some(code) ? '' : D.ide.start.file); if (f && !(f in I.files)) { s.ide = edited(D, I, { ...I.files, [f]: '\n' }, f); s.form = { ...s.form, file: '' }; } return true; }
   if (k === 'drop') { const { [id]: _, ...files } = I.files; s.ide = edited(D, I, files, I.tab === id ? P.entry : I.tab); return true; }
   if (t === 'diff') { s.ide = { ...I, diff: !I.diff }; return true; }
@@ -292,6 +293,8 @@ export function ideTargets(D, S, out) {
   const c = here(D, S);
   for (const f of Object.keys(I.files)) { out.add(`tree:${f}`); if (f !== c.P.entry && D.edits !== false) out.add(`drop:${f}`); }
   if (c.unread) return unreadTargets(D, S, out);
+  const frames = framesNow(D, S);
+  if (frames.length) { for (const x of ['start', 'back', 'toggle', 'next', 'speed']) out.add(`play:${x}`); for (const g of segmentsOf(frames)) out.add(`play:from:${g.from}`); }
   for (const f of I.open) { out.add(`tab:${f}`); if (I.open.length > 1) out.add(`shut:${f}`); }
   if (D.edits !== false) { out.add('new:go'); out.add('input:file'); }
   if (D.adds) { out.add('add:files'); out.add('add:folder'); }
@@ -433,13 +436,50 @@ function frameOfBoard(S, M) {
 /** The board's pane: its sources, its camera's tools, its fixtures and the circuit. @param {any} D @param {any} S @param {any} M */
 function boardHtml(D, S, M) {
   const W = D.ide.board, c = here(D, S), I = S.ide, f = frameOfBoard(S, M);
-  const tabs = c.B.places.map((/** @type {any} */ p) => { const says = p.port ? fill(W.port, { port: p.port, says: c.B.app.ports[p.port].says }) : W.draws; return btn(`src:${p.source}`, `${icon(p.port ? 'signal' : 'canvas')}<span>${esc(p.source.replace(`${c.P.id}-`, ''))}</span>`, `seg-b${p.source === c.source ? ' on' : ''}`, says); }).join('');
+  const tabs = c.B.places.map((/** @type {any} */ p) => { const says = p.port ? fill(W.port, { port: p.port, says: c.B.app.ports[p.port].says }) : W.draws; return btn(`src:${p.source}`, `${icon(p.port ? 'signal' : 'canvas')}<span>${esc(shortOf(c.P, p.source))}</span>`, `seg-b${p.source === c.source ? ' on' : ''}`, says); }).join('');
   const side = c.rev && c.changed ? `<span class="seg fk-sides">${['draft', 'run'].map((x) => btn(`side:${x}`, `<span>${esc(fill(W.side[x], { n: c.rev.n }))}</span>`, `seg-b${c.side === x ? ' on' : ''}`, W.sideSays[x])).join('')}</span>` : '';
   const tool = (/** @type {string} */ id, /** @type {string} */ g, /** @type {string} */ word) => btn(`zoom:${id}`, icon(g), 'tb icon-only', word);
   const lights = M.run ? runLights(M.src, M.doc, M.run, S.fxAt ?? M.src.steps.length - 1) : new Map();
   return `<section class="fk-idp fk-idboard" aria-label="${esc(W.circuit)}"><header class="fk-idh">${icon('route')}<b>${esc(W.circuit)}</b><span class="seg fk-srcs">${tabs}</span>${side}<span class="fk-tools">${tool('out', 'zoom-out', W.zoom.out)}${tool('in', 'zoom-in', W.zoom.in)}${tool('fit', 'fit', W.zoom.fit)}${wideBtn(D, S, 'board')}</span></header>`
     + fixtureStrip(D, S, M)
+    + transportHtml(D, S)
     + `<div class="fk-svg fk-csvg fk-cam" data-cam="${esc(`${c.side}|${M.id}`)}" data-frame="${esc(f.key)}" data-parts="${esc(f.parts.join(' '))}" data-band="${f.band ? '1' : ''}" role="figure" aria-label="${esc(M.id)}">${tiedCircuit(D, S, M, lights)}</div></section>`;
+}
+
+// ------------------------------------------------------------------ the run, played step by step
+
+/** A circuit's name without its project's. @param {any} P @param {string} source */
+const shortOf = (P, source) => source.replace(new RegExp(`^(${P.slug ?? P.id}|${P.id})-`), '');
+/** The steps of the run shown, where the view plays runs (D.plays). @param {any} D @param {any} S */
+export const framesNow = (D, S) => (D.plays && S.ide?.run ? framesOf(here(D, S).app) : []);
+/** Where the run began to answer the last press, or its start. @param {any} D @param {any} S */
+export function answersFrom(D, S) {
+  const acts = here(D, S).app?.acts ?? [], last = acts.findLastIndex((/** @type {any} */ a) => a.ui), i = S.ide.run?.presses.length ? framesNow(D, S).findIndex((f) => f.act === last) : 0;
+  return Math.max(0, i);
+}
+/** The state with the run at a step: the board on that step's circuit, lit as far as it. Null: at its end, as a run stands. @param {any} D @param {any} S @param {number | null} at */
+export function playTo(D, S, at) {
+  const frames = framesNow(D, S), I = S.ide, rest = S.rest ?? { source: I.source, act: I.act };
+  if (at === null || at >= frames.length - 1 || !frames.length) return { ...S, frame: null, fxAt: null, playing: false, rest: null, ide: { ...I, source: rest.source, act: rest.act } };
+  const f = frames[Math.max(0, at)], moved = f.source !== I.source || f.act !== I.act;
+  return { ...S, frame: Math.max(0, at), fxAt: f.step, rest, ide: moved ? { ...I, source: f.source, act: f.act, side: 'run', part: null, hop: null, hit: null } : I };
+}
+/** What a step answered, in a few words. @param {any} D @param {any} value */
+const toldOf = (D, value) => { const n = partsOf(value); if (n) return fill(D.ide.play.parts, { n }); const s = JSON.stringify(value) ?? ''; return s.length > 90 ? `${s.slice(0, 88)}…` : s; };
+/** The step the run stands at, its page, and what is said of it; null at its end. @param {any} D @param {any} S */
+function playedAt(D, S) {
+  const frames = S.frame == null ? [] : framesNow(D, S), f = frames[S.frame];
+  if (!f) return null;
+  const c = here(D, S), value = toldOf(D, f.value);
+  return { page: pageAt(c.app, frames, S.frame), said: `<span class="fk-pin is-at">${icon(S.playing ? 'play' : 'pause')}<b>${esc(shortOf(c.P, f.source))} · ${esc(f.name)}</b>${value && value !== 'null' ? `<code title="${esc(value)}">${esc(value)}</code>` : ''}</span>` };
+}
+/** The run's transport: to its start, a step back, play or pause, a step on, to its end, its pace, and a slider over every step, with the circuits it ran named along it. @param {any} D @param {any} S */
+function transportHtml(D, S) {
+  const frames = framesNow(D, S), W = D.ide.play;
+  if (!frames.length) return '';
+  const last = frames.length - 1, at = S.frame ?? last, P = here(D, S).P, b = (/** @type {string} */ id, /** @type {string} */ glyph, /** @type {string} */ word, off = false) => btn(`play:${id}`, icon(glyph), 'tb icon-only', word, off);
+  const along = segmentsOf(frames).map((g) => `<button type="button" class="fk-seg${at >= g.from && at < g.from + g.count ? ' on' : ''}${at >= g.from + g.count ? ' is-past' : ''}" style="flex:${g.count}" data-t="play:from:${g.from}" title="${esc(shortOf(P, g.source))}">${esc(shortOf(P, g.source))}</button>`).join('');
+  return `<div class="fk-transport" role="group" aria-label="${esc(W.label)}">${b('start', 'restart', W.start, at === 0)}${b('back', 'step-back', W.back, at === 0)}${b('toggle', S.playing ? 'pause' : 'play', S.playing ? W.pause : W.play)}${b('next', 'step-fwd', W.next, at === last)}<span class="fk-along"><input type="range" min="0" max="${last}" step="1" value="${at}" data-play="${at}" aria-label="${esc(W.slider)}" aria-valuetext="${esc(`${shortOf(P, frames[at].source)}, ${frames[at].name}`)}"><span class="fk-segs">${along}</span></span><small>${esc(fill(W.at, { n: at + 1, total: frames.length }))}</small>${btn('play:speed', `<span>${esc(fill(W.speed, { x: S.speed ?? 1 }))}</span>`, 'tb', W.speedSays)}</div>`;
 }
 
 // ------------------------------------------------------------------ the files and the editor
@@ -512,6 +552,8 @@ function sourceHtml(D, S) {
 export function previewRun(D, S) {
   const c = here(D, S), I = S.ide;
   if (!c.app || !c.RR || !c.fx) return null;
+  const at = playedAt(D, S);
+  if (at) return { key: [c.RR.digest, c.fx.id, I.run.presses.length, I.wide === 'prev' ? 'wide' : '', `at${S.frame}`].join('|'), tree: at.page.tree, fresh: [...at.page.fresh], open: [...c.app.open], wide: I.wide === 'prev', caught: null };
   const busy = S.fxAt != null && S.fxAt < ideSteps(D, S) - 1, presses = busy ? I.run.presses.slice(0, -1) : I.run.presses;
   const app = busy ? runApp(D, c.P, c.RR, c.fx, presses) : c.app, wide = I.wide === 'prev';
   return {
@@ -528,10 +570,12 @@ function previewHtml(D, S) {
   const busy = S.fxAt != null && c.app && S.fxAt < ideSteps(D, S) - 1, app = busy ? runApp(D, c.P, c.RR, c.fx, I.run.presses.slice(0, -1)) : c.app;
   const names = new Map(app ? [...uiOf(app.tree, app.open)].map(([k, v]) => [v.node, k]) : []), act = app?.acts.at(-1), fresh = new Set(!busy && act?.ui && act.fresh ? [...act.fresh.added, ...act.fresh.changed.map((/** @type {any} */ x) => x.node)] : []);
   const pin = c.rev ? `<span class="fk-pin${c.changed ? ' is-old' : ''}">${icon(c.changed ? 'stale' : 'pin')}${esc(fill(c.changed ? W.changed : W.running, { n: c.rev.n }))}</span>` : '';
-  const body = !app ? `<p class="ed-note">${icon('info')}<span>${esc(W.waits)}</span></p>` : `${app.caught ? `<p class="ed-note is-red">${icon('alert')}<span>${esc(fill(W.caught, { step: app.caught.step ?? app.caught.side }))}</span></p>` : ''}<div class="fk-ui">${uiHtml(app.tree, names, app.open, fresh)}</div>`;
+  // Stopped or playing at a step, it is the page as far as that step has worked it out, and nothing in it is pressed.
+  const at = playedAt(D, S);
+  const body = at ? `<div class="fk-ui">${uiHtml(at.page.tree, new Map(), app.open, at.page.fresh)}</div>` : !app ? `<p class="ed-note">${icon('info')}<span>${esc(W.waits)}</span></p>` : `${app.caught ? `<p class="ed-note is-red">${icon('alert')}<span>${esc(fill(W.caught, { step: app.caught.step ?? app.caught.side }))}</span></p>` : ''}<div class="fk-ui">${uiHtml(app.tree, names, app.open, fresh)}</div>`;
   // Given the whole screen it keeps what a person needs to go on using it: its fixtures above, and the way the last press went below.
   const wide = I.wide === 'prev';
-  return `<section class="fk-idp fk-idprev" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(W.head)}</b>${c.fx ? `<small class="fk-on">${icon(I.run.live ? 'bolt' : 'fixture')}<span>${esc(I.run.live ? fill(W.live, { at: c.P.live.receipt.at.slice(11, 16) }) : c.fx.label)}</span></small>` : ''}${guide('info', W.head, W.about, 'icon-only')}${wideBtn(D, S, 'prev')}</header>${wide ? fixtureStrip(D, S, boardOf(D, S)) : ''}${pin}<div class="fk-uibox" data-press="${busy ? '' : esc(act?.ui ?? '')}" data-shown="${c.rev ? esc(`${c.rev.n}|${c.fx.id}|${I.run.presses.length}|${wide ? 'wide' : ''}|${busy ? 'on' : ''}`) : ''}">${body}</div>${wide && c.app?.acts.some((/** @type {any} */ a) => a.ui) ? `<div class="fk-way">${pathHtml(D, S)}</div>` : ''}</section>`;
+  return `<section class="fk-idp fk-idprev" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(W.head)}</b>${c.fx ? `<small class="fk-on">${icon(I.run.live ? 'bolt' : 'fixture')}<span>${esc(I.run.live ? fill(W.live, { at: c.P.live.receipt.at.slice(11, 16) }) : c.fx.label)}</span></small>` : ''}${guide('info', W.head, W.about, 'icon-only')}${wideBtn(D, S, 'prev')}</header>${wide ? fixtureStrip(D, S, boardOf(D, S)) + transportHtml(D, S) : ''}${at ? at.said : pin}<div class="fk-uibox" data-press="${busy ? '' : esc(act?.ui ?? '')}" data-shown="${c.rev ? esc(`${c.rev.n}|${c.fx.id}|${I.run.presses.length}|${wide ? 'wide' : ''}|${at ? `at${S.frame}` : busy ? 'on' : ''}`) : ''}">${body}</div>${wide && c.app?.acts.some((/** @type {any} */ a) => a.ui) ? `<div class="fk-way">${pathHtml(D, S)}</div>` : ''}</section>`;
 }
 
 // ------------------------------------------------------------------ the pane under the board

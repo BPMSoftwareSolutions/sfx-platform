@@ -45,8 +45,10 @@ const reads = new Map();
 /** The operation of a package a provider stands for. @param {any} P @param {string} provider */
 export const operationOf = (P, provider) => P.operations.find((/** @type {any} */ x) => x.provider === provider) ?? null;
 
+/** A name as an id. @param {string} name */
+export const slugOf = (name) => `${/^[^a-z]/i.test(name) ? 'p-' : ''}${name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project';
 /** What a project declares about itself, each held to its own member of the project contract. */
-const DECLARES = ['entry', 'intent', 'operations', 'examples', 'fixtures', 'live'];
+const DECLARES = ['id', 'entry', 'intent', 'operations', 'examples', 'fixtures', 'live'];
 /**
  * A coding agent project as the IDE opens it: the place's record of it (list-agent-conversations), and its draft, the files it holds with
  * every edit line folded over them. What it declares about itself (its entry, intent, operations, examples, fixtures and live grant) is its
@@ -68,6 +70,8 @@ export function projectFrom(record, files, contract, kernels) {
   const code = Object.fromEntries(Object.entries(files).filter(([f]) => f === DECLARED || /\.(m?js)$/.test(f)));
   const first = Object.keys(code).filter((f) => f !== DECLARED).sort()[0] ?? null, operations = own.operations ?? [];
   const P = {
+    // What its circuits are named by (sales-dashboard-draw): its own id where it declares one, which renaming it leaves alone, else its name.
+    slug: own.id ?? slugOf(record.name),
     // A project's revisions are counted from its first: the IDE numbers each the last plus one.
     id: record.projectId, name: record.name, glyph: 'cube', about: '', revision: 1, entry: own.entry ?? first, open: own.entry && own.entry in code ? own.entry : first ?? (DECLARED in code ? DECLARED : null),
     texts: code, intent: own.intent ?? { asks: '', only: '', outcomes: [], properties: [] }, operations, examples: own.examples ?? {},

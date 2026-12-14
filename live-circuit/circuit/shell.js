@@ -191,8 +191,8 @@ export function mountShell(initial) {
   // back to the page whole, as JSON (data-pp-list-do): the shell draws it and decides nothing of it.
   function listSlots() {
     const p = place(), L = p.list, at = addressOf(p), G = L.groups && st.list.groups, json = v => (v == null ? '' : JSON.stringify(v));
-    const row = i => ({ id: i.id, href: at + '?' + new URLSearchParams({ [L.key]: i.id }), label: i.label, glyph: L.glyph, t: 'thread:' + i.id,
-      current: i.id === st.list.current ? 'page' : '', state: i.id === st.list.current ? 'is-current' : '', working: !!i.working, 'working-label': L.working,
+    const row = i => ({ id: i.id, href: i.href ?? at + '?' + new URLSearchParams({ [L.key]: i.id }), label: i.label, glyph: i.glyph ?? L.glyph, t: 'thread:' + i.id,
+      current: i.current ?? i.id === st.list.current ? 'page' : '', state: i.current ?? i.id === st.list.current ? 'is-current' : '', working: !!i.working, 'working-label': L.working,
       open: false, openable: !i.pick, ...(i.pick ? { pick: i.pick.label, 'pick-t': i.pick.t, 'pick-do': json(i.pick.do), picked: i.pick.on ? 'true' : 'false' } : {}),
       ...(i.archive ? { archive: i.archive.label, 'archive-t': i.archive.t, 'archive-do': json(i.archive.do) } : {}),
       ...(i.menu ? { more: i.menu.label, 'more-t': i.menu.t, 'more-do': json(i.menu.do), expanded: i.menu.open ? 'true' : 'false', open: !!i.menu.open, move: i.menu.title,
@@ -202,9 +202,9 @@ export function mountShell(initial) {
     const N = G?.naming;
     const groups = G ? { groups: G.label, 'groups-add': G.fresh.label, 'groups-add-t': G.fresh.t, 'groups-add-do': json(G.fresh.do),
       'groups-none': G.items.length || N ? '' : G.none,
-      'group-items': G.items.map(g => ({ id: g.id, href: at + '?' + new URLSearchParams({ [L.groups.key]: g.id }), label: g.label, glyph: L.groups.glyph, color: g.color,
+      'group-items': G.items.map(g => ({ id: g.id, href: g.href ?? at + '?' + new URLSearchParams({ [L.groups.key]: g.id }), label: g.label, glyph: L.groups.glyph, color: g.color,
         current: g.current ? 'page' : '', state: g.current ? 'is-current' : '', open: st.folds[g.id] ?? !!g.open, show: g.show, t: g.t, count: g.count || '', counted: g.counted,
-        items: g.items.map(row), empty: g.items.length ? '' : g.empty })),
+        items: [...(g.code ? [g.code] : []), ...g.items].map(row), empty: g.items.length || g.code ? '' : g.empty })),
       ...(N ? { naming: true, 'naming-label': N.label, 'naming-value': N.value, 'naming-placeholder': N.placeholder, 'naming-t': N.t, 'naming-form': N.form,
         'naming-cancel': N.cancel.label, 'naming-cancel-t': N.cancel.t, 'naming-cancel-do': json(N.cancel.do),
         'naming-create': N.create.label, 'naming-create-t': N.create.t, 'naming-create-do': json(N.create.do), 'naming-unready': N.create.ready ? '' : 'disabled' } : {}) } : {};

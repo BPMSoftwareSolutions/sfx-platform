@@ -573,6 +573,16 @@
   .fk-start ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .fk-startstep { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
   .fk-startstep > i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 12px; background: color-mix(in srgb, var(--blue) 16%, var(--panel)); color: var(--blue); }
   .fk-startstep.is-done > i { background: color-mix(in srgb, var(--green) 18%, var(--panel)); color: var(--green); } .fk-startstep > div { display: grid; gap: 4px; } .fk-startstep > div > span { color: var(--ink2); } .fk-startstep.is-done > div > span { color: var(--green); } .fk-startstep small { color: var(--ink3); } .fk-startstep .act { justify-self: start; }
+  /* A run's transport, under its fixtures: the presses, the slider over every step, and the circuits along it. */
+  .fk-transport { display: flex; align-items: center; gap: 6px; padding: 4px 10px 6px; border-bottom: 1px solid var(--line); } .fk-transport small { color: var(--ink3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fk-along { flex: 1; min-width: 120px; display: grid; gap: 2px; } .fk-along input { width: 100%; margin: 0; accent-color: var(--blue); cursor: pointer; }
+  .fk-segs { display: flex; gap: 2px; padding: 0 6px; } .fk-seg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; border-radius: 4px; padding: 1px 4px; font: 600 10.5px Inter, system-ui, sans-serif; background: color-mix(in srgb, var(--ink3) 14%, transparent); color: var(--ink3); cursor: pointer; }
+  .fk-seg.is-past { background: color-mix(in srgb, var(--green) 18%, transparent); color: var(--ink2); } .fk-seg.on { background: color-mix(in srgb, var(--blue) 26%, transparent); color: var(--ink); }
+  .fk-pin.is-at { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--blue); } .fk-pin.is-at code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2); font-size: 11.5px; }
+  /* A part of the page whose step hasn't run yet. */
+  .fk-ui .is-pending { opacity: .28; color: transparent; border-radius: 6px; background: color-mix(in srgb, var(--ink3) 30%, transparent); } .fk-ui svg .is-pending { opacity: .14; }
+  /* The project's other side: its conversations. */
+  .fk-other { margin-left: 4px; text-decoration: none; }
   /* Whether the last edit is kept in the project, beside the files. */
   .fk-kept { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 11.5px; color: var(--ink3); } .fk-kept .ic { width: 12px; height: 12px; } .fk-kept.is-saved { color: var(--green); } .fk-kept.is-failed { color: var(--red); border: 0; background: none; font: inherit; font-size: 11.5px; cursor: pointer; text-decoration: underline; }
   .fk-kept { min-width: 0; } .fk-kept > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

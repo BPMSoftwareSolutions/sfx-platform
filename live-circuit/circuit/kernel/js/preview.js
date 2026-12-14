@@ -22,10 +22,18 @@ const caught = /** @type {HTMLElement} */ (document.querySelector('[data-caught]
 let token = 0;
 /**
  * One revision run on one fixture, then each press, and what the view last drew drawn here.
- * @param {{ key: string, app: any, sources: any, profiles: any, answers: Record<string, any>, given: any, opens: string, presses: string[], fresh: boolean, wide: boolean, caught: string | null }} p
+ * @param {{ key: string, app: any, sources: any, profiles: any, answers: Record<string, any>, given: any, opens: string, presses: string[], fresh: boolean, wide: boolean, caught: string | null, tree?: any[], open?: string[] }} p
  */
 async function run(p) {
   const mine = ++token;
+  // The run stands at one of its steps: the page as far as that step worked it out, drawn as it is handed over. Nothing in it is pressed.
+  if (p.tree) {
+    main.classList.toggle('is-wide', !!p.wide);
+    caught.hidden = true;
+    box.innerHTML = `<div class="fk-ui">${uiHtml(p.tree, new Map(), new Set(p.open), new Set(p.fresh))}</div>`;
+    document.body.dataset.shown = p.key;
+    return;
+  }
   /** @type {any[][]} */
   const views = [];
   const hosts = new Proxy({}, { get: (_, id) => (/** @type {any} */ req) => { if (req?.view) { views.push(req.view); return { drawn: true }; } return p.answers?.[/** @type {string} */ (id)]; } });

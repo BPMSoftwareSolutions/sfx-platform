@@ -18,7 +18,7 @@
   "export": "Export this conversation"
  },
  "thread": {
-  "addCode": {"label":"Add to project","file":"File","where":"Add it to","fresh":"New project","bad":"Name a .js or .mjs file, with its folder: src/app.js."},
+  "addCode": {"label":"Add to a project's code","file":"File","where":"Which project's code?","fresh":"New project","bad":"Name a .js or .mjs file, with its folder: src/app.js."},
   "hello": "What are you working on?",
   "example": "Try an example",
   "revision": "r{n}",
@@ -320,6 +320,7 @@
   "emptyProject": "No conversations yet",
   "count": "{n} conversations",
   "noProjects": "No projects yet",
+  "code": "Code",
   "archiveOne": "Archive {title}",
   "archiveMany": "Archive {n}",
   "archived": "Archived",
@@ -343,8 +344,9 @@
   "many": "{n} conversations",
   "source": "Source",
   "sourceSub": "{files} files · {kb} KB · read into {programs} circuits",
-  "noSource": "No source yet",
-  "noSourceText": "Attach a repository as a zip below. The agent reads it into circuits, and they become this project's circuit group.",
+  "openCode": "Open code",
+  "noSource": "Its files, circuits and running UI",
+  "noSourceText": "Write files or add the ones you have, then run them.",
   "group": "Circuit group",
   "groupSub": "r{n} · {rule} of {total} constructs read by rule ({percent}%)",
   "profile": "{word} r{revision}",

@@ -3,16 +3,16 @@
  "about": "The IDE in the coding agent's project: its words, the panes under the board, the ties every project's board stands, and what each finding says. Nothing here names a project, a file or a provider.",
  "view": {
   "id": "ide",
-  "label": "Project",
+  "label": "Project code",
   "glyph": "cube",
-  "about": "A project's files, its circuits and its running UI, side by side."
+  "about": "A project's code: its files, its circuits and its running UI, side by side."
  },
  "projects": {
-  "head": "Projects",
-  "about": "The coding agent's projects. Pick one, and its files, its circuits and its running UI open side by side.",
+  "head": "Project code",
+  "about": "Choose a project to open its code. Its conversations are on the project's own page.",
   "none": "No project yet. Make one in the coding agent's list, and it opens here.",
   "failed": "The projects couldn't be read: {code}.",
-  "open": "Open {name} in Project",
+  "open": "Open {name}'s code",
   "new": "New project",
   "name": "Name it",
   "create": "Create",
@@ -78,7 +78,9 @@
    "clock": "reads the time",
    "timer": "sets a timer"
   },
-  "noFixture": "Nothing to run yet: declare a fixture in project.json, what the project is given when it opens."
+  "noFixture": "Nothing to run yet: declare a fixture in project.json, what the project is given when it opens.",
+  "conversations": "Conversations",
+  "conversationsSays": "This project's conversations with SideFX's agent."
  },
  "tree": {
   "head": "Files",
@@ -552,5 +554,18 @@
     "path": "draft.calls"
    }
   }
- ]
+ ],
+ "play": {
+  "label": "Playback of the run",
+  "start": "Back to the start",
+  "back": "One step back",
+  "play": "Play",
+  "pause": "Pause",
+  "next": "One step on",
+  "slider": "Every step of the run",
+  "at": "{n} of {total}",
+  "speed": "{x}×",
+  "speedSays": "How fast it plays",
+  "parts": "{n} parts of the page"
+ }
 }

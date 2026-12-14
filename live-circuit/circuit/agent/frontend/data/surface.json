@@ -10,7 +10,7 @@
     "views": [
       {
         "id": "files",
-        "label": "Files",
+        "label": "Console files",
         "glyph": "folder",
         "about": "Every file the console is built from, by folder, and how far each is on the frontend kernel."
       },

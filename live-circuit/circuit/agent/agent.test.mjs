@@ -679,6 +679,18 @@ test('the stream reader hands on each event with its ID, and the reconnection ti
   assert.deepEqual(plain, ['conversation', 'live']);
 });
 
+test("a project has two sides, its code and its conversations: what keeps its files is its code, and in code a project chosen opens its code", () => {
+  const doc = { projects: [{ projectId: 'p-1', name: 'Ledger', color: 'gold', repository: null }, { projectId: 'p-2', name: 'Feeds', color: 'green', repository: null }],
+    conversations: [{ conversationId: 'c-1', title: 'Wrote project.json', working: false, project: 'p-1' }, { conversationId: 'c-2', title: 'Wrote a poem about src/app.js', working: false, project: 'p-1' }, { conversationId: 'c-3', title: 'Wrote src/app.js', working: false, project: null }] };
+  const S = listed(initial(null, null, 0, 'p-1'), doc), L = listOf(S, W), [ledger, feeds] = L.groups.items;
+  assert.deepEqual([ledger.items.map((/** @type {any} */ i) => i.id), ledger.count, L.items.map((/** @type {any} */ i) => i.id)], [['c-2'], 1, ['c-3']], 'the files are not a conversation; words about a file, and a conversation in no project, are');
+  assert.deepEqual([ledger.code.label, ledger.code.href, feeds.code.href], [W.surface.side.code, '/circuit/agent?frontend=project&project=p-1', '/circuit/agent?frontend=project&project=p-2']);
+  assert.deepEqual([ledger.href, ledger.current, ledger.code.current], [undefined, true, false], 'on its page, the project is chosen and its code is the other side');
+  const code = listOf(S, W, { code: 'p-2' }).groups.items;
+  assert.deepEqual(code.map((/** @type {any} */ g) => [g.href, g.current, g.code.current]), [['/circuit/agent?frontend=project&project=p-1', false, false], ['/circuit/agent?frontend=project&project=p-2', true, true]]);
+  assert.match(view(S, W), /data-t="open:code"/);
+});
+
 test('a script the agent wrote is added to a project from the conversation: its own project first, its file named by its fence or its first comment', () => {
   const doc = { projects: [{ projectId: 'p-1', name: 'Ledger', color: 'gold', repository: null }, { projectId: 'p-2', name: 'Feeds', color: 'green', repository: null }], conversations: [{ conversationId: 'c-1', title: 'Chart', working: false, project: 'p-2' }] };
   const say = (/** @type {string} */ lineId, /** @type {string} */ words) => ({ lineId, at: 1, kind: 'say', words, object: null, run: null });

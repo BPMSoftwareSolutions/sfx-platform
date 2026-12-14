@@ -39,7 +39,7 @@ import { closureOf, convertedOf } from './converted.js';
 import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
 import { projectFrom, draftKey, openedFixture } from './project.js';
-import { foldEdits, previewRun, here as ideHere, ideAdd } from './ide.js';
+import { foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo } from './ide.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
@@ -793,6 +793,7 @@ async function projectRead(data, id, kernels) {
   for (const [f, text] of Object.entries(unkeptOf(id))) { draft = { ...draft }; if (text === null) delete draft[f]; else draft[f] = text; }
   if (Object.keys(unkeptOf(id)).length) data.keeping = keepingOf(id);
   data.adds = true;
+  data.plays = true;
   data.editsIn = kept?.conversationId ?? null;
   const { P, refused } = projectFrom(record, draft, contracts.get('frontend/contracts/project.schema.json'), kernels);
   const B = W.frontendIde.board, why = [B.unreadYet, ...(refused.length ? [fill(B.declared, { list: refused.join(', ') })] : []), ...(unfolded ? [unfolded] : [])].join(' ');
@@ -968,7 +969,7 @@ async function readProjectDraft() {
     // Its code is read: the entry, and every other script beside it. Its declaration goes as what the request declares.
     const file = await attached(P.entry, files[P.entry]), links = await Promise.all(Object.keys(files).filter((f) => f !== P.entry && /\.(m?js)$/.test(f)).sort().map((f) => attached(f, files[f])));
     const request = { file, links, frontend: { includeSource: false, model: { names: P.names ?? {}, types: {}, failures: [] } },
-      project: { id: P.id, operations: P.operations.map((/** @type {any} */ o) => ({ module: o.module, call: o.call, step: o.step, provider: o.provider, effect: o.effect ?? 'read' })),
+      project: { id: P.slug, operations: P.operations.map((/** @type {any} */ o) => ({ module: o.module, call: o.call, step: o.step, provider: o.provider, effect: o.effect ?? 'read' })),
         outcomes: P.intent.outcomes.map((/** @type {any} */ o) => ({ source: o.source, id: o.id, when: o.when, ...(o.classification ? { classification: o.classification } : {}) })) } };
     const r = await started(call, keptStream, hostAdmissionOf('parse-frontend-syntax', C.namespace, request), () => {});
     const a = r.output;
@@ -1031,6 +1032,13 @@ function settle() {
 let playing = 0;
 /** A fixture run on a board, step by step at the look's pace. The view's state is the run's end all along, so any press shows it whole. */
 async function playRun() {
+  // A project's run plays on its transport: the whole of it when it is run, and a press from the event it raised, at a pace that keeps the page answering.
+  if (fk?.S.play === 'ide' && fk.D.plays) {
+    fk.S = { ...fk.S, frame: null, fxAt: null, rest: null, playing: false };
+    const from = answersFrom(fk.D, fk.S);
+    if (!framesNow(fk.D, fk.S).length || matchMedia('(prefers-reduced-motion: reduce)').matches) return drawFrontend();
+    return void playFrom(from, from ? fk.D.look.board.press : fk.D.look.board.run);
+  }
   const token = ++playing, page = fk, steps = page ? frontend.runSteps(page.D, page.S) : 0;
   if (!page || !steps || matchMedia('(prefers-reduced-motion: reduce)').matches) return drawFrontend();
   const S1 = page.S;
@@ -1040,6 +1048,30 @@ async function playRun() {
     await new Promise((ok) => setTimeout(ok, page.D.look.board.step));
   }
   if (token === playing && fk === page && page.S === S1) drawFrontend();
+}
+/** The run played from a step to its end, each step drawn on the board and in the preview; a pause, a step or any press stops it where it is. @param {number} from @param {number} [within] how long it takes at most */
+async function playFrom(from, within = fk?.D.look.board.run) {
+  const token = ++playing, page = fk;
+  if (!page) return;
+  const frames = framesNow(page.D, page.S), pace = Math.min(page.D.look.board.step, within / Math.max(1, frames.length - from));
+  for (let at = from; at < frames.length; at++) {
+    if (token !== playing || fk !== page) return;
+    page.S = { ...playTo(page.D, page.S, at), playing: at < frames.length - 1 };
+    drawFrontend();
+    await new Promise((ok) => setTimeout(ok, pace / (page.S.speed ?? 1)));
+  }
+}
+/** One press on the run's transport. @param {string} what start, back, toggle, next, speed, from:<step>, or a step's number from the slider */
+function transport(what) {
+  if (!fk) return;
+  const S0 = fk.S, last = framesNow(fk.D, S0).length - 1, at = S0.frame ?? last;
+  if (last < 0) return;
+  if (what === 'speed') { const all = fk.D.look.board.speeds; fk.S = { ...S0, speed: all[(all.indexOf(S0.speed ?? 1) + 1) % all.length] }; return drawFrontend(); }
+  if (what === 'toggle' && !S0.playing) return void playFrom(at >= last ? 0 : at);
+  playing++;
+  const to = what === 'toggle' ? at : what === 'start' ? 0 : what === 'back' ? Math.max(0, at - 1) : what === 'next' ? at + 1 : Number(what.replace('from:', ''));
+  fk.S = { ...playTo(fk.D, S0, to), playing: false };
+  drawFrontend();
 }
 let shownSteps = '';
 /**
@@ -1053,6 +1085,8 @@ function drawFrontend(state = fk?.S) {
   morph(root, `<div class="wb-surface fk-app" data-theme="${themeNow}"><div id="fk" class="app">${body}</div><div class="fk-framehost" data-preserve-children></div></div>`);
   root.removeAttribute('aria-busy');
   if (fk) resizable(root, fk.D.look.panels, { key: 'fk-panels', words: W.surface.split });
+  // The slider stands where the run does, whoever moved it last.
+  for (const el of /** @type {NodeListOf<HTMLInputElement>} */ (root.querySelectorAll('input[data-play]'))) if (el.value !== el.dataset.play) el.value = /** @type {string} */ (el.dataset.play);
   if (dockBody && fk) {
     if (dockSurface.parentNode !== dockBody) dockBody.replaceChildren(dockSurface);
     morph(dockSurface, `<div class="wb-surface fk-app fk-docked" data-theme="${themeNow}">${conversionHtml(fk.D, fk.S, { unavailable: W.frontend.dock.unavailable })}</div>`);
@@ -1064,7 +1098,7 @@ function drawFrontend(state = fk?.S) {
   const steps = [{ href: frontend.addressOf({ screen: 'files', conversation: S1?.conversation }), label: H.label, glyph: H.glyph }, ...(S1?.screen === 'file' && S1.file ? [{ href: frontend.addressOf(S1), label: S1.file, glyph: 'file' }] : S1?.screen === 'doc' ? [{ href: frontend.addressOf(S1), label: S1.doc, glyph: 'braces' }] : view ? [{ href: frontend.addressOf({ ...S1, ide: null }), label: view.label, glyph: view.glyph }, ...(opened ? [{ href: frontend.addressOf(S1), label: opened.name, glyph: opened.glyph }] : [])] : [])];
   const said = JSON.stringify(steps);
   if (said !== shownSteps) { shownSteps = said; shell.update({ steps, subject: H.label }); }
-  const list = listOf(S, W), json = JSON.stringify(list);
+  const list = listOf(S, W, { code: S1?.ide?.project ?? null }), json = JSON.stringify(list);
   if (json !== shownList) { shownList = json; shell.list(list); }
   if (fk) {
     const want = frontend.addressOf(fk.S), now = `${location.pathname}${location.search}`;
@@ -1134,7 +1168,7 @@ function placePreview() {
   Object.assign(previewFrame.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, clipPath: `inset(${Math.max(0, top - r.top)}px ${Math.max(0, r.right - right)}px ${Math.max(0, r.bottom - bottom)}px ${Math.max(0, left - r.left)}px)` });
   previewFrame.hidden = bottom <= top || right <= left || !!box.closest('[inert]');
   // What the page draws in the box beneath stands in for the frame until it says it's drawn.
-  box.style.visibility = previewFrame.contentDocument?.body?.dataset.shown === run.key ? 'hidden' : '';
+  box.style.visibility = previewFrame.contentDocument?.body?.dataset.shown ? 'hidden' : '';
   const src = `/circuit/kernel/preview.html?theme=${surface.dataset.theme ?? 'dark'}`;
   if (src !== previewSrc) { previewSrc = src; previewPosted = ''; previewFrame.src = src; }
   void postPreview(run);
@@ -1284,6 +1318,10 @@ function frontendAction(t, onBoard) {
   if (t.startsWith('doc:') && loadedDocs[t.slice(4)]?.failed) delete loadedDocs[t.slice(4)];
   // A draft no reading has answered is read first, on the same press.
   if (t === 'run:go' && fk.S.ide && notRead(fk.D, fk.S)) return void readProjectDraft();
+  if (t.startsWith('play:')) return transport(t.slice(5));
+  // Anything else pressed while the run stands at a step takes it from where the person is looking: it stops there, or, on another circuit, at its end.
+  if (fk.S.playing) { playing++; fk.S = { ...fk.S, playing: false }; }
+  if (fk.S.frame != null && /^(src|side|fx|run|code|undo|tree|drop|new):/.test(t)) fk.S = playTo(fk.D, fk.S, null);
   if (t === 'project:new') return void makeProject();
   if (t === 'add:files' || t === 'add:folder') return pickFiles(t === 'add:folder');
   if (t === 'keep:again') return keepAgain();
@@ -1349,6 +1387,7 @@ if (FRONTEND) {
   };
   root.addEventListener('input', (e) => {
     const el = e.target;
+    if (el instanceof HTMLInputElement && el.dataset.play !== undefined) return transport(el.value);
     if (fk && el instanceof HTMLInputElement && (el.dataset.form === 'file' || el.dataset.form === 'projectName')) fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.value } };
   });
   root.addEventListener('change', (e) => { if (e.target instanceof HTMLTextAreaElement && e.target.dataset.form === 'code') typed(e.target); });

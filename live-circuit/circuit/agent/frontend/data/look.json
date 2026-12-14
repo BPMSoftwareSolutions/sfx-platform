@@ -12,7 +12,14 @@
   },
   "board": {
     "width": 1200,
-    "step": 650
+    "step": 650,
+    "run": 6000,
+    "press": 1600,
+    "speeds": [
+      0.5,
+      1,
+      2
+    ]
   },
   "panels": [
     {

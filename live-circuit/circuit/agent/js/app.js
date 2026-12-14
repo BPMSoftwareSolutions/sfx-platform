@@ -548,8 +548,22 @@ const pageProjectOf = (S) => (S.project && !S.at && !S.conv && !S.asked.length ?
 /** A conversation as the list and a project's page draw it. @param {any} W @param {any} i */
 const rowView = (W, i) => ({ id: i.id, title: i.title ?? W.surface.fresh, working: !!i.working });
 
-/** What the shell's list holds: the person's conversations in no project, their projects with theirs, and what the page says of its read. @param {any} S @param {any} W */
-export function listOf(S, W) {
+/**
+ * Whether a conversation is the one that keeps its project's files (Project's edits, page.js keepEdit): it begins with what an edit says. It
+ * is the project's code, not something said, so it is listed as Code and counted as no conversation. @param {any} W @param {any} i
+ */
+const keepsCode = (W, i) => !!i.project && [W.frontendIde.tree.kept.wrote, W.frontendIde.tree.kept.dropped].some((said) => {
+  const [before, after] = said.split('{file}'), t = String(i.title ?? '');
+  return t.startsWith(before) && /^([A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+…?$/.test(t.slice(before.length).replace(after || /$^/, ''));
+});
+/** A project's code, in Project. @param {string} id */
+const codeHref = (id) => frontendAddress({ screen: 'ide', ide: { project: id }, conversation: null });
+/**
+ * What the shell's list holds: the person's conversations in no project, their projects each with its code and its conversations, and what
+ * the page says of its read. @param {any} S @param {any} W @param {{ code: string | null } | null} [inCode] in Frontend kernel, the project
+ * whose code is open: there a project chosen opens its code, as elsewhere it opens its page
+ */
+export function listOf(S, W, inCode = null) {
   const P = W.surface.page, Sd = W.surface.side, page = pageProjectOf(S), current = S.conv?.conversationId ?? S.at ?? null;
   const projects = S.list.projects, has = new Set(projects.map((/** @type {any} */ p) => p.projectId));
   /** A conversation's row, with its menu: moving it into each project, out of its own, or making a new project. @param {any} i */
@@ -568,10 +582,11 @@ export function listOf(S, W) {
   const here = S.list.items.filter((/** @type {any} */ i) => !archivedOf(S, i)), away = S.list.items.filter((/** @type {any} */ i) => archivedOf(S, i));
   const items = here.filter((/** @type {any} */ i) => !has.has(i.project)).map(row);
   const groups = projects.map((/** @type {any} */ p) => {
-    const rows = here.filter((/** @type {any} */ i) => i.project === p.projectId).map(row);
-    const isPage = page?.projectId === p.projectId;
+    const rows = here.filter((/** @type {any} */ i) => i.project === p.projectId && !keepsCode(W, i)).map(row);
+    const isPage = inCode ? inCode.code === p.projectId : page?.projectId === p.projectId;
     return { id: p.projectId, label: p.name, color: p.color, count: rows.length, counted: fill(Sd.count, { n: rows.length }), show: fill(Sd.showProject, { project: p.name }),
-      current: isPage, open: isPage || keptIn(S, current)?.projectId === p.projectId, t: `project:${p.projectId}`, items: rows, empty: Sd.emptyProject };
+      current: isPage, open: isPage || keptIn(S, current)?.projectId === p.projectId, t: `project:${p.projectId}`, items: rows, empty: Sd.emptyProject,
+      ...(inCode ? { href: codeHref(p.projectId) } : {}), code: { id: `code-${p.projectId}`, label: Sd.code, glyph: W.frontendIde.view.glyph, href: codeHref(p.projectId), current: inCode?.code === p.projectId } };
   });
   const name = S.naming ?? '';
   const naming = S.menu === 'project-new' ? { value: name, label: Sd.newProject, placeholder: Sd.namePlaceholder, t: 'input:project', form: 'project',
@@ -623,7 +638,7 @@ export function viewOf(S, W) {
   const turns = S.conv?.turns ?? [], t = turns.at(-1) ?? null, busy = busyOf(t), s = S.screen;
   const asked = unheld(S.asked, turns), n = turns.length + asked.length;
   const P = pageProjectOf(S), K = P ? null : keptIn(S, S.conv?.conversationId ?? S.at ?? null);
-  const page = P ? { id: P.projectId, name: P.name, color: P.color, conversations: S.list.items.filter((/** @type {any} */ i) => i.project === P.projectId).map((/** @type {any} */ i) => rowView(W, i)),
+  const page = P ? { id: P.projectId, name: P.name, color: P.color, conversations: S.list.items.filter((/** @type {any} */ i) => i.project === P.projectId && !archivedOf(S, i) && !keepsCode(W, i)).map((/** @type {any} */ i) => rowView(W, i)),
     repo: P.repository?.repo ?? null, revision: P.repository?.revision ?? null } : null;
   return {
     title: page ? page.name : S.conv?.title ?? W.surface.fresh,
@@ -982,7 +997,7 @@ function projectPage(S, W, V, wanted) {
   const source = R
     ? `<div class="ca-proj-src">${icon('archive', 'wb-i-sm')}<div><b>${esc(R.attachment.name)}</b><small>${esc(fill(Pw.sourceSub, { files: R.files.length, kb: Math.round(R.attachment.bytes / 102.4) / 10, programs: R.programs.length }))}</small></div><span class="wb-grow"></span><span class="ca-proj-stack">${stack}</span></div>`
     : P.repo ? ctx.wait(P.repo).body
-      : `<div class="wb-empty ca-proj-none">${icon('archive', 'wb-i-sm')}<p><b>${esc(Pw.noSource)}</b><span>${esc(Pw.noSourceText)}</span></p></div>`;
+      : `<div class="wb-empty ca-proj-none">${icon(W.frontendIde.view.glyph, 'wb-i-sm')}<p><b>${esc(Pw.noSource)}</b><span>${esc(Pw.noSourceText)}</span></p><a class="wb-btn wb-btn-sm ca-open-code" href="${esc(codeHref(P.id))}" data-t="open:code">${esc(Pw.openCode)}</a></div>`;
   let group = '';
   const r = R && P.revision != null ? revisionAt(R, P.revision) : null;
   if (r) {
@@ -998,7 +1013,7 @@ function projectPage(S, W, V, wanted) {
     ? `<div class="wb-conv-list">${P.conversations.map((/** @type {any} */ x) => `<a class="wb-conv-item ca-conv-item" href="${esc(conversationHref(x.id))}" data-t="page-thread:${esc(x.id)}">${icon('chat', 'wb-i-sm')}<span class="ca-conv-item-t">${esc(x.title)}</span>${x.working ? workingMark(W) : ''}${icon('arrow-right', 'wb-i-xs')}</a>`).join('')}</div>`
     : `<div class="wb-empty ca-proj-none">${icon('folder-move', 'wb-i-sm')}<p><b>${esc(Pw.empty)}</b><span>${esc(Pw.emptyText)}</span></p></div>`;
   const sub = `${fill(P.conversations.length === 1 ? Pw.one : Pw.many, { n: P.conversations.length })}${R ? ` · ${R.title}` : ''}`;
-  return `<div class="wb-page ca-proj-page" data-t="page:${esc(P.id)}"><div class="wb-page-head"><div class="wb-proj-hero wb-pc-${esc(P.color)}"><span class="wb-pc-ico">${icon('folder', '')}</span><div><h1>${esc(P.name)}</h1><p class="wb-sub">${esc(sub)}</p></div></div></div><div class="wb-section-h"><h2>${esc(Pw.source)}</h2></div>${source}${group}<div class="wb-section-h"><h2>${esc(Pw.conversations)}</h2></div>${convs}</div>`;
+  return `<div class="wb-page ca-proj-page" data-t="page:${esc(P.id)}"><div class="wb-page-head"><div class="wb-proj-hero wb-pc-${esc(P.color)}"><span class="wb-pc-ico">${icon('folder', '')}</span><div><h1>${esc(P.name)}</h1><p class="wb-sub">${esc(sub)}</p></div></div></div><div class="wb-section-h"><h2>${esc(P.repo ? Pw.source : W.surface.side.code)}</h2></div>${source}${group}<div class="wb-section-h"><h2>${esc(Pw.conversations)}</h2></div>${convs}</div>`;
 }
 
 /** The screen, as markup, and the outputs it needs and the page has not asked for. @param {any} S @param {any} W @returns {{ html: string, wanted: Wanted[] }} */
@@ -1015,7 +1030,7 @@ export function render(S, W, separate = false) {
   // In a project (its page, or a conversation kept in it) the way into Frontend kernel opens that project in Project, to build on it.
   const inProject = V.page?.id ?? V.crumb?.id ?? null, X = W.frontendIde.view;
   const files = inProject ? frontendAddress({ screen: 'ide', ide: { project: inProject }, conversation: null }) : frontendAddress({ screen: 'files', conversation: S.at });
-  const kernel = inProject ? `<a class="wb-btn wb-btn-sm wb-btn-ghost" href="${esc(files)}" title="${esc(X.about)}">${icon(X.glyph, 'wb-i-sm')}${esc(X.label)}</a>` : `<a class="wb-btn wb-btn-sm wb-btn-ghost" href="${esc(files)}" title="${esc(H.about)}">${icon(H.glyph, 'wb-i-sm')}${esc(H.label)}</a>`;
+  const kernel = inProject ? `<a class="wb-btn wb-btn-sm wb-btn-ghost" href="${esc(files)}" title="${esc(X.about)}">${icon(X.glyph, 'wb-i-sm')}${esc(W.surface.side.code)}</a>` : `<a class="wb-btn wb-btn-sm wb-btn-ghost" href="${esc(files)}" title="${esc(H.about)}">${icon(H.glyph, 'wb-i-sm')}${esc(H.label)}</a>`;
   const top = `<header class="wb-top"><div class="wb-tb-left">${crumb}<h1 class="wb-tb-title"><span class="wb-t">${esc(V.title)}</span></h1>${V.empty || V.page ? '' : btn('act:export', { export: true }, icon('download', 'wb-i-xs'), 'wb-icon-btn wb-sm', W.surface.top.export)}</div>${kernel}</header>`;
   const said = V.said ? `<p class="ca-said" role="status">${esc(V.said)}</p>` : '';
   const body = V.page ? projectPage(S, W, V, wanted) : `<div class="wb-thread" data-t="thread">${thread}</div>`;

@@ -23,7 +23,8 @@
   "findings",
   "dock",
   "ties",
-  "start"
+  "start",
+  "play"
  ],
  "properties": {
   "$schema": {
@@ -581,6 +582,59 @@
        "op"
       ]
      }
+    }
+   }
+  },
+  "play": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "start",
+    "back",
+    "play",
+    "pause",
+    "next",
+    "slider",
+    "at",
+    "speed",
+    "speedSays",
+    "parts"
+   ],
+   "description": "A run's transport: its steps played, stopped at, and slid through.",
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/words"
+    },
+    "start": {
+     "$ref": "#/$defs/words"
+    },
+    "back": {
+     "$ref": "#/$defs/words"
+    },
+    "play": {
+     "$ref": "#/$defs/words"
+    },
+    "pause": {
+     "$ref": "#/$defs/words"
+    },
+    "next": {
+     "$ref": "#/$defs/words"
+    },
+    "slider": {
+     "$ref": "#/$defs/words"
+    },
+    "at": {
+     "$ref": "#/$defs/words"
+    },
+    "speed": {
+     "$ref": "#/$defs/words"
+    },
+    "speedSays": {
+     "$ref": "#/$defs/words"
+    },
+    "parts": {
+     "$ref": "#/$defs/words"
     }
    }
   }
