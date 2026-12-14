@@ -85,7 +85,10 @@ export async function modelFromCalls(input, { action, runs, report }) {
   assert(original.kind === 'library' && Object.keys(original.out).length &&
     Object.keys(original.out).every(name => calls.some(c => c.name === name && !Object.hasOwn(c, 'failure'))),
     'Each export needs an observed success before asking the model');
-  return modelTurns({ digest: answer.reading.digest, revision, action, runs, report }, ask => fromCalls(input, ask));
+  // The inventory's bulk pass intentionally skips detection. Bind the
+  // question to the exact source that fromCalls reads for this file.
+  const digest = answer.reading?.digest ?? sha256(text(graph.paths.get(file)));
+  return modelTurns({ digest, revision, action, runs, report }, ask => fromCalls(input, ask));
 }
 
 export async function qualifyModel(file, action, runs, report, requested, outlineOnly = false) {

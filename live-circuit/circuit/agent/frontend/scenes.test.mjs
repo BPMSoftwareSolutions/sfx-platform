@@ -473,6 +473,12 @@ test('every file that is still code offers Convert to SEJ, and a converted one s
   assert.ok(empty.has('left:CallExpression') && empty.has('rules:' + id));
   assert.ok(![...empty].some(x => x.startsWith('part:')));
   assert.ok(F.viewHtml(data, S).includes(F.esc(W.review.empty)));
+  const dependency = code.find((/** @type {any} */ f) => f.id !== id).id;
+  data.converted[id].unresolved = [{ dependency, reason: 'incomplete dependency', names: ['readSomething'] }];
+  const open = 'file:' + dependency;
+  assert.ok(F.targets(data, S).has(open));
+  assert.ok(F.viewHtml(data, S).includes('data-t="' + open + '"'));
+  assert.equal(F.apply(data, S, open).file, dependency);
   data.converted[id] = { failed: 'INVALID_SYNTAX' };
   assert.ok(F.viewHtml(data, S).includes(F.esc(W.failedAbout)) && F.targets(data, S).has(`rules:${id}`));
 });

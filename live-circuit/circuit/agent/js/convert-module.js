@@ -1,15 +1,23 @@
 // @ts-check
 // A conversion starts only on a press. The reader owns every form. System
 // One can propose a value for a missing type slot, or leave it open.
+import { problems } from '../../contract-check.js';
+import { contracts as sejContracts } from '../../sej/js/data.js';
+import { takesOf } from '../../sej/js/from-sej.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { fill } from '../../sej/js/model.js';
 import { hostAdmissionOf } from '../../workbench/js/runs.js';
 import { W, contracts } from './data.js';
 import { convertedOf } from './converted.js';
-import { originalsOf, privateQuestion } from './frontend-loop.js';
+import { originalsOf, privateQuestion, validSources } from './frontend-loop.js';
 
 const policy = W.frontend.convert.inference;
-const types = contracts.get('frontend/contracts/frontend-turn.schema.json').$defs.types.additionalProperties.additionalProperties.enum;
+const input = sejContracts.get('contracts/sej-source.schema.json').properties.given.items;
+const turn = contracts.get('frontend/contracts/frontend-turn.schema.json').$defs.types.additionalProperties.additionalProperties;
+// The SEJ source accepts a type label. The turn restricts that label to
+// the input types the writer accepts. The descriptions belong to the view.
+const types = turn.enum.filter((/** @type {string} */ type) => !problems(input.properties.type, type).length);
+const criteria = Object.fromEntries([...types, policy.abstain].map(type => [type, policy.criteria[type]]));
 const same = (/** @type {any} */ a, /** @type {any} */ b) => canonical(a) === canonical(b);
 const nameOf = (/** @type {any} */ value) => typeof value === 'string' && /^[a-zA-Z_$][\w$]*$/.test(value);
 
@@ -26,7 +34,7 @@ export function typeQuestions(answer, code, ids) {
   let total = 0, size = 0;
   for (const id of ids) {
     const source = written.sources[id], original = originals[id];
-    const fields = source.given.filter((/** @type {any} */ g) => !g.type && !g.schema && nameOf(g.name));
+    const fields = source.given.filter((/** @type {any} */ g) => !Object.hasOwn(g, 'type') && !Object.hasOwn(g, 'schema') && nameOf(g.name));
     if (!fields.length || !original.lines.length) continue;
     total += fields.length;
     if (privateQuestion(source, {}, { original }) ||
@@ -39,7 +47,7 @@ export function typeQuestions(answer, code, ids) {
     for (const { name } of fields) {
       const key = 'q' + Object.keys(slots).length;
       slots[key] = { id, name };
-      questions[key] = { type: policy.type, instructions: fill(policy.instruction, { piece, input: name }), criteria: policy.criteria };
+      questions[key] = { type: policy.type, instructions: fill(policy.instruction, { piece, input: name }), criteria };
     }
   }
   if (!Object.keys(slots).length) return { reason: total ? 'limited' : null };
@@ -68,21 +76,30 @@ export function selectedTypes(plan, output) {
 }
 
 /** Verify the qualified reader's second answer including every step, input,
- * outcome, link and credited form. Only the requested type annotations can differ.
+ * outcome and credited form. An independent local has no links. Recheck
+ * those sources alone and keep all export and link evidence from the first read.
  * @param {any} before @param {any} after @param {any} selected */
 export function checkedTypes(before, after, selected) {
   const expected = structuredClone(before.written);
   for (const [id, fields] of Object.entries(selected)) {
+    const applied = takesOf(after.written.sources[id]).properties;
+    if (Object.entries(fields).some(([name, type]) => applied[name]?.type !== type)) throw Error('TYPE_NOT_APPLIED');
     for (const g of expected.sources[id].given) {
       if (!Object.hasOwn(fields, g.name)) continue;
-      if (g.type || g.schema) throw Error('BOUND_TYPE');
+      if (Object.hasOwn(g, 'type') || Object.hasOwn(g, 'schema')) throw Error('BOUND_TYPE');
       g.type = fields[g.name];
+      expected.trace[id].push({ form: 'type:' + g.name, by: 'model', at: 'given' });
     }
-    for (const { name } of expected.sources[id].given)
-      if (Object.hasOwn(fields, name)) expected.trace[id].push({ form: 'type:' + name, by: 'model', at: 'given' });
   }
-  if (after.file !== before.file || !same(after.reading, before.reading) || !same(after.authority, before.authority) ||
-      !same(expected, after.written) || !same(after.links, before.links) || !same(after.linked, before.linked))
+  if (after.file !== before.file || !same(after.reading, before.reading) || !same(after.authority, before.authority))
+    throw Error('WRITING_CHANGED');
+  if (expected.locals) {
+    const { sources, trace, locals, n } = after.written;
+    if (expected.n !== n || !same(expected.locals, locals) || !same(expected.sources, sources) || !same(expected.trace, trace))
+      throw Error('WRITING_CHANGED');
+    return { ...before.written, sources, trace };
+  }
+  if (!same(expected, after.written) || !same(after.links, before.links) || !same(after.linked, before.linked))
     throw Error('WRITING_CHANGED');
   return after.written;
 }
@@ -109,8 +126,10 @@ function independentSources(answer, names) {
 }
 
 /** @param {{file:any,links:any[],code:string,previous?:any,attach:(text:string)=>Promise<any>,current:()=>boolean,
- * invoke:(request:any,step:string,count:number)=>Promise<any>}} o */
-export async function convertModule({ file, links, code, previous, attach, current, invoke }) {
+ * contract:(source:any,profile:string)=>string[],schema:string,
+ * preview?:(doc:any)=>void, invoke:(request:any,step:string,count:number)=>Promise<any>}} o */
+export async function convertModule({ file, links, code, previous, attach, current, invoke, preview, contract, schema }) {
+  if (!contract || !schema) throw Error('SEJ_SCHEMA_UNAVAILABLE');
   if (file.digest !== sha256(code)) throw Error('READING_MISMATCH');
   /** @type {Record<string,string>} */
   const runs = {};
@@ -131,13 +150,15 @@ export async function convertModule({ file, links, code, previous, attach, curre
         result.code !== null || !result.authority?.canonical || !result.written || result.file !== file.name || result.reading?.digest !== input.digest ||
         result.authority.revision !== result.written.n || Object.hasOwn(result, 'source') ||
         (revision && result.written.n !== revision)) throw Error(result.code ?? 'NOT_WRITTEN');
+    if (!validSources(result.written, types, contract) || (result.linked && !validSources(result.linked, {}, contract)))
+      throw Error('INVALID_SEJ_SOURCE');
     return result;
   };
   const base = await write('rules', file, links);
   const doc = convertedOf({ answer: base, code, path: file.path, run: runs.rules });
   // Recheck the current authority on every press. Reuse a successful
   // inference only for the same in-memory board and identical writing.
-  const key = sha256(canonical({ file: file.name, path: file.path, digest: file.digest, authority: base.authority, policy,
+  const key = sha256(canonical({ schema, file: file.name, path: file.path, digest: file.digest, authority: base.authority, policy,
     linked: links.map(({ name, path, digest }) => [name, path, digest]), written: base.written }));
   if (previous?.review?.key === key && previous.review.reason === 'applied') {
     return { ...previous, run: runs.rules, review: { ...previous.review, reused: true, runs: { ...previous.review.runs, ...runs } } };
@@ -151,6 +172,7 @@ export async function convertModule({ file, links, code, previous, attach, curre
   }
   if (names.length) {
     try {
+      preview?.({ ...doc, review: { runs: { ...runs } } });
       text = code + '\nexport { ' + names.join(', ') + ' };\n';
       input = await attach(text);
       answer = await write('helpers', input, [], {}, base.written.n);
@@ -162,17 +184,23 @@ export async function convertModule({ file, links, code, previous, attach, curre
     } catch { return { ...doc, review: { runs, reason: 'unread' } }; }
   }
   let writing = answer.written;
+  // Preserve the original boundary and every outstanding gap. The rule
+  // reading is usable as soon as it arrives, even during a slow review.
+  const pick = (/** @type {any} */ all) => Object.fromEntries(ids.map(id => [id, all[id]]));
+  const document = () => ({ ...doc, order: ids, sources: pick(writing.sources), trace: pick(writing.trace),
+    review: { ...review, runs: { ...runs } } });
   try {
     const plan = typeQuestions(answer, text, ids);
     review.reason = plan.reason;
     if (plan.admission) {
+      preview?.(document());
       const amount = Object.keys(plan.slots).length;
       const selected = selectedTypes(plan, await ask('types', plan.admission, amount));
       review.total = plan.total;
       review.limited = amount < plan.total;
       review.count = Object.values(selected).reduce((sum, fields) => sum + Object.keys(fields).length, 0);
       if (review.count) {
-        const typed = await write('checked', input, names.length ? [] : links, selected, writing.n);
+        const typed = await write('checked', input, review.helpers?.length ? [] : links, selected, writing.n);
         writing = checkedTypes(answer, typed, selected);
         review.choices = Object.entries(selected).flatMap(([id, fields]) =>
           Object.entries(fields).map(([name, type]) => (review.names?.[id] ?? id) + '.' + name + ' → ' + type));
@@ -180,8 +208,5 @@ export async function convertModule({ file, links, code, previous, attach, curre
       } else review.reason = 'declined';
     }
   } catch { review.reason = 'unavailable'; }
-  // Preserve the original boundary and every outstanding gap. A local
-  // helper is inspectable but never counts as a converted export.
-  const pick = (/** @type {any} */ all) => Object.fromEntries(ids.map(id => [id, all[id]]));
-  return { ...doc, order: ids, sources: pick(writing.sources), trace: pick(writing.trace), review };
+  return document();
 }

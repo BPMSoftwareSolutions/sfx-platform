@@ -1035,6 +1035,18 @@ async function readProjectDraft() {
 const loadedDocs = {};
 /** The schema every document names, read once. @type {Promise<{ contract: any, schema: string }> | null} */
 let schemaRead = null;
+/** @param {string} path */
+async function servedText(path) {
+  const response = await fetch(path, { credentials: 'same-origin' });
+  if (!response.ok) throw Error(`${path} answered ${response.status}`);
+  return response.text();
+}
+/** The same pinned schema holds installed documents and draft sources. */
+function readSchema() {
+  return schemaRead ??= Promise.all([servedText('/circuit/.sej.schema.json'), import('../../kernel/js/contract.js')])
+    .then(async ([s, m]) => ({ contract: m.contractOf(JSON.parse(s)), schema: await shaOf(s) }))
+    .catch(error => { schemaRead = null; throw error; });
+}
 /**
  * A document read as the boot reads it, the first time it is opened: its own text, the original it retired and the schema it names, every one a
  * file this app serves. Its checks are worked out here from what it holds (kernel/js/loads.js), and nothing is admitted. @param {string} id
@@ -1043,13 +1055,10 @@ async function readDocument(id) {
   if (loadedDocs[id] || !fk) return;
   const at = frontend.servedAt(fk.D, id);
   loadedDocs[id] = { reading: true };
-  const text = (/** @type {string} */ p) => fetch(p, { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error(`${p} answered ${r.status}`); return r.text(); });
   try {
-    schemaRead ??= Promise.all([text('/circuit/.sej.schema.json'), import('../../kernel/js/contract.js')]).then(async ([s, m]) => ({ contract: m.contractOf(JSON.parse(s)), schema: await shaOf(s) }));
-    const [{ contract, schema }, { loadedOf }, own, code] = await Promise.all([schemaRead, import('../../kernel/js/loads.js'), text(at.own), text(at.original)]);
+    const [{ contract, schema }, { loadedOf }, own, code] = await Promise.all([readSchema(), import('../../kernel/js/loads.js'), servedText(at.own), servedText(at.original)]);
     loadedDocs[id] = loadedOf({ text: own, code, contract, schema });
   } catch (err) {
-    schemaRead = null;
     loadedDocs[id] = { failed: String(/** @type {any} */ (err)?.message ?? err) };
   }
   if (fk?.S.screen === 'doc' && fk.S.doc === id) drawFrontend();
@@ -1283,7 +1292,10 @@ async function convertCode(id) {
   const say = (/** @type {any} */ v) => { converted[id] = v; if (current()) drawFrontend(); };
   say({ running: true, step: 'reading' });
   try {
-    const held = await closureOf(f.path, servedCode, (n) => say({ running: true, step: 'linked', files: n }));
+    const [held, { contract, schema }] = await Promise.all([
+      closureOf(f.path, servedCode, (n) => { if (converted[id]?.running) say({ running: true, step: 'linked', files: n }); }),
+      readSchema(),
+    ]);
     const code = held.get(f.path);
     if (code == null) throw new Error('FILE_UNREADABLE');
     codes[id] = { text: code };
@@ -1294,10 +1306,12 @@ async function convertCode(id) {
     };
     const file = await attached(f.path, code);
     const links = await Promise.all([...held].filter(([p]) => p !== f.path).map(([p, text]) => attached(p, text)));
-    say(await convertModule({ file, links, code, current, previous, attach: text => attached(f.path, text),
+    let preview = {};
+    say(await convertModule({ file, links, code, current, previous, contract, schema, attach: text => attached(f.path, text),
+      preview: doc => { preview = doc; },
       invoke: (request, step, files) => {
-        say({ running: true, step, files });
-        return started(call, keptStream, request, run => say({ running: true, step, files, run }));
+        say({ ...preview, running: true, step, files });
+        return started(call, keptStream, request, run => say({ ...preview, running: true, step, files, run }));
       } }));
   } catch (err) {
     say({ failed: String(/** @type {any} */ (err)?.message ?? err) });

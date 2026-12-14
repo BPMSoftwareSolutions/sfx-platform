@@ -6,11 +6,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { CIRCUIT } from '../compose.mjs';
+import { sejProblems } from '../validate-sej.mjs';
 import { inventory } from './modules.mjs';
 import { attachmentOf, linkedReader } from './linked.mjs';
 import { closureOf } from '../../../live-circuit/circuit/agent/js/converted.js';
 import { convertModule, selectedTypes, typeQuestions } from '../../../live-circuit/circuit/agent/js/convert-module.js';
 import { inspectionOf, verifyFixture } from '../../../live-circuit/circuit/sej/js/inspection.js';
+import { contracts } from '../../../live-circuit/circuit/agent/js/data.js';
 import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
 
 let archive;
@@ -19,6 +21,7 @@ async function fetchImpl(url, options) {
   return new Response(archive.slice(0));
 }
 const reader = await linkedReader({ fetchImpl });
+const schema = sha256(readFileSync(new URL('../../../.sej.schema.json', import.meta.url), 'utf8'));
 const listing = new Map([...inventory({ includeRetired: true })].map(([id, file]) =>
   [path.relative(CIRCUIT, file).split(path.sep).join('/').replace(/^retirement\//, ''), id]));
 const served = async name => {
@@ -33,7 +36,7 @@ function response(input, choice = 'object') {
 function conversion(file, code, links = [], change = () => {}, rules = reader) {
   const calls = [];
   const options = { file: attachment(file, code), code, links, attach: async text => attachment(file, text),
-    current: () => true,
+    current: () => true, contract: sejProblems, schema,
     invoke: async (request, step) => {
       calls.push({ step, request });
       const output = step === 'types' ? response(request.input) : rules.read(request.input);
@@ -84,8 +87,13 @@ test('the proposed mapping reads closed expressions inside and outside the block
   const file = 'circuit-runtime.js', held = await closureOf(file, served), code = held.get(file);
   const links = [...held].slice(1).map(([name, source]) => attachment(name, source));
   const { options, calls } = conversion(file, code, links);
-  const doc = await convertModule(options);
+  const previews = [];
+  const doc = await convertModule({ ...options, preview: d => previews.push([calls.length, d]) });
   assert.deepEqual(calls.map(c => c.step), ['rules', 'types', 'checked']);
+  assert.equal(previews.length, 1);
+  assert.equal(previews[0][0], 1);
+  assert.deepEqual(previews[0][1].order, doc.order);
+  assert.equal(previews[0][1].sources[doc.order[0]].given[0].type, undefined);
   assert.equal(doc.review.reason, 'applied');
   assert.equal(doc.whole, 0);
   assert.equal(doc.functions, 1);
@@ -94,6 +102,10 @@ test('the proposed mapping reads closed expressions inside and outside the block
   assert.ok(doc.holes.some(h => h.node === 'NewExpression'));
   assert.deepEqual(Object.values(doc.review.names), ['glyphsOf', 'endOf']);
   assert.equal(calls[0].request.input.file.digest, calls[2].request.input.file.digest);
+  assert.ok(calls[0].request.input.links.length > 0);
+  assert.deepEqual(calls[2].request.input.links, []);
+  assert.deepEqual(doc.holes, previews[0][1].holes);
+  assert.deepEqual(doc.unresolved, previews[0][1].unresolved);
   const model = calls[1].request.input;
   assert.equal(Object.keys(model.questions).length, 2);
   assert.match(model.state.s1, /const endOf/);
@@ -102,6 +114,14 @@ test('the proposed mapping reads closed expressions inside and outside the block
   assert.equal(source.given[0].type, 'object');
   assert.ok(doc.trace[id].some(t => t.rule === 'last-match'));
   const view = inspectionOf({ source, kernel: 'node-page' });
+  for (const retained of ['321bffd5', 'ebf2933f']) {
+    const { sources: { records } } = JSON.parse(readFileSync(new URL('../../../docs/capability-experience/evidence/' + retained + '/export.json', import.meta.url)));
+    const events = records.map(record => ({ record }));
+    const value = events.findLast(e => e.record?.kind === 'run-end')?.record?.seq ?? -1;
+    assert.ok(value > 0);
+    const result = verifyFixture(view, { given: { run: { events } }, expect: { outcome: source.outcomes[0].id, response: { value } } });
+    assert.equal(result.state, 'success');
+  }
   for (const ends of [[], [1], [7, 5, 2]]) {
     const events = ends.map(seq => ({ record: { kind: 'run-end', seq } }));
     events.push({}, { record: { kind: 'step', seq: 35 } });
@@ -141,6 +161,11 @@ test('one batch per reading, only the credited lines, no follow-up for an absten
   const closed = conversion(file, 'export function none() { return true; }');
   await convertModule(closed.options);
   assert.equal(closed.calls.length, 1);
+  const refused = conversion(file, code, [], (output, step) => {
+    if (step === 'rules') output.status = 'REFUSED';
+  });
+  await assert.rejects(convertModule(refused.options), /NOT_WRITTEN/);
+  assert.equal(refused.calls.length, 1);
 });
 
 test('a model cannot change another slot, invent an input type or change executable forms through a second reading', async () => {
@@ -158,4 +183,36 @@ test('a model cannot change another slot, invent an input type or change executa
     { answers: { ...ok.answers, q1: ok.answers.q0 } }, { answers: { q0: { type: 'choice', choice: 'expression' } } }])
     assert.throws(() => selectedTypes(plan, { ...ok, ...changed }));
   assert.throws(() => typeQuestions(answer, code + ' ', doc.order));
+});
+
+test('the SEJ contract gates both readings and every linked source before any model sees the original', async () => {
+  const code = 'export function item(x) { return x.item; }';
+  for (const corrupt of [
+    a => { Object.values(a.written.sources)[0].steps[0].expression = {}; },
+    a => { Object.values(a.written.sources)[0].steps[0].expression = { op: 'map', from: null }; },
+    a => { Object.values(a.written.sources)[0].steps[0].expression = { op: 'call', target: 'missing', value: null }; },
+    a => { Object.values(a.written.sources)[0].given[0].other = true; },
+    a => { Object.values(a.written.sources)[0].given.push({ name: 'x' }); },
+    a => { a.linked = { sources: { other: { id: 'other' } }, trace: { other: [] } }; },
+  ]) {
+    const { options, calls } = conversion('a.js', code, [], corrupt);
+    await assert.rejects(convertModule(options), /INVALID_SEJ_SOURCE/);
+    assert.equal(calls.length, 1);
+  }
+  const unavailable = conversion('a.js', code);
+  await assert.rejects(convertModule({ ...unavailable.options, contract: undefined }), /SEJ_SCHEMA_UNAVAILABLE/);
+  assert.deepEqual(unavailable.calls, []);
+  const bound = conversion('a.js', code, [], a => {
+    Object.values(a.written.sources)[0].given[0].schema = { type: 'object', 'x-classification': 'internal' };
+  });
+  await convertModule(bound.options);
+  assert.equal(bound.calls.length, 1);
+  const { options, calls } = conversion('a.js', code, [], (a, step) => {
+    if (step === 'checked') Object.values(a.written.sources)[0].given[0].type = 1;
+  });
+  const doc = await convertModule(options);
+  const allowed = contracts.get('frontend/contracts/frontend-turn.schema.json').$defs.types.additionalProperties.additionalProperties.enum;
+  assert.deepEqual(Object.keys(calls[1].request.input.questions.q0.criteria).sort(), [...allowed, 'unknown'].sort());
+  assert.equal(doc.review.reason, 'unavailable');
+  assert.equal(doc.sources[doc.order[0]].given[0].type, undefined);
 });

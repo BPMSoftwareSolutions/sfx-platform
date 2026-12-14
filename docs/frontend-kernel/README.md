@@ -402,8 +402,48 @@ seconds to open there, cached or not: the page asks for nearly 300 files each ti
 Every JavaScript file in **Files** that is still code has a **Convert to SEJ** button, and opens to show its code.
 The app sends the file with the files it links to. The catalogue command `parse-frontend-syntax` measures each one,
 reads them as data by the rules it declares, and writes the SEJ. The page then shows each source on its circuit, who
-wrote every part, and every place the rules left as code, grouped by kind. Pressing a kind marks its lines. No model
-is asked, nothing in the repository changes, and the page says that nothing has been compared with the file yet.
+wrote every part, and every place the rules left as code, grouped by kind. Pressing a kind marks its lines. A linked file
+in the inventory opens from its missing imports. Even a reading with no sources leaves line inspection and retry available.
+The original file stays in place. Only a press on **Convert to SEJ** or **Convert again** starts this work.
+
+**What the schema decides.** Convert checks each draft and linked source with the `source` profile of
+[.sej.schema.json](../../.sej.schema.json), using the same validator that loads installed files. It checks operator
+operands, unique names and named calls before any model request and again after typing. The validator is loaded
+once and the schema digest is part of the reuse check. Full document and candidate checks belong to migration.
+The [shared source schema](../../live-circuit/circuit/sej/contracts/sej-source.schema.json) also governs the agent's
+feature-spec authoring flow. A declared input type or schema closes that
+question. The SEJ schema accepts a string label for a type. The
+[turn contract](../../live-circuit/circuit/agent/frontend/contracts/frontend-turn.schema.json) narrows the labels
+to the six accepted by the writer. The engine's `takesOf` checks what the resulting circuit takes as input.
+Schema validation cannot determine whether an unsupported call has the right behavior.
+
+**What TypeSafe does.** The first reading supplies the circuits and their source locations. While those are available to
+inspect, the client can ask the catalogue's `ask-system-one` for missing input types. There is one batch per reading,
+up to 24 questions and 16,000 source characters. Each question offers the six input types the reader accepts and an
+explicit unknown. The model sees the credited source excerpts and adjacent comments. Examples, observed values and
+unresolved code listings stay out of the question. A private excerpt stops the batch. A refusal, unknown or failed
+check leaves the affected inputs as written by rule. No general model is used as a fallback.
+
+The client asks the same reader revision to apply the proposed types and checks the returned writing, including the
+entire trace. Only the requested type annotations and their credits may change. This checks the scope of a suggestion.
+Only a run can check behavior. **Convert again** reads the active rules and reuses the last checked suggestions in
+memory when the file, links, mapping authority, policy and writing still match. Run links open the underlying evidence.
+The separate feature-spec authoring and approval workflow keeps its own model contract.
+
+**When an export is incomplete.** Proposed revision 29 reads closed local arrow expressions in the same pass if no export
+could be written. They get source locations and traces without becoming ports. For older readings the client can ask
+the reader about top-level functions it found without effects, by appending an export list to a temporary in-memory
+copy. The second copy has its own digest and no linked attachments. Only self-contained expression sources are shown.
+Neither path counts local functions as completed exports or removes gaps in the original.
+
+**Controller check, December 13.** Staging run `b80ec9ea-cffa-c63f-69b2-179d2b278dc1` read `circuit/circuit-runtime.js`
+with revision 27. Its one export returned a stateful controller. It left 55 calls, 20 imports from 12 modules, two
+constructors, two try statements and an async function unresolved. The independent reading recovered `glyphsOf`.
+System One run `9c90b00e-2905-a952-1ece-78e2cb9a5bea` chose object for `slide`, and reader run
+`292bd631-705e-8323-bfc7-f2c2a6e46a78` credited only that type. Four retained slides matched through `node-page`.
+The local revision 29 proposal also read `endOf` with a restricted `findLast` rule. System One run
+`db0c323a-3c6f-9360-bfd2-9177a44cad84` answered both questions in a single batch. The controller still has 79 gaps.
+This is a partial reading. It gives no authority to retire the controller.
 
 **What the rules reach today.** On December 13 all 157 remaining files were read without an error. Two convert whole, and
 281 of their 1,097 functions do. Most of what is left is calls, and most of those are to a function in another file that

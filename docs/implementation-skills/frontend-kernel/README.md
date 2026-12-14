@@ -72,6 +72,15 @@ design is a reference only. Nothing in sfx-platform reads, imports, links or pin
 
 ## Writing and converting in order
 
+For the Coding agent's [Convert to SEJ press](../../frontend-kernel/README.md#convert-a-file-from-the-list),
+qualify the published reader and proposed revision separately. Keep untyped rule results available during review.
+Validate drafts and linked sources with the `source` profile of `.sej.schema.json` before and after inference.
+Use `ask-system-one` for bounded choices about missing input types only. Check its request identity, the allowed
+choices and the second writing against the first. Keep the executable forms, links, holes and exported boundary
+unchanged. Local functions can be inspected separately and never count as completed exports. Run
+`node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/writing/convert-module.test.mjs`
+for the conversion checks. A local rule proposal still needs publication and activation through the API catalogue.
+
 The estate's writing rules select the first match for each expression. The boundary determines the app and
 original call shape. Each form records its source part and credit when written. Never edit SEJ by hand. A parity
 difference requires a new revision of the rules and another writing and parity run of every converted file.

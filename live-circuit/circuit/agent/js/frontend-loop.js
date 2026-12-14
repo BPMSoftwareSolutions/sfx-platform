@@ -404,6 +404,22 @@ export async function completeWriting(module, mechanics, writing, ask) {
   });
 }
 
+/** A rule reading is held to the shared SEJ source contract before it can
+ * reach either model path, and again after applying any model share.
+ * @param {any} writing @param {any} [requested] @param {(value:any,profile:string)=>string[]} [contract] */
+export function validSources(writing, requested = {}, contract) {
+  const { sources, trace } = writing ?? {};
+  if (!sources || !trace || Array.isArray(sources) || Array.isArray(trace) || !keysMatch(sources, trace)) return false;
+  const schema = sejContracts.get('contracts/sej-source.schema.json');
+  for (const [id, src] of Object.entries(/** @type {Record<string, any>} */ (sources))) {
+    if (src?.id !== id || Object.hasOwn(src, 'feature') || Object.hasOwn(src, 'examples') ||
+        !Array.isArray(trace[id]) || (!trace[id].length && Object.hasOwn(requested, id)) ||
+        !trace[id].every((/** @type {any} */ t) => ['rule', 'read', 'plain', 'model'].includes(t?.by)) ||
+        (contract ? contract(src, 'source') : problems(schema, src)).length) return false;
+  }
+  return true;
+}
+
 /** The caller owns admission. Bind every writing to one selected authority, file and revision.
  * Only the rule reader sees the file whole. The model receives the outline through converse, with each source's own lines where the caller
  * hands the file's text, and what a reviewer found wrong with an earlier reply (notes, by source).
@@ -422,14 +438,8 @@ export async function generate(selection, read, ask) {
         answer.code !== null || answer.file !== file || !digest || answer.reading?.digest !== digest ||
         !authority?.canonical || !same(answer.authority, authority) || !w || w.n !== revision || Object.hasOwn(answer, 'source') ||
         !Array.isArray(answer.reading.found) || !Array.isArray(answer.reading.model) ||
-        !w.sources || !w.trace || !keysMatch(w.sources, w.trace) || !Array.isArray(w.holes) ||
+        !validSources(w, model.types) || !Array.isArray(w.holes) ||
         (!Object.keys(w.sources).length && !w.holes.length) || !w.original || !w.app) return { failed: 'reading' };
-    for (const [id, src] of Object.entries(/** @type {Record<string, any>} */ (w.sources))) {
-      if (src?.id !== id || Object.hasOwn(src, 'feature') || Object.hasOwn(src, 'examples') ||
-          !Array.isArray(w.trace[id]) || (!w.trace[id].length && Object.hasOwn(model.types, id)) ||
-          !w.trace[id].every((/** @type {any} */ t) => ['rule', 'read', 'plain', 'model'].includes(t?.by)) ||
-          problems(sejContracts.get('contracts/sej-source.schema.json'), src).length) return { failed: 'reading' };
-    }
     return answer;
   }
   const first = await write({ names: {}, types: {}, failures: [] });
