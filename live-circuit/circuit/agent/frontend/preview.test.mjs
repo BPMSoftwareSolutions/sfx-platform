@@ -11,7 +11,7 @@ import * as F from '../js/frontend.js';
 import * as IDE from '../js/ide.js';
 import { runApp } from '../js/project.js';
 import { dataOfKept } from './replay.mjs';
-import { uiOf, uiHtml, heard, EXCLUDED, REFUSED } from '../../kernel/js/embodied.js';
+import { uiOf, uiHtml, heard, changed, EXCLUDED, REFUSED } from '../../kernel/js/embodied.js';
 import { canonical } from '../../sej/js/declaration.js';
 
 const D = dataOfKept();
@@ -47,8 +47,8 @@ test('every view tree the kept runs draw is drawn in the frame with no element a
     drawn++;
     for (const m of html.matchAll(/<([a-z][a-z0-9]*)\b([^>]*)>/g)) {
       if (EXCLUDED.test(m[1])) out.push(`${s.id}@${s.k}: <${m[1]}>`);
-      for (const a of m[2].matchAll(/\s([a-z][a-z0-9-]*)(?:="([^"]*)")?/g)) {
-        if (a[1] !== 'data-t' && REFUSED.test(a[1])) out.push(`${s.id}@${s.k}: <${m[1]} ${a[1]}>`);
+      for (const a of m[2].matchAll(/\s([a-zA-Z][a-zA-Z0-9-]*)(?:="([^"]*)")?/g)) {
+        if (a[1] !== 'data-t' && REFUSED.test(a[1].toLowerCase())) out.push(`${s.id}@${s.k}: <${m[1]} ${a[1]}>`);
         if (a[1] === 'href' && a[2] !== '#') out.push(`${s.id}@${s.k}: a link to ${a[2]}`);
       }
     }
@@ -63,7 +63,7 @@ test('a tree that holds what the drawer excludes is drawn without it', () => {
   for (const s of STATES.filter((x) => x.trees.length).slice(0, 4)) for (const { tree } of s.trees.slice(0, 1)) {
     const mark = (/** @type {any[]} */ nodes, /** @type {(n: any) => any} */ f) => nodes.map((n) => (typeof n === 'string' ? n : f({ ...n, children: n.children ? mark(n.children, f) : n.children })));
     for (const tag of tags) { const html = uiHtml(mark(tree, (n) => ({ ...n, tag })), new Map(), new Set(), new Set()); if (new RegExp(`<${tag}\\b`).test(html)) out.push(`<${tag}> drawn`); }
-    for (const a of attrs) { const html = uiHtml(mark(tree, (n) => ({ ...n, attrs: { ...(n.attrs ?? {}), [a]: 'x' } })), new Map(), new Set(), new Set()); if (new RegExp(`\\s${a}=`).test(html)) out.push(`${a} drawn`); }
+    for (const a of attrs.flatMap((x) => [x, x.toUpperCase(), x[0].toUpperCase() + x.slice(1)])) { const html = uiHtml(mark(tree, (n) => ({ ...n, attrs: { ...(n.attrs ?? {}), [a]: 'x' } })), new Map(), new Set(), new Set()); if (new RegExp(`\\s${a}=`, 'i').test(html)) out.push(`${a} drawn`); }
   }
   assert.ok(tags.length && attrs.length, 'the drawer excludes nothing');
   assert.deepEqual([...new Set(out)], []);
@@ -78,6 +78,16 @@ test("a press in the frame is the browser's own: its default is prevented, and o
     heard({ target: { closest: (/** @type {string} */ q) => (q.includes('data-t') ? el : null) }, preventDefault: () => { prevented = true; } }, (t) => handed.push(t));
     if (!prevented) out.push(`${s.id}@${s.k}: ${name} keeps its default`);
     if (canonical(handed) !== canonical([`ui:${name}`])) out.push(`${s.id}@${s.k}: ${name} hands ${canonical(handed)}`);
+  }
+  // A control keeps the browser's own default (it opens, moves, takes what is typed), and what it is given is handed on with its target.
+  for (const tag of ['INPUT', 'SELECT', 'TEXTAREA']) {
+    let kept = true;
+    const el = { tagName: tag, type: 'text', value: 'a b', getAttribute: () => 'ui:control', closest: () => el };
+    heard({ target: el, preventDefault: () => { kept = false; } }, () => out.push(`${tag} handed a click on`));
+    if (!kept) out.push(`${tag} lost its default`);
+    /** @type {string[]} */ const given = [];
+    changed({ target: el }, (t) => given.push(t));
+    if (canonical(given) !== canonical(['ui:control=a%20b'])) out.push(`${tag} hands ${canonical(given)}`);
   }
   // A link or a disclosure no press names goes nowhere either.
   let prevented = false;

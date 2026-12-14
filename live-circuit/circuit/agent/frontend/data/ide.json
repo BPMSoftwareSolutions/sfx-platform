@@ -41,7 +41,8 @@
    "draws": "draws",
    "clock": "reads the time",
    "timer": "sets a timer"
-  }
+  },
+  "noFixture": "Nothing to run yet: declare a fixture in project.json, what the project is given when it opens."
  },
  "tree": {
   "head": "Files",

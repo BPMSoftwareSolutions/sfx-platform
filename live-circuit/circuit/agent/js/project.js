@@ -22,7 +22,7 @@ import { fixtureRunOf } from '../../sej/js/from-sej.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { preview } from '../../sej/js/sej.js';
 import '../../kernel/js/operators.js';
-import { uiOf, isOpen, spokenOf, drawnAnew } from '../../kernel/js/embodied.js';
+import { uiOf, isOpen, spokenOf, drawnAnew, pressOf, pressData } from '../../kernel/js/embodied.js';
 import { problems } from '../../contract-check.js';
 
 /** @param {any} v */
@@ -171,10 +171,11 @@ export function runApp(D, P, R, fx, presses) {
   };
   raise(R.shape.kind === 'view' ? 'open' : D.mechanics.writes.boundary.machine.load, composed(P, fx.given), { opens: true });
   for (const t of presses) {
-    const name = t.replace(/^ui:/, ''), ui = uiOf(tree, open).get(name);
+    // A press names its part, and a control's carries what was typed or chosen in it.
+    const { name, value } = pressOf(t), ui = uiOf(tree, open).get(name);
     if (!ui) { acts.push({ ui: name, missing: true, port: null, data: null, source: null, run: null, before: state, after: state, raised: [], out: [], view: null, fresh: null }); continue; }
     if (ui.event === 'toggle') { if (ui.data.open) open.add(ui.key); else open.delete(ui.key); }
-    raise(ui.port, ui.data, { ui: name, word: ui.word, event: ui.event });
+    raise(ui.port, pressData(ui, value), { ui: name, word: ui.word, event: ui.event, ...(value === null ? {} : { value }) });
   }
   const out = { acts, tree, state, open, caught };
   runs.set(key, out);

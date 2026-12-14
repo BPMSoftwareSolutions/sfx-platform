@@ -8,10 +8,10 @@
  * its name is posted back to the view, which runs it on the board and posts the run again. Nothing of a project's files is here, and no
  * code of one runs: only the SEJ its reading wrote.
  *
- *   preview.html?theme=dark|light      the view posts { preview }; this posts { pressed: "ui:<name>" }
+ *   preview.html?theme=dark|light      the view posts { preview }; this posts { pressed: "ui:<name>" | "ui:<name>=<value>" }
  */
 import { createKernel } from './kernel.js';
-import { uiOf, uiHtml, drawnAnew, heard } from './embodied.js';
+import { uiOf, uiHtml, drawnAnew, heard, changed, pressOf, pressData } from './embodied.js';
 
 const q = new URLSearchParams(location.search);
 document.documentElement.dataset.theme = q.get('theme') === 'light' ? 'light' : 'dark';
@@ -37,11 +37,11 @@ async function run(p) {
   try {
     await k.raise(p.opens, p.given);
     for (const t of p.presses) {
-      const tree = views.at(-1) ?? [], ui = uiOf(tree, open).get(t.replace(/^ui:/, ''));
+      const { name, value } = pressOf(t), tree = views.at(-1) ?? [], ui = uiOf(tree, open).get(name);
       if (!ui) break;
       if (ui.event === 'toggle') { if (ui.data.open) open.add(ui.key); else open.delete(ui.key); }
       before = tree;
-      await k.raise(ui.port, ui.data);
+      await k.raise(ui.port, pressData(ui, value));
     }
   } catch { /* what the run reached is drawn, and the view says where it was caught */ }
   if (mine !== token) return;
@@ -59,4 +59,6 @@ addEventListener('message', (ev) => {
   void run(ev.data.preview);
 });
 box.addEventListener('click', (ev) => { heard(ev, (t) => parent.postMessage({ pressed: t }, location.origin)); });
+// A control's value, once it is given (a range let go of, an option chosen, a field left), is a press with that value.
+box.addEventListener('change', (ev) => { changed(ev, (t) => parent.postMessage({ pressed: t }, location.origin)); });
 document.body.dataset.ready = '1';

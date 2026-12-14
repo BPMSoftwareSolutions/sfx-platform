@@ -112,7 +112,7 @@ export function here(D, S) {
   const fx = !I.run ? null : I.run.live ? { id: 'live', label: D.ide.board.live, given: P.live.given, answers: P.live.answers, do: P.live.do, expect: { source: P.live.source, outcome: null } } : P.fixtures.find((/** @type {any} */ f) => f.id === I.run.fixture);
   const app = fx ? runApp(D, P, RR, fx, I.run.presses) : null;
   const proven = provenOf(D, P, B, I.fixtures), draft = B === G ? proven : provenOf(D, P, G, I.fixtures);
-  const first = P.fixtures[0].expect.source, source = I.source && B.sources[I.source] ? I.source : B.sources[first] ? first : B.places.at(-1).source;
+  const first = P.fixtures[0]?.expect.source ?? null, source = I.source && B.sources[I.source] ? I.source : first && B.sources[first] ? first : B.places.at(-1)?.source ?? null;
   // The board is lit by the run only where it shows the circuit that ran: the revision's, or a draft that reads as the same one.
   const lit = !!app && (side === 'run' || same), act = lit ? (I.act != null ? app.acts[I.act] : actOf(app, source)) : null;
   const out = { P, R, G, B, files, rev, RR, same, side, fx, app, act, run: act ? sourceRun(act, source) : null, proven, draft, source, changed: !!rev && !same };
@@ -236,7 +236,7 @@ export function ideApply(D, s, k, id, t) {
     return press(s, { ...I, run: { ...I.run, live: false, fixture: f.id, presses: f.do }, source: f.expect.source, side: 'run', part: null, hit: null, hop: null, act: null, found: null, pane: 'checks' });
   }
   if (k === 'ui') {
-    const c = here(D, s), presses = [...I.run.presses, t], act = runApp(D, c.P, c.RR, c.fx, presses).acts.findLast((/** @type {any} */ a) => a.ui === id);
+    const c = here(D, s), presses = [...I.run.presses, t], act = runApp(D, c.P, c.RR, c.fx, presses).acts.findLast((/** @type {any} */ a) => a.ui === id.split('=')[0]);
     return press(s, { ...I, run: { ...I.run, presses }, source: act.source ?? c.source, side: 'run', part: null, hit: null, hop: null, act: null, found: null, pane: 'path' });
   }
   if (k === 'hop') {
@@ -284,7 +284,9 @@ export function ideTargets(D, S, out) {
   if (c.unread) return unreadTargets(D, S, out);
   for (const f of I.open) { out.add(`tab:${f}`); if (I.open.length > 1) out.add(`shut:${f}`); }
   if (D.edits !== false) { out.add('new:go'); out.add('input:file'); }
-  out.add('diff'); out.add('run:go');
+  out.add('diff');
+  // A project runs on what a fixture gives it: with none declared there is nothing to run.
+  if (c.P.fixtures.length) out.add('run:go');
   // The editor takes what is typed into the file open, unless the diff stands in its place.
   if (!I.diff && D.edits !== false) out.add(`code:${I.tab}`);
   if (I.history.length) out.add('undo');
@@ -631,7 +633,7 @@ export function ideBar(D, S) {
   const rev = I.revs.find((/** @type {any} */ r) => r.digest === c.R.digest), state = !c.R.ok ? guideWord('alert', W.unread, '', 'tone-red') : rev ? guideWord('revision', fill(W.revision, { n: rev.n }), fill(W.revisionSays, { digest: short(c.R.digest) }), 'tone-green') : guideWord('pencil', c.rev ? W.changed : W.draft, W.draftSays, 'tone-amber');
   const props = c.draft.properties.map((/** @type {any} */ p) => guideWord(p.breaks.length ? 'alert' : p.glyph, p.word, `${p.says}\n${p.breaks.length ? fill(W.breaks, { list: p.breaks.map((/** @type {any} */ b) => b.provider).join(', ') }) : W.holds}`, p.breaks.length ? 'tone-red' : 'tone-green')).join('');
   const admit = c.P.live ? (waits === null ? btn('admit:go', `${icon('bolt')}<span>${esc(W.admit)}</span>`, 'act', fill(W.admitSays, { grant: c.P.live.grant.says })) : `<button type="button" class="act" disabled title="${esc(waits)}">${icon('bolt')}<span>${esc(W.admit)}</span></button>`) : '';
-  return `<span class="fk-idbar">${state}${props}<span class="fk-idacts">${I.history.length ? btn('undo', `${icon('undo')}<span class="sr">${esc(W.undo)}</span>`, 'tb icon-only', W.undo) : ''}${c.unread && !readable(D, S) ? `<button type="button" class="act primary" disabled title="${esc(D.reading ? D.ide.board.reading : D.ide.board.unread)}">${icon('play')}<span>${esc(W.run)}</span></button>` : c.unread ? btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary is-due', W.runSays) : btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, `act primary${c.changed || !c.rev ? ' is-due' : ''}`, W.runSays)}${admit}</span></span>`;
+  return `<span class="fk-idbar">${state}${props}<span class="fk-idacts">${I.history.length ? btn('undo', `${icon('undo')}<span class="sr">${esc(W.undo)}</span>`, 'tb icon-only', W.undo) : ''}${c.unread && !readable(D, S) ? `<button type="button" class="act primary" disabled title="${esc(D.reading ? D.ide.board.reading : D.ide.board.unread)}">${icon('play')}<span>${esc(W.run)}</span></button>` : c.unread ? btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary is-due', W.runSays) : !c.P.fixtures.length ? `<button type="button" class="act primary" disabled title="${esc(W.noFixture)}">${icon('play')}<span>${esc(W.run)}</span></button>` : btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, `act primary${c.changed || !c.rev ? ' is-due' : ''}`, W.runSays)}${admit}</span></span>`;
 }
 /** A guide that shows its word beside its icon. @param {string} g @param {string} word @param {string} about @param {string} cls */
 const guideWord = (g, word, about, cls) => guide(g, word, about, `fk-gw ${cls}`);

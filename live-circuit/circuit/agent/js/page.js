@@ -770,7 +770,8 @@ async function readProjectDraft() {
   if (fk !== page) return;
   // A fresh screen, so the draft is worked out again from what was read.
   page.S = { ...page.S, ide: { ...page.S.ide } };
-  if (!ideHere(page.D, page.S).unread) { page.S = frontend.apply(page.D, page.S, 'run:go'); void playRun(); } else drawFrontend();
+  // Read, it runs on its fixtures; with none declared, its circuits are drawn and the bar says what to declare.
+  if (!ideHere(page.D, page.S).unread && P.fixtures.length) { page.S = frontend.apply(page.D, page.S, 'run:go'); void playRun(); } else drawFrontend();
 }
 /** Each document opened, as it loaded or why it couldn't be read. @type {Record<string, any>} */
 const loadedDocs = {};
@@ -1055,7 +1056,8 @@ function frontendClick(e) {
 }
 /** @param {string} t @param {boolean} onBoard */
 function frontendAction(t, onBoard) {
-  if (!fk || !frontend.targets(fk.D, fk.S).has(t)) return;
+  // A control's press carries what was given in it (ui:<name>=<value>); the view offers it by its name.
+  if (!fk || !frontend.targets(fk.D, fk.S).has(t.startsWith('ui:') ? t.split('=')[0] : t)) return;
   if (t === 'agent') return void shell.command('agent');
   if (t === 'convert:start') return void convertFile(fk);
   if (t.startsWith('rules:')) { fk.S = frontend.apply(fk.D, fk.S, t); return void convertCode(t.slice(6)); }

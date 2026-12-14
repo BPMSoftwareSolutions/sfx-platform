@@ -9,10 +9,14 @@
  * data the view gave it and the properties it asks to read.
  *
  *   spokenOf(node) → words                       a node's words, its children's after its own
- *   uiOf(tree, open) → Map<name, press>          each element that hears a click, and each disclosure's summary (its toggle), by name
+ *   uiOf(tree, open) → Map<name, press>          each element that hears a click, each disclosure's summary (its toggle), and each control
+ *                                                that hears what is typed or chosen (input, change), by name
+ *   pressOf(target) → { name, value }            a press as the view names it: ui:<name>, or ui:<name>=<value> for a control
+ *   pressData(press, value) → data               what a press raises: the view's data, and each property it reads, from the value
  *   isOpen(node, open) → boolean                 whether a disclosure is open: told by the toggles heard, since the browser keeps it
  *   drawnAnew(a, b) → { added, changed }         what one drawing has that the one before it didn't, by place
  *   uiHtml(nodes, names, open, fresh) → html     the tree as elements: each press named (data-t="ui:<name>"), what was drawn anew marked
+ *   heard(ev, hand) · changed(ev, hand)          a press or a value given in a drawing, handed on as its target; nothing else happens
  *   EXCLUDED · REFUSED                           the elements and the attributes never drawn
  */
 import { canonical } from '../../sej/js/declaration.js';
@@ -41,20 +45,26 @@ export function uiOf(tree, open) {
   /** @type {Map<string, any>} */
   const out = new Map();
   const add = (/** @type {any} */ node, /** @type {string} */ event, /** @type {any} */ b, /** @type {Record<string, any>} */ props) => {
-    const word = spokenOf(node) || node.attrs?.['aria-label'] || node.tag, base = slug(word);
+    // A control is named by its label: its own words are what it holds (a select's options), not what it is.
+    const control = event === 'input' || event === 'change', word = (control ? node.attrs?.['aria-label'] || spokenOf(node) : spokenOf(node) || node.attrs?.['aria-label']) || node.tag, base = slug(word);
     let name = base;
     for (let i = 2; out.has(name); i++) name = `${base}-${i}`;
-    out.set(name, { node, word, event, port: b.port, data: { ...(b.with ?? {}), ...Object.fromEntries((b.read ?? []).map((/** @type {string} */ p) => [p, props[p] ?? null])) }, key: bound(b) });
+    out.set(name, { node, word, event, port: b.port, data: { ...(b.with ?? {}), ...Object.fromEntries((b.read ?? []).map((/** @type {string} */ p) => [p, props[p] ?? null])) }, read: b.read ?? [], key: bound(b) });
   };
   const walk = (/** @type {any[]} */ nodes) => { for (const n of nodes) {
     if (typeof n === 'string') continue;
     if (n.on?.click) add(n, 'click', n.on.click, {});
+    for (const e of ['input', 'change']) if (n.on?.[e]) add(n, e, n.on[e], {});
     if (n.tag === 'details' && n.on?.toggle) { const s = (n.children ?? []).find((/** @type {any} */ c) => c.tag === 'summary'); if (s) add(s, 'toggle', n.on.toggle, { open: !open.has(bound(n.on.toggle)) }); }
     walk(n.children ?? []);
   } };
   walk(tree);
   return out;
 }
+/** A press as the view names it: ui:<name>, or ui:<name>=<value> for what was typed or chosen in a control. @param {string} t */
+export const pressOf = (t) => { const at = t.replace(/^ui:/, ''), i = at.indexOf('='); return i < 0 ? { name: at, value: null } : { name: at.slice(0, i), value: decodeURIComponent(at.slice(i + 1)) }; };
+/** What a press raises: the data the view gave it, and each property it reads from the value given (a box ticked reads as true). @param {any} ui @param {string | null} value */
+export const pressData = (ui, value) => (value === null ? ui.data : { ...ui.data, ...Object.fromEntries(ui.read.map((/** @type {string} */ p) => [p, p === 'checked' ? value === 'true' : value])) });
 /** Whether a disclosure is open: the browser keeps it, so it's told by the toggles heard. @param {any} n @param {Set<string>} open */
 export const isOpen = (n, open) => !!(n.on?.toggle && open.has(bound(n.on.toggle)));
 
@@ -83,7 +93,7 @@ export const uiHtml = (nodes, names, open, fresh) => nodes.map((n) => {
   if (typeof n === 'string') return esc(n);
   if (EXCLUDED.test(n.tag) || !/^[a-z][a-z0-9]*$/.test(n.tag)) return '';
   const { class: cls, ...attrs } = n.attrs ?? {}, t = names.get(n), seen = [cls, fresh.has(n) ? 'is-fresh' : ''].filter(Boolean).join(' ');
-  const at = Object.entries(attrs).filter(([k]) => /^[a-z][a-z0-9-]*$/.test(k) && !REFUSED.test(k)).map(([k, v]) => ` ${k}="${esc(k === 'href' ? '#' : v)}"`).join('');
+  const at = Object.entries(attrs).filter(([k]) => /^[a-zA-Z][a-zA-Z0-9-]*$/.test(k) && !REFUSED.test(k.toLowerCase())).map(([k, v]) => ` ${k}="${esc(k === 'href' ? '#' : v)}"`).join('');
   return `<${n.tag}${seen ? ` class="${esc(seen)}"` : ''}${at}${isOpen(n, open) ? ' open' : ''}${t ? ` data-t="ui:${esc(t)}"` : ''}>${n.text != null ? esc(n.text) : uiHtml(n.children ?? [], names, open, fresh)}</${n.tag}>`;
 }).join('');
 
@@ -94,9 +104,25 @@ export const uiHtml = (nodes, names, open, fresh) => nodes.map((n) => {
  */
 export function heard(ev, hand) {
   const el = ev.target?.closest?.('[data-t^="ui:"]') ?? null;
+  // A control opens, moves and takes what is typed as the browser does; what it is given is handed on when it changes.
+  if (el && CONTROLS.test(el.tagName ?? '')) return null;
   if (!el) { if (ev.target?.closest?.('a, summary')) ev.preventDefault(); return null; }
   ev.preventDefault();
   const t = el.getAttribute('data-t');
+  hand(t);
+  return t;
+}
+
+/** The elements that take what is typed or chosen. */
+const CONTROLS = /^(input|select|textarea|option)$/i;
+/**
+ * A value given in a drawing: on a control named for a press, its target with the value (a box's ticked state) is handed on.
+ * @param {{ target: any }} ev @param {(t: string) => void} hand @returns {string | null}
+ */
+export function changed(ev, hand) {
+  const el = ev.target?.closest?.('[data-t^="ui:"]') ?? null;
+  if (!el || !CONTROLS.test(el.tagName ?? '')) return null;
+  const t = `${el.getAttribute('data-t')}=${encodeURIComponent(el.type === 'checkbox' ? String(el.checked) : String(el.value ?? ''))}`;
   hand(t);
   return t;
 }
