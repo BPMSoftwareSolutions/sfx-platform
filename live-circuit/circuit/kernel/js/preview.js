@@ -20,7 +20,7 @@ const box = /** @type {HTMLElement} */ (document.querySelector('[data-ui]'));
 const caught = /** @type {HTMLElement} */ (document.querySelector('[data-caught]'));
 
 let token = 0;
-/** What each control was last heard to hold, and whether the person has typed since. @type {Map<string, string>} */
+/** What the page holds in each control, so only what differs from it is heard, and whether the person has typed since. @type {Map<string, string>} */
 const heardAs = new Map();
 let unheard = false, waiting = 0;
 /** The control the person is in, by its name, though a page part way doesn't draw it yet. @type {string | null} */
@@ -32,6 +32,7 @@ let inside = null;
 function draw(html, partWay) {
   const el = /** @type {any} */ (document.activeElement), t = box.contains(el) ? el.getAttribute('data-t') : el === document.body || !el ? inside : null, at = t && el && box.contains(el) && 'value' in el ? { value: el.value, from: el.selectionStart, to: el.selectionEnd } : null;
   box.innerHTML = `<div class="fk-ui">${html}</div>`;
+  if (!partWay) { heardAs.clear(); for (const x of /** @type {NodeListOf<any>} */ (box.querySelectorAll('input[data-t], select[data-t], textarea[data-t]'))) heardAs.set(x.getAttribute('data-t'), encodeURIComponent(x.type === 'checkbox' ? String(x.checked) : x.value)); }
   const now = t ? /** @type {any} */ ([...box.querySelectorAll('[data-t]')].find((x) => x.getAttribute('data-t') === t)) : null;
   if (!now) return;
   now.focus({ preventScroll: true });
@@ -96,7 +97,7 @@ const given = (/** @type {any} */ ev) => {
   unheard = false;
   changed(ev, (t) => {
     const [part, value] = [t.slice(0, t.indexOf('=')), t.slice(t.indexOf('=') + 1)];
-    if (heardAs.get(part) === value && document.activeElement === ev.target) return;
+    if (heardAs.get(part) === value) return;
     heardAs.set(part, value);
     parent.postMessage({ pressed: t }, location.origin);
   });

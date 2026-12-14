@@ -492,10 +492,11 @@
   .fk-dl.is-add { background: color-mix(in srgb, var(--green) 14%, transparent); } .fk-dl.is-add > b { color: var(--green); } .fk-dl.is-del { background: color-mix(in srgb, var(--red) 13%, transparent); } .fk-dl.is-del > b { color: var(--red); }
 
   /* The circuit: a press on any part, the camera's canvas, what changed and what was found ringed. */
-  .fk-idboard .fk-fxstrip { padding: 5px 8px 3px; }
+  .fk-idboard .fk-fxstrip { padding: 5px 8px 3px; } .fk-ide .fk-fxstrip > .fk-fx { flex: 0 1 auto; } .fk-ide .fk-fx .fk-fxl { flex: 0 1 auto; width: auto; max-width: 26ch; }
   .fk-cam { cursor: grab; touch-action: none; border-radius: 0 0 10px 10px; background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px); background-size: 22px 22px; } .fk-cam.is-dragging { cursor: grabbing; }
   .fk-ring { fill: none; stroke: var(--tone); stroke-dasharray: none; pointer-events: none; } .fk-ring.is-red { --tone: var(--red); } .fk-ring.is-amber { --tone: var(--amber); } .fk-ring.is-blue { --tone: var(--blue); } .fk-ring.is-gold { --tone: var(--gold); }
-  .fk-srcs { flex: 0 1 auto; min-width: 0; } .fk-srcs .seg-b { flex: 0 1 auto; min-width: 26px; } .fk-srcs .seg-b > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .fk-srcs .seg-b.on { flex: none; } .fk-sides { flex: none; } .fk-sides .seg-b.on { color: var(--amber); }
+  /* Every circuit is named whole: more than a line holds go on to the next. */
+  .fk-srcs { flex: 0 1 auto; min-width: 0; height: auto; flex-wrap: wrap; } .fk-srcs .seg-b { flex: none; } .fk-srcs .seg-b > span { white-space: nowrap; } .fk-sides { flex: none; } .fk-sides .seg-b.on { color: var(--amber); }
 
   /* The running UI, in the theme's own plain controls. */
   .fk-pin { display: flex; align-items: baseline; gap: 5px; font-size: 11.5px; font-weight: 600; line-height: 1.35; color: var(--green); padding: 6px 10px 0; } .fk-pin .ic { width: 11px; height: 11px; flex: none; align-self: center; } .fk-pin.is-old { color: var(--amber); }
@@ -512,7 +513,7 @@
   .fk-ui section { display: grid; gap: 6px; } .fk-ui label { font-weight: 600; font-size: 12.5px; margin-top: 4px; }
   .fk-ui :is(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea) { font: 13px Inter, system-ui, sans-serif; width: 100%; max-width: 340px; box-sizing: border-box; padding: 7px 10px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); color: var(--ink); } .fk-ui select { width: auto; }
   .fk-ui :is(input, select, textarea):focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; } .fk-ui [role="alert"] { color: var(--red); font-size: 12px; }
-  .fk-ui output { font-size: 17px; font-weight: 700; } .fk-ui .is-fresh { animation: fk-fresh 1.6s ease-out; }
+  .fk-ui output { font-size: 17px; font-weight: 700; } .fk-ui .is-fresh { animation: fk-fresh 1.6s ease-out; } .fk-ui button[type="submit"].is-fresh { animation: none; }
   @keyframes fk-fresh { from { background: color-mix(in srgb, var(--gold) 45%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 45%, transparent); } to { background: transparent; box-shadow: none; } }
 
   /* The pane under the board */
@@ -579,7 +580,7 @@
   .fk-startstep.is-done > i { background: color-mix(in srgb, var(--green) 18%, var(--panel)); color: var(--green); } .fk-startstep > div { display: grid; gap: 4px; } .fk-startstep > div > span { color: var(--ink2); } .fk-startstep.is-done > div > span { color: var(--green); } .fk-startstep small { color: var(--ink3); } .fk-startstep .act { justify-self: start; }
   /* A run's transport, under its fixtures: the presses, the slider over every step, and the circuits along it. */
   .fk-transport { display: flex; align-items: center; gap: 6px; padding: 4px 10px 6px; border-bottom: 1px solid var(--line); } .fk-transport small { color: var(--ink3); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .fk-along { flex: 1; min-width: 120px; display: grid; gap: 2px; } .fk-along input { width: 100%; margin: 0; accent-color: var(--blue); cursor: pointer; }
+  .fk-along { flex: 1; min-width: 120px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; } .fk-along input { width: 100%; margin: 0; accent-color: var(--blue); cursor: pointer; }
   .fk-segs { display: flex; gap: 2px; padding: 0 6px; } .fk-seg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; border-radius: 4px; padding: 1px 4px; font: 600 10.5px Inter, system-ui, sans-serif; background: color-mix(in srgb, var(--ink3) 14%, transparent); color: var(--ink3); cursor: pointer; }
   .fk-seg.is-past { background: color-mix(in srgb, var(--green) 18%, transparent); color: var(--ink2); } .fk-seg.on { background: color-mix(in srgb, var(--blue) 26%, transparent); color: var(--ink); }
   .fk-pin.is-at { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--blue); } .fk-pin.is-at code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2); font-size: 11.5px; }

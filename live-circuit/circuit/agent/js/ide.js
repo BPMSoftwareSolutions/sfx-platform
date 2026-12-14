@@ -479,7 +479,7 @@ function transportHtml(D, S) {
   const frames = framesNow(D, S), W = D.ide.play;
   if (!frames.length) return '';
   const last = frames.length - 1, at = S.frame ?? last, P = here(D, S).P, b = (/** @type {string} */ id, /** @type {string} */ glyph, /** @type {string} */ word, off = false) => btn(`play:${id}`, icon(glyph), 'tb icon-only', word, off);
-  const along = segmentsOf(frames).map((g) => `<button type="button" class="fk-seg${at >= g.from && at < g.from + g.count ? ' on' : ''}${at >= g.from + g.count ? ' is-past' : ''}" style="flex:${g.count}" data-t="play:from:${g.from}" title="${esc(shortOf(P, g.source))}">${esc(shortOf(P, g.source))}</button>`).join('');
+  const along = segmentsOf(frames).map((g) => `<button type="button" class="fk-seg${at >= g.from && at < g.from + g.count ? ' on' : ''}${at >= g.from + g.count ? ' is-past' : ''}" style="flex:${g.count}" data-t="play:from:${g.from}" title="${esc(shortOf(P, g.source))}">${g.count / frames.length < 0.07 ? '' : esc(shortOf(P, g.source))}</button>`).join('');
   return `<div class="fk-transport" role="group" aria-label="${esc(W.label)}">${b('start', 'restart', W.start, at === 0)}${b('back', 'step-back', W.back, at === 0)}${b('toggle', S.playing ? 'pause' : 'play', S.playing ? W.pause : W.play)}${b('next', 'step-fwd', W.next, at === last)}<span class="fk-along"><input type="range" min="0" max="${last}" step="1" value="${at}" data-play="${at}" aria-label="${esc(W.slider)}" aria-valuetext="${esc(`${shortOf(P, frames[at].source)}, ${frames[at].name}`)}"><span class="fk-segs">${along}</span></span><small>${esc(fill(W.at, { n: at + 1, total: frames.length }))}</small>${btn('play:speed', `<span>${esc(fill(W.speed, { x: S.speed ?? 1 }))}</span>`, 'tb', W.speedSays)}</div>`;
 }
 
@@ -666,8 +666,10 @@ function pathHtml(D, S) {
     if (h.kind === 'call') return `<b>${esc(operationOf(c.P, h.provider)?.word ?? h.provider)}</b>${say(h.value)}`;
     if (h.kind === 'state') return h.value.length ? h.value.slice(0, 2).map((/** @type {any} */ x) => `<b>${esc(x.at.split('.').slice(1).join('.') || x.at)}</b>${say(x.was)}${icon('arrow-right')}${say(x.now)}`).join('') : `<b>${esc(W.same)}</b>`;
     if (h.kind === 'draw') return `<b>${esc(fill(W.elements, { n: h.value?.drawn ?? 0 }))}</b>`;
-    const { added, changed } = h.value;
-    return added.length ? `<b>${esc(fill(W.added, { n: added.length }))}</b><span>${esc(added.slice(0, 3).join(' · '))}</span>` : changed.length ? `<b>${esc(changed[0].now)}</b>` : `<b>${esc(W.nothing)}</b>`;
+    const { added, changed, count } = h.value, says1 = changed.find((/** @type {any} */ x) => x.now);
+    const more = added.length ? `<span>${esc(added.slice(0, 3).join(' · '))}</span>` : '';
+    // What the page says now comes first, then how much more is on it.
+    return says1 ? `<b>${esc(says1.now)}</b>${more}` : count ? `<b>${esc(fill(W.added, { n: count }))}</b>${more}` : `<b>${esc(W.nothing)}</b>`;
   };
   return `<ol class="fk-hops">${hops.map((/** @type {any} */ h) => { const K = W.kinds[h.kind], none = h.kind === 'shows' && !h.value.added.length && !h.value.changed.length, f = h.source && !none ? lineOfHop(D, S, h) : null, code = f && /^(event|entered|handed|call|draw)$/.test(h.kind) ? (c.rev.files[f.file] ?? '').split('\n')[f.line - 1].trim() : ''; return `<li class="fk-hop tone-${h.kind === 'call' ? 'violet' : h.kind === 'state' || h.kind === 'ended' ? 'green' : h.kind === 'draw' ? 'cyan' : 'gold'}${S.ide.hop === h.id ? ' on' : ''}${playing ? ' is-wait' : ''}" data-t="hop:${esc(h.id)}" tabindex="0" title="${esc(h.source ? shortOf(c.P, h.source) : '')}"><header>${icon(K.glyph)}<small>${esc(K.word)}</small>${f && h.kind !== 'opens' ? `<code><span>${esc(last(f.file))}</span>:${f.line}</code>` : ''}</header><span class="fk-hv">${says(h)}</span>${code ? `<span class="fk-hc">${paint(D, f.file, code)}</span>` : ''}</li>`; }).join(`<li class="fk-harrow" aria-hidden="true">${icon('arrow-right')}</li>`)}</ol>`;
 }

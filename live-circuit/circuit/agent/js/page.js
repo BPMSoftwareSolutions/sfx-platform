@@ -1111,9 +1111,10 @@ async function playFrom(from, within = fk?.D.look.board.run) {
   // Beside typing it keeps its time: a step there was no time to draw is passed over.
   for (let at = from; at < frames.length; at = page.S.still ? Math.min(Math.max(at + 1, from + Math.floor((performance.now() - began) / pace)), at === frames.length - 1 ? frames.length : frames.length - 1) : at + 1) {
     if (token !== playing || fk !== page) return;
+    const drew = performance.now();
     page.S = { ...playTo(page.D, page.S, at), playing: at < frames.length - 1 };
     drawFrontend();
-    await new Promise((ok) => setTimeout(ok, pace / (page.S.speed ?? 1)));
+    await new Promise((ok) => setTimeout(ok, Math.max(0, pace / (page.S.speed ?? 1) - (performance.now() - drew))));
   }
 }
 /** One press on the run's transport. @param {string} what start, back, toggle, next, speed, from:<step>, or a step's number from the slider */

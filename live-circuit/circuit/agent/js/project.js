@@ -314,7 +314,7 @@ function hopsOfAct(P, R, act, handed) {
   if (act.run) out.push({ id: 'state', kind: 'state', source: act.source, part: `operation:${last(act.source)}`, value: wrote });
   if (act.run?.outcome) out.push({ id: 'ended', kind: 'ended', source: act.source, part: `variant:${act.run.outcome}`, word: act.run.outcome, value: P.intent.outcomes.find((/** @type {any} */ o) => o.source === act.source && o.id === act.run.outcome)?.says ?? '' });
   if (act.view?.step) out.push({ id: 'draw', kind: 'draw', source: act.view.source, part: `provider:${act.view.provider}`, step: act.view.step, provider: act.view.provider, value: act.view.run.steps.find((/** @type {any} */ s) => s.name === act.view.step)?.calls[0]?.answer ?? null });
-  if (act.fresh) out.push({ id: 'shows', kind: 'shows', source: act.view?.source ?? null, part: act.view?.step ? `provider:${act.view.provider}` : null, value: { added: act.fresh.added.map(spokenOf), changed: act.fresh.changed.map((/** @type {any} */ c) => ({ was: c.was, now: c.now })) } });
+  if (act.fresh) out.push({ id: 'shows', kind: 'shows', source: act.view?.source ?? null, part: act.view?.step ? `provider:${act.view.provider}` : null, value: { count: act.fresh.added.length, added: [...new Set(act.fresh.added.map((/** @type {any} */ x) => spokenOf(x) || x?.attrs?.['aria-label'] || ''))].filter(Boolean), changed: act.fresh.changed.map((/** @type {any} */ c) => ({ was: c.was, now: c.now })) } });
   return out;
 }
 

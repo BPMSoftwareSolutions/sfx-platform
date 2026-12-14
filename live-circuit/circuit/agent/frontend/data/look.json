@@ -93,7 +93,7 @@
       "variable": "--fk-idlow",
       "min": 120,
       "max": 900,
-      "size": 240
+      "size": 340
     },
     {
       "id": "preview",
