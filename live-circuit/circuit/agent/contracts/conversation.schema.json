@@ -691,7 +691,7 @@
        "minItems": 1,
        "items": {
         "type": "string",
-        "maxLength": 400
+        "maxLength": 100000
        }
       },
       "find": {
@@ -699,7 +699,7 @@
        "minItems": 1,
        "items": {
         "type": "string",
-        "maxLength": 400
+        "maxLength": 100000
        }
       },
       "put": {
@@ -707,7 +707,7 @@
        "minItems": 1,
        "items": {
         "type": "string",
-        "maxLength": 400
+        "maxLength": 100000
        }
       },
       "drop": {

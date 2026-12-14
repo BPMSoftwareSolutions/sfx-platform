@@ -90,7 +90,14 @@
   "unbound": "No provider is known for this call.",
   "bound": "{call} needs {provider}, which {effect}.",
   "changed": "Changed since revision {n}",
-  "fresh": "New since revision {n}"
+  "fresh": "New since revision {n}",
+  "kept": {
+   "wrote": "Wrote {file}",
+   "dropped": "Dropped {file}",
+   "saving": "Keeping…",
+   "saved": "Kept in the project",
+   "failed": "Not kept yet: {code}. It stays on this device."
+  }
  },
  "source": {
   "label": "{file}, editable",

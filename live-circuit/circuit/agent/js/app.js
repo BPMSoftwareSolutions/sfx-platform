@@ -805,6 +805,12 @@ function entryHtml(S, W, t, v, answered, wanted) {
     case 'reading':
     case 'forms':
       return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(v.words)}</span>${rev}`, v.open ? inner() : '', v.open, 'ca-did')}</div>`;
+    // What Project kept in the project's conversation: a file written or dropped, a revision run, a finding, a live run's receipt. One quiet line each.
+    case 'edit':
+    case 'revision':
+    case 'finding':
+    case 'receipt':
+      return `<p class="ca-say ca-quiet" ${tag}>${icon(v.kind === 'edit' ? 'file' : v.kind === 'revision' ? 'revision' : v.kind === 'finding' ? 'finding' : 'bolt', 'wb-i-xs')}<span>${esc(v.words)}</span></p>`;
     case 'ack':
       return `<div class="ca-ack" ${tag}><p class="ca-say">${esc(v.words)}</p></div>`;
     case 'steer':

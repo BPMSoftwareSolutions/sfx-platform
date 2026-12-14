@@ -730,11 +730,15 @@ async function projectRead(data, id, kernels) {
   const holding = record.repository?.repo ? programOf(await read(OUTPUT_PATH('repository', record.repository.repo))) : null;
   if (holding && held('contracts/repository.schema.json', holding).ok) for (const f of holding.files) files[f.path] = f.text.replace(/\r\n/g, '\n');
   const docs = await Promise.all(r.body.conversations.filter((/** @type {any} */ c) => c.project === id).map((/** @type {any} */ c) => read(`/workspace/conversations/${encodeURIComponent(c.conversationId)}`)));
-  const edits = docs.filter((d) => d && held('contracts/conversation.schema.json', d).ok).flatMap((d) => d.turns.flatMap((/** @type {any} */ t) => t.lines))
-    .filter((/** @type {any} */ l) => l.kind === 'edit').sort((/** @type {any} */ a, /** @type {any} */ b) => a.at - b.at).map((/** @type {any} */ l) => l.change);
+  // The project's edits are the lines of the conversation that keeps them, in the order their turns were sent.
+  const kept = docs.filter((d) => d && held('contracts/conversation.schema.json', d).ok)
+    .find((d) => d.turns.some((/** @type {any} */ t) => t.lines.some((/** @type {any} */ l) => l.kind === 'edit'))) ?? null;
+  const edits = kept ? kept.turns.flatMap((/** @type {any} */ t) => t.lines.filter((/** @type {any} */ l) => l.kind === 'edit').map((/** @type {any} */ l) => l.change)) : [];
   let draft = files, unfolded = '';
   try { draft = foldEdits(files, edits); } catch (err) { unfolded = String(/** @type {any} */ (err)?.message ?? err); }
-  draft = keptDraft(id) ?? draft;
+  // What the conversation keeps is the draft on every device; this device's own copy stands in only where nothing is kept yet.
+  if (!edits.length) draft = keptDraft(id) ?? draft;
+  data.editsIn = kept?.conversationId ?? null;
   const { P, refused } = projectFrom(record, draft, contracts.get('frontend/contracts/project.schema.json'), kernels);
   const B = W.frontendIde.board, why = [B.unreadYet, ...(refused.length ? [fill(B.declared, { list: refused.join(', ') })] : []), ...(unfolded ? [unfolded] : [])].join(' ');
   data.projects = { [id]: P };
@@ -759,6 +763,10 @@ function edits() {
   const was = keptFiles ? JSON.parse(keptFiles) : fk.D.projects[id]?.texts ?? null;
   keptFiles = now;
   try { localStorage.setItem(`sfx.project.${id}.draft`, now); } catch { /* the device keeps nothing more */ }
+  if (was) for (const f of new Set([...Object.keys(was), ...Object.keys(files)])) {
+    if (was[f] === files[f]) continue;
+    keepEdit(id, f in files ? { file: f, write: files[f].replace(/\n$/, '').split('\n') } : { file: f, drop: true });
+  }
   if (was && was['project.json'] !== files['project.json']) {
     const record = fk.D.places?.projects.find((/** @type {any} */ p) => p.projectId === id), P = fk.D.projects[id];
     if (record && P) fk.D.projects[id] = projectFrom(record, files, contracts.get('frontend/contracts/project.schema.json'), fk.D.X.kernels).P;
@@ -789,6 +797,32 @@ async function makeProject() {
   history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: made }, conversation: page.S.conversation }));
   fk = null;
   void frontendRead();
+}
+let keeping = Promise.resolve();
+/**
+ * One change to a project's files kept as a line of its conversation (send-agent-message, as an edit): the first starts the conversation in
+ * the project, the rest go to it. Sent one after another, so the lines stand in the order they were made; the Files header says whether
+ * the last is kept, or why not (it stays on this device). @param {string} id @param {any} change
+ */
+function keepEdit(id, change) {
+  keeping = keeping.then(async () => {
+    const page = fk, K = W.frontendIde.tree.kept;
+    if (!page?.D.places) return;
+    page.D.keeping = { state: 'saving', words: K.saving };
+    drawFrontend();
+    const messageId = crypto.randomUUID(), conversationId = page.D.editsIn ?? null;
+    const request = { conversationId, messageId, text: fill(change.drop ? K.dropped : K.wrote, { file: change.file }), attach: null, as: 'edit', about: null, ...(conversationId ? {} : { project: id }), edit: change };
+    try {
+      const r = await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request), () => {});
+      const out = r.output;
+      if (out?.status !== 'KEPT') throw new Error(out?.code ?? r.code ?? 'NOT_KEPT');
+      page.D.editsIn = out.conversationId ?? conversationId;
+      page.D.keeping = { state: 'saved', words: K.saved };
+    } catch (err) {
+      page.D.keeping = { state: 'failed', words: fill(K.failed, { code: String(/** @type {any} */ (err)?.message ?? err) }) };
+    }
+    if (fk === page) drawFrontend();
+  });
 }
 /** What the reading answered for each draft read on the person's word, by the draft's digest: kept for this page only. @type {Map<string, any>} */
 const projectReads = new Map();
