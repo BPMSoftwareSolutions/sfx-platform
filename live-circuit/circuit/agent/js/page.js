@@ -397,6 +397,21 @@ function act(cmd) {
   }
   draw();
   if (r.send) void admit(r.send);
+  if (r.aside) { asides.push(...r.aside); while (arranging < 3 && asides.length) void arrange(); }
+}
+
+/** Conversations archived or restored, each a command of its own, sent beside whatever else is: three at a time, in the order asked. @type {{ command: string, request: any }[]} */
+const asides = [];
+let arranging = 0;
+async function arrange() {
+  arranging++;
+  for (let s = asides.shift(); s; s = asides.shift()) {
+    const { conversationId: id, archived: to } = s.request;
+    const r = await started(call, keptStream, hostAdmissionOf(s.command, C.namespace, s.request), () => {}).catch(() => ({ code: 'RUN_UNFINISHED' })), sent = sentOf(s.command, r, C.absent);
+    act({ arranged: { id, to, ok: sent.ok, code: sent.ok ? null : sent.code } });
+  }
+  // The list is read again once, after the last of them.
+  if (!--arranging) void readList();
 }
 
 // The clock moves only while some turn works, a message asked is sent or worked, or the stream is down.

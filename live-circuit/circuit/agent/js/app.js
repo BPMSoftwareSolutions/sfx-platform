@@ -80,6 +80,15 @@ export function initial(at = null, screen = null, now = 0, project = null) {
     selecting: false,
     /** The menu open: the composer's (plus), a conversation's in the list (conv:<id>), or the form that names a new project (project-new). */
     menu: /** @type {string | null} */ (null),
+    /** Each conversation the person archived or restored whose command isn't in the list yet: what they asked (to), and whether it is kept (done). */
+    arranging: /** @type {Record<string, { to: boolean, done: boolean }>} */ ({}),
+    /** The conversations ticked while the person selects; null: not selecting. */
+    picking: /** @type {string[] | null} */ (null),
+    /** The ones just archived together, offered back (Undo), and what could not be archived or restored. */
+    tidied: /** @type {string[] | null} */ (null),
+    untidied: /** @type {{ n: number, code: string } | null} */ (null),
+    /** Whether the archived conversations are shown at the foot of the list. */
+    showArchived: false,
     /** The name typed for a new project while its form is open. */
     naming: /** @type {string | null} */ (null),
     /** A project the person made and the catalogue has not answered for yet: its page opens once it does. */
@@ -164,13 +173,17 @@ export const read = (S, doc) => ({ ...S, at: doc.conversationId, project: null, 
 export const clockOf = (S) => busyOf(lastOf(S)) || S.link.state === 'lost' || S.asked.some((/** @type {any} */ a) => a.answered == null);
 
 /** A conversation as the list keeps it. @param {any} c */
-const rowOf = (c) => ({ id: c.conversationId, title: c.title, working: c.working, project: c.project ?? null });
+const rowOf = (c) => ({ id: c.conversationId, title: c.title, working: c.working, project: c.project ?? null, archived: !!c.archived });
+/** Whether a conversation is archived: as the person just asked, while the command is sent and until the list says the same; else as the list says. @param {any} S @param {any} i */
+const archivedOf = (S, i) => S.arranging[i.id]?.to ?? !!i.archived;
+/** What the person asked that the list just read doesn't say yet. @param {any} arranging @param {any[]} items */
+const unsettled = (arranging, items) => Object.fromEntries(Object.entries(arranging).filter(([id, a]) => !(/** @type {any} */ (a).done && items.some((i) => i.id === id && i.archived === /** @type {any} */ (a).to))));
 /**
  * The person's conversations and projects, as list-agent-conversations answered them. A project the person made, read here before the stream
  * said so, opens its page. @param {any} S @param {any} doc
  */
 export function listed(S, doc) {
-  const projects = doc.projects ?? [], next = { ...S, list: { state: 'read', code: null, items: doc.conversations.map(rowOf), projects } };
+  const projects = doc.projects ?? [], items = doc.conversations.map(rowOf), next = { ...S, arranging: unsettled(S.arranging, items), list: { state: 'read', code: null, items, projects } };
   const made = projects.find((/** @type {any} */ p) => p.projectId === S.creating?.runId);
   return made ? toProject(next, made.projectId) : next;
 }
@@ -320,7 +333,8 @@ function messageOf(S, W, messageId, text, as) {
  * at (`now`). A command the catalogue must carry out is named in `send`; the screen changes once the stream or a read says it did, except
  * that a message that starts a turn is drawn at once as the person's turn, SideFX working on it, until the conversation's read holds it,
  * and a steer or a follow-up waits under the composer while it is sent. A message not sent comes back to the composer.
- * @param {any} S @param {any} c @param {any} W @returns {{ S: any, send?: { command: string, request: any }[] }}
+ * An archiving or a restoring is sent beside the rest (`aside`), and its outcome comes back as `arranged`.
+ * @param {any} S @param {any} c @param {any} W @returns {{ S: any, send?: { command: string, request: any }[], aside?: { command: string, request: any }[] }}
  */
 export function step(S, c, W) {
   if (c.tick != null) return { S: { ...S, now: Number(c.tick) } };
@@ -340,6 +354,24 @@ export function step(S, c, W) {
   if (c.form && 'project' in c.form) return { S: { ...S, naming: String(c.form.project) } };
   if (c.form) return { S: withScreen(S, (s) => ({ ...s, draft: String(c.form.prompt ?? s.draft) })) };
   if (c.newProject) return { S: { ...S, menu: 'project-new', naming: '' } };
+  if (c.pick) return { S: { ...S, menu: null, tidied: null, untidied: null, picking: c.pick === 'stop' ? null : c.pick === 'start' ? [] : c.pick === 'all' ? S.list.items.filter((/** @type {any} */ i) => !archivedOf(S, i) && !i.working && !(i.project && S.list.projects.some((/** @type {any} */ p) => p.projectId === i.project))).map((/** @type {any} */ i) => i.id)
+    : (S.picking ?? []).includes(c.pick.id) ? S.picking.filter((/** @type {string} */ x) => x !== c.pick.id) : [...(S.picking ?? []), String(c.pick.id)] } };
+  if ('showArchived' in c) return { S: { ...S, menu: null, showArchived: !!c.showArchived } };
+  // Archived or restored, one or many: gone from where it stood at once, each sent beside whatever else is being sent, and put back if it isn't kept.
+  if (c.archive) {
+    const to = !!c.archive.to, ids = c.archive.ids.map(String);
+    if (!ids.length) return { S };
+    return { S: { ...S, menu: null, picking: null, untidied: null, tidied: to ? ids : null, arranging: { ...S.arranging, ...Object.fromEntries(ids.map((/** @type {string} */ id) => [id, { to, done: false }])) } },
+      aside: ids.map((/** @type {string} */ id) => ({ command: ARRANGE, request: { conversationId: id, archived: to } })) };
+  }
+  if (c.arranged) {
+    const { id, to, ok, code } = c.arranged;
+    // Asked again the other way meanwhile: the later ask stands.
+    if (S.arranging[id]?.to !== to) return { S };
+    if (ok) return { S: { ...S, arranging: { ...S.arranging, [id]: { to, done: true } }, list: { ...S.list, items: S.list.items.map((/** @type {any} */ i) => (i.id === id ? { ...i, archived: to } : i)) } } };
+    const { [id]: _, ...arranging } = S.arranging, tidied = S.tidied?.filter((/** @type {string} */ x) => x !== id) ?? null;
+    return { S: { ...S, arranging, tidied: tidied?.length ? tidied : null, untidied: { n: (S.untidied?.n ?? 0) + 1, code: code ?? '' } } };
+  }
   if (c.create === 'project') {
     const name = String(S.naming ?? '').trim();
     if (!name || S.pending) return { S };
@@ -515,14 +547,18 @@ export function listOf(S, W) {
     const r = rowView(W, i), project = has.has(i.project) ? i.project : null, key = `conv:${i.id}`;
     const moves = projects.map((/** @type {any} */ p) => (p.projectId === project ? { label: p.name, color: p.color, here: Sd.current }
       : { label: p.name, color: p.color, t: `move:${i.id}:${p.projectId}`, do: { move: { conversation: i.id, project: p.projectId } } }));
+    const archive = { label: fill(Sd.archiveOne, { title: r.title }), t: `archive:${i.id}`, do: { archive: { ids: [i.id], to: true } } };
+    // While the person selects, a row is ticked where it would open.
+    if (S.picking) return { id: r.id, label: r.title, working: r.working, pick: { label: fill(Sd.pick, { title: r.title }), t: `pick:${i.id}`, do: { pick: { id: i.id } }, on: S.picking.includes(i.id) } };
     const remove = project ? { label: fill(Sd.remove, { project: projectOf(S, project)?.name ?? '' }), t: `move:${i.id}:none`, do: { move: { conversation: i.id, project: null } } } : null;
-    return { id: r.id, label: r.title, working: r.working,
+    return { id: r.id, label: r.title, working: r.working, archive,
       menu: { label: fill(Sd.options, { title: r.title }), t: `menu:${key}`, do: { menu: key }, open: S.menu === key, title: Sd.move, moves, remove,
         fresh: { label: Sd.newProject, t: 'act:new-project-menu', do: { newProject: true } } } };
   };
-  const items = S.list.items.filter((/** @type {any} */ i) => !has.has(i.project)).map(row);
+  const here = S.list.items.filter((/** @type {any} */ i) => !archivedOf(S, i)), away = S.list.items.filter((/** @type {any} */ i) => archivedOf(S, i));
+  const items = here.filter((/** @type {any} */ i) => !has.has(i.project)).map(row);
   const groups = projects.map((/** @type {any} */ p) => {
-    const rows = S.list.items.filter((/** @type {any} */ i) => i.project === p.projectId).map(row);
+    const rows = here.filter((/** @type {any} */ i) => i.project === p.projectId).map(row);
     const isPage = page?.projectId === p.projectId;
     return { id: p.projectId, label: p.name, color: p.color, count: rows.length, counted: fill(Sd.count, { n: rows.length }), show: fill(Sd.showProject, { project: p.name }),
       current: isPage, open: isPage || keptIn(S, current)?.projectId === p.projectId, t: `project:${p.projectId}`, items: rows, empty: Sd.emptyProject };
@@ -530,10 +566,17 @@ export function listOf(S, W) {
   const name = S.naming ?? '';
   const naming = S.menu === 'project-new' ? { value: name, label: Sd.newProject, placeholder: Sd.namePlaceholder, t: 'input:project', form: 'project',
     cancel: { label: Sd.cancel, t: 'act:cancel-project', do: { menu: 'project-new' } }, create: { label: Sd.create, t: 'act:create-project', do: { create: 'project' }, ready: !!name.trim() } } : null;
-  const said = S.list.state === 'reading' ? P.listReading : S.list.state === 'read' ? (items.length || groups.length ? '' : P.listNone)
+  const told = S.untidied ? fill(Sd.archiveFailed, S.untidied) : S.tidied ? fill(Sd.archivedSaid, { n: S.tidied.length }) : '';
+  const said = told ? told : S.list.state === 'reading' ? P.listReading : S.list.state === 'read' ? (items.length || groups.length || away.length ? '' : P.listNone)
     : refusalOf(W, { command: 'list-agent-conversations', state: S.list.state, code: S.list.code });
   // "No projects yet" only once the read has answered: while it reads, or when it couldn't, the list's own line says so.
   return { items, groups: { label: Sd.projects, fresh: { label: Sd.newProject, t: 'act:new-project', do: { newProject: true } }, none: S.list.state === 'read' ? Sd.noProjects : '', items: groups, naming },
+    // Clearing the list: select many and archive them together, take the last back, and the archived ones at its foot, each restorable.
+    tidy: !here.length ? null : S.picking ? { bar: { label: Sd.select, all: { label: Sd.selectAll, t: 'pick:all', do: { pick: 'all' } }, stop: { label: Sd.cancel, t: 'pick:stop', do: { pick: 'stop' } },
+      go: { label: fill(Sd.archiveMany, { n: S.picking.length }), t: 'archive:picked', do: { archive: { ids: S.picking, to: true } }, ready: S.picking.length > 0 } } } : { start: { label: Sd.select, t: 'pick:start', do: { pick: 'start' } } },
+    undo: S.tidied && !S.untidied ? { label: Sd.undo, t: 'archive:undo', do: { archive: { ids: S.tidied, to: false } } } : null,
+    away: away.length && !S.picking ? { label: Sd.archived, count: away.length, open: S.showArchived, t: 'act:archived', do: { showArchived: !S.showArchived },
+      items: S.showArchived ? away.map((/** @type {any} */ i) => { const title = rowView(W, i).title; return { id: i.id, label: title, restore: { label: fill(Sd.restoreOne, { title }), t: `restore:${i.id}`, do: { archive: { ids: [i.id], to: false } } } }; }) : [] } : null,
     current: page ? null : current, said };
 }
 

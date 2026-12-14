@@ -193,6 +193,8 @@ export function mountShell(initial) {
     const p = place(), L = p.list, at = addressOf(p), G = L.groups && st.list.groups, json = v => (v == null ? '' : JSON.stringify(v));
     const row = i => ({ id: i.id, href: at + '?' + new URLSearchParams({ [L.key]: i.id }), label: i.label, glyph: L.glyph, t: 'thread:' + i.id,
       current: i.id === st.list.current ? 'page' : '', state: i.id === st.list.current ? 'is-current' : '', working: !!i.working, 'working-label': L.working,
+      open: false, openable: !i.pick, ...(i.pick ? { pick: i.pick.label, 'pick-t': i.pick.t, 'pick-do': json(i.pick.do), picked: i.pick.on ? 'true' : 'false' } : {}),
+      ...(i.archive ? { archive: i.archive.label, 'archive-t': i.archive.t, 'archive-do': json(i.archive.do) } : {}),
       ...(i.menu ? { more: i.menu.label, 'more-t': i.menu.t, 'more-do': json(i.menu.do), expanded: i.menu.open ? 'true' : 'false', open: !!i.menu.open, move: i.menu.title,
         moves: i.menu.moves.map(m => ({ label: m.label, color: m.color, here: m.here ?? '', t: m.t ?? '', do: json(m.do) })),
         remove: i.menu.remove?.label ?? '', 'remove-t': i.menu.remove?.t ?? '', 'remove-do': json(i.menu.remove?.do),
@@ -201,7 +203,7 @@ export function mountShell(initial) {
     const groups = G ? { groups: G.label, 'groups-add': G.fresh.label, 'groups-add-t': G.fresh.t, 'groups-add-do': json(G.fresh.do),
       'groups-none': G.items.length || N ? '' : G.none,
       'group-items': G.items.map(g => ({ id: g.id, href: at + '?' + new URLSearchParams({ [L.groups.key]: g.id }), label: g.label, glyph: L.groups.glyph, color: g.color,
-        current: g.current ? 'page' : '', state: g.current ? 'is-current' : '', open: st.folds[g.id] ?? !!g.open, show: g.show, t: g.t, count: g.count, counted: g.counted,
+        current: g.current ? 'page' : '', state: g.current ? 'is-current' : '', open: st.folds[g.id] ?? !!g.open, show: g.show, t: g.t, count: g.count || '', counted: g.counted,
         items: g.items.map(row), empty: g.items.length ? '' : g.empty })),
       ...(N ? { naming: true, 'naming-label': N.label, 'naming-value': N.value, 'naming-placeholder': N.placeholder, 'naming-t': N.t, 'naming-form': N.form,
         'naming-cancel': N.cancel.label, 'naming-cancel-t': N.cancel.t, 'naming-cancel-do': json(N.cancel.do),
@@ -209,7 +211,13 @@ export function mountShell(initial) {
     const inGroup = G?.items.some(g => g.current);
     return { label: L.label, place: p.label, glyph: p.glyph,
       fresh: L.fresh.label, 'fresh-href': at, 'fresh-glyph': L.fresh.glyph, 'fresh-about': L.fresh.about, 'fresh-current': st.list.current || inGroup ? '' : 'page',
-      ...groups, items: st.list.items.map(row), said: st.list.said || '' };
+      ...groups, items: st.list.items.map(row), said: st.list.said || '',
+      ...(st.list.undo ? { undo: st.list.undo.label, 'undo-t': st.list.undo.t, 'undo-do': json(st.list.undo.do) } : {}),
+      ...(st.list.tidy?.start ? { select: st.list.tidy.start.label, 'select-t': st.list.tidy.start.t, 'select-do': json(st.list.tidy.start.do) } : {}),
+      ...(st.list.tidy?.bar ? (b => ({ tidy: b.label, all: b.all.label, 'all-t': b.all.t, 'all-do': json(b.all.do), stop: b.stop.label, 'stop-t': b.stop.t, 'stop-do': json(b.stop.do),
+        go: b.go.label, 'go-t': b.go.t, 'go-do': json(b.go.do), 'go-unready': b.go.ready ? '' : 'disabled' }))(st.list.tidy.bar) : {}),
+      ...(st.list.away ? (a => ({ away: a.label, 'away-count': String(a.count), 'away-open': a.open ? 'true' : 'false', 'away-t': a.t, 'away-do': json(a.do),
+        'away-items': a.items.map(i => ({ id: i.id, label: i.label, href: at + '?' + new URLSearchParams({ [L.key]: i.id }), restore: i.restore.label, 't': i.restore.t, 'do': json(i.restore.do) })) }))(st.list.away) : {}) };
   }
   function statusSlots() {
     const s = st.session, state = N.session.states.find(x => x.id === s.state) ?? N.session.states[1];

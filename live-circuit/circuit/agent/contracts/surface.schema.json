@@ -1155,6 +1155,16 @@
     "emptyProject",
     "count",
     "noProjects",
+    "archiveOne",
+    "archiveMany",
+    "archived",
+    "archivedSaid",
+    "archiveFailed",
+    "restoreOne",
+    "undo",
+    "select",
+    "selectAll",
+    "pick",
     "none",
     "move",
     "remove",
@@ -1188,6 +1198,36 @@
      "$ref": "#/$defs/words"
     },
     "noProjects": {
+     "$ref": "#/$defs/words"
+    },
+    "archiveOne": {
+     "$ref": "#/$defs/words"
+    },
+    "archiveMany": {
+     "$ref": "#/$defs/words"
+    },
+    "archived": {
+     "$ref": "#/$defs/words"
+    },
+    "archivedSaid": {
+     "$ref": "#/$defs/words"
+    },
+    "archiveFailed": {
+     "$ref": "#/$defs/words"
+    },
+    "restoreOne": {
+     "$ref": "#/$defs/words"
+    },
+    "undo": {
+     "$ref": "#/$defs/words"
+    },
+    "select": {
+     "$ref": "#/$defs/words"
+    },
+    "selectAll": {
+     "$ref": "#/$defs/words"
+    },
+    "pick": {
      "$ref": "#/$defs/words"
     },
     "none": {

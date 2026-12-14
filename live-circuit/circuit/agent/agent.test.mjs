@@ -156,7 +156,7 @@ test('the list is what the read answered, the open one current and one whose wor
   const doc = { conversations: [{ conversationId: 'c-1', title: 'Price feed', working: true }, { conversationId: 'c-2', title: null, working: false }] };
   holds('list', doc);
   const S = listed(initial('c-1', null, 0), doc), L = listOf(S, W);
-  assert.deepEqual(L.items.map(({ menu, ...i }) => i), [{ id: 'c-1', label: 'Price feed', working: true }, { id: 'c-2', label: W.surface.fresh, working: false }]);
+  assert.deepEqual(L.items.map(({ menu, archive, ...i }) => i), [{ id: 'c-1', label: 'Price feed', working: true }, { id: 'c-2', label: W.surface.fresh, working: false }]);
   assert.deepEqual(L.items[0].menu, { label: `Options for Price feed`, t: 'menu:conv:c-1', do: { menu: 'conv:c-1' }, open: false, title: W.surface.side.move, moves: [], remove: null,
     fresh: { label: W.surface.side.newProject, t: 'act:new-project-menu', do: { newProject: true } } });
   assert.equal(L.current, 'c-1');
@@ -165,6 +165,45 @@ test('the list is what the read answered, the open one current and one whose wor
   assert.equal(L.groups.none, W.surface.side.noProjects);
   assert.equal(L.groups.naming, null);
   assert.equal(listOf(listed(initial(null, null, 0), { conversations: [] }), W).said, W.surface.page.listNone);
+});
+
+test('a conversation is archived at once, offered back, restored from the foot of the list, and put back where it was if it is not kept', () => {
+  const doc = { projects: [{ projectId: 'p-1', name: 'Ledger', color: 'gold', repository: null }], conversations: [{ conversationId: 'c-1', title: 'One', working: false, project: 'p-1' }, { conversationId: 'c-2', title: 'Two', working: false, project: null },
+    { conversationId: 'c-3', title: 'Three', working: false, project: null }, { conversationId: 'c-4', title: 'Four', working: true, project: null }, { conversationId: 'c-5', title: 'Old', working: false, project: null, archived: true }] };
+  holds('list', doc);
+  const ids = (/** @type {any} */ S) => listOf(S, W).items.map((/** @type {any} */ i) => i.id), ask = (/** @type {string} */ id, /** @type {boolean} */ to) => ({ command: 'arrange-agent-conversation', request: { conversationId: id, archived: to } });
+  const S0 = listed(initial(null, null, 0), doc), L0 = listOf(S0, W);
+  assert.deepEqual(ids(S0), ['c-2', 'c-3', 'c-4'], 'an archived conversation is not among the rest');
+  assert.deepEqual([L0.away?.count, L0.away?.items.length], [1, 0], 'it is counted at the foot, folded');
+  // One press: gone at once, sent beside what else is being sent, and offered back.
+  let r = step({ ...S0, pending: { command: 'send-agent-message' } }, L0.items[0].archive?.do, W);
+  assert.deepEqual([ids(r.S), r.aside, r.send, r.S.pending?.command], [['c-3', 'c-4'], [ask('c-2', true)], undefined, 'send-agent-message']);
+  const L1 = listOf(r.S, W);
+  assert.ok(L1.said && L1.undo);
+  // Kept, a list read before it was kept does not bring it back; one that says the same settles it.
+  const kept = step(r.S, { arranged: { id: 'c-2', to: true, ok: true, code: null } }, W).S;
+  assert.deepEqual(ids(listed(kept, doc)), ['c-3', 'c-4']);
+  const agreed = listed(kept, { ...doc, conversations: doc.conversations.map((c) => (c.conversationId === 'c-2' ? { ...c, archived: true } : c)) });
+  assert.deepEqual([ids(agreed), agreed.arranging], [['c-3', 'c-4'], {}]);
+  // Not kept, it is back where it was, and said; undone first, the late answer changes nothing.
+  const back = step(r.S, { arranged: { id: 'c-2', to: true, ok: false, code: 'HTTP_502' } }, W).S;
+  assert.deepEqual([ids(back), listOf(back, W).undo], [['c-2', 'c-3', 'c-4'], null]);
+  assert.match(listOf(back, W).said, /HTTP_502/);
+  const undone = step(r.S, L1.undo?.do, W);
+  assert.deepEqual([ids(undone.S), undone.aside], [['c-2', 'c-3', 'c-4'], [ask('c-2', false)]]);
+  assert.deepEqual(ids(step(undone.S, { arranged: { id: 'c-2', to: true, ok: true, code: null } }, W).S), ['c-2', 'c-3', 'c-4']);
+  // Selected together: rows are ticked, not opened; All takes the loose ones whose work is over; archived in one press.
+  let P = step(S0, L0.tidy?.start?.do, W).S;
+  assert.equal(listOf(P, W).tidy?.bar?.go.ready, false);
+  assert.ok(listOf(P, W).items.every((/** @type {any} */ i) => i.pick && !i.menu));
+  P = step(step(P, listOf(P, W).tidy?.bar?.all.do, W).S, { pick: { id: 'c-1' } }, W).S;
+  assert.deepEqual(P.picking, ['c-2', 'c-3', 'c-1']);
+  const many = step(P, listOf(P, W).tidy?.bar?.go.do, W);
+  assert.deepEqual([many.aside?.length, ids(many.S), many.S.picking, listOf(many.S, W).groups.items[0].count], [3, ['c-4'], null, 0]);
+  // Restored from the foot of the list.
+  const open = step(S0, L0.away?.do, W).S, restore = listOf(open, W).away?.items[0].restore.do;
+  const again = step(open, restore, W);
+  assert.deepEqual([again.aside, ids(again.S).includes('c-5'), listOf(again.S, W).away], [[ask('c-5', false)], true, null]);
 });
 
 test('projects hold their conversations in the list; a row moves into one or out of its own; a project named is made by its run', () => {
