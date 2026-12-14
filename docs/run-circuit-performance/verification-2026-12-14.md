@@ -1,7 +1,8 @@
 # What every request reads, and what it needed to
 
 Measured on staging on December 14, 2026 (UTC), from the databases' own records, each run's kept events, and the two apps
-in visible windows. Nothing here changed the API host or the kernel.
+in visible windows. The changes in [What changed](#what-changed) touched neither the API host nor the kernel. The owner then
+approved one API host release, recorded in [After host revision 17](#after-host-revision-17).
 
 ## What was slow
 
@@ -44,17 +45,39 @@ In a save's 51 s, its own work took 0.7 s. The kernel then drew the run's whole 
 [`held.mjs`](../../tools/frontend-kernel/parser/held.mjs) takes a program out of its entry. A release of the code reader
 publishes the command with `linkedReader().step` first, and changes the provider only once that generation is active.
 
-## What is left
+## After host revision 17
 
-**One lookup reads the runner's graph again on every request.** At the start of each request the deployed C# kernel asks
+One lookup read the runner's graph again on every request. At the start of each request the deployed C# kernel asks
 which catalogue generation is served (`host-catalog-revision`). It asks before it attaches its declaration cache, through a
 small declared graph, and running that graph reads `run-declared-graph` from the estate. In a quiet 95 seconds in which
 nothing was declared, 110 requests made 69 of these reads.
 
 The kernel already has the setting that ends it. A configured capability at the declared-read port may carry its runner
 (`runnerGraphSource`, rule D13), and SDA's `request-java-at-the-declared-read-port.md` says the other languages may carry it
-too. The host's Java authority does. Its C# authority does not. That authority is in the API host's image, so it is the
-owner's decision and nothing here changed it.
+too. The host's Java authority does. Its C# authority does not. Host revision 17, released on the owner's approval, carries the runner in the C#, Node and Python
+authorities. The kernels, the bundle and the catalogue generation did not change.
+
+The release's own measurement, around 30 warm requests each time (sfx-api `docs/gke-staging-2026-12-14/`):
+
+| | Revision 16 | Revision 17 |
+| --- | --- | --- |
+| Reads of the runner's graph, for the reuse checks made | 66 for 87, and 66 for 95 | 3 for 82, and 0 for 79 |
+| A warm request, p50 | 1.21 s | 0.76 to 0.83 s |
+| A warm request, p95 | 1.47 to 1.54 s | 0.84 to 0.93 s |
+
+The same screens in the web app, before the release and after it:
+
+| | Before | After |
+| --- | --- | --- |
+| Opening Login | 1.9 s | 1.9 s |
+| A save, until the page says Kept | 31 s | 12 s |
+| Run circuit, reading changed code | 13 to 20 s | 6.5 to 7.7 s |
+| Estate database CPU on average | 60% over 5 min | 17% over 10 min |
+
+Every entry and press in Login ran its own circuit again. Each figure is one or two observations, and the saves held
+different files: two before, one after.
+
+## What is left
 
 **`evidence.run` had no index that leads with the person**, so each of the person's reads scanned it once, 4,196 pages.
 `IX_evidence_run_principal_capability` was added later that day from the API catalogue's SQL page. Its effect has not been
