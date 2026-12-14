@@ -391,6 +391,18 @@ The draft changes only the command's fixtures. Its steps, the dependency and the
 be declared and proven before activation. The [adoption record](../../frontend-kernel/README.md#step-4-preparation)
 tracks the outstanding declarations.
 
+**Releasing a new rules revision of the reader.** Take these steps in this order. They are recorded in the
+[adoption record](../../frontend-kernel/README.md):
+1. Revise `frontend-parser-v1` first, with sfx-api's `tools/source_reading/chain.mjs` through the installed CLI. Give
+   it the provider's newest definition digest. Build its entry with `linkedReader({ admit: [<served program digest>] })`,
+   so that its guard admits both the program the active generation serves and the new one.
+2. In the API catalogue page, open Revise its steps on `parse-frontend-syntax`. Starting from the steps it serves,
+   replace only the declared rules (mapping, revision, canonical) and the step's `program`, using `linkedReader()`.
+3. Put the command's fixtures in the editor's `cases`: each served input, with the answer the new revision gives it
+   here. Before publishing, check that the old revision here gives each fixture's served expected answer.
+4. Publish, then Activate. A candidate takes the active generation's number plus one, so a second try has the same
+   number as the first.
+
 After publication and activation on the catalogue page, run
 `node tools/frontend-kernel/catalogue.mjs verify <activation-run-id> <selected-authority-digest>`.
 It reads the active catalogue, receipt and declaration. All three must agree. Each result comes

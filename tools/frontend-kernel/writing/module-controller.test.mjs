@@ -76,6 +76,8 @@ test('every circuit of both files has a fixture worked out from its structure th
       const context = { ...F.inspectSource(D, S, src), doc: F.circuitOf(D, src).doc }, view = inspectionOf(context), scope = scopeOf(view, context);
       const r = /** @type {any} */ (fromWritten(view, context));
       assert.ok(r.drafts, id + ' ' + JSON.stringify(r.stop));
+      // However busy the page is, the same circuit gets the same fixture: the clock bounds only the tries after the first ones.
+      assert.deepEqual(/** @type {any} */ (fromWritten(view, context, { ms: 0 })).drafts, r.drafts, id + ' with no time left');
       const kept = agentDrafts(view, scope, { scenario: scope.scenario, definition: scope.definition,
         fixtures: r.drafts.map((/** @type {any} */ d) => { const { fromStructure, ...rest } = d.fixture; return rest; }) })[0];
       assert.equal(verifyFixture(view, kept).state, 'success', id);

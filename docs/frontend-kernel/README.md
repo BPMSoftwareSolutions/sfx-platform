@@ -493,6 +493,33 @@ Both capture sets together reach 99 ports. Replaying observed calls through both
 and two rejections. The rejections are negative checks. The controller remains in JavaScript pending catalogue
 activation, qualification of the shared installation boundary and approval of the migration.
 
+**Whole modules, revision 31** (served by catalogue generation 68@4d18be7d, activated December 14 by run 9ab0269b). Some
+modules have no complete export the plain rules can write. Two examples:
+- `console-data.js` exports a `Map` its top-level statements fill;
+- `console-blocks.js` has callbacks that change locals outside them.
+
+Revision 31 reads such a module whole:
+- Its top-level statements become one port, `initialize`, which runs once as the module loads.
+- Each export becomes a port. Named imports bind to the measured files that export them.
+- Locals that a callback or loop body changes are held in cells.
+- Patterns are read by key and by place, and loops become ports.
+- The page applies operators as the language does.
+
+The [page adapter](../../live-circuit/circuit/kernel/js/controller.js) runs the initializer and hands each export to
+its importers, so a `Map` stays a `Map`. It refuses `eval`, `Function`, a timer given text, `on*` attributes and every
+HTML setter. Every step is credited to a rule ([module-controller.test.mjs](../../tools/frontend-kernel/writing/module-controller.test.mjs)).
+In Chromium, 1,546 calls answered and drew the same as the JavaScript.
+
+Convert to SEJ, pressed in both apps against staging, said:
+- `console-data.js`: "Converted whole: 1 of 1 functions, nothing left as code", with 25 circuits;
+- `console-blocks.js`: "11 of 11", with 49 circuits.
+
+Each of the 74 boards' Fixtures ran on `node-page` and verified RETURNED, in the desktop and on sidefx-web-staging.
+Every fixture was worked out from its circuit's structure, with no model asked, except one web board. That board,
+`child`, asked the agent because the search's 1.5 s clock had run out before its first try. The search now always makes
+its first 16 tries, and the clock bounds only the tries after them. The same circuit therefore gets the same fixture,
+however busy the page is.
+
 **What the rules reach today.** On December 13 all 157 remaining files were read without an error. Two convert whole, and
 281 of their 1,097 functions do. Most of what is left is calls, and most of those are to a function in another file that
 still holds something left as code. Two revisions changed only how files link, and took the places left from 10,226 to
@@ -591,8 +618,22 @@ circuit to the outcome it declares.
 
 **The reader's program is held by its command** (generation 66). `frontend-parser-v1`'s entry stands in the binding every run
 on the estate reads, so it holds a guard and the program's SHA-256. The program is in `parse-frontend-syntax`'s own step.
-A release publishes that command with `linkedReader().step` first, and changes the provider once the generation is active.
 See the [performance record](../run-circuit-performance/verification-2026-12-14.md).
+
+A release of the rules takes three steps, in this order:
+
+1. **Change the provider first.** Its guard admits two programs: the one the active generation serves, and the one being
+   released (`linkedReader({ admit })`). Activation runs the command's fixtures, and a guard that admits only the
+   served program refuses the new one.
+2. **Revise the command in the API catalogue page.** In Revise its steps, put in the new program
+   (`linkedReader().step`) and the rules it declares. Each fixture expects a whole answer, so restate every fixture
+   with its served input and the answer the new revision gives it (the editor's `cases`).
+3. **Publish, then activate.** The program that is going out stays admitted, so a rollback still reads.
+
+Revision 31 was released this way on December 14. The answers the program here gives the served fixtures held both
+ways:
+- at revision 30, they equalled the fixtures' expected answers;
+- at revision 31, they equalled what staging's candidate answered.
 
 **Still open.** `source-links`, `reachable-properties`, `fallback-finding` and `page-expectation` are worked out in the page
 from the reading (`project.js` `provenOf`, `hopsOf`). They are not yet declared in the catalogue's answer. Run live waits for a

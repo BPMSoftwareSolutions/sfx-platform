@@ -278,10 +278,12 @@ const REFUSED = /** @type {Record<string, string>} */ ({ OPERAND_NOT_NUMBER: 'nu
  * place: an input or a field of one, a call's answer or a field of it. Each place's choices, in order: the kind an operator that refused it
  * asked for, what its kind gives, then each value the steps compare it with.
  * @param {any} view the board's view: its source, its world, its kernels @param {any} context its reading (whether it is a page controller) and examples
- * @param {{ most?: number, ms?: number }} [o] the most choices tried, and for how long
+ * @param {{ most?: number, ms?: number, sure?: number }} [o] the most choices tried, for how long, and how many are tried whatever the clock says
  */
 export function fromWritten(view, context, o = {}) {
-  const { source, world = {}, kernel, kernels } = view, page = !!context.reading?.controller, most = o.most ?? 256, until = Date.now() + (o.ms ?? 1500);
+  // The first `sure` choices are always tried, so how busy the page is never decides whether a rule or a model writes the fixture. The clock
+  // bounds only the choices after them.
+  const { source, world = {}, kernel, kernels } = view, page = !!context.reading?.controller, most = o.most ?? 256, until = Date.now() + (o.ms ?? 1500), sure = o.sure ?? 16;
   if (source.unread?.length) return { why: 'unread', tried: 0 };
   const ends = source.outcomes.filter((/** @type {any} */ e) => e.classification === 'success');
   if (!ends.length) return { why: 'noSuccess', tried: 0 };
@@ -456,7 +458,7 @@ export function fromWritten(view, context, o = {}) {
   let tried = 0, stop = /** @type {any} */ (null), best = /** @type {any} */ (null), from = bases[0], after = Infinity;
   for (from of bases) {
     let pick = new Map();
-    for (; tried < most && Date.now() < until && tried < after; tried++) {
+    for (; tried < most && (tried < sure || Date.now() < until) && tried < after; tried++) {
       const r = attempt(from.given, pick);
       if (r.caught) {
         stop ??= r.caught;

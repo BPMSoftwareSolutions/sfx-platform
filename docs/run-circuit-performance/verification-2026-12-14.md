@@ -42,8 +42,9 @@ In a save's 51 s, its own work took 0.7 s. The kernel then drew the run's whole 
 (`read-observation-projection`), which took 45 s. With the database less busy, the same phase takes 10.5 s.
 
 `chain.mjs` in sfx-api's `tools/source_reading` now refuses a provider entry over 32 KB, and
-[`held.mjs`](../../tools/frontend-kernel/parser/held.mjs) takes a program out of its entry. A release of the code reader
-publishes the command with `linkedReader().step` first, and changes the provider only once that generation is active.
+[`held.mjs`](../../tools/frontend-kernel/parser/held.mjs) takes a program out of its entry. That order served generation 66's move. From
+then on, a release changes the provider first, its guard admitting the outgoing and incoming programs, then publishes
+and activates the command: see [the frontend kernel record](../frontend-kernel/README.md).
 
 ## After host revision 17
 

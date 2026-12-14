@@ -17,6 +17,23 @@ test('the guard hands on the text its digest names, whatever its length or chara
   assert.match(admits(sha('undefined '), undefined), /PROGRAM_NOT_ADMITTED/);
 });
 
+test('a guard given the programs a release moves between hands on either, and nothing else', () => {
+  const going = 'the program the active generation serves', coming = 'the program the release publishes';
+  const both = [sha(going), sha(coming)], admits2 = (/** @type {any} */ program) => new Script(guardOf(both)).runInNewContext({ program }, { timeout: 10000, contextCodeGeneration: { strings: false, wasm: false } });
+  assert.equal(admits2(going), going);
+  assert.equal(admits2(coming), coming);
+  assert.match(admits2(`${coming} `), /PROGRAM_NOT_ADMITTED/);
+  assert.match(admits2(undefined), /PROGRAM_NOT_ADMITTED/);
+});
+
+test('a release\'s provider admits the program it publishes and the one the active generation serves, so a rollback still reads', async () => {
+  const served = sha('the program the active generation serves');
+  const p = await linkedReader({ admit: [served] }), text = JSON.stringify(p.entry);
+  assert.ok(text.includes(p.bundleDigest) && text.includes(served));
+  assert.equal(JSON.stringify(p.dependency).includes(served), true);
+  assert.equal(p.step.program, (await linkedReader()).step.program, 'what is admitted changes nothing the command holds');
+});
+
 test('what every run carries of the reader is its guard and its digest, and the command\'s step holds the program', async () => {
   const p = await linkedReader();
   // The limit chain.mjs (sfx-api tools/source_reading) holds an entry to before it is declared.

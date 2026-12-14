@@ -3,13 +3,17 @@
 // A provider's entry stands in the binding every run carries, so what it holds is read by every run. The program is therefore held by the
 // step that runs it (its configuration's `program`), and the entry keeps a guard: the program's SHA-256, worked out in the same context the
 // program would run in, and compared before anything of it is compiled. Any other text runs nothing, and is answered as a refusal.
+//
+// A release moves the command from one program to the next, and only an active generation's fixtures move the pointer. So the provider a
+// release declares admits both: the program the active generation serves and the one the release publishes. The provider changes first,
+// then the command is published and activated, and a rollback to the generation before still reads.
 import { createHash } from 'node:crypto';
 
 const literal = (value) => ({ op: 'literal', value }), scope = (path) => ({ op: 'path', from: 'scope', path });
 const REFUSED = "({ contractId: 'agent-occurrence.v1', command: 'read-code-into-circuit', status: 'REFUSED', code: 'PROGRAM_NOT_ADMITTED' })";
 
-/** The guard: the program where its digest is the one admitted, else a refusal in its place. Only the language's own functions. @param {string} digest sha256:<hex> */
-export const guardOf = (digest) => `(() => {
+/** The guard: the program where its digest is one admitted, else a refusal in its place. Only the language's own functions. @param {string | string[]} digests sha256:<hex> */
+export const guardOf = (digests) => `(() => {
   const text = unescape(encodeURIComponent(String(program))), size = text.length, K = [], H = [];
   for (let n = 2; K.length < 64; n++) { let prime = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; } if (!prime) continue; if (H.length < 8) H.push((Math.sqrt(n) * 4294967296) | 0); K.push((Math.cbrt(n) * 4294967296) | 0); }
   const words = new Uint32Array((((size + 8) >> 6) + 1) * 16), w = new Uint32Array(64);
@@ -26,18 +30,19 @@ export const guardOf = (digest) => `(() => {
     }
     [a, b, c, d, e, f, g, h].forEach((x, i) => { H[i] = (H[i] + x) | 0; });
   }
-  return 'sha256:' + H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('') === ${JSON.stringify(digest)} ? program : ${JSON.stringify(REFUSED)};
+  return ${JSON.stringify([digests].flat())}.includes('sha256:' + H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('')) ? program : ${JSON.stringify(REFUSED)};
 })()`;
 
 /**
  * The provider's declarations with its program taken out of them: the entry and the dependency each with the guard, and the program as it was.
- * @param {{ entry: any, dependency: any }} built @returns {{ entry: any, dependency: any, program: string }}
+ * The guard admits this program, and each digest in `admit`: the program the active generation serves while a release moves from it.
+ * @param {{ entry: any, dependency: any }} built @param {string[]} [admit] @returns {{ entry: any, dependency: any, program: string }}
  */
-export function slim({ entry, dependency }) {
+export function slim({ entry, dependency }, admit = []) {
   const [operation] = entry.operations, [compile, run] = operation.program, program = compile.arguments[0].value;
   const digest = `sha256:${createHash('sha256').update(program).digest('hex')}`;
   const steps = [
-    { bind: 'guard', invocation: 'new Script', arguments: [literal(guardOf(digest))] },
+    { bind: 'guard', invocation: 'new Script', arguments: [literal(guardOf([...new Set([digest, ...admit])]))] },
     { bind: 'admitted', invocation: 'guard.runInNewContext', arguments: [scope('step'), literal({ timeout: 10000, contextCodeGeneration: { strings: false, wasm: false } })] },
     { ...compile, arguments: [scope('admitted')] },
     run,
