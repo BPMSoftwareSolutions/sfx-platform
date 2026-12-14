@@ -41,4 +41,5 @@ window.addEventListener('focus', seen);
 document.addEventListener('visibilitychange', seen);
 window.addEventListener('pageshow', () => { stopped = false; void check(); });
 window.addEventListener('pagehide', () => { stopped = true; clearTimeout(timer); });
-await check();
+// The server checked the session before it sent this page, and refuses every read without one, so the page doesn't wait for this first check.
+void check();

@@ -544,21 +544,27 @@ plus every `edit` line of its conversations folded over that in order:
 - What it declares about itself (entry, intent, operations, examples, fixtures, live grant) is its own `project.json` among its
   files. Each member is held to the project contract.
 
-Opening admits nothing. A draft no reading was kept for draws its files and its source, and says on the board why it can't be
-read yet. Run circuit is drawn disabled. The editor is read only and says why: an edit becomes a line only once
-`send-agent-message` keeps edit lines. The conversation contract has the four line kinds (`edit`, `revision`, `finding`,
-`receipt`), and the view's look has Project's five panels. On staging (`b30d8a1`), the web app and the desktop app from this
-checkout both open the owner's one project, "Coding agent catalogue verification", which holds no files yet.
+Opening admits nothing. Project reads its files as they stand (`read-agent-project`, catalogue generation 67) and no earlier
+version of one. New project opens as soon as its run is admitted. Files are written in the editor, added from this device or
+dropped in; each change stays on this device until the project's conversation keeps it, and all that was written is kept in
+one run (`send-agent-message` as an `edit`, generation 64).
 
-**Still open.**
-- `project-reading`: the program reads a project from its entry at rules 27, and the console's own `navigation.js` with
-  `dom.js` reads whole (4 sources, no holes). Revision 27 is being chained into `parse-frontend-syntax`'s provider, with that
-  project as a fixture, for generation 61.
-- `send-agent-message` keeps only a message's text, attachment and routing. Its steps need revising in the API catalogue to
-  keep edit, revision, finding and receipt lines. Until then no draft changes live and the editor stays read only.
-- `source-links`, `reachable-properties`, `fallback-finding` and `page-expectation` are worked out in the page from the reading
-  (`project.js` `provenOf`, `hopsOf`). They are not yet declared in the catalogue's answer. Run live waits for a capability that
-  runs one revision.
+**A run is told by the circuit that answered it** (December 14). The run is worked out in the kernel's own order: an act is
+run, the page is drawn, then each event it raised is run. So a field that is typed in leads to the method that checked it,
+with how it ended and what the page then says. The page stays the person's while they type: what they enter is answered in it
+at once, its circuit plays beside it, and what is typed where the page hides it is hidden wherever the run is shown.
+[`inputs.test.mjs`](../../tools/frontend-kernel/writing/inputs.test.mjs) holds the order and the state to the kernel's own.
+The owner's Login project is the live check: three files, eleven fixtures, and each entry and press in both apps ran its own
+circuit to the outcome it declares.
+
+**The reader's program is held by its command** (generation 66). `frontend-parser-v1`'s entry stands in the binding every run
+on the estate reads, so it holds a guard and the program's SHA-256. The program is in `parse-frontend-syntax`'s own step.
+A release publishes that command with `linkedReader().step` first, and changes the provider once the generation is active.
+See the [performance record](../run-circuit-performance/verification-2026-12-14.md).
+
+**Still open.** `source-links`, `reachable-properties`, `fallback-finding` and `page-expectation` are worked out in the page
+from the reading (`project.js` `provenOf`, `hopsOf`). They are not yet declared in the catalogue's answer. Run live waits for a
+capability that runs one revision. No command archives a project.
 
 ### The first conversions on staging
 
