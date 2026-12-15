@@ -1,0 +1,6 @@
+# Single-session edit: import raw footage, cut to a 6 s window, add a title, export MP4.
+# Run: filmcraft-cli run tools\media\edit-circuit.jsonl   (paths are relative to the repo root)
+{"id":"file.import","params":{"paths":["artifacts\\media\\estate.webm"]}}
+{"id":"file.newSequence","params":{"name":"Live circuit","fromItem":1}}
+{"id":"graphics.newText","params":{"text":"SideFX Live Circuit","size":96,"seconds":3,"time":0}}
+{"id":"file.exportMedia","params":{"path":"artifacts\\media\\circuit-final.mp4","format":"h264","wait":true}}

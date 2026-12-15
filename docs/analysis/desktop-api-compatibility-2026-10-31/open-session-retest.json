@@ -1,0 +1,38 @@
+{
+  "api": {
+    "at": "2026-10-31T10:25:12.2981576-04:00",
+    "endpoint": "https://sfx-api-test.azurewebsites.net/sfx/v1/session",
+    "method": "POST",
+    "input": "inert username and password",
+    "httpStatus": 401,
+    "disposition": "AUTHENTICATION_REJECTED",
+    "errorCode": null
+  },
+  "desktop": {
+    "at": "2026-10-31T14:24:48.154Z",
+    "mode": "open-session-retest",
+    "requests": [
+      {
+        "origin": "https://sfx-api-test.azurewebsites.net",
+        "path": "/auth/v1/login",
+        "method": "POST",
+        "status": 404,
+        "milliseconds": 5566,
+        "refusal": {
+          "code": "OPERATION_NOT_DECLARED"
+        }
+      }
+    ],
+    "endpoint": "https://sfx-api-test.azurewebsites.net",
+    "archiveSha256": "dc9b7d3f5a4f64e594893c7a63bc4fb69a24111a3117b4f6dd6b7ae4fd32f2ed",
+    "desktop": {
+      "version": "0.2.91",
+      "packaged": true
+    },
+    "signedIn": false,
+    "visibleError": "We couldn’t reach your workspace. Check your connection or try again shortly.",
+    "workspace": "",
+    "passwordCleared": true,
+    "result": "blocked-at-sign-in"
+  }
+}

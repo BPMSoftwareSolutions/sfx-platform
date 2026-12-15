@@ -1,0 +1,107 @@
+{
+  "at": "2026-10-31T04:14:16.365Z",
+  "mode": "baseline",
+  "requests": [
+    {
+      "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+      "path": "/auth/v1/login",
+      "method": "POST",
+      "status": 200,
+      "milliseconds": 5056
+    },
+    {
+      "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+      "path": "/auth/v1/session",
+      "method": "GET",
+      "status": 200,
+      "milliseconds": 74
+    },
+    {
+      "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+      "path": "/api/circuit/v1/region",
+      "method": "GET",
+      "status": 200,
+      "milliseconds": 110
+    },
+    {
+      "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+      "path": "/api/circuit/v1/region",
+      "method": "GET",
+      "status": 200,
+      "milliseconds": 60
+    },
+    {
+      "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+      "path": "/api/circuit/v1/region",
+      "method": "GET",
+      "status": 200,
+      "milliseconds": 63
+    },
+    {
+      "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+      "path": "/api/circuit/v1/region",
+      "method": "GET",
+      "status": 200,
+      "milliseconds": 57
+    },
+    {
+      "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+      "path": "/api/circuit/v1/region",
+      "method": "GET",
+      "status": 200,
+      "milliseconds": 65
+    },
+    {
+      "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+      "path": "/api/circuit/v1/execution",
+      "method": "GET",
+      "status": 200,
+      "milliseconds": 106
+    },
+    {
+      "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+      "path": "/api/circuit/v1/capabilities",
+      "method": "GET"
+    },
+    {
+      "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+      "path": "/healthz",
+      "method": "GET"
+    },
+    {
+      "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+      "path": "/api/circuit/v1/session",
+      "method": "GET"
+    },
+    {
+      "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+      "path": "/api/circuit/v1/home",
+      "method": "GET"
+    },
+    {
+      "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+      "path": "/events",
+      "method": "GET"
+    }
+  ],
+  "endpoint": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+  "archiveSha256": "dc9b7d3f5a4f64e594893c7a63bc4fb69a24111a3117b4f6dd6b7ae4fd32f2ed",
+  "desktop": {
+    "version": "0.2.91",
+    "packaged": true
+  },
+  "signedIn": true,
+  "visibleError": "",
+  "workspace": "Session verified · Workspace services checked independently",
+  "passwordCleared": true,
+  "explorer": "Open",
+  "result": "signed-in",
+  "logout": {
+    "ok": true,
+    "value": {
+      "disposition": "REVOKED",
+      "endpoint": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+      "remoteRevocationConfirmed": true
+    }
+  }
+}
