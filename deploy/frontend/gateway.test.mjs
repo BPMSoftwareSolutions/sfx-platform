@@ -70,6 +70,13 @@ test('browser cookie boundary and live relay through the published routes', { ti
     if (req.url === '/sfx/v1/session') return send(200, { ...identity, expiresAt: undefined, sessionExpiresAt: identity.expiresAt });
     if (req.url === '/sfx/v1/session/logout' && refuseLogout) return send(502, { error: { code: 'FIXTURE_UPSTREAM_REFUSAL' } });
     if (req.url === '/sfx/v1/session/logout') { active = false; return send(200, { disposition: 'REVOKED' }); }
+    if (req.url === '/sfx/v1/fixture-drafts?path=explorer-v1' && req.method === 'GET')
+      return send(200, { contractId: 'fixture-draft.v1', path: 'explorer-v1', kept: null });
+    if (req.url === '/sfx/v1/fixture-drafts' && req.method === 'POST') {
+      let raw = '';
+      for await (const chunk of req) raw += chunk;
+      return send(200, JSON.parse(raw));
+    }
     if (req.url === '/sfx/v1/runs') {
       admissions++;
       assert.equal(req.headers['idempotency-key'], key);
@@ -144,6 +151,13 @@ test('browser cookie boundary and live relay through the published routes', { ti
   assert.equal((await (await fetch(base + '/session', { headers: { cookie } })).json()).authenticated, true);
   assert.equal((await post('/session/logout', { cookie })).status, 403);
   assert.equal((await post('/runs', { ...write, cookie, 'content-type': 'text/plain' })).status, 403);
+  const drafts = { path: 'explorer-v1', content: randomBytes(16).toString('base64') };
+  assert.equal((await post('/fixture-drafts', write, drafts)).status, 401);
+  assert.equal((await post('/fixture-drafts', { ...write, cookie, origin: 'https://other.example' }, drafts)).status, 403);
+  assert.equal((await post('/fixture-drafts?principalId=other', { ...write, cookie }, drafts)).status, 400);
+  assert.equal((await fetch(base + '/fixture-drafts?path=other', { headers: { cookie } })).status, 400);
+  assert.equal((await (await fetch(base + '/fixture-drafts', { headers: { cookie } })).json()).contractId, 'fixture-draft.v1');
+  assert.deepEqual(await (await post('/fixture-drafts', { ...write, cookie }, drafts)).json(), drafts);
   // The retired Estate workspace's reads no longer leave the gateway, and its page is not served.
   assert.equal((await fetch(base + '/estate-execution/stream?since=7', { headers: { cookie } })).status, 501);
   assert.equal((await fetch(local + '/circuit/estate', { headers: { cookie } })).status, 404);

@@ -1,6 +1,6 @@
 // @ts-check
-// A draft lives on the declaration that owns the board. No payload is sent to
-// the agent, put in an address, written to storage or treated as a verdict.
+// A draft belongs to a declaration revision. Refer to retained evidence
+// by identity. Never put its payload in an address or treat it as a verdict.
 import { canonical, sha256 } from './declaration.js';
 import { fixtureRunOf, takesOf } from './from-sej.js';
 import { valueAt } from './sej.js';

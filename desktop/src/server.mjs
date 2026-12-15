@@ -13,7 +13,7 @@ const places = '<script type="module" src="/desktop/places.mjs"></script><link r
 export const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 export function routeAllowed(method, pathname) {
   return method === 'GET' && (pathname.startsWith('/workspace/') || ['/healthz', '/events'].includes(pathname))
-    || method === 'POST' && ['/workspace/runs', '/workspace/sej-conversions'].includes(pathname);
+    || method === 'POST' && ['/workspace/runs', '/workspace/sej-conversions', '/workspace/fixture-drafts'].includes(pathname);
 }
 // ready: the session verified before a read passes through it (a session available but not yet verified is verified
 // first), so the first page a launch opens is not refused for reading before the shell asked for the session.

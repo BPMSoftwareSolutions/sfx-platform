@@ -167,8 +167,8 @@ export function gateway({ origin, assets, request = fetch }) {
         if (!token) return json(res, 401, { error: 'SIGN_IN_REQUIRED' });
         const supplied = {};
         for (const key of ['idempotency-key', 'last-event-id', 'accept']) if (req.headers[key]) supplied[key] = req.headers[key];
-        // A run's admission, and a conversion to SEJ kept for the person (keep-sej-conversion), are the only bodies that leave.
-        const body = method === 'POST' && [prefix + '/runs', prefix + '/sej-conversions'].includes(path) ? await readBody(req, 16 * 1024 * 1024) : undefined;
+        // Only run admissions, conversions and the caller's fixture drafts forward JSON bodies.
+        const body = method === 'POST' && [prefix + '/runs', prefix + '/sej-conversions', prefix + '/fixture-drafts'].includes(path) ? await readBody(req, 16 * 1024 * 1024) : undefined;
         const forward = route => call(route, method, body, token, supplied);
         const response = await declaredWorkspaceResponse(url, method, forward);
         return await sendResponse(req, res, response);

@@ -12,7 +12,9 @@ import { sha256 } from './js/declaration.js';
 import { publishedSource, publishedSourceOf } from './js/published.js';
 import { circuitSteps } from './js/circuit-fixture.js';
 import { estateFixtures, runEvents } from './js/estate-fixtures.js';
-import { applyEstateFixtures, boardDrafts, boardSelection } from './js/fixture-controls.js';
+import { applyEstateFixtures, boardDrafts, boardSelection, draftSummary, saveEstateFixtures, restoreFixtures } from './js/fixture-controls.js';
+import { fixtureStore } from './js/fixture-store.js';
+import { fixtureReader, revisionOf, recordOf } from './js/fixture-records.js';
 import { inspectionOf, verifyFixture } from './js/inspection.js';
 import { evidenceDraft, scopeOf } from './js/fixture-drafts.js';
 import W from './data/inspect.json' with { type: 'json' };
@@ -90,7 +92,7 @@ test('a joined chip keeps each pinned scenario, and Apply selects separate paren
   assert.equal(whole.circuit.recorded.length, executions.length);
   assert.ok(whole.circuit.recorded.some(c => c.failed));
   const check = verifyFixture(view, whole);
-  assert.equal(check.state, 'failed');
+  assert.equal(check.state, 'incompleteFixture');
   assert.match(check.reason, /compose retained only a digest/);
   assert.equal(check.run.steps.length, 2);
   for (const item of rows.filter(x => x.draft)) {
@@ -102,6 +104,107 @@ test('a joined chip keeps each pinned scenario, and Apply selects separate paren
   }
   assert.equal(boardDrafts(fixtureContext(chips[0].boards[0]))[0], boardSelection(entry));
   assert.equal(boardDrafts({ ...entry, pin: { ...entry.pin, version: finish.pin.version } })[0], boardSelection(finish));
+});
+
+test('a fresh Explorer rebuilds the saved parent and child boards from retained evidence and keeps edits and removals', async () => {
+  let kept = null, writes = 0, captures = 0;
+  const send = async (url, init) => {
+    assert.equal(url, '/workspace/fixture-drafts');
+    const path = 'explorer-v1';
+    if (!init.body) return Response.json({ contractId: 'fixture-draft.v1', path, kept });
+    const data = JSON.parse(init.body);
+    assert.deepEqual(Object.keys(data), ['path', 'content']);
+    assert.equal(data.path, path);
+    kept = { content: data.content };
+    writes++;
+    return Response.json({ contractId: 'fixture-draft-kept.v1', path });
+  };
+  const fresh = () => boards.map(b => ({ ...b, held: { key: revisionOf(b), drafts: [] } }));
+  const first = fresh(), rows = (await review()).rows.map(r => ({ ...r, board: first[boards.indexOf(r.board)] }));
+  const store = fixtureStore(send);
+  let saved;
+  const written = new Promise(resolve => { saved = resolve; });
+  await store.load();
+  store.watch(() => { if (store.status !== 'saving' && writes) saved(store.status); }, new AbortController().signal);
+  assert.equal(saveEstateFixtures(rows, estate, store).size, 5);
+  assert.equal(await written, 'saved');
+  assert.equal(writes, 1);
+  const persisted = await fixtureStore(send).load();
+  assert.equal(persisted.length, 5);
+  assert.doesNotMatch(JSON.stringify(persisted), /"(given|answers|response|payload|source|steps|asks|verdict|phases)":/);
+  const reload = async () => {
+    const next = fresh(), context = { ...next[0], estate: { boards: next } };
+    const reader = fixtureReader(async p => p === base + '/events?after=0' ? { runId, events } : row,
+      async (identities, read, signal) => {
+        captures++;
+        return estateFixtures(identities, read, signal, b => resolve(boards[next.indexOf(b)]));
+      });
+    const client = fixtureStore(send);
+    await restoreFixtures(context, new AbortController().signal, client, reader);
+    assert.equal(context.held.restoreFailed, false);
+    return next;
+  };
+  const next = await reload();
+  assert.equal(captures, 1);
+  assert.deepEqual(next.map(b => boardDrafts(b).length), [1, 0, 1, 1, 1, 1]);
+  const root = boardDrafts(next[0])[0];
+  assert.deepEqual(root.circuit.phases.map(p => p.expect.outcome), ['LOOP', 'STOP', 'RETURNED']);
+  assert.equal(root.circuit.phases[1].children.act[0].capability, report.doc.id);
+  assert.equal(root.gap, boardSelection(first[0]).gap);
+  const summary = draftSummary(next, runId);
+  assert.match(summary, /Drafts from this run \(5\)/);
+  assert.match(summary, /compose retained only a digest/);
+  assert.ok(summary.includes(ask.doc.id) && summary.includes(W.noInput));
+  const child = boardDrafts(next[3])[0];
+  const supplied = { answers: { answer: child.evidence.response } };
+  await store.change([recordOf(revisionOf(ask), { ...child, supplied })], [boardDrafts(next[5])[0].recordId]);
+  assert.equal(store.status, 'saved');
+  const final = await reload();
+  assert.deepEqual(final.map(b => boardDrafts(b).length), [1, 0, 1, 1, 1, 0]);
+  assert.deepEqual(boardDrafts(final[3])[0].supplied, supplied);
+  assert.equal(boardDrafts(final[3])[0].recordId, child.recordId);
+  assert.equal(boardDrafts(final[0])[0].recordId, root.recordId);
+  assert.match(draftSummary(final, runId), /Drafts from this run \(4\)/);
+});
+
+test('failed saves remain pending, require readback and merge changes without erasing another board', async () => {
+  const { rows } = await review();
+  const records = rows.filter(r => r.draft).map(r => recordOf(revisionOf(r.board), r.draft, estate));
+  const [parent, child] = records;
+  let kept = null, acknowledgeOnly = true, corrupt = false, writes = 0;
+  const send = async (_, init) => {
+    const path = 'explorer-v1';
+    if (!init.body) return Response.json({ contractId: 'fixture-draft.v1', path, kept: corrupt ? { content: 'broken' } : kept });
+    writes++;
+    if (!acknowledgeOnly) kept = { content: JSON.parse(init.body).content };
+    return Response.json({ contractId: 'fixture-draft-kept.v1', path });
+  };
+  const a = fixtureStore(send), b = fixtureStore(send);
+  await Promise.all([a.load(), b.load()]);
+  await a.change([parent]);
+  assert.equal(a.status, 'unsaved');
+  assert.deepEqual(await a.load(), [parent]);
+  acknowledgeOnly = false;
+  await b.change([child]);
+  await a.flush();
+  assert.equal(a.status, 'saved');
+  const saved = () => fixtureStore(send).load();
+  assert.deepEqual((await saved()).map(r => r.id), [child.id, parent.id]);
+  const stale = fixtureStore(send);
+  await stale.load();
+  await a.change([], [parent.id]);
+  await stale.change([{ ...parent, supplied: { answers: {} } }]);
+  assert.equal(stale.status, 'unsaved');
+  assert.deepEqual((await saved()).map(r => r.id), [child.id]);
+  corrupt = true;
+  const before = writes;
+  await b.change([], [child.id]);
+  assert.equal(b.status, 'unsaved');
+  assert.equal(writes, before);
+  corrupt = false;
+  await b.flush();
+  assert.equal(b.status, 'saved');
+  assert.deepEqual(await saved(), []);
 });
 
 test('a caller binds the executed child result and cannot substitute its own recorded answer', async () => {
@@ -142,6 +245,9 @@ test('a caller binds the executed child result and cannot substitute its own rec
   assert.equal(invoked.calls[0].executed, true);
   assert.equal(invoked.calls[0].mocked, undefined);
   assert.equal(invoked.runs[0].steps[0].run.steps[0].calls[0].mocked, true);
+  parent.children[dispatch.name] = [{ ...nested, phases: [], reason: W.mismatch }];
+  assert.equal(replay().reason, W.mismatch);
+  parent.children[dispatch.name] = [nested];
   // Each iteration has its own checks, even for identical requests.
   const each = { ...dispatch, bound: { ...dispatch.bound, each: 'items', limit: 2 } };
   const repeated = { ...parent, source: { ...parent.source, steps: [each] },

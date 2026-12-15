@@ -414,6 +414,11 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
       }
     }
   }
+  // One private collection. The catalogue binds its owner from the session.
+  if (path === '/workspace/fixture-drafts' && (method === 'GET' || method === 'POST')) {
+    if (url.search) return Response.json({ error: 'FIXTURE_DRAFT_QUERY_INVALID' }, { status: 400 });
+    return forward('/sfx/v1/fixture-drafts' + (method === 'GET' ? '?path=explorer-v1' : ''));
+  }
   // A file's conversion to SEJ, kept for the person who converted it (keep-sej-conversion): the body the page sends, {path, content},
   // goes as it is; the command holds it to its form and keeps it under the caller's principal, which the host gives it.
   if (method === 'POST' && path === '/workspace/sej-conversions') {

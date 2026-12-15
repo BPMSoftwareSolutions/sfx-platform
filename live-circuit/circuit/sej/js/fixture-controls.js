@@ -9,6 +9,8 @@ import { boardExpectation, readEvidence } from './fixture-agent.js';
 import { differsAt, draftFixtures } from './fixture-author.js';
 import { fixtureFromRun } from './from-run.js';
 import { estateFixtures, runEvents } from './estate-fixtures.js';
+import { fixtureStore } from './fixture-store.js';
+import { fixtureReader, recordOf, revisionOf } from './fixture-records.js';
 import { fromStructure, fromWritten } from './from-structure.js';
 import { targetQuestion, targetsChosen } from './choose.js';
 import { retainedRows } from '../../estate-runs.mjs';
@@ -18,7 +20,7 @@ import { followRun, showAsks } from './fixture-watch.js';
 import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
-/** @typedef {{ drafts: any[], ask: any, declared?: any, selected?: any }} Board */
+/** @typedef {{ drafts: any[], ask: any, declared?: any, selected?: any, key:string, restoreFailed?:boolean }} Board */
 /** @type {WeakMap<object, Board>} */
 const byObject = new WeakMap();
 /** @type {Map<string, Board>} */
@@ -28,12 +30,10 @@ const byRevision = new Map();
 function boardOf(context) {
   if (context.held) return context.held;
   const { pin, doc, recorded, source } = context;
-  const revision = recorded ? [recorded.scenarioId, 'run', recorded.runId] : pin?.version?.definitionDigest ?
-    [pin.identity?.namespaceId, pin.identity?.estateModelId, pin.identity?.capabilityId, pin.identity?.definitionDigest,
-      pin.version.id, pin.version.definitionDigest] : context.wire && doc?.source?.definition ? [doc.id, doc.source.definition] : null;
-  const held = /** @type {any} */ (revision ? byRevision : byObject), key = revision ? revision.join('@') : source ?? doc?.source ?? doc;
-  if (!key) return { drafts: [], ask: null };
-  if (!held.has(key)) held.set(key, { drafts: [], ask: null });
+  const revision = recorded || pin?.version?.definitionDigest || (context.wire && doc?.source?.definition);
+  const held = /** @type {any} */ (revision ? byRevision : byObject), key = revision ? revisionOf(context) : source ?? doc?.source ?? doc;
+  if (!key) return { drafts: [], ask: null, key: revisionOf(context) };
+  if (!held.has(key)) held.set(key, { drafts: [], ask: null, key: revision ? key : revisionOf(context) });
   return held.get(key);
 }
 /** @param {any} context @returns {any[]} */
@@ -53,6 +53,18 @@ function recordedSummary(recorded) {
     failed: recorded.filter(r => r.failed).length });
   const items = recorded.map(r => `<li>${esc(r.capability)} · ${esc(fill(W.event, r))} · ${esc(r.outcome ?? W.none)}${r.failed ? ' · ' + esc(W.recordedFailure) : ''}</li>`);
   return `<details class="si-recorded"><summary>${esc(summary)}</summary><ol>${items.join('')}</ol></details>`;
+}
+
+/** Derive the list from this run's current drafts, including restored
+ * occurrences. Editing or deleting a draft changes the count immediately.
+ * @param {any[]} boards @param {string} id */
+export function draftSummary(boards, id) {
+  const drafts = [...new Set(boards.flatMap(boardDrafts))].filter(d => d.evidence?.id === id && d.evidence.cursor);
+  const missing = drafts.filter(d => d.reason || d.gap);
+  const summary = esc(fill(W.estateAdded, { drafts: drafts.length, pending: missing.length }));
+  if (!missing.length) return summary;
+  const items = missing.map(d => `<li><b>${esc(d.evidence.scenario)}</b> · ${esc(fill(W.event, d.evidence))} · ${esc(d.reason || d.gap)}</li>`);
+  return `<details class="si-recorded"><summary>${summary} · ${esc(W.whyIncomplete)}</summary><ol>${items.join('')}</ol></details>`;
 }
 
 /** A draft can be completed in place. Only a mandatory call needs an
@@ -104,13 +116,14 @@ function alreadyAdded({ board, draft }) {
 /** Review is read-only. Apply once per run, invocation and scenario
  * occurrence, including when the same capability was invoked repeatedly.
  * @param {any[]} rows */
-export function applyEstateFixtures(rows) {
+export function applyEstateFixtures(rows, addedDrafts = /** @type {any[]} */ ([])) {
   const added = new Map();
   for (const item of rows) {
     if (!item.draft || alreadyAdded(item)) continue;
     const held = boardOf(item.board), draft = estateDraft(item.draft, item.context, item.circuit);
     if (!added.has(held)) added.set(held, held.selected = draft);
     held.drafts.push(draft);
+    addedDrafts.push({ held, draft });
   }
   return added;
 }
@@ -140,6 +153,47 @@ async function read(path, signal) {
   return response.json();
 }
 
+const store = fixtureStore();
+const restore = fixtureReader(path => read(path, AbortSignal.timeout(60000)));
+
+/** Restore all the boards on this drawing. A redraw or a switch of selection
+ * can overlap the same read. Check membership again after every await.
+ * @param {any} context @param {AbortSignal} signal
+ * @param {typeof store} [storage] @param {typeof restore} [readDraft] */
+export async function restoreFixtures(context, signal, storage = store, readDraft = restore) {
+  const held = boardOf(context), mounted = context.estate?.boards ?? [context];
+  const targets = new Map(mounted.map((/** @type {any} */ b) => [boardOf(b).key, b]));
+  targets.set(held.key, context);
+  try {
+    const rows = await storage.load();
+    if (signal.aborted) return;
+    const loaded = await Promise.allSettled(rows.filter(r => targets.has(r.board)).map(async row => {
+      const board = targets.get(row.board), owner = boardOf(board);
+      if (owner.drafts.some(d => d.recordId === row.id)) return;
+      const draft = await readDraft(row, board, mounted, estateDraft);
+      draft.label ??= labelOf(draft.evidence);
+      return { owner, draft };
+    }));
+    if (signal.aborted) return;
+    const current = new Set((await storage.load()).map(row => row.id));
+    if (signal.aborted) return;
+    held.restoreFailed = loaded.some(r => r.status === 'rejected');
+    for (const result of loaded) {
+      if (result.status !== 'fulfilled' || !result.value) continue;
+      const { owner, draft } = result.value;
+      if (current.has(draft.recordId) && !owner.drafts.some(d => d.recordId === draft.recordId)) owner.drafts.push(draft);
+    }
+  } catch { if (!signal.aborted) held.restoreFailed = true; }
+}
+
+/** @param {any[]} rows @param {any} estate @param {typeof store} [storage] */
+export function saveEstateFixtures(rows, estate, storage = store) {
+  const additions = /** @type {any[]} */ ([]);
+  const added = applyEstateFixtures(rows, additions);
+  if (additions.length) void storage.change(additions.map(({ held, draft }) => recordOf(held.key, draft, estate)));
+  return added;
+}
+
 /** @param {string} key @param {string} label */
 const button = (key, label) => `<button type="button" data-${key}>${esc(label)}</button>`;
 /** @param {string} mode @param {string} label */
@@ -162,13 +216,33 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
   const extras = document.createElement('span');
   extras.className = 'si-extra';
   action.append(extras);
+  const status = document.createElement('span'), watching = new AbortController();
+  status.setAttribute('role', 'status');
+  action.append(status);
+  store.watch(() => {
+    const state = store.status;
+    const retryRead = held.restoreFailed && state === 'saved';
+    status.textContent = retryRead ? W.restoreFailed : state === 'saved' && !local.length ? '' : W[state];
+    if (retryRead || state === 'unsaved') {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = W.retry;
+      retry.onclick = async () => {
+        retry.disabled = true;
+        if (!retryRead) return store.flush();
+        await restoreFixtures(context, signal);
+        if (!signal.aborted) shown(-1);
+      };
+      status.append(' ', retry);
+    }
+  }, watching.signal);
   /** @param {HTMLElement} el @param {string} key @param {()=>void} fn */
   const click = (el, key, fn) => { /** @type {HTMLButtonElement} */ (el.querySelector('[data-' + key + ']')).onclick = fn; };
   /** @type {AbortController | undefined} */
   let pending;
   const close = () => { pending?.abort(); editor.replaceChildren(); };
   // The board is drawn again, or closed: an ask goes on, and tells whichever toolbar is open on its circuit next.
-  const leave = () => { if (held.ask?.tell === told) held.ask.tell = null; close(); };
+  const leave = () => { watching.abort(); if (held.ask?.tell === told) held.ask.tell = null; close(); };
   signal.addEventListener('abort', leave, { once: true });
   /** @param {string} html */
   function open(html) {
@@ -193,11 +267,17 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
   /** @param {any[]} rows @param {any} [replace] @param {string} [note] */
   function add(rows, replace, note) {
     const index = replace ? local.indexOf(replace) : local.length;
-    local.splice(index, replace ? 1 : 0, ...labelled(rows, index, context, note));
+    if (index < 0) throw Error(W.invalidDraft);
+    const drafts = labelled(rows, index, context, note);
+    if (replace) Object.assign(drafts[0], { recordId: replace.recordId, origin: replace.origin });
+    const records = drafts.map(d => recordOf(held.key, d, context.estate));
+    local.splice(index, replace ? 1 : 0, ...drafts);
+    void store.change(records);
     shown(base + index);
   }
   /** @param {number} index @param {any} [next] the board's context, where asking read more of it */
   function shown(index, next) {
+    watching.abort();
     body.removeAttribute('data-asking');
     close();
     signal.removeEventListener('abort', leave);
@@ -304,7 +384,9 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     }
     if (drafts?.length) {
       const index = held.drafts.length;
-      held.drafts.push(...labelled(drafts, index, now, note, run, [...job.reads, ...job.asks], on));
+      const generated = labelled(drafts, index, now, note, run, [...job.reads, ...job.asks], on);
+      held.drafts.push(...generated);
+      void store.change(generated.map(d => recordOf(held.key, d, context.estate)));
       held.ask = null;
       job.next = { index: inspectionOf(now).examples.length + index, context: now };
     } else { Object.assign(job, { error, run }); }
@@ -439,8 +521,8 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     click(editor, 'add', () => apply(() => add(agentDrafts(view, scope, json(value('proposal'))))));
   });
 
-  /** @param {{input:any, rows:any[], recorded:any[]}} capture */
-  function reviewEstate({ input, rows, recorded }) {
+  /** @param {{input:any, rows:any[], recorded:any[]}} capture @param {any} estate */
+  function reviewEstate({ input, rows, recorded }, estate) {
     if (!rows.length) { say(W.noMatches); return; }
     const fresh = rows.filter(item => item.draft && !alreadyAdded(item));
     const skipped = rows.filter(item => !item.draft).length;
@@ -459,10 +541,9 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
       <details><summary>${esc(W.estateDetails)}</summary><ul>${details}</ul></details>`);
     if (!fresh.length) return;
     click(editor, 'apply', () => {
-      const added = applyEstateFixtures(fresh);
+      const added = saveEstateFixtures(fresh, estate);
       if (!added.size) { say(W.duplicate); return; }
       const selected = added.get(held) ?? added.values().next().value;
-      selected.note = fill(W.estateAdded, counts);
       if (!added.has(held)) {
         context.estate.choose(fresh[0].board);
         return;
@@ -490,12 +571,15 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
       ${button('apply', W.addData)}`);
     if (replace) {
       /** @type {HTMLSelectElement} */ (editor.querySelector('select')).value = variants.length === 1 ? variants[0].id : replace.expect.outcome;
+      const field = /** @type {HTMLTextAreaElement | null} */ (editor.querySelector('[data-answers]'));
+      if (field && replace.supplied?.answers) field.value = JSON.stringify(replace.supplied.answers, null, 2);
     }
     click(editor, 'apply', () => apply(() => {
-      const input = !given && value('input') ? json(value('input')) : undefined;
-      const answers = editor.querySelector('[data-answers]') && value('answers') ? json(value('answers')) : replace?.answers;
+      const input = !given && value('input') ? json(value('input')) : replace?.supplied?.input;
+      const answers = editor.querySelector('[data-answers]') && value('answers') ? json(value('answers')) : undefined;
       const draft = evidenceDraft(view, scope, evidence, value('outcome'), input, answers);
-      add([evidence.cursor ? estateDraft(draft, context, replace?.circuit) : draft], replace);
+      const next = evidence.cursor ? estateDraft(draft, context, replace?.circuit) : draft;
+      add([{ ...next, supplied: { input, answers } }], replace);
     }));
   }
   function controls() {
@@ -505,6 +589,8 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     const editable = draft?.evidence && (draft.given || draft.evidence.digest);
     extras.innerHTML = draft ? (editable ? button('complete', draft.given && !draft.reason ? W.reviewDraft : W.edit) : '') + button('remove', W.remove) : '';
     if (draft?.note) extras.append(' ',draft.note);
+    if (draft?.evidence?.cursor && context.estate)
+      extras.insertAdjacentHTML('beforeend', draftSummary(context.estate.boards, draft.evidence.id));
     if (draft?.circuit?.recorded) extras.insertAdjacentHTML('beforeend', recordedSummary(draft.circuit.recorded));
     if (draft?.opening?.intermediate && !draft.opening.reason && board) {
       extras.insertAdjacentHTML('beforeend', button('opening', W.eachScenario));
@@ -524,7 +610,11 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     }
     if (editable) click(extras, 'complete', () => review(draft.evidence, draft));
     if (draft) click(extras, 'remove', () => {
-      local.splice(local.indexOf(draft), 1);
+      const index = local.indexOf(draft);
+      if (index < 0) return;
+      local.splice(index, 1);
+      held.selected = undefined;
+      void store.change([], [draft.recordId]);
       shown(-1);
     });
   }
@@ -577,7 +667,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
         const currentRun = () => alive() && !loading.signal.aborted && input.value.trim() === id;
         if (across) {
           const capture = await estateFixtures(estate, path => read(path, loading.signal), loading.signal);
-          if (currentRun()) reviewEstate(capture);
+          if (currentRun()) reviewEstate(capture, estate);
           return;
         }
         const evidence = await readEvidence(view, scope, id, path => read(path, loading.signal));

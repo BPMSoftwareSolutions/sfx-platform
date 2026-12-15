@@ -9,6 +9,7 @@ import { targetOf, callsOf } from './published.js';
 import { agrees } from './circuit-fixture.js';
 import { inspectionOf, readExamples } from './inspection.js';
 import { canonical } from './declaration.js';
+import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
 /** @param {string} id @param {(path:string)=>Promise<any>} read */
@@ -272,13 +273,21 @@ function finish(trace, execution, event, prepared, item) {
 /** @param {any} estate @param {(path:string)=>Promise<any>} read @param {AbortSignal} signal
  * @param {(board:any, pin:any, signal:AbortSignal)=>Promise<any>} [resolve] */
 export async function estateFixtures(estate, read, signal, resolve = readExamples) {
-  const { runId, boards } = estate, root = estate.executions[0];
+  const { runId, boards } = estate;
   signal.throwIfAborted();
-  if (!validRun(runId) || !root) throw Error(W.foreign);
+  if (!validRun(runId)) throw Error(W.foreign);
   const row = await read('/workspace/retained-runs/' + runId);
+  const events = await runEvents(runId, read), admitted = events[0]?.payload?.capability, exit = events.at(-1);
+  // A saved fixture can be opened from a different run or a single chip.
+  if (!estate.executions) {
+    const { runExecutions } = await import('../../nested-execution.js');
+    const { runOf, recordsOf } = await import('../../experience-timeline.js');
+    estate = { ...estate, executions: runExecutions(runOf(recordsOf(events))) };
+  }
+  const root = estate.executions[0];
+  if (!root) throw Error(W.foreign);
   const owner = boards.find((/** @type {any} */ b) => b.pin.identity.capabilityId === root.capability);
   const input = retainedInput({ capability: root.capability, namespace: owner?.pin.identity.namespaceId }, runId, row, []);
-  const events = await runEvents(runId, read), admitted = events[0]?.payload?.capability, exit = events.at(-1);
   if (events[0]?.kind !== 'run.admitted' || admitted?.subject !== input.capability || admitted.namespace !== input.namespace ||
       admitted.inputDigest !== input.digest || (row.output.runId != null && row.output.runId !== runId)) throw Error(W.foreign);
   if (exit?.kind !== 'run.exited' || exit.payload.state !== 'completed' || exit.payload.exitCode !== 0 ||
@@ -303,7 +312,16 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
         items.set(event, item);
         try {
           if (end.outcomeClassification === 'failure' || end.disposition !== 'completed') throw Error(W.noSuccess);
-          if (!board.doc.then.variants.some((/** @type {any} */ v) => v.id === end.outcomeVariant && v.classification === 'success')) throw Error(W.mismatch);
+          const variants = board.doc.then.variants;
+          if (!variants.some((/** @type {any} */ v) => v.id === end.outcomeVariant && v.classification === 'success')) {
+            const expected = variants.map((/** @type {any} */ v) => v.id);
+            const observed = end.outcomeVariant;
+            const mismatch = expected.length && !expected.includes(observed) && typeof observed === 'string' && /^[\w.-]{1,128}$/.test(observed);
+            Object.assign(item, { reason: mismatch ? fill(W.variantMismatch, {
+              scenario: version.id, observed, expected: expected.join(', '),
+            }) : W.mismatch });
+            continue;
+          }
           context ??= await resolve(board, board.pin, signal);
           signal.throwIfAborted();
           const data = phaseOf(trace, execution, event, context);

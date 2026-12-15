@@ -15,6 +15,11 @@
     "applyAgent",
     "use",
     "scope",
+    "saving",
+    "saved",
+    "unsaved",
+    "restoreFailed",
+    "retry",
     "paste",
     "add",
     "addData",
@@ -31,6 +36,10 @@
     "estateReview",
     "estateDetails",
     "estateAdded",
+    "whyIncomplete",
+    "missingRules",
+    "variantMismatch",
+    "incompleteFixture",
     "event",
     "ready",
     "noInput",
@@ -222,6 +231,11 @@
     "scope": {
       "$ref": "#/$defs/word"
     },
+    "saving": { "$ref": "#/$defs/word" },
+    "saved": { "$ref": "#/$defs/word" },
+    "unsaved": { "$ref": "#/$defs/word" },
+    "restoreFailed": { "$ref": "#/$defs/word" },
+    "retry": { "$ref": "#/$defs/word" },
     "paste": {
       "$ref": "#/$defs/word"
     },
@@ -270,6 +284,10 @@
     "estateAdded": {
       "$ref": "#/$defs/word"
     },
+    "whyIncomplete": { "$ref": "#/$defs/word" },
+    "missingRules": { "$ref": "#/$defs/word" },
+    "variantMismatch": { "$ref": "#/$defs/word" },
+    "incompleteFixture": { "$ref": "#/$defs/word" },
     "event": {
       "$ref": "#/$defs/word"
     },

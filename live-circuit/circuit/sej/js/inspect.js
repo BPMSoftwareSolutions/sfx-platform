@@ -136,6 +136,9 @@ export async function mountFixtures(host, target, board, signal, dismiss) {
       const at = { capabilityId: doc.id, namespaceId: doc.namespace ?? null };
       context = { ...context, declare: (/** @type {any} */ read, /** @type {AbortSignal} */ s, /** @type {any} */ note) => declarationOf(read, s, doc, at, note) };
     }
+    if (!current()) return;
+    const { restoreFixtures } = await import('./fixture-controls.js');
+    if (current()) await restoreFixtures(context, signal);
     if (current()) showFixtures(host, context, board, signal, dismiss);
   } catch {
     if (current()) host.textContent = words.unavailable;

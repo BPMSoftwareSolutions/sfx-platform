@@ -49,11 +49,16 @@ export function* circuitSteps(circuit, given, options, path = []) {
       for (const [i, child] of targets.entries()) {
         const call = calls[i], target = targetOf(step, step.bound.each ? call.item : before);
         if (call.refused || target.capability !== child.capability ||
-            (target.namespace != null && target.namespace !== child.namespace) ||
-            (target.scenario != null && target.scenario !== child.phases[0]?.scenario))
+            (target.namespace != null && target.namespace !== child.namespace))
+          return { reason: W.childMismatch, runs };
+        // A child rejected before its first phase has no scenario to
+        // compare. Keep the actual capture or declaration error visible.
+        if (!child.phases.length && child.reason) return { reason: child.reason, runs };
+        if (target.scenario != null && target.scenario !== child.phases[0]?.scenario)
           return { reason: W.childMismatch, runs };
         const inner = yield* circuitSteps(child, call.request, options, here);
         runs.push(inner);
+        if (inner.incomplete) run.incomplete = true;
         if (!inner.holds) return { reason: inner.reason || W.childMismatch, runs };
         results.push(inner.result);
       }
@@ -74,6 +79,7 @@ export function* circuitSteps(circuit, given, options, path = []) {
     if (part.caught) {
       const step = part.caught.step, address = scenario + ' / ' + step;
       const gap = phase.references.includes(step) ? W.digestOnly : W.noAnswer;
+      if (part.caught.side === 'unmocked') run.incomplete = true;
       if (part.caught.side === 'response') return stop(address, W.responseMismatch);
       return stop(address, part.caught.side === 'unmocked' ? fill(gap, { step: address }) :
         part.caught.side === 'invocation' ? part.caught.errors[0].message : W.mismatch);

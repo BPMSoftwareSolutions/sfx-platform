@@ -1226,6 +1226,10 @@ The capability experience links each scenario to its board in Explorer.
   draft counts. Use the event number in the fixture picker to distinguish repeated calls.
   Applying the same evidence again preserves existing drafts and edits. Missing data
   stays missing even when another invocation of the same circuit has it.
+- **What each draft needs** lists the scenario, event and first missing requirement
+  of each incomplete draft in this run. This count is separate from the number of
+  failed executions in the original run. A replay stopped for a missing provider
+  answer is incomplete and never counts as verified.
 - **Full circuit** starts with the invocation's request. Each scenario must take its
   recorded, admitted transition. The kernel passes its computed value to the next
   scenario, including on repeated visits. At a child call the kernel executes the
@@ -1242,9 +1246,15 @@ The capability experience links each scenario to its board in Explorer.
   expectation. **Scenario matched** reports agreement at that boundary only. A full
   verification requires the parent and every called child to reach declared success
   and agree with their independent expectations.
-- Drafts live in memory for the open board, including when the published list is empty.
-  **Remove draft** discards one. Leaving the page can discard them all. Adding a draft
-  leaves the target circuit and its published declaration untouched.
+- Drafts belong to the signed-in person and the circuit revision. **Apply run data** saves
+  all selected parent and child occurrences together. **Remove draft** deletes just that
+  occurrence. Changes leave the published declaration untouched. Explorer confirms a save
+  by reading the collection back and offers **Retry** if a read or save fails.
+  The catalogue commands `read-fixture-draft` and `keep-fixture-draft` bind the caller
+  and read or replace the compressed `explorer-v1` collection at `/fixture-drafts`.
+  Retained runs are referenced by their execution, cell and cursor. Opening a saved draft
+  rechecks its evidence and published revisions. Only supplied edits and authored fixture
+  data accompany those references. The collection contains no runnable steps or verdicts.
 
 **Run fixture** runs the selected example. **Run all** runs the examples in order.
 Watch the event, operation,

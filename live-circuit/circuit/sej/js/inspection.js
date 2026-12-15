@@ -79,7 +79,8 @@ export function estateExamples(context, pin, fixtures, operations) {
   const source = declared(scenario, sole ? [{ ...sole, when: { op: 'literal', value: true } }] : variants);
   const world = Object.fromEntries(operations.scenarios.filter((/** @type {any} */ s) => s !== scenario && s.authority?.operations?.length).map((/** @type {any} */ s) =>
     [s.id, declared(s, [{ id: s.outcomes?.[0]?.id ?? 'RETURNED', classification: 'success', when: { op: 'literal', value: true } }])]));
-  if (!missing && (source.unread || source.steps.some((/** @type {any} */ s) => s.runs && !world[s.runs]))) missing = W.dependency;
+  if (!missing && source.unread?.length) missing = fill(W.missingRules, { scenario: version.id, steps: source.unread.join(', ') });
+  if (!missing && source.steps.some((/** @type {any} */ s) => s.runs && !world[s.runs])) missing = W.dependency;
   // What a call answered is at its result, in the value its cell testified.
   for (const x of examples) x.reason ||= missing;
   const bindings = scenario.authority.operations.flatMap((/** @type {any} */ op, /** @type {number} */ i) =>
@@ -204,7 +205,7 @@ export function* verificationSteps(view, fixture) {
     const { source, world, kernel, kernels } = view;
     if (fixture.circuit) {
       const run = yield* circuitSteps(fixture.circuit, fixture.given, { kernel, kernels, opening: fixture.answers });
-      if (!run.holds || !run.kernel || run.caught) return { state: 'failed', reason: run.reason, run };
+      if (!run.holds || !run.kernel || run.caught) return { state: run.incomplete ? 'incompleteFixture' : 'failed', reason: run.reason, run };
       if (run.outcome !== fixture.expect.outcome || canonical(run.result) !== canonical(fixture.expect.response))
         return { state: 'failed', reason: W.responseMismatch, run };
       return { state: 'success', run };
@@ -387,7 +388,7 @@ async function play(board, view, fixtures, theme, signal) {
         await wait(120);
         if (!alive()) return;
         next = execution.next();
-        const failed = next.done && next.value.state === 'failed';
+        const failed = next.done && ['failed', 'incompleteFixture'].includes(next.value.state);
         node?.setAttribute('data-sej-light', failed ? 'failed' : 'passed');
         chip.removeAttribute('data-sej-current');
         if (failed) chip.setAttribute('data-sej-trace', 'failed');
