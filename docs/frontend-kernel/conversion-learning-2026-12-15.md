@@ -149,6 +149,48 @@ links. At this point a completed reading of `splitter.js` coexisted with four
 page entries citing it as an incomplete dependency. A file's state alone cannot
 identify the issue at its callers.
 
+## Page initialization on staging, reader 37
+
+The [feature](page-initialization.feature) and its [four-page test](../../tools/frontend-kernel/writing/page-initialization.test.mjs)
+cover the same operation. The rule recognizes the measured shell import, a fresh receiver,
+a literal tree of inert elements and the destination. The declaration reproduces the refused
+assignment with the binding disabled, then writes the operation as a separate circuit.
+The agent learns which failed readings to retry from a verified example. The declaration
+provides the translation. Each file still has to pass its own ordered provider check.
+
+The catalogue published generation `81@e6ca263d` in run `cce77568-d432-81b3-c64a-758c446fd724`.
+Activation `817cdb1a-5eab-ee3a-3bc1-28261c1c3c58` passed all 89 checks, including ten
+reader fixtures. After service recovery, the active declaration matched the receipt,
+the qualified program `ac29e1e7` and the expected fixture digest `6228fefc`.
+
+In **Console files**, the first retry used only the Coding agent page. After a reload,
+**Apply page initialization lesson** selected three independent files. The agent
+rechecked them in one batch. Each row links a separate pair of staging runs.
+
+| Page | Original failure | New rule run | Mount line | Ordered calls | Remaining blocker |
+|---|---|---|---:|---:|---|
+| Coding agent | [9989e4c8](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=9989e4c8-8407-b6d6-2cbf-3a1751b6e6a5) | [02d0d2d4](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=02d0d2d4-d5a8-dab5-9ee0-aed497bed968) | 77 | 15 | Local storage access at line 62 |
+| API catalogue | [35555d3e](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=35555d3e-5c8f-8945-42b3-b2354c4d7da5) | [5c772799](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=5c772799-57bf-ddd0-1480-404497b13dd9) | 115 | 20 | Error logging at line 1626 |
+| Run analysis | [c072fc6e](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=c072fc6e-16e0-cbcc-1787-67d27052a006) | [6e7a6e5f](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=6e7a6e5f-9eda-da9e-8c42-132b4873d2b9) | 80 | 15 | Interval timer at line 484 |
+| Maintenance | [6df0b15f](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=6df0b15f-20ac-72eb-e39b-04e67d470e72) | [7e07ee7f](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=7e07ee7f-6c5c-dda8-e0d9-b74d0b4a4da6) | 70 | 20 | Function declaration inside a block at line 159 |
+
+An independent read of the four saved conversions replayed their fixtures through
+`node-page`. Each returned the mounted root with `RETURNED`. All 70 ordered
+`embody` calls matched their saved request and reply traces. Rereading the client
+sources at `156c9fa8` reproduced each circuit, its import digests and the four
+resolved statements per file. The two pages with a tooltip have the same call
+trace and different source digests and run IDs. No held-out file needed a
+file-specific mapping. The test covers only the mount, with browser checks on
+the two supported layout shapes. All four files still have other gaps.
+
+The final desktop reload against staging began with 24 installed files and
+157 unchecked documents. Once all had loaded, **Saved lesson and provider checks**
+showed the same eight run links, call counts, source of each transfer and next
+findings as before the reload. The agent offered no repeat of the lesson.
+The inventory reached 167 converted (including 24 installed), 9 partial and 5 failed.
+Four other changed catalogue files were refreshed in a separate batch and excluded
+from the three transfers.
+
 ## How to prove transfer
 
 The Node implementation inspected at SDA revision `d7727c36` provides useful precedents under
