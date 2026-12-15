@@ -37,6 +37,59 @@ const payload = shape => shape?.payloadRef ? undefined : shape?.payload;
 /** @param {any[]} rows */
 const single = rows => rows.length === 1 ? rows[0] : undefined;
 
+/** Bind optional provider data to its own run. An operation name alone
+ * cannot identify a call. Within the invocation also require a recorded
+ * digest and a one-to-one match, including the multiplicity of repeats.
+ * Never replace inline evidence or supply the final assertion as data.
+ * @param {any} execution @param {any} output @param {string} digest @param {Iterable<any>} [tree] */
+export function recordedAnswers(execution, output, digest, tree = [execution]) {
+  const found = new Map(), receipt = output?.fixtureEvidence;
+  if (receipt?.contractId !== 'fixture-evidence.v1' || !Array.isArray(receipt.answers) ||
+      !receipt.answers.length || receipt.answers.length > 64 || !execution || execution.parent ||
+      new TextEncoder().encode(JSON.stringify(receipt)).length > 262144) return found;
+  const operationsOf = (/** @type {any} */ x) => x.cells.map((/** @type {any} */ e) => e.payload)
+    .filter((/** @type {any} */ t) => t.cellAltitude === 'mechanic' && t.rootExecutionId === x.key && !t.cellId?.includes(':expression'));
+  const primary = operationsOf(execution);
+  const given = payload(primary[0]?.inputShape);
+  const last = execution.ends.at(-1)?.payload;
+  if (given?.captureFixtureEvidence !== true || !matches(given, digest) ||
+      !last?.outcomeShape?.payloadRef || last.outcomeContractId !== output.contractId ||
+      execution.returned?.disposition !== 'completed' || !agrees(output, last.outcomeShape)) return found;
+  // Only follow children admitted at the exact caller in executionsOf.
+  const keys = new Set([execution.key]), operations = [...primary];
+  for (const child of tree) {
+    if (!keys.has(child.parent) || keys.has(child.key) || !child.invoking || child.invoking.rootExecutionId !== child.parent) continue;
+    keys.add(child.key);
+    operations.push(...operationsOf(child));
+  }
+  const pending = new Map();
+  for (const item of receipt.answers) {
+    if (typeof item?.operationId !== 'string' || item.value == null) continue;
+    const targets = operations.filter(call =>
+      call.cellId === 'cell:mechanic:' + item.operationId &&
+      call.disposition === 'completed' && call.outcomeShape?.payloadRef && !Object.hasOwn(call.outcomeShape, 'payload') &&
+      call.outcomeShape.payloadRef.digest !== last.outcomeShape.payloadRef.digest && agrees(item.value, call.outcomeShape));
+    if (!targets.length) continue;
+    const key = targets[0];
+    if (!pending.has(key)) pending.set(key, { targets, values: [] });
+    pending.get(key).values.push(item.value);
+  }
+  for (const { targets, values } of pending.values()) {
+    if (targets.length !== values.length) continue;
+    for (const [index, target] of targets.entries()) found.set(target, values[index]);
+  }
+  // A root dispatch envelope can already be part of the retained output.
+  // Keep one copy and require an unambiguous, digest-bound invoking cell.
+  for (const value of Object.values(output)) {
+    if (value?.disposition !== 'terminated' || !value.executionTarget || !value.result) continue;
+    const call = single(primary.filter((/** @type {any} */ t) => t.disposition === 'completed' &&
+      t.outcomeVariant === 'terminated' && t.outcomeShape?.payloadRef && !Object.hasOwn(t.outcomeShape, 'payload') &&
+      agrees(value, t.outcomeShape)));
+    if (call && !found.has(call)) found.set(call, value);
+  }
+  return found;
+}
+
 /** A transport disposition alone proves nothing. Only use a separate
  * declared status if the scenario itself retained that exact response.
  * @param {any} end @param {any[]} variants */
@@ -99,7 +152,7 @@ function returnedResponse(trace, execution, given, end) {
   const call = trace.calls.get(execution.invoking);
   if (!call?.step.bound?.names) return;
   const { step, record, before } = call;
-  const envelope = payload(record.outcomeShape);
+  const envelope = payload(record.outcomeShape) ?? trace.answers.get(record);
   if (envelope?.disposition === 'terminated' && targetOf(step, envelope).capability === capability) {
     const answer = answerOf(step, envelope);
     if (answer?.contractId === end.outcomeContractId) return answer;
@@ -110,6 +163,29 @@ function returnedResponse(trace, execution, given, end) {
   const matches = Object.values(output).filter(v => v?.disposition === 'terminated' && targetOf(step, v).capability === capability);
   const result = matches.length === 1 && answerOf(step, matches[0]);
   if (result?.contractId === end.outcomeContractId && result.status === end.outcomeVariant) return result;
+}
+
+// Some transformations rebase the scenario execution ID. A different
+// parent ID requires both the declared link and its recorded admission
+// between these exact two observations in this visit.
+/** @param {any} trace @param {any} execution @param {any} event @param {any} call @param {any} following */
+function linkedOperation(trace, execution, event, call, following) {
+  const end = event.payload, graph = execution.graph;
+  if (!call || call.cellExecutionId === end.cellExecutionId) return false;
+  if (call.parentCellExecutionId === end.cellExecutionId) return true;
+  if (!call.parentCellExecutionId || !following || !graph.cells || !graph.edges) return false;
+  const member = (/** @type {any} */ t) => single(graph.cells.filter((/** @type {any} */ c) =>
+    c.cellId === t.cellId && c.semanticAddress === t.semanticAddress && c.parentCellId === end.cellId));
+  if (!member(call) || !member(following)) return false;
+  const link = single(graph.edges.filter((/** @type {any} */ e) => e.kind === 'sequence' &&
+    e.from?.cellId === call.cellId && e.to?.cellId === following.cellId));
+  if (!link?.edgeId) return false;
+  const cursor = (/** @type {any} */ t) => execution.cells.find((/** @type {any} */ e) => e.payload === t)?.cursor;
+  const from = cursor(call), to = cursor(following);
+  return !!single(trace.edges.filter((/** @type {any} */ e) =>
+    e.cursor > from && e.cursor < to && (!e.payload.rootExecutionId || e.payload.rootExecutionId === execution.key) &&
+    e.payload.sourceCellExecutionId === call.cellExecutionId && e.payload.edgeId === link.edgeId &&
+    e.payload.destinationCellId === following.cellId && e.payload.admissionDisposition === 'admitted'));
 }
 
 /** @param {any} trace @param {any} execution @param {any} event @param {any} context */
@@ -167,22 +243,24 @@ function phaseOf(trace, execution, event, context) {
     const call = steps[i];
     if (!step.bound || !call) continue;
     const index = recorded.indexOf(call), prior = recorded[index - 1];
-    const before = payload(call.inputShape) ?? payload(prior?.outcomeShape);
+    const supplied = trace.answers.get(prior);
+    const before = payload(call.inputShape) ?? payload(prior?.outcomeShape) ??
+      (call.inputShape?.payloadRef && agrees(supplied, call.inputShape) ? supplied : undefined);
     // A scenario and a mechanic can share an execution id. Key the join
     // by the exact testimony selected by the admission's three identities.
     trace.calls.set(call, { step, record: call, before, execution: execution.key, event });
     shapes[step.name] = call.outcomeShape;
-    if (call.cellExecutionId === end.cellExecutionId || call.parentCellExecutionId !== end.cellExecutionId) continue;
+    if (!linkedOperation(trace, execution, event, call, recorded[index + 1])) continue;
     // A consumer sometimes carries the full value its producer retained
     // by reference. Only the next operation and an exact digest qualify.
-    let left = payload(call.outcomeShape);
+    let left = payload(call.outcomeShape) ?? trace.answers.get(call);
     if (call.outcomeShape?.payloadRef) {
-      references.push(step.name);
       const following = recorded[index + 1];
       if (following?.parentCellExecutionId === end.cellExecutionId) {
         const consumed = payload(inputOf(following));
         if (agrees(consumed, call.outcomeShape)) left = consumed;
       }
+      if (left == null) references.push(step.name);
     }
     if (left == null) continue;
     const answer = answerOf(step, left);
@@ -305,7 +383,9 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
       admitted.inputDigest !== input.digest || (row.output.runId != null && row.output.runId !== runId)) throw Error(W.foreign);
   if (exit?.kind !== 'run.exited' || exit.payload.state !== 'completed' || exit.payload.exitCode !== 0 ||
       row.latestCursor !== events.length) throw Error(W.incomplete);
-  const trace = { ...executionsOf(estate, events, input), input, root: root.key, output: row.output, calls: new Map() };
+  const graph = executionsOf(estate, events, input);
+  const answers = recordedAnswers(graph.executions.get(root.key), row.output, input.digest, graph.executions.values());
+  const trace = { ...graph, input, root: root.key, output: row.output, calls: new Map(), answers };
   const items = new Map(), prepared = new Map();
   const reason = (/** @type {unknown} */ error) => error instanceof Error && Object.values(W).includes(error.message) ? error.message : W.readFailed;
   // Read each matching revision only once, and only if it has an outcome
@@ -380,7 +460,7 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
     visits: x.ends.map((/** @type {any} */ e) => ({ cursor: e.cursor, scenario: e.payload.cellId.slice('cell:scenario:'.length),
       issue: items.get(e)?.draft ? '' : items.get(e)?.reason || W.childMissing })),
     references: x.cells.filter((/** @type {any} */ e) => e.payload.cellAltitude === 'mechanic' &&
-      !e.payload.cellId.includes(':expression') && e.payload.outcomeShape?.payloadRef)
+      !e.payload.cellId.includes(':expression') && e.payload.outcomeShape?.payloadRef && !answers.has(e.payload))
       .map((/** @type {any} */ e) => ({ cursor: e.cursor, step: e.payload.cellId.slice('cell:mechanic:'.length),
         bytes: e.payload.outcomeShape.payloadRef.byteLength })),
     cursor: x.ends.at(-1)?.cursor, failed: x.ends.some((/** @type {any} */ e) => e.payload.outcomeClassification === 'failure') }));

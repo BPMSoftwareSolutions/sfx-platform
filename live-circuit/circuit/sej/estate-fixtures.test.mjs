@@ -11,7 +11,7 @@ import { fixtureContext } from '../console-view.js';
 import { sha256 } from './js/declaration.js';
 import { endReached, publishedSource, publishedSourceOf } from './js/published.js';
 import { agrees, circuitSteps } from './js/circuit-fixture.js';
-import { estateFixtures, recordedVariant, runEvents } from './js/estate-fixtures.js';
+import { estateFixtures, recordedAnswers, recordedVariant, runEvents } from './js/estate-fixtures.js';
 import { applyEstateFixtures, boardDrafts, boardSelection, draftSummary, recordedSummary, saveEstateFixtures, restoreFixtures } from './js/fixture-controls.js';
 import { fixtureStore } from './js/fixture-store.js';
 import { fixtureReader, revisionOf, recordOf } from './js/fixture-records.js';
@@ -71,6 +71,47 @@ test('the recorded digest survives a lossless SQL float round trip, including ne
   assert.equal(agrees(undefined, ref), false);
   assert.equal(agrees(null, ref), false);
   assert.equal(agrees({ a: 0.12345678901234566 }, { payloadRef: { digest: sha256('{"a":1.234567890123457e-001}') } }), false);
+});
+
+test('a bounded result receipt only supplies independently hashed answers in the opted-in invocation tree', () => {
+  const given = { ...opening.inputShape.payload, captureFixtureEvidence: true };
+  const ref = value => ({ payloadRef: { digest: sha256(JSON.stringify(value)) } });
+  const operationId = cap + '.compose', value = opening.outcomeShape.payload;
+  const item = { operationId, value };
+  const receipt = { contractId: 'fixture-evidence.v1', answers: [item] };
+  const result = { ...output, fixtureEvidence: receipt };
+  const call = { ...opening, cellId: 'cell:mechanic:' + operationId,
+    inputShape: { payload: given }, outcomeShape: ref(value) };
+  const final = { outcomeContractId: result.contractId, outcomeShape: ref(result) };
+  const root = { key: call.rootExecutionId, cells: [{ payload: call }], ends: [{ payload: final }],
+    returned: { disposition: 'completed' } };
+  const bind = (tree = [root]) => recordedAnswers(root, result, ref(given).payloadRef.digest, tree);
+  assert.equal(bind().get(call), value);
+  assert.equal(recordedAnswers(root, result, digest).size, 0);
+  given.captureFixtureEvidence = false;
+  assert.equal(bind().size, 0);
+  given.captureFixtureEvidence = true;
+  receipt.answers.push(item);
+  assert.equal(bind().size, 0); // output changed
+  final.outcomeShape = ref(result);
+  assert.equal(bind().size, 0); // one call, two receipts
+  const nested = { ...call, rootExecutionId: 'nested' };
+  const child = { key: 'nested', parent: root.key, invoking: call, cells: [{ payload: nested }] };
+  assert.equal(bind([root, child]).get(nested), value);
+  assert.equal(bind([root, { ...child, parent: 'foreign' }]).size, 0);
+  receipt.answers.pop();
+  final.outcomeShape = ref(result);
+  assert.equal(bind([root, child]).size, 0); // ambiguous repeat
+  for (const invalid of [{ ...item, operationId: 'another' }, { ...item, value: given },
+    { ...item, value: { text: 'x'.repeat(262145) } }]) {
+    receipt.answers = [invalid];
+    final.outcomeShape = ref(result);
+    if (invalid.value.text) call.outcomeShape = ref(invalid.value);
+    assert.equal(bind().size, 0);
+  }
+  receipt.answers = [item];
+  final.outcomeShape = call.outcomeShape = ref(result);
+  assert.equal(bind().size, 0);
 });
 
 test('a completed transport needs its own retained, declared success status', () => {
