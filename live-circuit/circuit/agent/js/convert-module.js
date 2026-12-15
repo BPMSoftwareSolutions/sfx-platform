@@ -160,8 +160,21 @@ export async function convertModule({ file, links, code, previous, attach, curre
         result.code !== null || !result.authority?.canonical || !result.written || result.file !== file.name || result.reading?.digest !== input.digest ||
         result.authority.revision !== result.written.n || Object.hasOwn(result, 'source') ||
         (revision && result.written.n !== revision)) throw Error(result.code ?? 'NOT_WRITTEN');
+    // Only a bound, canonical initial answer can supply this diagnostic.
+    // Never keep its rejected forms or replace an earlier usable writing.
+    const invalid = () => {
+      const err = Error('INVALID_SEJ_SOURCE');
+      if (step !== 'rules' || !Number.isInteger(result.written.n) ||
+          !(previous?.kept?.state === 'none' ||
+            (previous?.failed === err.message && !previous.order?.length && previous.digest === file.digest &&
+             ['opened','kept'].includes(previous.kept?.state)))) return err;
+      return Object.assign(err, { diagnostic: {
+        path:file.path, file:file.name, digest:file.digest, run:runs.rules, revision:result.written.n,
+        failed:err.message, order:[], sources:{}, callers:{}, holes:[], unresolved:[], review:{ runs:{ rules:runs.rules } }
+      } });
+    };
     if (!validSources(result.written, types, contract) || (result.linked && !validSources(result.linked, {}, contract)))
-      throw Error('INVALID_SEJ_SOURCE');
+      throw invalid();
     const { controller, app, original, trace, sources } = result.written;
     if (controller) {
       // A controller also needs a complete port table and the very same
@@ -182,7 +195,7 @@ export async function convertModule({ file, links, code, previous, attach, curre
               entry.line < 1 || entry.end < entry.line || entry.end > lineCount ||
               trace[app.ports[port].source].some((/** @type {any} */ t) => t.by === 'rule' &&
                 (!Number.isInteger(t.line) || t.line < entry.line || t.line > entry.end));
-          })) throw Error('INVALID_SEJ_SOURCE');
+          })) throw invalid();
     }
     return result;
   };

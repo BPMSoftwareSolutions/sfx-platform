@@ -226,3 +226,23 @@ test('a learned retry selects older matching failures once and rechecks each bef
     assert.ok(!F.targets(D,opened).has('batch:learned'));
   }
 });
+
+test('a catch-up after reload checks only changed or never written files, leaving earlier attempts intact', () => {
+  const D = dataOfKept(), S = F.initial(D, {screen:'files'});
+  const [a,b,c,d,e] = F.remaining(D,S);
+  D.converted[a.id] = {kept:{state:'none'}};
+  D.converted[b.id] = {kept:{state:'stale'},stale:true};
+  D.converted[c.id] = {kept:{state:'unread'}};
+  D.converted[d.id] = {...doc,holes:[{node:'CallExpression'}]};
+  D.converted[e.id] = {file:e.id,failed:'INVALID_SEJ_SOURCE',run:'abc12345',order:[],sources:{},callers:{},holes:[],unresolved:[],kept:{state:'opened'},review:{runs:{rules:'abc12345'}}};
+  assert.deepEqual(F.freshFiles(D,S).map(f=>f.id),[a.id,b.id]);
+  assert.match(F.viewHtml(D,S),/Convert new and changed · 2/);
+  assert.ok(F.targets(D,S).has('batch:fresh'));
+  const opened = F.apply(D,S,'file:'+e.id);
+  assert.ok(F.targets(D,opened).has('rules:'+e.id));
+  const view = F.viewHtml(D,opened);
+  assert.match(view,/INVALID_SEJ_SOURCE/);
+  assert.match(view,/run-analysis\?run=abc12345/);
+  D.batch.running = true;
+  assert.ok(!F.targets(D,S).has('batch:fresh'));
+});

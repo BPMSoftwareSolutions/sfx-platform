@@ -29,6 +29,8 @@
     "folder": "{files} files · {bytes}",
     "batch": {
       "start": "Convert remaining to SEJ",
+      "fresh": "Convert new and changed · {n}",
+      "rejected": "The reader returned invalid SEJ. No circuits were accepted. Review the rule run below.",
       "patterns": "Repair patterns · {n}",
       "patternAbout": "The agent groups files by unresolved dependency or, when links are complete, by syntax. Retry learned patterns checks each matching file once, only if a newer reader has a verified example. Retry group checks all files in one group. Both use the active rules.",
       "retryLearned": "Retry learned patterns · {n}",

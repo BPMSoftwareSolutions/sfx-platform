@@ -93,6 +93,13 @@ An unavailable saved-document service pauses new work. The list counts unread re
 **unchecked**. Once reads recover, press **Convert remaining to SEJ** again. The queue checks
 the saved answers before admitting more conversions.
 
+**Convert new and changed** restricts that queue to checked files that have no saved
+reading or whose source has changed. Wait for the unchecked count to clear for a full
+inventory. A canonical first reading rejected by SEJ validation is saved as **Failed**
+with its source digest, reader revision, diagnostic and rule run link. The diagnostic
+holds no source text or rejected SEJ. A previously usable conversion stays intact.
+Transport errors and missing authority do not establish a learning example.
+
 **Converted** means a complete, saved writing for this source. **Converted · installed** also has an
 installed document. **Partial** requires at least one complete circuit alongside a gap or unresolved
 binding. A saved diagnostic with no complete circuit is **Failed**. Check both the row and the

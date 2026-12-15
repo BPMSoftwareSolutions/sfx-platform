@@ -322,6 +322,10 @@ export function remaining(D, S) {
   const order = new Set(D.uses.flatMap((/** @type {any} */ u) => u.files));
   return [...order].filter(id => convertible(D, S, id) && statusOf(D.converted[id]) !== 'converted').map(id => fileOf(D, id));
 }
+/** @param {any} doc */
+export const needsReading = doc => ['none','stale'].includes(doc?.kept?.state) && !doc.sources;
+/** @param {any} D @param {any} S */
+export const freshFiles = (D, S) => remaining(D,S).filter(f => needsReading(D.converted[f.id]));
 /** Select once in use-case order. Freeze the evidence seen at the press so
  * newly learned examples cannot extend the authorized batch.
  * @param {any} D @param {any} S @param {ReturnType<typeof repairGroups>} groups */
@@ -358,6 +362,8 @@ export function batchHtml(D, S) {
   const action = B.running ? btn('batch:stop', esc(B.stop ? W.stopping : W.stop), 'act', '', B.stop)
     : remaining(D, S).length ? btn('batch:start', icon('braces') + esc(W.start), 'act primary', '', busy(D)) : esc(W.none);
   const groups = repairGroups(D.inventory.files, D.converted);
+  const fresh = !B.running && freshFiles(D,S).length;
+  const catchUp = fresh ? btn('batch:fresh', esc(fill(W.fresh, { n:fresh })), 'act', '', busy(D)) : '';
   const matched = S.showPatterns && !B.running && learnedRetries(D, S, groups).files.length;
   const learned = matched ? btn('batch:learned', esc(fill(W.retryLearned,{ n:matched })), 'act', '', busy(D)) : '';
   const details = S.showPatterns && groups.map(g => {
@@ -367,7 +373,7 @@ export function batchHtml(D, S) {
       esc(fill(W.counts, { failed:g.failed, partial:g.partial, learned:g.examples.length })) + retry + examples +
       '</div><small>' + esc(g.ids.join(' · ')) + '</small></li>';
   }).join('');
-  return '<div class="opts">' + action + '<b>' + esc(fill(counts.unread ? W.unchecked : W.summary, counts)) + '</b></div>' +
+  return '<div class="opts">' + action + catchUp + '<b>' + esc(fill(counts.unread ? W.unchecked : W.summary, counts)) + '</b></div>' +
     '<div role="status" class="rp-proof">' + esc(progress) + '</div>' + note(W.about) +
     (groups.length ? '<button type="button" class="act" data-t="patterns:toggle" aria-expanded="' +
       !!S.showPatterns + '">' + esc(fill(W.patterns,{ n:groups.length })) + '</button>' : '') +
@@ -468,6 +474,7 @@ export function targets(D, S) {
     if (!S.scene) {
       if (D.batch.running) { if (!D.batch.stop) out.add('batch:stop'); }
       else if (!busy(D) && remaining(D, S).length) out.add('batch:start');
+      if (!D.batch.running && !busy(D) && freshFiles(D,S).length) out.add('batch:fresh');
       const groups = repairGroups(D.inventory.files, D.converted);
       if (groups.length) out.add('patterns:toggle');
       if (S.showPatterns && !D.batch.running && !busy(D) && learnedRetries(D,S,groups).files.length)
@@ -970,7 +977,9 @@ function codeScreen(D, S) {
     (review?.reason ? note(fill(review.reused ? words.reused : words[review.reason], { n: review.count, total: review.total, asked: review.asked })) : '') +
     (review?.choices ? note(review.choices.join(' · ')) : '') +
     (review?.limited ? note(fill(words.limited, { asked: review.asked, total: review.total })) : '') + (runs ? `<div class="opts">${runs}</div>` : '') : '';
-  const head = lens(at?.failed ? 'amber' : d ? (writing === 'converted' ? 'green' : 'amber') : 'blue', 'file', S.file, `${size(D, d?.bytes ?? f.bytes)} · ${state}`, act + (at?.failed ? note(W.failedAbout, 'refused') : progress));
+  const failure = at?.failed === 'INVALID_SEJ_SOURCE' && runs
+    ? note(B.rejected, 'refused') + '<div class="opts">' + runs + '</div>' : note(W.failedAbout, 'refused');
+  const head = lens(at?.failed ? 'amber' : d ? (writing === 'converted' ? 'green' : 'amber') : 'blue', 'file', S.file, `${size(D, d?.bytes ?? f.bytes)} · ${state}`, act + (at?.failed ? failure : progress));
   const lit = new Map();
   if (d) {
     for (const h of d.holes) if (!S.left || S.left === (h.node ?? h.kind)) lit.set(h.line, `${W.left} · ${h.node ?? h.kind}`);

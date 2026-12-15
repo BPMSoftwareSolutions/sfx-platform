@@ -1359,11 +1359,12 @@ function restoreFiles(page) {
 
 /** Share source fetches across overlapping import graphs. A pattern can only
  * narrow the normal queue. runBatch checks membership again after each read.
- * @param {{D:any,S:any}} page @param {string} [pattern] @param {boolean} [learned] */
-async function convertRemaining(page, pattern, learned = false) {
+ * @param {{D:any,S:any}} page @param {string} [pattern] @param {'learned'|'fresh'} [mode] */
+async function convertRemaining(page, pattern, mode) {
   const { D, S } = page;
   const group = pattern && repairGroups(D.inventory.files, D.converted).find(g => g.key === pattern);
-  const plan = learned ? frontend.learnedRetries(D, S) : null;
+  const plan = mode === 'learned' ? frontend.learnedRetries(D, S) :
+    mode === 'fresh' ? { files:frontend.freshFiles(D,S), eligible:frontend.needsReading } : null;
   const files = plan?.files ?? frontend.remaining(D, S).filter((/** @type {any} */ f) => !pattern || (group && group.ids.includes(f.id)));
   const current = () => fk === page && page.S.conversation === S.conversation && page.S.screen === 'files';
   /** @type {Map<string, Promise<string|null>>} */
@@ -1448,7 +1449,11 @@ async function convertCode(id, batch = null, source = servedCode) {
     say(doc);
     if (doc?.sources && !doc.failed) await keepConversion(id, f.path, doc);
   } catch (err) {
-    say({ failed: String(/** @type {any} */ (err)?.message ?? err) });
+    const diagnostic = /** @type {any} */ (err)?.diagnostic;
+    if (diagnostic && current()) {
+      say(diagnostic);
+      await keepConversion(id, f.path, diagnostic);
+    } else say({ failed: String(/** @type {any} */ (err)?.message ?? err) });
   }
 }
 /** Learn from an older run without rerunning the objective or evaluating
@@ -1524,7 +1529,8 @@ function frontendAction(t, onBoard) {
   if (!fk || !frontend.targets(fk.D, fk.S).has(t.startsWith('ui:') ? t.split('=')[0] : t)) return;
   if (t === 'agent') return void shell.command('agent');
   if (t === 'batch:start') return void convertRemaining(fk);
-  if (t === 'batch:learned') return void convertRemaining(fk, undefined, true);
+  if (t === 'batch:learned') return void convertRemaining(fk, undefined, 'learned');
+  if (t === 'batch:fresh') return void convertRemaining(fk, undefined, 'fresh');
   if (t.startsWith('pattern:')) return void convertRemaining(fk, t.slice(8));
   if (t === 'learn:run') return void learnFromRun(fk, /** @type {HTMLInputElement|null} */ (root.querySelector('[data-training-run]'))?.value.trim() ?? '');
   if (t === 'batch:stop') { fk.D.batch.stop = true; return drawFrontend(); }

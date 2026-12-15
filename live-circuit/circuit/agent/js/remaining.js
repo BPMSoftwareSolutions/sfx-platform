@@ -36,6 +36,8 @@ export function statusOf(doc) {
  * unread. For a standalone failure group by syntax, never by source text.
  * @param {any} doc @returns {string[]} */
 export function patternKeys(doc) {
+  if (doc?.failed === 'INVALID_SEJ_SOURCE' && doc.run && !doc.order?.length &&
+      ['opened','kept'].includes(doc.kept?.state)) return [doc.failed];
   if (!doc?.sources || !['partial','failed'].includes(statusOf(doc)) ||
       !['opened','kept'].includes(doc.kept?.state) || doc.failed) return [];
   const keys = new Set();
@@ -102,10 +104,13 @@ export async function readConversion(path, get, source, absent = () => false) {
         unavailable: absent(code) || !status || [401,403,429].includes(status) || status >= 500 } };
     if (body.kept === null) return { kept: { state: 'none' } };
     const doc = await unpackOf(body.kept, path);
-    if (typeof doc.code !== 'string' || doc.digest !== sha256(doc.code) ||
+    const diagnostic = doc.failed === 'INVALID_SEJ_SOURCE' && doc.run && doc.run === doc.review?.runs?.rules &&
+      !doc.order.length && !Object.keys(doc.sources).length && Number.isInteger(doc.revision) && doc.code === undefined;
+    if ((!diagnostic && (typeof doc.code !== 'string' || doc.digest !== sha256(doc.code))) ||
         !Array.isArray(doc.holes) || !Array.isArray(doc.unresolved)) throw Error('KEPT_CONVERSION_INVALID');
     const codeNow = await source(path);
     if (codeNow == null) throw Error('FILE_UNREADABLE');
+    if (diagnostic && sha256(codeNow) === doc.digest) doc.code = codeNow;
     if (codeNow !== doc.code) return { stale: true, kept: { state: 'stale', at: doc.keptAt } };
     return { ...doc, kept: { state: 'opened', at: doc.keptAt ?? null } };
   } catch (err) {

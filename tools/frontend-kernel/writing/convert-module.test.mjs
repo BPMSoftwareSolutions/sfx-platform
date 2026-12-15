@@ -14,6 +14,8 @@ import { convertModule, selectedTypes, typeQuestions } from '../../../live-circu
 import { inspectionOf, verifyFixture } from '../../../live-circuit/circuit/sej/js/inspection.js';
 import { contracts } from '../../../live-circuit/circuit/agent/js/data.js';
 import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
+import { packOf } from '../../../live-circuit/circuit/agent/js/kept.js';
+import { patternKeys, readConversion, statusOf } from '../../../live-circuit/circuit/agent/js/remaining.js';
 
 let archive;
 async function fetchImpl(url, options) {
@@ -183,6 +185,35 @@ test('a model cannot change another slot, invent an input type or change executa
     { answers: { ...ok.answers, q1: ok.answers.q0 } }, { answers: { q0: { type: 'choice', choice: 'expression' } } }])
     assert.throws(() => selectedTypes(plan, { ...ok, ...changed }));
   assert.throws(() => typeQuestions(answer, code + ' ', doc.order));
+});
+
+test('invalid output from the active older reader keeps only a failed diagnostic bound to the source', async () => {
+  const prior = await linkedReader({revision:33,fetchImpl});
+  for (const path of ['live-watch.js','sej/js/repair.js']) {
+    const held = await closureOf(path,served), code = held.get(path);
+    const links = [...held].slice(1).map(([p,s])=>attachment(p,s));
+    const {options,calls} = conversion(path,code,links,undefined,prior);
+    let diagnostic;
+    await assert.rejects(convertModule({...options,previous:{kept:{state:'none'}}}),e=>{
+      diagnostic = e.diagnostic;
+      return e.message === 'INVALID_SEJ_SOURCE';
+    });
+    assert.equal(calls.length,1);
+    assert.equal(diagnostic.revision,33);
+    assert.equal(diagnostic.digest,sha256(code));
+    assert.equal(diagnostic.code,undefined);
+    assert.deepEqual(diagnostic.sources,{});
+    assert.deepEqual(diagnostic.order,[]);
+    assert.ok(diagnostic.run);
+    const kept = await packOf(diagnostic);
+    const get = async ()=>({status:200,body:{contractId:'sej-conversion.v1',path,kept}});
+    const result = await readConversion(path,get,served);
+    assert.equal(statusOf(result),'failed');
+    assert.deepEqual(patternKeys(result),['INVALID_SEJ_SOURCE']);
+    assert.equal(statusOf(await readConversion(path,get,async()=>code+' ')),'stale');
+    await assert.rejects(convertModule({...options,previous:{kept:{state:'opened'},sources:{usable:{}}}}),
+      e=>e.message==='INVALID_SEJ_SOURCE' && !e.diagnostic);
+  }
 });
 
 test('the SEJ contract gates both readings and every linked source before any model sees the original', async () => {
