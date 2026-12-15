@@ -167,14 +167,20 @@ test('each shared dependency counts once per saved file, with failed, partial an
   assert.equal(groups[0].partial, 1);
   assert.deepEqual(groups[0].ids.sort(), [a.id,b.id].sort());
   assert.deepEqual(patternKeys(D.converted[a.id]), [groups[0].key]);
-  for (const html of [F.viewHtml(D,S), conversionHtml(D,S)]) {
+  const opened = F.apply(D, S, 'patterns:toggle');
+  assert.match(F.viewHtml(D,S), /aria-expanded="false"/);
+  assert.ok(F.targets(D,S).has('patterns:toggle'));
+  for (const html of [F.viewHtml(D,opened), conversionHtml(D,opened)]) {
+    assert.match(html, /aria-expanded="true"/);
     assert.match(html, /agent\/syntax\.js/);
     assert.match(html, /Retry group/);
     assert.doesNotMatch(html, /never show this/);
   }
-  assert.ok(F.targets(D,S).has('pattern:' + groups[0].key));
-  D.batch.running = true;
   assert.ok(!F.targets(D,S).has('pattern:' + groups[0].key));
+  assert.ok(F.targets(D,opened).has('pattern:' + groups[0].key));
+  D.batch.running = true;
+  assert.match(F.viewHtml(D,opened), /aria-expanded="true"/);
+  assert.ok(!F.targets(D,opened).has('pattern:' + groups[0].key));
 });
 
 test('group retry rechecks membership after restoring current results', async () => {

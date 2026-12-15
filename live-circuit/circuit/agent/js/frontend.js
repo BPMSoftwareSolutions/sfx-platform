@@ -191,7 +191,14 @@ export function priorConversion(D, doc, run, answer) {
  * circuits on the shared structural fixture engine. No live provider call.
  * @param {any} D @param {string} id @param {any} previous @param {any} doc */
 export async function learnRepair(D, id, previous, doc) {
-  const patterns = patternKeys(previous);
+  if (!previous || !doc) return null;
+  // A deliberate re-read of an already taught file must prove the new run
+  // again. Keep the originating failure tied to these same bytes.
+  const old = previous.lesson;
+  const renew = statusOf(previous) === 'converted' && old?.digest === previous.digest &&
+    old?.after?.run === previous.run && old.before?.run && ['failed','partial'].includes(old.before.state) &&
+    old.before.revision <= previous.revision && Array.isArray(old.patterns);
+  const patterns = renew ? old.patterns : patternKeys(previous);
   if (!patterns.length || previous.path !== doc.path || previous.file !== id || doc.file !== id ||
       previous.digest !== doc.digest || previous.code !== doc.code || doc.digest !== sha256(doc.code) ||
       !previous.run || !doc.run || previous.run === doc.run || previous.revision > doc.revision ||
@@ -211,7 +218,7 @@ export async function learnRepair(D, id, previous, doc) {
   }
   if (!circuits || circuits !== doc.order.length) return null;
   return { digest: doc.digest, patterns, circuits, fixtures,
-    before: { run: previous.run, revision: previous.revision, state: writingOf(previous) },
+    before: renew ? old.before : { run: previous.run, revision: previous.revision, state: writingOf(previous) },
     after: { run: doc.run, revision: doc.revision } };
 }
 
@@ -340,7 +347,7 @@ export function batchHtml(D, S) {
   const action = B.running ? btn('batch:stop', esc(B.stop ? W.stopping : W.stop), 'act', '', B.stop)
     : remaining(D, S).length ? btn('batch:start', icon('braces') + esc(W.start), 'act primary', '', busy(D)) : esc(W.none);
   const groups = repairGroups(D.inventory.files, D.converted);
-  const details = groups.map(g => {
+  const details = S.showPatterns && groups.map(g => {
     const retry = g.ids.length ? btn('pattern:' + g.key, esc(W.retry), 'act', '', B.running || busy(D)) : '';
     const examples = g.examples.map(id => btn('file:' + id, esc(id), 'fk-link', '', B.running)).join(' ');
     return '<li class="rp-item"><b>' + esc(g.key) + '</b><div class="opts">' +
@@ -349,8 +356,9 @@ export function batchHtml(D, S) {
   }).join('');
   return '<div class="opts">' + action + '<b>' + esc(fill(counts.unread ? W.unchecked : W.summary, counts)) + '</b></div>' +
     '<div role="status" class="rp-proof">' + esc(progress) + '</div>' + note(W.about) +
-    (details ? '<details><summary>' + esc(fill(W.patterns,{ n:groups.length })) + '</summary>' + note(W.patternAbout)
-      + '<ul class="rp-list">' + details + '</ul></details>' : '');
+    (groups.length ? '<button type="button" class="act" data-t="patterns:toggle" aria-expanded="' +
+      !!S.showPatterns + '">' + esc(fill(W.patterns,{ n:groups.length })) + '</button>' : '') +
+    (details ? note(W.patternAbout) + '<ul class="rp-list fk-repair-patterns">' + details + '</ul>' : '');
 }
 
 /** @param {any} D @param {any} s0 @param {string} t */
@@ -361,6 +369,7 @@ export function apply(D, s0, t) {
   // A project in the IDE (js/ide.js), where one is open.
   if (ideApply(D, s, k, id, t)) return s;
   if (t === 'agent') s.dock = !s.dock;
+  else if (t === 'patterns:toggle') s.showPatterns = !s.showPatterns;
   else if (t === 'ask:go') s.asked = true;
   else if (t === 'view:files') { s.screen = 'files'; s.sel = null; s.conversion = null; }
   else if (t === 'view:kernel') { s.screen = 'kernel'; s.sel = null; s.conversion = null; }
@@ -446,7 +455,9 @@ export function targets(D, S) {
     if (!S.scene) {
       if (D.batch.running) { if (!D.batch.stop) out.add('batch:stop'); }
       else if (!busy(D) && remaining(D, S).length) out.add('batch:start');
-      if (!D.batch.running) for (const group of repairGroups(D.inventory.files, D.converted)) {
+      const groups = repairGroups(D.inventory.files, D.converted);
+      if (groups.length) out.add('patterns:toggle');
+      if (S.showPatterns && !D.batch.running) for (const group of groups) {
         if (group.ids.length && !busy(D)) out.add('pattern:' + group.key);
         for (const id of group.examples) out.add('file:' + id);
       }
@@ -940,7 +951,7 @@ function codeScreen(D, S) {
   }
   const bindings = imports.size ? `<details><summary>${icon('link')} ${esc(fill(W.bindings, { count: d.bindings.length, files: imports.size }))}</summary><ul class="rp-list">${[...imports].map(([path, names]) =>
     `<li class="rp-item"><b>${esc(path)}</b> <code>${esc(names.join(', '))}</code></li>`).join('')}</ul></details>` : '';
-  const progress = d ? note(!d.order.length ? words.empty : partial || W.unproven) + bindings +
+  const progress = d ? note(!d.order.length ? words.empty : learned ? B.parity : partial || W.unproven) + bindings +
     (review?.reason ? note(fill(review.reused ? words.reused : words[review.reason], { n: review.count, total: review.total, asked: review.asked })) : '') +
     (review?.choices ? note(review.choices.join(' · ')) : '') +
     (review?.limited ? note(fill(words.limited, { asked: review.asked, total: review.total })) : '') + (runs ? `<div class="opts">${runs}</div>` : '') : '';

@@ -93,7 +93,16 @@ test('read, write, keep and restore linked files and a startup module, replay ev
       assert.equal(doc.lesson.before.revision, 32);
       assert.equal(doc.lesson.after.revision, doc.revision);
       assert.match(header, /Learned from/);
+      assert.doesNotMatch(header, /not run yet/);
+      assert.match(header, /Browser parity/);
       assert.ok(header.includes(doc.lesson.before.run));
+      const next = { ...doc, run: crypto.randomUUID() };
+      const renewed = await F.learnRepair(D, id, doc, next);
+      assert.deepEqual(renewed.before, doc.lesson.before);
+      assert.equal(renewed.after.run, next.run);
+      assert.equal(renewed.fixtures, doc.lesson.fixtures);
+      assert.equal(await F.learnRepair(D, id, doc, { ...next, holes: [{ node: 'CallExpression' }] }), null);
+      assert.equal(await F.learnRepair(D, id, { ...doc, lesson: { ...doc.lesson, digest:'wrong' } }, next), null);
       assert.match(header, new RegExp(doc.order.length + ' circuits'));
       assert.doesNotMatch(header, /0 of 0 functions/);
       const list = F.viewHtml(D, F.initial(D, { screen: 'files' }));

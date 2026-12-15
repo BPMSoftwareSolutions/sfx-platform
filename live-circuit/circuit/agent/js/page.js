@@ -1443,6 +1443,7 @@ async function convertCode(id, batch = null, source = servedCode) {
     // had no usable source. Qualification failure must not lose the reading.
     const lesson = await frontend.learnRepair(page.D, id, previous, doc).catch(() => null);
     if (lesson) doc.lesson = lesson;
+    else if (doc?.lesson) delete doc.lesson;
     say(doc);
     if (doc?.sources && !doc.failed) await keepConversion(id, f.path, doc);
   } catch (err) {

@@ -39,6 +39,7 @@
       "learnAction": "Check fixtures and learn",
       "learned": "Learned from reader {before} to {after} · {circuits} circuits · {fixtures} structural fixtures passed",
       "learning": "Checking both readings and running circuit fixtures…",
+      "parity": "Browser parity and coverage of every outcome are still required before installation.",
       "notLearned": "No example saved. Check that the run was incomplete, the file and source match, and every current circuit has a passing fixture.",
       "stop": "Stop after current files",
       "stopping": "Finishing current files…",

@@ -245,6 +245,10 @@
   .fk-stage > .tb-row b { font-size: 13px; }
   .fk-stage > .tb-row small { flex: 1 1 320px; color: var(--ink3); }
   .fk-stage > .tb-row .opts { margin-left: auto; }
+  .fk-repair-patterns { display: grid; gap: 8px; max-height: 36vh; overflow: auto; padding: 4px 8px; list-style: none; }
+  .fk-repair-patterns .rp-item { padding: 8px; border: 1px solid var(--line2); border-radius: 7px; overflow-wrap: anywhere; }
+  .fk-repair-patterns .opts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; }
+  .fk-repair-patterns small { color: var(--ink3); }
 
   /* A verification board: everything a check is verified by stands on one screen, sized to the view above the player, so nobody scrolls to
      follow it. Each tie of its tie-out is numbered on its two ends, which light when it is pointed at (the rules are written from the data). */
