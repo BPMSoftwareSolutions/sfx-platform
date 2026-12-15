@@ -42,9 +42,9 @@ export function initial(D, start = {}) {
   // Every circuit the estate keeps carries its canonical feature spec (data/features, scripts/features-read.mjs).
   for (const e of start.settled ?? []) E = apply(E, e, D).estate;
   E = settle(E);
-  const estate = estateRunOf(E, D);
+  const estate = D.run ? estateRunOf(E, D) : null;
   /** @type {any} */
-  const S = { view: 'estate', cap: null, trail: [], sel: null, editor: null, panel: null, form: {}, E, changes: [], receipt: null, run: null, toast: null, serial: D.surface.serial, history: { estate }, last: lastOf(estate), n: 0, check: null, compare: [], level: null, keep: {}, from: 'estate', framed: !!start.framed };
+  const S = { view: 'estate', cap: null, trail: [], sel: null, editor: null, panel: null, form: {}, E, changes: [], receipt: null, run: null, toast: null, serial: D.surface.serial, history: { estate }, last: estate ? lastOf(estate) : {}, n: 0, check: null, compare: [], level: null, keep: {}, from: 'estate', framed: !!start.framed };
   if (start.cap) { S.view = 'circuit'; S.cap = start.cap; S.trail = [start.cap]; }
   if (start.view === 'review') { S.view = 'review'; S.check = start.check ?? null; S.from = 'review'; }
   if (start.view === 'mcp') { S.view = 'mcp'; S.from = 'mcp'; }
@@ -569,7 +569,7 @@ function stepOf(S, c, D) {
   }
   if (c.pvcheck) { const r = pvCheck(S, D, c.pvcheck); return { ...T, E: r.E, toast: r.toast }; }
   if (c.check !== undefined) return { ...T, view: 'review', check: c.check === S.check ? null : c.check, panel: null, editor: null, form: {} };
-  if (OF_CAP.includes(c.go)) { const cap = S.cap ?? D.run.root; return { ...T, view: c.go, cap, trail: S.trail.length ? S.trail : [cap], sel: null, editor: null, panel: null, form: {}, compare: c.go === 'versions' ? [cap] : S.compare }; }
+  if (OF_CAP.includes(c.go)) { const cap = S.cap ?? D.run?.root; return { ...T, view: c.go, cap, trail: S.trail.length ? S.trail : [cap], sel: null, editor: null, panel: null, form: {}, compare: c.go === 'versions' ? [cap] : S.compare }; }
   if (c.compare) { const has = S.compare.includes(c.compare); return { ...T, compare: has ? S.compare.filter((/** @type {string} */ x) => x !== c.compare) : [...S.compare, c.compare].slice(-2) }; }
   if (c.level) return { ...T, level: S.level === c.level ? null : c.level };
   if (c.keep) return { ...T, keep: { ...S.keep, [c.keep.rule]: c.keep.on } };
@@ -779,7 +779,7 @@ export function view(S, D, cache = {}) {
   const fromMcp = S.view === 'mcp' || (ofCap && S.from === 'mcp');
   const fromProviders = S.view === 'providers' || (ofCap && S.from === 'providers');
   const fromAgent = S.view === 'agent' || (ofCap && S.from === 'agent');
-  const crumbs = [fromAgent ? btn('crumb:agent', { go: 'agent' }, `${icon('sparkle')}<span>${esc(T.agent)}</span>`, `crumb${S.view === 'agent' ? ' here' : ''}`) : fromProviders ? btn('crumb:providers', { go: 'providers' }, `${icon('cluster')}<span>${esc(T.providers)}</span>`, `crumb${S.view === 'providers' && !S.sel ? ' here' : ''}`) : fromMcp ? btn('crumb:mcp', { go: 'mcp' }, `${icon('catalog')}<span>${esc(T.mcp)}</span>`, `crumb${S.view === 'mcp' && !S.sel ? ' here' : ''}`) : fromReview ? btn('crumb:review', { go: 'review', check: null }, `${icon('finding')}<span>${esc(D.review ? fill(T.review, D.review.review.read) : T.reviewNone)}</span>`, `crumb${S.view === 'review' && !S.check ? ' here' : ''}`) : btn('crumb:estate', { go: 'estate' }, `${icon('network')}<span>${esc(fill(T.run, { short: D.run.short }))}</span>`, `crumb${S.view === 'estate' ? ' here' : ''}`)];
+  const crumbs = [fromAgent ? btn('crumb:agent', { go: 'agent' }, `${icon('sparkle')}<span>${esc(T.agent)}</span>`, `crumb${S.view === 'agent' ? ' here' : ''}`) : fromProviders ? btn('crumb:providers', { go: 'providers' }, `${icon('cluster')}<span>${esc(T.providers)}</span>`, `crumb${S.view === 'providers' && !S.sel ? ' here' : ''}`) : fromMcp ? btn('crumb:mcp', { go: 'mcp' }, `${icon('catalog')}<span>${esc(T.mcp)}</span>`, `crumb${S.view === 'mcp' && !S.sel ? ' here' : ''}`) : fromReview ? btn('crumb:review', { go: 'review', check: null }, `${icon('finding')}<span>${esc(D.review ? fill(T.review, D.review.review.read) : T.reviewNone)}</span>`, `crumb${S.view === 'review' && !S.check ? ' here' : ''}`) : btn('crumb:estate', { go: 'estate' }, `${icon('network')}<span>${esc(D.run ? fill(T.run, { short: D.run.short }) : V.estate)}</span>`, `crumb${S.view === 'estate' ? ' here' : ''}`)];
   if (fromReview && S.check && D.review) { const r = D.review.checks.rules.find((/** @type {any} */ x) => x.id === S.check); crumbs.push(btn('crumb:check', { go: 'review', check: S.check }, `${icon(D.checks.severity[r.severity].glyph)}<span>${esc(r.short)}</span>`, `crumb${S.view === 'review' ? ' here' : ''}`)); }
   if (S.view === 'mcp' && S.sel) crumbs.push(`<span class="crumb here">${esc(crumbOf(S, D))}</span>`);
   if (S.view === 'providers' && S.sel) crumbs.push(`<span class="crumb here">${esc(pvCrumbOf(S, D))}</span>`);
@@ -787,13 +787,16 @@ export function view(S, D, cache = {}) {
   if (ofCap && S.view !== 'circuit') crumbs.push(`<span class="crumb here">${esc(V[S.view])}</span>`);
   if (ofCap && (S.sel || S.panel)) { const { kind, key } = partOf(S.sel); const word = S.panel ? D.surface.panels[S.panel]?.crumb : `${(K[kind ?? ''] ?? K[kind === 'named' || kind === 'unmatched' ? 'then' : 'capability']).label}${key ? ` · ${key}` : ''}`; crumbs.push(`<span class="crumb here">${esc(word)}</span>`); }
   const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:new', { act: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:catalogue', { act: 'catalogue' }, `${icon('catalog')}<span>${esc(T.catalogue)}</span>`, 'tb')}${btn('top:cleanup', { act: 'cleanup' }, `${icon('wand')}<span>${esc(T.cleanup)}</span>${found ? `<i class="count warn">${found}</i>` : ''}`, `tb${S.panel === 'cleanup' ? ' on' : ''}`, !ofCap)}${btn('top:changes', { act: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${staged ? `<i class="count">${staged}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:run', { act: 'run' }, `${icon('play')}<span>${esc(T.run_it)}</span>`, `tb primary${S.panel === 'run' ? ' on' : ''}`, !ofCap)}${ofCap && S.E.circuits[S.cap ?? '']?.feature ? btn('top:feature', { act: 'feature' }, `${icon('file')}<span>${esc(T.spec)}</span>`, `tb${S.panel === 'feature' ? ' on' : ''}`) : ''}${btn('top:agent', { repair: { open: 'toggle' } }, `${icon('sparkle')}<span>${esc(D.surface.agent.repair.open)}</span>${agent ? `<i class="count warn">${agent}</i>` : ''}`, `tb${S.repair?.open ? ' on' : ''}`)}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
-  const cap = S.cap ?? S.trail[0] ?? D.run.root;
+  const cap = S.cap ?? S.trail[0] ?? D.run?.root;
   // Framed, the holding page's shell draws the switch between the three ways in (the estate, the review, the MCP catalogue); the workbench keeps a circuit's own views.
-  const segs = [...(S.framed ? [] : [['estate', { go: 'estate' }, 'network'], ['review', { go: 'review' }, 'finding'], ['mcp', { go: 'mcp' }, 'plug'], ['providers', { go: 'providers' }, 'cluster'], ['agent', { go: 'agent' }, 'sparkle']]), ['circuit', S.cap ? { go: 'circuit' } : { open: cap }, 'route'], ['around', { go: 'around' }, 'connect'], ['versions', { go: 'versions' }, 'layers']];
-  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id)])}</span>`, `seg-b${S.view === id ? ' on' : ''}`, (id === 'around' || id === 'versions') && !S.cap)).join('')}</div><p class="hint">${esc(V.hints[S.view])}</p><div class="cam">${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
+  const fixtures = ofCap && S.view === 'circuit' && S.panel === 'fixtures';
+  const segs = [...(S.framed ? [] : [['estate', { go: 'estate' }, 'network'], ['review', { go: 'review' }, 'finding'], ['mcp', { go: 'mcp' }, 'plug'], ['providers', { go: 'providers' }, 'cluster'], ['agent', { go: 'agent' }, 'sparkle']]), ['circuit', S.cap ? { go: 'circuit' } : { open: cap }, 'route'], ...(ofCap && S.framed && S.E.circuits[S.cap]?._state !== 'added' ? [['fixtures', { open: S.cap, panel: 'fixtures' }, 'play']] : []), ['around', { go: 'around' }, 'connect'], ['versions', { go: 'versions' }, 'layers']];
+  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id)])}</span>`, `seg-b${(fixtures ? 'fixtures' : S.view) === id ? ' on' : ''}`, (id === 'around' || id === 'versions') && !S.cap)).join('')}</div><p class="hint">${esc(V.hints[fixtures ? 'fixtures' : S.view])}</p><div class="cam">${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
   const over = S.panel === 'changes' ? changesOf(S, D) + authoredHtmlOf(S, D) : S.panel === 'catalogue' ? catalogueOf(S, D) + (S.editor ? `<section class="lens">${editorWrap(S, D)}</section>` : '') : '';
   let canvas = '', below = '';
-  if (ofCap) {
+  if (fixtures) {
+    below = '<div class="wb-fixture-tools" data-preserve-children></div>';
+  } else if (ofCap) {
     canvas = S.view === 'circuit' ? circuitOf(S, D).svg : S.view === 'around' ? drawAround(S, D).svg : drawVersions(S, D).svg;
     below = over || (S.panel === 'cleanup' ? cleanupOf(S, D) : S.panel === 'declaration' ? declarationPanelOf(S, D) : S.panel === 'source' ? sourcePanelOf(S, D) + (S.editor ? `<section class="lens">${lensEditor(S, D)}</section>` : '') : S.panel === 'run' ? runPanelOf(S, D, { fixtures: fixturesHtmlOf(S, D) }) : S.panel === 'feature' ? featurePanelOf(S, D) : S.panel === 'trace' ? traceOf(S, D) + (S.editor ? `<section class="lens">${lensEditor(S, D)}</section>` : '') : S.view === 'versions' && !S.sel ? versionsLensOf(S, D, S.editor ? lensEditor(S, D) : '') : lensOf(S, D, { reveal: revealOf(S, D) }));
   } else if (S.view === 'review' && !D.review) {
@@ -820,12 +823,12 @@ export function view(S, D, cache = {}) {
   const toast = S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : '';
   const strip = stripPanelOf(S, D);
   if (strip) below = `${below}${strip}`;
-  return `${top}${viewbar}<main class="stage v-${S.view}${below ? ' has-below' : ''}"><div class="canvas" data-canvas="${esc(ofCap ? `${S.view}:${S.cap}` : S.view)}">${canvas}</div>${below ? `<div class="below">${below}</div>` : ''}</main>${toast}`;
+  return `${top}${viewbar}<main class="stage v-${S.view}${below ? ' has-below' : ''}"><div class="canvas"${fixtures ? ' data-preserve-children data-t="fixture-canvas"' : ''} data-canvas="${esc(ofCap ? `${S.view}:${S.cap}` : S.view)}">${canvas}</div>${below ? `<div class="below">${below}</div>` : ''}</main>${toast}`;
 }
 
 /** The new-capability editor, which opens over the catalogue. @param {any} S @param {any} D */
 function editorWrap(S, D) {
-  const S2 = { ...S, cap: S.cap ?? D.run.root };
+  const S2 = { ...S, cap: S.cap ?? D.run?.root };
   return lensEditor(S2, D);
 }
 // ------------------------------------------------------------------ a capability as its expressions (the engine's reading of the estate; the generic derivation is js/from-sej.js)

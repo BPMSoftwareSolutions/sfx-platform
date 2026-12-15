@@ -73,6 +73,23 @@ experience board in it. The repair agent's dock is the shell's panel, never the 
 | Maintenance | `open` (a circuit), `sel` (a part), `check` (a review check), `view`, `run` (the run it stands on) | `sessionStorage['sfx.maintenance.changes']` |
 | The API catalogue | `open`, `area` (an engineering area, `area=estimate` the estimate under Google Cloud), `consumer` (a consumer's view, with `sel=case:<id>` or `sel=need:<id>`), `sel`, `area=credentials` (Security, the vault) with `sel=cred:<reference>`, `sel=use:<capability>` or `sel=cls:<capability>`, `view=lifecycle` (the Lifecycle) with `sel` (the part open) and `run` (a run it names), `view=sql` (the SQL view) with `db=identity` when its tab is on that database | `sessionStorage['sfx.api-catalogue.changes']` for command drafts, each added command's source with its spec; its staged engineering changes in `sessionStorage['sfx.api-catalogue.engineering']`; the repair dock's SEJ edits, the sources a scene creates, the examples it learned and its repairs in `sessionStorage['sfx.api-catalogue.repairs']` (`js/vault.js` `keptEditsOf`). None of them ever holds a secret's value. The SQL view's tabs are kept nowhere: F5 runs what is typed, with nothing to stage. Only its window layout is kept, in `localStorage['sfx.api-catalogue.sql-ui']` (never full screen) |
 
+### Opening a capability without playback
+
+Explorer's **Open in Maintenance** link takes the selected scenario to
+`/circuit/maintenance?open=<capability>&namespace=<namespace>&scenario=<scenario>&view=fixtures`.
+The optional `fixture` is the saved record ID. An explicit capability without a `run`
+opens from its published declaration. It needs no newest run. The unqualified estate
+home and links naming a run keep their existing behavior.
+
+The **Fixtures** tab uses the shared SEJ picker, account storage and kernel verification.
+It recovers published siblings by revision and reads retained evidence only to restore
+the examples. Each press of **Run fixture** starts a fresh trace. The canvas follows
+the scenario that owns each step and checks the outcome on the terminal scenario.
+Changing the fixture, stopping, closing the result or leaving the tab clears the trace.
+Reloading reopens the selection without executing it. **Run it** remains a separate
+live admission. The fixture view uses the published version, including when a change
+set is staged.
+
 ## Implementation boundaries
 
 1. **Read only what the API host publishes, through the workspace adapter.** Opening, switching, choosing and

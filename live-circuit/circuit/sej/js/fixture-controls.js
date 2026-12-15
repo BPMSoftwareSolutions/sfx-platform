@@ -41,6 +41,7 @@ export const boardDrafts = context => boardOf(context).drafts;
 /** @param {any} context */
 export function boardSelection(context) {
   const board = boardOf(context), run = context.estate?.runId;
+  if (context.fixtureId) return board.drafts.find(d => d.recordId === context.fixtureId);
   // A revision can hold drafts from several runs. On first opening a run,
   // prefer its own occurrence. Preserve the person's choice on a redraw.
   if (run && board.selectedRun !== run) {
@@ -606,6 +607,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     const draft = current();
     held.selected = draft;
     held.selectedRun = context.estate?.runId;
+    context.onFixture?.(draft);
     const editable = draft?.evidence && (draft.given || draft.evidence.digest);
     extras.innerHTML = draft ? (editable ? button('complete', draft.given && !draft.reason ? W.reviewDraft : W.edit) : '') + button('remove', W.remove) : '';
     if (draft?.note) extras.append(' ',draft.note);

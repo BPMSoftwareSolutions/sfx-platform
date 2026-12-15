@@ -40,10 +40,8 @@ export function recordOf(board, draft, estate) {
 }
 
 /** Read a missing sibling when opening the saved fixture outside its original estate drawing.
- * @param {any} a @param {any[]} mounted @param {(path:string)=>Promise<any>} read */
-async function resolveBoard(a, mounted, read) {
-  const found = mounted.find(b => revisionOf(b) === a.revision);
-  if (found) return found;
+ * @param {any} a @param {(path:string)=>Promise<any>} read */
+async function resolveBoard(a, read) {
   if (!a.capability || !a.namespace || !a.scenario || /^(?:\.|\.\.)$/.test(a.capability)) throw Error();
   const path = '/workspace/circuits/' + encodeURIComponent(a.capability) + '/scenario?' +
     new URLSearchParams({ namespaceId: a.namespace, scenarioId: a.scenario });
@@ -55,17 +53,35 @@ async function resolveBoard(a, mounted, read) {
   return board;
 }
 
+// Keep the published drawings with the reconstructed circuit in memory. The
+// saved record contains only their addresses, never markup or playback state.
+const drawings = new WeakMap();
+/** @param {any} circuit @returns {any[]} */
+export const fixtureBoardsOf = circuit => drawings.get(circuit) ?? [];
+
 /** Share the same pinned trace across repeated invocations and board redraws.
  * @param {(path:string)=>Promise<any>} read @param {typeof estateFixtures} [review] */
 export function fixtureReader(read, review = estateFixtures) {
   /** @type {Map<string,Promise<any>>} */ const captures = new Map();
+  /** @type {Map<string,Promise<any>>} */ const siblings = new Map();
+  /** @param {any} address @param {any[]} mounted */
+  function sibling(address, mounted) {
+    const found = mounted.find(b => revisionOf(b) === address.revision);
+    if (found) return found;
+    const key = canonical(address);
+    if (!siblings.has(key)) siblings.set(key, resolveBoard(address, read)
+      .catch(error => { siblings.delete(key); throw error; }));
+    return siblings.get(key);
+  }
   /** @param {any} row @param {any[]} mounted */
   async function recover(row, mounted) {
     const { origin, evidence: e } = row;
     const key = canonical([origin, e.id]);
     if (!captures.has(key)) captures.set(key, (async () => {
-      const boards = await Promise.all(origin.boards.map((/** @type {any} */ a) => resolveBoard(a, mounted, read)));
-      return review({ boards, runId: e.id, child: origin.child }, read, new AbortController().signal);
+      const boards = await Promise.all(origin.boards.map((/** @type {any} */ a) => sibling(a, mounted)));
+      const result = await review({ boards, runId: e.id, child: origin.child }, read, new AbortController().signal);
+      for (const row of result.rows) if (row.circuit) drawings.set(row.circuit, boards);
+      return result;
     })().catch(error => { captures.delete(key); throw error; }));
     const result = await captures.get(key);
     const item = result.rows.find((/** @type {any} */ r) => r.cursor === e.cursor && r.draft &&

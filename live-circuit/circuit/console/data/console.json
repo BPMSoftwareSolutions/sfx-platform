@@ -574,6 +574,7 @@
   },
   "words": {
     "estate": "Estate",
+    "maintenance": "Open in Maintenance",
     "catalogue-title": "The capability catalogue",
     "catalogue-lede": "Every capability the API host's catalogue read lists. Open one onto its scenario circuit and run it from its input, or start from an objective in the run strip above.",
     "catalogue-health": "The catalogue's health",

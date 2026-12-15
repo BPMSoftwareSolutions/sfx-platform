@@ -22,11 +22,13 @@
   },
   "viewbar": {
     "estate": "In the estate",
+    "fixtures": "Fixtures",
     "review": "Ontology review",
     "circuit": "Scenario circuit blueprint",
     "around": "Around it",
     "versions": "Its versions",
     "hints": {
+      "fixtures": "Run a saved fixture against the published circuit. Each run starts with a clear trace.",
       "estate": "Every capability the run reached, each holding its own circuit. Open one to maintain it.",
       "review": "Every check the review found, by level, standing on the circuit it is repaired on. Open one to repair it there.",
       "circuit": "Every part is a link. Open one to change it; the circuit stays the map.",
@@ -1360,6 +1362,13 @@
     "reviewUnread": "The ontology review is not read yet: its domains and outcome words fill when it is read."
   },
   "panels": {
+    "fixtures": {
+      "crumb": "Fixtures",
+      "scenario": "Scenario",
+      "ready": "Fixture trace",
+      "missing": "The published scenario could not be read. Reload to try again.",
+      "unavailable": "The linked fixture is unavailable for this revision. Choose another fixture or retry the read."
+    },
     "cleanup": {
       "title": "Clean up",
       "crumb": "Clean up",

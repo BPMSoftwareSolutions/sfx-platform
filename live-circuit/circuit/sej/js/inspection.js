@@ -206,7 +206,8 @@ export function inspectionOf(context) {
   }
   const examples = context.examples ?? (source?.examples?.length ? source.examples : doc?.fixtures?.examples ?? cases ?? []);
   return { doc, source, world, kernels, kernel, examples, wire: published,
-    continues: context.continues, intermediateChip: !!context.estate && context.continues, boardFor: context.estate?.boardFor };
+    continues: context.continues, intermediateChip: !!context.estate && context.continues,
+    boardFor: context.estate?.boardFor ?? context.fixtureTrace?.show, fixtureTrace: context.fixtureTrace };
 }
 
 /** A published fixture says what goes in and what comes out; the real kernel makes its calls. The call that nothing here answers, if it makes
@@ -352,6 +353,7 @@ async function play(board, view, fixtures, theme, signal) {
     for (const node of [...parts, ...wires]) node.removeAttribute('data-sej-light');
     board.removeAttribute('data-sej-trace');
     board.removeAttribute('data-sej-current');
+    view.fixtureTrace?.reset();
   };
   const alive = () => bar.isConnected && board.isConnected && parts.every(p => board.contains(p)) &&
     [...visited].every(chip => chip.isConnected) && (!owner || owner.current());
@@ -371,12 +373,13 @@ async function play(board, view, fixtures, theme, signal) {
   signal?.addEventListener('abort', cancel, { once: true });
   close.onclick = cancel;
   const stage = board.closest('#cm-stage');
-  if (stage) stage.querySelector('#cm-map')?.before(bar);
+  if (view.fixtureTrace) view.fixtureTrace.host.prepend(bar);
+  else if (stage) stage.querySelector('#cm-map')?.before(bar);
   else (document.fullscreenElement ?? document.body).append(bar);
   observer.observe(document.body, { childList: true, subtree: true });
   const id = view.source?.id ?? view.doc.id;
   const reports = [], badges = [];
-  const picker = stage?.querySelector('.si-toolbar select');
+  const picker = (view.fixtureTrace?.host ?? stage)?.querySelector('.si-toolbar select');
   let verified = 0;
   for (const [index, fixture] of fixtures.entries()) {
     if (!alive()) return;
@@ -419,7 +422,7 @@ async function play(board, view, fixtures, theme, signal) {
     while (!next.done) {
       const { path, provider, capability, scenario, operation } = next.value;
       const name = operation ?? path[0];
-      const chip = capability && view.boardFor?.(capability, scenario);
+      const chip = capability && view.boardFor?.(capability, scenario, fixture);
       if (capability && view.boardFor && !chip) complete = false;
       if (chip && chip !== board) {
         visited.add(chip);
@@ -464,7 +467,12 @@ async function play(board, view, fixtures, theme, signal) {
     // A joined chip draws only its final outcome. Its earlier scenarios
     // stop on their own last operation and can only match that scenario.
     const intermediate = view.intermediateChip && !fixture.circuit;
-    if (!run?.caught && run?.outcome && !intermediate && !parts.some(p => p.getAttribute('data-sej-part') === 'variant:' + run.outcome)) complete = false;
+    // A standalone scenario board ends at its own boundary. Check a full
+    // invocation's outcome on the actual terminal scenario, even after a loop.
+    const terminal = !run?.caught && fixture.circuit && view.fixtureTrace
+      ? view.fixtureTrace.show(fixture.circuit.capability, fixture.circuit.phases.at(-1)?.scenario, fixture) : board;
+    const endParts = terminal === board ? parts : [...(terminal?.querySelectorAll('[data-sej-part]') ?? [])];
+    if (!run?.caught && run?.outcome && !intermediate && !endParts.some(p => p.getAttribute('data-sej-part') === 'variant:' + run.outcome)) complete = false;
     // A kernel answer cannot verify a different or incomplete drawing.
     const result = complete ? next.value : { state: 'failed', reason: W.traceMissing, run };
     const { state } = result;
@@ -477,9 +485,16 @@ async function play(board, view, fixtures, theme, signal) {
     const tone = state === 'success' ? 'passed' : state === 'failure' || state === 'scenarioMatch' ? 'expected' : 'failed';
     if (run?.caught || !run) for (const key of lastKeys) lights.set(key, 'failed');
     if (!run?.caught && run?.outcome && !intermediate) {
-      lights.set('then', tone);
-      lights.set('variant:' + run.outcome, tone);
-      follow('variant:' + run.outcome);
+      if (terminal && terminal !== board) {
+        visited.add(terminal);
+        terminal.setAttribute('data-sej-trace', state);
+        for (const p of endParts) if (['then', 'variant:' + run.outcome].includes(p.getAttribute('data-sej-part')))
+          p.setAttribute('data-sej-light', tone);
+      } else {
+        lights.set('then', tone);
+        lights.set('variant:' + run.outcome, tone);
+        follow('variant:' + run.outcome);
+      }
     }
     lights.set('event', tone);
     paint(state);
@@ -516,7 +531,7 @@ export function showFixtures(body, context, board, signal, dismiss) {
   const select = body.querySelector('select');
   if (select) {
     const selected = examples.indexOf(boardSelection(context));
-    select.selectedIndex = selected >= 0 ? selected : Math.max(0, examples.findIndex((/** @type {any} */ f) => !unavailable(v, f)));
+    select.selectedIndex = selected >= 0 || context.fixtureId ? selected : Math.max(0, examples.findIndex((/** @type {any} */ f) => !unavailable(v, f) && !f.gap));
   }
   authorFixtures(body, v, context, signal, local, (index, next = context) => {
     if (signal.aborted || !body.isConnected || !board.isConnected) return;

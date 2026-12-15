@@ -157,6 +157,7 @@ export function mountCamera({map,host,stage,draw,foot=null}) {
     if(next!==room) { room=next; map.style.setProperty('--cm-room',next+'px'); map.style.scrollMarginBottom=(below+12)+'px'; }
   }
   measure();
+  map.addEventListener('fixture-layout',measure);
   addEventListener('resize',measure);
   if(seen) { seen.observe(document.documentElement); seen.observe(host); if(foot) seen.observe(foot); if(stage) seen.observe(stage); }
   // On the screen and off it, by the control, F, Esc or the window: the room and the control follow.

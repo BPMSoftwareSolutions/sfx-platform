@@ -25,6 +25,7 @@ import { readEventStream } from '../../observe-panel.js';
 import { capabilitiesOf } from '../../experience-timeline.js';
 import { W } from './data.js';
 import { initial, step, view, popupOf } from './app.js';
+import { fixturePanel, directCircuit } from './fixtures.js';
 import { drawEstate } from './estate.js';
 import { routeOf } from './lights.js';
 import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from './camera.js';
@@ -71,7 +72,9 @@ theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; dockSurfa
 const app = /** @type {HTMLElement} */ (surface.querySelector('.app'));
 const popEl = /** @type {HTMLElement} */ (surface.querySelector('.pop-float'));
 const said = (/** @type {string} */ words) => { app.innerHTML = `<p class="wb-said" role="status">${words.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</p>`; };
-said(P.reading);
+const q0 = new URLSearchParams(location.search);
+const direct = directCircuit(location.pathname, q0);
+said(direct ? fill(P.readingCircuit, { id: direct.capability }) : P.reading);
 
 // ------------------------------------------------------------------ reads
 
@@ -98,7 +101,6 @@ function circuitFrom(id, doc) {
     given: { contract: null, fields: [] }, event: { id: null, state: null }, providers: [], slots: [], operations: [], then: { contract: null, variants: [], named: [] }, unread: { '/': 'details-unavailable' } };
 }
 
-const q0 = new URLSearchParams(location.search);
 /** What the page holds of its reads. */
 const held = /** @type {any} */ ({ catalogue: null, catalogueIds: null, reviews: null, mcp: null, failures: new Map(), reads: new Map(), operations: new Map() });
 
@@ -107,26 +109,25 @@ let D;
 /** The run the estate stands on, as built from its records (its timeline is T), and the capabilities it reached, each once, in the run's order. */
 let built = /** @type {any} */ (null), T = /** @type {any} */ (null), reached = /** @type {any[]} */ ([]);
 try {
-  // With no run named, the newest retained run of a capability the estate lists: a host capability's run (a submission, a check) is no
-  // run of the estate.
+  // The estate home needs a retained run. A directly addressed circuit does not.
   const catalogueP = catalogueRead(read).catch(() => null);
-  const runId = q0.get('run') ?? await newestEstateRun(read, catalogueP.then((c) => (c ? c.map((/** @type {any} */ x) => x.capabilityId ?? x.id) : null)));
-  if (!runId) throw new Error(P.noRun);
-  const [r, catalogue] = await Promise.all([runRead(read, runId), catalogueP]);
-  built = r.built;
-  if (!built || built.refused) throw new Error(fill(P.runUnread, { run: runId.slice(0, 8) }));
+  const runId = direct ? null : q0.get('run') ?? await newestEstateRun(read, catalogueP.then((c) => (c ? c.map((/** @type {any} */ x) => x.capabilityId ?? x.id) : null)));
+  if (!direct && !runId) throw new Error(P.noRun);
+  const [r, catalogue] = await Promise.all([runId ? runRead(read, runId) : null, catalogueP]);
+  built = r?.built;
+  if (runId && (!built || built.refused)) throw new Error(fill(P.runUnread, { run: runId.slice(0, 8) }));
   held.catalogue = catalogue;
   held.digests = Object.fromEntries((catalogue ?? []).map((/** @type {any} */ c) => [c.capabilityId ?? c.id, c.definitionDigest ?? null]).filter(([, d]) => d));
   held.catalogueIds = catalogue ? catalogue.map((/** @type {any} */ c) => c.capabilityId ?? c.id).filter(Boolean) : null;
   held.run = runId;
-  T = built.timeline;
+  T = built?.timeline;
   const seen = new Set();
-  reached = capabilitiesOf(built).filter((/** @type {any} */ c) => !seen.has(c.capability) && seen.add(c.capability));
+  if (built) reached = capabilitiesOf(built).filter((/** @type {any} */ c) => !seen.has(c.capability) && seen.add(c.capability));
   // The circuits are read once the page stands (the one open first), and fill in as each is read: none is waited on here.
   D = {
     ...W, scenes: {}, mcp: W.mcp, review: null,
     models: { $schema: 'contracts/models.schema.json', about: P.modelsUnread, providers: [], roles: [], unread: { '/providers': 'not-read-yet', '/roles': 'not-read-yet' } },
-    run: runOf(T, { file: `GET /sfx/v1/runs/${runId}/events`, through: 'live-circuit/circuit/experience-timeline.js', state: String(r.run?.state ?? 'completed') }),
+    run: r ? runOf(T, { file: `GET /sfx/v1/runs/${runId}/events`, through: 'live-circuit/circuit/experience-timeline.js', state: String(r.run?.state ?? 'completed') }) : null,
     circuits: {},
     // Each capability's scenarios, from the reads of its circuit (js/graph-of.js), as the engine's scenarioOf reads them: kept for the page only.
     graphs: {}, 'capability-scenarios': { capabilities: {} },
@@ -135,7 +136,7 @@ try {
     reuse: await Promise.all((W.experience.preview?.reuse ?? []).map(async (/** @type {any} */ x) => ({ at: x.at, experience: await fetch(`/circuit/${x.experience}`).then((y) => y.json()) }))),
     evidence: { read: null, because: fill(W.surface.xp.evidence, { label: W.experience.preview?.label ?? '' }), values: {}, calls: [], kept: [] },
   };
-  D.result = resultOf(T, {});
+  if (T) D.result = resultOf(T, {});
 } catch (e) {
   said(fill(P.unavailable, { why: /** @type {Error} */ (e).message }));
   app.removeAttribute('aria-busy');
@@ -150,14 +151,15 @@ await loadEngine(D);
 /** Where the address stands: the way in, and every level the crumbs show. */
 function addressed() {
   const q = new URLSearchParams(location.search);
-  return { way: VIEWS[location.pathname] ?? 'estate', open: q.get('open'), sel: q.get('sel'), check: q.get('check'), view: q.get('view') };
+  return { way: VIEWS[location.pathname] ?? 'estate', open: q.get('open'), sel: q.get('sel'), check: q.get('check'), view: q.get('view'), fixture: q.get('fixture') };
 }
 
 /** The state at an address, reached by the same commands a person sends, so the change set and the estate stay as they are. @param {any} S0 @param {ReturnType<typeof addressed>} at */
 function at(S0, at) {
   let S = S0;
   if (at.open && S.E.circuits[at.open]) {
-    S = step(S, { open: at.open, from: at.way, sel: at.sel ?? null }, D);
+    S = step(S, { open: at.open, from: at.way, sel: at.sel ?? null, panel: at.view === 'fixtures' ? 'fixtures' : null }, D);
+    S.fixtureId = at.view === 'fixtures' ? at.fixture : null;
     if (at.view === 'around' || at.view === 'versions') S = step(S, { go: at.view }, D);
     return S;
   }
@@ -174,6 +176,14 @@ function addressOf(S) {
   if (q0.get('run')) q.set('run', /** @type {string} */ (q0.get('run')));
   if (returnSteps.length) q.set('back', returnSteps[0].href);
   if (ofCap) q.set('open', S.cap);
+  if (ofCap && direct && S.cap === direct.capability) {
+    if (direct.namespace) q.set('namespace', direct.namespace);
+    if (direct.scenario) q.set('scenario', direct.scenario);
+  }
+  if (ofCap && S.panel === 'fixtures') {
+    q.set('view', 'fixtures');
+    if (S.fixtureId) q.set('fixture', S.fixtureId);
+  }
   if (S.sel && (ofCap || S.view === 'mcp')) q.set('sel', S.sel);
   if (S.view === 'review' && S.check) q.set('check', S.check);
   if (ofCap && S.view !== 'circuit') q.set('view', S.view);
@@ -190,7 +200,7 @@ function keep(S) {
     const repair = keptRepairOf(S.repair);
     if (!S.changes.length && !repair) { sessionStorage.removeItem(KEPT); return; }
     const caps = [...new Set(S.changes.map((/** @type {any} */ c) => c.cap).filter((/** @type {any} */ c) => c && S.E.circuits[c]))];
-    sessionStorage.setItem(KEPT, JSON.stringify({ run: D.run.id, changes: S.changes, circuits: Object.fromEntries(caps.map((c) => [c, S.E.circuits[c]])), roles: S.E.roles, mcp: S.E.mcp, ...(repair ? { repair } : {}) }));
+    sessionStorage.setItem(KEPT, JSON.stringify({ run: D.run?.id ?? null, changes: S.changes, circuits: Object.fromEntries(caps.map((c) => [c, S.E.circuits[c]])), roles: S.E.roles, mcp: S.E.mcp, ...(repair ? { repair } : {}) }));
   } catch { /* a session that keeps nothing loses the change set at a reload, never sooner */ }
 }
 /** What the tab kept, restored: the change set and its circuits, and the repairs approved in the dock. @param {any} S */
@@ -221,8 +231,11 @@ let runTok = 0;
 let running = Promise.resolve();
 
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
-const svgOf = () => /** @type {SVGSVGElement | null} */ (app.querySelector('.canvas > svg'));
+const svgOf = () => /** @type {SVGSVGElement | null} */ (app.querySelector('.canvas > svg:not([hidden])'));
 const canvasOf = () => /** @type {HTMLElement | null} */ (app.querySelector('.canvas'));
+const fixtures = fixturePanel(app, D, () => { cam.drawing = ''; camera(false); }, (/** @type {string | null} */ id) => {
+  if (S.fixtureId !== id) { S = { ...S, fixtureId: id }; stand(false); }
+});
 
 /** Tell the shell where the page stands (the view of the trail's switch, the title's subject), and keep the address. @param {boolean} push */
 function stand(push) {
@@ -240,7 +253,7 @@ function stand(push) {
 /** Draw the state in place (js/morph.js): only what differs changes; keep what the person was typing into and where the lens was scrolled. @param {{ glide?: boolean }} [o] */
 function render(o = {}) {
   sweepFor();
-  operationsFor(S.cap);
+  if (S.panel !== 'fixtures') operationsFor(S.cap);
   const a = /** @type {any} */ (document.activeElement);
   const focus = a?.dataset?.form ? { name: a.dataset.form, s: a.selectionStart, e: a.selectionEnd } : null;
   const belowWas = app.querySelector('.below');
@@ -249,6 +262,7 @@ function render(o = {}) {
   const editorWas = !!app.querySelector('.editor');
   if (S.view === 'estate' && est.E !== S.E) est = { E: S.E, v: drawEstate(S, D) };
   morph(app, view(S, D, { estate: S.view === 'estate' ? est.v : undefined }));
+  fixtures(held.reads.get(S.cap)?.deck, S.fixtureId, direct?.capability === S.cap ? direct : null);
   // Every panel is the person's to size, hide and bring back (data/look.json panels, the splitter the designs share), after every redraw.
   resizable(app, W.look.panels, { key: 'cm-panels', words: W.surface.split });
   const below = app.querySelector('.below');
@@ -364,6 +378,7 @@ const unpop = () => { popEl.hidden = true; };
 
 /** The state after a step, drawn, and stood at its address. @param {any} next @param {boolean} [push] */
 function become(next, push = true) {
+  if (!D.run && next.view === 'estate') return location.assign(ADDRESS.estate);
   const was = S;
   S = next;
   unpop();
@@ -390,9 +405,10 @@ let lastRead = /** @type {Record<string, any>} */ (S.last);
 function circuitFor(id, opened = false) {
   if (!circuitReads.has(id)) circuitReads.set(id, (async () => {
     const own = reached.find((c) => c.capability === id);
-    if (!own && held.catalogueIds && !held.catalogueIds.includes(id)) return S.E.circuits[id] ? true : false;
+    const selection = direct?.capability === id ? direct : null;
+    if (!own && !selection && held.catalogueIds && !held.catalogueIds.includes(id)) return S.E.circuits[id] ? true : false;
     /** @type {any} */ let reads = null;
-    const doc = await circuitRead(opened ? read.first : read, own ?? { capability: id }, own ? built.run : null, null, (/** @type {any} */ r) => { reads = r; }).catch((/** @type {any} */ e) => { held.failures.set(id, e.message); return null; });
+    const doc = await circuitRead(opened ? read.first : read, own ?? selection ?? { capability: id }, own ? built.run : null, null, (/** @type {any} */ r) => { reads = r; }).catch((/** @type {any} */ e) => { held.failures.set(id, e.message); return null; });
     D.circuits[id] = circuitFrom(id, doc);
     if (doc && reads) scenariosInto(id, reads, own ? reads.scenarios.slice(1).map((/** @type {any} */ s) => s.body?.scenarioId) : []);
     asRead.add(id);
@@ -451,7 +467,7 @@ function sweepFor() {
 /** The estate again from every circuit read: what was read enters it, and the run is lit again; the person's edits and runs stay. */
 function absorb() {
   if (D.sweep) D.sweep = sweepNow();
-  D.result = resultOf(T, Object.fromEntries([...asRead].map((id) => [id, D.circuits[id]]).filter(([, c]) => !c.unread?.['/'])));
+  if (T) D.result = resultOf(T, Object.fromEntries([...asRead].map((id) => [id, D.circuits[id]]).filter(([, c]) => !c.unread?.['/'])));
   const fresh = initial(D, { framed: true });
   const last = { ...fresh.last };
   for (const [cap, r] of Object.entries(S.last)) if (r !== lastRead[cap]) last[cap] = r;
@@ -471,6 +487,15 @@ async function readBehind() {
 async function dispatch(c) {
   if (c.theme) return theme.set(theme.now() === 'dark' ? 'light' : 'dark');
   if (c.cam) return camCommand(c.cam);
+  if (c.panel === 'fixtures' && c.open) {
+    const deck = held.reads.get(c.open)?.deck;
+    if (!direct || c.open !== direct.capability) {
+      const q = new URLSearchParams({ open: c.open, view: 'fixtures' });
+      if (deck?.namespaceId) q.set('namespace', deck.namespaceId);
+      if (deck?.scenarioId) q.set('scenario', deck.scenarioId);
+      return location.assign(ADDRESS.estate + '?' + q);
+    }
+  }
   // A circuit opened from a part, a chip or a finding is read first where the page has not read it.
   const opens = c.open ?? (c.act === 'open-circuit' ? String(S.sel ?? '').split(':').slice(1).join(':') : null);
   if (opens && !S.E.circuits[opens]) {
@@ -846,6 +871,7 @@ shell.root.addEventListener('click', (ev) => {
   if (!a || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
   const url = new URL(a.href, location.href);
   if (url.origin !== location.origin || !VIEWS[url.pathname]) return;
+  if (direct || url.searchParams.get('view') === 'fixtures') return;
   ev.preventDefault();
   history.pushState(null, '', url.pathname + url.search);
   arrive();
@@ -873,7 +899,7 @@ addEventListener('popstate', () => { arrive(); });
   const where = addressed();
   if (where.way === 'review') { said(P.readingReviews); await reviewRead(); }
   if (where.way === 'mcp') { said(P.readingMcp); await mcpRead(); }
-  if (where.open && !S.E.circuits[where.open]) { said(fill(P.readingCircuit, { id: where.open })); await circuitFor(where.open, true); }
+  if (where.open && (direct || !S.E.circuits[where.open])) { said(fill(P.readingCircuit, { id: where.open })); await circuitFor(where.open, true); }
   S = at(S, where);
   // The run's other circuits are read behind the page; where they are drawn, the page says they are filling in.
   const left = reached.filter((c) => !circuitReads.has(c.capability)).length;
@@ -885,9 +911,11 @@ intro();
 stand(false);
 readBehind();
 if (S.view === 'mcp') mcpCircuits();
-// The other ways in, read once the page stands, so the switch finds them read.
-reviewRead().then(() => { if (S.view === 'review' || S.view === 'circuit') render({ glide: false }); });
-mcpRead().then(() => { if (S.view === 'mcp') render({ glide: false }); });
-modelsRead().then(() => { if (S.view !== 'estate') render({ glide: false }); });
-evidenceRead().then(() => { if (S.view === 'circuit') render({ glide: false }); });
+// A direct circuit doesn't need the other pages' retained runs or a preview.
+if (!direct) {
+  reviewRead().then(() => { if (S.view === 'review' || S.view === 'circuit') render({ glide: false }); });
+  mcpRead().then(() => { if (S.view === 'mcp') render({ glide: false }); });
+  modelsRead().then(() => { if (S.view !== 'estate') render({ glide: false }); });
+  evidenceRead().then(() => { if (S.view === 'circuit') render({ glide: false }); });
+}
 }

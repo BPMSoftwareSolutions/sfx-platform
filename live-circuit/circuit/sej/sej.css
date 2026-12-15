@@ -162,6 +162,9 @@ svg g.sej-fixtures:is(:hover,:focus-visible) rect { stroke-width:3; }
   padding:7px 10px; border-radius:12px; color:var(--ink,var(--text,#e8eeff)); font:13px/1.4 system-ui,sans-serif;
 }
 .cm-fixtures { margin:0 0 8px; flex:none; }
+.cm-fixtures > a.sej-fixtures { text-decoration:none; font-weight:600; color:var(--blue,#59a8ff); }
+.cm-fixtures > a.sej-fixtures[hidden] { display:none; }
+.cm-fixtures > a.sej-fixtures:is(:hover,:focus-visible) { text-decoration:underline; }
 .si-toolbar { flex:1 1 280px; min-width:0; overflow-wrap:anywhere; }
 .si-toolbar strong { margin-right:6px; white-space:nowrap; }
 .si-toolbar select { flex:1 1 190px; max-width:min(440px,100%); min-width:0; text-overflow:ellipsis; font-weight:500; }

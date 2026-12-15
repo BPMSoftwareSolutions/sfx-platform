@@ -221,7 +221,7 @@ export function gathered(D, cap, only) {
     const under = (/** @type {number} */ i) => { for (let p = ev.calls[i].parent; p != null; p = ev.calls[p].parent) if (roots.has(p)) return true; return false; };
     return ev.calls.filter((/** @type {any} */ c, /** @type {number} */ i) => under(i) && keep(c.capability)).map((/** @type {any} */ c) => ({ capability: c.capability, by: c.by, ms: c.ms, variant: c.variant }));
   }
-  const xs = D.run.executions;
+  const xs = D.run?.executions ?? [];
   const roots = new Set(xs.filter((/** @type {any} */ x) => x.capability === cap).map((/** @type {any} */ x) => x.key));
   const byKey = new Map(xs.map((/** @type {any} */ x) => [x.key, x]));
   const under = (/** @type {any} */ x) => { for (let p = x.parent; p != null; p = byKey.get(p)?.parent ?? null) if (roots.has(p)) return true; return false; };

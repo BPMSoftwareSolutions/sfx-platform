@@ -10,9 +10,21 @@ export function fixtureContext(doc) {
   return {doc:{...circuitOf(doc),id:doc.scenario.id,given:doc.given},pin};
 }
 
+// A fixture record identifies a saved example. Playback and its cursor stay in Explorer.
+export function maintenanceLink(doc, recordId) {
+  const q=new URLSearchParams({open:doc.id,view:'fixtures'});
+  if(doc.namespace) q.set('namespace',doc.namespace);
+  if(doc.scenario?.id) q.set('scenario',doc.scenario.id);
+  if(recordId) q.set('fixture',recordId);
+  return '/circuit/maintenance?'+q;
+}
+
 // Keep fixture selection and results in the same stage as the circuit.
 function fixtureControls(map, targets, drawing, childRun) {
   const tools=document.createElement('div'), controls=document.createElement('div');
+  const maintain=document.createElement('a');
+  maintain.className='sej-fixtures';
+  maintain.textContent=C.words.maintenance;
   tools.className='cm-fixtures';
   let controller,select;
   const boards=targets.map(t=>t.context).filter(c=>c?.pin);
@@ -37,8 +49,16 @@ function fixtureControls(map, targets, drawing, childRun) {
     controller?.abort();
     controller=new AbortController();
     const {doc,board,resolve,context}=targets[index], id=doc.scenario.id;
-    const read=resolve ?? (()=>({...context,estate:context.pin ? estate : null,childRun:context.pin && !estate ? childRun : null}));
-    void mountFixtures(controls,{id,resolve:read},board,controller.signal);
+    const onFixture=draft=>{ maintain.href=maintenanceLink(doc,draft?.recordId); };
+    maintain.hidden=!!resolve;
+    onFixture();
+    const read=resolve ?? (()=>({...context,estate:context.pin ? estate : null,childRun:context.pin && !estate ? childRun : null,onFixture}));
+    const {signal}=controller;
+    void mountFixtures(controls,{id,resolve:read},board,signal).finally(()=>{
+      // The picker may wrap after its asynchronous reads, moving the map
+      // before the next ResizeObserver delivery.
+      if(!signal.aborted) map.dispatchEvent(new Event('fixture-layout'));
+    });
   }
   if(targets.length>1) {
     select=document.createElement('select');
@@ -47,7 +67,7 @@ function fixtureControls(map, targets, drawing, childRun) {
     select.onchange=()=>choose(select.selectedIndex);
     tools.append(select);
   }
-  tools.append(controls);
+  tools.append(maintain,controls);
   map.before(tools);
   choose(0);
   return ()=>{ controller.abort(); tools.remove(); };
