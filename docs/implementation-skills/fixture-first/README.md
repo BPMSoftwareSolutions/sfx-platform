@@ -1,0 +1,231 @@
+# Fixture-first development in SideFX
+
+This is the shared working guide for people and agents using Codex, Claude Code,
+OpenCode, GitHub Copilot, or another harness. The [product contract](../../sla/product-contract.md),
+[authoring SLA](../../sla/authoring-sla.md) and [change admission contract](../../sla/change-admission.md)
+govern. Start with [AGENTS.md](../../../AGENTS.md) and the [skill for the surface](../README.md).
+
+Use the application as the engineering workspace. A second engineer should be able to
+open the same run, examine the same evidence, repeat the checks and explain the result
+without a chat transcript or a folder of scratch files.
+
+### How an agent finds this guide
+
+| Environment | Entry point |
+| --- | --- |
+| Codex and OpenCode | Start at the repository [AGENTS.md](../../../AGENTS.md). |
+| Claude Code | [CLAUDE.md](../../../CLAUDE.md) imports the same repository instructions. |
+| GitHub Copilot | [Repository instructions](../../../.github/copilot-instructions.md) point to the same two documents. |
+| Another harness or a human | Start at the [README](../../../README.md). Supply these instructions explicitly if the harness does not discover them. |
+
+The harness needs a way to drive the signed-in app visibly, run repository checks,
+inspect the selected revision and observe the delivery system. Use the controls and
+permissions the operator provides. Keep one guide for the sequence across harnesses.
+
+## Before the first edit
+
+1. Turn the request into an observable success in the canonical feature spec. Name the
+   caller, input contract, expected public result, success variant, child obligations,
+   failure behavior and what must survive a reload. Write down what would disprove success.
+2. Check the working tree, target environment, selected identity and served revision.
+   Preserve existing work. Distinguish an authorized live run from a read or fixture replay.
+   Reuse the person's existing authorization within its scope. Do not create new side
+   effects merely by opening a page. Leave secrets with the user.
+3. Use the harness's **visible browser or desktop controls** to open the affected screen.
+   Follow the [live-app inspection guide](../live-app-inspection/SKILL.md).
+   Read the actual controls after each transition. Keep the operation observable and explain
+   what is being checked, any material failure and the next action. A harness without
+   interactive control can prepare and test code. Record exactly which live checks remain
+   unverified until a harness with control performs them.
+4. For a defect, reproduce it on the supplied run before creating another run. Record
+   capability, namespace, scenario revision, run ID, event cursor, observed and expected
+   outcomes and the first failing operation. For a new feature, choose the closest real
+   retained behavior as a baseline. Record the missing behavior explicitly.
+
+## Design the fixture before implementing the feature
+
+Start with the intended public contract and the person's input. Make the desired result
+independently checkable. Describe what each real provider would receive and return.
+Use an isolated draft, the declaration's fixture facilities or a repository test to exercise
+the proposed behavior. Keep proposed data out of shipped clients. If a step has no
+declaration yet, record the failing expectation and the missing step. A design exercise
+cannot establish that the live feature works.
+
+| Question | Evidence to prepare before implementation |
+| --- | --- |
+| What should the caller receive? | A concrete success variant and independently derived result checks. |
+| What varies between requests? | Different objectives, routes, provider responses, loops, optional and repeated children. Select by declaration and invocation identity. |
+| What must be safe? | A denied or classified case, missing evidence, stale declarations, wrong invocations and a tampered answer. Check explicit failure and absence of protected values. |
+| What must persist? | Saved additions, edits and removals on every affected board. Check the same principal after reload and in a fresh reader. |
+| What would fool a shallow check? | An opening scenario match, an extractor summary without the source bytes, a successful parent with a failed child, or a previously saved fixture from another run. |
+
+Run the fixture through the shared SEJ engine and a kernel as soon as a runnable declaration
+exists. Mock provider **data**. Execute the actual steps, conditionals, loops, transforms and
+child dispatches. A fixture run makes no live provider calls. Confirm the intended failure
+before the change, or document the precise missing surface. A refusal or negative case
+can verify a guard. Only declared success proves the capability.
+
+## Investigate in the running application
+
+| Screen | Use it for |
+| --- | --- |
+| [Explorer](https://sidefx-web-staging.azurewebsites.net/circuit/explorer) | Follow the exact run. Use **In the estate** to see calls join. Inspect the failing visit and its immediate producer and consumer. |
+| [Run analysis](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis) | Reconcile admission, trace, child identities, completion and retained result. Read its [guide](../run-analysis/README.md) first. |
+| [Maintenance](https://sidefx-web-staging.azurewebsites.net/circuit/maintenance) | Open the declared capability, inspect its revision, exercise a saved fixture on a clean trace and compare both fixture views. |
+| [API catalogue](https://sidefx-web-staging.azurewebsites.net/circuit/api-catalogue) | Inspect published routes, active revisions, bindings, providers, publication receipts and recovery versions. Read the [Maintenance guide](../maintenance/README.md) first. |
+| [API catalogue → SQL](https://sidefx-web-staging.azurewebsites.net/circuit/api-catalogue?view=sql) | Select **Estate SQL** for declarations and **Identity SQL** for runs and retained evidence. Check the selected database before F5. |
+
+Start with narrow, read-only questions. Is the trace complete? Which revision was selected?
+Which operation supplied this answer? Does the retained byte count match the transport?
+Compare input, answer, caller envelope and terminal result at their own boundaries. A digest
+can verify bytes but cannot reconstruct them. Distinguish a missing capture from a failed
+join and a genuine provider failure.
+
+For a SQL probe, first inspect the selected object's schema and parameters in Object
+Explorer. Use a scoped query that returns only IDs, counts, states, lengths and hashes.
+For multi-statement batches declare the result columns first when the engineering screen
+needs them. Read the result or the exact error. A timeout leaves the outcome unknown.
+Read back the state before retrying a write. Use a retained run or a repeatable probe
+to test one hypothesis at a time. Check the real provider identity after an operator
+probe, since their permissions may differ.
+
+Keep investigations in the app and in memory. Query tabs are transient. Keep reusable
+checks, declaration sources and tests in the repository. Keep authoritative revisions
+in the estate and runs and evidence in the identity database. Do not depend on scratch
+directories, private scripts, exports, screenshots, direct database connections, API
+keys or access to a different agent's machine. The signed-in CLI and published reads
+can independently check the visible workflow. Never copy a secret or classified value
+into a prompt, log, fixture or commit.
+
+## Change the smallest owning declaration
+
+1. Fix the first incorrect boundary. Keep working steps and preserve the original run.
+   For an agentic network, bind each child to its exact invoking cell, execution,
+   scenario visit and revision. Do not key behavior to a ticker, prompt, fixed call
+   count, provider order shared across runs, or a specific run ID.
+2. Use declarations for new commands, routes, fixtures, capture rules, revised steps
+   and performance fixes. Keep the API host and SDA runtime kernel stable. Share client
+   rendering and verification through the common engine. Implement consumer changes
+   only where the consumer owns the behavior.
+3. Check the proposed revision, current digest, full candidate, rollback revision and
+   tests. Use the API catalogue's publication workflow for commands. For estate
+   declaration batches use the reviewed writer through **API catalogue → SQL**.
+   Validate the database, expected prior revision, transaction and candidate digests.
+   Keep every prior revision needed for recovery.
+4. **Publish**. Read the receipt and confirm the candidate is stored. **Activate**
+   separately when its consumers can read it. Compare the selected and published
+   digests for every affected declaration in a new read. A successful SQL message
+   alone is insufficient. Keep a compatible reader deployed before switching a wire
+   format. Retain old readers for saved evidence.
+5. If activation breaks a proven path, use the guarded rollback for that change,
+   verify the restored selection and keep the unsuccessful run. Correct the cause
+   and repeat publication and activation against the current basis. Preserve earlier
+   completed work. Do not grant extra access solely to pass an operator probe.
+
+## Deliver and prove the live path
+
+- Run focused tests, compatibility checks and applicable packaging and desktop checks.
+  Inspect the diff. Check the new cases actually exercise the changed code. Never wait
+  for a pipeline that the chosen delivery path does not start.
+- For a frontend change, push the reviewed paths through the repository's release flow.
+  Identify the **Frontend image** run by commit SHA. Watch it to a terminal state.
+  Compare the running app's **Web · release** with that commit. A green build and an
+  older served revision leave deployment unverified. Separate publishing declarations,
+  deploying the web app and qualifying desktop in the report.
+- With authorization, run the same objective in the visible app. Follow the new run
+  ID to completion. Let the retained trace finish writing. Confirm the parent, the
+  actual number of child executions and all success obligations. A second objective
+  or an older saved run helps detect request-specific behavior.
+- In Explorer, select **Use run evidence → Review run**. Confirm the ID, all visits,
+  skipped and incomplete counts and any duplicates. **Apply run data** and wait for
+  **Fixture changes saved**. Reload. Confirm the same parent, child records and revision.
+- Use **Open in Maintenance**, reload and check the selected fixture identity. Start
+  **Run fixture** with a clean trace. Use **One circuit** for the current invocation and
+  **In the estate** for the accumulating graph. Check the provider steps, returns,
+  terminal expectation and each child's success. Verify every saved occurrence with
+  a fresh reader. Count intermediate scenario matches separately.
+- Compare the original failing invariant directly. For large answers compare the
+  replayed bytes, decoded text, original length, digest and repeat count. An extracted
+  summary can produce a plausible report with none of the original transport bytes.
+  For a latency change state exactly what the measurement includes.
+
+### Follow the exact frontend deployment
+
+For this repository a push to `main` starts the frontend workflow. After the push,
+the following PowerShell commands identify the run for the pushed commit. Allow
+for registration time. If it is absent, check delivery status before acting again.
+
+```powershell
+$revision = git rev-parse HEAD
+gh run list --branch main --commit $revision --json databaseId,headSha,name,status,conclusion
+```
+
+Match **Frontend image** and the complete SHA. Run `gh run watch <databaseId> --exit-status`
+for that entry. Open the staging app in the visible browser, refresh and inspect
+**Web · release**. Follow the release link to resolve a shortened SHA. If the release
+rolled back or a later push superseded it, identify what is actually serving before
+testing. A declaration-only activation is verified by its own selected readback.
+
+## Repeatable oversized-answer check
+
+The collector and five port declarations are in
+[tools/fixture-drafts](../../../tools/fixture-drafts/). The generator prints a batch
+to review. It has no database connection. For a pending change use the phase appropriate
+to the currently selected revision. Never reapply a historical activation as a test.
+Use the [collector instructions](../../maintenance/README.md) for the guarded phases.
+The [transport probe](../../../tools/fixture-drafts/chunk-probe.sql) exercises the
+provider handoff, answer count, exclusion and cleanup. Run it in Estate SQL.
+A real provider invocation and replay must also pass.
+
+For an already saved run, from the repository root with the matching signed-in staging
+account, substitute the retained ID in this read-only PowerShell check.
+
+```powershell
+$runId = '<retained run ID>'
+node --import ./tools/frontend-kernel/register.mjs tools/fixture-drafts/verify.mjs $runId --batch --oversized
+```
+
+Use `--oversized` for runs containing HTTP bodies over the old 256 KiB limit. It fails
+if no such answer was exercised. Use `--batch` alone to check other retained runs.
+Inspect the returned counts and the process exit code. Neither command admits a run.
+
+### Worked example from staging on 2026-12-15
+
+The OV3 evaluation needed to retain complete public answers past the old HTTP,
+answer count and aggregate size cutoffs. The first collector passed an operator
+probe but a live HTTP port lacked permission to execute it. The guarded rollback
+restored the previous selection. The revised port transferred its answer on its
+own SQL connection. The objective applied the exclusions and packed the answer.
+No additional grant was needed. The probe then checked 1,920,022 bytes in 40 chunks,
+131 entries, classification exclusion and cleanup.
+
+The first replay still accepted an extracted summary. Checking the returned body
+length exposed that gap. The [corrected frontend deployment](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/49559944963)
+served revision `373420f3`. The reader checked the complete HTTP return, child and
+caller and preserved the old reader for historical evidence.
+
+| Check | Observed evidence |
+| --- | --- |
+| [AVGO in Explorer](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=request-capability-from-objective-v3&run=11c0a251-d5ae-4052-bf83-d6a7a41ba3b4&look=estate&at=observe&n=1&namespace=sidefx%3Acapabilities) | 92 retained entries representing 6,259,041 bytes before compression. Zero exclusions in this run. |
+| Apply and reload | 40 saved and 40 restored visits across 17 scenarios. Zero incomplete or skipped. |
+| [Clean fixture in Maintenance](https://sidefx-web-staging.azurewebsites.net/circuit/maintenance?open=request-capability-from-objective-v3&namespace=sidefx%3Acapabilities&scenario=request-capability-from-objective-v3&view=fixtures&fixture=sha256%3Afd6b3f1b7c8cb339c4591335ea5362fff742b74a83a0e8874301ba9d3229f913&look=estate) | 15 circuits and 38 successful executions including the parent. Two additional intermediate scenario matches. Expected and observed `RETURNED`. |
+| Independent `--batch --oversized` read | Four exact HTTP bodies of 1,153,792, 1,183,587, 1,203,902 and 1,221,941 bytes. Each matched both base64 bytes and recorded SHA-256. |
+
+These counts describe that run only. Discover the actual graph for every new
+objective. Saved fixture links require the account that saved them. For another
+account with access to the run, review and apply its evidence under that account
+when authorized.
+
+## What to leave for the next agent
+
+Record the environment, baseline failure, fixture expectation, change and governing
+decision, active digests or their readback, served commit, deployment result, live
+run and saved fixture links, reload counts, verified executions, negative checks,
+remaining limitations and recovery path. Distinguish planned, tested locally,
+published, active, served and verified. Link to durable evidence. Keep source values
+in the protected product surfaces.
+
+Every harness follows the same observable sequence. If a control or permission is
+missing, report the exact step and its effect. Continue independent work. Never
+substitute a local mock, a previous run, or an operator-only success for the user's
+actual path.

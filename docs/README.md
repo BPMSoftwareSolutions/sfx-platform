@@ -23,6 +23,9 @@ documents and is subordinate to them.
 
 ## Current guides
 
+Start with [Fixture-first development in SideFX](implementation-skills/fixture-first/README.md)
+for the shared development, delivery and live verification workflow.
+
 These describe the surfaces the platform SLA covers. They must agree with `sla/`; a disagreement
 is a defect in the guide.
 

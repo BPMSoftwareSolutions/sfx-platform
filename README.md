@@ -1,5 +1,17 @@
 # sfx-platform
 
+## How we develop features
+
+Start with [Fixture-first development in SideFX](docs/implementation-skills/fixture-first/README.md)
+and [the repository instructions](AGENTS.md). People and agents use the same workflow
+across Codex, Claude Code, OpenCode and GitHub Copilot. Specify success and exercise
+the proposed circuit with fixture data before implementation. Investigate through
+Explorer, Run analysis and the catalogue's engineering screens so the work is visible.
+Publish and activate declarations separately, check the served release, then verify an
+authorized live run and its saved fixtures after reload in Maintenance.
+
+## Open staging
+
 Open the [staging Explorer](https://sidefx-web-staging.azurewebsites.net/circuit/explorer)
 to sign in, open a capability, and observe a run. The browser gateway owns the session
 cookie and sends workspace reads and run operations to the [GCP staging API](https://api-staging.sidefx.io/sfx/v1/session).
