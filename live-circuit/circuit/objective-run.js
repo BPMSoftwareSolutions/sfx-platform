@@ -16,13 +16,16 @@ export const OBJECTIVE_CAPABILITY = 'request-capability-from-objective-v3';
 export const OBJECTIVE_CONTRACT = 'agent-objective-request.v1';
 export const OBJECTIVE_NAMESPACE = 'sidefx:capabilities';
 
-export function objectiveInput(objective) {
-  return { contractId: OBJECTIVE_CONTRACT, payload: { objective: String(objective ?? '').trim() } };
+export function objectiveInput(objective, capture = false) {
+  const payload = { objective: String(objective ?? '').trim() };
+  // The capture declaration and the admission digest both read the root.
+  if (capture === true) return { ...payload, captureFixtureEvidence: true };
+  return { contractId: OBJECTIVE_CONTRACT, payload };
 }
 
-export function admissionBody(objective) {
+export function admissionBody(objective, capture = false) {
   return { object: 'capability', operation: 'observe', subject: OBJECTIVE_CAPABILITY,
-    namespace: OBJECTIVE_NAMESPACE, input: objectiveInput(objective) };
+    namespace: OBJECTIVE_NAMESPACE, input: objectiveInput(objective, capture) };
 }
 
 // The spoken form of a summary: the returned text with machine payloads
@@ -100,7 +103,7 @@ export function createObjectiveRun(hooks) {
   const said = key => hooks.words.objective[key];
   // What the strip document carries: the objective as typed or dictated, dictation's state and what happened
   // to the last objective ({ say, tone, run?, code? } or null).
-  const state = { text: '', voice: 'ready', status: null };
+  const state = { text: '', voice: 'ready', status: null, capture: false };
   const changed = () => hooks.changed?.();
   const status = (say, extra = {}) => { state.status = { say, tone: said(say).tone, ...extra }; changed(); };
 
@@ -160,12 +163,13 @@ export function createObjectiveRun(hooks) {
     if (listening) stop();
     busy = true; status('admitting');
     try {
-      const response = await hooks.admit(objective);
+      const response = await hooks.admit(objective, state.capture);
       if (response.status === 401) { status('sign-in'); hooks.signIn(); return; }
       if (!response.ok) {
         const c = response.body?.error?.code ?? response.body?.error;
         return status('refused', { code: typeof c === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(c) ? c : 'HTTP_' + response.status });
       }
+      state.capture = false;
       const runId = response.body?.runId;
       if (typeof runId !== 'string' || !runId) return status('no-identity');
       admittedAt = Date.now(); boundSummary = null; lastStrip = '';
@@ -221,7 +225,8 @@ export function createObjectiveRun(hooks) {
   // The first tick is the caller's (refresh), once the run it reads exists.
   const timer = window.setInterval(tick, 1000);
   return {
-    state: () => ({ text: state.text, voice: state.voice, status: state.status }),
+    state: () => ({ text: state.text, voice: state.voice, status: state.status, capture: String(state.capture) }),
+    capture: value => { state.capture = value === true; changed(); },
     typed: text => { state.text = String(text ?? '').slice(0, 4000); },
     submit, mic,
     refresh: tick, stop: () => { window.clearInterval(timer); cancel(); }

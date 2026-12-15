@@ -30,6 +30,7 @@
     "referenceCount",
     "recordedReference",
     "statusDigest",
+    "missingCapture",
     "transition",
     "childMissing",
     "childMismatch",
@@ -269,6 +270,9 @@
       "$ref": "#/$defs/word"
     },
     "statusDigest": {
+      "$ref": "#/$defs/word"
+    },
+    "missingCapture": {
       "$ref": "#/$defs/word"
     },
     "transition": {

@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { C, contracts } from './console-data.js';
 import { capabilityDocument, runFromEvidence, runReport, runsDocument, playerDocument, runListDocument, executionsOf } from './console-documents.js';
 import { evidenceExport } from './run-surfaces.js';
+import { admissionBody, OBJECTIVE_CONTRACT } from './objective-run.js';
 import { observeRecord } from './deck-trace.js';
 import { evidenceModel } from './run-evidence.mjs';
 import { runExecutions } from './nested-execution.js';
@@ -44,6 +45,14 @@ test('every value the run surfaces look up has its words', () => {
   for (const v of enumOf(list, ['opening', 'state'])) assert(C.words['list-opening-' + v], 'words for opening ' + v);
 });
 
+test('only explicit capture places the opt-in and the objective at the admission root', () => {
+  const objective = cap.id;
+  for (const off of [undefined, false, 'true']) {
+    assert.deepEqual(admissionBody(objective, off).input, { contractId: OBJECTIVE_CONTRACT, payload: { objective } });
+  }
+  assert.deepEqual(admissionBody(' ' + objective + ' ', true).input, { objective, captureFixtureEvidence: true });
+});
+
 test('the run strip document holds its contract in every state the strip passes through', () => {
   const length = model.timeline.duration, rates = deck.observationMap.flowPolicy?.replayRates ?? {};
   const steps = at => cap.authority.operations.map(o => {
@@ -52,7 +61,7 @@ test('the run strip document holds its contract in every state the strip passes 
   }).filter(Boolean);
   const held = { id: run.id, capability: cap.id, namespace: deck.namespaceId, state: 'completed', source: 'live', pinned: false };
   const base = { rates, speed: Object.values(rates)[0] ?? null, policy: Boolean(deck.observationMap.flowPolicy), signedIn: true, held: false, estate: true,
-    observer: { connection: 'open', seen: runs.length, lag: { seconds: 2, state: 'current', span: '2 s', time: '23:47:11' } }, objective: { text: '', voice: 'ready', status: null }, scenarios: [] };
+    observer: { connection: 'open', seen: runs.length, lag: { seconds: 2, state: 'current', span: '2 s', time: '23:47:11' } }, objective: { text: '', voice: 'ready', status: null, capture: 'false' }, scenarios: [] };
   const states = [
     { mode: 'live', capability: null, run: null, clock: null, observer: { connection: 'connecting', seen: 0, lag: null } },
     { mode: 'live', capability: null, run: { ...held, capability: cap.id, state: 'ended' }, clock: { at: length, length, paused: false, steps: [] } },
@@ -61,7 +70,7 @@ test('the run strip document holds its contract in every state the strip passes 
     { mode: 'paused', capability: cap.id, run: held, clock: { at: length * 0.58, length, paused: true, steps: steps(length * 0.58) } },
     { mode: 'ended', capability: cap.id, run: { ...held, pinned: true }, clock: { at: length, length, paused: false, steps: steps(length) } },
     { mode: 'live', capability: cap.id, run: null, clock: null, signedIn: false, observer: { connection: 'unavailable', seen: 0, lag: null },
-      objective: { text: 'x', voice: 'unsupported', status: { say: 'refused', tone: C.runs.objective.refused.tone, code: 'HTTP_503' } } }];
+      objective: { text: 'x', voice: 'unsupported', capture: 'true', status: { say: 'refused', tone: C.runs.objective.refused.tone, code: 'HTTP_503' } } }];
   for (const s of states) {
     const doc = playerDocument({ ...base, ...s });
     for (const [control, reason] of Object.entries(doc.blocked)) assert(C.runs.why[reason], control + ' says why: ' + reason);

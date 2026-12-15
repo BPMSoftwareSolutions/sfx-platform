@@ -1246,6 +1246,18 @@ The capability experience links each scenario to its board in Explorer.
   expectation. **Scenario matched** reports agreement at that boundary only. A full
   verification requires the parent and every called child to reach declared success
   and agree with their independent expectations.
+- In Explorer, select **Keep fixture evidence** before running an objective that
+  needs to replay. The composer sends `captureFixtureEvidence: true` with the
+  objective at the admission root and clears the selection after admission.
+  The bounded receipt travels with the retained result. Anyone allowed to read
+  that result can read the included business data. Secret and classified fields
+  remain excluded. A digest can check a value but cannot restore a missing answer.
+  Rerunning creates separate evidence and leaves the earlier run intact.
+- Match a port without an explicit operation ID through its pinned drawing,
+  checking its ordinal, port and operation name. A credential chain leading
+  directly to a terminal statement can use opaque references only when the
+  chain is connected and the statement, scenario and caller agree on the
+  public result. Each child still requires its own declared success variant.
 - Drafts belong to the signed-in person and the circuit revision. **Apply run data** saves
   all selected parent and child occurrences together. **Remove draft** deletes just that
   occurrence. Changes leave the published declaration untouched. Explorer confirms a save

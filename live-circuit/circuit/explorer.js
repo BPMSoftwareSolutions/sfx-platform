@@ -102,8 +102,8 @@ async function assetText(path) {
 const objective = createObjectiveRun({
   words: C.runs,
   changed: () => maintenance?.surfaces(),
-  admit: objective => json('/workspace/runs', { method: 'POST',
-    headers: { 'idempotency-key': crypto.randomUUID() }, body: JSON.stringify(admissionBody(objective)) }),
+  admit: (objective, capture) => json('/workspace/runs', { method: 'POST',
+    headers: { 'idempotency-key': crypto.randomUUID() }, body: JSON.stringify(admissionBody(objective, capture)) }),
   follow: followObjectiveRun,
   signIn: () => shell.signIn(),
   currentCapability: () => state.capability,

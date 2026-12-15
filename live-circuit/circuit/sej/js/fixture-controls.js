@@ -73,7 +73,8 @@ export function recordedSummary(recorded) {
       ${issues ? '<ul>' + issues + '</ul>' : ''}${refs ? '<details><summary>' + esc(fill(W.referenceCount, { n: r.references.length })) +
         '</summary><ul>' + refs + '</ul></details>' : ''}</li>`;
   });
-  return `<details class="si-recorded"><summary>${esc(summary)}</summary>${esc(counts)}<ol>${items.join('')}</ol></details>`;
+  const hint = recorded[0].missingCapture ? `<div role="status">${esc(W.missingCapture)}</div>` : '';
+  return `<details class="si-recorded"><summary>${esc(summary)}</summary>${esc(counts)}<ol>${items.join('')}</ol></details>${hint}`;
 }
 
 /** Derive the list from this run's current drafts, including restored

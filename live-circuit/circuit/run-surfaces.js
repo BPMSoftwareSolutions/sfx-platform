@@ -78,6 +78,8 @@ export function actOn(host,on) {
   const plain=e=>!(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button);
   host.addEventListener('click',e=>{
     const t=e.target;
+    const capture=t.closest('[data-objective-capture]');
+    if(capture) return on.capture?.(capture.getAttribute('aria-pressed')!=='true');
     const act=t.closest('[data-strip-act]');
     if(act && !act.disabled) return on.strip?.(act.dataset.stripAct);
     const run=t.closest('[data-run-act]');

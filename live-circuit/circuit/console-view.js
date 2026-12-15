@@ -2,12 +2,15 @@ import {pages,C,V} from './console-data.js';
 import {mountSprite,scopeFor,workspaceBlock,drawCatalogue,slotsOf,redraw} from './console-blocks.js';
 import {circuitOf} from './workbench/js/circuit-of.js';
 import {mountFixtures,scenarioReads} from './sej/js/inspect.js';
+import {OBJECTIVE_CAPABILITY,OBJECTIVE_NAMESPACE} from './objective-run.js';
 
 // Only the scenarios actually mounted on this drawing may receive drafts.
 // The shared engine resolves their examples on demand, never on a redraw.
 export function fixtureContext(doc) {
   const pin=scenarioReads.get(doc);
-  return {doc:{...circuitOf(doc),id:doc.scenario.id,given:doc.given},pin};
+  return {doc:{...circuitOf(doc),id:doc.scenario.id,given:doc.given},pin,
+    projectedOperations:doc.authority?.operations,
+    supportsCapture:doc.id===OBJECTIVE_CAPABILITY && doc.namespace===OBJECTIVE_NAMESPACE};
 }
 
 // A fixture record identifies a saved example. Playback and its cursor stay in Explorer.

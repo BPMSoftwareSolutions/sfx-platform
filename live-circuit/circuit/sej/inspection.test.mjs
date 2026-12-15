@@ -3,13 +3,35 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import source from '../api-catalogue/data/sej/compare-kernel-evidence.json' with { type: 'json' };
 import { circuitDocOfSej } from './js/from-sej.js';
-import { inspectionOf, resolveTransformations, verificationSteps, verifyFixture } from './js/inspection.js';
+import { estateExamples, inspectionOf, resolveTransformations, verificationSteps, verifyFixture } from './js/inspection.js';
 import { sha256 } from './js/declaration.js';
 import { fixtureButton, fixtureSvg } from './js/inspect.js';
 import { agentDrafts, scopeOf } from './js/fixture-drafts.js';
 
 const [same, different] = source.examples;
 const view = inspectionOf({ source });
+
+test('an unnamed port can use only the operation on its pinned drawing at the same ordinal', () => {
+  const id = source.id, name = source.steps[0].name, full = id + '.' + name;
+  const identity = { capabilityId: id, estateModelId: 34, capabilityVersionPk: 8, definitionDigest: 'v8' };
+  const pin = { identity, version: { id, versionPk: 9, definitionDigest: 'v9' } };
+  const doc = { operations: [{ name, slot: name }], source: { authority: { id } }, given: { fields: [] },
+    then: { variants: [{ id: 'RETURNED', classification: 'success' }] } };
+  const shared = { capabilityId: id, model: 34 };
+  const fixtures = { ...shared, contractId: 'capability-fixtures.v1', fixtures: [] };
+  const op = { kind: 'invoke-port', portId: name };
+  const operations = { ...shared, contractId: 'capability-operations.v1', versionPk: 8, digest: 'v8',
+    scenarios: [{ id, versionPk: 9, digest: 'v9', authority: { id, operations: [op] },
+      ports: [{ id: name, platform: id, configuration: {} }] }] };
+  const projected = { id: full, ordinal: 1, port: name };
+  const read = p => estateExamples({ doc, projectedOperations: [p] }, pin, fixtures, operations);
+  assert.deepEqual(read(projected).operationIds, [full]);
+  for (const patch of [{ ordinal: 2 }, { id: name }, { port: id }])
+    assert.ok(read({ ...projected, ...patch }).notice);
+  assert.ok(read(undefined).notice);
+  op.operationId = full;
+  assert.deepEqual(read(undefined).operationIds, [full]);
+});
 
 test('only matching published operation pins and intact transformation definitions supply missing rules', async () => {
   const capabilityId = source.id, namespaceId = 'sidefx:capabilities', id = source.steps[0].name;

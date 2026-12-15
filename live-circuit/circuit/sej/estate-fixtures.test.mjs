@@ -11,6 +11,7 @@ import { fixtureContext } from '../console-view.js';
 import { sha256 } from './js/declaration.js';
 import { endReached, publishedSource, publishedSourceOf } from './js/published.js';
 import { agrees, circuitSteps } from './js/circuit-fixture.js';
+import { bindTerminalStatements } from './js/provider-evidence.js';
 import { estateFixtures, recordedAnswers, recordedVariant, runEvents } from './js/estate-fixtures.js';
 import { applyEstateFixtures, boardDrafts, boardSelection, draftSummary, recordedSummary, saveEstateFixtures, restoreFixtures } from './js/fixture-controls.js';
 import { fixtureStore } from './js/fixture-store.js';
@@ -126,6 +127,39 @@ test('a bounded result receipt only supplies independently hashed answers in the
   assert.equal(bind([root, admitted, { ...admitted, key: 'sibling' }]).size, 0);
   end.outcomeShape = ref(given);
   assert.equal(bind([root, admitted]).size, 0);
+});
+
+test('opaque statement hops need a single connected chain and three agreeing public results', () => {
+  const capability = ask.doc.id, key = executions[1].key, scenario = ask.doc.id;
+  const result = opening.outcomeShape.payload;
+  const ref = value => ({ payloadRef: { digest: sha256(JSON.stringify(value)) } });
+  const host = ref(opening.inputShape), credential = ref(opening.outcomeShape);
+  const end = { rootExecutionId: key, cellExecutionId: scenario, disposition: 'completed',
+    outcomeVariant: 'RETURNED', outcomeContractId: ask.doc.then.contract, outcomeShape: { payload: result } };
+  const step = (providerProfileId, inputShape, outcomeShape, outcomeVariant = 'SUCCESS') => ({
+    payload: { ...end, cellAltitude: 'mechanic', cellId: 'cell:mechanic:' + providerProfileId,
+      parentCellExecutionId: scenario, providerProfileId, inputShape, outcomeShape, outcomeVariant } });
+  const child = { key, capability, ends: [{ payload: end }], returned: end, invoking: {
+    disposition: 'completed', outcomeVariant: 'terminated', outcomeShape: {
+      payload: { executionTarget: capability, disposition: 'terminated', result } } }, cells: [
+    step('sfx-vault-file-host', opening.inputShape, host),
+    step('sfx-estate-database-credential', host, credential),
+    step('sfx-vault-secret-service-reference-carry', credential, credential),
+    step('sfx-estate-database-run-statement', credential, end.outcomeShape, end.outcomeVariant),
+  ] };
+  const bind = change => {
+    const tree = structuredClone(child), answers = new Map();
+    change?.(tree, tree.cells.map(e => e.payload));
+    bindTerminalStatements([tree], answers);
+    return [...answers.values()];
+  };
+  const bound = bind();
+  assert.equal(bound.length, 3);
+  assert.ok(bound.every(v => v.binding.bindingReference === 'fixture:' + credential.payloadRef.digest));
+  for (const change of [(_, ops) => ops[1].inputShape = credential, (_, ops) => ops[2].outcomeVariant = 'FAILED',
+    (_, ops) => ops[0].rootExecutionId = cap, (_, ops) => ops[3].outcomeShape = ref(result),
+    t => t.invoking.outcomeShape.payload.result = opening.inputShape.payload, t => t.ends[0].payload.disposition = 'failed'])
+    assert.equal(bind(change).length, 0);
 });
 
 test('SQL numbers and escaped page text keep their original identity without rounding edited fields', () => {

@@ -85,10 +85,19 @@ export function estateExamples(context, pin, fixtures, operations) {
   if (!missing && source.steps.some((/** @type {any} */ s) => s.runs && !world[s.runs])) missing = W.dependency;
   // What a call answered is at its result, in the value its cell testified.
   for (const x of examples) x.reason ||= missing;
-  const bindings = scenario.authority.operations.flatMap((/** @type {any} */ op, /** @type {number} */ i) =>
-    source.steps[i].provider && op.operationId ? [{ cell: 'cell:mechanic:' + op.operationId, name: source.steps[i].name, result: source.steps[i].bound.result ?? (source.steps[i].bound.names ? 'result' : null) }] : []);
+  // An authority may declare a port without spelling out its operation ID.
+  // Use the published scene's identity only on the same pinned ordinal and
+  // port. Never synthesize a name from the run or match on position alone.
+  const operationIds = scenario.authority.operations.map((/** @type {any} */ op, /** @type {number} */ i) => {
+    if (op.operationId != null) return op.operationId;
+    const projected = context.projectedOperations?.[i];
+    if (op.kind === 'invoke-port' && op.portId && projected?.ordinal === i + 1 && projected.port === op.portId &&
+        projected.id === identity.capabilityId + '.' + doc.operations[i].name) return projected.id;
+  });
+  if (operationIds.some((/** @type {any} */ id) => !id) || new Set(operationIds).size !== operationIds.length) return refused(W.stale);
+  const bindings = operationIds.flatMap((/** @type {string} */ id, /** @type {number} */ i) =>
+    source.steps[i].provider ? [{ cell: 'cell:mechanic:' + id, name: source.steps[i].name, result: source.steps[i].bound.result ?? (source.steps[i].bound.names ? 'result' : null) }] : []);
   const inputSchema = scenario.inputs?.find((/** @type {any} */ item) => item.contract === doc.given.contract)?.schema;
-  const operationIds = scenario.authority.operations.map((/** @type {any} */ op) => op.operationId);
   return { ...context, pin, source, world, examples, missing, revision: version.versionPk, continues, bindings, inputSchema, operationIds };
 }
 

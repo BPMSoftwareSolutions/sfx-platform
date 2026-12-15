@@ -817,6 +817,8 @@
     "objective-hint": "Describe an objective: the universal capability picks a capability and runs it",
     "objective-about": "Typed or dictated, the objective goes to the universal capability, which chooses a capability and runs it. The console follows that run.",
     "objective-run": "Run",
+    "objective-capture": "Keep fixture evidence",
+    "objective-capture-about": "Retain bounded inputs and provider answers with the run for fixture replay. Anyone who can read the result can see them. Secrets and classified fields are excluded.",
     "objective-dictate": "Dictate",
     "list-title": "Runs across the estate",
     "list-running-title": "Also running now",

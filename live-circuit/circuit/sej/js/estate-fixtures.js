@@ -7,7 +7,7 @@ import { evidenceDraft, matches, parseEvidence, retainedInput, scopeOf, unsucces
 import { answerOf } from './from-run.js';
 import { targetOf, callsOf, endReached } from './published.js';
 import { agrees, evidenceComparison } from './circuit-fixture.js';
-import { bindProviderEvidence } from './provider-evidence.js';
+import { bindProviderEvidence, bindTerminalStatements } from './provider-evidence.js';
 import { inspectionOf, readExamples } from './inspection.js';
 import { canonical, sha256 } from './declaration.js';
 import { fill } from './model.js';
@@ -501,6 +501,7 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
   const graph = executionsOf(estate, events, input);
   const compare = evidenceComparison();
   const answers = recordedAnswers(graph.executions.get(root.key), row.output, input.digest, graph.executions.values(), compare);
+  bindTerminalStatements(graph.executions.values(), answers, compare);
   const trace = { ...graph, input, root: root.key, output: row.output, calls: new Map(), answers, agrees: compare };
   const items = new Map(), prepared = new Map();
   const reason = (/** @type {unknown} */ error) => error instanceof Error && Object.values(W).includes(error.message) ? error.message : W.readFailed;
@@ -580,6 +581,10 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
       .map((/** @type {any} */ e) => ({ cursor: e.cursor, step: e.payload.cellId.slice('cell:mechanic:'.length),
         bytes: e.payload.outcomeShape.payloadRef.byteLength })),
     cursor: x.ends.at(-1)?.cursor, failed: x.ends.some((/** @type {any} */ e) => e.payload.outcomeClassification === 'failure') }));
-  if (reviewed.length) reviewed[0].circuit.recorded = recorded;
+  if (reviewed.length) {
+    if (owner?.supportsCapture && !row.output.fixtureEvidence && recorded.some(r => r.references.length))
+      Object.assign(recorded[0], { missingCapture: true });
+    reviewed[0].circuit.recorded = recorded;
+  }
   return { input, rows: groups.flat(), recorded };
 }

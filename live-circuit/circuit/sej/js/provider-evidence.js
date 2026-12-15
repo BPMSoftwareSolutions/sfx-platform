@@ -32,6 +32,41 @@ const eligible = child => {
     (!child.returned.outcomeContractId || child.returned.outcomeContractId === end.outcomeContractId);
 };
 
+/** @param {any[]} ops @param {Map<any,any>} answers @param {any} binding */
+function bindStatement(ops, answers, binding) {
+  const [host, credential, open, statement] = ops;
+  if (host?.providerProfileId !== 'sfx-vault-file-host' ||
+      credential?.providerProfileId !== 'sfx-estate-database-credential' ||
+      open?.providerProfileId !== 'sfx-vault-secret-service-reference-carry' ||
+      statement?.providerProfileId !== 'sfx-estate-database-run-statement' ||
+      !connected(host, credential) || !connected(credential, open) || !connected(open, statement) ||
+      digest(open.inputShape) !== digest(open.outcomeShape) ||
+      [host, credential, open].some(t => t.outcomeVariant !== 'SUCCESS' ||
+        Object.hasOwn(t.outcomeShape, 'payload') || answers.has(t))) return;
+  for (const t of [host, credential, open]) {
+    const value = { binding, provider: t.providerProfileId };
+    t.outcomeShape = projection(t.outcomeShape, value);
+    answers.set(t, value);
+  }
+}
+
+// A protected reference may feed a terminal statement without any HTTP
+// exchange. The statement, child and caller must each retain the same public
+// answer. Only the opaque hops can use references, never the statement.
+/** @param {Iterable<any>} tree @param {Map<any,any>} answers @param {typeof matchesShape} [agrees] */
+export function bindTerminalStatements(tree, answers, agrees = matchesShape) {
+  for (const child of tree) {
+    if (!eligible(child)) continue;
+    const tail = operations(child).slice(-4), statement = tail[3], end = child.ends[0].payload;
+    const result = statement?.outcomeShape?.payload, wire = child.invoking.outcomeShape;
+    if (!result || unsuccessful(result) || !end.outcomeShape?.payload || !wire?.payload ||
+        statement.outcomeContractId !== end.outcomeContractId || statement.outcomeVariant !== end.outcomeVariant ||
+        !end.cellExecutionId || tail.some(t => t.parentCellExecutionId !== end.cellExecutionId || t.rootExecutionId !== child.key) ||
+        !agrees(result, end.outcomeShape) || !agrees(envelope(child, result), wire)) continue;
+    bindStatement(tail, answers, { bindingReference: 'fixture:' + digest(statement.inputShape) });
+  }
+}
+
 /** @param {any[]} items @param {any[]} tree @param {Map<any,any>} answers @param {typeof matchesShape} [agrees] */
 export function bindProviderEvidence(items, tree, answers, agrees = matchesShape) {
   const byKey = new Map(tree.map(t => [t.key, t]));
@@ -165,17 +200,7 @@ export function bindProviderEvidence(items, tree, answers, agrees = matchesShape
         // Both host reads must lead through the declared credential and
         // reference-carry ports to a successful statement. Never replay
         // a credential, only the binding confirmed by this exchange.
-        for (const index of [at-4, at+1]) {
-          const [host, credential, open, statement] = upstream.slice(index, index+4);
-          if (host?.providerProfileId !== 'sfx-vault-file-host' ||
-              credential?.providerProfileId !== 'sfx-estate-database-credential' ||
-              open?.providerProfileId !== 'sfx-vault-secret-service-reference-carry' ||
-              statement?.providerProfileId !== 'sfx-estate-database-run-statement' ||
-              !connected(host, credential) || !connected(credential, open) || !connected(open, statement) ||
-              digest(open.inputShape) !== digest(open.outcomeShape) ||
-              [host, credential, open].some(t => t.outcomeVariant !== 'SUCCESS')) continue;
-          for (const t of [host, credential, open]) project(t, { binding, provider: t.providerProfileId });
-        }
+        for (const index of [at-4, at+1]) bindStatement(upstream.slice(index, index+4), answers, binding);
       }
     }
   }
