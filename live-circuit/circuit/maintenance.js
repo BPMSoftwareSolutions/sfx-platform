@@ -295,7 +295,6 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     mark:n=>{ const s=stripSteps.get(n); if(s && !stripDoc?.blocked.seek) { seeking(); runtime.seek(s.from); } go([['level','operation',String(n)]]); },
     held:openHeld,
     typed:text=>{ objective.typed(text); surfaces(); },
-    capture:value=>objective.capture(value),
     objective:()=>objective.submit(),
     mic:e=>objective.mic(e)
   });

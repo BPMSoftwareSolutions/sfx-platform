@@ -245,7 +245,7 @@ export function runsDocument(capability,runs) {
 //        preparing: whether a replay is reading its circuits before its clock starts,
 //        capability: the open one or null, signedIn, held, estate: whether the run's records hold a complete execution
 //        graph to draw its estate from, observer: { connection, seen },
-//        objective: { text, voice, status, capture }, scenarios: [{ id, label, selected }] }
+//        objective: { text, voice, status }, scenarios: [{ id, label, selected }] }
 // In the estate home, with no capability open, Replay opens an ended run on the capability it executed; the
 // clock plays only on a capability.
 const plain=v=>typeof v==='string' && /^[A-Za-z0-9._:-]+$/.test(v) ? v : null;

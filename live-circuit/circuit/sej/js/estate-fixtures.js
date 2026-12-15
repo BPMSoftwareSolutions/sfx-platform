@@ -78,9 +78,12 @@ export function recordedAnswers(execution, output, digest, tree = [execution], a
   const operationsOf = (/** @type {any} */ x) => x.cells.map((/** @type {any} */ e) => e.payload)
     .filter((/** @type {any} */ t) => t.cellAltitude === 'mechanic' && t.rootExecutionId === x.key && !t.cellId?.includes(':expression'));
   const primary = operationsOf(execution);
-  const given = payload(primary[0]?.inputShape);
+  const opening = primary[0], request = opening?.inputShape, given = payload(request);
   const last = execution.ends.at(-1)?.payload;
-  if (given?.captureFixtureEvidence !== true || !matches(given, digest) ||
+  // The admitted input and the complete terminal result bind a receipt to
+  // its run. No caller-supplied setting decides whether evidence is usable.
+  const admitted = request?.payloadRef ? request.payloadRef.digest === digest && /^sha256:[0-9a-f]{64}$/.test(digest) : matches(given, digest);
+  if (!admitted ||
       !last?.outcomeShape?.payloadRef || last.outcomeContractId !== output.contractId ||
       execution.returned?.disposition !== 'completed' || !agrees(output, last.outcomeShape)) return found;
   // v2 keeps the producer's exact JSON as text inside the retained result.
@@ -94,6 +97,14 @@ export function recordedAnswers(execution, output, digest, tree = [execution], a
         return { operationId: item.operationId, value: parseEvidence(item.wire) };
       });
     } catch { return found; }
+    // A large opening request can itself be digest-only. Accept a single
+    // independently captured input only for the opening cell and exact
+    // admission digest. It can never serve as a provider answer.
+    if (request?.payloadRef) {
+      const input = single(items.filter((/** @type {any} */ i) =>
+        'cell:mechanic:' + i.operationId === opening.cellId + ':input'));
+      if (input && matches(input.value, digest)) found.set(request, input.value);
+    }
   }
   // Only follow children admitted at the exact caller in executionsOf.
   const keys = new Set([execution.key]), operations = [...primary], children = new Map();
@@ -108,9 +119,14 @@ export function recordedAnswers(execution, output, digest, tree = [execution], a
   for (let item of items) {
     if (typeof item?.operationId !== 'string' || !item.value || typeof item.value !== 'object' ||
         new TextEncoder().encode(JSON.stringify(item.value)).length > 262144) continue;
+    if (item.operationId.endsWith(':input')) continue;
     if (item.operationId.endsWith(':body')) {
-      item = transportBody(item, items);
-      if (!item) continue;
+      const transport = transportBody(item, items);
+      if (!transport) continue;
+      // Keep the checked public transport on this read's parsed v2 item.
+      // A private binding may still be needed to check the full wire hash.
+      if (receipt.contractId === 'fixture-evidence.v2') item.transport = transport.value;
+      item = transport;
     }
     // A closing provider can record its own business result before the
     // collector attaches the receipt. Rebuild the wire value from that
@@ -329,7 +345,8 @@ function phaseOf(trace, execution, event, context) {
   const digest = admission ? trace.input.digest : shape?.payloadRef?.digest;
   if (digest != null && !/^sha256:[0-9a-f]{64}$/.test(digest)) throw Error(W.digest);
   let given = payload(shape);
-  if (admission) given ??= trace.input.given ?? view.examples.find((/** @type {any} */ f) => matches(f.given, digest))?.given;
+  if (admission) given ??= trace.input.given ?? trace.answers.get(shape) ??
+    view.examples.find((/** @type {any} */ f) => matches(f.given, digest))?.given;
   if (digest && given !== undefined && !matches(given, digest)) throw Error(W.digest);
 
   // Accept the last operation's value only at the actual outcome boundary.

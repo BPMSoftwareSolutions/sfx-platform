@@ -30,6 +30,14 @@ regression of a required, previously proven path under comparable contract condi
 
 ## Evidence is part of the contract
 
+OV3 evaluation runs must retain the provider answers required for replay
+automatically for the parent and its children. The declaration owns capture
+regardless of the client or request wording. Keep the invocation identities
+and verify the original request, provider answer and returned result against
+their own evidence. Never retain credential values or classified fields in
+fixture data. If a required answer cannot be retained or verified, report the
+affected operation as incomplete. A digest alone cannot supply that answer.
+
 Every invariant below names a historical anchor. The [evidence register](authoring-evidence.v1.json)
 preserves run/flight identities, observed results, connected altitude chains and claim limits.
 The [research](../analysis/ov3-authoring-history-2026-11-07.md) and

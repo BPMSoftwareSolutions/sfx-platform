@@ -11,7 +11,7 @@ import { fixtureContext } from '../console-view.js';
 import { canonical, sha256 } from './js/declaration.js';
 import { endReached, publishedSource, publishedSourceOf } from './js/published.js';
 import { agrees, circuitSteps } from './js/circuit-fixture.js';
-import { bindTerminalStatements, inlineTransport } from './js/provider-evidence.js';
+import { bindTerminalStatements, inlineTransport, publicTransport } from './js/provider-evidence.js';
 import { estateFixtures, recordedAnswers, recordedVariant, runEvents } from './js/estate-fixtures.js';
 import { applyEstateFixtures, boardDrafts, boardSelection, draftSummary, recordedSummary, saveEstateFixtures, restoreFixtures } from './js/fixture-controls.js';
 import { fixtureStore } from './js/fixture-store.js';
@@ -74,7 +74,7 @@ test('the recorded digest survives a lossless SQL float round trip, including ne
   assert.equal(agrees({ a: 0.12345678901234566 }, { payloadRef: { digest: sha256('{"a":1.234567890123457e-001}') } }), false);
 });
 
-test('a bounded result receipt only supplies independently hashed answers in the opted-in invocation tree', () => {
+test('a bounded result receipt only supplies independently hashed answers in its invocation tree', () => {
   const given = { ...opening.inputShape.payload, captureFixtureEvidence: true };
   const ref = value => ({ payloadRef: { digest: sha256(JSON.stringify(value)) } });
   const operationId = cap + '.compose', value = opening.outcomeShape.payload;
@@ -90,7 +90,9 @@ test('a bounded result receipt only supplies independently hashed answers in the
   assert.equal(bind().get(call), value);
   assert.equal(recordedAnswers(root, result, digest).size, 0);
   given.captureFixtureEvidence = false;
-  assert.equal(bind().size, 0);
+  assert.equal(bind().get(call), value);
+  delete given.captureFixtureEvidence;
+  assert.equal(bind().get(call), value);
   given.captureFixtureEvidence = true;
   receipt.answers.push(item);
   assert.equal(bind().size, 0); // output changed
@@ -127,6 +129,25 @@ test('a bounded result receipt only supplies independently hashed answers in the
   assert.equal(bind([root, admitted, { ...admitted, key: 'sibling' }]).size, 0);
   end.outcomeShape = ref(given);
   assert.equal(bind([root, admitted]).size, 0);
+});
+
+test('an ordinary admission can restore a digest-only request from its own matching receipt', () => {
+  const given = opening.inputShape.payload;
+  const ref = value => ({ payloadRef: { digest: sha256(JSON.stringify(value)) } });
+  const operationId = opening.cellId.slice('cell:mechanic:'.length) + ':input';
+  const input = ref(given), item = { operationId, wire: JSON.stringify(given) };
+  const root = { key: opening.rootExecutionId, cells: [{ payload: { ...opening, inputShape: input } }],
+    returned: { disposition: 'completed' } };
+  const bind = (answers, admitted = digest) => {
+    const result = { ...output, fixtureEvidence: { contractId: 'fixture-evidence.v2', answers } };
+    const final = { outcomeContractId: result.contractId, outcomeShape: ref(result) };
+    return recordedAnswers({ ...root, ends: [{ payload: final }] }, result, admitted).get(input);
+  };
+  assert.deepEqual(bind([item]), given);
+  assert.equal(bind([item, item]), undefined);
+  assert.equal(bind([item], sha256('unrelated')), undefined);
+  assert.equal(bind([{ ...item, operationId: 'other:input' }]), undefined);
+  assert.equal(bind([{ ...item, wire: JSON.stringify(output) }]), undefined);
 });
 
 test('opaque statement hops need a single connected chain and three agreeing public results', () => {
@@ -193,6 +214,15 @@ test('an inline transport needs matching body, assignment, statement, scenario a
   assert.equal(check({}, [bound, { outcomeVariant: 'terminated' }]), undefined);
   assert.equal(check({}, [bound], { ...child, invoking: { outcomeShape: ref(raw) } }), undefined);
   assert.equal(check({}, [bound], { ...child, ends: [{ payload: { outcomeShape: ref(raw) } }] }), undefined);
+  const shape = { payloadRef: { digest: receipt.inputDigest } };
+  const sent = { rootExecutionId: child.capability, disposition: 'completed', outcomeShape: shape };
+  const op = { rootExecutionId: child.capability, disposition: 'completed', cellId: opening.cellId, inputShape: shape, outcomeShape: ref(wire) };
+  const replay = (transport, change = {}) => publicTransport(child, [bound, invoking], sent, op,
+    { ...receipt, ...change }, [{ operationId: op.cellId.slice('cell:mechanic:'.length) + ':body', transport }]);
+  assert.deepEqual(replay(safe), safe);
+  assert.equal(replay({ ...safe, responseBodyText: 'changed' }), undefined);
+  assert.equal(replay(wire), undefined);
+  assert.equal(replay(safe, { inputDigest: digest }), undefined);
 });
 
 test('SQL numbers and escaped page text keep their original identity without rounding edited fields', () => {
@@ -205,7 +235,7 @@ test('SQL numbers and escaped page text keep their original identity without rou
 });
 
 test('a wire receipt restores the UTF-8 transport only with its matching independent receipt', () => {
-  const given = { ...opening.inputShape.payload, captureFixtureEvidence: true };
+  const given = opening.inputShape.payload;
   const ref = value => ({ payloadRef: { digest: sha256(JSON.stringify(value)) } });
   const text = JSON.stringify(opening.outcomeShape.payload);
   const value = { status: 'EXCHANGED', disposition: 'completed', httpStatus: 200,

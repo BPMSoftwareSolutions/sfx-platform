@@ -1,4 +1,6 @@
 // Emit one batch for API catalogue > SQL > estate. Nothing connects here.
+// Default to upgrading the installed receipt. The original publication
+// remains reproducible as "baseline" for the ledger and rollback checks.
 // The complete starting modules and the selected modules are pinned by
 // UTF-16LE SHA-256. Publish saves both versions. Activate and rollback
 // accept only the exact pair and never edit a different selected version.
@@ -122,7 +124,43 @@ for (const [name, start, end, op, before, after] of terminals) {
   if (!existing) changes.push(change);
 }
 
-function prepare({ name, before, after, lines }) {
+// Only the outer admission opens a collector. Loop turns and nested
+// executions must continue contributing to the same receipt.
+const originalOpen = `  IF EXISTS(SELECT 1 FROM OPENJSON(@input) WHERE [key]=N'captureFixtureEvidence' AND type=3 AND value=N'true') AND JSON_VALUE(@input,'$.conversationId') IS NULL AND ISNULL((SELECT COUNT(*) FROM OPENJSON(@stack)),0)=0
+   EXEC analysis.fixture_evidence_v1 @event='open',@scope=@conv;`;
+const automaticOpen = `  IF ISNULL((SELECT COUNT(*) FROM OPENJSON(@stack)),0)=0
+  BEGIN
+   EXEC analysis.fixture_evidence_v1 @event='open',@scope=@conv;
+   ${parent('prepare-catalogue', '@input')}
+   IF DATALENGTH(CONVERT(varchar(max),@input COLLATE Latin1_General_100_BIN2_UTF8))>4096
+   BEGIN
+    DECLARE @fxRequest nvarchar(max)=JSON_MODIFY(JSON_MODIFY(JSON_MODIFY(@input,'$.route',NULL),'$.status',NULL),'$.rankedCapabilities',NULL);
+    ${parent('prepare-catalogue:input', '@fxRequest')}
+   END;
+  END;`;
+const upgrade = [{
+  name: observer, before: pin, after: 'acf303c1fe79c3eca22dd0e4ba10b9ff601f7fedfa26df9b8701f6909342b3dd',
+  edits: [
+    ['IF @scope IS NULL OR TRY_CONVERT(uniqueidentifier,@scope) IS NULL OR LEN(@scope)<>36 RETURN;',
+      `IF NULLIF(@scope,N'') IS NULL RETURN;
+ IF TRY_CONVERT(uniqueidentifier,@scope) IS NULL OR LEN(@scope)<>36 SET @scope=LOWER(CONVERT(nvarchar(36),CONVERT(uniqueidentifier,CONVERT(binary(16),HASHBYTES('SHA2_256',N'fixture-scope:'+@scope)))));`],
+    ["IF @event<>'answer' OR @operation IS NULL OR ISNULL(ISJSON(@value),0)<>1 OR DATALENGTH(@value)>524288 RETURN;",
+      `IF @event<>'answer' OR @operation IS NULL OR ISNULL(ISJSON(@value),0)<>1 RETURN;
+ -- Keep public HTTP data separately from its protected binding. Apply all exclusions below.
+ IF @operation=N'http-exchange.return:body' AND JSON_QUERY(@value,'$.opaqueCredentialBinding') IS NOT NULL SET @value=JSON_MODIFY(@value,'$.opaqueCredentialBinding',NULL);
+ IF @operation=N'http-exchange.assign:public' AND JSON_QUERY(@value,'$.request.context.opaqueCredentialBinding') IS NOT NULL SET @value=JSON_MODIFY(@value,'$.request.context.opaqueCredentialBinding',NULL);
+ IF DATALENGTH(@value)>524288 RETURN;`],
+  ],
+}, {
+  name: changes[0].name, before: changes[0].after, after: 'fff873fe9fcb3cc5a12892578dbf0c5dec5e83c7c6a13b7b23f9327346598f6b',
+  edits: [[originalOpen, automaticOpen]],
+}];
+
+function prepare({ name, before, after, lines, edits }) {
+  if (edits) return `SET @old=${source(name)};
+${requirePin('@old', before)}
+SET @doc=${edits.reduce((expr, [old, next]) => `REPLACE(${expr},${quote(old)},${quote(next)})`, '@old')};
+${requirePin('@doc', after)}`;
   return `SET @old=${source(name)};
 ${requirePin('@old', before)}
 SELECT @doc=STRING_AGG(CONVERT(nvarchar(max),CASE ordinal
@@ -131,15 +169,17 @@ ${Object.entries(lines).map(([line, sql]) => ' WHEN ' + line + ' THEN ' + sql).j
 ${requirePin('@doc', after)}`;
 }
 
-export function batch(action) {
-  if (action === 'readback') return [{ name: observer, after: pin }, ...changes]
+export function batch(action, revision = 'automatic') {
+  if (!['baseline','automatic'].includes(revision)) throw Error('Unknown receipt revision');
+  const baseline = revision === 'baseline', selected = baseline ? changes : upgrade;
+  if (action === 'readback') return (baseline ? [{ name: observer, after: pin }, ...selected] : selected)
     .map(({name, after}) => `SELECT N'${name}' moduleName, ${hash(source(name))} selectedDigest,
   ${hash(saved(after))} publishedDigest`).join('\nUNION ALL\n') + ';';
   if (!['publish','activate','rollback'].includes(action)) throw Error('Choose publish, activate, rollback or readback');
   const publish = action === 'publish', rollback = action === 'rollback';
-  const body = changes.map(change => {
+  const body = selected.map(change => {
     const { name, before, after } = change;
-    if (publish) return [prepare(change), store('@old', before), store('@doc', after)].join('\n');
+    if (publish) return [prepare(change), baseline ? store('@old', before) : requirePin(saved(before), before), store('@doc', after)].join('\n');
     const from = rollback ? after : before, to = rollback ? before : after;
     return `${requirePin(source(name), from)}
 ${requirePin(saved(from), from)}
@@ -151,7 +191,7 @@ ${requirePin(source(name), to)}`;
   });
   // On rollback no caller selects the helper. Keep its pinned body for
   // inspection and reactivation, never drop an object on a shared estate.
-  const setup = publish ? `SET @doc=${quote(helper)};
+  const setup = !baseline ? '' : publish ? `SET @doc=${quote(helper)};
 ${requirePin('@doc', pin)}
 ${store('@doc', pin)}` : `SET @doc=${saved(pin)};
 ${requirePin('@doc', pin)}
@@ -165,6 +205,6 @@ EXEC @lock=sys.sp_getapplock @Resource=N'sidefx:model-write',@LockMode='Update',
 IF @lock<0 THROW 51000,'BUSY',1;
 ${setup}
 ${body.join('\n')}
-${publish ? '' : "SELECT N'CHECKED_AND_ACTIVE' status,N'sha256:'+" + hash(source(changes[0].name)) + ' digest;'}`;
+${publish ? '' : "SELECT N'CHECKED_AND_ACTIVE' status,N'sha256:'+" + hash(source(selected[0].name)) + ' digest;'}`;
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) console.log(batch(process.argv[2]));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) console.log(batch(process.argv[2], process.argv[3]));

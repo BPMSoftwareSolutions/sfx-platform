@@ -1246,13 +1246,19 @@ The capability experience links each scenario to its board in Explorer.
   expectation. **Scenario matched** reports agreement at that boundary only. A full
   verification requires the parent and every called child to reach declared success
   and agree with their independent expectations.
-- In Explorer, select **Keep fixture evidence** before running an objective that
-  needs to replay. The composer sends `captureFixtureEvidence: true` with the
-  objective at the admission root and clears the selection after admission.
-  The bounded receipt travels with the retained result. Anyone allowed to read
-  that result can read the included business data. Secret and classified fields
-  remain excluded. A digest can check a value but cannot restore a missing answer.
-  Rerunning creates separate evidence and leaves the earlier run intact.
+- The OV3 declaration starts evidence collection automatically on each root
+  admission, including requests with a conversation ID. The client supplies
+  only the objective request. Turns and nested calls share the root receipt.
+  Anyone allowed to read the retained result can see the included business
+  data. Protected bindings are separated from public HTTP answers before
+  the secret and classified-field checks. A reference can verify a result
+  but cannot replace the answer. Oversized or excluded data that cannot be
+  verified from independent evidence leaves replay incomplete. Rerunning
+  creates separate evidence and leaves the earlier run intact.
+  Use `node tools/fixture-drafts/receipt.mjs ACTION` for the incremental estate
+  batches in the API catalogue. Publish and activate separately, then verify
+  the selected and published digests with `readback`. The `baseline` option
+  reproduces the original installation for comparison and recovery only.
 - Match a port without an explicit operation ID through its pinned drawing,
   checking its ordinal, port and operation name. A credential chain leading
   directly to a terminal statement can use opaque references only when the

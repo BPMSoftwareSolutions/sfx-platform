@@ -322,7 +322,6 @@
       "additionalProperties": false,
       "required": [
         "text",
-        "capture",
         "voice",
         "status"
       ],
@@ -331,10 +330,6 @@
           "type": "string",
           "maxLength": 4000,
           "description": "The objective as typed or dictated so far."
-        },
-        "capture": {
-          "enum": ["true", "false"],
-          "description": "The pressed state of Keep fixture evidence for the next objective."
         },
         "voice": {
           "enum": [

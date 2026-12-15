@@ -27,7 +27,7 @@
   "referenceCount": "Results recorded as digests ({n})",
   "recordedReference": "Event {cursor} · {step} · {bytes} bytes",
   "statusDigest": "The call completed. Its response was retained as a digest, so its declared status cannot be checked.",
-  "missingCapture": "This run kept only digests for some provider answers. In Explorer, enable Keep fixture evidence, run the objective again and use the new run’s evidence.",
+  "missingCapture": "This run kept only digests for some provider answers. Run the objective again to collect fresh evidence automatically. The original run will stay unchanged.",
   "transition": "The recorded transition does not match the scenario graph.",
   "childMissing": "A child call has no matching executable declaration or capture.",
   "childMismatch": "The computed call does not match the recorded child execution.",

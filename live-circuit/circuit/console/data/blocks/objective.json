@@ -34,9 +34,6 @@
       "required": true,
       "about": "The microphone’s words; the form’s class says when it is listening."
     },
-    "capture": { "kind": "value" },
-    "capture-label": { "kind": "text", "required": true },
-    "capture-about": { "kind": "text", "required": true },
     "go": {
       "kind": "text",
       "required": true
@@ -102,17 +99,6 @@
               "text": "@voice-word"
             }
           ]
-        },
-        {
-          "tag": "button",
-          "class": "cm-btn cm-objective-capture",
-          "attrs": {
-            "type": "button",
-            "title": "@capture-about",
-            "aria-pressed": "@capture",
-            "data-objective-capture": true
-          },
-          "text": "@capture-label"
         },
         {
           "tag": "button",

@@ -141,6 +141,31 @@ export function inlineTransport(child, upstream, consumer, close, http, agrees =
   return result;
 }
 
+// When the HTTP input is also too large for the trace, the independently
+// checked body in the receipt supplies the bytes. Restore only the opaque
+// identifier for the three digest comparisons. Never return it to a fixture.
+/** @param {any} child @param {any[]} upstream @param {any} consumer @param {any} close
+ * @param {any} http @param {any[]} items @param {typeof matchesShape} [agrees] */
+export function publicTransport(child, upstream, consumer, close, http, items, agrees = matchesShape) {
+  const end = child.ends[0].payload;
+  if (!connected(consumer, close) || digest(close.inputShape) !== http.inputDigest ||
+      digest(close.outcomeShape) !== http.resultDigest || digest(end.outcomeShape) !== http.resultDigest ||
+      !hash(digest(child.invoking.outcomeShape))) return;
+  for (const item of items) {
+    const result = item.transport;
+    if (item.operationId !== id(close) + ':body' || !result || result.responseBodyHash !== http.responseBodyHash ||
+        result.httpStatus !== http.httpStatus || result.contentType !== http.contentType ||
+        result.disposition !== http.disposition || result.status !== http.status || unsuccessful(result) ||
+        Object.hasOwn(result, 'opaqueCredentialBinding')) continue;
+    const ref = opaqueBinding(child, upstream, result);
+    if (!ref) continue;
+    const original = { ...result, opaqueCredentialBinding: ref };
+    for (const key of Object.keys(result)) if (key !== 'httpStatus') sqlFloatField(original, key);
+    if (agrees(original, close.outcomeShape) && agrees(original, end.outcomeShape) &&
+        agrees(envelope(child, original), child.invoking.outcomeShape)) return result;
+  }
+}
+
 /** @param {any[]} items @param {any[]} tree @param {Map<any,any>} answers @param {typeof matchesShape} [agrees] */
 export function bindProviderEvidence(items, tree, answers, agrees = matchesShape) {
   const byKey = new Map(tree.map(t => [t.key, t]));
@@ -233,14 +258,15 @@ export function bindProviderEvidence(items, tree, answers, agrees = matchesShape
       project(assign, { binding, request: safe });
       const parent = byKey.get(child.parent), caller = child.invoking;
       const upstream = operations(parent), at = upstream.indexOf(caller), compose = upstream[at-1];
-      if (!answers.has(close) && consumer.outcomeShape?.payload) {
-        const inline = inlineTransport(child, upstream, consumer, close, http, agrees);
-        if (inline) {
-          const publicWire = { status: http.httpStatus, body: inline.responseBodyText, contentType: http.contentType };
+      if (!answers.has(close)) {
+        const response = consumer.outcomeShape?.payload ? inlineTransport(child, upstream, consumer, close, http, agrees) :
+          publicTransport(child, upstream, consumer, close, http, items, agrees);
+        if (response) {
+          const publicWire = { status: http.httpStatus, body: response.responseBodyText, contentType: http.contentType };
           consumer.outcomeShape = { contractId: consumer.outcomeShape.contractId, payload: publicWire, projectionOf: http.inputDigest };
-          project(close, inline);
-          project(end, structuredClone(inline));
-          project(caller, envelope(child, inline));
+          project(close, response);
+          project(end, structuredClone(response));
+          project(caller, envelope(child, response));
         }
       }
       const result = answers.get(close) ?? close.outcomeShape.payload;
