@@ -26,6 +26,7 @@ import { capabilitiesOf } from '../../experience-timeline.js';
 import { W } from './data.js';
 import { initial, step, view, popupOf } from './app.js';
 import { fixturePanel, directCircuit } from './fixtures.js';
+import { capabilityDocument } from '../../console-documents.js';
 import { drawEstate } from './estate.js';
 import { routeOf } from './lights.js';
 import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from './camera.js';
@@ -75,6 +76,9 @@ const said = (/** @type {string} */ words) => { app.innerHTML = `<p class="wb-sa
 const q0 = new URLSearchParams(location.search);
 const direct = directCircuit(location.pathname, q0);
 said(direct ? fill(P.readingCircuit, { id: direct.capability }) : P.reading);
+const opening = direct?.scenario && q0.get('view') === 'fixtures'
+  ? import('../../sej/js/fixture-controls.js').then(({ fixtureDeck }) => fixtureDeck(direct, q0.get('fixture'))).catch(() => null)
+  : null;
 
 // ------------------------------------------------------------------ reads
 
@@ -407,6 +411,29 @@ function circuitFor(id, opened = false) {
     const own = reached.find((c) => c.capability === id);
     const selection = direct?.capability === id ? direct : null;
     if (!own && !selection && held.catalogueIds && !held.catalogueIds.includes(id)) return S.E.circuits[id] ? true : false;
+    const deck = selection && await opening;
+    if (deck) {
+      // Fixture controls need the scenario and its pinned operations. The
+      // wider editing graph can arrive independently without resetting a trace.
+      const doc = capabilityDocument([deck]).document;
+      D.circuits[id] = circuitFrom(id, doc);
+      const scenarios = [{ body: deck }];
+      scenariosInto(id, { scenarios }, []);
+      asRead.add(id);
+      absorb();
+      const first = S.E.circuits[id];
+      const query = new URLSearchParams({ namespaceId: deck.namespaceId });
+      void read('/workspace/circuits/' + encodeURIComponent(id) + '/details?' + query).then(details => {
+        if (S.E.circuits[id] !== first || String(details.estateModelPk) !== deck.identity.estateModelId ||
+            String(details.capabilityVersionPk) !== deck.identity.capabilityVersionPk) return;
+        const complete = circuitFrom(id, capabilityDocument([deck], details).document);
+        D.circuits[id] = complete;
+        scenariosInto(id, { scenarios, details: { body: details } }, []);
+        S = { ...S, E: { ...S.E, circuits: { ...S.E.circuits, [id]: complete } } };
+        if (S.panel !== 'fixtures') render({ glide: false });
+      }).catch(error => held.failures.set(id, error.message));
+      return true;
+    }
     /** @type {any} */ let reads = null;
     const doc = await circuitRead(opened ? read.first : read, own ?? selection ?? { capability: id }, own ? built.run : null, null, (/** @type {any} */ r) => { reads = r; }).catch((/** @type {any} */ e) => { held.failures.set(id, e.message); return null; });
     D.circuits[id] = circuitFrom(id, doc);

@@ -10,12 +10,13 @@ import { differsAt, draftFixtures } from './fixture-author.js';
 import { fixtureFromRun } from './from-run.js';
 import { estateFixtures, runEvents } from './estate-fixtures.js';
 import { fixtureStore } from './fixture-store.js';
+import { declarationsOf, fixtureCircuits, matchDrawing } from './fixture-circuits.js';
 import { fixtureReader, recordOf, revisionOf } from './fixture-records.js';
 import { fromStructure, fromWritten } from './from-structure.js';
 import { targetQuestion, targetsChosen } from './choose.js';
 import { retainedRows } from '../../estate-runs.mjs';
 import { askModel } from './ask-model.js';
-import { inspectionOf, playFixture, verifyFixture } from './inspection.js';
+import { inspectionOf, loadSaved, playFixture, verifyFixture } from './inspection.js';
 import { followRun, showAsks } from './fixture-watch.js';
 import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
@@ -128,9 +129,11 @@ function gapOf(circuit, answers) {
 /** @param {any} item */
 function alreadyAdded({ board, draft }) {
   const e = draft.evidence;
-  return boardDrafts(board).some(f => f.evidence?.id === e.id &&
-    (f.evidence.rootExecutionId === e.rootExecutionId && f.evidence.cellExecutionId === e.cellExecutionId ||
-      e.admission && !f.evidence.rootExecutionId && f.evidence.digest === e.digest));
+  return boardDrafts(board).some(f => {
+    const saved = f.evidence ?? f.reference;
+    return saved?.id === e.id && (saved.rootExecutionId === e.rootExecutionId && saved.cellExecutionId === e.cellExecutionId ||
+      e.admission && !saved.rootExecutionId && saved.digest === e.digest);
+  });
 }
 
 /** Review is read-only. Apply once per run, invocation and scenario
@@ -174,7 +177,47 @@ async function read(path, signal) {
 }
 
 const store = fixtureStore();
-const restore = fixtureReader(path => read(path, AbortSignal.timeout(60000)));
+const fetchSaved = (/** @type {string} */ path) => read(path, AbortSignal.timeout(60000));
+const project = fixtureCircuits(fetchSaved);
+/** @param {any} context */
+export async function prepareDrawing(context) {
+  const boards = context.estate?.boards ?? [context];
+  if (!context.onFixture || !boards.every((/** @type {any} */ b) => b.pin) || declarationsOf(context.pin?.identity)) return;
+  const addresses = boards.map((/** @type {any} */ b) => ({
+    capability: b.pin.identity.capabilityId, scenario: b.pin.version.id, namespace: b.pin.identity.namespaceId,
+  }));
+  const decks = await project(addresses);
+  decks?.forEach((deck, index) => matchDrawing(boards[index].pin, deck));
+}
+/** Only the two reads for the requested occurrence can start before its drawing arrives.
+ * Hand the answers off once to the normal evidence validation path. */
+const ahead = /** @type {Map<string,Promise<any>>} */ (new Map());
+const restore = fixtureReader(path => {
+  const early = ahead.get(path);
+  ahead.delete(path);
+  return early ?? fetchSaved(path);
+}, estateFixtures, project);
+
+/** @param {{capability:string, scenario?:string|null, namespace?:string|null}} selection
+ * @param {string|null} fixtureId */
+export async function fixtureDeck(selection, fixtureId) {
+  const matches = (/** @type {any} */ a) => a.capability === selection.capability &&
+    a.scenario === selection.scenario && a.namespace === selection.namespace;
+  const rows = await store.load().catch(() => []);
+  const row = rows.findLast(r => (!fixtureId || fixtureId === r.id) && r.evidence?.cursor && validRun(r.evidence.id) &&
+    r.origin?.boards?.some((/** @type {any} */ a) => a.revision === r.board && matches(a)));
+  const addresses = row?.origin.boards ?? [selection];
+  if (row) {
+    const id = row.evidence.id;
+    for (const path of ['/workspace/retained-runs/' + id, '/workspace/runs/' + id + '/events?after=0']) {
+      const early = fetchSaved(path);
+      ahead.set(path, early);
+      early.catch(() => ahead.delete(path));
+    }
+  }
+  const decks = await project(addresses);
+  return decks?.[addresses.findIndex(matches)] ?? null;
+}
 
 /** Restore all the boards on this drawing. A redraw or a switch of selection
  * can overlap the same read. Check membership again after every await.
@@ -187,9 +230,25 @@ export async function restoreFixtures(context, signal, storage = store, readDraf
   try {
     const rows = await storage.load();
     if (signal.aborted) return;
-    const loaded = await Promise.allSettled(rows.filter(r => targets.has(r.board)).map(async row => {
+    const matching = rows.filter(r => targets.has(r.board));
+    const preferred = context.fixtureId ?? matching.at(-1)?.id;
+    const loaded = await Promise.allSettled(matching.map(async row => {
       const board = targets.get(row.board), owner = boardOf(board);
-      if (owner.drafts.some(d => d.recordId === row.id)) return;
+      const run = context.estate?.runId;
+      const wanted = run ? (row.evidence?.id ?? row.fromRun) === run : row.id === preferred;
+      const existing = owner.drafts.find(d => d.recordId === row.id);
+      if (existing) {
+        if (wanted && existing.loadFixture) await loadSaved(existing);
+        return;
+      }
+      // Both screens list all saved records. Only the selected run is on
+      // the critical path. No placeholder can pass, run, or be edited.
+      if ((context.fixtureTrace || context.onFixture) && !wanted && (row.evidence || row.fromRun)) {
+        const label = row.evidence ? labelOf(row.evidence) : row.label;
+        const draft = { recordId: row.id, label, reason: W.reading, reference: row.evidence, fromRun: row.fromRun,
+          expect: { outcome: row.evidence?.outcome }, loadFixture: () => readDraft(row, board, mounted, estateDraft) };
+        return { owner, draft };
+      }
       const draft = await readDraft(row, board, mounted, estateDraft);
       draft.label ??= labelOf(draft.evidence);
       return { owner, draft };
@@ -201,7 +260,11 @@ export async function restoreFixtures(context, signal, storage = store, readDraf
     for (const result of loaded) {
       if (result.status !== 'fulfilled' || !result.value) continue;
       const { owner, draft } = result.value;
-      if (current.has(draft.recordId) && !owner.drafts.some(d => d.recordId === draft.recordId)) owner.drafts.push(draft);
+      if (current.has(draft.recordId) && !owner.drafts.some(d => d.recordId === draft.recordId)) {
+        owner.drafts.push(draft);
+        if (!context.estate && (context.fixtureTrace || context.onFixture) &&
+            draft.recordId === preferred && !context.fixtureId && !owner.selected) owner.selected = draft;
+      }
     }
   } catch { if (!signal.aborted) held.restoreFailed = true; }
 }

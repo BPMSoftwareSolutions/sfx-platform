@@ -127,6 +127,9 @@ export async function mountFixtures(host, target, board, signal, dismiss) {
     let context = await target.resolve();
     if (!current()) return;
     const pin = scenarioReads.get(context.doc?.source);
+    const { prepareDrawing, restoreFixtures } = await import('./fixture-controls.js');
+    if (pin && context.pin) await prepareDrawing(context);
+    if (!current()) return;
     if (pin && !context.source && !context.examples && !context.cases && !context.doc?.fixtures?.examples?.length)
       context = await readExamples(context, pin, signal);
     // A published estate circuit without its scenario's reads: its declaration is looked up when a fixture is asked for.
@@ -137,7 +140,6 @@ export async function mountFixtures(host, target, board, signal, dismiss) {
       context = { ...context, declare: (/** @type {any} */ read, /** @type {AbortSignal} */ s, /** @type {any} */ note) => declarationOf(read, s, doc, at, note) };
     }
     if (!current()) return;
-    const { restoreFixtures } = await import('./fixture-controls.js');
     if (current()) await restoreFixtures(context, signal);
     if (current()) showFixtures(host, context, board, signal, dismiss);
   } catch {

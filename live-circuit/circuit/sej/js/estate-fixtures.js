@@ -480,8 +480,8 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
   const { runId, boards } = estate;
   signal.throwIfAborted();
   if (!validRun(runId)) throw Error(W.foreign);
-  const row = await read('/workspace/retained-runs/' + runId);
-  const events = await runEvents(runId, read), admitted = events[0]?.payload?.capability, exit = events.at(-1);
+  const [row, events] = await Promise.all([read('/workspace/retained-runs/' + runId), runEvents(runId, read)]);
+  const admitted = events[0]?.payload?.capability, exit = events.at(-1);
   // A saved fixture can be opened from a different run or a single chip.
   if (!estate.executions) {
     const { runExecutions } = await import('../../nested-execution.js');

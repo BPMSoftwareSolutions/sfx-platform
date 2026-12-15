@@ -7,6 +7,7 @@ import { fixtureRunOf, fixtureSteps, writingOfCircuit } from './from-sej.js';
 import { circuitSteps } from './circuit-fixture.js';
 import { publishedSource, publishedSourceOf, publishedWorldOf } from './published.js';
 import { canonical, configurationOf, sha256 } from './declaration.js';
+import { declarationsOf } from './fixture-circuits.js';
 import { authorFixtures, boardContext, boardDrafts, boardSelection } from './fixture-controls.js';
 import { byReference, unsuccessful } from './fixture-drafts.js';
 import { sourceOfCircuit } from './dock.js';
@@ -106,6 +107,17 @@ export async function resolveTransformations(identity, operations, get) {
     const config = port.configuration;
     if (port.platform !== 'sda-authority-transformation-port.v1' || !config?.transformationAuthorityRef ||
         !config.transformationId || config.expression) continue;
+    // The batch read joins the selected transformation on this exact port.
+    // Keep the same content, address and capability checks as a digest read.
+    if (port.rule && port.ruleDigest) {
+      const rule = port.rule;
+      if (rule.address?.namespace === 'sidefx:capability:' + id && rule.address?.kind === 'TRANSFORMATION' &&
+          rule.address.id === config.transformationId && rule.semantics?.id === config.transformationId &&
+          rule.semantics.expression?.op && sha256(JSON.stringify(rule)) === 'sha256:' + port.ruleDigest) {
+        config.expression = rule.semantics.expression;
+        continue;
+      }
+    }
     details ??= await get('/workspace/ontology/declarations/' + encodeURIComponent(id) + '?' +
       new URLSearchParams({ namespaceId: identity.namespaceId }));
     if (details?.contractId !== 'capability-details.v1' || details.status !== 'READ' ||
@@ -146,8 +158,7 @@ export async function readExamples(context, pin, signal) {
   const key = [pin.identity.namespaceId, pin.identity.capabilityId, pin.identity.capabilityVersionPk,
     pin.identity.definitionDigest, pin.identity.estateModelId].join('@');
   if (!revisions.has(key)) revisions.set(key, (async () => {
-    const fixtures = await get(path + 'fixtures');
-    const ops = Array.isArray(fixtures?.fixtures) ? await get(path + 'operations') : null;
+    const [fixtures, ops] = declarationsOf(pin.identity) ?? await Promise.all([get(path + 'fixtures'), get(path + 'operations')]);
     const resolved = await resolveTransformations(pin.identity, ops, get).catch(() => {
       revisions.delete(key);
       return ops;
@@ -384,6 +395,11 @@ async function play(board, view, fixtures, theme, signal) {
   for (const [index, fixture] of fixtures.entries()) {
     if (!alive()) return;
     clear();
+    if (fixture.loadFixture) {
+      status.textContent = W.reading + ' · ' + fixture.label;
+      await loadSaved(fixture);
+      if (!alive()) return;
+    }
     const execution = verificationSteps(view, fixture);
     // A verification board may also own a selection and a tie-out. Give it
     // this execution's position and verdict without initiating another run.
@@ -517,6 +533,21 @@ async function play(board, view, fixtures, theme, signal) {
   bar.dataset.finished = 'true';
 }
 
+/** Keep the same record in the picker and the board. Run all and a selection
+ * can share a read. A failed read is retryable and cannot count as a pass.
+ * @param {any} draft */
+export async function loadSaved(draft) {
+  if (!draft.loadFixture) return;
+  draft.loading ??= draft.loadFixture().then((/** @type {any} */ result) => {
+    if (result.recordId !== draft.recordId) throw Error();
+    delete draft.loadFixture;
+    delete draft.reason;
+    Object.assign(draft, result);
+  }).catch(() => { draft.reason = W.readFailed; });
+  await draft.loading;
+  delete draft.loading;
+}
+
 /** @param {HTMLElement} body @param {any} context @param {Element} board @param {AbortSignal} signal @param {()=>void} [dismiss] */
 export function showFixtures(body, context, board, signal, dismiss) {
   context = boardContext(context);
@@ -550,15 +581,26 @@ export function showFixtures(body, context, board, signal, dismiss) {
   const results = /** @type {HTMLElement} */ (body.querySelector('.si-results'));
   const selected = () => examples[select.selectedIndex];
   const reset = () => {
-    const reason = unavailable(v, selected());
-    results.textContent = reason || selected()?.gap || '';
+    const draft = selected();
+    const reason = unavailable(v, draft);
+    results.textContent = reason || draft?.gap || '';
     run.disabled = !!reason;
+    if (draft && !draft.loadFixture) select.options[select.selectedIndex].text =
+      (draft.label ?? draft.source ?? select.selectedIndex + 1) + ' · ' + (draft.expect?.outcome ?? W.unmatched);
   };
-  reset();
+  const choose = async () => {
+    reset();
+    const draft = selected();
+    if (!draft?.loadFixture) return;
+    results.textContent = W.reading;
+    await loadSaved(draft);
+    if (!signal.aborted && select.isConnected && selected() === draft) select.dispatchEvent(new Event('sej-select'));
+  };
+  void choose();
   select.addEventListener('sej-select', reset);
   select.onchange = () => {
     if (board?.hasAttribute('data-sej-trace')) stopTrace();
-    reset();
+    void choose();
   };
   const start = (/** @type {any[]} */ fixtures) => {
     if (!board?.isConnected || !board.querySelector('[data-sej-part]')) {
@@ -571,7 +613,7 @@ export function showFixtures(body, context, board, signal, dismiss) {
   };
   run.onclick = () => start([selected()]);
   if (all) {
-    all.disabled = examples.every((/** @type {any} */ f) => unavailable(v, f));
+    all.disabled = examples.every((/** @type {any} */ f) => !f.loadFixture && unavailable(v, f));
     all.onclick = () => start(examples);
   }
 }

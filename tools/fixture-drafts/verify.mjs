@@ -5,6 +5,8 @@
 import { sessionStore } from '../../clients/api/session-store.mjs';
 import { declaredWorkspaceResponse } from '../../clients/api/workspace.mjs';
 import { scenarioConsole } from '../../live-circuit/circuit/console-scene.js';
+import { capabilityDocument } from '../../live-circuit/circuit/console-documents.js';
+import { selectionPath, projectedDecks } from '../../live-circuit/circuit/sej/js/fixture-circuits.js';
 import { fixtureContext } from '../../live-circuit/circuit/console-view.js';
 import { fixtureStore } from '../../live-circuit/circuit/sej/js/fixture-store.js';
 import { parseEvidence, validRun } from '../../live-circuit/circuit/sej/js/fixture-drafts.js';
@@ -28,19 +30,26 @@ const read = async path => {
   return path.startsWith('/workspace/retained-runs/') ? parseEvidence(await response.text()) : response.json();
 };
 
+const start = performance.now();
 const stored = await fixtureStore().load();
 const rows = stored.filter(r => r.evidence?.id === runId && r.evidence.cursor);
 if (!rows.length) throw Error('No saved estate fixtures for this run');
 const addresses = new Map(rows.flatMap(r => r.origin.boards.map(a => [a.revision, a])));
-const boards = await Promise.all([...addresses.values()].map(async a => {
+// --batch requires the published projection. A missing route must not
+// silently turn a performance check into a run against individual reads.
+const selection = [...addresses.values()];
+const batch = process.argv.includes('--batch');
+const decks = batch ? projectedDecks(selection, await read(selectionPath(selection))) : null;
+const boards = await Promise.all(selection.map(async (a, index) => {
   const path = '/workspace/circuits/' + encodeURIComponent(a.capability) + '/scenario?' +
     new URLSearchParams({ namespaceId: a.namespace, scenarioId: a.scenario });
-  const board = fixtureContext(scenarioConsole(await read(path)).boards[0]);
+  const board = fixtureContext(decks ? capabilityDocument([decks[index]]).document : scenarioConsole(await read(path)).boards[0]);
   if (revisionOf(board) !== a.revision) throw Error('The saved scenario revision is no longer selected');
   return board;
 }));
 const signal = new AbortController().signal;
 await restoreFixtures({ ...boards[0], estate: { runId, boards } }, signal, { load: async () => rows }, fixtureReader(read));
+const loadMs = Math.round(performance.now() - start);
 const restored = new Set(), passed = new Set(), seen = new Set(), states = {};
 let recorded;
 for (const board of boards) {
@@ -62,6 +71,6 @@ const visits = recorded?.flatMap(r => r.visits) ?? [];
 const complete = !!recorded?.length && visits.length > 0 && visits.every(v => seen.has(v.cursor) && !v.issue) &&
   rows.every(r => restored.has(r.id)) && passed.size === recorded.length && !recorded.some(r => r.failed) &&
   Object.keys(states).every(s => s === 'success' || s === 'scenarioMatch');
-console.log(JSON.stringify({ runId, saved: rows.length, restored: restored.size, states, visits: visits.length,
+console.log(JSON.stringify({ runId, batch, loadMs, saved: rows.length, restored: restored.size, states, visits: visits.length,
   executions: recorded?.length, verifiedCircuits: passed.size, complete }));
 if (!complete) process.exitCode = 1;

@@ -331,6 +331,19 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     if (path === '/workspace/hosted-execution/profile') return forward('/sfx/v1/hosted-execution/profile');
     // The active pointer selects the complete catalogue. No client-supplied digest or principal.
     if (path === '/workspace/host-catalog/active') return forward('/sfx/v1/host-catalog/active');
+    // A bounded selection of published drawings and their replay declarations.
+    // The estate selects the model. Run IDs and account data never go here.
+    if (path === '/workspace/fixture-circuits') {
+      const raw = url.searchParams.get('selections');
+      let pairs;
+      try { pairs = raw?.length <= 4000 && JSON.parse(raw); } catch {}
+      if (url.searchParams.size !== 1 || !Array.isArray(pairs) || !pairs.length || pairs.length > 24 ||
+          !pairs.every(pair => Array.isArray(pair) && pair.length === 2 &&
+            typeof pair[0] === 'string' && /^[a-z0-9][a-z0-9.:_-]{0,199}$/.test(pair[0]) &&
+            typeof pair[1] === 'string' && /^[A-Za-z0-9.:_-]{1,400}$/.test(pair[1])))
+        return Response.json({ error: 'FIXTURE_SELECTION_INVALID' }, { status: 400 });
+      return forward('/sfx/v1/fixture-circuits?' + new URLSearchParams({ selections: JSON.stringify(pairs) }));
+    }
     // A capability as the estate declares it, as the API capability catalogue's commands answer them by their routes: its feature spec
     // (read-capability-feature), its operations whole with each port's configuration and each input's schema (read-capability-operations),
     // and its fixtures (read-capability-fixtures). Only the capability's ID leaves in its place, and nothing of the client's query.
