@@ -32,6 +32,51 @@ export function statusOf(doc) {
   return writingOf(doc);
 }
 
+/** Prefer a named dependency to the many downstream expressions that went
+ * unread. For a standalone failure group by syntax, never by source text.
+ * @param {any} doc @returns {string[]} */
+export function patternKeys(doc) {
+  if (!doc?.sources || !['partial','failed'].includes(statusOf(doc)) ||
+      !['opened','kept'].includes(doc.kept?.state) || doc.failed) return [];
+  const keys = new Set();
+  for (const { dependency, reason } of doc.unresolved ?? []) {
+    if (typeof dependency === 'string' && /^[\w./-]+$/.test(dependency) &&
+        typeof reason === 'string' && /^[a-z ]+$/.test(reason)) keys.add(reason + ' · ' + dependency);
+  }
+  if (!keys.size) for (const { node } of doc.holes ?? [])
+    if (typeof node === 'string' && /^[A-Za-z]+$/.test(node)) keys.add(node);
+  return [...keys].sort();
+}
+
+/** The only memory is in caller-owned conversions. Examples rank retries,
+ * never supply forms, change a rule or establish another file's result.
+ * @param {{id:string}[]} files @param {any} documents */
+export function repairGroups(files, documents) {
+  /** @type {Map<string,{key:string,ids:string[],failed:number,partial:number,examples:string[]}>} */
+  const groups = new Map();
+  const group = (/** @type {string} */ key) => {
+    if (!groups.has(key)) groups.set(key, { key, ids: [], failed: 0, partial: 0, examples: [] });
+    return /** @type {NonNullable<ReturnType<typeof groups.get>>} */ (groups.get(key));
+  };
+  for (const { id } of files) {
+    const doc = documents[id], state = statusOf(doc);
+    if (state === 'converted') {
+      const saved = doc.lesson;
+      if (saved?.digest !== doc.digest || saved?.after?.run !== doc.run || !saved?.circuits ||
+          saved.fixtures < saved.circuits || !Array.isArray(saved.patterns)) continue;
+      for (const key of new Set(saved.patterns)) if (typeof key === 'string') group(key).examples.push(id);
+    } else for (const key of patternKeys(doc)) {
+      const g = group(key);
+      g.ids.push(id);
+      if (state === 'failed') g.failed++;
+      else g.partial++;
+    }
+  }
+  return [...groups.values()].filter(g => g.ids.length > 1 || g.examples.length)
+    .sort((a,b) => Number(!!b.examples.length && !!b.ids.length) - Number(!!a.examples.length && !!a.ids.length)
+      || b.ids.length - a.ids.length || a.key.localeCompare(b.key));
+}
+
 /** Never replace a saved answer on a transport or integrity failure.
  * @param {string} path @param {(url:string)=>Promise<any>} get
  * @param {(path:string)=>Promise<string|null>} source @param {(code:string)=>boolean} [absent] */
@@ -58,8 +103,8 @@ export async function readConversion(path, get, source, absent = () => false) {
 
 /** Drain admitted files on stop. Recheck identity after the read, before any run.
  * @param {any} state @param {{id:string}[]} files
- * @param {{current:()=>boolean, change:()=>void, read:(id:string)=>Promise<any>, convert:(id:string)=>Promise<void>}} actions */
-export async function runBatch(state, files, { current, change, read, convert }) {
+ * @param {{current:()=>boolean, change:()=>void, read:(id:string)=>Promise<any>, convert:(id:string)=>Promise<void>, pattern?:string}} actions */
+export async function runBatch(state, files, { current, change, read, convert, pattern }) {
   if (state.running || !files.length) return;
   Object.assign(state, { running: true, stop: false, paused: null, total: files.length, done: 0, active: [], errors: {} });
   let next = 0;
@@ -80,7 +125,7 @@ export async function runBatch(state, files, { current, change, read, convert })
             state.stop = true;
           }
         }
-        else if (!['converted', 'running', 'keeping'].includes(status)) await convert(id);
+        else if (!['converted', 'running', 'keeping'].includes(status) && (!pattern || patternKeys(doc).includes(pattern))) await convert(id);
         state.done++;
       } catch (err) {
         state.errors[id] = /** @type {Error} */ (err).message;

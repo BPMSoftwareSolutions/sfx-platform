@@ -38,7 +38,7 @@ import { completeReading } from './frontend-loop.js';
 import { closureOf } from './converted.js';
 import { convertModule } from './convert-module.js';
 import { packOf } from './kept.js';
-import { readConversion, runBatch, statusOf } from './remaining.js';
+import { readConversion, repairGroups, runBatch, statusOf } from './remaining.js';
 import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
 import { projectFrom, draftKey, openedFixture } from './project.js';
@@ -1357,10 +1357,13 @@ function restoreFiles(page) {
   void Promise.all([worker(), worker(), worker()]).finally(() => { D.restoring = false; });
 }
 
-/** One explicit action for all remaining files. Share source fetches across overlapping import graphs.
- * @param {{D:any,S:any}} page */
-async function convertRemaining(page) {
-  const { D, S } = page, files = frontend.remaining(D, S);
+/** Share source fetches across overlapping import graphs. A pattern can only
+ * narrow the normal queue. runBatch checks membership again after each read.
+ * @param {{D:any,S:any}} page @param {string} [pattern] */
+async function convertRemaining(page, pattern) {
+  const { D, S } = page;
+  const group = pattern && repairGroups(D.inventory.files, D.converted).find(g => g.key === pattern);
+  const files = frontend.remaining(D, S).filter((/** @type {any} */ f) => !pattern || (group && group.ids.includes(f.id)));
   const current = () => fk === page && page.S.conversation === S.conversation && page.S.screen === 'files';
   /** @type {Map<string, Promise<string|null>>} */
   const cache = new Map();
@@ -1373,7 +1376,7 @@ async function convertRemaining(page) {
     return next;
   };
   await runBatch(D.batch, files, {
-    current, change: () => { if (current()) drawFrontend(); },
+    current, pattern, change: () => { if (current()) drawFrontend(); },
     read: id => readKept(id, true),
     convert: id => convertCode(id, current, source)
   });
@@ -1436,11 +1439,39 @@ async function convertCode(id, batch = null, source = servedCode) {
         say({ ...preview, running: true, step, files });
         return started(call, keptStream, request, run => say({ ...preview, running: true, step, files, run }));
       } });
+    // A complete reading can teach a retry even when the former attempt
+    // had no usable source. Qualification failure must not lose the reading.
+    const lesson = await frontend.learnRepair(page.D, id, previous, doc).catch(() => null);
+    if (lesson) doc.lesson = lesson;
     say(doc);
     if (doc?.sources && !doc.failed) await keepConversion(id, f.path, doc);
   } catch (err) {
     say({ failed: String(/** @type {any} */ (err)?.message ?? err) });
   }
+}
+/** Learn from an older run without rerunning the objective or evaluating
+ * supplied code. Recheck the current stored copy before attaching evidence.
+ * @param {{D:any,S:any}} page @param {string} run */
+async function learnFromRun(page, run) {
+  const { D, S } = page, id = S.file, doc = converted[id], file = frontend.fileOf(D,id);
+  const here = () => fk === page && page.S.file === id && page.S.screen === 'file' && converted[id] === doc;
+  D.training = id;
+  D.trainingError = null;
+  drawFrontend();
+  try {
+    if (!/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(run)) throw Error('INVALID_RUN');
+    const result = await call('/workspace/runs/' + run + '/output');
+    if (result.status !== 200 || !here()) throw Error('READ_FAILED');
+    const before = frontend.priorConversion(D, doc, run, result.body?.output ?? result.body);
+    const lesson = await frontend.learnRepair(D, id, before, doc);
+    if (!lesson || !here()) throw Error('NO_PROOF');
+    const current = await readConversion(file.path, call, servedCode, absentOf);
+    if (!here() || statusOf(current) !== 'converted' || current.run !== doc.run ||
+        current.keptAt !== doc.keptAt || current.digest !== doc.digest) throw Error('SOURCE_CHANGED');
+    const next = converted[id] = { ...doc, lesson };
+    await keepConversion(id, file.path, next);
+  } catch { D.trainingError = id; }
+  finally { D.training = null; if (fk === page) drawFrontend(); }
 }
 /** Explicit file action only. Changing files or conversations prevents any subsequent admission.
  * @param {{ D: any, S: any }} page */
@@ -1491,6 +1522,8 @@ function frontendAction(t, onBoard) {
   if (!fk || !frontend.targets(fk.D, fk.S).has(t.startsWith('ui:') ? t.split('=')[0] : t)) return;
   if (t === 'agent') return void shell.command('agent');
   if (t === 'batch:start') return void convertRemaining(fk);
+  if (t.startsWith('pattern:')) return void convertRemaining(fk, t.slice(8));
+  if (t === 'learn:run') return void learnFromRun(fk, /** @type {HTMLInputElement|null} */ (root.querySelector('[data-training-run]'))?.value.trim() ?? '');
   if (t === 'batch:stop') { fk.D.batch.stop = true; return drawFrontend(); }
   if (t === 'convert:start') return void convertFile(fk);
   if (t.startsWith('rules:')) { fk.S = frontend.apply(fk.D, fk.S, t); return void convertCode(t.slice(6)); }

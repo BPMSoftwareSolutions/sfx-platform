@@ -29,6 +29,7 @@ const source = async path => {
 
 test('read, write, keep and restore linked files and a startup module, replay every circuit and skip them on resume', async () => {
   const reader = await linkedReader(), objects = new Map();
+  const earlier = await linkedReader({ revision: 32 });
   const schema = sha256(await source('../../.sej.schema.json'));
   const principalId = crypto.randomUUID();
   function route(command, args, user = principalId) {
@@ -55,6 +56,26 @@ test('read, write, keep and restore linked files and a startup module, replay ev
         ? { contractId: 'system-one-answers.v1', status: 'ANSWERED', httpStatus: 200, context: input.context,
           answers: Object.fromEntries(Object.keys(input.questions).map(k => [k, { type: 'choice', choice: 'unknown' }])) }
         : reader.read(input) }) });
+    if (path === 'download.js') {
+      const input = { file, links, frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } } };
+      const old = earlier.read(input), oldRun = crypto.randomUUID();
+      const before = F.priorConversion(D, doc, oldRun, old);
+      assert.equal(statusOf(before), 'failed');
+      assert.equal(before.order.length, 0);
+      assert.throws(() => F.priorConversion(D, doc, oldRun, { ...old, file: 'circuit/other.js' }));
+      assert.throws(() => F.priorConversion(D, doc, oldRun, { ...old, reading: { digest: 'wrong' } }));
+      assert.throws(() => F.priorConversion(D, doc, oldRun, reader.read(input)));
+      assert.equal(await F.learnRepair(D, id, { ...before, stale: true }, doc), null);
+      assert.equal(await F.learnRepair(D, id, before, { ...doc, holes: [{}] }), null);
+      const lesson = await F.learnRepair(D, id, before, doc);
+      assert.equal(lesson.before.run, oldRun);
+      assert.equal(lesson.after.run, doc.run);
+      assert.equal(lesson.circuits, doc.order.length);
+      assert.ok(lesson.fixtures >= lesson.circuits);
+      assert.ok(lesson.patterns.some(k => k.includes('download-catalog.mjs')));
+      assert.ok(!JSON.stringify(lesson).includes('text'));
+      doc.lesson = lesson;
+    }
     const result = route(KEEP, { request: { path, ...await packOf(doc) } });
     assert.equal(result.body.contractId, 'sej-conversion-kept.v1');
   } });
@@ -69,6 +90,10 @@ test('read, write, keep and restore linked files and a startup module, replay ev
     assert.ok(doc.order.length);
     if (doc.path === 'download.js') {
       const header = F.viewHtml(D, S);
+      assert.equal(doc.lesson.before.revision, 32);
+      assert.equal(doc.lesson.after.revision, doc.revision);
+      assert.match(header, /Learned from/);
+      assert.ok(header.includes(doc.lesson.before.run));
       assert.match(header, new RegExp(doc.order.length + ' circuits'));
       assert.doesNotMatch(header, /0 of 0 functions/);
       const list = F.viewHtml(D, F.initial(D, { screen: 'files' }));

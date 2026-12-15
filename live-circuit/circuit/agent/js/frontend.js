@@ -48,8 +48,10 @@ import { fixtureButton } from '../../sej/js/inspect.js';
 import { contracts as held } from './data.js';
 import { boardHtml } from './board.js';
 import { ruled, stillOf, tiesOfRun } from './ties.js';
-import { statusOf, writingOf } from './remaining.js';
-import { leftOf } from './converted.js';
+import { statusOf, writingOf, patternKeys, repairGroups } from './remaining.js';
+import { leftOf, convertedOf } from './converted.js';
+import { inspectionOf, verifyFixture } from '../../sej/js/inspection.js';
+import { fromWritten } from '../../sej/js/from-structure.js';
 import { keptWhen } from './kept.js';
 import { ideInitial, ideApply, ideBegin, ideType, ideTargets, ideVia, ideSteps, ideBar, ideScreen, ideDock, ideChoose } from './ide.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
@@ -170,6 +172,49 @@ export function inspectSource(D, S, src) {
   return { source: world[src.id], world, reading, examples, kernels: D.X.kernels, kernel: D.kernel.kernel.id, revision: d?.revision?.n ?? (typeof d?.revision === 'number' ? d.revision : m ? revisionNow(D, S)?.n : undefined) };
 }
 
+/** Only read earlier diagnostic metadata from a retained answer. Never execute
+ * its contents or carry its source excerpts into a learning record.
+ * @param {any} D @param {any} doc @param {string} run @param {any} answer */
+export function priorConversion(D, doc, run, answer) {
+  const p = D.surface.convert.inference;
+  if (answer?.contractId !== p.readContract || answer.command !== p.command || answer.status !== p.written ||
+      answer.code !== null || !answer.authority?.canonical || answer.file !== doc.file ||
+      answer.reading?.digest !== doc.digest || doc.digest !== sha256(doc.code) ||
+      !Number.isInteger(answer.written?.n) || answer.authority.revision !== answer.written.n ||
+      answer.written.n > doc.revision || !run || run === doc.run) throw Error('UNRELATED_READING');
+  const earlier = convertedOf({ answer, code: doc.code, path: doc.path, run });
+  if (writingOf(earlier) === 'converted') throw Error('NO_PREVIOUS_GAP');
+  return { ...earlier, kept: { state: 'opened' } };
+}
+
+/** Compare two readings of exactly the same source and qualify the later
+ * circuits on the shared structural fixture engine. No live provider call.
+ * @param {any} D @param {string} id @param {any} previous @param {any} doc */
+export async function learnRepair(D, id, previous, doc) {
+  const patterns = patternKeys(previous);
+  if (!patterns.length || previous.path !== doc.path || previous.file !== id || doc.file !== id ||
+      previous.digest !== doc.digest || previous.code !== doc.code || doc.digest !== sha256(doc.code) ||
+      !previous.run || !doc.run || previous.run === doc.run || previous.revision > doc.revision ||
+      doc.failed || writingOf(doc) !== 'converted') return null;
+  const scope = { ...D, converted: { ...D.converted, [id]: doc } };
+  const S = initial(scope, { screen: 'file', file: id });
+  let fixtures = 0, circuits = 0;
+  for (const src of Object.values(doc.sources)) {
+    const context = { ...inspectSource(scope, S, src), doc: circuitOf(scope, src).doc };
+    const view = inspectionOf(context), proposals = fromWritten(view, context);
+    if (!proposals.drafts?.length) return null;
+    for (const { fixture } of proposals.drafts) {
+      if (verifyFixture(view, fixture).state !== 'success') return null;
+      fixtures++;
+    }
+    if (++circuits % 8 === 0) await new Promise(resolve => setTimeout(resolve, 0));
+  }
+  if (!circuits || circuits !== doc.order.length) return null;
+  return { digest: doc.digest, patterns, circuits, fixtures,
+    before: { run: previous.run, revision: previous.revision, state: writingOf(previous) },
+    after: { run: doc.run, revision: doc.revision } };
+}
+
 // ------------------------------------------------------------------ state
 
 /**
@@ -276,7 +321,7 @@ export function remaining(D, S) {
 /** @param {any} D */
 const busy = D => Object.values(D.converted).some((/** @type {any} */ d) => d.running || d.kept?.state === 'keeping');
 /** @param {any} D @param {string} id */
-const canWrite = (D, id) => !D.batch.running && !D.converted[id]?.running &&
+const canWrite = (D, id) => !D.batch.running && !D.training && !D.converted[id]?.running &&
   (!D.whole || !!D.converted[id]) && D.converted[id]?.kept?.state !== 'reading';
 /** The same agent action and counters in the list and its dock. @param {any} D @param {any} S */
 export function batchHtml(D, S) {
@@ -294,8 +339,18 @@ export function batchHtml(D, S) {
     : B.total ? fill(B.running ? W.progress : W.finished, { done: B.done, total: B.total, active: B.active.join(' · ') }) : '';
   const action = B.running ? btn('batch:stop', esc(B.stop ? W.stopping : W.stop), 'act', '', B.stop)
     : remaining(D, S).length ? btn('batch:start', icon('braces') + esc(W.start), 'act primary', '', busy(D)) : esc(W.none);
+  const groups = repairGroups(D.inventory.files, D.converted);
+  const details = groups.map(g => {
+    const retry = g.ids.length ? btn('pattern:' + g.key, esc(W.retry), 'act', '', B.running || busy(D)) : '';
+    const examples = g.examples.map(id => btn('file:' + id, esc(id), 'fk-link', '', B.running)).join(' ');
+    return '<li class="rp-item"><b>' + esc(g.key) + '</b><div class="opts">' +
+      esc(fill(W.counts, { failed:g.failed, partial:g.partial, learned:g.examples.length })) + retry + examples +
+      '</div><small>' + esc(g.ids.join(' · ')) + '</small></li>';
+  }).join('');
   return '<div class="opts">' + action + '<b>' + esc(fill(counts.unread ? W.unchecked : W.summary, counts)) + '</b></div>' +
-    '<div role="status" class="rp-proof">' + esc(progress) + '</div>' + note(W.about);
+    '<div role="status" class="rp-proof">' + esc(progress) + '</div>' + note(W.about) +
+    (details ? '<details><summary>' + esc(fill(W.patterns,{ n:groups.length })) + '</summary>' + note(W.patternAbout)
+      + '<ul class="rp-list">' + details + '</ul></details>' : '');
 }
 
 /** @param {any} D @param {any} s0 @param {string} t */
@@ -391,6 +446,10 @@ export function targets(D, S) {
     if (!S.scene) {
       if (D.batch.running) { if (!D.batch.stop) out.add('batch:stop'); }
       else if (!busy(D) && remaining(D, S).length) out.add('batch:start');
+      if (!D.batch.running) for (const group of repairGroups(D.inventory.files, D.converted)) {
+        if (group.ids.length && !busy(D)) out.add('pattern:' + group.key);
+        for (const id of group.examples) out.add('file:' + id);
+      }
       for (const { file } of comparisonsOf(D)) out.add(`file:${file}`);
       for (const d of Object.values(D.documents)) out.add(`doc:${d.id}`);
     }
@@ -419,6 +478,8 @@ export function targets(D, S) {
     }
   }
   if (S.screen === 'file' && convertible(D, S, S.file) && canWrite(D, S.file)) out.add(`rules:${S.file}`);
+  if (S.screen === 'file' && !S.scene && canWrite(D, S.file) && statusOf(D.converted[S.file]) === 'converted')
+    out.add('learn:run');
   if (on) {
     const M = sourceBoard(D, S, on);
     M.runs.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`fx:${on.id}:${i}`));
@@ -854,7 +915,17 @@ function writingSummary(words, doc) {
  */
 function codeScreen(D, S) {
   const W = D.surface.convert, F = D.surface.file, f = fileOf(D, S.file), at = D.converted[S.file], d = convertedAt(D, S), code = d?.code ?? D.codes[S.file]?.text ?? null;
-  const act = `<span class="opts">${convertBtn(D, S, S.file)}</span>` + keptNote(D, at?.kept);
+  const B = D.surface.files.batch, saved = d?.lesson;
+  const learned = saved?.before?.run && saved?.after?.run === d.run && saved.digest === d.digest
+    ? '<div class="opts"><b>' + esc(fill(B.learned, { before:saved.before.revision, after:saved.after.revision,
+      circuits:saved.circuits, fixtures:saved.fixtures })) + '</b>' +
+      [saved.before.run, saved.after.run].map(run => '<a class="fk-edit" target="_blank" rel="noopener" href="/circuit/run-analysis?run=' +
+        encodeURIComponent(run) + '">' + esc(String(run).slice(0,8)) + '</a>').join(' ') + '</div>' : '';
+  const train = statusOf(at) === 'converted' ? learned + '<details><summary>' + esc(B.learn) + '</summary>' + note(B.learnAbout) +
+    '<div class="opts"><label>' + esc(B.previous) + ' <input data-training-run maxlength="36" autocomplete="off"></label>' +
+    btn('learn:run', esc(B.learnAction), 'act', '', !canWrite(D,S.file)) + '</div></details>' : '';
+  const act = `<span class="opts">${convertBtn(D, S, S.file)}</span>` + keptNote(D, at?.kept) + train +
+    (D.training === S.file ? note(B.learning) : D.trainingError === S.file ? note(B.notLearned, 'refused') : '');
   const left = d ? leftOf(d) : [];
   const writing = d && writingOf(d);
   const state = at?.running ? fill(W.steps[at.step ?? 'reading'], { n: at.files ?? 1 }) : at?.failed ? fill(W.failed, { code: at.failed }) : writing === 'failed' ? fill(W.noCircuit, { holes: d.holes.length, links: d.unresolved.length }) : d?.kind === 'script' ? writingSummary(D.surface.files.batch, d) : d ? fill(writing === 'partial' ? W.some : W.all, { whole: d.whole, functions: d.functions, left: d.holes.length }) : W.none;

@@ -6,7 +6,7 @@ import { dataOfKept } from './replay.mjs';
 import * as F from '../js/frontend.js';
 import { conversionHtml } from '../js/repairs.js';
 import { packOf } from '../js/kept.js';
-import { readConversion, runBatch, statusOf } from '../js/remaining.js';
+import { readConversion, runBatch, statusOf, patternKeys, repairGroups } from '../js/remaining.js';
 import { sha256 } from '../../sej/js/declaration.js';
 
 const path = 'console-data.js', code = 'export const f = x => x;';
@@ -151,4 +151,40 @@ test('stop drains started work and a changed page admits nothing further', async
     assert.equal(started.length, leave ? 0 : 1);
     assert.equal(state.running, false);
   }
+});
+
+test('each shared dependency counts once per saved file, with failed, partial and learned results separate', () => {
+  const D = dataOfKept(), S = F.initial(D, { screen: 'files' });
+  const [a,b,c,d] = F.remaining(D, S);
+  const link = { dependency: 'agent/syntax.js', reason: 'incomplete dependency' };
+  D.converted[a.id] = { ...doc, unresolved: [link,link], holes: [{node:'CallExpression',text:'never show this'}] };
+  D.converted[b.id] = { ...doc, order: [], sources: {}, unresolved: [link] };
+  D.converted[c.id] = { ...doc, unresolved: [link], stale: true };
+  D.converted[d.id] = { ...doc, unresolved: [link], kept: {state:'unread'} };
+  const groups = repairGroups(D.inventory.files, D.converted);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].failed, 1);
+  assert.equal(groups[0].partial, 1);
+  assert.deepEqual(groups[0].ids.sort(), [a.id,b.id].sort());
+  assert.deepEqual(patternKeys(D.converted[a.id]), [groups[0].key]);
+  for (const html of [F.viewHtml(D,S), conversionHtml(D,S)]) {
+    assert.match(html, /agent\/syntax\.js/);
+    assert.match(html, /Retry group/);
+    assert.doesNotMatch(html, /never show this/);
+  }
+  assert.ok(F.targets(D,S).has('pattern:' + groups[0].key));
+  D.batch.running = true;
+  assert.ok(!F.targets(D,S).has('pattern:' + groups[0].key));
+});
+
+test('group retry rechecks membership after restoring current results', async () => {
+  const files = ['same','other','saved','stale'].map(id => ({id})), work = [];
+  const gap = { ...doc, holes: [{node:'BreakStatement'}] };
+  const [pattern] = patternKeys(gap);
+  await runBatch({}, files, {
+    current: () => true, change() {}, pattern,
+    read: async id => ({ same:gap, other:{...gap,holes:[{node:'Literal'}]}, saved:doc, stale:{...gap,stale:true} })[id],
+    convert: async id => { work.push(id); }
+  });
+  assert.deepEqual(work, ['same']);
 });

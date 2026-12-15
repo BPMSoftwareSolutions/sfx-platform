@@ -103,6 +103,33 @@ For the download picker compare opening, changing the platform, closing and retu
 in both the original and the generated module. The comparison uses the declared public read
 with credentials omitted. A successful comparison covers those interactions only.
 
+### Training the Coding agent from a recovered conversion
+
+1. Open **Console files → Repair patterns**. The same list is in the agent dock. Each group
+   counts a saved file once per unresolved dependency and reason. Standalone gaps group by
+   syntax. A file can appear in several groups. A gap in a call often follows a problem
+   with the import. Check the dependency and both rule readings before changing a rule.
+2. Reproduce the defect with the earlier reader. Keep its run ID. Use the same file bytes
+   for the proposed revision, qualify the rule on the original and sibling files, publish
+   the declaration and verify activation. Never relax the browser binding restrictions to
+   get a higher conversion count.
+3. **Retry group** admits only files that still match after rereading the saved results.
+   A transition from failed or partial to complete triggers structural fixture checks.
+   A successful example requires a passing fixture for every circuit and is kept with the
+   caller's conversion. To teach from an earlier retained run after an intervening save,
+   open the converted file, choose **Learn from a previous run**, enter the earlier rule
+   run ID and press **Check fixtures and learn**. The file identity and digest must match.
+4. Reload the file. Follow both run links and check the saved revision and fixture counts.
+   Groups with a checked example and remaining files come first. Each retry still uses the
+   active reader and proves its own result. This is learning from examples in the platform.
+   It changes neither model weights nor published rules. Structural checks alone do not
+   authorize installation. Browser parity and every outcome remain separate requirements.
+
+The earlier run is read by the existing run output read. The example carries run references,
+reader revisions, the source digest, pattern names and proof counts in the existing caller-scoped
+conversion. No code excerpts or provider answers are copied into the example. Test the round trip
+with the storage fixture below, including the version 32 and current readings of the startup script.
+
 Run the list, storage and writing fixtures together with
 `node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/remaining.test.mjs tools/frontend-kernel/keeping/remaining.test.mjs tools/frontend-kernel/writing/remaining.test.mjs`.
 In API catalogue → Consumers → Coding agent, check the saved conversion requirement against the
