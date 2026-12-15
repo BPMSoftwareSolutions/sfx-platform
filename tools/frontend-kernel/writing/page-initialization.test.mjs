@@ -84,7 +84,11 @@ test('the training example and three independent page entries each supply their 
   assert.equal(R.mountPlan(records).transfers.length,3);
   assert.match(F.batchHtml(D,S),/3 independent repairs/);
   assert.ok(!F.targets(D,S).has('batch:learned'));
-  assert.match(F.viewHtml(D,F.initial(D,{screen:'file',file:seed})),/Learned here/);
+  const detail=F.viewHtml(D,F.initial(D,{screen:'file',file:seed}));
+  assert.match(detail,/Learned here/);
+  assert.match(detail,/ordered provider calls passed/);
+  assert.doesNotMatch(detail,/not run yet|Nothing here has been compared/);
+  assert.match(detail,/browser parity/i);
   assert.equal((await restore(fresh[seed],shell+'\n')).kept.state,'stale');
   const retry=structuredClone(fresh[seed]);
   retry.run='retry-'+seed;

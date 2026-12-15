@@ -247,7 +247,7 @@
       "unread": "The additional functions could not be read independently.",
       "limited": "The review covered {asked} of {total} untyped inputs. The remaining inputs are still open."
     },
-    "unproven": "Written by rule, and not run yet. Nothing here has been compared with what the file does.",
+    "unproven": "Full-file browser parity still needs to be checked against the original behavior.",
     "failed": "Not converted: {code}",
     "failedAbout": "Nothing was written. Press Convert to SEJ to try again.",
     "kept": {
