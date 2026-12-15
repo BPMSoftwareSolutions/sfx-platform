@@ -400,6 +400,27 @@ The draft changes only the command's fixtures. Its steps, the dependency and the
 be declared and proven before activation. The [adoption record](../../frontend-kernel/README.md#step-4-preparation)
 tracks the outstanding declarations.
 
+**Preflight the parser's success fixtures.** Run this from the checkout with the program and rules
+you want to check, with the staging session selected. It reads the active catalogue, provider
+inspection and selected declarations. It admits no run.
+
+```powershell
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/catalogue.mjs preflight-parser
+```
+
+With no arguments it checks the active `parse-frontend-syntax` cases. To check a replacement,
+append the file containing the complete ordered JSON array of cases from **Revise its steps**.
+The check rejects a shorter list. For a rules change, append the proposed steps JSON file after
+the cases file. The [preflight](../../../tools/frontend-kernel/parser/preflight.mjs) compares
+the current provider and dependency with the local profile and checks that the declared guard
+admits both the serving and proposed programs. It runs the prepare and answer expressions around
+the local, digest-checked reader. Every answer must match in full and end in `WRITTEN` with
+sources and no holes.
+
+Compare the basis digest with the page before publishing. The report also gives the provider,
+dependency, program and case digests, revision and fixture sizes. The local replay checks the
+declarations. Verify the candidate's actual results on the activation receipt.
+
 **Releasing a new rules revision of the reader.** Take these steps in this order. They are recorded in the
 [adoption record](../../frontend-kernel/README.md):
 1. Revise `frontend-parser-v1` first, with sfx-api's `tools/source_reading/chain.mjs` through the installed CLI. Give
@@ -412,7 +433,7 @@ tracks the outstanding declarations.
 4. Publish, then Activate. A candidate takes the active generation's number plus one, so a second try has the same
    number as the first.
 
-After publication and activation on the catalogue page, run
+For the `read-code-into-circuit` consumer's foundation fixtures, after publication and activation on the catalogue page, run
 `node tools/frontend-kernel/catalogue.mjs verify <activation-run-id> <selected-authority-digest>`.
 It reads the active catalogue, receipt and declaration. All three must agree. Each result comes
 from the activation's observed answer joined by generation, ordinal and command to the original

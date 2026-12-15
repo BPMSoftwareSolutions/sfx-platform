@@ -6,6 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { sessionStore } from '../../clients/api/session-store.mjs';
+import { strictJson } from '../../clients/api/strict-json.mjs';
 import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import { ROOT, kept, mine, modules, activeWritings, activeRead, activationEvidence, foundationEvidence } from './compose.mjs';
 import { readerDraft } from './reader.mjs';
@@ -104,6 +105,14 @@ function keep(file, data) {
 /** @param {string[]} args */
 async function main(args) {
   const [action, runId, digest] = args;
+  if (action === 'preflight-parser' && args.length <= 3) {
+    const { preflightParser, readParserProvider } = await import('./parser/preflight.mjs');
+    const [cases, steps] = args.slice(1).map(file => strictJson(fs.readFileSync(file, 'utf8')));
+    const [raw, selection] = await Promise.all([get('host-catalog/active'), readParserProvider(get)]);
+    const active = activeRead(raw, new Date().toISOString());
+    console.log(JSON.stringify(await preflightParser(active, selection, cases, steps), null, 2));
+    return;
+  }
   if (action === 'prepare' && args.length === 1) {
     const id = dependency.semantics.realization.providerProfileId;
     const [base, raw, parser, inspection] = await Promise.all([
@@ -145,7 +154,7 @@ async function main(args) {
   }
   if (action !== 'verify' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(runId)
       || !/^sha256:[a-f0-9]{64}$/.test(digest) || args.length !== 3)
-    throw Error('Use prepare, profile <selected-dependency-digest> or verify <activation run id> <selected authority digest>');
+    throw Error('Use preflight-parser [cases.json [steps.json]], prepare, profile <selected-dependency-digest> or verify <activation run id> <selected authority digest>');
   const [raw, receipt, declaration] = await Promise.all([
     get('host-catalog/active'), get('runs/' + runId + '/output'), get('declarations/' + digest),
   ]);

@@ -154,6 +154,21 @@ Missing or incompatible contracts return a named disposition and retained obliga
 not trigger bespoke consumer routing. No direct consumer database access or new API host or kernel
 implementation is authorized by this specification.
 
+### API catalogue change granularity
+
+The design goal for an addition or revision is to publish the affected capability and its
+changed fixtures or routes. The unit of activation and rollback remains a complete, immutable
+generation. A change identifies its exact parent. Omitted entries are inherited. Retirement
+requires explicit intent. A stale parent, an unverifiable dependency or incomplete evidence
+must never cause unrelated commands to disappear or authorize a pointer move.
+
+The existing full publication contract in **The API catalogue** below remains in force for
+the current publisher. Its input enumerates the entire candidate. Sending a subset to that
+operation would omit the other commands from the candidate. The
+[incremental publication proposal](../run-circuit-performance/incremental-publication.md)
+records the distinction and the evidence required before a different contract can be used.
+The stable surface rules above continue to apply.
+
 ## Invariants, enforcement and evidence
 
 | Invariant | Predicate | Enforcing owner | Required evidence |

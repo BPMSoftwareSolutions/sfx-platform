@@ -10,6 +10,9 @@ import { pressData, uiOf } from '../../../live-circuit/circuit/kernel/js/embodie
 import { closureOf, convertedOf, leftOf, linksIn, linkedPath } from '../../../live-circuit/circuit/agent/js/converted.js';
 import { CIRCUIT } from '../compose.mjs';
 import { fixturesOf } from '../catalogue.mjs';
+import { providerPlan } from '../parser/binding.mjs';
+import { guardOf } from '../parser/held.mjs';
+import { checkParserCases, checkParserProvider, preflightParser } from '../parser/preflight.mjs';
 import { graphOf } from './graph.mjs';
 import { attachmentOf, linkedReader } from './linked.mjs';
 import { inventory, latest, moduleProposal, qualifyModules } from './modules.mjs';
@@ -24,6 +27,49 @@ const program = await linkedReader({ fetchImpl: archive });
 const frontend = { includeSource: false, model: { names: {}, types: {}, failures: [] } };
 const file = (name, source) => attachmentOf({ name, path: name, source });
 const read = (source, links = []) => program.read({ file: file('test/values.js', source), links, frontend });
+
+test('parser preflight requires a current provider admitting both programs and the complete fixture list', async () => {
+  // Revisions 31 and 32 use the same program with different mappings.
+  const earlier = await linkedReader({ fetchImpl: archive, revision: 30 });
+  assert.notEqual(earlier.bundleDigest, program.bundleDigest);
+  const both = await linkedReader({ fetchImpl: archive, admit: [earlier.bundleDigest] });
+  const selection = (address, semantics, digit) => ({ contractId: 'agent-declaration.v1', ...address,
+    revision: 1, revisions: 1, current: true, digest: 'sha256:' + digit.repeat(64), declaration: { address, semantics } });
+  const selected = selection(providerPlan(both).dependency.address, both.dependency, 'a');
+  const provider = selection({ kind: 'PROVIDER', namespace: 'sidefx:providers', id: both.entry.providerProfileId },
+    providerPlan(both, selected).provider, 'b');
+  const verify = () => checkParserProvider(program, earlier.step.program, { provider, selected });
+  assert.equal(verify().activeProgram, earlier.bundleDigest);
+  provider.current = false;
+  assert.throws(verify, /PROVIDER selection/);
+  provider.current = true;
+  const guard = selected.declaration.semantics.operations[0].programs.node[0].arguments[0];
+  guard.value = guardOf(earlier.bundleDigest);
+  assert.throws(verify, /proposed program/);
+  guard.value = guardOf(program.bundleDigest);
+  assert.throws(verify, /active program/);
+  guard.value += ' ';
+  assert.throws(verify, /Unrecognized/);
+  const originals = new Map([['parse-frontend-syntax', { fixtures: [{}] }]]);
+  await assert.rejects(preflightParser({ originals }, {}, []), /drop parser cases/);
+});
+
+test('parser preflight checks whole answers, rejects empty and refused cases and keeps the source out of the report', () => {
+  const source = fs.readFileSync(path.join(CIRCUIT, 'dom.js'), 'utf8');
+  const input = { file: file('circuit/dom.js', source), links: [], frontend };
+  const expected = program.read(input);
+  const replay = request => program.readPrepared({ ...request, ...structuredClone(program.declared) });
+  const cases = [{ input, expected }];
+  const [row] = checkParserCases(cases, replay);
+  assert.equal(row.expectedBytes, Buffer.byteLength(JSON.stringify(expected)));
+  assert.match(row.answerDigest, /^sha256:[a-f0-9]{64}$/);
+  assert(!JSON.stringify(row).includes(input.file.content));
+  assert.throws(() => checkParserCases([], replay), /required/);
+  assert.throws(() => checkParserCases([{ input }], replay), /Invalid parser case 1/);
+  assert.throws(() => checkParserCases([...cases, { input, expected: { ...expected, reading: {} } }], replay), /case 2 differs/);
+  const broken = { ...input, file: { ...input.file, content: '!' } };
+  assert.throws(() => checkParserCases([{ input: broken, expected: replay(broken) }], replay), /complete writing/);
+});
 
 /** A file's exports as JavaScript and as its SEJ, run on the same values. */
 async function both(source, links = []) {

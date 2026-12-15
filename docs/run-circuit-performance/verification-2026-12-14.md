@@ -92,6 +92,54 @@ first draws, not until its data has arrived:
 | Coding agent | 3.9 to 4.1 s | 2.5 to 3.0 s |
 | Project code | 3.8 to 4.4 s | 2.4 to 2.5 s |
 
+## API catalogue generation 72
+
+The [staging catalogue](https://sidefx-web-staging.azurewebsites.net/circuit/api-catalogue?sel=gen%3A72%406623f437)
+published and activated generation `72@6623f437` on December 14. Its two runs took **24.224 s less than
+generation 71** and **0.650 s less than the median of generations 69–71**. Each generation had 72 commands
+and 80 fixtures. The one smaller input saved bytes. This sample cannot establish a repeatable time saving.
+
+Only fixture 78 of the catalogue changed. The last `parse-frontend-syntax` case kept the 12 modules its
+controller binds directly and dropped 14 extra attachments. Activation no longer tests the presence of
+those extra attachments. The case shrank from 1,611,629 to 1,356,323 bytes. The whole Publish command
+shrank from 3,479,856 to 3,224,550 bytes (7.34%, compact UTF-8 JSON). All expected answers stayed intact.
+
+Before publication, both inputs gave the same complete answer with the revision 32 reader. Removing
+a required link failed the comparison. Publish reused all 72 command documents and preserved 45 routes.
+Activate returned 80 matching observations. The three parser results were `WRITTEN` with 5, 10 and 99
+sources and no holes. A fresh active read matched the candidate digest and the checked cases.
+
+| Staging interval in seconds | 71 | 72 | Change |
+| --- | ---: | ---: | ---: |
+| Publish | 198.533 | 210.851 | +12.318 |
+| Activate | 278.237 | 241.695 | −36.542 |
+| **Both runs** | **476.770** | **452.546** | **−24.224** |
+| Between runs | 100.685 | 26.633 | −74.052 |
+| Publish admission through Activate completion | 577.455 | 479.179 | −98.276 |
+
+Run times cover admission to retained completion. Most of the 98.276 s difference came from the
+shorter interval between runs. The browser took 537.877 s from pressing Publish to receiving the
+activation receipt for 72. The first automatic refresh then returned HTTP 502. A fresh page confirmed
+72 was active 703.526 s after pressing Publish, including the wait before retrying the read. Neither
+operation was repeated.
+
+The fixture step fell from 96.025 to 79.578 s. Within it, the changed case took 2.235 s, down from
+2.889 s. The other 79 invocations also sped up in aggregate, from 78.004 to 64.346 s. These invocation
+times use the outer crossings in receipt order. They exclude work between invocations. Across both
+runs, the seven steps `plan-reads`, `examine`, `compose`, `select-prepare`, `plan`, `judge` and `receipt`
+rose from 228.831 to 233.351 s, still 51.6% of the total. These intervals are already in the run times.
+
+The [local preflight](../implementation-skills/frontend-kernel/README.md) took 23.137 s in a separate
+timed run against 72, including startup, staging reads, archive verification and checking the three
+replacement cases. It checks the provider and dependency declarations alongside the active read.
+If run in sequence, its cost nearly offsets the difference from 71. Run it while reviewing a parser
+change to catch errors before paying for a failed release. No avoided retry was measured here.
+
+| Generation | Publish run | Activate run |
+| --- | --- | --- |
+| 71 | `ce71beca-1262-68db-54d7-260de7c2d16f` | `3455722d-cb24-7151-6cd6-3180f7decfe8` |
+| 72 | `b29bde4e-f276-3e77-f287-867a71d5c3e3` | `1cffdd79-9c6b-4f43-9a86-9b7b5f7a6aa5` |
+
 ## What is left
 
 **`evidence.run` had no index that leads with the person**, so each of the person's reads scanned it once, 4,196 pages.
