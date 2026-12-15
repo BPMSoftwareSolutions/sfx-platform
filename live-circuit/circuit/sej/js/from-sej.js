@@ -509,6 +509,7 @@ function* publishedSteps(source, fixture, o, path) {
     const bad = calls.find((/** @type {any} */ c) => c.refused || c.holds.length || c.unmocked || c.answerHolds?.length);
     if (bad) { caught = { step: st.name, side: bad.refused ? 'refused' : bad.holds.length ? 'request' : bad.unmocked ? 'unmocked' : 'answer', errors: bad.holds.length ? bad.holds : bad.answerHolds?.length ? bad.answerHolds : [{ at: '', message: String(bad.refused ?? '') }] }; break; }
     value = passedOf(st, value, each ? calls.map((/** @type {any} */ c) => c.answer) : calls[0].answer);
+    if (o.matchesCall && !o.matchesCall(st.name, value)) { stop(st.name, 'response'); break; }
   }
   // An end a selection names is reached where it holds; any other, by the answer, as the kernel reads it.
   let outcome = caught ? null : (source.outcomes.find((/** @type {any} */ x) => x.when && preview(x.when, { input: value, root }).value === true)?.id ?? (source.outcomes.some((/** @type {any} */ x) => x.when) ? null : endReached(value, source.outcomes)));

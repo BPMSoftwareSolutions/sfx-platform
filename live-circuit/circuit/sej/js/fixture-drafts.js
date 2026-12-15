@@ -7,6 +7,11 @@ import { valueAt } from './sej.js';
 import { validate } from './schema.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
+/** @param {any} value @returns {boolean} */
+export function byReference(value) {
+  return !!value && typeof value === 'object' && ('$retainedInput' in value || '$example' in value || Object.values(value).some(byReference));
+}
+
 /** @param {any} result */
 export function unsuccessful(result) {
   if (result == null || (typeof result === 'string' && !result.trim()) ||
@@ -193,5 +198,8 @@ export function evidenceDraft(view, scope, evidence, outcome, input, answers) {
   answers = { ...answers, ...evidence.answers };
   if (given === undefined) return { evidence, expect, answers, reason: evidence.digest ? W.pending : W.noInput };
   if (evidence.digest ? !matches(given, evidence.digest) : !evidence.cellExecutionId || given !== evidence.given) throw Error(W.digest);
-  return { ...checked(view, scope, { given, answers, expect }, evidence.inputContract), evidence: { ...evidence, given } };
+  const boundary = evidence.wholeOnly ? { ...scope, variants: evidence.variants, continues: false } : scope;
+  const draft = checked(view, boundary, { given, answers, expect }, evidence.inputContract);
+  if (evidence.subsequent && !evidence.wholeOnly) draft.intermediate = true;
+  return { ...draft, evidence: { ...evidence, given } };
 }

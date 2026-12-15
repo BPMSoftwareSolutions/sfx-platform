@@ -135,10 +135,26 @@ test('a caller binds the executed child result and cannot substitute its own rec
   const result = replay();
   assert.equal(result.holds, true, result.reason);
   assert.deepEqual(result.result, call.outcomeShape.payload);
+  const view = inspectionOf(await resolve(turn));
+  const fixture = { circuit, given, answers: parent.answers, expect: { outcome: circuit.outcome, response: call.outcomeShape.payload } };
+  assert.equal(verifyFixture(view, fixture).state, 'success');
   const invoked = result.steps[0].run.steps[0];
   assert.equal(invoked.calls[0].executed, true);
   assert.equal(invoked.calls[0].mocked, undefined);
   assert.equal(invoked.runs[0].steps[0].run.steps[0].calls[0].mocked, true);
+  // Each iteration has its own checks, even for identical requests.
+  const each = { ...dispatch, bound: { ...dispatch.bound, each: 'items', limit: 2 } };
+  const repeated = { ...parent, source: { ...parent.source, steps: [each] },
+    children: { [dispatch.name]: [nested, { ...nested }] } };
+  const pair = [call.outcomeShape.payload, call.outcomeShape.payload];
+  const batch = { ...fixture, given: { items: [given, given] },
+    circuit: { ...circuit, phases: [repeated], expected: { payload: pair } },
+    expect: { ...fixture.expect, response: pair } };
+  assert.equal(verifyFixture(view, batch).state, 'success');
+  repeated.children[dispatch.name][1].expected = { payload: output };
+  assert.equal(verifyFixture(view, batch).reason, W.responseMismatch);
+  repeated.children[dispatch.name].pop();
+  assert.equal(verifyFixture(view, batch).reason, W.childMismatch);
   nested.expected = {};
   assert.equal(replay().reason, W.noResponse);
   nested.expected = end.outcomeShape;
@@ -155,6 +171,36 @@ test('a caller binds the executed child result and cannot substitute its own rec
   assert.equal(replay().reason, W.childMissing);
 });
 
+test('an independent terminal assertion can anchor a circuit without an opening assertion', async () => {
+  const stream = events.map(e => e.payload === opening || e.payload?.cellId === 'cell:scenario:' + cap ?
+    { ...e, payload: { ...e.payload, outcomeShape: undefined } } : e);
+  const { rows } = await review({ stream });
+  const first = rows.find(r => r.board === entry);
+  assert.equal(first.draft.evidence.wholeOnly, true);
+  assert.equal(first.draft.expect.response, output);
+  assert.equal(first.draft.expect.outcome, 'RETURNED');
+  assert.deepEqual(first.draft.answers, {});
+  assert.equal(first.circuit.phases[0].expect.outcome, 'LOOP');
+  assert.equal(rows.find(r => r.board === finish).draft.expect.response, output);
+});
+
+test('a sole operation result can feed the next scenario without proving the opening scenario', async () => {
+  const stream = events.map(e => e.payload?.cellId === 'cell:scenario:' + cap ?
+    { ...e, payload: { ...e.payload, outcomeShape: undefined } } : e);
+  const { rows } = await review({ stream });
+  const first = rows.find(r => r.board === entry);
+  assert.deepEqual(first.draft.answers, {});
+  const board = { ...entry, held: { drafts: [], ask: null } };
+  applyEstateFixtures([{ ...first, board }]);
+  const draft = boardSelection(board);
+  assert.equal(draft.opening, null);
+  assert.equal(draft.answers['prepare-catalogue'], opening.outcomeShape.payload);
+  assert.equal(draft.expect.response, output);
+  const replay = verifyFixture(inspectionOf(first.context), draft);
+  assert.equal(replay.run.steps.length, 2);
+  assert.match(replay.reason, /compose retained only a digest/);
+});
+
 test('an opening match cannot advance through a missing admission', async () => {
   const end = events.find(e => e.payload?.cellId === 'cell:scenario:' + cap);
   const stream = events.map(e => e.payload?.sourceCellExecutionId === end.payload.cellExecutionId ?
@@ -166,8 +212,10 @@ test('an opening match cannot advance through a missing admission', async () => 
 test('selecting one child execution cannot borrow a sibling’s response or escape its parent', async () => {
   const [first, second] = executions.filter(x => x.capability === moduleBoard.doc.id);
   const target = { ...estate, boards: [moduleBoard], child: second.key };
-  const { rows } = await review({ target });
+  const { rows, recorded } = await review({ target });
   assert.equal(rows.length, 1);
+  assert.equal(recorded.length, 1);
+  assert.equal(recorded[0].cursor, rows[0].cursor);
   assert.equal(rows[0].reason, W.noResponse);
   target.child = first.key;
   const selected = (await review({ target })).rows[0];

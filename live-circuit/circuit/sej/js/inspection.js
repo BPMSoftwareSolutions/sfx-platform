@@ -8,15 +8,10 @@ import { circuitSteps } from './circuit-fixture.js';
 import { publishedSource, publishedSourceOf, publishedWorldOf } from './published.js';
 import { canonical, configurationOf } from './declaration.js';
 import { authorFixtures, boardContext, boardDrafts, boardSelection } from './fixture-controls.js';
-import { unsuccessful } from './fixture-drafts.js';
+import { byReference, unsuccessful } from './fixture-drafts.js';
 import { sourceOfCircuit } from './dock.js';
 import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
-
-/** @param {any} value */
-function byReference(value) {
-  return value && typeof value === 'object' && ('$retainedInput' in value || '$example' in value || Object.values(value).some(byReference));
-}
 
 // Match both published reads to the exact scene. A fixture is an input,
 // independent answers for ports, and assertions on what the kernel returns.
@@ -311,7 +306,8 @@ async function play(board, view, fixtures, theme, signal) {
     board.removeAttribute('data-sej-trace');
     board.removeAttribute('data-sej-current');
   };
-  const alive = () => bar.isConnected && board.isConnected && parts.every(p => board.contains(p)) && (!owner || owner.current());
+  const alive = () => bar.isConnected && board.isConnected && parts.every(p => board.contains(p)) &&
+    [...visited].every(chip => chip.isConnected) && (!owner || owner.current());
   const cancel = () => {
     owner?.cancel();
     owner = null;
@@ -382,15 +378,19 @@ async function play(board, view, fixtures, theme, signal) {
         visited.add(chip);
         chip.setAttribute('data-sej-trace', 'running');
         chip.setAttribute('data-sej-current', name);
-        const node = [...chip.querySelectorAll('[data-sej-part]')].find(p => p.getAttribute('data-sej-part') === 'operation:' + name);
+        const node = [...chip.querySelectorAll('[data-sej-part]')].find(p => p.getAttribute('data-sej-part') === 'operation:' + name ||
+          JSON.parse(p.getAttribute('data-sej-operations') ?? '[]').includes(name));
         if (!node) complete = false;
         node?.setAttribute('data-sej-light', 'current');
         node?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
         status.textContent = label + ' · ' + scenario + ' › ' + name;
         await wait(120);
         if (!alive()) return;
-        node?.setAttribute('data-sej-light', 'passed');
         next = execution.next();
+        const failed = next.done && next.value.state === 'failed';
+        node?.setAttribute('data-sej-light', failed ? 'failed' : 'passed');
+        chip.removeAttribute('data-sej-current');
+        if (failed) chip.setAttribute('data-sej-trace', 'failed');
         continue;
       }
       const op = view.doc?.operations?.find((/** @type {any} */ x) => x.name === name);
@@ -421,6 +421,9 @@ async function play(board, view, fixtures, theme, signal) {
     // A kernel answer cannot verify a different or incomplete drawing.
     const result = complete ? next.value : { state: 'failed', reason: W.traceMissing, run };
     const { state } = result;
+    for (const chip of visited) {
+      if (chip.getAttribute('data-sej-trace') === 'running') chip.setAttribute('data-sej-trace', 'finished');
+    }
     board.removeAttribute('data-sej-current');
     owner?.finish(result);
     owner = null;

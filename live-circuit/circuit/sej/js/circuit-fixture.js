@@ -5,7 +5,7 @@
 import { canonical, sha256 } from './declaration.js';
 import { fixtureSteps } from './from-sej.js';
 import { targetOf } from './published.js';
-import { unsuccessful } from './fixture-drafts.js';
+import { byReference, unsuccessful } from './fixture-drafts.js';
 import { validate } from './schema.js';
 import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
@@ -60,7 +60,9 @@ export function* circuitSteps(circuit, given, options, path = []) {
       return { runs, answer: step.bound.each ? results : results[0] };
     }
     const data = !path.length && phase === circuit.phases[0] ? options.opening ?? answers : answers;
-    const execution = fixtureSteps(source, { given: value, answers: data, expect }, { ...options, world: phase.world, invoke }, path);
+    if (byReference(value) || byReference(data)) return stop(scenario, W.retained);
+    const matchesCall = (/** @type {string} */ name, /** @type {any} */ result) => agrees(result, phase.shapes?.[name]);
+    const execution = fixtureSteps(source, { given: value, answers: data, expect }, { ...options, world: phase.world, invoke, matchesCall }, path);
     let next = execution.next();
     while (!next.done) {
       yield next.value.capability ? next.value :
@@ -72,6 +74,7 @@ export function* circuitSteps(circuit, given, options, path = []) {
     if (part.caught) {
       const step = part.caught.step, address = scenario + ' / ' + step;
       const gap = phase.references.includes(step) ? W.digestOnly : W.noAnswer;
+      if (part.caught.side === 'response') return stop(address, W.responseMismatch);
       return stop(address, part.caught.side === 'unmocked' ? fill(gap, { step: address }) :
         part.caught.side === 'invocation' ? part.caught.errors[0].message : W.mismatch);
     }

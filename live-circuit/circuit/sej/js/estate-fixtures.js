@@ -57,15 +57,17 @@ function executionsOf(estate, events, input) {
     const graph = single(graphs.filter(t => t.rootExecutionId === key));
     if (graph?.graphId !== 'graph:' + capability || executions.has(key)) throw Error(W.foreign);
     const own = cells.get(key) ?? [], ends = own.filter((/** @type {any} */ e) => e.payload.cellAltitude === 'scenario');
+    let invoking;
     if (parent) {
       const caller = executions.get(parent);
       if (!caller || !invocation || invocation.capabilityId !== capability || invocation.parentRootExecutionId !== parent ||
           (ends.length && invocation.scenarioId && ends[0].payload.cellId !== 'cell:scenario:' + invocation.scenarioId) ||
-          !invocation.namespaceId || !invocation.invokingCellExecutionId || !invocation.invokingCellId ||
-          !single(caller.cells.filter((/** @type {any} */ e) => e.payload.cellExecutionId === invocation.invokingCellExecutionId &&
-            e.payload.cellId === invocation.invokingCellId && e.payload.disposition === 'completed'))) continue;
+          !invocation.namespaceId || !invocation.invokingCellExecutionId || !invocation.invokingCellId) continue;
+      invoking = single(caller.cells.filter((/** @type {any} */ e) => e.payload.cellExecutionId === invocation.invokingCellExecutionId &&
+        e.payload.cellId === invocation.invokingCellId && e.payload.disposition === 'completed'))?.payload;
+      if (!invoking) continue;
     } else if (key !== root.key || admissions.length) throw Error(W.foreign);
-    executions.set(key, { key, parent, capability, namespace: invocation?.namespaceId ?? input.namespace, cells: own, ends, graph, invocation,
+    executions.set(key, { key, parent, capability, namespace: invocation?.namespaceId ?? input.namespace, cells: own, ends, graph, invoking,
       returned: single(returns.filter(t => t.rootExecutionId === key)) });
   }
   const edges = events.filter(e => e.kind === 'observation' && e.payload?.testimonyType === 'edge-execution-testimony.v1');
@@ -81,12 +83,14 @@ function returnedResponse(trace, execution, given, end) {
   if (end !== ends.at(-1)?.payload || returned?.disposition !== 'completed' || returned.outcomeVariant !== end.outcomeVariant ||
       returned.outcomeContractId !== end.outcomeContractId) return;
   if (!parent) return output.contractId === end.outcomeContractId ? output : undefined;
-  const call = trace.calls.get(execution.invocation.invokingCellExecutionId);
+  const call = trace.calls.get(execution.invoking);
   if (!call?.step.bound?.names) return;
   const { step, record, before } = call;
   const envelope = payload(record.outcomeShape);
-  if (envelope?.disposition === 'terminated' && targetOf(step, envelope).capability === capability)
-    return answerOf(step, envelope);
+  if (envelope?.disposition === 'terminated' && targetOf(step, envelope).capability === capability) {
+    const answer = answerOf(step, envelope);
+    if (answer?.contractId === end.outcomeContractId) return answer;
+  }
   if (parent !== trace.root || !given || !before || targetOf(step, before).capability !== capability ||
       canonical(callsOf(step, before).calls?.[0]?.request) !== canonical(given) ||
       single(invocations.filter((/** @type {any} */ t) => t.capabilityId === capability))?.rootExecutionId !== key) return;
@@ -130,9 +134,9 @@ function phaseOf(trace, execution, event, context) {
   if (!first || !last || first.inputShape && first.inputShape.contractId !== scope.input) throw Error(W.mismatch);
   // Expression cells precede the enclosing operation. The first of them
   // received the original value; the operation may already carry its result.
-  const expression = own.find((/** @type {any} */ t) => t.parentCellExecutionId === first.cellExecutionId &&
-    t.cellId?.startsWith(first.cellId + ':expression'));
-  const shape = (expression ?? first).inputShape;
+  const inputOf = (/** @type {any} */ op) => op && (own.find((/** @type {any} */ t) =>
+    t.parentCellExecutionId === op.cellExecutionId && t.cellId?.startsWith(op.cellId + ':expression')) ?? op).inputShape;
+  const shape = inputOf(first);
   const admission = !execution.parent && event === ends[0] && !scope.nested;
   const digest = admission ? trace.input.digest : shape?.payloadRef?.digest;
   if (digest != null && !/^sha256:[0-9a-f]{64}$/.test(digest)) throw Error(W.digest);
@@ -144,25 +148,43 @@ function phaseOf(trace, execution, event, context) {
   // A value used for the expectation cannot double as the answer of a call.
   const outcome = payload(end.outcomeShape);
   const terminal = last.outcomeShape?.contractId === scope.output && last.outcomeVariant === end.outcomeVariant ? payload(last.outcomeShape) : undefined;
-  const answers = Object.create(null), references = [];
+  const answers = Object.create(null), carried = Object.create(null), references = [], shapes = Object.create(null);
   for (const [i, step] of view.source.steps.entries()) {
-    const call = steps[i], left = payload(call?.outcomeShape);
+    const call = steps[i];
     if (!step.bound || !call) continue;
-    if (call.outcomeShape?.payloadRef) references.push(step.name);
-    const prior = recorded[recorded.indexOf(call) - 1];
+    const index = recorded.indexOf(call), prior = recorded[index - 1];
     const before = payload(call.inputShape) ?? payload(prior?.outcomeShape);
+    // A scenario and a mechanic can share an execution id. Key the join
+    // by the exact testimony selected by the admission's three identities.
+    trace.calls.set(call, { step, record: call, before, execution: execution.key, event });
+    shapes[step.name] = call.outcomeShape;
     if (call.cellExecutionId === end.cellExecutionId || call.parentCellExecutionId !== end.cellExecutionId) continue;
-    trace.calls.set(call.cellExecutionId, { step, record: call, before, execution: execution.key, event });
-    if (left == null || (call === last && outcome == null)) continue;
+    // A consumer sometimes carries the full value its producer retained
+    // by reference. Only the next operation and an exact digest qualify.
+    let left = payload(call.outcomeShape);
+    if (call.outcomeShape?.payloadRef) {
+      references.push(step.name);
+      const following = recorded[index + 1];
+      if (following?.parentCellExecutionId === end.cellExecutionId) {
+        const consumed = payload(inputOf(following));
+        if (agrees(consumed, call.outcomeShape)) left = consumed;
+      }
+    }
+    if (left == null) continue;
     const answer = answerOf(step, left);
-    if (answer != null) answers[step.name] = answer;
+    if (answer == null) continue;
+    // Only the complete circuit can use this provider value. A standalone
+    // assertion for this visit would otherwise test the value against itself.
+    if (call === last && outcome == null) {
+      if (scope.continues) carried[step.name] = answer;
+    } else answers[step.name] = answer;
   }
   const phase = { scenario: scope.scenario, source: view.source, world: view.world, input: shape, schema: scope.inputSchema,
-    output: end.outcomeShape, expect: { outcome: end.outcomeVariant }, answers, references, children: Object.create(null),
+    output: end.outcomeShape, expect: { outcome: end.outcomeVariant }, answers: { ...answers, ...carried }, references, shapes, children: Object.create(null),
     reason: context.missing, continues: scope.continues };
   const evidence = { id: trace.input.id, rootExecutionId: execution.key, cellExecutionId: end.cellExecutionId, cursor: event.cursor,
     capability: scope.capability, namespace: scope.namespace, scenario: scope.scenario, inputContract: first.inputShape?.contractId,
-    admission, digest, given, variants, answers };
+    admission, digest, given, variants, answers, subsequent: event !== ends[0] };
   return { phase, evidence, outcome, terminal, last, scope, view };
 }
 
@@ -171,13 +193,14 @@ function phaseOf(trace, execution, event, context) {
  * @param {any} trace @param {any} execution @param {number} i */
 function follows(trace, execution, i) {
   const from = execution.ends[i], to = execution.ends[i + 1];
-  const choices = execution.graph.edges.filter((/** @type {any} */ edge) =>
+  const choices = (execution.graph.edges ?? []).filter((/** @type {any} */ edge) =>
     edge.from?.cellId === from.payload.cellId && edge.to?.cellId?.startsWith('cell:scenario:') &&
     (edge.selectsVariant == null || edge.selectsVariant === from.payload.outcomeVariant));
   if (!to) return !choices.length;
   const edge = single(choices);
   return edge && edge.to.cellId === to.payload.cellId && single(trace.edges.filter((/** @type {any} */ e) =>
-    e.cursor > from.cursor && e.cursor < to.cursor && e.payload.sourceCellExecutionId === from.payload.cellExecutionId &&
+    e.cursor > from.cursor && e.cursor < to.cursor && (!e.payload.rootExecutionId || e.payload.rootExecutionId === execution.key) &&
+    e.payload.sourceCellExecutionId === from.payload.cellExecutionId &&
     e.payload.edgeId === edge.edgeId && e.payload.destinationCellId === to.payload.cellId && e.payload.admissionDisposition === 'admitted'));
 }
 
@@ -192,14 +215,18 @@ function circuitOf(trace, execution, items) {
     circuit.reason = W.mismatch;
   for (const [i, event] of ends.entries()) {
     const item = items.get(event), phase = item?.phase;
-    if (!phase || !follows(trace, execution, i) || !!phase.continues !== (i < ends.length - 1)) {
-      circuit.reason ||= item?.reason || W.transition;
+    if (!phase || (item.reason && item.reason !== W.noResponse)) {
+      circuit.reason ||= item?.reason || W.childMissing;
+      break;
+    }
+    if (!follows(trace, execution, i) || !!phase.continues !== (i < ends.length - 1)) {
+      circuit.reason ||= W.transition;
       break;
     }
     phases.push(phase);
   }
   for (const admission of calls) {
-    const call = trace.calls.get(admission.invokingCellExecutionId), child = trace.executions.get(admission.rootExecutionId);
+    const child = trace.executions.get(admission.rootExecutionId), call = trace.calls.get(child?.invoking);
     const phase = items.get(call?.event)?.phase;
     if (!child || call?.execution !== key || !phase || !phases.includes(phase)) {
       circuit.reason ||= W.childMissing;
@@ -208,7 +235,7 @@ function circuitOf(trace, execution, items) {
     (phase.children[call.step.name] ??= []).push(child.circuit);
   }
   const entry = items.get(ends[0]);
-  if (entry?.draft && (calls.length || ends.length > 1)) entry.circuit = circuit;
+  if (entry?.draft) entry.circuit = circuit;
   return circuit;
 }
 
@@ -217,21 +244,29 @@ function circuitOf(trace, execution, items) {
  * @param {any} trace @param {any} execution @param {any} event @param {any} prepared @param {any} item */
 function finish(trace, execution, event, prepared, item) {
   const { evidence, outcome, terminal, last, scope, view, phase } = prepared;
+  const caller = trace.calls.get(execution.invoking);
+  if (!evidence.subsequent && !evidence.given && evidence.digest && caller?.before && !caller.step.bound.each) {
+    const sent = callsOf(caller.step, caller.before).calls?.[0];
+    if (matches(sent?.request, evidence.digest)) evidence.given = sent.request;
+  }
   const returned = returnedResponse(trace, execution, evidence.given, event.payload);
   const response = returned ?? outcome ?? terminal;
-  if (response == null) throw Error(W.noResponse);
+  if (response == null) {
+    if (phase.output?.payloadRef?.digest) item.expected = phase.output;
+    throw Error(W.noResponse);
+  }
   if (unsuccessful(response)) throw Error(W.noSuccess);
   if (!agrees(response, phase.output)) throw Error(W.responseMismatch);
-  item.expected = { payload: response };
   // A distinct execution return may supply the expectation when there
   // was no scenario payload. Only the operation supplies its own data.
   const step = view.source.steps.at(-1);
   if (returned != null && outcome == null && terminal != null && step.bound &&
       last.parentCellExecutionId === event.payload.cellExecutionId && last.cellExecutionId !== event.payload.cellExecutionId) {
     const answer = answerOf(step, terminal);
-    if (answer != null) evidence.answers[step.name] = answer;
+    if (answer != null) evidence.answers[step.name] = phase.answers[step.name] = answer;
   }
   item.draft = evidenceDraft(view, scope, { ...evidence, response }, event.payload.outcomeVariant);
+  item.expected = { payload: response };
 }
 
 /** @param {any} estate @param {(path:string)=>Promise<any>} read @param {AbortSignal} signal
@@ -291,9 +326,23 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
     catch (error) { item.reason = reason(error); }
   }
   const executions = [...trace.executions.values()];
-  for (const x of executions.reverse()) x.circuit = circuitOf(trace, x, items);
-  const recorded = executions.reverse().map(x => ({ capability: x.capability, outcome: x.returned?.outcomeVariant,
+  for (const x of executions.toReversed()) {
+    const first = x.ends[0], entry = items.get(first), final = items.get(x.ends.at(-1));
+    // An opening visit need not have a separate assertion when a later
+    // visit supplies a complete, independent assertion for this invocation.
+    if (entry?.reason === W.noResponse && entry.phase?.continues && final?.expected?.payload != null) {
+      const { evidence, view, scope } = prepared.get(first).data;
+      const { variants, response } = final.draft.evidence;
+      try {
+        entry.draft = evidenceDraft(view, scope, { ...evidence, wholeOnly: true, variants, response }, final.outcome);
+        delete entry.reason;
+      } catch (error) { entry.reason = reason(error); }
+    }
+    x.circuit = circuitOf(trace, x, items);
+  }
+  const reviewed = estate.child ? executions.filter(x => x.key === estate.child) : executions;
+  const recorded = reviewed.map(x => ({ capability: x.capability, outcome: x.returned?.outcomeVariant,
     cursor: x.ends.at(-1)?.cursor, failed: x.ends.some((/** @type {any} */ e) => e.payload.outcomeClassification === 'failure') }));
-  executions[0].circuit.recorded = recorded;
+  if (reviewed.length) reviewed[0].circuit.recorded = recorded;
   return { input, rows: groups.flat(), recorded };
 }

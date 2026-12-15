@@ -140,6 +140,39 @@ change to catch errors before paying for a failed release. No avoided retry was 
 | 71 | `ce71beca-1262-68db-54d7-260de7c2d16f` | `3455722d-cb24-7151-6cd6-3180f7decfe8` |
 | 72 | `b29bde4e-f276-3e77-f287-867a71d5c3e3` | `1cffdd79-9c6b-4f43-9a86-9b7b5f7a6aa5` |
 
+## Opening the API catalogue
+
+Measured on staging on the evening of December 14, Eastern time. In a fresh Chrome context
+the old page mounted its frame at 2.947 s. The active read finished at 22.239 s. Only then
+did the page request its first four publisher outputs, the last of which finished at 31.221 s.
+The page drew its first controls and all 72 commands together at 32.117 s.
+
+The [shared page](../../live-circuit/circuit/api-catalogue/js/page.js) now draws its controls
+before requesting the catalogue. It starts the active read and retained-run list together.
+The estate list, receipts and verified commands each update the view independently. Only the
+latest four outputs are requested on an ordinary open. Older history is read in groups of
+eight on request or to resolve a selected generation or a consumer's activation evidence.
+
+| Deployed staging page | Controls | First generation | All 72 commands | Active GET duration |
+| --- | ---: | ---: | ---: | ---: |
+| Before, one open | 32.117 s | 32.117 s | 32.117 s | 19.218 s |
+| `07dc5782`, first open measured after release | 8.207 s | 18.752 s | 27.878 s | 19.146 s |
+| `07dc5782`, fresh browser | 2.691 s | 13.097 s | 22.148 s | 18.982 s |
+| `07dc5782`, fresh browser | 2.634 s | 12.719 s | 20.964 s | 17.900 s |
+
+The first three timings run from navigation to the corresponding elements appearing in
+the DOM. The last column is the request duration within that interval. All four opens
+used published reads and issued no writes. These are individual observations. The first
+open after release spent longer loading the page itself, before it requested the catalogue.
+To repeat one open with a signed-in staging operator, run
+`node tools/live-circuit/catalogue-open.mjs` from the repository root.
+
+**Remaining cost.** The operator's active read still retrieves the manifest and all 72
+documents. The declaration requests each document by digest and the store reads them
+sequentially. The timings cover the entire GET. They do not isolate time per document.
+A possible next catalogue declaration would return an operator-only command list from
+the manifest for browsing. Publish would still require the complete digest-verified read.
+
 ## What is left
 
 **`evidence.run` had no index that leads with the person**, so each of the person's reads scanned it once, 4,196 pages.

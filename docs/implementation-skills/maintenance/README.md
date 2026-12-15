@@ -80,6 +80,12 @@ experience board in it. The repair agent's dock is the shell's panel, never the 
    A page stands once what it opens on is read, and never waits on the rest. In the estate draws once the run is
    read, with the circuit its address opens read first. The run's other circuits are read behind it, two at a time
    in the run's order, and each is drawn as it arrives. A chip still being read is opened by reading it then.
+   The API catalogue mounts navigation and the editor before asking for workspace data. The active read,
+   publisher history and estate list update the mounted page independently. Keep the person's selection,
+   typed fields and tab draft through those updates. A receipt can fill in history while the commands
+   are loading. It cannot supply the active documents. Wait for the newest output before choosing a
+   publication protocol. Measure the controls, first generation and verified commands separately with
+   `node tools/live-circuit/catalogue-open.mjs` against staging using a signed-in operator session.
 2. **Admit a run only on the person's word**, through `POST /sfx/v1/runs`, and follow it on its event stream.
    An estate capability reads its request in the envelope its given contract names (`{ contractId, payload }`,
    `runs.js` `admissionOf`). A host capability sfx-api publishes reads its request object whole at its input's root,
@@ -208,12 +214,12 @@ experience board in it. The repair agent's dock is the shell's panel, never the 
 | The model roles | `analysis-read-capability-model-invocation-declaration`'s kept runs, then each output, the newest per capability | `models-of.js` |
 | The experience preview's figures | the kept run `data/experience.json` names: its output and its events, read behind the page | `reads.js` `outputRead`, `eventsRead`; `evidence-of.js` |
 | The active catalogue | `GET /sfx/v1/host-catalog/active` through `/workspace/host-catalog/active`. Only the operator gets documents. Validate the manifest and every document before enabling Publish. | `api-catalogue/js/publication.js` |
-| The API catalogue | `publish-host-capabilities`' retained runs, then each run's output, newest first, drawn as they arrive | `api-catalogue/js/catalogue-of.js` |
+| The API catalogue | The newest four retained `publish-host-capabilities` outputs, starting with the latest alone. **Load older receipts** reads up to eight more at a time. A link to an older generation or a consumer waiting for activation evidence continues through the retained list as needed. | `api-catalogue/js/catalogue-of.js` and `js/page.js` |
 | The API catalogue's host | `GET /sfx/v1/hosted-execution/profile`; the newest completed `publish-host-capabilities` run's events; the newest completed `verify-capability-evolution` run and its receipt | `api-catalogue/js/host-of.js` |
 | The API catalogue's own circuits | the estate where it lists them, else the events of the newest completed run that carries each | `api-catalogue/js/run-circuit-of.js` |
 | The API catalogue's engineering | each area's reads (`kinds.json` `areas.*.reads`), routes from `data/commands.json`, through `/workspace/engineering/...`, one at a time behind the catalogue; the estate's record every page by its cursor; an object read whole when it is opened | `api-catalogue/js/engineering-of.js` |
 | The estimate | `read-gcp-platform`, which Google Cloud reads already; then `read-gcp-sku-prices` once, when the estimate opens, once the active generation serves `scale.json` `bill.reads.capability` (`estimate-gcp-cost`), with the platform's region, the bill's currency and each service its prices name. Every choice is computed in the page and admits nothing | `api-catalogue/js/bill.js`, drawn by `js/estimate-draw.js`; the prices by `engineering-of.js` `pricesOf` |
-| A consumer's view | nothing more: the active catalogue, the databases' inventories and the estate's catalogue (`GET /sfx/v1/circuits`), already read. A need whose read has not answered is *Not read yet* | `api-catalogue/js/consumer.js`, with `data/consumers/<id>.json` |
+| A consumer's view | The active catalogue, its activation receipt, the databases' inventories and the estate's catalogue (`GET /sfx/v1/circuits`). A need whose read has not answered is *Not read yet* | `api-catalogue/js/consumer.js`, with `data/consumers/<id>.json` |
 | Shared behavior in Consumers | active commands and matching fixture observations from the activation receipt | `api-catalogue/js/publication.js`, `js/consumer.js` |
 | A foundation's standing | the active manifest's commands and the activation receipt's matching observations: a foundation is verified through the declarations that provide it, never by a manifest entry of its own | `api-catalogue/js/consumer.js` `foundationEvidence` |
 | The Lifecycle | the estate's catalogue and the active generation, already read, for its standings; a run it names (`run`) through the run output read, held to the lifecycle run contract | `api-catalogue/js/lifecycle.js` |

@@ -1226,9 +1226,22 @@ The capability experience links each scenario to its board in Explorer.
   draft counts. Use the event number in the fixture picker to distinguish repeated calls.
   Applying the same evidence again preserves existing drafts and edits. Missing data
   stays missing even when another invocation of the same circuit has it.
-- A continuing scenario needs its own recorded outcome. Only a distinct provider call
-  under that scenario supplies a recorded answer. **Scenario matched** means the
-  intermediate result agreed. It does not count toward verified capabilities.
+- **Full circuit** starts with the invocation's request. Each scenario must take its
+  recorded, admitted transition. The kernel passes its computed value to the next
+  scenario, including on repeated visits. At a child call the kernel executes the
+  matching child with the request the caller computed, then binds its result back into
+  the caller. A recorded call result cannot stand in for executing that child.
+- The full fixture requires the pinned executable steps, the original input, provider
+  answers and independent terminal expectations for the invocations it reaches.
+  A digest can check a value. It cannot reconstruct a missing provider answer. A
+  complete event stream can still lack these values. To support later verification,
+  the published capture must retain safe, invocation-specific data at those boundaries.
+  Keep classified data and secret values out of fixtures.
+- **Recorded run** lists the original outcomes, including failures even when the parent
+  returned successfully. **Run opening scenario** is available with a separate opening
+  expectation. **Scenario matched** reports agreement at that boundary only. A full
+  verification requires the parent and every called child to reach declared success
+  and agree with their independent expectations.
 - Drafts live in memory for the open board, including when the published list is empty.
   **Remove draft** discards one. Leaving the page can discard them all. Adding a draft
   leaves the target circuit and its published declaration untouched.

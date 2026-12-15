@@ -59,13 +59,16 @@ function recordedSummary(recorded) {
  * answer before running. The kernel decides conditional calls.
  * @param {any} row @param {any} context @param {any} [circuit] */
 function estateDraft(row, context, circuit) {
-  const missing = context.source.steps.filter((/** @type {any} */ s) => s.bound && !s.bound.when &&
-    !circuit?.phases[0]?.children[s.name] && !Object.hasOwn(row.answers, s.name)).map((/** @type {any} */ s) => s.name);
-  const reason = row.reason || context.missing || (missing.length ? fill(W.needAnswers, { steps: missing.join(', ') }) : '');
+  const first = circuit?.phases[0], answers = { ...row.answers, ...first?.answers };
+  const required = context.source.steps.filter((/** @type {any} */ s) => s.bound && !s.bound.when);
+  const missing = required.filter((/** @type {any} */ s) => !first?.children[s.name] && !Object.hasOwn(answers, s.name))
+    .map((/** @type {any} */ s) => s.name);
+  const reason = row.reason || context.missing || circuit?.reason || (missing.length ? fill(W.needAnswers, { steps: missing.join(', ') }) : '');
   if (!circuit) return { ...row, label: labelOf(row.evidence), reason };
   const expect = { outcome: circuit.outcome, response: circuit.expected?.payload };
-  return { ...row, label: W.whole + ' · ' + labelOf(row.evidence), expect, circuit, opening: row,
-    reason: reason || circuit.reason, gap: gapOf(circuit, row.answers) };
+  const opening = !row.evidence.wholeOnly && required.every((/** @type {any} */ s) => Object.hasOwn(row.answers, s.name)) ? row : null;
+  return { ...row, label: W.whole + ' · ' + labelOf(row.evidence), expect, circuit, opening, answers,
+    reason: reason || (!circuit.expected ? W.noResponse : ''), gap: gapOf(circuit, answers) };
 }
 
 /** @param {any} circuit @param {any} [answers] @returns {string} */
@@ -80,8 +83,10 @@ function gapOf(circuit, answers) {
           const gap = gapOf(child);
           if (gap) return gap;
         }
-      } else if (step.bound && !step.bound.when && !Object.hasOwn(index === 0 && answers ? answers : phase.answers, step.name)) {
-        return fill(phase.references.includes(step.name) ? W.digestOnly : W.noAnswer, { step: phase.scenario + ' / ' + step.name });
+      } else if (step.bound && !step.bound.when) {
+        if (step.bound.names || step.calls) return W.childMissing;
+        if (!Object.hasOwn(index === 0 && answers ? answers : phase.answers, step.name))
+          return fill(phase.references.includes(step.name) ? W.digestOnly : W.noAnswer, { step: phase.scenario + ' / ' + step.name });
       }
     }
   }
@@ -181,7 +186,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
   }
   /** The drafts as the board keeps them, each with the asks that wrote it. @param {any[]} rows @param {number} index @param {any} now the board's context @param {string} [note] @param {string | null} [run] @param {any[]} [asks] @param {any} [on] the view it was written on */
   const labelled = (rows, index, now, note, run, asks, on = view) => rows.map((row, i) => ({ ...row, ...(asks?.length ? { asks } : {}),
-    label: row.fromStructure ? A.structure.label : row.fromRun ? fill(A.fromRun.label, { run: row.fromRun.slice(0, 8) }) : row.evidence ? labelOf(row.evidence) : W.agentDraft + ' ' + (index + i + 1),
+    label: row.circuit ? row.label : row.fromStructure ? A.structure.label : row.fromRun ? fill(A.fromRun.label, { run: row.fromRun.slice(0, 8) }) : row.evidence ? labelOf(row.evidence) : W.agentDraft + ' ' + (index + i + 1),
     note: [note, row.passes && fill(A.passes, { step: row.passes })].filter(Boolean).join(' '), run,
     reason: now.recorded && !on.source ? (row.given ? W.recordedOnly : W.recordedInput) :
       row.reason || now.missing || now.notice || (!on.source ? W.draftBlocked : '') }));
@@ -321,8 +326,8 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     if (runId && runId === context.estate?.runId) {
       const began = Date.now(), title = fill(R.read, { run: runId.slice(0, 8) });
       try {
-        const target = { ...context.estate, boards: [context] };
-        const { rows } = await estateFixtures(target, reads, job.stop.signal, async () => context);
+        const capture = await estateFixtures(context.estate, reads, job.stop.signal);
+        const rows = capture.rows.filter(item => boardOf(item.board) === held);
         const available = rows.filter(item => item.draft && !alreadyAdded(item)).map(item => estateDraft(item.draft, context, item.circuit));
         const drafts = available.filter(draft => !draft.reason && !draft.gap);
         if (!drafts.length) {
@@ -472,17 +477,19 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     const tokens = [response?.status, response?.code].filter(v => typeof v === 'string' && /^[A-Z][A-Z0-9_]*$/.test(v));
     const status = digest ? (given ? W.matched : W.pending) : given ? W.ownInput : W.noInput;
     open(`<div><strong>${esc(W.recorded)}</strong> ${esc([id, ...tokens, ...(evidence.cursor ? [fill(W.event, evidence)] : [])].join(' · '))}</div>
-      <div>${esc(scope.continues ? W.intermediate : W.expectation)}</div>
+      ${replace?.circuit ? `<div><strong>${esc(W.whole)}</strong> · ${esc(W.expected)} ${esc(replace.expect.outcome ?? W.none)}</div>` : ''}
+      <div>${esc(scope.continues && !evidence.wholeOnly ? W.intermediate : W.expectation)}</div>
       ${Object.keys(evidence.answers ?? {}).length ? `<div>${esc(W.captured)} ${esc(Object.keys(evidence.answers).join(', '))}</div>` : ''}
       <label>${esc(W.expectedOutcome)} <select data-outcome>${variants.map((/** @type {any} */ v) =>
         `<option>${esc(v.id)}</option>`).join('')}</select></label>
       <div>${esc(status)} <code>${esc(digest ?? '')}</code></div>
       ${given ? '' : field('input', W.input)}
       ${view.source?.steps?.some((/** @type {any} */ s) => (s.provider || s.runs || s.statement) &&
+        !replace?.circuit?.phases[0]?.children[s.name] &&
         !Object.hasOwn(evidence.answers ?? {}, s.name)) ? field('answers', W.answers) : ''}
       ${button('apply', W.addData)}`);
     if (replace) {
-      /** @type {HTMLSelectElement} */ (editor.querySelector('select')).value = (replace.opening ?? replace).expect.outcome;
+      /** @type {HTMLSelectElement} */ (editor.querySelector('select')).value = variants.length === 1 ? variants[0].id : replace.expect.outcome;
     }
     click(editor, 'apply', () => apply(() => {
       const input = !given && value('input') ? json(value('input')) : undefined;
