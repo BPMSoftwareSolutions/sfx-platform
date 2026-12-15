@@ -123,6 +123,10 @@ set is staged.
        change set has no field for, stay, saying why.
    - **The API catalogue:** Publish, Activate, Roll back and Read again, each `publish-host-capabilities`. The operator check
      is the publisher's own (`HOST_CATALOG_OPERATOR_REQUIRED`).
+     - For Activate and Roll back, a completed run starts the active read and output read together.
+       Confirm the run, candidate, pointer write and selected generation. Keep a missing receipt
+       unconfirmed. Use the [retained timing check](../../run-circuit-performance/incremental-publication.md#where-activation-waits-december-15-2026)
+       to separate verification, retention and readback time without admitting another run.
      - In Consumers, a shared behavior opens its command declarations. Publish carries the commands and fixtures.
        The active digest and its successful activation receipt identify the observed answers. A scene fixture may
        map to a complete wire fixture through `observation`. Large cases may use `inputDigest` and

@@ -69,7 +69,7 @@ import { circuitOf } from '../../workbench/js/circuit-of.js';
 import { started } from '../../workbench/js/runs.js';
 import { A, SEJ } from './data.js';
 import { catalogueOf, PUBLISHER, publisherAdmission, publisherHistory } from './catalogue-of.js';
-import { ACTIVE, activeRead, withActive, publicationOf, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
+import { ACTIVE, activeRead, confirmedMove, withActive, publicationOf, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf } from './app.js';
@@ -892,7 +892,23 @@ async function publisher(payload, wire = payload) {
 /** @param {any} payload @param {any} wire */
 async function followPublisher(payload, wire) {
   toast(fill(P.admitting, { operation: payload.operation }));
-  const r = await started(call, stream, publisherAdmission(wire), (/** @type {string} */ runId) => toast(fill(P.following, { run: runId.slice(0, 8) })));
+  const moving = payload.operation === 'activate' || payload.operation === 'rollback';
+  // The run may take minutes. Never start the readback while it can still be
+  // checking fixtures. Once complete, read the output and active pointer together.
+  /** @type {ReturnType<typeof readActive> | undefined} */
+  let readback;
+  const r = await started(call, stream, publisherAdmission(wire),
+    runId => toast(fill(P.following, { run: runId.slice(0, 8) })), undefined, runId => {
+      if (!moving) return;
+      readback = readActive();
+      toast(fill(P.confirming, { run: runId.slice(0, 8) }));
+    });
+  // A completed move may have changed the pointer even if the output is unavailable.
+  if (readback && !r.output) {
+    Object.assign(D, { active: null, readFailure: r.code ?? 'HOST_CATALOG_RECEIPT_INVALID' });
+    restate();
+    return toast(fill(P.unconfirmed, { run: r.runId, code: D.readFailure }));
+  }
   // A run whose end the page could not read has not been refused: it is named, to be read again once it finishes.
   if (!r.output && r.runId && r.code === 'RUN_UNFINISHED') return toast(fill(P.pending, { run: r.runId.slice(0, 8) }));
   if (!r.output) return toast(fill(P.refused, { operation: payload.operation, code: r.code ?? 'RUN_UNFINISHED' }));
@@ -902,6 +918,19 @@ async function followPublisher(payload, wire) {
   if (isPublish && (receipt.output?.generation !== D.active?.manifest.generation + 1 ||
       !published(receipt.output, payload, receipt.runId, wire)))
     return toast(fill(P.publishFailed, { code: (code ?? 'HOST_CATALOG_RECEIPT_INVALID') + ' · ' + receipt.runId }));
+  if (moving && !code) {
+    // The old commands can no longer be trusted while the active read finishes.
+    Object.assign(D, { active: null, readFailure: 'HOST_CATALOG_REFRESHING' });
+    restate();
+    const source = await readback;
+    if (!confirmedMove(payload, receipt.runId, receipt.output, source?.active)) {
+      D.readFailure = source?.readFailure ?? (source?.active?.catalogDigest !== payload.candidateDigest
+        ? 'HOST_CATALOG_CHANGED' : 'HOST_CATALOG_RECEIPT_INVALID');
+      restate();
+      return toast(fill(P.unconfirmed, { run: receipt.runId, code: D.readFailure }));
+    }
+    Object.assign(D, source);
+  }
   receipts = [receipt, ...receipts.filter((x) => x.runId !== receipt.runId)];
   if (isPublish) {
     const id = genId(receipt.output.generation, receipt.output.candidateDigest);
@@ -910,12 +939,11 @@ async function followPublisher(payload, wire) {
     stand(true);
     return;
   }
-  if (!code && ['ACTIVATED', 'READ'].includes(receipt.output?.status)) {
-    // A pointer change invalidates the previous read immediately, including the list of served commands.
+  if (!moving && !code && receipt.output?.status === 'READ') {
     Object.assign(D, { active: null, readFailure: 'HOST_CATALOG_REFRESHING' });
     restate();
     Object.assign(D, await readActive());
-    const digest = receipt.output.status === 'READ' ? receipt.output.previousCatalogDigest : receipt.output.candidateDigest;
+    const digest = receipt.output.previousCatalogDigest;
     if (D.active && D.active.catalogDigest !== digest) Object.assign(D, { active: null, readFailure: 'HOST_CATALOG_CHANGED' });
   }
   restate();

@@ -47,7 +47,8 @@ or "execution runtime". The
 The API host and SDA runtime kernel are stable surfaces. Every change from now on applies through the catalogue: declare it, then publish
 and activate it from the API catalogue page (`/circuit/api-catalogue`). This covers a command, a read, a route, a
 fixture, revised steps and a performance fix. The sole exception for the declarations the image keeps is the
-incremental publication contract of `publish-host-capabilities` described in the
+incremental publication and trimming of intermediate activation and rollback data in
+`publish-host-capabilities` described in the
 [product contract](docs/sla/product-contract.md#api-catalogue-change-granularity). Keep its operator check,
 complete candidate verification, separate activation and rollback. This exception is limited to that publisher
 declaration and its generated integrity pins. Never change the API host implementation, its image or any other

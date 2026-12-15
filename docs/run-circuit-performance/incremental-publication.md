@@ -108,7 +108,111 @@ node --import ./tools/frontend-kernel/register.mjs --test tools/live-circuit/com
 In sfx-api run `python -m pytest tools/tests/test_catalog_change.py tools/tests/test_active_catalog.py`
 to check the generated publisher and active read.
 
-## Reducing verification time
+## Where activation waits, December 15, 2026
+
+Two completed staging activations selected 75 commands each. The retained
+[generation 74 run](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=f521c26d-94b7-d025-0bf8-4d3ee947e8c6)
+had 80 fixture records. The [generation 75 run](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=9649cd42-4928-1392-5dc1-6fbc75d9685a)
+had 81. For 75 the admitted authority was
+`74@sha256:967fdc05f18174eefab3f7b7b84ec7767f7c531b2da6c0a6ee7d5997e5fe40d2`.
+The verified active read and all 81 observations matched
+`75@sha256:d61f0846816cac4783ea0692d3a993a6f1da2d142c553c747ac22b028540e663`.
+
+| Retained interval or publisher cell | 74 (s) | 75 (s) | Cursor in 75 |
+| --- | ---: | ---: | ---: |
+| Admission to retained completion | 252.267 | 423.962 | |
+| Run start to exit | 225.075 | 386.709 | |
+| Examine candidate | 10.917 | 15.527 | 447 |
+| Prepare selection | 8.831 | 15.617 | 665 |
+| Select languages | 32.563 | 72.026 | 2469 |
+| Plan fixtures | 9.406 | 30.064 | 2681 |
+| Run fixtures | 87.033 | 129.204 | 5712 |
+| Judge fixtures | 18.651 | 27.820 | 5822 |
+| Write pointer | 2.271 | 3.340 | 5824 |
+| Construct receipt | 36.345 | 60.251 | 6004 |
+| Run exit to retained completion | 27.109 | 37.164 | |
+
+The table shows selected cells within the run. Nested operations are already included.
+The pointer write ended 111.6 seconds before retained completion in 75. All four
+`parse-frontend-syntax` fixture calls together took 7.244 seconds, so the additional
+parser case alone cannot explain the 171.695 second increase. The slowest individual
+fixture call was `describe-numbers-numpy` at 14.057 seconds. These observations
+do not isolate changes in service load or establish a causal effect.
+
+The later [generation 76](https://sidefx-web-staging.azurewebsites.net/circuit/api-catalogue?sel=gen%3A76%40207c6a38)
+publication took 219.221 seconds. At inspection the page still showed 75 active and
+76 as a candidate. It disabled Activate because publisher run
+`cb106d23-38de-0f4f-05af-0232cdd0d279` lacked a retained completion. Its event read
+had no events and its output was unavailable. That does not establish which operation
+it was running or whether it was still executing. Keep this wait separate from measured
+activation time.
+
+Repeat the [retained timing check](../../tools/live-circuit/activation-timing.mjs)
+with a signed-in staging CLI session. It uses published GETs and admits no run.
+
+```powershell
+node tools/live-circuit/activation-timing.mjs f521c26d-94b7-d025-0bf8-4d3ee947e8c6 9649cd42-4928-1392-5dc1-6fbc75d9685a
+```
+
+For the activation of the **currently active** generation, include `--readback` to time
+sequential and parallel GETs. The comparison stops if the active digest or observations
+no longer match the run.
+
+```powershell
+node --import ./tools/frontend-kernel/register.mjs tools/live-circuit/activation-timing.mjs --readback 9649cd42-4928-1392-5dc1-6fbc75d9685a
+```
+
+### Local verification of activation and rollback
+
+Before the change the publisher carried each large fixture input twice into selection,
+four times into fixture execution and four times into the pointer write. The revised
+declaration keeps one copy through selection, one in the invocation and none after
+judging. Expected answers stay until comparison. The receipt keeps the observed
+answers. A rejected document leaves no candidate entries to plan.
+
+In sfx-api, `tools/tests/measure-catalog-move.ps1` compared the four changed-path
+expressions against `c1c9d3f` with the C# SDA evaluator. The replay used the verified 75
+manifest, document identities and retained outcomes. It supplied local port responses,
+including the observed target languages for the 63 commands with fixtures, C# for
+the other 12, empty crossing lists and a simulated conditional write. Both versions
+produced byte-identical selection and fixture requests, pointer arguments and receipts.
+The Python evaluator also matched the earlier requests, guards and receipts for ten
+cases each of activation and rollback, covering success, missing expectations, operator
+and lineage failures, missing documents or languages, wrong, absent or failed fixture
+answers and a competing pointer write.
+
+| Compact System.Text.Json bytes | Before | After |
+| --- | ---: | ---: |
+| State entering language selection | 3,940,392 | 1,965,816 |
+| State entering fixture execution | 6,165,037 | 1,953,459 |
+| Judged state with pointer result | 7,824,491 | 1,659,825 |
+| Sum of those three states | 17,929,920 | 5,579,100 |
+| Final receipt | 1,659,959 | 1,659,959 |
+
+Those three serialized states shrank 68.9%. For the final declaration each local timing
+used one warm-up pair and five measured pairs, alternating order. The C# median for
+the four expressions varied with machine load. During the broader test run one
+comparison regressed from 685 to 1,062 ms. Two subsequent comparisons measured
+230 to 222 ms and 236 to 233 ms. After the suite finished the two repeats measured
+291 to 259 ms and 253 to 229 ms. A standalone expression replay excludes hosted
+verification, provider calls, event retention and transport. No end-to-end saving
+has been established.
+
+After a completed move the client now starts the active read alongside the output
+read. It still requires the matching receipt, pointer write and digest-verified
+active generation before reporting confirmation.
+
+| Staging GET comparison | Sequential (s) | Concurrent (s) | Difference (s) |
+| --- | ---: | ---: | ---: |
+| First pair | 47.430 | 30.011 | 17.419 |
+| Second pair | 31.920 | 23.433 | 8.487 |
+
+All four reads of the active generation matched the receipt and all 81 observations.
+The differences include network variation. These were reads of an already completed
+run, separate from the 423.962 seconds above. Publish, preflight and pending-run
+protection are unchanged.
+
+## Further reductions in verification time
 
 Measure publication separately before reducing activation work. An unchanged document digest
 alone says nothing about changed suppliers, authority, mappings, fixture state or callers.

@@ -39,6 +39,36 @@ function hosted({ streams, documents = [], output = { status: 'PUBLISHED' } }) {
 
 const quick = async () => {};
 
+test('a completed run can start its readback alongside the retained output, once, even when the output is late', async () => {
+  for (const streams of [
+    [{ frames: [event('run.exited', 1, { state: 'completed' })] }],
+    [{ frames: [['end', { runId: RUN, state: 'completed', cursor: 1 }]] }],
+    [],
+  ]) {
+    const h = hosted({ streams, documents: [{}, { state: 'completed' }] });
+    const order = [];
+    const r = await started(async (path, init) => {
+      if (path === AT + '/output') {
+        order.push('output');
+        if (order.filter(x => x === 'output').length === 1) return { status: 200, body: { output: null } };
+      }
+      return h.call(path, init);
+    }, h.stream, {}, () => {}, quick, id => order.push(id));
+    assert.deepEqual(order, [RUN, 'output', 'output']);
+    assert.equal(r.output.status, 'PUBLISHED');
+    assert.equal(h.read.filter(p => p === '/workspace/runs').length, 1);
+  }
+});
+
+test('a failed or unfinished run cannot trigger a completion readback', async () => {
+  for (const state of ['failed', null]) {
+    const h = hosted({ streams: [{ frames: [event('run.exited', 1, { state })] }] });
+    const r = await started(h.call, h.stream, {}, () => {}, quick, assert.fail);
+    assert.equal(r.code, state ? 'RUN_FAILED' : 'RUN_UNFINISHED');
+    assert(!h.read.includes(AT + '/output'));
+  }
+});
+
 test('a completed stream waits for the retained answer without another admission', async () => {
   const h = hosted({ streams: [{ frames: [event('run.exited', 1, { state: 'completed' })] }] });
   let waiting = true;

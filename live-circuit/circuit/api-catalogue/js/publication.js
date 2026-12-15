@@ -86,20 +86,29 @@ export function sameValue(a, b) {
     && Object.keys(a).every(k => Object.hasOwn(b, k) && sameValue(a[k], b[k]));
 }
 
-/** Join the active declaration's inputs to observed answers by the publisher's one-based
- * ordinal across the generation. Never infer a pass from publication or an expected answer.
- * @param {any} source @param {any[]} receipts */
-export function activationEvidence(source, receipts) {
-  const { manifest, catalogDigest } = source;
-  const record = receipts.find(({ runId, output: r }) => r?.contractId === 'host-catalog-receipt.v1'
-    && r.operation === 'activate' && r.status === 'ACTIVATED' && typeof runId === 'string' && runId && r.runId === runId
-    && r.candidateDigest === catalogDigest && r.generation === manifest.generation
+/** A completed publisher can also have refused a move. The retained receipt and
+ * independently verified active read must both identify the requested candidate.
+ * @param {any} request @param {string} runId @param {any} r @param {any} active */
+export function confirmedMove(request, runId, r, active) {
+  return !!active && ['activate', 'rollback'].includes(request.operation)
+    && r?.contractId === 'host-catalog-receipt.v1' && r.operation === request.operation
+    && r.status === 'ACTIVATED' && typeof runId === 'string' && !!runId && r.runId === runId
+    && r.candidateDigest === request.candidateDigest && r.candidateDigest === active.catalogDigest && r.generation === active.manifest.generation
     && Array.isArray(r.failures) && !r.failures.length && Array.isArray(r.fixtures)
     && Number.isSafeInteger(r.pointerGenerationAfter) && r.pointerGenerationAfter > 0
     && Number.isSafeInteger(r.pointerGenerationBefore) && r.pointerGenerationBefore >= 0
     && r.pointerGenerationAfter !== r.pointerGenerationBefore
     && Array.isArray(r.writes) && r.writes.some((/** @type {any} */ w) => w?.operation === 'write-pointer'
-      && w.digest === catalogDigest && w.expectedGeneration === r.pointerGenerationBefore && w.objectGeneration === r.pointerGenerationAfter));
+      && w.digest === active.catalogDigest && w.expectedGeneration === r.pointerGenerationBefore && w.objectGeneration === r.pointerGenerationAfter);
+}
+
+/** Join the active declaration's inputs to observed answers by the publisher's one-based
+ * ordinal across the generation. Never infer a pass from publication or an expected answer.
+ * @param {any} source @param {any[]} receipts */
+export function activationEvidence(source, receipts) {
+  const { manifest, catalogDigest } = source;
+  const request = { operation: 'activate', candidateDigest: catalogDigest };
+  const record = receipts.find(({ runId, output }) => confirmedMove(request, runId, output, source));
   if (!record) return null;
   const { runId, output } = record, revision = `${manifest.generation}@${catalogDigest}`;
   const byOrdinal = new Map();

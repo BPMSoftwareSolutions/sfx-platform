@@ -94,7 +94,7 @@ schema is the architecture boundary"):
   route or fixture, a revision of a command's steps, and a performance fix.
 - The API host implementation, image, evolution verifier, catalogue reads and other retained
   capabilities stay fixed. The sole exception for a retained declaration is the
-  [incremental publication contract](#api-catalogue-change-granularity) of `publish-host-capabilities`
+  [publication and verification changes](#api-catalogue-change-granularity) to `publish-host-capabilities`
   and its generated integrity pins. All catalogue changes still pass through the same publisher.
 - A need that today's declarations can't meet is met by more declarations, in the catalogue or in
   the estate. It is never an API host change or an image release, and never a request to sfx-api
@@ -160,8 +160,11 @@ implementation is authorized by this specification.
 For a single addition or revision the publication unit is one capability. The activation and
 rollback unit remains a complete, immutable generation. The publisher's declaration may accept
 `host-catalog-change.v1` alongside the full replacement form. This exception covers the
-publication request, composition, receipt and associated integrity pins only. It confers no
-additional write authority or permission to change delivery.
+publication request, composition, receipt and associated integrity pins. For activation and
+rollback it also permits the publisher declaration to discard intermediate data after its last
+use and regenerate the corresponding integrity pins. The operator and ancestry checks, ordered
+command and fixture verification, conditional pointer write and full receipts including failures
+must remain identical. It confers no additional write authority or permission to change delivery.
 
 Both clients use the incremental form when a successful publisher receipt for the verified basis
 advertises it. The publisher checks the operator and exact parent, inherits omitted entries in

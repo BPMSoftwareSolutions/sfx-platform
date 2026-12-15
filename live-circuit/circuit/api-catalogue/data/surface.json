@@ -147,6 +147,8 @@
       "refreshMove": "The catalogue changed or could not be verified. Reload before choosing a generation.",
       "admitting": "Admitting publish-host-capabilities to {operation}…",
       "following": "Following publish-host-capabilities: run {run}…",
+      "confirming": "Run {run} completed. Checking the receipt and active catalogue…",
+      "unconfirmed": "Could not confirm the active catalogue for run {run} ({code}). Reload and check the selected generation before retrying.",
       "refused": "publish-host-capabilities did not {operation}: {code}",
       "answered": "publish-host-capabilities answered {status} for {operation} (run {run})",
       "publishUnavailable": "Publish needs the complete active catalogue ({code}). Your changes stay in this tab.",

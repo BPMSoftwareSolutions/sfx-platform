@@ -102,8 +102,9 @@ const ENDED = ['completed', 'failed'];
  * @param {(path: string, on: (kind: string, event: any) => void, signal: AbortSignal) => Promise<void>} stream
  * @param {any} admission @param {(runId: string) => void} [admitted]
  * @param {(ms: number) => Promise<void>} [pause]
+ * @param {(runId: string) => void} [completed] Start an independent read alongside the output. Completion alone cannot confirm a receipt.
  */
-export async function started(call, stream, admission, admitted = () => {}, pause = (ms) => new Promise((r) => setTimeout(r, ms))) {
+export async function started(call, stream, admission, admitted = () => {}, pause = (ms) => new Promise((r) => setTimeout(r, ms)), completed = () => {}) {
   const key = globalThis.crypto?.randomUUID?.() ?? String(Date.now());
   const a = await call('/workspace/runs', { method: 'POST', headers: { 'content-type': 'application/json', 'idempotency-key': key }, body: JSON.stringify(admission) });
   const runId = a.body?.runId;
@@ -130,6 +131,7 @@ export async function started(call, stream, admission, admitted = () => {}, paus
     state = (await call(at).catch(() => null))?.body?.state ?? state;
   }
   if (state !== 'completed') return { runId, code: state ? `RUN_${String(state).toUpperCase()}` : 'RUN_UNFINISHED' };
+  completed(runId);
   let out = null;
   for (let wait = 0; wait <= 4; wait += 1) {
     out = await call(`${at}/output`).catch(() => null);

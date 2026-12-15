@@ -9,7 +9,7 @@ import { initial, step, view } from './js/app.js';
 import { act, targetIn } from './js/scene.js';
 import { catalogueOf } from './js/catalogue-of.js';
 import { engineeringParts } from './js/engineering-of.js';
-import { activeRead, activationEvidence, withActive, publicationOf, publicationRequest, publicationInput, published, savedChanges, restoreChanges } from './js/publication.js';
+import { activeRead, activationEvidence, confirmedMove, withActive, publicationOf, publicationRequest, publicationInput, published, savedChanges, restoreChanges } from './js/publication.js';
 import { revisedOf, stepsOf, storedText } from './js/declaration.js';
 import { sha256 } from './js/sha256.js';
 import { canonical } from '../sej/js/declaration.js';
@@ -19,6 +19,25 @@ import { projectSteps } from '../../../docs/coding-agent/projects/steps.mjs';
 const file = new URL('../../../docs/maintenance/evidence/2026-12-09/api-catalogue/publication.json.gz', import.meta.url);
 const { receipt, entries, documents, operations } = JSON.parse(gunzipSync(readFileSync(file)));
 const digest = value => 'sha256:' + sha256(storedText(value));
+
+test('a parallel readback confirms only the requested move, run, pointer write and selected generation', () => {
+  const retained = new URL('../../../docs/maintenance/evidence/2026-12-07/publish-host-capabilities/receipts.json.gz', import.meta.url);
+  const rows = JSON.parse(gunzipSync(readFileSync(retained)));
+  for (const operation of ['activate', 'rollback']) {
+    const { runId, output } = rows.find(x => x.output.operation === operation && x.output.status === 'ACTIVATED');
+    const request = { operation, candidateDigest: output.candidateDigest };
+    const active = { catalogDigest: output.candidateDigest, manifest: { generation: output.generation } };
+    assert(confirmedMove(request, runId, output, active));
+    assert(!confirmedMove(request, runId, output, null));
+    assert(!confirmedMove(request, runId, output, { ...active, catalogDigest: output.previousCatalogDigest }));
+    assert(!confirmedMove(request, runId, output, { ...active, manifest: { generation: output.generation + 1 } }));
+    assert(!confirmedMove(request, runId, { ...output, runId: rows[1].runId }, active));
+    assert(!confirmedMove(request, runId, { ...output, operation: 'read' }, active));
+    assert(!confirmedMove(request, runId, { ...output, writes: [] }, active));
+    assert(!confirmedMove(request, runId, { ...output, failures: [{ code: 'HOST_CATALOG_CHANGED' }] }, active));
+    assert(!confirmedMove({ ...request, candidateDigest: output.previousCatalogDigest }, runId, output, active));
+  }
+});
 // Small catalogues for exercising edits, assembled from the five retained declarations.
 function subset(n) {
   const manifest = { contractId: 'host-catalog.v1', generation: receipt.generation, previousCatalogDigest: receipt.previousCatalogDigest,
