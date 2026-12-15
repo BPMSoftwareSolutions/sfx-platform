@@ -20,7 +20,7 @@ const file = new URL('../../../docs/maintenance/evidence/2026-12-09/api-catalogu
 const { receipt, entries, documents, operations } = JSON.parse(gunzipSync(readFileSync(file)));
 const digest = value => 'sha256:' + sha256(storedText(value));
 
-test('a parallel readback confirms only the requested move, run, pointer write and selected generation', () => {
+test('independent readback confirms only the requested move, run, pointer write and selected generation', () => {
   const retained = new URL('../../../docs/maintenance/evidence/2026-12-07/publish-host-capabilities/receipts.json.gz', import.meta.url);
   const rows = JSON.parse(gunzipSync(readFileSync(retained)));
   for (const operation of ['activate', 'rollback']) {
@@ -151,8 +151,46 @@ test('only a verified successor can supersede an empty publisher registration, i
   const moved = {...parent,runId:'move',generation:6,candidateDigest:next,previousCatalogDigest:digest,
     pointerGenerationBefore:9,pointerGenerationAfter:10,writes:[{operation:'write-pointer',expectedGeneration:9,objectGeneration:10,digest:next}]};
   const after = {catalogDigest:next,manifest:{generation:6}};
+  const { publicationBasis } = await import('./js/publication.js');
+  const missing = {runId:'interrupted',output:{runId:'interrupted'}};
+  const latest = {runId:'move',output:{...moved,publicationContracts:['host-catalog-change.v1']}};
+  const basis = (head=missing, source=after, pending='interrupted', prior=latest) =>
+    publicationBasis([head,prior],pending,source);
+  assert.equal(basis(),latest);
+  assert.equal(basis({...missing,output:null}),latest);
+  assert.equal(basis(missing,active),missing);
+  assert.equal(basis(missing,after,'other'),missing);
+  assert.equal(basis(missing,after,'interrupted',{...latest,output:{...moved,fixtures:[{passed:false}]}}),missing);
+  const refusal = {...missing,output:{contractId:'host-catalog-receipt.v1',status:'REFUSED'}};
+  assert.equal(basis(refusal),refusal);
   assert.equal((await guard({move:moved},[row('move',4),...rows],after)).pendingRun,null);
   assert.equal((await guard({move:{...moved,fixtures:[{passed:false}]}},[row('move',4),...rows],after)).pendingRun,'lost');
+
+  // A second interruption must have an independent proof, even after a reload.
+  const last = 'sha256:'+'c'.repeat(64);
+  const second = {...publish,runId:'second',generation:7,candidateDigest:last,previousCatalogDigest:next,
+    pointerGenerationBefore:10,pointerGenerationAfter:10,writes:[{operation:'write-document',status:'WRITTEN',digest:last}]};
+  const advance = {...moved,runId:'advance',generation:7,candidateDigest:last,previousCatalogDigest:next,
+    pointerGenerationBefore:10,pointerGenerationAfter:11,writes:[{operation:'write-pointer',expectedGeneration:10,objectGeneration:11,digest:last}]};
+  const history = [row('second',6),{...row('interrupted',5),state:'not completed',endedAt:null,exitCode:null,captureStatus:'capturing'},
+    row('move',4),...rows];
+  const both = (patch={},list=history,source=after)=>publisherGuard(list,source,async path=>{
+    const [,id,view]=path.match(/runs\/([^/]+)(.*)/);
+    const values = {...responses,move:moved,second,advance,interrupted:{runId:'interrupted'},
+      'lost/events':events,'interrupted/events':{...events,runId:'interrupted'},...patch};
+    return values[view.startsWith('/events') ? id+'/events' : id];
+  });
+  const again = await both();
+  assert.equal(again.pendingRun,'interrupted');
+  assert.equal(again.recovery.candidate,last);
+  assert.equal(again.recovery.publication,'second');
+  assert.equal((await both({},[row('advance',7),...history],{catalogDigest:last,manifest:{generation:7}})).pendingRun,null);
+  for (const patch of [{'lost/events':{...events,events:[{}]}},{'interrupted/events':events},{parent:null},
+    {move:{...moved,pointerGenerationAfter:12}},{lost:null},{publish:{...publish,writes:[]}},{second:null}]) {
+    assert.deepEqual(await both(patch),{pendingRun:'interrupted',recovery:null});
+  }
+  assert.equal((await both({},history.slice(1))).recovery,null);
+  assert.equal((await both({},[...history,history[1]])).recovery,null);
 });
 
 test('Activate requires the active parent and stays disabled during a move and after reopening a pending run', () => {

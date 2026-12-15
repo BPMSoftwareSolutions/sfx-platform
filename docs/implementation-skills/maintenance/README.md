@@ -123,7 +123,12 @@ set is staged.
        change set has no field for, stay, saying why.
    - **The API catalogue:** Publish, Activate, Roll back and Read again, each `publish-host-capabilities`. The operator check
      is the publisher's own (`HOST_CATALOG_OPERATOR_REQUIRED`).
-     - For Activate and Roll back, a completed run starts the active read and output read together.
+     - For Activate and Roll back, finish reading the completed run's receipt before reading the active
+       catalogue. Both can carry the full fixture suite. For each unfinished publisher registration,
+       check its empty run and trace and the adjacent verified receipts. Every older gap needs a matching
+       pointer move. Only the newest can allow activation of its exact successor after rechecking history.
+       A missing output may use the immediately preceding verified move for the same active catalogue to
+       select the publication format. It grants no permission to move the pointer.
        Confirm the run, candidate, pointer write and selected generation. Keep a missing receipt
        unconfirmed. Use the [retained timing check](../../run-circuit-performance/incremental-publication.md#where-activation-waits-december-15-2026)
        to separate verification, retention and readback time without admitting another run.

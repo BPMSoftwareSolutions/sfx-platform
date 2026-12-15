@@ -69,7 +69,7 @@ import { circuitOf } from '../../workbench/js/circuit-of.js';
 import { started } from '../../workbench/js/runs.js';
 import { A, SEJ } from './data.js';
 import { catalogueOf, PUBLISHER, publisherAdmission, publisherHistory } from './catalogue-of.js';
-import { ACTIVE, activeRead, confirmedMove, publisherGuard, withActive, publicationOf, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
+import { ACTIVE, activeRead, confirmedMove, publisherGuard, withActive, publicationOf, publicationBasis, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf } from './app.js';
@@ -567,7 +567,8 @@ async function dispatch(c) {
     if (!D.active) return toast(fill(P.publishUnavailable, { code: D.readFailure }));
     try {
       const full = publicationOf(S, D);
-      return publisher(full, publicationRequest(full, D.active, S.changes, receipts[0]));
+      const basis = publicationBasis(receipts, D.pendingRun, D.active);
+      return publisher(full, publicationRequest(full, D.active, S.changes, basis));
     }
     catch (e) { return toast(fill(P.publishFailed, { code: /** @type {Error} */ (e).message })); }
   }
@@ -867,7 +868,7 @@ async function publisher(payload, wire = payload) {
       // A different tab may have started or finished a move since this page opened.
       const basis = activeOf(S)?.digest;
       toast(P.busy);
-      const [history, source] = await Promise.all([read.first(historyPath), readActive()]);
+      const history = await read.first(historyPath), source = await readActive();
       const rows = retainedRows(history);
       if (!rows || !basis) return toast(P.refreshMove);
       const previous = D.recovery;
@@ -877,11 +878,16 @@ async function publisher(payload, wire = payload) {
         if (!proof || !previous || payload.operation !== 'activate' || payload.candidateDigest !== proof.candidate ||
             proof.parent !== basis || previous?.run !== proof.run || previous.publication !== proof.publication ||
             previous.pointer !== proof.pointer) return toast(fill(P.pending, { run: D.pendingRun }));
-        // Check for another admission during the independent receipt and trace reads.
+      }
+      if (D.recovery) {
+        // Recheck every registration after the independent receipt and trace reads,
+        // including when all historical gaps already have a confirmed move.
         const latest = retainedRows(await read.first(historyPath));
-        if (!latest || latest.length !== rows.length || latest[0]?.runId !== proof.publication || pendingOf(latest) !== proof.run ||
-            latest.some((row,n) => row.runId !== rows[n].runId || row.endedAt !== rows[n].endedAt || row.captureStatus !== rows[n].captureStatus) ||
-            latest.filter(r => !r.endedAt && r.captureStatus === 'capturing').length !== 1) return toast(P.refreshMove);
+        if (!latest || latest.length !== rows.length ||
+            (D.pendingRun && (latest[0]?.runId !== D.recovery.publication || pendingOf(latest) !== D.recovery.run)) ||
+            latest.some((row,n) => row.runId !== rows[n].runId || row.startedAt !== rows[n].startedAt ||
+              row.endedAt !== rows[n].endedAt || row.captureStatus !== rows[n].captureStatus ||
+              row.state !== rows[n].state || row.exitCode !== rows[n].exitCode)) return toast(P.refreshMove);
       }
       if (source.active) {
         if (source.active.catalogDigest !== basis) return toast(P.refreshMove);
@@ -904,18 +910,17 @@ async function publisher(payload, wire = payload) {
 async function followPublisher(payload, wire) {
   toast(fill(P.admitting, { operation: payload.operation }));
   const moving = payload.operation === 'activate' || payload.operation === 'rollback';
-  // The run may take minutes. Never start the readback while it can still be
-  // checking fixtures. Once complete, read the output and active pointer together.
-  /** @type {ReturnType<typeof readActive> | undefined} */
-  let readback;
+  // Both the receipt and the active catalogue can contain the entire fixture
+  // suite. Finish reading the receipt before asking for the active catalogue.
+  let exited = false;
   const r = await started(call, stream, publisherAdmission(wire),
     runId => toast(fill(P.following, { run: runId.slice(0, 8) })), undefined, runId => {
       if (!moving) return;
-      readback = readActive();
+      exited = true;
       toast(fill(P.confirming, { run: runId.slice(0, 8) }));
     });
   // A completed move may have changed the pointer even if the output is unavailable.
-  if (readback && !r.output) {
+  if (exited && !r.output) {
     Object.assign(D, { active: null, readFailure: r.code ?? 'HOST_CATALOG_RECEIPT_INVALID' });
     restate();
     return toast(fill(P.unconfirmed, { run: r.runId, code: D.readFailure }));
@@ -933,7 +938,7 @@ async function followPublisher(payload, wire) {
     // The old commands can no longer be trusted while the active read finishes.
     Object.assign(D, { active: null, readFailure: 'HOST_CATALOG_REFRESHING' });
     restate();
-    const source = await readback;
+    const source = await readActive();
     if (!confirmedMove(payload, receipt.runId, receipt.output, source?.active)) {
       D.readFailure = source?.readFailure ?? (source?.active?.catalogDigest !== payload.candidateDigest
         ? 'HOST_CATALOG_CHANGED' : 'HOST_CATALOG_RECEIPT_INVALID');

@@ -116,7 +116,22 @@ export async function publisherGuard(rows, active, read) {
   const history = [...rows].sort((a,b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
   const pending = history.filter(r => !r.endedAt && r.captureStatus === 'capturing');
   const lost = pending[0], blocked = { pendingRun: lost?.runId ?? null, recovery: null };
-  if (!active || pending.length !== 1 || lost.state !== 'not completed' || lost.exitCode != null) return blocked;
+  if (!active || !lost || new Set(history.map(r => r.runId)).size !== history.length) return blocked;
+  // Each older gap needs its own completed pointer move. Only the latest
+  // gap can permit a move that has yet to happen. Never reuse a prior read.
+  let newest;
+  for (const row of pending) {
+    const result = await registrationProof(history, row, active, read);
+    if (!result.recovery || (row !== lost && !result.recovery.move)) return blocked;
+    if (row === lost) newest = result;
+  }
+  return newest ?? blocked;
+}
+
+/** @param {any[]} history @param {any} lost @param {any} active @param {(path:string)=>Promise<any>} read */
+async function registrationProof(history, lost, active, read) {
+  const blocked = { pendingRun: lost.runId, recovery: null };
+  if (lost.state !== 'not completed' || lost.exitCode != null) return blocked;
   const i = history.indexOf(lost), older = history[i+1], newer = history[i-1], moved = history[i-2];
   const publisher = (/** @type {any} */ r) => r?.capabilityId === 'publish-host-capabilities' &&
     r.namespaceId === 'sidefx:capabilities' && !!r.runId;
@@ -131,7 +146,8 @@ export async function publisherGuard(rows, active, read) {
     return body?.output ?? body;
   }
   try {
-    const [a,b,c] = await Promise.all([output(older),output(newer),moved ? output(moved) : null]);
+    // A move receipt may include every command's observed fixtures.
+    const a = await output(older), b = await output(newer), c = moved ? await output(moved) : null;
     const sha = (/** @type {any} */ v) => /^sha256:[0-9a-f]{64}$/.test(v);
     const verified = (/** @type {any} */ receipt, /** @type {any} */ row) => receipt &&
       sha(receipt.candidateDigest) && Number.isSafeInteger(receipt.generation) && receipt.generation > 0 &&
@@ -292,6 +308,19 @@ export function publicationOf(S, D) {
 
 const CHANGE = 'host-catalog-change.v1';
 const different = (/** @type {any} */ a, /** @type {any} */ b) => JSON.stringify(a) !== JSON.stringify(b);
+
+/** A registration without output cannot advertise the wire contract. Use the
+ * immediately preceding verified move only for choosing the publication format.
+ * The unfinished run still blocks pointer movement until independently proved.
+ * @param {any[]} receipts @param {string|null} pending @param {any} active */
+export function publicationBasis(receipts, pending, active) {
+  const [head, prior] = receipts;
+  if (!pending || head?.runId !== pending || !prior ||
+      (head.output != null && (head.output.runId !== pending || Object.keys(head.output).length !== 1))) return head;
+  const r = prior.output;
+  return confirmedMove({ operation:r?.operation, candidateDigest:active?.catalogDigest },prior.runId,r,active) &&
+    r.fixtures.length && r.fixtures.every((/** @type {any} */ f) => f?.passed === true) ? prior : head;
+}
 
 /** The full projection stays local for independent receipt verification. Only a
  * successful publisher receipt for this basis can opt the page into the new wire form.
