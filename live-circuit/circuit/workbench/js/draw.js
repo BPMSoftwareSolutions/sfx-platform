@@ -246,5 +246,9 @@ function partOf(p, x, o) {
   const live_ = x.mini ? '' : ` data-t="${esc(p.t)}" data-cmd="${cmd(act)}" tabindex="0" role="button" aria-label="${esc(label)}"`;
   // A provider says the kernel that runs it and how (its profile, or the generic capability invocation), as the layout assigned them.
   const runs = p.kind === 'provider' && p.kernel ? ` data-kernel="${esc(p.kernel)}" data-through="${esc(p.through ?? '')}"` : '';
-  return `<g class="${cls.join(' ')}"${live_}${runs} data-sej-part="${esc(p.t)}">${g.join('')}</g>${link}`;
+  const binds = p.kind === 'provider' ? (c.operations ?? [])
+    .filter((/** @type {any} */ op) => op.provider === p.key || op.calls === p.key)
+    .map((/** @type {any} */ op) => op.name) : [];
+  const serves = binds.length ? ` data-sej-provides="${esc(JSON.stringify(binds))}"` : '';
+  return `<g class="${cls.join(' ')}"${live_}${runs}${serves} data-sej-part="${esc(p.t)}">${g.join('')}</g>${link}`;
 }

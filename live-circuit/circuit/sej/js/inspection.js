@@ -5,6 +5,7 @@ import { esc } from './draw.js';
 import { KERNELS } from './kernels.js';
 import { fixtureRunOf, fixtureSteps, writingOfCircuit } from './from-sej.js';
 import { circuitSteps } from './circuit-fixture.js';
+import { traceFrames, traceSurface } from './fixture-trace.js';
 import { publishedSource, publishedSourceOf, publishedWorldOf } from './published.js';
 import { canonical, configurationOf, sha256 } from './declaration.js';
 import { declarationsOf } from './fixture-circuits.js';
@@ -333,41 +334,17 @@ async function play(board, view, fixtures, theme, signal) {
   const close = /** @type {HTMLButtonElement} */ (bar.querySelector('button'));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = (/** @type {number} */ ms) => new Promise(resolve => setTimeout(resolve, reduced ? 0 : ms));
-  const parts = [...board.querySelectorAll('[data-sej-part]')];
-  const grouped = new Map(), providers = new Map();
-  for (const p of parts) {
-    const ops = p.getAttribute('data-sej-operations');
-    for (const name of JSON.parse(ops ?? p.getAttribute('data-sej-provides') ?? '[]')) {
-      if (ops) grouped.set('operation:' + name, p);
-      providers.set(name, p.getAttribute('data-sej-part'));
-    }
-  }
-  const wires = [...board.querySelectorAll('[data-from][data-to]')];
-  const kernels = new Map(wires.filter(w => w.getAttribute('data-to')?.startsWith('kernel:'))
-    .map(w => [w.getAttribute('data-from'), w.getAttribute('data-to')]));
-  const follow = (/** @type {string} */ key) => {
-    const node = parts.find(p => p.getAttribute('data-sej-part') === key) ?? grouped.get(key);
-    if (!node) return false;
-    node.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-    return true;
-  };
+  const root = traceSurface(board);
+  const { parts, lights, paint, follow } = root;
+  const surfaces = new Map([[board, root]]);
   /** @type {any} */
   let owner = null;
-  const visited = new Set();
   const clear = () => {
-    for (const chip of visited) {
-      chip.removeAttribute('data-sej-trace');
-      chip.removeAttribute('data-sej-current');
-      for (const node of chip.querySelectorAll('[data-sej-light]')) node.removeAttribute('data-sej-light');
-    }
-    visited.clear();
-    for (const node of [...parts, ...wires]) node.removeAttribute('data-sej-light');
-    board.removeAttribute('data-sej-trace');
-    board.removeAttribute('data-sej-current');
+    for (const surface of surfaces.values()) surface.clear();
     view.fixtureTrace?.reset();
   };
   const alive = () => bar.isConnected && board.isConnected && parts.every(p => board.contains(p)) &&
-    [...visited].every(chip => chip.isConnected) && (!owner || owner.current());
+    [...surfaces.keys()].every(chip => chip.isConnected) && (!owner || owner.current());
   const cancel = () => {
     owner?.cancel();
     owner = null;
@@ -413,21 +390,7 @@ async function play(board, view, fixtures, theme, signal) {
     board.dispatchEvent(new CustomEvent('sej-fixture', { bubbles: true, detail: {
       id, index: view.examples.indexOf(fixture), bind: (/** @type {any} */ handler) => { owner = handler; },
     } }));
-    const lights = new Map();
     const label = [id, fixtures.length > 1 ? `${index + 1}/${fixtures.length}` : '', fixture.label].filter(Boolean).join(' · ');
-    const paint = (/** @type {string} */ phase) => {
-      board.setAttribute('data-sej-trace', phase);
-      for (const p of parts) {
-        const tone = lights.get(p.getAttribute('data-sej-part'));
-        if (tone) p.setAttribute('data-sej-light', tone);
-        else p.removeAttribute('data-sej-light');
-      }
-      for (const wire of wires) {
-        const a = lights.get(wire.getAttribute('data-from')), b = lights.get(wire.getAttribute('data-to'));
-        if (a && b) wire.setAttribute('data-sej-light', [a, b].includes('current') ? 'current' : b);
-        else wire.removeAttribute('data-sej-light');
-      }
-    };
     lights.set('given', 'passed');
     for (const key of Object.keys(fixture.given ?? {})) lights.set('field:' + key, 'passed');
     lights.set('event', 'current');
@@ -435,52 +398,41 @@ async function play(board, view, fixtures, theme, signal) {
     paint('running');
     await wait(220);
     if (!alive()) return;
-    let next = execution.next(), complete = true;
-    /** @type {string[]} */
-    let lastKeys = [];
+    const frames = traceFrames(execution);
+    let next = frames.next(), complete = true;
     while (!next.done) {
-      const { path, provider, capability, scenario, operation } = next.value;
-      const name = operation ?? path[0];
-      const chip = capability && view.boardFor?.(capability, scenario, fixture);
-      if (capability && view.boardFor && !chip) complete = false;
-      if (chip && chip !== board) {
-        visited.add(chip);
-        chip.setAttribute('data-sej-trace', 'running');
-        chip.setAttribute('data-sej-current', name);
-        const node = [...chip.querySelectorAll('[data-sej-part]')].find(p => p.getAttribute('data-sej-part') === 'operation:' + name ||
-          JSON.parse(p.getAttribute('data-sej-operations') ?? '[]').includes(name));
-        if (!node) complete = false;
-        node?.setAttribute('data-sej-light', 'current');
-        node?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-        status.textContent = label + ' · ' + scenario + ' › ' + name;
-        await wait(120);
-        if (!alive()) return;
-        next = execution.next();
-        const failed = next.done && ['failed', 'incompleteFixture'].includes(next.value.state);
-        node?.setAttribute('data-sej-light', failed ? 'failed' : 'passed');
-        chip.removeAttribute('data-sej-current');
-        if (failed) chip.setAttribute('data-sej-trace', 'failed');
+      const { step, returning, failed } = next.value;
+      const { capability, scenario, path } = step;
+      const name = step.operation ?? path[0];
+      const chip = capability && view.boardFor ? view.boardFor(capability, scenario, fixture) : board;
+      if (!chip) {
+        complete = false;
+        next = frames.next();
         continue;
       }
-      const op = view.doc?.operations?.find((/** @type {any} */ x) => x.name === name);
-      const keys = ['operation:' + name, 'call:' + name];
-      if (op?.request) keys.push('operation:' + op.request);
-      if (op?.slot) keys.push('slot:' + op.slot);
-      const served = providers.get(name) ?? 'provider:' + (op?.provider ?? op?.calls ?? provider);
-      keys.push(served);
-      const kernel = kernels.get(served);
-      if (kernel) keys.push(kernel);
-      lastKeys = keys;
-      if (path.length === 1 && next.value.index > 0) owner?.step(next.value.index - 1);
-      if (!follow(keys[0])) complete = false;
-      for (const key of keys) lights.set(key, 'current');
-      status.textContent = label + ' · ' + (scenario ? scenario + ' › ' : '') + path.join(' › ');
-      paint('running');
-      board.setAttribute('data-sej-current', name);
-      await wait(Math.max(100, Math.min(470, 5200 / view.source.steps.length)));
+      if (!surfaces.has(chip)) surfaces.set(chip, traceSurface(chip));
+      const surface = /** @type {typeof root} */ (surfaces.get(chip));
+      const op = chip === board && view.doc?.operations?.find((/** @type {any} */ x) => x.name === name);
+      const keys = surface.route(step, op);
+      if (!returning && chip === board && path.length === 1 && step.index > 0) owner?.step(step.index - 1);
+      if (!surface.follow('operation:' + name)) complete = false;
+      const via = [...keys].filter(k => /^(provider|kernel):/.test(k) && surface.nodes.has(k))
+        .map(k => k.slice(k.indexOf(':') + 1));
+      const address = [scenario, name].filter(Boolean).join(' › ');
+      const route = [address, ...via];
+      chip.setAttribute('data-sej-current', name);
+      chip.toggleAttribute('data-sej-return', returning);
+      surface.paint('running', keys, 'current');
+      status.textContent = label + ' · ' + route.join(returning ? ' ← ' : ' → ');
+      const duration = chip === board ? Math.max(180, Math.min(470, 5200 / view.source.steps.length)) : 180;
+      if (!returning || via.length) await wait(duration * (returning ? 0.4 : 0.6));
       if (!alive()) return;
-      for (const key of keys) lights.set(key, 'passed');
-      next = execution.next();
+      if (returning) {
+        surface.paint(failed ? 'failed' : 'running', keys, failed ? 'failed' : 'passed');
+        chip.removeAttribute('data-sej-current');
+        chip.removeAttribute('data-sej-return');
+      }
+      next = frames.next();
     }
     const { run } = next.value;
     // A joined chip draws only its final outcome. Its earlier scenarios
@@ -495,17 +447,16 @@ async function play(board, view, fixtures, theme, signal) {
     // A kernel answer cannot verify a different or incomplete drawing.
     const result = complete ? next.value : { state: 'failed', reason: W.traceMissing, run };
     const { state } = result;
-    for (const chip of visited) {
+    for (const chip of surfaces.keys()) {
       if (chip.getAttribute('data-sej-trace') === 'running') chip.setAttribute('data-sej-trace', 'finished');
     }
     board.removeAttribute('data-sej-current');
     owner?.finish(result);
     owner = null;
     const tone = state === 'success' ? 'passed' : state === 'failure' || state === 'scenarioMatch' ? 'expected' : 'failed';
-    if (run?.caught || !run) for (const key of lastKeys) lights.set(key, 'failed');
     if (!run?.caught && run?.outcome && !intermediate) {
       if (terminal && terminal !== board) {
-        visited.add(terminal);
+        if (!surfaces.has(terminal)) surfaces.set(terminal, traceSurface(terminal));
         terminal.setAttribute('data-sej-trace', state);
         for (const p of endParts) if (['then', 'variant:' + run.outcome].includes(p.getAttribute('data-sej-part')))
           p.setAttribute('data-sej-light', tone);

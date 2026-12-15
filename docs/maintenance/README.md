@@ -1269,8 +1269,9 @@ The capability experience links each scenario to its board in Explorer.
   That check requires the batch route and reports elapsed restore time separately from replay.
 
 **Run fixture** runs the selected example. **Run all** runs the examples in order.
-Watch the event, operation,
-provider and wire light as the kernel reaches them. The result names the expected and
+Follow each operation through its bound slot and provider to the kernel. Blue wires
+show the request. Teal wires show the return to the caller after any child circuits
+finish. A skipped call leaves its provider unlit. The result names the expected and
 observed outcomes and the steps reached. **Stop** cancels the remaining steps. Closing
 the result clears its lights. Changing circuits ends the old trace.
 

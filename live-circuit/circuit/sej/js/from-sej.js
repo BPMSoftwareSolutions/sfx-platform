@@ -465,7 +465,11 @@ function* publishedSteps(source, fixture, o, path) {
   let value = structuredClone(root), caught = /** @type {any} */ (null);
   const stop = (/** @type {string} */ step, /** @type {string} */ side, /** @type {string} */ message = '') => { caught = { step, side, errors: [{ at: '', message }] }; };
   for (const st of source.steps) {
-    yield { path: [...path, st.name], index: steps.length, provider: st.provider };
+    // A conditional pass or empty collection visits the operation without
+    // sending a request. Give playback the same decision the kernel uses.
+    const sent = st.unread || st.runs || st.expression ? null : callsOf(st, value);
+    const skipped = st.unread || (sent && !sent.calls?.some(c => !c.refused));
+    yield { path: [...path, st.name], index: steps.length, provider: st.provider, ...(skipped ? { skipped: true } : {}) };
     if (st.unread) { steps.push({ name: st.name, kind: 'value', unread: true }); stop(st.name, 'unread'); break; }
     if (st.runs) {
       // A scenario of its own capability is executed, never mocked: it takes the value and its answer is the value after it.
@@ -484,7 +488,8 @@ function* publishedSteps(source, fixture, o, path) {
       value = r.value;
       continue;
     }
-    const sent = callsOf(st, value), own = (source.providers ?? []).find((/** @type {any} */ x) => x.id === st.provider);
+    if (!sent) throw Error();
+    const own = (source.providers ?? []).find((/** @type {any} */ x) => x.id === st.provider);
     // A captured invocation is an executable dependency. Run it on what
     // this step actually sent before binding its return into the caller.
     const nested = o.invoke && !sent.refused && !sent.limit

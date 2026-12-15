@@ -224,8 +224,10 @@ svg g.sej-fixtures:is(:hover,:focus-visible) rect { stroke-width:3; }
 }
 @keyframes sej-flow { to { stroke-dashoffset:-24; } }
 @media (prefers-reduced-motion:no-preference) {
-  [data-sej-trace] path[data-sej-light=current] { stroke-dasharray:8 4; animation:sej-flow .6s linear infinite; }
+  [data-sej-trace] path[data-sej-light=current] { stroke-dasharray:8 4 !important; animation:sej-flow .24s linear infinite; }
+  [data-sej-return] path[data-sej-light=current] { animation-direction:reverse; }
 }
+[data-sej-return] [data-sej-light=current] { --trace:#36dac6; }
 .si-trace {
   position:fixed; z-index:2147483000; bottom:24px; right:20px; box-sizing:border-box;
   width:min(392px,94vw); max-height:32vh; overflow:auto; overscroll-behavior:contain;
