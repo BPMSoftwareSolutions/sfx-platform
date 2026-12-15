@@ -1,8 +1,158 @@
 // @ts-check
 // Console files share the single-file conversion and the caller's kept documents.
 // Only an explicit action starts a queue. No browser checkpoint decides completion.
-import { sha256 } from '../../sej/js/declaration.js';
+import { canonical, sha256 } from '../../sej/js/declaration.js';
+import { runSource } from '../../kernel/js/kernel.js';
 import { unpackOf } from './kept.js';
+
+/** @param {any} value */
+const fingerprint = value => sha256(canonical(value));
+/** @param {any} d @param {any} answer @param {any[]} links */
+export function attachMount(d, answer, links) {
+  const p = answer.written?.repair;
+  if (!p) return;
+  if (answer.authority?.revision !== d.revision || !answer.authority.canonical ||
+      !links.some(l=>l.path===p.rule.shell && l.digest===p.shellDigest) ||
+      p.finding.owner !== p.source.id || p.finding.code !== p.rule.code) throw Error('MOUNT_AUTHORITY');
+  d.mount = { ...p, authority:answer.authority, imports:fingerprint(links.map(l=>[l.path,l.digest]).sort()) };
+}
+
+// The fixture has an independent oracle. Its receiver identities and call
+// order come from the measured layout. Only the data in replies is mocked.
+// No HTML is evaluated and no browser object is given to the circuit.
+/** @param {any} m */
+export async function replayMount(m) {
+  const { source, input, rule, children, className, finding } = m;
+  if (rule.id !== 'static-page-mount.v1' || rule.provider !== 'embody' || rule.guard !== 'empty-div-children.v1' ||
+      finding.operation !== 'innerHTML' || !children.length || children.length > 8 ||
+      source.unread?.length || !source.outcomes.some((/** @type {any} */ o)=>o.id==='RETURNED' && o.classification==='success'))
+    throw Error('MOUNT_CONTRACT');
+  const given = { [input]:{page:'target'} }, expected = /** @type {any[]} */ ([]);
+  /** @param {any} request @param {any} item */
+  const call = (request,item) => expected.push({request,answer:{value:{item}}});
+  /** @param {string} receiver @param {string} name @param {string[]} args @param {any} item */
+  const method = (receiver,name,args,item) => call({action:'method',receiver,name,optional:false,args:args.map(item=>({item}))},item);
+  const div = (/** @type {string} */ item) => method('document','createElement',['div'],item);
+  const doc = () => call({action:'global',name:'document'},'document');
+  const absent = {absent:true};
+  const name = source.steps.find((/** @type {any} */ s)=>s.expression?.fields?.action==='keep')?.expression.fields.name;
+  if (!name || typeof name !== 'string') throw Error('MOUNT_RECEIVER');
+  const take = () => call({action:'take',name},'root');
+  doc(); div('root'); call({action:'keep',name,value:'root'},'root'); take();
+  call({action:'write',name:'className',receiver:'root',value:className},className);
+  take(); doc();
+  // Preserve the order of optional flags in the literal across transports
+  // that sort object keys. Only use the instruction sequence for ordering.
+  // The measured tree supplies the required keys, values and receivers.
+  const keys = source.steps.filter((/** @type {any} */ s)=>s.expression?.fields?.name==='setAttribute')
+    .map((/** @type {any} */ s)=>s.expression.fields.args?.items?.[0]?.fields?.item);
+  for (const [i,attrs] of children.entries()) {
+    const id = 'child-'+i;
+    div(id);
+    const required = new Set(Object.keys(attrs));
+    if (!required.size || keys[0]!=='class') throw Error('MOUNT_CLASS');
+    while (required.size) {
+      const key = keys.shift(), value = attrs[key];
+      if (!required.delete(key) || !['class','role','hidden','aria-busy'].includes(key) ||
+          typeof value !== 'string' || (key!=='class' && !rule.attributes[key].includes(value))) throw Error('MOUNT_ATTRIBUTE');
+      method(id,'setAttribute',[key,value],absent);
+    }
+    method('root','append',[id],absent);
+  }
+  call({action:'read',receiver:given[input],name:'page'},'target');
+  take(); method('target','append',['root'],absent); take();
+  const answers = /** @type {Record<string,any>} */ ({});
+  let at = 0;
+  const run = await runSource(source,given,{resolve(step,request) {
+    const row = expected[at++];
+    if (!row || step.provider !== rule.provider || canonical(request)!==canonical(row.request) ||
+        Object.hasOwn(answers,step.name)) throw Error('MOUNT_CALL_ORDER');
+    answers[step.name] = row.answer;
+    return {answer:row.answer,mocked:true};
+  }});
+  const expect = {outcome:'RETURNED',response:{failed:false,value:'root'}};
+  if (run.caught || run.outcome!==expect.outcome || canonical(run.result)!==canonical(expect.response) ||
+      at!==expected.length) throw Error('MOUNT_INCOMPLETE');
+  return {given,answers,expect,calls:at,trace:fingerprint(expected)};
+}
+
+/** @param {any} m */
+const ruleKey = m => fingerprint([m.rule,m.authority,m.shellDigest]);
+/** @param {any} d */
+const identity = d => ({file:d.file,path:d.path,digest:d.digest,run:d.run,revision:d.revision});
+/** @param {any} d */
+const seal = d => {
+  const {attempt,proof,...evidence}=d.mount;
+  return fingerprint({identity:identity(d),evidence,attempt});
+};
+/** A finding from a different source or an unchecked save teaches nothing.
+ * @param {any} d */
+export function mountLesson(d) {
+  const m=d?.mount, a=m?.attempt;
+  if (a?.status!=='passed' || !['kept','opened'].includes(d.kept?.state) || d.stale ||
+      d.failed || !a.before?.run || !d.run || a.before.digest!==d.digest || a.before.file!==d.file ||
+      a.before.path!==d.path || a.before.run===d.run || a.key!==ruleKey(m) ||
+      !a.origin?.run || !d.order?.includes(m.source?.id) || !d.sources?.[m.source.id] ||
+      canonical(d.sources[m.source.id])!==canonical(m.source) || m.proof!==seal(d)) return null;
+  return a;
+}
+
+/** Historical diagnostics only select candidates. The declaration must
+ * independently bind each receiver, literal, import and destination.
+ * @param {any} d @param {string} operation @param {number} [line] */
+function reported(d,operation,line) {
+  return d.holes?.some((/** @type {any} */ h)=>h.node==='ExpressionStatement' &&
+    (!line || h.line===line) && h.source?.endsWith('-initialize') && h.text?.includes('.'+operation));
+}
+
+/** @param {Record<string,any>} docs */
+export function mountPlan(docs) {
+  const verified=Object.values(docs).filter(d=>mountLesson(d));
+  const seed=verified.find(d=>d.mount.attempt.origin.file===d.file && d.mount.attempt.origin.digest===d.digest);
+  const transfers=seed ? verified.filter(d=>d.file!==seed.file &&
+    d.mount.attempt.origin.run===seed.mount.attempt.origin.run &&
+    ruleKey(d.mount)===ruleKey(seed.mount)) : [];
+  const eligible=(/** @type {any} */ d)=>!!seed && ['failed','partial'].includes(statusOf(d)) &&
+    !!d.run && Number.isInteger(d.revision) && d.revision<seed.revision &&
+    reported(d,seed.mount.finding.operation) && d.mount?.attempt?.key!==ruleKey(seed.mount);
+  return { seed, transfers, eligible, ids:Object.keys(docs).filter(id=>eligible(docs[id])) };
+}
+
+/** @param {Record<string,any>} docs @param {any} previous @param {any} d */
+export async function checkMount(docs,previous,d) {
+  const m=d.mount;
+  if (!m) return;
+  const key=ruleKey(m), prior=mountLesson(previous), before=prior?.before ?? (previous && identity(previous));
+  const {seed,eligible}=mountPlan(docs);
+  const origin=prior && ruleKey(previous.mount)===key ? prior.origin :
+    seed && eligible(previous) && ruleKey(seed.mount)===key ? seed.mount.attempt.origin : identity(d);
+  if (previous?.mount?.attempt && previous.digest===d.digest)
+    m.history=[...(previous.mount.history ?? []),{...previous.mount.attempt,after:identity(previous),
+      finding:previous.mount.finding,next:previous.mount.next,proof:previous.mount.proof ?? null}];
+  m.attempt={status:'failed',before,key,origin};
+  try {
+    if (!previous?.run || !d.run || previous.run===d.run || previous.file!==d.file ||
+        previous.path!==d.path || previous.code!==d.code || d.digest!==sha256(d.code) || previous.digest!==d.digest ||
+        previous.revision>d.revision || !prior && (!['failed','partial'].includes(statusOf(previous)) ||
+        !reported(previous,m.finding.operation,m.finding.line))) throw Error('MOUNT_BASELINE');
+    m.fixture=await replayMount(m);
+    m.attempt.status='passed';
+    m.proof=seal(d);
+    const id=m.source.id;
+    if (!d.order.includes(id)) d.order.push(id);
+    d.sources[id]=m.source;
+    d.trace[id]=m.trace;
+    // The plain reading keeps its own unresolved imports and all other gaps.
+    const covered=d.holes.filter((/** @type {any} */ h)=>!h.file && h.line>=m.start && h.line<=m.end &&
+      h.source?.endsWith('-initialize'));
+    if (covered.length===4 && covered[0].node==='VariableDeclarator' &&
+        covered.slice(1).every((/** @type {any} */ h)=>h.node==='ExpressionStatement'))
+      d.holes=d.holes.filter((/** @type {any} */ h)=>!covered.includes(h));
+  } catch (e) {
+    m.attempt.status='failed';
+    m.attempt.reason=String(/** @type {any} */ (e)?.message ?? 'MOUNT_PROOF');
+  }
+}
 
 /** A gap in the module can coexist with a working helper. A diagnostic with no
  * usable circuit is a failed conversion, even when it was saved. @param {any} doc */
@@ -112,6 +262,14 @@ export async function readConversion(path, get, source, absent = () => false) {
     if (codeNow == null) throw Error('FILE_UNREADABLE');
     if (diagnostic && sha256(codeNow) === doc.digest) doc.code = codeNow;
     if (codeNow !== doc.code) return { stale: true, kept: { state: 'stale', at: doc.keptAt } };
+    if (doc.mount?.attempt?.status==='passed') {
+      const m=doc.mount;
+      if (!mountLesson({...doc,kept:{state:'opened'}}) || m.rule.shell!=='shell.js') throw Error('MOUNT_PROOF_CHANGED');
+      const shell=await source(m.rule.shell);
+      if (shell==null) throw Error('FILE_UNREADABLE');
+      if (sha256(shell)!==m.shellDigest) return {stale:true,kept:{state:'stale',at:doc.keptAt}};
+      if (canonical(await replayMount(m))!==canonical(m.fixture)) throw Error('MOUNT_PROOF_CHANGED');
+    }
     return { ...doc, kept: { state: 'opened', at: doc.keptAt ?? null } };
   } catch (err) {
     return { kept: { state: 'unread', code: /** @type {Error} */ (err).message, unavailable: !received } };

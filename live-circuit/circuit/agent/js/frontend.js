@@ -48,7 +48,7 @@ import { fixtureButton } from '../../sej/js/inspect.js';
 import { contracts as held } from './data.js';
 import { boardHtml } from './board.js';
 import { ruled, stillOf, tiesOfRun } from './ties.js';
-import { statusOf, writingOf, patternKeys, repairGroups, lessonOf } from './remaining.js';
+import { statusOf, writingOf, patternKeys, repairGroups, lessonOf, checkMount, mountLesson, mountPlan } from './remaining.js';
 import { leftOf, convertedOf } from './converted.js';
 import { inspectionOf, verifyFixture } from '../../sej/js/inspection.js';
 import { fromWritten } from '../../sej/js/from-structure.js';
@@ -191,6 +191,10 @@ export function priorConversion(D, doc, run, answer) {
  * circuits on the shared structural fixture engine. No live provider call.
  * @param {any} D @param {string} id @param {any} previous @param {any} doc */
 export async function learnRepair(D, id, previous, doc) {
+  if (doc?.mount) {
+    await checkMount(D.converted,previous,doc);
+    return null; // An operation can succeed before the entire module qualifies.
+  }
   if (!previous || !doc) return null;
   // A deliberate re-read of an already taught file must prove the new run
   // again. Keep the originating failure tied to these same bytes.
@@ -330,6 +334,8 @@ export const freshFiles = (D, S) => remaining(D,S).filter(f => needsReading(D.co
  * newly learned examples cannot extend the authorized batch.
  * @param {any} D @param {any} S @param {ReturnType<typeof repairGroups>} groups */
 export function learnedRetries(D, S, groups = repairGroups(D.inventory.files, D.converted)) {
+  const plan = mountPlan(D.converted);
+  if (plan.ids.length) return { files:remaining(D,S).filter(f=>plan.ids.includes(f.id)), eligible:plan.eligible };
   const revisions = new Map();
   for (const group of groups) for (const id of group.examples) {
     const revision = D.converted[id].revision;
@@ -367,7 +373,14 @@ export function batchHtml(D, S) {
   const groups = repairGroups(D.inventory.files, D.converted);
   const fresh = !B.running && freshFiles(D,S).length;
   const catchUp = fresh ? btn('batch:fresh', esc(fill(W.fresh, { n:fresh })), 'act', '', busy(D)) : '';
-  const matched = S.showPatterns && !B.running && learnedRetries(D, S, groups).files.length;
+  const plan = mountPlan(D.converted);
+  const matches = plan.ids.length;
+  const matched = !matches && S.showPatterns && !B.running && learnedRetries(D, S, groups).files.length;
+  const evidence = plan.seed ? '<div class="opts"><b>'+esc(W.mountVerified)+'</b> ' +
+    esc(plan.seed.file) + ' · ' + esc(fill(W.mountCount,{n:plan.transfers.length})) + ' ' +
+    (matches && !B.running ? btn('batch:learned',esc(fill(W.mountApply,{n:matches})),'act', '',busy(D)) : '') +
+    '</div><details><summary>'+esc(W.mountDetails)+'</summary>' +
+    [plan.seed,...plan.transfers].map(d=>mountEvidence(d,W)).join('')+'</details>' : '';
   const learned = matched ? btn('batch:learned', esc(fill(W.retryLearned,{ n:matched })), 'act', '', busy(D)) : '';
   const details = S.showPatterns && groups.map(g => {
     const retry = g.ids.length ? btn('pattern:' + g.key, esc(W.retry), 'act', '', B.running || busy(D)) : '';
@@ -377,7 +390,7 @@ export function batchHtml(D, S) {
       '</div><small>' + esc(g.ids.join(' · ')) + '</small></li>';
   }).join('');
   return '<div class="opts">' + action + catchUp + '<b>' + esc(fill(counts.unread ? W.unchecked : W.summary, counts)) + '</b></div>' +
-    '<div role="status" class="rp-proof">' + esc(progress) + '</div>' + note(W.about) +
+    '<div role="status" class="rp-proof">' + esc(progress) + '</div>' + evidence + note(W.about) +
     (groups.length ? '<button type="button" class="act" data-t="patterns:toggle" aria-expanded="' +
       !!S.showPatterns + '">' + esc(fill(W.patterns,{ n:groups.length })) + '</button>' : '') +
     (details ? learned + note(W.patternAbout) + '<ul class="rp-list fk-repair-patterns">' + details + '</ul>' : '');
@@ -480,7 +493,7 @@ export function targets(D, S) {
       if (!D.batch.running && !busy(D) && freshFiles(D,S).length) out.add('batch:fresh');
       const groups = repairGroups(D.inventory.files, D.converted);
       if (groups.length) out.add('patterns:toggle');
-      if (S.showPatterns && !D.batch.running && !busy(D) && learnedRetries(D,S,groups).files.length)
+      if ((S.showPatterns || mountPlan(D.converted).ids.length) && !D.batch.running && !busy(D) && learnedRetries(D,S,groups).files.length)
         out.add('batch:learned');
       if (S.showPatterns && !D.batch.running) for (const group of groups) {
         if (group.ids.length && !busy(D)) out.add('pattern:' + group.key);
@@ -942,8 +955,22 @@ function keptNote(D, k) {
 }
 /** @param {any} words @param {any} doc */
 function writingSummary(words, doc) {
+  if (mountLesson(doc)) return fill(words.mountSummary,{holes:doc.holes.length,links:doc.unresolved.length});
   const text = writingOf(doc) === 'failed' ? words.empty : doc.kind === 'script' ? words.script : words.marks;
   return fill(text, { count: doc.order?.length ?? 0, whole: doc.whole, functions: doc.functions, holes: doc.holes.length, links: doc.unresolved.length });
+}
+
+/** @param {any} d @param {any} W */
+function mountEvidence(d,W) {
+  const a=mountLesson(d);
+  if (!a) return d?.mount?.attempt?.status==='failed' ? note(fill(W.mountFailed,{reason:d.mount.attempt.reason}),'refused') : '';
+  const m=d.mount, {next}=m;
+  const refs=[a.before.run,d.run].map(run=>'<a class="fk-edit" target="_blank" rel="noopener" href="/circuit/run-analysis?run='+
+    encodeURIComponent(run)+'">'+esc(String(run).slice(0,8))+'</a>').join(' → ');
+  return '<div class="opts"><b>'+esc(d.file)+'</b> · '+
+    esc(fill(W.mountCalls,{line:m.finding.line,rule:m.rule.id,n:m.fixture.calls}))+' · '+refs+'</div>'+
+    note((a.origin.file===d.file ? W.mountOrigin : fill(W.mountTransfer,{file:a.origin.file}))+
+      (next ? ' · '+fill(W.mountNext,next) : '')+' · '+W.mountPartial);
 }
 /**
  * A file of the list that is still code: the file in colour, and Convert to SEJ. Converted, the circuit of each source the rules wrote with
@@ -960,11 +987,11 @@ function codeScreen(D, S) {
   const train = statusOf(at) === 'converted' ? learned + '<details><summary>' + esc(B.learn) + '</summary>' + note(B.learnAbout) +
     '<div class="opts"><label>' + esc(B.previous) + ' <input data-training-run maxlength="36" autocomplete="off"></label>' +
     btn('learn:run', esc(B.learnAction), 'act', '', !canWrite(D,S.file)) + '</div></details>' : '';
-  const act = `<span class="opts">${convertBtn(D, S, S.file)}</span>` + keptNote(D, at?.kept) + train +
+  const act = `<span class="opts">${convertBtn(D, S, S.file)}</span>` + keptNote(D, at?.kept) + mountEvidence(at,B) + train +
     (D.training === S.file ? note(B.learning) : D.trainingError === S.file ? note(B.notLearned, 'refused') : '');
   const left = d ? leftOf(d) : [];
   const writing = d && writingOf(d);
-  const state = at?.running ? fill(W.steps[at.step ?? 'reading'], { n: at.files ?? 1 }) : at?.failed ? fill(W.failed, { code: at.failed }) : writing === 'failed' ? fill(W.noCircuit, { holes: d.holes.length, links: d.unresolved.length }) : d?.kind === 'script' ? writingSummary(D.surface.files.batch, d) : d ? fill(writing === 'partial' ? W.some : W.all, { whole: d.whole, functions: d.functions, left: d.holes.length }) : W.none;
+  const state = at?.running ? fill(W.steps[at.step ?? 'reading'], { n: at.files ?? 1 }) : at?.failed ? fill(W.failed, { code: at.failed }) : writing === 'failed' ? fill(W.noCircuit, { holes: d.holes.length, links: d.unresolved.length }) : d?.kind === 'script' || mountLesson(d) ? writingSummary(D.surface.files.batch, d) : d ? fill(writing === 'partial' ? W.some : W.all, { whole: d.whole, functions: d.functions, left: d.holes.length }) : W.none;
   const review = d?.review, words = W.review;
   const runs = Object.entries(review?.runs ?? {}).map(([step, run]) =>
     `<a class="fk-edit" href="/circuit/run-analysis?run=${encodeURIComponent(String(run))}" target="_blank" rel="noopener">${esc(words[step])} · ${esc(String(run).slice(0, 8))}</a>`).join(' ');

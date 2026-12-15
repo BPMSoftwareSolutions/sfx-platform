@@ -349,6 +349,30 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         return;
       }
       const opens = y.type === 'BlockStatement'`);
+              if (moduleBindings >= 37) {
+                controller = await fragment('page-mount.js') + '\nconst moduleSyntax = syntax;\nlet mount;\n' + controller;
+                amend('function writeController(spec, whole) {',
+                  'function writeController(spec, whole, syntax = moduleSyntax, trial) {');
+                amend('if (!owner) return;', 'if (!owner) return;\n  if (trial) owner.params = [mount.parent];');
+                amend('const main = register(owner, owner.id.name);',
+                  "const main = register(owner, trial ? 'mount-page' : owner.id.name);");
+                amend('if (!error.unwritten) throw error;', `if (!error.unwritten) throw error;
+    if (trial && error.unwritten === mount.write) trial.blocked = true;
+    if (mount && !trial && module) mount.next = { node:error.unwritten.type, line:error.unwritten.loc.start.line };`);
+                const unsafeWrite = "if (module && typeof name === 'string' && (spec.unsafe ?? []).includes(name)) missing(x);";
+                amend(unsafeWrite, `if (module && mount?.write === x && !trial?.disabled) {
+            const document = send(x, 'global', { name:'document' });
+            const method = (receiver,name,...items) => send(x,'method',{receiver,name,optional:false,
+              args:array(items.map(item => object({item})))});
+            for (const attrs of mount.children) {
+              const child = method(document,'createElement','div');
+              for (const [key,value] of Object.entries(attrs)) method(child,'setAttribute',key,value);
+              method(receiver,'append',child);
+            }
+            return receiver;
+          }
+          ` + unsafeWrite);
+              }
             }
           }
         }
@@ -367,6 +391,31 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       const fallback = moduleBindings >= 33 ? '(n >= 33 ? !request.cyclic : !Object.keys(ports).length)' : '!Object.keys(ports).length';
       writer = writer.replace(after, () => after + '  if (n >= 31 && holes.length && ' + fallback + ') {\n' +
         '    const whole = writeController(selected.sej.$module.controller, true);\n    if (whole) return whole;\n  }\n');
+      if (moduleBindings >= 37) {
+        const hook = '    const whole = writeController(selected.sej.$module.controller, true);';
+        assert.equal(writer.split(hook).length,2);
+        writer = writer.replace(hook, () => `    if (n >= 37) mount = pageMount(selected.sej.$module.pageMount);
+` + hook).replace('if (whole) return whole;', () => `if (whole) return whole;
+    if (mount) {
+      // Prove the same operation with just this rule off, then on. A later
+      // module refusal must not erase a completed, independent port.
+      const {rule,body,parent,write,shellDigest,children,className,next} = mount;
+      // Expose the node mounted by this port for an independent postcondition.
+      const last = body[3];
+      const slice = {body:[...body,{type:'ReturnStatement',argument:last.expression.arguments[0],
+        loc:last.loc,start:last.start,end:last.end}]}, off = {disabled:true};
+      const spec = selected.sej.$module.controller;
+      writeController(spec,true,slice,off);
+      const on = off.blocked && writeController(spec,true,slice,{});
+      if (on) {
+        const id = on.app.ports[on.original.call].source;
+        mount.repair = {rule, finding:{code:rule.code,phase:rule.phase,receiver:rule.receiver,
+          line:write.loc.start.line,owner:id,operation:write.left.property.name,guard:rule.guard},
+          start:body[0].loc.start.line,end:body[3].loc.end.line, input:parent.name, shellDigest,
+          children,className,source:on.sources[id],trace:on.trace[id],next};
+      }
+    }`);
+      }
     }
     modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
     const index = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/imports.js'), 'utf8')).replaceAll('\r\n', '\n');
@@ -449,6 +498,8 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       swap("return { n, sources, trace, holes, app: { state: {}, views, ports }, original };", "return { n, sources, trace, holes, app: { state: original.state ? { [original.state]: null } : {}, views, ports }, original };");
       if (moduleBindings >= 29) swap('return { n, sources, trace, holes, app: { state: original.state',
         'return { n, sources, trace, holes, ...(Object.keys(inspected).length ? { locals: inspected } : {}), app: { state: original.state');
+      if (moduleBindings >= 37) swap('return { n, sources, trace, holes, ...(Object.keys(inspected)',
+        'return { n, sources, trace, holes, ...(mount?.repair ? { repair:mount.repair } : {}), ...(Object.keys(inspected)');
       // The answer stands last: it is the program's value.
       const { answer } = modules;
       delete modules.answer;

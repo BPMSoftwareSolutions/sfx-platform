@@ -39,6 +39,7 @@ export function moduleProposal(revision = latest) {
     if (update.branches) sej.$module.branches = update.branches;
     if (update.extension) sej.$module[update.extension] = update.operations;
     if (update.controller) sej.$module.controller = update.controller;
+    if (update.pageMount) sej.$module.pageMount = update.pageMount;
     for (const [key, additions] of Object.entries(update.extendController ?? {})) {
       assert(['globals', 'constructors', 'statics', 'preferences', 'recognition'].includes(key));
       const previous = sej.$module.controller[key] ?? [];

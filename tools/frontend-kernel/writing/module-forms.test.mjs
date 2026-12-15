@@ -350,6 +350,49 @@ function serve(req, res) {
   fs.createReadStream(path.join(CIRCUIT, asset[0])).pipe(res);
 }
 
+test('an inert page mount through the real browser provider has the same DOM, order, events and removal', async () => {
+  const { mountInput } = await import('../parser/revision.mjs');
+  const input = mountInput(), source = Buffer.from(input.file.content, 'base64').toString();
+  const browser = await chromium.launch({headless:true}).catch(()=>chromium.launch({channel:'chrome'}));
+  const server = http.createServer(serve);
+  try {
+    await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+    const page=await browser.newPage();
+    await page.goto('http://127.0.0.1:'+server.address().port);
+    for (const html of ['<div class="probe" aria-busy="true"></div>',
+      '<div class="root" aria-busy="true"></div><div class="tip" role="tooltip" hidden></div>']) {
+      const answer=reader.read({...input,file:attachmentOf({name:input.file.name,path:input.file.path,
+        source:source.replace(/innerHTML = '.*'/, "innerHTML = '"+html+"'")})});
+      const written=answer.written, embody=kernel.hosts.find(h=>h.id==='embody');
+      assert.deepEqual(written.holes,[]);
+      assert.ok(!JSON.stringify(written.sources).includes('innerHTML'));
+      const proof=await page.evaluate(async ({written,registry,html,answer,digest})=>{
+        const {controllerFactory}=await import('/circuit/kernel/js/controller.js');
+        const mountShell=()=>({page:target}), target=document.createElement('main');
+        const expected=document.createElement('div');
+        expected.className='surface';
+        expected.innerHTML=html;
+        const events=[];
+        const open=controllerFactory(written,{registry,window,url:location.href,
+          modules:new Map([['shell.js',{mountShell}]]),
+          contracts:{embody:{request:registry.pageRequest,answer}},
+          profiles:{embody:{kernel:'node-page',profile:'node-page/embody',entry:'kernel/js/controller.js#embody',digest}}});
+        await open();
+        const actual=target.firstElementChild;
+        const equal=actual.isEqualNode(expected)&&target.childNodes.length===1;
+        const controller=new AbortController();
+        target.addEventListener('click',e=>events.push(e.target.className),{signal:controller.signal});
+        actual.firstElementChild.click();
+        controller.abort();
+        actual.firstElementChild.click();
+        actual.remove();
+        return {equal,empty:!target.childNodes.length,events};
+      },{written,registry,html,answer:embody.answer,digest});
+      assert.deepEqual(proof,{equal:true,empty:true,events:[html.includes('probe')?'probe':'root']});
+    }
+  } finally {server.close();await browser.close();}
+});
+
 test('the startup script opens and closes the picker and updates its form just as the original does', async () => {
   const browser = await chromium.launch({ headless: true }).catch(() => chromium.launch({ headless: true, channel: 'chrome' }));
   const server = http.createServer(serve);

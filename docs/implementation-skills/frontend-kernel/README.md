@@ -146,6 +146,34 @@ reader revisions, the source digest, pattern names and proof counts in the exist
 conversion. No code excerpts or provider answers are copied into the example. Test the round trip
 with the storage fixture below, including the version 32 and current readings of the startup script.
 
+### Learning one page operation before a file is complete
+
+Start with the [page initialization feature](../../frontend-kernel/page-initialization.feature).
+Run `node --import ./tools/frontend-kernel/register.mjs --test --test-concurrency=1 tools/frontend-kernel/writing/page-initialization.test.mjs tools/frontend-kernel/writing/module-forms.test.mjs`.
+Use the same source with the previous and candidate readers. Include a changed dependency,
+an altered fixture and an unsafe near match. Compare browser DOM, events and removal using the
+real page provider. A refusal only checks the boundary.
+
+1. Open **Coding agent → Frontend kernel → Console files**. Let the saved readings finish
+   restoring. Choose a failed page with an unresolved initialization assignment. Record its
+   original rule run. Convert this one page using the qualified reader.
+2. Check **Page initialization verified** and the two run links. The declaration must first
+   reproduce the blocked write with the rule disabled. It must then write a working mount
+   circuit with the rule enabled. The page kernel checks the provider, receiver, arguments,
+   ordered calls and returned root. Only a saved success can teach another page.
+3. Use **Apply page initialization lesson** once. The agent selects older incomplete readings
+   with the same operation. Each must still match when read again. Each gets its own
+   declaration run, measured shell binding and fixture. A matching diagnostic on its own
+   never earns credit. A failed attempt on unchanged inputs stays out of the automatic retry.
+4. Wait for the queue and saves to finish. Reload and expand **Saved lesson and provider checks**.
+   Compare the originating file, independent repairs, provider counts and both run links per file.
+   Reload checks the file and shell bytes, verifies the stored evidence and runs the circuit again
+   with fixture replies. It admits no new reader jobs. A deliberate retry preserves the original
+   lesson's identity and the previous attempt.
+5. Report the number verified out of the selected pages. Keep the next finding and the remaining
+   file gaps visible. A working initialization circuit counts as a partial conversion while
+   other operations remain unproved. Installation still requires whole-file parity and coverage.
+
 Run the list, storage and writing fixtures together with
 `node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/remaining.test.mjs tools/frontend-kernel/keeping/remaining.test.mjs tools/frontend-kernel/writing/remaining.test.mjs`.
 In API catalogue → Consumers → Coding agent, check the saved conversion requirement against the
@@ -528,6 +556,13 @@ both that record and the original method on each call. Keep document writes and 
 setters blocked. Qualify the browser's standard and prefixed speech constructors by identity
 without starting recognition. Run the retained splitter and objective entry fixtures through
 the reader and verify each case on activation.
+
+For revision 37, reproduce the revision 36 digest first. The [mount rule](../../frontend-kernel/writing/page-mount.js)
+requires an imported shell factory, a fresh div, a constant class and a bounded literal of
+empty divs mounted on the measured shell page. The declaration emits element creation,
+attribute and append operations through the existing provider. Dynamic markup, handlers,
+frame writes and writes on existing elements remain excluded. The catalogue fixture covers
+a complete mount. The four page tests exercise independent mounts with subsequent blockers.
 
 When several people are publishing, coordinate a single activation window. Compare the full
 active digest after the preceding activation with the revision file's basis. Prepare again if it

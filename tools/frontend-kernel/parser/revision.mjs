@@ -25,6 +25,20 @@ export async function inputOf(root) {
   return { file, links, frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } } };
 }
 
+// Catalogue cases must succeed end to end. Isolate the shell contract from
+// the unrelated listeners and subsequent reads in a live page entry.
+export function mountInput() {
+  const file = (path,source) => attachmentOf({name:'client/'+path,path,source});
+  return {file:file('entry.js',`import {mountShell} from './shell.js';
+const shell = mountShell({});
+const surface = document.createElement('div');
+surface.className = 'surface';
+surface.innerHTML = '<div class="app" aria-busy="true"></div><div class="pop" role="tooltip" hidden></div>';
+shell.page.append(surface);`),
+    links:[file('shell.js','export function mountShell(){ return { page:document.createElement("div") }; }')],
+    frontend:{includeSource:false,model:{names:{},types:{},failures:[]}}};
+}
+
 export async function revisionOf(active, selection) {
   const command = 'parse-frontend-syntax', entry = active.originals.get(command);
   const steps = structuredClone(stepsOf(entry.document));
@@ -49,6 +63,8 @@ export async function revisionOf(active, selection) {
     const candidate = await inputOf(path);
     if (!inputs.some(x => hash(x) === hash(candidate))) inputs.push(candidate);
   }
+  const mount = mountInput();
+  if (!inputs.some(x => hash(x) === hash(mount))) inputs.push(mount);
   const cases = inputs.map(input => ({ input, expected: replay(reader)(input) }));
   checkParserCases(cases, replay(reader));
   const release = { command, basis: active.catalogDigest, steps, cases };

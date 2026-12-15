@@ -9,6 +9,7 @@ import { fill } from '../../sej/js/model.js';
 import { hostAdmissionOf } from '../../workbench/js/runs.js';
 import { W, contracts } from './data.js';
 import { convertedOf } from './converted.js';
+import { attachMount } from './remaining.js';
 import { originalsOf, privateQuestion, validSources } from './frontend-loop.js';
 
 const policy = W.frontend.convert.inference;
@@ -201,6 +202,10 @@ export async function convertModule({ file, links, code, previous, attach, curre
   };
   const base = await write('rules', file, links);
   const doc = convertedOf({ answer: base, code, path: file.path, run: runs.rules });
+  if (base.written.repair) {
+    if (contract(base.written.repair.source,'source').length) throw Error('INVALID_MOUNT_SOURCE');
+    attachMount(doc,base,links);
+  }
   // Recheck the current authority on every press. Reuse a successful
   // inference only for the same in-memory board and identical writing.
   const key = sha256(canonical({ schema, file: file.name, path: file.path, digest: file.digest, authority: base.authority, policy,

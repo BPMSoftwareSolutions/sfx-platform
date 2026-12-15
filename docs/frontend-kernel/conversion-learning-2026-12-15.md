@@ -1,6 +1,9 @@
 # What the Coding agent learns from a conversion
 
-Investigation on 15 December 2026. The qualification process below is a proposal.
+Investigation on 15 December 2026. The full qualification process below is a proposal.
+Reader 37 implements the [page initialization case](../implementation-skills/frontend-kernel/README.md#learning-one-page-operation-before-a-file-is-complete).
+Its evidence covers the measured mount operation. Later page behavior and the other
+families in this investigation need their own fixtures and qualification.
 The [frontend kernel guide](../implementation-skills/frontend-kernel/README.md#training-the-coding-agent-from-a-recovered-conversion)
 describes the controls available today.
 

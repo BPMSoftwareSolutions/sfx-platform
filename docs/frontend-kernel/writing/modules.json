@@ -912,6 +912,15 @@
         "preferences": ["sfx.theme","sfx.console.theme","sfx.rail","sfx.dock","sfx.panels","ca-panels","fk-panels","ac-panels","cm-panels","ra-panels","capability-experience-panels"],
         "recognition": ["SpeechRecognition","webkitSpeechRecognition"]
       }
+    },
+    {
+      "revision": {"n":37,"says":"Measure a static shell page mount separately. Reproduce the blocked assignment and lower inert children to ordered page operations."},
+      "pageMount":{
+        "id":"static-page-mount.v1","phase":"initialize","code":"STATIC_PAGE_MOUNT",
+        "receiver":"fresh-div","guard":"empty-div-children.v1","provider":"embody",
+        "shell":"shell.js","factory":"mountShell","destination":"page","maxChildren":8,
+        "maxLength":1024,"attributes":{"aria-busy":["true","false"],"role":["tooltip","status"],"hidden":[""]}
+      }
     }
   ]
 }
