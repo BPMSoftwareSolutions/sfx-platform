@@ -19,7 +19,23 @@ BEGIN
   BEGIN
    SET @i+=1;
    SET @cursor=N'sfx_fixture_packet_'+CONVERT(nvarchar(12),@i);
-   IF CURSOR_STATUS('global',@cursor)<>-3
+   IF CURSOR_STATUS('global',@cursor)=-3
+   BEGIN
+    -- These ports have a separate principal. Inspect their projections
+    -- here, under the original owner, before writing any retained data.
+    SET @cursor=N'sfx_fixture_port_'+CONVERT(nvarchar(12),@i);
+    IF CURSOR_STATUS('global',@cursor)=-3 CONTINUE;
+    SET @stmt=CASE WHEN @event='close' THEN N'FETCH NEXT FROM GLOBAL '+@cursor+N' INTO @o,@v; ' ELSE N'' END+
+     N'DEALLOCATE GLOBAL '+@cursor+N';';
+    EXEC sys.sp_executesql @stmt,N'@o nvarchar(400) OUTPUT,@v nvarchar(max) OUTPUT',@operation OUTPUT,@value OUTPUT;
+    IF @event='close'
+    BEGIN
+     EXEC analysis.fixture_evidence_v1 @event='encode',@scope=@scope,@operation=@operation,@value=@value,@result=@item OUTPUT;
+     IF @item IS NULL SET @item=(SELECT @operation operationId,N'excluded' status FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);
+     INSERT @packets VALUES(@i,@item);
+    END;
+   END
+   ELSE
    BEGIN
     SET @item=NULL;
     SET @stmt=CASE WHEN @event='close' THEN N'FETCH NEXT FROM GLOBAL '+@cursor+N' INTO @p; ' ELSE N'' END+

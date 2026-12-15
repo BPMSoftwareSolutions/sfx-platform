@@ -53,7 +53,8 @@ function transportBody(item, answers) {
   const same = (/** @type {any} */ a) => a?.value?.responseBodyHash === value.responseBodyHash &&
     a.value.status === value.status && a.value.httpStatus === value.httpStatus &&
     a.value.disposition === value.disposition && a.value.contentType === value.contentType;
-  if (answers.filter(a => a?.operationId === op + ':http' && same(a) && a.value.bodyBytes === bytes.length).length !==
+  const records = answers.filter(a => a?.operationId === op + ':http' && same(a) && a.value.bodyBytes === bytes.length);
+  if (records.length !==
       answers.filter(a => a?.operationId === item.operationId && same(a)).length) return;
   const result = /** @type {any} */ ({});
   let binary = '';
@@ -62,7 +63,10 @@ function transportBody(item, answers) {
     Object.defineProperty(result, key, { value: field, enumerable: true });
     if (key === 'responseBodyText') result.responseBodyBytes = btoa(binary);
   }
-  return { operationId: op, value: result };
+  // An HTTP call records the digest of its return separately. Use it to
+  // prune unrelated calls before hashing multi-megabyte candidates.
+  const digests = records.map(r => r.value.resultDigest);
+  return { operationId: op, value: result, digests };
 }
 
 /** Keep the terminal wire intact for its digest. Only decode answers
@@ -151,6 +155,8 @@ function bindAnswers(execution, output, digest, tree, agrees, decoded) {
   }
   const pending = new Map();
   for (let item of items) {
+    /** @type {string[] | undefined} */
+    let resultDigests;
     if (typeof item?.operationId !== 'string' || !item.value || typeof item.value !== 'object' ||
         (!decoded && new TextEncoder().encode(JSON.stringify(item.value)).length > 262144)) continue;
     if (item.operationId.endsWith(':input')) continue;
@@ -160,6 +166,7 @@ function bindAnswers(execution, output, digest, tree, agrees, decoded) {
       // Keep the checked public transport on this read's parsed v2 item.
       // A private binding may still be needed to check the full wire hash.
       if (wire) item.transport = transport.value;
+      if (decoded && transport.digests.every(d => /^sha256:[0-9a-f]{64}$/.test(d))) resultDigests = transport.digests;
       item = transport;
     }
     // A closing provider can record its own business result before the
@@ -178,6 +185,7 @@ function bindAnswers(execution, output, digest, tree, agrees, decoded) {
     const candidates = operations.filter(call =>
       call.cellId === 'cell:mechanic:' + item.operationId &&
       call.disposition === 'completed' && call.outcomeShape?.payloadRef && !Object.hasOwn(call.outcomeShape, 'payload') &&
+      (!resultDigests || resultDigests.includes(call.outcomeShape.payloadRef.digest)) &&
       call.outcomeShape.payloadRef.digest !== last.outcomeShape.payloadRef.digest);
     let value = item.value, targets = candidates.filter(call => agrees(value, call.outcomeShape));
     // A provider can receive the unwrapped child answer. Only rebind it
@@ -230,7 +238,7 @@ function bindAnswers(execution, output, digest, tree, agrees, decoded) {
     found.set(end, value);
   }
   if (wire)
-    bindProviderEvidence(items, [execution, ...[...children.values()].filter(Boolean)], found, agrees);
+    bindProviderEvidence(items, [execution, ...[...children.values()].filter(Boolean)], found, agrees, !!decoded);
   return found;
 }
 

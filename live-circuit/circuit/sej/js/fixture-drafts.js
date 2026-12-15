@@ -131,6 +131,11 @@ function sqlCanonical(value, original = false) {
 export function matchesDigest(value, digest, hash = sha256) {
   if (value === undefined || !/^sha256:[0-9a-f]{64}$/.test(digest)) return false;
   const wire = JSON.stringify(value);
+  // Large HTML responses commonly contain non-breaking spaces. Try
+  // the trace writer's exact spelling first to avoid hashing several
+  // multi-megabyte encodings of the same response on each comparison.
+  if (wire.length > 49152 && wire.includes('\u00a0') &&
+      hash(sqlCanonical(value, true).replaceAll('\u00a0', '\\u00A0')) === digest) return true;
   if (hash(wire) === digest) return true;
   const sorted = canonical(value);
   if (sorted !== wire && hash(sorted) === digest) return true;

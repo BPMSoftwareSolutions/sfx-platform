@@ -151,6 +151,16 @@ export function publicTransport(child, upstream, consumer, close, http, items, a
   if (!connected(consumer, close) || digest(close.inputShape) !== http.inputDigest ||
       digest(close.outcomeShape) !== http.resultDigest || digest(end.outcomeShape) !== http.resultDigest ||
       !hash(digest(child.invoking.outcomeShape))) return;
+  return verifiedTransport(child, upstream, close, http, items, agrees);
+}
+
+/** The actual close, child end and caller must all agree on the complete
+ * original wire. Reconstruct the protected reference only for those checks.
+ * @param {any} child @param {any[]} upstream @param {any} close @param {any} http
+ * @param {any[]} items @param {typeof matchesShape} agrees */
+function verifiedTransport(child, upstream, close, http, items, agrees) {
+  const end = child.ends[0].payload;
+  if (!hash(digest(close.outcomeShape)) || digest(close.outcomeShape) !== digest(end.outcomeShape)) return;
   for (const item of items) {
     const result = item.transport;
     if (item.operationId !== id(close) + ':body' || !result || result.responseBodyHash !== http.responseBodyHash ||
@@ -161,13 +171,14 @@ export function publicTransport(child, upstream, consumer, close, http, items, a
     if (!ref) continue;
     const original = { ...result, opaqueCredentialBinding: ref };
     for (const key of Object.keys(result)) if (key !== 'httpStatus') sqlFloatField(original, key);
-    if (agrees(original, close.outcomeShape) && agrees(original, end.outcomeShape) &&
+    if (agrees(original, close.outcomeShape) &&
         agrees(envelope(child, original), child.invoking.outcomeShape)) return result;
   }
 }
 
-/** @param {any[]} items @param {any[]} tree @param {Map<any,any>} answers @param {typeof matchesShape} [agrees] */
-export function bindProviderEvidence(items, tree, answers, agrees = matchesShape) {
+/** @param {any[]} items @param {any[]} tree @param {Map<any,any>} answers @param {typeof matchesShape} [agrees]
+ * @param {boolean} [requireBodies] */
+export function bindProviderEvidence(items, tree, answers, agrees = matchesShape, requireBodies = false) {
   const byKey = new Map(tree.map(t => [t.key, t]));
   /** @param {any} op @param {string} suffix */
   const receipt = (op, suffix) => items.filter(i => i.operationId === id(op) + suffix).map(i => i.value);
@@ -293,6 +304,19 @@ export function bindProviderEvidence(items, tree, answers, agrees = matchesShape
         if (sources.length !== 1) continue;
         const source = sources[0];
         if (!digest(close.outcomeShape) || digest(close.outcomeShape) !== digest(end.outcomeShape)) continue;
+        if (requireBodies) {
+          // SQL producer and extractor agree on their own wire hash above.
+          // The trace can spell escaped Unicode differently. Check its three
+          // full hashes independently, without substituting extracted text.
+          if (!connected(consumer, close) || !hash(digest(caller.outcomeShape))) continue;
+          const body = verifiedTransport(child, upstream, close, http, items, agrees);
+          if (!body) continue;
+          project(consumer, { status: http.httpStatus, body: body.responseBodyText, contentType: http.contentType });
+          project(close, body);
+          project(end, body);
+          project(caller, envelope(child, body));
+          continue;
+        }
         const { status, disposition, httpStatus, contentType, responseBodyHash } = http;
         const response = { status, disposition, httpStatus, contentType, responseBodyHash };
         const received = { status: source.transportStatus, disposition: source.disposition, httpStatus: source.httpStatus,

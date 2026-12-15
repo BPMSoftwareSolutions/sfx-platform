@@ -21,6 +21,9 @@ test('the shared collector and five writers publish as a checked batch with sepa
   assert.match(publish, /store_declaration/);
   assert.doesNotMatch(publish, /replace_port_configuration/);
   assert.ok(publish.includes(createHash('sha256').update(collector,'utf16le').digest('hex')));
+  const port = publish.slice(publish.indexOf('SET @s=STUFF(@s,@a'),publish.indexOf('SET @next=JSON_MODIFY(@old'));
+  assert.match(port, /sfx_fixture_port_/);
+  assert.doesNotMatch(port, /EXEC analysis.fixture_evidence|GRANT/i);
   for (const b of [publish, batch('activate'), batch('rollback')]) {
     assert.match(b, /STALE_DECLARATION/);
     assert.equal(b.match(/N'[0-9a-f]{64}'/g).length, 12);

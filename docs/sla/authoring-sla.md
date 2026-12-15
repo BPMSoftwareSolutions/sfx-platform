@@ -34,8 +34,11 @@ OV3 evaluation runs must retain the provider answers required for replay
 automatically for the parent and its children. The declaration owns capture
 regardless of the client or request wording. Keep the invocation identities
 and verify the original request, provider answer and returned result against
-their own evidence. Never retain credential values or classified fields in
-fixture data. If a required answer cannot be retained or verified, report the
+their own evidence. Size and call count must never decide which public answers
+survive. Split large values into ordered, integrity-checked pieces before
+transport. Keep repeated calls distinct. Protect credentials and classified
+fields before compression. If storage fails, report the failure explicitly.
+If a required answer cannot be retained or verified, report the
 affected operation as incomplete. A digest alone cannot supply that answer.
 
 Every invariant below names a historical anchor. The [evidence register](authoring-evidence.v1.json)

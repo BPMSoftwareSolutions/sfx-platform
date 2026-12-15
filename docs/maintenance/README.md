@@ -1252,13 +1252,24 @@ The capability experience links each scenario to its board in Explorer.
   Anyone allowed to read the retained result can see the included business
   data. Protected bindings are separated from public HTTP answers before
   the secret and classified-field checks. A reference can verify a result
-  but cannot replace the answer. Oversized or excluded data that cannot be
-  verified from independent evidence leaves replay incomplete. Rerunning
+  but cannot replace the answer. Excluded data that cannot be verified from
+  independent evidence leaves replay incomplete. Rerunning
   creates separate evidence and leaves the earlier run intact.
-  Use `node tools/fixture-drafts/receipt.mjs ACTION` for the incremental estate
-  batches in the API catalogue. Publish and activate separately, then verify
-  the selected and published digests with `readback`. The `baseline` option
-  reproduces the original installation for comparison and recovery only.
+  The current collector stores each public answer as ordered, independently
+  compressed 48 KiB slices of the original UTF-8. The size is a processing unit.
+  A SQL connection holds the packets transiently during the run and releases
+  them on close. The identity database keeps the finished receipt with the
+  result. Saved fixtures keep addresses and replay from that same run. The
+  reader checks the terminal digest before decoding, enforces expansion per
+  slice, verifies byte length and digest, then checks each invocation. It
+  continues to read older receipts under their original contracts.
+  Use `node tools/fixture-drafts/chunks.mjs ACTION` for the incremental estate
+  batches in API catalogue → SQL → Estate. Review `preview`, then `publish`,
+  compare `readback`, run `activate` separately and repeat `readback`. Check
+  every selected digest against the published digest. The guarded `rollback`
+  restores the earlier behavior. Run `tools/fixture-drafts/chunk-probe.sql`
+  to check transport. Verify a real run separately. The earlier
+  `receipt.mjs` batches reproduce the previous installation only.
 - Match a port without an explicit operation ID through its pinned drawing,
   checking its ordinal, port and operation name. A credential chain leading
   directly to a terminal statement can use opaque references only when the

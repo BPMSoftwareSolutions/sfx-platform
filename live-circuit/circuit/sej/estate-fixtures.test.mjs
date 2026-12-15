@@ -261,6 +261,8 @@ test('an inline transport needs matching body, assignment, statement, scenario a
   assert.equal(replay({ ...safe, responseBodyText: 'changed' }), undefined);
   assert.equal(replay(wire), undefined);
   assert.equal(replay(safe, { inputDigest: digest }), undefined);
+  assert.equal(publicTransport({ ...child, ends: [{payload:{outcomeShape:ref(raw)}}] },
+    [bound, invoking], sent, op, receipt, [{operationId: op.cellId.slice('cell:mechanic:'.length) + ':body', transport: safe}]), undefined);
 });
 
 test('SQL numbers and escaped page text keep their original identity without rounding edited fields', () => {

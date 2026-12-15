@@ -15,15 +15,24 @@ export const collector = sql('chunked-answer.sql').replace('/* PUBLIC_ANSWER_CHE
 const moduleName = 'analysis.fixture_evidence_v1';
 const before = 'acf303c1fe79c3eca22dd0e4ba10b9ff601f7fedfa26df9b8701f6909342b3dd';
 const ports = [
- ['apply-declared-change','apply-declared-change-credential-assign','ddb6fac0c405a3f3867015fb38c1ed744ebb4dc360ace103e789fee4404c8ad7','7f88eba623297d71a9ad0bbad951b7c595ec5c12be31706dc9941e3980944638'],
- ['apply-declared-change','apply-declared-change-data-source','ab32493134748e0beacbc85d6fde8f5954b47d399e27b1ff8f4cc58015aa3ce8','10ae929b13c032f4d3b85c36662c569ffd042ee1e802046e9da11cba8c7b869d'],
- ['http-exchange','http-exchange-assign','17457b473225d66c91309953cf81e09d918ee098487ab5b075a8da22fb14b752','de24dbb6dcf59c120f8220b5ff84b94777f1c117fdc06013c9b82fc3b23756eb'],
- ['http-exchange','http-exchange-return','613e3d089e92fa6c0412808f61360c04fe1815f5e12d5d5723d64b236a50a9e0','c3bbf8849022434a26939e7f7d960e25c6d1602a23640832e2cfa3f1f9344d03'],
- ['scrape-web-page','scrape-web-page-extract-port','7414c1149dda0ebf0bf9fa35355e2971a1ee0b24381c84a47b7beaaf395d544c','a358a04d493873694b3371e0b6ce96d35355b57a32b229c6a69710b8319259db'],
+ ['apply-declared-change','apply-declared-change-credential-assign','d1c5aebbf2aeb8384514124e3492e0aa03f6f6bd14d77b1bbaea8f27237613ed','93fc6fd4e58611c1481006f792e28d9bcc68debbfd1d5f0b57e9001495a45d36'],
+ ['apply-declared-change','apply-declared-change-data-source','dd51a3a1e1ebb6ba6d9046136f97fa7bb1efa3d1f00387a5c49933ea843257ec','935aed8449f2a8fc8203bc123c51be3d025fa1b2e4360c53c802e00d40f9b897'],
+ ['http-exchange','http-exchange-assign','d7e8ae97f9331150b6ddbe41a396afdbeaf198a2b9bbce7abb3d94f2c8a3fb3a','f1a2c9ff10eec01b568f3fc585d3d078a04d74193fa2604252235567f5867cf0'],
+ ['http-exchange','http-exchange-return','86969cf74955ebd5f0ee80fdb3231027c074a76cec8b2ff825c42726ae0a7fd6','e716b287638fce45afa7fdd4ee4c60af52c7705269ecdd05a2c64048eca8eb1d'],
+ ['scrape-web-page','scrape-web-page-extract-port','8071ee77cc012b08743e5ef22bd69ab51ba69c749b7b33a30b3c2f63578417db','67cafab9b7ba99afdf3c09567bce16e9a8f3db6a27172b3d2cdd6cbc8524b50b'],
 ];
-const enqueue = `IF @fxq IS NOT NULL BEGIN WHILE 1=1 BEGIN SET @fxpos+=1;
+// The port principal may carry a packet on its own SQL connection. Only
+// the owning objective can call the collector to inspect and pack it.
+const enqueue = `IF @fxq IS NOT NULL BEGIN
+ SET @fxn=ISNULL(TRY_CONVERT(int,SESSION_CONTEXT(N'fixture.n#0')),0);
+ WHILE 1=1 BEGIN SET @fxpos+=1;
  SELECT @fxop=op,@fxv=v FROM @fxrows WHERE i=@fxpos; IF @@ROWCOUNT=0 BREAK;
- EXEC analysis.fixture_evidence_v1 @event='answer',@scope=@fxq,@operation=@fxop,@value=@fxv;
+ SET @fxn+=1;
+ SET @fxslot=N'sfx_fixture_port_'+CONVERT(nvarchar(12),@fxn);
+ SET @fxtext=CONVERT(nvarchar(12),@fxn);
+ EXEC analysis.put_session_text @key=N'fixture.n',@value=@fxtext;
+ SET @fxtext=N'DECLARE '+@fxslot+N' CURSOR GLOBAL FORWARD_ONLY STATIC READ_ONLY FOR SELECT @op,@v; OPEN '+@fxslot+N';';
+ EXEC sys.sp_executesql @fxtext,N'@op nvarchar(400),@v nvarchar(max)',@fxop,@fxv;
  END; END; `;
 const phase = `SELECT CAST(NULL AS nvarchar(50)) status,CAST(NULL AS nvarchar(400)) digest WHERE 1=0;
 SET NOCOUNT ON;
@@ -62,7 +71,7 @@ WHILE @i<${entries.length} BEGIN
   IF @a<1 OR @b<=@a OR @s IS NULL THROW 51000,'QUEUE_CHANGED',1;
   SET @s=STUFF(@s,@a,@b-@a,${q(enqueue)});
   SET @s=REPLACE(@s,N'IF DATALENGTH(@bytes)<85000 AND @body IS NOT NULL AND ISJSON(@body)=1',N'IF @body IS NOT NULL');
-  SET @s=REPLACE(@s,N'-- Restore original statement after scoped observer withdrawal',N'-- Capture public provider answers by ordered UTF-8 chunks');
+  SET @s=LEFT(@s,CHARINDEX(N'-- Restore original statement after scoped observer withdrawal',@s)-1)+N'-- Transfer public answers to the owning objective on the same connection';
   IF @s LIKE '%fixture.queue%' OR @s LIKE '%85000%' OR @s NOT LIKE '%END; END; SELECT @%' THROW 51000,'INCOMPLETE_UPGRADE',1;
   SET @next=JSON_MODIFY(@old,'$.statement',@s);
  END;`;
