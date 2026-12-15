@@ -12,7 +12,7 @@ import { sha256 } from './js/declaration.js';
 import { endReached, publishedSource, publishedSourceOf } from './js/published.js';
 import { circuitSteps } from './js/circuit-fixture.js';
 import { estateFixtures, recordedVariant, runEvents } from './js/estate-fixtures.js';
-import { applyEstateFixtures, boardDrafts, boardSelection, draftSummary, saveEstateFixtures, restoreFixtures } from './js/fixture-controls.js';
+import { applyEstateFixtures, boardDrafts, boardSelection, draftSummary, recordedSummary, saveEstateFixtures, restoreFixtures } from './js/fixture-controls.js';
 import { fixtureStore } from './js/fixture-store.js';
 import { fixtureReader, revisionOf, recordOf } from './js/fixture-records.js';
 import { inspectionOf, verifyFixture } from './js/inspection.js';
@@ -105,6 +105,12 @@ test('a joined chip keeps each pinned scenario, and Apply selects separate paren
   assert.equal(whole.circuit.phases[1].children.act[0].capability, report.doc.id);
   assert.equal(whole.circuit.recorded.length, executions.length);
   assert.ok(whole.circuit.recorded.some(c => c.failed));
+  const record = recordedSummary(whole.circuit.recorded);
+  assert.ok(record.includes('Scenario visits (' + events.filter(e => e.payload?.cellAltitude === 'scenario' &&
+    e.payload.testimonyType === 'cell-execution-testimony.v1').length + ')'));
+  assert.ok(record.includes('Skipped during import') && record.includes('bytes'));
+  assert.ok(record.includes(W.noSuccess) || record.includes(W.childMissing));
+  assert.doesNotMatch(record, /sha256:|payloadRef/);
   const check = verifyFixture(view, whole);
   assert.equal(check.state, 'incompleteFixture');
   assert.match(check.reason, /compose retained only a digest/);
@@ -165,6 +171,12 @@ test('a fresh Explorer rebuilds the saved parent and child boards from retained 
   assert.deepEqual(root.circuit.phases.map(p => p.expect.outcome), ['LOOP', 'STOP', 'RETURNED']);
   assert.equal(root.circuit.phases[1].children.act[0].capability, report.doc.id);
   assert.equal(root.gap, boardSelection(first[0]).gap);
+  assert.deepEqual(root.circuit.recorded, boardSelection(first[0]).circuit.recorded);
+  const other = { evidence: { id: RUNS[1].id } };
+  const linked = { estate: { runId }, held: { selected: other, drafts: [other, root] } };
+  assert.equal(boardSelection(linked), root);
+  linked.held.selectedRun = runId;
+  assert.equal(boardSelection(linked), other);
   const summary = draftSummary(next, runId);
   assert.match(summary, /Drafts from this run \(5\)/);
   assert.match(summary, /compose retained only a digest/);
@@ -261,6 +273,9 @@ test('a caller binds the executed child result and cannot substitute its own rec
   assert.equal(invoked.runs[0].steps[0].run.steps[0].calls[0].mocked, true);
   parent.children[dispatch.name] = [{ ...nested, phases: [], reason: W.mismatch }];
   assert.equal(replay().reason, W.mismatch);
+  parent.children[dispatch.name] = [{ ...nested, phases: [], reason: W.statusDigest }];
+  assert.equal(verifyFixture(view, fixture).state, 'incompleteFixture');
+  assert.equal(replay().reason, W.statusDigest);
   parent.children[dispatch.name] = [nested];
   // Each iteration has its own checks, even for identical requests.
   const each = { ...dispatch, bound: { ...dispatch.bound, each: 'items', limit: 2 } };

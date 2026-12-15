@@ -329,6 +329,8 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
           if (!variants.some((/** @type {any} */ v) => v.id === item.outcome && v.classification === 'success')) {
             const expected = variants.map((/** @type {any} */ v) => v.id);
             const observed = end.outcomeVariant;
+            if (observed === 'completed' && end.outcomeShape?.payloadRef && !expected.includes(observed))
+              throw Error(W.statusDigest);
             const mismatch = expected.length && !expected.includes(observed) && typeof observed === 'string' && /^[\w.-]{1,128}$/.test(observed);
             Object.assign(item, { reason: mismatch ? fill(W.variantMismatch, {
               scenario: version.id, observed, expected: expected.join(', '),
@@ -361,7 +363,7 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
     const first = x.ends[0], entry = items.get(first), final = items.get(x.ends.at(-1));
     // An opening visit need not have a separate assertion when a later
     // visit supplies a complete, independent assertion for this invocation.
-    if (entry?.reason === W.noResponse && entry.phase?.continues && final?.expected?.payload != null) {
+    if (entry?.reason === W.noResponse && entry.phase?.continues && final?.draft && final.expected?.payload != null) {
       const { evidence, view, scope } = prepared.get(first).data;
       const { variants, response } = final.draft.evidence;
       try {
@@ -372,7 +374,15 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
     x.circuit = circuitOf(trace, x, items);
   }
   const reviewed = estate.child ? executions.filter(x => x.key === estate.child) : executions;
+  // Count scenario visits separately from executions and drafts. Keep only
+  // operation identities and byte counts here, never the provider payloads.
   const recorded = reviewed.map(x => ({ capability: x.capability, outcome: x.returned?.outcomeVariant,
+    visits: x.ends.map((/** @type {any} */ e) => ({ cursor: e.cursor, scenario: e.payload.cellId.slice('cell:scenario:'.length),
+      issue: items.get(e)?.draft ? '' : items.get(e)?.reason || W.childMissing })),
+    references: x.cells.filter((/** @type {any} */ e) => e.payload.cellAltitude === 'mechanic' &&
+      !e.payload.cellId.includes(':expression') && e.payload.outcomeShape?.payloadRef)
+      .map((/** @type {any} */ e) => ({ cursor: e.cursor, step: e.payload.cellId.slice('cell:mechanic:'.length),
+        bytes: e.payload.outcomeShape.payloadRef.byteLength })),
     cursor: x.ends.at(-1)?.cursor, failed: x.ends.some((/** @type {any} */ e) => e.payload.outcomeClassification === 'failure') }));
   if (reviewed.length) reviewed[0].circuit.recorded = recorded;
   return { input, rows: groups.flat(), recorded };

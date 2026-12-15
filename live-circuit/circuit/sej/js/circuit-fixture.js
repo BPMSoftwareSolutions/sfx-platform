@@ -53,7 +53,10 @@ export function* circuitSteps(circuit, given, options, path = []) {
           return { reason: W.childMismatch, runs };
         // A child rejected before its first phase has no scenario to
         // compare. Keep the actual capture or declaration error visible.
-        if (!child.phases.length && child.reason) return { reason: child.reason, runs };
+        if (!child.phases.length && child.reason) {
+          if (child.reason === W.statusDigest) run.incomplete = true;
+          return { reason: child.reason, runs };
+        }
         if (target.scenario != null && target.scenario !== child.phases[0]?.scenario)
           return { reason: W.childMismatch, runs };
         const inner = yield* circuitSteps(child, call.request, options, here);

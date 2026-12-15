@@ -25,6 +25,11 @@
     "addData",
     "whole",
     "recordedRun",
+    "captureCounts",
+    "skippedVisit",
+    "referenceCount",
+    "recordedReference",
+    "statusDigest",
     "transition",
     "childMissing",
     "childMismatch",
@@ -249,6 +254,21 @@
       "$ref": "#/$defs/word"
     },
     "recordedRun": {
+      "$ref": "#/$defs/word"
+    },
+    "captureCounts": {
+      "$ref": "#/$defs/word"
+    },
+    "skippedVisit": {
+      "$ref": "#/$defs/word"
+    },
+    "referenceCount": {
+      "$ref": "#/$defs/word"
+    },
+    "recordedReference": {
+      "$ref": "#/$defs/word"
+    },
+    "statusDigest": {
       "$ref": "#/$defs/word"
     },
     "transition": {

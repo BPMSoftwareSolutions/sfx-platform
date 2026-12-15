@@ -20,7 +20,7 @@ import { followRun, showAsks } from './fixture-watch.js';
 import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
-/** @typedef {{ drafts: any[], ask: any, declared?: any, selected?: any, key:string, restoreFailed?:boolean }} Board */
+/** @typedef {{ drafts: any[], ask: any, declared?: any, selected?: any, selectedRun?: string, key:string, restoreFailed?:boolean }} Board */
 /** @type {WeakMap<object, Board>} */
 const byObject = new WeakMap();
 /** @type {Map<string, Board>} */
@@ -39,7 +39,16 @@ function boardOf(context) {
 /** @param {any} context @returns {any[]} */
 export const boardDrafts = context => boardOf(context).drafts;
 /** @param {any} context */
-export const boardSelection = context => boardOf(context).selected;
+export function boardSelection(context) {
+  const board = boardOf(context), run = context.estate?.runId;
+  // A revision can hold drafts from several runs. On first opening a run,
+  // prefer its own occurrence. Preserve the person's choice on a redraw.
+  if (run && board.selectedRun !== run) {
+    const draft = board.drafts.find(d => d.evidence?.id === run || d.fromRun === run);
+    if (draft) return draft;
+  }
+  return board.selected;
+}
 
 /** @param {any} evidence */
 const labelOf = evidence => evidence.cursor ?
@@ -47,12 +56,22 @@ const labelOf = evidence => evidence.cursor ?
 
 /** A record of the original execution, separate from the fixture verdict.
  * @param {any[]} recorded */
-function recordedSummary(recorded) {
+export function recordedSummary(recorded) {
   if (!recorded.length) return '';
   const summary = fill(W.recordedRun, { outcome: recorded[0].outcome ?? W.none, children: recorded.length - 1,
     failed: recorded.filter(r => r.failed).length });
-  const items = recorded.map(r => `<li>${esc(r.capability)} · ${esc(fill(W.event, r))} · ${esc(r.outcome ?? W.none)}${r.failed ? ' · ' + esc(W.recordedFailure) : ''}</li>`);
-  return `<details class="si-recorded"><summary>${esc(summary)}</summary><ol>${items.join('')}</ol></details>`;
+  const visits = recorded.flatMap(r => r.visits ?? []);
+  const counts = visits.length ? fill(W.captureCounts, { visits: visits.length,
+    skipped: visits.filter(v => v.issue).length, references: recorded.reduce((n, r) => n + (r.references?.length ?? 0), 0) }) : '';
+  const items = recorded.map(r => {
+    const issues = (r.visits ?? []).filter((/** @type {any} */ v) => v.issue)
+      .map((/** @type {any} */ v) => `<li>${esc(fill(W.skippedVisit, v))}</li>`).join('');
+    const refs = (r.references ?? []).map((/** @type {any} */ v) => `<li>${esc(fill(W.recordedReference, v))}</li>`).join('');
+    return `<li>${esc(r.capability)} · ${esc(fill(W.event, r))} · ${esc(r.outcome ?? W.none)}${r.failed ? ' · ' + esc(W.recordedFailure) : ''}
+      ${issues ? '<ul>' + issues + '</ul>' : ''}${refs ? '<details><summary>' + esc(fill(W.referenceCount, { n: r.references.length })) +
+        '</summary><ul>' + refs + '</ul></details>' : ''}</li>`;
+  });
+  return `<details class="si-recorded"><summary>${esc(summary)}</summary>${esc(counts)}<ol>${items.join('')}</ol></details>`;
 }
 
 /** Derive the list from this run's current drafts, including restored
@@ -586,6 +605,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     close();
     const draft = current();
     held.selected = draft;
+    held.selectedRun = context.estate?.runId;
     const editable = draft?.evidence && (draft.given || draft.evidence.digest);
     extras.innerHTML = draft ? (editable ? button('complete', draft.given && !draft.reason ? W.reviewDraft : W.edit) : '') + button('remove', W.remove) : '';
     if (draft?.note) extras.append(' ',draft.note);
