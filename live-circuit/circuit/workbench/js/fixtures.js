@@ -2,6 +2,8 @@
 // A circuit opened from Explorer is a declaration, independent of the
 // estate's current run. Only the shared fixture engine reads saved evidence.
 import { capabilityDocument } from '../../console-documents.js';
+import { V } from '../../console-data.js';
+import { fixtureDisplay } from '../../sej/js/fixture-estate.js';
 import { fixtureContext, maintenanceLink } from '../../console-view.js';
 import { mountFixtures } from '../../sej/js/inspect.js';
 import { fixtureBoardsOf, revisionOf } from '../../sej/js/fixture-records.js';
@@ -43,46 +45,36 @@ export function fixtureDrawing(board, D) {
   return drawCircuit(layout, { c, D, cap: c.id, mini: true, inspect: false, observed: D.surface.panels.fixtures.ready });
 }
 
-/** The canvas and the lens stay mounted across workbench redraws. Only one
- * published board is visible at a time, including while nested calls run.
- * @param {HTMLElement} app @param {any} D @param {()=>void} frame @param {(id:string|null)=>void} select */
+/** Both views share the mounted fixtures, drawing cache and replay cursor.
+ * @param {HTMLElement} app @param {any} D @param {(reset:boolean)=>void} frame @param {(id:string|null)=>void} select */
 export function fixturePanel(app, D, frame, select) {
   const words = D.surface.panels.fixtures;
-  /** @type {{host:HTMLElement, deck:any, controller:AbortController}|null} */
+  /** @type {{host:HTMLElement, deck:any, controller:AbortController, display:ReturnType<typeof fixtureDisplay>}|null} */
   let current = null;
-  /** @param {any} deck @param {string|null} fixtureId @param {ReturnType<typeof directCircuit>} selection */
-  return (deck, fixtureId, selection) => {
+  /** @param {any} deck @param {string|null} fixtureId @param {ReturnType<typeof directCircuit>} selection @param {boolean} estate */
+  return (deck, fixtureId, selection, estate) => {
     const host = /** @type {HTMLElement|null} */ (app.querySelector('.wb-fixture-tools'));
-    if (current && host === current.host && current.deck === deck) return;
+    if (current && host === current.host && current.deck === deck) return current.display.setEstate(estate);
     current?.controller.abort();
     current = null;
     const canvas = app.querySelector('.canvas');
     if (!host || !canvas) return;
     const controller = new AbortController();
-    current = { host, deck, controller };
     canvas.replaceChildren();
     host.replaceChildren();
     try {
       const root = publishedBoard(deck, selection);
       const drawings = new Map();
-      /** @type {SVGElement|null} */
-      let visible = null;
       /** @param {any} context */
-      function show(context) {
-        if (!context || controller.signal.aborted) return null;
+      function drawing(context) {
         if (!drawings.has(context)) {
           canvas?.insertAdjacentHTML('beforeend', fixtureDrawing(context, D));
-          drawings.set(context, canvas?.lastElementChild);
+          drawings.set(context, { svg: canvas?.lastElementChild, cap: context.pin.identity.capabilityId, scenario: context.pin.version.id });
         }
-        const svg = drawings.get(context);
-        if (visible !== svg) {
-          visible?.setAttribute('hidden', '');
-          svg.removeAttribute('hidden');
-          visible = svg;
-          frame();
-        }
-        return svg;
+        return drawings.get(context);
       }
+      const display = fixtureDisplay(canvas, drawing(root), { ...V.views.estate, body: D.look.estate.chip.body }, words, frame, estate);
+      current = { host, deck, controller, display };
       const tools = document.createElement('div'), controls = document.createElement('div');
       tools.className = 'cm-fixtures';
       const scenarios = deck.scenarios.filter((/** @type {any} */ s) => s.owned);
@@ -91,7 +83,11 @@ export function fixturePanel(app, D, frame, select) {
         picker.setAttribute('aria-label', words.scenario);
         for (const s of scenarios) picker.add(new Option(s.id, s.id));
         picker.value = deck.scenarioId;
-        picker.onchange = () => location.assign(maintenanceLink({ id: deck.capabilityId, namespace: deck.namespaceId, scenario: { id: picker.value } }));
+        picker.onchange = () => {
+          const to = new URL(maintenanceLink({ id: deck.capabilityId, namespace: deck.namespaceId, scenario: { id: picker.value } }), location.href);
+          if (new URLSearchParams(location.search).get('look') === 'estate') to.searchParams.set('look', 'estate');
+          location.assign(to);
+        };
         tools.append(picker);
       }
       const note = document.createElement('div');
@@ -99,9 +95,12 @@ export function fixturePanel(app, D, frame, select) {
       tools.append(controls);
       host.append(tools, note);
       const fixtureTrace = {
-        host, reset: () => show(root),
-        /** @param {string} cap @param {string} scenario @param {any} fixture */
-        show: (cap, scenario, fixture) => show(traceBoard(root, fixtureBoardsOf(fixture.circuit), cap, scenario)),
+        host, reset: display.reset, finish: display.finish,
+        /** @param {string} cap @param {string} scenario @param {any} fixture @param {any} [position] */
+        show(cap, scenario, fixture, position) {
+          const target = cap ? traceBoard(root, fixtureBoardsOf(fixture.circuit), cap, scenario) : root;
+          return target && !controller.signal.aborted ? display.show(drawing(target), position) : null;
+        },
       };
       const context = { ...root, fixtureId, fixtureTrace,
         /** @param {any} draft */
@@ -111,7 +110,7 @@ export function fixturePanel(app, D, frame, select) {
           if (!missing) select(context.fixtureId = draft?.recordId ?? null);
         },
       };
-      void mountFixtures(controls, { id: deck.scenarioId, resolve: () => context }, show(root), controller.signal);
+      void mountFixtures(controls, { id: deck.scenarioId, resolve: () => context }, drawing(root).svg, controller.signal);
     } catch {
       host.textContent = words.missing;
     }

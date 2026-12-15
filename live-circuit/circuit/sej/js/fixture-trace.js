@@ -8,13 +8,14 @@ export function* traceFrames(execution) {
   while (!next.done) {
     const step = next.value;
     stack.push(step);
-    yield { step, returning: false };
+    yield { step, caller: stack.at(-2), returning: false };
     next = execution.next();
     while (stack.length) {
       const caller = stack.at(-1);
       if (!next.done && next.value.path.length > caller.path.length &&
           caller.path.every((/** @type {string} */ name, /** @type {number} */ i) => next.value.path[i] === name)) break;
-      yield { step: stack.pop(), returning: true, failed: next.done && (!next.value.run || !!next.value.run.caught) };
+      const finished = stack.pop();
+      yield { step: finished, caller: stack.at(-1), returning: true, failed: next.done && (!next.value.run || !!next.value.run.caught) };
     }
   }
   return next.value;

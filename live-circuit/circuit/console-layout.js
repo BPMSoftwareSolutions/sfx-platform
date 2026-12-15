@@ -1,5 +1,6 @@
 // The capability console's layout engine, sfx-platform's own source: the five views, each component's level, the run's route and its lights, drawn from the console's data (console-data.js).
 import {V,C,iconNames,contracts} from './console-data.js';
+import { estateGrid } from './sej/js/estate-grid.js';
 // The runtime kernels and the profiles that designate them, the shared engine's (sej/data/kernels.json), and each kernel's language mark.
 import { KERNELS as KS, KERNEL_MARKS as ART, kernelOfProvider } from './sej/js/kernels.js';
 export function layoutEngine(W=V.words) {
@@ -455,21 +456,7 @@ function estateView(cap, runs, ex, decls, runsOf, consoles) {
   const pw = C.width - 2 * C.pad, kOf = (/** @type {string} */ c) => pw / blueprints.get(c).width;
   const sizeOf = (/** @type {string} */ c) => ({ h: C.pad + C.head + C.sub + blueprints.get(c).height * kOf(c) + C.foot + C.pad });
 
-  // As many columns as make the grid nearest the screen's shape (grid aspect).
-  const shapeOf = (/** @type {number} */ n) => {
-    const rh = Array.from({ length: Math.ceil(caps.length / n) }, (_, r) => Math.max(...caps.slice(r * n, r * n + n).map((c) => sizeOf(c).h)) + G.grid.gapY + Pn.length);
-    return Math.abs(Math.log((n * (C.width + G.grid.gapX)) / rh.reduce((a, b) => a + b, 0) / G.grid.aspect));
-  };
-  const cols = Array.from({ length: caps.length }, (_, n) => n + 1).reduce((best, n) => (shapeOf(n) < shapeOf(best) ? n : best), 1), rows = Math.ceil(caps.length / cols);
-  const at = (/** @type {string} */ c) => { const i = caps.indexOf(c); return { r: Math.floor(i / cols), c: i % cols }; };
-  const hLanes = Array(rows).fill(0), vLanes = Array(cols).fill(0);
-  for (const p of pairs.values()) { hLanes[at(p.from).r]++; vLanes[at(p.to).c]++; }
-  const gutH = hLanes.map((n) => Math.max(G.grid.gapY, Pn.length + (n + 1) * G.grid.lane + 10));
-  const gutV = vLanes.map((n) => Math.max(G.grid.gapX, (n + 1) * G.grid.lane + 10));
-  const colX = (/** @type {number} */ c) => G.edge + gutV.slice(0, c + 1).reduce((a, b) => a + b, 0) + c * C.width;
-  const rowHeight = Array.from({ length: rows }, (_, r) => Math.max(...caps.slice(r * cols, r * cols + cols).map((c) => sizeOf(c).h)));
-  const rowTop = (/** @type {number} */ r) => G.top + gutH.slice(0, r + 1).reduce((a, b) => a + b, 0) + rowHeight.slice(0, r).reduce((a, b) => a + b + Pn.length, 0);
-  const width = colX(cols - 1) + C.width + G.edge, height = rowTop(rows - 1) + rowHeight[rows - 1] + Pn.length + G.edge;
+  const { width, height, at, colX, rowTop, lane } = estateGrid(G, caps, sizeOf, pairs);
 
   // The run, over the canvas.
   // With no run open, the estate draws the selected declaration alone, and says so.
@@ -584,12 +571,11 @@ function estateView(cap, runs, ex, decls, runsOf, consoles) {
   }
 
   // Each invocation, out of the pin over the kernel that ran the provider that made it, along the gutter over its row and down the gutter left of the chip it invoked.
-  const hUsed = Array(rows).fill(0), vUsed = Array(cols).fill(0);
   for (const { from, to } of pairs.values()) {
     const a = /** @type {any} */ (ports.get(from)), b = /** @type {any} */ (ports.get(to)), o = a.out.get(to);
-    const ra = at(from).r, cb = at(to).c, ia = /** @type {string} */ (cardOf.get(from)).slice(5), ib = /** @type {string} */ (cardOf.get(to)).slice(5);
+    const ia = /** @type {string} */ (cardOf.get(from)).slice(5), ib = /** @type {string} */ (cardOf.get(to)).slice(5);
     if (!o) throw new Error(`estate: ${from} invoked ${to} in the run, and its blueprint draws no provider for it`);
-    const yl = rowTop(ra) - Pn.length - G.grid.lane * (1 + hUsed[ra]++), xl = colX(cb) - G.grid.lane * (1 + vUsed[cb]++);
+    const { yl, xl } = lane(from, to);
     A.wire(`M${r1(o[0])} ${r1(o[1])}V${r1(yl)}H${r1(xl)}V${r1(b.in[1])}H${r1(b.in[0])}`, `cm-w-arrow cm-w-call ${A.tone('call')}`, `out-${ia}-${ib}`, `in-${ib}`);
   }
   A.finish(width, height);

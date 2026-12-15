@@ -1275,6 +1275,14 @@ finish. A skipped call leaves its provider unlit. The result names the expected 
 observed outcomes and the steps reached. **Stop** cancels the remaining steps. Closing
 the result clears its lights. Changing circuits ends the old trace.
 
+In Maintenance, **One circuit** follows the current scenario. **In the estate**
+adds a tile the first time the fixture reaches a capability and connects it to the
+caller. Each tile shows its latest scenario and counts each invocation once,
+including repeated calls through the same step. A loop within an invocation
+keeps the same count. Switch views during or after a run without replaying it.
+The address keeps the estate choice with `look=estate`. Reload starts with a
+clean parent drawing. **Run all** starts a fresh estate for each fixture.
+
 Displaying fixture controls admits no live operation. For an estate scenario they read published
 fixtures and operations. The capability, model, version and scenario digests must agree with
 the drawing. Missing executable dependencies, an input kept only by reference or a different

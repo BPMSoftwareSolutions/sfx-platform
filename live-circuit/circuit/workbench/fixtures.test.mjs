@@ -5,6 +5,9 @@ import { capabilityDocument } from '../console-documents.js';
 import { maintenanceLink } from '../console-view.js';
 import { revisionOf } from '../sej/js/fixture-records.js';
 import { providerRoute, traceFrames } from '../sej/js/fixture-trace.js';
+import { fixtureJourney } from '../sej/js/fixture-estate.js';
+import { estateGrid } from '../sej/js/estate-grid.js';
+import { V } from '../console-data.js';
 import { layoutCircuit } from './js/layout.js';
 import { initial, step, view } from './js/app.js';
 import { W } from './js/data.js';
@@ -40,6 +43,12 @@ test('Maintenance opens fixture controls with no run, history lights, or automat
   assert.equal(S.run, null);
   const html = view(S, D);
   assert.match(html, /wb-fixture-tools/);
+  assert.match(html, /aria-pressed="true" title="One circuit"/);
+  assert.match(html, /aria-pressed="false" title="In the estate"/);
+  const estate = view({ ...S, fixtureEstate: true }, D);
+  assert.match(estate, /aria-pressed="true" title="In the estate"/);
+  assert.match(estate, /aria-pressed="false" title="One circuit"/);
+  assert.doesNotMatch(estate, /data-sej-(light|trace)|w-lit|si-trace/);
   assert.doesNotMatch(html, /data-sej-(light|trace)|w-lit|si-trace/);
   const back = view(step(S, { go: 'circuit' }, D), D);
   assert.match(back, /view:fixtures/);
@@ -98,4 +107,43 @@ test('a caller stays open through child operations and receives the return befor
   assert.deepEqual(frames.filter(f => f.returning).map(f => f.step), [...steps.slice(1), steps[0], steps[0]]);
   assert.equal(frames.at(-1).failed, true);
   assert.equal(frames.at(-3).failed, false);
+});
+
+test('the fixture estate grows on actual calls and counts repeated admissions separately from phases', () => {
+  const [root, nested, terminal] = [deck, child, finish].map(d => ({ cap: d.capabilityId, scenario: d.scenarioId }));
+  const { state, visit } = fixtureJourney(root);
+  assert.deepEqual([...state.cards.keys()], [root.cap]);
+  assert.equal(state.runs.size, 0);
+  const by = publishedBoard(deck).doc.operations[0].name;
+  const parent = { path: [by], capability: root.cap, operation: by, invocation: {} };
+  const children = [1, 2].map(() => ({ invocation: {}, capability: nested.cap }));
+  function* replay() {
+    yield parent;
+    for (const call of children) for (const { name } of publishedBoard(child).doc.operations)
+      yield { ...call, operation: name, path: [by, name] };
+    const operation = publishedBoard(finish).doc.operations[0].name;
+    yield { ...parent, path: [operation], operation };
+    return { run: { caught: null } };
+  }
+  const frames = traceFrames(replay());
+  visit(root, frames.next().value);
+  assert.equal(state.links.size, 0);
+  assert.equal(state.runs.size, 1);
+  for (const position of frames) {
+    visit(position.step.capability === nested.cap ? nested : position.step === parent ? root : terminal, position);
+    if (position.caller) {
+      assert.equal(position.caller, parent);
+      assert.equal(state.returning, position.returning);
+      assert.equal(state.active, nested);
+    }
+  }
+  assert.deepEqual([...state.links.values()], [{ from: root.cap, by, to: nested.cap }]);
+  assert.equal(state.cards.get(root.cap).count, 1);
+  assert.equal(state.cards.get(nested.cap).count, 2);
+  assert.equal(state.active, terminal);
+  assert.equal(state.runs.size, 3);
+  const grid = estateGrid(V.views.estate, [...state.cards.keys()], () => ({ h: W.look.estate.chip.body }), state.links);
+  const lane = grid.lane(root.cap, nested.cap);
+  assert.ok(lane.yl < grid.rowTop(grid.at(root.cap).r) && lane.xl < grid.colX(grid.at(nested.cap).c));
+  assert.equal(fixtureJourney(root).state.cards.size, 1);
 });

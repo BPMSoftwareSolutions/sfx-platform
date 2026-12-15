@@ -38,6 +38,9 @@ export function evidenceComparison() {
 /** @param {any} circuit @param {any} given @param {any} options @param {string[]} [path]
  * @returns {Generator<any,any,void>} */
 export function* circuitSteps(circuit, given, options, path = []) {
+  // One identity per invocation, across all phases and loop iterations.
+  // A second call through the same operation gets a new identity.
+  const invocation = {};
   const run = /** @type {any} */ ({ kernel: options.kernel ?? options.kernels?.kernels?.[0]?.id, steps: [], outcome: null, holds: false });
   const stop = (/** @type {string} */ step, /** @type {string} */ reason) =>
     Object.assign(run, { caught: { step, side: 'circuit' }, reason });
@@ -98,7 +101,7 @@ export function* circuitSteps(circuit, given, options, path = []) {
     let next = execution.next();
     while (!next.done) {
       yield next.value.capability ? next.value :
-        { ...next.value, scenario, capability: circuit.capability, operation: next.value.path[path.length] };
+        { ...next.value, scenario, capability: circuit.capability, operation: next.value.path[path.length], invocation };
       next = execution.next();
     }
     const part = next.value;

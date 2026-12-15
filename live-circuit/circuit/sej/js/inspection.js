@@ -404,7 +404,8 @@ async function play(board, view, fixtures, theme, signal) {
       const { step, returning, failed } = next.value;
       const { capability, scenario, path } = step;
       const name = step.operation ?? path[0];
-      const chip = capability && view.boardFor ? view.boardFor(capability, scenario, fixture) : board;
+      const chip = (capability || view.fixtureTrace) && view.boardFor
+        ? view.boardFor(capability, scenario, fixture, next.value) : board;
       if (!chip) {
         complete = false;
         next = frames.next();
@@ -468,6 +469,7 @@ async function play(board, view, fixtures, theme, signal) {
     }
     lights.set('event', tone);
     paint(state);
+    view.fixtureTrace?.finish?.(state);
     if (state === 'success') verified++;
     reports.push(report(fixture, result));
     const token = Object.hasOwn(fixture.expect ?? {}, 'response') && statusTokens(run?.result)[0];

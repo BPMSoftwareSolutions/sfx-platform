@@ -790,8 +790,13 @@ export function view(S, D, cache = {}) {
   const cap = S.cap ?? S.trail[0] ?? D.run?.root;
   // Framed, the holding page's shell draws the switch between the three ways in (the estate, the review, the MCP catalogue); the workbench keeps a circuit's own views.
   const fixtures = ofCap && S.view === 'circuit' && S.panel === 'fixtures';
+  const fx = D.surface.panels.fixtures;
+  const fixtureViews = fixtures ? `<div class="seg wb-fixture-views" role="group" aria-label="${esc(fx.view)}">${[false, true].map(estate => {
+    const active = !!S.fixtureEstate === estate, label = esc(estate ? fx.estate : fx.single);
+    return `<button type="button" class="seg-b${active ? ' on' : ''}" data-cmd="${esc(JSON.stringify({ fixtureEstate: estate }))}" aria-pressed="${active}" title="${label}" aria-label="${label}">${icon(estate ? 'network' : 'route')}<span>${label}</span></button>`;
+  }).join('')}</div>` : '';
   const segs = [...(S.framed ? [] : [['estate', { go: 'estate' }, 'network'], ['review', { go: 'review' }, 'finding'], ['mcp', { go: 'mcp' }, 'plug'], ['providers', { go: 'providers' }, 'cluster'], ['agent', { go: 'agent' }, 'sparkle']]), ['circuit', S.cap ? { go: 'circuit' } : { open: cap }, 'route'], ...(ofCap && S.framed && S.E.circuits[S.cap]?._state !== 'added' ? [['fixtures', { open: S.cap, panel: 'fixtures' }, 'play']] : []), ['around', { go: 'around' }, 'connect'], ['versions', { go: 'versions' }, 'layers']];
-  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id)])}</span>`, `seg-b${(fixtures ? 'fixtures' : S.view) === id ? ' on' : ''}`, (id === 'around' || id === 'versions') && !S.cap)).join('')}</div><p class="hint">${esc(V.hints[fixtures ? 'fixtures' : S.view])}</p><div class="cam">${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
+  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id)])}</span>`, `seg-b${(fixtures ? 'fixtures' : S.view) === id ? ' on' : ''}`, (id === 'around' || id === 'versions') && !S.cap)).join('')}</div><p class="hint">${esc(V.hints[fixtures ? 'fixtures' : S.view])}</p>${fixtureViews}<div class="cam">${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
   const over = S.panel === 'changes' ? changesOf(S, D) + authoredHtmlOf(S, D) : S.panel === 'catalogue' ? catalogueOf(S, D) + (S.editor ? `<section class="lens">${editorWrap(S, D)}</section>` : '') : '';
   let canvas = '', below = '';
   if (fixtures) {

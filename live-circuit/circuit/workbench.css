@@ -92,6 +92,27 @@ button.crumb:hover { background: var(--raise); color: var(--ink); }
 .wb-fixture-tools .si-trace { position: static; width: 100%; max-height: none; margin-bottom: 8px; box-shadow: none; }
 .wb-fixture-tools .cm-fixtures > select { max-width: min(320px,100%); }
 .wb-fixture-tools:has(.si-trace:not([data-finished])) .cm-fixtures { display: none; }
+.viewbar .wb-fixture-views { flex: none; }
+.wb-fixture-views .seg-b.on { color: var(--cyan); }
+@media (max-width: 850px) {
+  .wb-fixture-views .seg-b span { display: none; }
+  .wb-fixture-views .seg-b { padding: 6px 8px; }
+}
+.fixture-estate .fx-total { fill: var(--ink); font-size: 32px; font-weight: 650; }
+.fixture-estate .chip { cursor: inherit; --tone: var(--ink3); }
+.fixture-estate .chip.is-on { --tone: var(--cyan); }
+.fixture-estate .chip.is-on .chip-box { stroke-width: 6; }
+.fixture-estate .chip-name { font-size: 25px; }
+.fixture-estate .chip-n { font-size: 21px; }
+.fixture-estate .chip-end { font-size: 21px; }
+.fixture-estate .inv { stroke-width: 3; }
+.fixture-estate .inv.is-on { stroke: var(--blue); stroke-width: 6; opacity: 1; }
+.fixture-estate .inv.is-return { stroke: var(--cyan); }
+@keyframes wb-fixture-call { to { stroke-dashoffset: -32; } }
+@media (prefers-reduced-motion: no-preference) {
+  .fixture-estate .inv.is-on { stroke-dasharray: 20 12; animation: wb-fixture-call .28s linear infinite; }
+  .fixture-estate .inv.is-return { animation-direction: reverse; }
+}
 .below { border-top: 1px solid var(--line); background: var(--bg2); overflow: auto; }
 .stage > .below { position: relative; height: var(--below-h, auto); max-height: none; }
 :scope.is-expanded .stage.has-below { grid-template-rows: minmax(0, 1fr) 0; }

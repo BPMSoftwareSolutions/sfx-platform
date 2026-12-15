@@ -158,7 +158,7 @@ await loadEngine(D);
 /** Where the address stands: the way in, and every level the crumbs show. */
 function addressed() {
   const q = new URLSearchParams(location.search);
-  return { way: VIEWS[location.pathname] ?? 'estate', open: q.get('open'), sel: q.get('sel'), check: q.get('check'), view: q.get('view'), fixture: q.get('fixture') };
+  return { way: VIEWS[location.pathname] ?? 'estate', open: q.get('open'), sel: q.get('sel'), check: q.get('check'), view: q.get('view'), fixture: q.get('fixture'), look: q.get('look') };
 }
 
 /** The state at an address, reached by the same commands a person sends, so the change set and the estate stay as they are. @param {any} S0 @param {ReturnType<typeof addressed>} at */
@@ -167,6 +167,7 @@ function at(S0, at) {
   if (at.open && S.E.circuits[at.open]) {
     S = step(S, { open: at.open, from: at.way, sel: at.sel ?? null, panel: at.view === 'fixtures' ? 'fixtures' : null }, D);
     S.fixtureId = at.view === 'fixtures' ? at.fixture : null;
+    S.fixtureEstate = at.view === 'fixtures' && at.look === 'estate';
     if (at.view === 'around' || at.view === 'versions') S = step(S, { go: at.view }, D);
     return S;
   }
@@ -190,6 +191,7 @@ function addressOf(S) {
   if (ofCap && S.panel === 'fixtures') {
     q.set('view', 'fixtures');
     if (S.fixtureId) q.set('fixture', S.fixtureId);
+    if (S.fixtureEstate) q.set('look', 'estate');
   }
   if (S.sel && (ofCap || S.view === 'mcp')) q.set('sel', S.sel);
   if (S.view === 'review' && S.check) q.set('check', S.check);
@@ -240,7 +242,10 @@ let running = Promise.resolve();
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 const svgOf = () => /** @type {SVGSVGElement | null} */ (app.querySelector('.canvas > svg:not([hidden])'));
 const canvasOf = () => /** @type {HTMLElement | null} */ (app.querySelector('.canvas'));
-const fixtures = fixturePanel(app, D, () => { cam.drawing = ''; camera(false); }, (/** @type {string | null} */ id) => {
+const fixtures = fixturePanel(app, D, (/** @type {boolean} */ reset) => {
+  if (reset) cam.drawing = '';
+  camera(false);
+}, (/** @type {string | null} */ id) => {
   if (S.fixtureId !== id) { S = { ...S, fixtureId: id }; stand(false); }
 });
 
@@ -269,7 +274,7 @@ function render(o = {}) {
   const editorWas = !!app.querySelector('.editor');
   if (S.view === 'estate' && est.E !== S.E) est = { E: S.E, v: drawEstate(S, D) };
   morph(app, view(S, D, { estate: S.view === 'estate' ? est.v : undefined }));
-  fixtures(held.reads.get(S.cap)?.deck, S.fixtureId, direct?.capability === S.cap ? direct : null);
+  fixtures(held.reads.get(S.cap)?.deck, S.fixtureId, direct?.capability === S.cap ? direct : null, !!S.fixtureEstate);
   // Every panel is the person's to size, hide and bring back (data/look.json panels, the splitter the designs share), after every redraw.
   resizable(app, W.look.panels, { key: 'cm-panels', words: W.surface.split });
   const below = app.querySelector('.below');
@@ -517,6 +522,11 @@ async function readBehind() {
 async function dispatch(c) {
   if (c.theme) return theme.set(theme.now() === 'dark' ? 'light' : 'dark');
   if (c.cam) return camCommand(c.cam);
+  if (S.panel === 'fixtures' && typeof c.fixtureEstate === 'boolean') {
+    S = { ...S, fixtureEstate: c.fixtureEstate };
+    stand(false);
+    return render({ glide: false });
+  }
   if (c.panel === 'fixtures' && c.open) {
     const deck = held.reads.get(c.open)?.deck;
     if (!direct || c.open !== direct.capability) {
