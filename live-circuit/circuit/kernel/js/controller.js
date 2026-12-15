@@ -25,6 +25,7 @@ function references() {
   const ids = new WeakMap(), refs = new Map();
   const encode = value => {
     if (value === undefined) return { absent: true };
+    if (typeof value === 'bigint') return { bigint: String(value) };
     if (value === null || typeof value !== 'object' && typeof value !== 'function')
       return typeof value === 'number' && !Number.isFinite(value) ? null : value;
     if (!ids.has(value)) {
@@ -36,6 +37,7 @@ function references() {
   const decode = value => {
     if (value == null || typeof value !== 'object') return value;
     if (value.absent === true) return undefined;
+    if (typeof value.bigint === 'string' && /^-?\d+$/.test(value.bigint)) return BigInt(value.bigint);
     if (!refs.has(value.ref)) throw Error('Unbound page reference');
     return refs.get(value.ref);
   };
@@ -94,10 +96,12 @@ export function controllerFactory(written, { registry, modules, profiles, contra
     };
     authorize(caller, registry.caller);
     const record = obj => { writable.add(obj); return obj; };
+    const listeners = new WeakSet();
     const materialize = (port, captures) => {
       const row = own(entries, port);
       if (!row) throw Error('Undeclared listener');
       const cb = (...args) => invoke(port, args, captures);
+      listeners.add(cb);
       if (row.captured.length) return cb;
       if (!callbacks.has(port)) callbacks.set(port, cb);
       return callbacks.get(port);
@@ -117,6 +121,13 @@ export function controllerFactory(written, { registry, modules, profiles, contra
       };
       const get = (receiver, name) => {
         if (receiver == null) throw new TypeError('Missing receiver for ' + name);
+        // A declaration can contain callee and arguments data fields. Never follow
+        // the prototype chain, inspect a function or invoke an accessor.
+        if (whole && written.n >= 35 && ['arguments', 'callee'].includes(name) && plain(receiver) && !Array.isArray(receiver)) {
+          const field = Object.getOwnPropertyDescriptor(receiver, name);
+          if (!field || Object.hasOwn(field, 'value')) return field?.value;
+          throw Error('Invalid page field');
+        }
         key(name);
         if (whole) return receiver[name];
         if (receiver instanceof win.Node && ['ownerDocument', 'parentNode', 'innerHTML', 'outerHTML', 'value'].includes(name))
@@ -206,6 +217,12 @@ export function controllerFactory(written, { registry, modules, profiles, contra
             for (const p of q.parts) {
               if (Object.hasOwn(p, 'spread')) {
                 for (const [k, v] of Object.entries(decode(p.spread) ?? {})) value[key(k)] = v;
+              } else if (whole && written.n >= 35 && Object.hasOwn(p, 'getter')) {
+                const getter = decode(p.getter);
+                if (typeof getter !== 'function' || !listeners.has(getter)) throw Error('Unbound getter');
+                Object.defineProperty(value, key(p.key), { get: getter, enumerable: true, configurable: true });
+              } else if (whole && written.n >= 35 && p.key === 'arguments') {
+                Object.defineProperty(value, 'arguments', { value: decode(p.item), enumerable: true, writable: true, configurable: true });
               } else value[key(p.key)] = decode(p.item);
             }
             return value;

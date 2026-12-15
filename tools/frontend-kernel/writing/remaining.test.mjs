@@ -13,6 +13,42 @@ import { dataOfKept } from '../../../live-circuit/circuit/agent/frontend/replay.
 import * as F from '../../../live-circuit/circuit/agent/js/frontend.js';
 import { convertedOf } from '../../../live-circuit/circuit/agent/js/converted.js';
 
+test('static namespace calls use only measured named exports and preserve the previous reader', async () => {
+  const reader = await linkedReader(), previous = await linkedReader({ revision: 34 });
+  assert.equal(previous.bundleDigest, 'sha256:3e54fe47d8e641fc402d366fe6e88dc66d5474f01edc0c86ed05461f700aace8');
+  const file = (path, source) => attachmentOf({ name: path, path, source });
+  const link = file('lib.js', 'export const twice = x => x * 2; export const unused = 9;');
+  const read = (body, links = [link]) => reader.read({
+    file: file('call.js', "import * as lib from './lib.js'; export function call(x) { " + body + " }"),
+    links, frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } }
+  }).written;
+  const ok = read('return x.map(v => lib.twice(v));');
+  const direct = reader.read({
+    file: file('call.js', "import start from './lib.js'; export {twice as run} from './lib.js'; export function boot(x){ do { x--; } while (x > 1); return start(x); }"),
+    links: [file('lib.js', 'export const twice = x => x * 2; export { twice as default };')],
+    frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } }
+  });
+  assert.deepEqual(direct.links, []);
+  assert.deepEqual(direct.written.holes, []);
+  assert.deepEqual(Object.keys(direct.written.original.out), ['run', 'boot']);
+  assert.deepEqual(ok.holes, []);
+  assert.deepEqual(read('const { twice } = lib; return twice(x);').holes, []);
+  assert.deepEqual(ok.controller.bindings.map(b => [b.name, b.digest]), [['twice', link.digest]]);
+  for (const code of ['return lib[x](x);','return lib.missing(x);','return lib;', 'return lib.twice(x);']) {
+    assert.ok(read(code, code === 'return lib.twice(x);' ? [] : [link]).holes.length, code);
+  }
+});
+
+test('reader keeps unsupported writes, lexical self reads and browser sinks unresolved', async () => {
+  const reader = await linkedReader();
+  for (const body of ['for (const q = [1]; q.length;) q = [];', 'for (let x = x; x;) break;',
+    'x.innerHTML = x.value;', 'x.srcdoc = x.value;', 'return x.constructor(x);', 'return localStorage.getItem(x);']) {
+    const answer = reader.read({ file: attachmentOf({ name: 'a.js', path: 'a.js', source: 'export function f(x) { ' + body + ' }' }),
+      links: [], frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } } });
+    assert.ok(answer.written.holes.length, body);
+  }
+});
+
 test('private helpers carry all the named transformations they call, even when the module is incomplete', async () => {
   const reader = await linkedReader();
   for (const path of ['live-watch.js','sej/js/repair.js']) {

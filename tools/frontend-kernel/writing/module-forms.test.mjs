@@ -34,6 +34,51 @@ export function capturesAt(n) {
   for (let i = 0; i < n; i++) callbacks.push(() => i);
   return callbacks.map(f => f());
 }
+export function consume(n) {
+  const results = [];
+  const api = { next: v => v > 0 ? api.next(v - 1) : v };
+  for (const queue = [n]; queue.length;) {
+    const item = queue.shift();
+    if (item > 0) queue.push(item - 1);
+    results.push(item);
+  }
+  for (let n = 0; n < 2; n++) results.push(() => n);
+  let i = 0;
+  do {
+    i++;
+    if (i === 1) continue;
+    if (i === 3) break;
+    results.push(i);
+  } while (i < n);
+  switch (n) {
+    case 0: { const v = 8; results.push(v); break; }
+    case 1: { results.push(9); }
+    default: { results.push(10); break; }
+  }
+  return [n, i, api.next(n), results.map(v => typeof v === 'function' ? v() : v)];
+}
+export function point(x) {
+  const p = new DOMPoint(x, 2);
+  return [p.x, p.y, getSelection()?.rangeCount];
+}
+export function dataRecord(input) {
+  let current = 0;
+  const record = { arguments: input.arguments, get next() { current++; return current; } };
+  return [record.arguments, record.next, record.next, Object.keys(record), current];
+}
+export function lexicalName(x) {
+  const callee = x + 2;
+  const e = { parent: x };
+  let sum = 0;
+  for (let parent = e.parent; parent > 0; parent--) sum += parent;
+  return callee + 1 + sum;
+}
+export function pair(input) {
+  const p = {};
+  [p.x, p.y] = input.arguments;
+  const x = BigInt(p.x);
+  return [p, input.callee, x === 0n, Number(x + 1n), Number(x * 3n)];
+}
 export function owns(x, k) { return Object.prototype.hasOwnProperty.call(x, k); }
 export function choose(label) {
   let result = 0;
@@ -307,6 +352,9 @@ test('in Chromium the SEJ answers what the JavaScript does for the rule examples
         ['choose', ['first']], ['choose', ['same']], ['choose', ['again']], ['choose', ['carry']], ['choose', ['none']], ['choose', ['unknown']],
         ['countLeaves', [[1, [2, [3]], 4]]], ['countLeaves', [[]]], ['countFrom', [0]], ['countFrom', [8]],
         ['capturesAt', [4]], ['capturesAt', [0]], ['owns', [{ a: false }, 'a']], ['owns', [{}, 'toString']],
+        ['consume', [0]], ['consume', [1]], ['consume', [2]], ['consume', [6]], ['point', [8]],
+        ['dataRecord', [{arguments: [1, 2]}]], ['dataRecord', [{}]], ['lexicalName', [4]],
+        ['pair', [{arguments: [0, 8], callee: 'action'}]], ['pair', [{arguments: [41, 2]}]],
         ['gather', [1, 2, 3]], ['gather', [1]], ['early', [1]], ['made', [[1, 2]]], ['until', [[1, 2, 5, 7]]], ['until', [[1]]],
         ['drain', [[1, 2, 3]]], ['count', [3]], ['count', [1]], ['first', [[1, 20, 30]]], ['first', [[1, -1, 30]]], ['first', [[1]]],
         ['find', [[[1, 2], [3, 4]], 4]], ['find', [[[1]], 9]], ['settle', [{ a: null, b: 0, c: 'x' }]], ['settle', [{ a: 5, b: 'b', c: 0 }]],
@@ -318,6 +366,11 @@ test('in Chromium the SEJ answers what the JavaScript does for the rule examples
         try { return JSON.stringify(await lib[name](...args.map(given))) ?? 'undefined'; } catch (e) { return 'threw ' + e.message; }
       };
       const differ = [];
+      for (const input of [function hidden() {}, Object.create({ arguments: [] }),
+        Object.defineProperty({}, 'arguments', { get() { throw Error('Getter must not run'); } })]) {
+        try { sej.dataRecord(input); differ.push(['private field escaped']); }
+        catch (error) { if (error.message !== 'Invalid page field') differ.push(['private field', error.message]); }
+      }
       for (const [name, args] of cases) {
         const a = await answer(js, name, args), b = await answer(sej, name, args);
         if (a !== b) differ.push([name, JSON.stringify(args), a, b]);

@@ -44,7 +44,7 @@ export async function revisionOf(active, selection) {
   settings.value = reader.declared;
   steps[1].configuration = reader.step;
   const inputs = entry.fixtures.map(f => f.input);
-  for (const path of ['download.js', 'sql/sql-text.js']) {
+  for (const path of ['download.js', 'sql/sql-text.js', 'live-watch.js', 'workbench/js/draw.js']) {
     const candidate = await inputOf(path);
     if (!inputs.some(x => hash(x) === hash(candidate))) inputs.push(candidate);
   }

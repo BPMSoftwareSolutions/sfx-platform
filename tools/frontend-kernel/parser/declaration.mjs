@@ -263,6 +263,70 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
           !top.has('Object') && !imports.has('Object') && dotted(c) === 'Object.prototype.hasOwnProperty.call')
         return send(x, 'static', { name: 'Object.hasOwn', args: argsOf(x.arguments) });
       const simple = c.type === 'Identifier'`);
+          if (moduleBindings >= 35) {
+            const fragment = async file => (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing', file), 'utf8')).replaceAll('\r\n', '\n');
+            amend('    function execute(x) {', await fragment('iterations.js') + '\n    function execute(x) {');
+            amend("case 'WhileStatement': {", "case 'DoWhileStatement': return postTest(x);\n        case 'WhileStatement': {");
+            amend("if (y.type === 'WhileStatement') { walk(y.test", "if (y.type === 'WhileStatement' || n >= 35 && y.type === 'DoWhileStatement') { walk(y.test");
+            amend("init.kind !== 'let' ||", "!(init.kind === 'let' || n >= 35 && init.kind === 'const' && !x.update) ||");
+            amend('  for (const name of counters) if (frame.has(name)',
+              '  const restore = n >= 35 && lexicalLoop(x, counters);\n  if (!restore) for (const name of counters) if (frame.has(name)');
+            amend('cells.delete(name); }\n}', 'cells.delete(name); }\n  if (restore) restore();\n}');
+            amend('const body = [...arm.consequent];', 'const body = [...arm.consequent];\n    scopedArm(body);');
+            amend("'WhileStatement', 'SwitchStatement'].includes(node.type)", "'WhileStatement', 'DoWhileStatement', 'SwitchStatement'].includes(node.type)");
+            amend('y.init && fn(y.init) ? y.end', "y.init && (fn(y.init) || n >= 35 && y.init.type === 'ObjectExpression') ? y.end");
+            amend('  const bindings = [];', '  const bindings = [];\n' + await fragment('namespace.js'));
+            amend('if (!d.id.name && module) { bindPattern', "if (!frame.has(d.init?.name) && namespacePattern(d, send, bindPattern)) continue;\n            if (!d.id.name && module) { bindPattern");
+            amend("if (module && s.type !== 'ImportSpecifier') return;",
+              "if (module && n >= 35 && s.type === 'ImportNamespaceSpecifier' && bindNamespace(s, target, found)) continue;\n        if (module && s.type !== 'ImportSpecifier') return;");
+            amend('if (imports.has(simple) && !frame.has(simple))', 'if (imports.has(simple) && !frame.has(simple) && !frame.has(c.object?.name))');
+            amend('const receiver = valueOf(x.object, chain);',
+              "if (module && !x.computed && x.object.type === 'Identifier' && !frame.has(x.object.name) && imports.has(dotted(x))) return send(x, 'imported', { name: dotted(x) });\n          const receiver = valueOf(x.object, chain);");
+            amend("if (prop.computed) missing(prop);\n            const key = validKey(prop, keyOf(prop.key));",
+              "if (prop.computed && (!module || n < 35)) missing(prop);\n            const key = prop.computed ? saved(prop, 'key', valueOf(prop.key)) : validKey(prop, keyOf(prop.key));");
+            amend('const name = validKey(x, x.name);', "const name = module && n >= 35 && x.name === 'callee' && f !== owner ? x.name : validKey(x, x.name);");
+            amend('const validKey = (x, name) => {', `const dataKey = (x, name) => module && n >= 35 && name === 'arguments' ? name : validKey(x, name);
+  const fieldKey = (x, name) => module && n >= 35 && name === 'callee' ? name : dataKey(x, name);
+  const validKey = (x, name) => {`);
+            amend('valueOf(x.property) : validKey(x, x.property.name));', 'valueOf(x.property) : fieldKey(x, x.property.name));');
+            amend("case 'Identifier': return assignName(p, value, declare);", `case 'Identifier': return assignName(p, value, declare);
+        case 'MemberExpression': {
+          if (!module || n < 35 || declare || p.computed || p.object.type !== 'Identifier') missing(p);
+          const key = validKey(p, p.property.name);
+          if (spec.unsafe.includes(key)) missing(p);
+          return setField(p, valueOf(p.object), key, value);
+        }`);
+            amend('if (x.bigint) missing(x);', `if (x.bigint && module && n >= 35) return send(x, 'static', { name: 'BigInt', args: array([object({ item: x.bigint })]) });
+          if (x.bigint) missing(x);`);
+            amend("if (item.source) return;", "if (item.source && n < 35) return;");
+            amend("if (item.type === 'ImportDeclaration' && item.specifiers.length) {",
+              `if (module && n >= 35 && item.type === 'ExportNamedDeclaration' && item.source) {
+      const target = request.tree(request.path, item.source.value);
+      if (!target?.syntax) return;
+      for (const s of item.specifiers) {
+        const name = s.local.name, local = 're-export:' + s.exported.name;
+        if (!name || !s.exported.name || !target.syntax.body.some(e => e.type === 'ExportNamedDeclaration' &&
+            (e.declaration?.id?.name === name || e.declaration?.declarations?.some(d => names(d.id).includes(name)) ||
+              e.specifiers?.some(p => p.exported.name === name)))) return;
+        const link = { path: target.path, digest: target.digest, name, local };
+        imports.set(local, link);
+        bindings.push(link);
+      }
+    } else if (item.type === 'ImportDeclaration' && item.specifiers.length) {`);
+            amend('s.exported.value, s.local.name, s]', "s.exported.value, item.source ? 're-export:' + s.exported.name : s.local.name, s]");
+            amend("if (module && s.type !== 'ImportSpecifier') return;\n        const name = s.imported?.name;",
+              `const standard = module && n >= 35 && s.type === 'ImportDefaultSpecifier';
+        if (module && !standard && s.type !== 'ImportSpecifier') return;
+        const name = standard ? 'default' : s.imported?.name;`);
+            amend("if (p.computed || p.kind !== 'init') missing(p);\n            const key = validKey(p, keyOf(p.key));",
+              `if (module && n >= 35 && !p.computed && p.kind === 'get') {
+              const key = validKey(p, keyOf(p.key));
+              if (x.properties.some(other => other !== p && (other.computed || other.type === 'SpreadElement' || keyOf(other.key) === key))) missing(p);
+              return object({ key, getter: local(p.value, key) });
+            }
+            if (p.computed || p.kind !== 'init') missing(p);
+            const key = dataKey(p, keyOf(p.key));`);
+          }
         }
       }
       noDynamicSyntax('writing/controller.js', controller);
@@ -328,6 +392,14 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         assert.equal(follow.split(covered).length, 2);
         follow = follow.replace(covered, () => "    const outstanding = blocked.filter(b => !(b.reason === 'outside graph' && answer.written.controller.loads?.includes(b.dependency)) &&\n" +
           "      !(['incomplete dependency', 'missing export'].includes(b.reason) &&");
+      }
+      if (moduleBindings >= 35) {
+        // Only bindNamespace produces a dotted local, after checking every
+        // referenced export. An escaping namespace prevents whole writing.
+        const filter = '    const outstanding = blocked.filter(b => ';
+        assert.equal(follow.split(filter).length, 2);
+        follow = follow.replace(filter, () => filter +
+          "!(b.reason === 'namespace' && bindings.some(link => link.local.includes('.') && files.get(link.path)?.file === b.dependency)) &&\n      ");
       }
       noDynamicSyntax('writing/links.js', follow);
       const measure = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/measure.js'), 'utf8')).replaceAll('\r\n', '\n');

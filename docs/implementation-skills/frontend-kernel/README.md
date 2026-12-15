@@ -494,8 +494,8 @@ declarations. Verify the candidate's actual results on the activation receipt.
 Prepare the revision with
 `node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/catalogue.mjs prepare-revision`.
 This reads the selected staging declarations, checks the old answers with the old rules and replays
-all retained inputs plus the download startup script and the linked SQL text module with the
-proposed rules. It writes the dependency, entry
+all retained inputs plus the download startup script, linked SQL text module, live watcher and
+workbench drawing module with the proposed rules. It writes the dependency, entry
 and catalogue revision under `artifacts/frontend-kernel/revision-<n>/`. It publishes nothing.
 Use those first two files in step 1. For steps 2 and 3 load `parse-frontend-syntax.json` using
 **Load steps and fixtures from a revision file**. A moved basis requires a new preparation.
@@ -510,6 +510,23 @@ Compare both changes before publishing and verify the active cases again after a
    here. Before publishing, check that the old revision here gives each fixture's served expected answer.
 4. Publish, then Activate. A candidate takes the active generation's number plus one, so a second try has the same
    number as the first.
+
+For revision 35, compare the revision 34 digest and rerun the browser checks in
+`tools/frontend-kernel/writing/module-forms.test.mjs` and the import and rejection cases in
+`tools/frontend-kernel/writing/remaining.test.mjs`. The page adapter accepts a getter only from
+a port bound by that instance. It reads `arguments` and `callee` only as own data fields of plain
+records. Namespace imports need measured exports for every static member. An escaped namespace,
+unresolved import, access to a function's private fields or a blocked browser operation must
+remain unqualified.
+
+When several people are publishing, coordinate a single activation window. Compare the full
+active digest after the preceding activation with the revision file's basis. Prepare again if it
+moved. Confirm the activated digest and each ordered fixture before starting the next batch.
+In Console files, use **Retry learned patterns** for older readings with proved examples, then
+**Convert remaining to SEJ** for the remainder. Wait for the queue to finish before reloading.
+Compare the restored states and lessons once no unread files remain. Report any incomplete
+file and the gap that still prevents a complete reading. **Converted** records a complete
+rule writing. It leaves the separate browser parity and installation decisions open.
 
 For the `read-code-into-circuit` consumer's foundation fixtures, after publication and activation on the catalogue page, run
 `node tools/frontend-kernel/catalogue.mjs verify <activation-run-id> <selected-authority-digest>`.

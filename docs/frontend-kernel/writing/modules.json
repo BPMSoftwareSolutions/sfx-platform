@@ -896,6 +896,14 @@
         "globals": ["ResizeObserver","scrollX","scrollY","SyntaxError","crypto","btoa","atob","SpeechSynthesisUtterance","speechSynthesis","MutationObserver","TextEncoder","TextDecoder","Blob","FormData","Response","URLSearchParams","AbortController","CustomEvent"],
         "statics": ["btoa","atob","crypto.randomUUID","crypto.getRandomValues","Object.hasOwn","addEventListener","removeEventListener","getComputedStyle"]
       }
+    },
+    {
+      "revision": {"n":35,"says":"Follow measured namespace members, local loop bindings and post-test loops. Preserve closures in object initializers and scoped switch arms."},
+      "extendController": {
+        "constructors": ["DOMPoint"],
+        "globals": ["getSelection"],
+        "statics": ["getSelection"]
+      }
     }
   ]
 }
