@@ -46,7 +46,7 @@ export function recordedAnswers(execution, output, digest, tree = [execution]) {
   const found = new Map(), receipt = output?.fixtureEvidence;
   if (receipt?.contractId !== 'fixture-evidence.v1' || !Array.isArray(receipt.answers) ||
       !receipt.answers.length || receipt.answers.length > 64 || !execution || execution.parent ||
-      new TextEncoder().encode(JSON.stringify(receipt)).length > 262144) return found;
+      new TextEncoder().encode(JSON.stringify(receipt)).length > 524288) return found;
   const operationsOf = (/** @type {any} */ x) => x.cells.map((/** @type {any} */ e) => e.payload)
     .filter((/** @type {any} */ t) => t.cellAltitude === 'mechanic' && t.rootExecutionId === x.key && !t.cellId?.includes(':expression'));
   const primary = operationsOf(execution);
@@ -56,23 +56,42 @@ export function recordedAnswers(execution, output, digest, tree = [execution]) {
       !last?.outcomeShape?.payloadRef || last.outcomeContractId !== output.contractId ||
       execution.returned?.disposition !== 'completed' || !agrees(output, last.outcomeShape)) return found;
   // Only follow children admitted at the exact caller in executionsOf.
-  const keys = new Set([execution.key]), operations = [...primary];
+  const keys = new Set([execution.key]), operations = [...primary], children = new Map();
   for (const child of tree) {
-    if (!keys.has(child.parent) || keys.has(child.key) || !child.invoking || child.invoking.rootExecutionId !== child.parent) continue;
+    if (!keys.has(child.parent) || keys.has(child.key) || !child.invoking || child.invoking.rootExecutionId !== child.parent ||
+        !operations.includes(child.invoking)) continue;
     keys.add(child.key);
+    children.set(child.invoking, children.has(child.invoking) ? null : child);
     operations.push(...operationsOf(child));
   }
   const pending = new Map();
   for (const item of receipt.answers) {
-    if (typeof item?.operationId !== 'string' || item.value == null) continue;
-    const targets = operations.filter(call =>
+    if (typeof item?.operationId !== 'string' || !item.value || typeof item.value !== 'object' ||
+        new TextEncoder().encode(JSON.stringify(item.value)).length > 262144) continue;
+    const candidates = operations.filter(call =>
       call.cellId === 'cell:mechanic:' + item.operationId &&
       call.disposition === 'completed' && call.outcomeShape?.payloadRef && !Object.hasOwn(call.outcomeShape, 'payload') &&
-      call.outcomeShape.payloadRef.digest !== last.outcomeShape.payloadRef.digest && agrees(item.value, call.outcomeShape));
+      call.outcomeShape.payloadRef.digest !== last.outcomeShape.payloadRef.digest);
+    let value = item.value, targets = candidates.filter(call => agrees(value, call.outcomeShape));
+    // A provider can receive the unwrapped child answer. Only rebind it
+    // when the child return and the complete caller envelope both match.
+    if (!targets.length) {
+      for (const call of candidates) {
+        const child = children.get(call), end = child?.ends?.at(-1)?.payload;
+        if (!end?.outcomeShape?.payloadRef || end.disposition !== 'completed' || end.outcomeClassification === 'failure' ||
+            child.returned?.disposition !== 'completed' || child.returned.outcomeVariant !== end.outcomeVariant ||
+            end.rootExecutionId !== child.key || call.outcomeVariant !== 'terminated' || !agrees(item.value, end.outcomeShape)) continue;
+        const envelope = { executionTarget: child.capability, disposition: 'terminated', result: item.value };
+        if (!agrees(envelope, call.outcomeShape)) continue;
+        if (targets.length && value.executionTarget !== envelope.executionTarget) { targets = []; break; }
+        targets.push(call);
+        value = envelope;
+      }
+    }
     if (!targets.length) continue;
     const key = targets[0];
     if (!pending.has(key)) pending.set(key, { targets, values: [] });
-    pending.get(key).values.push(item.value);
+    pending.get(key).values.push(value);
   }
   for (const { targets, values } of pending.values()) {
     if (targets.length !== values.length) continue;

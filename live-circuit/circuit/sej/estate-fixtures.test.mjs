@@ -112,6 +112,20 @@ test('a bounded result receipt only supplies independently hashed answers in the
   receipt.answers = [item];
   final.outcomeShape = call.outcomeShape = ref(result);
   assert.equal(bind().size, 0);
+
+  const capability = ask.doc.id;
+  const envelope = { executionTarget: capability, disposition: 'terminated', result: value };
+  const end = { rootExecutionId: child.key, disposition: 'completed', outcomeVariant: 'ANSWERED', outcomeShape: ref(value) };
+  const admitted = { ...child, capability, ends: [{ payload: end }], cells: [],
+    returned: { disposition: 'completed', outcomeVariant: 'ANSWERED' } };
+  call.outcomeVariant = 'terminated';
+  call.outcomeShape = ref(envelope);
+  assert.deepEqual(bind([root, admitted]).get(call), envelope);
+  assert.equal(bind([root, { ...admitted, capability: 'another' }]).size, 0);
+  assert.equal(bind([root, { ...admitted, invoking: { ...call } }]).size, 0);
+  assert.equal(bind([root, admitted, { ...admitted, key: 'sibling' }]).size, 0);
+  end.outcomeShape = ref(given);
+  assert.equal(bind([root, admitted]).size, 0);
 });
 
 test('a completed transport needs its own retained, declared success status', () => {

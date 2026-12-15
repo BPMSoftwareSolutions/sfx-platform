@@ -12,6 +12,12 @@ BEGIN
   RETURN;
  END;
  SET @doc=analysis.fv_session_text(@slot);
+ IF LEFT(@doc,1)=N'~'
+ BEGIN
+  DECLARE @encoded nvarchar(max)=SUBSTRING(@doc,2,LEN(@doc));
+  DECLARE @compressed varbinary(max)=CAST(N'' AS xml).value('xs:base64Binary(sql:variable("@encoded"))','varbinary(max)');
+  SET @doc=CONVERT(nvarchar(max),DECOMPRESS(@compressed));
+ END;
  IF @doc IS NULL RETURN;
  IF @event='close'
  BEGIN
@@ -38,6 +44,13 @@ BEGIN
   SET @level+=1;
  END;
  SET @next=JSON_MODIFY(@doc,'append $.answers',JSON_QUERY((SELECT @operation operationId,JSON_QUERY(@value) value FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)));
- IF DATALENGTH(@next)>600000 OR DATALENGTH(CONVERT(varchar(max),@next COLLATE Latin1_General_100_BIN2_UTF8))>262144 RETURN;
+ IF DATALENGTH(CONVERT(varchar(max),@next COLLATE Latin1_General_100_BIN2_UTF8))>524288 RETURN;
+ -- Limit the transient SQL session as well as the retained JSON.
+ IF DATALENGTH(@next)>65536
+ BEGIN
+  DECLARE @packed varbinary(max)=COMPRESS(@next);
+  SET @next=N'~'+CAST(N'' AS xml).value('xs:base64Binary(sql:variable("@packed"))','nvarchar(max)');
+ END;
+ IF DATALENGTH(@next)>524288 RETURN;
  EXEC analysis.put_session_text @key=@slot,@value=@next;
 END;
