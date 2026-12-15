@@ -53,6 +53,21 @@ test('while restoring, a live row never claims Code or offers replacement before
   assert.match(row(F.viewHtml(D, S), id), />Converted</);
 });
 
+test('the remaining count includes partial and failed retries, and saving has its own state', () => {
+  const D = dataOfKept(), S = F.initial(D, { screen: 'files' });
+  const [a, b, c] = F.remaining(D, S);
+  for (const f of F.remaining(D, S)) D.converted[f.id] = doc;
+  D.converted[a.id] = { ...doc, holes: [{ node: 'CallExpression' }] };
+  D.converted[b.id] = { ...doc, order: [] };
+  assert.deepEqual(F.remaining(D, S).map(f => f.id), [a.id, b.id]);
+  for (const view of [F.viewHtml(D, S), conversionHtml(D, S)])
+    assert.match(view, /179 converted · 2 remaining \(1 partial · 1 failed\)/);
+  D.converted[c.id] = { ...doc, kept: { state: 'keeping' } };
+  assert.equal(statusOf(D.converted[c.id]), 'keeping');
+  assert.equal(F.targets(D, S).has('rules:' + c.id), false);
+  assert.match(F.viewHtml(D, S), /178 converted · 3 remaining \(1 partial · 1 failed\)/);
+});
+
 test('a reload checks the caller’s kept writing against the served source, including same-length changes', async () => {
   const kept = await packOf(doc);
   const get = async () => ({ status: 200, body: { contractId: 'sej-conversion.v1', path, kept } });
@@ -127,7 +142,7 @@ test('an unavailable read pauses the queue, preserves saved work and counts unch
   assert.equal(started.length, 3);
   assert.equal(D.batch.running, false);
   for (const html of [F.viewHtml(D, S), conversionHtml(D, S)]) {
-    assert.match(html, /0 partial · 0 failed · 3 unchecked/);
+    assert.match(html, /3 unchecked · 154 remaining \(0 partial · 0 failed\)/);
     assert.match(html, /Paused.*UPSTREAM_UNAVAILABLE/);
     assert.match(html, /batch:start/);
   }

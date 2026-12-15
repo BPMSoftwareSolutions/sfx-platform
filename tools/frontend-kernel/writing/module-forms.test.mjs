@@ -28,7 +28,31 @@ const registry = reader.declared.mapping.writes.rules.find(r => r.id === 'module
 const frontend = { includeSource: false, model: { names: {}, types: {}, failures: [] } };
 
 // Each form revision 32 adds, in a module of its own: every export needs the whole reading, so the module is read whole.
-const FORMS = `export function gather(first, ...rest) { return [first, rest.length, ...rest]; }
+const LIB = 'export const twice = x => x * 2; export const unused = 9;';
+const FORMS = `import * as math from './forms-lib.js';
+export function gather(first, ...rest) { return [first, rest.length, ...rest]; }
+export function bound(values) {
+  const { twice: scale } = math;
+  return values.map(x => [math.twice(x), scale(x)]);
+}
+export function branch(label, x) {
+  const result = [x];
+  switch (label) {
+    case 'left': {
+      const v = x + 2;
+      if (v < 0) break;
+      result.push(v);
+      break;
+    }
+    case 'right': {
+      const v = x * 3;
+      result.push(v);
+      break;
+    }
+    default: result.push(-1);
+  }
+  return result;
+}
 export function capturesAt(n) {
   const callbacks = [];
   for (let i = 0; i < n; i++) callbacks.push(() => i);
@@ -201,7 +225,8 @@ for (const root of ['console-view.js', 'maintenance.js', 'download.js']) {
   const answer = reader.read(request);
   files[root] = { held, request, answer, written: answer.written, doc: convertedOf({ answer, code: held.get(root), path: root, run: null }) };
 }
-const forms = reader.read({ file: attachmentOf({ name: 'test/forms.js', path: 'test/forms.js', source: FORMS }), links: [], frontend }).written;
+const forms = reader.read({ file: attachmentOf({ name: 'test/forms.js', path: 'forms.js', source: FORMS }),
+  links: [attachmentOf({ name: 'test/forms-lib.js', path: 'forms-lib.js', source: LIB })], frontend }).written;
 
 test('the console, maintenance and download modules are read whole, every step credited to a rule', () => {
   for (const [root, { request, written, doc, answer }] of Object.entries(files)) {
@@ -282,7 +307,8 @@ function serve(req, res) {
   const key = new URL(req.url, 'http://localhost').pathname, js = { 'content-type': 'text/javascript' };
   if (key === '/') return res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><main></main>');
   if (key === '/circuit/kernel/js/controller.js') return res.writeHead(200, js).end(adapter);
-  if (key === '/forms.js') return res.writeHead(200, js).end(FORMS);
+  if (key === '/circuit/forms-lib.js') return res.writeHead(200, js).end(LIB);
+  if (key === '/circuit/forms.js') return res.writeHead(200, js).end(FORMS);
   if (key === '/sej/forms.js') return res.writeHead(200, js).end(wrapper(forms, 'forms.js'));
   if (key === '/sej/console-view.js') return res.writeHead(200, js).end(wrapper(files['console-view.js'].written, 'console-view.js'));
   if (key === '/sej/download.js') return res.writeHead(200, js).end(wrapper(files['download.js'].written, 'download.js'));
@@ -346,8 +372,10 @@ test('in Chromium the SEJ answers what the JavaScript does for the rule examples
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('http://127.0.0.1:' + server.address().port + '/');
     const result = await page.evaluate(async () => {
-      const [js, sej] = await Promise.all([import('/forms.js'), import('/sej/forms.js')]);
+      const [js, sej] = await Promise.all([import('/circuit/forms.js'), import('/sej/forms.js')]);
       const cases = [
+        ['bound', [[2, -5, 0]]], ['bound', [[]]],
+        ['branch', ['left', -3]], ['branch', ['left', 1]], ['branch', ['right', 2]], ['branch', ['other', 2]],
         ['countBy', [0]], ['countBy', [3]], ['countBy', [7]],
         ['choose', ['first']], ['choose', ['same']], ['choose', ['again']], ['choose', ['carry']], ['choose', ['none']], ['choose', ['unknown']],
         ['countLeaves', [[1, [2, [3]], 4]]], ['countLeaves', [[]]], ['countFrom', [0]], ['countFrom', [8]],

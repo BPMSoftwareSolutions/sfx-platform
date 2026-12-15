@@ -344,7 +344,7 @@ export function learnedRetries(D, S, groups = repairGroups(D.inventory.files, D.
 const busy = D => Object.values(D.converted).some((/** @type {any} */ d) => d.running || d.kept?.state === 'keeping');
 /** @param {any} D @param {string} id */
 const canWrite = (D, id) => !D.batch.running && !D.training && !D.converted[id]?.running &&
-  (!D.whole || !!D.converted[id]) && D.converted[id]?.kept?.state !== 'reading';
+  (!D.whole || !!D.converted[id]) && !['reading','keeping'].includes(D.converted[id]?.kept?.state);
 /** The same agent action and counters in the list and its dock. @param {any} D @param {any} S */
 export function batchHtml(D, S) {
   const B = D.batch, W = D.surface.files.batch;
@@ -352,10 +352,13 @@ export function batchHtml(D, S) {
   for (const { id } of D.inventory.files) {
     const state = stateOf(D, S, id);
     if (['converted','document','sej','replaced'].includes(state)) counts.converted++;
-    else if (state === 'partial') counts.partial++;
-    else if (state === 'failed') counts.failed++;
     else if (state === 'unread' || state === 'reading') counts.unread++;
-    else counts.remaining++;
+    else {
+      // The batch retries both groups. A finished attempt can still need repair.
+      counts.remaining++;
+      if (state === 'partial') counts.partial++;
+      if (state === 'failed') counts.failed++;
+    }
   }
   const progress = B.paused ? fill(W.paused, { error: B.paused })
     : B.total ? fill(B.running ? W.progress : W.finished, { done: B.done, total: B.total, active: B.active.join(' · ') }) : '';

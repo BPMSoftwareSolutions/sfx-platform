@@ -1395,7 +1395,7 @@ async function keepConversion(id, path, conversion) {
   const mark = (/** @type {any} */ kept) => {
     if (converted[id] !== shown) return false;
     shown = converted[id] = { ...doc, kept };
-    if (fk?.S.screen === 'file' && fk.S.file === id) drawFrontend();
+    if (fk?.S.screen === 'files' || fk?.S.screen === 'file' && fk.S.file === id) drawFrontend();
     return true;
   };
   if (!mark({ state: 'keeping' })) return;
@@ -1446,8 +1446,11 @@ async function convertCode(id, batch = null, source = servedCode) {
     const lesson = await frontend.learnRepair(page.D, id, previous, doc).catch(() => null);
     if (lesson) doc.lesson = lesson;
     else if (doc?.lesson) delete doc.lesson;
-    say(doc);
-    if (doc?.sources && !doc.failed) await keepConversion(id, f.path, doc);
+    if (doc?.sources && !doc.failed) {
+      // Show the pending save immediately. Only its receipt decides the final state.
+      converted[id] = doc;
+      await keepConversion(id, f.path, doc);
+    } else say(doc);
   } catch (err) {
     const diagnostic = /** @type {any} */ (err)?.diagnostic;
     if (diagnostic && current()) {

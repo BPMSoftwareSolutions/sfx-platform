@@ -503,7 +503,8 @@ test('a conversion says whether it is kept for the next time its file opens, and
     data.converted[id] = { ...doc, kept };
     const shown = F.viewHtml(data, S);
     assert.ok(shown.includes(F.esc(words)), words);
-    assert.ok(shown.includes(F.esc(W.again)) && F.targets(data, S).has(`rules:${id}`), 'it can be converted again');
+    assert.ok(shown.includes(F.esc(W.again)));
+    assert.equal(F.targets(data, S).has(`rules:${id}`), kept.state !== 'keeping', 'retry only once the previous save has settled');
   }
   // Nothing kept for it, or no kept one could be read: the file as code, said why, and the press.
   for (const [kept, words] of [[{ state: 'absent' }, K.absent], [{ state: 'unread', code: 'KEPT_DIGEST_MISMATCH' }, fill(K.unread, { code: 'KEPT_DIGEST_MISMATCH' })]]) {
