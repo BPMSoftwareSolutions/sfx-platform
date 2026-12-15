@@ -151,8 +151,13 @@ into a prompt, log, fixture or commit.
 
 ### Follow the exact frontend deployment
 
-For this repository a push to `main` starts the frontend workflow. After the push,
-the following PowerShell commands identify the run for the pushed commit. Allow
+For this repository a push to `main` that touches a path selected by the
+[frontend workflow](../../../.github/workflows/frontend.yml) starts the deployment.
+For documentation-only changes validate locally and push directly to `main`.
+Do not dispatch a workflow just to deliver documentation. The deployed application
+may therefore have a different revision from the latest documentation.
+
+After a frontend push, use PowerShell to identify the run for that commit. Allow
 for registration time. If it is absent, check delivery status before acting again.
 
 ```powershell
@@ -172,7 +177,7 @@ The collector and five port declarations are in
 [tools/fixture-drafts](../../../tools/fixture-drafts/). The generator prints a batch
 to review. It has no database connection. For a pending change use the phase appropriate
 to the currently selected revision. Never reapply a historical activation as a test.
-Use the [collector instructions](../../maintenance/README.md) for the guarded phases.
+Use the [collector instructions](../../maintenance/README.md#inspecting-a-scenario-circuit-2026-12-13) for the guarded phases.
 The [transport probe](../../../tools/fixture-drafts/chunk-probe.sql) exercises the
 provider handoff, answer count, exclusion and cleanup. Run it in Estate SQL.
 A real provider invocation and replay must also pass.
