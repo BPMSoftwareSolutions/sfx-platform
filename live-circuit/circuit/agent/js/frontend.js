@@ -258,6 +258,9 @@ function stateOf(D, S, id) {
   if (standsFor(D, S, id)) return 'document';
   const m = moduleOfFile(D, id);
   if (m) return replacedOf(D, S, m) ? 'replaced' : heldOf(D, S, m) ? 'sej' : 'code';
+  // A live list mounts before the caller's documents arrive. Only a completed
+  // read can tell the user that there is no saved conversion for this path.
+  if (!S.scene && D.whole && !D.converted[id]) return D.batch.paused ? 'unread' : 'reading';
   const saved = S.scene ? 'code' : statusOf(D.converted[id]);
   if (saved !== 'code') return saved;
   if (Object.values(D.modules).some((/** @type {any} */ x) => replacedOf(D, S, x) && x.imports.includes(id))) return 'staying';
@@ -273,7 +276,8 @@ export function remaining(D, S) {
 /** @param {any} D */
 const busy = D => Object.values(D.converted).some((/** @type {any} */ d) => d.running || d.kept?.state === 'keeping');
 /** @param {any} D @param {string} id */
-const canWrite = (D, id) => !D.batch.running && !D.converted[id]?.running;
+const canWrite = (D, id) => !D.batch.running && !D.converted[id]?.running &&
+  (!D.whole || !!D.converted[id]) && D.converted[id]?.kept?.state !== 'reading';
 /** The same agent action and counters in the list and its dock. @param {any} D @param {any} S */
 export function batchHtml(D, S) {
   const B = D.batch, W = D.surface.files.batch;
@@ -283,7 +287,7 @@ export function batchHtml(D, S) {
     if (['converted','document','sej','replaced'].includes(state)) counts.converted++;
     else if (state === 'partial') counts.partial++;
     else if (state === 'failed') counts.failed++;
-    else if (state === 'unread') counts.unread++;
+    else if (state === 'unread' || state === 'reading') counts.unread++;
     else counts.remaining++;
   }
   const progress = B.paused ? fill(W.paused, { error: B.paused })

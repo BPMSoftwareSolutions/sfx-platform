@@ -33,6 +33,26 @@ test('a fresh list and the Coding agent offer the same operation, without changi
   assert.ok(F.targets(D, S).has('batch:stop'));
 });
 
+test('while restoring, a live row never claims Code or offers replacement before its saved state is known', () => {
+  const D = dataOfKept(), S = F.initial(D, { screen: 'files' }), id = 'circuit/download.js';
+  D.whole = true;
+  for (const item of [undefined, { kept: { state: 'reading' } }, { kept: { state: 'unread' } }]) {
+    if (item) D.converted[id] = item;
+    const html = F.viewHtml(D, S);
+    assert.match(row(html, id), item?.kept.state === 'unread' ? /Check failed/ : /Checking…/);
+    assert.doesNotMatch(row(html, id), />Code</);
+    assert.match(html, /157 unchecked · 0 remaining/);
+    // A failed check leaves the explicit individual retry available.
+    assert.equal(F.targets(D, S).has('rules:' + id), item?.kept.state === 'unread');
+    assert.ok(F.targets(D, S).has('batch:start'));
+  }
+  D.converted[id] = { kept: { state: 'none' } };
+  assert.match(row(F.viewHtml(D, S), id), />Code</);
+  assert.ok(F.targets(D, S).has('rules:' + id));
+  D.converted[id] = doc;
+  assert.match(row(F.viewHtml(D, S), id), />Converted</);
+});
+
 test('a reload checks the caller’s kept writing against the served source, including same-length changes', async () => {
   const kept = await packOf(doc);
   const get = async () => ({ status: 200, body: { contractId: 'sej-conversion.v1', path, kept } });
