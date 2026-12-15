@@ -105,6 +105,20 @@ function keep(file, data) {
 /** @param {string[]} args */
 async function main(args) {
   const [action, runId, digest] = args;
+  if (action === 'prepare-revision' && args.length === 1) {
+    const { readParserProvider } = await import('./parser/preflight.mjs');
+    const { revisionOf } = await import('./parser/revision.mjs');
+    const [raw, selection] = await Promise.all([get('host-catalog/active'), readParserProvider(get)]);
+    const active = activeRead(raw, new Date().toISOString());
+    const { release, id, reader, report } = await revisionOf(active, selection);
+    const prefix = 'revision-' + report.revision + '/';
+    fs.mkdirSync(path.join(output, prefix), { recursive: true });
+    keep(prefix + id + '.dependency.json', reader.dependency);
+    keep(prefix + id + '.entry.json', reader.entry);
+    keep(prefix + release.command + '.json', release);
+    console.log(JSON.stringify(report));
+    return;
+  }
   if (action === 'preflight-parser' && args.length <= 3) {
     const { preflightParser, readParserProvider } = await import('./parser/preflight.mjs');
     const [cases, steps] = args.slice(1).map(file => strictJson(fs.readFileSync(file, 'utf8')));
@@ -154,7 +168,7 @@ async function main(args) {
   }
   if (action !== 'verify' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(runId)
       || !/^sha256:[a-f0-9]{64}$/.test(digest) || args.length !== 3)
-    throw Error('Use preflight-parser [cases.json [steps.json]], prepare, profile <selected-dependency-digest> or verify <activation run id> <selected authority digest>');
+    throw Error('Use prepare-revision, preflight-parser [cases.json [steps.json]], prepare, profile <selected-dependency-digest> or verify <activation run id> <selected authority digest>');
   const [raw, receipt, declaration] = await Promise.all([
     get('host-catalog/active'), get('runs/' + runId + '/output'), get('declarations/' + digest),
   ]);

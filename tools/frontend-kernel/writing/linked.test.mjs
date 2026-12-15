@@ -29,8 +29,8 @@ const file = (name, source) => attachmentOf({ name, path: name, source });
 const read = (source, links = []) => program.read({ file: file('test/values.js', source), links, frontend });
 
 test('parser preflight requires a current provider admitting both programs and the complete fixture list', async () => {
-  // Revisions 31 and 32 use the same program with different mappings.
-  const earlier = await linkedReader({ fetchImpl: archive, revision: 30 });
+  // Qualify the serving program alongside the new reader during rollout.
+  const earlier = await linkedReader({ fetchImpl: archive, revision: 32 });
   assert.notEqual(earlier.bundleDigest, program.bundleDigest);
   const both = await linkedReader({ fetchImpl: archive, admit: [earlier.bundleDigest] });
   const selection = (address, semantics, digit) => ({ contractId: 'agent-declaration.v1', ...address,

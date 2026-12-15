@@ -29,6 +29,15 @@ const frontend = { includeSource: false, model: { names: {}, types: {}, failures
 
 // Each form revision 32 adds, in a module of its own: every export needs the whole reading, so the module is read whole.
 const FORMS = `export function gather(first, ...rest) { return [first, rest.length, ...rest]; }
+export function countBy(limit) {
+  const out = [];
+  for (let index = 0; index < limit; index++) {
+    if (index === 1) continue;
+    if (index > 3) break;
+    out.push(index);
+  }
+  return out;
+}
 export function early(n) {
   function twice() { return later * 2 + n; }
   const later = 21;
@@ -137,7 +146,7 @@ test('console-view.js and maintenance.js were code at revision 31 and are read w
       assert.ok(source.steps.every(st => written.trace[source.id].some(form => form.at === st.name && form.by === 'rule')), source.id);
     }
   }
-  assert.deepEqual(Object.keys(files['console-view.js'].written.original.out), ['createConsole']);
+  assert.deepEqual(Object.keys(files['console-view.js'].written.original.out), ['fixtureContext', 'maintenanceLink', 'createConsole']);
   assert.deepEqual(Object.keys(files['maintenance.js'].written.original.out), ['createMaintenance']);
   // The forms module is read whole too, and its rest input is gathered by the page.
   assert.equal(forms.controller.module, true);
@@ -224,6 +233,7 @@ test('in Chromium the SEJ answers what the JavaScript does: each form revision 3
     const result = await page.evaluate(async () => {
       const [js, sej] = await Promise.all([import('/forms.js'), import('/sej/forms.js')]);
       const cases = [
+        ['countBy', [0]], ['countBy', [3]], ['countBy', [7]],
         ['gather', [1, 2, 3]], ['gather', [1]], ['early', [1]], ['made', [[1, 2]]], ['until', [[1, 2, 5, 7]]], ['until', [[1]]],
         ['drain', [[1, 2, 3]]], ['count', [3]], ['count', [1]], ['first', [[1, 20, 30]]], ['first', [[1, -1, 30]]], ['first', [[1]]],
         ['find', [[[1, 2], [3, 4]], 4]], ['find', [[[1]], 9]], ['settle', [{ a: null, b: 0, c: 'x' }]], ['settle', [{ a: 5, b: 'b', c: 0 }]],
@@ -242,6 +252,8 @@ test('in Chromium the SEJ answers what the JavaScript does: each form revision 3
       if (JSON.stringify(js.called) !== JSON.stringify(sej.called)) differ.push(['called', '', JSON.stringify(js.called), JSON.stringify(sej.called)]);
       // The console console-view.js draws, as its JavaScript draws it: the catalogue, a capability with no drawing, its links read again.
       const [jsView, sejView, data] = await Promise.all([import('/circuit/console-view.js'), import('/sej/console-view.js'), import('/circuit/console-data.js')]);
+      const sample = { id: 'linked', namespace: 'test:circuits', scenario: { id: 'turn' } };
+      if (jsView.maintenanceLink(sample, 'a/b') !== sejView.maintenanceLink(sample, 'a/b')) differ.push(['maintenanceLink']);
       document.addEventListener('click', e => e.preventDefault());
       const facet = data.pages.catalogue.inputs.facet.options[0].id, look = data.pages.capability.inputs.look.options[0].id;
       function drive(lib) {

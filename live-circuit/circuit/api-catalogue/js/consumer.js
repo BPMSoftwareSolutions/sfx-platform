@@ -548,7 +548,14 @@ export function consumerLensOf(S, D) {
       }
       for (const id of m.commands) {
         const owner = C.commandConsumer ? D.consumers[C.commandConsumer] : C;
-        const target = makeOf(owner, id), status = statusOf(S, D, target);
+        const target = makeOf(owner, id);
+        // A direct provider route has an active declaration but no template
+        // for calling a capability. An older catalogue cannot author it.
+        if (!target && !S.E.commands.some((/** @type {any} */ x) => x.id === id && live(x))) {
+          acts.push('<span class="ed-note">' + esc(id + ' · ' + W.status.unread.word) + '</span>');
+          continue;
+        }
+        const status = statusOf(S, D, target ?? { id, kind: 'command' });
         const go = S.E.commands.some((/** @type {any} */ x) => x.id === id && live(x)) ? { open: id }
           : owner !== C ? { consumer: owner.id, sel: 'need:' + target.meets[0] }
             : status === 'open' ? { make: id } : { sel: 'need:' + target.meets[0] };

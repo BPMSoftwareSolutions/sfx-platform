@@ -299,7 +299,9 @@ export async function graphOf(reader, targets) {
   return {
     read, write, paths, bootstrap, cycle,
     index: id => fileOf(id).imports,
-    unresolved(id) { read(id); return unresolved.get(id); },
+    // An explicit write resolves the requested module's measured imports.
+    // Don't overwrite those diagnostics with a declaration-only graph read.
+    unresolved(id) { if (!unresolved.has(id)) read(id); return unresolved.get(id); },
     imports: id => [...new Set(fileOf(id).imports.map(item => item.relative)
       .filter(file => assets.has(file) || ids.has(file)))].sort(),
     callers(id) {

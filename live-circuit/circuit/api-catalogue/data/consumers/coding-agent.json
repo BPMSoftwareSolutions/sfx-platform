@@ -1125,6 +1125,45 @@
  ],
  "makes": [
   {
+   "id": "sej-conversion-store",
+   "kind": "foundation",
+   "commands": ["keep-sej-conversion", "read-sej-conversion"],
+   "meets": ["sej-conversion-store"],
+   "contract": "sej",
+   "word": "Saved console conversions",
+   "about": "Keep each rule-written document for its caller and path. Reopen it on a fresh visit and compare its original with the served file before skipping the conversion.",
+   "addition": {
+    "routes": {
+     "keep-sej-conversion": { "method": "POST", "path": "/sej-conversions", "callers": ["user"] },
+     "read-sej-conversion": { "method": "GET", "path": "/sej-conversions", "callers": ["user"] }
+    }
+   },
+   "fixtures": [
+    {
+     "from": "convert-files#save",
+     "label": "Keep the measured SEJ document",
+     "input": { "path": "sej/js/model.js" },
+     "outcome": "KEPT",
+     "observation": {
+      "command": "keep-sej-conversion",
+      "inputDigest": "sha256:84d1f287a063253d4c78cf51076f29d22be4b5900f344b45efa5b74aeb0d74ab",
+      "expectedDigest": "sha256:b21c15f8327321007b80102fe3194ec69d6862b5f97ce252ed8a182d42d2517f"
+     }
+    },
+    {
+     "from": "convert-files#restore",
+     "label": "Read the caller’s saved conversion",
+     "input": { "path": "sej/js/model.js" },
+     "outcome": "READ",
+     "observation": {
+      "command": "read-sej-conversion",
+      "inputDigest": "sha256:9e214f495af979661bca4c9a0632c54bf1796eeaa96f4e4a605da061175f7eff",
+      "expectedDigest": "sha256:0c5ad0fd7dd226789af89d50b622cecc8df0abc04ee07250eef19e86563222d2"
+     }
+    }
+   ]
+  },
+  {
    "id": "list-agent-conversations",
    "kind": "command",
    "meets": [
@@ -5456,6 +5495,13 @@
  ],
  "cases": [
   {
+   "id": "convert-files",
+   "short": "Console files",
+   "title": "Convert remaining console files to SEJ and resume after reload",
+   "chapters": ["Convert by rule", "Save and reopen"],
+   "beats": ["convert", "save", "restore"]
+  },
+  {
    "id": "question",
    "short": "A question",
    "title": "Ask a question, get an answer",
@@ -5933,6 +5979,16 @@
   }
  ],
  "needs": [
+  {
+   "id": "sej-conversion-store",
+   "word": "Save and reopen console conversions",
+   "what": "Preserve the measured source and its SEJ for each file. A complete file can be skipped on the next pass. Failures and gaps stay visible.",
+   "where": "catalogue",
+   "via": "POST and GET /sej-conversions",
+   "shares": null,
+   "seen": ["convert-files#convert", "convert-files#save", "convert-files#restore"],
+   "shared": false
+  },
   {
    "id": "list-conversations",
    "word": "list-agent-conversations",

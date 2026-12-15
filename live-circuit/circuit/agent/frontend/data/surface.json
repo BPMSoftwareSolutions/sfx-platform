@@ -37,6 +37,7 @@
       "about": "Across all folders, the agent checks your saved work, skips complete files and saves each result. Keep this page open. Partial files can be retried.",
       "scope": "Uses the same rules and input type review as Convert to SEJ. Installation requires parity and passing fixtures.",
       "empty": "No complete circuits · {holes} gaps · {links} unresolved links",
+      "script": "Startup script · {count} circuits · {holes} gaps · {links} unresolved links",
       "marks": "{whole} of {functions} functions · {holes} gaps · {links} unresolved links",
       "title": "Console file conversion",
       "none": "All files converted"

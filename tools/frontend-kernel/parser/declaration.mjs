@@ -215,7 +215,20 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       writer = 'const inspected = {};\n' + writer.replace(end, () => end + '\n  inspectLocals();');
     }
     if (moduleBindings >= 30 && links) {
-      const controller = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/controller.js'), 'utf8')).replaceAll('\r\n', '\n');
+      let controller = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/controller.js'), 'utf8')).replaceAll('\r\n', '\n');
+      if (moduleBindings >= 33) {
+        // A startup module is addressed through its initializer. Keep the
+        // earlier programs byte-identical for replay and rollback.
+        const counted = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/counted.js'), 'utf8')).replaceAll('\r\n', '\n');
+        const amend = (from, to) => {
+          assert.equal(controller.split(from).length, 2, from);
+          controller = controller.replace(from, () => to);
+        };
+        amend('if (!exported.length) return;', 'if (!exported.length && (n < 33 || !owner.body.body.length)) return;');
+        amend("original: module ? { kind: 'library'", "original: module && !Object.keys(out).length ? { kind: 'script', call: main, out, async: owner.async }\n      : module ? { kind: 'library'");
+        amend('    function execute(x) {', counted + '\n    function execute(x) {');
+        amend("case 'ForStatement': {", "case 'ForStatement': {\n          if (module && n >= 33 && x.init) return counted(x);");
+      }
       noDynamicSyntax('writing/controller.js', controller);
       const select = '  const original = moduleBoundary(selected);';
       assert.equal(writer.split(select).length, 2);
@@ -227,7 +240,8 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       // statements as the port that loads it, each export as a port (revision 31).
       const after = '  const original = moduleBoundary(selected);\n';
       assert.equal(writer.split(after).length, 2);
-      writer = writer.replace(after, () => after + '  if (n >= 31 && holes.length && !Object.keys(ports).length) {\n' +
+      const fallback = moduleBindings >= 33 ? '(n >= 33 ? !request.cyclic : !Object.keys(ports).length)' : '!Object.keys(ports).length';
+      writer = writer.replace(after, () => after + '  if (n >= 31 && holes.length && ' + fallback + ') {\n' +
         '    const whole = writeController(selected.sej.$module.controller, true);\n    if (whole) return whole;\n  }\n');
     }
     modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
@@ -242,6 +256,13 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         return text.replace(open, () => '\nreturn (function ' + name + '(');
       };
       let follow = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/links.js'), 'utf8')).replaceAll('\r\n', '\n');
+      if (moduleBindings >= 33) {
+        // Preserve the fixed-point result for a ring. A declaration of the
+        // imported name cannot prove that a recursive call has an answer.
+        const rootPath = '  shared.path = root;';
+        assert.equal(follow.split(rootPath).length, 2);
+        follow = follow.replace(rootPath, () => rootPath + '\n  shared.cyclic = cycle.has(root);');
+      }
       if (moduleBindings >= 30) {
         const tree = '{ path: to, syntax: globalThis.acorn.parse';
         assert.equal(follow.split(tree).length, 2);

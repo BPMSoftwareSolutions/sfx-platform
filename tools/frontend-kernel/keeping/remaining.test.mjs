@@ -27,7 +27,7 @@ const source = async path => {
   return null;
 };
 
-test('read, write, keep and restore two linked files, replay each circuit and skip both on resume', async () => {
+test('read, write, keep and restore linked files and a startup module, replay every circuit and skip them on resume', async () => {
   const reader = await linkedReader(), objects = new Map();
   const schema = sha256(await source('../../.sej.schema.json'));
   const principalId = crypto.randomUUID();
@@ -43,7 +43,7 @@ test('read, write, keep and restore two linked files, replay each circuit and sk
     return readConversion(path, async url => route(READ, { path: new URL(url, 'http://local').searchParams.get('path') }, user), source);
   };
   let D = dataOfKept();
-  const files = F.remaining(D, F.initial(D, { screen: 'files' })).filter(f => ['console-data.js','console-blocks.js'].includes(f.path));
+  const files = F.remaining(D, F.initial(D, { screen: 'files' })).filter(f => ['console-data.js','console-blocks.js','download.js'].includes(f.path));
   const names = new Map(D.inventory.files.map(f => [f.path, f.id]));
   const state = {};
   await runBatch(state, files, { current: () => true, change() {}, read: load, convert: async id => {
@@ -59,7 +59,7 @@ test('read, write, keep and restore two linked files, replay each circuit and sk
     assert.equal(result.body.contractId, 'sej-conversion-kept.v1');
   } });
   assert.deepEqual(state.errors, {});
-  assert.equal(objects.size, 2);
+  assert.equal(objects.size, 3);
   D = dataOfKept();
   for (const { id } of files) {
     assert.equal(statusOf(await load(id, crypto.randomUUID())), 'code');
@@ -67,6 +67,13 @@ test('read, write, keep and restore two linked files, replay each circuit and sk
     assert.equal(statusOf(doc), 'converted', id);
     const S = F.initial(D, { screen: 'file', file: id });
     assert.ok(doc.order.length);
+    if (doc.path === 'download.js') {
+      const header = F.viewHtml(D, S);
+      assert.match(header, new RegExp(doc.order.length + ' circuits'));
+      assert.doesNotMatch(header, /0 of 0 functions/);
+      const list = F.viewHtml(D, F.initial(D, { screen: 'files' }));
+      assert.match(list, new RegExp(doc.order.length + ' circuits'));
+    }
     for (const src of Object.values(doc.sources)) {
       const context = { ...F.inspectSource(D, S, src), doc: F.circuitOf(D, src).doc };
       const view = inspectionOf(context), result = fromWritten(view, context);

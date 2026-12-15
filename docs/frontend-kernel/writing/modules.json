@@ -880,6 +880,14 @@
           { "id": "controller-module", "of": "boundary", "says": "Load {name} once, in the order its statements stand, and keep its top-level values for the ports it exports.", "n": 31 }
         ]
       }
+    },
+    {
+      "revision": {"n":33,"says":"Read a whole page module when any export is incomplete. Keep startup code in an initializer even without exports. Read counted loops, browser events, typed arrays and built-in values through the existing page bindings."},
+      "extendController": {
+        "constructors": ["Event","CustomEvent","MutationObserver","ResizeObserver","Uint8Array","Uint32Array","ArrayBuffer","DataView","TypeError","RangeError","Blob","Response","CompressionStream","DecompressionStream","FormData"],
+        "globals": ["Number","String","Object","Math","Array","Date","NaN","Infinity","Map","Set","URL","Symbol","BigInt","Error","TypeError","parseFloat","parseInt","innerWidth","innerHeight","HTMLElement","HTMLInputElement","HTMLTextAreaElement","HTMLSelectElement","Element","Node","Event","DOMException","Uint8Array","Uint32Array","ArrayBuffer","Intl","JSON","Promise","performance","history","AbortSignal"],
+        "statics": ["parseFloat","parseInt","BigInt","Symbol","Number.isNaN","Number.isSafeInteger","Math.log","Math.log2","Object.is","Promise.race","String.fromCharCode","String.fromCodePoint"]
+      }
     }
   ]
 }

@@ -1,0 +1,58 @@
+// Build a release file for Revise its steps. No publication or activation.
+// Execute the archive-verified local programs only, including the previous
+// reader, and keep the active ordered inputs. New cases use packaged sources.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { CIRCUIT_FILES } from '../../../live-circuit/circuit/web-assets.mjs';
+import { closureOf } from '../../../live-circuit/circuit/agent/js/converted.js';
+import { stepsOf } from '../../../live-circuit/circuit/api-catalogue/js/declaration.js';
+import { evaluate } from '../../../live-circuit/circuit/sej/js/sej.js';
+import { CIRCUIT } from '../compose.mjs';
+import { hash } from '../mapping.mjs';
+import { linkedReader, attachmentOf } from '../writing/linked.mjs';
+import { checkParserProvider, checkParserCases } from './preflight.mjs';
+import { providerPlan } from './binding.mjs';
+
+export async function inputOf(root) {
+  const held = await closureOf(root, async name => {
+    const asset = CIRCUIT_FILES.get('/circuit/' + name);
+    if (!asset) throw Error('Missing packaged file ' + name);
+    return (await readFile(path.join(CIRCUIT, asset[0]), 'utf8')).replaceAll('\r\n', '\n');
+  });
+  const [file, ...links] = [...held].map(([p, source]) =>
+    attachmentOf({ name: (p === root ? 'circuit/' : 'client/') + p, path: p, source }));
+  return { file, links, frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } } };
+}
+
+export async function revisionOf(active, selection) {
+  const command = 'parse-frontend-syntax', entry = active.originals.get(command);
+  const steps = structuredClone(stepsOf(entry.document));
+  const settings = steps[0].configuration.expression.fields.request.else.values[1];
+  const serving = await linkedReader({ revision: settings.value.authority.revision });
+  assert.equal(hash(steps[1].configuration), hash(serving.step), 'Unexpected serving step');
+  assert.equal(hash(settings.value), hash(serving.declared), 'Unexpected serving rules');
+  checkParserProvider(serving, serving.program, selection);
+  const replay = reader => root => {
+    const { request } = evaluate(steps[0].configuration.expression, { root, input: root });
+    const input = reader.readPrepared(structuredClone(request));
+    return evaluate(steps[2].configuration.expression, { root, input });
+  };
+  checkParserCases(entry.fixtures, replay(serving));
+  const reader = await linkedReader({ admit: [serving.bundleDigest] });
+  assert.ok(reader.declared.authority.revision > serving.declared.authority.revision, 'No newer revision');
+  settings.value = reader.declared;
+  steps[1].configuration = reader.step;
+  const inputs = entry.fixtures.map(f => f.input);
+  const startup = await inputOf('download.js');
+  if (!inputs.some(x => hash(x) === hash(startup))) inputs.push(startup);
+  const cases = inputs.map(input => ({ input, expected: replay(reader)(input) }));
+  checkParserCases(cases, replay(reader));
+  const release = { command, basis: active.catalogDigest, steps, cases };
+  const id = reader.entry.providerProfileId;
+  providerPlan(reader);
+  return { release, id, reader, report: { command, generation: active.manifest.generation, basis: active.catalogDigest,
+    provider: selection.provider.digest, serving: serving.bundleDigest, program: reader.bundleDigest,
+    revision: reader.declared.authority.revision, cases: cases.length, bytes: Buffer.byteLength(JSON.stringify(release)),
+    stepsDigest: hash(steps), casesDigest: hash(cases) } };
+}

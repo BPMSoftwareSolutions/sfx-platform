@@ -21,6 +21,40 @@ import { publicationOf } from './js/publication.js';
 import { batchesOf, parseOf } from '../sql/sql-text.js';
 import { caseFacts, makeFor, placeOf, reliesOf, statusOf, unreadOf, usedBy } from './js/consumer.js';
 import { estateIds, evidence, liveD as live, retainedActive as published } from './retained.mjs';
+import { KEEP, READ } from '../../../tools/frontend-kernel/keeping/commands.mjs';
+
+// A direct route already owns its steps. It needs the real route and a
+// receipt comparison, never a template that would dispatch to itself.
+function declaredCommands(owner) {
+  const made = new Set(owner.makes.filter(m => m.kind === 'command').map(m => m.id));
+  for (const m of owner.makes.filter(x => x.kind === 'foundation' && x.addition.routes)) {
+    assert.deepEqual(Object.keys(m.addition.routes).sort(), [...m.commands].sort());
+    for (const id of m.commands) {
+      const declaration = [KEEP, READ].find(c => c.id === id);
+      assert.ok(declaration, id);
+      assert.deepEqual(m.addition.routes[id], declaration.route);
+      const pins = m.fixtures.find(f => f.observation?.command === id)?.observation;
+      assert.match(pins?.inputDigest, /^sha256:[a-f0-9]{64}$/);
+      assert.match(pins?.expectedDigest, /^sha256:[a-f0-9]{64}$/);
+      assert(!made.has(id));
+      made.add(id);
+    }
+  }
+  return made;
+}
+
+test('the console conversion routes have exact fixtures and are unavailable on an older catalogue', () => {
+  const C = A.consumers['coding-agent'], m = C.makes.find(x => x.id === 'sej-conversion-store');
+  const D = live(published(), [...estateIds], {});
+  const S = step(initial(D, { consumer: C.id }), { make: m.id }, D);
+  assert.equal(statusOf(S, D, m), 'open');
+  const html = view(S, D);
+  for (const {id} of [KEEP, READ]) {
+    assert(declaredCommands(C).has(id));
+    assert(html.includes(id));
+    assert(!html.includes('data-t="declare:' + id + '"'));
+  }
+});
 
 const consumers = Object.values(A.consumers);
 
@@ -145,13 +179,13 @@ test('every authored capability is authored by one of the consumer\'s command ma
   }
 });
 
-test('every command the consumer\'s own place sends is one of its command makes', () => {
+test('every command the consumer sends has an authoring template or a qualified direct route', () => {
   for (const C of consumers) {
     const owner = C.commandConsumer ? A.consumers[C.commandConsumer] : C;
     assert.equal(owner.place, C.place);
     const file = new URL(`..${placeOf(owner).replace(/^\/circuit/, '')}/data/commands.json`, import.meta.url);
     if (!existsSync(file)) continue;
-    const made = new Set(owner.makes.filter((/** @type {any} */ m) => m.kind === 'command').map((/** @type {any} */ m) => m.id));
+    const made = declaredCommands(owner);
     const own = JSON.parse(readFileSync(file, 'utf8')).commands.map((/** @type {any} */ c) => c.id);
     assert.deepEqual(own.filter((/** @type {string} */ id) => !made.has(id)), [], `${C.id}: its place sends a command it has no make for`);
   }
@@ -234,7 +268,7 @@ test('commands stage with their fixtures and behavior requirements lead to decla
         assert.equal(O.sel, 'need:' + m.meets[0]);
         assert.equal(O.editor, null);
         assert.deepEqual(O.found, []);
-        for (const id of m.commands) assert((C.commandConsumer ? A.consumers[C.commandConsumer] : C).makes.some((/** @type {any} */ x) => x.kind === 'command' && x.id === id));
+        for (const id of m.commands) assert(declaredCommands(C.commandConsumer ? A.consumers[C.commandConsumer] : C).has(id), id);
         continue;
       }
       const T = step(step(O, { form: answerForm(m) }, D), { commit: true }, D);

@@ -84,6 +84,24 @@ unchanged. Local functions can be inspected separately and never count as comple
 `node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/writing/convert-module.test.mjs`
 for the conversion checks. A local rule proposal still needs publication and activation through the API catalogue.
 
+**Console files in the Coding agent.** Use **Convert remaining to SEJ** on the list or in the dock.
+One press covers every folder in use-case order, with up to three files in flight. Leave the page open.
+**Stop after current files** drains work already admitted. Opening or reloading reads the caller's saved
+documents. A later press skips installed documents and complete conversions whose source still matches.
+Each file uses the single-file reader and type review. A failed read must leave the saved object alone.
+
+**Converted** means a complete, saved writing for this source. **Converted · installed** also has an
+installed document. **Partial** requires at least one complete circuit alongside a gap or unresolved
+binding. A saved diagnostic with no complete circuit is **Failed**. Check both the row and the
+file after reload. A startup script can have an initializer and callbacks without a single export.
+Check its script boundary, measured imports and real circuit count. Never treat a successful save
+as proof of parity. Qualify each pattern and reach every outcome before retiring a source.
+
+Run the list, storage and writing fixtures together with
+`node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/remaining.test.mjs tools/frontend-kernel/keeping/remaining.test.mjs tools/frontend-kernel/writing/remaining.test.mjs`.
+In API catalogue → Consumers → Coding agent, check the saved conversion requirement against the
+active receipt. Both direct commands must match their own input and answer digests.
+
 A converted circuit's fixture is worked out from its structure first (`sej/js/from-structure.js fromWritten`), and the
 agent is asked only where that reaches no success. To change it, run
 `node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/writing/fixture-author.test.mjs`:
@@ -423,6 +441,16 @@ declarations. Verify the candidate's actual results on the activation receipt.
 
 **Releasing a new rules revision of the reader.** Take these steps in this order. They are recorded in the
 [adoption record](../../frontend-kernel/README.md):
+
+Prepare the revision with
+`node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/catalogue.mjs prepare-revision`.
+This reads the selected staging declarations, checks the old answers with the old rules and replays
+all retained inputs plus the startup script with the proposed rules. It writes the dependency, entry
+and catalogue revision under `artifacts/frontend-kernel/revision-<n>/`. It publishes nothing.
+Use those first two files in step 1. For steps 2 and 3 load `parse-frontend-syntax.json` using
+**Load steps and fixtures from a revision file**. A moved basis requires a new preparation.
+Compare both changes before publishing and verify the active cases again after activation.
+
 1. Revise `frontend-parser-v1` first, with sfx-api's `tools/source_reading/chain.mjs` through the installed CLI. Give
    it the provider's newest definition digest. Build its entry with `linkedReader({ admit: [<served program digest>] })`,
    so that its guard admits both the program the active generation serves and the new one.
