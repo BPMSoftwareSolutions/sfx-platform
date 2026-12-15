@@ -39,6 +39,30 @@ test('static namespace calls use only measured named exports and preserve the pr
   }
 });
 
+test('only the declared browser preferences, measured factory methods and declared constructor selections bind', async () => {
+  const reader = await linkedReader(), previous = await linkedReader({ revision: 35 });
+  assert.equal(previous.bundleDigest, 'sha256:69d669f214a89769617923b7ba99bbfca577af8bf19698078378db278644a1fe');
+  const file = (path, source) => attachmentOf({ name: path, path, source });
+  const run = (source, links = []) => reader.read({ file: file('call.js', source), links,
+    frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } } });
+  const from = "import { make } from './lib.js'; const service = make(); export function route(x){ return service?.write(x); }";
+  const good = run(from, [file('lib.js', 'export function make(){ function write(x){return x + 1} return { write }; }')]);
+  assert.deepEqual(good.written.holes, []);
+  assert.deepEqual(good.links, []);
+  for (const untrusted of ['return document;', 'return {write: document.write};', 'return {get write(){return document.write}};']) {
+    const bad = run(from, [file('lib.js', 'export function make(){' + untrusted + '}')]);
+    assert.ok(bad.written.holes.length || bad.links.length, untrusted);
+  }
+  for (const body of ["return localStorage.getItem('sfx.theme');", "return new MouseEvent('dblclick').type;",
+    "const C = window.SpeechRecognition ?? window.webkitSpeechRecognition ?? null; return C ? new C() : null;"]) {
+    assert.deepEqual(run('export function read() { ' + body + ' }').written.holes, [], body);
+  }
+  for (const body of ["return localStorage.getItem('other');", "localStorage.clear();", "return document.write(x);",
+    "return x.write(x);", "const C = window.Function ?? null; return new C();"]) {
+    assert.ok(run('export function read(x) { ' + body + ' }').written.holes.length, body);
+  }
+});
+
 test('reader keeps unsupported writes, lexical self reads and browser sinks unresolved', async () => {
   const reader = await linkedReader();
   for (const body of ['for (const q = [1]; q.length;) q = [];', 'for (let x = x; x;) break;',

@@ -40,8 +40,8 @@ export function moduleProposal(revision = latest) {
     if (update.extension) sej.$module[update.extension] = update.operations;
     if (update.controller) sej.$module.controller = update.controller;
     for (const [key, additions] of Object.entries(update.extendController ?? {})) {
-      assert(['globals', 'constructors', 'statics'].includes(key));
-      const previous = sej.$module.controller[key];
+      assert(['globals', 'constructors', 'statics', 'preferences', 'recognition'].includes(key));
+      const previous = sej.$module.controller[key] ?? [];
       sej.$module.controller[key] = [...new Set([...previous, ...additions])];
     }
     boundary.revisions.push({ ...update.revision, sej });

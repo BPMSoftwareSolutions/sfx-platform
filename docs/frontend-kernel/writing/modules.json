@@ -904,6 +904,14 @@
         "globals": ["getSelection"],
         "statics": ["getSelection"]
       }
+    },
+    {
+      "revision": {"n":36,"says":"Measure methods returned by imported factories, share assigned variables across early case exits, and bind only declared browser preferences and event constructors."},
+      "extendController": {
+        "constructors": ["MouseEvent"],
+        "preferences": ["sfx.theme","sfx.console.theme","sfx.rail","sfx.dock","sfx.panels","ca-panels","fk-panels","ac-panels","cm-panels","ra-panels","capability-experience-panels"],
+        "recognition": ["SpeechRecognition","webkitSpeechRecognition"]
+      }
     }
   ]
 }

@@ -28,30 +28,59 @@ const registry = reader.declared.mapping.writes.rules.find(r => r.id === 'module
 const frontend = { includeSource: false, model: { names: {}, types: {}, failures: [] } };
 
 // Each form revision 32 adds, in a module of its own: every export needs the whole reading, so the module is read whole.
-const LIB = 'export const twice = x => x * 2; export const unused = 9;';
+const LIB = `export const twice = x => x * 2; export const unused = 9;
+export function make() { function write(u) { u.searchParams.set('n','1'); } return { write }; }`;
 const FORMS = `import * as math from './forms-lib.js';
+import { make } from './forms-lib.js';
+let route;
+route = make();
+export function service() { return route; }
+export function address(url) {
+  const u = new URL(url);
+  route?.write(u);
+  return u.href;
+}
+export function theme(x) {
+  localStorage.setItem('sfx.theme', x);
+  return localStorage.getItem('sfx.theme');
+}
+export function panel(key, x) {
+  localStorage.setItem(key, JSON.stringify(x));
+  return JSON.parse(localStorage.getItem(key) ?? '{}');
+}
+export function eventOf(x) { return new MouseEvent(x).type; }
+export function voiceType() {
+  const C = window.SpeechRecognition ?? window.webkitSpeechRecognition ?? null;
+  if (!C) return false;
+  const engine = new C();
+  engine.lang = 'en';
+  return engine.lang;
+}
 export function gather(first, ...rest) { return [first, rest.length, ...rest]; }
 export function bound(values) {
   const { twice: scale } = math;
   return values.map(x => [math.twice(x), scale(x)]);
 }
 export function branch(label, x) {
-  const result = [x];
+  let result = x;
+  const visited = [x];
   switch (label) {
     case 'left': {
       const v = x + 2;
       if (v < 0) break;
-      result.push(v);
+      visited.push(v);
+      result = v;
       break;
     }
     case 'right': {
       const v = x * 3;
-      result.push(v);
+      visited.push(v);
+      result = v;
       break;
     }
-    default: result.push(-1);
+    default: visited.push(-1); result = -1;
   }
-  return result;
+  return [visited, result];
 }
 export function capturesAt(n) {
   const callbacks = [];
@@ -374,6 +403,8 @@ test('in Chromium the SEJ answers what the JavaScript does for the rule examples
     const result = await page.evaluate(async () => {
       const [js, sej] = await Promise.all([import('/circuit/forms.js'), import('/sej/forms.js')]);
       const cases = [
+        ['address', ['https://example.invalid/#kept']], ['theme', ['dark']], ['panel', ['ac-panels', { size: 80 }]],
+        ['eventOf', ['dblclick']], ['voiceType', []],
         ['bound', [[2, -5, 0]]], ['bound', [[]]],
         ['branch', ['left', -3]], ['branch', ['left', 1]], ['branch', ['right', 2]], ['branch', ['other', 2]],
         ['countBy', [0]], ['countBy', [3]], ['countBy', [7]],
@@ -394,6 +425,9 @@ test('in Chromium the SEJ answers what the JavaScript does for the rule examples
         try { return JSON.stringify(await lib[name](...args.map(given))) ?? 'undefined'; } catch (e) { return 'threw ' + e.message; }
       };
       const differ = [];
+      localStorage.setItem('unrelated', 'unchanged');
+      try { sej.panel('unrelated', {}); differ.push(['undeclared preference']); } catch {}
+      if (localStorage.getItem('unrelated') !== 'unchanged') differ.push(['unrelated key changed']);
       for (const input of [function hidden() {}, Object.create({ arguments: [] }),
         Object.defineProperty({}, 'arguments', { get() { throw Error('Getter must not run'); } })]) {
         try { sej.dataRecord(input); differ.push(['private field escaped']); }
@@ -403,6 +437,10 @@ test('in Chromium the SEJ answers what the JavaScript does for the rule examples
         const a = await answer(js, name, args), b = await answer(sej, name, args);
         if (a !== b) differ.push([name, JSON.stringify(args), a, b]);
       }
+      let invoked = false;
+      sej.service().write = () => { invoked = true; };
+      try { sej.address(location.href); differ.push(['replaced writer accepted']); } catch {}
+      if (invoked) differ.push(['changed method called']);
       if (JSON.stringify(js.called) !== JSON.stringify(sej.called)) differ.push(['called', '', JSON.stringify(js.called), JSON.stringify(sej.called)]);
       // The console console-view.js draws, as its JavaScript draws it: the catalogue, a capability with no drawing, its links read again.
       const [jsView, sejView, data] = await Promise.all([import('/circuit/console-view.js'), import('/sej/console-view.js'), import('/circuit/console-data.js')]);

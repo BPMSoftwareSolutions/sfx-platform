@@ -495,7 +495,7 @@ Prepare the revision with
 `node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/catalogue.mjs prepare-revision`.
 This reads the selected staging declarations, checks the old answers with the old rules and replays
 all retained inputs plus the download startup script, linked SQL text module, live watcher and
-workbench drawing module with the proposed rules. It writes the dependency, entry
+workbench drawing module, shared splitter and objective entry module with the proposed rules. It writes the dependency, entry
 and catalogue revision under `artifacts/frontend-kernel/revision-<n>/`. It publishes nothing.
 Use those first two files in step 1. For steps 2 and 3 load `parse-frontend-syntax.json` using
 **Load steps and fixtures from a revision file**. A moved basis requires a new preparation.
@@ -518,6 +518,16 @@ a port bound by that instance. It reads `arguments` and `callee` only as own dat
 records. Namespace imports need measured exports for every static member. An escaped namespace,
 unresolved import, access to a function's private fields or a blocked browser operation must
 remain unqualified.
+
+For revision 36, reproduce the revision 35 digest and run both checks above. Use a fresh
+browser context for preference tests. The declaration lists the keys for the theme, dock,
+rail and panel sizes. The adapter checks the selected key before each read or write.
+No storage object crosses a port. A measured imported factory can return a plain record
+whose own locally declared method happens to be named `write`. The adapter must verify
+both that record and the original method on each call. Keep document writes and HTML
+setters blocked. Qualify the browser's standard and prefixed speech constructors by identity
+without starting recognition. Run the retained splitter and objective entry fixtures through
+the reader and verify each case on activation.
 
 When several people are publishing, coordinate a single activation window. Compare the full
 active digest after the preceding activation with the revision file's basis. Prepare again if it

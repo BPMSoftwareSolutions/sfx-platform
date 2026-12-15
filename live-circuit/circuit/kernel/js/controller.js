@@ -55,11 +55,11 @@ export function controllerFactory(written, { registry, modules, profiles, contra
   const whole = controller.module === true;
   if (whole && !url) throw Error('Missing module address');
   const imported = new Map();
-  for (const { path, name, local } of bindings) {
+  for (const { path, name, local, recordMethod } of bindings) {
     if (!whole && !own(registry.imports, path)?.includes(name) || !modules.has(path)) throw Error('Undeclared page import');
     const value = own(modules.get(path), name);
     if (!whole && typeof value !== 'function' || imported.has(local) || !Object.hasOwn(modules.get(path), name)) throw Error('Missing page binding');
-    imported.set(local, { value, name });
+    imported.set(local, { value, name, recordMethod });
   }
   const unsafe = new Set(registry.unsafe ?? []);
   // Code is never made from text: not by eval, a Function, a timer given
@@ -88,6 +88,7 @@ export function controllerFactory(written, { registry, modules, profiles, contra
   };
   const constructors = { Map, Set, Error, URLSearchParams, AbortController: win.AbortController };
   return function open(caller) {
+    const recordWriters = new WeakMap(), recognizers = new WeakSet();
     if (whole) caller = undefined;
     const shared = new Map(), callbacks = new Map(), allowed = new WeakMap(), writable = new WeakSet();
     const authorize = (obj, methods) => {
@@ -145,6 +146,10 @@ export function controllerFactory(written, { registry, modules, profiles, contra
         receiver instanceof win.DOMStringMap || receiver instanceof win.CSSStyleDeclaration || plain(receiver));
       const put = (receiver, name, value) => {
         key(name);
+        if (recognizers.has(receiver) && ['lang','continuous','interimResults','onstart','onresult','onerror','onend'].includes(name)) {
+          receiver[name] = value;
+          return value;
+        }
         if (mine(receiver, name)) {
           receiver[name] = value;
           return value;
@@ -161,6 +166,12 @@ export function controllerFactory(written, { registry, modules, profiles, contra
         const name = key(q.name), receiver = decode(q.receiver), params = unpack(q.args);
         if (whole) {
           if (receiver == null) throw new TypeError('Missing receiver for ' + name);
+          if (name === 'write' && recordWriters.has(receiver)) {
+            const method = recordWriters.get(receiver);
+            if (Object.getOwnPropertyDescriptor(receiver, name)?.value !== method || refused(method, params))
+              throw Error('Changed page method');
+            return Reflect.apply(method, receiver, params);
+          }
           if (q.optional && receiver[name] == null) return;
           const method = receiver[name];
           if (typeof method !== 'function' || unsafe.has(name) || refused(method, params) ||
@@ -190,8 +201,15 @@ export function controllerFactory(written, { registry, modules, profiles, contra
         const { value: fn, name } = target;
         const params = unpack(q.args);
         if (!whole && (q.action === 'construct') !== registry.construct.includes(name)) throw Error('Wrong binding mode');
-        if (whole) return q.action === 'construct' ? new fn(...params) : fn(...params);
         const result = q.action === 'construct' ? new fn(...params) : fn(...params);
+        if (whole) {
+          if (written.n >= 36 && target.recordMethod === 'write' && plain(result) && !Array.isArray(result)) {
+            const method = Object.getOwnPropertyDescriptor(result, 'write')?.value;
+            if (typeof method !== 'function' || method === doc.write || method === doc.writeln) throw Error('Unresolved page writer');
+            recordWriters.set(result, method);
+          }
+          return result;
+        }
         if (registry.exposes[name]) {
           const bind = obj => authorize(obj, registry.exposes[name]);
           if (result instanceof Promise) return result.then(bind);
@@ -252,6 +270,14 @@ export function controllerFactory(written, { registry, modules, profiles, contra
           case 'predicate': if (name === 'Boolean') return Boolean; break;
           case 'create': {
             if (whole) {
+              if (written.n >= 36 && name === 'recognition' && registry.recognition) {
+                const Selected = decode(q.receiver);
+                if (typeof Selected !== 'function' || !['SpeechRecognition','webkitSpeechRecognition'].some(
+                  k => registry.recognition.includes(k) && Selected === win[k])) throw Error('Unregistered event source');
+                const instance = new Selected();
+                recognizers.add(instance);
+                return instance;
+              }
               const C = registry.constructors.includes(name) ? path(name).fn : undefined;
               if (typeof C !== 'function') throw Error('Unregistered constructor');
               return new C(...unpack(q.args));
@@ -263,6 +289,13 @@ export function controllerFactory(written, { registry, modules, profiles, contra
           case 'static': {
             const args = unpack(q.args);
             if (whole) {
+              if (written.n >= 36 && (name === 'localStorage.getItem' || name === 'localStorage.setItem')) {
+                if (typeof args[0] !== 'string' || !registry.preferences?.includes(args[0])) throw Error('Undeclared page preference');
+                if (name === 'localStorage.getItem' && args.length === 1) return win.localStorage.getItem(args[0]);
+                if (name === 'localStorage.setItem' && args.length === 2 && typeof args[1] === 'string')
+                  return win.localStorage.setItem(args[0], args[1]);
+                throw Error('Invalid page preference');
+              }
               if (!registry.statics.includes(name)) throw Error('Unregistered page call ' + name);
               if (name === 'Object.assign') {
                 const [to, ...rest] = args;

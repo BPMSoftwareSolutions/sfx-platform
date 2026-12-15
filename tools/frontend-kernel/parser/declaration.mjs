@@ -326,6 +326,30 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
             }
             if (p.computed || p.kind !== 'init') missing(p);
             const key = dataKey(p, keyOf(p.key));`);
+            if (moduleBindings >= 36) {
+              amend('    function invokeAt(x, chain) {', await fragment('page-bindings.js') + '\n    function invokeAt(x, chain) {');
+              amend('if (newObject && !imports.has(simple) && !spec.constructors.includes(simple)) missing(x);',
+                `if (newObject && !imports.has(simple) && !spec.constructors.includes(simple)) {
+        if (x.arguments.length || c.type !== 'Identifier' || !recognitionAlias(simple)) missing(x);
+        return send(x, 'create', { name: 'recognition', receiver: readName(c), args: array([]) });
+      }`);
+              amend('if (bound && newObject) missing(x);', `if (bound && newObject) missing(x);
+      if (!bound && !newObject && !chain && !x.optional && preference(x, simple))
+        return send(x, 'static', { name: simple, args: argsOf(x.arguments) });`);
+              amend('if (module ? (spec.unsafe ?? []).includes(name) :',
+                "if (module ? (spec.unsafe ?? []).includes(name) && !(name === 'write' && !frame.has(c.object.name) && writesRecord(c.object)) :");
+              // Use the same scope for captured locals as the one the case will execute.
+              amend('function cellsOf(f) {', 'function cellsOf(f, prepareCase) {');
+              amend(' ? cellsOf(f) :', ' ? cellsOf(f, scopedArm) :');
+              amend("const opens = y.type === 'BlockStatement'", `if (n >= 36 && y.type === 'SwitchCase') {
+        const body = [...y.consequent];
+        prepareCase(body);
+        walk(y.test, nested, made, begins, theirs);
+        walk(body, nested, made, begins, theirs);
+        return;
+      }
+      const opens = y.type === 'BlockStatement'`);
+            }
           }
         }
       }
