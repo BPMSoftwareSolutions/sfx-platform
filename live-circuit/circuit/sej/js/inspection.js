@@ -526,8 +526,18 @@ export function showFixtures(body, context, board, signal, dismiss) {
     <small>${esc(W.about)}</small>` : `<span role="status">${esc(context.notice ?? W.missing)}</span>`}</div><div class="si-results" role="status"></div>`;
   const select = body.querySelector('select');
   if (select) {
-    const selected = examples.indexOf(boardSelection(context));
-    select.selectedIndex = selected >= 0 || context.fixtureId ? selected : Math.max(0, examples.findIndex((/** @type {any} */ f) => !unavailable(v, f) && !f.gap));
+    const preferred = boardSelection(context), selected = examples.indexOf(preferred);
+    if (preferred === null && examples.length === local.length) {
+      // Append the prompt so fixture indexes remain stable for Run all.
+      const prompt = new Option(W.chooseFixture, '', false, true);
+      prompt.disabled = true;
+      select.add(prompt);
+      select.selectedIndex = examples.length;
+    } else {
+      const candidates = preferred === null ? examples.slice(0, examples.length - local.length) : examples;
+      select.selectedIndex = selected >= 0 || context.fixtureId ? selected :
+        Math.max(0, candidates.findIndex((/** @type {any} */ f) => !unavailable(v, f) && !f.gap));
+    }
   }
   authorFixtures(body, v, context, signal, local, (index, next = context) => {
     if (signal.aborted || !body.isConnected || !board.isConnected) return;
@@ -547,7 +557,7 @@ export function showFixtures(body, context, board, signal, dismiss) {
   const selected = () => examples[select.selectedIndex];
   const reset = () => {
     const draft = selected();
-    const reason = unavailable(v, draft);
+    const reason = !draft && select.selectedIndex === examples.length ? W.newRun : unavailable(v, draft);
     results.textContent = reason || draft?.gap || '';
     run.disabled = !!reason;
     if (draft && !draft.loadFixture) select.options[select.selectedIndex].text =

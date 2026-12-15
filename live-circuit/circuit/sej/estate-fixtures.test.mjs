@@ -347,6 +347,13 @@ test('a fresh Explorer rebuilds the saved parent and child boards from retained 
   const other = { evidence: { id: RUNS[1].id } };
   const linked = { estate: { runId }, held: { selected: other, drafts: [other, root] } };
   assert.equal(boardSelection(linked), root);
+  const foreign = { estate: { runId }, held: { selected: other, drafts: [other] } };
+  assert.equal(boardSelection(foreign), null);
+  const deferred = { reference: other.evidence };
+  foreign.held.drafts = [deferred];
+  assert.equal(boardSelection(foreign), null);
+  foreign.estate.runId = other.evidence.id;
+  assert.equal(boardSelection(foreign), deferred);
   linked.held.selectedRun = runId;
   assert.equal(boardSelection(linked), other);
   const summary = draftSummary(next, runId);

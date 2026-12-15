@@ -2,6 +2,8 @@
   "$schema": "contracts/inspect.schema.json",
   "close": "Close",
   "picker": "Fixtures",
+  "chooseFixture": "Choose a saved fixture",
+  "newRun": "No fixture from this run yet. Select Use run evidence to review it.",
   "ask": "Ask agent to create fixtures",
   "runReady": "Created a draft from the recorded request and response.",
   "expectationReady": "Added the expected response from the run.",

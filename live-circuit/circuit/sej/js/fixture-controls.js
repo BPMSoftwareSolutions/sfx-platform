@@ -45,9 +45,13 @@ export function boardSelection(context) {
   if (context.fixtureId) return board.drafts.find(d => d.recordId === context.fixtureId);
   // A revision can hold drafts from several runs. On first opening a run,
   // prefer its own occurrence. Preserve the person's choice on a redraw.
-  if (run && board.selectedRun !== run) {
-    const draft = board.drafts.find(d => d.evidence?.id === run || d.fromRun === run);
+  if (run && (board.selectedRun !== run || !board.selected)) {
+    const origin = (/** @type {any} */ d) => d.evidence?.id ?? d.reference?.id ?? d.fromRun;
+    const draft = board.drafts.find(d => origin(d) === run);
     if (draft) return draft;
+    // No occurrence for this run yet. Never auto-load another run or
+    // attribute its capture warning to the run that just opened.
+    if (board.drafts.some(origin)) return board.drafts.find(d => !origin(d)) ?? null;
   }
   return board.selected;
 }

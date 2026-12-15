@@ -7,6 +7,8 @@
     "$schema",
     "close",
     "picker",
+    "chooseFixture",
+    "newRun",
     "ask",
     "runReady",
     "expectationReady",
@@ -133,6 +135,12 @@
       "$ref": "#/$defs/word"
     },
     "picker": {
+      "$ref": "#/$defs/word"
+    },
+    "chooseFixture": {
+      "$ref": "#/$defs/word"
+    },
+    "newRun": {
       "$ref": "#/$defs/word"
     },
     "fixture": {
