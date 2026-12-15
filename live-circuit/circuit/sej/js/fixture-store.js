@@ -109,3 +109,7 @@ export function fixtureStore(send = (...args) => fetch(...args)) {
     watch(fn, signal) { changes.addEventListener('change', fn, { signal }); fn(); },
   };
 }
+
+// A direct fixture link can start reading the collection while the shared
+// inspector modules load. All later reads and edits use this same store.
+export const savedFixtures = fixtureStore();

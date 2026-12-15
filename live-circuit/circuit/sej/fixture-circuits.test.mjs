@@ -7,11 +7,24 @@ import { restoreFixtures, boardDrafts, boardSelection } from './js/fixture-contr
 import { loadSaved, verifyFixture } from './js/inspection.js';
 import { revisionOf } from './js/fixture-records.js';
 import { publishedBoard } from '../workbench/js/fixtures.js';
+import { evidenceComparison } from './js/circuit-fixture.js';
+import { sha256 } from './js/declaration.js';
 
 const read = await keptReads(RUNS[0]);
 const { subject: capability, namespace } = (await read('/workspace/runs/' + RUNS[0].id)).capability;
 const deck = await read('/workspace/circuits/' + capability + '/scenario');
 const a = { capability, namespace, scenario: deck.scenarioId };
+
+test('comparisons reuse identical bytes but reject an edited value or a different reference', () => {
+  const compare = evidenceComparison();
+  const value = structuredClone(deck.observationMap);
+  const shape = { payloadRef: { digest: sha256(JSON.stringify(value)) } };
+  assert.equal(compare(value, shape), true);
+  assert.equal(compare(structuredClone(value), shape), true);
+  assert.equal(compare(value, { payloadRef: { digest: sha256(JSON.stringify(deck)) } }), false);
+  value.snapshotDigest = null;
+  assert.equal(compare(value, shape), false);
+});
 const { identity, scenarios } = deck;
 const model = Number(identity.estateModelId);
 const body = {

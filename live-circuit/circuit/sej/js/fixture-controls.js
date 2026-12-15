@@ -9,7 +9,7 @@ import { boardExpectation, readEvidence } from './fixture-agent.js';
 import { differsAt, draftFixtures } from './fixture-author.js';
 import { fixtureFromRun } from './from-run.js';
 import { estateFixtures, runEvents } from './estate-fixtures.js';
-import { fixtureStore } from './fixture-store.js';
+import { savedFixtures as store } from './fixture-store.js';
 import { declarationsOf, fixtureCircuits, matchDrawing } from './fixture-circuits.js';
 import { fixtureReader, recordOf, revisionOf } from './fixture-records.js';
 import { fromStructure, fromWritten } from './from-structure.js';
@@ -176,7 +176,6 @@ async function read(path, signal) {
   return path.startsWith('/workspace/retained-runs/') ? parseEvidence(await response.text()) : response.json();
 }
 
-const store = fixtureStore();
 const fetchSaved = (/** @type {string} */ path) => read(path, AbortSignal.timeout(60000));
 const project = fixtureCircuits(fetchSaved);
 /** @param {any} context */

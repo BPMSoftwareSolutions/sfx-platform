@@ -27,6 +27,8 @@ import { W } from './data.js';
 import { initial, step, view, popupOf } from './app.js';
 import { fixturePanel, directCircuit } from './fixtures.js';
 import { capabilityDocument } from '../../console-documents.js';
+import { registry as consoleRegistry } from '../../console-data.js';
+import { savedFixtures } from '../../sej/js/fixture-store.js';
 import { drawEstate } from './estate.js';
 import { routeOf } from './lights.js';
 import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from './camera.js';
@@ -77,7 +79,8 @@ const q0 = new URLSearchParams(location.search);
 const direct = directCircuit(location.pathname, q0);
 said(direct ? fill(P.readingCircuit, { id: direct.capability }) : P.reading);
 const opening = direct?.scenario && q0.get('view') === 'fixtures'
-  ? import('../../sej/js/fixture-controls.js').then(({ fixtureDeck }) => fixtureDeck(direct, q0.get('fixture'))).catch(() => null)
+  ? Promise.all([import('../../sej/js/fixture-controls.js'), savedFixtures.load()])
+    .then(([{ fixtureDeck }]) => fixtureDeck(direct, q0.get('fixture'))).catch(() => null)
   : null;
 
 // ------------------------------------------------------------------ reads
@@ -94,7 +97,7 @@ const fetched = async (path) => { const r = await call(path); if (r.status !== 2
 const read = paced(fetched, 2);
 /** @param {string} path @param {(kind: string, event: any) => void} on @param {AbortSignal} signal */
 const stream = async (path, on, signal) => readEventStream(await fetch(path, { credentials: 'same-origin', cache: 'no-store', signal }), on);
-const emblems = await fetch('/circuit/console/registry.json').then((r) => r.json()).then((r) => r.emblems ?? {}, () => ({}));
+const emblems = consoleRegistry.emblems ?? {};
 
 /** The circuit a capability document makes, or an unread one where its reads were refused (drawn empty, every check held back). @param {string} id @param {any} doc */
 function circuitFrom(id, doc) {

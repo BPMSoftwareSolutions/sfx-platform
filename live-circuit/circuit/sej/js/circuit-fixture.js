@@ -2,7 +2,7 @@
 // A fixture for one invocation. The graph selects the scenario after each
 // return. Its finite recorded visits bound loops. Children are keyed by the
 // actual calling cell, so two calls of the same circuit can never share data.
-import { canonical } from './declaration.js';
+import { canonical, sha256 } from './declaration.js';
 import { fixtureSteps } from './from-sej.js';
 import { targetOf } from './published.js';
 import { byReference, matchesDigest, unsuccessful } from './fixture-drafts.js';
@@ -11,11 +11,28 @@ import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
 /** A reference can verify a computed value, never supply one.
- * @param {any} value @param {any} shape */
-export function agrees(value, shape) {
+ * @param {any} value @param {any} shape @param {typeof sha256} [hash] */
+export function agrees(value, shape, hash = sha256) {
   if (!shape) return true;
-  if (shape.payloadRef) return matchesDigest(value, shape.payloadRef.digest);
+  if (shape.payloadRef) return matchesDigest(value, shape.payloadRef.digest, hash);
   return !Object.hasOwn(shape, 'payload') || canonical(value) === canonical(shape.payload);
+}
+
+/** A per-read digest table, never held by the circuit or by replay. */
+export function evidenceComparison() {
+  /** @type {Map<string,string>} */ const hashes = new Map();
+  let remaining = 4 * 1024 * 1024;
+  const hash = (/** @type {string} */ text) => {
+    const known = hashes.get(text);
+    if (known) return known;
+    const digest = sha256(text);
+    if (text.length >= 1024 && text.length <= remaining) {
+      hashes.set(text, digest);
+      remaining -= text.length;
+    }
+    return digest;
+  };
+  return (/** @type {any} */ value, /** @type {any} */ shape) => agrees(value, shape, hash);
 }
 
 /** @param {any} circuit @param {any} given @param {any} options @param {string[]} [path]

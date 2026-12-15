@@ -1255,6 +1255,18 @@ The capability experience links each scenario to its board in Explorer.
   Retained runs are referenced by their execution, cell and cursor. Opening a saved draft
   rechecks its evidence and published revisions. Only supplied edits and authored fixture
   data accompany those references. The collection contains no runnable steps or verdicts.
+- A saved fixture link in Maintenance starts the account read when the page mounts.
+  Explorer and Maintenance share `read-fixture-circuits` at `GET /fixture-circuits`.
+  Each selection contains at most 24 capability and scenario pairs. The read joins
+  published operations, referenced transformations, fixture cases and drawings.
+  The estate checks the model and projection stamp again before returning the batch.
+  Only the published drawings use the estate's existing projection cache.
+  Unsupported selections and unavailable batches use the individual published reads.
+  Both paths check the saved revision, execution, event cursor and payload digests.
+  Other saved runs load when selected or reached by **Run all**.
+  To check a retained run in a fresh signed-in client, run
+  `node --import ./tools/frontend-kernel/register.mjs tools/fixture-drafts/verify.mjs RUN_ID --batch`.
+  That check requires the batch route and reports elapsed restore time separately from replay.
 
 **Run fixture** runs the selected example. **Run all** runs the examples in order.
 Watch the event, operation,

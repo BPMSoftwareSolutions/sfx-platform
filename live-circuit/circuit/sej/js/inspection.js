@@ -396,6 +396,9 @@ async function play(board, view, fixtures, theme, signal) {
     if (!alive()) return;
     clear();
     if (fixture.loadFixture) {
+      // Keep ownership while the picker fetches an older occurrence. The
+      // trace observer treats an unmarked board as closed after any await.
+      board.setAttribute('data-sej-trace', 'loading');
       status.textContent = W.reading + ' · ' + fixture.label;
       await loadSaved(fixture);
       if (!alive()) return;

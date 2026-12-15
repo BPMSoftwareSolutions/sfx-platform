@@ -6,7 +6,7 @@ import { eventRunId } from '../../observe-panel.js';
 import { evidenceDraft, matches, parseEvidence, retainedInput, scopeOf, unsuccessful, validRun } from './fixture-drafts.js';
 import { answerOf } from './from-run.js';
 import { targetOf, callsOf, endReached } from './published.js';
-import { agrees } from './circuit-fixture.js';
+import { agrees, evidenceComparison } from './circuit-fixture.js';
 import { bindProviderEvidence } from './provider-evidence.js';
 import { inspectionOf, readExamples } from './inspection.js';
 import { canonical, sha256 } from './declaration.js';
@@ -68,8 +68,9 @@ function transportBody(item, answers) {
  * cannot identify a call. Within the invocation also require a recorded
  * digest and a one-to-one match, including the multiplicity of repeats.
  * Never replace inline evidence or supply the final assertion as data.
- * @param {any} execution @param {any} output @param {string} digest @param {Iterable<any>} [tree] */
-export function recordedAnswers(execution, output, digest, tree = [execution]) {
+ * @param {any} execution @param {any} output @param {string} digest @param {Iterable<any>} [tree]
+ * @param {ReturnType<typeof evidenceComparison>} [agrees] */
+export function recordedAnswers(execution, output, digest, tree = [execution], agrees = evidenceComparison()) {
   const found = new Map(), receipt = output?.fixtureEvidence;
   if (!['fixture-evidence.v1', 'fixture-evidence.v2'].includes(receipt?.contractId) || !Array.isArray(receipt.answers) ||
       !receipt.answers.length || receipt.answers.length > 128 || !execution || execution.parent ||
@@ -179,7 +180,7 @@ export function recordedAnswers(execution, output, digest, tree = [execution]) {
     found.set(end, value);
   }
   if (receipt.contractId === 'fixture-evidence.v2')
-    bindProviderEvidence(items, [execution, ...[...children.values()].filter(Boolean)], found);
+    bindProviderEvidence(items, [execution, ...[...children.values()].filter(Boolean)], found, agrees);
   return found;
 }
 
@@ -251,7 +252,7 @@ function returnedResponse(trace, execution, given, end) {
   if (envelope?.disposition === 'terminated' && targetOf(step, envelope).capability === capability) {
     const answer = answerOf(step, envelope);
     if (answer?.contractId === end.outcomeContractId ||
-        (answer?.contractId == null && end.outcomeShape?.payloadRef && agrees(answer, end.outcomeShape))) return answer;
+        (answer?.contractId == null && end.outcomeShape?.payloadRef && trace.agrees(answer, end.outcomeShape))) return answer;
   }
   if (parent !== trace.root || !given || !before || targetOf(step, before).capability !== capability ||
       canonical(callsOf(step, before).calls?.[0]?.request) !== canonical(given) ||
@@ -286,6 +287,7 @@ function linkedOperation(trace, execution, event, call, following) {
 
 /** @param {any} trace @param {any} execution @param {any} event @param {any} context */
 function phaseOf(trace, execution, event, context) {
+  const { agrees } = trace;
   const view = inspectionOf(context), scope = scopeOf(view, context), end = event.payload;
   if (!view.source || !context.operationIds?.length) throw Error(context.notice || W.draftBlocked);
   const { cells, ends } = execution;
@@ -461,7 +463,7 @@ function finish(trace, execution, event, prepared, item) {
     throw Error(W.noResponse);
   }
   if (unsuccessful(response)) throw Error(W.noSuccess);
-  if (!agrees(response, phase.output)) throw Error(W.responseMismatch);
+  if (!trace.agrees(response, phase.output)) throw Error(W.responseMismatch);
   // A distinct execution return may supply the expectation when there
   // was no scenario payload. Only the operation supplies its own data.
   const step = view.source.steps.at(-1);
@@ -497,8 +499,9 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
   if (exit?.kind !== 'run.exited' || exit.payload.state !== 'completed' || exit.payload.exitCode !== 0 ||
       row.latestCursor !== events.length) throw Error(W.incomplete);
   const graph = executionsOf(estate, events, input);
-  const answers = recordedAnswers(graph.executions.get(root.key), row.output, input.digest, graph.executions.values());
-  const trace = { ...graph, input, root: root.key, output: row.output, calls: new Map(), answers };
+  const compare = evidenceComparison();
+  const answers = recordedAnswers(graph.executions.get(root.key), row.output, input.digest, graph.executions.values(), compare);
+  const trace = { ...graph, input, root: root.key, output: row.output, calls: new Map(), answers, agrees: compare };
   const items = new Map(), prepared = new Map();
   const reason = (/** @type {unknown} */ error) => error instanceof Error && Object.values(W).includes(error.message) ? error.message : W.readFailed;
   // Read each matching revision only once, and only if it has an outcome

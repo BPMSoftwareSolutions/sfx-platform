@@ -112,21 +112,24 @@ function sqlCanonical(value, original = false) {
   return canonical(value);
 }
 
-/** @param {any} value @param {string} digest */
-export function matchesDigest(value, digest) {
+/** During reconstruction the same bytes can be checked at several nested
+ * boundaries. Keep only a bounded set for that one read, keyed by exact
+ * serialized text. Always serialize again, even for the same object.
+ * @param {any} value @param {string} digest @param {typeof sha256} [hash] */
+export function matchesDigest(value, digest, hash = sha256) {
   if (value === undefined || !/^sha256:[0-9a-f]{64}$/.test(digest)) return false;
   const wire = JSON.stringify(value);
-  if (sha256(wire) === digest) return true;
+  if (hash(wire) === digest) return true;
   const sorted = canonical(value);
-  if (sorted !== wire && sha256(sorted) === digest) return true;
+  if (sorted !== wire && hash(sorted) === digest) return true;
   const original = sqlCanonical(value, true);
-  if (original !== sorted && sha256(original) === digest) return true;
+  if (original !== sorted && original !== wire && hash(original) === digest) return true;
   const sql = sqlCanonical(value);
-  if (sql !== sorted && sha256(sql) === digest) return true;
+  if (sql !== sorted && sql !== original && sql !== wire && hash(sql) === digest) return true;
   // System.Text.Json escapes non-breaking spaces even with relaxed
   // escaping. Never normalize the page text or relax the digest check.
   if (sorted.includes('\u00a0')) for (const text of new Set([sorted, original, sql])) {
-    if (sha256(text.replaceAll('\u00a0', '\\u00A0')) === digest) return true;
+    if (hash(text.replaceAll('\u00a0', '\\u00A0')) === digest) return true;
   }
   return false;
 }

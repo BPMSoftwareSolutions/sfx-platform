@@ -2,7 +2,7 @@
 // Bind the public side of declared provider receipts on a private copy of
 // one trace. No lookup is based on the selected objective or a run ID.
 import { canonical, sha256 } from './declaration.js';
-import { agrees } from './circuit-fixture.js';
+import { agrees as matchesShape } from './circuit-fixture.js';
 import { unsuccessful } from './fixture-drafts.js';
 
 /** @param {any} s */
@@ -32,8 +32,8 @@ const eligible = child => {
     (!child.returned.outcomeContractId || child.returned.outcomeContractId === end.outcomeContractId);
 };
 
-/** @param {any[]} items @param {any[]} tree @param {Map<any,any>} answers */
-export function bindProviderEvidence(items, tree, answers) {
+/** @param {any[]} items @param {any[]} tree @param {Map<any,any>} answers @param {typeof matchesShape} [agrees] */
+export function bindProviderEvidence(items, tree, answers, agrees = matchesShape) {
   const byKey = new Map(tree.map(t => [t.key, t]));
   /** @param {any} op @param {string} suffix */
   const receipt = (op, suffix) => items.filter(i => i.operationId === id(op) + suffix).map(i => i.value);
