@@ -2,6 +2,8 @@
 // module. Only its first call carries the result. Never combine their cells.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { gzipSync } from 'node:zlib';
+import { answerWire } from './js/answer-chunks.js';
 import { RUNS, keptReads } from '../experience-kept.mjs';
 import { runExecutions } from '../nested-execution.js';
 import { runOf, recordsOf } from '../experience-timeline.js';
@@ -12,7 +14,7 @@ import { canonical, sha256 } from './js/declaration.js';
 import { endReached, publishedSource, publishedSourceOf } from './js/published.js';
 import { agrees, circuitSteps } from './js/circuit-fixture.js';
 import { bindTerminalStatements, inlineTransport, publicTransport } from './js/provider-evidence.js';
-import { estateFixtures, recordedAnswers, recordedVariant, runEvents } from './js/estate-fixtures.js';
+import { estateFixtures, recordedAnswers, recordedVariant, replayAnswers, runEvents } from './js/estate-fixtures.js';
 import { applyEstateFixtures, boardDrafts, boardSelection, draftSummary, recordedSummary, saveEstateFixtures, restoreFixtures } from './js/fixture-controls.js';
 import { fixtureStore } from './js/fixture-store.js';
 import { fixtureReader, revisionOf, recordOf } from './js/fixture-records.js';
@@ -72,6 +74,42 @@ test('the recorded digest survives a lossless SQL float round trip, including ne
   assert.equal(agrees(undefined, ref), false);
   assert.equal(agrees(null, ref), false);
   assert.equal(agrees({ a: 0.12345678901234566 }, { payloadRef: { digest: sha256('{"a":1.234567890123457e-001}') } }), false);
+});
+
+function packet(operationId, wire) {
+  const bytes = Buffer.from(wire), chunks = [];
+  for (let i = 0; i < bytes.length; i += 49152) chunks.push({
+    ordinal: chunks.length, data: gzipSync(bytes.subarray(i, i + 49152)).toString('base64'),
+  });
+  return { operationId, byteLength: bytes.length, digest: sha256(wire), chunks };
+}
+
+test('a chunked answer larger than the old receipt and a split UTF-8 scalar survive serialization and invocation checks', async () => {
+  const value = { text: 'a'.repeat(49142) + '🚀' + 'x'.repeat(1600000) };
+  const wire = JSON.stringify(value), id = cap + '.compose', item = packet(id, wire);
+  assert.ok(item.byteLength > 1572864);
+  const ref = v => ({ payloadRef: { digest: sha256(JSON.stringify(v)) } });
+  const call = { ...opening, cellId: 'cell:mechanic:' + id, outcomeShape: ref(value) };
+  const small = packet(id+'.other', '{}');
+  const receipt = { contractId: 'fixture-evidence.v3', answers: [...Array(129).fill(small), item] };
+  const result = JSON.parse(JSON.stringify({ ...output, fixtureEvidence: receipt }));
+  const final = { outcomeContractId: result.contractId, outcomeShape: ref(result) };
+  const root = { key: call.rootExecutionId, cells: [{ payload: call }], ends: [{ payload: final }], returned: { disposition: 'completed' } };
+  const bind = () => replayAnswers(root, result, ref(opening.inputShape.payload).payloadRef.digest, [root], agrees);
+  assert.deepEqual((await bind()).get(call), value);
+  result.fixtureEvidence.answers.at(-1).chunks.pop();
+  await assert.rejects(bind());
+  final.outcomeShape = ref(result);
+  await assert.rejects(bind());
+});
+
+test('chunk corruption, bad order, invalid lengths and oversized inflation stop replay', async () => {
+  const text = JSON.stringify({ text: 'x'.repeat(60000) }), packetOfText = packet('test', text);
+  const [a,b] = packetOfText.chunks;
+  for (const patch of [{chunks: [b,a]}, {chunks:[a,a]}, {chunks:[a]}, {digest: sha256('changed')},
+    {byteLength: packetOfText.byteLength+1}, {chunks:[a,{...b,data:'invalid'}]},
+    {chunks:[{...a,data:gzipSync(Buffer.alloc(60000)).toString('base64')},b]}])
+    await assert.rejects(answerWire({ ...packetOfText, ...patch }));
 });
 
 test('a bounded result receipt only supplies independently hashed answers in its invocation tree', () => {

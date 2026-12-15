@@ -38,6 +38,7 @@
     "childMismatch",
     "inputMismatch",
     "digestOnly",
+    "corruptEvidence",
     "noAnswer",
     "eachScenario",
     "recordedFailure",
@@ -293,6 +294,9 @@
       "$ref": "#/$defs/word"
     },
     "inputMismatch": {
+      "$ref": "#/$defs/word"
+    },
+    "corruptEvidence": {
       "$ref": "#/$defs/word"
     },
     "digestOnly": {

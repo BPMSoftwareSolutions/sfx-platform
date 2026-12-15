@@ -33,6 +33,7 @@
   "childMismatch": "The computed call does not match the recorded child execution.",
   "inputMismatch": "The computed input differs from this execution’s request.",
   "digestOnly": "{step} retained only a digest. Replay needs the provider’s answer.",
+  "corruptEvidence": "A provider answer is incomplete or failed its integrity check. Replay stopped.",
   "noAnswer": "{step} has no recorded provider answer.",
   "eachScenario": "Run opening scenario",
   "recordedFailure": "Recorded failure",

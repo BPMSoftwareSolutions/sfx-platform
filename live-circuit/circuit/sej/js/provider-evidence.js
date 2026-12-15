@@ -111,7 +111,7 @@ export function inlineTransport(child, upstream, consumer, close, http, agrees =
       digest(close.outcomeShape) !== http.resultDigest || digest(end.outcomeShape) !== http.resultDigest ||
       !hash(digest(child.invoking.outcomeShape)) || sha256(raw.body) !== http.responseBodyHash) return;
   const bytes = new TextEncoder().encode(raw.body);
-  if (bytes.length !== http.bodyBytes || bytes.length >= 85000 || holdsCredential(raw.body)) return;
+  if (bytes.length !== http.bodyBytes || holdsCredential(raw.body)) return;
   try { if (classifiedIn(JSON.parse(raw.body))) return; } catch { return; }
   const context = raw.context ?? {};
   if (classifiedIn(context) || Object.hasOwn(context, 'opaqueCredentialBinding')) return;

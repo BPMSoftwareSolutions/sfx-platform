@@ -8,6 +8,7 @@ import { answerOf } from './from-run.js';
 import { targetOf, callsOf, endReached } from './published.js';
 import { agrees, evidenceComparison } from './circuit-fixture.js';
 import { bindProviderEvidence, bindTerminalStatements } from './provider-evidence.js';
+import { answerWire } from './answer-chunks.js';
 import { inspectionOf, readExamples } from './inspection.js';
 import { canonical, sha256 } from './declaration.js';
 import { fill } from './model.js';
@@ -64,17 +65,49 @@ function transportBody(item, answers) {
   return { operationId: op, value: result };
 }
 
-/** Bind optional provider data to its own run. An operation name alone
+/** Keep the terminal wire intact for its digest. Only decode answers
+ * from that terminal, before the usual per-invocation checks.
+ * @param {any} execution @param {any} output @param {string} digest @param {Iterable<any>} tree
+ * @param {ReturnType<typeof evidenceComparison>} compare @param {AbortSignal} [signal] */
+export async function replayAnswers(execution, output, digest, tree, compare, signal) {
+  const receipt = output?.fixtureEvidence;
+  if (receipt?.contractId !== 'fixture-evidence.v3') return recordedAnswers(execution, output, digest, tree, compare);
+  const terminal = execution?.ends.at(-1)?.payload;
+  if (execution?.parent || !terminal?.outcomeShape?.payloadRef || terminal.outcomeContractId !== output.contractId ||
+      !compare(output, terminal.outcomeShape) || !Array.isArray(receipt.answers)) throw Error(W.corruptEvidence);
+  const decoded = [];
+  try {
+    for (const item of receipt.answers) {
+      if (item?.status === 'excluded' && !item.chunks) continue;
+      if (!item?.operationId || item.status != null || Object.hasOwn(item, 'wire') || Object.hasOwn(item, 'value'))
+        throw Error(W.corruptEvidence);
+      decoded.push({ operationId: item.operationId, wire: await answerWire(item, signal) });
+    }
+  } catch {
+    signal?.throwIfAborted();
+    throw Error(W.corruptEvidence);
+  }
+  return bindAnswers(execution, output, digest, tree, compare, decoded);
+}
+
+/** @param {any} execution @param {any} output @param {string} digest @param {Iterable<any>} [tree]
+ * @param {ReturnType<typeof evidenceComparison>} [agrees] */
+export function recordedAnswers(execution, output, digest, tree = [execution], agrees = evidenceComparison()) {
+  return bindAnswers(execution, output, digest, tree, agrees);
+}
+
+/** Bind provider data to its own run. An operation name alone
  * cannot identify a call. Within the invocation also require a recorded
  * digest and a one-to-one match, including the multiplicity of repeats.
  * Never replace inline evidence or supply the final assertion as data.
- * @param {any} execution @param {any} output @param {string} digest @param {Iterable<any>} [tree]
- * @param {ReturnType<typeof evidenceComparison>} [agrees] */
-export function recordedAnswers(execution, output, digest, tree = [execution], agrees = evidenceComparison()) {
+ * @param {any} execution @param {any} output @param {string} digest @param {Iterable<any>} tree
+ * @param {ReturnType<typeof evidenceComparison>} agrees @param {any[]} [decoded] */
+function bindAnswers(execution, output, digest, tree, agrees, decoded) {
   const found = new Map(), receipt = output?.fixtureEvidence;
-  if (!['fixture-evidence.v1', 'fixture-evidence.v2'].includes(receipt?.contractId) || !Array.isArray(receipt.answers) ||
-      !receipt.answers.length || receipt.answers.length > 128 || !execution || execution.parent ||
-      new TextEncoder().encode(JSON.stringify(receipt)).length > 1572864) return found;
+  if (!execution || execution.parent) return found;
+  if (!decoded && (!['fixture-evidence.v1', 'fixture-evidence.v2'].includes(receipt?.contractId) || !Array.isArray(receipt.answers) ||
+      !receipt.answers.length || receipt.answers.length > 128 ||
+      new TextEncoder().encode(JSON.stringify(receipt)).length > 1572864)) return found;
   const operationsOf = (/** @type {any} */ x) => x.cells.map((/** @type {any} */ e) => e.payload)
     .filter((/** @type {any} */ t) => t.cellAltitude === 'mechanic' && t.rootExecutionId === x.key && !t.cellId?.includes(':expression'));
   const primary = operationsOf(execution);
@@ -88,11 +121,12 @@ export function recordedAnswers(execution, output, digest, tree = [execution], a
       execution.returned?.disposition !== 'completed' || !agrees(output, last.outcomeShape)) return found;
   // v2 keeps the producer's exact JSON as text inside the retained result.
   // Parsing the outer envelope must not normalize decimal precision.
-  let items = receipt.answers;
-  if (receipt.contractId === 'fixture-evidence.v2') {
+  let items = decoded ?? receipt.answers;
+  const wire = !!decoded || receipt.contractId === 'fixture-evidence.v2';
+  if (wire) {
     try {
       items = items.map((/** @type {any} */ item) => {
-        if (typeof item?.wire !== 'string' || new TextEncoder().encode(item.wire).length > 262144 ||
+        if (typeof item?.wire !== 'string' || (!decoded && new TextEncoder().encode(item.wire).length > 262144) ||
             typeof item.operationId !== 'string' || Object.hasOwn(item, 'value')) throw Error(W.invalidDraft);
         return { operationId: item.operationId, value: parseEvidence(item.wire) };
       });
@@ -118,14 +152,14 @@ export function recordedAnswers(execution, output, digest, tree = [execution], a
   const pending = new Map();
   for (let item of items) {
     if (typeof item?.operationId !== 'string' || !item.value || typeof item.value !== 'object' ||
-        new TextEncoder().encode(JSON.stringify(item.value)).length > 262144) continue;
+        (!decoded && new TextEncoder().encode(JSON.stringify(item.value)).length > 262144)) continue;
     if (item.operationId.endsWith(':input')) continue;
     if (item.operationId.endsWith(':body')) {
       const transport = transportBody(item, items);
       if (!transport) continue;
       // Keep the checked public transport on this read's parsed v2 item.
       // A private binding may still be needed to check the full wire hash.
-      if (receipt.contractId === 'fixture-evidence.v2') item.transport = transport.value;
+      if (wire) item.transport = transport.value;
       item = transport;
     }
     // A closing provider can record its own business result before the
@@ -195,7 +229,7 @@ export function recordedAnswers(execution, output, digest, tree = [execution], a
     found.set(call, envelope);
     found.set(end, value);
   }
-  if (receipt.contractId === 'fixture-evidence.v2')
+  if (wire)
     bindProviderEvidence(items, [execution, ...[...children.values()].filter(Boolean)], found, agrees);
   return found;
 }
@@ -517,7 +551,7 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
       row.latestCursor !== events.length) throw Error(W.incomplete);
   const graph = executionsOf(estate, events, input);
   const compare = evidenceComparison();
-  const answers = recordedAnswers(graph.executions.get(root.key), row.output, input.digest, graph.executions.values(), compare);
+  const answers = await replayAnswers(graph.executions.get(root.key), row.output, input.digest, graph.executions.values(), compare, signal);
   bindTerminalStatements(graph.executions.values(), answers, compare);
   const trace = { ...graph, input, root: root.key, output: row.output, calls: new Map(), answers, agrees: compare };
   const items = new Map(), prepared = new Map();
