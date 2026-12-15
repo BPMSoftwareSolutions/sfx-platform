@@ -67,6 +67,18 @@ export function scopeOf(view, context) {
 // sent to a kernel or serialize these annotations into a saved fixture.
 /** @type {WeakMap<object, Map<string,string>>} */
 const numberTokens = new WeakMap();
+/** SQL JSON_MODIFY promotes numeric context fields to float, including
+ * integers. Preserve that spelling only on the reconstructed wire object.
+ * @param {any} value @param {string} key */
+export function sqlFloatField(value, key) {
+  const n = value[key];
+  if (typeof n !== 'number' || !Number.isFinite(n)) return;
+  const [digits, exponent] = n.toExponential(15).split('e');
+  const token = digits + 'e' + exponent[0] + exponent.slice(1).padStart(3, '0');
+  if (!Object.is(Number(token), n)) return;
+  if (!numberTokens.has(value)) numberTokens.set(value, new Map());
+  numberTokens.get(value)?.set(key, token);
+}
 /** @param {string} text */
 export function parseEvidence(text) {
   const data = JSON.parse(text);

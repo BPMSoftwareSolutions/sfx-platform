@@ -8,10 +8,10 @@ import { runOf, recordsOf } from '../experience-timeline.js';
 import { scenarioConsole } from '../console-scene.js';
 import { executionsOf, runsDocument } from '../console-documents.js';
 import { fixtureContext } from '../console-view.js';
-import { sha256 } from './js/declaration.js';
+import { canonical, sha256 } from './js/declaration.js';
 import { endReached, publishedSource, publishedSourceOf } from './js/published.js';
 import { agrees, circuitSteps } from './js/circuit-fixture.js';
-import { bindTerminalStatements } from './js/provider-evidence.js';
+import { bindTerminalStatements, inlineTransport } from './js/provider-evidence.js';
 import { estateFixtures, recordedAnswers, recordedVariant, runEvents } from './js/estate-fixtures.js';
 import { applyEstateFixtures, boardDrafts, boardSelection, draftSummary, recordedSummary, saveEstateFixtures, restoreFixtures } from './js/fixture-controls.js';
 import { fixtureStore } from './js/fixture-store.js';
@@ -160,6 +160,39 @@ test('opaque statement hops need a single connected chain and three agreeing pub
     (_, ops) => ops[0].rootExecutionId = cap, (_, ops) => ops[3].outcomeShape = ref(result),
     t => t.invoking.outcomeShape.payload.result = opening.inputShape.payload, t => t.ends[0].payload.disposition = 'failed'])
     assert.equal(bind(change).length, 0);
+});
+
+test('an inline transport needs matching body, assignment, statement, scenario and caller evidence', () => {
+  const body = JSON.stringify(opening.outcomeShape.payload), contentType = 'application/json';
+  const bindingId = opening.cellExecutionId, credentialInjectionRuleId = opening.cellId;
+  const context = { credentialInjectionRuleId, timeoutMilliseconds: 12000 };
+  const raw = { status: '200', body, context };
+  const opaqueCredentialBinding = { bindingId, credentialInjectionRuleId };
+  const input = { ...raw, context: { ...context, opaqueCredentialBinding } };
+  const wire = { status: 'EXCHANGED', disposition: 'completed', httpStatus: 200, contentType,
+    responseBodyText: body, responseBodyBytes: Buffer.from(body).toString('base64'), responseBodyHash: sha256(body),
+    allowedResponseHeaders: { 'content-type': contentType, 'retry-after': null, location: null },
+    ...context, opaqueCredentialBinding };
+  const hash = value => sha256(canonical(value).replace('"timeoutMilliseconds":12000', '"timeoutMilliseconds":1.200000000000000e+004'));
+  const ref = value => ({ payloadRef: { digest: hash(value) } });
+  const receipt = { status: wire.status, disposition: wire.disposition, httpStatus: 200, contentType,
+    inputDigest: sha256(canonical(input)), resultDigest: hash(wire), bodyBytes: Buffer.byteLength(body), responseBodyHash: sha256(body) };
+  const bound = { rootExecutionId: cap, disposition: 'completed', outcomeVariant: 'BOUND',
+    outcomeShape: { payload: { disposition: 'BOUND', opaqueBindingId: bindingId, credentialInjectionRuleId } } };
+  const invoking = { outcomeShape: ref({ executionTarget: ask.doc.id, disposition: 'terminated', result: wire }) };
+  const child = { parent: cap, capability: ask.doc.id, invoking, ends: [{ payload: { outcomeShape: ref(wire) } }] };
+  const consumer = { outcomeShape: { payload: raw } };
+  const close = { inputShape: { payload: raw }, outcomeShape: ref(wire) };
+  const check = (patch = {}, steps = [bound], target = child) =>
+    inlineTransport(target, [...steps, target.invoking], consumer, close, { ...receipt, ...patch });
+  const { opaqueCredentialBinding: omitted, ...safe } = wire;
+  assert.deepEqual(check(), safe);
+  for (const patch of [{ bodyBytes: 0 }, { responseBodyHash: digest }, { inputDigest: digest }, { resultDigest: digest }, { httpStatus: 404 }])
+    assert.equal(check(patch), undefined);
+  assert.equal(check({}, [bound, bound]), undefined);
+  assert.equal(check({}, [bound, { outcomeVariant: 'terminated' }]), undefined);
+  assert.equal(check({}, [bound], { ...child, invoking: { outcomeShape: ref(raw) } }), undefined);
+  assert.equal(check({}, [bound], { ...child, ends: [{ payload: { outcomeShape: ref(raw) } }] }), undefined);
 });
 
 test('SQL numbers and escaped page text keep their original identity without rounding edited fields', () => {

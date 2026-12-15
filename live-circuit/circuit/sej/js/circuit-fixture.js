@@ -78,9 +78,17 @@ export function* circuitSteps(circuit, given, options, path = []) {
         // Only the binding captured for this invocation can stand in
         // for the caller's private reference. Compare all public fields
         // against the child's recorded input as usual.
-        const binding = child.phases[0]?.input?.binding;
-        const request = binding && call.request && typeof call.request === 'object' ?
+        const { binding, omittedBinding } = child.phases[0]?.input ?? {};
+        let request = binding && call.request && typeof call.request === 'object' ?
           { ...call.request, credentialReference: binding } : call.request;
+        if (omittedBinding) {
+          const ref = request?.context?.opaqueCredentialBinding;
+          if (!ref || request.credentialReference !== ref.bindingId || sha256(canonical(ref)) !== omittedBinding)
+            return { reason: W.inputMismatch, runs };
+          request = { ...request, context: { ...request.context } };
+          delete request.credentialReference;
+          delete request.context.opaqueCredentialBinding;
+        }
         if (binding && request?.context?.opaqueCredentialBinding &&
             !Object.hasOwn(child.phases[0].input.payload.context ?? {}, 'opaqueCredentialBinding')) {
           request.context = { ...request.context };

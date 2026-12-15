@@ -3,7 +3,8 @@
 // one trace. No lookup is based on the selected objective or a run ID.
 import { canonical, sha256 } from './declaration.js';
 import { agrees as matchesShape } from './circuit-fixture.js';
-import { unsuccessful } from './fixture-drafts.js';
+import { matches, sqlFloatField, unsuccessful } from './fixture-drafts.js';
+import { classifiedIn, holdsCredential } from './ask-model.js';
 
 /** @param {any} s */
 const digest = s => s?.payloadRef?.digest;
@@ -50,12 +51,32 @@ function bindStatement(ops, answers, binding) {
   }
 }
 
+/** Follow the binding selected by this request in its own scenario,
+ * stopping at the previous dispatch. Never use a sibling's assignment.
+ * @param {any} child @param {any[]} upstream @param {any} context */
+function opaqueBinding(child, upstream, context) {
+  const at = upstream.indexOf(child.invoking);
+  if (at < 1 || !context?.credentialInjectionRuleId) return;
+  const before = upstream.slice(0, at);
+  // Sequential mechanics may name their predecessor as parent. The
+  // semantic address carries the enclosing scenario in both encodings.
+  const start = before.findLastIndex(t => t.outcomeVariant === 'terminated' ||
+    t.semanticAddress?.split('/operation/')[0] !== child.invoking.semanticAddress?.split('/operation/')[0]);
+  const bindings = before.slice(start + 1).filter(t => completed(t) && t.rootExecutionId === child.parent &&
+    t.outcomeVariant === 'BOUND' && t.outcomeShape?.payload?.credentialInjectionRuleId === context.credentialInjectionRuleId);
+  if (bindings.length !== 1) return;
+  const ref = bindings[0].outcomeShape.payload;
+  if (ref.disposition !== 'BOUND' || !ref.opaqueBindingId) return;
+  return { bindingId: ref.opaqueBindingId, credentialInjectionRuleId: ref.credentialInjectionRuleId };
+}
+
 // A protected reference may feed a terminal statement without any HTTP
 // exchange. The statement, child and caller must each retain the same public
 // answer. Only the opaque hops can use references, never the statement.
 /** @param {Iterable<any>} tree @param {Map<any,any>} answers @param {typeof matchesShape} [agrees] */
 export function bindTerminalStatements(tree, answers, agrees = matchesShape) {
-  for (const child of tree) {
+  const byKey = new Map([...tree].map(t => [t.key, t]));
+  for (const child of byKey.values()) {
     if (!eligible(child)) continue;
     const tail = operations(child).slice(-4), statement = tail[3], end = child.ends[0].payload;
     const result = statement?.outcomeShape?.payload, wire = child.invoking.outcomeShape;
@@ -64,7 +85,60 @@ export function bindTerminalStatements(tree, answers, agrees = matchesShape) {
         !end.cellExecutionId || tail.some(t => t.parentCellExecutionId !== end.cellExecutionId || t.rootExecutionId !== child.key) ||
         !agrees(result, end.outcomeShape) || !agrees(envelope(child, result), wire)) continue;
     bindStatement(tail, answers, { bindingReference: 'fixture:' + digest(statement.inputShape) });
+    const parent = byKey.get(child.parent), input = tail[0].inputShape;
+    const sent = child.invoking.inputShape?.payload;
+    if (parent && answers.has(tail[0]) && input?.payload && sent?.executionTarget === child.capability &&
+        sent.dispatchRequest && agrees(sent.dispatchRequest, input)) {
+      const ref = opaqueBinding(child, operations(parent), input.payload.context);
+      if (ref && !Object.hasOwn(input.payload, 'credentialReference') &&
+          !Object.hasOwn(input.payload.context, 'opaqueCredentialBinding'))
+        tail[0].inputShape = { ...input, omittedBinding: sha256(canonical(ref)) };
+    }
   }
+}
+
+// The transport can fit inline even when the return (text plus base64)
+// does not. Its public context omits the opaque binding. Use only the
+// preceding BOUND reference to CHECK both wires, then discard it. No raw
+// headers, credential reference or binding goes in the reconstructed result.
+/** @param {any} child @param {any[]} upstream @param {any} consumer @param {any} close
+ * @param {any} http @param {typeof matchesShape} [agrees] */
+export function inlineTransport(child, upstream, consumer, close, http, agrees = matchesShape) {
+  const raw = consumer.outcomeShape?.payload, end = child.ends[0].payload;
+  if (!raw?.body || typeof raw.body !== 'string' || !close.inputShape?.payload || unsuccessful(http) ||
+      http.httpStatus < 200 || http.httpStatus >= 300 || http.disposition !== 'completed' ||
+      !agrees(raw, close.inputShape) || Number(raw.status) !== http.httpStatus ||
+      digest(close.outcomeShape) !== http.resultDigest || digest(end.outcomeShape) !== http.resultDigest ||
+      !hash(digest(child.invoking.outcomeShape)) || sha256(raw.body) !== http.responseBodyHash) return;
+  const bytes = new TextEncoder().encode(raw.body);
+  if (bytes.length !== http.bodyBytes || bytes.length >= 85000 || holdsCredential(raw.body)) return;
+  try { if (classifiedIn(JSON.parse(raw.body))) return; } catch { return; }
+  const context = raw.context ?? {};
+  if (classifiedIn(context) || Object.hasOwn(context, 'opaqueCredentialBinding')) return;
+  let original = context;
+  if (!matches(raw, http.inputDigest)) {
+    const ref = opaqueBinding(child, upstream, context);
+    if (!ref) return;
+    original = { ...context, opaqueCredentialBinding: ref };
+    if (!matches({ ...raw, context: original }, http.inputDigest)) return;
+  }
+  const { status, disposition, httpStatus, contentType, responseBodyHash } = http;
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  // Accept only the declared header subset, with no redirect or retry.
+  // The full result and caller digests reject any other header values.
+  const result = /** @type {any} */ ({ status, disposition, httpStatus, contentType, responseBodyText: raw.body,
+    responseBodyBytes: btoa(binary), responseBodyHash,
+    allowedResponseHeaders: { 'content-type': contentType, 'retry-after': null, location: null } });
+  for (const [key, v] of Object.entries(original)) {
+    if (v == null || Object.hasOwn(result, key) || key === '__proto__') continue;
+    result[key] = v;
+    sqlFloatField(result, key);
+  }
+  if (!agrees(result, close.outcomeShape) || !agrees(result, end.outcomeShape) ||
+      !agrees(envelope(child, result), child.invoking.outcomeShape)) return;
+  delete result.opaqueCredentialBinding;
+  return result;
 }
 
 /** @param {any[]} items @param {any[]} tree @param {Map<any,any>} answers @param {typeof matchesShape} [agrees] */
@@ -123,7 +197,8 @@ export function bindProviderEvidence(items, tree, answers, agrees = matchesShape
         if (!source || !completed(source) || source.outcomeVariant !== 'SUCCESS') continue;
         const data = receipt(source, ':public').filter(v => v?.contractId === 'fixture-data-source.v1' &&
           v.outputDigest === binding.requestDigest && v.outputDigest === digest(source.outcomeShape) &&
-          v.inputDigest === digest(source.inputShape) && v.dataSourceId && v.dataSourceId === v.descriptor?.dataSourceId);
+          (source.inputShape?.payloadRef ? v.inputDigest === digest(source.inputShape) : matches(source.inputShape?.payload, v.inputDigest)) &&
+          v.dataSourceId && v.dataSourceId === v.descriptor?.dataSourceId);
         if (!data.length || data.some(v => canonical(v) !== canonical(data[0]))) continue;
         const dataSource = { ...data[0].descriptor, connection: { credentialReference: reference } };
         project(source, { dataSource });
@@ -158,6 +233,16 @@ export function bindProviderEvidence(items, tree, answers, agrees = matchesShape
       project(assign, { binding, request: safe });
       const parent = byKey.get(child.parent), caller = child.invoking;
       const upstream = operations(parent), at = upstream.indexOf(caller), compose = upstream[at-1];
+      if (!answers.has(close) && consumer.outcomeShape?.payload) {
+        const inline = inlineTransport(child, upstream, consumer, close, http, agrees);
+        if (inline) {
+          const publicWire = { status: http.httpStatus, body: inline.responseBodyText, contentType: http.contentType };
+          consumer.outcomeShape = { contractId: consumer.outcomeShape.contractId, payload: publicWire, projectionOf: http.inputDigest };
+          project(close, inline);
+          project(end, structuredClone(inline));
+          project(caller, envelope(child, inline));
+        }
+      }
       const result = answers.get(close) ?? close.outcomeShape.payload;
       const text = result?.responseBodyText;
       // The wire client may carry cookies or other private headers. The
