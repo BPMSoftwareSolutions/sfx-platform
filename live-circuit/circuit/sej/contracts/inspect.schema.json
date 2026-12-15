@@ -18,6 +18,16 @@
     "paste",
     "add",
     "addData",
+    "whole",
+    "recordedRun",
+    "transition",
+    "childMissing",
+    "childMismatch",
+    "inputMismatch",
+    "digestOnly",
+    "noAnswer",
+    "eachScenario",
+    "recordedFailure",
     "estateReview",
     "estateDetails",
     "estateAdded",
@@ -219,6 +229,36 @@
       "$ref": "#/$defs/word"
     },
     "addData": {
+      "$ref": "#/$defs/word"
+    },
+    "whole": {
+      "$ref": "#/$defs/word"
+    },
+    "recordedRun": {
+      "$ref": "#/$defs/word"
+    },
+    "transition": {
+      "$ref": "#/$defs/word"
+    },
+    "childMissing": {
+      "$ref": "#/$defs/word"
+    },
+    "childMismatch": {
+      "$ref": "#/$defs/word"
+    },
+    "inputMismatch": {
+      "$ref": "#/$defs/word"
+    },
+    "digestOnly": {
+      "$ref": "#/$defs/word"
+    },
+    "noAnswer": {
+      "$ref": "#/$defs/word"
+    },
+    "eachScenario": {
+      "$ref": "#/$defs/word"
+    },
+    "recordedFailure": {
       "$ref": "#/$defs/word"
     },
     "estateReview": {

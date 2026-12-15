@@ -18,6 +18,7 @@ function fixtureControls(map, targets, drawing, childRun) {
   const boards=targets.map(t=>t.context).filter(c=>c?.pin);
   const estate=drawing.fixtureBoards && boards.length ? {
     runId:drawing.fixtureBoards.runId,executions:drawing.executions,boards,
+    boardFor:(capability,scenario)=>targets.find(t=>t.doc.id===capability && t.doc.scenario.id===scenario)?.board,
     choose:context=>{
       const index=targets.findIndex(t=>t.context===context);
       if(index<0 || !select) return;

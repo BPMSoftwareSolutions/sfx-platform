@@ -10,8 +10,10 @@ import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { A, contracts } from './js/data.js';
 import { holds } from '../workbench/js/data.js';
-import { catalogueOf } from './js/catalogue-of.js';
-import { initial } from './js/app.js';
+import { catalogueOf, publisherHistory } from './js/catalogue-of.js';
+import { initial, step, view } from './js/app.js';
+import { generationsOf, moveBlock, publishableOf } from './js/model.js';
+import { liveD, retainedActive } from './retained.mjs';
 import { engineeringParts } from './js/engineering-of.js';
 
 const EVIDENCE = new URL('../../../docs/maintenance/evidence/2026-12-07/publish-host-capabilities/', import.meta.url);
@@ -19,6 +21,80 @@ const receipts = JSON.parse(gunzipSync(await readFile(new URL('receipts.json.gz'
 // Each receipt as the run that answered it: an earlier receipt names no run of its own.
 const outputs = receipts.map((r) => ({ ...r.output, runId: r.runId }));
 const C = catalogueOf(A.catalogue, receipts);
+
+test('opening checks the newest output first, bounds the initial history and preserves every older receipt in order', async () => {
+  const asked = [], received = [];
+  let inFlight = 0, peak = 0;
+  const history = publisherHistory(receipts, async id => {
+    asked.push(id);
+    peak = Math.max(peak, ++inFlight);
+    await Promise.resolve();
+    inFlight--;
+    return receipts.find(r => r.runId === id);
+  }, batch => {
+    if (!received.length) assert.deepEqual(batch, [receipts[0]]);
+    received.push(...batch);
+  });
+  const opening = history.more();
+  assert.deepEqual(asked, [receipts[0].runId]);
+  await Promise.all([opening, history.more()]);
+  assert.equal(asked.length, 4);
+  assert.equal(history.state.busy, false);
+  assert.deepEqual(received, receipts.slice(0, 4));
+  await history.more();
+  assert.equal(asked.length, 12);
+  while (history.state.read < history.state.total) await history.more();
+  await history.more();
+  assert.equal(peak, 2);
+  assert.equal(history.state.missing, 0);
+  assert.deepEqual(asked, receipts.map(r => r.runId));
+  assert.deepEqual(catalogueOf(A.catalogue, received), C);
+});
+
+test('unreadable history and a missing latest receipt are explicit and never promote an older receipt to latest', async () => {
+  const missing = publisherHistory(null, assert.fail, assert.fail);
+  await missing.more();
+  assert.equal(missing.state.unavailable, true);
+  const received = [];
+  const history = publisherHistory(receipts, async runId => runId === receipts[0].runId ? { runId, output: null }
+    : receipts.find(r => r.runId === runId), batch => received.push(...batch));
+  await history.more();
+  assert.equal(history.state.missing, 1);
+  assert.deepEqual(received[0], { runId: receipts[0].runId, output: null });
+  assert.equal(received[1], receipts[1]);
+});
+
+test('the live toolbar, navigation and editor work while the active read is outstanding', () => {
+  const D = { ...liveD(null, null, {}, []), readingActive: true, readingLatest: true };
+  let S = initial(D, { framed: true });
+  const html = view(S, D);
+  assert.match(html, /data-t="top:new"/);
+  assert.match(html, /data-t="act:read"[^>]*disabled/);
+  assert(html.includes(A.surface.catalogue.page.commands));
+  assert(!html.includes('could not be read'));
+  assert(!html.includes('data-t="command:'));
+  assert.match(view(step(S, { sql: true }, D), D), /stage v-sql/);
+  S = step(S, { edit: 'new' }, D);
+  S = step(S, { form: { id: 'read-active-host-catalog' } }, D);
+  D.catalogue = catalogueOf(A.catalogue, receipts.slice(0, 4));
+  S = { ...S, ...generationsOf(D) };
+  assert(S.pointer);
+  assert.match(view(S, D), /data-t="ok"[^>]*disabled/);
+  assert.equal(S.form.id, 'read-active-host-catalog');
+  assert.equal(moveBlock(S, D, S.gens[0], 'activate'), D.surface.catalogue.page.reading);
+});
+
+test('verified commands can be drawn before history, and the latest receipt is awaited before choosing the wire contract', () => {
+  const D = { ...liveD(retainedActive(), null, {}, []), readingLatest: true };
+  const S = initial(D);
+  const command = S.E.commands[0].id;
+  assert(view(S, D).includes('data-t="command:' + command + '"'));
+  const draft = step(step(step(S, { sel: 'command:' + command }, D), { act: 'retire' }, D), { commit: true }, D);
+  assert(draft.changes.length);
+  assert.equal(publishableOf(draft, D), 0);
+  assert.match(view(draft, D), /data-t="top:publish"[^>]*disabled/);
+  assert(publishableOf(draft, { ...D, readingLatest: false }));
+});
 
 test('the receipts are the publisher\'s, newest first', () => {
   assert(receipts.length > 0);

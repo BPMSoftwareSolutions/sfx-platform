@@ -45,14 +45,47 @@ export const boardSelection = context => boardOf(context).selected;
 const labelOf = evidence => evidence.cursor ?
   fill(W.event, evidence) + ' · ' + W.draftFrom + ' ' + evidence.id.slice(0, 8) : W.draftFrom + ' ' + evidence.id;
 
+/** A record of the original execution, separate from the fixture verdict.
+ * @param {any[]} recorded */
+function recordedSummary(recorded) {
+  if (!recorded.length) return '';
+  const summary = fill(W.recordedRun, { outcome: recorded[0].outcome ?? W.none, children: recorded.length - 1,
+    failed: recorded.filter(r => r.failed).length });
+  const items = recorded.map(r => `<li>${esc(r.capability)} · ${esc(fill(W.event, r))} · ${esc(r.outcome ?? W.none)}${r.failed ? ' · ' + esc(W.recordedFailure) : ''}</li>`);
+  return `<details class="si-recorded"><summary>${esc(summary)}</summary><ol>${items.join('')}</ol></details>`;
+}
+
 /** A draft can be completed in place. Only a mandatory call needs an
  * answer before running. The kernel decides conditional calls.
- * @param {any} row @param {any} context */
-function estateDraft(row, context) {
+ * @param {any} row @param {any} context @param {any} [circuit] */
+function estateDraft(row, context, circuit) {
   const missing = context.source.steps.filter((/** @type {any} */ s) => s.bound && !s.bound.when &&
-    !Object.hasOwn(row.answers, s.name)).map((/** @type {any} */ s) => s.name);
-  return { ...row, label: labelOf(row.evidence), reason: row.reason || context.missing ||
-    (missing.length ? fill(W.needAnswers, { steps: missing.join(', ') }) : '') };
+    !circuit?.phases[0]?.children[s.name] && !Object.hasOwn(row.answers, s.name)).map((/** @type {any} */ s) => s.name);
+  const reason = row.reason || context.missing || (missing.length ? fill(W.needAnswers, { steps: missing.join(', ') }) : '');
+  if (!circuit) return { ...row, label: labelOf(row.evidence), reason };
+  const expect = { outcome: circuit.outcome, response: circuit.expected?.payload };
+  return { ...row, label: W.whole + ' · ' + labelOf(row.evidence), expect, circuit, opening: row,
+    reason: reason || circuit.reason, gap: gapOf(circuit, row.answers) };
+}
+
+/** @param {any} circuit @param {any} [answers] @returns {string} */
+function gapOf(circuit, answers) {
+  if (circuit.reason) return circuit.reason;
+  for (const [index, phase] of circuit.phases.entries()) {
+    if (phase.reason) return phase.reason;
+    for (const step of phase.source.steps) {
+      const children = phase.children[step.name];
+      if (children) {
+        for (const child of children) {
+          const gap = gapOf(child);
+          if (gap) return gap;
+        }
+      } else if (step.bound && !step.bound.when && !Object.hasOwn(index === 0 && answers ? answers : phase.answers, step.name)) {
+        return fill(phase.references.includes(step.name) ? W.digestOnly : W.noAnswer, { step: phase.scenario + ' / ' + step.name });
+      }
+    }
+  }
+  return circuit.expected ? '' : W.noResponse;
 }
 
 /** @param {any} item */
@@ -70,7 +103,7 @@ export function applyEstateFixtures(rows) {
   const added = new Map();
   for (const item of rows) {
     if (!item.draft || alreadyAdded(item)) continue;
-    const held = boardOf(item.board), draft = estateDraft(item.draft, item.context);
+    const held = boardOf(item.board), draft = estateDraft(item.draft, item.context, item.circuit);
     if (!added.has(held)) added.set(held, held.selected = draft);
     held.drafts.push(draft);
   }
@@ -290,10 +323,10 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
       try {
         const target = { ...context.estate, boards: [context] };
         const { rows } = await estateFixtures(target, reads, job.stop.signal, async () => context);
-        const available = rows.filter(item => item.draft && !alreadyAdded(item)).map(item => estateDraft(item.draft, context));
-        const drafts = available.filter(draft => !draft.reason);
+        const available = rows.filter(item => item.draft && !alreadyAdded(item)).map(item => estateDraft(item.draft, context, item.circuit));
+        const drafts = available.filter(draft => !draft.reason && !draft.gap);
         if (!drafts.length) {
-          row(title, 'read', available[0]?.reason || rows[0]?.reason || (rows.length ? W.duplicate : W.noMatches), began);
+          row(title, 'read', available[0]?.reason || available[0]?.gap || rows[0]?.reason || (rows.length ? W.duplicate : W.noMatches), began);
           return null;
         }
         row(title, 'found', W.runReady, began);
@@ -401,18 +434,22 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     click(editor, 'add', () => apply(() => add(agentDrafts(view, scope, json(value('proposal'))))));
   });
 
-  /** @param {{input:any, rows:any[]}} capture */
-  function reviewEstate({ input, rows }) {
+  /** @param {{input:any, rows:any[], recorded:any[]}} capture */
+  function reviewEstate({ input, rows, recorded }) {
     if (!rows.length) { say(W.noMatches); return; }
     const fresh = rows.filter(item => item.draft && !alreadyAdded(item));
     const skipped = rows.filter(item => !item.draft).length;
     const counts = { drafts: fresh.length, boards: new Set(fresh.map(x => x.board)).size,
-      pending: fresh.filter(x => estateDraft(x.draft, x.context).reason).length, skipped, existing: rows.length - fresh.length - skipped };
+      pending: 0, skipped, existing: rows.length - fresh.length - skipped };
     const details = rows.map(item => {
-      const status = item.reason ?? (alreadyAdded(item) ? W.duplicate : estateDraft(item.draft, item.context).reason || W.ready);
+      const draft = item.draft && estateDraft(item.draft, item.context, item.circuit);
+      const issue = draft?.reason || draft?.gap;
+      if (issue && fresh.includes(item)) counts.pending++;
+      const status = item.reason ?? (alreadyAdded(item) ? W.duplicate : issue || W.ready);
       return `<li><b>${esc(item.scenario)}</b> · ${esc(fill(W.event, item))} · ${esc(item.outcome)} · ${esc(status)}</li>`;
     }).join('');
     open(`<div><strong>${esc(W.recorded)}</strong> ${esc(input.id)} · <code>${esc(input.digest)}</code></div>
+      ${recordedSummary(recorded)}
       <div class="si-actions">${fresh.length ? button('apply', W.addData) : ''}<strong>${esc(fill(W.estateReview, counts))}</strong></div>
       <details><summary>${esc(W.estateDetails)}</summary><ul>${details}</ul></details>`);
     if (!fresh.length) return;
@@ -445,13 +482,13 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
         !Object.hasOwn(evidence.answers ?? {}, s.name)) ? field('answers', W.answers) : ''}
       ${button('apply', W.addData)}`);
     if (replace) {
-      /** @type {HTMLSelectElement} */ (editor.querySelector('select')).value = replace.expect.outcome;
+      /** @type {HTMLSelectElement} */ (editor.querySelector('select')).value = (replace.opening ?? replace).expect.outcome;
     }
     click(editor, 'apply', () => apply(() => {
       const input = !given && value('input') ? json(value('input')) : undefined;
       const answers = editor.querySelector('[data-answers]') && value('answers') ? json(value('answers')) : replace?.answers;
       const draft = evidenceDraft(view, scope, evidence, value('outcome'), input, answers);
-      add([evidence.cursor ? estateDraft(draft, context) : draft], replace);
+      add([evidence.cursor ? estateDraft(draft, context, replace?.circuit) : draft], replace);
     }));
   }
   function controls() {
@@ -461,6 +498,11 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     const editable = draft?.evidence && (draft.given || draft.evidence.digest);
     extras.innerHTML = draft ? (editable ? button('complete', draft.given && !draft.reason ? W.reviewDraft : W.edit) : '') + button('remove', W.remove) : '';
     if (draft?.note) extras.append(' ',draft.note);
+    if (draft?.circuit?.recorded) extras.insertAdjacentHTML('beforeend', recordedSummary(draft.circuit.recorded));
+    if (draft?.opening?.intermediate && !draft.opening.reason && board) {
+      extras.insertAdjacentHTML('beforeend', button('opening', W.eachScenario));
+      click(extras, 'opening', () => playFixture(board, view, { ...draft.opening, label: labelOf(draft.evidence) }, signal));
+    }
     if (draft?.run) ran(extras, draft.run);
     // How the agent wrote it, each ask as it went.
     if (draft?.asks) {

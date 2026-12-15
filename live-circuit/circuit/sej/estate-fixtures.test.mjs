@@ -9,7 +9,8 @@ import { scenarioConsole } from '../console-scene.js';
 import { executionsOf, runsDocument } from '../console-documents.js';
 import { fixtureContext } from '../console-view.js';
 import { sha256 } from './js/declaration.js';
-import { publishedSourceOf } from './js/published.js';
+import { publishedSource, publishedSourceOf } from './js/published.js';
+import { circuitSteps } from './js/circuit-fixture.js';
 import { estateFixtures, runEvents } from './js/estate-fixtures.js';
 import { applyEstateFixtures, boardDrafts, boardSelection } from './js/fixture-controls.js';
 import { inspectionOf, verifyFixture } from './js/inspection.js';
@@ -41,9 +42,12 @@ const row = { status: 'READ', runId, run, output, namespaceId, capabilityId: cap
 // ports and declared fields in place of a second online operations read.
 async function resolve(board) {
   const { doc } = board, d = [deck, ...more, ...children].find(s => s.scenarioId === doc.id);
-  return { ...board, source: publishedSourceOf(doc, o => o.binding), examples: [], world: {},
+  const dispatch = { capabilityIdPath: 'executionTarget', requestPath: 'dispatchRequest', resultPath: 'result' };
+  const source = publishedSourceOf(doc, o => o.binding ??
+    (doc.slots.find(s => s.id === o.slot)?.platform === 'generic-capability-invocation.v1' ? dispatch : null));
+  return { ...board, source, examples: [], world: {},
     inputSchema: { type: 'object', properties: Object.fromEntries(doc.given.fields.map(f => [f.name, {}])) },
-    operationIds: d.nodes.filter(n => n.kind === 'operation').map(n => n.semanticId), continues: board === entry };
+    operationIds: d.nodes.filter(n => n.kind === 'operation').map(n => n.semanticId), continues: board === entry || board === turn };
 }
 
 function review({ target = estate, keptRow = row, stream = events, signal = new AbortController().signal, lookup = resolve } = {}) {
@@ -79,6 +83,16 @@ test('a joined chip keeps each pinned scenario, and Apply selects separate paren
   assert.equal(calls[0].draft.expect.outcome, 'FETCHED');
   assert.equal(applyEstateFixtures(rows).size, 5);
   assert.equal(applyEstateFixtures(rows).size, 0);
+  const whole = boardSelection(entry);
+  assert.equal(whole.expect.outcome, 'RETURNED');
+  assert.deepEqual(whole.circuit.phases.map(p => p.expect.outcome), ['LOOP', 'STOP', 'RETURNED']);
+  assert.equal(whole.circuit.phases[1].children.act[0].capability, report.doc.id);
+  assert.equal(whole.circuit.recorded.length, executions.length);
+  assert.ok(whole.circuit.recorded.some(c => c.failed));
+  const check = verifyFixture(view, whole);
+  assert.equal(check.state, 'failed');
+  assert.match(check.reason, /compose retained only a digest/);
+  assert.equal(check.run.steps.length, 2);
   for (const item of rows.filter(x => x.draft)) {
     const selected = boardSelection(item.board);
     assert.equal(boardDrafts(item.board).length, 1);
@@ -88,6 +102,65 @@ test('a joined chip keeps each pinned scenario, and Apply selects separate paren
   }
   assert.equal(boardDrafts(fixtureContext(chips[0].boards[0]))[0], boardSelection(entry));
   assert.equal(boardDrafts({ ...entry, pin: { ...entry.pin, version: finish.pin.version } })[0], boardSelection(finish));
+});
+
+test('a caller binds the executed child result and cannot substitute its own recorded answer', async () => {
+  // Isolate the named-call boundary, using the independent provider,
+  // scenario and caller returns. This does not qualify the archived run.
+  const cell = id => events.find(e => e.payload?.cellId === id).payload;
+  const provider = cell('cell:mechanic:ask-system-one.answer');
+  const end = cell('cell:scenario:ask-system-one');
+  const call = cell('cell:mechanic:' + cap + '.select');
+  const dispatch = (await resolve(turn)).source.steps.find(s => s.name === 'select');
+  const answer = (await resolve(ask)).source.steps.find(s => s.name === 'answer');
+  const phase = (event, step) => {
+    const scenario = event.cellId, expect = { outcome: event.outcomeVariant };
+    const source = publishedSource({ id: scenario, operations: [], outcomes: [{ id: expect.outcome, classification: 'success' }] });
+    return { scenario, expect, source: { ...source, steps: [step] }, children: {}, answers: {}, references: [] };
+  };
+  const child = phase(end, answer), parent = phase(call, dispatch);
+  const given = { executionTarget: call.outcomeShape.payload.executionTarget, dispatchRequest: opening.inputShape.payload };
+  child.input = { payloadRef: { digest } };
+  child.answers[answer.name] = provider.outcomeShape.payload;
+  const nested = { capability: given.executionTarget, phases: [child], outcome: end.outcomeVariant, expected: end.outcomeShape };
+  parent.children[dispatch.name] = [nested];
+  parent.answers[dispatch.name] = output;
+  const circuit = { capability: cap, phases: [parent], outcome: call.outcomeVariant, expected: call.outcomeShape };
+  function replay() {
+    const steps = circuitSteps(circuit, given, { kernel: 'node' });
+    let result = steps.next();
+    while (!result.done) result = steps.next();
+    return result.value;
+  }
+  const result = replay();
+  assert.equal(result.holds, true, result.reason);
+  assert.deepEqual(result.result, call.outcomeShape.payload);
+  const invoked = result.steps[0].run.steps[0];
+  assert.equal(invoked.calls[0].executed, true);
+  assert.equal(invoked.calls[0].mocked, undefined);
+  assert.equal(invoked.runs[0].steps[0].run.steps[0].calls[0].mocked, true);
+  nested.expected = {};
+  assert.equal(replay().reason, W.noResponse);
+  nested.expected = end.outcomeShape;
+  child.answers[answer.name] = { ...provider.outcomeShape.payload, success: false };
+  assert.equal(replay().reason, W.noSuccess);
+  child.answers[answer.name] = { ...provider.outcomeShape.payload };
+  delete child.answers[answer.name].detail;
+  assert.equal(replay().reason, W.responseMismatch);
+  given.dispatchRequest = output;
+  assert.equal(replay().reason, W.inputMismatch);
+  given.executionTarget = cap;
+  assert.equal(replay().reason, W.childMismatch);
+  delete parent.children[dispatch.name];
+  assert.equal(replay().reason, W.childMissing);
+});
+
+test('an opening match cannot advance through a missing admission', async () => {
+  const end = events.find(e => e.payload?.cellId === 'cell:scenario:' + cap);
+  const stream = events.map(e => e.payload?.sourceCellExecutionId === end.payload.cellExecutionId ?
+    { ...e, payload: { ...e.payload, admissionDisposition: 'refused' } } : e);
+  const { rows } = await review({ stream });
+  assert.equal(rows.find(x => x.board === entry).circuit.reason, W.transition);
 });
 
 test('selecting one child execution cannot borrow a sibling’s response or escape its parent', async () => {
@@ -126,7 +199,7 @@ test('only a complete matching capture and the exact operation sequence supply e
   assert.equal((await review({ target, stream })).rows[0].reason, W.noSuccess);
   const noAnswer = (await review({ target, stream: change({ parentCellExecutionId: null }) })).rows[0];
   assert.deepEqual(Object.keys(noAnswer.draft.answers), []);
-  const foreign = { ...row, output: { ...output, turns: [] } };
+  const foreign = { ...row, output: { ...output, invocationResult: undefined } };
   assert.equal((await review({ keptRow: foreign })).rows.find(x => x.board === report).reason, W.noResponse);
 });
 

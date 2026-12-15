@@ -205,10 +205,10 @@ export function lensOf(S, D) {
     const P = C.proof, active = activeOf(S), UW = D.surface.catalogue;
     head = headOf(D, { glyph: 'catalog', title: D.surface.lens.overview.title, sub: fill(D.surface.lens.overview.sub, { found: found.length, active: active?.id ?? UW.unread, staged: S.changes.length }), tone: 'blue' });
     const live_ = S.E.commands.filter(live), commandsRead = !C.unread?.['/commands'];
-    tiles.push(tile('ov-active', active ? { ...T.active, value: active.id, sub: active.digest, go: { sel: `gen:${active.id}` } } : { ...T.active, value: UW.unread, sub: UW.unreadWhy }));
+    tiles.push(tile('ov-active', active ? { ...T.active, value: active.id, sub: active.digest, go: { sel: `gen:${active.id}` } } : { ...T.active, value: UW.unread, sub: D.readingActive ? UW.page.reading : UW.unreadWhy }));
     // Repair across the estate, over the catalogue's commands.
     tiles.push(tile('ov-repairs', { word: D.engine.surface.agent.repair.estate, glyph: 'sparkle', value: D.surface.lens.repairs, go: { repair: { estate: true } } }));
-    tiles.push(tile('ov-commands', commandsRead ? { ...T.commands, value: String(live_.length), sub: fill(T.commands.sub, { routes: live_.filter((/** @type {any} */ c) => c.route).length, runs: live_.filter((/** @type {any} */ c) => !c.route).length }) } : { ...T.commands, value: UW.unread, sub: UW.unreadWhy }));
+    tiles.push(tile('ov-commands', commandsRead ? { ...T.commands, value: String(live_.length), sub: fill(T.commands.sub, { routes: live_.filter((/** @type {any} */ c) => c.route).length, runs: live_.filter((/** @type {any} */ c) => !c.route).length }) } : { ...T.commands, value: UW.unread, sub: D.readingActive ? UW.page.commands : UW.unreadWhy }));
     const noFix = found.find((f) => f.rule.id === 'fixtures-none');
     if (commandsRead) tiles.push(tile('ov-fixtures', { ...T.fixtures, value: fill(T.fixtures.value, { n: live_.filter((/** @type {any} */ c) => c.fixtures.length).length, of: live_.length }), tone: noFix ? 'warn' : 'ok', go: noFix ? { sel: noFix.t } : undefined }));
     tiles.push(tile('ov-found', { ...T.found, value: String(found.length), sub: fill(T.found.sub, { danger: by[0], warn: by[1] }), tone: by[0] ? 'danger' : by[1] ? 'warn' : 'ok', go: found[0] ? { sel: found[0].t } : undefined, pop: [...new Set(found.map((f) => f.rule.title))].map((x) => `${x} · ${found.filter((f) => f.rule.title === x).length}`).join('\n') }));
@@ -219,7 +219,13 @@ export function lensOf(S, D) {
     tiles.push(tile('ov-proof', P ? { ...T.proof, value: fill(T.proof.value, { held: Object.values(P.properties).filter((x) => x === 'HELD').length, of: Object.keys(P.properties).length }), sub: proofSub(T, P), tone: 'ok', go: { sel: 'host:proof' } } : { ...unreadTile(T.proof), go: { sel: 'host:proof' } }));
     tiles.push(tile('ov-staged', { ...T.staged, value: fill(T.staged.value, { n: S.changes.length }), sub: T.staged.sub, go: { panel: 'changes' } }));
     // Read again: publish-host-capabilities reads the pointer once more, on the person's word.
-    acts.push(act(D, 'read'));
+    acts.push(act(D, 'read', { off: D.readingActive || D.readingLatest || S.publishing }));
+  }
+  if (S.view === 'catalogue' && (kind === 'gen' || !S.sel) && !S.editor && D.history) {
+    const h = D.history, P = D.surface.catalogue.page;
+    const status = h.unavailable ? P.noHistory : h.busy || D.readingLatest ? P.history : fill(P.receipts, { n: h.read, of: h.total });
+    extra += `<p class="ed-note" role="status">${esc(status)}${h.missing ? ' ' + esc(fill(P.missing, { n: h.missing })) : ''}</p>`;
+    if (h.read < h.total) acts.push(btn('history:more', { moreHistory: true }, esc(P.earlier), 'act ghost', h.busy));
   }
   const ed = S.editor ? editorOf(S, D) : '';
   return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${head}<div class="tiles">${tiles.join('')}</div>${extra}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${ed}</section>`;
@@ -393,7 +399,8 @@ export function editorOf(S, D, more = { html: '', off: false }) {
     if (error) body.push(`<p class="ed-note" role="alert">${esc(error)}</p>`);
     const would = draft ? wouldOf(S, D, draft.record, draft.circuit) : [];
     if (would.length) body.push(`<p class="ed-note">${icon('alert')}${esc(W.new.found)}</p>`, wouldList(D, would));
-    body.push(more.html, foot(D, W.new.ok, !draft || more.off));
+    if (D.readingActive) body.push(`<p class="ed-note" role="status">${esc(D.surface.catalogue.page.commands)}</p>`);
+    body.push(more.html, foot(D, W.new.ok, !draft || more.off || !!D.readingActive));
   }
   return `<div class="editor" data-editor="${esc(ed.id)}">${body.join('')}${ed.key ? specLinkOf(S, D, specOf(S, D, ed.key)) : ''}</div>`;
 }
@@ -454,7 +461,8 @@ export function changesOf(S, D) {
   const live_ = S.E.commands.filter(live);
   const checks = [
     ...(D.active && S.basis && S.basis !== D.active.catalogDigest ? [{ ok: false, word: D.surface.catalogue.page.stale }] : []),
-    ...(D.liveCatalogue && !D.active ? [{ ok: false, word: fill(D.surface.catalogue.page.publishUnavailable, { code: D.readFailure }) }] : []),
+    ...(D.readingActive || D.readingLatest ? [{ ok: false, word: D.surface.catalogue.page.reading }]
+      : D.liveCatalogue && !D.active ? [{ ok: false, word: fill(D.surface.catalogue.page.publishUnavailable, { code: D.readFailure }) }] : []),
     ...(refusing.length ? refusing.map((f) => ({ ok: false, word: fill(W.refusing, { code: f.rule.refuses, id: f.key, title: f.rule.title }) })) : [{ ok: true, word: W.none }]),
     { ok: live_.every((/** @type {any} */ c) => c.fixtures.length), word: fill(W.fixtures, { n: live_.filter((/** @type {any} */ c) => c.fixtures.length).length, of: live_.length }) },
   ];

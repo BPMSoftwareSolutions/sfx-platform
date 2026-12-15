@@ -4,6 +4,7 @@
 import { esc } from './draw.js';
 import { KERNELS } from './kernels.js';
 import { fixtureRunOf, fixtureSteps, writingOfCircuit } from './from-sej.js';
+import { circuitSteps } from './circuit-fixture.js';
 import { publishedSource, publishedSourceOf, publishedWorldOf } from './published.js';
 import { canonical, configurationOf } from './declaration.js';
 import { authorFixtures, boardContext, boardDrafts, boardSelection } from './fixture-controls.js';
@@ -163,7 +164,7 @@ export function inspectionOf(context) {
   }
   const examples = context.examples ?? (source?.examples?.length ? source.examples : doc?.fixtures?.examples ?? cases ?? []);
   return { doc, source, world, kernels, kernel, examples, wire: published,
-    continues: context.continues, intermediateChip: !!context.estate && context.continues };
+    continues: context.continues, intermediateChip: !!context.estate && context.continues, boardFor: context.estate?.boardFor };
 }
 
 /** A published fixture says what goes in and what comes out; the real kernel makes its calls. The call that nothing here answers, if it makes
@@ -206,6 +207,13 @@ export function* verificationSteps(view, fixture) {
   if (reason) return { state: 'notRun', reason, run: null };
   try {
     const { source, world, kernel, kernels } = view;
+    if (fixture.circuit) {
+      const run = yield* circuitSteps(fixture.circuit, fixture.given, { kernel, kernels, opening: fixture.answers });
+      if (!run.holds || !run.kernel || run.caught) return { state: 'failed', reason: run.reason, run };
+      if (run.outcome !== fixture.expect.outcome || canonical(run.result) !== canonical(fixture.expect.response))
+        return { state: 'failed', reason: W.responseMismatch, run };
+      return { state: 'success', run };
+    }
     const run = yield* fixtureSteps(source, structuredClone(fixture), { world, kernel, kernels });
     const end = source.outcomes?.find((/** @type {any} */ o) => o.id === run.outcome);
     if (!run.kernel || run.caught || !run.holds || !end) return { state: 'failed', run };
@@ -233,7 +241,7 @@ export function* verificationSteps(view, fixture) {
  * @param {any} run */
 function trace(run) {
   return `<ol>${run.steps.map((/** @type {any} */ step) =>
-    `<li><code>${esc(step.name)}</code> ${esc(step.provider ?? step.scenario ?? '')} ${step.resolution ? ' · ' + esc(step.resolution.kernel) : ''}${step.run ? trace(step.run) : ''}</li>`).join('')}</ol>`;
+    `<li><code>${esc(step.name)}</code> ${esc(step.provider ?? '')} ${step.resolution ? ' · ' + esc(step.resolution.kernel) : ''}${step.run ? trace(step.run) : ''}${step.runs?.map(trace).join('') ?? ''}</li>`).join('')}</ol>`;
 }
 
 /** @param {any} f @param {any} result */
@@ -291,7 +299,14 @@ async function play(board, view, fixtures, theme, signal) {
   };
   /** @type {any} */
   let owner = null;
+  const visited = new Set();
   const clear = () => {
+    for (const chip of visited) {
+      chip.removeAttribute('data-sej-trace');
+      chip.removeAttribute('data-sej-current');
+      for (const node of chip.querySelectorAll('[data-sej-light]')) node.removeAttribute('data-sej-light');
+    }
+    visited.clear();
     for (const node of [...parts, ...wires]) node.removeAttribute('data-sej-light');
     board.removeAttribute('data-sej-trace');
     board.removeAttribute('data-sej-current');
@@ -326,7 +341,7 @@ async function play(board, view, fixtures, theme, signal) {
     const execution = verificationSteps(view, fixture);
     // A verification board may also own a selection and a tie-out. Give it
     // this execution's position and verdict without initiating another run.
-    if (picker instanceof HTMLSelectElement) {
+    if (picker instanceof HTMLSelectElement && view.examples.includes(fixture)) {
       picker.selectedIndex = view.examples.indexOf(fixture);
       picker.dispatchEvent(new Event('sej-select'));
     }
@@ -359,8 +374,25 @@ async function play(board, view, fixtures, theme, signal) {
     /** @type {string[]} */
     let lastKeys = [];
     while (!next.done) {
-      const { path, provider } = next.value;
-      const name = path[0];
+      const { path, provider, capability, scenario, operation } = next.value;
+      const name = operation ?? path[0];
+      const chip = capability && view.boardFor?.(capability, scenario);
+      if (capability && view.boardFor && !chip) complete = false;
+      if (chip && chip !== board) {
+        visited.add(chip);
+        chip.setAttribute('data-sej-trace', 'running');
+        chip.setAttribute('data-sej-current', name);
+        const node = [...chip.querySelectorAll('[data-sej-part]')].find(p => p.getAttribute('data-sej-part') === 'operation:' + name);
+        if (!node) complete = false;
+        node?.setAttribute('data-sej-light', 'current');
+        node?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+        status.textContent = label + ' · ' + scenario + ' › ' + name;
+        await wait(120);
+        if (!alive()) return;
+        node?.setAttribute('data-sej-light', 'passed');
+        next = execution.next();
+        continue;
+      }
       const op = view.doc?.operations?.find((/** @type {any} */ x) => x.name === name);
       const keys = ['operation:' + name, 'call:' + name];
       if (op?.request) keys.push('operation:' + op.request);
@@ -373,7 +405,7 @@ async function play(board, view, fixtures, theme, signal) {
       if (path.length === 1 && next.value.index > 0) owner?.step(next.value.index - 1);
       if (!follow(keys[0])) complete = false;
       for (const key of keys) lights.set(key, 'current');
-      status.textContent = label + ' · ' + path.join(' › ');
+      status.textContent = label + ' · ' + (scenario ? scenario + ' › ' : '') + path.join(' › ');
       paint('running');
       board.setAttribute('data-sej-current', name);
       await wait(Math.max(100, Math.min(470, 5200 / view.source.steps.length)));
@@ -384,8 +416,8 @@ async function play(board, view, fixtures, theme, signal) {
     const { run } = next.value;
     // A joined chip draws only its final outcome. Its earlier scenarios
     // stop on their own last operation and can only match that scenario.
-    const intermediate = view.intermediateChip;
-    if (run?.outcome && !intermediate && !parts.some(p => p.getAttribute('data-sej-part') === 'variant:' + run.outcome)) complete = false;
+    const intermediate = view.intermediateChip && !fixture.circuit;
+    if (!run?.caught && run?.outcome && !intermediate && !parts.some(p => p.getAttribute('data-sej-part') === 'variant:' + run.outcome)) complete = false;
     // A kernel answer cannot verify a different or incomplete drawing.
     const result = complete ? next.value : { state: 'failed', reason: W.traceMissing, run };
     const { state } = result;
@@ -394,7 +426,7 @@ async function play(board, view, fixtures, theme, signal) {
     owner = null;
     const tone = state === 'success' ? 'passed' : state === 'failure' || state === 'scenarioMatch' ? 'expected' : 'failed';
     if (run?.caught || !run) for (const key of lastKeys) lights.set(key, 'failed');
-    if (run?.outcome && !intermediate) {
+    if (!run?.caught && run?.outcome && !intermediate) {
       lights.set('then', tone);
       lights.set('variant:' + run.outcome, tone);
       follow('variant:' + run.outcome);
@@ -453,8 +485,9 @@ export function showFixtures(body, context, board, signal, dismiss) {
   const results = /** @type {HTMLElement} */ (body.querySelector('.si-results'));
   const selected = () => examples[select.selectedIndex];
   const reset = () => {
-    results.textContent = unavailable(v, selected());
-    run.disabled = !!results.textContent;
+    const reason = unavailable(v, selected());
+    results.textContent = reason || selected()?.gap || '';
+    run.disabled = !!reason;
   };
   reset();
   select.addEventListener('sej-select', reset);

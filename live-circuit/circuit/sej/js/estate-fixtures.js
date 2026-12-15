@@ -5,6 +5,8 @@
 import { eventRunId } from '../../observe-panel.js';
 import { evidenceDraft, matches, retainedInput, scopeOf, unsuccessful, validRun } from './fixture-drafts.js';
 import { answerOf } from './from-run.js';
+import { targetOf, callsOf } from './published.js';
+import { agrees } from './circuit-fixture.js';
 import { inspectionOf, readExamples } from './inspection.js';
 import { canonical } from './declaration.js';
 import W from '../data/inspect.json' with { type: 'json' };
@@ -63,31 +65,38 @@ function executionsOf(estate, events, input) {
           !single(caller.cells.filter((/** @type {any} */ e) => e.payload.cellExecutionId === invocation.invokingCellExecutionId &&
             e.payload.cellId === invocation.invokingCellId && e.payload.disposition === 'completed'))) continue;
     } else if (key !== root.key || admissions.length) throw Error(W.foreign);
-    executions.set(key, { key, parent, capability, namespace: invocation?.namespaceId ?? input.namespace, cells: own, ends,
+    executions.set(key, { key, parent, capability, namespace: invocation?.namespaceId ?? input.namespace, cells: own, ends, graph, invocation,
       returned: single(returns.filter(t => t.rootExecutionId === key)) });
   }
-  return { executions, invocations };
+  const edges = events.filter(e => e.kind === 'observation' && e.payload?.testimonyType === 'edge-execution-testimony.v1');
+  return { executions, invocations, edges };
 }
 
-/** The final output can also retain the result of one named invocation.
- * Require a unique direct call and agreement with its recorded request and
- * outcome. A repeated target or a summary cannot stand in for a child.
+/** Resolve a named call from its invoking operation, never a field specific
+ * to an application's top-level result. A call envelope carried through
+ * into the result must have a unique target and match the request we saw.
  * @param {any} trace @param {any} execution @param {any} given @param {any} end */
 function returnedResponse(trace, execution, given, end) {
   const { output, invocations } = trace, { returned, ends, capability, parent, key } = execution;
   if (end !== ends.at(-1)?.payload || returned?.disposition !== 'completed' || returned.outcomeVariant !== end.outcomeVariant ||
       returned.outcomeContractId !== end.outcomeContractId) return;
   if (!parent) return output.contractId === end.outcomeContractId ? output : undefined;
-  const result = output.invocationResult;
-  if (parent !== trace.root || !given || result?.executionTarget !== capability || result.disposition !== 'terminated' ||
-      result.result?.contractId !== end.outcomeContractId || result.result.status !== end.outcomeVariant ||
-      single(invocations.filter(t => t.parentRootExecutionId === parent && t.capabilityId === capability))?.rootExecutionId !== key) return;
-  const turn = Array.isArray(output.turns) && single(output.turns.filter((/** @type {any} */ t) => t.capability === capability));
-  if (turn?.status === end.outcomeVariant && canonical(turn.input) === canonical(given)) return result.result;
+  const call = trace.calls.get(execution.invocation.invokingCellExecutionId);
+  if (!call?.step.bound?.names) return;
+  const { step, record, before } = call;
+  const envelope = payload(record.outcomeShape);
+  if (envelope?.disposition === 'terminated' && targetOf(step, envelope).capability === capability)
+    return answerOf(step, envelope);
+  if (parent !== trace.root || !given || !before || targetOf(step, before).capability !== capability ||
+      canonical(callsOf(step, before).calls?.[0]?.request) !== canonical(given) ||
+      single(invocations.filter((/** @type {any} */ t) => t.capabilityId === capability))?.rootExecutionId !== key) return;
+  const matches = Object.values(output).filter(v => v?.disposition === 'terminated' && targetOf(step, v).capability === capability);
+  const result = matches.length === 1 && answerOf(step, matches[0]);
+  if (result?.contractId === end.outcomeContractId && result.status === end.outcomeVariant) return result;
 }
 
 /** @param {any} trace @param {any} execution @param {any} event @param {any} context */
-function draftOf(trace, execution, event, context) {
+function phaseOf(trace, execution, event, context) {
   const view = inspectionOf(context), scope = scopeOf(view, context), end = event.payload;
   if (!view.source || !context.operationIds?.length) throw Error(context.notice || W.draftBlocked);
   const { cells, ends } = execution;
@@ -135,21 +144,94 @@ function draftOf(trace, execution, event, context) {
   // A value used for the expectation cannot double as the answer of a call.
   const outcome = payload(end.outcomeShape);
   const terminal = last.outcomeShape?.contractId === scope.output && last.outcomeVariant === end.outcomeVariant ? payload(last.outcomeShape) : undefined;
-  const response = outcome ?? terminal ?? returnedResponse(trace, execution, given, end);
-  if (response == null) throw Error(W.noResponse);
-  if (unsuccessful(response)) throw Error(W.noSuccess);
-  const answers = Object.create(null);
+  const answers = Object.create(null), references = [];
   for (const [i, step] of view.source.steps.entries()) {
     const call = steps[i], left = payload(call?.outcomeShape);
-    if (!step.bound || left == null || !call.cellExecutionId || call.cellExecutionId === end.cellExecutionId ||
-        call.parentCellExecutionId !== end.cellExecutionId || (call === last && outcome == null)) continue;
+    if (!step.bound || !call) continue;
+    if (call.outcomeShape?.payloadRef) references.push(step.name);
+    const prior = recorded[recorded.indexOf(call) - 1];
+    const before = payload(call.inputShape) ?? payload(prior?.outcomeShape);
+    if (call.cellExecutionId === end.cellExecutionId || call.parentCellExecutionId !== end.cellExecutionId) continue;
+    trace.calls.set(call.cellExecutionId, { step, record: call, before, execution: execution.key, event });
+    if (left == null || (call === last && outcome == null)) continue;
     const answer = answerOf(step, left);
     if (answer != null) answers[step.name] = answer;
   }
+  const phase = { scenario: scope.scenario, source: view.source, world: view.world, input: shape, schema: scope.inputSchema,
+    output: end.outcomeShape, expect: { outcome: end.outcomeVariant }, answers, references, children: Object.create(null),
+    reason: context.missing, continues: scope.continues };
   const evidence = { id: trace.input.id, rootExecutionId: execution.key, cellExecutionId: end.cellExecutionId, cursor: event.cursor,
     capability: scope.capability, namespace: scope.namespace, scenario: scope.scenario, inputContract: first.inputShape?.contractId,
-    admission, digest, given, variants, response, answers };
-  return evidenceDraft(view, scope, evidence, end.outcomeVariant);
+    admission, digest, given, variants, answers };
+  return { phase, evidence, outcome, terminal, last, scope, view };
+}
+
+/** Tie each transition to the admitted edge of this occurrence. Do not
+ * select the next scenario by its position in a list of declarations.
+ * @param {any} trace @param {any} execution @param {number} i */
+function follows(trace, execution, i) {
+  const from = execution.ends[i], to = execution.ends[i + 1];
+  const choices = execution.graph.edges.filter((/** @type {any} */ edge) =>
+    edge.from?.cellId === from.payload.cellId && edge.to?.cellId?.startsWith('cell:scenario:') &&
+    (edge.selectsVariant == null || edge.selectsVariant === from.payload.outcomeVariant));
+  if (!to) return !choices.length;
+  const edge = single(choices);
+  return edge && edge.to.cellId === to.payload.cellId && single(trace.edges.filter((/** @type {any} */ e) =>
+    e.cursor > from.cursor && e.cursor < to.cursor && e.payload.sourceCellExecutionId === from.payload.cellExecutionId &&
+    e.payload.edgeId === edge.edgeId && e.payload.destinationCellId === to.payload.cellId && e.payload.admissionDisposition === 'admitted'));
+}
+
+/** @param {any} trace @param {any} execution @param {Map<any,any>} items */
+function circuitOf(trace, execution, items) {
+  const { capability, namespace, returned, ends, key } = execution;
+  const phases = [], calls = trace.invocations.filter((/** @type {any} */ t) => t.parentRootExecutionId === key);
+  const last = ends.at(-1), terminal = items.get(last);
+  const circuit = { capability, namespace, phases, outcome: returned?.outcomeVariant, expected: terminal?.expected, reason: '' };
+  if (!last || returned?.disposition !== 'completed' || returned.outcomeVariant !== last.payload.outcomeVariant ||
+      (returned.outcomeContractId && returned.outcomeContractId !== last.payload.outcomeContractId))
+    circuit.reason = W.mismatch;
+  for (const [i, event] of ends.entries()) {
+    const item = items.get(event), phase = item?.phase;
+    if (!phase || !follows(trace, execution, i) || !!phase.continues !== (i < ends.length - 1)) {
+      circuit.reason ||= item?.reason || W.transition;
+      break;
+    }
+    phases.push(phase);
+  }
+  for (const admission of calls) {
+    const call = trace.calls.get(admission.invokingCellExecutionId), child = trace.executions.get(admission.rootExecutionId);
+    const phase = items.get(call?.event)?.phase;
+    if (!child || call?.execution !== key || !phase || !phases.includes(phase)) {
+      circuit.reason ||= W.childMissing;
+      continue;
+    }
+    (phase.children[call.step.name] ??= []).push(child.circuit);
+  }
+  const entry = items.get(ends[0]);
+  if (entry?.draft && (calls.length || ends.length > 1)) entry.circuit = circuit;
+  return circuit;
+}
+
+/** Inputs, independent expectations and mock answers remain separate.
+ * Only the kernel's returned value can feed a subsequent scenario.
+ * @param {any} trace @param {any} execution @param {any} event @param {any} prepared @param {any} item */
+function finish(trace, execution, event, prepared, item) {
+  const { evidence, outcome, terminal, last, scope, view, phase } = prepared;
+  const returned = returnedResponse(trace, execution, evidence.given, event.payload);
+  const response = returned ?? outcome ?? terminal;
+  if (response == null) throw Error(W.noResponse);
+  if (unsuccessful(response)) throw Error(W.noSuccess);
+  if (!agrees(response, phase.output)) throw Error(W.responseMismatch);
+  item.expected = { payload: response };
+  // A distinct execution return may supply the expectation when there
+  // was no scenario payload. Only the operation supplies its own data.
+  const step = view.source.steps.at(-1);
+  if (returned != null && outcome == null && terminal != null && step.bound &&
+      last.parentCellExecutionId === event.payload.cellExecutionId && last.cellExecutionId !== event.payload.cellExecutionId) {
+    const answer = answerOf(step, terminal);
+    if (answer != null) evidence.answers[step.name] = answer;
+  }
+  item.draft = evidenceDraft(view, scope, { ...evidence, response }, event.payload.outcomeVariant);
 }
 
 /** @param {any} estate @param {(path:string)=>Promise<any>} read @param {AbortSignal} signal
@@ -166,7 +248,9 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
       admitted.inputDigest !== input.digest || (row.output.runId != null && row.output.runId !== runId)) throw Error(W.foreign);
   if (exit?.kind !== 'run.exited' || exit.payload.state !== 'completed' || exit.payload.exitCode !== 0 ||
       row.latestCursor !== events.length) throw Error(W.incomplete);
-  const trace = { ...executionsOf(estate, events, input), input, root: root.key, output: row.output };
+  const trace = { ...executionsOf(estate, events, input), input, root: root.key, output: row.output, calls: new Map() };
+  const items = new Map(), prepared = new Map();
+  const reason = (/** @type {unknown} */ error) => error instanceof Error && Object.values(W).includes(error.message) ? error.message : W.readFailed;
   // Read each matching revision only once, and only if it has an outcome
   // for which there could be a response. Failed siblings remain visible.
   const groups = await Promise.all(boards.map(async (/** @type {any} */ board) => {
@@ -180,23 +264,36 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
         const end = event.payload;
         if (end.cellId !== 'cell:scenario:' + version.id) continue;
         const item = { board, cursor: event.cursor, scenario: version.id, outcome: end.outcomeVariant };
+        rows.push(item);
+        items.set(event, item);
         try {
           if (end.outcomeClassification === 'failure' || end.disposition !== 'completed') throw Error(W.noSuccess);
           if (!board.doc.then.variants.some((/** @type {any} */ v) => v.id === end.outcomeVariant && v.classification === 'success')) throw Error(W.mismatch);
-          if (!payload(end.outcomeShape) && !execution.cells.some((/** @type {any} */ e) => payload(e.payload.outcomeShape) != null) &&
-              execution.parent && row.output.invocationResult?.executionTarget !== execution.capability) throw Error(W.noResponse);
           context ??= await resolve(board, board.pin, signal);
           signal.throwIfAborted();
-          const draft = draftOf(trace, execution, event, context);
-          rows.push({ ...item, draft, context });
+          const data = phaseOf(trace, execution, event, context);
+          Object.assign(item, { context, phase: data.phase });
+          prepared.set(event, { execution, data });
         } catch (error) {
           signal.throwIfAborted();
-          rows.push({ ...item, reason: error instanceof Error && Object.values(W).includes(error.message) ? error.message : W.readFailed });
+          Object.assign(item, { reason: reason(error) });
         }
       }
     }
     return rows;
   }));
   signal.throwIfAborted();
-  return { input, rows: groups.flat() };
+  // A child's return can be present only at the invoking boundary. Wait
+  // until every board has been matched before resolving those joins.
+  for (const [event, { execution, data }] of prepared) {
+    const item = items.get(event);
+    try { finish(trace, execution, event, data, item); }
+    catch (error) { item.reason = reason(error); }
+  }
+  const executions = [...trace.executions.values()];
+  for (const x of executions.reverse()) x.circuit = circuitOf(trace, x, items);
+  const recorded = executions.reverse().map(x => ({ capability: x.capability, outcome: x.returned?.outcomeVariant,
+    cursor: x.ends.at(-1)?.cursor, failed: x.ends.some((/** @type {any} */ e) => e.payload.outcomeClassification === 'failure') }));
+  executions[0].circuit.recorded = recorded;
+  return { input, rows: groups.flat(), recorded };
 }

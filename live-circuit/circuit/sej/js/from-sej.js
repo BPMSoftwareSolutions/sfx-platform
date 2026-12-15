@@ -484,15 +484,26 @@ function* publishedSteps(source, fixture, o, path) {
       value = r.value;
       continue;
     }
-    const sent = callsOf(st, value), mock = fixture.answers?.[st.name], own = (source.providers ?? []).find((/** @type {any} */ x) => x.id === st.provider);
+    const sent = callsOf(st, value), own = (source.providers ?? []).find((/** @type {any} */ x) => x.id === st.provider);
+    // A captured invocation is an executable dependency. Run it on what
+    // this step actually sent before binding its return into the caller.
+    const nested = o.invoke && !sent.refused && !sent.limit
+      ? yield* o.invoke(st, value, sent.calls ?? [], [...path, st.name]) : null;
+    if (nested?.reason) {
+      steps.push({ name: st.name, kind: 'call', provider: st.provider, runs: nested.runs });
+      stop(st.name, 'invocation', nested.reason);
+      break;
+    }
+    const mock = nested ? nested.answer : fixture.answers?.[st.name];
     if (sent.passes) { steps.push({ name: st.name, kind: 'call', provider: st.provider, skipped: true, calls: [] }); continue; }
     const contracts = { request: own?.request ?? null, answer: own?.answer ?? null }, each = !!st.bound.each;
     const calls = (sent.calls ?? []).map((/** @type {any} */ c, /** @type {number} */ i) => {
       if (c.refused) return { ...c, holds: [] };
       const answer = each ? (Array.isArray(mock) ? mock[i] : undefined) : mock, holds = contracts.request ? validate(contracts.request, c.request) : [];
-      return holds.length ? { ...c, holds } : answer === undefined ? { ...c, holds, unmocked: true } : { ...c, holds, mocked: true, answer, answerHolds: contracts.answer ? validate(contracts.answer, answer) : [] };
+      return holds.length ? { ...c, holds } : answer === undefined ? { ...c, holds, unmocked: true } :
+        { ...c, holds, ...(nested ? { executed: true } : { mocked: true }), answer, answerHolds: contracts.answer ? validate(contracts.answer, answer) : [] };
     });
-    steps.push({ name: st.name, kind: 'call', provider: st.provider, ...(each ? { each: true, limit: st.bound.limit } : {}), contracts, calls, ...(runKernel ? { resolution: resolutionOf(st.provider, o.kernels ?? {}, runKernel) } : {}) });
+    steps.push({ name: st.name, kind: 'call', provider: st.provider, ...(each ? { each: true, limit: st.bound.limit } : {}), contracts, calls, ...(nested ? { runs: nested.runs } : {}), ...(runKernel ? { resolution: resolutionOf(st.provider, o.kernels ?? {}, runKernel) } : {}) });
     if (sent.refused) { stop(st.name, 'refused', sent.refused); break; }
     if (sent.limit) { stop(st.name, 'limit', sent.limit); break; }
     const bad = calls.find((/** @type {any} */ c) => c.refused || c.holds.length || c.unmocked || c.answerHolds?.length);

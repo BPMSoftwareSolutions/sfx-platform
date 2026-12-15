@@ -7,7 +7,7 @@
  * keeps its toolbar.
  *
  * It mounts the shell, then reads through the published reads alone: publish-host-capabilities' retained runs and each run's output, the
- * receipts the catalogue's generations and pointer are read from (js/catalogue-of.js), newest first, drawing as they arrive; and the
+ * receipts the catalogue's generations and pointer are read from (js/catalogue-of.js), newest first, older ones on demand; and the
  * estate's catalogue, for the capabilities a new command may call. Behind the page, two at a time and drawn as each arrives: the host
  * (js/host-of.js), from the hosted-execution profile it publishes, the newest completed publisher run's events and the newest completed
  * verify-capability-evolution run's receipt and run; and the catalogue's own circuits, from the estate where it lists them, else from the
@@ -68,12 +68,12 @@ import { paced, catalogueRead, circuitRead, eventsRead as everyEvent } from '../
 import { circuitOf } from '../../workbench/js/circuit-of.js';
 import { started } from '../../workbench/js/runs.js';
 import { A, SEJ } from './data.js';
-import { catalogueOf, PUBLISHER, publisherAdmission } from './catalogue-of.js';
+import { catalogueOf, PUBLISHER, publisherAdmission, publisherHistory } from './catalogue-of.js';
 import { ACTIVE, activeRead, withActive, publicationOf, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf } from './app.js';
-import { activeOf, genId, genOf, moveBlock, neededOf } from './model.js';
+import { activeOf, catalogueOf as catalogueState, generationsOf, genId, genOf, moveBlock, neededOf } from './model.js';
 import { authoredOf, authorRequestOf, consumerOf, makeFor, makeOf } from './consumer.js';
 import { priceReadOf } from './bill.js';
 import { partOf } from './lens.js';
@@ -120,14 +120,16 @@ theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; dockSurfa
 const app = /** @type {HTMLElement} */ (surface.querySelector('.app'));
 const popEl = /** @type {HTMLElement} */ (surface.querySelector('.pop-float'));
 const said = (/** @type {string} */ words) => { app.innerHTML = `<p class="wb-said" role="status">${words.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</p>`; };
-said(P.reading);
 // The emblems a circuit draws, as Maintenance draws them (the console's registry).
-const consoleRegistry = await fetch('/circuit/console/registry.json').then((r) => r.json()).catch(() => null);
-const emblems = consoleRegistry?.emblems ?? {};
+const emblems = {};
+const consoleRegistry = fetch('/circuit/console/registry.json').then((r) => r.json()).then(registry => {
+  Object.assign(emblems, registry.emblems);
+  return registry;
+}).catch(() => null);
 /** The console's platforms (its words' platforms, each with the platform IDs it binds): the kind of port a step of a circuit drawn from a run is. */
 let platformsRead = /** @type {Promise<Record<string, any>> | null} */ (null);
 const platforms = () => (platformsRead ??= (async () => {
-  const file = consoleRegistry?.documents?.find((/** @type {any} */ d) => d.as === 'words')?.file;
+  const file = (await consoleRegistry)?.documents?.find((/** @type {any} */ d) => d.as === 'words')?.file;
   return file ? fetch(`/circuit/console/${file}`).then((r) => r.json()).then((w) => w.platforms ?? {}, () => ({})) : {};
 })());
 
@@ -242,12 +244,13 @@ async function openObject(key) {
   render({ glide: false });
 }
 
-/** The catalogue again from every receipt read and the host read, keeping where the person stands and what they staged. */
-function restate(reset = false) {
+/** Replace the command projection only when its source or the host changes. A null draft explicitly discards it.
+ * @param {any} [staged] */
+function restate(staged = savedChanges(S)) {
   D.catalogue = catalogueNow();
-  const fresh = initial({ ...D, circuits: { ...D.circuits, ...D.active?.circuits } }, { framed: true });
-  const staged = reset ? null : savedChanges(S);
-  S = restoreChanges({ ...S, gens: fresh.gens, pointer: fresh.pointer, E: fresh.E, changes: [], basis: null }, staged);
+  const fresh = catalogueState({ ...D, circuits: { ...D.circuits, ...D.active?.circuits } });
+  const base = { ...S, gens: fresh.gens, pointer: fresh.pointer, E: fresh.E, changes: [], basis: null };
+  S = restoreChanges(base, staged);
   if (S.view === 'circuit' && !S.E.circuits[S.cap]) S = { ...S, view: 'catalogue', cap: null, sel: null };
   render({ glide: false });
 }
@@ -273,6 +276,7 @@ async function runCircuitFor(id) {
  *  own, from its runs; false where it cannot be read. @param {string} id */
 async function circuitFor(id) {
   if (S?.E.circuits[id] ?? D.circuits[id]) return true;
+  await consoleRegistry;
   const own = Object.hasOwn(OWN, id) && !D.estate.includes(id);
   const doc = own ? null : await circuitRead(read, { capability: id }).catch(() => null);
   const c = doc ? circuitOf(doc, { catalogue: D.estate, emblems, checks: W['review-checks'] }) : own ? await runCircuitFor(id) : null;
@@ -296,7 +300,7 @@ function at(S0) {
   if (q.get('view') === 'lifecycle' && T.L) return step(step(T, { go: 'lifecycle' }, D), sel ? { lc: sel } : {}, D);
   if (open && T.E.circuits[open]) T = step(T, { open }, D);
   else if (area && Object.hasOwn(D.kinds.areas, area) && areaIdsOf(D).includes(area)) T = step(T, { area }, D);
-  if (sel) T = step(T, { sel }, D);
+  if (sel && (!open || T.view === 'circuit')) T = step(T, { sel }, D);
   return T;
 }
 /** @param {any} S */
@@ -341,6 +345,8 @@ function keep(S) {
     if (k) sessionStorage.setItem(KEPT_DOCK, JSON.stringify(k));
     else sessionStorage.removeItem(KEPT_DOCK);
   } catch { /* a session that keeps nothing loses the repairs at a reload, never sooner */ }
+  // Navigating before the active read finishes must not erase the draft awaiting its basis.
+  if (D.readingActive) return;
   try {
     if (!S.changes.length) { sessionStorage.removeItem(KEPT); return; }
     sessionStorage.setItem(KEPT, JSON.stringify(savedChanges(S)));
@@ -356,11 +362,13 @@ function kept(S) {
     const k = JSON.parse(sessionStorage.getItem(KEPT_DOCK) ?? 'null');
     if (k) S = { ...S, V: { ...S.V, edits: k.edits ?? [] }, sources: { ...S.sources, ...k.sources }, R: { ...S.R, learned: k.learned ?? [], items: k.items ?? {} }, ...(S.L ? { L: { ...S.L, applied: k.applied ?? [] } } : {}) };
   } catch { /* nothing kept */ }
+  return S;
+}
+function keptDraft() {
   try {
-    const k = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null');
-    if (!k?.changes?.length) return S;
-    return restoreChanges(S, k);
-  } catch { return S; }
+    const draft = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null');
+    return Array.isArray(draft?.changes) && Array.isArray(draft?.commands) ? draft : null;
+  } catch { return null; }
 }
 
 // ------------------------------------------------------------------ drawing
@@ -391,7 +399,7 @@ function readInspection() {
 
 /** Draw the state in place: only what differs changes; keep the field typed into and the lens's scroll. @param {{ glide?: boolean }} [o] */
 function render(o = {}) {
-  // Nothing is drawn before the page has read what it stands on: a resize, a key or the dock before then leaves the reading said.
+  // A resize or dock callback can precede the first mount.
   if (!S) return;
   readInspection();
   const a = /** @type {any} */ (document.activeElement);
@@ -541,12 +549,15 @@ async function dispatch(c) {
     if (closing) void sqlCancel(closing.id, closing.title);
   }
   if (c.cam) return camCommand(c.cam);
+  if (c.moreHistory) return loadHistory();
+  if ((D.readingActive || D.readingLatest) && ['publish', 'read', 'activate', 'rollback', 'forward'].includes(c.act)) return toast(P.reading);
+  if (D.readingActive && c.commit && S.editor?.id === 'new') return toast(P.commands);
   if (c.open && !S.E.circuits[c.open] && !(await circuitFor(c.open))) return toast(fill(P.circuitUnread, { id: c.open }));
   if (S.publishing && (c.edit || c.commit || c.discard || ['publish', 'read', 'activate', 'rollback', 'forward'].includes(c.act))) return;
   if (c.discard) {
     if (S.changes.length && window.confirm(P.confirmDiscard)) {
       S = { ...S, sel: null, editor: null, toast: null, found: [] };
-      restate(true);
+      restate(null);
       stand(false);
     }
     return;
@@ -596,6 +607,7 @@ function advance(c) {
   stand(was.view !== S.view || was.cap !== S.cap || was.area !== S.area || was.sel !== S.sel || was.L?.open !== S.L?.open);
   const { kind, key } = partOf(S.sel);
   if (S.view === 'area' && kind === 'obj' && key && S.sel !== was.sel) void openObject(key);
+  if (needsHistory()) void loadHistory();
   readOpenTab();
   void readUses();
   void readPrices();
@@ -894,7 +906,7 @@ async function followPublisher(payload, wire) {
   if (isPublish) {
     const id = genId(receipt.output.generation, receipt.output.candidateDigest);
     S = { ...S, view: 'catalogue', cap: null, sel: 'gen:' + id, panel: null, editor: null, form: {}, found: [], toast: fill(P.published, { id }) };
-    restate(true);
+    restate(null);
     stand(true);
     return;
   }
@@ -1015,7 +1027,14 @@ app.addEventListener('pointerout', (ev) => { const el = /** @type {HTMLElement} 
 app.addEventListener('focusin', (ev) => popFor(/** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t], .gp-ico[data-t]')));
 app.addEventListener('focusout', () => unpop());
 addEventListener('resize', () => { cam.key = ''; render({ glide: false }); });
-addEventListener('popstate', () => { if (!S) return; S = at({ ...S, toast: null }); unpop(); render(); });
+addEventListener('popstate', () => {
+  if (!S) return;
+  S = at({ ...S, toast: null });
+  unpop();
+  render();
+  if (needsHistory()) void loadHistory();
+  if (!D.readingActive) void openAddress();
+});
 
 // ------------------------------------------------------------------ SQL: the clock, what a command asks of the page, and the person's hands
 
@@ -1421,71 +1440,122 @@ app.addEventListener('wheel', (ev) => {
 const historyPath = `/workspace/retained-runs?${new URLSearchParams({ limit: '200', capabilityId: PUBLISHER.capability })}`;
 /** @param {any[]} rows */
 const pendingOf = rows => rows.find(r => !r.endedAt && r.captureStatus === 'capturing')?.runId ?? null;
+
+/** @type {ReturnType<typeof publisherHistory> | null} */
+let lineage = null;
+
+// A generation link and a consumer's activation evidence may be older than the
+// opening receipts. Stop looking as soon as the person moves away or we find it.
+function needsHistory() {
+  const { kind, key } = partOf(S.sel);
+  return (S.view === 'catalogue' && kind === 'gen' && !genOf(S, key))
+    || (S.view === 'consumer' && D.active && !D.catalogue.activation);
+}
+async function loadHistory() {
+  if (!lineage || lineage.state.busy) return;
+  const { state, more } = lineage;
+  do {
+    if (state.read >= state.total) return;
+    const batch = more();
+    if (state.read) render({ glide: false });
+    await batch;
+    render({ glide: false });
+  } while (needsHistory());
+}
+async function readHistory() {
+  const rows = retainedRows(await read(historyPath).catch(() => null))
+    ?.sort((a, b) => String(b.startedAt ?? '').localeCompare(String(a.startedAt ?? ''))) ?? null;
+  D.pendingRun = pendingOf(rows ?? []);
+  newest.set(PUBLISHER.capability, Promise.resolve(rows?.find(r => r.state === 'completed') ?? null));
+  lineage = publisherHistory(rows, receiptRead, batch => {
+    receipts.push(...batch);
+    D.catalogue = catalogueNow();
+    S = { ...S, ...generationsOf(D) };
+    if (D.readingLatest) {
+      D.readingLatest = false;
+      render({ glide: false });
+    }
+  });
+  D.history = lineage.state;
+  if (!rows?.length) {
+    D.readingLatest = false;
+    render({ glide: false });
+  } else void loadHistory();
+}
+
+async function readEstate() {
+  const estate = await catalogueRead(read).catch(() => null);
+  if (!estate) return;
+  listed = D.estate = estate.map((/** @type {any} */ c) => c.capabilityId ?? c.id);
+  D.declarations = estate.length;
+  S = { ...S, ...generationsOf(D) };
+  render({ glide: false });
+}
+
+async function readCommands() {
+  Object.assign(D, await readActive(), { readingActive: false });
+  restate(keptDraft());
+  if (needsHistory()) void loadHistory();
+  void readPrices();
+}
+
+// Only apply a delayed circuit link while the address still names it. Never
+// reset a form, SQL tab or selection when an unrelated read finishes.
+async function openAddress() {
+  const open = new URLSearchParams(location.search).get('open');
+  if (!open || S.view === 'circuit') return;
+  if (!S.E.circuits[open] && (D.estate.includes(open) || Object.hasOwn(OWN, open))) await circuitFor(open);
+  if (new URLSearchParams(location.search).get('open') !== open) return;
+  if (!S.E.circuits[open]) return toast(fill(P.circuitUnread, { id: open }));
+  S = at(S);
+  render({ glide: false });
+  stand(false);
+}
+
+async function readHost() {
+  const run = await newestRun(PUBLISHER.capability);
+  const [profile, ev] = await Promise.all([read('/workspace/hosted-execution/profile').catch(() => null), run ? eventsRead(run.runId) : null]);
+  hostRead = { ...hostRead, profile, events: ev };
+  restate();
+  const proved = await newestRun(A.catalogue.circuits.verify);
+  if (proved) {
+    const runAt = `/workspace/runs/${encodeURIComponent(proved.runId)}`;
+    const [output, ran] = await Promise.all([read(`${runAt}/output`).catch(() => null), read(runAt).catch(() => null)]);
+    hostRead = { ...hostRead, proof: { output, run: ran } };
+    restate();
+  }
+  for (const id of Object.values(A.catalogue.circuits)) { await circuitFor(/** @type {string} */ (id)); render({ glide: false }); }
+  await readEngineering();
+  const { kind, key } = partOf(S.sel);
+  if (S.view === 'area' && kind === 'obj' && key) await openObject(key);
+  readOpenTab();
+}
+
 try {
-  const [historyRead, source, estate] = await Promise.all([
-    read(historyPath).catch(() => null),
-    readActive(), catalogueRead(read).catch(() => null),
-  ]);
-  const rows = (retainedRows(historyRead) ?? [])
-    .sort((/** @type {any} */ a, /** @type {any} */ b) => String(b.startedAt ?? '').localeCompare(String(a.startedAt ?? '')));
-  said(fill(P.receipts, { n: Math.min(4, rows.length), of: rows.length }));
-  // The newest receipts first, so the pointer stands before the lineage behind it is read.
-  receipts = await Promise.all(rows.slice(0, 4).map((/** @type {any} */ r) => receiptRead(r.runId)));
   const models = { $schema: 'contracts/models.schema.json', about: W.surface.page.modelsUnread, providers: [], roles: [], unread: { '/providers': 'not-read-yet', '/roles': 'not-read-yet' } };
-  D = { ...A, ...source, pendingRun: pendingOf(rows), liveCatalogue: true, circuits: {}, estate: (estate ?? []).map((/** @type {any} */ c) => c.capabilityId ?? c.id), engine: { ...W, models, ...SEJ }, needed: neededOf(A), declarations: estate ? estate.length : null, ...engineeringParts(A, answers, opened) };
-  // The Lifecycle's circuits draw each emblem they pin as the console keeps it, as every circuit the page reads does (js/lifecycle.js drawnCircuit).
+  D = { ...A, active: null, readingActive: true, readingLatest: true, liveCatalogue: true, circuits: {}, estate: [], engine: { ...W, models, ...SEJ }, needed: neededOf(A), declarations: null, ...engineeringParts(A, answers, opened) };
   D.lifecycle = { ...D.lifecycle, emblems };
   D.catalogue = catalogueNow();
-  listed = estate ? D.estate : null;
-  // The publisher's newest completed run, from the rows already read.
-  newest.set(PUBLISHER.capability, Promise.resolve(rows.find((/** @type {any} */ r) => r.state === 'completed') ?? null));
-  // A circuit the address opens is read before the page stands on it.
-  const open = new URLSearchParams(location.search).get('open');
-  if (open && !D.active?.circuits[open] && (D.estate.includes(open) || Object.hasOwn(OWN, open))) { said(fill(W.surface.page.readingCircuit, { id: open })); await circuitFor(open); }
-  S = at(kept(initial({ ...D, circuits: { ...D.circuits, ...D.active?.circuits } }, { framed: true, ui: keptUi })));
+  S = at(kept(initial(D, { framed: true, ui: keptUi })));
   if (dockBody) S = { ...S, R: { ...S.R, open: true } };
   render({ glide: false });
   app.removeAttribute('aria-busy');
-  stand(false);
-  // A Lifecycle run the address names, read once the page stands.
-  const lcRun = new URLSearchParams(location.search).get('run');
+  intro();
+
+  // Mount before any workspace read. The active read has its own lane. History
+  // and the estate fill in independently on the other, using the same two slots.
+  const active = readCommands(), history = readHistory(), estate = readEstate();
+  const q = new URLSearchParams(location.search), open = q.get('open'), lcRun = q.get('run');
   if (S.view === 'lifecycle' && lcRun) void lcReadRun(lcRun);
-  // The rest of the lineage, read in the background and drawn as it arrives.
-  void (async () => {
-    for (let i = 4; i < rows.length; i += 8) {
-      const older = await Promise.all(rows.slice(i, i + 8).map((/** @type {any} */ r) => receiptRead(r.runId)));
-      receipts = [...receipts, ...older];
-      restate();
-    }
-  })();
-  // The host behind the catalogue, then the catalogue's own circuits, read behind the page and drawn as each arrives.
-  void (async () => {
-    // The profile the host publishes and the newest completed publisher run's events: where it serves, the image, the pin, the store, the
-    // governed lane and the bootstrap.
-    const run = await newestRun(PUBLISHER.capability);
-    const [profile, ev] = await Promise.all([read('/workspace/hosted-execution/profile').catch(() => null), run ? eventsRead(run.runId) : null]);
-    hostRead = { ...hostRead, profile, events: ev };
-    restate();
-    // The newest completed evolution proof: its receipt and its run.
-    const proved = await newestRun(A.catalogue.circuits.verify);
-    if (proved) {
-      const runAt = `/workspace/runs/${encodeURIComponent(proved.runId)}`;
-      const [output, ran] = await Promise.all([read(`${runAt}/output`).catch(() => null), read(runAt).catch(() => null)]);
-      hostRead = { ...hostRead, proof: { output, run: ran } };
-      restate();
-    }
-    // The catalogue's own circuits: from the estate where it lists them, else from their runs.
-    for (const id of Object.values(A.catalogue.circuits)) { await circuitFor(/** @type {string} */ (id)); render({ glide: false }); }
-    // The engineering the catalogue runs on, each read one at a time and drawn as it answers.
-    await readEngineering();
-    // An object the address opens, read whole.
-    const { kind, key } = partOf(S.sel);
-    if (S.view === 'area' && kind === 'obj' && key) await openObject(key);
-    readOpenTab();
-  })();
+  if (open) {
+    const ready = Object.hasOwn(OWN, open) ? Promise.all([history, estate]) : active.then(() => S.E.circuits[open] ? undefined : estate);
+    void ready.then(openAddress);
+  }
+  void Promise.all([history, estate]).then(readHost);
+  await Promise.all([active, history, estate]);
 } catch (e) {
-  said(fill(P.unavailable, { why: /** @type {Error} */ (e).message }));
+  const why = fill(P.unavailable, { why: /** @type {Error} */ (e).message });
+  if (S) toast(why); else said(why);
   app.removeAttribute('aria-busy');
   console.error(e);
 }
-intro();

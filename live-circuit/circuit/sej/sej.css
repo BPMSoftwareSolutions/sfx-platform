@@ -173,6 +173,8 @@ svg g.sej-fixtures:is(:hover,:focus-visible) rect { stroke-width:3; }
 .si-toolbar .si-results:not(:empty) { margin-top:5px; }
 .si-toolbar .si-extra:empty { display:none; }
 .si-toolbar .si-extra { display:flex; gap:6px; flex-wrap:wrap; }
+.si-toolbar .si-recorded { max-height:22vh; overflow:auto; }
+.si-toolbar .si-recorded summary { cursor:pointer; }
 .si-toolbar [data-ask] { font-weight:600; color:var(--blue,inherit); text-underline-offset:3px; }
 .si-toolbar .si-editor:not(:empty) {
   display:grid; grid-template-columns:minmax(0,1fr); gap:6px; max-height:32vh; overflow:auto;

@@ -29,6 +29,13 @@ import { bindPath, valueAt } from './sej.js';
 const object = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 /** A path as a binding writes one: dotted, or a pointer. @param {any} v @param {string} path */
 const at = (v, path) => valueAt(v, path.replace(/^\//, '').replace(/\//g, '.'));
+/** The destination selected by the declaration, from the computed value.
+ * @param {any} step @param {any} value */
+export function targetOf(step, value) {
+  const b = step.bound;
+  return { capability: b.names ? at(value, b.names) : step.calls ?? (b.each ? step.provider : undefined),
+    namespace: b.space ? at(value, b.space) : undefined, scenario: b.scenario ? at(value, b.scenario) : undefined };
+}
 const text = (/** @type {any} */ v) => (typeof v === 'string' && v ? v : null);
 /** What a binding says of where its value goes, and of who resolves it: the rest of it says what the call does. */
 const PATHS = new Set(['capabilityIdPath', 'namespacePath', 'scenarioPath', 'requestPath', 'resultPath', 'resultMode', 'collectionValuePath', 'maximumIterations', 'invocationCondition', 'lineageMode', 'authoritySource',

@@ -102,7 +102,7 @@ export function drawCatalogue(S, D) {
     const p = at.get(S.pointer);
     const pointer = D.catalogue.host?.store?.pointer ?? W.pointer;
     if (p) body.push(`<g class="ac-pointer" data-t="host:store" data-cmd="${cmd({ sel: 'host:store' })}" tabindex="0" role="button" aria-label="${esc(pointer)}">${glyph('pin', p.x + G.w / 2 - 8, p.y - G.pin - 2, 16, 'chip-g')}<text class="ac-ptr" x="${p.x + G.w / 2 + 10}" y="${p.y - G.pin + 11}">${esc(pointer)}</text></g>`);
-    rows.push({ id: 'generations', top, h: gy + G.h - top, n: fill(W.rows.generations.n, { n: S.gens.length, id: S.pointer }) });
+    rows.push({ id: 'generations', top, h: gy + G.h - top, n: fill(W.rows.generations.n, { n: S.gens.length, id: S.pointer ?? W.unread }) });
     y = gy + G.h + L.rowGap;
   }
 
@@ -111,8 +111,9 @@ export function drawCatalogue(S, D) {
     const Dm = D.look.domain, C = D.look.command, top = y;
     const width = right - x0;
     // The commands no published read carries: one box saying so, never an empty row.
-    if (D.catalogue.unread?.['/commands'] && !S.E.commands.length) {
-      body.push(`<rect class="ac-dom-box" x="${x0}" y="${y}" width="${width}" height="${Dm.head + Dm.inset * 2}" rx="14"/><text class="chip-name" x="${x0 + 14}" y="${y + 23}">${esc(W.unread)}</text><text class="chip-n" x="${x0 + 14}" y="${y + 42}">${esc(cut(fill(W.commandsUnread, { code: D.readFailure ?? W.unread }), width - 28, 11.5))}</text>`);
+    if (D.catalogue.unread?.['/commands']) {
+      const status = D.readingActive ? W.page.commands : fill(W.commandsUnread, { code: D.readFailure ?? W.unread });
+      body.push(`<rect class="ac-dom-box" x="${x0}" y="${y}" width="${width}" height="${Dm.head + Dm.inset * 2}" rx="14"/><text class="chip-name" x="${x0 + 14}" y="${y + 23}">${esc(W.unread)}</text><text class="chip-n" x="${x0 + 14}" y="${y + 42}">${esc(cut(status, width - 28, 11.5))}</text>`);
       y += Dm.head + Dm.inset * 2 + Dm.gap;
     }
     for (const dom of domainsOf(S)) {
@@ -199,7 +200,8 @@ export function drawCatalogue(S, D) {
   const bands = rows.map((r) => { const w = W.rows[r.id]; return `<g class="lvl"><rect class="lvl-band" x="${L.pad - 8}" y="${r.top - 8}" width="${Wd - L.pad * 2 + 16}" height="${r.h + 16}" rx="14"/>${glyph(w.glyph, L.pad + 4, r.top + 10, 22, 'lvl-g')}<text class="lvl-w" x="${L.pad + 34}" y="${r.top + 27}">${esc(w.word)}</text><text class="lvl-n" x="${L.pad + 4}" y="${r.top + 52}">${esc(cut(r.n, L.head - 12, 12))}</text></g>`; });
   const HO = D.catalogue.host, host = HO?.origin ? HO.origin.replace(/^https?:\/\//, '').split('/')[0] : null;
   // The whole line where the host's revision and the commands were read; where only where it serves was read, that; else the receipts.
-  const sub = HO && host && HO.revision != null && !D.catalogue.unread?.['/commands'] ? fill(W.sub, { active: activeOf(S)?.id ?? W.unread, n: S.E.commands.filter(live).length, routes: S.E.commands.filter((/** @type {any} */ c) => live(c) && c.route).length, revision: HO.revision, host })
+  const sub = D.readingActive ? W.page.commands
+    : HO && host && HO.revision != null && !D.catalogue.unread?.['/commands'] ? fill(W.sub, { active: activeOf(S)?.id ?? W.unread, n: S.E.commands.filter(live).length, routes: S.E.commands.filter((/** @type {any} */ c) => live(c) && c.route).length, revision: HO.revision, host })
     : !D.catalogue.unread?.['/commands'] ? fill(W.subCommands, { active: activeOf(S)?.id ?? W.unread, n: S.E.commands.filter(live).length })
     : host ? fill(W.subHost, { active: activeOf(S)?.id ?? W.unread, runs: D.catalogue.source.runs, host })
     : fill(W.subRead, { active: activeOf(S)?.id ?? W.unread, runs: D.catalogue.source.runs });

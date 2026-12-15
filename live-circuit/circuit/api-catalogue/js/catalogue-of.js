@@ -19,6 +19,33 @@ export const PUBLISHER = Object.freeze({ capability: 'publish-host-capabilities'
 /** @param {{ operation: string, candidateDigest?: string }} command */
 export const publisherAdmission = (command) => hostAdmissionOf(PUBLISHER.capability, PUBLISHER.namespace, command);
 
+/** The newest output alone decides which publication protocol is available. Keep the
+ * opening work bounded even when the operator has hundreds of retained runs. Read
+ * older outputs in order, without queuing a page of them ahead of interactive reads.
+ * @param {{runId:string}[] | null} rows
+ * @param {(id:string) => Promise<{runId:string, output:any}>} receiptRead
+ * @param {(batch:{runId:string, output:any}[]) => void} received */
+export function publisherHistory(rows, receiptRead, received) {
+  const state = { total: rows?.length ?? 0, read: 0, missing: 0, unavailable: rows === null, busy: false };
+  async function more() {
+    if (state.busy || !rows || state.read >= state.total) return;
+    state.busy = true;
+    const end = Math.min(state.total, state.read === 0 ? 4 : state.read + 8);
+    try {
+      while (state.read < end) {
+        const n = state.read === 0 ? 1 : 2;
+        const batch = await Promise.all(rows.slice(state.read, Math.min(end, state.read + n)).map(r => receiptRead(r.runId)));
+        state.read += batch.length;
+        state.missing += batch.filter(r => !receiptOf(r)).length;
+        received(batch);
+      }
+    } finally {
+      state.busy = false;
+    }
+  }
+  return { state, more };
+}
+
 /** A receipt the publisher answered, or null: the run is the retained run whose output it is (an earlier receipt names none of its own). @param {any} r */
 const receiptOf = (r) => (r?.output?.contractId === 'host-catalog-receipt.v1' ? { ...r.output, runId: r.runId } : null);
 const ok = (/** @type {any} */ x) => !x.failures?.length;

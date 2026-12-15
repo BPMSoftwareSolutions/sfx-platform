@@ -223,9 +223,10 @@ export function caseFacts(S, D, C, id) {
 
 /** A consumer's use cases ready and needs served. @param {any} S @param {any} D @param {any} C */
 export function consumerFacts(S, D, C) {
-  const ready = C.cases.filter((/** @type {any} */ x) => caseFacts(S, D, C, x.id).ready).length;
-  const served = C.needs.filter((/** @type {any} */ n) => met(needStatus(S, D, C, n.id))).length;
-  return { word: C.word, ready, cases: C.cases.length, served, needs: C.needs.length, active: activeOf(S)?.id ?? null };
+  // A shared need may span every case. Check its observed wire answers once per drawing.
+  const served = new Set(C.needs.filter((/** @type {any} */ n) => met(needStatus(S, D, C, n.id))).map((/** @type {any} */ n) => n.id));
+  const ready = C.cases.filter((/** @type {any} */ x) => reliesOf(C, x.id).every(n => served.has(n.id))).length;
+  return { word: C.word, ready, cases: C.cases.length, served: served.size, needs: C.needs.length, active: activeOf(S)?.id ?? null };
 }
 
 /** Where a need lands, in words. @param {any} D @param {string} where */

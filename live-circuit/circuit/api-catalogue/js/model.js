@@ -27,11 +27,16 @@ export const routeKey = (r) => (r ? `${r.method} ${r.path}` : null);
 /** The state the screens start from: the catalogue as read, its active generation named by the pointer, nothing staged. @param {any} D */
 export function catalogueOf(D) {
   const E = { ...estateOf(D), roles: [] };
+  return { E, ...generationsOf(D), snaps: {}, receipts: [] };
+}
+
+/** History can grow without cloning the active graphs, fixture answers and draft again. @param {any} D */
+export function generationsOf(D) {
   // On the live catalogue a capability is declared once the estate's catalogue lists it; the scene replays start with none declared.
   const listed = D.liveCatalogue ? declsOf(D).map((d) => d.id).filter((id) => (D.estate ?? []).includes(id)) : [];
   const gens = D.catalogue.generations.map((/** @type {any} */ g) => ({ ...g, foundations: [], declared: g.state === 'active' ? listed : [], mine: false, served: true, refused: null }));
   const active = gens.find((/** @type {any} */ g) => g.state === 'active');
-  return { E, gens, pointer: active?.id ?? null, snaps: {}, receipts: [] };
+  return { gens, pointer: active?.id ?? null };
 }
 
 /** The commands the catalogue holds as staged (a retired one stays drawn until it is published). @param {any} E */
@@ -51,7 +56,7 @@ export const activeOf = (S) => genOf(S, S.pointer);
 export function capOf(S, D, id) {
   const C = D.commands.commands.find((/** @type {any} */ c) => c.id === id);
   if (!C) return { id, status: 'need', where: 'catalogue', does: '', today: '', glyph: null, art: null };
-  const served = !!D.engineering?.served?.includes(id) || !!activeOf(S)?.commands.includes(id);
+  const served = !!D.engineering?.served?.includes(id) || !!activeOf(S)?.commands?.includes(id);
   return { ...C, status: served ? 'exists' : C.status, where: C.owner, today: (C.today ?? []).map((/** @type {any} */ t) => `${t.id}: ${t.what}`).join('\n') };
 }
 
@@ -68,6 +73,7 @@ export function stateOf(S, g) {
 export function moveBlock(S, D, g, action) {
   const P = D.surface.catalogue.page, active = activeOf(S);
   if (S.publishing) return P.busy;
+  if (D.readingActive || D.readingLatest) return P.reading;
   if (D.pendingRun) return fillAll(P.pending, { run: D.pendingRun });
   if (!g || !active || !active.digest) return P.unknownPointer;
   const state = stateOf(S, g);
@@ -324,7 +330,7 @@ export const declarationsCarried = (D) => !D.liveCatalogue;
  * @param {any} D */
 export const foundationsCarried = (D) => !D.liveCatalogue;
 /** @param {any} S @param {any} D */
-export const publishableOf = (S, D) => S.changes.length + (D.liveCatalogue ? 0 : S.found.length + (S.decl?.length ?? 0));
+export const publishableOf = (S, D) => D.readingActive || D.readingLatest ? 0 : S.changes.length + (D.liveCatalogue ? 0 : S.found.length + (S.decl?.length ?? 0));
 
 /** A foundation's digest, as a manifest names it: the SHA-256 of its addition. @param {any} m */
 export const foundationDigestOf = (m) => `sha256:${sha256(JSON.stringify(m?.addition ?? null))}`;
