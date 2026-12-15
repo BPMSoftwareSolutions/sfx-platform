@@ -623,8 +623,22 @@ test('a provider lookup projects one identity and cannot verify a selection', as
   assert.equal(statusOf(S, { ...D, inspection: inspected }, m), 'open');
 });
 
+test('an older catalogue without the direct conversion routes cannot offer a fabricated declaration or a save', () => {
+  const C = A.consumers['coding-agent'], m = C.makes.find((/** @type {any} */ x) => x.id === 'sej-conversion-store');
+  const D = liveD(retainedActive(), [...estateIds]);
+  const S = step(initial(D, { consumer: C.id }), { make: m.id }, D);
+  assert.equal(statusOf(S, D, m), 'open');
+  assert.equal(publishableOf(S, D), 0);
+  const html = view(S, D);
+  for (const id of ['keep-sej-conversion', 'read-sej-conversion']) {
+    assert.ok(html.includes(id + ' · ' + D.surface.consumer.status.unread.word), id);
+    assert.ok(!targetIn(html, 'declare:' + id), id);
+  }
+});
+
 test('live behavior opens its commands and cannot stage a manifest addition', () => {
-  const C = A.consumers['coding-agent'], m = C.makes.find((/** @type {any} */ x) => x.kind === 'foundation');
+  // Keep the retained generation's original template-backed behavior independent of declaration order.
+  const C = A.consumers['coding-agent'], m = C.makes.find((/** @type {any} */ x) => x.id === 'when-step');
   const D = liveD(retainedActive({ foundations: [m] }), [...estateIds]);
   const S = step(initial(D, { consumer: C.id }), { make: m.id }, D);
   assert.equal(statusOf(S, D, m), 'open');
