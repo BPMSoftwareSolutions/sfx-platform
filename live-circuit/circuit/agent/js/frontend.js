@@ -48,7 +48,7 @@ import { fixtureButton } from '../../sej/js/inspect.js';
 import { contracts as held } from './data.js';
 import { boardHtml } from './board.js';
 import { ruled, stillOf, tiesOfRun } from './ties.js';
-import { statusOf } from './remaining.js';
+import { statusOf, writingOf } from './remaining.js';
 import { leftOf } from './converted.js';
 import { keptWhen } from './kept.js';
 import { ideInitial, ideApply, ideBegin, ideType, ideTargets, ideVia, ideSteps, ideBar, ideScreen, ideDock, ideChoose } from './ide.js';
@@ -813,7 +813,7 @@ function files(D, S) {
     const doc = standsFor(D, S, f.id);
     const name = doc ? btn(`doc:${doc.id}`, `${icon('braces')}<span>${esc(pathOf(doc.id).split('/').at(-1))}</span>`, 'fk-link', W.openDoc) : modFiles.has(f.id) || convertible(D, S, f.id) ? btn(`file:${f.id}`, `${icon('file')}<span>${esc(f.name)}</span>`, 'fk-link') : `<span class="fk-name">${icon('file')}<span>${esc(f.name)}</span></span>`;
     const kept = S.scene ? null : D.converted[f.id], err = kept?.failed ?? kept?.kept?.code;
-    const marks = err ? esc(err) : kept?.sources && !kept.running ? esc(fill(W.batch.marks, { whole: kept.whole, functions: kept.functions, holes: kept.holes.length, links: kept.unresolved.length })) : read && D.mechanics ? markGuides(D, read.found) : `<span class="fk-quiet" title="${esc(W.unreadAbout)}">${esc(W.unread)}</span>`;
+    const marks = err ? esc(err) : kept?.sources && !kept.running ? esc(fill(writingOf(kept) === 'failed' ? W.batch.empty : W.batch.marks, { whole: kept.whole, functions: kept.functions, holes: kept.holes.length, links: kept.unresolved.length })) : read && D.mechanics ? markGuides(D, read.found) : `<span class="fk-quiet" title="${esc(W.unreadAbout)}">${esc(W.unread)}</span>`;
     return `<tr data-file="${esc(f.id)}"><td>${name}</td><td class="num">${esc(size(D, f.bytes))}</td><td class="fk-quiet">${esc(f.listed)}</td><td><span class="fk-marks">${marks}</span></td><td><span class="fk-st tone-${st.tone}" title="${esc(st.about)}">${icon(st.glyph)}<span>${esc(st.label)}</span></span>${convertible(D, S, f.id) ? convertBtn(D, S, f.id) : ''}</td></tr>`;
   }).join('');
   const lit = moduleOf(D, S)?.scene ?? null;
@@ -845,7 +845,8 @@ function codeScreen(D, S) {
   const W = D.surface.convert, F = D.surface.file, f = fileOf(D, S.file), at = D.converted[S.file], d = convertedAt(D, S), code = d?.code ?? D.codes[S.file]?.text ?? null;
   const act = `<span class="opts">${convertBtn(D, S, S.file)}</span>` + keptNote(D, at?.kept);
   const left = d ? leftOf(d) : [];
-  const state = at?.running ? fill(W.steps[at.step ?? 'reading'], { n: at.files ?? 1 }) : at?.failed ? fill(W.failed, { code: at.failed }) : d ? fill(d.holes.length ? W.some : W.all, { whole: d.whole, functions: d.functions, left: d.holes.length }) : W.none;
+  const writing = d && writingOf(d);
+  const state = at?.running ? fill(W.steps[at.step ?? 'reading'], { n: at.files ?? 1 }) : at?.failed ? fill(W.failed, { code: at.failed }) : writing === 'failed' ? fill(W.noCircuit, { holes: d.holes.length, links: d.unresolved.length }) : d ? fill(writing === 'partial' ? W.some : W.all, { whole: d.whole, functions: d.functions, left: d.holes.length }) : W.none;
   const review = d?.review, words = W.review;
   const runs = Object.entries(review?.runs ?? {}).map(([step, run]) =>
     `<a class="fk-edit" href="/circuit/run-analysis?run=${encodeURIComponent(String(run))}" target="_blank" rel="noopener">${esc(words[step])} · ${esc(String(run).slice(0, 8))}</a>`).join(' ');
@@ -861,7 +862,7 @@ function codeScreen(D, S) {
     (review?.reason ? note(fill(review.reused ? words.reused : words[review.reason], { n: review.count, total: review.total, asked: review.asked })) : '') +
     (review?.choices ? note(review.choices.join(' · ')) : '') +
     (review?.limited ? note(fill(words.limited, { asked: review.asked, total: review.total })) : '') + (runs ? `<div class="opts">${runs}</div>` : '') : '';
-  const head = lens(at?.failed ? 'amber' : d ? (d.holes.length ? 'amber' : 'green') : 'blue', 'file', S.file, `${size(D, d?.bytes ?? f.bytes)} · ${state}`, act + (at?.failed ? note(W.failedAbout, 'refused') : progress));
+  const head = lens(at?.failed ? 'amber' : d ? (writing === 'converted' ? 'green' : 'amber') : 'blue', 'file', S.file, `${size(D, d?.bytes ?? f.bytes)} · ${state}`, act + (at?.failed ? note(W.failedAbout, 'refused') : progress));
   const lit = new Map();
   if (d) {
     for (const h of d.holes) if (!S.left || S.left === (h.node ?? h.kind)) lit.set(h.line, `${W.left} · ${h.node ?? h.kind}`);

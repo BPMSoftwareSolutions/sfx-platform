@@ -10,7 +10,7 @@ import { readConversion, runBatch, statusOf } from '../js/remaining.js';
 import { sha256 } from '../../sej/js/declaration.js';
 
 const path = 'console-data.js', code = 'export const f = x => x;';
-const doc = { path, code, digest: sha256(code), sources: { f: { id: 'f' } }, order: ['f'], revision: 32,
+const doc = { path, code, digest: sha256(code), sources: { f: { id: 'f', steps: [{ name: 'answer' }], outcomes: [{ classification: 'success' }] } }, order: ['f'], revision: 32,
   original: { kind: 'library' }, ports: { f: { source: 'f' } }, functions: 1, whole: 1, holes: [], unresolved: [], kept: { state: 'kept' } };
 const row = (html, id) => html.split('data-file="' + id + '"')[1]?.split('</tr>')[0];
 
@@ -46,10 +46,27 @@ test('a reload checks the caller’s kept writing against the served source, inc
 
 test('holes, unresolved links, missing ports, empty and unsaved results never count as conversions', () => {
   for (const patch of [{ holes: [{ node: 'CallExpression' }] }, { unresolved: [{}] }, { whole: 0 },
-    { sources: {}, order: [], ports: {}, whole: 0, functions: 0 }, { sources: {} }])
+    { order: ['f','missing'] }])
     assert.equal(statusOf({ ...doc, ...patch }), 'partial');
   assert.equal(statusOf({ ...doc, kept: { state: 'refused' } }), 'failed');
   assert.notEqual(statusOf({ ...doc, kept: undefined }), 'converted');
+});
+
+test('an empty writing like download.js fails in the list, rollup and detail after reload', async () => {
+  const path = 'download.js', id = 'circuit/' + path;
+  const empty = { ...doc, path, file: id, sources: {}, ports: {}, order: [], whole: 0, functions: 0,
+    holes: Array.from({ length: 19 }, () => ({ node: 'ImportSpecifier', line: 1, source: 'load' })),
+    unresolved: [{ dependency: 'other.js', reason: 'incomplete dependency' }], callers: {}, members: [], trace: {} };
+  const kept = await packOf(empty);
+  const restored = await readConversion(path, async () => ({ status: 200, body: { contractId: 'sej-conversion.v1', path, kept } }), async () => code);
+  for (const d of [restored, { ...doc, sources: {} }, { ...doc, holes: [{ source: 'f' }] }, { ...doc, sources: { f: { id: 'f' } } }])
+    assert.equal(statusOf(d), 'failed');
+  const D = dataOfKept({ converted: { [id]: restored } }), S = F.initial(D, { screen: 'files' });
+  const html = F.viewHtml(D, S);
+  assert.match(row(html, id), />Failed</);
+  assert.match(html, /0 partial · 1 failed/);
+  assert.match(F.viewHtml(D, F.apply(D, S, 'file:' + id)), /Conversion failed/);
+  assert.ok(F.remaining(D, S).some(f => f.id === id));
 });
 
 test('bounded queue rechecks before writing, isolates failures and waits for the last save', async () => {

@@ -267,6 +267,21 @@ export function casesIn(text) {
   if (!Array.isArray(cases) || !cases.length || !cases.every((x) => object(x) && object(x.input) && object(x.expected))) throw Error('HOST_CATALOG_FIXTURE_INVALID');
   return cases.map(({ input, expected }) => ({ input, expected }));
 }
+/** An operator-selected file fills only the current draft's steps and fixtures.
+ * The existing editor retains ownership of what is staged. @param {any} S @param {any} D @param {any} file */
+export function loadRevision(S, D, file) {
+  const key = S.editor?.key, W = D.surface.editors.steps;
+  if (S.editor?.id !== 'steps' || S.publishing) return S;
+  try {
+    if (!D.active?.catalogDigest || file?.basis !== D.active.catalogDigest || file.command !== key ||
+        !Array.isArray(file.steps) || !file.steps.length || !Array.isArray(file.cases)) throw Error('INVALID_REVISION');
+    const ports = JSON.stringify(file.steps), cases = JSON.stringify(file.cases);
+    casesIn(cases);
+    revisedOf(D.active.originals.get(key).document, file.steps, invokedOf(invokesIn(S.form.invokes), publishedFor(D), key));
+    return { ...S, form: { ...S.form, ports, cases }, toast: fill(W.loaded, { steps: file.steps.length, cases: file.cases.length }) };
+  } catch { return { ...S, toast: W.rejected }; }
+}
+
 /** The values an editor opens with. @param {any} S @param {any} D @param {string} id @param {string | null} key */
 export function formOf(S, D, id, key) {
   const c = key ? commandOf(S.E, key) : null;
@@ -351,9 +366,12 @@ export function editorOf(S, D, more = { html: '', off: false }) {
       steps = null;
       error = fill(W.steps.invalid, { code: e instanceof SyntaxError ? 'JSON_INVALID' : /** @type {Error} */ (e).message });
     }
-    body.push(h(fill(W.steps.title, { id: ed.key }), 'assembly'), `<p class="ed-note">${esc(W.steps.note)}</p>`, input(S, 'ports', W.steps.ports, { ...jsonIn(D), area: true, hint: W.steps.portsHint }));
+    // Tokenising a multi-megabyte declaration on every edit can lock up the tab.
+    const jsonField = (/** @type {string} */ name) => (f[name]?.length > 64000 ? { mono: true } : jsonIn(D));
+    if (D.liveCatalogue) body.push(`<label class="fld"><span>${esc(W.steps.load)}</span><input type="file" data-steps-file accept=".json,application/json"></label>`);
+    body.push(h(fill(W.steps.title, { id: ed.key }), 'assembly'), `<p class="ed-note">${esc(W.steps.note)}</p>`, input(S, 'ports', W.steps.ports, { ...jsonField('ports'), area: true, hint: W.steps.portsHint }));
     body.push(input(S, 'invokes', W.steps.invokes, { ...jsonIn(D), hint: W.steps.invokesHint }));
-    body.push(input(S, 'cases', W.steps.cases, { ...jsonIn(D), area: true, hint: W.steps.casesHint }));
+    body.push(input(S, 'cases', W.steps.cases, { ...jsonField('cases'), area: true, hint: W.steps.casesHint }));
     if (error) body.push(`<p class="ed-note" role="alert">${esc(error)}</p>`);
     body.push(foot(D, W.steps.ok, !steps || (JSON.stringify(steps) === JSON.stringify(was) && JSON.stringify(invokes) === JSON.stringify(wasInvokes) && JSON.stringify(cases) === JSON.stringify(cmd.cases ?? null))));
   } else if (ed.id === 'retire') {

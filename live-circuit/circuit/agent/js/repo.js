@@ -24,7 +24,7 @@ import { esc } from '../../sej/js/draw.js';
 export const REPO_KINDS = new Set(['repo', 'entries', 'coverage', 'group', 'rule', 'checks']);
 
 /** The revision a line names, else the reading's last. @param {any} R @param {any} o */
-export const revisionOf = (R, o) => (typeof o.revision === 'number' ? o.revision : R.revisions.at(-1).n);
+export const repoRevisionOf = (R, o) => (typeof o.revision === 'number' ? o.revision : R.revisions.at(-1).n);
 /** A file of the repository, by its path. @param {any} R @param {string} path */
 export const fileOf = (R, path) => R.files.find((/** @type {any} */ f) => f.path === path) ?? null;
 /** A file of the repository in its language's colours, or a span of its lines. @param {any} ctx @param {any} R @param {string} path @param {number[]} [span] */
@@ -89,7 +89,7 @@ const programPart = (ctx, P, run, o) => programNode({ ...o, program: run }, with
 export function repoNode(o, ctx) {
   const R = ctx.read('repository', o.repo);
   if (!R) return ctx.wait(o.repo);
-  const W = ctx.W.surface.repo, T = ctx.W.transform, n = revisionOf(R, o), r = revisionAt(R, n);
+  const W = ctx.W.surface.repo, T = ctx.W.transform, n = repoRevisionOf(R, o), r = revisionAt(R, n);
   if (!r) return { body: p(fill(ctx.W.surface.inspect.missingRevision, { n })), more: [] };
   const file = (/** @type {string} */ path, /** @type {number[]} */ span) => fileView(ctx, R, path, span);
   switch (o.kind) {

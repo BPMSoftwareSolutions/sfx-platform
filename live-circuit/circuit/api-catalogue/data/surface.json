@@ -522,6 +522,9 @@
     "steps": {
       "title": "The steps of {id}",
       "note": "Revise its steps as JSON, in order: each step’s name, platform and configuration. A step that invokes no port, such as a for-each, gives its kind instead of a platform, and a command of several scenarios names each step’s scenario. Publish stores the command’s document with only its steps replaced: its route, callers, scenarios, contracts and fixtures stand. Activate serves it after verification.",
+      "load": "Load steps and fixtures from a revision file",
+      "rejected": "Check the revision file. It must match the open command and active catalogue, with valid steps and fixtures.",
+      "loaded": "Loaded {steps} steps and {cases} fixtures for review. Stage the steps to include them in the next publication.",
       "ports": "Ordered steps (JSON array)",
       "portsHint": "Each step has name, platform and configuration, or name, kind and configuration; and its scenario where the command has several. The last step returns the response.",
       "invokes": "Commands it invokes in another language (JSON array)",

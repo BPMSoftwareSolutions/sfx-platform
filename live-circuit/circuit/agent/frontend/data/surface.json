@@ -36,6 +36,7 @@
       "summary": "{converted} converted · {partial} partial · {failed} failed · {remaining} remaining",
       "about": "Across all folders, the agent checks your saved work, skips complete files and saves each result. Keep this page open. Partial files can be retried.",
       "scope": "Uses the same rules and input type review as Convert to SEJ. Installation requires parity and passing fixtures.",
+      "empty": "No complete circuits · {holes} gaps · {links} unresolved links",
       "marks": "{whole} of {functions} functions · {holes} gaps · {links} unresolved links",
       "title": "Console file conversion",
       "none": "All files converted"
@@ -167,6 +168,7 @@
     "actAbout": "Read {file} by rule. Ask TypeSafe System One about missing input types using only the relevant source lines. Keep the original file in place.",
     "none": "JavaScript, not converted yet",
     "all": "Converted whole: {whole} of {functions} functions, nothing left as code",
+    "noCircuit": "Conversion failed · no complete circuits · {holes} gaps · {links} unresolved links",
     "some": "{whole} of {functions} functions converted whole · {left} places left as code",
     "steps": {
       "reading": "Reading the file",

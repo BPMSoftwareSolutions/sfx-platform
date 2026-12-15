@@ -100,7 +100,7 @@ const resolved = (c, emblems) => {
 };
 
 /** The revision an object names, else the program's last. @param {any} P @param {any} o */
-const revisionOf = (P, o) => (typeof o.revision === 'number' ? o.revision : P.revisions[P.revisions.length - 1].n);
+const programRevisionOf = (P, o) => (typeof o.revision === 'number' ? o.revision : P.revisions[P.revisions.length - 1].n);
 /** @param {any} P @param {number} n */
 const revOf = (P, n) => P.revisions.find((/** @type {any} */ r) => r.n === n) ?? P.revisions[0];
 /** The circuit at a revision, or at the last one built. @param {any} P @param {number} n */
@@ -471,7 +471,7 @@ export function programNode(o, ctx) {
 
 /** @param {any} o @param {any} ctx */
 function programNodeOf(o, ctx) {
-  const P = ctx.P, L = ctx.L, W = ctx.W.surface.program, n = revisionOf(P, o), obs = observedOf(ctx, P), runtime = obs?.runtime ?? '';
+  const P = ctx.P, L = ctx.L, W = ctx.W.surface.program, n = programRevisionOf(P, o), obs = observedOf(ctx, P), runtime = obs?.runtime ?? '';
   const X = ctx.cm?.x ?? null;
   const T = ctx.W.transform ?? { kinds: {} };
   const last = P.revisions[P.revisions.length - 1].n;

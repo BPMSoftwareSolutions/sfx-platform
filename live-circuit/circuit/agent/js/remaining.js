@@ -4,6 +4,21 @@
 import { sha256 } from '../../sej/js/declaration.js';
 import { unpackOf } from './kept.js';
 
+/** A gap in the module can coexist with a working helper. A diagnostic with no
+ * usable circuit is a failed conversion, even when it was saved. @param {any} doc */
+export function writingOf(doc) {
+  const usable = (/** @type {string} */ id) => {
+    const src = doc.sources?.[id];
+    return src?.id === id && src.steps?.length && !src.unread?.length &&
+      src.outcomes?.some((/** @type {any} */ o) => o.classification === 'success') &&
+      !doc.holes?.some((/** @type {any} */ h) => h.source === id);
+  };
+  if (!Array.isArray(doc.order) || !doc.order.some(usable)) return 'failed';
+  if (doc.holes?.length !== 0 || doc.unresolved?.length !== 0 || doc.whole !== doc.functions ||
+      !doc.order.every(usable) || Object.values(doc.ports ?? {}).some(p => p.source && !usable(p.source))) return 'partial';
+  return 'converted';
+}
+
 /** State of a rule writing, independent of installation and parity. @param {any} doc */
 export function statusOf(doc) {
   if (doc?.running) return 'running';
@@ -14,12 +29,7 @@ export function statusOf(doc) {
   if (doc?.stale) return 'stale';
   if (!doc?.sources) return 'code';
   if (state !== 'opened' && state !== 'kept') return 'failed';
-  const ports = Object.values(doc.ports ?? {});
-  if (doc.holes?.length !== 0 || doc.unresolved?.length !== 0 ||
-      doc.whole !== doc.functions || !doc.order?.every((/** @type {string} */ id) => doc.sources[id]?.id === id) ||
-      ports.some(p => p.source && !doc.sources[p.source]) ||
-      !(ports.length || doc.order.length || doc.original?.inert)) return 'partial';
-  return 'converted';
+  return writingOf(doc);
 }
 
 /** Never replace a saved answer on a transport or integrity failure.

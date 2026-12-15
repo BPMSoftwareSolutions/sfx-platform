@@ -1004,7 +1004,16 @@ app.addEventListener('change', async ev => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
   if (el.hasAttribute('data-comparison')) { advance({ compare: Number(el.value) }); return; }
   const fixtureList = el.dataset.fixtureList, file = el.files?.[0];
-  if (!fixtureList || !file || !S || S.publishing) return;
+  if (!file || !S || S.publishing) return;
+  if (el.hasAttribute('data-steps-file')) {
+    const { editor, form } = S;
+    el.value = '';
+    let revisionFile = null;
+    try { revisionFile = JSON.parse(await file.text()); } catch { /* Report invalid JSON in the editor. */ }
+    if (S?.editor === editor && S?.form === form && !S.publishing) advance({ revisionFile });
+    return;
+  }
+  if (!fixtureList) return;
   const { consumer, sel } = S;
   el.value = '';
   let rows = null;

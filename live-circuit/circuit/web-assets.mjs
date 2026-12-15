@@ -21,11 +21,11 @@ const consoleFiles = ['registry.json', ...consoleRegistry.documents.map(d => d.f
 const experienceFiles = ['registry.json', ...experienceRegistry.documents.map(d => d.file), ...experienceRegistry.contracts];
 // Maintenance's own files (the circuit maintenance workbench), exactly as its registry lists them, and the modules its page reaches.
 const workbenchFiles = ['registry.json', ...workbenchRegistry.documents.map(d => d.file), ...workbenchRegistry.contracts];
-const workbenchModules = ['page','fixtures','data','app','camera','morph','draw','layout','lens','lights','estate','ontology','mcp','experience','panels','model','reads','runs','circuit-of','run-of','run-circuits','mcp-of','review-of','models-of','evidence-of','submission','repairs','engine','graph-of','sweep-of','declaration','components','needs','providers','raw','sejed','source','strip','trial','agentview','blueprint'];
+const workbenchModules = ['scene','page','fixtures','data','app','camera','morph','draw','layout','lens','lights','estate','ontology','mcp','experience','panels','model','reads','runs','circuit-of','run-of','run-circuits','mcp-of','review-of','models-of','evidence-of','submission','repairs','engine','graph-of','sweep-of','declaration','components','needs','providers','raw','sejed','source','strip','trial','agentview','blueprint'];
 // The API catalogue's own files, exactly as its registry lists them (a contract it names in another folder is that folder's, served there),
 // and the modules of its own its page reaches (the rest are Maintenance's).
 const apiCatalogueFiles = ['registry.json', ...apiCatalogueRegistry.documents.map(d => d.file), ...apiCatalogueRegistry.contracts.filter(f => !f.startsWith('../'))];
-const apiCatalogueModules = ['page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','declaration','publication','gcp','gcp-draw','art','bill','estimate-draw','consumer','sej-view','declare','declare-draw','vault','dock','lifecycle','lifecycle-fold','lifecycle-draw'];
+const apiCatalogueModules = ['scene','page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','declaration','publication','gcp','gcp-draw','art','bill','estimate-draw','consumer','sej-view','declare','declare-draw','vault','dock','lifecycle','lifecycle-fold','lifecycle-draw'];
 // The one SQL workspace (sql/), shared by the API catalogue's SQL view and Run analysis's SQL Studio.
 const sqlModules = ['sql','sql-text','sql-grid','sql-draw','sql-studio','sql-agent'];
 // Its own contract its modules import: the SQL agent's draft, which every reply is held to.
@@ -65,7 +65,7 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/assets/pdfcraft_bg.wasm', ['assets/pdfcraft_bg.wasm','application/wasm']],
   ...consoleFiles.map(file => ['/circuit/console/' + file, ['console/' + file, consoleType[file.split('.').pop()]]]),
   ...['console-design.css','console-theme.css'].map(name=>['/circuit/'+name,[name,'text/css; charset=utf-8']]),
-  ...['console-data.js','contract-check.js','console-documents.js','console-layout.js','console-blocks.js','console-view.js','console-scene.js','console-camera.js','console-dock.js'].map(name=>['/circuit/'+name,[name,'text/javascript; charset=utf-8']]),
+  ...['console-projection.js','console-data.js','contract-check.js','console-documents.js','console-layout.js','console-blocks.js','console-view.js','console-scene.js','console-camera.js','console-dock.js'].map(name=>['/circuit/'+name,[name,'text/javascript; charset=utf-8']]),
   ['/circuit/maintenance.css', ['maintenance.css','text/css; charset=utf-8']],
   ...['maintenance.js','live-watch.js','maintenance-model.mjs','workspace-url.mjs','estate-export.js'].map(name => ['/circuit/' + name, [name,'text/javascript; charset=utf-8']]),
   // The capability experience (/circuit/experience): its page, its engine and its own data.

@@ -284,6 +284,27 @@ test('Revise its steps names the commands it invokes: each is that command\'s pu
   assert.deepEqual(JSON.parse(S2.form.invokes), [callee.capabilityId, other.capabilityId]);
   assert.ok(targetIn(view(S2, D2), 'ok').disabled, 'as declared, it changes nothing');
 });
+test('a large revision loads into its own editor only, validates the active basis, and still requires Stage', () => {
+  const D = page(5), id = documents[1].document.capabilityId;
+  const S = act(step(initial(D, {}), { sel: 'command:' + id }, D), { click: 'act:steps' }, D);
+  const revision = { command: id, basis: D.active.catalogDigest, steps: JSON.parse(S.form.ports),
+    cases: [{ input: { a: 1 }, expected: { value: 'z'.repeat(160000) } }] };
+  assert.match(view(S, D), /data-steps-file/);
+  for (const bad of [null, { command: 'elsewhere' }, { basis: 'wrong' }, { steps: [] }, { cases: [] }, { cases: [{ input: {} }] }]) {
+    const next = step(S, { revisionFile: bad && { ...revision, ...bad } }, D);
+    assert.deepEqual(next.form, S.form);
+    assert.ok(next.toast);
+    assert.deepEqual(next.changes, []);
+  }
+  const opened = step(S, { revisionFile: revision }, D);
+  assert.deepEqual(JSON.parse(opened.form.cases), revision.cases);
+  assert.deepEqual(opened.changes, []);
+  assert.match(view(opened, D), /<textarea[^>]+data-form="cases"[^>]*class="mono"/);
+  assert.ok(!targetIn(view(opened, D), 'ok').disabled);
+  const staged = act(opened, { click: 'ok' }, D);
+  assert.deepEqual(staged.changes.map(x => x.field), ['cases']);
+  assert.deepEqual(staged.changes[0].after, revision.cases);
+});
 test('a revision that answers differently brings the fixtures that replace its own, and otherwise they stand', () => {
   const D = page(5), i = 1, id = documents[i].document.capabilityId, cases = [{ input: { a: 1 }, expected: { b: 2 } }];
   let S = act(step(initial(D, {}), { sel: 'command:' + id }, D), { click: 'act:steps' }, D);

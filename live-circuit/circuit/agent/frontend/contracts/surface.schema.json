@@ -101,7 +101,7 @@
       "required": ["states", "batch"],
       "properties": {
         "states": { "type": "object", "required": ["converted","partial","stale","unread","reading","keeping","running","failed","code","document","staying","replaced","sej"] },
-        "batch": { "type": "object", "required": ["start","stop","stopping","finished","progress","summary","about","scope","marks","title","none"], "additionalProperties": { "type": "string" } }
+        "batch": { "type": "object", "required": ["start","stop","stopping","finished","progress","summary","about","scope","marks","empty","title","none"], "additionalProperties": { "type": "string" } }
       },
       "type": "object"
     },
@@ -111,7 +111,7 @@
     "convert": {
       "type": "object",
       "description": "The words of Convert to SEJ: the press on a file that is still code, what it is doing, what the rules wrote and what they left as code, by the kind of syntax and by the file it links to.",
-      "required": ["act", "again", "running", "actAbout", "none", "all", "some", "steps", "unproven", "failed", "failedAbout", "kept", "reading", "unread", "codeAbout", "left", "leftHead", "leftAbout", "lines", "blocked", "bindings", "ports", "reasons", "kinds", "review", "inference"],
+      "required": ["act", "again", "running", "actAbout", "none", "all", "some", "noCircuit", "steps", "unproven", "failed", "failedAbout", "kept", "reading", "unread", "codeAbout", "left", "leftHead", "leftAbout", "lines", "blocked", "bindings", "ports", "reasons", "kinds", "review", "inference"],
       "properties": {
         "bindings": { "type": "string" },
         "ports": { "type": "string" },

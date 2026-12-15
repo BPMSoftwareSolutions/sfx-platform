@@ -17,7 +17,7 @@
  */
 import { icon, fill, rel, p, kv, ul, guide } from './parts.js';
 import { codeOf, textOf, languageOf, valuesOf } from './syntax.js';
-import { revisionOf, fileOf, fileView } from './repo.js';
+import { repoRevisionOf, fileOf, fileView } from './repo.js';
 import { revisionAt, short } from './group.js';
 import { esc } from '../../sej/js/draw.js';
 
@@ -84,7 +84,7 @@ const keeps = (W, E) => (E.operators?.length ? fill(W.sejSays, { operators: E.op
 export function reuseNode(o, ctx) {
   const R = ctx.read('repository', o.repo);
   if (!R) return ctx.wait(o.repo);
-  const T = ctx.W.transform, W = ctx.W.surface.reuse, n = revisionOf(R, o), r = revisionAt(R, n);
+  const T = ctx.W.transform, W = ctx.W.surface.reuse, n = repoRevisionOf(R, o), r = revisionAt(R, n);
   if (!r) return { body: p(fill(ctx.W.surface.inspect.missingRevision, { n })), more: [] };
   const file = (/** @type {string} */ path, /** @type {number[]} */ span) => fileView(ctx, R, path, span);
   const tests = r.tests ?? R.tests;
