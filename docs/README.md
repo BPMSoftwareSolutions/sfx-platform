@@ -39,6 +39,7 @@ product acceptance or change the governing boundary and lifecycle contracts.
 | Installed CLI | [API clients](../clients/api/README.md), [CLI sign-in](cli-login-client.md) |
 | Explorer | [Implementation skills](implementation-skills/README.md), [semantic agent IDE direction](semantic-agent-ide-direction.md), [live circuit](../live-circuit/circuit/README.md), [observation altitudes](observation-altitudes.md), [naming vocabulary](canonical-scenario-blueprint.md) |
 | Tools | [Live circuit tools](../tools/live-circuit/README.md), [retained requests](../tools/requests/README.md), [Git reconciliation](../tools/reconcile/README.md), [scene and screen coverage](coverage/README.md) |
+| API catalogue | [Incremental publication protocol and local verification](run-circuit-performance/incremental-publication.md) |
 
 ## Proposals and designs
 
@@ -53,7 +54,6 @@ Not current behavior until an owner implements and verifies them:
 [Python source to capability specification](python-source-capability-authoring.md),
 [GCP integration plan](gcp-integration/implementation-plan.md), its [realization](gcp-integration/realization.md) and its [provider verticals](gcp-integration/provider-verticals.md),
 [run-circuit performance strategy](run-circuit-performance/README.md#implementation-strategy),
-[incremental API catalogue publication](run-circuit-performance/incremental-publication.md),
 [home page design](home-page-design.md),
 [the estate's scenario graphs read](capability-experience/estate-scenario-graphs/README.md), a declaration prepared for the API capability catalogue and not yet published (2026-12-12).
 

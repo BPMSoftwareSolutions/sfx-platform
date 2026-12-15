@@ -9,7 +9,7 @@ import { initial, step, view } from './js/app.js';
 import { act, targetIn } from './js/scene.js';
 import { catalogueOf } from './js/catalogue-of.js';
 import { engineeringParts } from './js/engineering-of.js';
-import { activeRead, activationEvidence, withActive, publicationOf, published, savedChanges, restoreChanges } from './js/publication.js';
+import { activeRead, activationEvidence, withActive, publicationOf, publicationRequest, publicationInput, published, savedChanges, restoreChanges } from './js/publication.js';
 import { revisedOf, stepsOf, storedText } from './js/declaration.js';
 import { sha256 } from './js/sha256.js';
 import { canonical } from '../sej/js/declaration.js';
@@ -132,6 +132,62 @@ test('carry the complete basis, keep tab edits small and reject stale drafts and
   assert.throws(() => publicationOf(T, { ...D, active: null }), /INCOMPLETE/);
   assert.throws(() => publicationOf(draft(operations[0].path), D), /CONFLICT|ROUTE/);
 });
+function advertised(active) {
+  return { runId: 'operator-read', output: { contractId: 'host-catalog-receipt.v1', operation: 'read', status: 'READ',
+    runId: 'operator-read', previousCatalogDigest: active.catalogDigest, failures: [], publicationContracts: ['host-catalog-change.v1'] } };
+}
+
+test('only a current publisher receipt selects one-command publication, and the reviewed draft stays intact', () => {
+  const D = page(5), id = 'read-sql-selection';
+  const S = add(initial(D, {}), D, { id, target: 'sql-database-reader', path: '/engineering/selection/{id}' });
+  const full = publicationOf(S, D), latest = advertised(D.active);
+  const send = (r, changes = S.changes) => publicationRequest(full, D.active, changes, r);
+  assert.throws(() => publicationRequest(full, page(4).active, S.changes, latest), /CHANGED/);
+  assert.equal(send(undefined), full);
+  assert.equal(send(advertised(page(4).active)), full);
+  assert.equal(send({ ...latest, runId: 'wrong' }), full);
+  assert.equal(send({ ...latest, output: { ...latest.output, publicationContracts: [] } }), full);
+  assert.equal(send(latest, [...S.changes, { cap: entries[0].capabilityId }]), full);
+  const wire = send(latest);
+  assert.deepEqual(wire, { operation: 'publish', contractId: 'host-catalog-change.v1', previousCatalogDigest: D.active.catalogDigest,
+    action: 'add', capabilityId: id, ...full.capabilities.at(-1), routes: [full.operations.at(-1)] });
+  assert.equal(full.capabilities.length, 6);
+  assert.equal(full.operations.length, 6);
+  const moved = { ...latest.output, operation: 'activate', status: 'ACTIVATED', candidateDigest: D.active.catalogDigest };
+  assert.deepEqual(send({ ...latest, output: moved }), wire);
+  assert.deepEqual(send({ ...latest, output: { ...moved, operation: 'rollback' } }), wire);
+});
+
+test('an incremental receipt binds the edit, manifest and actual writes, and recovers the admission', async () => {
+  const raw = structuredClone(subset(5)), i = 1, id = entries[i].capabilityId;
+  raw.manifest.capabilities[i].fixtures = [{ input: { n: 1 }, expected: { n: 2 } }];
+  raw.catalogDigest = digest(raw.manifest);
+  const active = activeRead(raw, ''), child = structuredClone(raw);
+  child.manifest.generation++;
+  child.manifest.previousCatalogDigest = raw.catalogDigest;
+  child.manifest.capabilities[i].fixtures[0].input = { n: 2 };
+  child.catalogDigest = digest(child.manifest);
+  const target = activeRead(child, '');
+  const full = { operation: 'publish', previousCatalogDigest: raw.catalogDigest,
+    capabilities: [...target.originals.values()], operations: child.manifest.operations };
+  const wire = publicationRequest(full, active, [{ cap: id }], advertised(active));
+  assert.deepEqual(wire.edits, [{ ordinal: 1, input: { n: 2 } }]);
+  for (const key of ['document', 'routes', 'operations', 'fixtures', 'capabilities']) assert.ok(!Object.hasOwn(wire, key));
+  const change = { contractId: wire.contractId, action: 'revise', capabilityId: id, document: false, fixtures: false,
+    edits: [{ ordinal: 1, input: true, expected: false }], routes: [], inputDigest: 'sha256:' + sha256(canonical(wire)) };
+  const r = { ...receipt, change, generation: child.manifest.generation, previousCatalogDigest: raw.catalogDigest,
+    candidateDigest: child.catalogDigest, writes: [{ operation: 'write-document', status: 'WRITTEN', digest: child.catalogDigest }] };
+  assert.ok(published(r, full, receipt.runId, wire));
+  assert.deepEqual(await publicationInput(r, receipt.runId, async () => child), wire);
+  for (const bad of [{ change: null }, { change: { ...change, inputDigest: raw.catalogDigest } },
+    { change: { ...change, edits: [{ ordinal: 2, input: true, expected: false }] } },
+    { candidateDigest: raw.catalogDigest }, { writes: [] }, { writes: [receipt.writes[0], ...r.writes] }]) {
+    assert.equal(published({ ...r, ...bad }, full, receipt.runId, wire), false);
+    assert.equal(await publicationInput({ ...r, ...bad }, receipt.runId, async () => child), undefined);
+  }
+  assert.equal(published(r, { ...full, operations: [] }, receipt.runId, wire), false);
+});
+
 test('the named capability form carries SQL request and answer expressions through the invocation', () => {
   const D = page(1), op = operations[1];
   const ports = documents[1].document.graphSource.interfaceAuthority.portBindings;
@@ -154,9 +210,14 @@ test('route and fixture edits preserve the declaration and retiring removes its 
   const p = publicationOf(S, D);
   assert.deepEqual(p.capabilities[1], { document: documents[1].document, fixtures: [{ input: {}, expected: { rows: [] } }] });
   assert.equal(p.operations[1].path, '/revised' + operations[1].path);
+  const wire = publicationRequest(p, D.active, S.changes, advertised(D.active));
+  assert.deepEqual(wire.routes, [p.operations[1]]);
+  assert.deepEqual(wire.fixtures, p.capabilities[1].fixtures);
+  assert.equal(wire.document, undefined);
   for (const key of ['input', 'telemetry', 'resolves', 'meaning']) assert.deepEqual(p.operations[1][key], operations[1][key]);
   commit('retire', {});
   const after = publicationOf(S, D);
+  assert.equal(publicationRequest(after, D.active, S.changes, advertised(D.active)), after);
   assert.deepEqual(after.operations, operations.filter((_, i) => i !== 1));
   assert.ok(!after.capabilities.some(x => x.document.capabilityId === id));
 });

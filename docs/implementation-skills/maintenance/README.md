@@ -112,9 +112,15 @@ experience board in it. The repair agent's dock is the shell's panel, never the 
        input's root, folds its answer in, and reads the estate's catalogue again. While `author-capability` is not served it is *Not
        available yet*.
      - A consumer's store is opened in SQL as a new query tab holding its script; nothing runs until the person's F5.
-     - What Publish carries: a new command compiled from its form, and a command whose steps are revised (*Revise its
-       steps*) with only its steps replaced (`js/declaration.js` `revisedOf`). Every other document is carried back as
-       it was read.
+     - **Publish** computes the complete reviewed candidate locally. The newest successful publisher receipt must
+       identify the active basis and advertise `host-catalog-change.v1` for a one-command add or revision to send
+       just the change. **Read again** can obtain that receipt on the person's word. The request omits unchanged
+       documents, routes and fixture fields. The page checks the candidate digest, actual writes and the change
+       digest before clearing the draft. A refusal never triggers an automatic second submission.
+       Batches, removals and publishers without that evidence use the complete replacement form.
+       See the [publication protocol](../../run-circuit-performance/incremental-publication.md).
+     - A new command is compiled from its form. **Revise its steps** replaces only the revised command's steps
+       (`js/declaration.js` `revisedOf`). Untouched documents keep their original digests.
      - A revision replaces each scenario's operations and the port bindings its steps use, and nothing else: contracts,
        scenarios, edge groups, other bindings and members stand as stored, and so do kept operations and bindings, members in
        their order. The digest of the command's own closure rows becomes that of the graph it now declares, and the rows of

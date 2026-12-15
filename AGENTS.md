@@ -23,8 +23,12 @@ or "execution runtime". The
 
 The API host and SDA runtime kernel are stable surfaces. Every change from now on applies through the catalogue: declare it, then publish
 and activate it from the API catalogue page (`/circuit/api-catalogue`). This covers a command, a read, a route, a
-fixture, revised steps and a performance fix. Never change the API host, its image or the capabilities the image keeps
-to meet a need, the publisher `publish-host-capabilities` among them. Never plan an image release for a need, and never
+fixture, revised steps and a performance fix. The sole exception for the declarations the image keeps is the
+incremental publication contract of `publish-host-capabilities` described in the
+[product contract](docs/sla/product-contract.md#api-catalogue-change-granularity). Keep its operator check,
+complete candidate verification, separate activation and rollback. This exception is limited to that publisher
+declaration and its generated integrity pins. Never change the API host implementation, its image or any other
+capability the image keeps to meet a need. Never plan an image release for a need, and never
 ask sfx-api for host work. A need today's declarations can't meet takes more declarations, in the catalogue or the
 estate. Never change the SDA kernel, its image or its delivery to meet a product need. Verify a foundation
 through the declarations that provide it and their results. Never require a separate manifest entry for it.

@@ -1,4 +1,4 @@
-// Offline protocol experiment. Compare a proposed edit with two verified catalogue
+// Offline comparison of an incremental publish request with two verified catalogue
 // reads. No admission, authority decision or API request is made here.
 import { activeRead } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
 import { storedText } from '../../live-circuit/circuit/api-catalogue/js/declaration.js';
@@ -17,8 +17,8 @@ function fields(value, names) {
 export function compareCatalogueChange(before, after, change) {
   const parent = activeRead(before, ''), child = activeRead(after, '');
   const { manifest, catalogDigest } = parent;
-  fields(change, ['contractId', 'previousCatalogDigest', 'action', 'capabilityId', 'document', 'fixtures', 'edits', 'routes']);
-  if (change.contractId !== 'host-catalog-change.v1' || change.previousCatalogDigest !== catalogDigest ||
+  fields(change, ['operation', 'contractId', 'previousCatalogDigest', 'action', 'capabilityId', 'document', 'fixtures', 'edits', 'routes']);
+  if (change.operation !== 'publish' || change.contractId !== 'host-catalog-change.v1' || change.previousCatalogDigest !== catalogDigest ||
       child.manifest.previousCatalogDigest !== catalogDigest || child.manifest.generation !== manifest.generation + 1)
     fail('wrong basis or generation');
 

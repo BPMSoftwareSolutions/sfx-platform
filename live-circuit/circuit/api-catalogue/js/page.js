@@ -69,7 +69,7 @@ import { circuitOf } from '../../workbench/js/circuit-of.js';
 import { started } from '../../workbench/js/runs.js';
 import { A, SEJ } from './data.js';
 import { catalogueOf, PUBLISHER, publisherAdmission } from './catalogue-of.js';
-import { ACTIVE, activeRead, withActive, publicationOf, published, savedChanges, restoreChanges } from './publication.js';
+import { ACTIVE, activeRead, withActive, publicationOf, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf } from './app.js';
@@ -554,7 +554,10 @@ async function dispatch(c) {
   if (c.act === 'publish') {
     if (S.editor) return;
     if (!D.active) return toast(fill(P.publishUnavailable, { code: D.readFailure }));
-    try { return publisher(publicationOf(S, D)); }
+    try {
+      const full = publicationOf(S, D);
+      return publisher(full, publicationRequest(full, D.active, S.changes, receipts[0]));
+    }
     catch (e) { return toast(fill(P.publishFailed, { code: /** @type {Error} */ (e).message })); }
   }
   if (c.act === 'try') return toast(P.tryUnavailable);
@@ -842,8 +845,9 @@ async function gcpLoad() {
   S = step(S, { gload: true, ran }, D);
   render();
 }
-/** publish-host-capabilities admitted on the person's word: it is followed to its end, and its receipt read into the lineage. @param {any} payload */
-async function publisher(payload) {
+/** The person admits the wire request. Keep the reviewed projection for the receipt.
+ * @param {any} payload @param {any} [wire] */
+async function publisher(payload, wire = payload) {
   if (S.publishing) return;
   S = { ...S, publishing: true };
   try {
@@ -864,7 +868,7 @@ async function publisher(payload) {
         if (D.active || !missing || rows[0]?.runId !== receipts[0]?.runId) return toast(P.refreshMove);
       }
     }
-    await followPublisher(payload);
+    await followPublisher(payload, wire);
   } catch {
     toast(fill(P.refused, { operation: payload.operation, code: 'NETWORK' }));
   } finally {
@@ -873,17 +877,19 @@ async function publisher(payload) {
   }
 }
 
-/** @param {any} payload */
-async function followPublisher(payload) {
+/** @param {any} payload @param {any} wire */
+async function followPublisher(payload, wire) {
   toast(fill(P.admitting, { operation: payload.operation }));
-  const r = await started(call, stream, publisherAdmission(payload), (/** @type {string} */ runId) => toast(fill(P.following, { run: runId.slice(0, 8) })));
+  const r = await started(call, stream, publisherAdmission(wire), (/** @type {string} */ runId) => toast(fill(P.following, { run: runId.slice(0, 8) })));
   // A run whose end the page could not read has not been refused: it is named, to be read again once it finishes.
   if (!r.output && r.runId && r.code === 'RUN_UNFINISHED') return toast(fill(P.pending, { run: r.runId.slice(0, 8) }));
   if (!r.output) return toast(fill(P.refused, { operation: payload.operation, code: r.code ?? 'RUN_UNFINISHED' }));
   const receipt = { runId: /** @type {string} */ (r.runId), output: r.output?.output ?? r.output };
   const code = receipt.output?.failures?.[0]?.code;
   const isPublish = payload.operation === 'publish';
-  if (isPublish && !published(receipt.output, payload, receipt.runId)) return toast(fill(P.publishFailed, { code: (code ?? 'HOST_CATALOG_RECEIPT_INVALID') + ' · ' + receipt.runId }));
+  if (isPublish && (receipt.output?.generation !== D.active?.manifest.generation + 1 ||
+      !published(receipt.output, payload, receipt.runId, wire)))
+    return toast(fill(P.publishFailed, { code: (code ?? 'HOST_CATALOG_RECEIPT_INVALID') + ' · ' + receipt.runId }));
   receipts = [receipt, ...receipts.filter((x) => x.runId !== receipt.runId)];
   if (isPublish) {
     const id = genId(receipt.output.generation, receipt.output.candidateDigest);

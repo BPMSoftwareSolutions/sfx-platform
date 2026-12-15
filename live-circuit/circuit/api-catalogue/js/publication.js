@@ -221,17 +221,115 @@ export function publicationOf(S, D) {
   return { operation: 'publish', previousCatalogDigest: source.catalogDigest, capabilities: [...capabilities.values()], operations };
 }
 
+const CHANGE = 'host-catalog-change.v1';
+const different = (/** @type {any} */ a, /** @type {any} */ b) => JSON.stringify(a) !== JSON.stringify(b);
+
+/** The full projection stays local for independent receipt verification. Only a
+ * successful publisher receipt for this basis can opt the page into the new wire form.
+ * @param {any} full @param {any} active @param {any[]} changes @param {any} latest */
+export function publicationRequest(full, active, changes, latest) {
+  const r = latest?.output;
+  if (full.operation !== 'publish' || !active || active.catalogDigest !== full.previousCatalogDigest)
+    throw Error('HOST_CATALOG_CHANGED');
+  if (r?.contractId !== 'host-catalog-receipt.v1' || !r.runId || r.runId !== latest.runId ||
+      !Array.isArray(r.failures) || r.failures.length || !Array.isArray(r.publicationContracts) ||
+      !r.publicationContracts.includes(CHANGE)) return full;
+  const moved = ['activate', 'rollback'].includes(r.operation) && r.status === 'ACTIVATED';
+  const read = r.operation === 'read' && r.status === 'READ';
+  const published = r.operation === 'publish' && r.status === 'PUBLISHED';
+  if (!(moved || read || published) || (moved ? r.candidateDigest : r.previousCatalogDigest) !== active.catalogDigest) return full;
+
+  const ids = new Set(changes.map(c => c.cap));
+  if (ids.size !== 1) return full;
+  const [id] = ids;
+  const prior = active.originals.get(id);
+  const next = full.capabilities.find((/** @type {any} */ c) => c.document.capabilityId === id);
+  if (!next) return full; // Explicit retirement uses the complete replacement contract.
+  const oldRoutes = active.manifest.operations.filter((/** @type {any} */ o) => o.resolves.capabilityId === id);
+  const byId = new Map(oldRoutes.map((/** @type {any} */ o) => [o.operationId, o]));
+  const current = full.operations.filter((/** @type {any} */ o) => o.resolves.capabilityId === id);
+  if (oldRoutes.some((/** @type {any} */ o) => !current.some((/** @type {any} */ n) => n.operationId === o.operationId))) return full;
+  const routes = current.filter((/** @type {any} */ o) => different(o, byId.get(o.operationId)));
+  /** @type {any} */
+  const request = { operation: 'publish', contractId: CHANGE, previousCatalogDigest: active.catalogDigest,
+    action: prior ? 'revise' : 'add', capabilityId: id };
+  if (!prior || (prior.document !== next.document && different(prior.document, next.document))) request.document = next.document;
+  if (!prior || prior.fixtures.length !== next.fixtures.length) request.fixtures = next.fixtures;
+  else {
+    const edits = [];
+    for (const [i, fixture] of next.fixtures.entries()) {
+      const old = prior.fixtures[i];
+      if (old === fixture) continue;
+      // A fixture may carry other members or a different stored member order.
+      // Use the complete replacement list when a field edit cannot preserve it.
+      const input = different(fixture.input, old.input), expected = different(fixture.expected, old.expected);
+      const fields = { ...(input ? { input: fixture.input } : {}), ...(expected ? { expected: fixture.expected } : {}) };
+      if (different({ ...old, ...fields }, fixture)) { request.fixtures = next.fixtures; break; }
+      if (input || expected) edits.push({ ordinal: i + 1, ...fields });
+    }
+    if (!request.fixtures && edits.length) request.edits = edits;
+  }
+  if (routes.length) request.routes = routes;
+  if (!request.document && !request.fixtures && !request.edits && !request.routes) throw Error('HOST_CATALOG_UNCHANGED');
+  return request;
+}
+
+/** @param {any} request */
+function changeDescriptor(request) {
+  return { contractId: CHANGE, action: request.action, capabilityId: request.capabilityId,
+    document: !!request.document, fixtures: !!request.fixtures,
+    edits: (request.edits ?? []).map((/** @type {any} */ e) => ({ ordinal: e.ordinal,
+      input: Object.hasOwn(e, 'input'), expected: Object.hasOwn(e, 'expected') })),
+    routes: (request.routes ?? []).map((/** @type {any} */ r) => r.operationId),
+    inputDigest: 'sha256:' + sha256(canonical(request)) };
+}
+
+/** Recover a compact request from the digest-verified child. The descriptor carries
+ * only field membership. The digest check below covers all recovered values.
+ * @param {any} active @param {any} d */
+function recoveredChange(active, d) {
+  const entry = active.originals.get(d.capabilityId);
+  if (!entry || d.contractId !== CHANGE || !['add', 'revise'].includes(d.action) ||
+      !Array.isArray(d.routes) || !Array.isArray(d.edits) || (d.fixtures && d.edits.length)) return;
+  /** @type {any} */
+  const request = { operation: 'publish', contractId: CHANGE, previousCatalogDigest: active.manifest.previousCatalogDigest,
+    action: d.action, capabilityId: d.capabilityId };
+  if (d.document) request.document = entry.document;
+  if (d.fixtures) request.fixtures = entry.fixtures;
+  if (d.edits.length) {
+    request.edits = [];
+    for (const e of d.edits) {
+      if (!Number.isSafeInteger(e?.ordinal) || !entry.fixtures[e.ordinal - 1]) return;
+      const { input, expected } = entry.fixtures[e.ordinal - 1];
+      request.edits.push({ ordinal: e.ordinal, ...(e.input ? { input } : {}), ...(e.expected ? { expected } : {}) });
+    }
+  }
+  if (d.routes.length) {
+    request.routes = [];
+    for (const id of d.routes) {
+      const route = active.manifest.operations.find((/** @type {any} */ o) => o.operationId === id && o.resolves.capabilityId === d.capabilityId);
+      if (!route) return;
+      request.routes.push(route);
+    }
+  }
+  return request;
+}
+
 /** Match the submitted commands, routes, document writes and pointer.
- * @param {any} receipt @param {any} payload @param {string} runId
+ * @param {any} receipt @param {any} payload @param {string} runId @param {any} [wire]
  */
-export function published(receipt, payload, runId) {
+export function published(receipt, payload, runId, wire = payload) {
   if (!Array.isArray(receipt?.writes) || !Array.isArray(payload?.capabilities)) return false;
+  const incremental = wire?.contractId === CHANGE;
+  if (incremental ? wire.previousCatalogDigest !== payload.previousCatalogDigest ||
+      !sameValue(receipt.change, changeDescriptor(wire)) : receipt.change != null) return false;
   const digest = (/** @type {any} */ value) => 'sha256:' + sha256(storedText(value));
   const capabilities = payload.capabilities.map((/** @type {any} */ item) => ({
     capabilityId: item.document.capabilityId, namespaceId: item.document.namespaceId, documentDigest: digest(item.document), fixtures: item.fixtures,
   }));
   const expected = digest({ contractId: 'host-catalog.v1', generation: receipt.generation, previousCatalogDigest: payload.previousCatalogDigest, capabilities, operations: payload.operations });
-  const writes = [...capabilities.map((/** @type {any} */ e) => e.documentDigest), expected];
+  const writes = incremental ? (wire.document ? [digest(wire.document), expected] : [expected])
+    : [...capabilities.map((/** @type {any} */ e) => e.documentDigest), expected];
   return receipt.candidateDigest === expected && receipt.writes.length === writes.length
     && receipt.writes.every((/** @type {any} */ w, /** @type {number} */ i) => w?.operation === 'write-document' && ['WRITTEN', 'EXISTING'].includes(w.status) && w.digest === writes[i])
     && Number.isSafeInteger(receipt.pointerGenerationBefore) && receipt.pointerGenerationBefore === receipt.pointerGenerationAfter && receipt?.contractId === 'host-catalog-receipt.v1' && receipt.operation === 'publish' && receipt.status === 'PUBLISHED'
@@ -254,5 +352,6 @@ export async function publicationInput(receipt, runId, read) {
   const active = activeRead(answer, new Date().toISOString());
   if (active.manifest.generation !== receipt.generation || active.manifest.previousCatalogDigest !== previousCatalogDigest) return;
   const input = { operation, previousCatalogDigest, capabilities: [...active.originals.values()], operations: active.manifest.operations };
-  if (published(receipt, input, runId)) return input;
+  const wire = receipt.change == null ? input : recoveredChange(active, receipt.change);
+  if (wire && published(receipt, input, runId, wire)) return wire;
 }
