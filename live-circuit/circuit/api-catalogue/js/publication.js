@@ -3,7 +3,7 @@
 // publisher receipt can supply a missing member of the active catalogue.
 import { sha256 } from './sha256.js';
 import { canonical } from '../../sej/js/declaration.js';
-import { documentOf, operationOf, domainOf, storedText, revisedOf, stepsOf, invokedOf } from './declaration.js';
+import { checkedDocument, documentOf, operationOf, domainOf, storedText, revisedOf, stepsOf, invokedOf } from './declaration.js';
 import { activeOf, findingsOf, genId } from './model.js';
 
 export const ACTIVE = '/workspace/host-catalog/active';
@@ -62,19 +62,43 @@ export function activeRead(answer, at) {
     originals.set(id, { document: doc, fixtures: entry.fixtures });
     const op = manifest.operations.find((/** @type {any} */ o) => o.resolves.capabilityId === id);
     const c = circuits[id] = circuitOf(doc, item.digest, op, at);
-    commands.push({
-      id, domain: domainOf(id, op?.path),
-      route: op ? { method: op.method, path: op.path } : null, callers: op?.callers ?? [],
-      meaning: op?.meaning ?? c.words.intent, telemetry: op?.telemetry ?? null, timeout: op?.resolves.timeoutMilliseconds ?? null,
-      input: c.given.contract, output: op?.resolves.outputContractId ?? c.then.contract,
-      document: { file: 'documents/sha256/' + item.digest.slice(7) + '.json', digest: item.digest, bytes: text.length },
-      fixtures: entry.fixtures.map((/** @type {any} */ f) => ({ ...f, outcome: JSON.stringify(f.expected) })),
-      since: null, revised: [], calls: [...new Set(c.operations.map((/** @type {any} */ p) => p.calls).filter(Boolean))], cli: !!doc.cliConfiguration, governed: null,
-    });
+    commands.push(recordOf(c, item.digest, text.length, entry.fixtures, op, !!doc.cliConfiguration));
   }
   for (const op of manifest.operations) valid(op?.resolves?.kind === 'capability' && originals.has(op.resolves.capabilityId)
     && typeof op.operationId === 'string' && typeof op.path === 'string' && Array.isArray(op.callers) && object(op.segments));
   return { manifest, catalogDigest, originals, circuits, commands };
+}
+
+/** @param {any} c @param {string} digest @param {number} bytes @param {any[]} fixtures @param {any} op @param {boolean} cli */
+function recordOf(c, digest, bytes, fixtures, op, cli) {
+  const id = c.id;
+  return {
+    id, domain: domainOf(id, op?.path),
+    route: op ? { method: op.method, path: op.path } : null, callers: op?.callers ?? [],
+    meaning: op?.meaning ?? c.words.intent, telemetry: op?.telemetry ?? null, timeout: op?.resolves.timeoutMilliseconds ?? null,
+    input: c.given.contract, output: op?.resolves.outputContractId ?? c.then.contract,
+    document: { file: 'documents/sha256/' + digest.slice(7) + '.json', digest, bytes },
+    fixtures: fixtures.map((/** @type {any} */ f) => ({ ...f, outcome: JSON.stringify(f.expected) })),
+    since: null, revised: [], calls: [...new Set(c.operations.map((/** @type {any} */ p) => p.calls).filter(Boolean))], cli, governed: null,
+  };
+}
+
+/** A complete new command can carry joins and dispatch authorities the one-scenario form cannot express.
+ * It grants no route and never loads an operation or another command from the file.
+ * @param {any} file @param {any} S @param {any} D */
+export function commandFile(file, S, D) {
+  const { basis, document, digest, fixtures } = file ?? {}, id = document?.capabilityId;
+  valid(D.liveCatalogue && !D.readingActive && basis && basis === D.active?.catalogDigest &&
+    basis === activeOf(S)?.digest && (!S.basis || S.basis === basis) &&
+    Object.keys(file).every(k => ['basis', 'document', 'digest', 'fixtures'].includes(k)) &&
+    typeof id === 'string' && !S.E.circuits[id] && !S.E.commands.some((/** @type {any} */ c) => c.id === id) &&
+    Array.isArray(fixtures) && fixtures.length && fixtures.every((/** @type {any} */ f) =>
+      object(f) && object(f.input) && object(f.expected) && Object.keys(f).length === 2));
+  checkedDocument(document, digest, id);
+  const c = circuitOf(document, digest, null, '');
+  const record = recordOf(c, digest, storedText(document).length, fixtures, null, !!document.cliConfiguration);
+  const circuit = { ...c, source: { ...c.source, file: record.document.file }, authored: { document } };
+  return { record, circuit, source: null };
 }
 
 /** JSON object order is immaterial to a fixture. Array order and value types are significant.

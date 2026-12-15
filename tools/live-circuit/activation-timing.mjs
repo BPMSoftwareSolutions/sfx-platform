@@ -24,28 +24,37 @@ export function activationTiming({ runId, events, hasMore, latestCursor }, recei
   }
   const phases = ['select-prepare', 'select', 'plan', 'fixtures', 'judge', 'activate', 'receipt'];
   phases.forEach((key, i) => check(cells[key]?.cursor > (i ? cells[phases[i - 1]].cursor : 0)));
-  // Both folds issue serial calls with a shared ref. Only pair adjacent outer
-  // crossings within that fold, excluding any nested command invocations.
+  // Outer deliveries remain ordered. Each pair owns one measured interval.
+  const pair = 'verify-host-catalog-pair';
   function calls(before, after) {
     const crossings = events.filter(e => e.cursor > cells[before].cursor && e.cursor < cells[after].cursor
-      && e.payload?.subject === 'run-host-catalog-fixture' && ['crossing-started', 'crossing-ended'].includes(e.kind));
+      && ['run-host-catalog-fixture', pair].includes(e.payload?.subject)
+      && ['crossing-started', 'crossing-ended'].includes(e.kind));
     const durations = [];
     for (let i = 0; i < crossings.length; i += 2) {
       const a = crossings[i], b = crossings[i + 1];
-      check(a.kind === 'crossing-started' && b?.kind === 'crossing-ended' && a.payload.ref === b.payload.ref);
+      check(a.kind === 'crossing-started' && b?.kind === 'crossing-ended' && a.payload.ref === b.payload.ref
+        && a.payload.subject === b.payload.subject);
       const ms = Date.parse(b.payload.at) - Date.parse(a.payload.at);
       check(ms >= 0);
-      durations.push(ms);
+      durations.push({ ms, width: a.payload.subject === pair ? 2 : 1 });
     }
     return durations;
   }
-  const commands = calls('select-prepare', 'select').length;
+  const selections = calls('select-prepare', 'select');
+  const commands = selections.reduce((n, call) => n + call.width, 0);
   const times = calls('plan', 'fixtures');
-  check(times.length === receipt.fixtures.length);
-  const fixtureCalls = receipt.fixtures.map((f, i) => {
+  check(times.reduce((n, call) => n + call.width, 0) === receipt.fixtures.length);
+  receipt.fixtures.forEach((f, i) => {
     check(f.fixtureOrdinal === i + 1 && f.runId === runId && f.passed === true && !f.failure
       && f.authorityRevision === receipt.generation + '@' + receipt.candidateDigest);
-    return { ordinal: i + 1, command: f.capabilityId, ms: times[i] };
+  });
+  let offset = 0;
+  const fixtureCalls = times.map(({ ms, width }) => {
+    const group = receipt.fixtures.slice(offset, offset + width);
+    offset += width;
+    return width === 1 ? { ordinal: offset, command: group[0].capabilityId, ms }
+      : { ordinals: group.map(f => f.fixtureOrdinal), commands: group.map(f => f.capabilityId), ms };
   });
   const start = Date.parse(events.find(e => e.kind === 'run.started')?.payload.startedAt);
   const exit = Date.parse(last.payload.endedAt);
@@ -58,7 +67,8 @@ export function activationTiming({ runId, events, hasMore, latestCursor }, recei
     postExitMs = end - exit;
   }
   return { runId, authorityRevision: first.payload.authorityRevision, generation: receipt.generation, commands,
-    fixtures: fixtureCalls.length, retainedMs, runMs: exit - start, postExitMs, cells, fixtureCalls };
+    selectionDeliveries: selections.length, fixtures: receipt.fixtures.length, fixtureDeliveries: times.length,
+    retainedMs, runMs: exit - start, postExitMs, cells, fixtureCalls };
 }
 
 export async function compareReadback(active, output, verify) {
@@ -102,7 +112,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   const { runs } = await get('retained-runs?capabilityId=publish-host-capabilities&limit=200');
   for (const id of ids) {
-    const [trace, receipt] = await Promise.all([get('runs/' + id + '/events'), get('runs/' + id + '/output')]);
+    // Avoid overlapping large reads on the service being measured. Only the
+    // explicit --readback experiment below needs concurrent requests.
+    const receipt = await get('runs/' + id + '/output');
+    const trace = await get('runs/' + id + '/events');
     const { fixtureCalls, ...timing } = activationTiming(trace, receipt, runs.find(r => r.runId === id));
     if (compare) {
       const { activeRead, activationEvidence } = await import('../../live-circuit/circuit/api-catalogue/js/publication.js');
@@ -117,6 +130,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             && active.manifest.capabilities.reduce((n, c) => n + c.fixtures.length, 0) === timing.fixtures;
         });
     }
-    console.log(JSON.stringify({ ...timing, slowest: fixtureCalls.sort((a, b) => b.ms - a.ms).slice(0, 5) }, null, 2));
+    const pairs = fixtureCalls.filter(call => call.ordinals);
+    const slowest = fixtureCalls.sort((a, b) => b.ms - a.ms).slice(0, 5);
+    console.log(JSON.stringify({ ...timing, verificationMs: timing.cells.select.ms + timing.cells.fixtures.ms,
+      selectionPairs: timing.commands - timing.selectionDeliveries, fixturePairs: pairs, slowest }, null, 2));
   }
 }

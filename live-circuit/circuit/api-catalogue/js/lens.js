@@ -5,6 +5,8 @@
  * hover or focus. Every word is surface.json's; the controls are the circuit maintenance design's own (its btn, icon, input, choices).
  */
 import { authoredOf, invokedOf, invokesIn, invokesOf, operationOf, revisedOf, stepsOf } from './declaration.js';
+import { commandFile } from './publication.js';
+import { codeOf } from '../../agent/js/syntax.js';
 import { cut } from '../../workbench/js/draw.js';
 import { esc } from '../../sej/js/draw.js';
 import { fill, live } from '../../sej/js/model.js';
@@ -272,6 +274,12 @@ export function casesIn(text) {
  * The existing editor retains ownership of what is staged. @param {any} S @param {any} D @param {any} file */
 export function loadRevision(S, D, file) {
   const key = S.editor?.key, W = D.surface.editors.steps;
+  if (S.editor?.id === 'new' && !S.editor.make && !S.publishing) {
+    try {
+      const { record } = commandFile(file, S, D);
+      return { ...S, form: { id: record.id, declaration: file }, toast: D.surface.editors.new.review };
+    } catch { return { ...S, toast: D.surface.editors.new.rejected }; }
+  }
   if (S.editor?.id !== 'steps' || S.publishing) return S;
   try {
     if (!D.active?.catalogDigest || file?.basis !== D.active.catalogDigest || file.command !== key ||
@@ -377,6 +385,21 @@ export function editorOf(S, D, more = { html: '', off: false }) {
     body.push(foot(D, W.steps.ok, !steps || (JSON.stringify(steps) === JSON.stringify(was) && JSON.stringify(invokes) === JSON.stringify(wasInvokes) && JSON.stringify(cases) === JSON.stringify(cmd.cases ?? null))));
   } else if (ed.id === 'retire') {
     body.push(h(fill(W.retire.title, { id: ed.key }), 'archive'), `<p class="ed-note">${esc(W.retire.note)}</p>`, foot(D, W.retire.ok, false, true));
+  } else if (ed.id === 'new' && f.declaration) {
+    const { document: doc, digest, fixtures, basis } = f.declaration;
+    let draft;
+    try { draft = commandFile(f.declaration, S, D); }
+    catch { body.push(`<p role="alert">${esc(W.new.rejected)}</p>`); }
+    const findings = draft ? wouldOf(S, D, draft.record, draft.circuit) : [];
+    const inspect = f.inspectCommand === 'yes';
+    body.push(h(doc.capabilityId, 'assembly'), `<p class="ed-note">${esc(draft?.record.meaning ?? '')}</p>`,
+      `<p class="ed-note">${esc(fill(W.new.summary, { n: doc.graphSource.scenarios.length, f: fixtures.length }))}</p>`,
+      `<p class="ed-note">${esc(W.new.digest)} <code>${esc(digest)}</code></p>`,
+      `<p class="ed-note">${esc(W.new.basis)} <code>${esc(basis)}</code></p>`,
+      btn('inspect-command', { opt: { name: 'inspectCommand', value: inspect ? 'no' : 'yes' } },
+        esc(inspect ? W.new.hide : W.new.inspect), 'act ghost'),
+      inspect ? codeOf(D.languages, { document: doc, fixtures }) : '',
+      wouldList(D, findings), foot(D, W.new.ok, !draft || findings.some(f => f.rule.refuses) || !!S.publishing));
   } else if (ed.id === 'new') {
     const q = String(f.target ?? '').trim();
     const pick = q && !D.estate.includes(q) ? D.estate.filter((/** @type {string} */ x) => x.includes(q)).slice(0, D.look.lens.most) : [];
@@ -395,6 +418,7 @@ export function editorOf(S, D, more = { html: '', off: false }) {
       }
     }
     body.push(h(W.new.title, 'plus'), `<p class="ed-note">${esc(W.new.note)}</p>`);
+    if (D.liveCatalogue && !ed.make) body.push(`<label class="fld"><span>${esc(W.new.load)}</span><input type="file" data-steps-file accept=".json,application/json"></label>`);
     body.push(`<div class="fld"><span>${esc(W.new.template)}</span>${choices(S, 'template', templates.map((/** @type {any} */ x) => ({ value: x.id, word: x.word, glyph: x.glyph })))}</div>`, `<p class="ed-note">${esc(tpl.about)}</p>`);
     body.push(input(S, 'id', W.new.id, { mono: true, hint: W.new.idHint }));
     if (named) body.push(input(S, 'target', W.new.target, { mono: true, hint: W.new.targetHint }));
@@ -450,6 +474,10 @@ export function commitOf(S, D) {
     return { edits, add: null, sel: S.sel };
   }
   if (ed.id === 'retire') return { edits: [{ verb: 'remove', cap: ed.key, kind: 'command', key: ed.key }], add: null, sel: S.sel };
+  if (ed.id === 'new' && f.declaration) {
+    const draft = commandFile(f.declaration, S, D);
+    return { edits: [], add: { draft }, sel: 'command:' + draft.record.id };
+  }
   if (ed.id === 'new') { const id = String(f.id).trim(); return { edits: [], add: commandInput(D, f), sel: `command:${id}` }; }
   return { edits: [], add: null, sel: S.sel };
 }

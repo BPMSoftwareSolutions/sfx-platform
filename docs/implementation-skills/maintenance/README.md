@@ -132,6 +132,9 @@ set is staged.
        Confirm the run, candidate, pointer write and selected generation. Keep a missing receipt
        unconfirmed. Use the [retained timing check](../../run-circuit-performance/incremental-publication.md#where-activation-waits-december-15-2026)
        to separate verification, retention and readback time without admitting another run.
+       Count a `verify-host-catalog-pair` crossing once for elapsed time and twice for coverage.
+       Match both fixture ordinals against the receipt. A single-call crossing for the helper's
+       own fixture still accounts for one fixture.
      - In Consumers, a shared behavior opens its command declarations. Publish carries the commands and fixtures.
        The active digest and its successful activation receipt identify the observed answers. A scene fixture may
        map to a complete wire fixture through `observation`. Large cases may use `inputDigest` and
@@ -151,7 +154,12 @@ set is staged.
        digest before clearing the draft. A refusal never triggers an automatic second submission.
        Batches, removals and publishers without that evidence use the complete replacement form.
        See the [publication protocol](../../run-circuit-performance/incremental-publication.md).
-     - A new command is compiled from its form. **Revise its steps** replaces only the revised command's steps
+     - **New command** compiles its form or imports a complete declaration with multiple scenarios.
+       To prepare a file from a reviewed directory containing `capability.json` and `fixtures.json`,
+       run `node --import ./tools/frontend-kernel/register.mjs tools/live-circuit/catalogue-command-file.mjs <directory> <active-digest> <output.json>`.
+       Review the document digest, basis, graph and fixtures before **Add the command**.
+       This stages one command without a route. Changing the basis invalidates the preview.
+       **Revise its steps** replaces only the revised command's steps
        (`js/declaration.js` `revisedOf`). Untouched documents keep their original digests.
      - A revision replaces each scenario's operations and the port bindings its steps use, and nothing else: contracts,
        scenarios, edge groups, other bindings and members stand as stored, and so do kept operations and bindings, members in

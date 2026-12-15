@@ -162,9 +162,33 @@ rollback unit remains a complete, immutable generation. The publisher's declarat
 `host-catalog-change.v1` alongside the full replacement form. This exception covers the
 publication request, composition, receipt and associated integrity pins. For activation and
 rollback it also permits the publisher declaration to discard intermediate data after its last
-use and regenerate the corresponding integrity pins. The operator and ancestry checks, ordered
-command and fixture verification, conditional pointer write and full receipts including failures
-must remain identical. It confers no additional write authority or permission to change delivery.
+use, schedule bounded parallel verification and regenerate the corresponding integrity pins.
+Keep the operator and ancestry checks, conditional pointer write and full ordered receipts
+including failures. This grants no additional write authority or permission to change delivery.
+
+On December 15, 2026 the owner authorized one staging delivery of this reviewed publisher
+declaration and its integrity pins. The installed publisher cannot replace itself. The
+exception covers neither implementation changes nor any other declaration or kernel.
+The catalogue still controls the switch to parallel verification. Publish the pinned helper
+as a command and activate its generation separately. Publication alone changes no behavior.
+Rolling back to a generation without that pin selects individual checks.
+
+Resolve every language under the candidate before starting any fixture. A reviewed catalogue
+declaration pinned by digest may check two adjacent selections, or two adjacent independent
+fixtures, within one delivery. Both checks must settle before the next delivery. Each fixture
+needs evidence of independence at its exact revision. Preserve the original sequence across
+every unknown dependency, provider effect, language crossing and unbounded result. Use the
+individual path when the candidate lacks the pinned declaration. Join by declared slot in
+manifest order. A missing, failed, truncated or mismatched answer prevents activation.
+
+The reviewed `read-host-fixture-dependencies` declaration names each command revision
+by its document digest and lists cases in one-based fixture order within the command.
+Each case declares its prerequisite cases (`after`), shared reads and writes. An empty
+triple permits pairing only for a proven local transformation under the limits above.
+An omitted case, an unknown revision or a missing dependency declaration uses individual
+fixture delivery. A declared prerequisite must exist at its reviewed revision earlier in
+the candidate. Missing or reversed prerequisites prevent the pointer write. The publisher
+uses the reviewed rules only when the candidate contains the exact dependency declaration.
 
 Both clients use the incremental form when a successful publisher receipt for the verified basis
 advertises it. The publisher checks the operator and exact parent, inherits omitted entries in

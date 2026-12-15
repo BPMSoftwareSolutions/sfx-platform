@@ -33,6 +33,28 @@ test('a partial trace, mismatched receipt or missing crossing cannot yield a dur
   assert.throws(() => activationTiming(trace, { ...output, fixtures: [{}] }));
 });
 
+test('count both checks but attribute each paired interval only once', () => {
+  const sample = structuredClone(trace);
+  const calls = sample.events.filter(e => e.kind.startsWith('crossing-')).slice(0, 2);
+  for (const e of calls) e.payload.subject = 'verify-host-catalog-pair';
+  const insertion = sample.events.findIndex(e => e.payload?.cellId === 'cell:mechanic:publish-host-capabilities-verify.fixtures');
+  sample.events.splice(insertion, 0, ...structuredClone(calls));
+  sample.events.forEach((e, i) => e.cursor = i + 1);
+  sample.latestCursor = sample.events.length;
+  const fixtures = ['one', 'two'].map((capabilityId, i) => ({
+    capabilityId, fixtureOrdinal: i + 1, runId: output.runId, passed: true,
+    authorityRevision: output.generation + '@' + output.candidateDigest,
+  }));
+  const timing = activationTiming(sample, { ...output, fixtures });
+  assert.equal(timing.commands, 29);
+  assert.equal(timing.selectionDeliveries, 28);
+  assert.equal(timing.fixtures, 2);
+  assert.deepEqual(timing.fixtureCalls, [{ ordinals: [1, 2], commands: ['one', 'two'], ms: 3741 }]);
+  assert.throws(() => activationTiming(sample, { ...output, fixtures: fixtures.slice(1) }));
+  calls[1].payload.subject = 'run-host-catalog-fixture';
+  assert.throws(() => activationTiming(sample, { ...output, fixtures }));
+});
+
 test('time sequential and concurrent confirmation separately and reject a changed active digest', async () => {
   const order = [];
   const active = async () => { order.push('active'); return output.candidateDigest; };

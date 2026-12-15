@@ -383,6 +383,42 @@ test('Revise its steps names the commands it invokes: each is that command\'s pu
   assert.deepEqual(JSON.parse(S2.form.invokes), [callee.capabilityId, other.capabilityId]);
   assert.ok(targetIn(view(S2, D2), 'ok').disabled, 'as declared, it changes nothing');
 });
+test('New command reviews the complete document and preserves its graph and checks through reload', () => {
+  const D = page(0), source = step(initial(D, {}), { edit: 'new' }, D);
+  const { document } = documents[0];
+  const file = { basis: D.active.catalogDigest, document, digest: digest(document),
+    fixtures: [{ input: { value: 1 }, expected: { value: 1 } }] };
+  const invalid = { ...document, closure: [] };
+  assert.match(view(source, D), /data-steps-file/);
+  for (const bad of [null, { ...file, basis: 'stale' }, { ...file, digest: 'different' },
+    { ...file, document: invalid, digest: digest(invalid) },
+    { ...file, fixtures: [] }, { ...file, fixtures: [{ input: {} }] }, { ...file, operations: [] }]) {
+    const unchanged = step(source, { revisionFile: bad }, D);
+    assert.deepEqual(unchanged.form, source.form);
+    assert.equal(unchanged.changes.length, 0);
+  }
+  const opened = step(source, { revisionFile: file }, D);
+  assert.equal(opened.changes.length, 0);
+  assert.ok(targetIn(view(opened, { ...D, readingActive: true }), 'ok').disabled);
+  const preview = view(opened, D);
+  assert.ok(preview.includes(file.digest));
+  const block = '<pre class="ca-code" data-language="json"';
+  assert.ok(!preview.includes(block), 'keep the full JSON out of the initial summary');
+  const inspected = act(opened, { click: 'inspect-command' }, D);
+  assert.ok(view(inspected, D).includes(block), 'review the imported document and fixtures in colour');
+  const closed = act(inspected, { click: 'inspect-command' }, D);
+  assert.ok(!view(closed, D).includes(block));
+  assert.ok(!targetIn(preview, 'ok').disabled);
+  const staged = act(closed, { click: 'ok' }, D);
+  const restored = restoreChanges(initial(D, {}), JSON.parse(JSON.stringify(savedChanges(staged))));
+  const payload = publicationOf(restored, D);
+  assert.deepEqual(payload.capabilities, [{ document, fixtures: file.fixtures }]);
+  assert.deepEqual(payload.operations, []);
+  const next = step(restored, { edit: 'new' }, D);
+  assert.deepEqual(step(next, { revisionFile: file }, D).form, next.form);
+  restored.E.circuits[document.capabilityId].authored.document.graphSource.transitions.push({});
+  assert.throws(() => publicationOf(restored, D), /HOST_CATALOG_DECLARATION_INVALID/);
+});
 test('a large revision loads into its own editor only, validates the active basis, and still requires Stage', () => {
   const D = page(5), id = documents[1].document.capabilityId;
   const S = act(step(initial(D, {}), { sel: 'command:' + id }, D), { click: 'act:steps' }, D);

@@ -63,6 +63,7 @@ export function operationOf(record, prior, input) {
 
 /** @param {any} c */
 export function documentOf(c) {
+  if (c.authored?.document) return checkedDocument(c.authored.document, c.source.definition, c.id);
   const id = c.id, input = c.given.contract, output = c.then.contract, authority = id + '.v1';
   if (!idPattern.test(id) || !contractPattern.test(input) || !contractPattern.test(output) || !c.operations.length) throw Error('HOST_CATALOG_DECLARATION_INVALID');
   const cliConfiguration = { input: { type: 'json', contract: input }, display: { select: 'outcome', as: 'json' } };
@@ -140,6 +141,33 @@ const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
 function graphDigest(graph) {
   const hex = sha256(JSON.stringify(graph));
   return btoa(String.fromCharCode(...(hex.match(/../g) ?? []).map(b => parseInt(b, 16))));
+}
+
+/** Check the complete graph without reconstructing it from the root scenario.
+ * Repeat on publication, since a draft may have been restored from tab storage.
+ * @param {any} doc @param {string} digest @param {string} id */
+export function checkedDocument(doc, digest, id) {
+  const g = doc?.graphSource, bad = () => Error('HOST_CATALOG_DECLARATION_INVALID');
+  if (doc?.contractId !== 'sfx-api-host-capability.v1' || !idPattern.test(id) || doc.capabilityId !== id ||
+      doc.namespaceId !== 'sidefx:capabilities' || g?.capabilityId !== id || g.rootScenarioId !== doc.rootScenarioId ||
+      !Array.isArray(g.scenarios) || !Array.isArray(g.transitions) || !Array.isArray(g.executionAuthorities) ||
+      !Array.isArray(g.interfaceAuthority?.portBindings) || !Array.isArray(doc.closure) ||
+      'sha256:' + sha256(storedText(doc)) !== digest) throw bad();
+  const ids = new Set(g.scenarios.map((/** @type {any} */ s) => s.scenarioId));
+  if (ids.size !== g.scenarios.length || !ids.has(g.rootScenarioId) ||
+      g.transitions.some((/** @type {any} */ t) => !ids.has(t.from?.scenarioId) || !ids.has(t.to?.scenarioId))) throw bad();
+  for (const s of g.scenarios) {
+    const authorities = g.executionAuthorities.filter((/** @type {any} */ a) => a.id === s.event?.executionAuthorityId && a.owningScenarioId === s.scenarioId);
+    if (authorities.length !== 1 || !authorities[0].operations?.length) throw bad();
+    for (const op of authorities[0].operations) {
+      if (op.kind === 'invoke-port' && !g.interfaceAuthority.portBindings.some((/** @type {any} */ p) => p.portId === op.portId)) throw bad();
+    }
+  }
+  const own = doc.closure.filter((/** @type {any} */ row) => row.owning_capability_id === id);
+  const pin = graphDigest(g);
+  if (!own.some((/** @type {any} */ row) => row.downstream_scenario_id === g.rootScenarioId) ||
+      !own.every((/** @type {any} */ row) => row.scenario_definition_digest === pin)) throw bad();
+  return doc;
 }
 
 /** A published document with only its steps replaced. A step is an operation of the scenario that owns it, named
