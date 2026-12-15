@@ -2,10 +2,10 @@
 // A fixture for one invocation. The graph selects the scenario after each
 // return. Its finite recorded visits bound loops. Children are keyed by the
 // actual calling cell, so two calls of the same circuit can never share data.
-import { canonical, sha256 } from './declaration.js';
+import { canonical } from './declaration.js';
 import { fixtureSteps } from './from-sej.js';
 import { targetOf } from './published.js';
-import { byReference, unsuccessful } from './fixture-drafts.js';
+import { byReference, matchesDigest, unsuccessful } from './fixture-drafts.js';
 import { validate } from './schema.js';
 import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
@@ -14,11 +14,7 @@ import W from '../data/inspect.json' with { type: 'json' };
  * @param {any} value @param {any} shape */
 export function agrees(value, shape) {
   if (!shape) return true;
-  if (shape.payloadRef) {
-    if (value === undefined) return false;
-    const digest = shape.payloadRef.digest;
-    return sha256(JSON.stringify(value)) === digest || sha256(canonical(value)) === digest;
-  }
+  if (shape.payloadRef) return matchesDigest(value, shape.payloadRef.digest);
   return !Object.hasOwn(shape, 'payload') || canonical(value) === canonical(shape.payload);
 }
 

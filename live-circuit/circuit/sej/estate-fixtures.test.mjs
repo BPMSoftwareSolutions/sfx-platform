@@ -10,13 +10,13 @@ import { executionsOf, runsDocument } from '../console-documents.js';
 import { fixtureContext } from '../console-view.js';
 import { sha256 } from './js/declaration.js';
 import { endReached, publishedSource, publishedSourceOf } from './js/published.js';
-import { circuitSteps } from './js/circuit-fixture.js';
+import { agrees, circuitSteps } from './js/circuit-fixture.js';
 import { estateFixtures, recordedVariant, runEvents } from './js/estate-fixtures.js';
 import { applyEstateFixtures, boardDrafts, boardSelection, draftSummary, recordedSummary, saveEstateFixtures, restoreFixtures } from './js/fixture-controls.js';
 import { fixtureStore } from './js/fixture-store.js';
 import { fixtureReader, revisionOf, recordOf } from './js/fixture-records.js';
 import { inspectionOf, verifyFixture } from './js/inspection.js';
-import { evidenceDraft, scopeOf } from './js/fixture-drafts.js';
+import { evidenceDraft, matches, scopeOf } from './js/fixture-drafts.js';
 import W from './data/inspect.json' with { type: 'json' };
 
 const kept = RUNS[0], read = await keptReads(kept), runId = kept.id, base = '/workspace/runs/' + runId;
@@ -59,6 +59,19 @@ function review({ target = estate, keptRow = row, stream = events, signal = new 
     return { runId, events: stream, latestCursor: events.length };
   }, signal, lookup);
 }
+
+test('the recorded digest survives a lossless SQL float round trip, including nested answers', () => {
+  const text = '{"a":[5.483300000000000e+000,-1.250000000000000e-001,3],"text":"5.4833"}';
+  const ref = { payloadRef: { digest: sha256(text) } };
+  const value = JSON.parse(text);
+  assert.equal(agrees(value, ref), true);
+  assert.equal(matches(value, ref.payloadRef.digest), true);
+  assert.equal(agrees({ ...value, text: '5.483300000000000e+000' }, ref), false);
+  assert.equal(agrees({ ...value, a: [5.483300000000001, -0.125, 3] }, ref), false);
+  assert.equal(agrees(undefined, ref), false);
+  assert.equal(agrees(null, ref), false);
+  assert.equal(agrees({ a: 0.12345678901234566 }, { payloadRef: { digest: sha256('{"a":1.234567890123457e-001}') } }), false);
+});
 
 test('a completed transport needs its own retained, declared success status', () => {
   const variants = [{ id: 'EXCHANGED', classification: 'success' }, { id: 'HTTP_ERROR', classification: 'failure' }];

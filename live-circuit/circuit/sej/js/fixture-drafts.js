@@ -61,9 +61,37 @@ export function scopeOf(view, context) {
     continues: context.continues, bindings: context.bindings ?? [], inputSchema: context.inputSchema };
 }
 
+// SQL FOR JSON writes float values in scientific notation. The kernel
+// hashes those number tokens, but parsing the API response loses their
+// spelling. Only try a lossless spelling and still require the entire
+// recorded digest. Never change strings, round a value or guess an answer.
+/** @param {any} value @returns {string} */
+function sqlCanonical(value) {
+  if (Array.isArray(value)) return '[' + value.map(sqlCanonical).join(',') + ']';
+  if (value && typeof value === 'object') return '{' + Object.keys(value).sort()
+    .filter(k => value[k] !== undefined).map(k => JSON.stringify(k) + ':' + sqlCanonical(value[k])).join(',') + '}';
+  if (typeof value === 'number' && Number.isFinite(value) && !Number.isInteger(value)) {
+    const [digits, exponent] = value.toExponential(15).split('e');
+    const token = digits + 'e' + exponent[0] + exponent.slice(1).padStart(3, '0');
+    if (Number(token) === value) return token;
+  }
+  return canonical(value);
+}
+
+/** @param {any} value @param {string} digest */
+export function matchesDigest(value, digest) {
+  if (value === undefined || !/^sha256:[0-9a-f]{64}$/.test(digest)) return false;
+  const wire = JSON.stringify(value);
+  if (sha256(wire) === digest) return true;
+  const sorted = canonical(value);
+  if (sorted !== wire && sha256(sorted) === digest) return true;
+  const sql = sqlCanonical(value);
+  return sql !== sorted && sha256(sql) === digest;
+}
+
 /** @param {any} value @param {string} digest */
 export function matches(value, digest) {
-  return object(value) && (sha256(JSON.stringify(value)) === digest || sha256(canonical(value)) === digest);
+  return object(value) && matchesDigest(value, digest);
 }
 
 /** The retained read carries the run and its output together. Both identities
