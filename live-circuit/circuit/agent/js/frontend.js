@@ -48,6 +48,7 @@ import { fixtureButton } from '../../sej/js/inspect.js';
 import { contracts as held } from './data.js';
 import { boardHtml } from './board.js';
 import { ruled, stillOf, tiesOfRun } from './ties.js';
+import { statusOf } from './remaining.js';
 import { leftOf } from './converted.js';
 import { keptWhen } from './kept.js';
 import { ideInitial, ideApply, ideBegin, ideType, ideTargets, ideVia, ideSteps, ideBar, ideScreen, ideDock, ideChoose } from './ide.js';
@@ -133,7 +134,7 @@ export function dataOf(o) {
     // Each file the reading read: how many nodes, read plainly and left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readings).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: countsOf(r.found) }])),
     needs: o.needs ?? [], scenes: o.scenes ?? {}, manifest: o.manifest ?? null,
-    documents, loaded: o.loaded ?? {}, codes: o.codes ?? {}, converted: o.converted ?? {}, ide: o.W.frontendIde, projects: o.projects ?? {}, drafts: o.drafts ?? {}, ...(o.readDraft ? { readDraft: o.readDraft } : {}), places: o.places ?? null, offersProjects: !!o.offersProjects, editsIn: o.editsIn ?? null, keeping: o.keeping ?? null, adds: !!o.adds, added: null, plays: !!o.plays, edits: o.edits ?? true, reads: o.reads ?? false, reading: false, release: o.release ?? null, ties: o.W.frontendTies.rules,
+    batch: /** @type {any} */ ({}), documents, loaded: o.loaded ?? {}, codes: o.codes ?? {}, converted: o.converted ?? {}, ide: o.W.frontendIde, projects: o.projects ?? {}, drafts: o.drafts ?? {}, ...(o.readDraft ? { readDraft: o.readDraft } : {}), places: o.places ?? null, offersProjects: !!o.offersProjects, editsIn: o.editsIn ?? null, keeping: o.keeping ?? null, adds: !!o.adds, added: null, plays: !!o.plays, edits: o.edits ?? true, reads: o.reads ?? false, reading: false, release: o.release ?? null, ties: o.W.frontendTies.rules,
   };
 }
 
@@ -257,8 +258,38 @@ function stateOf(D, S, id) {
   if (standsFor(D, S, id)) return 'document';
   const m = moduleOfFile(D, id);
   if (m) return replacedOf(D, S, m) ? 'replaced' : heldOf(D, S, m) ? 'sej' : 'code';
+  const saved = S.scene ? 'code' : statusOf(D.converted[id]);
+  if (saved !== 'code') return saved;
   if (Object.values(D.modules).some((/** @type {any} */ x) => replacedOf(D, S, x) && x.imports.includes(id))) return 'staying';
   return 'code';
+}
+
+/** All folders, in use-case order. Installed documents and complete kept files never enter the queue.
+ * @param {any} D @param {any} S */
+export function remaining(D, S) {
+  const order = new Set(D.uses.flatMap((/** @type {any} */ u) => u.files));
+  return [...order].filter(id => convertible(D, S, id) && statusOf(D.converted[id]) !== 'converted').map(id => fileOf(D, id));
+}
+/** @param {any} D */
+const busy = D => Object.values(D.converted).some((/** @type {any} */ d) => d.running || d.kept?.state === 'keeping');
+/** @param {any} D @param {string} id */
+const canWrite = (D, id) => !D.batch.running && !D.converted[id]?.running;
+/** The same agent action and counters in the list and its dock. @param {any} D @param {any} S */
+export function batchHtml(D, S) {
+  const B = D.batch, W = D.surface.files.batch;
+  const counts = { converted: 0, partial: 0, failed: 0, remaining: 0 };
+  for (const { id } of D.inventory.files) {
+    const state = stateOf(D, S, id);
+    if (['converted','document','sej','replaced'].includes(state)) counts.converted++;
+    else if (state === 'partial') counts.partial++;
+    else if (state === 'failed' || state === 'unread') counts.failed++;
+    else counts.remaining++;
+  }
+  const progress = B.total ? fill(B.running ? W.progress : W.finished, { done: B.done, total: B.total, active: B.active.join(' · ') }) : '';
+  const action = B.running ? btn('batch:stop', esc(B.stop ? W.stopping : W.stop), 'act', '', B.stop)
+    : remaining(D, S).length ? btn('batch:start', icon('braces') + esc(W.start), 'act primary', '', busy(D)) : esc(W.none);
+  return '<div class="opts">' + action + '<b>' + esc(fill(W.summary, counts)) + '</b></div>' +
+    '<div role="status" class="rp-proof">' + esc(progress) + '</div>' + note(W.about);
 }
 
 /** @param {any} D @param {any} s0 @param {string} t */
@@ -352,6 +383,8 @@ export function targets(D, S) {
   if (S.screen === 'files') {
     for (const f of D.inventory.folders) out.add(`folder:${f.id}`);
     if (!S.scene) {
+      if (D.batch.running) { if (!D.batch.stop) out.add('batch:stop'); }
+      else if (!busy(D) && remaining(D, S).length) out.add('batch:start');
       for (const { file } of comparisonsOf(D)) out.add(`file:${file}`);
       for (const d of Object.values(D.documents)) out.add(`doc:${d.id}`);
     }
@@ -360,7 +393,7 @@ export function targets(D, S) {
       const d = standsFor(D, S, id);
       if (d) out.add(`doc:${d.id}`);
       else if (!loading(D, S) && moduleOfFile(D, id)) out.add(`file:${id}`);
-      else if (convertible(D, S, id)) { out.add(`file:${id}`); if (!D.converted[id]?.running) out.add(`rules:${id}`); }
+      else if (convertible(D, S, id)) { out.add(`file:${id}`); if (canWrite(D, id)) out.add(`rules:${id}`); }
     }
   }
   const d = docOf(D, S), on = boardSource(D, S);
@@ -379,7 +412,7 @@ export function targets(D, S) {
       }
     }
   }
-  if (S.screen === 'file' && convertible(D, S, S.file) && !D.converted[S.file]?.running) out.add(`rules:${S.file}`);
+  if (S.screen === 'file' && convertible(D, S, S.file) && canWrite(D, S.file)) out.add(`rules:${S.file}`);
   if (on) {
     const M = sourceBoard(D, S, on);
     M.runs.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`fx:${on.id}:${i}`));
@@ -770,7 +803,7 @@ function files(D, S) {
   const done = I.files.filter((/** @type {any} */ f, /** @type {number} */ i) => ['replaced', 'sej', 'document'].includes(states[i]));
   const replacedBytes = I.files.filter((/** @type {any} */ f, /** @type {number} */ i) => states[i] === 'replaced' || states[i] === 'document').reduce((/** @type {number} */ a, /** @type {any} */ f) => a + f.bytes, 0);
   const tiles = I.folders.map((/** @type {any} */ f) => {
-    const n = I.files.filter((/** @type {any} */ x, /** @type {number} */ i) => x.folder === f.id && states[i] !== 'code').length;
+    const n = I.files.filter((/** @type {any} */ x, /** @type {number} */ i) => x.folder === f.id && ['replaced','sej','document','converted'].includes(states[i])).length;
     return `<button type="button" class="tile fk-folder${S.folder === f.id ? ' on' : ''} tone-${n ? 'ok' : 'plain'}" data-t="folder:${esc(f.id)}">${icon(f.glyph)}<span class="tile-l">${esc(f.word)}</span><span class="tile-v">${esc(f.total.files)}</span><span class="tile-s">${esc(fill(W.folder, { files: f.total.files, bytes: size(D, f.total.bytes) }))}${n ? ` · ${n} ✓` : ''}</span></button>`;
   }).join('');
   const folder = folderOf(D, S);
@@ -779,13 +812,14 @@ function files(D, S) {
     const st = W.states[stateOf(D, S, f.id)], read = D.read[f.id];
     const doc = standsFor(D, S, f.id);
     const name = doc ? btn(`doc:${doc.id}`, `${icon('braces')}<span>${esc(pathOf(doc.id).split('/').at(-1))}</span>`, 'fk-link', W.openDoc) : modFiles.has(f.id) || convertible(D, S, f.id) ? btn(`file:${f.id}`, `${icon('file')}<span>${esc(f.name)}</span>`, 'fk-link') : `<span class="fk-name">${icon('file')}<span>${esc(f.name)}</span></span>`;
-    const marks = read && D.mechanics ? markGuides(D, read.found) : `<span class="fk-quiet" title="${esc(W.unreadAbout)}">${esc(W.unread)}</span>`;
+    const kept = S.scene ? null : D.converted[f.id], err = kept?.failed ?? kept?.kept?.code;
+    const marks = err ? esc(err) : kept?.sources && !kept.running ? esc(fill(W.batch.marks, { whole: kept.whole, functions: kept.functions, holes: kept.holes.length, links: kept.unresolved.length })) : read && D.mechanics ? markGuides(D, read.found) : `<span class="fk-quiet" title="${esc(W.unreadAbout)}">${esc(W.unread)}</span>`;
     return `<tr data-file="${esc(f.id)}"><td>${name}</td><td class="num">${esc(size(D, f.bytes))}</td><td class="fk-quiet">${esc(f.listed)}</td><td><span class="fk-marks">${marks}</span></td><td><span class="fk-st tone-${st.tone}" title="${esc(st.about)}">${icon(st.glyph)}<span>${esc(st.label)}</span></span>${convertible(D, S, f.id) ? convertBtn(D, S, f.id) : ''}</td></tr>`;
   }).join('');
   const lit = moduleOf(D, S)?.scene ?? null;
   const plan = D.uses.map((/** @type {any} */ u, /** @type {number} */ i) => `<li class="tile fk-use tone-${u.scene && u.scene === lit ? 'ok' : u.scene ? 'blue' : 'plain'}" tabindex="0">${icon(u.glyph)}<span class="tile-l">${i + 1}. ${esc(u.title)}</span><span class="tile-v">${esc(u.files.length)}</span><span class="tile-s">${esc(u.hosts.join(' · ') || '—')}</span><span class="pop" role="tooltip"><b>${esc(u.title)}</b><span>${esc(u.teaches)}</span></span></li>`).join('');
   return `<div class="fk-page">${readingNotice(D)}`
-    + lens('blue', 'folders', W.head, fill(W.line, { files: I.total.files, bytes: size(D, I.total.bytes), listed: I.given }), `<p class="rp-proof">${icon('check-circle')}<span>${esc(fill(W.progress, { done: done.length, files: I.total.files, bytes: size(D, replacedBytes) }))}</span></p>${n ? `<p class="rp-proof">${icon('braces')}<span>${esc(fill(D.release ? W.documents : W.documentsHere, { n, commit: D.release ?? '' }))}</span></p>` : ''}${S.scene ? '' : reviewLinks(D)}<div class="tiles fk-folders">${tiles}</div>`)
+    + lens('blue', 'folders', W.head, fill(W.line, { files: I.total.files, bytes: size(D, I.total.bytes), listed: I.given }), `<p class="rp-proof">${icon('check-circle')}<span>${esc(fill(W.progress, { done: done.length, files: I.total.files, bytes: size(D, replacedBytes) }))}</span></p>${n ? `<p class="rp-proof">${icon('braces')}<span>${esc(fill(D.release ? W.documents : W.documentsHere, { n, commit: D.release ?? '' }))}</span></p>` : ''}${S.scene ? '' : batchHtml(D, S) + reviewLinks(D)}<div class="tiles fk-folders">${tiles}</div>`)
     + lens('plain', folder.glyph, folder.word, `${folder.path || I.root} · ${fill(W.folder, { files: folder.total.files, bytes: size(D, folder.total.bytes) })}`, `<table class="lk-table fk-table"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`)
     + lens('violet', 'route', W.plan, W.planAbout, `<ol class="tiles fk-plan">${plan}</ol>`)
     + `</div>`;
@@ -796,7 +830,7 @@ function files(D, S) {
 /** Convert to SEJ: the press that has the rules read a file and write it. While they do, it says so. @param {any} D @param {any} S @param {string} id */
 function convertBtn(D, S, id) {
   const W = D.surface.convert, at = D.converted[id];
-  return btn(`rules:${id}`, `${at?.running ? icon('clock') : icon('braces')}<span>${esc(at?.running ? W.running : at?.sources ? W.again : W.act)}</span>`, 'act fk-convert', fill(W.actAbout, { file: id }), !!at?.running);
+  return btn(`rules:${id}`, `${at?.running ? icon('clock') : icon('braces')}<span>${esc(at?.running ? W.running : at?.sources ? W.again : W.act)}</span>`, 'act fk-convert', fill(W.actAbout, { file: id }), !canWrite(D, id));
 }
 /** Whether a conversion is kept for the next time its file opens, or what is known of the kept one while it is read. @param {any} D @param {any} k */
 function keptNote(D, k) {

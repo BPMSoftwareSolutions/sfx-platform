@@ -1,0 +1,90 @@
+// Success means keeping rule output for the caller. Only a verified, complete
+// writing for the served source can leave the queue as Converted.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { dataOfKept } from './replay.mjs';
+import * as F from '../js/frontend.js';
+import { conversionHtml } from '../js/repairs.js';
+import { packOf } from '../js/kept.js';
+import { readConversion, runBatch, statusOf } from '../js/remaining.js';
+import { sha256 } from '../../sej/js/declaration.js';
+
+const path = 'console-data.js', code = 'export const f = x => x;';
+const doc = { path, code, digest: sha256(code), sources: { f: { id: 'f' } }, order: ['f'], revision: 32,
+  original: { kind: 'library' }, ports: { f: { source: 'f' } }, functions: 1, whole: 1, holes: [], unresolved: [], kept: { state: 'kept' } };
+const row = (html, id) => html.split('data-file="' + id + '"')[1]?.split('</tr>')[0];
+
+test('a fresh list and the Coding agent offer the same operation, without changing the installed count', () => {
+  const D = dataOfKept(), S = F.initial(D, { screen: 'files' });
+  const id = 'circuit/' + path;
+  D.converted[id] = doc;
+  const html = F.viewHtml(D, S);
+  assert.match(row(html, id), />Converted</);
+  assert.match(html, /Converted · installed/);
+  assert.match(html, /24 of 181 on the kernel/);
+  assert.equal(F.remaining(D, S).length, 156);
+  assert.ok(!F.remaining(D, S).some(f => D.documents[f.id] || f.id === id));
+  for (const view of [html, conversionHtml(D, S)]) assert.match(view, /data-t="batch:start"/);
+  assert.ok(F.targets(D, S).has('batch:start'));
+  Object.assign(D.batch, { running: true, active: [id], done: 1, total: 2 });
+  assert.ok(!F.targets(D, S).has('batch:start'));
+  assert.ok(!F.targets(D, S).has('rules:' + id));
+  assert.match(conversionHtml(D, S), /data-t="batch:stop"/);
+  assert.ok(F.targets(D, S).has('batch:stop'));
+});
+
+test('a reload checks the caller’s kept writing against the served source, including same-length changes', async () => {
+  const kept = await packOf(doc);
+  const get = async () => ({ status: 200, body: { contractId: 'sej-conversion.v1', path, kept } });
+  assert.equal(statusOf(await readConversion(path, get, async () => code)), 'converted');
+  assert.equal(statusOf(await readConversion(path, get, async () => code.replace('f', 'g'))), 'stale');
+  assert.equal(statusOf(await readConversion(path, get, async () => null)), 'unread');
+  assert.equal(statusOf(await readConversion(path, async () => ({ status: 503 }), async () => code)), 'unread');
+  assert.equal(statusOf(await readConversion(path, async () => ({ status: 200, body: { ...(await get()).body, path: 'other.js' } }), async () => code)), 'unread');
+  assert.equal(statusOf(await readConversion(path, async () => ({ status: 200, body: { ...(await get()).body, kept: null } }), assert.fail)), 'code');
+});
+
+test('holes, unresolved links, missing ports, empty and unsaved results never count as conversions', () => {
+  for (const patch of [{ holes: [{ node: 'CallExpression' }] }, { unresolved: [{}] }, { whole: 0 },
+    { sources: {}, order: [], ports: {}, whole: 0, functions: 0 }, { sources: {} }])
+    assert.equal(statusOf({ ...doc, ...patch }), 'partial');
+  assert.equal(statusOf({ ...doc, kept: { state: 'refused' } }), 'failed');
+  assert.notEqual(statusOf({ ...doc, kept: undefined }), 'converted');
+});
+
+test('bounded queue rechecks before writing, isolates failures and waits for the last save', async () => {
+  const files = ['saved','new','stale','unknown','partial','bad','last'].map(id => ({ id }));
+  const state = {}, work = [];
+  let active = 0, peak = 0;
+  await runBatch(state, files, {
+    current: () => true, change() {},
+    read: async id => ({ saved: doc, stale: { stale: true }, unknown: { kept: { state: 'unread' } }, partial: { ...doc, holes: [{}] } })[id],
+    convert: async id => {
+      if (id === 'bad') throw Error('NOT_WRITTEN');
+      peak = Math.max(peak, ++active);
+      await new Promise(resolve => setTimeout(resolve, 5));
+      work.push(id);
+      active--;
+    }
+  });
+  assert.ok(peak > 0 && peak <= 3);
+  assert.deepEqual(work.sort(), ['last','new','partial','stale']);
+  assert.equal(state.errors.bad, 'NOT_WRITTEN');
+  assert.equal(state.done, files.length);
+  assert.equal(state.running, false);
+  assert.deepEqual(state.active, []);
+});
+
+test('stop drains started work and a changed page admits nothing further', async () => {
+  for (const leave of [false, true]) {
+    const state = {}, started = [];
+    let current = true;
+    await runBatch(state, Array.from({ length: 9 }, (_, id) => ({ id })), {
+      current: () => current, change() {},
+      read: async () => { if (leave) current = false; },
+      convert: async id => { started.push(id); state.stop = true; }
+    });
+    assert.equal(started.length, leave ? 0 : 1);
+    assert.equal(state.running, false);
+  }
+});

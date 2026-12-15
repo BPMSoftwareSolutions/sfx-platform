@@ -37,7 +37,8 @@ import { fromConversation } from './frontend-reading.js';
 import { completeReading } from './frontend-loop.js';
 import { closureOf } from './converted.js';
 import { convertModule } from './convert-module.js';
-import { packOf, unpackOf } from './kept.js';
+import { packOf } from './kept.js';
+import { readConversion, runBatch, statusOf } from './remaining.js';
 import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
 import { projectFrom, draftKey, openedFixture } from './project.js';
@@ -1177,6 +1178,7 @@ function drawFrontend(state = fk?.S) {
     if (dockSurface.parentNode !== dockBody) dockBody.replaceChildren(dockSurface);
     morph(dockSurface, `<div class="wb-surface fk-app fk-docked" data-theme="${themeNow}">${conversionHtml(fk.D, fk.S, { unavailable: W.frontend.dock.unavailable })}</div>`);
   }
+  if (fk?.S.screen === 'files') restoreFiles(fk);
   if (fk?.S.screen === 'doc') void readDocument(fk.S.doc);
   if (fk?.S.screen === 'file' && frontend.convertible(fk.D, fk.S, fk.S.file)) void readCode(fk.S.file);
   // The trail: the coding agent's place, then Frontend kernel, then the screen, the file or the document open.
@@ -1315,25 +1317,64 @@ async function readCode(id) {
   codes[id] = text == null ? { failed: f.path } : { text };
   if (fk?.S.screen === 'file' && fk.S.file === id) drawFrontend();
 }
-/**
- * The conversion the person kept of the file open, read when it opens (read-sej-conversion): a read, which admits nothing. A press
- * of Convert to SEJ while it is read takes the file's place, and what the read answers then is left. @param {string} id
- */
-async function readKept(id) {
+/** One read per file shared by the list, file and queue. A later conversion wins a race with a read.
+ * @type {Map<string, Promise<any>>} */
+const checking = new Map();
+/** @param {string} id @param {boolean} [retry] */
+async function readKept(id, retry = false) {
+  if (checking.has(id)) return checking.get(id);
   const f = fk && frontend.fileOf(fk.D, id);
-  if (!f || converted[id]) return;
+  if (!f || (converted[id] && !(retry && ['unread','failed','code','stale','partial'].includes(statusOf(converted[id]))))) return converted[id];
   const reading = converted[id] = { kept: { state: 'reading' } };
-  const r = await call(`/workspace/sej-conversions?${new URLSearchParams({ path: f.path })}`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
-  /** @type {any} */
-  let next = { kept: { state: absentOf(r.code) ? 'absent' : 'unread', code: r.code ?? `HTTP_${r.status}` } };
-  if (r.status === 200 && r.body?.contractId === 'sej-conversion.v1') {
-    const k = r.body.kept;
-    next = { kept: { state: 'none' } };
-    if (k) next = await unpackOf(k, f.path).then((doc) => ({ ...doc, kept: { state: 'opened', at: doc.keptAt ?? null } }), (err) => ({ kept: { state: 'unread', code: err.message } }));
+  const result = readConversion(f.path, call, servedCode, absentOf).then(next => {
+    if (converted[id] === reading) converted[id] = next;
+    checking.delete(id);
+    if (fk?.S.screen === 'file' && fk.S.file === id) drawFrontend();
+    return converted[id];
+  });
+  checking.set(id, result);
+  return result;
+}
+
+/** Restore the visible folder first. Only GETs, with a bounded number in flight.
+ * @param {{D:any,S:any}} page */
+function restoreFiles(page) {
+  const { D } = page;
+  if (D.restoring || D.batch.running || page.S.scene) return;
+  D.restoring = true;
+  const files = frontend.remaining(D, page.S);
+  async function worker() {
+    while (page === fk && page.S.screen === 'files' && !D.batch.running) {
+      const f = files.find((/** @type {any} */ x) => x.folder === page.S.folder && !converted[x.id])
+        ?? files.find((/** @type {any} */ x) => !converted[x.id]);
+      if (!f) return;
+      await readKept(f.id);
+      if (page === fk && page.S.screen === 'files') drawFrontend();
+    }
   }
-  if (converted[id] !== reading) return;
-  converted[id] = next;
-  if (fk?.S.screen === 'file' && fk.S.file === id) drawFrontend();
+  void Promise.all([worker(), worker(), worker()]).finally(() => { D.restoring = false; });
+}
+
+/** One explicit action for all remaining files. Share source fetches across overlapping import graphs.
+ * @param {{D:any,S:any}} page */
+async function convertRemaining(page) {
+  const { D, S } = page, files = frontend.remaining(D, S);
+  const current = () => fk === page && page.S.conversation === S.conversation && page.S.screen === 'files';
+  /** @type {Map<string, Promise<string|null>>} */
+  const cache = new Map();
+  /** @param {string} path */
+  const source = path => {
+    const found = cache.get(path);
+    if (found) return found;
+    const next = servedCode(path).then(text => { if (text === null) cache.delete(path); return text; });
+    cache.set(path, next);
+    return next;
+  };
+  await runBatch(D.batch, files, {
+    current, change: () => { if (current()) drawFrontend(); },
+    read: id => readKept(id, true),
+    convert: id => convertCode(id, current, source)
+  });
 }
 /**
  * Kept on the same press as the conversion (keep-sej-conversion): the file's path and the document packed, replacing the one kept before.
@@ -1357,23 +1398,23 @@ async function keepConversion(id, path, conversion) {
     const { content } = await packOf(doc);
     r = await call('/workspace/sej-conversions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path, content }) });
   } catch (err) { r = { status: 0, body: null, code: String(/** @type {any} */ (err)?.message ?? err) }; }
-  mark(r.status === 200 && r.body?.contractId === 'sej-conversion-kept.v1' ? { state: 'kept', at: doc.keptAt, name: r.body.name }
+  mark(r.status === 200 && r.body?.contractId === 'sej-conversion-kept.v1' && r.body.path === path ? { state: 'kept', at: doc.keptAt, name: r.body.name }
     : { state: absentOf(r.code) ? 'absent' : 'refused', code: r.code ?? `HTTP_${r.status}` });
 }
 /**
  * Only a press admits a conversion. Each subsequent step belongs to the
- * same open file and conversation. @param {string} id
+ * same open file or the active batch. @param {string} id @param {(()=>boolean)|null} [batch] @param {typeof servedCode} [source]
  */
-async function convertCode(id) {
+async function convertCode(id, batch = null, source = servedCode) {
   const f = fk && frontend.fileOf(fk.D, id);
   if (!f || converted[id]?.running) return;
   const page = fk, conversation = page?.S.conversation, previous = converted[id];
-  const current = () => !!fk && fk === page && fk.S.screen === 'file' && fk.S.file === id && fk.S.conversation === conversation;
-  const say = (/** @type {any} */ v) => { converted[id] = v; if (current()) drawFrontend(); };
+  const current = batch ?? (() => !!fk && fk === page && fk.S.screen === 'file' && fk.S.file === id && fk.S.conversation === conversation);
+  const say = (/** @type {any} */ v) => { converted[id] = v; if (current() && (!batch || v.step !== 'linked')) drawFrontend(); };
   say({ running: true, step: 'reading' });
   try {
     const [held, { contract, schema }] = await Promise.all([
-      closureOf(f.path, servedCode, (n) => { if (converted[id]?.running) say({ running: true, step: 'linked', files: n }); }),
+      closureOf(f.path, source, (n) => { if (converted[id]?.running) say({ running: true, step: 'linked', files: n }); }),
       readSchema(),
     ]);
     const code = held.get(f.path);
@@ -1394,7 +1435,7 @@ async function convertCode(id) {
         return started(call, keptStream, request, run => say({ ...preview, running: true, step, files, run }));
       } });
     say(doc);
-    if (doc?.sources && !doc.failed) void keepConversion(id, f.path, doc);
+    if (doc?.sources && !doc.failed) await keepConversion(id, f.path, doc);
   } catch (err) {
     say({ failed: String(/** @type {any} */ (err)?.message ?? err) });
   }
@@ -1447,6 +1488,8 @@ function frontendAction(t, onBoard) {
   // A control's press carries what was given in it (ui:<name>=<value>); the view offers it by its name.
   if (!fk || !frontend.targets(fk.D, fk.S).has(t.startsWith('ui:') ? t.split('=')[0] : t)) return;
   if (t === 'agent') return void shell.command('agent');
+  if (t === 'batch:start') return void convertRemaining(fk);
+  if (t === 'batch:stop') { fk.D.batch.stop = true; return drawFrontend(); }
   if (t === 'convert:start') return void convertFile(fk);
   if (t.startsWith('rules:')) { fk.S = frontend.apply(fk.D, fk.S, t); return void convertCode(t.slice(6)); }
   if (t === 'convert:stop') {

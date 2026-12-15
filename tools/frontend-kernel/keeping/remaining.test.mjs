@@ -1,0 +1,79 @@
+// A batch through the estate writing and both catalogue declarations.
+// Supply only object storage and type answers, then reopen in a fresh view
+// and prove the resulting circuits with the shared fixture engine.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { KEEP, READ } from './commands.mjs';
+import { linkedReader, attachmentOf } from '../writing/linked.mjs';
+import { sejProblems } from '../validate-sej.mjs';
+import { evaluate } from '../../../live-circuit/circuit/sej/js/sej.js';
+import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
+import { inspectionOf, verifyFixture } from '../../../live-circuit/circuit/sej/js/inspection.js';
+import { fromWritten } from '../../../live-circuit/circuit/sej/js/from-structure.js';
+import { dataOfKept } from '../../../live-circuit/circuit/agent/frontend/replay.mjs';
+import * as F from '../../../live-circuit/circuit/agent/js/frontend.js';
+import { closureOf } from '../../../live-circuit/circuit/agent/js/converted.js';
+import { convertModule } from '../../../live-circuit/circuit/agent/js/convert-module.js';
+import { packOf } from '../../../live-circuit/circuit/agent/js/kept.js';
+import { readConversion, runBatch, statusOf } from '../../../live-circuit/circuit/agent/js/remaining.js';
+
+const base = new URL('../../../live-circuit/circuit/', import.meta.url);
+const source = async path => {
+  for (const prefix of ['', 'retirement/']) {
+    try { return (await readFile(new URL(prefix + path, base), 'utf8')).replace(/\r\n/g, '\n'); }
+    catch (err) { if (err.code !== 'ENOENT') throw err; }
+  }
+  return null;
+};
+
+test('read, write, keep and restore two linked files, replay each circuit and skip both on resume', async () => {
+  const reader = await linkedReader(), objects = new Map();
+  const schema = sha256(await source('../../.sej.schema.json'));
+  const principalId = crypto.randomUUID();
+  function route(command, args, user = principalId) {
+    const root = { ...args, principalId: user }, [prepare, , answer] = command.ports;
+    const request = evaluate(prepare.configuration.expression, { input: root, root });
+    if (command === KEEP) objects.set(request.name, request.content);
+    const content = objects.get(request.name);
+    return { status: 200, body: evaluate(answer.configuration.expression, { root, input: { status: content ? 200 : 404, content } }) };
+  }
+  const load = (id, user = principalId) => {
+    const path = F.fileOf(D, id).path;
+    return readConversion(path, async url => route(READ, { path: new URL(url, 'http://local').searchParams.get('path') }, user), source);
+  };
+  let D = dataOfKept();
+  const files = F.remaining(D, F.initial(D, { screen: 'files' })).filter(f => ['console-data.js','console-blocks.js'].includes(f.path));
+  const names = new Map(D.inventory.files.map(f => [f.path, f.id]));
+  const state = {};
+  await runBatch(state, files, { current: () => true, change() {}, read: load, convert: async id => {
+    const path = F.fileOf(D, id).path;
+    const held = await closureOf(path, source);
+    const [file, ...links] = [...held].map(([p, source]) => attachmentOf({ name: names.get(p) ?? 'client/' + p, path: p, source }));
+    const doc = await convertModule({ file, links, code: held.get(path), current: () => true, contract: sejProblems, schema,
+      invoke: async ({ input }, step) => ({ runId: crypto.randomUUID(), output: step === 'types'
+        ? { contractId: 'system-one-answers.v1', status: 'ANSWERED', httpStatus: 200, context: input.context,
+          answers: Object.fromEntries(Object.keys(input.questions).map(k => [k, { type: 'choice', choice: 'unknown' }])) }
+        : reader.read(input) }) });
+    const result = route(KEEP, { request: { path, ...await packOf(doc) } });
+    assert.equal(result.body.contractId, 'sej-conversion-kept.v1');
+  } });
+  assert.deepEqual(state.errors, {});
+  assert.equal(objects.size, 2);
+  D = dataOfKept();
+  for (const { id } of files) {
+    assert.equal(statusOf(await load(id, crypto.randomUUID())), 'code');
+    const doc = D.converted[id] = await load(id);
+    assert.equal(statusOf(doc), 'converted', id);
+    const S = F.initial(D, { screen: 'file', file: id });
+    assert.ok(doc.order.length);
+    for (const src of Object.values(doc.sources)) {
+      const context = { ...F.inspectSource(D, S, src), doc: F.circuitOf(D, src).doc };
+      const view = inspectionOf(context), result = fromWritten(view, context);
+      assert.ok(result.drafts?.length, src.id);
+      for (const d of result.drafts) assert.equal(verifyFixture(view, d.fixture).state, 'success', src.id);
+    }
+  }
+  const next = F.remaining(D, F.initial(D, { screen: 'files' }));
+  assert.equal(next.some(x => files.some(f => f.id === x.id)), false);
+});

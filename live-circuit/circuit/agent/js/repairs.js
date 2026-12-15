@@ -242,6 +242,10 @@ export const stripsOf = (S, W) => {
 export function conversionHtml(D, S, o = {}) {
   const { btn: press, note, icon: ic, esc: e } = frontend.parts, W = D.surface.dock, d = frontend.dockOf(D, S);
   const head = `<header class="tb-row">${ic('sparkle')}<div><b>${e(W.title)}</b><small>${e(W.ask)}</small></div></header>`;
+  if (S.screen === 'files' && !S.scene) {
+    const B = D.surface.files.batch;
+    return `<aside class="ag-dock fk-dock" aria-label="${e(W.title)}"><header class="tb-row">${ic('sparkle')}<div><b>${e(W.title)}</b><small>${e(B.title)}</small></div></header>${frontend.batchHtml(D, S)}${note(B.scope)}</aside>`;
+  }
   if (d.live) {
     const r = W.round, c = S.conversion;
     const link = (/** @type {string} */ run, /** @type {string} */ label) =>

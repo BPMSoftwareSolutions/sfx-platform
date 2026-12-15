@@ -27,7 +27,68 @@
     "line": "{files} files · {bytes} · live-circuit/circuit, as listed {listed}",
     "folders": "Folders",
     "folder": "{files} files · {bytes}",
+    "batch": {
+      "start": "Convert remaining to SEJ",
+      "stop": "Stop after current files",
+      "stopping": "Finishing current files…",
+      "finished": "Checked {done} of {total} files",
+      "progress": "{done} of {total} checked · {active}",
+      "summary": "{converted} converted · {partial} partial · {failed} failed · {remaining} remaining",
+      "about": "Across all folders, the agent checks your saved work, skips complete files and saves each result. Keep this page open. Partial files can be retried.",
+      "scope": "Uses the same rules and input type review as Convert to SEJ. Installation requires parity and passing fixtures.",
+      "marks": "{whole} of {functions} functions · {holes} gaps · {links} unresolved links",
+      "title": "Console file conversion",
+      "none": "All files converted"
+    },
     "states": {
+      "converted": {
+        "label": "Converted",
+        "glyph": "check-circle",
+        "tone": "green",
+        "about": "Saved SEJ covers this source. Installation still requires fixtures and parity."
+      },
+      "partial": {
+        "label": "Partial",
+        "glyph": "difference",
+        "tone": "amber",
+        "about": "Open the file to inspect unfinished forms and dependencies."
+      },
+      "stale": {
+        "label": "Source changed",
+        "glyph": "clock",
+        "tone": "amber",
+        "about": "The saved conversion belongs to an earlier version of this file."
+      },
+      "unread": {
+        "label": "Check failed",
+        "glyph": "info",
+        "tone": "amber",
+        "about": "Could not verify the saved conversion. Retry before replacing it."
+      },
+      "reading": {
+        "label": "Checking…",
+        "glyph": "clock",
+        "tone": "plain",
+        "about": "Reading your saved conversion."
+      },
+      "keeping": {
+        "label": "Saving…",
+        "glyph": "clock",
+        "tone": "plain",
+        "about": "Waiting for confirmation from the catalogue."
+      },
+      "running": {
+        "label": "Converting…",
+        "glyph": "clock",
+        "tone": "blue",
+        "about": "The agent is reading this file by rule."
+      },
+      "failed": {
+        "label": "Failed",
+        "glyph": "info",
+        "tone": "amber",
+        "about": "Open the file for the reason and retry."
+      },
       "code": {
         "label": "Code",
         "glyph": "file",
@@ -53,7 +114,7 @@
         "about": "A helper the converted files no longer use; it leaves with the last file that imports it."
       },
       "document": {
-        "label": "SEJ document",
+        "label": "Converted · installed",
         "glyph": "braces",
         "tone": "green",
         "about": "The file has left. Its SEJ document stands where it stood, and the page boots from it."
@@ -159,6 +220,7 @@
     "failed": "Not converted: {code}",
     "failedAbout": "Nothing was written. Press Convert to SEJ to try again.",
     "kept": {
+      "stale": "The saved conversion is for an earlier version. Convert again to use the current source.",
       "reading": "Looking for the conversion you kept of this file.",
       "keeping": "Keeping this conversion for the next time this file opens.",
       "kept": "Kept {when}: this conversion opens with the file next time.",
