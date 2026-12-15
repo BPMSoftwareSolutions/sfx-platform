@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 const observer = 'analysis.fixture_evidence_v1';
-const pin = 'a7ee025f465db4482d6a9625de36d160bfc83e2b0b95edc79e02eea54f001daf';
+const pin = '9888f5c2ae780a0029fe36b61c9c37c9bbb6db1142350064c4ab676520c3d855';
 const helper = readFileSync(new URL('capture-answer.sql', import.meta.url), 'utf8');
 if (createHash('sha256').update(helper, 'utf16le').digest('hex') !== pin) throw Error('Capture procedure changed');
 
@@ -34,14 +34,16 @@ const set = replace('SELECT (SELECT', 'SET @fixtureValue=(SELECT');
 const close = (name, scope) => replace(') value;', `); ${parent(name, '@fixtureValue', scope)} SELECT @fixtureValue value;`);
 
 const reportScope = ` DECLARE @fixtureStack nvarchar(max)=analysis.objective_loop_state_get_v1(N'oag_stack'); DECLARE @fixtureScope nvarchar(64)=${stack('@fixtureStack')}; DECLARE @fixtureReport nvarchar(max);`;
-const incoming = op => append(reportScope + ' IF @fixtureScope IS NOT NULL ' + report(op, '@input'));
+const clear = (...fields) => fields.map(key => ` EXEC analysis.put_session_text @key=N'efr_${key}',@value=NULL;`).join('');
+const incoming = (op, release = '') => append(reportScope.replace('DECLARE @fixtureStack',release+'DECLARE @fixtureStack') +
+  ' IF @fixtureScope IS NOT NULL ' + report(op, '@input'));
 const outgoing = op => replace(') AS [value];',`); IF @fixtureScope IS NOT NULL ${report(op,'@fixtureReport')} SELECT @fixtureReport AS [value];`);
 const collect = replace('SELECT (SELECT','SET @fixtureReport=(SELECT');
 
 const changes = [{
   name: 'analysis.objective_agent_step_typed_v1',
   before: 'be54af1b400355976b719416b5504eaebe44bf48b4e14e47985595bb87db4e74',
-  after: '8d93c89f06c0fb62e9fe71d24d2b722ee6540bccae01b3937b9174e0b1d5f087',
+  after: 'e8f5844344f197f24a256a7e7e6f8966a432bb434cfd84c413efd493a2e0bc95',
   lines: {
     56: append(`  IF EXISTS(SELECT 1 FROM OPENJSON(@input) WHERE [key]=N'captureFixtureEvidence' AND type=3 AND value=N'true') AND JSON_VALUE(@input,'$.conversationId') IS NULL AND ISNULL((SELECT COUNT(*) FROM OPENJSON(@stack)),0)=0
    EXEC analysis.fixture_evidence_v1 @event='open',@scope=@conv;`),
@@ -54,6 +56,7 @@ const changes = [{
     997: set, 1002: close('observe'),
     1063: set, 1068: close('record-prepare'),
     1135: append(`  DECLARE @fixtureReceipt nvarchar(max);
+  ${parent('return:result', '@xout')}
   EXEC analysis.fixture_evidence_v1 @event='close',@scope=@conv,@result=@fixtureReceipt OUTPUT;
   IF @fixtureReceipt IS NOT NULL SET @xout=JSON_MODIFY(@xout,'$.fixtureEvidence',JSON_QUERY(@fixtureReceipt));`),
   },
@@ -74,14 +77,50 @@ const changes = [{
 }, {
   name: 'analysis.finance_executive_report_render',
   before: '216cc4fe86f6c0df5ae301d65589358ae51eb2741e6903b63654c0a6bab3c484',
-  after: '62984387a6c71fddd0ca5e09837cedf49474eaeaff66f3dd5ab225dcfce986ba',
-  lines: { 6: incoming('review-model') },
+  after: 'c8d25191f3b9ecb8e8b4abf2c6d932487da59780fafa435f80bda99156e49496',
+  lines: {
+    6: incoming('review-model', clear('system', 'rules', 'evidence') + ' '),
+    27: replace("EXEC analysis.put_session_text @key=N'efr_model',@value=@mt;",
+      clear('model_author', 'narrative_author') + " EXEC analysis.put_session_text @key=N'efr_model',@value=@mt;"),
+  },
 }, {
   name: 'analysis.finance_executive_report_finish',
   before: 'bc7d23eac5045ec099d8bc4b2579e429fcb446e081c6fcd479996180d62a6d9b',
   after: '2458ae0b6733b34a80a0e0ae0889a52c83b0288c22eae346ef2921800593ad4d',
   lines: { 6: append(reportScope), 123: collect, 132: outgoing('finish') },
 }];
+
+// Capture the producer's result before handing it to a separate caller.
+// Act on the selected declaration, including any earlier hooks it carries.
+const terminals = [
+  ['analysis.finance_position_normalize_step', 238, 245, 'normalize-financial-position.return',
+    '27c2f00a651f0cde95ff64c01285a9cb589e938b71b339dcc7e880901e3444d6', '3fb6384fcc446e75608a937aa9a84a07c58112a7beb8fdbab00d45dcec6d6c71'],
+  ['analysis.finance_fpa_score_step', 134, 173, 'score-financial-performance.return',
+    'ed937464f452eee6085caba4ed056deecffb05a5d6db6d05f7df26a6699db5ae', '69c2b5c4d0f71ae0987c0dea99aa751b9f3facddb61320111a2dd274aafd7b19'],
+  ['analysis.finance_position_analysis_step', 75, 100, 'analyze-financial-position.analyze',
+    'c932e845e48e11577ed7c7536c9caef87e449118f29345cbdf08431cb447a39c', '175725be3d5f0b2d2ce40777d8bc7abc5b9932df9ea76da4c9710cc6a205f6fd'],
+  ['analysis.finance_statements_scrape_step', 112, 116, 'read-yahoo-financial-statements.return',
+    '44c64a78e239daf026841501f136f9d915fbc4ae354432570b112c4cb3724384', 'ba3fd4f3fb14046158e5f8cbbd5c8f2d7612cdee89d48cb269bfe9a085c4af5b'],
+  ['analysis.finance_executive_report_step', 135, 144, 'generate-executive-financial-report.return',
+    '52f0ad06ff551c747e83632772313039b5ec76bd54e2b884e71614d74560a91a', '489a31f3a9f718e6abb93c453f2d646c88a1a78a72ab1c1a20cb7c53f2955ae3'],
+  ['analysis.artifact_output_deliver', 39, 47, 'deliver-estate-artifact.deliver',
+    'b11fa34b7c041820868758b2a7374f52b0f79301ade030286e70ec83f64e54de', '9f3d6c6f00145f0541ce3ad438da39487634ade9db58fc30094523d87d973962'],
+  ['analysis.download_artifact_step', 33, 35, 'download-artifact.return',
+    '4285c5791db1a12b46eb34f0c21bbda2bc2ac922bdbcabaa5c8f2015adec0534', '4f003de6f6bffc03b194687178d345d0eea5899af865333b753dc646f575debf'],
+];
+for (const [name, start, end, op, before, after] of terminals) {
+  const existing = changes.find(c => c.name === name);
+  if (existing && existing.after !== before) throw Error('Terminal revision mismatch');
+  const change = existing ?? { name, before, lines: {} };
+  // The first publication inserted a scope line and an incoming capture
+  // above this SELECT. The generator starts from the original source.
+  const offset = existing ? 2 : 0;
+  change.after = after;
+  change.lines[start-offset] = replace('SELECT (SELECT','DECLARE @fxClose6 nvarchar(max)=(SELECT');
+  change.lines[end-offset] = replace(name.includes('artifact') ? ') AS value;' : ') AS [value];',
+    `); DECLARE @fxOwner6 nvarchar(64)=TRY_CONVERT(nvarchar(64),SESSION_CONTEXT(N'fixture.opt#0')); IF @fxOwner6 IS NOT NULL ${capture(op, '@fxClose6', '@fxOwner6')} SELECT @fxClose6 AS [value];`);
+  if (!existing) changes.push(change);
+}
 
 function prepare({ name, before, after, lines }) {
   return `SET @old=${source(name)};

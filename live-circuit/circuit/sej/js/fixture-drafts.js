@@ -61,16 +61,50 @@ export function scopeOf(view, context) {
     continues: context.continues, bindings: context.bindings ?? [], inputSchema: context.inputSchema };
 }
 
+// A JSON number's wire representation can be significant to the trace
+// digest (including integral SQL floats). Keep the tokens with their
+// owning objects only for the lifetime of this read. Never modify data
+// sent to a kernel or serialize these annotations into a saved fixture.
+/** @type {WeakMap<object, Map<string,string>>} */
+const numberTokens = new WeakMap();
+/** @param {string} text */
+export function parseEvidence(text) {
+  const data = JSON.parse(text);
+  if (!/\d[.eE]/.test(text)) return data;
+  const numbers = /"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+  // Parsing the same object with number literals quoted also handles
+  // integer property names (which JS enumerates in numeric order).
+  const tokens = JSON.parse(text.replace(numbers, token => token[0] === '"' ? token : '"' + token + '"'));
+  /** @param {any} obj @param {any} raw */
+  function remember(obj, raw) {
+    if (!obj || typeof obj !== 'object') return;
+    for (const key of Object.keys(obj)) {
+      const v = obj[key];
+      if (typeof v !== 'number') { remember(v, raw[key]); continue; }
+      if (raw[key] === JSON.stringify(v)) continue;
+      if (!numberTokens.has(obj)) numberTokens.set(obj, new Map());
+      numberTokens.get(obj)?.set(key, raw[key]);
+    }
+  }
+  remember(data, tokens);
+  return data;
+}
+
 // SQL FOR JSON writes float values in scientific notation. The kernel
 // hashes those number tokens, but parsing the API response loses their
 // spelling. Only try a lossless spelling and still require the entire
 // recorded digest. Never change strings, round a value or guess an answer.
-/** @param {any} value @returns {string} */
-function sqlCanonical(value) {
-  if (Array.isArray(value)) return '[' + value.map(sqlCanonical).join(',') + ']';
+/** @param {any} value @param {boolean} [original] @returns {string} */
+function sqlCanonical(value, original = false) {
+  /** @param {string} key @returns {string} */
+  const member = key => {
+    const token = original && numberTokens.get(value)?.get(key);
+    return token && Object.is(Number(token), value[key]) ? token : sqlCanonical(value[key], original);
+  };
+  if (Array.isArray(value)) return '[' + value.map((_, i) => member(String(i))).join(',') + ']';
   if (value && typeof value === 'object') return '{' + Object.keys(value).sort()
-    .filter(k => value[k] !== undefined).map(k => JSON.stringify(k) + ':' + sqlCanonical(value[k])).join(',') + '}';
-  if (typeof value === 'number' && Number.isFinite(value) && !Number.isInteger(value)) {
+    .filter(k => value[k] !== undefined).map(k => JSON.stringify(k) + ':' + member(k)).join(',') + '}';
+  if (!original && typeof value === 'number' && Number.isFinite(value) && !Number.isInteger(value)) {
     const [digits, exponent] = value.toExponential(15).split('e');
     const token = digits + 'e' + exponent[0] + exponent.slice(1).padStart(3, '0');
     if (Number(token) === value) return token;
@@ -85,8 +119,16 @@ export function matchesDigest(value, digest) {
   if (sha256(wire) === digest) return true;
   const sorted = canonical(value);
   if (sorted !== wire && sha256(sorted) === digest) return true;
+  const original = sqlCanonical(value, true);
+  if (original !== sorted && sha256(original) === digest) return true;
   const sql = sqlCanonical(value);
-  return sql !== sorted && sha256(sql) === digest;
+  if (sql !== sorted && sha256(sql) === digest) return true;
+  // System.Text.Json escapes non-breaking spaces even with relaxed
+  // escaping. Never normalize the page text or relax the digest check.
+  if (sorted.includes('\u00a0')) for (const text of new Set([sorted, original, sql])) {
+    if (sha256(text.replaceAll('\u00a0', '\\u00A0')) === digest) return true;
+  }
+  return false;
 }
 
 /** @param {any} value @param {string} digest */

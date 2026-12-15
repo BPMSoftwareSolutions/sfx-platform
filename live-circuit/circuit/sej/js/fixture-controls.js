@@ -4,7 +4,7 @@
 // An ask belongs to the circuit: a page that draws its board again neither
 // stops it nor loses what it brings. Only the person's Close does.
 import { esc } from './draw.js';
-import { agentDrafts, evidenceDraft, scopeOf, validRun } from './fixture-drafts.js';
+import { agentDrafts, evidenceDraft, parseEvidence, scopeOf, validRun } from './fixture-drafts.js';
 import { boardExpectation, readEvidence } from './fixture-agent.js';
 import { differsAt, draftFixtures } from './fixture-author.js';
 import { fixtureFromRun } from './from-run.js';
@@ -169,7 +169,7 @@ async function read(path, signal) {
     const body = await response.json().catch(() => null);
     throw Object.assign(Error(W.runFailed), { status: response.status, code: body?.error ?? body?.code ?? null });
   }
-  return response.json();
+  return path.startsWith('/workspace/retained-runs/') ? parseEvidence(await response.text()) : response.json();
 }
 
 const store = fixtureStore();

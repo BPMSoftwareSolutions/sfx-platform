@@ -3,12 +3,13 @@
 // Nothing is added until Apply. Keep the event cursor for the person and the
 // full execution identities for joins, even on chips used many times.
 import { eventRunId } from '../../observe-panel.js';
-import { evidenceDraft, matches, retainedInput, scopeOf, unsuccessful, validRun } from './fixture-drafts.js';
+import { evidenceDraft, matches, parseEvidence, retainedInput, scopeOf, unsuccessful, validRun } from './fixture-drafts.js';
 import { answerOf } from './from-run.js';
 import { targetOf, callsOf, endReached } from './published.js';
 import { agrees } from './circuit-fixture.js';
+import { bindProviderEvidence } from './provider-evidence.js';
 import { inspectionOf, readExamples } from './inspection.js';
-import { canonical } from './declaration.js';
+import { canonical, sha256 } from './declaration.js';
 import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
@@ -37,6 +38,32 @@ const payload = shape => shape?.payloadRef ? undefined : shape?.payload;
 /** @param {any[]} rows */
 const single = rows => rows.length === 1 ? rows[0] : undefined;
 
+/** An HTTP declaration stores the text once. Reproduce the UTF-8 bytes
+ * only for the matching transport record. The enclosing call and the
+ * result testimony are checked separately below.
+ * @param {any} item @param {any[]} answers */
+function transportBody(item, answers) {
+  const value = item.value, text = value.responseBodyText;
+  if (typeof text !== 'string' || !text.length || value.responseBodyBytes != null ||
+      value.httpStatus < 200 || value.httpStatus >= 300 || value.disposition !== 'completed' ||
+      unsuccessful(value) || sha256(text) !== value.responseBodyHash) return;
+  const bytes = new TextEncoder().encode(text);
+  const op = item.operationId.slice(0, -5);
+  const same = (/** @type {any} */ a) => a?.value?.responseBodyHash === value.responseBodyHash &&
+    a.value.status === value.status && a.value.httpStatus === value.httpStatus &&
+    a.value.disposition === value.disposition && a.value.contentType === value.contentType;
+  if (answers.filter(a => a?.operationId === op + ':http' && same(a) && a.value.bodyBytes === bytes.length).length !==
+      answers.filter(a => a?.operationId === item.operationId && same(a)).length) return;
+  const result = /** @type {any} */ ({});
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  for (const [key, field] of Object.entries(value)) {
+    Object.defineProperty(result, key, { value: field, enumerable: true });
+    if (key === 'responseBodyText') result.responseBodyBytes = btoa(binary);
+  }
+  return { operationId: op, value: result };
+}
+
 /** Bind optional provider data to its own run. An operation name alone
  * cannot identify a call. Within the invocation also require a recorded
  * digest and a one-to-one match, including the multiplicity of repeats.
@@ -44,9 +71,9 @@ const single = rows => rows.length === 1 ? rows[0] : undefined;
  * @param {any} execution @param {any} output @param {string} digest @param {Iterable<any>} [tree] */
 export function recordedAnswers(execution, output, digest, tree = [execution]) {
   const found = new Map(), receipt = output?.fixtureEvidence;
-  if (receipt?.contractId !== 'fixture-evidence.v1' || !Array.isArray(receipt.answers) ||
-      !receipt.answers.length || receipt.answers.length > 64 || !execution || execution.parent ||
-      new TextEncoder().encode(JSON.stringify(receipt)).length > 524288) return found;
+  if (!['fixture-evidence.v1', 'fixture-evidence.v2'].includes(receipt?.contractId) || !Array.isArray(receipt.answers) ||
+      !receipt.answers.length || receipt.answers.length > 128 || !execution || execution.parent ||
+      new TextEncoder().encode(JSON.stringify(receipt)).length > 1572864) return found;
   const operationsOf = (/** @type {any} */ x) => x.cells.map((/** @type {any} */ e) => e.payload)
     .filter((/** @type {any} */ t) => t.cellAltitude === 'mechanic' && t.rootExecutionId === x.key && !t.cellId?.includes(':expression'));
   const primary = operationsOf(execution);
@@ -55,6 +82,18 @@ export function recordedAnswers(execution, output, digest, tree = [execution]) {
   if (given?.captureFixtureEvidence !== true || !matches(given, digest) ||
       !last?.outcomeShape?.payloadRef || last.outcomeContractId !== output.contractId ||
       execution.returned?.disposition !== 'completed' || !agrees(output, last.outcomeShape)) return found;
+  // v2 keeps the producer's exact JSON as text inside the retained result.
+  // Parsing the outer envelope must not normalize decimal precision.
+  let items = receipt.answers;
+  if (receipt.contractId === 'fixture-evidence.v2') {
+    try {
+      items = items.map((/** @type {any} */ item) => {
+        if (typeof item?.wire !== 'string' || new TextEncoder().encode(item.wire).length > 262144 ||
+            typeof item.operationId !== 'string' || Object.hasOwn(item, 'value')) throw Error(W.invalidDraft);
+        return { operationId: item.operationId, value: parseEvidence(item.wire) };
+      });
+    } catch { return found; }
+  }
   // Only follow children admitted at the exact caller in executionsOf.
   const keys = new Set([execution.key]), operations = [...primary], children = new Map();
   for (const child of tree) {
@@ -65,9 +104,26 @@ export function recordedAnswers(execution, output, digest, tree = [execution]) {
     operations.push(...operationsOf(child));
   }
   const pending = new Map();
-  for (const item of receipt.answers) {
+  for (let item of items) {
     if (typeof item?.operationId !== 'string' || !item.value || typeof item.value !== 'object' ||
         new TextEncoder().encode(JSON.stringify(item.value)).length > 262144) continue;
+    if (item.operationId.endsWith(':body')) {
+      item = transportBody(item, items);
+      if (!item) continue;
+    }
+    // A closing provider can record its own business result before the
+    // collector attaches the receipt. Rebuild the wire value from that
+    // separate record and require both the provider and terminal digests.
+    if (item.operationId.endsWith(':result')) {
+      const close = primary.at(-1);
+      if (close?.cellId !== 'cell:mechanic:' + item.operationId.slice(0, -7) || close.disposition !== 'completed' ||
+          close.outcomeContractId !== last.outcomeContractId || close.outcomeVariant !== last.outcomeVariant ||
+          !close.outcomeShape?.payloadRef || Object.hasOwn(item.value, 'fixtureEvidence') ||
+          !single(receipt.answers.filter((/** @type {any} */ a) => a?.operationId === item.operationId))) continue;
+      const complete = { ...item.value, fixtureEvidence: receipt };
+      if (agrees(complete, close.outcomeShape) && agrees(complete, last.outcomeShape)) found.set(close, complete);
+      continue;
+    }
     const candidates = operations.filter(call =>
       call.cellId === 'cell:mechanic:' + item.operationId &&
       call.disposition === 'completed' && call.outcomeShape?.payloadRef && !Object.hasOwn(call.outcomeShape, 'payload') &&
@@ -106,14 +162,33 @@ export function recordedAnswers(execution, output, digest, tree = [execution]) {
       agrees(value, t.outcomeShape)));
     if (call && !found.has(call)) found.set(call, value);
   }
+  // A child provider and its caller have distinct testimony. Only join
+  // the two through the actual invocation and matching wire digests.
+  for (const [call, child] of children) {
+    const end = child?.ends?.at(-1)?.payload, close = child && operationsOf(child).at(-1);
+    const value = found.get(close);
+    if (!value || !end?.outcomeShape?.payloadRef || end.disposition !== 'completed' ||
+        end.outcomeClassification === 'failure' || end.rootExecutionId !== child.key ||
+        child.returned?.disposition !== 'completed' || child.returned.outcomeVariant !== end.outcomeVariant ||
+        close.outcomeVariant !== end.outcomeVariant || close.outcomeContractId !== end.outcomeContractId ||
+        !agrees(value, end.outcomeShape) || call.outcomeVariant !== 'terminated' ||
+        !call.outcomeShape?.payloadRef || Object.hasOwn(call.outcomeShape, 'payload')) continue;
+    const envelope = { executionTarget: child.capability, disposition: 'terminated', result: value };
+    if (!agrees(envelope, call.outcomeShape)) continue;
+    found.set(call, envelope);
+    found.set(end, value);
+  }
+  if (receipt.contractId === 'fixture-evidence.v2')
+    bindProviderEvidence(items, [execution, ...[...children.values()].filter(Boolean)], found);
   return found;
 }
 
 /** A transport disposition alone proves nothing. Only use a separate
  * declared status if the scenario itself retained that exact response.
- * @param {any} end @param {any[]} variants */
-export function recordedVariant(end, variants) {
-  const raw = end.outcomeVariant, value = payload(end.outcomeShape);
+ * @param {any} end @param {any[]} variants @param {any} [answer] */
+export function recordedVariant(end, variants, answer) {
+  const raw = end.outcomeVariant, value = payload(end.outcomeShape) ??
+    (answer && end.outcomeShape?.payloadRef && agrees(answer, end.outcomeShape) ? answer : undefined);
   if (raw !== 'completed' || end.disposition !== 'completed' || end.outcomeClassification === 'failure' ||
       variants.some(v => v.id === raw) || value?.disposition !== raw || typeof value.status !== 'string' || unsuccessful(value))
     return raw;
@@ -132,7 +207,8 @@ function executionsOf(estate, events, input) {
     if (e.kind !== 'observation' || e.payload?.testimonyType !== 'cell-execution-testimony.v1') continue;
     const key = e.payload.rootExecutionId;
     if (!cells.has(key)) cells.set(key, []);
-    cells.get(key).push(e);
+    // Resolve safe provider projections on this review's copies only.
+    cells.get(key).push({ ...e, payload: { ...e.payload } });
   }
   const returns = events.filter(e => e.kind === 'execution-outcome-returned.v1').map(e => e.payload);
   const root = estate.executions[0], executions = new Map();
@@ -166,7 +242,7 @@ function executionsOf(estate, events, input) {
 function returnedResponse(trace, execution, given, end) {
   const { output, invocations } = trace, { returned, ends, capability, parent, key } = execution;
   if (end !== ends.at(-1)?.payload || returned?.disposition !== 'completed' || returned.outcomeVariant !== end.outcomeVariant ||
-      returned.outcomeContractId !== end.outcomeContractId) return;
+      (returned.outcomeContractId && returned.outcomeContractId !== end.outcomeContractId)) return;
   if (!parent) return output.contractId === end.outcomeContractId ? output : undefined;
   const call = trace.calls.get(execution.invoking);
   if (!call?.step.bound?.names) return;
@@ -174,7 +250,8 @@ function returnedResponse(trace, execution, given, end) {
   const envelope = payload(record.outcomeShape) ?? trace.answers.get(record);
   if (envelope?.disposition === 'terminated' && targetOf(step, envelope).capability === capability) {
     const answer = answerOf(step, envelope);
-    if (answer?.contractId === end.outcomeContractId) return answer;
+    if (answer?.contractId === end.outcomeContractId ||
+        (answer?.contractId == null && end.outcomeShape?.payloadRef && agrees(answer, end.outcomeShape))) return answer;
   }
   if (parent !== trace.root || !given || !before || targetOf(step, before).capability !== capability ||
       canonical(callsOf(step, before).calls?.[0]?.request) !== canonical(given) ||
@@ -213,7 +290,7 @@ function phaseOf(trace, execution, event, context) {
   if (!view.source || !context.operationIds?.length) throw Error(context.notice || W.draftBlocked);
   const { cells, ends } = execution;
   const address = scope.capability + '/scenario/' + scope.scenario;
-  const variant = recordedVariant(end, scope.variants);
+  const variant = recordedVariant(end, scope.variants, trace.answers.get(end));
   const variants = scope.variants.filter((/** @type {any} */ v) => v.id === variant && v.classification === 'success');
   if (end.disposition !== 'completed' || end.outcomeClassification === 'failure' || unsuccessful(end.outcomeVariant)) throw Error(W.noSuccess);
   if (!end.cellExecutionId || end.semanticAddress !== address || end.outcomeContractId !== scope.output ||
@@ -256,7 +333,8 @@ function phaseOf(trace, execution, event, context) {
   // Accept the last operation's value only at the actual outcome boundary.
   // A value used for the expectation cannot double as the answer of a call.
   const outcome = payload(end.outcomeShape);
-  const terminal = last.outcomeShape?.contractId === scope.output && last.outcomeVariant === end.outcomeVariant ? payload(last.outcomeShape) : undefined;
+  const terminal = last.outcomeShape?.contractId === scope.output && last.outcomeVariant === end.outcomeVariant ?
+    payload(last.outcomeShape) ?? trace.answers.get(last) : undefined;
   const answers = Object.create(null), carried = Object.create(null), references = [], shapes = Object.create(null);
   for (const [i, step] of view.source.steps.entries()) {
     const call = steps[i];
@@ -268,7 +346,12 @@ function phaseOf(trace, execution, event, context) {
     // A scenario and a mechanic can share an execution id. Key the join
     // by the exact testimony selected by the admission's three identities.
     trace.calls.set(call, { step, record: call, before, execution: execution.key, event });
-    shapes[step.name] = call.outcomeShape;
+    // The kernel clones answers when constructing a caller envelope.
+    // Compare the clone to the value whose original number tokens were
+    // checked against this exact testimony before the clone was made.
+    const verified = trace.answers.get(call);
+    shapes[step.name] = verified && call.outcomeShape?.payloadRef && agrees(verified, call.outcomeShape) ?
+      { contractId: call.outcomeShape.contractId, payload: verified } : call.outcomeShape;
     if (!linkedOperation(trace, execution, event, call, recorded[index + 1])) continue;
     // A consumer sometimes carries the full value its producer retained
     // by reference. Only the next operation and an exact digest qualify.
@@ -360,6 +443,17 @@ function finish(trace, execution, event, prepared, item) {
     const sent = callsOf(caller.step, caller.before).calls?.[0];
     if (matches(sent?.request, evidence.digest)) evidence.given = sent.request;
   }
+  if (!evidence.subsequent && !evidence.given && evidence.digest && caller?.step.bound &&
+      caller.execution === execution.parent && !caller.step.bound.each) {
+    // A pure transformation can wrap the preceding provider value in
+    // a dispatch request. Only an exact match to the admitted input
+    // can recover it, and the wrapper still runs in the parent circuit.
+    const owner = trace.executions.get(execution.parent);
+    const earlier = owner.cells.slice(0, owner.cells.findIndex((/** @type {any} */ e) => e.payload === execution.invoking));
+    const producer = earlier.findLast((/** @type {any} */ e) => trace.answers.has(e.payload));
+    const value = trace.answers.get(producer?.payload);
+    if (matches(value, evidence.digest)) evidence.given = value;
+  }
   const returned = returnedResponse(trace, execution, evidence.given, event.payload);
   const response = returned ?? outcome ?? terminal;
   if (response == null) {
@@ -419,7 +513,7 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
       for (const event of execution.ends) {
         const end = event.payload;
         if (end.cellId !== 'cell:scenario:' + version.id) continue;
-        const item = { board, cursor: event.cursor, scenario: version.id, outcome: recordedVariant(end, board.doc.then.variants) };
+        const item = { board, cursor: event.cursor, scenario: version.id, outcome: recordedVariant(end, board.doc.then.variants, answers.get(end)) };
         rows.push(item);
         items.set(event, item);
         try {

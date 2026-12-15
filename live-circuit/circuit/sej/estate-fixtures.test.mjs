@@ -16,7 +16,7 @@ import { applyEstateFixtures, boardDrafts, boardSelection, draftSummary, recorde
 import { fixtureStore } from './js/fixture-store.js';
 import { fixtureReader, revisionOf, recordOf } from './js/fixture-records.js';
 import { inspectionOf, verifyFixture } from './js/inspection.js';
-import { evidenceDraft, matches, scopeOf } from './js/fixture-drafts.js';
+import { evidenceDraft, matches, parseEvidence, scopeOf } from './js/fixture-drafts.js';
 import W from './data/inspect.json' with { type: 'json' };
 
 const kept = RUNS[0], read = await keptReads(kept), runId = kept.id, base = '/workspace/runs/' + runId;
@@ -126,6 +126,43 @@ test('a bounded result receipt only supplies independently hashed answers in the
   assert.equal(bind([root, admitted, { ...admitted, key: 'sibling' }]).size, 0);
   end.outcomeShape = ref(given);
   assert.equal(bind([root, admitted]).size, 0);
+});
+
+test('SQL numbers and escaped page text keep their original identity without rounding edited fields', () => {
+  const raw = '{"name":"A\\u00A0B","rows":[1.0000,3.4500,3.141592653589793e+000]}';
+  const parsed = parseEvidence(raw);
+  assert.equal(matches(parsed, sha256(raw)), true);
+  parsed.rows[0] += 0.00001;
+  assert.equal(matches(parsed, sha256(raw)), false);
+  assert.throws(() => parseEvidence('{"broken":2.2'));
+});
+
+test('a wire receipt restores the UTF-8 transport only with its matching independent receipt', () => {
+  const given = { ...opening.inputShape.payload, captureFixtureEvidence: true };
+  const ref = value => ({ payloadRef: { digest: sha256(JSON.stringify(value)) } });
+  const text = JSON.stringify(opening.outcomeShape.payload);
+  const value = { status: 'EXCHANGED', disposition: 'completed', httpStatus: 200,
+    contentType: 'application/json', responseBodyText: text, responseBodyHash: sha256(text) };
+  const { responseBodyHash, ...before } = value;
+  const full = { ...before, responseBodyBytes: Buffer.from(text).toString('base64'), responseBodyHash };
+  const operationId = cap + '.compose';
+  const http = { ...value, bodyBytes: Buffer.byteLength(text) };
+  delete http.responseBodyText;
+  const call = { ...opening, cellId: 'cell:mechanic:' + operationId, inputShape: { payload: given }, outcomeShape: ref(full) };
+  const bind = (header, body) => {
+    const answers = [{ operationId: operationId + ':http', wire: JSON.stringify(header) },
+      { operationId: operationId + ':body', wire: body }];
+    const result = { ...output, fixtureEvidence: { contractId: 'fixture-evidence.v2', answers } };
+    const final = { outcomeContractId: result.contractId, outcomeShape: ref(result) };
+    const root = { key: call.rootExecutionId, cells: [{ payload: call }], ends: [{ payload: final }],
+      returned: { disposition: 'completed' } };
+    return recordedAnswers(root, result, ref(given).payloadRef.digest).get(call);
+  };
+  assert.deepEqual(bind(http, JSON.stringify(value)), full);
+  assert.equal(bind({ ...http, bodyBytes: 0 }, JSON.stringify(value)), undefined);
+  assert.equal(bind({ ...http, httpStatus: 404 }, JSON.stringify(value)), undefined);
+  assert.equal(bind(http, JSON.stringify({ ...value, responseBodyText: text + ' ' })), undefined);
+  assert.equal(bind(http, '{'), undefined);
 });
 
 test('a completed transport needs its own retained, declared success status', () => {

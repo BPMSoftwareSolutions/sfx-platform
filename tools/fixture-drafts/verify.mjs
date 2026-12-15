@@ -7,7 +7,7 @@ import { declaredWorkspaceResponse } from '../../clients/api/workspace.mjs';
 import { scenarioConsole } from '../../live-circuit/circuit/console-scene.js';
 import { fixtureContext } from '../../live-circuit/circuit/console-view.js';
 import { fixtureStore } from '../../live-circuit/circuit/sej/js/fixture-store.js';
-import { validRun } from '../../live-circuit/circuit/sej/js/fixture-drafts.js';
+import { parseEvidence, validRun } from '../../live-circuit/circuit/sej/js/fixture-drafts.js';
 import { fixtureReader, revisionOf } from '../../live-circuit/circuit/sej/js/fixture-records.js';
 import { boardDrafts, restoreFixtures } from '../../live-circuit/circuit/sej/js/fixture-controls.js';
 import { inspectionOf, readExamples, verifyFixture } from '../../live-circuit/circuit/sej/js/inspection.js';
@@ -25,7 +25,7 @@ globalThis.fetch = (path, options) => {
 const read = async path => {
   const response = await fetch(path, { signal: AbortSignal.timeout(90000) });
   if (!response.ok) throw Error('Workspace read failed (HTTP ' + response.status + ')');
-  return response.json();
+  return path.startsWith('/workspace/retained-runs/') ? parseEvidence(await response.text()) : response.json();
 };
 
 const stored = await fixtureStore().load();
