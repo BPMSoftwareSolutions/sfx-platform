@@ -16,8 +16,8 @@ export function byReference(value) {
 export function unsuccessful(result) {
   if (result == null || (typeof result === 'string' && !result.trim()) ||
       (typeof result === 'object' && !Object.keys(result).length)) return true;
-  const status = Number(result.statusCode ?? result.status);
-  return (status >= 400 && status < 600) || result.success === false || result.ok === false || result.failed === true || !!result.refused ||
+  const errorStatus = [result.statusCode, result.httpStatus, result.status].some(s => Number(s) >= 400 && Number(s) < 600);
+  return errorStatus || result.success === false || result.ok === false || result.failed === true || !!result.refused ||
     [result, result.code, result.status, result.outcome, result.disposition, result.error?.code].some(v =>
       typeof v === 'string' && /^(?:ABSENT|(?:[A-Z0-9_]+_)?NOT_FOUND|REFUSED|FAILED|ERROR)$/i.test(v.trim()));
 }

@@ -6,7 +6,7 @@ import { KERNELS } from './kernels.js';
 import { fixtureRunOf, fixtureSteps, writingOfCircuit } from './from-sej.js';
 import { circuitSteps } from './circuit-fixture.js';
 import { publishedSource, publishedSourceOf, publishedWorldOf } from './published.js';
-import { canonical, configurationOf } from './declaration.js';
+import { canonical, configurationOf, sha256 } from './declaration.js';
 import { authorFixtures, boardContext, boardDrafts, boardSelection } from './fixture-controls.js';
 import { byReference, unsuccessful } from './fixture-drafts.js';
 import { sourceOfCircuit } from './dock.js';
@@ -90,13 +90,54 @@ export function estateExamples(context, pin, fixtures, operations) {
   return { ...context, pin, source, world, examples, missing, revision: version.versionPk, continues, bindings, inputSchema, operationIds };
 }
 
+/** The operations read sometimes names a rule instead of carrying it inline.
+ * Resolve only that operation's pinned transformation. A similarly named rule
+ * on another capability, version or port is never a fallback.
+ * @param {any} identity @param {any} operations @param {(path:string)=>Promise<any>} get */
+export async function resolveTransformations(identity, operations, get) {
+  const id = identity.capabilityId;
+  if (operations?.capabilityId !== id || operations.digest !== identity.definitionDigest ||
+      String(operations.versionPk) !== String(identity.capabilityVersionPk) ||
+      !Array.isArray(operations.scenarios)) return operations;
+  const document = structuredClone(operations);
+  /** @type {Map<string,Promise<any>>} */ const declarations = new Map();
+  let details;
+  for (const scenario of document.scenarios) for (const port of scenario.ports ?? []) {
+    const config = port.configuration;
+    if (port.platform !== 'sda-authority-transformation-port.v1' || !config?.transformationAuthorityRef ||
+        !config.transformationId || config.expression) continue;
+    details ??= await get('/workspace/ontology/declarations/' + encodeURIComponent(id) + '?' +
+      new URLSearchParams({ namespaceId: identity.namespaceId }));
+    if (details?.contractId !== 'capability-details.v1' || details.status !== 'READ' ||
+        details.namespaceId !== identity.namespaceId || details.capabilityId !== id ||
+        String(details.estateModelPk) !== String(identity.estateModelId) ||
+        String(details.capabilityVersionPk) !== String(identity.capabilityVersionPk)) return operations;
+    const rows = details.sets?.operation_architecture?.filter((/** @type {any} */ row) =>
+      row.capability_id === id && row.scenario_id === scenario.id && String(row.scenario_version_pk) === String(scenario.versionPk) &&
+      row.port_id === port.id && row.platform_capability_id === port.platform && row.transformation_id === config.transformationId &&
+      scenario.authority?.operations.some((/** @type {any} */ op) => op.operationId === row.operation_id && op.portId === port.id)) ?? [];
+    const pins = new Set(rows.map((/** @type {any} */ r) => r.transformation_definition_digest));
+    const hash = String(pins.values().next().value);
+    if (pins.size !== 1 || !/^[a-f0-9]{64}$/.test(hash)) continue;
+    const digest = 'sha256:' + hash;
+    if (!declarations.has(digest)) declarations.set(digest, get('/workspace/declarations/' + digest));
+    const answer = await declarations.get(digest), rule = answer?.declaration;
+    if (answer?.contractId !== 'agent-declaration.v1' || answer.digest !== digest || answer.kind !== 'TRANSFORMATION' ||
+        answer.namespace !== 'sidefx:capability:' + id || answer.id !== config.transformationId ||
+        rule?.address?.namespace !== answer.namespace || rule.address.kind !== answer.kind || rule.address.id !== answer.id ||
+        rule.semantics?.id !== answer.id || !rule.semantics.expression?.op || sha256(JSON.stringify(rule)) !== digest) continue;
+    config.expression = rule.semantics.expression;
+  }
+  return document;
+}
+
 /** A revision's fixtures and operations, read once: a board drawn again reads neither again. @type {Map<string, Promise<[any, any]>>} */
 const revisions = new Map();
 /** @param {any} context @param {any} pin @param {AbortSignal} signal */
 export async function readExamples(context, pin, signal) {
   const path = '/workspace/circuits/' + encodeURIComponent(pin.identity.capabilityId) + '/';
   const get = async (/** @type {string} */ kind) => {
-    const response = await fetch(path + kind, { credentials: 'same-origin', redirect: 'error' });
+    const response = await fetch(kind, { credentials: 'same-origin', redirect: 'error' });
     if (!response.ok) throw Error(W.readFailed);
     return response.json();
   };
@@ -105,8 +146,13 @@ export async function readExamples(context, pin, signal) {
   const key = [pin.identity.namespaceId, pin.identity.capabilityId, pin.identity.capabilityVersionPk,
     pin.identity.definitionDigest, pin.identity.estateModelId].join('@');
   if (!revisions.has(key)) revisions.set(key, (async () => {
-    const fixtures = await get('fixtures');
-    return /** @type {[any, any]} */ ([fixtures, Array.isArray(fixtures?.fixtures) ? await get('operations') : null]);
+    const fixtures = await get(path + 'fixtures');
+    const ops = Array.isArray(fixtures?.fixtures) ? await get(path + 'operations') : null;
+    const resolved = await resolveTransformations(pin.identity, ops, get).catch(() => {
+      revisions.delete(key);
+      return ops;
+    });
+    return /** @type {[any, any]} */ ([fixtures, resolved]);
   })().catch((error) => { revisions.delete(key); throw error; }));
   try {
     const [fixtures, operations] = await /** @type {Promise<[any, any]>} */ (revisions.get(key));

@@ -9,9 +9,9 @@ import { scenarioConsole } from '../console-scene.js';
 import { executionsOf, runsDocument } from '../console-documents.js';
 import { fixtureContext } from '../console-view.js';
 import { sha256 } from './js/declaration.js';
-import { publishedSource, publishedSourceOf } from './js/published.js';
+import { endReached, publishedSource, publishedSourceOf } from './js/published.js';
 import { circuitSteps } from './js/circuit-fixture.js';
-import { estateFixtures, runEvents } from './js/estate-fixtures.js';
+import { estateFixtures, recordedVariant, runEvents } from './js/estate-fixtures.js';
 import { applyEstateFixtures, boardDrafts, boardSelection, draftSummary, saveEstateFixtures, restoreFixtures } from './js/fixture-controls.js';
 import { fixtureStore } from './js/fixture-store.js';
 import { fixtureReader, revisionOf, recordOf } from './js/fixture-records.js';
@@ -59,6 +59,20 @@ function review({ target = estate, keptRow = row, stream = events, signal = new 
     return { runId, events: stream, latestCursor: events.length };
   }, signal, lookup);
 }
+
+test('a completed transport needs its own retained, declared success status', () => {
+  const variants = [{ id: 'EXCHANGED', classification: 'success' }, { id: 'HTTP_ERROR', classification: 'failure' }];
+  const response = { disposition: 'completed', status: 'EXCHANGED', httpStatus: 200 };
+  const end = { disposition: 'completed', outcomeVariant: 'completed', outcomeShape: { payload: response } };
+  assert.equal(recordedVariant(end, variants), 'EXCHANGED');
+  assert.equal(endReached(response, variants), 'EXCHANGED');
+  assert.equal(endReached({ ...response, disposition: 'refused' }, variants), null);
+  assert.equal(recordedVariant({ ...end, outcomeClassification: 'failure' }, variants), 'completed');
+  assert.equal(recordedVariant({ ...end, outcomeShape: { payloadRef: { digest } } }, variants), 'completed');
+  assert.equal(recordedVariant({ ...end, outcomeVariant: 'OTHER' }, variants), 'OTHER');
+  for (const bad of [{ status: 'HTTP_ERROR' }, { status: 'OTHER' }, { statusCode: 401 }, { httpStatus: 503 }, { outcomeVariant: 'HTTP_ERROR' }])
+    assert.equal(recordedVariant({ ...end, outcomeShape: { payload: { ...response, ...bad } } }, variants), 'completed');
+});
 
 test('a joined chip keeps each pinned scenario, and Apply selects separate parent and child drafts once', async () => {
   assert.deepEqual(chips[0].boards.map(b => b.scenario.id), [cap, cap + '-turn', cap + '-finish']);

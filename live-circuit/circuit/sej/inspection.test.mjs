@@ -3,12 +3,47 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import source from '../api-catalogue/data/sej/compare-kernel-evidence.json' with { type: 'json' };
 import { circuitDocOfSej } from './js/from-sej.js';
-import { inspectionOf, verificationSteps, verifyFixture } from './js/inspection.js';
+import { inspectionOf, resolveTransformations, verificationSteps, verifyFixture } from './js/inspection.js';
+import { sha256 } from './js/declaration.js';
 import { fixtureButton, fixtureSvg } from './js/inspect.js';
 import { agentDrafts, scopeOf } from './js/fixture-drafts.js';
 
 const [same, different] = source.examples;
 const view = inspectionOf({ source });
+
+test('only matching published operation pins and intact transformation definitions supply missing rules', async () => {
+  const capabilityId = source.id, namespaceId = 'sidefx:capabilities', id = source.steps[0].name;
+  const identity = { capabilityId, namespaceId, estateModelId: 34, capabilityVersionPk: 8, definitionDigest: 'v8' };
+  const address = { namespace: 'sidefx:capability:' + capabilityId, kind: 'TRANSFORMATION', id };
+  const expression = source.steps.find(s => s.expression).expression;
+  const declaration = { address, semantics: { id, expression } };
+  const digest = sha256(JSON.stringify(declaration));
+  const rule = { ...address, contractId: 'agent-declaration.v1', declaration, digest };
+  const port = { id, platform: 'sda-authority-transformation-port.v1', configuration: {
+    transformationAuthorityRef: 'semantic-transformation.authority.json', transformationId: id,
+  } };
+  const operations = { capabilityId, versionPk: 8, digest: 'v8', scenarios: [{ id: capabilityId, versionPk: 9,
+    authority: { operations: [{ operationId: id, portId: id }] }, ports: [port, port] }] };
+  const row = { capability_id: capabilityId, scenario_id: capabilityId, scenario_version_pk: 9,
+    operation_id: id, port_id: id, platform_capability_id: port.platform, transformation_id: id, transformation_definition_digest: digest.slice(7) };
+  const details = { ...identity, contractId: 'capability-details.v1', estateModelPk: 34, status: 'READ', sets: { operation_architecture: [row] } };
+  let reads = 0;
+  const resolve = async (d = details, r = rule) => {
+    const resolved = await resolveTransformations(identity, operations, async path => {
+      if (path.startsWith('/workspace/ontology/declarations/')) return d;
+      assert.equal(path, '/workspace/declarations/' + digest);
+      reads++;
+      return r;
+    });
+    return resolved.scenarios[0].ports[0].configuration.expression;
+  };
+  assert.deepEqual(await resolve(), expression);
+  assert.equal(reads, 1);
+  assert.equal(port.configuration.expression, undefined);
+  assert.equal(await resolve({ ...details, capabilityVersionPk: 7 }), undefined);
+  assert.equal(await resolve(details, { ...rule, declaration: { ...declaration, changed: true } }), undefined);
+  assert.equal(await resolve(details, { ...rule, namespace: namespaceId }), undefined);
+});
 
 test('an SEJ board accepts its own result shape and still needs independent provider data', () => {
   const context = { doc: circuitDocOfSej(source) };

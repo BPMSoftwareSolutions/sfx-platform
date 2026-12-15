@@ -113,7 +113,14 @@ export function endReached(value, ends) {
   const ids = ends.map((e) => e.id);
   if (typeof value === 'boolean') return pick(value ? 'TRUE' : 'FALSE', ids);
   if (typeof value === 'string' && ids.includes(value)) return value;
-  if (object(value)) for (const key of ['outcomeVariant', 'variant', 'route', 'disposition', 'status', 'kind']) if (typeof value[key] === 'string') return pick(value[key], ids);
+  if (object(value)) for (const key of ['outcomeVariant', 'variant', 'route', 'disposition', 'status', 'kind']) {
+    if (typeof value[key] !== 'string') continue;
+    // A completed transport may carry a separate declared business status.
+    // Never skip an explicit outcome, a refusal or a declared disposition.
+    if (key === 'disposition' && value[key] === 'completed' && !ids.includes(value[key]) && typeof value.status === 'string')
+      return pick(value.status, ids);
+    return pick(value[key], ids);
+  }
   return ids.length === 1 ? ids[0] : pick('SUCCESS', ids);
 }
 /** A variant the kernel names, where the circuit declares it. @param {string} id @param {string[]} ids */

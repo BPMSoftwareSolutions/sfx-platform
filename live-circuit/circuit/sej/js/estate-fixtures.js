@@ -5,7 +5,7 @@
 import { eventRunId } from '../../observe-panel.js';
 import { evidenceDraft, matches, retainedInput, scopeOf, unsuccessful, validRun } from './fixture-drafts.js';
 import { answerOf } from './from-run.js';
-import { targetOf, callsOf } from './published.js';
+import { targetOf, callsOf, endReached } from './published.js';
 import { agrees } from './circuit-fixture.js';
 import { inspectionOf, readExamples } from './inspection.js';
 import { canonical } from './declaration.js';
@@ -36,6 +36,18 @@ export async function runEvents(id, read) {
 const payload = shape => shape?.payloadRef ? undefined : shape?.payload;
 /** @param {any[]} rows */
 const single = rows => rows.length === 1 ? rows[0] : undefined;
+
+/** A transport disposition alone proves nothing. Only use a separate
+ * declared status if the scenario itself retained that exact response.
+ * @param {any} end @param {any[]} variants */
+export function recordedVariant(end, variants) {
+  const raw = end.outcomeVariant, value = payload(end.outcomeShape);
+  if (raw !== 'completed' || end.disposition !== 'completed' || end.outcomeClassification === 'failure' ||
+      variants.some(v => v.id === raw) || value?.disposition !== raw || typeof value.status !== 'string' || unsuccessful(value))
+    return raw;
+  const status = endReached(value, variants);
+  return status === value.status && single(variants.filter(v => v.id === status))?.classification === 'success' ? status : raw;
+}
 
 /** A return belongs to a particular execution. A nested admission must also
  * identify a real call in its parent. Never infer ancestry from an ID prefix.
@@ -106,7 +118,8 @@ function phaseOf(trace, execution, event, context) {
   if (!view.source || !context.operationIds?.length) throw Error(context.notice || W.draftBlocked);
   const { cells, ends } = execution;
   const address = scope.capability + '/scenario/' + scope.scenario;
-  const variants = scope.variants.filter((/** @type {any} */ v) => v.id === end.outcomeVariant && v.classification === 'success');
+  const variant = recordedVariant(end, scope.variants);
+  const variants = scope.variants.filter((/** @type {any} */ v) => v.id === variant && v.classification === 'success');
   if (end.disposition !== 'completed' || end.outcomeClassification === 'failure' || unsuccessful(end.outcomeVariant)) throw Error(W.noSuccess);
   if (!end.cellExecutionId || end.semanticAddress !== address || end.outcomeContractId !== scope.output ||
       (end.outcomeShape && end.outcomeShape.contractId !== scope.output) || variants.length !== 1 ||
@@ -181,7 +194,7 @@ function phaseOf(trace, execution, event, context) {
     } else answers[step.name] = answer;
   }
   const phase = { scenario: scope.scenario, source: view.source, world: view.world, input: shape, schema: scope.inputSchema,
-    output: end.outcomeShape, expect: { outcome: end.outcomeVariant }, answers: { ...answers, ...carried }, references, shapes, children: Object.create(null),
+    output: end.outcomeShape, expect: { outcome: variant }, answers: { ...answers, ...carried }, references, shapes, children: Object.create(null),
     reason: context.missing, continues: scope.continues };
   const evidence = { id: trace.input.id, rootExecutionId: execution.key, cellExecutionId: end.cellExecutionId, cursor: event.cursor,
     capability: scope.capability, namespace: scope.namespace, scenario: scope.scenario, inputContract: first.inputShape?.contractId,
@@ -210,7 +223,7 @@ function circuitOf(trace, execution, items) {
   const { capability, namespace, returned, ends, key } = execution;
   const phases = [], calls = trace.invocations.filter((/** @type {any} */ t) => t.parentRootExecutionId === key);
   const last = ends.at(-1), terminal = items.get(last);
-  const circuit = { capability, namespace, phases, outcome: returned?.outcomeVariant, expected: terminal?.expected, reason: '' };
+  const circuit = { capability, namespace, phases, outcome: terminal?.phase?.expect.outcome ?? returned?.outcomeVariant, expected: terminal?.expected, reason: '' };
   if (!last || returned?.disposition !== 'completed' || returned.outcomeVariant !== last.payload.outcomeVariant ||
       (returned.outcomeContractId && returned.outcomeContractId !== last.payload.outcomeContractId))
     circuit.reason = W.mismatch;
@@ -266,7 +279,7 @@ function finish(trace, execution, event, prepared, item) {
     const answer = answerOf(step, terminal);
     if (answer != null) evidence.answers[step.name] = phase.answers[step.name] = answer;
   }
-  item.draft = evidenceDraft(view, scope, { ...evidence, response }, event.payload.outcomeVariant);
+  item.draft = evidenceDraft(view, scope, { ...evidence, response }, phase.expect.outcome);
   item.expected = { payload: response };
 }
 
@@ -307,13 +320,13 @@ export async function estateFixtures(estate, read, signal, resolve = readExample
       for (const event of execution.ends) {
         const end = event.payload;
         if (end.cellId !== 'cell:scenario:' + version.id) continue;
-        const item = { board, cursor: event.cursor, scenario: version.id, outcome: end.outcomeVariant };
+        const item = { board, cursor: event.cursor, scenario: version.id, outcome: recordedVariant(end, board.doc.then.variants) };
         rows.push(item);
         items.set(event, item);
         try {
           if (end.outcomeClassification === 'failure' || end.disposition !== 'completed') throw Error(W.noSuccess);
           const variants = board.doc.then.variants;
-          if (!variants.some((/** @type {any} */ v) => v.id === end.outcomeVariant && v.classification === 'success')) {
+          if (!variants.some((/** @type {any} */ v) => v.id === item.outcome && v.classification === 'success')) {
             const expected = variants.map((/** @type {any} */ v) => v.id);
             const observed = end.outcomeVariant;
             const mismatch = expected.length && !expected.includes(observed) && typeof observed === 'string' && /^[\w.-]{1,128}$/.test(observed);
