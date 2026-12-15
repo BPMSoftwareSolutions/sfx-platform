@@ -167,7 +167,15 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     if(beneath && camera.full()) return void camera.windowed().then(()=>opens(url));
     return opens(url);
   }
-  const view=createConsole({bar,map,lens,linkFor,trail:toTrail,navigate});
+  // A child opened from the run report still belongs to the parent's run.
+  // Resolve the selected execution at review time, including after replay.
+  function childRun() {
+    const child=runtime.state.childRoot;
+    if(!child) return null;
+    const owning=runtime.state.playback?.allSource ?? runtime.owningRun();
+    return {child,runId:runtime.state.apiId ?? runtime.runIdOf(owning),executions:runExecutions(owning)};
+  }
+  const view=createConsole({bar,map,lens,linkFor,trail:toTrail,navigate,childRun});
   function opens(url) {
     if(url.pathname.endsWith('/catalogue')) { const q=url.searchParams; return go([['catalogue',q.get('facet') ?? pages.catalogue.inputs.facet.default,q.get('page') ?? '1']]); }
     const q=url.searchParams,next=q.get('look');

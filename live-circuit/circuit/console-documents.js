@@ -296,7 +296,7 @@ export function executionsOf(all,{run,runId,to=()=>null,by=new Map(),at=new Date
     executions:all.slice(0,200).map(x=>{ const link=to(x),name=by.get(x.key);
       return {key:keys.get(x.key),capability:String(x.capability).slice(0,200),parent:x.parent==null ? null : keys.get(x.parent) ?? 'root',depth:x.depth,
         ...(name ? {by:String(name).slice(0,200)} : {}),admitted:from(x.admittedAt),returned:from(x.returnedAt),
-        ...(typeof link==='string' && /^\/circuit\/explorer\?[A-Za-z0-9._:=&%-]+$/.test(link) ? {to:link} : {}),operations:[]}; })};
+        ...(typeof link==='string' && link.length<=4096 && /^\/circuit\/explorer\?[A-Za-z0-9._:=&%-]+$/.test(link) ? {to:link} : {}),operations:[]}; })};
 }
 
 // Runs across the estate (contracts/run-list.schema.json): the rows estate-runs.mjs merges from the live

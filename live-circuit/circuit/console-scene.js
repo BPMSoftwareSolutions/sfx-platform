@@ -35,7 +35,10 @@ export function scenarioConsole(deck,more=[],details=null) {
     const q=new URLSearchParams(node.href);
     return scenes.get(q.get('at')+'-'+(q.get('n') || 1)) ?? null;
   }
-  return {cap,scenes,drawing,byLevel,evidenceId,inspect:deck.inspect};
+  // A chip can span several scenarios. Keep each read's own boundaries and
+  // revision for fixtures, even though the drawing joins their operations.
+  const boards=more.length ? [deck,...more].map(d=>capabilityDocument([d]).document) : [cap];
+  return {cap,scenes,drawing,byLevel,evidenceId,inspect:deck.inspect,boards};
 }
 
 // What the open run's estate draws. Every execution comes from the run's
@@ -164,6 +167,7 @@ export function estateDrawing(root,model,scenes) {
   // allows no member beyond what is drawn.
   Object.defineProperty(d,'cards',{value:cards});
   Object.defineProperty(d,'inspectors',{value:new Map([...scenes].map(([id,s])=>[id,s.inspect]))});
+  Object.defineProperty(d,'fixtureBoards',{value:{runId:model.run.id,byChip:new Map([...scenes].map(([id,s])=>[id,s.boards]))}});
   delete d.status;
   // The executions the dot's route goes through (traceOf), kept with the drawing.
   Object.defineProperty(d,'executions',{value:X});

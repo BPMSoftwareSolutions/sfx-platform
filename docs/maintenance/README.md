@@ -1218,10 +1218,17 @@ The capability experience links each scenario to its board in Explorer.
   recorded SHA-256 digest. If the opening events carry no match, you can still apply the
   recorded expectation. **Complete fixture** takes the original request. An incomplete
   fixture cannot pass.
-- **Apply run data** selects the new draft on the board. A continuing scenario needs its
-  own recorded outcome. Only a distinct provider call under that scenario supplies a
-  recorded answer. **Scenario matched** means the intermediate result agreed. It does
-  not count toward verified capabilities.
+- With **In the estate** selected, reviewing the displayed run covers the parent and child circuits
+  on the drawing. **Review each scenario and event** shows which occurrences have a
+  response, which still need input or provider data and why others were skipped.
+  Opening a child from the run report limits review to that invocation.
+- **Apply run data** adds a draft for each eligible occurrence. The scenario picker shows
+  draft counts. Use the event number in the fixture picker to distinguish repeated calls.
+  Applying the same evidence again preserves existing drafts and edits. Missing data
+  stays missing even when another invocation of the same circuit has it.
+- A continuing scenario needs its own recorded outcome. Only a distinct provider call
+  under that scenario supplies a recorded answer. **Scenario matched** means the
+  intermediate result agreed. It does not count toward verified capabilities.
 - Drafts live in memory for the open board, including when the published list is empty.
   **Remove draft** discards one. Leaving the page can discard them all. Adding a draft
   leaves the target circuit and its published declaration untouched.

@@ -18,6 +18,16 @@
     "paste",
     "add",
     "addData",
+    "estateReview",
+    "estateDetails",
+    "estateAdded",
+    "event",
+    "ready",
+    "noInput",
+    "noResponse",
+    "ownInput",
+    "needAnswers",
+    "noMatches",
     "scenarioMatch",
     "intermediate",
     "captured",
@@ -209,6 +219,36 @@
       "$ref": "#/$defs/word"
     },
     "addData": {
+      "$ref": "#/$defs/word"
+    },
+    "estateReview": {
+      "$ref": "#/$defs/word"
+    },
+    "estateDetails": {
+      "$ref": "#/$defs/word"
+    },
+    "estateAdded": {
+      "$ref": "#/$defs/word"
+    },
+    "event": {
+      "$ref": "#/$defs/word"
+    },
+    "ready": {
+      "$ref": "#/$defs/word"
+    },
+    "noInput": {
+      "$ref": "#/$defs/word"
+    },
+    "noResponse": {
+      "$ref": "#/$defs/word"
+    },
+    "ownInput": {
+      "$ref": "#/$defs/word"
+    },
+    "needAnswers": {
+      "$ref": "#/$defs/word"
+    },
+    "noMatches": {
       "$ref": "#/$defs/word"
     },
     "scenarioMatch": {

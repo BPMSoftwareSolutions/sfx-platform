@@ -1,22 +1,46 @@
 import {pages,C,V} from './console-data.js';
 import {mountSprite,scopeFor,workspaceBlock,drawCatalogue,slotsOf,redraw} from './console-blocks.js';
 import {circuitOf} from './workbench/js/circuit-of.js';
-import {mountFixtures} from './sej/js/inspect.js';
+import {mountFixtures,scenarioReads} from './sej/js/inspect.js';
+
+// Only the scenarios actually mounted on this drawing may receive drafts.
+// The shared engine resolves their examples on demand, never on a redraw.
+export function fixtureContext(doc) {
+  const pin=scenarioReads.get(doc);
+  return {doc:{...circuitOf(doc),id:doc.scenario.id,given:doc.given},pin};
+}
 
 // Keep fixture selection and results in the same stage as the circuit.
-function fixtureControls(map, targets) {
+function fixtureControls(map, targets, drawing, childRun) {
   const tools=document.createElement('div'), controls=document.createElement('div');
   tools.className='cm-fixtures';
-  let controller;
+  let controller,select;
+  const boards=targets.map(t=>t.context).filter(c=>c?.pin);
+  const estate=drawing.fixtureBoards && boards.length ? {
+    runId:drawing.fixtureBoards.runId,executions:drawing.executions,boards,
+    choose:context=>{
+      const index=targets.findIndex(t=>t.context===context);
+      if(index<0 || !select) return;
+      select.selectedIndex=index;
+      choose(index);
+    },
+    counts:count=>{
+      if(!select) return;
+      targets.forEach(({doc,context},i)=>{
+        const n=context?.pin && count(context);
+        select.options[i].text=doc.scenario.id+(n ? ' · '+n : '');
+      });
+    },
+  } : null;
   function choose(index) {
     controller?.abort();
     controller=new AbortController();
-    const {doc,board,resolve}=targets[index], id=doc.scenario.id;
-    const read=resolve ?? (()=>({doc:{...circuitOf(doc),id,given:doc.given}}));
+    const {doc,board,resolve,context}=targets[index], id=doc.scenario.id;
+    const read=resolve ?? (()=>({...context,estate:context.pin ? estate : null,childRun:context.pin && !estate ? childRun : null}));
     void mountFixtures(controls,{id,resolve:read},board,controller.signal);
   }
   if(targets.length>1) {
-    const select=document.createElement('select');
+    select=document.createElement('select');
     select.setAttribute('aria-label',V.views.wide.label);
     for(const {doc} of targets) select.add(new Option(doc.scenario.id));
     select.onchange=()=>choose(select.selectedIndex);
@@ -65,7 +89,7 @@ function traceParts(svg,drawing,cap) {
 // The bar holds the toolbar alone. The page's own steps (its top: the capability, then each level opened beneath it,
 // or the catalogue) go to trail(steps), where given, as {href, label, glyph}: the shell's trail draws them once, after
 // Explorer and its view. The page's home crumb is Explorer itself, and is left to the shell.
-export function createConsole({bar,map,lens,navigate,linkFor,trail}) {
+export function createConsole({bar,map,lens,navigate,linkFor,trail,childRun}) {
   mountSprite();
   let previous, nodes=[], hits=[], listing=false, clearFixtures=()=>{};
   // The catalogue's own links (its queues and pages) are read against the catalogue it lists.
@@ -123,14 +147,15 @@ export function createConsole({bar,map,lens,navigate,linkFor,trail}) {
         if(!doc) continue;
         const own=drawing.inspectors?.get(doc.id) ?? (doc===capability ? inspect : undefined);
         traceParts(chips[i],blueprint,doc);
-        if(chips[i]) targets.push({doc,board:chips[i],resolve:own});
+        if(chips[i]) for(const part of drawing.fixtureBoards?.byChip.get(doc.id) ?? [doc])
+          targets.push({doc:part,board:chips[i],resolve:own,context:own ? null : fixtureContext(part)});
       }
       nodes=[...map.querySelectorAll('.cm-nodes > .cm-n')];
       if(!drawing.cardDocuments && capability && svg) {
         traceParts(svg,drawing,capability);
-        targets.push({doc:capability,board:svg,resolve:inspect});
+        targets.push({doc:capability,board:svg,resolve:inspect,context:inspect ? null : fixtureContext(capability)});
       }
-      if(targets.length) clearFixtures=fixtureControls(map,targets);
+      if(targets.length) clearFixtures=fixtureControls(map,targets,drawing,childRun);
       hits=[...map.querySelectorAll('a.cm-hit')];
       previous=drawing;
     }

@@ -64,7 +64,7 @@ export function matches(value, digest) {
 /** The retained read carries the run and its output together. Both identities
  * must agree. A completed HTTP request is insufficient.
  * @param {any} scope @param {string} id @param {any} row @param {any[]} examples */
-export function runEvidence(scope, id, row, examples) {
+export function retainedInput(scope, id, row, examples) {
   const run = row?.run, cap = run?.capability, response = row?.output;
   if (scope.nested) throw Error(W.rootOnly);
   if (!validRun(id) || row?.status !== 'READ' || row.runId !== id || run?.runId !== id ||
@@ -74,21 +74,26 @@ export function runEvidence(scope, id, row, examples) {
   if (row.captureStatus !== 'complete' || row.traceComplete !== true || run.state !== 'completed' ||
       run.exitCode !== 0 || run.partial !== false || run.output?.available !== true) throw Error(W.incomplete);
   if (unsuccessful(response)) throw Error(W.noSuccess);
-  if (!scope.continues && scope.output && response.contractId !== scope.output) throw Error(W.mismatch);
-  // A testimony-only board can hold the outcome returned by the selected
-  // run as an expectation. It cannot infer a success classification.
-  const record = scope.recorded;
-  if (record && (record.runId !== id || record.inputDigest !== cap.inputDigest ||
-      (response.runId != null && response.runId !== id))) throw Error(W.foreign);
-  const variants = scope.variants.filter((/** @type {any} */ end) => record ?
-    end.id === record.outcome && end.classification !== 'failure' : end.classification === 'success');
-  if (!variants.length) throw Error(W.mismatch);
   const digest = cap.inputDigest;
   if (!/^sha256:[0-9a-f]{64}$/.test(digest)) throw Error(W.incomplete);
   if (cap.probeInput != null && !matches(cap.probeInput, digest)) throw Error(W.digest);
   const same = examples.find(f => matches(f.given, digest));
-  return { id, response: scope.continues ? undefined : response, digest, given: cap.probeInput ?? same?.given, variants,
-    capability: row.capabilityId, namespace: row.namespaceId };
+  return { id, digest, given: cap.probeInput ?? same?.given, capability: row.capabilityId, namespace: row.namespaceId };
+}
+
+/** @param {any} scope @param {string} id @param {any} row @param {any[]} examples */
+export function runEvidence(scope, id, row, examples) {
+  const input = retainedInput(scope, id, row, examples), response = row.output;
+  if (!scope.continues && scope.output && response.contractId !== scope.output) throw Error(W.mismatch);
+  // A testimony-only board can hold the outcome returned by the selected
+  // run as an expectation. It cannot infer a success classification.
+  const record = scope.recorded;
+  if (record && (record.runId !== id || record.inputDigest !== input.digest ||
+      (response.runId != null && response.runId !== id))) throw Error(W.foreign);
+  const variants = scope.variants.filter((/** @type {any} */ end) => record ?
+    end.id === record.outcome && end.classification !== 'failure' : end.classification === 'success');
+  if (!variants.length) throw Error(W.mismatch);
+  return { ...input, response: scope.continues ? undefined : response, variants };
 }
 
 /** The first cells often carry the actual request even when probeInput is
@@ -106,7 +111,8 @@ export function withRecordedInput(evidence, page) {
     if (event.kind !== 'observation' || event.payload?.testimonyType !== 'cell-execution-testimony.v1') continue;
     const shape = event.payload.inputShape;
     for (const given of [shape?.payload, shape]) {
-      if (matches(given, evidence.digest)) return { ...evidence, given };
+      if (!shape?.payloadRef && matches(given, evidence.digest)) return { ...evidence, given,
+        inputContract: given === shape?.payload ? shape.contractId : undefined };
     }
   }
   return evidence;
@@ -140,14 +146,17 @@ export function fromTrace(scope, evidence, page) {
 }
 
 /** Strip untrusted labels, provenance, verdicts and executable metadata.
- * @param {any} view @param {any} scope @param {any} data */
-function checked(view, scope, data) {
+ * @param {any} view @param {any} scope @param {any} data @param {string} [inputContract] */
+function checked(view, scope, data, inputContract) {
   const { given, answers = {}, expect } = data ?? {};
   if (!object(given) || !object(answers) || !object(expect) ||
       !scope.variants.some((/** @type {any} */ end) => end.id === expect.outcome) ||
       !Object.hasOwn(expect, 'response') || expect.response == null ||
       (scope.wire && !view.source && scope.output && expect.response.contractId !== scope.output) ||
-      (scope.input && given.contractId != null && given.contractId !== scope.input) ||
+      // A recorded shape names the boundary. Its payload may itself be a
+      // request envelope with a different contract admitted by that schema.
+      (scope.input && given.contractId != null && given.contractId !== scope.input &&
+        !(inputContract === scope.input && scope.inputSchema?.properties?.contractId)) ||
       (scope.inputSchema ? validate(scope.inputSchema, given).length :
         view.source && validate(takesOf(view.source), given).length)) throw Error(W.invalidDraft);
   if (Object.keys(answers).some(name => !view.source?.steps?.some((/** @type {any} */ s) =>
@@ -182,7 +191,7 @@ export function evidenceDraft(view, scope, evidence, outcome, input, answers) {
   if (answers !== undefined && !object(answers)) throw Error(W.invalidDraft);
   // The person can supply missing answers, never replace a captured one.
   answers = { ...answers, ...evidence.answers };
-  if (given === undefined) return { evidence, expect, answers, reason: W.pending };
-  if (!matches(given, evidence.digest)) throw Error(W.digest);
-  return { ...checked(view, scope, { given, answers, expect }), evidence: { ...evidence, given } };
+  if (given === undefined) return { evidence, expect, answers, reason: evidence.digest ? W.pending : W.noInput };
+  if (evidence.digest ? !matches(given, evidence.digest) : !evidence.cellExecutionId || given !== evidence.given) throw Error(W.digest);
+  return { ...checked(view, scope, { given, answers, expect }, evidence.inputContract), evidence: { ...evidence, given } };
 }

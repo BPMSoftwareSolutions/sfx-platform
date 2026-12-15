@@ -8,6 +8,7 @@ import { agentDrafts, evidenceDraft, scopeOf, validRun } from './fixture-drafts.
 import { boardExpectation, readEvidence } from './fixture-agent.js';
 import { differsAt, draftFixtures } from './fixture-author.js';
 import { fixtureFromRun } from './from-run.js';
+import { estateFixtures, runEvents } from './estate-fixtures.js';
 import { fromStructure, fromWritten } from './from-structure.js';
 import { targetQuestion, targetsChosen } from './choose.js';
 import { retainedRows } from '../../estate-runs.mjs';
@@ -17,7 +18,7 @@ import { followRun, showAsks } from './fixture-watch.js';
 import { fill } from './model.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
-/** @typedef {{ drafts: any[], ask: any, declared?: any }} Board */
+/** @typedef {{ drafts: any[], ask: any, declared?: any, selected?: any }} Board */
 /** @type {WeakMap<object, Board>} */
 const byObject = new WeakMap();
 /** @type {Map<string, Board>} */
@@ -28,7 +29,8 @@ function boardOf(context) {
   if (context.held) return context.held;
   const { pin, doc, recorded, source } = context;
   const revision = recorded ? [recorded.scenarioId, 'run', recorded.runId] : pin?.version?.definitionDigest ?
-    [pin.identity?.capabilityId, pin.version.id, pin.version.definitionDigest] : context.wire && doc?.source?.definition ? [doc.id, doc.source.definition] : null;
+    [pin.identity?.namespaceId, pin.identity?.estateModelId, pin.identity?.capabilityId, pin.identity?.definitionDigest,
+      pin.version.id, pin.version.definitionDigest] : context.wire && doc?.source?.definition ? [doc.id, doc.source.definition] : null;
   const held = /** @type {any} */ (revision ? byRevision : byObject), key = revision ? revision.join('@') : source ?? doc?.source ?? doc;
   if (!key) return { drafts: [], ask: null };
   if (!held.has(key)) held.set(key, { drafts: [], ask: null });
@@ -36,8 +38,44 @@ function boardOf(context) {
 }
 /** @param {any} context @returns {any[]} */
 export const boardDrafts = context => boardOf(context).drafts;
-/** A board drawn again holds what its first drawing found: the declaration a fixture was asked for with, where it has none of its own.
- * @param {any} context */
+/** @param {any} context */
+export const boardSelection = context => boardOf(context).selected;
+
+/** @param {any} evidence */
+const labelOf = evidence => evidence.cursor ?
+  fill(W.event, evidence) + ' · ' + W.draftFrom + ' ' + evidence.id.slice(0, 8) : W.draftFrom + ' ' + evidence.id;
+
+/** A draft can be completed in place. Only a mandatory call needs an
+ * answer before running. The kernel decides conditional calls.
+ * @param {any} row @param {any} context */
+function estateDraft(row, context) {
+  const missing = context.source.steps.filter((/** @type {any} */ s) => s.bound && !s.bound.when &&
+    !Object.hasOwn(row.answers, s.name)).map((/** @type {any} */ s) => s.name);
+  return { ...row, label: labelOf(row.evidence), reason: row.reason || context.missing ||
+    (missing.length ? fill(W.needAnswers, { steps: missing.join(', ') }) : '') };
+}
+
+/** @param {any} item */
+function alreadyAdded({ board, draft }) {
+  const e = draft.evidence;
+  return boardDrafts(board).some(f => f.evidence?.id === e.id &&
+    (f.evidence.rootExecutionId === e.rootExecutionId && f.evidence.cellExecutionId === e.cellExecutionId ||
+      e.admission && !f.evidence.rootExecutionId && f.evidence.digest === e.digest));
+}
+
+/** Review is read-only. Apply once per run, invocation and scenario
+ * occurrence, including when the same capability was invoked repeatedly.
+ * @param {any[]} rows */
+export function applyEstateFixtures(rows) {
+  const added = new Map();
+  for (const item of rows) {
+    if (!item.draft || alreadyAdded(item)) continue;
+    const held = boardOf(item.board), draft = estateDraft(item.draft, item.context);
+    if (!added.has(held)) added.set(held, held.selected = draft);
+    held.drafts.push(draft);
+  }
+  return added;
+}
 /** The declaration a board found, kept with it: a redraw holds it, and its drafts stay this board's. @param {any} context @param {any} declared */
 export function declaredOn(context, declared) {
   const held = boardOf(context);
@@ -73,6 +111,7 @@ const field = (mode, label) => `<label>${esc(label)}<textarea rows="2" data-${mo
  * @param {any[]} local @param {(i:number, next?:any)=>void} refresh @param {Element} [board] the circuit drawn, where a check the page makes is played */
 export function authorFixtures(body, view, context, signal, local, refresh, board) {
   const scope = scopeOf(view, context), base = view.examples.length - local.length, held = boardOf(context), A = W.author;
+  context.estate?.counts((/** @type {any} */ b) => boardDrafts(b).length);
   const action = /** @type {HTMLElement} */ (body.querySelector('.si-actions'));
   const select = action.querySelector('select');
   const current = () => local[(select?.selectedIndex ?? -1) - base];
@@ -109,7 +148,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
   }
   /** The drafts as the board keeps them, each with the asks that wrote it. @param {any[]} rows @param {number} index @param {any} now the board's context @param {string} [note] @param {string | null} [run] @param {any[]} [asks] @param {any} [on] the view it was written on */
   const labelled = (rows, index, now, note, run, asks, on = view) => rows.map((row, i) => ({ ...row, ...(asks?.length ? { asks } : {}),
-    label: row.fromStructure ? A.structure.label : row.fromRun ? fill(A.fromRun.label, { run: row.fromRun.slice(0, 8) }) : row.evidence ? W.draftFrom + ' ' + row.evidence.id : W.agentDraft + ' ' + (index + i + 1),
+    label: row.fromStructure ? A.structure.label : row.fromRun ? fill(A.fromRun.label, { run: row.fromRun.slice(0, 8) }) : row.evidence ? labelOf(row.evidence) : W.agentDraft + ' ' + (index + i + 1),
     note: [note, row.passes && fill(A.passes, { step: row.passes })].filter(Boolean).join(' '), run,
     reason: now.recorded && !on.source ? (row.given ? W.recordedOnly : W.recordedInput) :
       row.reason || now.missing || now.notice || (!on.source ? W.draftBlocked : '') }));
@@ -171,7 +210,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     // The run the board holds, named before the question, itself a run, can take its place on a live board.
     const detail = { capability: scope.capability, nested: scope.nested, runId: null };
     body.dispatchEvent(new CustomEvent('sej-fixture-request', { bubbles: true, detail }));
-    const id = current()?.evidence?.id ?? scope.recorded?.runId ?? detail.runId, stop = new AbortController();
+    const id = current()?.evidence?.id ?? scope.recorded?.runId ?? context.estate?.runId ?? detail.runId, stop = new AbortController();
     const job = held.ask = /** @type {any} */ ({ said: context.declare ? A.declaring : '', stop, tell: told, error: null, run: null, next: null, asks: [], reads: [], view });
     open('');
     told(job);
@@ -214,8 +253,8 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     // where no choice reaches a success, and the row says where it stopped.
     const worked = recorded || !on.source ? null : on.source.carries ? await fromItsStructure(job, on, now, ask, observe) : await fromItsWriting(job, on, inner, now);
     if (over()) return;
-    const result = /** @type {any} */ (recorded ? { drafts: [recorded.fixture], note: recorded.note } : worked?.drafts || on.source?.carries ? worked : !on.source ? { error: now.missing || now.notice || A.undeclared } : await draftFixtures({ view: on, scope: inner, context: now, ask, current: () => !over(), say, observe })
-      .catch(() => ({ error: A.unanswered })));
+    const result = /** @type {any} */ (recorded ?? (worked?.drafts || on.source?.carries ? worked : !on.source ? { error: now.missing || now.notice || A.undeclared } : await draftFixtures({ view: on, scope: inner, context: now, ask, current: () => !over(), say, observe })
+      .catch(() => ({ error: A.unanswered }))));
     if (over()) return;
     // Where there is nothing to draft from, or no draft came, what a real run returned is still an expectation worth keeping.
     let { drafts, error = A.unanswered, run } = result, note = result.note ?? A.ready;
@@ -237,13 +276,36 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
   /**
    * A fixture made from a run of the circuit: the run the board holds, else the newest completed ones, three at most. Each read is a row.
    * @param {any} job @param {any} on @param {any} inner @param {string | undefined} runId @param {(path: string) => Promise<any>} reads
-   * @returns {Promise<{ fixture: any, note: string } | null>}
+   * @returns {Promise<{ drafts: any[], note: string } | null>}
    */
   async function fromRuns(job, on, inner, runId, reads) {
     const R = A.fromRun, row = (/** @type {string} */ title, /** @type {string} */ state, /** @type {string} */ verdict, /** @type {number} */ began) => {
       job.reads.push({ n: 'r' + (job.reads.length + 1), title, state, run: null, ms: Date.now() - began, read: null, reply: null, verdict });
       job.tell?.(job);
     };
+    // Ask stays on this board. Use the same invocation boundaries as the
+    // estate review, including when several calls reached this scenario.
+    if (runId && runId === context.estate?.runId) {
+      const began = Date.now(), title = fill(R.read, { run: runId.slice(0, 8) });
+      try {
+        const target = { ...context.estate, boards: [context] };
+        const { rows } = await estateFixtures(target, reads, job.stop.signal, async () => context);
+        const available = rows.filter(item => item.draft && !alreadyAdded(item)).map(item => estateDraft(item.draft, context));
+        const drafts = available.filter(draft => !draft.reason);
+        if (!drafts.length) {
+          row(title, 'read', available[0]?.reason || rows[0]?.reason || (rows.length ? W.duplicate : W.noMatches), began);
+          return null;
+        }
+        row(title, 'found', W.runReady, began);
+        if (drafts.length > 1) return { drafts, note: W.runReady };
+        const check = verifyFixture(on, drafts[0]);
+        return { drafts, note: check.state === 'scenarioMatch' ? W.scenarioMatch : check.state === 'success' ?
+          fill(R.holds, { run: runId.slice(0, 8), outcome: drafts[0].expect.outcome }) : W.runReady };
+      } catch (error) {
+        if (!job.stop.signal.aborted) row(title, 'failed', reason(error, W.runFailed), began);
+        return null;
+      }
+    }
     const ids = validRun(runId) ? [/** @type {string} */ (runId)] : [];
     let began = Date.now();
     try {
@@ -257,13 +319,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
       began = Date.now();
       const title = fill(R.read, { run: id.slice(0, 8) });
       try {
-        /** @type {any[]} */ const events = [];
-        for (;;) {
-          const page = await reads(`/workspace/runs/${encodeURIComponent(id)}/events?after=${events.length}`);
-          if (page?.runId !== id || !Array.isArray(page.events)) throw Object.assign(Error(), { code: 'RUN_EVIDENCE_MISMATCH' });
-          events.push(...page.events);
-          if (!page.hasMore || !page.events.length) break;
-        }
+        const events = await runEvents(id, reads);
         const made = /** @type {any} */ (fixtureFromRun(on.source, on.world ?? {}, events, id));
         if (!made.fixture) {
           row(title, 'read', fill(R[/** @type {'unrecorded' | 'valueless' | 'incomplete' | 'unsuccessful'} */ (made.why)], { ...made, events: events.length }), began);
@@ -274,7 +330,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
         row(title, 'found', fill(R.found, { steps: made.steps, calls: made.calls }), began);
         // Run through the declared steps: it holds only where the declaration does what the kernel did.
         const ran = verifyFixture(on, made.fixture), paths = ran.run && !ran.run.caught ? differsAt(made.fixture.expect.response, ran.run.result) : [];
-        return { fixture: made.fixture, note: ran.state === 'success' ? fill(R.holds, { run: id.slice(0, 8), outcome: made.fixture.expect.outcome }) : fill(R.differs, { run: id.slice(0, 8), paths: paths.join(', ') || ran.reason || ran.run?.caught?.step || '' }) };
+        return { drafts: [made.fixture], note: ran.state === 'scenarioMatch' ? W.scenarioMatch : ran.state === 'success' ? fill(R.holds, { run: id.slice(0, 8), outcome: made.fixture.expect.outcome }) : fill(R.differs, { run: id.slice(0, 8), paths: paths.join(', ') || ran.reason || ran.run?.caught?.step || '' }) };
       } catch (error) { row(title, 'failed', fill(A.reads.failed, { code: /** @type {any} */ (error)?.code ?? 'UNREADABLE' }), began); }
     }
     return null;
@@ -345,16 +401,45 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     click(editor, 'add', () => apply(() => add(agentDrafts(view, scope, json(value('proposal'))))));
   });
 
+  /** @param {{input:any, rows:any[]}} capture */
+  function reviewEstate({ input, rows }) {
+    if (!rows.length) { say(W.noMatches); return; }
+    const fresh = rows.filter(item => item.draft && !alreadyAdded(item));
+    const skipped = rows.filter(item => !item.draft).length;
+    const counts = { drafts: fresh.length, boards: new Set(fresh.map(x => x.board)).size,
+      pending: fresh.filter(x => estateDraft(x.draft, x.context).reason).length, skipped, existing: rows.length - fresh.length - skipped };
+    const details = rows.map(item => {
+      const status = item.reason ?? (alreadyAdded(item) ? W.duplicate : estateDraft(item.draft, item.context).reason || W.ready);
+      return `<li><b>${esc(item.scenario)}</b> · ${esc(fill(W.event, item))} · ${esc(item.outcome)} · ${esc(status)}</li>`;
+    }).join('');
+    open(`<div><strong>${esc(W.recorded)}</strong> ${esc(input.id)} · <code>${esc(input.digest)}</code></div>
+      <div class="si-actions">${fresh.length ? button('apply', W.addData) : ''}<strong>${esc(fill(W.estateReview, counts))}</strong></div>
+      <details><summary>${esc(W.estateDetails)}</summary><ul>${details}</ul></details>`);
+    if (!fresh.length) return;
+    click(editor, 'apply', () => {
+      const added = applyEstateFixtures(fresh);
+      if (!added.size) { say(W.duplicate); return; }
+      const selected = added.get(held) ?? added.values().next().value;
+      selected.note = fill(W.estateAdded, counts);
+      if (!added.has(held)) {
+        context.estate.choose(fresh[0].board);
+        return;
+      }
+      shown(base + local.indexOf(selected));
+    });
+  }
+
   /** @param {any} evidence @param {any} [replace] */
   function review(evidence, replace) {
     const { id, given, variants, response, digest } = evidence;
     const tokens = [response?.status, response?.code].filter(v => typeof v === 'string' && /^[A-Z][A-Z0-9_]*$/.test(v));
-    open(`<div><strong>${esc(W.recorded)}</strong> ${esc([id, ...tokens].join(' · '))}</div>
+    const status = digest ? (given ? W.matched : W.pending) : given ? W.ownInput : W.noInput;
+    open(`<div><strong>${esc(W.recorded)}</strong> ${esc([id, ...tokens, ...(evidence.cursor ? [fill(W.event, evidence)] : [])].join(' · '))}</div>
       <div>${esc(scope.continues ? W.intermediate : W.expectation)}</div>
       ${Object.keys(evidence.answers ?? {}).length ? `<div>${esc(W.captured)} ${esc(Object.keys(evidence.answers).join(', '))}</div>` : ''}
       <label>${esc(W.expectedOutcome)} <select data-outcome>${variants.map((/** @type {any} */ v) =>
         `<option>${esc(v.id)}</option>`).join('')}</select></label>
-      <div>${esc(given ? W.matched : W.pending)} <code>${esc(digest)}</code></div>
+      <div>${esc(status)} <code>${esc(digest ?? '')}</code></div>
       ${given ? '' : field('input', W.input)}
       ${view.source?.steps?.some((/** @type {any} */ s) => (s.provider || s.runs || s.statement) &&
         !Object.hasOwn(evidence.answers ?? {}, s.name)) ? field('answers', W.answers) : ''}
@@ -365,13 +450,16 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     click(editor, 'apply', () => apply(() => {
       const input = !given && value('input') ? json(value('input')) : undefined;
       const answers = editor.querySelector('[data-answers]') && value('answers') ? json(value('answers')) : replace?.answers;
-      add([evidenceDraft(view, scope, evidence, value('outcome'), input, answers)], replace);
+      const draft = evidenceDraft(view, scope, evidence, value('outcome'), input, answers);
+      add([evidence.cursor ? estateDraft(draft, context) : draft], replace);
     }));
   }
   function controls() {
     close();
     const draft = current();
-    extras.innerHTML = draft ? (draft.evidence ? button('complete', draft.given ? W.reviewDraft : W.edit) : '') + button('remove', W.remove) : '';
+    held.selected = draft;
+    const editable = draft?.evidence && (draft.given || draft.evidence.digest);
+    extras.innerHTML = draft ? (editable ? button('complete', draft.given && !draft.reason ? W.reviewDraft : W.edit) : '') + button('remove', W.remove) : '';
     if (draft?.note) extras.append(' ',draft.note);
     if (draft?.run) ran(extras, draft.run);
     // How the agent wrote it, each ask as it went.
@@ -385,7 +473,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
       editor.append(how);
       watched(draft.asks, view, how);
     }
-    if (draft?.evidence) click(extras, 'complete', () => review(draft.evidence, draft));
+    if (editable) click(extras, 'complete', () => review(draft.evidence, draft));
     if (draft) click(extras, 'remove', () => {
       local.splice(local.indexOf(draft), 1);
       shown(-1);
@@ -396,14 +484,19 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
   controls();
 
   if (!context.reading) click(action, 'evidence', () => {
-    if (scope.nested) { open(''); say(W.rootOnly); return; }
+    const child = context.childRun?.();
+    const estate = context.estate ?? (child && { ...child, boards: [context] });
+    if (scope.nested && !estate) { open(''); say(W.rootOnly); return; }
     open(`<div class="si-actions"><select aria-label="${esc(W.runs)}" disabled><option value="">${esc(W.choose)}</option></select>
       <input aria-label="${esc(W.runId)}" placeholder="${esc(W.runId)}" autocomplete="off" spellcheck="false">
       ${button('load', W.load)}</div>`);
     const list = /** @type {HTMLSelectElement} */ (editor.querySelector('select'));
     const input = /** @type {HTMLInputElement} */ (editor.querySelector('input'));
-    const run = new URL(location.href).searchParams.get('run');
-    if (run && validRun(run)) input.value = run;
+    const run = estate?.runId ?? new URL(location.href).searchParams.get('run');
+    if (run && validRun(run)) {
+      input.value = run;
+      if (estate) list.add(new Option(run, run, true, true));
+    }
     const alive = () => !signal.aborted && input.isConnected && editor.contains(input);
     const listing = pending = new AbortController();
     say(W.waiting);
@@ -412,6 +505,7 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
       if (!alive() || listing.signal.aborted) return;
       if (data?.status !== 'READ' || data.contractId !== 'retained-run-list.v1' || !Array.isArray(data.runs)) throw Error();
       for (const row of data.runs) {
+        if (row.runId === estate?.runId) continue;
         if (row.capabilityId !== scope.capability || scope.namespace && row.namespaceId !== scope.namespace || !validRun(row.runId)) continue;
         const option = new Option([row.completedAt ?? row.admittedAt, row.state, row.runId].join(' · '), row.runId);
         option.selected = input.value === row.runId;
@@ -425,12 +519,18 @@ export function authorFixtures(body, view, context, signal, local, refresh, boar
     click(editor, 'load', async () => {
       const id = input.value.trim();
       if (!validRun(id)) { say(W.invalidRun); return; }
-      if (local.some(f => f.evidence?.id === id)) { say(W.duplicate); return; }
+      const across = id === estate?.runId;
+      if (!across && local.some(f => f.evidence?.id === id)) { say(W.duplicate); return; }
       pending?.abort();
       const loading = pending = new AbortController();
       say(W.waiting);
       try {
         const currentRun = () => alive() && !loading.signal.aborted && input.value.trim() === id;
+        if (across) {
+          const capture = await estateFixtures(estate, path => read(path, loading.signal), loading.signal);
+          if (currentRun()) reviewEstate(capture);
+          return;
+        }
         const evidence = await readEvidence(view, scope, id, path => read(path, loading.signal));
         if (currentRun()) review(evidence);
       } catch (error) { if (alive() && !loading.signal.aborted && input.value.trim() === id) say(reason(error, W.runFailed)); }

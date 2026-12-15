@@ -6,7 +6,7 @@ import { KERNELS } from './kernels.js';
 import { fixtureRunOf, fixtureSteps, writingOfCircuit } from './from-sej.js';
 import { publishedSource, publishedSourceOf, publishedWorldOf } from './published.js';
 import { canonical, configurationOf } from './declaration.js';
-import { authorFixtures, boardContext, boardDrafts } from './fixture-controls.js';
+import { authorFixtures, boardContext, boardDrafts, boardSelection } from './fixture-controls.js';
 import { unsuccessful } from './fixture-drafts.js';
 import { sourceOfCircuit } from './dock.js';
 import { fill } from './model.js';
@@ -89,7 +89,8 @@ export function estateExamples(context, pin, fixtures, operations) {
   const bindings = scenario.authority.operations.flatMap((/** @type {any} */ op, /** @type {number} */ i) =>
     source.steps[i].provider && op.operationId ? [{ cell: 'cell:mechanic:' + op.operationId, name: source.steps[i].name, result: source.steps[i].bound.result ?? (source.steps[i].bound.names ? 'result' : null) }] : []);
   const inputSchema = scenario.inputs?.find((/** @type {any} */ item) => item.contract === doc.given.contract)?.schema;
-  return { ...context, pin, source, world, examples, missing, revision: version.versionPk, continues, bindings, inputSchema };
+  const operationIds = scenario.authority.operations.map((/** @type {any} */ op) => op.operationId);
+  return { ...context, pin, source, world, examples, missing, revision: version.versionPk, continues, bindings, inputSchema, operationIds };
 }
 
 /** A revision's fixtures and operations, read once: a board drawn again reads neither again. @type {Map<string, Promise<[any, any]>>} */
@@ -102,7 +103,10 @@ export async function readExamples(context, pin, signal) {
     if (!response.ok) throw Error(W.readFailed);
     return response.json();
   };
-  const key = [pin.identity.capabilityId, pin.version.id, pin.version.definitionDigest, pin.identity.estateModelId].join('@');
+  // Both responses cover every scenario of this capability revision. Each
+  // use still checks the individual scenario version and operations above.
+  const key = [pin.identity.namespaceId, pin.identity.capabilityId, pin.identity.capabilityVersionPk,
+    pin.identity.definitionDigest, pin.identity.estateModelId].join('@');
   if (!revisions.has(key)) revisions.set(key, (async () => {
     const fixtures = await get('fixtures');
     return /** @type {[any, any]} */ ([fixtures, Array.isArray(fixtures?.fixtures) ? await get('operations') : null]);
@@ -158,7 +162,8 @@ export function inspectionOf(context) {
     world = { ...world, ...whole };
   }
   const examples = context.examples ?? (source?.examples?.length ? source.examples : doc?.fixtures?.examples ?? cases ?? []);
-  return { doc, source, world, kernels, kernel, examples, wire: published };
+  return { doc, source, world, kernels, kernel, examples, wire: published,
+    continues: context.continues, intermediateChip: !!context.estate && context.continues };
 }
 
 /** A published fixture says what goes in and what comes out; the real kernel makes its calls. The call that nothing here answers, if it makes
@@ -217,7 +222,7 @@ export function* verificationSteps(view, fixture) {
     if (end.classification === 'failure') return { state: 'failure', run };
     if (end.classification !== 'success' || unsuccessful(run.result) || unsuccessful(run.outcome))
       return { state: 'failed', reason: W.noResult, run };
-    return { state: fixture.intermediate ? 'scenarioMatch' : 'success', run };
+    return { state: view.continues || fixture.intermediate ? 'scenarioMatch' : 'success', run };
   } catch {
     return { state: 'failed', reason: W.unresolved, run: null };
   }
@@ -377,7 +382,10 @@ async function play(board, view, fixtures, theme, signal) {
       next = execution.next();
     }
     const { run } = next.value;
-    if (run?.outcome && !parts.some(p => p.getAttribute('data-sej-part') === 'variant:' + run.outcome)) complete = false;
+    // A joined chip draws only its final outcome. Its earlier scenarios
+    // stop on their own last operation and can only match that scenario.
+    const intermediate = view.intermediateChip;
+    if (run?.outcome && !intermediate && !parts.some(p => p.getAttribute('data-sej-part') === 'variant:' + run.outcome)) complete = false;
     // A kernel answer cannot verify a different or incomplete drawing.
     const result = complete ? next.value : { state: 'failed', reason: W.traceMissing, run };
     const { state } = result;
@@ -386,7 +394,7 @@ async function play(board, view, fixtures, theme, signal) {
     owner = null;
     const tone = state === 'success' ? 'passed' : state === 'failure' || state === 'scenarioMatch' ? 'expected' : 'failed';
     if (run?.caught || !run) for (const key of lastKeys) lights.set(key, 'failed');
-    if (run?.outcome) {
+    if (run?.outcome && !intermediate) {
       lights.set('then', tone);
       lights.set('variant:' + run.outcome, tone);
       follow('variant:' + run.outcome);
@@ -424,6 +432,10 @@ export function showFixtures(body, context, board, signal, dismiss) {
     <button type="button" data-verify>${esc(W.run)}</button>${examples.length > 1 ? `<button type="button" data-all>${esc(W.all)}</button>` : ''}
     <small>${esc(W.about)}</small>` : `<span role="status">${esc(context.notice ?? W.missing)}</span>`}</div><div class="si-results" role="status"></div>`;
   const select = body.querySelector('select');
+  if (select) {
+    const selected = examples.indexOf(boardSelection(context));
+    select.selectedIndex = selected >= 0 ? selected : Math.max(0, examples.findIndex((/** @type {any} */ f) => !unavailable(v, f)));
+  }
   authorFixtures(body, v, context, signal, local, (index, next = context) => {
     if (signal.aborted || !body.isConnected || !board.isConnected) return;
     if (board.hasAttribute('data-sej-trace')) stopTrace();
@@ -444,7 +456,6 @@ export function showFixtures(body, context, board, signal, dismiss) {
     results.textContent = unavailable(v, selected());
     run.disabled = !!results.textContent;
   };
-  select.selectedIndex = Math.max(0, examples.findIndex((/** @type {any} */ f) => !unavailable(v, f)));
   reset();
   select.addEventListener('sej-select', reset);
   select.onchange = () => {
