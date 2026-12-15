@@ -63,6 +63,89 @@ The [linker](writing/links.js) resolves declarations in rounds, then gives the e
 context. It treats a named page binding and a standalone export differently. Reporting the fallback
 without the earlier reason obscures which decision should change.
 
+## Did matching examples predict a shared repair?
+
+Repeating the comparison at client revision `50626250` gave the same classifications
+for all 18 files on both readers. The API catalogue page gained one gap. The next test
+held revision 36 and the four recovered inputs fixed. Each trial disabled one binding
+in a fresh in-memory copy of the generated reader. To reproduce the trials, make only
+the selected predicate in [page bindings](writing/page-bindings.js) return false
+(`preference`, `writesRecord` or `recognitionAlias`). For the final trial skip only the
+new `SwitchCase` branch in the declaration builder. Compare each result with the full
+reader. The modified copies stay local and never enter the catalogue.
+
+| Entry | Full reader | Scoped preferences disabled | Record method disabled | Constructor alias disabled | Switch case handling disabled |
+|---|---|---|---|---|---|
+| `sej/splitter.js` | Converted | Failed | Converted | Converted | Converted |
+| `circuit/shell.js` | Converted | Failed | Converted | Converted | Converted |
+| `circuit/explorer.js` | Converted | Converted | Failed | Converted | Converted |
+| `circuit/objective-run.js` | Converted | Converted | Converted | Partial | Converted |
+
+This isolated one required binding per entry within the tested changes. To test the retry
+selection separately, take one recovered file as the example. Compare its revision 35
+`patternKeys` with each of the other 17 files' keys from the same revision. Check each match
+against the actual revision 36 readings.
+
+- `splitter.js` selected `workspace-reads.js`, `pdfcraft.js` and `morph.js`. All three still
+  failed. It missed `shell.js`, the other file that depended on the same preference rule.
+  The splitter had syntax labels. The shell had dependency labels.
+- `shell.js` selected Explorer and the four page entries. Only Explorer recovered, and the
+  table shows that a different binding accounted for its recovery. Crediting the preference
+  rule for that match would teach the wrong repair.
+
+The shared fixture engine found a successful structural proposal for 102 of Explorer's
+103 circuits. For `readExecutedScene` it tried eight combinations, reported `REJECTED`
+as the first stop and found no success. The original requires a successful read, matching
+capability and requested scenario, and a nonempty slide list. A fixture generator must
+preserve these relationships. This file can reach Converted without earning a lesson.
+
+## Staging checks
+
+Generation `80@930e728c` published in run `8f6bced4-270f-00eb-1570-dbc24afa6a25`.
+The separate activation run `1d54c36a-4d91-09e6-e3aa-7cf701803b6a` passed all 88
+catalogue checks, including nine parser cases. A pod eviction interrupted the desktop's
+confirmation read. The retained receipt showed that the pointer had already moved.
+An independent active read after recovery matched the candidate, reader 36 program
+and fixture digests. Repeating activation was unnecessary.
+
+The Coding agent in the desktop client at `50626250` saved successful examples for
+`splitter.js` (15 circuits), `objective-run.js` (39) and `shell.js` (165). Each had
+one passing structural fixture per circuit. The preference case above required selecting
+the sibling independently. The comparison identifies the shared change. The current
+agent did not infer that change from either file.
+
+Desktop showed the same totals after a full reload. The inventory had 24 installed
+files and 143 other saved conversions, with 5 partial and 9 failed. An independent
+read of the 157 saved documents checked their source against that client revision.
+All 82 original incomplete entries had a different run from the baseline.
+
+| Measure among the original 82 | Observed |
+|---|---:|
+| Converted by the reader | 68 |
+| At least one successful structural fixture per circuit in a fresh replay | 60 |
+| Saved lesson with before and after evidence | 59 |
+| Structural fixtures in those 59 saved lessons | 5,614 |
+
+The replay used the saved SEJ, `inspectionOf`, `fromWritten` and `verifyFixture` on
+every circuit of those 68 files. It reached success on 6,823 of 6,841 circuits. The
+18 missing successes included 14 first stops at `REJECTED`, one request problem and
+three searches that found no usable proposal. The affected files were
+`circuit/console-layout.js` (3), `circuit/observe-panel.js` (1), `circuit/ui-components.js`
+(3), `circuit/explorer.js` (1), `api-catalogue/declaration.js` (7),
+`api-catalogue/declare-draw.js` (1), `run-analysis-views/newrun.js` (1) and
+`sej/sej.js` (1). `api-catalogue/lens.js` passed replay but had no saved lesson.
+The fixture generator has a time budget. These counts describe one replay. A missing
+success does not establish whether the defect is in the conversion or its fixture
+data. Browser parity and coverage of all outcomes remain separate checks.
+
+A separate read of the 14 outstanding entries at 20:35 UTC found 11 saved at
+reader 36. The retained readings of `run-analysis-views/frame.js`, `workbench/app.js`
+and `workbench/page.js` still cited 35. All 14 states and counts matched local
+reader 36 on the same client sources, including 1,012 gaps and 144 unresolved
+links. At this point a completed reading of `splitter.js` coexisted with four
+page entries citing it as an incomplete dependency. A file's state alone cannot
+identify the issue at its callers.
+
 ## How to prove transfer
 
 The Node implementation inspected at SDA revision `d7727c36` provides useful precedents under
