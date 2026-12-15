@@ -17,7 +17,7 @@ const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const change = json(new URL('../../../docs/frontend-kernel/writing/modules.json', import.meta.url));
 const schema = json(path.join(CIRCUIT, 'sej/contracts/sej-source.schema.json'));
 export const latest = change.updates.at(-1).revision.n;
-export function moduleProposal(revision = latest) {
+export function moduleProposal(revision = latest, profile) {
   const mechanics = structuredClone(kept().mechanics);
   mechanics.writes.revisions.push(change.revision);
   const rulesForModules = structuredClone(change.rules);
@@ -40,6 +40,16 @@ export function moduleProposal(revision = latest) {
     if (update.extension) sej.$module[update.extension] = update.operations;
     if (update.controller) sej.$module.controller = update.controller;
     if (update.pageMount) sej.$module.pageMount = update.pageMount;
+    if (update.profile) {
+      const policy = profile ?? json(path.join(CIRCUIT,'../../.sej.schema.json')).$defs[update.profile].const;
+      assert.equal(policy.revision,update.revision.n,'Schema and declaration disagree');
+      const {controller,pageMount}=sej.$module;
+      controller.intervals=structuredClone(policy.intervals);
+      controller.statics.push(policy.intervals.set,policy.intervals.clear);
+      const {shell,factory,destination}=pageMount;
+      sej.$module.pageMount = {...structuredClone(policy.mount),shell,factory,destination};
+      sej.$module.conversion = {digest:hash(policy),rules:policy.rules};
+    }
     for (const [key, additions] of Object.entries(update.extendController ?? {})) {
       assert(['globals', 'constructors', 'statics', 'preferences', 'recognition'].includes(key));
       const previous = sej.$module.controller[key] ?? [];

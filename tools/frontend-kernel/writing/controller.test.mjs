@@ -27,6 +27,8 @@ const held = await closureOf(root, async name => {
 });
 const [file,...links] = [...held].map(([path, source]) => attachmentOf({ name: listing.get(path) ?? 'client/' + path, path, source }));
 const reader = await linkedReader({ revision: 30 });
+// Historical qualification runs against the writer this fixture pins.
+const pinned = Object.assign((...args)=>sejProblems(...args),{conversion:{revision:reader.declared.authority.revision}});
 const registry = reader.declared.mapping.writes.rules.find(r => r.id === 'module-bindings').revisions.at(-1).sej.$module.controller;
 const frontend = { includeSource: false, model: { names: {}, types: {}, failures: [] } };
 const answer = reader.read({ file, links, frontend }), { written } = answer;
@@ -47,7 +49,7 @@ test('the page factory, methods and callbacks are written by rule and validate a
 test('the Coding agent keeps the factory and reviews only open slots in one bounded request', async () => {
   const calls = [];
   const result = await convertModule({ file, links, code: held.get(root), current: () => true,
-    contract: sejProblems, schema: sha256(read('.sej.schema.json')),
+    contract: pinned, schema: sha256(read('.sej.schema.json')),
     invoke: async ({ input }, step) => {
       calls.push(step);
       if (step !== 'types') return { runId: step, output: reader.read(input) };
@@ -79,7 +81,7 @@ test('a changed binding, source range, port or rule credit is refused before a r
     change(copy.written);
     const calls = [];
     await assert.rejects(convertModule({ file, links, code: held.get(root), current: () => true,
-      contract: sejProblems, schema: sha256(read('.sej.schema.json')), invoke: async (_, step) => {
+      contract: pinned, schema: sha256(read('.sej.schema.json')), invoke: async (_, step) => {
         calls.push(step);
         return { runId: step, output: copy };
       } }), /INVALID_SEJ_SOURCE/);

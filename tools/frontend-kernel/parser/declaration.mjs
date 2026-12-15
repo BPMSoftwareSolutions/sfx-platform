@@ -372,6 +372,22 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
             return receiver;
           }
           ` + unsafeWrite);
+                if (moduleBindings >= 38) {
+                  controller = await fragment('decision.js') + '\n' + controller;
+                  amend('if (trial && error.unwritten === mount.write)', `if (module && !trial) rejected = error.unwritten;
+    if (trial && error.unwritten === mount.write)`);
+                  amend("const setting = op === 'requestAnimationFrame'", "const setting = op === spec.intervals?.set || op === 'requestAnimationFrame'");
+                  const timer = "if (['requestAnimationFrame','cancelAnimationFrame','setTimeout','clearTimeout'].includes(simple)) {";
+                  amend(timer,`if (module && spec.intervals && (simple === spec.intervals.set || simple === spec.intervals.clear)) {
+          const [callback,delay] = x.arguments;
+          const set = simple === spec.intervals.set;
+          if (x.arguments.length !== (set ? 2 : 1) || x.arguments.some(arg=>arg.type==='SpreadElement') ||
+              set && !spec.intervals.callbacks.includes(callback.type)) missing(x);
+          return send(x,simple,{callback:valueOf(callback),...(set ? {after:valueOf(delay)} : {})},spec.intervals.provider);
+        }
+        ` + timer);
+                  amend('return { n, sources: scenarios,','return { n, ...decision(selected.sej.$module,[]), sources: scenarios,');
+                }
               }
             }
           }
@@ -415,6 +431,14 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
           children,className,source:on.sources[id],trace:on.trace[id],next};
       }
     }`);
+        if (moduleBindings >= 38) {
+          // A complete writing must still return independent evidence for
+          // a previously learned port, even if the next gap has closed.
+          const end = 'children,className,source:on.sources[id],trace:on.trace[id],next};\n      }\n    }';
+          assert.equal(writer.split(end).length,2);
+          writer = writer.replace('if (whole) return whole;', 'if (whole && (!mount || n < 38)) return whole;')
+            .replace(end, () => end + '\n    if (whole) return { ...whole, ...(mount?.repair ? { repair:mount.repair } : {}) };');
+        }
       }
     }
     modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
@@ -500,6 +524,8 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         'return { n, sources, trace, holes, ...(Object.keys(inspected).length ? { locals: inspected } : {}), app: { state: original.state');
       if (moduleBindings >= 37) swap('return { n, sources, trace, holes, ...(Object.keys(inspected)',
         'return { n, sources, trace, holes, ...(mount?.repair ? { repair:mount.repair } : {}), ...(Object.keys(inspected)');
+      if (moduleBindings >= 38) swap('return { n, sources, trace, holes, ...(mount?.repair',
+        'return { n, ...decision(selected.sej.$module,holes), sources, trace, holes, ...(mount?.repair');
       // The answer stands last: it is the program's value.
       const { answer } = modules;
       delete modules.answer;

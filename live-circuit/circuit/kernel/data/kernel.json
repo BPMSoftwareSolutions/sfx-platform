@@ -443,7 +443,7 @@
       "word": "Timer",
       "glyph": "stopwatch",
       "effect": "timer",
-      "api": "setTimeout, clearTimeout, requestAnimationFrame",
+      "api": "setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame",
       "says": "Raises a port after a wait, or clears one set earlier. The wait is the kernel's; what happens when it ends is the port's scenario.",
       "request": {
         "type": "object",

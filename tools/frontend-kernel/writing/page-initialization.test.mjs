@@ -50,7 +50,10 @@ test('the training example and three independent page entries each supply their 
     const answer=reader.read(input), {written}=answer;
     assert.equal(written?.repair?.finding.code,'STATIC_PAGE_MOUNT',folder);
     assert.deepEqual(written.repair.children.map(c=>c.class),classes);
-    assert.ok(written.holes.length, 'later issues remain visible');
+    if (folder==='run-analysis') {
+      assert.deepEqual(written.holes,[]);
+      assert.ok(written.controller.module);
+    } else assert.ok(written.holes.length, 'later issues remain visible');
     const path=input.file.path, code=Buffer.from(input.file.content,'base64').toString(), id=input.file.name;
     old[id]=records[id]={...convertedOf({answer:previous.read(input),path,code,run:'prior-'+id}),kept:{state:'opened'}};
     fresh[id]=await convertModule({...input,code,previous:old[id],contract:sejProblems,schema:'test',
@@ -67,12 +70,23 @@ test('the training example and three independent page entries each supply their 
     const doc=fresh[id];
     // Sorted wire keys must not change provider order or attribute values.
     doc.mount.children=doc.mount.children.map(child=>Object.fromEntries(Object.entries(child).sort()));
-    await F.learnRepair(D,id,old[id],doc);
+    const learned=await F.learnRepair(D,id,old[id],doc);
+    if (learned) doc.lesson=learned;
     assert.equal(doc.mount.attempt.status,'passed',doc.mount.attempt.reason);
-    assert.equal(doc.holes.length,old[id].holes.length-4);
+    const complete=id==='run-analysis/page.js';
+    assert.equal(doc.holes.length,complete ? 0 : old[id].holes.length-4);
     records[id]=await restore(doc);
     assert.equal(R.mountLesson(records[id])?.origin.file,seed);
-    assert.equal(R.statusOf(records[id]),'partial');
+    assert.equal(R.statusOf(records[id]),complete ? 'converted' : 'partial');
+    if (complete) {
+      assert.equal(R.lessonOf(records[id])?.circuits,doc.order.length);
+      assert.equal(doc.lesson.learning.digest,doc.decision.digest);
+      const detail=F.viewHtml(D,F.initial(D,{screen:'file',file:id}));
+      assert.doesNotMatch(detail,/Full file still incomplete/);
+      const changed=structuredClone(doc);
+      changed.lesson.learning.digest='sha256:'+'0'.repeat(64);
+      assert.equal(R.lessonOf(await restore(changed)),null);
+    }
     if(id===seed) {
       assert.deepEqual(R.mountPlan(records).ids,others);
       assert.deepEqual(F.learnedRetries(D,S).files.map(f=>f.id).sort(),[...others].sort());

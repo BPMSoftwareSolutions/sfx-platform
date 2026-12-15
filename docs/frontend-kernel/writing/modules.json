@@ -921,6 +921,10 @@
         "shell":"shell.js","factory":"mountShell","destination":"page","maxChildren":8,
         "maxLength":1024,"attributes":{"aria-busy":["true","false"],"role":["tooltip","status"],"hidden":[""]}
       }
+    },
+    {
+      "revision":{"n":38,"says":"Compile the SEJ conversion profile, bind repeating timers to their provider and identify the first unmet rule for a measured repair."},
+      "profile":"conversion"
     }
   ]
 }

@@ -4,6 +4,8 @@
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { runSource } from '../../kernel/js/kernel.js';
 import { unpackOf } from './kept.js';
+import { linksIn, linkedPath } from './converted.js';
+import { activeContract, checkDecision, checkRepair, checkLearning, evidenceOf } from './qualification.js';
 
 /** @param {any} value */
 const fingerprint = value => sha256(canonical(value));
@@ -27,7 +29,7 @@ export async function replayMount(m) {
       finding.operation !== 'innerHTML' || !children.length || children.length > 8 ||
       source.unread?.length || !source.outcomes.some((/** @type {any} */ o)=>o.id==='RETURNED' && o.classification==='success'))
     throw Error('MOUNT_CONTRACT');
-  const given = { [input]:{page:'target'} }, expected = /** @type {any[]} */ ([]);
+  const given = { [input]:{[rule.destination]:'target'} }, expected = /** @type {any[]} */ ([]);
   /** @param {any} request @param {any} item */
   const call = (request,item) => expected.push({request,answer:{value:{item}}});
   /** @param {string} receiver @param {string} name @param {string[]} args @param {any} item */
@@ -59,7 +61,7 @@ export async function replayMount(m) {
     }
     method('root','append',[id],absent);
   }
-  call({action:'read',receiver:given[input],name:'page'},'target');
+  call({action:'read',receiver:given[input],name:rule.destination},'target');
   take(); method('target','append',['root'],absent); take();
   const answers = /** @type {Record<string,any>} */ ({});
   let at = 0;
@@ -124,7 +126,9 @@ export async function checkMount(docs,previous,d) {
   if (!m) return;
   const key=ruleKey(m), prior=mountLesson(previous), before=prior?.before ?? (previous && identity(previous));
   const {seed,eligible}=mountPlan(docs);
-  const origin=prior && ruleKey(previous.mount)===key ? prior.origin :
+  const renewed=prior && previous.mount.shellDigest===m.shellDigest &&
+    canonical(previous.mount.rule)===canonical(m.rule) && previous.mount.finding.line===m.finding.line;
+  const origin=renewed ? prior.origin :
     seed && eligible(previous) && ruleKey(seed.mount)===key ? seed.mount.attempt.origin : identity(d);
   if (previous?.mount?.attempt && previous.digest===d.digest)
     m.history=[...(previous.mount.history ?? []),{...previous.mount.attempt,after:identity(previous),
@@ -135,7 +139,13 @@ export async function checkMount(docs,previous,d) {
         previous.path!==d.path || previous.code!==d.code || d.digest!==sha256(d.code) || previous.digest!==d.digest ||
         previous.revision>d.revision || !prior && (!['failed','partial'].includes(statusOf(previous)) ||
         !reported(previous,m.finding.operation,m.finding.line))) throw Error('MOUNT_BASELINE');
+    const contract=d.revision>=38 ? await activeContract() : null;
+    if (contract) {
+      checkDecision(contract,d.decision,d.revision,d.authority);
+      checkRepair(contract,m);
+    }
     m.fixture=await replayMount(m);
+    if (contract) m.learning=checkLearning(contract,d,1,1);
     m.attempt.status='passed';
     m.proof=seal(d);
     const id=m.source.id;
@@ -145,8 +155,8 @@ export async function checkMount(docs,previous,d) {
     // The plain reading keeps its own unresolved imports and all other gaps.
     const covered=d.holes.filter((/** @type {any} */ h)=>!h.file && h.line>=m.start && h.line<=m.end &&
       h.source?.endsWith('-initialize'));
-    if (covered.length===4 && covered[0].node==='VariableDeclarator' &&
-        covered.slice(1).every((/** @type {any} */ h)=>h.node==='ExpressionStatement'))
+    const coverage=contract?.conversion.learning.coverage ?? ['VariableDeclarator','ExpressionStatement','ExpressionStatement','ExpressionStatement'];
+    if (canonical(covered.map((/** @type {any} */ h)=>h.node))===canonical(coverage))
       d.holes=d.holes.filter((/** @type {any} */ h)=>!covered.includes(h));
   } catch (e) {
     m.attempt.status='failed';
@@ -190,6 +200,7 @@ export function patternKeys(doc) {
       ['opened','kept'].includes(doc.kept?.state)) return [doc.failed];
   if (!doc?.sources || !['partial','failed'].includes(statusOf(doc)) ||
       !['opened','kept'].includes(doc.kept?.state) || doc.failed) return [];
+  if (doc.decision?.finding) return [doc.decision.finding.rule];
   const keys = new Set();
   for (const { dependency, reason } of doc.unresolved ?? []) {
     if (typeof dependency === 'string' && /^[\w./-]+$/.test(dependency) &&
@@ -204,6 +215,8 @@ export function patternKeys(doc) {
  * @param {any} doc */
 export function lessonOf(doc) {
   const saved = doc?.lesson, before = saved?.before, after = saved?.after;
+  if (doc?.revision>=38 && (!saved?.learning || saved.learning.digest!==doc.decision?.digest ||
+      saved.evidence!==evidenceOf(doc))) return null;
   if (statusOf(doc) !== 'converted' || !before?.run || !after?.run || before.run === after.run ||
       !['failed','partial'].includes(before.state) || !Number.isInteger(before.revision) ||
       !Number.isInteger(after.revision) || before.revision > after.revision ||
@@ -262,9 +275,21 @@ export async function readConversion(path, get, source, absent = () => false) {
     if (codeNow == null) throw Error('FILE_UNREADABLE');
     if (diagnostic && sha256(codeNow) === doc.digest) doc.code = codeNow;
     if (codeNow !== doc.code) return { stale: true, kept: { state: 'stale', at: doc.keptAt } };
+    if (!diagnostic && (doc.revision>=38 || doc.decision)) {
+      const contract=await activeContract();
+      if (doc.decision?.digest!==fingerprint(contract.conversion)) return {stale:true,kept:{state:'stale',at:doc.keptAt}};
+      doc.requirement=checkDecision(contract,doc.decision,doc.revision,doc.authority)?.requires;
+      if (doc.lesson && (!lessonOf({...doc,kept:{state:'opened'}}) || canonical(doc.lesson.learning)!==
+          canonical(checkLearning(contract,doc,doc.lesson.circuits,doc.lesson.fixtures)))) throw Error('CONVERSION_LEARNING');
+      if (doc.mount?.attempt?.status==='passed') {
+        checkRepair(contract,doc.mount);
+        if (canonical(doc.mount.learning)!==canonical(checkLearning(contract,doc,1,1))) throw Error('MOUNT_PROOF_CHANGED');
+      }
+    }
     if (doc.mount?.attempt?.status==='passed') {
       const m=doc.mount;
-      if (!mountLesson({...doc,kept:{state:'opened'}}) || m.rule.shell!=='shell.js') throw Error('MOUNT_PROOF_CHANGED');
+      if (!mountLesson({...doc,kept:{state:'opened'}}) ||
+          !linksIn(doc.code).some(link=>linkedPath(path,link)===m.rule.shell)) throw Error('MOUNT_PROOF_CHANGED');
       const shell=await source(m.rule.shell);
       if (shell==null) throw Error('FILE_UNREADABLE');
       if (sha256(shell)!==m.shellDigest) return {stale:true,kept:{state:'stale',at:doc.keptAt}};

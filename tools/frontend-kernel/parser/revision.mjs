@@ -39,6 +39,14 @@ shell.page.append(surface);`),
     frontend:{includeSource:false,model:{names:{},types:{},failures:[]}}};
 }
 
+export function intervalInput() {
+  const source = `let count = 0;
+const handle = setInterval(() => { count++; if (count === 2) clearInterval(handle); }, 10);
+export function ticks() { return count; }`;
+  return {file:attachmentOf({name:'client/interval.js',path:'interval.js',source}),links:[],
+    frontend:{includeSource:false,model:{names:{},types:{},failures:[]}}};
+}
+
 export async function revisionOf(active, selection) {
   const command = 'parse-frontend-syntax', entry = active.originals.get(command);
   const steps = structuredClone(stepsOf(entry.document));
@@ -46,14 +54,18 @@ export async function revisionOf(active, selection) {
   const serving = await linkedReader({ revision: settings.value.authority.revision });
   assert.equal(hash(steps[1].configuration), hash(serving.step), 'Unexpected serving step');
   assert.equal(hash(settings.value), hash(serving.declared), 'Unexpected serving rules');
-  checkParserProvider(serving, serving.program, selection);
+  const reader = await linkedReader({ admit: [serving.bundleDigest] });
+  // A prepared transition may already admit both programs. Rebuilding
+  // mapping-only changes must verify that exact dependency as well as the
+  // active bytes. Never accept an arbitrary provider during a retry.
+  const prepared = hash(selection.selected.declaration.semantics)===hash(reader.dependency);
+  checkParserProvider(prepared ? reader : serving, serving.program, selection);
   const replay = reader => root => {
     const { request } = evaluate(steps[0].configuration.expression, { root, input: root });
     const input = reader.readPrepared(structuredClone(request));
     return evaluate(steps[2].configuration.expression, { root, input });
   };
   checkParserCases(entry.fixtures, replay(serving));
-  const reader = await linkedReader({ admit: [serving.bundleDigest] });
   assert.ok(reader.declared.authority.revision > serving.declared.authority.revision, 'No newer revision');
   settings.value = reader.declared;
   steps[1].configuration = reader.step;
@@ -65,6 +77,8 @@ export async function revisionOf(active, selection) {
   }
   const mount = mountInput();
   if (!inputs.some(x => hash(x) === hash(mount))) inputs.push(mount);
+  const interval = intervalInput();
+  if (!inputs.some(x => hash(x) === hash(interval))) inputs.push(interval);
   const cases = inputs.map(input => ({ input, expected: replay(reader)(input) }));
   checkParserCases(cases, replay(reader));
   const release = { command, basis: active.catalogDigest, steps, cases };

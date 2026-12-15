@@ -350,6 +350,35 @@ function serve(req, res) {
   fs.createReadStream(path.join(CIRCUIT, asset[0])).pipe(res);
 }
 
+test('the declared timer raises its callback twice and clears that same interval in a browser', async () => {
+  const {intervalInput} = await import('../parser/revision.mjs');
+  const input=intervalInput(), {written}=reader.read(input);
+  assert.deepEqual(written.holes,[]);
+  assert.ok(written.controller.module);
+  const code=Buffer.from(input.file.content,'base64').toString();
+  for(const replacement of ["'text'",'() => {}, 1, 2']) {
+    const file=attachmentOf({...input.file,source:code.replace(/\(\) => \{ count.*\}/,replacement)});
+    assert.ok(reader.read({...input,file}).written.holes.length);
+  }
+  const browser=await chromium.launch({headless:true}).catch(()=>chromium.launch({channel:'chrome'}));
+  const server=http.createServer((req,res)=>req.url==='/interval.js'
+    ? res.writeHead(200,{'content-type':'text/javascript'}).end(wrapper(written,'interval.js')) : serve(req,res));
+  try {
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+    const page=await browser.newPage();
+    await page.goto('http://127.0.0.1:'+server.address().port);
+    const counts=await page.evaluate(async()=>{
+      const {ticks}=await import('/interval.js');
+      const before=ticks();
+      for(let i=0;i<100 && ticks()<2;i++) await new Promise(done=>setTimeout(done,10));
+      const after=ticks();
+      await new Promise(done=>setTimeout(done,60));
+      return [before,after,ticks()];
+    });
+    assert.deepEqual(counts,[0,2,2]);
+  } finally {await browser.close();server.close();}
+});
+
 test('an inert page mount through the real browser provider has the same DOM, order, events and removal', async () => {
   const { mountInput } = await import('../parser/revision.mjs');
   const input = mountInput(), source = Buffer.from(input.file.content, 'base64').toString();

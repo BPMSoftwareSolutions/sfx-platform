@@ -222,6 +222,28 @@ one adjacent SEJ document.
 
 ## Maintain the contract
 
+### Conversion and learning
+
+The [conversion feature](schema-conversion.feature) separates portable rules from application
+bindings. Keep filenames, imported symbols, project preferences and examples out of the schema.
+The catalogue supplies the specific import, export and receiver. The reader resolves the import
+against the measured files and checks the named export. A filename alone establishes nothing.
+
+The reader compiler projects `$defs.conversion.const` into the selected mapping. The client
+requests that revision and checks the canonical profile digest returned in each decision.
+Use `source` to check expression grammar. Use `repair` with the measured children and the
+declared binding to check the provider and ordered calls. The frontend kernel then replays
+the operation to check its arguments, receivers and successful result. Only the covered
+statements can earn credit. A remaining gap keeps the file incomplete. A whole-file lesson
+requires a successful fixture for every circuit and the same measured source before and after.
+
+Run the [corpus tests](../../tools/frontend-kernel/writing/schema-conversion.test.mjs)
+when changing the profile. Change one constraint with the same input, then change the binding
+with the same schema. Both directions matter. Confirm the previous reader still reproduces
+its pinned program. Qualify the new mapping and its catalogue fixtures before activation.
+
+### Regenerate and validate
+
 The root file is generated from the shared source, writing and manifest contracts plus the
 operator signatures and module rules in the [schema builder](../../tools/frontend-kernel/build-sej-schema.mjs).
 When those contracts change, regenerate the schema and check it against the operator catalogues

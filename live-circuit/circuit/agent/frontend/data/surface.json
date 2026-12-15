@@ -32,7 +32,7 @@
       "fresh": "Convert new and changed · {n}",
       "rejected": "The reader returned invalid SEJ. No circuits were accepted. Review the rule run below.",
       "patterns": "Repair patterns · {n}",
-      "patternAbout": "The agent groups files by unresolved dependency or, when links are complete, by syntax. Retry learned patterns checks each matching file once, only if a newer reader has a verified example. Retry group checks all files in one group. Both use the active rules.",
+      "patternAbout": "The agent groups files by the first unmet schema rule. Earlier readings use unresolved dependencies or syntax. Retry learned patterns checks each matching file once when a newer reader has a verified example. Retry group checks all files in one group.",
       "retryLearned": "Retry learned patterns · {n}",
       "mountVerified": "Page initialization verified",
       "mountSummary": "Page initialization verified · {holes} gaps · {links} unresolved links",

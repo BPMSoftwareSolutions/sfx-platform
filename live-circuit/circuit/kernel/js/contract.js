@@ -39,14 +39,32 @@ export function contractOf(given) {
 
   /** @type {Record<string, any>} */
   const targets = { document: schema };
-  const fragments = ['app', 'shape', 'trace'];
+  const fragments = ['app', 'shape', 'trace', 'decision', 'repair', 'learning'];
   for (const profile of ['source', 'toolSource', 'candidate', ...fragments])
     targets[profile] = { $defs: schema.$defs, $ref: '#/$defs/' + profile };
 
   /** @param {any} document @param {string} [profile] @returns {string[]} */
-  return function sejProblems(document, profile = 'document') {
+  function sejProblems(document, profile = 'document') {
     if (!Object.hasOwn(targets, profile)) throw Error('Unknown SEJ profile');
     const errors = problems(targets[profile], document);
+    // A source alone cannot establish whether a measured repair dropped a
+    // call. Expand its schema sequence using the independently measured tree.
+    if (!errors.length && profile === 'repair') {
+      const {rule, source, children} = document;
+      const {sequence, classification, outcome} = schema.$defs.conversion.const.learning;
+      const expected = [...sequence.start, ...children.flatMap(child => sequence.child.flatMap(op =>
+        op === 'attributes' ? Object.keys(child).map(() => sequence.attribute) : [op])), ...sequence.finish];
+      const actual = source.steps.filter(s => s.provider);
+      if (actual.length !== expected.length || actual.some((s,i) => {
+        const [action,name] = expected[i].split('.');
+        const fields = s.expression?.fields;
+        return s.provider !== rule.provider || fields?.action !== action ||
+          name && fields.name !== (name === '$destination' ? rule.destination : name);
+      })) errors.push('$.source.steps do not match the declared provider sequence');
+      if (!source.outcomes.some(o => o.id === outcome && o.classification === classification))
+        errors.push('$.source.outcomes is missing the declared success');
+      errors.push(...sejProblems(source,'source'));
+    }
     if (errors.length || fragments.includes(profile)) return errors;
     const equal = (at, actual, expected) => {
       if (!equals(actual, expected)) errors.push(at + ' does not match its declaration');
@@ -187,5 +205,6 @@ export function contractOf(given) {
       for (const key of ['boundary', 'original', 'writing']) equal('$.proof.' + key, proof[key], boundary.approval?.[key]);
     }
     return errors;
-  };
+  }
+  return Object.assign(sejProblems,{conversion:schema.$defs.conversion?.const});
 }

@@ -37,8 +37,10 @@ function response(input, choice = 'object') {
 }
 function conversion(file, code, links = [], change = () => {}, rules = reader) {
   const calls = [];
+  const contract = rules===reader ? sejProblems : Object.assign((...args)=>sejProblems(...args),
+    {conversion:{revision:rules.declared.authority.revision}});
   const options = { file: attachment(file, code), code, links, attach: async text => attachment(file, text),
-    current: () => true, contract: sejProblems, schema,
+    current: () => true, contract, schema,
     invoke: async (request, step) => {
       calls.push({ step, request });
       const output = step === 'types' ? response(request.input) : rules.read(request.input);

@@ -49,6 +49,7 @@ import { contracts as held } from './data.js';
 import { boardHtml } from './board.js';
 import { ruled, stillOf, tiesOfRun } from './ties.js';
 import { statusOf, writingOf, patternKeys, repairGroups, lessonOf, checkMount, mountLesson, mountPlan } from './remaining.js';
+import { activeContract, checkDecision, checkLearning, evidenceOf } from './qualification.js';
 import { leftOf, convertedOf } from './converted.js';
 import { inspectionOf, verifyFixture } from '../../sej/js/inspection.js';
 import { fromWritten } from '../../sej/js/from-structure.js';
@@ -193,7 +194,7 @@ export function priorConversion(D, doc, run, answer) {
 export async function learnRepair(D, id, previous, doc) {
   if (doc?.mount) {
     await checkMount(D.converted,previous,doc);
-    return null; // An operation can succeed before the entire module qualifies.
+    if (doc.mount.attempt.status!=='passed' || writingOf(doc)!=='converted') return null;
   }
   if (!previous || !doc) return null;
   // A deliberate re-read of an already taught file must prove the new run
@@ -218,7 +219,10 @@ export async function learnRepair(D, id, previous, doc) {
     if (++circuits % 8 === 0) await new Promise(resolve => setTimeout(resolve, 0));
   }
   if (!circuits || circuits !== doc.order.length) return null;
+  const contract=doc.revision>=38 ? await activeContract() : null;
+  if (contract) checkDecision(contract,doc.decision,doc.revision,doc.authority);
   return { digest: doc.digest, patterns, circuits, fixtures,
+    ...(contract ? {learning:checkLearning(contract,doc,circuits,fixtures),evidence:evidenceOf(doc)} : {}),
     before: old?.before ?? { run: previous.run, revision: previous.revision, state: writingOf(previous) },
     after: { run: doc.run, revision: doc.revision } };
 }
@@ -955,7 +959,8 @@ function keptNote(D, k) {
 }
 /** @param {any} words @param {any} doc */
 function writingSummary(words, doc) {
-  if (mountLesson(doc)) return fill(words.mountSummary,{holes:doc.holes.length,links:doc.unresolved.length});
+  if (doc.requirement) return doc.requirement + (doc.decision.finding.line ? ' · L'+doc.decision.finding.line : '');
+  if (mountLesson(doc) && writingOf(doc)!=='converted') return fill(words.mountSummary,{holes:doc.holes.length,links:doc.unresolved.length});
   const text = writingOf(doc) === 'failed' ? words.empty : doc.kind === 'script' ? words.script : words.marks;
   return fill(text, { count: doc.order?.length ?? 0, whole: doc.whole, functions: doc.functions, holes: doc.holes.length, links: doc.unresolved.length });
 }
@@ -970,7 +975,7 @@ function mountEvidence(d,W) {
   return '<div class="opts"><b>'+esc(d.file)+'</b> · '+
     esc(fill(W.mountCalls,{line:m.finding.line,rule:m.rule.id,n:m.fixture.calls}))+' · '+refs+'</div>'+
     note((a.origin.file===d.file ? W.mountOrigin : fill(W.mountTransfer,{file:a.origin.file}))+
-      (next ? ' · '+fill(W.mountNext,next) : '')+' · '+W.mountPartial);
+      (next ? ' · '+fill(W.mountNext,next) : '')+(writingOf(d)==='converted' ? '' : ' · '+W.mountPartial));
 }
 /**
  * A file of the list that is still code: the file in colour, and Convert to SEJ. Converted, the circuit of each source the rules wrote with

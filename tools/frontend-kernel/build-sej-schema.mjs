@@ -294,6 +294,50 @@ const tool = record({
 // A child operand can be a primitive, an array of literal data, or another
 // expression. The top level of a step always needs an operator.
 const operand = profile => ({ if: { type: 'object' }, then: ref(profile) });
+
+// Grammar and obligations only. The catalogue supplies concrete modules,
+// exports, receivers and permissions when it compiles this profile.
+function conversionProfile() {
+  const intervals = {provider:'timer',set:'setInterval',clear:'clearInterval',callbacks:['ArrowFunctionExpression','FunctionExpression']};
+  const mount = {id:'static-page-mount.v1',phase:'initialize',code:'STATIC_PAGE_MOUNT',
+    receiver:'fresh-div',guard:'empty-div-children.v1',provider:'embody',maxChildren:8,maxLength:1024,
+    attributes:{'aria-busy':['true','false'],role:['tooltip','status'],hidden:['']}};
+  const member = {type:'string',pattern:'^[A-Za-z_$][A-Za-z_$0-9]*$'};
+  const modulePath = {type:'string',pattern:'^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\\.m?js$'};
+  const rules = [
+    ['tree-filter','Identifier','NodeFilter','Measure the tree filter constant'],
+    ['cache-access','Identifier','caches','Prove cache scope and session invalidation'],
+    ['preference-access','Identifier','localStorage','Bind the preference key and lifetime'],
+    ['console-output','Identifier','console','Prove the diagnostic excludes private values'],
+    ['isolated-frame','AssignmentExpression','srcdoc','Prove frame isolation and content policy'],
+    ['constructor-read','MemberExpression','constructor','Prove type equality without exposing constructors'],
+    ['class-binding','ClassDeclaration',null,'Prove instance identity and method receivers'],
+    ['generator','FunctionDeclaration','generator','Prove yields, resumption and completion'],
+    ['block-function','FunctionDeclaration',null,'Prove lexical initialization and lifetime'],
+    ['import-ring','ImportCycle',null,'Prove import order and termination'],
+    ['unmapped',null,null,'Qualify the missing operation']
+  ].map(([id,node,operation,requires])=>({id,node,operation,requires}));
+  const profile = {revision:38,authority:'node-module-mappings.v1',intervals,mount,rules,
+    learning:{outcome:'RETURNED',classification:'success',minimumFixturesPerCircuit:1,
+      operation:'innerHTML',coverage:['VariableDeclarator','ExpressionStatement','ExpressionStatement','ExpressionStatement'],
+      sequence:{
+        start:['global.document','method.createElement','keep','take','write.className','take','global.document'],
+        child:['method.createElement','attributes','method.append'],attribute:'method.setAttribute',
+        finish:['read.$destination','take','method.append','take']
+      }}};
+  return {
+    conversion:{description:'Compile this profile into the catalogue mapping. Bind every decision and repair to its canonical digest.',const:profile},
+    decision:record({revision:{const:profile.revision},digest,finding:{anyOf:[{type:'null'},
+      record({rule:named(...rules.map(r=>r.id)),node:word,line:positive},['rule','node'])]}}),
+    repair:record({rule:record({shell:modulePath,factory:member,destination:member,
+      ...Object.fromEntries(Object.entries(mount).map(([key,value])=>[key,{const:value}]))
+    }),source:ref('source'),children:{...list(record({
+      class:word,...Object.fromEntries(Object.entries(mount.attributes).map(([key,values])=>[key,named(...values)]))
+    },['class']),1),maxItems:mount.maxChildren},operation:{const:profile.learning.operation}}),
+    learning:record({digest,run:word,revision:{const:profile.revision},circuits:positive,fixtures:positive,
+      classification:{const:profile.learning.classification}})
+  };
+}
 export function schemaOf() {
   const { $schema, $id, $defs, ...writing } = written;
   return {
@@ -303,6 +347,7 @@ export function schemaOf() {
     if: required('retired'),
     then: ref('tool'), else: ref('frontend'),
     $defs: {
+      ...conversionProfile(),
       source: sourceOf('expression'),
       expression: expression(shared), operand: operand('expression'),
       feature: source.$defs.feature,

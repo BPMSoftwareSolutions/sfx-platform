@@ -388,8 +388,12 @@ export function controllerFactory(written, { registry, modules, profiles, contra
           if (typeof fn !== 'function') throw Error('Missing timer callback');
           if (q.set.port === 'requestAnimationFrame') return win.requestAnimationFrame(fn);
           if (q.set.port === 'setTimeout') return win.setTimeout(fn, q.set.after);
+          if (whole && q.set.port === 'setInterval' && registry.intervals?.set === q.set.port)
+            return win.setInterval(fn,q.set.after);
         } else if (q.clear.action === 'cancelAnimationFrame') return win.cancelAnimationFrame(decode(q.clear.callback));
         else if (q.clear.action === 'clearTimeout') return win.clearTimeout(decode(q.clear.callback));
+        else if (whole && q.clear.action === 'clearInterval' && registry.intervals?.clear === q.clear.action)
+          return win.clearInterval(decode(q.clear.callback));
         throw Error('Unregistered timer');
       }
       const done = v => ({ item: encode(v) });

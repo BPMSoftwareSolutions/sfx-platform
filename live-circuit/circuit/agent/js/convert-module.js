@@ -9,7 +9,8 @@ import { fill } from '../../sej/js/model.js';
 import { hostAdmissionOf } from '../../workbench/js/runs.js';
 import { W, contracts } from './data.js';
 import { convertedOf } from './converted.js';
-import { attachMount } from './remaining.js';
+import { attachMount, replayMount } from './remaining.js';
+import { checkDecision, checkRepair } from './qualification.js';
 import { originalsOf, privateQuestion, validSources } from './frontend-loop.js';
 
 const policy = W.frontend.convert.inference;
@@ -137,10 +138,12 @@ function independentSources(answer, names) {
 }
 
 /** @param {{file:any,links:any[],code:string,previous?:any,attach:(text:string)=>Promise<any>,current:()=>boolean,
- * contract:(source:any,profile:string)=>string[],schema:string,
+ * contract:((source:any,profile:string)=>string[]) & {conversion:any},schema:string,
  * preview?:(doc:any)=>void, invoke:(request:any,step:string,count:number)=>Promise<any>}} o */
 export async function convertModule({ file, links, code, previous, attach, current, invoke, preview, contract, schema }) {
   if (!contract || !schema) throw Error('SEJ_SCHEMA_UNAVAILABLE');
+  const profile = contract.conversion;
+  if (!profile) throw Error('CONVERSION_PROFILE');
   if (file.digest !== sha256(code)) throw Error('READING_MISMATCH');
   /** @type {Record<string,string>} */
   const runs = {};
@@ -154,7 +157,7 @@ export async function convertModule({ file, links, code, previous, attach, curre
   };
   /** @param {string} step @param {any} input @param {any[]} linked @param {any} [types] @param {number} [revision] */
   const write = async (step, input, linked, types = {}, revision) => {
-    const frontend = { includeSource: false, model: { names: {}, types, failures: [] }, ...(revision ? { revision } : {}) };
+    const frontend = { includeSource: false, model: { names: {}, types, failures: [] }, revision: revision ?? profile.revision };
     const request = hostAdmissionOf(policy.reader, W.commands.namespace, { file: input, links: linked, frontend });
     const result = await ask(step, request, linked.length + 1);
     if (result.contractId !== policy.readContract || result.command !== policy.command || result.status !== policy.written ||
@@ -198,10 +201,22 @@ export async function convertModule({ file, links, code, previous, attach, curre
                 (!Number.isInteger(t.line) || t.line < entry.line || t.line > entry.end));
           })) throw invalid();
     }
+    if (profile.revision>=38) {
+      checkDecision(contract,result.written.decision,result.written.n,result.authority);
+      if (result.written.repair) {
+        checkRepair(contract,result.written.repair);
+        await replayMount(result.written.repair);
+      }
+    }
     return result;
   };
   const base = await write('rules', file, links);
   const doc = convertedOf({ answer: base, code, path: file.path, run: runs.rules });
+  if (base.written.decision) {
+    doc.decision = base.written.decision;
+    doc.authority = base.authority;
+    doc.requirement = checkDecision(contract,doc.decision,doc.revision,doc.authority)?.requires;
+  }
   if (base.written.repair) {
     if (contract(base.written.repair.source,'source').length) throw Error('INVALID_MOUNT_SOURCE');
     attachMount(doc,base,links);
