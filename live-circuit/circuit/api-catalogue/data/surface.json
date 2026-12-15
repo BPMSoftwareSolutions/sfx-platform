@@ -141,6 +141,8 @@
       "unavailable": "The API catalogue could not read what it stands on: {why}",
       "busy": "A catalogue action is in progress. Wait for its receipt.",
       "pending": "Publisher run {run} has no completion yet. Reload after it finishes.",
+      "publishedOnly": "Published only",
+      "recovery": "Registration {run} has no trace or completion. Publication {publication} supersedes it for this candidate at pointer version {pointer}. The original registration remains incomplete. Activation still requires all checks.",
       "unknownPointer": "Waiting for the active generation. Reload if it remains unavailable.",
       "unavailableMove": "This generation cannot be selected for that action.",
       "wrongParent": "This generation was built from a different catalogue. Activation requires a candidate based on {active}.",

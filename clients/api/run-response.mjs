@@ -69,13 +69,17 @@ export function declaredRunBody(url, body) {
     return body.run;
   }
   if (!Array.isArray(body.chunks)) throw new Error('EVIDENCE_CHUNKS_REQUIRED');
+  // The retained trace read omits the final cursor before its first chunk.
+  // Require an explicit zero count. A missing cursor on any data is a gap.
+  if (body.chunkCount !== undefined && body.chunkCount !== body.chunks.length) throw new Error('EVIDENCE_CURSOR_GAP');
+  const latestCursor = body.chunkCount === 0 && !Object.hasOwn(body, 'lastCursor') ? 0 : body.lastCursor;
   const events = decodeChunks(body.chunks, runId);
-  if (body.lastCursor !== (events.at(-1)?.cursor ?? 0)) throw new Error('EVIDENCE_CURSOR_GAP');
+  if (latestCursor !== (events.at(-1)?.cursor ?? 0)) throw new Error('EVIDENCE_CURSOR_GAP');
   const after = Number(url.searchParams.get('after') ?? 0);
   const limit = url.searchParams.has('limit') ? Number(url.searchParams.get('limit')) : undefined;
   if (!Number.isSafeInteger(after) || after < 0 || limit !== undefined && (!Number.isSafeInteger(limit) || limit < 1 || limit > 500))
     throw new Error('EVIDENCE_CURSOR_INVALID');
   const page = events.slice(after, limit === undefined ? undefined : after + limit);
   const nextCursor = page.at(-1)?.cursor ?? after;
-  return { runId, events: page, nextCursor, latestCursor: body.lastCursor, hasMore: nextCursor < body.lastCursor };
+  return { runId, events: page, nextCursor, latestCursor, hasMore: nextCursor < latestCursor };
 }

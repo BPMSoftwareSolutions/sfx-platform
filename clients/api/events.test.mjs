@@ -32,6 +32,11 @@ test('declared stored evidence verifies the bytes and the run before applying th
   assert.throws(() => declaredRunBody(url, { ...stored, runId: 'another' }), /IDENTITY/);
   assert.throws(() => declaredRunBody(url, { ...stored, chunks: [{ ...chunk, sha256: 'wrong' }] }), /DIGEST/);
   assert.throws(() => declaredRunBody(url, { ...stored, lastCursor: 3 }), /CURSOR/);
+  const first = new URL('https://example.invalid/sfx/v1/runs/sample/events?after=0');
+  const empty = { status: 'READ', runId, chunkCount: 0, chunks: [] };
+  assert.deepEqual(declaredRunBody(first, empty), {runId,events:[],nextCursor:0,latestCursor:0,hasMore:false});
+  for (const corrupt of [{ chunkCount:1 }, { chunkCount:undefined }, {lastCursor:3}, {chunks:[chunk]}])
+    assert.throws(() => declaredRunBody(first,{...empty,...corrupt}),/CURSOR/);
   const run = new URL('https://example.invalid/sfx/v1/runs/sample');
   assert.deepEqual(declaredRunBody(run, { status: 'READ', runId, run: null }), { runId });
 });

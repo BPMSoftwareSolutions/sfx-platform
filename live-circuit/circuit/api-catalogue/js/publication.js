@@ -90,16 +90,76 @@ export function sameValue(a, b) {
  * independently verified active read must both identify the requested candidate.
  * @param {any} request @param {string} runId @param {any} r @param {any} active */
 export function confirmedMove(request, runId, r, active) {
-  return !!active && ['activate', 'rollback'].includes(request.operation)
-    && r?.contractId === 'host-catalog-receipt.v1' && r.operation === request.operation
+  return !!active && moveReceipt(runId,r) && r.operation === request.operation &&
+    r.candidateDigest === request.candidateDigest && r.candidateDigest === active.catalogDigest && r.generation === active.manifest.generation;
+}
+
+/** Check a historical pointer write separately from the currently served catalogue.
+ * @param {string} runId @param {any} r */
+function moveReceipt(runId, r) {
+  return r?.contractId === 'host-catalog-receipt.v1' && ['activate','rollback'].includes(r.operation)
     && r.status === 'ACTIVATED' && typeof runId === 'string' && !!runId && r.runId === runId
-    && r.candidateDigest === request.candidateDigest && r.candidateDigest === active.catalogDigest && r.generation === active.manifest.generation
     && Array.isArray(r.failures) && !r.failures.length && Array.isArray(r.fixtures)
     && Number.isSafeInteger(r.pointerGenerationAfter) && r.pointerGenerationAfter > 0
     && Number.isSafeInteger(r.pointerGenerationBefore) && r.pointerGenerationBefore >= 0
     && r.pointerGenerationAfter !== r.pointerGenerationBefore
     && Array.isArray(r.writes) && r.writes.some((/** @type {any} */ w) => w?.operation === 'write-pointer'
-      && w.digest === active.catalogDigest && w.expectedGeneration === r.pointerGenerationBefore && w.objectGeneration === r.pointerGenerationAfter);
+      && w.digest === r.candidateDigest && w.expectedGeneration === r.pointerGenerationBefore && w.objectGeneration === r.pointerGenerationAfter);
+}
+
+/** A missing completion stays missing. Derive supersession from retained evidence,
+ * never from elapsed time, a local dismissal, or an absent response. Read directly
+ * again on a move. Only the publication bracketed by these receipts can advance.
+ * @param {any[]} rows @param {any} active @param {(path:string)=>Promise<any>} read
+ * @returns {Promise<{pendingRun:string|null,recovery:any}>} */
+export async function publisherGuard(rows, active, read) {
+  const history = [...rows].sort((a,b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
+  const pending = history.filter(r => !r.endedAt && r.captureStatus === 'capturing');
+  const lost = pending[0], blocked = { pendingRun: lost?.runId ?? null, recovery: null };
+  if (!active || pending.length !== 1 || lost.state !== 'not completed' || lost.exitCode != null) return blocked;
+  const i = history.indexOf(lost), older = history[i+1], newer = history[i-1], moved = history[i-2];
+  const publisher = (/** @type {any} */ r) => r?.capabilityId === 'publish-host-capabilities' &&
+    r.namespaceId === 'sidefx:capabilities' && !!r.runId;
+  const complete = (/** @type {any} */ r) => publisher(r) && r.state === 'completed' &&
+    r.captureStatus === 'complete' && r.exitCode === 0 && Date.parse(r.endedAt) >= Date.parse(r.startedAt);
+  if (!publisher(lost) || !complete(older) || !complete(newer) ||
+      !(Date.parse(older.endedAt) < Date.parse(lost.startedAt) && Date.parse(lost.startedAt) < Date.parse(newer.startedAt)) ||
+      (moved && (!complete(moved) || !(Date.parse(newer.endedAt) < Date.parse(moved.startedAt))))) return blocked;
+  const path = (/** @type {any} */ r) => '/workspace/runs/' + encodeURIComponent(r.runId);
+  async function output(/** @type {any} */ r) {
+    const body = await read(path(r) + '/output');
+    return body?.output ?? body;
+  }
+  try {
+    const [a,b,c] = await Promise.all([output(older),output(newer),moved ? output(moved) : null]);
+    const sha = (/** @type {any} */ v) => /^sha256:[0-9a-f]{64}$/.test(v);
+    const verified = (/** @type {any} */ receipt, /** @type {any} */ row) => receipt &&
+      sha(receipt.candidateDigest) && Number.isSafeInteger(receipt.generation) && receipt.generation > 0 &&
+      moveReceipt(row.runId,receipt) &&
+      receipt.fixtures.length && receipt.fixtures.every((/** @type {any} */ f) => f?.passed === true);
+    if (!verified(a,older) || b?.contractId !== 'host-catalog-receipt.v1' || b.runId !== newer.runId ||
+        b.operation !== 'publish' || b.status !== 'PUBLISHED' || !b.operatorPrincipalId ||
+        !Array.isArray(b.failures) || b.failures.length || b.previousCatalogDigest !== a.candidateDigest ||
+        b.generation !== a.generation + 1 || !sha(b.candidateDigest) || b.candidateDigest === a.candidateDigest ||
+        b.pointerGenerationBefore !== a.pointerGenerationAfter || b.pointerGenerationAfter !== a.pointerGenerationAfter ||
+        !Array.isArray(b.writes) || b.writes.at(-1)?.digest !== b.candidateDigest ||
+        !b.writes.every((/** @type {any} */ w) => w?.operation === 'write-document' && sha(w.digest) &&
+          ['EXISTING','WRITTEN'].includes(w.status))) return blocked;
+    if (moved) {
+      // Once a full verification has moved that exact pointer, the older
+      // registration is historical, including when reopening for rollback.
+      if (!verified(c,moved) || c.operation !== 'activate' || c.candidateDigest !== b.candidateDigest ||
+          c.generation !== b.generation || c.previousCatalogDigest !== a.candidateDigest ||
+          c.pointerGenerationBefore !== b.pointerGenerationAfter ||
+          (i === 2 && (active.catalogDigest !== c.candidateDigest || active.manifest.generation !== c.generation))) return blocked;
+    } else if (active.catalogDigest !== a.candidateDigest || active.manifest.generation !== a.generation) return blocked;
+    const [registration, trace] = await Promise.all([read(path(lost)),read(path(lost) + '/events?after=0')]);
+    if (registration?.runId !== lost.runId || Object.keys(registration).length !== 1 ||
+        trace?.runId !== lost.runId || !Array.isArray(trace.events) || trace.events.length ||
+        trace.hasMore !== false || trace.nextCursor !== 0 || trace.latestCursor !== 0) return blocked;
+    return { pendingRun:moved ? null : lost.runId, recovery:{ run:lost.runId, publication:b.runId,
+      candidate:b.candidateDigest, parent:a.candidateDigest, pointer:b.pointerGenerationAfter, move:c?.runId ?? null } };
+  } catch { return blocked; }
 }
 
 /** Join the active declaration's inputs to observed answers by the publisher's one-based

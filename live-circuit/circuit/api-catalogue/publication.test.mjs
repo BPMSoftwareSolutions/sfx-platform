@@ -113,6 +113,48 @@ test('project revisions preserve existing arrangements and compile against retai
     }
   }
 });
+test('only a verified successor can supersede an empty publisher registration, including on reload', async () => {
+  const { publisherGuard } = await import('./js/publication.js');
+  const {moveBlock} = await import('./js/model.js');
+  const digest = 'sha256:'+'a'.repeat(64), next = 'sha256:'+'b'.repeat(64);
+  const active = {catalogDigest:digest,manifest:{generation:5}};
+  const row = (runId,n)=>({runId,capabilityId:'publish-host-capabilities',namespaceId:'sidefx:capabilities',
+    state:'completed',captureStatus:'complete',exitCode:0,startedAt:new Date(n*1000).toISOString(),endedAt:new Date(n*1000+500).toISOString()});
+  const rows = [row('publish',3),{...row('lost',2),state:'not completed',endedAt:null,exitCode:null,captureStatus:'capturing'},row('parent',1)];
+  const base = {contractId:'host-catalog-receipt.v1',failures:[],operatorPrincipalId:'op'};
+  const parent = {...base,operation:'activate',status:'ACTIVATED',runId:'parent',pointerGenerationBefore:7,pointerGenerationAfter:9,
+    generation:5,candidateDigest:digest,writes:[{operation:'write-pointer',expectedGeneration:7,objectGeneration:9,digest}],fixtures:[{passed:true}]};
+  const publish = {...base,runId:'publish',operation:'publish',status:'PUBLISHED',generation:6,previousCatalogDigest:digest,
+    candidateDigest:next,pointerGenerationBefore:9,pointerGenerationAfter:9,writes:[{operation:'write-document',status:'WRITTEN',digest:next}]};
+  const events = {runId:'lost',events:[],nextCursor:0,latestCursor:0,hasMore:false};
+  const responses = {parent,publish,events,lost:{runId:'lost'}};
+  const guard = (patch={},history=rows,source=active)=>publisherGuard(history,source,async p=>{
+    const [,id,view]=p.match(/runs\/([^/]+)(.*)/);
+    return {...responses,...patch}[view.startsWith('/events')?'events':id];
+  });
+  const result = await guard();
+  assert.equal(result.pendingRun,'lost');
+  assert.equal(result.recovery.candidate,next);
+  const D = {...page(5),...result}, S = initial(D,{});
+  const g = {id:'6@bbbbbbbb',generation:6,digest:next,state:'candidate',follows:digest};
+  const state = {...S,gens:[{id:'5@aaaaaaaa',state:'active',generation:5,digest},g],pointer:'5@aaaaaaaa'};
+  assert.equal(moveBlock(state,D,g,'activate'),null);
+  assert.ok(moveBlock(state,D,{...g,digest:'else'},'activate'));
+  assert.ok(moveBlock(state,D,g,'rollback'));
+  for (const patch of [{events:null},{events:{...events,events:[{}]}},{events:{...events,runId:'else'}},
+    {lost:{runId:'lost',state:'running'}},{parent:null},{parent:{...parent,fixtures:[{passed:false}]}},
+    ...[{generation:7},{pointerGenerationAfter:11},{previousCatalogDigest:next},{writes:[]},{failures:[{}]},{runId:'else'}]
+      .map(x=>({publish:{...publish,...x}}))]) assert.equal((await guard(patch)).recovery,null);
+  for (const history of [rows.slice(1),[row('new',4),...rows],[{...rows[1],runId:'live'},...rows]])
+    assert.equal((await guard({},history)).recovery,null);
+  assert.equal((await guard({},rows,{...active,catalogDigest:next})).recovery,null);
+  const moved = {...parent,runId:'move',generation:6,candidateDigest:next,previousCatalogDigest:digest,
+    pointerGenerationBefore:9,pointerGenerationAfter:10,writes:[{operation:'write-pointer',expectedGeneration:9,objectGeneration:10,digest:next}]};
+  const after = {catalogDigest:next,manifest:{generation:6}};
+  assert.equal((await guard({move:moved},[row('move',4),...rows],after)).pendingRun,null);
+  assert.equal((await guard({move:{...moved,fixtures:[{passed:false}]}},[row('move',4),...rows],after)).pendingRun,'lost');
+});
+
 test('Activate requires the active parent and stays disabled during a move and after reopening a pending run', () => {
   const D = page(5), S = initial(D, {});
   const active = S.gens.find(g => g.id === S.pointer);

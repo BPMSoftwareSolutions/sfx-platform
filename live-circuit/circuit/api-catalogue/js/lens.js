@@ -123,7 +123,7 @@ export function lensOf(S, D) {
     else tiles.push(tile('g-delta', { ...T.delta, value: UW.unread, pop: UW.unreadWhy }));
     const prev = S.gens.find((/** @type {any} */ x) => x.digest === g.follows);
     tiles.push(tile('g-follows', { ...T.follows, value: prev ? prev.id : short(g.follows), pop: g.follows ?? '', go: prev ? { sel: `gen:${prev.id}` } : undefined }));
-    tiles.push(tile('g-runs', g.mine ? { ...T.runs, value: T.runs.mine, pop: T.runs.minePop } : { ...T.runs, pop: fill(T.runs.pop, g) }));
+    tiles.push(tile('g-runs', g.mine ? { ...T.runs, value: T.runs.mine, pop: T.runs.minePop } : { ...T.runs, value:g.activate ? T.runs.value : g.publish ? UW.page.publishedOnly : UW.unread, pop: fill(T.runs.pop, g) }));
     if (g.foundations?.length) { const Wg = D.surface.consumer.generation; tiles.push(tile('g-found', { word: Wg.word, glyph: Wg.glyph, value: words(Wg.value, { n: g.foundations.length }), sub: (g.founded ?? []).length ? `+ ${g.founded.length}` : undefined, tone: 'ok', pop: g.foundations.map((/** @type {string} */ id) => `${(g.founded ?? []).includes(id) ? '+ ' : ''}${foundationOf(D, id)?.word ?? id}`).join('\n') })); }
     if (g.declared?.length) { const Wg = D.surface.consumer.declare.generation; tiles.push(tile('g-declared', { word: Wg.word, glyph: Wg.glyph, value: words(Wg.value, { n: g.declared.length }), sub: (g.declaredNew ?? []).length ? `+ ${g.declaredNew.length}` : undefined, tone: 'ok', pop: g.declared.map((/** @type {string} */ id) => `${(g.declaredNew ?? []).includes(id) ? '+ ' : ''}${id}`).join('\n') })); }
     if (g.rolledBack) tiles.push(tile('g-back', { ...T.rolledBack, value: fill(T.rolledBack.value, g.rolledBack), sub: fill(T.rolledBack.sub, g.rolledBack), tone: 'warn', go: { sel: `gen:${g.rolledBack.to}` } }));
@@ -135,6 +135,7 @@ export function lensOf(S, D) {
     if (rc) tiles.push(tile('g-receipt', { ...T.receipt, value: fill(T.receipt.value, { kind: rc.kind }), sub: fill(T.receipt.sub, rc), pop: `${D.kinds.receipt}\n${rc.kind} ${rc.gen}\n${rc.before} → ${rc.after}${rc.code ? `\n${rc.code}` : ''}${rc.fixtures.map((/** @type {any} */ x) => `\n${x.cmd} #${x.i + 1}: ${x.got}`).join('')}` }));
     // What it offers that changed, each linked to the spec it comes from.
     extra = [...(g.added ?? []), ...(g.revised ?? []), ...(g.declaredNew ?? [])].map((/** @type {string} */ id) => specLinkOf(S, D, specOf(S, D, id))).join('');
+    if (D.recovery?.candidate === g.digest) extra += `<p class="ed-note" role="status">${esc(fill(UW.page.recovery, D.recovery))}</p>`;
     if (st !== 'active' && st !== 'withdrawn') {
       const action = st === 'candidate' || st === 'refused' ? 'activate' : active && g.generation < active.generation ? 'rollback' : 'forward';
       const reason = D.liveCatalogue ? moveBlock(S, D, g, action) : null;

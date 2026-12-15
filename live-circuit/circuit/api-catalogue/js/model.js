@@ -74,7 +74,9 @@ export function moveBlock(S, D, g, action) {
   const P = D.surface.catalogue.page, active = activeOf(S);
   if (S.publishing) return P.busy;
   if (D.readingActive || D.readingLatest) return P.reading;
-  if (D.pendingRun) return fillAll(P.pending, { run: D.pendingRun });
+  if (D.pendingRun && !(D.recovery?.run === D.pendingRun && !D.recovery.move && action === 'activate' &&
+      D.recovery.parent === active?.digest && D.recovery.candidate === g?.digest))
+    return fillAll(P.pending, { run: D.pendingRun });
   if (!g || !active || !active.digest) return P.unknownPointer;
   const state = stateOf(S, g);
   if (state === 'active' || state === 'withdrawn') return P.unavailableMove;

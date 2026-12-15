@@ -69,7 +69,7 @@ import { circuitOf } from '../../workbench/js/circuit-of.js';
 import { started } from '../../workbench/js/runs.js';
 import { A, SEJ } from './data.js';
 import { catalogueOf, PUBLISHER, publisherAdmission, publisherHistory } from './catalogue-of.js';
-import { ACTIVE, activeRead, confirmedMove, withActive, publicationOf, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
+import { ACTIVE, activeRead, confirmedMove, publisherGuard, withActive, publicationOf, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf } from './app.js';
@@ -870,8 +870,19 @@ async function publisher(payload, wire = payload) {
       const [history, source] = await Promise.all([read.first(historyPath), readActive()]);
       const rows = retainedRows(history);
       if (!rows || !basis) return toast(P.refreshMove);
-      D.pendingRun = pendingOf(rows);
-      if (D.pendingRun) return toast(fill(P.pending, { run: D.pendingRun }));
+      const previous = D.recovery;
+      Object.assign(D, await publisherGuard(rows, source.active, read.first));
+      if (D.pendingRun) {
+        const proof = D.recovery;
+        if (!proof || !previous || payload.operation !== 'activate' || payload.candidateDigest !== proof.candidate ||
+            proof.parent !== basis || previous?.run !== proof.run || previous.publication !== proof.publication ||
+            previous.pointer !== proof.pointer) return toast(fill(P.pending, { run: D.pendingRun }));
+        // Check for another admission during the independent receipt and trace reads.
+        const latest = retainedRows(await read.first(historyPath));
+        if (!latest || latest.length !== rows.length || latest[0]?.runId !== proof.publication || pendingOf(latest) !== proof.run ||
+            latest.some((row,n) => row.runId !== rows[n].runId || row.endedAt !== rows[n].endedAt || row.captureStatus !== rows[n].captureStatus) ||
+            latest.filter(r => !r.endedAt && r.captureStatus === 'capturing').length !== 1) return toast(P.refreshMove);
+      }
       if (source.active) {
         if (source.active.catalogDigest !== basis) return toast(P.refreshMove);
       } else {
@@ -930,6 +941,10 @@ async function followPublisher(payload, wire) {
       return toast(fill(P.unconfirmed, { run: receipt.runId, code: D.readFailure }));
     }
     Object.assign(D, source);
+    if (D.pendingRun && D.recovery?.candidate === payload.candidateDigest && receipt.output.pointerGenerationBefore === D.recovery.pointer) {
+      D.pendingRun = null;
+      D.recovery.move = receipt.runId;
+    }
   }
   receipts = [receipt, ...receipts.filter((x) => x.runId !== receipt.runId)];
   if (isPublish) {
@@ -1518,6 +1533,7 @@ async function readHistory() {
     D.readingLatest = false;
     render({ glide: false });
   } else void loadHistory();
+  return rows;
 }
 
 async function readEstate() {
@@ -1582,6 +1598,14 @@ try {
   // Mount before any workspace read. The active read has its own lane. History
   // and the estate fill in independently on the other, using the same two slots.
   const active = readCommands(), history = readHistory(), estate = readEstate();
+  void Promise.all([active, history]).then(async ([,rows]) => {
+    if (!rows || !D.pendingRun || !D.active) return;
+    const basis = D.active;
+    const guard = await publisherGuard(rows,basis,read.first);
+    if (basis !== D.active || S.publishing) return;
+    Object.assign(D,guard);
+    render({ glide:false });
+  });
   const q = new URLSearchParams(location.search), open = q.get('open'), lcRun = q.get('run');
   if (S.view === 'lifecycle' && lcRun) void lcReadRun(lcRun);
   if (open) {
