@@ -36,10 +36,13 @@ export function statusOf(doc) {
  * @param {string} path @param {(url:string)=>Promise<any>} get
  * @param {(path:string)=>Promise<string|null>} source @param {(code:string)=>boolean} [absent] */
 export async function readConversion(path, get, source, absent = () => false) {
+  let received = false;
   try {
     const { status, body, code } = await get('/workspace/sej-conversions?' + new URLSearchParams({ path }));
+    received = true;
     if (status !== 200 || body?.contractId !== 'sej-conversion.v1' || body.path !== path)
-      return { kept: { state: absent(code) ? 'absent' : 'unread', code: code ?? (status === 200 ? 'INVALID_RESPONSE' : 'HTTP_' + status) } };
+      return { kept: { state: absent(code) ? 'absent' : 'unread', code: code ?? (status === 200 ? 'INVALID_RESPONSE' : 'HTTP_' + status),
+        unavailable: absent(code) || !status || [401,403,429].includes(status) || status >= 500 } };
     if (body.kept === null) return { kept: { state: 'none' } };
     const doc = await unpackOf(body.kept, path);
     if (typeof doc.code !== 'string' || doc.digest !== sha256(doc.code) ||
@@ -49,7 +52,7 @@ export async function readConversion(path, get, source, absent = () => false) {
     if (codeNow !== doc.code) return { stale: true, kept: { state: 'stale', at: doc.keptAt } };
     return { ...doc, kept: { state: 'opened', at: doc.keptAt ?? null } };
   } catch (err) {
-    return { kept: { state: 'unread', code: /** @type {Error} */ (err).message } };
+    return { kept: { state: 'unread', code: /** @type {Error} */ (err).message, unavailable: !received } };
   }
 }
 
@@ -58,7 +61,7 @@ export async function readConversion(path, get, source, absent = () => false) {
  * @param {{current:()=>boolean, change:()=>void, read:(id:string)=>Promise<any>, convert:(id:string)=>Promise<void>}} actions */
 export async function runBatch(state, files, { current, change, read, convert }) {
   if (state.running || !files.length) return;
-  Object.assign(state, { running: true, stop: false, total: files.length, done: 0, active: [], errors: {} });
+  Object.assign(state, { running: true, stop: false, paused: null, total: files.length, done: 0, active: [], errors: {} });
   let next = 0;
   const proceed = () => !state.stop && current();
   async function worker() {
@@ -70,7 +73,13 @@ export async function runBatch(state, files, { current, change, read, convert })
         const doc = await read(id);
         if (!proceed()) return;
         const status = statusOf(doc);
-        if (status === 'unread') state.errors[id] = doc.kept.code;
+        if (status === 'unread') {
+          state.errors[id] = doc.kept.code;
+          if (doc.kept.unavailable) {
+            state.paused = doc.kept.code;
+            state.stop = true;
+          }
+        }
         else if (!['converted', 'running', 'keeping'].includes(status)) await convert(id);
         state.done++;
       } catch (err) {

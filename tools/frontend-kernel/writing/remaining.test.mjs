@@ -12,6 +12,31 @@ import { sejProblems } from '../validate-sej.mjs';
 import { dataOfKept } from '../../../live-circuit/circuit/agent/frontend/replay.mjs';
 import * as F from '../../../live-circuit/circuit/agent/js/frontend.js';
 import { convertedOf } from '../../../live-circuit/circuit/agent/js/converted.js';
+
+test('private helpers carry all the named transformations they call, even when the module is incomplete', async () => {
+  const reader = await linkedReader();
+  for (const path of ['live-watch.js','sej/js/repair.js']) {
+    const { inputOf } = await import('../parser/revision.mjs');
+    const { written } = reader.read(await inputOf(path));
+    assert.ok(Object.keys(written.sources).length);
+    for (const src of Object.values(written.sources)) assert.deepEqual(sejProblems(src, 'source'), [], path);
+  }
+});
+
+test('a measured pair can import each other without recursive calls between exports', async () => {
+  const reader = await linkedReader(), prior = await linkedReader({ revision: 33 });
+  assert.equal(prior.bundleDigest, 'sha256:227190325b64e2d62587a2baa60c622d89d6f96a1ab4b9cf3103c711b02c23d5');
+  const a = "import { twice } from './b.js'; export function show(items){ return items.map(n => twice(n)); } export const step = x => x + 1;";
+  const b = "import { step } from './a.js'; export const twice = x => step(x) * 2;";
+  const file = (path, source) => attachmentOf({ name: path, path, source });
+  const request = { file: file('a.js', a), links: [file('b.js', b)], frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } } };
+  const result = reader.read(request);
+  assert.deepEqual(result.written.holes, []);
+  assert.deepEqual(result.links, []);
+  assert.equal(result.written.controller?.bindings[0]?.digest, request.links[0].digest);
+  const loop = reader.read({ ...request, links: [file('b.js', "import { show } from './a.js'; export const twice = x => show([x]);")] });
+  assert.ok(loop.written.holes.length || loop.links.length);
+});
 import { inspectionOf, verifyFixture } from '../../../live-circuit/circuit/sej/js/inspection.js';
 import { fromWritten } from '../../../live-circuit/circuit/sej/js/from-structure.js';
 

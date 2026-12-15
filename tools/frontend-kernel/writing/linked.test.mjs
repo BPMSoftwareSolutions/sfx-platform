@@ -30,7 +30,7 @@ const read = (source, links = []) => program.read({ file: file('test/values.js',
 
 test('parser preflight requires a current provider admitting both programs and the complete fixture list', async () => {
   // Qualify the serving program alongside the new reader during rollout.
-  const earlier = await linkedReader({ fetchImpl: archive, revision: 32 });
+  const earlier = await linkedReader({ fetchImpl: archive, revision: latest - 1 });
   assert.notEqual(earlier.bundleDigest, program.bundleDigest);
   const both = await linkedReader({ fetchImpl: archive, admit: [earlier.bundleDigest] });
   const selection = (address, semantics, digit) => ({ contractId: 'agent-declaration.v1', ...address,

@@ -1340,7 +1340,7 @@ async function readKept(id, retry = false) {
  * @param {{D:any,S:any}} page */
 function restoreFiles(page) {
   const { D } = page;
-  if (D.restoring || D.batch.running || page.S.scene) return;
+  if (D.restoring || D.batch.running || D.batch.paused || page.S.scene) return;
   D.restoring = true;
   const files = frontend.remaining(D, page.S);
   async function worker() {
@@ -1348,8 +1348,10 @@ function restoreFiles(page) {
       const f = files.find((/** @type {any} */ x) => x.folder === page.S.folder && !converted[x.id])
         ?? files.find((/** @type {any} */ x) => !converted[x.id]);
       if (!f) return;
-      await readKept(f.id);
+      const saved = await readKept(f.id);
+      if (saved?.kept?.unavailable) D.batch.paused = saved.kept.code;
       if (page === fk && page.S.screen === 'files') drawFrontend();
+      if (D.batch.paused) return;
     }
   }
   void Promise.all([worker(), worker(), worker()]).finally(() => { D.restoring = false; });

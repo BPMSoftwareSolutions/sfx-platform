@@ -888,6 +888,14 @@
         "globals": ["Number","String","Object","Math","Array","Date","NaN","Infinity","Map","Set","URL","Symbol","BigInt","Error","TypeError","parseFloat","parseInt","innerWidth","innerHeight","HTMLElement","HTMLInputElement","HTMLTextAreaElement","HTMLSelectElement","Element","Node","Event","DOMException","Uint8Array","Uint32Array","ArrayBuffer","Intl","JSON","Promise","performance","history","AbortSignal"],
         "statics": ["parseFloat","parseInt","BigInt","Symbol","Number.isNaN","Number.isSafeInteger","Math.log","Math.log2","Object.is","Promise.race","String.fromCharCode","String.fromCodePoint"]
       }
+    },
+    {
+      "revision": {"n":34,"says":"Resolve rings by named references. Keep local recursion in its closure, follow switch cases in source order and retain each helper’s named transformations."},
+      "extendController": {
+        "constructors": ["DOMException","SpeechSynthesisUtterance","Image"],
+        "globals": ["ResizeObserver","scrollX","scrollY","SyntaxError","crypto","btoa","atob","SpeechSynthesisUtterance","speechSynthesis","MutationObserver","TextEncoder","TextDecoder","Blob","FormData","Response","URLSearchParams","AbortController","CustomEvent"],
+        "statics": ["btoa","atob","crypto.randomUUID","crypto.getRandomValues","Object.hasOwn","addEventListener","removeEventListener","getComputedStyle"]
+      }
     }
   ]
 }

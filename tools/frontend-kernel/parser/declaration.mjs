@@ -213,6 +213,13 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       const end = '  for (const x of effects) hole(begin(\'initialize\'), x);';
       assert.equal(writer.split(end).length, 2);
       writer = 'const inspected = {};\n' + writer.replace(end, () => end + '\n  inspectLocals();');
+      if (moduleBindings >= 34) {
+        const named = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/named.js'), 'utf8')).replaceAll('\r\n', '\n');
+        const finish = "        for (const form of trace[key]) if (form.by === 'read') form.by = 'plain';";
+        assert.equal(writer.split(finish).length, 2);
+        writer = writer.replace(finish, () => "        { const id = key, node = f, rule = local;\n" +
+          named.replace('(binding.named ?? []).map', '[...(binding.named ?? []), ...localDefinitions.values()].map') + '        }\n' + finish);
+      }
     }
     if (moduleBindings >= 30 && links) {
       let controller = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/controller.js'), 'utf8')).replaceAll('\r\n', '\n');
@@ -228,6 +235,35 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         amend("original: module ? { kind: 'library'", "original: module && !Object.keys(out).length ? { kind: 'script', call: main, out, async: owner.async }\n      : module ? { kind: 'library'");
         amend('    function execute(x) {', counted + '\n    function execute(x) {');
         amend("case 'ForStatement': {", "case 'ForStatement': {\n          if (module && n >= 33 && x.init) return counted(x);");
+        if (moduleBindings >= 34) {
+          const cases = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/switch.js'), 'utf8')).replaceAll('\r\n', '\n');
+          amend('    function execute(x) {', cases + '\n    function execute(x) {');
+          amend("case 'IfStatement': {", "case 'SwitchStatement': return chooseCase(x);\n        case 'IfStatement': {");
+          amend('const init = x.init;', "const init = x.init ?? { type: 'VariableDeclaration', kind: 'let', declarations: [] };");
+          amend('if (module && n >= 33 && x.init)', 'if (module && (n >= 33 && x.init || n >= 34 && x.update))');
+          // A recursive initializer refers to its own binding before value assignment.
+          amend('declaredAt.push([k, y.start]);', 'declaredAt.push([k, n >= 34 && y.init && fn(y.init) ? y.end : y.start]);');
+          amend('const init = x.init ??', 'const fresh = new Set();\n  const init = x.init ??');
+          amend('if (leaf.type === \'Identifier\' && counters.has(leaf.name)) missing(x);',
+            "if (leaf.type === 'Identifier' && counters.has(leaf.name)) { if (n < 34 || part !== x.body) missing(x); fresh.add(leaf.name); }");
+          amend('  for (const name of counters) if (frame.has(name)', `  if (fresh.size) visit(x.body, node => {
+    const target = node.type === 'AssignmentExpression' ? node.left : node.type === 'UpdateExpression' ? node.argument : null;
+    if (target) visit(target, value => { if (value.type === 'Identifier' && fresh.has(value.name)) missing(x); });
+  });
+  for (const name of counters) if (frame.has(name)`);
+          amend("type: 'WhileStatement', test, body: x.body", "type: 'WhileStatement', test, body: x.body, fresh: [...fresh]");
+          amend("\n            const handler = local(loopBody(x.body, [], shape.waits), 'repeat-line-'", "\n            const handler = local({ ...loopBody(x.body, [], shape.waits), fresh: x.fresh }, 'repeat-line-'");
+          amend('    if (module) for (const key of f.params.flatMap', `    for (const key of f.fresh ?? []) {
+      if (!cells.has(key) || !frame.has(key)) missing(f);
+      frame.set(key, readField(f, frame.get(key), 'value'));
+      cells.delete(key);
+    }
+    if (module) for (const key of f.params.flatMap`);
+          amend("      const simple = c.type === 'Identifier'", `      if (n >= 34 && module && !newObject && !x.optional && !frame.has('Object') && !shared.has('Object') &&
+          !top.has('Object') && !imports.has('Object') && dotted(c) === 'Object.prototype.hasOwnProperty.call')
+        return send(x, 'static', { name: 'Object.hasOwn', args: argsOf(x.arguments) });
+      const simple = c.type === 'Identifier'`);
+        }
       }
       noDynamicSyntax('writing/controller.js', controller);
       const select = '  const original = moduleBoundary(selected);';
@@ -262,6 +298,12 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         const rootPath = '  shared.path = root;';
         assert.equal(follow.split(rootPath).length, 2);
         follow = follow.replace(rootPath, () => rootPath + '\n  shared.cyclic = cycle.has(root);');
+        if (moduleBindings >= 34) {
+          const cycles = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/cycles.js'), 'utf8')).replaceAll('\r\n', '\n');
+          const write = '  const { answer, blocked } = write(root,';
+          assert.equal(follow.split(write).length, 2);
+          follow = follow.replace(write, () => cycles + '\n  if (revision >= 34 && shared.cyclic) shared.cyclic = recursiveImports();\n' + write);
+        }
       }
       if (moduleBindings >= 30) {
         const tree = '{ path: to, syntax: globalThis.acorn.parse';

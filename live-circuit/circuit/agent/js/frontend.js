@@ -277,18 +277,20 @@ const canWrite = (D, id) => !D.batch.running && !D.converted[id]?.running;
 /** The same agent action and counters in the list and its dock. @param {any} D @param {any} S */
 export function batchHtml(D, S) {
   const B = D.batch, W = D.surface.files.batch;
-  const counts = { converted: 0, partial: 0, failed: 0, remaining: 0 };
+  const counts = { converted: 0, partial: 0, failed: 0, unread: 0, remaining: 0 };
   for (const { id } of D.inventory.files) {
     const state = stateOf(D, S, id);
     if (['converted','document','sej','replaced'].includes(state)) counts.converted++;
     else if (state === 'partial') counts.partial++;
-    else if (state === 'failed' || state === 'unread') counts.failed++;
+    else if (state === 'failed') counts.failed++;
+    else if (state === 'unread') counts.unread++;
     else counts.remaining++;
   }
-  const progress = B.total ? fill(B.running ? W.progress : W.finished, { done: B.done, total: B.total, active: B.active.join(' · ') }) : '';
+  const progress = B.paused ? fill(W.paused, { error: B.paused })
+    : B.total ? fill(B.running ? W.progress : W.finished, { done: B.done, total: B.total, active: B.active.join(' · ') }) : '';
   const action = B.running ? btn('batch:stop', esc(B.stop ? W.stopping : W.stop), 'act', '', B.stop)
     : remaining(D, S).length ? btn('batch:start', icon('braces') + esc(W.start), 'act primary', '', busy(D)) : esc(W.none);
-  return '<div class="opts">' + action + '<b>' + esc(fill(W.summary, counts)) + '</b></div>' +
+  return '<div class="opts">' + action + '<b>' + esc(fill(counts.unread ? W.unchecked : W.summary, counts)) + '</b></div>' +
     '<div role="status" class="rp-proof">' + esc(progress) + '</div>' + note(W.about);
 }
 

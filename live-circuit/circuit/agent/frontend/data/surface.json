@@ -34,6 +34,8 @@
       "finished": "Checked {done} of {total} files",
       "progress": "{done} of {total} checked · {active}",
       "summary": "{converted} converted · {partial} partial · {failed} failed · {remaining} remaining",
+      "unchecked": "{converted} converted · {partial} partial · {failed} failed · {unread} unchecked · {remaining} remaining",
+      "paused": "Paused because saved conversions could not be checked ({error}). Retry Convert remaining to SEJ when the service returns.",
       "about": "Across all folders, the agent checks your saved work, skips complete files and saves each result. Keep this page open. Partial files can be retried.",
       "scope": "Uses the same rules and input type review as Convert to SEJ. Installation requires parity and passing fixtures.",
       "empty": "No complete circuits · {holes} gaps · {links} unresolved links",

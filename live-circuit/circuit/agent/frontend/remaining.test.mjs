@@ -92,6 +92,33 @@ test('bounded queue rechecks before writing, isolates failures and waits for the
   assert.deepEqual(state.active, []);
 });
 
+test('an unavailable read pauses the queue, preserves saved work and counts unchecked files separately', async () => {
+  const D = dataOfKept(), S = F.initial(D, { screen: 'files' });
+  const files = F.remaining(D, S).slice(0, 10);
+  const started = [];
+  await runBatch(D.batch, files, {
+    current: () => true, change() {},
+    read: async id => {
+      started.push(id);
+      return D.converted[id] = await readConversion(path, async () => ({ status: 502, code: 'UPSTREAM_UNAVAILABLE' }), assert.fail);
+    },
+    convert: assert.fail
+  });
+  assert.equal(started.length, 3);
+  assert.equal(D.batch.running, false);
+  for (const html of [F.viewHtml(D, S), conversionHtml(D, S)]) {
+    assert.match(html, /0 partial · 0 failed · 3 unchecked/);
+    assert.match(html, /Paused.*UPSTREAM_UNAVAILABLE/);
+    assert.match(html, /batch:start/);
+  }
+  await runBatch(D.batch, files, {
+    current: () => true, change() {},
+    read: async id => D.converted[id] = doc, convert: assert.fail
+  });
+  assert.equal(D.batch.done, files.length);
+  assert.doesNotMatch(F.viewHtml(D, S), /Paused|unchecked/);
+});
+
 test('stop drains started work and a changed page admits nothing further', async () => {
   for (const leave of [false, true]) {
     const state = {}, started = [];

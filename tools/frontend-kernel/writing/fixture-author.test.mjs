@@ -95,7 +95,14 @@ test('the form is the page\'s: an answer in its host\'s form, and an object writ
 });
 
 test('a plain function is asked what it returns, and its value is put where its last step gives it', async () => {
-  const nested = await converted('nested-execution.js'), reply = { given: { deck: { operationBindings: [{ providerId: 'ScenarioKernel.NodePlatform' }] } }, answers: { answer: true }, outcome: 'SUPPORTS_NESTED_EXECUTION_DONE', returns: true };
+  // The whole file now qualifies for the module controller. Exercise the
+  // original expression on its own as well, with its plain result envelope.
+  const path = 'nested-execution.js', module = await converted(path);
+  assert.deepEqual(module.holes, []);
+  assert.deepEqual(module.unresolved, []);
+  assert.ok(module.ports.initialize?.source && module.ports['supports-nested-execution']?.source);
+  const code = text(path).match(/export const supportsNestedExecution\b[^;]*;/)[0];
+  const nested = await converted(path, code), reply = { given: { deck: { operationBindings: [{ providerId: 'ScenarioKernel.NodePlatform' }] } }, answers: { answer: true }, outcome: 'SUPPORTS_NESTED_EXECUTION_DONE', returns: true };
   const b = board('supports-nested-execution', () => reply, nested), { drafts, error } = await b.draft();
   assert.equal(error, undefined);
   assert.deepEqual([drafts[0].answers, drafts[0].expect.response], [{}, { value: true }]);

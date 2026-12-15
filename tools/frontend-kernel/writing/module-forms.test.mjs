@@ -29,6 +29,33 @@ const frontend = { includeSource: false, model: { names: {}, types: {}, failures
 
 // Each form revision 32 adds, in a module of its own: every export needs the whole reading, so the module is read whole.
 const FORMS = `export function gather(first, ...rest) { return [first, rest.length, ...rest]; }
+export function capturesAt(n) {
+  const callbacks = [];
+  for (let i = 0; i < n; i++) callbacks.push(() => i);
+  return callbacks.map(f => f());
+}
+export function owns(x, k) { return Object.prototype.hasOwnProperty.call(x, k); }
+export function choose(label) {
+  let result = 0;
+  switch (label) {
+    case 'first':
+    case 'same': result += 2; break;
+    case 'again': result = 4;
+    case 'carry': result++; break;
+    case 'none': return null;
+    default: result = 14;
+  }
+  return result;
+}
+export function countLeaves(values) {
+  const visit = value => Array.isArray(value) ? value.reduce((sum, item) => sum + visit(item), 0) : 1;
+  return visit(values);
+}
+export function countFrom(i) {
+  let result = 0;
+  for (; i < 5; i++) { if (i === 2) continue; result += i; }
+  return result;
+}
 export function countBy(limit) {
   const out = [];
   for (let index = 0; index < limit; index++) {
@@ -122,7 +149,7 @@ export function tagged(node) {
 `;
 
 const files = {};
-for (const root of ['console-view.js', 'maintenance.js']) {
+for (const root of ['console-view.js', 'maintenance.js', 'download.js']) {
   const held = await closureOf(root, async name => { const at = text(name); return at ? read(at) : null; });
   const attach = p => attachmentOf({ name: p === root ? 'circuit/' + p : 'client/' + p, path: p, source: held.get(p) });
   const request = { file: attach(root), links: [...held.keys()].filter(p => p !== root).map(attach), frontend };
@@ -131,7 +158,7 @@ for (const root of ['console-view.js', 'maintenance.js']) {
 }
 const forms = reader.read({ file: attachmentOf({ name: 'test/forms.js', path: 'test/forms.js', source: FORMS }), links: [], frontend }).written;
 
-test('console-view.js and maintenance.js were code at revision 31 and are read whole now, every step credited to a rule', () => {
+test('the console, maintenance and download modules are read whole, every step credited to a rule', () => {
   for (const [root, { request, written, doc, answer }] of Object.entries(files)) {
     const before = earlier.read(request).written;
     assert.ok(before.holes.length && !before.controller?.module, root + ' was code at revision 31');
@@ -168,7 +195,7 @@ test('the Coding agent\'s conversion takes each whole, with nothing left as code
   }
 });
 
-test('every circuit of both files has a fixture worked out from its structure that reaches a success and holds, and no model is asked', t => {
+test('every circuit has a fixture worked out from its structure that reaches a success and holds, and no model is asked', t => {
   let n = 0;
   for (const { doc } of Object.values(files)) {
     const D = dataOfKept({ converted: { ['circuit/' + doc.path]: doc } }), S = F.initial(D, { screen: 'file', file: 'circuit/' + doc.path });
@@ -199,7 +226,7 @@ function wrapper(written, root) {
   return [
     `import { controllerFactory } from '/circuit/kernel/js/controller.js';`,
     ...bound.map((f, i) => `import * as m${i} from '/circuit/${f}';`),
-    `const draft = ${JSON.stringify({ written, profiles, contracts, registry })};`,
+    `const draft = ${JSON.stringify({ written, profiles, contracts, registry, exchangeBindings: kernel.hosts.find(h => h.id === 'exchange').bindings })};`,
     `const open = controllerFactory(draft.written, { ...draft, window, url: new URL('/circuit/${root}', location.href).href,`,
     `  modules: new Map([${bound.map((f, i) => `[${JSON.stringify(f)}, m${i}]`).join(', ')}]) });`,
     `const e = await open();`,
@@ -213,6 +240,9 @@ function serve(req, res) {
   if (key === '/forms.js') return res.writeHead(200, js).end(FORMS);
   if (key === '/sej/forms.js') return res.writeHead(200, js).end(wrapper(forms, 'forms.js'));
   if (key === '/sej/console-view.js') return res.writeHead(200, js).end(wrapper(files['console-view.js'].written, 'console-view.js'));
+  if (key === '/sej/download.js') return res.writeHead(200, js).end(wrapper(files['download.js'].written, 'download.js'));
+  if (key === '/api/desktop/releases') return res.writeHead(200, { 'content-type': 'application/json' })
+    .end(JSON.stringify({ schema: 'desktop-release-catalog.v1', defaultReleases: {}, defaultPlatformReleases: {}, releases: [] }));
   const asset = CIRCUIT_FILES.get(key);
   if (!asset) return res.writeHead(404).end();
   res.writeHead(200, { 'content-type': asset[1] });
@@ -220,7 +250,47 @@ function serve(req, res) {
   fs.createReadStream(path.join(CIRCUIT, asset[0])).pipe(res);
 }
 
-test('in Chromium the SEJ answers what the JavaScript does: each form revision 32 adds, and the console console-view.js draws', async t => {
+test('the startup script opens and closes the picker and updates its form just as the original does', async () => {
+  const browser = await chromium.launch({ headless: true }).catch(() => chromium.launch({ headless: true, channel: 'chrome' }));
+  const server = http.createServer(serve);
+  const errors = [];
+  try {
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    async function drive(module) {
+      const page = await browser.newPage();
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto('http://127.0.0.1:' + server.address().port + '/?choose=platform');
+      await page.setContent('<button data-picker>Choose</button><div id="download-status"></div>' +
+        '<dialog id="download-picker"><form data-selection><select name="os"><option value="windows">Windows</option><option value="linux">Linux</option></select>' +
+        '<input name="arch" value="x64"><select name="format"><option value="">Choose</option><option value="nsis-exe">Installer</option><option value="deb">Debian</option></select>' +
+        '<div data-picker-summary></div></form><button data-close>Close</button></dialog>');
+      await page.evaluate(url => import(url), module);
+      await page.click('[data-picker]', { timeout: 3000 });
+      await page.locator('[data-picker-summary] strong').waitFor({ timeout: 3000 })
+        .catch(e => { throw Error(module + ' ' + (errors.join(', ') || e.message)); });
+      assert.equal(await page.locator('[data-picker-summary] strong').textContent(), 'No build available');
+      const read = () => page.evaluate(() => [document.querySelector('dialog').open, document.querySelector('[name=format]').value,
+        [...document.querySelectorAll('[name=format] option')].map(option => option.disabled), document.querySelector('[data-picker-summary]').textContent]);
+      const result = [await read()];
+      await page.selectOption('[name=os]', 'linux');
+      await page.getByText(/Choose the operating system/).waitFor({ timeout: 3000 });
+      result.push(await read());
+      await page.click('[data-close]');
+      await page.locator('[data-picker]:focus').waitFor({ timeout: 3000 });
+      result.push(await read());
+      await page.close();
+      return result;
+    }
+    const expected = await drive('/circuit/download.js');
+    assert.deepEqual(expected.map(row => row.slice(0, 2)), [[true, 'nsis-exe'], [true, ''], [false, '']]);
+    const actual = await drive('/sej/download.js');
+    assert.deepEqual(errors, []);
+    assert.deepEqual(actual, expected);
+  } finally { await browser.close(); server.close(); }
+});
+
+test('in Chromium the SEJ answers what the JavaScript does for the rule examples and the console view', async t => {
+  assert.ok(forms.controller?.module, 'The rule examples need a whole module');
   // Visible where a person runs it; CI has no screen.
   const shown = { headless: !!process.env.CI };
   const browser = await chromium.launch(shown).catch(() => chromium.launch({ ...shown, channel: 'chrome' }));
@@ -234,6 +304,9 @@ test('in Chromium the SEJ answers what the JavaScript does: each form revision 3
       const [js, sej] = await Promise.all([import('/forms.js'), import('/sej/forms.js')]);
       const cases = [
         ['countBy', [0]], ['countBy', [3]], ['countBy', [7]],
+        ['choose', ['first']], ['choose', ['same']], ['choose', ['again']], ['choose', ['carry']], ['choose', ['none']], ['choose', ['unknown']],
+        ['countLeaves', [[1, [2, [3]], 4]]], ['countLeaves', [[]]], ['countFrom', [0]], ['countFrom', [8]],
+        ['capturesAt', [4]], ['capturesAt', [0]], ['owns', [{ a: false }, 'a']], ['owns', [{}, 'toString']],
         ['gather', [1, 2, 3]], ['gather', [1]], ['early', [1]], ['made', [[1, 2]]], ['until', [[1, 2, 5, 7]]], ['until', [[1]]],
         ['drain', [[1, 2, 3]]], ['count', [3]], ['count', [1]], ['first', [[1, 20, 30]]], ['first', [[1, -1, 30]]], ['first', [[1]]],
         ['find', [[[1, 2], [3, 4]], 4]], ['find', [[[1]], 9]], ['settle', [{ a: null, b: 0, c: 'x' }]], ['settle', [{ a: 5, b: 'b', c: 0 }]],

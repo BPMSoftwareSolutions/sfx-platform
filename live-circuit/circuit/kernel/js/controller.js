@@ -47,7 +47,7 @@ function references() {
 // accepted from a draft. A caller supplies the actual verified imports.
 // A whole module (controller.module) is opened at its own address: url is
 // where its relative loads resolve, and modules are the files it imports.
-export function controllerFactory(written, { registry, modules, profiles, contracts, window: win, observe, url }) {
+export function controllerFactory(written, { registry, modules, profiles, contracts, window: win, observe, url, exchangeBindings }) {
   const { controller, sources, app, original } = written;
   const { entries, bindings } = controller;
   const whole = controller.module === true;
@@ -312,7 +312,13 @@ export function controllerFactory(written, { registry, modules, profiles, contra
         if (q.action === 'import') return dependency(q);
         if (q.action !== 'static' || q.name !== 'fetch') throw Error('Unregistered read');
         const [path, options] = unpack(q.args), url = new URL(path, win.location.href);
-        if (url.origin !== win.location.origin || !/^\/workspace\/circuits\/[^/]+\/scenario$/.test(url.pathname))
+        if (url.origin !== win.location.origin || url.username || url.password) throw Error('Unregistered detail read');
+        // Only the caller's exchange registry can authorize a public read.
+        // Never carry over credentials, request bodies or arbitrary headers.
+        if (whole && exchangeBindings && own(exchangeBindings.operations, url.pathname)?.kind === 'fetch' &&
+            !url.search && !url.hash && (options?.method ?? 'GET') === 'GET')
+          return win.fetch(url, { signal: options?.signal, cache: 'no-store', credentials: 'omit', redirect: 'error' });
+        if (!/^\/workspace\/circuits\/[^/]+\/scenario$/.test(url.pathname))
           throw Error('Unregistered detail read');
         return win.fetch(url, { signal: options?.signal, redirect: 'error' });
       }

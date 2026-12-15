@@ -16,7 +16,7 @@ import { providerPlan } from './binding.mjs';
 
 export async function inputOf(root) {
   const held = await closureOf(root, async name => {
-    const asset = CIRCUIT_FILES.get('/circuit/' + name);
+    const asset = CIRCUIT_FILES.get('/circuit/retirement/' + name) ?? CIRCUIT_FILES.get('/circuit/' + name);
     if (!asset) throw Error('Missing packaged file ' + name);
     return (await readFile(path.join(CIRCUIT, asset[0]), 'utf8')).replaceAll('\r\n', '\n');
   });
@@ -44,8 +44,10 @@ export async function revisionOf(active, selection) {
   settings.value = reader.declared;
   steps[1].configuration = reader.step;
   const inputs = entry.fixtures.map(f => f.input);
-  const startup = await inputOf('download.js');
-  if (!inputs.some(x => hash(x) === hash(startup))) inputs.push(startup);
+  for (const path of ['download.js', 'sql/sql-text.js']) {
+    const candidate = await inputOf(path);
+    if (!inputs.some(x => hash(x) === hash(candidate))) inputs.push(candidate);
+  }
   const cases = inputs.map(input => ({ input, expected: replay(reader)(input) }));
   checkParserCases(cases, replay(reader));
   const release = { command, basis: active.catalogDigest, steps, cases };
