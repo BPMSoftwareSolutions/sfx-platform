@@ -30,7 +30,8 @@
     "batch": {
       "start": "Convert remaining to SEJ",
       "patterns": "Repair patterns · {n}",
-      "patternAbout": "The agent groups saved results by shared dependency, then by syntax for files without unresolved links. A file can appear in several groups. Groups with a learned example come first. Retry checks the current rules on each matching file.",
+      "patternAbout": "The agent groups files by unresolved dependency or, when links are complete, by syntax. Retry learned patterns checks each matching file once, only if a newer reader has a verified example. Retry group checks all files in one group. Both use the active rules.",
+      "retryLearned": "Retry learned patterns · {n}",
       "counts": "{failed} failed · {partial} partial · {learned} learned",
       "retry": "Retry group",
       "learn": "Learn from a previous run",

@@ -121,7 +121,16 @@ with credentials omitted. A successful comparison covers those interactions only
    run ID and press **Check fixtures and learn**. The file identity and digest must match.
 4. Reload the file. Follow both run links and check the saved revision and fixture counts.
    Groups with a checked example and remaining files come first. Each retry still uses the
-   active reader and proves its own result. This is learning from examples in the platform.
+   active reader and proves its own result.
+5. **Retry learned patterns** selects failed and partial files with a matching example
+   from a newer reader revision. It counts each file once across groups, rechecks the
+   saved result before starting, and keeps the selection fixed for that batch. A new
+   lesson can inform the next batch. A deliberate **Convert again** on a taught file
+   must pass the structural checks again to renew its lesson. Use **Retry group** for
+   an explicit retry on the same revision or **Convert remaining to SEJ** for changed
+   files and new files.
+
+   This is learning from examples in the platform.
    It changes neither model weights nor published rules. Structural checks alone do not
    authorize installation. Browser parity and every outcome remain separate requirements.
 

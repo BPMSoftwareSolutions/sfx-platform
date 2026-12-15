@@ -48,7 +48,7 @@ import { fixtureButton } from '../../sej/js/inspect.js';
 import { contracts as held } from './data.js';
 import { boardHtml } from './board.js';
 import { ruled, stillOf, tiesOfRun } from './ties.js';
-import { statusOf, writingOf, patternKeys, repairGroups } from './remaining.js';
+import { statusOf, writingOf, patternKeys, repairGroups, lessonOf } from './remaining.js';
 import { leftOf, convertedOf } from './converted.js';
 import { inspectionOf, verifyFixture } from '../../sej/js/inspection.js';
 import { fromWritten } from '../../sej/js/from-structure.js';
@@ -194,11 +194,8 @@ export async function learnRepair(D, id, previous, doc) {
   if (!previous || !doc) return null;
   // A deliberate re-read of an already taught file must prove the new run
   // again. Keep the originating failure tied to these same bytes.
-  const old = previous.lesson;
-  const renew = statusOf(previous) === 'converted' && old?.digest === previous.digest &&
-    old?.after?.run === previous.run && old.before?.run && ['failed','partial'].includes(old.before.state) &&
-    old.before.revision <= previous.revision && Array.isArray(old.patterns);
-  const patterns = renew ? old.patterns : patternKeys(previous);
+  const old = lessonOf(previous);
+  const patterns = old?.patterns ?? patternKeys(previous);
   if (!patterns.length || previous.path !== doc.path || previous.file !== id || doc.file !== id ||
       previous.digest !== doc.digest || previous.code !== doc.code || doc.digest !== sha256(doc.code) ||
       !previous.run || !doc.run || previous.run === doc.run || previous.revision > doc.revision ||
@@ -218,7 +215,7 @@ export async function learnRepair(D, id, previous, doc) {
   }
   if (!circuits || circuits !== doc.order.length) return null;
   return { digest: doc.digest, patterns, circuits, fixtures,
-    before: renew ? old.before : { run: previous.run, revision: previous.revision, state: writingOf(previous) },
+    before: old?.before ?? { run: previous.run, revision: previous.revision, state: writingOf(previous) },
     after: { run: doc.run, revision: doc.revision } };
 }
 
@@ -325,6 +322,20 @@ export function remaining(D, S) {
   const order = new Set(D.uses.flatMap((/** @type {any} */ u) => u.files));
   return [...order].filter(id => convertible(D, S, id) && statusOf(D.converted[id]) !== 'converted').map(id => fileOf(D, id));
 }
+/** Select once in use-case order. Freeze the evidence seen at the press so
+ * newly learned examples cannot extend the authorized batch.
+ * @param {any} D @param {any} S @param {ReturnType<typeof repairGroups>} groups */
+export function learnedRetries(D, S, groups = repairGroups(D.inventory.files, D.converted)) {
+  const revisions = new Map();
+  for (const group of groups) for (const id of group.examples) {
+    const revision = D.converted[id].revision;
+    revisions.set(group.key, Math.max(revision, revisions.get(group.key) ?? 0));
+  }
+  const eligible = (/** @type {any} */ doc) => Number.isInteger(doc?.revision) &&
+    patternKeys(doc).some(key => revisions.get(key) > doc.revision);
+  const files = revisions.size ? remaining(D, S).filter(f => eligible(D.converted[f.id])) : [];
+  return { files, eligible };
+}
 /** @param {any} D */
 const busy = D => Object.values(D.converted).some((/** @type {any} */ d) => d.running || d.kept?.state === 'keeping');
 /** @param {any} D @param {string} id */
@@ -347,6 +358,8 @@ export function batchHtml(D, S) {
   const action = B.running ? btn('batch:stop', esc(B.stop ? W.stopping : W.stop), 'act', '', B.stop)
     : remaining(D, S).length ? btn('batch:start', icon('braces') + esc(W.start), 'act primary', '', busy(D)) : esc(W.none);
   const groups = repairGroups(D.inventory.files, D.converted);
+  const matched = S.showPatterns && !B.running && learnedRetries(D, S, groups).files.length;
+  const learned = matched ? btn('batch:learned', esc(fill(W.retryLearned,{ n:matched })), 'act', '', busy(D)) : '';
   const details = S.showPatterns && groups.map(g => {
     const retry = g.ids.length ? btn('pattern:' + g.key, esc(W.retry), 'act', '', B.running || busy(D)) : '';
     const examples = g.examples.map(id => btn('file:' + id, esc(id), 'fk-link', '', B.running)).join(' ');
@@ -358,7 +371,7 @@ export function batchHtml(D, S) {
     '<div role="status" class="rp-proof">' + esc(progress) + '</div>' + note(W.about) +
     (groups.length ? '<button type="button" class="act" data-t="patterns:toggle" aria-expanded="' +
       !!S.showPatterns + '">' + esc(fill(W.patterns,{ n:groups.length })) + '</button>' : '') +
-    (details ? note(W.patternAbout) + '<ul class="rp-list fk-repair-patterns">' + details + '</ul>' : '');
+    (details ? learned + note(W.patternAbout) + '<ul class="rp-list fk-repair-patterns">' + details + '</ul>' : '');
 }
 
 /** @param {any} D @param {any} s0 @param {string} t */
@@ -457,6 +470,8 @@ export function targets(D, S) {
       else if (!busy(D) && remaining(D, S).length) out.add('batch:start');
       const groups = repairGroups(D.inventory.files, D.converted);
       if (groups.length) out.add('patterns:toggle');
+      if (S.showPatterns && !D.batch.running && !busy(D) && learnedRetries(D,S,groups).files.length)
+        out.add('batch:learned');
       if (S.showPatterns && !D.batch.running) for (const group of groups) {
         if (group.ids.length && !busy(D)) out.add('pattern:' + group.key);
         for (const id of group.examples) out.add('file:' + id);
@@ -926,8 +941,8 @@ function writingSummary(words, doc) {
  */
 function codeScreen(D, S) {
   const W = D.surface.convert, F = D.surface.file, f = fileOf(D, S.file), at = D.converted[S.file], d = convertedAt(D, S), code = d?.code ?? D.codes[S.file]?.text ?? null;
-  const B = D.surface.files.batch, saved = d?.lesson;
-  const learned = saved?.before?.run && saved?.after?.run === d.run && saved.digest === d.digest
+  const B = D.surface.files.batch, saved = lessonOf(d);
+  const learned = saved
     ? '<div class="opts"><b>' + esc(fill(B.learned, { before:saved.before.revision, after:saved.after.revision,
       circuits:saved.circuits, fixtures:saved.fixtures })) + '</b>' +
       [saved.before.run, saved.after.run].map(run => '<a class="fk-edit" target="_blank" rel="noopener" href="/circuit/run-analysis?run=' +

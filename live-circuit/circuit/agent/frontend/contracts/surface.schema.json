@@ -101,7 +101,7 @@
       "required": ["states", "batch"],
       "properties": {
         "states": { "type": "object", "required": ["converted","partial","stale","unread","reading","keeping","running","failed","code","document","staying","replaced","sej"] },
-        "batch": { "type": "object", "required": ["start","stop","stopping","finished","progress","summary","unchecked","paused","patterns","patternAbout","counts","retry","learn","learnAbout","previous","learnAction","learned","learning","parity","notLearned","about","scope","marks","empty","script","title","none"], "additionalProperties": { "type": "string" } }
+        "batch": { "type": "object", "required": ["start","stop","stopping","finished","progress","summary","unchecked","paused","patterns","patternAbout","retryLearned","counts","retry","learn","learnAbout","previous","learnAction","learned","learning","parity","notLearned","about","scope","marks","empty","script","title","none"], "additionalProperties": { "type": "string" } }
       },
       "type": "object"
     },

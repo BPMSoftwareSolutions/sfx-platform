@@ -48,6 +48,19 @@ export function patternKeys(doc) {
   return [...keys].sort();
 }
 
+/** A lesson is only valid for the complete reading that passed its checks.
+ * @param {any} doc */
+export function lessonOf(doc) {
+  const saved = doc?.lesson, before = saved?.before, after = saved?.after;
+  if (statusOf(doc) !== 'converted' || !before?.run || !after?.run || before.run === after.run ||
+      !['failed','partial'].includes(before.state) || !Number.isInteger(before.revision) ||
+      !Number.isInteger(after.revision) || before.revision > after.revision ||
+      after.run !== doc.run || after.revision !== doc.revision || saved.digest !== doc.digest ||
+      !Number.isInteger(saved.fixtures) || saved.circuits !== doc.order.length ||
+      saved.fixtures < saved.circuits || !Array.isArray(saved.patterns)) return null;
+  return saved;
+}
+
 /** The only memory is in caller-owned conversions. Examples rank retries,
  * never supply forms, change a rule or establish another file's result.
  * @param {{id:string}[]} files @param {any} documents */
@@ -61,9 +74,8 @@ export function repairGroups(files, documents) {
   for (const { id } of files) {
     const doc = documents[id], state = statusOf(doc);
     if (state === 'converted') {
-      const saved = doc.lesson;
-      if (saved?.digest !== doc.digest || saved?.after?.run !== doc.run || !saved?.circuits ||
-          saved.fixtures < saved.circuits || !Array.isArray(saved.patterns)) continue;
+      const saved = lessonOf(doc);
+      if (!saved) continue;
       for (const key of new Set(saved.patterns)) if (typeof key === 'string') group(key).examples.push(id);
     } else for (const key of patternKeys(doc)) {
       const g = group(key);
@@ -103,8 +115,8 @@ export async function readConversion(path, get, source, absent = () => false) {
 
 /** Drain admitted files on stop. Recheck identity after the read, before any run.
  * @param {any} state @param {{id:string}[]} files
- * @param {{current:()=>boolean, change:()=>void, read:(id:string)=>Promise<any>, convert:(id:string)=>Promise<void>, pattern?:string}} actions */
-export async function runBatch(state, files, { current, change, read, convert, pattern }) {
+ * @param {{current:()=>boolean, change:()=>void, read:(id:string)=>Promise<any>, convert:(id:string)=>Promise<void>, pattern?:string, eligible?:(doc:any)=>boolean}} actions */
+export async function runBatch(state, files, { current, change, read, convert, pattern, eligible }) {
   if (state.running || !files.length) return;
   Object.assign(state, { running: true, stop: false, paused: null, total: files.length, done: 0, active: [], errors: {} });
   let next = 0;
@@ -125,7 +137,8 @@ export async function runBatch(state, files, { current, change, read, convert, p
             state.stop = true;
           }
         }
-        else if (!['converted', 'running', 'keeping'].includes(status) && (!pattern || patternKeys(doc).includes(pattern))) await convert(id);
+        else if (!['converted', 'running', 'keeping'].includes(status) &&
+            (!pattern || patternKeys(doc).includes(pattern)) && (!eligible || eligible(doc))) await convert(id);
         state.done++;
       } catch (err) {
         state.errors[id] = /** @type {Error} */ (err).message;

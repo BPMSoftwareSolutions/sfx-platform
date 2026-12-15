@@ -1359,11 +1359,12 @@ function restoreFiles(page) {
 
 /** Share source fetches across overlapping import graphs. A pattern can only
  * narrow the normal queue. runBatch checks membership again after each read.
- * @param {{D:any,S:any}} page @param {string} [pattern] */
-async function convertRemaining(page, pattern) {
+ * @param {{D:any,S:any}} page @param {string} [pattern] @param {boolean} [learned] */
+async function convertRemaining(page, pattern, learned = false) {
   const { D, S } = page;
   const group = pattern && repairGroups(D.inventory.files, D.converted).find(g => g.key === pattern);
-  const files = frontend.remaining(D, S).filter((/** @type {any} */ f) => !pattern || (group && group.ids.includes(f.id)));
+  const plan = learned ? frontend.learnedRetries(D, S) : null;
+  const files = plan?.files ?? frontend.remaining(D, S).filter((/** @type {any} */ f) => !pattern || (group && group.ids.includes(f.id)));
   const current = () => fk === page && page.S.conversation === S.conversation && page.S.screen === 'files';
   /** @type {Map<string, Promise<string|null>>} */
   const cache = new Map();
@@ -1376,7 +1377,7 @@ async function convertRemaining(page, pattern) {
     return next;
   };
   await runBatch(D.batch, files, {
-    current, pattern, change: () => { if (current()) drawFrontend(); },
+    current, pattern, eligible: plan?.eligible, change: () => { if (current()) drawFrontend(); },
     read: id => readKept(id, true),
     convert: id => convertCode(id, current, source)
   });
@@ -1523,6 +1524,7 @@ function frontendAction(t, onBoard) {
   if (!fk || !frontend.targets(fk.D, fk.S).has(t.startsWith('ui:') ? t.split('=')[0] : t)) return;
   if (t === 'agent') return void shell.command('agent');
   if (t === 'batch:start') return void convertRemaining(fk);
+  if (t === 'batch:learned') return void convertRemaining(fk, undefined, true);
   if (t.startsWith('pattern:')) return void convertRemaining(fk, t.slice(8));
   if (t === 'learn:run') return void learnFromRun(fk, /** @type {HTMLInputElement|null} */ (root.querySelector('[data-training-run]'))?.value.trim() ?? '');
   if (t === 'batch:stop') { fk.D.batch.stop = true; return drawFrontend(); }

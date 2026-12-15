@@ -194,3 +194,35 @@ test('group retry rechecks membership after restoring current results', async ()
   });
   assert.deepEqual(work, ['same']);
 });
+
+test('a learned retry selects older matching failures once and rechecks each before admission', async () => {
+  const D = dataOfKept(), S = F.initial(D, { screen: 'files' });
+  const [a,b,c,d,e,f,g] = F.remaining(D, S);
+  const previous = { ...doc, holes: [{node:'BreakStatement'},{node:'CallExpression'}] };
+  const lesson = { before:{state:'failed',revision:32,run:'old'}, after:{run:'new',revision:33},
+    digest:doc.digest, patterns:patternKeys(previous), fixtures:1, circuits:1 };
+  D.converted[a.id] = { ...doc, revision:33, run:'new', lesson };
+  D.converted[b.id] = previous;
+  D.converted[c.id] = { ...previous, sources:{}, order:[] };
+  D.converted[d.id] = { ...previous, revision:33 };
+  D.converted[e.id] = { ...previous, stale:true };
+  D.converted[f.id] = { ...previous, holes:[{node:'NewExpression'}] };
+  D.converted[g.id] = { ...previous, revision:34 };
+  const opened = F.apply(D, S, 'patterns:toggle');
+  for (const html of [F.viewHtml(D,opened),conversionHtml(D,opened)])
+    assert.match(html,/Retry learned patterns · 2/);
+  assert.ok(F.targets(D,opened).has('batch:learned'));
+  assert.ok(!F.targets(D,S).has('batch:learned'));
+  const plan = F.learnedRetries(D,opened), work = [];
+  assert.deepEqual(plan.files.map(x => x.id),[b.id,c.id]);
+  await runBatch({},plan.files,{ current:()=>true, change() {}, eligible:plan.eligible,
+    read:async id=>id === c.id ? { ...previous,revision:33 } : previous,
+    convert:async id=>{ work.push(id); } });
+  assert.deepEqual(work,[b.id]);
+  for (const patch of [{after:{run:'other',revision:33}}, {fixtures:0}, {digest:'wrong'}, {before:null},
+    {after:{run:'new',revision:99}}, {circuits:2,fixtures:2}]) {
+    D.converted[a.id].lesson = { ...lesson,...patch };
+    assert.equal(F.learnedRetries(D,opened).files.length,0);
+    assert.ok(!F.targets(D,opened).has('batch:learned'));
+  }
+});
