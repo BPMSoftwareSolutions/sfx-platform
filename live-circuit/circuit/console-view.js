@@ -1,5 +1,6 @@
 import {pages,C,V} from './console-data.js';
 import {mountSprite,scopeFor,workspaceBlock,drawCatalogue,slotsOf,redraw} from './console-blocks.js';
+import {KERNELS,kernelOfProvider} from './sej/js/kernels.js';
 import {circuitOf} from './workbench/js/circuit-of.js';
 import {mountFixtures,scenarioReads} from './sej/js/inspect.js';
 import {OBJECTIVE_CAPABILITY,OBJECTIVE_NAMESPACE} from './objective-run.js';
@@ -86,6 +87,18 @@ function traceParts(svg,drawing,cap) {
   svg.querySelectorAll(':scope > .cm-nodes > .cm-n').forEach((node,i)=>{
     const part=drawing.nodes[i];
     if(!part?.part) return;
+    // The physical link is a path between these two rendered parts. Keep the
+    // provider's declared identity distinct from the key of this occurrence.
+    if(part.part==='kernel') {
+      const id=drawing.kernels?.is.get(part.id);
+      if(id) node.setAttribute('data-sej-kernel',id);
+    }
+    if(part.part==='provider') {
+      const id=drawing.kernels?.of.get(part.id);
+      const resolution=kernelOfProvider(KERNELS,id,null);
+      node.setAttribute('data-sej-provider',id ?? '');
+      if(resolution) node.setAttribute('data-through',resolution.through);
+    }
     const q=new URLSearchParams(part.href),n=Number(q.get('n') ?? 1)-1;
     let key=part.part;
     if((part.part==='operation' || part.part==='call') && ops[n]) key=part.part+':'+ops[n].name;
@@ -93,9 +106,9 @@ function traceParts(svg,drawing,cap) {
     else if(part.part==='outcome' && cap.then.variants[n]) key='variant:'+cap.then.variants[n].id;
     // A provider can appear on several pages. Bind its own operations and wire.
     else if(part.part==='kernel') key='kernel:'+part.id;
-    else if(part.part==='provider' && part.steps?.length) {
+    else if(part.part==='provider') {
       key='provider:'+part.id;
-      node.setAttribute(individual?'data-sej-provides':'data-sej-operations',JSON.stringify(part.steps.map(j=>ops[j-1]?.name).filter(Boolean)));
+      if(part.steps?.length) node.setAttribute(individual?'data-sej-provides':'data-sej-operations',JSON.stringify(part.steps.map(j=>ops[j-1]?.name).filter(Boolean)));
     }
     node.setAttribute('data-sej-part',key);
     keys.set(part.id,key);

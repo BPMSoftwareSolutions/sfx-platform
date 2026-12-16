@@ -13,7 +13,7 @@ const circuit = name => read('live-circuit/circuit/' + name);
 const schema = read('.sej.schema.json');
 const sourceSchema = { $defs: schema.$defs, $ref: '#/$defs/source' };
 const icon = () => circuit('agent/js/parts.sej.json').sources['agent-parts-icon'];
-const tool = () => read('tools/coverage/style-translations.sej.json');
+const tool = () => read('tools/coverage/panels.sej.json');
 
 test('the repository contract is current and uses only supported keywords', () => {
   assert.deepEqual(schema, schemaOf());

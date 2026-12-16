@@ -8,7 +8,7 @@ import { hooksOf, recorder, viewDigest } from '../../../tools/coverage/evidence.
 import { digestOf } from '../../../tools/coverage/coverage.mjs';
 import { cm } from '../agent/frontend/replay.mjs';
 import { W } from '../agent/js/data.js';
-import { readerData, readerStart, readerStep, catalogueScreen, catalogueTargets, commandRuns, catalogueBoard } from './js/reader-review.js';
+import { retainedReview, readerData, readerStart, readerStep, catalogueScreen, catalogueTargets, commandRuns, catalogueBoard } from './js/reader-review.js';
 const bundle = JSON.parse(gunzipSync(readFileSync(new URL('../../../docs/frontend-kernel/design/reader.json.gz', import.meta.url))));
 const map = JSON.parse(readFileSync(new URL('../../../docs/coverage/api-catalogue-maintenance.json',import.meta.url)));
 const D = readerData(bundle,cm,W,true), C = D.catalogue;
@@ -70,6 +70,27 @@ test('compare the attached bytes with the child request independently of the cla
 
 import { providerDecision } from './js/consumer.js';
 import { canonical } from '../sej/js/declaration.js';
+
+test('the prepared review must match the active revision, provider, scope and command links', () => {
+  const request = { ...C.inspection.requested, port: C.bound.port };
+  const active = { catalogDigest: digestOf(C), manifest: { generation: C.generations.active.n } };
+  const body = { status: 'READ', providerId: request.id, readerReview: { ...bundle, catalogDigest: active.catalogDigest } };
+  const read = answer => retainedReview(answer, request, active, C.consumer.id, C.need);
+  assert.equal(read(body), body.readerReview);
+  assert.equal(read({ ...body, readerReview: null }), null);
+  for (const change of [
+    record => { record.catalogDigest = 'stale'; },
+    record => { record.catalogue.bound.port = 'other'; },
+    record => { record.catalogue.inspection.returned.namespace = 'other'; },
+    record => { record.catalogue.inspection.scope.snapshot = 'other'; },
+    record => { delete record.catalogue.commands[C.order[0]]; },
+    record => { delete record.catalogue.boards.inspection; },
+  ]) {
+    const copy = structuredClone(body);
+    change(copy.readerReview);
+    assert.equal(read(copy), null);
+  }
+});
 
 test('a lookup alone never establishes absence, even if the lookup and example agree', () => {
   const {requested,returned,scope,lookup} = C.inspection;

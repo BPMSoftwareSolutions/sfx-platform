@@ -162,7 +162,16 @@ function played(id) {
       return S;
     },
     found: (html, h) => h === AGENT || !!partIn(html, h),
-    clean: (html) => { const w = words(html), m = bad.exec(scene.inspects ? w.replace(/NaN|\bundefined\b|\{[a-zA-Z][a-zA-Z0-9.]*\}/g, '') : w); return m ? `“${w.slice(Math.max(0, m.index - 60), m.index + 30).replace(/\s+/g, ' ')}”` : null; },
+    clean: (html) => {
+      // The inspection names NaN in the original and in the comparison.
+      // Treat the branch excerpts as source, as we do the code pane.
+      // Selected lines in the live region can also include JSDoc types.
+      const w = scene.inspects ? words(html)
+        .replace(/\b(?:is)?NaN\b|@type \{[A-Za-z |]+\}/g, '')
+        .replace(/<span class="fk-dw"><b>[^<]*<\/b>/g, '') : words(html);
+      const m = bad.exec(w);
+      return m ? `“${w.slice(Math.max(0, m.index - 60), m.index + 30).replace(/\s+/g, ' ')}”` : null;
+    },
   });
   return { ...r, evidence: r.beats, scene, beats };
 }

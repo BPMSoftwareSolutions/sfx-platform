@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { TRANSLATIONS } from './style-translations.mjs';
 import { problems, unknown } from '../../live-circuit/circuit/contract-check.js';
 import { ROOT, canon, collect, contracts, digestOf, mapOf, report, verify } from './coverage.mjs';
 import { beatIdsOf, hooksOf, playScene } from './evidence.mjs';
@@ -59,6 +60,14 @@ test('every map holds its contract and is the map its plan names', () => {
     assert.equal(map.plan.id, p);
     assert(digestOf(map).startsWith(NAMED[p]), `${p}'s map is the one its plan names (${digestOf(map)})`);
   }
+});
+
+test('the Lifecycle translations preserve executable patterns and repeat global replacements', () => {
+  const rows = TRANSLATIONS['capability-foundation/styles/lifecycle.css'];
+  for (const { from } of rows) assert.ok(from instanceof RegExp);
+  const apply = selector => rows.reduce((s, { from, to }) => s.replace(from, to), selector);
+  assert.equal(apply('#lc-dialog .guide .guide'), '.stage.v-lifecycle .lc-dialog .lc-guide .lc-guide');
+  assert.equal(apply('#lc-tip'), '.wb-surface:has(.stage.v-lifecycle) > .pop-float');
 });
 
 test('every ledger the gate wrote holds its contract and names its map', () => {

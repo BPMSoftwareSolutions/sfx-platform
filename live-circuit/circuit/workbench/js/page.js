@@ -63,7 +63,16 @@ const P = W.surface.page;
 const returnSteps = conversationSteps(new URLSearchParams(location.search).get('back'), navigation);
 // The repair agent's dock is the shell's panel `agent`: the body it hands the page as it opens is drawn once the page stands (js/repairs.js).
 let dockBody = /** @type {HTMLElement | null} */ (null);
-let docked = () => {};
+// Keep the shell's panel informative while the opening reads are pending or unavailable.
+let openingStatus = P.reading;
+let docked = () => {
+  if (!dockBody) return;
+  const status = document.createElement('p');
+  status.className = 'wb-said';
+  status.setAttribute('role', 'status');
+  status.textContent = openingStatus;
+  dockBody.replaceChildren(status);
+};
 const shell = mountShell({ place: 'maintenance', steps: returnSteps, view: VIEWS[location.pathname] ?? 'estate', subject: null, reload: () => location.reload(), dock: (/** @type {HTMLElement | null} */ body) => { dockBody = body; docked(); } });
 const surface = document.createElement('div');
 surface.className = 'wb-surface';
@@ -77,7 +86,9 @@ const popEl = /** @type {HTMLElement} */ (surface.querySelector('.pop-float'));
 const said = (/** @type {string} */ words) => { app.innerHTML = `<p class="wb-said" role="status">${words.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</p>`; };
 const q0 = new URLSearchParams(location.search);
 const direct = directCircuit(location.pathname, q0);
-said(direct ? fill(P.readingCircuit, { id: direct.capability }) : P.reading);
+openingStatus = direct ? fill(P.readingCircuit, { id: direct.capability }) : P.reading;
+said(openingStatus);
+docked();
 const opening = direct?.scenario && q0.get('view') === 'fixtures'
   ? Promise.all([import('../../sej/js/fixture-controls.js'), savedFixtures.load()])
     .then(([{ fixtureDeck }]) => fixtureDeck(direct, q0.get('fixture'))).catch(() => null)
@@ -145,7 +156,9 @@ try {
   };
   if (T) D.result = resultOf(T, {});
 } catch (e) {
-  said(fill(P.unavailable, { why: /** @type {Error} */ (e).message }));
+  openingStatus = fill(P.unavailable, { why: /** @type {Error} */ (e).message });
+  said(openingStatus);
+  docked();
   app.removeAttribute('aria-busy');
   D = null;
 }

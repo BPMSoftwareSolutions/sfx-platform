@@ -86,4 +86,3 @@ export function mapHtml(D, M) {
 const useGlyph = (g, s) => `<use href="#i-${g}" width="${s}" height="${s}" class="gl"/>`;
 /** @param {string} t @param {number} n */
 const clip = (t, n) => (t.length > n ? `${t.slice(0, Math.max(3, Math.floor(n) - 1))}…` : t);
-

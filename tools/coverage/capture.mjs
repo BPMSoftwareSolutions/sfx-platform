@@ -363,12 +363,21 @@ async function probe(page, p, reach) {
   if (!await handle.count()) return { handle: false, variable: p.variable, fixed: true, said: ['no handle on its edge'] };
   const near = (/** @type {number | null} */ a, /** @type {number} */ b) => a != null && Math.abs(a - b) <= 2;
   const clamp = (/** @type {number} */ v) => Math.max(p.min, Math.min(p.max, v));
-  // Dragged: the pointer moves 40 px the way the panel grows.
-  // A handle on an edge scrolled out of its panel's view is scrolled to, as a person scrolls to it: into the middle of the window, so the
-  // drag stays inside it.
-  await handle.evaluate((/** @type {HTMLElement} */ el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
+  // Bring the enclosing lens to the edge before probing a nested handle.
+  await handle.evaluate((/** @type {HTMLElement} */ el) => {
+    el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    const lens = el.parentElement?.closest('.below');
+    if (lens && lens !== el.parentElement) lens.scrollTo({ top: lens.scrollHeight, behavior: 'instant' });
+  });
+  await handle.scrollIntoViewIfNeeded();
   const box = await handle.boundingBox();
-  const x = box.x + box.width / 2, y = box.y + box.height / 2, by = 40 * grow;
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  // A nested panel can end at the window edge. Drag inward there, so the
+  // pointer remains in the window for the entire movement and button release.
+  const room = await page.evaluate(() => [innerWidth, innerHeight]);
+  const pos = across ? x : y, end = across ? room[0] : room[1];
+  const delta = (pos + 40 * grow > end - 32 || pos + 40 * grow < 0 || s0 + 40 > p.max) && s0 - 40 >= p.min ? -40 : 40;
+  const by = delta * grow;
   // What the pointer lands on there: the handle, or what stands over it.
   const over = await page.evaluate((/** @type {[number, number, string]} */ [px, py, id]) => { const e = document.elementFromPoint(px, py); return !e ? 'nothing' : e.closest(`.split-handle[data-panel="${id}"]`) ? null : `${e.tagName.toLowerCase()}.${String(e.className?.baseVal ?? e.className).trim().split(/\s+/).join('.')}`; }, [x, y, p.id]);
   // Covered (a dialog or a frame over its stage), it is not within a person's reach on this screen: it is probed on another.
@@ -376,9 +385,9 @@ async function probe(page, p, reach) {
   await page.mouse.move(x, y); await page.mouse.down();
   await page.mouse.move(across ? x + by : x, across ? y : y + by, { steps: 6 }); await page.mouse.up();
   const s1 = await size(), v1 = await variable();
-  const dragged = near(s1, clamp(s0 + 40));
+  const dragged = near(s1, clamp(s0 + delta));
   const follows = near(s1, v1);
-  if (!dragged) said.push(`dragged 40 px from ${s0}, it stands at ${s1}`);
+  if (!dragged) said.push(`dragged ${delta} px from ${s0}, it stands at ${s1}`);
   if (!follows) said.push(`it stands at ${s1} while ${p.variable} says ${v1}`);
   // By the arrow keys: one step of 16 px the way it grows.
   await handle.focus();
@@ -409,7 +418,16 @@ async function probe(page, p, reach) {
  */
 const kernelsDrawn = (page) => page.evaluate(() => ({
   run: null,
-  providers: [...document.querySelectorAll('svg g[data-t*="provider:"]')].map((g) => {
+  providers: [...document.querySelectorAll('svg g[data-t*="provider:"], svg [data-sej-provider]')].map((g) => {
+    if (g.hasAttribute('data-sej-provider')) {
+      const svg = g.closest('svg'), key = g.getAttribute('data-sej-part');
+      const kernels = new Map([...(svg?.querySelectorAll('[data-sej-kernel]') ?? [])]
+        .map(n => [n.getAttribute('data-sej-part'), n.getAttribute('data-sej-kernel')]));
+      const wires = [...(svg?.querySelectorAll('.cm-wires > path[data-to]') ?? [])]
+        .filter(w => w.getAttribute('data-from') === key && kernels.has(w.getAttribute('data-to')));
+      return { id: g.getAttribute('data-sej-provider'), kernel: kernels.get(wires[0]?.getAttribute('data-to')) ?? null,
+        through: g.getAttribute('data-through'), wires: wires.length };
+    }
     const t = /** @type {string} */ (g.getAttribute('data-t')), part = t.slice(t.indexOf('provider:')), ends = (/** @type {Element} */ w) => [w.getAttribute('data-from'), w.getAttribute('data-to')];
     const wires = [...(g.closest('svg')?.querySelectorAll('path.w-kernel') ?? [])].filter((w) => ends(w).includes(part) && ends(w).some((x) => x?.startsWith('kernel:'))).length;
     return { id: part.slice('provider:'.length), kernel: g.getAttribute('data-kernel'), through: g.getAttribute('data-through') || null, wires };

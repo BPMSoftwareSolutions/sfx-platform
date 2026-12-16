@@ -86,6 +86,9 @@ export async function keepReview(doc, B, X, call) {
     return unpackOf(body.kept, path);
   };
   const saved = await read();
+  // readConversion derives this display hint from the active rules. Older
+  // records lack it. Compare and preserve every field actually stored.
+  if (!Object.hasOwn(saved, 'requirement')) delete expected.requirement;
   const previous = await packOf({ path, ...expected });
   if (canonical(saved) !== canonical(await unpackOf(previous, path))) throw Error('STALE_INSPECTION');
   const inspectionReview = { basis: B.key, store: X.store, decisions: X.decisions };

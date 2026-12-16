@@ -83,6 +83,8 @@ function handleOn(root, el, p, o) {
     // A panel that clips what overflows it would cut in half a handle standing astride its edge: there the handle stands whole, just inside.
     const style = getComputedStyle(el);
     if ((across ? style.overflowX : style.overflowY) !== 'visible') h.classList.add('split-inside');
-    // In a panel that scrolls, the handle moves with what the panel shows, either way, so it stays on the visible edge.
+    // A sticky separator already follows its scrollport. Translating it a
+    // second time pushes it outside the panel and increases the scroll range.
+    if (getComputedStyle(h).position === 'sticky') return;
     el.addEventListener('scroll', () => { h.style.transform = `translate(${el.scrollLeft}px, ${el.scrollTop}px)`; }, { passive: true });
 }

@@ -41,4 +41,3 @@ export function readersOf(src) {
   for (const s of src.steps) for (const k of ['expression', 'when']) walk(s[k], `/${k}`, s.name);
   return out;
 }
-

@@ -68,7 +68,7 @@ import { paced, catalogueRead, circuitRead, eventsRead as everyEvent } from '../
 import { circuitOf } from '../../workbench/js/circuit-of.js';
 import { started } from '../../workbench/js/runs.js';
 import { A, SEJ } from './data.js';
-import { readerData, readerView, readerStart, readerStep } from './reader-review.js';
+import { retainedReview, readerData, readerView, readerStart, readerStep } from './reader-review.js';
 import { W as readerWords } from '../../agent/js/data.js';
 import { catalogueOf, PUBLISHER, publisherAdmission, publisherHistory } from './catalogue-of.js';
 import { ACTIVE, activeRead, confirmedMove, publisherGuard, withActive, publicationOf, publicationBasis, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
@@ -400,11 +400,8 @@ function readInspection() {
     D.inspection = { request, basis, body, received: new Date().toISOString() };
     // The published lookup by ID alone never establishes the selection or
     // supplies a writing. Only open a retained review of this active revision.
-    const record = body?.readerReview;
-    if (basis && body?.status === 'READ' && body.providerId === request.id &&
-        record?.catalogDigest === basis && record.catalogue?.generations?.active?.n === D.active.manifest.generation &&
-        record.catalogue.need === S.sel.slice(5) && record.catalogue.consumer?.id === S.consumer &&
-        record.catalogue.bound?.provider === request.id && record.words && record.needs && record.mechanics) {
+    const record = retainedReview(body, request, D.active, S.consumer, S.sel.slice(5));
+    if (record) {
       D.readerReview = readerData(record, { D:D.engine, x:{ D:SEJ, words:W.surface.panels } }, readerWords);
     }
     render({ glide: false });

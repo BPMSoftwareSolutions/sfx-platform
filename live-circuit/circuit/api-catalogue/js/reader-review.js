@@ -439,6 +439,38 @@ function recordHtml(D, S) {
 }
 
 
+/** A provider lookup can link to a prepared review. Require the same consumer,
+ * port and catalogue revision throughout, and reject incomplete command links.
+ * This validates the link only. The lookup cannot certify its own selection.
+ * @param {any} body @param {any} request @param {any} active
+ * @param {string} consumer @param {string} need
+ */
+export function retainedReview(body, request, active, consumer, need) {
+  const record = body?.readerReview, C = record?.catalogue;
+  const g = C?.generations?.active, I = C?.inspection, scope = I?.scope;
+  const same = (/** @type {any} */ key) => key?.kind === 'PROVIDER' &&
+    key.namespace === request.namespace && key.id === request.id;
+  if (!active?.catalogDigest || record?.catalogDigest !== active.catalogDigest ||
+      body?.status !== 'READ' || body.providerId !== request.id || !same(I?.requested) || !same(I?.returned) ||
+      !g?.n || g.n !== active.manifest.generation || scope?.generation !== g.n ||
+      scope.environment !== g.environment || scope.snapshot !== g.snapshot ||
+      C.need !== need || C.consumer?.id !== consumer || C.bound?.provider !== request.id ||
+      C.bound.port !== request.port || !Array.isArray(C.consumers) || !C.consumers.some((/** @type {any} */ x) => x?.id === consumer) ||
+      !Array.isArray(record.needs) || !record.needs.some((/** @type {any} */ x) => x?.id === need) ||
+      !record.mechanics || !Array.isArray(record.words?.questions) || !record.words.questions.length ||
+      !Array.isArray(C.order) || !C.order.length || !I.unverified || !I.decided || !C.trace) return null;
+  const command = (/** @type {string} */ id) => {
+    const source = C.commands?.[id];
+    return source?.id === id && Array.isArray(source?.steps) && Array.isArray(source.examples);
+  };
+  if (!C.order.every(command)) return null;
+  for (const q of record.words.questions) {
+    const board = C.boards?.[q?.id];
+    if (!Array.isArray(board?.ties) || (q.id !== 'trace' && (!command(board.command) || !Array.isArray(board.runs)))) return null;
+  }
+  return record;
+}
+
 /** The catalogue review on a supplied, revision-bound record. All decisions
  * about selection or activation stay with the catalogue's live reads.
  * @param {any} record @param {any} engine @param {any} W @param {boolean} [replay]

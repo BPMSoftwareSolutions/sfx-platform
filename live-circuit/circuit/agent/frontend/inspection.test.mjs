@@ -5,12 +5,22 @@ import { relationsOf } from '../js/relations.js';
 import { validateDecomposition, compositionOf } from '../js/decompose.js';
 import { keepReview } from '../js/review.js';
 import { packOf, unpackOf } from '../js/kept.js';
-import {dataOfKept} from './replay.mjs';
+import { dataOfKept } from './replay.mjs';
 import * as F from '../js/frontend.js';
-import {inspectionOf,answersOf} from '../js/inspect.js';
-import {sha256} from '../../sej/js/declaration.js';
-const D=dataOfKept({inspection:null,converted:{}}), E=dataOfKept(), b=inspectionOf(E,'run-analysis-app'),id=b.listing;
-const doc={code:b.code,digest:sha256(b.code),path:'run-analysis/js/app.js',run:'retained',revision:39,order:b.circuits.map(x=>x.id),sources:Object.fromEntries(b.circuits.map(x=>[x.id,x.source])),trace:Object.fromEntries(b.circuits.map(x=>[x.id,x.trace.map(({at,line,by,rule,n,form})=>({at,line,by,rule,n,form}))])),kept:{state:'opened'}};
+import { inspectionOf, answersOf } from '../js/inspect.js';
+import { sha256 } from '../../sej/js/declaration.js';
+
+const D = dataOfKept({ inspection: null, converted: {} });
+const E = dataOfKept();
+const b = inspectionOf(E, 'run-analysis-app'), id = b.listing;
+const doc = {
+  code: b.code, digest: sha256(b.code), path: 'run-analysis/js/app.js', run: 'retained', revision: 39,
+  order: b.circuits.map(x => x.id),
+  sources: Object.fromEntries(b.circuits.map(x => [x.id, x.source])),
+  trace: Object.fromEntries(b.circuits.map(x => [x.id, x.trace.map(({ at, line, by, rule, n, form }) =>
+    ({ at, line, by, rule, n, form }))])),
+  kept: { state: 'opened' },
+};
 
 const open = (writing, url) => {
   D.converted[id] = writing;
@@ -89,9 +99,11 @@ test('review readback is bound to the writing and refuses a concurrent change be
     return {status:200,body:{contractId:'sej-conversion.v1',path:doc.path,kept}};
   };
   const decisions = {p:{decision:'accept',basis:B.writing.digest}};
-  const next = await keepReview(doc,B,{...S.insp,decisions},call);
+  const next = await keepReview({ ...doc, requirement: 'derived from the reader' },B,{...S.insp,decisions},call);
   assert.deepEqual(open(next).insp.decisions, decisions);
-  assert.deepEqual((await unpackOf(kept,doc.path)).sources,doc.sources);
+  const readBack = await unpackOf(kept,doc.path);
+  assert.deepEqual(readBack.sources,doc.sources);
+  assert.ok(!Object.hasOwn(readBack, 'requirement'));
   await assert.rejects(keepReview(doc,B,S.insp,call), /STALE_INSPECTION/);
   assert.equal(writes,1);
 });

@@ -801,3 +801,40 @@ the original file.
 `sej/data/kernels.json` lists `node-page` and profiles for its thirteen hosts alongside
 Node, C# and Python. The design also listed Java. This implementation requires only the
 languages and profiles in the platform's document.
+
+## Inspection and reader review on December 16, 2026
+
+The three integration plans use the design at sfx-website
+`3777b5bbb6937ad6e2e04c0520b61705231b2d1b` and the supplied working copies
+of the plans and coverage maps. The design's recorded example contains 144
+circuits and 3,823 steps. Decision 16 lists 3,820. The inspection tests count the
+steps in the record itself. Design examples are for replay only.
+
+The signed-in file view and the saved conversion read identified reader revision 39
+for `run-analysis/js/app.js`. Run `1275ca8e-7faf-1756-317b-889e66596a54`
+read source `sha256:0fe0488665bb8949fca1d7f8258eaf077cd99b15d99bf65401ad39458b44381a`.
+This writing has 145 circuits. Its trace credits line 605 to `global-25`
+in `run-analysis-app-read` under the controller-binding rule. It supplies
+line numbers only. Exact highlighting requires a matching source reading and
+valid retained spans. Changing the writing invalidates the review address.
+
+To compare the original with the same saved SEJ, run this from the platform root.
+
+```powershell
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/verification/verify.mjs run-analysis/app.js --saved 1275ca8e-7faf-1756-317b-889e66596a54
+```
+
+The SEJ digest was `sha256:06cf101c57f388acdc70e42171f4c5ec3cbe65d0e59539ae57cc50476ffa96d8`.
+**Keep the original in service.** Five comparisons returned `NaN` in the original
+and `null` in the writing. They were `time/malformed-start`, `time/malformed-end`,
+`time/malformed-both`, `time/skipped-hour` and `select/nonnumeric-size`.
+All 145 circuits and every named outcome were reached. The run reached 4,136 of
+4,214 steps and exercised both directions for 1,490 of 1,606 guards. The 78
+unreached steps and 116 incompletely exercised guards remain separate coverage gaps.
+
+The coverage tool exposed another difference. Revision 115 of
+`tools/coverage/style-translations.mjs` returned empty objects for all 12 regular
+expressions. Applying the table to `#lc-dialog .guide` left it unchanged. The
+original returns `.stage.v-lifecycle .lc-dialog .lc-guide`. The original module
+is back in service until a rule can write the nested patterns with their flags
+and pass the selector tests. The Lifecycle check covers 422 declarations.
