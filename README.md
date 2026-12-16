@@ -13,8 +13,9 @@ Publish and activate declarations separately, check the served release, then ver
 authorized live path. Check saved circuit fixtures after reload in Maintenance.
 
 The [visible SEJ verification design](docs/frontend-kernel/visible-conversion-verification.md)
-describes how a reviewer should select code, inspect its SEJ, compare behavior and
-find missing logic. It includes a worked example and scenes for the design team.
+starts with [a file's responsibilities and scenario circuits](docs/frontend-kernel/scenario-decomposition.md).
+It describes how a reviewer should trace code to SEJ, compare behavior, find missing
+logic and assess whether a proposed split improves the structure of the program.
 
 ## Open staging
 

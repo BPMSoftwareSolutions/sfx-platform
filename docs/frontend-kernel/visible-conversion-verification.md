@@ -3,6 +3,10 @@
 **Design brief for sfx-website · Proposal · 16 December 2026**
 
 Design the interaction inside **Coding agent → Frontend kernel → Console files → a file**.
+For a file with several responsibilities, start with the
+[responsibilities, use cases and scenario circuits](scenario-decomposition.md).
+Show the selected scenario in detail. Entering through a source line or finding
+opens the relevant scenario in its use case, with a path back to the file overview.
 A reviewer should be able to point at any part of the circuit or original and answer four questions
 without asking the agent or leaving the page.
 
@@ -24,6 +28,7 @@ as its primary language.
 ## The first scene to design
 
 Open [run-analysis/app.js in the file view](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=file&file=run-analysis%2Fapp.js).
+Choose **Find runs → Apply a time range → Resolve a typed time filter**.
 Use **Converted** and **Behavior differs** together. Keep the source visible when a
 finding opens. In the proposed design the person can enter through either the source
 or **First difference** and arrive at the same selection.
@@ -272,6 +277,7 @@ They do not describe a new live endpoint. A missing field needs a visible state.
 | Source inventory | A stable identity per source construct within that revision, its kind, parent, role and range. Define zero-based UTF-16 offsets with exclusive end over the exact decoded input, preserving line endings. Derive one-based display positions. Include repeat occurrences and nested scopes. |
 | Relationship | One or more source identities, circuit and step identities, exact SEJ field pointers, role, writer and rule provenance, precision and explanation of a gap or generated operation. Keep one-to-many and many-to-one links. An empty target list needs a reason. |
 | Meaning | Target identity and scope, short label, explanation, supporting references and revision digests, declared or inferred origin, inference run when applicable, reviewer decision and wording revision. Bind a visit-specific description to its call site. Keep the shared operation's identity stable. |
+| Scenario boundary | Owning declaration or proposed identity, responsibility, callers, use cases, trigger, inputs, outcomes, state access, effects and relationships. Show each actual call site and event separately. Preserve the original and proposed revisions. |
 | Case and visit | Input origin, initial state, clock, zone, provider data identity, ordered commands, call path, visit and branch. Pair by shared case and observable operation. Preserve each side's native order and identity. |
 | Observation | State before and after, result or exception, requested reads and effects in order, permitted provider evidence and rendered changes. Keep missing, `undefined`, `null`, `NaN`, zero and empty string distinct before JSON encoding. Identify unavailable or redacted values. |
 | Review link | File, pair, source selection, target, case and visit by reference. Recheck access and identity on opening. Exclude source text, payloads and credentials from the address. |
@@ -293,7 +299,8 @@ agent messages or copied text.
 
 Deliver a linked flow with repeatable actions, captions for the evidence used and
 the expected focus after each action. The [interaction scenarios](inspect-conversion.feature)
-are acceptance criteria for the design. Visual design and implementation remain separate work.
+and [scenario decomposition cases](scenario-decomposition.feature) are acceptance
+criteria for the design. Visual design and implementation remain separate work.
 
 | Scene | What the person must be able to demonstrate |
 | --- | --- |
@@ -306,6 +313,10 @@ are acceptance criteria for the design. Visual design and implementation remain 
 | 7. A complete keyboard review | Repeat the first scene in a narrow layout and in the desktop shell, opening and closing the agent dock. Preserve selection and make the difference understandable without color. |
 | 8. Understand two lists without reading code | Use [the export scene](#two-lists-with-different-jobs). Predict when a download is requested, distinguish the two collections, and click their labels to check the source and SEJ. Toggle technical IDs without losing the selection. |
 | 9. Correct a plausible but wrong explanation | Start with “Download completed” on the request step. Inspect its evidence, correct it to “Request the JSONL download”, save and reload. Change the supporting revision and show **Needs review**. The comparison verdict stays independent. |
+| 10. Understand a file at a glance | Start with [the responsibility overview](scenario-decomposition.md#first-screen-to-design). Find the use cases, the declared and proposed ownership, shared work and gaps. Go from the time-filter difference back to its affected use case. |
+| 11. Follow an export across events | Show [two pages through four proposed scenarios](scenario-decomposition.md#worked-path-through-a-paged-export). Follow the continuation, the unrelated answer and the failure exit. Open the final download request in the page handler and return to the correct visit. |
+| 12. Review a proposed split or merge | Inspect both sites that construct an export request. Consider sharing one builder. Then review a split that would reorder effects. Show the evidence, decision and affected callers after reopening. |
+| 13. Evaluate structural improvement | Compare current and proposed circuits against the original. Show changes in duplication, coupling, decision count and coverage. Keep the parent's behavioral differences visible when a child passes. |
 
 **Design review test.** Start with the code hidden. Ask a reviewer to explain the
 scenario, predict the next step for both branches and name the caller-visible effect.
