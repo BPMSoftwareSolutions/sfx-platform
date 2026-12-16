@@ -94,7 +94,7 @@ export function tiedCircuit(M, o) {
   const html = (/** @type {string} */ cls, /** @type {string} */ body) => `<div xmlns="http://www.w3.org/1999/xhtml" class="${cls}" style="zoom:${k}">${body}</div>`;
   let open = idle ? `<foreignObject x="${40 * k}" y="${-band + 12 * k}" width="${lay.w - 80 * k}" height="${band - 28 * k}">${html('fk-bandnote', idle)}</foreignObject>` : `<text class="fk-bandhint" x="${lay.w / 2}" y="${-band / 2 + 5 * k}" style="font-size:${15 * k}px">${esc(B.pick)}</text>`;
   if (pin && box[pin.at[0]] && box[pin.at[1]]) {
-    const said = o.W.at[pin.word], tone = pin.same ? 'ok' : 'red', [ea, eb] = pin.at, from = box[ea], to = box[eb], top = -band + 8 * k;
+    const said = o.W.at?.[pin.id] ?? o.W.at?.[pin.word] ?? [pin.at[0], pin.at[1]], tone = pin.same ? 'ok' : 'red', [ea, eb] = pin.at, from = box[ea], to = box[eb], top = -band + 8 * k;
     const card = (/** @type {number} */ x, /** @type {number} */ h, /** @type {string} */ body) => `<foreignObject x="${x}" y="${top}" width="${cw}" height="${h}">${html(`fk-callout is-${tone}`, body)}</foreignObject>`;
     const end = (/** @type {number} */ i, /** @type {any} */ v) => `<span class="fk-ck"><i class="fk-tn">${pin.n}</i><b>${esc(said[i])}</b><small>${esc(C.cols[i + 1])}</small></span><code>${esc(full(v))}</code>`;
     const leader = (/** @type {number} */ x, /** @type {number} */ y, /** @type {any} */ r) => `<path class="fk-leader" style="stroke-width:${2 * k};stroke-dasharray:${6 * k} ${5 * k}" d="M${x} ${y} C${x} ${(y + r.y) / 2} ${r.x + r.w / 2} ${(y + r.y) / 2} ${r.x + r.w / 2} ${r.y - 10 * k}"/>`;

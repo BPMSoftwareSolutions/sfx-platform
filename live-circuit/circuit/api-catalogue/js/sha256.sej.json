@@ -422,7 +422,7 @@
   },
   "proof": {
     "file": "api-catalogue/sha256.js",
-    "fingerprint": "sha256:f591981a7511d9da350339d8498f1f1693931882324a7e7df899fe95f958b851",
+    "fingerprint": "sha256:3811f58e237037dec2ded6a8f25060260769f61c2f4390fc1131b394f35d5e17",
     "original": "sha256:28541b4667a00cc605c65a693ffe883675642edd9d9650cf4e099c3095814ea1",
     "writing": "sha256:f756837ebcb6e0b9f00b51a73c582b1c91c32ca343459e26f9e220f47bcdb9fa",
     "boundary": "sha256:cca37e40b04ca95787b4a966efb52ccc5b57f1314bc226cade2006ad37d4b2a3",

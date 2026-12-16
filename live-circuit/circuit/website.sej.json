@@ -6299,7 +6299,7 @@
   },
   "proof": {
     "file": "circuit/website.js",
-    "fingerprint": "sha256:43e4a8f283784f68ae33a2faafc6d2c0ea1137556103220cac4050b16c738bc4",
+    "fingerprint": "sha256:0da06b893eb30552851073e8f3faf1b0e3470bd7b353d3c5f157528b752ce28a",
     "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
     "writing": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
     "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",

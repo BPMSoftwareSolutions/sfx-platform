@@ -68,6 +68,8 @@ import { paced, catalogueRead, circuitRead, eventsRead as everyEvent } from '../
 import { circuitOf } from '../../workbench/js/circuit-of.js';
 import { started } from '../../workbench/js/runs.js';
 import { A, SEJ } from './data.js';
+import { readerData, readerView, readerStart, readerStep } from './reader-review.js';
+import { W as readerWords } from '../../agent/js/data.js';
 import { catalogueOf, PUBLISHER, publisherAdmission, publisherHistory } from './catalogue-of.js';
 import { ACTIVE, activeRead, confirmedMove, publisherGuard, withActive, publicationOf, publicationBasis, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
 import { hostOf } from './host-of.js';
@@ -382,17 +384,29 @@ const canvasOf = () => /** @type {HTMLElement | null} */ (app.querySelector('.ca
 
 // One published identity read for the open need. Changing need or catalogue
 // discards an in-flight answer. The receipt cannot establish provider selection.
+/** @type {any} */
+let reader = null;
 function readInspection() {
   const C = S.view === 'consumer' && S.sel?.startsWith('need:') && consumerOf(S, D);
   const request = C && makeFor(C, S.sel.slice(5))?.inspection;
-  if (!request) { D.inspection = null; return; }
+  if (!request) { D.inspection = null; D.readerReview = reader = null; return; }
   const basis = D.active?.catalogDigest;
   if (D.inspection?.request === request && D.inspection.basis === basis) return;
+  D.readerReview = reader = null;
   const pending = { request, basis, reading: true };
   D.inspection = pending;
   void read('/workspace/providers/' + encodeURIComponent(request.id) + '/inspection').catch(() => null).then(body => {
     if (D.inspection !== pending) return;
     D.inspection = { request, basis, body, received: new Date().toISOString() };
+    // The published lookup by ID alone never establishes the selection or
+    // supplies a writing. Only open a retained review of this active revision.
+    const record = body?.readerReview;
+    if (basis && body?.status === 'READ' && body.providerId === request.id &&
+        record?.catalogDigest === basis && record.catalogue?.generations?.active?.n === D.active.manifest.generation &&
+        record.catalogue.need === S.sel.slice(5) && record.catalogue.consumer?.id === S.consumer &&
+        record.catalogue.bound?.provider === request.id && record.words && record.needs && record.mechanics) {
+      D.readerReview = readerData(record, { D:D.engine, x:{ D:SEJ, words:W.surface.panels } }, readerWords);
+    }
     render({ glide: false });
   });
 }
@@ -409,6 +423,11 @@ function render(o = {}) {
   const scroll = belowWas && belowWas.getAttribute('data-key') === scrollKey ? belowWas.scrollTop : null;
   // An editor opened scrolls into view; one that is always part of its lens (data-inline: the estimate's choices and settings) does not.
   const editorWas = !!app.querySelector('.editor:not([data-inline])');
+  if (reader && D.readerReview) {
+    morph(app,readerView(D.readerReview,reader,D.surface.consumer.editor.foundation.review));
+    app.removeAttribute('aria-busy');
+    return;
+  }
   morph(app, view(S, D));
   // The Lifecycle folds its circuit to the width it is drawn at, and links each invocation to the one that called it once they are measured.
   if (S.view === 'lifecycle') {
@@ -1006,6 +1025,23 @@ app.addEventListener('wheel', (ev) => {
 }, { passive: false });
 app.addEventListener('click', (ev) => {
   if (swallowClick) { ev.preventDefault(); return; }
+  const target = /** @type {HTMLElement} */ (ev.target);
+  if (target.closest('[data-open-reader]') && D.readerReview) {
+    const initial = readerStep(D.readerReview,readerStart(),'consumer:' + S.consumer);
+    reader = readerStep(D.readerReview,initial,'review:' + S.sel.slice(5));
+    render();
+    return;
+  }
+  if (reader) {
+    if (target.closest('[data-close-reader]')) { reader = null; render(); return; }
+    const part = /** @type {HTMLElement | null} */ (target.closest('button[data-t], [role="button"][data-t]'));
+    if (!part?.dataset.t || part.hasAttribute('disabled')) return;
+    const t = part.dataset.t;
+    reader = readerStep(D.readerReview,reader,t);
+    render();
+    if (t.startsWith('q:')) app.querySelector('.fk-catpage .fk-board')?.scrollIntoView({block:'start'});
+    return;
+  }
   if (!S) return;
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-cmd]'));
   if (!el || /** @type {any} */ (el).disabled) return;

@@ -11558,7 +11558,7 @@
   },
   "proof": {
     "file": "api-catalogue/host-of.js",
-    "fingerprint": "sha256:94c9b9864d92eb67fa97fe69fcee2a6b1cd7c7d30c6d42cec5aee660848f5bd6",
+    "fingerprint": "sha256:fa66403adaef57fdc2ac76d9022a1f79e181b757f712b853b5bb2ba5d3fcd3a1",
     "original": "sha256:4dd499c93f47de559f97a026edfcb2177421347e547d2c5aaf6769f0bae69b25",
     "writing": "sha256:00ff530fe04b4d335c292760d0a8fff6a8cfa67508f48745190a5608567e531c",
     "boundary": "sha256:52cf80b3cdd56a5b0d112c92696512bef4a99509f2dabf103a361a9e2ba77628",

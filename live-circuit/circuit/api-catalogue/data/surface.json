@@ -2206,7 +2206,18 @@
           "unavailable": "No verified response for this provider ID.",
           "verdict": "Unverified",
           "why": "A lookup by ID cannot confirm the selection. Compare the complete provider list and its receipt for the same snapshot and access scope. Check a known provider and follow the port binding.",
-          "source": "Identity read received at {time}"
+          "source": "Identity read received at {time}",
+          "checks": "Evidence needed for a decision",
+          "scope": "Compare kind, namespace, ID, environment, snapshot, access scope and read times.",
+          "pages": "Read every page once. Recompute the key count and digest against the selection receipt.",
+          "known": "Compare the lookup of a known provider with its selected definition digest.",
+          "references": "Follow the port, binding, profile, dependency and artifact references.",
+          "conflict": "Conflict",
+          "conflictWhy": "The lookup and independent selection disagree. Resolve the first difference before proceeding.",
+          "absent": "Confirmed absent in this selection",
+          "absentWhy": "Check the selection again before proposing a declaration.",
+          "declared": "Declaration confirmed",
+          "declaredWhy": "The child run must still identify the provider that answered."
         },
         "choose": "Case",
         "expects": "expects",
@@ -2229,7 +2240,11 @@
         "kernels": "Each kernel answers every fixture alike",
         "turn": "OV3's turn holds it on every fixture",
         "simulated": "Activating its generation runs every fixture under it on every kernel. Each kernel’s own observation is read from verify-capability-evolution’s newest receipt.",
-        "ok": "Stage the addition"
+        "ok": "Stage the addition",
+        "review": "Review the reader",
+        "firstDifference": "First difference at receipt position {n} for {file}",
+        "revision": "Proposed authority {authority} with rules digest {digest}",
+        "noReview": "No independent review is available for this generation. The parser binding, input bytes, source credits and declaration readbacks remain unverified."
       },
       "author": {
         "title": "Author {id} through {by}",

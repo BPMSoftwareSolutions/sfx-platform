@@ -10236,7 +10236,7 @@
   },
   "proof": {
     "file": "circuit/place.js",
-    "fingerprint": "sha256:7437866a26cb46b7c7ff0faf105e0d6864b81c2c8b1679c0c6fe7fc4173a1b54",
+    "fingerprint": "sha256:b54a9df738583464e81233c1a41635fd179f9a00afb97055b3e93caa56318297",
     "original": "sha256:18c7b855882bff391b9fb411027c770215359037424288c60c745344fa1c1a19",
     "writing": "sha256:b8fbf5e588e0640e270f7cd81bd9d6c0ab04c1336c8e1b3de860f7b210a88232",
     "boundary": "sha256:99046242f78cd671dbd0a9de8cb0e88ef931b943bbf35bfcb10073717916b915",

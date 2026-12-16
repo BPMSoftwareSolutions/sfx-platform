@@ -12,6 +12,12 @@
 // capture tool, so it reads and admits nothing.
 import { view } from './js/app.js';
 import { A } from './js/data.js';
+import { readerData, readerStart, readerStep, readerView } from './js/reader-review.js';
+import { W as agentWords } from '../agent/js/data.js';
+import { engineOf } from '../agent/js/program.js';
+import { J } from '../sej/js/data.js';
+import { drawCircuit, glyph, cut } from '../workbench/js/draw.js';
+import { layoutCircuit } from '../workbench/js/layout.js';
 import { W } from '../workbench/js/data.js';
 import { morph } from '../workbench/js/morph.js';
 import { framing, setBox } from '../workbench/js/camera.js';
@@ -59,11 +65,29 @@ async function dockTo(open) {
 
 /**
  * Draw the screen a scene's beat leaves, in the page that stands here.
- * @param {{ bundle: string, lifecycle?: string, scene: string, beat: string, press?: string }} o the design's bundle (the capture tool serves it), the
+ * @param {{ bundle: string, lifecycle?: string, reader?: string, scene: string, beat: string, press?: string }} o the design's bundle (the capture tool serves it), the
  *   Lifecycle's bundle for a Lifecycle scene, the scene's id in its bundle, the beat (`<chapter>/<beat>`), and a press a person makes on
  *   the screen it leaves, where the capture tool reaches a panel that way (its target, pressed through the page's own step)
  */
 export async function show(o) {
+  if (o.reader) {
+    if (!estates.has(o.reader)) estates.set(o.reader, json(o.reader).then(record => ({
+      record, data:readerData(record,engineOf(W,{drawCircuit,glyph,cut,layoutCircuit,J}),agentWords,true)
+    })));
+    const {record,data} = await estates.get(o.reader);
+    const sc = record.scenes[o.scene];
+    let state = readerStart(), reached = false;
+    outer: for (const ch of sc.chapters) for (const beat of ch.beats) {
+      for (const a of beat.do ?? []) if (a.click) state = readerStep(data,state,a.click);
+      if (ch.id + '/' + beat.id === o.beat) { reached = true; break outer; }
+    }
+    if (!reached) throw Error('Unknown reader review beat');
+    const root = /** @type {HTMLElement} */ (document.querySelector('.wb-surface .app'));
+    morph(root, readerView(data,state,record.words.consumers.head));
+    root.removeAttribute('aria-busy');
+    root.querySelector(state.q ? '.fk-catpage .fk-board' : state.sel ? '.fk-circuitrow' : '.fk-catpage > .lens')?.scrollIntoView({block:'start'});
+    return { view:'consumer', dock:false };
+  }
   const { D, scenes, player } = await estateOf(o);
   const scene = (scenes ?? D.scenes)?.[o.scene];
   if (!scene) throw new Error(`the design's estate has no scene ${o.scene}`);

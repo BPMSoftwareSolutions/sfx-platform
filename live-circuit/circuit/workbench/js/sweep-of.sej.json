@@ -10422,7 +10422,7 @@
   },
   "proof": {
     "file": "workbench/sweep-of.js",
-    "fingerprint": "sha256:47932f1f3d68a42383c6f10f5467d3477f2c8746719298ad3223122beed176e5",
+    "fingerprint": "sha256:0160a38926c5e99826cfd387f367b636328dcb6a2e214c0c2ed81aa776f90bcd",
     "original": "sha256:ec0ea951a23b9bd1cb8c9fb0d3c07a3d1d124af64bdeb3f0a2239303a26c40c2",
     "writing": "sha256:b7aa07050efbd588bf769092d519d80fec73a013ce68379b8adbd490f9997d3b",
     "boundary": "sha256:1ec60091ccdc2c462018548bda779248cea3db38576a602f9b95fbcf15cf0fdc",

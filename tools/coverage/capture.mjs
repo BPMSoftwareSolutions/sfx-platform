@@ -48,6 +48,7 @@ const BUNDLES = {
   'api-catalogue': 'docs/maintenance/design/api-catalogue.json.gz',
   lifecycle: 'docs/maintenance/design/lifecycle.json.gz',
   'frontend-kernel': 'docs/frontend-kernel/design/scenes.json.gz',
+  'reader': 'docs/frontend-kernel/design/reader.json.gz',
 };
 
 /** A page's look, where its panels are declared. @param {string} rel the look's path under live-circuit/circuit */
@@ -85,7 +86,7 @@ const SURFACES = {
   'api-catalogue': {
     ready: '.wb-surface .app',
     look: lookOf('api-catalogue/data/look.json'),
-    scene: async (screen, press) => ({ address: '/circuit/api-catalogue', host: '/circuit/api-catalogue/capture.js', show: { bundle: '/circuit/__design__/api-catalogue.json', scene: screen.scene.slice(`${screen.design}/`.length), beat: screen.beat.slice(`${screen.scene}/`.length), ...(press ? { press } : {}) } }),
+    scene: async (screen, press) => ({ address: '/circuit/api-catalogue', host: '/circuit/api-catalogue/capture.js', show: { bundle: '/circuit/__design__/api-catalogue.json', ...(screen.design === 'frontend-kernel' ? {reader:'/circuit/__design__/reader.json'} : {}), scene: screen.scene.slice(`${screen.design}/`.length), beat: screen.beat.slice(`${screen.scene}/`.length), ...(press ? { press } : {}) } }),
     // The editor's columns and its diff: drawn as the infrastructure is replaced, on the way to the screen of its chapter.
     reveal: {
       'editor-columns': { screen: 'api-catalogue-maintenance/engineering/infrastructure', beat: 'api-catalogue-maintenance/engineering/infrastructure/infra-replace' },
@@ -141,7 +142,11 @@ const SURFACES = {
     ready: '#fk .viewbar',
     look: lookOf('agent/frontend/data/look.json'),
     scene: async (screen) => {
-      const { S, address, answer } = await fkBeatOf(screen.scene.slice(`${screen.design}/`.length), screen.beat.slice(`${screen.scene}/`.length));
+      const wide = /^frontend-kernel\/wide\/([^/]+)\/([^/]+)$/.exec(screen.id);
+      const meaning = screen.id === 'frontend-kernel/meaning';
+      const scene = wide?.[1] ?? (meaning ? 'inspect-difference' : screen.scene.slice(screen.design.length + 1));
+      const beat = wide ? '' : meaning ? 'where/bound' : screen.beat.slice(screen.scene.length + 1);
+      const { S, address, answer } = await fkBeatOf(scene, beat, wide?.[2]);
       return { address, answer, ready: S.screen === 'inspect' ? '#fk .fk-stage' : undefined, host: '/circuit/agent/frontend-capture.js', show: { beat: '/circuit/__design__/fk-beat.json', bundle: '/circuit/__design__/frontend-kernel.json' }, payload: { 'fk-beat': { S } } };
     },
   },
@@ -188,7 +193,7 @@ const SURFACES = {
   },
   // The console's repair dock (console-dock.js), opened as a person opens it: the console's last run (run 321bffd5, the capability maintenance
   // design's) opened as the kept evidence opens it, on its run page and then the console pressed; on the catalogue's screen the console's
-  // catalogue opened from its toolbar; then Agent in the console's toolbar pressed, and the dock let settle as the circuits it asks for land.
+  // catalogue opened from its toolbar; then Agent in the shell's bar pressed, and the dock let settle as the circuits it asks for land.
   'console-capability': {
     ready: '[data-pp-bar]', kept: true,
     at: async (screen) => {
@@ -206,10 +211,8 @@ const SURFACES = {
             await page.locator('#cm-bar a.cm-tool[data-route="catalogue"]').click();
             await page.waitForSelector('#cm-lens [data-search=filter]', { state: 'visible', timeout: 30000 });
           }
-          const agent = page.locator('#cm-bar a.cm-tool[href="#agent"]');
-          await agent.waitFor({ state: 'visible', timeout: 30000 });
-          await agent.click();
-          const dock = page.locator('.pp-shell-dock [data-t="dock"]:not([hidden])');
+          await page.locator('[data-pp-bar="agent"]').click();
+          const dock = page.locator('.pp-shell-dock .cm-agent').filter({ hasText: /\S/ });
           await dock.waitFor({ state: 'visible', timeout: 30000 });
           for (let i = 0, last = null; i < 50; i += 1) { const now = await dock.textContent(); if (now === last) break; last = now; await page.waitForTimeout(400); }
         },
@@ -251,14 +254,15 @@ async function agentBeatOf(scene, beat) {
 /** The Frontend kernel view's data with the kept evidence, and the replay's beat, read once. @type {Promise<{ D: any, R: any, F: any }> | null} */
 let fkReplay = null;
 /** The state the Frontend kernel view stands in after a beat of a design scene, and the address it stands at. @param {string} scene @param {string} beat */
-async function fkBeatOf(scene, beat) {
+async function fkBeatOf(scene, beat, wide = '') {
   fkReplay ??= (async () => {
     const R = await import('../../live-circuit/circuit/agent/frontend/replay.mjs');
     const F = await import('../../live-circuit/circuit/agent/js/frontend.js');
     return { D: R.dataOfKept(), R, F };
   })();
   const { D, R, F } = await fkReplay;
-  const S = R.beatOf(D, scene, beat);
+  const S = wide ? F.apply(D, F.seek(D, scene, F.beatsOf(D.scenes[scene]).length), 'wide:' + wide) : R.beatOf(D, scene, beat);
+  if (wide && S.ide?.wide !== wide) throw Error('Could not expand ' + wide);
   // Project waits for the caller's project list. The isolated capture has no
   // conversations. Use the retained writing for inspection, never a live read.
   const answer = /** @type {Record<string,any>} */ ({});
@@ -497,8 +501,9 @@ async function shoot(name) {
       let standsAt = '';
       try {
         if (!surface) throw new Error(`no way to reach a screen on ${screen.surface} yet`);
-        const reach = screen.scene ? await /** @type {any} */ (surface.scene)?.(screen) : null;
-        if (screen.scene && !reach) throw new Error(`no way to play a scene on ${screen.surface} yet`);
+        const scripted = screen.scene || /^frontend-kernel\/(wide\/|meaning$)/.test(screen.id);
+        const reach = scripted ? await /** @type {any} */ (surface.scene)?.(screen) : null;
+        if (scripted && !reach) throw new Error(`no way to play a scene on ${screen.surface} yet`);
         const open = !screen.scene && /\/open$/.test(screen.id);
         const at = !screen.scene && surface.at ? await surface.at(screen) : null;
         const address = reach?.address ?? at?.address ?? placeAddress(screen.address), said = JSON.stringify(reach?.answer ?? null), stand = `${c.theme}|${c.width}|${c.height}|${address}|${said}`;
@@ -523,7 +528,9 @@ async function shoot(name) {
           // where the page draws no dock of its own, once the shell's dock stands.
           if (open) await C.page.waitForFunction(() => {
             const d = document.querySelector('.pp-shell-dock'), b = d?.querySelector('.pp-dock-body');
-            return !!d?.childElementCount && (!b || (b.childElementCount > 0 && !!b.textContent?.trim()));
+            const none = d?.querySelector('.pp-dock-none');
+            return !!d?.childElementCount && ((!!none?.getClientRects().length && !!none.textContent?.trim()) ||
+              (!!b?.childElementCount && !!b.textContent?.trim()));
           }, null, { timeout: 10000 });
           await C.page.evaluate(() => document.fonts.ready.then(() => undefined));
         };

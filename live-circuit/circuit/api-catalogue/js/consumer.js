@@ -83,7 +83,7 @@ const wireDigest = value => 'sha256:' + sha256(canonical(value));
  * @param {any} D @param {any} m */
 export function foundationEvidence(D, m) {
   const a = D.active, proof = D.catalogue.activation;
-  const receipt = proof && a?.catalogDigest && proof.catalogDigest === a.catalogDigest ? proof : null;
+  const receipt = proof?.runId && a?.catalogDigest && proof.catalogDigest === a.catalogDigest ? proof : null;
   const ids = new Set(a?.manifest.capabilities.map((/** @type {any} */ c) => c.capabilityId));
   const commands = m.commands ?? [];
   // Keep large attachments and whole answers out of the client. Hash each passed wire value
@@ -113,7 +113,7 @@ export function foundationEvidence(D, m) {
     const refused = match && (value == null || value === '' || (typeof value === 'object' && !Object.keys(value).length)
       || (typeof status === 'number' && status >= 400) || status === 'REFUSED' || status === 'NOT_FOUND');
     const observed = !refused && match ? match : undefined;
-    if (observed) used.add(observed.ordinal);
+    if (actual) used.add(actual.ordinal);
     return {
       command: w.command, observed, ordinal: actual?.ordinal,
       state: observed ? 'matched' : refused ? 'refused' : actual ? 'different' : 'pending',
@@ -139,12 +139,14 @@ function inspectionOf(D, m) {
   const body = read?.body;
   const ok = body?.status === 'READ' && body.providerId === key.id && ['ABSENT', 'DECLARED'].includes(body.reported);
   const report = ok ? fill(W.reported, { status: body.status, state: body.reported }) : read?.reading ? W.reading : W.unavailable;
+  const decision = providerDecision(key, body, D.selection, D.active?.manifest.generation);
   return `<section class="cn-inspection">
-    <header><b>${esc(W.title)}</b><strong>${esc(W.verdict)}</strong></header>
+    <header><b>${esc(W.title)}</b><strong>${esc(W[decision])}</strong></header>
     <div>${esc(W.request)} <code>${esc(key.namespace + '/' + key.id)}</code> · ${esc(W.port)} <code>${esc(key.port)}</code></div>
     <div role="status">${esc(report)}${ok ? ` <small>${esc(fill(W.source, { time: read.received }))}</small>` : ''}</div>
     ${ok && body.definitionDigest ? `<code>${esc(body.definitionDigest)}</code>` : ''}
-    <div>${esc(W.why)}</div>
+    <div>${esc(decision === 'verdict' ? W.why : W[decision+'Why'])}</div>
+    <details><summary>${esc(W.checks)}</summary><ol>${[W.scope,W.pages,W.known,W.references].map(word=>'<li>'+esc(word)+'</li>').join('')}</ol></details>
   </section>`;
 }
 
@@ -166,6 +168,7 @@ function comparisonOf(S, D, m, evidence) {
     `<option value="${n}"${n === i ? ' selected' : ''}>${n + 1} · ${esc(f.label ?? f.from)} · ${esc(W[rows[n].state])}</option>`).join('');
   const item = (/** @type {string} */ label, /** @type {string} */ value) =>
     `<div><span>${esc(label)}</span><code>${esc(value)}</code></div>`;
+  const mismatch = rows.findIndex((/** @type {any} */ row) => row.state === 'different' || row.state === 'refused');
   const observed = r.ordinal ? fill(W.position, { n: r.ordinal }) : W.noPosition;
   const values = r.input ? `<div class="cn-values">
     <div><b>${esc(W.required)}</b>${item(W.input, r.input)}${item(W.answer, r.expected)}</div>
@@ -178,6 +181,9 @@ function comparisonOf(S, D, m, evidence) {
       <span>${esc(r.command)} · ${esc(W.expects)} <b>${esc(m.fixtures[i].outcome)}</b></span>
       <strong role="status">${esc(W[r.state])}</strong></div>
     ${values}
+    ${mismatch < 0 ? '' : '<p role="alert">'+esc(fill(W.firstDifference,{file:m.fixtures[mismatch].label ?? m.fixtures[mismatch].from,n:rows[mismatch].ordinal}))+'</p>'}
+    ${m.inspection ? '<details open><summary>'+esc(W.review)+'</summary><p>'+esc(fill(W.revision,{authority:m.addition.authority,digest:m.addition.rules}))+'</p>'+
+      (D.readerReview ? '<button type="button" class="act" data-open-reader>'+esc(W.review)+'</button>' : '<p>'+esc(W.noReview)+'</p>')+'</details>' : ''}
   </section>`;
 }
 
@@ -657,4 +663,41 @@ export function authoredOf(D, C, m, ran) {
   if (outcome && success.includes(outcome)) return { ok: true, outcome, digest: ran.answer.digest ?? null, by: m.by, run: ran.run ?? null };
   const why = ran.absent ? D.commands.commands.find((/** @type {any} */ c) => c.id === m.by)?.why ?? '' : '';
   return { ok: false, outcome, code: ran.code ?? null, by: m.by, run: ran.run ?? null, why };
+}
+
+/** The lookup cannot supply its own control. Compare with an independently
+ * paged selection and receipt from the same scope, or leave it unverified.
+ * @param {any} key @param {any} body @param {any} independent @param {number} generation
+ */
+export function providerDecision(key, body, independent, generation) {
+  const pending = 'verdict';
+  if (body?.status !== 'READ' || !independent || !['DECLARED','ABSENT'].includes(body.reported)) return pending;
+  const { scope, pages, receipt, known, references } = independent;
+  const identity = (/** @type {any} */ item) => [item?.kind,item?.namespace,item?.id].join('\0');
+  const requested = {kind:'PROVIDER', namespace:key.namespace, id:key.id};
+  const digest = (/** @type {any} */ value) => typeof value === 'string' && /^sha256:[a-f0-9]{64}$/.test(value);
+  if (body.providerId !== key.id || identity(body.returned) !== identity(requested) ||
+      identity(body.requested) !== identity(requested) || !generation || scope?.generation !== generation ||
+      ![body.scope,receipt?.scope,known?.scope].every(s => s && ['generation','environment','access','snapshot'].every(k=>scope[k] && scope[k] === s[k])) ||
+      ![body.scope.readAt,scope.readAt,known.scope.readAt].every(t=>Date.parse(t) >= Date.parse(receipt.recorded)) ||
+      !Array.isArray(pages) || !pages.length || !Array.isArray(references)) return pending;
+  const entries = [];
+  for (const [i,page] of pages.entries()) {
+    if (page?.n !== i+1 || page.more !== (i+1 < pages.length) || !Array.isArray(page.entries)) return pending;
+    for (const e of page.entries) {
+      if (![e?.kind,e?.namespace,e?.id].every(x=>typeof x==='string' && x && !x.includes('\0')) || !digest(e.digest)) return pending;
+      entries.push({kind:e.kind,namespace:e.namespace,id:e.id,digest:e.digest});
+    }
+  }
+  const selected = new Map(entries.map(e=>[identity(e),e.digest]));
+  if (selected.size !== entries.length || entries.length !== receipt.count ||
+      wireDigest(entries.sort((a,b)=>identity(a) < identity(b) ? -1 : 1)) !== receipt.digest) return pending;
+  if (known.status !== 'READ' || known.reported !== 'DECLARED' || known.key?.kind !== 'PROVIDER' ||
+      known.key.namespace !== key.namespace || known.key.id === key.id || !digest(known.digest) ||
+      selected.get(identity(known.key)) !== known.digest) return pending;
+  const actual = selected.get(identity(requested));
+  if (body.reported === 'ABSENT' ? !!actual : !actual || actual !== body.definitionDigest) return 'conflict';
+  if (!['PORT','BINDING','PROFILE','DEPENDENCY','ARTIFACT'].every(kind => references.some(r=>r?.kind===kind && r.checked===true))) return pending;
+  if (references.some(r=>r?.missing === true)) return 'conflict';
+  return actual ? 'declared' : 'absent';
 }

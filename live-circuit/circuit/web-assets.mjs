@@ -25,7 +25,7 @@ const workbenchModules = ['scene','page','fixtures','data','app','camera','morph
 // The API catalogue's own files, exactly as its registry lists them (a contract it names in another folder is that folder's, served there),
 // and the modules of its own its page reaches (the rest are Maintenance's).
 const apiCatalogueFiles = ['registry.json', ...apiCatalogueRegistry.documents.map(d => d.file), ...apiCatalogueRegistry.contracts.filter(f => !f.startsWith('../'))];
-const apiCatalogueModules = ['scene','page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','declaration','publication','gcp','gcp-draw','art','bill','estimate-draw','consumer','sej-view','declare','declare-draw','vault','dock','lifecycle','lifecycle-fold','lifecycle-draw'];
+const apiCatalogueModules = ['scene','page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','declaration','publication','gcp','gcp-draw','art','bill','estimate-draw','consumer','reader-review','sej-view','declare','declare-draw','vault','dock','lifecycle','lifecycle-fold','lifecycle-draw'];
 // The one SQL workspace (sql/), shared by the API catalogue's SQL view and Run analysis's SQL Studio.
 const sqlModules = ['sql','sql-text','sql-grid','sql-draw','sql-studio','sql-agent'];
 // Its own contract its modules import: the SQL agent's draft, which every reply is held to.

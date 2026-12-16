@@ -1288,6 +1288,7 @@ export function detectHtml(D) {
 // ------------------------------------------------------------------ the dock: the coding agent's conversation about the file
 
 /** The view's own parts, for the dock adapter (js/repairs.js conversionHtml) to draw the conversation with the view's look. */
+export { lens, paneHead, paint };
 export const parts = { btn, guide, note, icon, esc };
 
 /**
