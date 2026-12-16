@@ -2,6 +2,9 @@
 
 **Adoption record · December 12–13, 2026**
 
+See the [integration register](../integration-status.md) for current results, remaining
+files and live acceptance. The dated sections below describe their own revisions.
+
 The console uses SEJ for navigation and replay in both the browser and desktop.
 The owner approved the switch to SEJ for replay. The original JavaScript files are in
 [retirement](../../live-circuit/circuit/retirement/) so the team can still compare the
@@ -60,7 +63,7 @@ In a separate browser walkthrough, selecting the drawing effect in navigation hi
 the recorded reading in dark and light themes. The earlier record identifies the
 observations but does not say who performed that walkthrough.
 
-The [coverage record](../coverage/frontend-kernel.evidence.json) covers the saved replay
+The earlier [coverage check](../coverage/README.md) covered the saved replay
 in both clients and themes. It includes 23 screens and 98 clean captures. All six panel
 checks included restoring the panel's size after a reload. The record counts the
 screens the tool captured. It leaves open which ones a reviewer inspected.
@@ -724,9 +727,12 @@ The conversations are kept, so each result can be replayed without asking the mo
 The fifteen libraries also needed their inputs typed, which wrote them again at rules revision 22 and ran their
 retained calls on both sides again. For the seven page files only the spec was added, so nothing they run changed.
 
-**Not solved yet.** A wide circuit is drawn small on its board. The playback clock's tick is about
-4,200 pixels wide. The design is adding zoom, drag and Fit to the board, and this page takes them when
-it does. Until then the same circuit stands at full size under the board.
+### Wide circuits
+
+The earlier walkthrough found the playback clock's tick circuit, about 4,200 pixels wide,
+drawn small on its board. The December 16 [readability report](circuit-readability.md)
+shows the same problem on first opening a saved link to `createCircuitRuntime` in
+`circuit/circuit-runtime.js`. Zoom, drag and Fit are present. The initial view is unreadable.
 
 ## The bench
 

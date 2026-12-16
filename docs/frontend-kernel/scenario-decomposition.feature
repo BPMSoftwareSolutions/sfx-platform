@@ -10,6 +10,23 @@ Feature: Review a file by responsibility and improve its scenario boundaries
     And shared operations, external dependencies and unassigned logic are discoverable
     And opening the overview starts no conversion or inference
 
+  Scenario: Open a wide circuit when only line credits are available
+    Given the saved circuit/circuit-runtime.js review of createCircuitRuntime
+    And its trace has line credits but no usable scenario boundaries
+    When the reviewer reopens its pinned link without a selected step or line
+    Then the reviewer can choose a named operation without guessing where to zoom
+    And "Call createRunContext" leads to line 83 of that revision
+    And the selected operation, condition and outcome are readable together
+    And the reviewer can return from the credited line to the same operation
+    And the view identifies the missing boundaries without inventing a scenario
+
+  Scenario: Review a branch after changing the available space
+    Given the reviewer has selected a branch and a visit in a wide circuit
+    When the reviewer opens the dock and narrows the board
+    Then the selected operation and branch remain identifiable at a readable size
+    And the reviewer can follow the branch and return to the same visit by keyboard
+    And after fitting the whole diagram the reviewer can return to readable detail
+
   Scenario: Follow a use case across functions and files
     When the reviewer chooses "Export results"
     Then the overview shows the command, page request, answer and download preparation

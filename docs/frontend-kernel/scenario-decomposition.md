@@ -2,6 +2,10 @@
 
 **Design proposal for sfx-website · 16 December 2026**
 
+The [wide circuit report](circuit-readability.md) records a failure of this design
+goal. The [review scenarios](scenario-decomposition.feature) include opening a wide
+circuit and keeping a selected branch readable after resizing.
+
 Open **Coding agent → Frontend kernel → Console files → run-analysis/app.js**.
 Before showing an operation, answer **What can someone do here?** Start with
 the file's responsibilities, the use cases they serve and any unaccounted work.

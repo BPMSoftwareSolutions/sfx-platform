@@ -1,5 +1,8 @@
 # Maintenance and the API catalogue
 
+Check the [integration register](../../integration-status.md) for the outstanding
+shared engine, catalogue and owner checks before resuming an older work list.
+
 This is an implementation guide. The [product contract](../../sla/product-contract.md) governs, through its rows
 *Maintenance* and *The API catalogue*.
 

@@ -1,5 +1,8 @@
 # Maintenance and the API catalogue: integration, evidence and verification
 
+See the [integration register](../integration-status.md) for the current shared SEJ and
+catalogue checks. The dated sections below record the state on each named revision.
+
 Dated record, 2026-12-07. The [implementation guide](../implementation-skills/maintenance/README.md) describes both
 places as built. The [product contract](../sla/product-contract.md) governs, through its rows *Maintenance*, *The
 API catalogue* and *One shell*.
@@ -2460,7 +2463,8 @@ data, which still holds none.
 | source | 18 of 20 | `need:keywords` |
 | sweep | 8 of 20 | `sweep-open:scenario-call-unread` |
 
-Eleven of the 17 scenes play whole. The six that stop are open work, as above. The shared engine plan's gate, at
+Eleven of the 17 scenes played whole at the time. All six stops subsequently cleared in
+[saved replay](../integration-status.md#saved-scene-coverage). The shared engine plan's gate, at
 `8aa2f80`:
 
 ```
@@ -2468,11 +2472,12 @@ sej-engine: 335/431 beats held, 0/108 screens captured, 609 findings (run 1, bea
 sej-engine: not complete
 ```
 
-It held 36 at `2ba0162`. No screen is captured yet, so the plan isn't complete.
+It held 36 at `2ba0162`. No screens had been captured at that point.
 
-### Still to do
+### Work listed on December 12
 
 - **Providers as their own place** (the design's decision 7, `/circuit/providers`), once a read serves them.
 - **The kernel's schemas**, read from where the kernel publishes them.
-- The six scenes above, then the captures, panel, contract and stylesheet evidence, and the other plans' scenes, in the order
-  [what remains](../coverage/README.md#what-remains) lists.
+- The six scenes and the capture, panel, contract and stylesheet checks for this map
+  later passed. See the [current register](../integration-status.md#shared-sej-engine)
+  for the separate live checks.

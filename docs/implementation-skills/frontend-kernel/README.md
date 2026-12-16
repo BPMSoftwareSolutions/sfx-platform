@@ -1,5 +1,8 @@
 # The frontend kernel
 
+Check the [integration register](../../integration-status.md) for outstanding items,
+the inventory by use case and the evidence needed to close each one.
+
 This is an implementation guide. The [product contract](../../sla/product-contract.md) governs, through its row
 *Frontend kernel*. The dated record of the adoption, with every mend and its status, is
 [docs/frontend-kernel/README.md](../../frontend-kernel/README.md).

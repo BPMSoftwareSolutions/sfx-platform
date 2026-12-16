@@ -23,6 +23,10 @@ documents and is subordinate to them.
 
 ## Current guides
 
+For the shared SEJ engine, API catalogue maintenance and frontend kernel, start with
+[integration status and remaining work](integration-status.md). It records the current
+gaps, evidence and acceptance checks, including the [unreadable circuit report](frontend-kernel/circuit-readability.md).
+
 Start with [Contract-driven development in SideFX](implementation-skills/contract-driven/README.md)
 for the shared development, delivery and live verification workflow.
 

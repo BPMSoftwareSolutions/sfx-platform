@@ -1,5 +1,10 @@
 # Scene and screen coverage
 
+For current results and remaining work on the three plans, see the
+[integration register](../integration-status.md#saved-scene-coverage).
+The gate checks saved scene evidence. Live acceptance, original versus SEJ comparisons
+and [circuit readability](../frontend-kernel/circuit-readability.md) have separate checks.
+
 A current guide. Five integration plans were written for this repository in sfx-website at `5172b181`, each with a coverage map. They cover the shared SEJ engine, API catalogue maintenance, the coding agent, run analysis and the capability experience. The frontend kernel plan at `a4bee991` introduced the rule that every provider a circuit draws stands under its runtime kernel. Platform commit `aa0003fe` adopted the revised frontend kernel map from `b88a5391`.
 
 A map lists every scene, chapter and beat of the plan's designs, the hooks each beat acts on, every screen and each capture it needs (client, theme and width), every declared panel of each surface, and every contract and stylesheet the plan adopts. A plan is done only when its gate exits 0.
@@ -72,10 +77,14 @@ The gate's last lines go into the plan's dated record. For the shared engine, th
 
 ## What remains
 
-The five plans are done when all five gates exit 0. Nothing else counts as done: a beat that stops, a replay run that fails, or a capture,
-panel, contract or stylesheet with no evidence is open work, never a departure. The platform's rules still govern *how* each is held: a
-design's simulated act stands in for the backend only on the design's estate in a replay, and the live page admits it through the API or
-draws its absence (as the API catalogue's step already does, `D.liveCatalogue`).
+Use the [integration register](../integration-status.md) for current acceptance status.
+Coverage is complete for a map when its gate exits 0. The live page uses the published
+API or reports the operation unavailable. Only a replay can use the design's saved acts.
+
+### Historical baseline and recording procedure, December 12–13
+
+The counts and open items below describe those revisions. Preserve the procedure for
+collecting evidence. Recheck the current map before starting work from a historical count.
 
 The gates at `93d8fa9`, 2026-12-12:
 
