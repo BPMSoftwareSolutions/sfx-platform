@@ -75,17 +75,19 @@ test('an unselected address opens a retained responsibility map, while a source 
   assert.equal(selected.sel.line,605);
 });
 
-test('line-only navigation previews a real step, then preserves the chosen credit on reload', () => {
+test('an uninterpreted writing has source navigation and no diagram, including after reload', () => {
   const address = F.reviewAddress(D,open(doc));
   const S = open(doc,address);
   const html = F.viewHtml(D,S);
-  assert.match(html, /data-step-picker/);
-  assert.match(html, /data-focus="[^"]+"/);
+  assert.match(html, /Interpretation pending/);
+  assert.doesNotMatch(html, /data-step-picker|data-focus=|class="fk-svg fk-csvg fk-cam"/);
   assert.equal(S.insp.sel,null);
   assert.equal(F.reviewAddress(D,S),address);
   const c = b.circuits.find(c=>c.id===S.insp.circuit || c.id===doc.order[0]);
   const trace = c.trace.find(t=>c.source.steps.some(st=>st.name===t.at));
-  const step = F.apply(D,S,'spot:'+trace.at);
+  const line = F.apply(D,S,'line:'+trace.line);
+  const step = F.apply(D,line,'credit:'+c.id+'/'+trace.at);
+  assert.match(F.viewHtml(D,open(doc,F.reviewAddress(D,step))), /Interpretation pending/);
   assert.equal(step.insp.sel.line,trace.line);
   assert.equal(open(doc,F.reviewAddress(D,step)).insp.step,trace.at);
   assert.equal(answersOf(D,step).agree.id,'unobserved');

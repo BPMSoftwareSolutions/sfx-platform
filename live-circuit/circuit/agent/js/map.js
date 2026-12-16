@@ -64,14 +64,15 @@ export function mapHtml(D, M) {
     out.push(`<g class="fk-marrow is-${a.kind}${a.on ? ' on' : ''}"><path d="${d}" marker-end="url(#fk-map-${a.kind})"/>${s.edge ? '' : `<circle cx="${s.x}" cy="${s.y}" r="4"/>`}<text x="${lx}" y="${ly}" text-anchor="middle">${esc(a.label)}${a.n > 1 ? ` ×${a.n}` : ''}</text></g>`);
   });
   for (const c of chips.values()) {
-    out.push(`<g class="fk-mchip is-${c.kind}${c.on ? ' on' : ''}" data-t="${esc(c.press)}" tabindex="0" role="button" aria-label="${esc(`${c.title}. ${c.says ?? ''}`)}"><title>${esc(c.says ?? c.title)}</title>`);
+    const pending = c.view === null;
+    out.push(`<g class="fk-mchip is-${c.kind}${c.on ? ' on' : ''}" data-t="${esc(c.press)}" ${pending ? 'aria-disabled="true"' : 'tabindex="0" role="button"'} aria-label="${esc(`${c.title}. ${c.says ?? ''}`)}"><title>${esc(c.says ?? c.title)}</title>`);
     out.push(`<rect class="fk-mframe" data-t="part:map:${esc(c.id)}" x="${c.x - 4}" y="${c.y - 4}" width="${c.w + 8}" height="${c.h + 8}" rx="14"/><rect class="fk-mbox" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="12"/>`);
     out.push(`<g transform="translate(${c.x + 10} ${c.y + 9})">${useGlyph(c.glyph, 16)}</g><text class="fk-mname" x="${c.x + 32}" y="${c.y + 22}">${esc(clip(c.title, (c.w - 44) / 7.2))}</text>`);
     if (c.view) {
       const body = drawCircuit(c.view.lay, { D: D.E.D, c: c.view.doc, cap: c.id, mini: true }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>\s*$/, '</g>');
       out.push(`<svg x="${c.x + L.inset}" y="${c.y + L.head}" width="${c.bodyW}" height="${c.bodyH}" viewBox="0 0 ${c.view.lay.w} ${c.view.lay.h}" preserveAspectRatio="xMidYMid meet">${body}</svg>`);
       for (const step of c.rings ?? []) { const p = pin(c, step); if (!p.edge) out.push(`<rect class="fk-mring" x="${p.x - p.w / 2 - 4}" y="${p.y - 4}" width="${p.w + 8}" height="${p.h + 8}" rx="8"/>`); }
-    } else if (!c.tiny) out.push(`<text class="fk-mnone" x="${c.x + 12}" y="${c.y + L.head + c.bodyH / 2}">${esc(c.says ?? '')}</text>`);
+    } else if (!c.tiny) out.push(`<text class="fk-mnone" x="${c.x + 12}" y="${c.y + L.head + c.bodyH / 2}">${esc(pending ? D.coherence.words.pending : c.says ?? '')}</text>`);
     // Marks in the foot, each a guide; callouts over the steps they were observed at.
     let mx = c.x + 10;
     for (const m of c.marks ?? []) { const w = 26 + m.word.length * 6.6; out.push(`<g class="fk-mmark tone-${m.tone}"${m.press ? ` data-t="${esc(m.press)}" tabindex="0" role="button"` : ''}><title>${esc(m.says)}</title><rect x="${mx}" y="${c.y + c.h - L.foot + 8}" width="${w}" height="22" rx="11"/><g transform="translate(${mx + 6} ${c.y + c.h - L.foot + 12})">${useGlyph(m.glyph, 14)}</g><text x="${mx + 24}" y="${c.y + c.h - L.foot + 23}">${esc(m.word)}</text></g>`); mx += w + 6; }

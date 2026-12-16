@@ -48,6 +48,10 @@
   {
    "file": "frontend/data/reader.json",
    "as": "frontendReader"
+  },
+  {
+   "file": "frontend/data/coherence.json",
+   "as": "frontendCoherence"
   }
  ],
  "contracts": [
@@ -83,6 +87,7 @@
   "frontend/contracts/meaning.schema.json",
   "frontend/contracts/reader.schema.json",
   "frontend/contracts/catalogue.schema.json",
-  "frontend/contracts/decomposition.schema.json"
+  "frontend/contracts/decomposition.schema.json",
+  "frontend/contracts/coherence.schema.json"
  ]
 }

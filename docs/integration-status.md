@@ -13,15 +13,17 @@ A **gap** below has a reproducible difference or missing result. **Unverified** 
 required evidence is missing or belongs to another revision. Neither status authorizes a run,
 publication, activation, retirement or release.
 
-**Open review defect F6.** [The saved `circuit-runtime.js` inspection](frontend-kernel/circuit-readability.md)
-opens with 148 operations squeezed into an unreadable strip. The agent reproduced this
-on staging. Resolve it before signing off inspection in either client.
+**December 16 update · F6.** [The saved `circuit-runtime.js` inspection](frontend-kernel/circuit-readability.md)
+opened with 148 operations squeezed into a strip on `eb11c81b`. On staging release
+`76139f4b` the same link opens at the named call on line 83. The inventory and
+comparison records below retain their original revision.
+
 
 ## What to do next
 
 | Work | Open items | Next check |
 | --- | --- | --- |
-| [Review a circuit](frontend-kernel/circuit-readability.md) | F6 readability, F4 saved inspection | Correct the initial view. Reopen the reported link, find operation 43 and follow it to line 83 and back. |
+| [Review a circuit](frontend-kernel/circuit-readability.md) | F4 saved inspection, wider F6 review | Preserve the verified first view. Check the clock and export visits against their own retained evidence. |
 | [Reader](#reader-and-catalogue) | R1 activation evidence, R2 selection completeness | Compare the 25 pins with the active command. Preserve the verified parser. |
 | [Conversion](#frontend-kernel) | F1 inventory, F2 Run Analysis coverage, F3 two conversion exceptions | Qualify `keep` for `circuit/page-runtime.js`. Address F2 and F3 independently. |
 | [Project](#frontend-kernel) | F5 published answers and live receipt | Follow a pinned revision through admission and an edit. |
@@ -67,6 +69,15 @@ what automation drew and checked. Record separately which results a reviewer ins
 The [active reader test](../live-circuit/circuit/agent/frontend/reading.test.mjs#L295)
 skipped because `SFX_FRONTEND_READING` had no retained active proof. Supply the verified
 result from R1 and rerun it. The separate failing repair test in F3 is outside these four suites.
+
+### December 16 follow-up on F6
+
+The agent and frontend suites plus frontend packaging ran 302 checks on the F6 code.
+300 passed. The active-reader check above skipped. The
+[Consumers replay check](../live-circuit/circuit/agent/scenes.test.mjs#L70) failed because
+the Coding agent catalogue includes `convert-files` and its saved scene set does not.
+This gap is separate from the frontend inspection scenes. Reconcile the missing
+Coding agent replay against the catalogue before claiming full scene coverage there.
 
 ## Reader and catalogue
 
@@ -209,15 +220,21 @@ The [IDE replay](../live-circuit/circuit/agent/js/ide.js) can display a supplied
 an edit invalidates the receipt, and V1.6–7 pass. Keep project archiving, mentioned in the
 older record, separate from these three plans unless accepted into scope.
 
-### F6 · Gap · The circuit is unreadable at the reported scale
+### F6 · First view fixed · Additional review paths remain
 
-The [December 16 report and screenshot](frontend-kernel/circuit-readability.md) identify
-the exact saved pair. An unselected direct link enters code mode and fits 22 pages
-into one board. The reviewer must be able to identify a scenario, read the selected operation,
-follow a branch and return to its caller without searching an illegible diagram.
-**Close when** the original failing view and a wide saved circuit pass the linked review
-in both clients and themes, including narrow layout and a resize with the dock open.
-A passing capture ledger or the presence of zoom buttons cannot close this issue.
+The [report and reproduction](frontend-kernel/circuit-readability.md) record the original
+failure, the fix in `bf1eb305` and the [staging deployment](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/49900308364)
+of `76139f4b`. The first build failed while obtaining the public Node image. The frontend
+build now retries a rejected Docker Hub credential once with a clean client configuration
+using the same pinned image. The deployment succeeded and the app and gateway agreed
+on the revision.
+
+The signed-in browser opened the exact link at operations 43–44. Selecting operation 43
+highlighted line 83. Choosing the other named call moved to operations 77–78 at line 335.
+Both locally packaged clients passed the saved-pair and Run Analysis branch checks
+in both themes. The desktop check used a test session. There was no desktop release.
+Still to verify separately are the clock's tick circuit and the export visit walkthrough
+with live evidence. The unavailable comparison and scenario data remain under F4.
 
 ## Shared SEJ engine
 

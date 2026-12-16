@@ -18,7 +18,7 @@ export function reviewData(W, evidence) {
     // navigation always come from the installed inspection contract.
     inspect: evidence?.inspect ? { ...evidence.inspect, source: W.frontendInspect.source,
       circuit: W.frontendInspect.circuit, known: W.frontendInspect.known } : W.frontendInspect,
-    reader: W.frontendReader, inspections,
+    reader: W.frontendReader, coherence: W.frontendCoherence, inspections,
     decompositions: evidence?.decompositions ?? Object.create(null),
     meaning: evidence?.meaning ?? { words: W.frontendInspect.meaning, inspections: Object.create(null), captions: {} },
   };
@@ -42,6 +42,7 @@ export function openWriting(D, listing, doc) {
       (k === 'tokens' && n.k === 'template' && n.s === n.e && Number.isInteger(n.s) && n.s >= 0 && n.e <= doc.code.length))) &&
     doc.order.every((/** @type {string} */ id) => range(doc.circuits?.find((/** @type {any} */ x) => x.id === id)?.span)
       && doc.trace[id]?.every((/** @type {any} */ t) => range(t.span) && (!t.recv || range(t.recv)) && (!t.args || t.args.every(range))));
+  const ports = new Map(Object.values(doc.ports ?? {}).map((/** @type {any} */ p) => [p.source, p.says]));
   const circuits = doc.order.map((/** @type {string} */ id) => {
     const source = doc.sources[id];
     if (source?.id !== id || !Array.isArray(source.steps)) throw Error('INSPECTION_SOURCE_INVALID');
@@ -49,7 +50,7 @@ export function openWriting(D, listing, doc) {
       t.line > 0 && t.line <= lines.length && source.steps.some((/** @type {any} */ s) => s.name === t.at));
     for (const t of trace) (credits[t.line] ??= {})[id] = (credits[t.line][id] ?? 0) + 1;
     const meta = exact ? doc.circuits.find((/** @type {any} */ x) => x.id === id) : {};
-    return { ...meta, id, source, trace, line: trace[0]?.line ?? 1, says: meta.says ?? source.intent ?? id };
+    return { ...meta, id, source, trace, port: ports.get(id), line: trace[0]?.line ?? 1, says: meta.says ?? source.intent ?? id };
   });
   const id = doc.inspection?.basis === key && doc.inspection.id || listing, writing = { digest: sha256(canonical(doc.sources)),
     reader: { run: doc.run ?? '', rules: doc.revision }, state: doc.holes?.length || doc.unresolved?.length ? 'partial' : 'converted' };

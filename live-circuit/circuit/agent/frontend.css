@@ -947,3 +947,16 @@
   .fk-ins.has-wide .fk-idp.is-wide { display: flex; position: relative; inset: auto; min-height: 72vh; }
 }
 }
+
+/* A missing interpretation leaves source links, never an empty diagram. */
+.fk-pending-body { min-height: 0; overflow: auto; padding: clamp(16px, 3vw, 32px); font-size: 14px; line-height: 1.5; }
+.fk-pending-body h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; font-size: 18px; }
+.fk-pending-body h3 .ic { width: 20px; height: 20px; color: var(--amber); }
+.fk-pending-body p { max-width: 68ch; margin: 5px 0 12px; color: var(--ink2); }
+.fk-pending-body h4 { margin: 16px 0 4px; font-size: 13px; }
+.fk-pending-body .act { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(100%, 460px); height: auto; min-height: 42px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; margin-top: 6px; color: var(--blue); font-size: 13px; }
+.fk-pending-body .act code { overflow-wrap: anywhere; white-space: normal; }
+.fk-pending-body .act span { flex: none; color: var(--ink2); }
+.fk-pending-body .act:is(:hover, :focus-visible) { border-color: var(--blue); }
+.fk-stepids { display: flex; gap: 18px; padding: 6px 10px; white-space: nowrap; overflow-x: auto; flex: none; }
+.fk-mchip[aria-disabled=true] { cursor: default; }

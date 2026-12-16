@@ -106,8 +106,16 @@ function fileHtml(D, S, I, H) {
       ...(n.untested ? [{ glyph: 'gap', tone: 'amber', word: fill(W.counts.untested, { n: n.untested }), says: W.untestedSays }] : [])];
     return { id: r.id, press: `uc:${r.id}`, title: r.label, says: r.does, glyph: r.glyph, view: H.viewOfSource(src, readingOfComposition(D, x, src)), marks, big: true };
   });
-  const shared = x.shared.map((/** @type {any} */ y) => ({ id: `sh-${y.circuit}`, press: `sh:${y.circuit}`, title: y.label, says: y.says, glyph: 'relations', small: true, view: H.viewOf({ circuit: y.circuit }), marks: [{ glyph: 'relations', tone: 'blue', word: fill(W.sites, { n: H.sitesOf(y.circuit) }), says: y.says }] }));
-  const loose = x.unassigned.map((/** @type {any} */ u) => ({ id: `un-${u.circuit}`, press: `sh:${u.circuit}`, title: H.titleOf(u.circuit), says: u.says, glyph: 'uncertain', small: true, view: H.viewOf({ circuit: u.circuit }), marks: [{ glyph: 'uncertain', tone: 'plain', word: W.identity.unassigned.word, says: u.says }] }));
+  const chip = (/** @type {any} */ y, /** @type {boolean} */ shared) => {
+    const view = H.viewOf({ circuit: y.circuit });
+    const title = view ? y.label ?? H.titleOf(y.circuit) : y.circuit;
+    const marks = shared ? [{ glyph: 'relations', tone: 'blue', word: fill(W.sites, { n: H.sitesOf(y.circuit) }), says: y.says }]
+      : [{ glyph: 'uncertain', tone: 'plain', word: W.identity.unassigned.word, says: y.says }];
+    return { id: (shared ? 'sh-' : 'un-') + y.circuit, press: 'sh:' + y.circuit, title, says: view ? y.says : D.coherence.words.pending,
+      glyph: shared ? 'relations' : 'uncertain', small: true, view, marks };
+  };
+  const shared = x.shared.map((/** @type {any} */ y) => chip(y, true));
+  const loose = x.unassigned.map((/** @type {any} */ y) => chip(y, false));
   const ext = x.external.map((/** @type {any} */ e) => ({ id: `ext-${e.from}`, press: e.source ? `src:${e.source}` : `ext:${e.from}`, title: e.from, says: e.says, glyph: 'external', tiny: true, marks: [] }));
   return mapHtml(D, { key: `file|${I.key}`, regions: [{ id: 'resp', label: x.title, glyph: W.glyph, says: x.says, chips }, { id: 'shared', label: W.shared, glyph: 'relations', says: W.sharedSays, chips: shared }, { id: 'unassigned', label: W.unassigned, glyph: 'uncertain', says: '', chips: loose }, { id: 'external', label: W.external, glyph: 'external', says: '', chips: ext }], arrows: [] });
 }

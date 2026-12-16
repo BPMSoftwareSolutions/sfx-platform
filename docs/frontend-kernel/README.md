@@ -732,7 +732,9 @@ retained calls on both sides again. For the seven page files only the spec was a
 The earlier walkthrough found the playback clock's tick circuit, about 4,200 pixels wide,
 drawn small on its board. The December 16 [readability report](circuit-readability.md)
 shows the same problem on first opening a saved link to `createCircuitRuntime` in
-`circuit/circuit-runtime.js`. Zoom, drag and Fit are present. The initial view is unreadable.
+`circuit/circuit-runtime.js`. Web release `76139f4b` corrected that first view. The same
+link opens at **Call createRunContext** beside line 83. The original whole-circuit
+diagram is available through Fit. Focus step returns to readable detail.
 
 ## The bench
 

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A coherent circuit",
+  "description": "Bounds and wording for whole circuits and their named purposes in a saved inspection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "operations",
+    "decisions",
+    "steps",
+    "words"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "frontend/contracts/coherence.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operations": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The most steps a circuit drawn whole may have."
+    },
+    "decisions": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The most tests (decisions) a circuit drawn whole may have."
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The fewest steps a drawn circuit has: never an empty board."
+    },
+    "words": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "composed",
+        "unit",
+        "all",
+        "pending",
+        "missing",
+        "incomplete",
+        "lines",
+        "calls",
+        "source"
+      ],
+      "properties": {
+        "composed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "all": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pending": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing": {
+          "type": "string",
+          "minLength": 1
+        },
+        "incomplete": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lines": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calls": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

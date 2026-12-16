@@ -41,6 +41,7 @@
        "frontendTies",
        "frontendIde",
        "frontendInspect",
+       "frontendCoherence",
        "frontendReader"
       ],
       "description": "surface: every word the page draws that no read carries; commands: the API capability catalogue's commands the page calls; keys: the keys the conversation answers; look: every timing; languages: the profiles code is drawn in colour in. transform: the words and glyphs a reading is drawn with (the vocabulary). frontend: every word the Frontend kernel view draws (agent/js/frontend.js); frontendLook: its unit of size and its panels; frontendIde: every word the Project screen draws (agent/js/ide.js) and its tie rules."

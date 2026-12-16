@@ -61,6 +61,96 @@
               "$ref": "#/$defs/interpretation"
             }
           },
+          "pairs": {
+            "type": "object",
+            "description": "For a newer pair, what inference proposed for the steps only that writing has (steps the same code wrote are named as in the base, by the range they were read from).",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "says",
+                "circuits"
+              ],
+              "properties": {
+                "says": {
+                  "$ref": "#/$defs/text"
+                },
+                "circuits": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "steps"
+                    ],
+                    "properties": {
+                      "steps": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "prefixItems": [
+                            {
+                              "$ref": "#/$defs/label"
+                            },
+                            {
+                              "$ref": "#/$defs/text"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "variants": {
+            "type": "object",
+            "description": "For a design case, what inference proposed for the steps it can't name by their code (a step whose origin the trace does not record).",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "says",
+                "circuits"
+              ],
+              "properties": {
+                "says": {
+                  "$ref": "#/$defs/text"
+                },
+                "circuits": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "steps"
+                    ],
+                    "properties": {
+                      "steps": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "prefixItems": [
+                            {
+                              "$ref": "#/$defs/label"
+                            },
+                            {
+                              "$ref": "#/$defs/text"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "revision": {
             "type": "object",
             "additionalProperties": false,
@@ -197,6 +287,12 @@
                 "type": "string",
                 "minLength": 3,
                 "maxLength": 60
+              },
+              "short": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 36,
+                "description": "The purpose's name on its part where the circuit is drawn as its purposes: drawn whole."
               },
               "says": {
                 "$ref": "#/$defs/text"

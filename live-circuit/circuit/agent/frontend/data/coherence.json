@@ -1,0 +1,18 @@
+{
+  "$schema": "frontend/contracts/coherence.schema.json",
+  "about": "What makes a circuit coherent, and so fit to be drawn: named for its work by its interpretation, every step named, small enough to read whole, every name drawn whole, never empty. A circuit too large to read whole is drawn as its composition of purposes, each a step that opens a coherent circuit of its own; with a step open, the purpose holding it is what is drawn.",
+  "operations": 40,
+  "decisions": 8,
+  "steps": 1,
+  "words": {
+    "composed": "{n} purposes, each opening its own circuit",
+    "unit": "{label}, a purpose of {title}",
+    "all": "All purposes",
+    "pending": "Interpretation pending",
+    "missing": "This saved conversion has no interpretation for this function. The circuit needs a purpose and a name for every step before it can be shown.",
+    "incomplete": "The saved interpretation cannot describe this revision in full. The circuit needs current names and readable groups for all of its steps.",
+    "lines": "The trace links operations to lines only. Select a line in the source to see its saved credits.",
+    "calls": "Calls in the source",
+    "source": "Select a source line to inspect its saved operations."
+  }
+}

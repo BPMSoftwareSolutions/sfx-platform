@@ -7,11 +7,14 @@ import { sessionStore } from '../../clients/api/session-store.mjs';
 import { declaredWorkspaceResponse } from '../../clients/api/workspace.mjs';
 import { webClient, desktopClient } from '../coverage/clients.mjs';
 
-const address = new URL('https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=inspect&file=circuit%2Fcircuit-runtime.js&pair=sha256:488e860386c69c646b16e6174bf0ad49467ad333b92a640601331b1e580229f9&positions=line');
+const analysis = process.argv.includes('--analysis');
+const address = new URL(analysis
+  ? 'https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=inspect&file=run-analysis%2Fapp.js&pair=sha256:c55d484c09a8cd7503627f730fe3e0d7d962ad4f5d5aa5ec0184fcea983ebedd&at=605&step=global-25&in=run-analysis-app-read&positions=line'
+  : 'https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=inspect&file=circuit%2Fcircuit-runtime.js&pair=sha256:488e860386c69c646b16e6174bf0ad49467ad333b92a640601331b1e580229f9&positions=line');
 const out = 'artifacts/frontend-kernel/f6';
 mkdirSync(out, {recursive: true});
 const route = '/workspace/sej-conversions';
-const file = address.searchParams.get('file').slice('circuit/'.length);
+const file = analysis ? 'run-analysis/js/app.js' : address.searchParams.get('file').slice('circuit/'.length);
 async function saved() {
   if (process.env.SFX_REVIEW_RESPONSE) return JSON.parse(readFileSync(process.env.SFX_REVIEW_RESPONSE, 'utf8')).body;
   const store = sessionStore(), { endpoint } = store.selected();
@@ -50,95 +53,55 @@ async function verify(client) {
     if (name === 'web') await page.goto(origin + '/circuit/agent', {waitUntil:'domcontentloaded'});
     await client.theme('dark');
     await page.goto(origin + address.pathname + address.search, {waitUntil: 'domcontentloaded'});
-    const board = page.locator('.fk-inboard .fk-cam');
-    const wait = async () => {
-      await board.waitFor({timeout: 20000});
-      await page.waitForFunction(() => document.querySelector('.fk-cam > svg')?.viewBox.baseVal.width > 0);
+    const pending = page.locator('.fk-pending');
+    const editor = page.locator('.fk-ined');
+    const checkPending = async line => {
+      await pending.waitFor({timeout: 20000});
+      assert.equal(await pending.locator('h3').innerText(), 'Interpretation pending');
+      assert.equal(await page.locator('.fk-inboard .fk-cam, [data-step-picker]').count(), 0);
+      assert.doesNotMatch(await pending.innerText(), /Purpose unknown|on the page instance/);
+      assert.equal(await editor.getAttribute('data-hit'), String(line));
       await page.evaluate(() => document.fonts.ready);
+      assert.ok(await pending.locator('h3').evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16));
     };
-    const action = t => page.locator('[data-t="' + t + '"]');
-    const part = n => page.locator('.fk-cam [data-part="operation:' + n + '"]');
-    const picker = page.locator('[data-step-picker]');
-    const measure = async step => part(step).evaluate(el => {
-      const pane = el.closest('.fk-cam').getBoundingClientRect();
-      const rect = el.querySelector('.box').getBoundingClientRect();
-      const label = el.querySelector('text.name');
-      const size = parseFloat(getComputedStyle(label).fontSize) * label.getScreenCTM().a;
-      const visible = rect.left >= pane.left && rect.right <= pane.right && rect.top >= pane.top && rect.bottom <= pane.bottom;
-      return { visible, size, width: rect.width, height: rect.height };
-    });
-    const check = async (step, line) => {
-      await page.waitForFunction(s => document.querySelector('.fk-cam').dataset.focus === s, step, {timeout: 5000});
-      await page.waitForTimeout(700);
-      const m = await measure(step);
-      assert.ok(m.visible && m.size >= 12 && m.width >= 44 && m.height >= 44, JSON.stringify({step, m}));
-      assert.equal(await picker.inputValue(), step);
-      assert.equal(await page.locator('.fk-ined').getAttribute('data-hit'), String(line));
-      console.log(name, step, line, m.size.toFixed(1) + 'px');
-    };
-    await wait();
-    assert.equal(new URL(page.url()).search, address.search);
-    await check('import-22', 83);
-    assert.match(await part('import-22-request').getAttribute('aria-label'), /43 Call createRunContext/);
-    assert.match(await part('import-39-request').getAttribute('aria-label'), /77 Call createObservePanel/);
-    await shot('open');
-    await action('zoom:in').click();
-    await page.waitForTimeout(500);
-    const zoomed = await measure('import-22');
-    assert.ok(zoomed.size > 15);
-    await client.size(1500, 960);
-    await page.waitForTimeout(300);
-    assert.ok(Math.abs((await measure('import-22')).size - zoomed.size) < 0.15, 'retain manual scale on resize');
-    await action('zoom:fit').click();
-    await page.waitForTimeout(750);
-    assert.ok((await measure('import-22')).size < 2, 'control: fitting the whole drawing must reproduce F6');
-    await action('zoom:focus').click();
-    await check('import-22',83);
-    await part('import-22-request').click({timeout:3000});
-    await check('import-22', 83);
-    assert.match(page.url(), /at=83&step=import-22/);
-    await action('spot:import-39').press('Enter');
-    await check('import-39', 335);
-    await shot('observed');
-    assert.match(page.url(), /at=335&step=import-39/);
-    await page.reload({waitUntil:'domcontentloaded'});
-    await wait();
-    await check('import-39',335);
-    await action('browse:next').click();
-    await check('keep-40',335);
-    await action('browse:prev').press('Enter');
-    await check('import-39',335);
-    await picker.selectOption('import-22');
-    await check('import-22',83);
-    await action('line:83').click();
-    await action('credit:circuit-circuit-runtime-create-circuit-runtime/import-22').click();
-    await check('import-22',83);
-    await action('wide:board').click();
-    await check('import-22',83);
-    await shot('expanded');
-    await action('wide:board').click();
-    await client.size(1000, 860);
-    await check('import-22',83);
-    await shot('narrow');
-    await action('side:code').click();
-    await page.locator('.fk-insrc .is-hit').waitFor({ timeout: 3000 });
-    await action('side:circuit').click();
-    await check('import-22',83);
-    await client.size(1600, 960);
-    await page.keyboard.press('Control+j');
-    await page.locator('[data-pp-dock]').first().waitFor({ timeout: 5000 });
-    await check('import-22',83);
-    await shot('dock');
-    await page.keyboard.press('Control+j');
-    await client.theme('light');
-    await page.goto(origin + address.pathname + address.search, {waitUntil:'domcontentloaded'});
-    await wait();
-    await check('import-22',83);
-    await shot('light');
-    await action('spot:import-39').click();
-    await check('import-39',335);
-    await client.size(1030, 860);
-    await check('import-39',335);
+    for (const theme of ['dark', 'light']) {
+      if (theme === 'light') {
+        await client.theme(theme);
+        await page.goto(origin + address.pathname + address.search, { waitUntil: 'domcontentloaded' });
+      }
+      await checkPending(analysis ? 605 : 83);
+      assert.equal(new URL(page.url()).search, address.search);
+      await shot((analysis ? 'analysis-' : '') + 'pending-' + theme);
+      if (analysis) {
+        await page.locator('[data-t="credit:run-analysis-app-read/global-25"]').first().waitFor();
+        continue;
+      }
+      assert.equal(await pending.locator('header b').first().innerText(), 'createCircuitRuntime');
+      for (const [line, step, label] of [[83,'import-22','createRunContext'],[335,'import-39','createObservePanel']]) {
+        const button = pending.locator('[data-t="line:' + line + '"]');
+        assert.ok((await button.innerText()).includes(label));
+        await button.press('Enter');
+        await checkPending(line);
+        await page.locator('[data-t="credit:circuit-circuit-runtime-create-circuit-runtime/' + step + '"]').click();
+        await checkPending(line);
+        assert.ok(page.url().includes('at=' + line + '&step=' + step));
+      }
+      await page.reload({waitUntil:'domcontentloaded'});
+      await checkPending(335);
+      await shot('source-335-' + theme);
+      await client.size(1000,860);
+      await checkPending(335);
+      await page.locator('[data-t="side:code"]').click();
+      await page.locator('.fk-insrc .is-hit').waitFor({ timeout: 3000 });
+      await page.locator('[data-t="side:circuit"]').click();
+      await checkPending(335);
+      await client.size(1600,960);
+      await page.keyboard.press('Control+j');
+      await page.locator('[data-pp-dock]').first().waitFor({ timeout: 5000 });
+      await checkPending(335);
+      await page.keyboard.press('Control+j');
+      console.log(name, theme, 'source credits 83 and 335, reload, narrow and dock passed');
+    }
     assert.deepEqual(errors, []);
   } catch(e) {
     console.error(errors.slice(0,4));
