@@ -60,6 +60,30 @@ do not qualify this revision. Recollect affected captures before claiming full c
 The frontend integration plan used for decision 20, normalized to LF, has SHA-256
 `4bba6ebb9e04010569fc7fbf5bbe3c4a485f57b69f8da02449a378cf6064b3dc`.
 
+**Boundary writing, adopted from sfx-website `d5f1aa61`.** The frontend plan, normalized
+to LF, has SHA-256 `daeb75a9959edd25e64a2372826fc501283770f6d60b78181764e498399608b6`.
+Its [map](coverage/frontend-kernel.json) names **240 beats, 203 hooks, 80 screens and
+356 captures**. The API catalogue map changed only in the design `frontend.css` digest.
+The kept evidence now holds the design's pair `modules`, the same original written at boundary
+revision 2. That writing has 145 circuits and no holes. The request builder is a circuit
+of its own, and `export-answered` and `reads-of` each call it once. The page draws that board
+and the structure as written and as modules, with two builders, then one.
+This drawing is commit `6ed88609`. Its frontend deploy succeeded, and the staging gateway
+returned `x-sfx-frontend-revision: 6ed88609a87c2a06e6cc41d28b2ce735bf51c0e6`. The replay
+recorded every beat. `coverage.mjs` then reported
+**240/240 beats, 80/80 screens and 0 findings** for the frontend map, and
+**855/855 beats, 180/180 screens and 0 findings** for the API catalogue map. The two
+contract and stylesheet checks passed: 20/20 contracts and 2,714/2,714 `frontend.css`
+declarations. The desktop captures of the 10 screens of inspect-overview, inspect-export-flow,
+inspect-proposals and inspect-structure were taken again on this drawing: 20 captures, all clean.
+Their 28 web captures are older. The gate counts them because the map names the same captures.
+Both boards match the design's layout exactly (rows, ties and board size). Each opens at the
+platform's readable scale on one row, with **Fit entire circuit** beside it, rather than
+fitting every row as the design does.
+On staging, the saved `app.js` conversion has no interpretation or boundary pair. It shows
+**Interpretation pending**, and the written board isn't reachable there until the catalogue
+writes a boundary.
+
 The six Maintenance scenes listed as stopped in the December 12 record now pass in replay.
 The older frontend count of 98 captures described a smaller map. Captures establish
 what automation drew and checked. Record separately which results a reviewer inspected.
@@ -206,8 +230,15 @@ scenarios, labels or comparison results from the design.
    use cases, scenario cuts, before/after measures and merge or split decisions. Reopen a
    reviewed name and its history by link, reject stale links and confirm that a name change
    leaves the behavior verdict intact.
+   **Write it** opens an accepted merge's boundary writing only where a pair realizes it. The saved
+   review has no such pair, so it draws **Write it** as not available yet and keeps the decision.
+   The catalogue need `boundary-writing` (plan decision 10) is not made. The page cannot write a
+   boundary until a revision of `node-syntax-mappings` and `read-code-into-circuit` serves it,
+   from the Consumers view. No boundary writing exists outside the design's kept evidence.
 4. **Test coverage.** [Inspection tests](../live-circuit/circuit/agent/frontend/inspection.test.mjs)
-   cover selected credits, stale reviews and some decomposition checks. Finish or identify
+   cover selected credits, stale reviews and some decomposition checks.
+   [Decomposition tests](../live-circuit/circuit/agent/frontend/decomposition.test.mjs) hold
+   plan test 12's boundary checks on the kept design writing. Finish or identify
    independent checks for every mapped token, keyboard target, selection across edits,
    composition schema, cut input, visit outcome and rendered label fit. Use the assertions
    in frontend tests 11–12 to measure completion even when checks live in other files.

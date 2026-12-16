@@ -469,8 +469,10 @@ live-circuit/circuit/agent/js/frontend.js  agent/js/board.js  agent/js/ties.js  
 live-circuit/circuit/sej/data/kernels.json       node-page and the host profiles
 tools/frontend-kernel/sources.mjs  parity.mjs  fixtures.mjs  compose.mjs (what they and the tests share)
 api-catalogue/data/consumers/frontend-kernel.json
-docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: scenes, examples, reading, rules, form trace and
-                                                 needs; 209,187 bytes (1,998,478 of JSON); never served
+docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: scenes, examples, reading, rules, form trace,
+                                                 inspections with their kept writings by pair (the boundary pair
+                                                 `modules` included) and needs; at sfx-website d5f1aa61, 1,712,542 bytes
+                                                 (14,500,247 of JSON); never served
 ```
 
 ## Tests

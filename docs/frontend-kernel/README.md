@@ -857,6 +857,23 @@ original returns `.stage.v-lifecycle .lc-dialog .lc-guide`. The original module
 is back in service until a rule can write the nested patterns with their flags
 and pass the selector tests. The Lifecycle check covers 422 declarations.
 
+### Boundary writing adopted on December 16, 2026
+
+The platform took the frontend plan, its coverage map, the inspection and meaning contracts,
+the words and the stylesheet from sfx-website `d5f1aa61` (plan items 21–24). The kept
+evidence gained the design's pair `modules`. That writing is the same original at boundary
+revision 2, with the accepted request builder written once as
+`run-analysis-app-export-page-request`. `export-answered` and `reads-of` each replace
+their 12-step run with one call under the site's guard. A test-only script reproduced
+that record from the design's writer: 145 circuits, no holes and writing
+`sha256:1e11f07cbaa3d8d3984410dd85c8ecaccc537135e0300a3a3ff4e9efa7272316`. The three
+moved circuits match the bases in the design's meaning. Nothing in sfx-platform runs that
+writer. [Decomposition tests](../../live-circuit/circuit/agent/frontend/decomposition.test.mjs)
+check the record independently against the checked writing. The saved conversion has no
+boundary pair, so it draws **Write it** as not available yet until the catalogue need
+`boundary-writing` is met. The [integration register](../integration-status.md#saved-scene-coverage)
+records the coverage results and the captures still to retake.
+
 ### Parser check on December 16, 2026
 
 **Staging has the frontend parser.** The signed-in catalogue reported `READ`
