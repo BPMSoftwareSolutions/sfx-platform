@@ -14,12 +14,12 @@ const PLANS = fs.readdirSync(DOCS).filter((f) => /^[a-z0-9-]+\.json$/.test(f) &&
 // Map digests from the adopted sfx-website integration plans at 5172b181.
 // Platform aa0003fe adopted the revised frontend-kernel map from b88a5391.
 const NAMED = {
-  'sej-engine': 'sha256:2d0343b5',
-  'api-catalogue-maintenance': 'sha256:3b338980',
+  'sej-engine': 'sha256:32a76e09424022500aacb27ae2f4b34cd0823f04da33db459b631e3cef308c73',
+  'api-catalogue-maintenance': 'sha256:fd9d51356e34d6471a1d5fafba346c108af558ec23446fcd24ffee8394724747',
   'coding-agent': 'sha256:96214003',
   'run-analysis': 'sha256:ecf957f6',
   'capability-experience': 'sha256:5812e152',
-  'frontend-kernel': 'sha256:5e5f9b03d940abe283592200dc95f899bdea41e139275f74ed4c07efec2798c5',
+  'frontend-kernel': 'sha256:f6464542bde49d0dea9be2ec4981bc7475748b09478513f7ae96a2ce28e5dd80',
 };
 const C = contracts();
 const zero = '0'.repeat(64), at = '2026-12-12T00:00:00Z';

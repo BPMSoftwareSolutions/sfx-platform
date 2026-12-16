@@ -85,7 +85,7 @@ export function circuitOfSej(source) {
  *                                and the provider list holds it as a capability. → { doc, binding: { slot, platform, port, provider } }
  */
 import { canonical, sha256 } from './declaration.js';
-import { preview } from './sej.js';
+import { preview, skippedInvocation } from './sej.js';
 import { callsOf, endReached, passedOf } from './published.js';
 // The engine's declared operators (redact), so every preview and fixture run meets them.
 import './operators.js';
@@ -206,7 +206,7 @@ export function circuitDocOfSej(source, o = {}) {
           providers.push({ id: p, name: p, role: p === V.invoke?.provider && V.invoke?.role ? V.invoke.role : 'capability', declared: true, fixture: false, via: null, emblem: null });
     } else if (s.runs) {
       // Another scenario of its own capability, entered by the kernel (invoke-scenario): one operation on no port, calling that scenario's circuit.
-      const enter = { targetScenarioId: s.runs, ...(s.expression ? { request: s.expression } : s.carrier ? { carrier: s.carrier } : {}) };
+      const enter = { targetScenarioId: s.runs, ...(s.when !== undefined ? { when: s.when } : {}), ...(s.expression ? { request: s.expression } : s.carrier ? { carrier: s.carrier } : {}) };
       operations.push({ name: s.name, kind: 'invoke-scenario', slot: null, provider: null, calls: s.runs, dispatch: false, language: 'plain', binding: JSON.stringify(enter), configuration: enter, digest: digest(enter) });
     } else if (s.statement) {
       // A statement the estate keeps, run by its provider: its binding is its opening, as estate circuits are read; its digest is over the whole text.
@@ -468,9 +468,11 @@ function* publishedSteps(source, fixture, o, path) {
     // A conditional pass or empty collection visits the operation without
     // sending a request. Give playback the same decision the kernel uses.
     const sent = st.unread || st.runs || st.expression ? null : callsOf(st, value);
-    const skipped = st.unread || (sent && !sent.calls?.some(c => !c.refused));
+    const skipChild = st.runs && skippedInvocation(st, { input: value, root });
+    const skipped = st.unread || skipChild || (sent && !sent.calls?.some(c => !c.refused));
     yield { path: [...path, st.name], index: steps.length, provider: st.provider, ...(skipped ? { skipped: true } : {}) };
     if (st.unread) { steps.push({ name: st.name, kind: 'value', unread: true }); stop(st.name, 'unread'); break; }
+    if (skipChild) { steps.push(skipChild); continue; }
     if (st.runs) {
       // A scenario of its own capability is executed, never mocked: it takes the value and its answer is the value after it.
       const inner = o.world?.[st.runs], nf = fixture.answers?.[st.name] ?? {};
@@ -598,8 +600,9 @@ export function* fixtureSteps(source, fixture, o = {}, path = []) {
   /** @type {any} */
   let caught = null;
   for (const st of source.steps ?? []) {
-    if (!st.statement && !st.runs && st.provider && st.when && preview(st.when, { input }, named).value !== true) {
-      steps.push({ name: st.name, kind: 'call', provider: st.provider, skipped: true, calls: [] });
+    const skipped = !st.statement && skippedInvocation(st, { input }, named);
+    if (skipped) {
+      steps.push(skipped);
       put(st.name, null);
       continue;
     }

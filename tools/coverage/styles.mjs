@@ -37,7 +37,7 @@ export const CARRIERS = /** @type {Record<string, { css: string[], draws: string
   'run-analysis/styles/run-analysis.css': { css: ['run-analysis.css', 'workbench.css', 'sej/sej.css'], draws: WB },
   // The Frontend kernel view is drawn in the coding agent's page (agent.html), on Maintenance's surface (.wb-surface), with the engine's
   // stylesheet and the agent's before its own (agent/frontend.css, the design's under .fk-app).
-  'frontend-kernel/styles/frontend.css': { css: ['workbench.css', 'sej/sej.css', 'agent.css', 'agent/frontend.css'], draws: ['agent/js/frontend.js', 'agent/js/ide.js', 'agent/js/repairs.js', 'agent/js/page.js', 'agent/js/syntax.js', 'sej/js', 'workbench/js', 'kernel/js', 'kernel/live.html', 'kernel/preview.html'], looks: ['workbench/data/look.json'] },
+  'frontend-kernel/styles/frontend.css': { css: ['workbench.css', 'sej/sej.css', 'agent.css', 'agent/frontend.css'], draws: ['agent/js/frontend.js', 'agent/js/ide.js', 'agent/js/inspect.js', 'agent/js/decompose.js', 'agent/js/map.js', 'agent/js/repairs.js', 'agent/js/page.js', 'agent/js/syntax.js', 'sej/js', 'workbench/js', 'kernel/js', 'kernel/live.html', 'kernel/preview.html'], looks: ['workbench/data/look.json'] },
   // The experience's page (explorer.html) loads the engine's stylesheet before its own, whose rules are scoped to its surface and stand.
   'capability-experience/styles/experience.css': { css: ['sej/sej.css', 'experience.css'], draws: ['experience.js', 'experience-align.js', 'experience-chart.js', 'experience-data.js', 'experience-derive.js', 'experience-dock.js', 'experience-document.js', 'experience-export.js', 'experience-fill.js', 'experience-pdf.js', 'experience-print.js', 'experience-stage.js', 'experience-timeline.js', 'experience-values.js', 'sej/js'] },
 });
@@ -221,7 +221,10 @@ function wordsOf(draws) {
   const key = draws.join('|');
   if (wordsKept.has(key)) return /** @type {{ whole: Set<string>, prefixes: Set<string> }} */ (wordsKept.get(key));
   const whole = new Set(), prefixes = new Set();
-  const files = draws.flatMap((d) => { const p = path.join(CIRCUIT, d); return statSync(p).isDirectory() ? filesUnder(p, /\.(m?js|html)$/) : [p]; });
+  const files = draws.flatMap((d) => { const file = path.join(CIRCUIT, d);
+    const p = !statSync(file, { throwIfNoEntry: false }) && d.endsWith('.js') && statSync(file.slice(0,-3)+'.sej.json', { throwIfNoEntry: false })
+      ? path.join(CIRCUIT, 'retirement', d) : file;
+    return statSync(p).isDirectory() ? filesUnder(p, /\.(m?js|html)$/) : [p]; });
   for (const f of files.filter((x) => !/\.test\.mjs$|[\\/](replay|design|stops)\.mjs$/.test(x))) {
     const code = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
     const strings = f.endsWith('.html') ? [...code.matchAll(/class="([^"]*)"/g)].map((m) => m[1]) : [...code.matchAll(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g)].map((m) => m[0].slice(1, -1));

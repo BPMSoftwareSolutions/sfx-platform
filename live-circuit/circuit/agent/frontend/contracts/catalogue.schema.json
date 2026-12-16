@@ -1,0 +1,897 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "How the API catalogue meets read-by-rule, as a person reviews it",
+  "description": "data/catalogue.json: the review a consumer's need opens in API catalogue › Consumers (js/catalogue.js draws it, scripts/catalogue.mjs puts it together). The commands it reviews are kept as their SEJ in data/commands (circuit maintenance's SEJ source contract) and drawn by the shared engine. What can be worked out is worked out, never typed: a declaration's definition names the values it holds by reference ($parser, $file, $folder, $program, $contract, $digest), each filled from the bytes and data this design holds and digested in order, so a later declaration carries an earlier one's digest; the independent selection is the estate's providers as the infographic layer read them (inspection.selection.from), its receipt the digest of their ordered keys; the trace's detections, forms and step are the reading and the writer's, by rule, and its examples are evaluated by the kernels' evaluator; the decision is the first row whose facts all hold.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "consumer",
+    "consumers",
+    "need",
+    "generations",
+    "commands",
+    "files",
+    "mapping",
+    "program",
+    "declarations",
+    "bound",
+    "inspection",
+    "decision",
+    "trace",
+    "cases",
+    "activation",
+    "reviewer"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/catalogue.draft.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "consumer": {
+      "$ref": "#/$defs/consumer"
+    },
+    "consumers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/consumer"
+      }
+    },
+    "need": {
+      "$ref": "#/$defs/id"
+    },
+    "generations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "active",
+        "child",
+        "candidate"
+      ],
+      "properties": {
+        "active": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "n",
+            "environment",
+            "snapshot"
+          ],
+          "properties": {
+            "n": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "environment": {
+              "type": "string"
+            },
+            "snapshot": {
+              "type": "string"
+            }
+          }
+        },
+        "child": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "n"
+          ],
+          "properties": {
+            "n": {
+              "type": "integer",
+              "minimum": 2
+            }
+          },
+          "description": "The generation that makes the child command active first: the publisher looks up commands in the active generation, so the child is active before the parent can call it."
+        },
+        "candidate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "n"
+          ],
+          "properties": {
+            "n": {
+              "type": "integer",
+              "minimum": 3
+            }
+          },
+          "description": "The generation that stages the two reader changes and the consumer’s cases, published and then activated."
+        }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "description": "The commands reviewed, each kept as data/commands/<id>.json; the first is the spine."
+    },
+    "checks": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "description": "The catalogue's own commands a check of the review runs, each kept as data/commands/<id>.json under the same SEJ source contract: a verification is a capability's run, and its ties stand on its circuit. The first verifies the recorded inspection."
+    },
+    "boards": {
+      "type": "object",
+      "description": "A verification drawn on a command's circuit and driven by its fixtures: run any fixture and each tie lights as the run reaches it. A tie is two SEJ expressions read off the run (the given, each step's value by its name, and the records named), evaluated by the kernels' evaluator for every fixture; the step it waits for is the last step either reads, worked out, never typed. Its two ends are parts of the circuit, the expected end first; `outcome` is the outcome the run reached. Besides the given, the steps and calls, a tie may read `expect`, the outcome the fixture declares.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "command",
+          "ties"
+        ],
+        "properties": {
+          "command": {
+            "$ref": "#/$defs/id"
+          },
+          "opens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The fixture shown when the board opens, run; without it the board waits for a run."
+          },
+          "after": {
+            "type": "string",
+            "pattern": "^[a-z]+(:[a-z0-9-]+)?$",
+            "description": "What its fixtures wait for before they run there (declared: every declaration stored)."
+          },
+          "records": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "The records the review keeps that the ties read by name, beside the run: decision (the table), declared (each declaration by kind, its digest, definition and what it is sent expecting), receipts (each declaration's digest as the estate stored it), review (what the review decided), bound, profile, program, file, artifacts (the parser's archive and file as stored), selected (the rules this generation selected), parser (the library and its version), reading (the rules' reading of the file), writing (what the writer writes of it at the default revision)."
+          },
+          "ties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "word",
+                "at",
+                "expected",
+                "observed"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "word": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Its words in surface.json, under the board's ties."
+                },
+                "group": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The question it answers, its head under the board's groups."
+                },
+                "after": {
+                  "type": "string",
+                  "pattern": "^[a-z]+(:[a-z0-9-]+)?$",
+                  "description": "A state it waits for besides the run (stored:<declaration>: that declaration stored)."
+                },
+                "decl": {
+                  "$ref": "#/$defs/id",
+                  "description": "The declaration it is about, shown whole beside the circuit when it is pressed."
+                },
+                "when": {
+                  "type": "object",
+                  "required": [
+                    "op"
+                  ],
+                  "description": "The runs it is about, an SEJ condition read off the run like its two ends; on a run where it fails, the tie is not on that run."
+                },
+                "at": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(outcome|[a-z]+:[A-Za-z0-9_.:-]+)$"
+                  }
+                },
+                "vars": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": [
+                      "op"
+                    ]
+                  },
+                  "description": "Values its words name, each an SEJ expression read off the run."
+                },
+                "expected": {
+                  "type": "object",
+                  "required": [
+                    "op"
+                  ]
+                },
+                "observed": {
+                  "type": "object",
+                  "required": [
+                    "op"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "object",
+      "required": [
+        "root"
+      ],
+      "properties": {
+        "root": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-z-]+/[a-z0-9.-]+\\.js$"
+      },
+      "description": "The files a fixture names ($file), by a short name, under the coding agent's copy of the console."
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from",
+        "authority",
+        "writing",
+        "rules"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "from": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "authority": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "writing": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "rules": {
+          "type": "string"
+        }
+      }
+    },
+    "program": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modules"
+      ],
+      "properties": {
+        "modules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "path",
+              "says"
+            ],
+            "properties": {
+              "role": {
+                "$ref": "#/$defs/id"
+              },
+              "path": {
+                "type": "string"
+              },
+              "says": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "declarations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "says",
+          "expects",
+          "definition"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "word": {
+            "type": "string"
+          },
+          "glyph": {
+            "type": "string"
+          },
+          "says": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "expects": {
+            "description": "The state the catalogue sends the definition expecting to find, as the storage request carries it: the absence a review confirmed, or the declaration it replaces.",
+            "enum": [
+              "ABSENT",
+              "DECLARED"
+            ]
+          },
+          "definition": {
+            "type": "object",
+            "required": [
+              "kind",
+              "namespace",
+              "id"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "LIBRARY",
+                  "DEPENDENCY",
+                  "PORT",
+                  "PROVIDER",
+                  "BINDING"
+                ]
+              },
+              "namespace": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "bound": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "port",
+        "kernel",
+        "runtime",
+        "binding"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string"
+        },
+        "port": {
+          "type": "string"
+        },
+        "kernel": {
+          "type": "string"
+        },
+        "runtime": {
+          "type": "string"
+        },
+        "binding": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "inspection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested",
+        "returned",
+        "read",
+        "reported",
+        "scope",
+        "selection",
+        "known"
+      ],
+      "properties": {
+        "requested": {
+          "$ref": "#/$defs/key"
+        },
+        "returned": {
+          "$ref": "#/$defs/key"
+        },
+        "read": {
+          "enum": [
+            "READ",
+            "NO_RESPONSE"
+          ]
+        },
+        "reported": {
+          "enum": [
+            "ABSENT",
+            "DECLARED"
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "selection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "scope",
+            "page",
+            "receipt"
+          ],
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "scope": {
+              "$ref": "#/$defs/scope"
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "receipt": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "snapshot",
+                "recorded"
+              ],
+              "properties": {
+                "snapshot": {
+                  "type": "string"
+                },
+                "recorded": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]+)?(Z|[+-][0-2][0-9]:[0-5][0-9])$"
+                }
+              }
+            }
+          }
+        },
+        "known": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "decision": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "reported",
+          "if",
+          "outcome",
+          "tone",
+          "glyph",
+          "word",
+          "says"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "reported": {
+            "enum": [
+              "ABSENT",
+              "DECLARED",
+              "*"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "description": "The outcome the verification command ends at when its facts meet this row first; the check holds every fixture of it to the table."
+          },
+          "if": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "complete": {
+                "type": "boolean"
+              },
+              "inSelection": {
+                "type": "boolean"
+              },
+              "known": {
+                "type": "boolean"
+              },
+              "conflicts": {
+                "type": "boolean"
+              },
+              "scope": {
+                "type": "boolean"
+              },
+              "sameDigest": {
+                "type": "boolean"
+              }
+            }
+          },
+          "tone": {
+            "enum": [
+              "ok",
+              "red",
+              "amber"
+            ]
+          },
+          "glyph": {
+            "type": "string"
+          },
+          "word": {
+            "type": "string"
+          },
+          "says": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module",
+        "revision",
+        "line",
+        "source",
+        "step",
+        "this",
+        "rival",
+        "examples"
+      ],
+      "properties": {
+        "this": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The example's member the line runs on as JavaScript: its this."
+        },
+        "rival": {
+          "$ref": "#/$defs/id",
+          "description": "The detection rule the traced rule must be told from, by an example where their operators answer differently."
+        },
+        "module": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "step": {
+          "type": "string"
+        },
+        "examples": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "given"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "type": "string"
+              },
+              "given": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "count",
+          "says",
+          "compares",
+          "take"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many cases the group holds, as the consumer names them; the bundle refuses a group whose files and revisions make another count."
+          },
+          "says": {
+            "type": "string"
+          },
+          "compares": {
+            "type": "string"
+          },
+          "take": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "files",
+              "revisions",
+              "model"
+            ],
+            "description": "How the group’s cases are made: which retained files (the pilots by their short names, or every other one), at which writing revisions (null asks for the default), and whether the request carries the model’s names.",
+            "properties": {
+              "files": {
+                "oneOf": [
+                  {
+                    "const": "others"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    }
+                  }
+                ]
+              },
+              "revisions": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                }
+              },
+              "model": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "previous",
+        "stored",
+        "together"
+      ],
+      "description": "What activation reads and stores beyond what the review already holds: the definitions this change replaces, as generation 57 selects them; the four records the storage command stores together; and the command revised with the reader so both select the same authority.",
+      "properties": {
+        "previous": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "id",
+              "revision",
+              "says"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "steps": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "The step names the revision keeps; the next revision keeps all of them."
+              },
+              "calls": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The calls the revision makes; the next revision keeps all of them."
+              },
+              "says": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "stored": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "command",
+            "records"
+          ],
+          "properties": {
+            "command": {
+              "$ref": "#/$defs/id"
+            },
+            "records": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "authority",
+                  "library",
+                  "archive",
+                  "member"
+                ]
+              }
+            }
+          }
+        },
+        "together": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "says"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "says": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "who",
+        "client",
+        "mode"
+      ],
+      "properties": {
+        "who": {
+          "type": "string"
+        },
+        "client": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "consumer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "word",
+        "glyph",
+        "about"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "word": {
+          "type": "string"
+        },
+        "glyph": {
+          "type": "string"
+        },
+        "about": {
+          "type": "string"
+        }
+      }
+    },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "namespace",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "generation",
+        "snapshot",
+        "access",
+        "readAt"
+      ],
+      "properties": {
+        "environment": {
+          "type": "string"
+        },
+        "generation": {
+          "type": "integer"
+        },
+        "snapshot": {
+          "type": "string"
+        },
+        "access": {
+          "type": "string"
+        },
+        "readAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]+)?(Z|[+-][0-2][0-9]:[0-5][0-9])$"
+        }
+      }
+    }
+  }
+}

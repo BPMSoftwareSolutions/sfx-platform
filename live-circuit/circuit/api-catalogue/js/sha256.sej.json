@@ -141,7 +141,7 @@
       "digest": "sha256:28541b4667a00cc605c65a693ffe883675642edd9d9650cf4e099c3095814ea1",
       "path": "retirement/api-catalogue/js/sha256.js"
     },
-    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "kernel": "sha256:1e3e02d4a75b27ab2de4da9928bb7bfb8ba9a64a30ae318efe3fb343720ac8ee",
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
@@ -422,7 +422,7 @@
   },
   "proof": {
     "file": "api-catalogue/sha256.js",
-    "fingerprint": "sha256:3b4adb5643162ae6386379148e585ce6dcc366d14a14b246edb62fe05248c09c",
+    "fingerprint": "sha256:f591981a7511d9da350339d8498f1f1693931882324a7e7df899fe95f958b851",
     "original": "sha256:28541b4667a00cc605c65a693ffe883675642edd9d9650cf4e099c3095814ea1",
     "writing": "sha256:f756837ebcb6e0b9f00b51a73c582b1c91c32ca343459e26f9e220f47bcdb9fa",
     "boundary": "sha256:cca37e40b04ca95787b4a966efb52ccc5b57f1314bc226cade2006ad37d4b2a3",

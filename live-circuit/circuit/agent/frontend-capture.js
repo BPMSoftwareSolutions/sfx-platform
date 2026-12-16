@@ -8,6 +8,7 @@
 // inside the surfaces that scope its look, its panels made resizable, the conversation in the body the shell hands the page (the dock adapter,
 // js/repairs.js conversionHtml), and each live control the scene pressed posted to Try it's page, which the page stands over the live pane.
 // Every other read is held unanswered, so the page reads nothing more and admits nothing.
+import { boardCamera } from './js/boardcam.js';
 import * as frontend from './js/frontend.js';
 import { conversionHtml } from './js/repairs.js';
 import { W } from './js/data.js';
@@ -48,7 +49,7 @@ async function dataOf(bundle) {
   const contract = contractOf(JSON.parse(schemaText)), schema = await shaOf(schemaText), opens = [...new Set(Object.values(kept.scenes).flatMap((/** @type {any} */ s) => s.loads ?? []))];
   const loaded = Object.fromEntries(await Promise.all(opens.map(async (/** @type {string} */ id) => [id, loadedOf({ text: await text(`/circuit/${id}.sej.json`), code: await text(`/circuit/retirement/${id}.js`), contract, schema })])));
   return frontend.dataOf({ W, cm, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) },
-    mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs, documents: standing.documents, loaded,
+    inspection: kept.inspection, mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs, documents: standing.documents, loaded,
     projects: kept.ide?.projects ?? {}, drafts: kept.ide?.drafts ?? {} });
 }
 
@@ -87,6 +88,11 @@ export async function show(o) {
   const theme = surface.dataset.theme ?? 'dark';
   morph(root, `<div class="wb-surface fk-app" data-theme="${theme}"><div id="fk" class="app">${frontend.viewHtml(D, S)}</div><div class="fk-framehost" data-preserve-children></div></div>`);
   resizable(root, D.look.panels, { key: 'fk-panels', words: W.surface.split });
+  if (S.screen === 'inspect') {
+    camera ??= boardCamera(root, D.look.camera, () => 0);
+    camera.draw();
+    root.querySelector('.fk-ined .is-hit')?.scrollIntoView({ block: 'nearest' });
+  }
   if (body && S.dock) {
     let at = /** @type {HTMLElement | null} */ (body.querySelector('.ca-dock-surface'));
     if (!at) { at = document.createElement('div'); at.className = 'ca-surface ca-dock-surface'; body.replaceChildren(at); }
@@ -98,3 +104,6 @@ export async function show(o) {
   window.dispatchEvent(new Event('resize'));
   if (S.lives.length && root.querySelector('.fk-live')) await postLives(S.lives);
 }
+
+/** @type {ReturnType<typeof boardCamera> | undefined} */
+let camera;

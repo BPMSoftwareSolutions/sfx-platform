@@ -11,6 +11,24 @@ import { esc } from '../../sej/js/draw.js';
 import { kernelPicSvg, KERNELS } from '../../sej/js/kernels.js';
 /** Cut text to what fits a width at a size. @param {any} s @param {number} w @param {number} size */
 export const cut = (s, w, size) => { const t = String(s ?? ''); const n = Math.max(3, Math.floor(w / (size * 0.56))); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
+/**
+ * An operation's name as its part draws it: one line where it is held whole, else two broken between words, the second cut only where even
+ * two lines can't hold it. @param {any} s @param {number} w
+ */
+export const opLines = (s, w) => {
+  const t = String(s ?? ''), n = Math.max(3, Math.floor((w - 14) / (10.5 * 0.56)));
+  if (t.length <= n) return [t];
+  const words = t.split(' ');
+  let a = '';
+  while (words.length && (a ? a.length + 1 : 0) + words[0].length <= n) a += (a ? ' ' : '') + words.shift();
+  if (!a) return [cut(t, w - 14, 10.5)];
+  const b = words.join(' ');
+  return [a, b.length <= n ? b : `${b.slice(0, n - 1)}…`];
+};
+/** @param {any} s @param {number} w */
+export const opName = (s, w) => opLines(s, w).join(' ');
+/** Whether a part that wide draws the name whole. @param {string} s @param {number} w */
+export const opFits = (s, w) => opName(s, w) === String(s ?? '');
 /** A glyph from the app's sprite. @param {string} name @param {number} x @param {number} y @param {number} s @param {string} [cls] */
 export const glyph = (name, x, y, s, cls = '') => `<use href="#i-${name}" x="${x}" y="${y}" width="${s}" height="${s}" class="gl ${cls}"/>`;
 /** A picture a part's data names by asset id (D.art, resolved by the bundle from the retained artwork) on its plate, else the glyph. @param {any} D @param {string | undefined} art @param {string} g @param {number} x @param {number} y @param {number} size */
@@ -162,9 +180,11 @@ function partOf(p, x, o) {
       g.push(`<circle class="num" cx="${X + 12}" cy="${Y + 12}" r="8"/>`);
       text(String(p.n), X + 12, Y + 15.5, 9, 'num-t', 'middle');
       g.push(glyph(ok.glyph, X + w - 20, Y + 5, 14));
-      text(esc(cut(op.name, w - 14, 10.5)), X + 7, Y + 34, 10.5, 'name');
-      text(esc(cut(ok.word, w - 14, 8.5)), X + 7, Y + 46, 8.5, 'muted');
-      text(esc(cut(op.calls ? fill(W.callsOp, { id: op.calls }) : shortPort(op.slot ?? '', cap), w - 14, 8)), X + 7, Y + 57, 8, 'muted');
+      // A name too long for one line takes two, and the lines under it move down to make room.
+      const lines = opLines(op.name, w), two = lines.length > 1;
+      lines.forEach((l, i) => text(esc(l), X + 7, Y + (two ? 28 + i * 11.5 : 34), 10.5, 'name'));
+      text(esc(cut(ok.word, w - 14, 8.5)), X + 7, Y + (two ? 50.5 : 46), 8.5, 'muted');
+      text(esc(cut(op.calls ? fill(W.callsOp, { id: op.calls }) : shortPort(op.slot ?? '', cap), w - 14, 8)), X + 7, Y + (two ? 59.5 : 57), 8, 'muted');
       if (op.each) g.push(glyph(W.eachGlyph, X + w - 38, Y + 5, 14));
       label = `${K.kinds.operation.label} ${p.n} ${op.name}${op.each ? ` · ${fill(W.each, { limit: op.each.limit, items: '' })}` : ''}`;
       break;

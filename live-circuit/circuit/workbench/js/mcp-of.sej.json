@@ -132,7 +132,7 @@
       "digest": "sha256:892f51700a75ecfc96978ed628aff4144de50e8e6068a2d9511f8659f0098342",
       "path": "retirement/workbench/js/mcp-of.js"
     },
-    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "kernel": "sha256:1e3e02d4a75b27ab2de4da9928bb7bfb8ba9a64a30ae318efe3fb343720ac8ee",
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
@@ -10552,7 +10552,7 @@
   },
   "proof": {
     "file": "workbench/mcp-of.js",
-    "fingerprint": "sha256:fdf7ca7507f8800015a0602e85dc3dbd36d696ac69be4545b9c56479f7015680",
+    "fingerprint": "sha256:be7c2bf81ea728fc1f3b9d8d9263ac24c2cebed1edd4b13255adda51d81837b2",
     "original": "sha256:892f51700a75ecfc96978ed628aff4144de50e8e6068a2d9511f8659f0098342",
     "writing": "sha256:8d57d518aeac47392fb59cf54c8e1f920e11b7c0d3819dbeb6d2ef1b6c057f24",
     "boundary": "sha256:ef0a469d7c5136e9db3b75eab47797243b3d5129e383f072a1971aac7e26ca57",

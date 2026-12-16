@@ -115,9 +115,7 @@ with credentials omitted. A successful comparison covers those interactions only
 Start from the [contract for verification](../../sla/product-contract.md#contract-driven-verification).
 The [visible review design](../../frontend-kernel/visible-conversion-verification.md)
 and its [interaction scenarios](../../frontend-kernel/inspect-conversion.feature)
-describe a proposed inspection flow. Today's file view can highlight credited lines
-from circuit parts. A line with several expressions needs more evidence for exact
-operand selection. Record that limit in the review.
+govern the inspection scenarios. Open Inspect the conversion from Files. Use the saved trace for line credit and the pinned reader's ranges for precise selections. Report missing ranges, unobserved visits and differences separately. A reviewed name changes only the interpretation.
 
 1. Identify the measured original, saved SEJ, imports, profile, rule revision and
    provider bindings. Check digests before comparing. Keep new proposals separate

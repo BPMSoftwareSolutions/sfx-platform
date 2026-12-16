@@ -131,7 +131,7 @@
       "digest": "sha256:c8a16bfbc566ba67a23c56f0095789ac31c12ed0fa3a6d38ee46ea5449ca78b6",
       "path": "retirement/workbench/js/models-of.js"
     },
-    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "kernel": "sha256:1e3e02d4a75b27ab2de4da9928bb7bfb8ba9a64a30ae318efe3fb343720ac8ee",
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
@@ -31443,7 +31443,7 @@
   },
   "proof": {
     "file": "workbench/models-of.js",
-    "fingerprint": "sha256:33a43fbb1efe0596cf3941f2eabb0bdc4bda5b8cf4e5350fa4c0a15cd024f258",
+    "fingerprint": "sha256:b3bd77fa81b47b17ab058446e2a14a35739c831467bfbfc7299ee55e4f292c10",
     "original": "sha256:c8a16bfbc566ba67a23c56f0095789ac31c12ed0fa3a6d38ee46ea5449ca78b6",
     "writing": "sha256:3efd0a8c0e4d62b19b65576209ff7b80bfe3d6c910824d72c80d26e1591f141a",
     "boundary": "sha256:a23eff257e17a8baf02406fb0353fdc629604894ce5f7b68e4e8986dcaf1d060",

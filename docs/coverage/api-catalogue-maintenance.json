@@ -6,13 +6,18 @@
     "dependsOn": [
       "sej-engine"
     ],
-    "about": "The API catalogue's page grown in place: the estimate, Google's own prices, Consumers, the hard parts authored spec first, Security and classified data, every scene of the catalogue design; and the capability foundation's Lifecycle view mounted in it, every one of its scenes."
+    "about": "The API catalogue's page grown in place: the estimate, Google's own prices, Consumers, the hard parts authored spec first, Security and classified data, every scene of the catalogue design; the frontend kernel's read-by-rule review under Consumers, each of its scenes; and the capability foundation's Lifecycle view mounted in it, every one of its scenes."
   },
   "designs": [
     {
       "id": "api-catalogue-maintenance",
       "scenes": 24,
       "digest": "sha256:fee26f769bc918419671e5935445ab72fb3e380b7dadf57dc87e586ab54f7579"
+    },
+    {
+      "id": "frontend-kernel",
+      "scenes": 4,
+      "digest": "sha256:9fd6f3fd0a26a92fdca9d334c7d1df6841baac30af3dba0f441f49bece25e744"
     },
     {
       "id": "capability-foundation",
@@ -27,6 +32,7 @@
       "address": "/circuit/api-catalogue",
       "page": "live-circuit/circuit/api-catalogue/js/page.js",
       "stylesheet": "live-circuit/circuit/api-catalogue.css",
+      "circuits": true,
       "panels": [
         {
           "id": "agent",
@@ -155,7 +161,7 @@
           "size": 260
         }
       ],
-      "screens": 122
+      "screens": 141
     },
     {
       "id": "lifecycle",
@@ -163,6 +169,7 @@
       "address": "/circuit/api-catalogue?view=lifecycle",
       "page": "live-circuit/circuit/api-catalogue/js/lifecycle-draw.js",
       "stylesheet": "live-circuit/circuit/api-catalogue.css",
+      "circuits": true,
       "panels": [
         {
           "id": "canvas",
@@ -5417,6 +5424,695 @@
       ]
     },
     {
+      "id": "frontend-kernel/trace",
+      "design": "frontend-kernel",
+      "title": "Follow a line of the playback clock, from the code to the rule to the step",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/read-by-rule.test.mjs",
+      "digest": "sha256:e29d6b39c6250d75892dafe52201a4d0a55b686f61b9d612f8fc8dd9da26d43f",
+      "chapters": [
+        {
+          "id": "open",
+          "title": "The review",
+          "screen": "frontend-kernel/trace/open",
+          "beats": [
+            {
+              "id": "frontend-kernel/trace/open/consumers",
+              "hooks": [
+                "consumer:frontend-kernel"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/trace/open/review",
+              "hooks": [
+                "review:read-by-rule"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "circuit",
+          "title": "The circuit",
+          "screen": "frontend-kernel/trace/circuit",
+          "beats": [
+            {
+              "id": "frontend-kernel/trace/circuit/spine",
+              "hooks": [
+                "part:operation:named"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/trace/circuit/child",
+              "hooks": [
+                "cmd:parse-frontend-syntax",
+                "part:provider:frontend-parser-v1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "parser",
+          "title": "Which parser",
+          "screen": "frontend-kernel/trace/parser",
+          "beats": [
+            {
+              "id": "frontend-kernel/trace/parser/parser",
+              "hooks": [
+                "close",
+                "q:parser",
+                "tie:binding-provider",
+                "tie:provider-port"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/trace/parser/chain",
+              "hooks": [
+                "tie:port-dependency",
+                "tie:dependency-library",
+                "tie:profile-provider"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/trace/parser/resolved",
+              "hooks": [
+                "tie:kernel",
+                "tie:profile",
+                "tie:program",
+                "tie:library"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "bytes",
+          "title": "The bytes",
+          "screen": "frontend-kernel/trace/bytes",
+          "beats": [
+            {
+              "id": "frontend-kernel/trace/bytes/bytes",
+              "hooks": [
+                "q:bytes",
+                "tie:call",
+                "tie:file",
+                "tie:count"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/trace/bytes/computed",
+              "hooks": [
+                "tie:claimed",
+                "tie:computed"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "line",
+          "title": "Line fifty eight",
+          "screen": "frontend-kernel/trace/line",
+          "beats": [
+            {
+              "id": "frontend-kernel/trace/line/line",
+              "hooks": [
+                "q:trace",
+                "line:58",
+                "tie:bytes"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/trace/line/found",
+              "hooks": [
+                "det:nullish",
+                "det:optional"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/trace/line/spans",
+              "hooks": [
+                "tie:span-nullish",
+                "tie:span-optional"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/trace/line/follow",
+              "hooks": [
+                "follow:nullish",
+                "tie:template"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/trace/line/credits",
+              "hooks": [
+                "tie:line",
+                "tie:model"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/trace/line/parity",
+              "hooks": [
+                "eval:missing",
+                "tie:left",
+                "tie:parity"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/trace/line/zero",
+              "hooks": [
+                "eval:zero",
+                "tie:tells"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "record",
+          "title": "The record",
+          "screen": "frontend-kernel/trace/record",
+          "beats": [
+            {
+              "id": "frontend-kernel/trace/record/record",
+              "hooks": [
+                "record:parser",
+                "record:bytes",
+                "record:trace"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend-kernel/inspection",
+      "design": "frontend-kernel",
+      "title": "Walk the recorded inspection, then declare the parser",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/read-by-rule.test.mjs",
+      "digest": "sha256:569fd8e7165377789e230fadb801add3b535b1e901c398e55b1239c444ab3a2d",
+      "chapters": [
+        {
+          "id": "absent",
+          "title": "Reported absent",
+          "screen": "frontend-kernel/inspection/absent",
+          "beats": [
+            {
+              "id": "frontend-kernel/inspection/absent/open",
+              "hooks": [
+                "consumer:frontend-kernel",
+                "review:read-by-rule"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspection/absent/inspection",
+              "hooks": [
+                "q:inspection"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspection/absent/unverified",
+              "hooks": [
+                "verdict:inspection",
+                "evidence:selection"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "records",
+          "title": "The independent records",
+          "screen": "frontend-kernel/inspection/records",
+          "beats": [
+            {
+              "id": "frontend-kernel/inspection/records/read",
+              "hooks": [
+                "read:selection"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspection/records/same",
+              "hooks": [
+                "tie:same-key",
+                "tie:same-scope"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspection/records/complete",
+              "hooks": [
+                "tie:every-page",
+                "tie:key-count",
+                "tie:list-digest",
+                "tie:on-no-page"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspection/records/known",
+              "hooks": [
+                "tie:known-found"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspection/records/refs",
+              "hooks": [
+                "tie:no-refs"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspection/records/verdict",
+              "hooks": [
+                "tie:decision",
+                "verdict:inspection"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspection/records/fixtures",
+              "hooks": [
+                "fx:inspection:1",
+                "tie:on-no-page",
+                "fx:inspection:2",
+                "tie:same-scope"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "declare",
+          "title": "Declared",
+          "screen": "frontend-kernel/inspection/declare",
+          "beats": [
+            {
+              "id": "frontend-kernel/inspection/declare/library",
+              "hooks": [
+                "q:declare",
+                "tie:expects",
+                "declare:acorn-v1",
+                "declare:frontend-parser-v1-dependency"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspection/declare/port",
+              "hooks": [
+                "tie:stored-library",
+                "tie:stored-dependency",
+                "declare:frontend-parser-v1-port"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspection/declare/profile",
+              "hooks": [
+                "tie:stored-port",
+                "tie:profile-port",
+                "tie:profile-program",
+                "declare:frontend-parser-v1-provider",
+                "declare:frontend-parser-v1-binding"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspection/declare/run",
+              "hooks": [
+                "tie:stored-provider",
+                "tie:stored-binding",
+                "fx:declare:0",
+                "tie:ran"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspection/declare/record",
+              "hooks": [
+                "record:inspection",
+                "record:declare"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend-kernel/request",
+      "design": "frontend-kernel",
+      "title": "One request through the reader, from the attachment to the answer",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/read-by-rule.test.mjs",
+      "digest": "sha256:e40c5c847fd522552735f1c9bfb33050e32cdcb9bc051e2b084386b8024e03e9",
+      "chapters": [
+        {
+          "id": "open",
+          "title": "The request",
+          "screen": "frontend-kernel/request/open",
+          "beats": [
+            {
+              "id": "frontend-kernel/request/open/open",
+              "hooks": [
+                "consumer:frontend-kernel",
+                "review:read-by-rule",
+                "q:request"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/request/open/ordinary",
+              "hooks": [
+                "fx:request:7",
+                "tie:ends",
+                "tie:alone"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "steps",
+          "title": "Step by step",
+          "screen": "frontend-kernel/request/steps",
+          "beats": [
+            {
+              "id": "frontend-kernel/request/steps/measure",
+              "hooks": [
+                "fx:request:0",
+                "tie:sent",
+                "tie:measured"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/request/steps/parsed",
+              "hooks": [
+                "tie:artifacts"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/request/steps/observed",
+              "hooks": [
+                "tie:rules"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/request/steps/named",
+              "hooks": [
+                "tie:child"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/request/steps/answer",
+              "hooks": [
+                "tie:unchanged",
+                "tie:inside"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "asks",
+          "title": "Three ways to ask",
+          "screen": "frontend-kernel/request/asks",
+          "beats": [
+            {
+              "id": "frontend-kernel/request/asks/model",
+              "hooks": [
+                "fx:request:1",
+                "tie:writing"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/request/asks/written",
+              "hooks": [
+                "fx:request:2",
+                "tie:writing",
+                "tie:ends"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "failures",
+          "title": "A failure is kept",
+          "screen": "frontend-kernel/request/failures",
+          "beats": [
+            {
+              "id": "frontend-kernel/request/failures/digest",
+              "hooks": [
+                "fx:request:3",
+                "tie:measured",
+                "tie:alone"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/request/failures/mapping",
+              "hooks": [
+                "fx:request:5",
+                "tie:rules",
+                "tie:alone"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/request/failures/record",
+              "hooks": [
+                "record:request"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend-kernel/activate",
+      "design": "frontend-kernel",
+      "title": "Activate it one stage at a time, then compare all 25 cases",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/read-by-rule.test.mjs",
+      "digest": "sha256:adc944f039afc5f202affb7d5b7dc1f95b685d87df148786a60e4067bf3e6aad",
+      "chapters": [
+        {
+          "id": "open",
+          "title": "The order of work",
+          "screen": "frontend-kernel/activate/open",
+          "beats": [
+            {
+              "id": "frontend-kernel/activate/open/open",
+              "hooks": [
+                "consumer:frontend-kernel",
+                "review:read-by-rule",
+                "q:activation"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/activate/open/start",
+              "hooks": [
+                "fx:activation:0",
+                "tie:start"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "child",
+          "title": "The child first",
+          "screen": "frontend-kernel/activate/child",
+          "beats": [
+            {
+              "id": "frontend-kernel/activate/child/stored",
+              "hooks": [
+                "tie:stored"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/activate/child/active",
+              "hooks": [
+                "tie:child-active"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "stage",
+          "title": "The reader staged",
+          "screen": "frontend-kernel/activate/stage",
+          "beats": [
+            {
+              "id": "frontend-kernel/activate/stage/staged",
+              "hooks": [
+                "tie:staged"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "activate",
+          "title": "Publish, then activate",
+          "screen": "frontend-kernel/activate/activate",
+          "beats": [
+            {
+              "id": "frontend-kernel/activate/activate/publish",
+              "hooks": [
+                "tie:published"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/activate/activate/activate",
+              "hooks": [
+                "tie:receipt",
+                "tie:fresh"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "cases",
+          "title": "The 25 cases",
+          "screen": "frontend-kernel/activate/cases",
+          "beats": [
+            {
+              "id": "frontend-kernel/activate/cases/cases",
+              "hooks": [
+                "tie:cases"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "catches",
+          "title": "What it catches",
+          "screen": "frontend-kernel/activate/catches",
+          "beats": [
+            {
+              "id": "frontend-kernel/activate/catches/differs",
+              "hooks": [
+                "fx:activation:2",
+                "tie:cases",
+                "tie:rollback"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/activate/catches/stale",
+              "hooks": [
+                "fx:activation:1",
+                "tie:staged"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/activate/catches/back",
+              "hooks": [
+                "fx:activation:0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/activate/catches/record",
+              "hooks": [
+                "record:activation"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "capability-foundation/absent",
       "design": "capability-foundation",
       "title": "Retry only after proving absence",
@@ -10287,6 +10983,272 @@
       ]
     },
     {
+      "id": "frontend-kernel/trace/open",
+      "design": "frontend-kernel",
+      "title": "Follow a line of the playback clock, from the code to the rule to the step: The review",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/trace",
+      "beat": "frontend-kernel/trace/open/review",
+      "captures": [
+        "frontend-kernel/trace/open@web-dark-1600",
+        "frontend-kernel/trace/open@web-light-1600",
+        "frontend-kernel/trace/open@desktop-dark-1600",
+        "frontend-kernel/trace/open@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/trace/circuit",
+      "design": "frontend-kernel",
+      "title": "Follow a line of the playback clock, from the code to the rule to the step: The circuit",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/trace",
+      "beat": "frontend-kernel/trace/circuit/child",
+      "captures": [
+        "frontend-kernel/trace/circuit@web-dark-1600",
+        "frontend-kernel/trace/circuit@web-light-1600",
+        "frontend-kernel/trace/circuit@desktop-dark-1600",
+        "frontend-kernel/trace/circuit@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/trace/parser",
+      "design": "frontend-kernel",
+      "title": "Follow a line of the playback clock, from the code to the rule to the step: Which parser",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/trace",
+      "beat": "frontend-kernel/trace/parser/resolved",
+      "captures": [
+        "frontend-kernel/trace/parser@web-dark-1600",
+        "frontend-kernel/trace/parser@web-light-1600",
+        "frontend-kernel/trace/parser@desktop-dark-1600",
+        "frontend-kernel/trace/parser@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/trace/bytes",
+      "design": "frontend-kernel",
+      "title": "Follow a line of the playback clock, from the code to the rule to the step: The bytes",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/trace",
+      "beat": "frontend-kernel/trace/bytes/computed",
+      "captures": [
+        "frontend-kernel/trace/bytes@web-dark-1600",
+        "frontend-kernel/trace/bytes@web-light-1600",
+        "frontend-kernel/trace/bytes@desktop-dark-1600",
+        "frontend-kernel/trace/bytes@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/trace/line",
+      "design": "frontend-kernel",
+      "title": "Follow a line of the playback clock, from the code to the rule to the step: Line fifty eight",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/trace",
+      "beat": "frontend-kernel/trace/line/zero",
+      "captures": [
+        "frontend-kernel/trace/line@web-dark-1600",
+        "frontend-kernel/trace/line@web-light-1600",
+        "frontend-kernel/trace/line@desktop-dark-1600",
+        "frontend-kernel/trace/line@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/trace/record",
+      "design": "frontend-kernel",
+      "title": "Follow a line of the playback clock, from the code to the rule to the step: The record",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/trace",
+      "beat": "frontend-kernel/trace/record/record",
+      "captures": [
+        "frontend-kernel/trace/record@web-dark-1600",
+        "frontend-kernel/trace/record@web-light-1600",
+        "frontend-kernel/trace/record@desktop-dark-1600",
+        "frontend-kernel/trace/record@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/inspection/absent",
+      "design": "frontend-kernel",
+      "title": "Walk the recorded inspection, then declare the parser: Reported absent",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/inspection",
+      "beat": "frontend-kernel/inspection/absent/unverified",
+      "captures": [
+        "frontend-kernel/inspection/absent@web-dark-1600",
+        "frontend-kernel/inspection/absent@web-light-1600",
+        "frontend-kernel/inspection/absent@desktop-dark-1600",
+        "frontend-kernel/inspection/absent@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/inspection/records",
+      "design": "frontend-kernel",
+      "title": "Walk the recorded inspection, then declare the parser: The independent records",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/inspection",
+      "beat": "frontend-kernel/inspection/records/fixtures",
+      "captures": [
+        "frontend-kernel/inspection/records@web-dark-1600",
+        "frontend-kernel/inspection/records@web-light-1600",
+        "frontend-kernel/inspection/records@desktop-dark-1600",
+        "frontend-kernel/inspection/records@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/inspection/declare",
+      "design": "frontend-kernel",
+      "title": "Walk the recorded inspection, then declare the parser: Declared",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/inspection",
+      "beat": "frontend-kernel/inspection/declare/record",
+      "captures": [
+        "frontend-kernel/inspection/declare@web-dark-1600",
+        "frontend-kernel/inspection/declare@web-light-1600",
+        "frontend-kernel/inspection/declare@desktop-dark-1600",
+        "frontend-kernel/inspection/declare@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/request/open",
+      "design": "frontend-kernel",
+      "title": "One request through the reader, from the attachment to the answer: The request",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/request",
+      "beat": "frontend-kernel/request/open/ordinary",
+      "captures": [
+        "frontend-kernel/request/open@web-dark-1600",
+        "frontend-kernel/request/open@web-light-1600",
+        "frontend-kernel/request/open@desktop-dark-1600",
+        "frontend-kernel/request/open@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/request/steps",
+      "design": "frontend-kernel",
+      "title": "One request through the reader, from the attachment to the answer: Step by step",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/request",
+      "beat": "frontend-kernel/request/steps/answer",
+      "captures": [
+        "frontend-kernel/request/steps@web-dark-1600",
+        "frontend-kernel/request/steps@web-light-1600",
+        "frontend-kernel/request/steps@desktop-dark-1600",
+        "frontend-kernel/request/steps@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/request/asks",
+      "design": "frontend-kernel",
+      "title": "One request through the reader, from the attachment to the answer: Three ways to ask",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/request",
+      "beat": "frontend-kernel/request/asks/written",
+      "captures": [
+        "frontend-kernel/request/asks@web-dark-1600",
+        "frontend-kernel/request/asks@web-light-1600",
+        "frontend-kernel/request/asks@desktop-dark-1600",
+        "frontend-kernel/request/asks@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/request/failures",
+      "design": "frontend-kernel",
+      "title": "One request through the reader, from the attachment to the answer: A failure is kept",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/request",
+      "beat": "frontend-kernel/request/failures/record",
+      "captures": [
+        "frontend-kernel/request/failures@web-dark-1600",
+        "frontend-kernel/request/failures@web-light-1600",
+        "frontend-kernel/request/failures@desktop-dark-1600",
+        "frontend-kernel/request/failures@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/activate/open",
+      "design": "frontend-kernel",
+      "title": "Activate it one stage at a time, then compare all 25 cases: The order of work",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/activate",
+      "beat": "frontend-kernel/activate/open/start",
+      "captures": [
+        "frontend-kernel/activate/open@web-dark-1600",
+        "frontend-kernel/activate/open@web-light-1600",
+        "frontend-kernel/activate/open@desktop-dark-1600",
+        "frontend-kernel/activate/open@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/activate/child",
+      "design": "frontend-kernel",
+      "title": "Activate it one stage at a time, then compare all 25 cases: The child first",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/activate",
+      "beat": "frontend-kernel/activate/child/active",
+      "captures": [
+        "frontend-kernel/activate/child@web-dark-1600",
+        "frontend-kernel/activate/child@web-light-1600",
+        "frontend-kernel/activate/child@desktop-dark-1600",
+        "frontend-kernel/activate/child@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/activate/stage",
+      "design": "frontend-kernel",
+      "title": "Activate it one stage at a time, then compare all 25 cases: The reader staged",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/activate",
+      "beat": "frontend-kernel/activate/stage/staged",
+      "captures": [
+        "frontend-kernel/activate/stage@web-dark-1600",
+        "frontend-kernel/activate/stage@web-light-1600",
+        "frontend-kernel/activate/stage@desktop-dark-1600",
+        "frontend-kernel/activate/stage@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/activate/activate",
+      "design": "frontend-kernel",
+      "title": "Activate it one stage at a time, then compare all 25 cases: Publish, then activate",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/activate",
+      "beat": "frontend-kernel/activate/activate/activate",
+      "captures": [
+        "frontend-kernel/activate/activate@web-dark-1600",
+        "frontend-kernel/activate/activate@web-light-1600",
+        "frontend-kernel/activate/activate@desktop-dark-1600",
+        "frontend-kernel/activate/activate@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/activate/cases",
+      "design": "frontend-kernel",
+      "title": "Activate it one stage at a time, then compare all 25 cases: The 25 cases",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/activate",
+      "beat": "frontend-kernel/activate/cases/cases",
+      "captures": [
+        "frontend-kernel/activate/cases@web-dark-1600",
+        "frontend-kernel/activate/cases@web-light-1600",
+        "frontend-kernel/activate/cases@desktop-dark-1600",
+        "frontend-kernel/activate/cases@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/activate/catches",
+      "design": "frontend-kernel",
+      "title": "Activate it one stage at a time, then compare all 25 cases: What it catches",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/activate",
+      "beat": "frontend-kernel/activate/catches/record",
+      "captures": [
+        "frontend-kernel/activate/catches@web-dark-1600",
+        "frontend-kernel/activate/catches@web-light-1600",
+        "frontend-kernel/activate/catches@desktop-dark-1600",
+        "frontend-kernel/activate/catches@desktop-light-1600"
+      ]
+    },
+    {
       "id": "capability-foundation/absent/held",
       "design": "capability-foundation",
       "title": "Retry only after proving absence: The write that timed out",
@@ -14777,6 +15739,614 @@
       "height": 1000
     },
     {
+      "id": "frontend-kernel/trace/open@web-dark-1600",
+      "screen": "frontend-kernel/trace/open",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/open@web-light-1600",
+      "screen": "frontend-kernel/trace/open",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/open@desktop-dark-1600",
+      "screen": "frontend-kernel/trace/open",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/open@desktop-light-1600",
+      "screen": "frontend-kernel/trace/open",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/circuit@web-dark-1600",
+      "screen": "frontend-kernel/trace/circuit",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/circuit@web-light-1600",
+      "screen": "frontend-kernel/trace/circuit",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/circuit@desktop-dark-1600",
+      "screen": "frontend-kernel/trace/circuit",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/circuit@desktop-light-1600",
+      "screen": "frontend-kernel/trace/circuit",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/parser@web-dark-1600",
+      "screen": "frontend-kernel/trace/parser",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/parser@web-light-1600",
+      "screen": "frontend-kernel/trace/parser",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/parser@desktop-dark-1600",
+      "screen": "frontend-kernel/trace/parser",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/parser@desktop-light-1600",
+      "screen": "frontend-kernel/trace/parser",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/bytes@web-dark-1600",
+      "screen": "frontend-kernel/trace/bytes",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/bytes@web-light-1600",
+      "screen": "frontend-kernel/trace/bytes",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/bytes@desktop-dark-1600",
+      "screen": "frontend-kernel/trace/bytes",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/bytes@desktop-light-1600",
+      "screen": "frontend-kernel/trace/bytes",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/line@web-dark-1600",
+      "screen": "frontend-kernel/trace/line",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/line@web-light-1600",
+      "screen": "frontend-kernel/trace/line",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/line@desktop-dark-1600",
+      "screen": "frontend-kernel/trace/line",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/line@desktop-light-1600",
+      "screen": "frontend-kernel/trace/line",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/record@web-dark-1600",
+      "screen": "frontend-kernel/trace/record",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/record@web-light-1600",
+      "screen": "frontend-kernel/trace/record",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/record@desktop-dark-1600",
+      "screen": "frontend-kernel/trace/record",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/trace/record@desktop-light-1600",
+      "screen": "frontend-kernel/trace/record",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspection/absent@web-dark-1600",
+      "screen": "frontend-kernel/inspection/absent",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspection/absent@web-light-1600",
+      "screen": "frontend-kernel/inspection/absent",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspection/absent@desktop-dark-1600",
+      "screen": "frontend-kernel/inspection/absent",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspection/absent@desktop-light-1600",
+      "screen": "frontend-kernel/inspection/absent",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspection/records@web-dark-1600",
+      "screen": "frontend-kernel/inspection/records",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspection/records@web-light-1600",
+      "screen": "frontend-kernel/inspection/records",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspection/records@desktop-dark-1600",
+      "screen": "frontend-kernel/inspection/records",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspection/records@desktop-light-1600",
+      "screen": "frontend-kernel/inspection/records",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspection/declare@web-dark-1600",
+      "screen": "frontend-kernel/inspection/declare",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspection/declare@web-light-1600",
+      "screen": "frontend-kernel/inspection/declare",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspection/declare@desktop-dark-1600",
+      "screen": "frontend-kernel/inspection/declare",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspection/declare@desktop-light-1600",
+      "screen": "frontend-kernel/inspection/declare",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/open@web-dark-1600",
+      "screen": "frontend-kernel/request/open",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/open@web-light-1600",
+      "screen": "frontend-kernel/request/open",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/open@desktop-dark-1600",
+      "screen": "frontend-kernel/request/open",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/open@desktop-light-1600",
+      "screen": "frontend-kernel/request/open",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/steps@web-dark-1600",
+      "screen": "frontend-kernel/request/steps",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/steps@web-light-1600",
+      "screen": "frontend-kernel/request/steps",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/steps@desktop-dark-1600",
+      "screen": "frontend-kernel/request/steps",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/steps@desktop-light-1600",
+      "screen": "frontend-kernel/request/steps",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/asks@web-dark-1600",
+      "screen": "frontend-kernel/request/asks",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/asks@web-light-1600",
+      "screen": "frontend-kernel/request/asks",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/asks@desktop-dark-1600",
+      "screen": "frontend-kernel/request/asks",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/asks@desktop-light-1600",
+      "screen": "frontend-kernel/request/asks",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/failures@web-dark-1600",
+      "screen": "frontend-kernel/request/failures",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/failures@web-light-1600",
+      "screen": "frontend-kernel/request/failures",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/failures@desktop-dark-1600",
+      "screen": "frontend-kernel/request/failures",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/request/failures@desktop-light-1600",
+      "screen": "frontend-kernel/request/failures",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/open@web-dark-1600",
+      "screen": "frontend-kernel/activate/open",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/open@web-light-1600",
+      "screen": "frontend-kernel/activate/open",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/open@desktop-dark-1600",
+      "screen": "frontend-kernel/activate/open",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/open@desktop-light-1600",
+      "screen": "frontend-kernel/activate/open",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/child@web-dark-1600",
+      "screen": "frontend-kernel/activate/child",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/child@web-light-1600",
+      "screen": "frontend-kernel/activate/child",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/child@desktop-dark-1600",
+      "screen": "frontend-kernel/activate/child",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/child@desktop-light-1600",
+      "screen": "frontend-kernel/activate/child",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/stage@web-dark-1600",
+      "screen": "frontend-kernel/activate/stage",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/stage@web-light-1600",
+      "screen": "frontend-kernel/activate/stage",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/stage@desktop-dark-1600",
+      "screen": "frontend-kernel/activate/stage",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/stage@desktop-light-1600",
+      "screen": "frontend-kernel/activate/stage",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/activate@web-dark-1600",
+      "screen": "frontend-kernel/activate/activate",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/activate@web-light-1600",
+      "screen": "frontend-kernel/activate/activate",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/activate@desktop-dark-1600",
+      "screen": "frontend-kernel/activate/activate",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/activate@desktop-light-1600",
+      "screen": "frontend-kernel/activate/activate",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/cases@web-dark-1600",
+      "screen": "frontend-kernel/activate/cases",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/cases@web-light-1600",
+      "screen": "frontend-kernel/activate/cases",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/cases@desktop-dark-1600",
+      "screen": "frontend-kernel/activate/cases",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/cases@desktop-light-1600",
+      "screen": "frontend-kernel/activate/cases",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/catches@web-dark-1600",
+      "screen": "frontend-kernel/activate/catches",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/catches@web-light-1600",
+      "screen": "frontend-kernel/activate/catches",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/catches@desktop-dark-1600",
+      "screen": "frontend-kernel/activate/catches",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/catches@desktop-light-1600",
+      "screen": "frontend-kernel/activate/catches",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
       "id": "capability-foundation/absent/held@web-dark-1600",
       "screen": "capability-foundation/absent/held",
       "client": "web",
@@ -16382,6 +17952,26 @@
         "digest": "sha256:dda5d9e52e60f3c74f5238427e3af1be88b2af627c903e71666129ef1417be43"
       },
       {
+        "design": "frontend-kernel",
+        "name": "catalogue",
+        "digest": "sha256:5a761fc45c21e7f18dff9ea68e54a4f2e1642474397c2b386e39ad6b5ab68bfd"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "surface",
+        "digest": "sha256:06f78dd737aa7738239d37da16cde5b2642b3f9e8046a17ce36c289f633f9bd8"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "look",
+        "digest": "sha256:e8f8da806b15334b77dd7296336c2dbe7b7277dc8fe5615f8e3a922a74d5f9c5"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "scene",
+        "digest": "sha256:11332fea7ca09295ce6b6687e904ebcc0d1473e356a65daf22fa3f9965e3cd48"
+      },
+      {
         "design": "capability-foundation",
         "name": "lifecycle",
         "digest": "sha256:620a2ddd1cc014bf34bf08a01fc9766520f67ef70a942d57d0acfdc01d21f61f"
@@ -16434,10 +18024,54 @@
         "digest": "sha256:a13ae3e126908fb26850498651456e656302dfeae662ad596ad7586df121f567"
       },
       {
+        "design": "frontend-kernel",
+        "name": "styles/frontend.css",
+        "digest": "sha256:2619a837b8def2eebfd2d7928e9701ed4e779698a83ec36b5ccc601ff8c12d9a"
+      },
+      {
         "design": "capability-foundation",
         "name": "styles/lifecycle.css",
         "digest": "sha256:5778ab3c6e58afd7be18bdf7f3ab9266d51654951d21405ca569ab9c36ee7f85"
       }
+    ]
+  },
+  "kernels": {
+    "design": "circuit-maintenance",
+    "file": "data/kernels.json",
+    "digest": "sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7",
+    "rule": "Every provider a circuit draws on a surface that draws circuits stands under exactly one runtime kernel, wired to it once: the kernel its profile names (a profile of the kernels document, or the one its port's declared language gives it), else the run's own kernel through the generic capability invocation, which is the document's first when the run names none.",
+    "kernels": [
+      {
+        "id": "node",
+        "word": "Node",
+        "runtime": "Node 20.19.0"
+      },
+      {
+        "id": "csharp",
+        "word": ".NET",
+        "runtime": ".NET 10.0.6"
+      },
+      {
+        "id": "java",
+        "word": "Java",
+        "runtime": "Java 21.0.12"
+      },
+      {
+        "id": "python",
+        "word": "Python",
+        "runtime": "Python 3.12.10"
+      }
+    ],
+    "profiles": {
+      "triage-ticket": "node",
+      "invoice-late-fee": "csharp",
+      "stock-reorder": "java",
+      "earnings-quality": "python"
+    },
+    "run": "node",
+    "surfaces": [
+      "api-catalogue",
+      "lifecycle"
     ]
   },
   "evidence": {
@@ -16459,19 +18093,26 @@
     ],
     "style": [
       "carried"
+    ],
+    "kernels": [
+      "recorded",
+      "wired",
+      "rule",
+      "seen"
     ]
   },
   "totals": {
-    "scenes": 43,
-    "chapters": 161,
-    "beats": 799,
+    "scenes": 47,
+    "chapters": 180,
+    "beats": 855,
     "sej": 102,
     "agent": 2,
-    "hooks": 372,
-    "screens": 161,
-    "captures": 682,
+    "hooks": 478,
+    "screens": 180,
+    "captures": 758,
     "panels": 22,
-    "contracts": 19,
-    "styles": 2
+    "contracts": 23,
+    "styles": 3,
+    "kernels": 758
   }
 }

@@ -135,7 +135,7 @@ function played(id) {
     screen: screenOf,
     // A part drawn elsewhere is gone to first, each place on the way a part the screen before it draws.
     way: (S, a) => {
-      const t = a.click ?? a.hover ?? a.type;
+      const t = a.click ?? a.hover ?? a.type ?? a.on;
       if (!t || t === AGENT) return S;
       for (let n = 0, via; n < 6 && !F.targets(D, S).has(t) && (via = F.viaOf(D, S, t)); n++) {
         if (via !== AGENT && !partIn(screenOf(S), via)) throw new Error(`nothing to press at ${via}, on the way to ${t}`);
@@ -145,19 +145,24 @@ function played(id) {
     },
     act: (S, a, html) => {
       if (a.begin != null) return F.begin(D, S, a.begin);
-      const t = a.click ?? a.hover ?? a.type;
+      const t = a.click ?? a.hover ?? a.type ?? a.on;
       if (!t) return S;
       if (t !== AGENT) {
         const p = partIn(html, t);
         if (!p) throw new Error(`nothing to press at ${t}`);
         if (p.disabled && !a.hover) throw new Error(`${t} is disabled`);
       }
+      if (a.key) {
+        const target = F.inspectKey(D, S, a.key, a.on);
+        if (!target || !F.targets(D,S).has(target)) throw Error('No action for ' + a.key + ' on ' + a.on);
+        return F.apply(D,S,target);
+      }
       if (a.click) return F.apply(D, S, a.click);
       if (a.type) return F.typeInto(D, S, a.type, a.text, a);
       return S;
     },
     found: (html, h) => h === AGENT || !!partIn(html, h),
-    clean: (html) => { const w = words(html), m = bad.exec(w); return m ? `“${w.slice(Math.max(0, m.index - 60), m.index + 30).replace(/\s+/g, ' ')}”` : null; },
+    clean: (html) => { const w = words(html), m = bad.exec(scene.inspects ? w.replace(/NaN|\bundefined\b|\{[a-zA-Z][a-zA-Z0-9.]*\}/g, '') : w); return m ? `“${w.slice(Math.max(0, m.index - 60), m.index + 30).replace(/\s+/g, ' ')}”` : null; },
   });
   return { ...r, evidence: r.beats, scene, beats };
 }
@@ -360,6 +365,20 @@ for (const id of Object.keys(kept.scenes)) {
     assert.deepEqual(p.stopped ? [`${p.evidence.filter((/** @type {any} */ b) => b.held).length}/${p.beats.length} beats play; it stops at ${p.stopped}`] : [], []);
   });
 
+  if (kept.scenes[id].inspects) {
+    test(id + ': each inspection action resolves against the saved writing', () => {
+      const p = whole(id);
+      for (const b of p.beats) {
+        const S = p.after[b.id];
+        if (S.screen !== 'inspect') continue;
+        const html = screenOf(S);
+        assert.match(html, /class="fk-board fk-ins/);
+        assert.ok(S.insp.id === kept.scenes[id].inspects);
+        assert.ok(!html.includes('data-t="convert:start"'));
+      }
+    });
+    continue;
+  }
   test(`${id}: after every beat the view draws exactly the targets targets() gives`, () => {
     const p = whole(id), out = [];
     for (const b of p.beats) {

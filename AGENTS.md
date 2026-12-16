@@ -126,6 +126,8 @@ through the declarations that provide it and their results. Never require a sepa
   approved by pattern, bringing back only exceptions. Visual sampling
   never delays a conversion decided by parity and fixtures. A project is written in the IDE (Frontend kernel › Project) as a draft of edit
   lines, and runs only as a revision by digest; its preview runs that revision's SEJ on `node-page` in a frame, never the project's code.
+  A conversion opens for inspection by revision. Draw its responsibilities on the circuit when retained.
+  Keep source credit, behavior comparisons and decisions separate and qualify each by its evidence.
   Read the [frontend kernel skill](docs/implementation-skills/frontend-kernel/README.md) before working on it.
 - Run analysis (`/circuit/run-analysis`) reads every kept run the way an engineer reads a database. Its SQL is the API
   catalogue's one workspace (`live-circuit/circuit/sql/`), and its run views are Maintenance's drawing and the

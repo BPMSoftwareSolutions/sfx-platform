@@ -537,7 +537,7 @@
       "digest": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
       "path": "retirement/agent/js/parts.js"
     },
-    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "kernel": "sha256:1e3e02d4a75b27ab2de4da9928bb7bfb8ba9a64a30ae318efe3fb343720ac8ee",
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
@@ -7545,7 +7545,7 @@
   },
   "proof": {
     "file": "agent/parts.js",
-    "fingerprint": "sha256:c838b71a0ba187db24c9c0331a59d401afe56b17e34bcda2ab490c82a6dc16db",
+    "fingerprint": "sha256:e4735c523503220c08b1879b804d912e8057859dee98cdfe226f6c2679fe6fd1",
     "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
     "writing": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff",
     "boundary": "sha256:d381d610520320d06e91133dacde2a348926a832b2d44a65878119e02f11bbfd",

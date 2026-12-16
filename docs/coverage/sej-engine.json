@@ -19,6 +19,7 @@
       "title": "Maintenance, drawn with the shared engine",
       "address": "/circuit/maintenance",
       "stylesheet": "live-circuit/circuit/sej/sej.css",
+      "circuits": true,
       "panels": [
         {
           "id": "lens",
@@ -73,6 +74,7 @@
       "title": "The console: a capability's page",
       "address": "/circuit/explorer",
       "reach": "A capability open in the console: Agent in its toolbar with how many findings it has, the dock beside the circuit, its world the 16 circuits the console draws.",
+      "circuits": true,
       "panels": [],
       "screens": 1
     },
@@ -10703,8 +10705,47 @@
       {
         "design": "circuit-maintenance",
         "name": "styles/circuit.css",
-        "digest": "sha256:edbaf9842964f83afe2a1c1eabc986df13116048b11b931522a2cebd63280511"
+        "digest": "sha256:4ff9087b7a8b62dafc5461dfb0a62ec4a5fbbd3230bceaba8660a50faf415fe4"
       }
+    ]
+  },
+  "kernels": {
+    "design": "circuit-maintenance",
+    "file": "data/kernels.json",
+    "digest": "sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7",
+    "rule": "Every provider a circuit draws on a surface that draws circuits stands under exactly one runtime kernel, wired to it once: the kernel its profile names (a profile of the kernels document, or the one its port's declared language gives it), else the run's own kernel through the generic capability invocation, which is the document's first when the run names none.",
+    "kernels": [
+      {
+        "id": "node",
+        "word": "Node",
+        "runtime": "Node 20.19.0"
+      },
+      {
+        "id": "csharp",
+        "word": ".NET",
+        "runtime": ".NET 10.0.6"
+      },
+      {
+        "id": "java",
+        "word": "Java",
+        "runtime": "Java 21.0.12"
+      },
+      {
+        "id": "python",
+        "word": "Python",
+        "runtime": "Python 3.12.10"
+      }
+    ],
+    "profiles": {
+      "triage-ticket": "node",
+      "invoice-late-fee": "csharp",
+      "stock-reorder": "java",
+      "earnings-quality": "python"
+    },
+    "run": "node",
+    "surfaces": [
+      "maintenance",
+      "console-capability"
     ]
   },
   "evidence": {
@@ -10726,6 +10767,12 @@
     ],
     "style": [
       "carried"
+    ],
+    "kernels": [
+      "recorded",
+      "wired",
+      "rule",
+      "seen"
     ]
   },
   "totals": {
@@ -10739,6 +10786,7 @@
     "captures": 482,
     "panels": 8,
     "contracts": 10,
-    "styles": 1
+    "styles": 1,
+    "kernels": 398
   }
 }

@@ -273,6 +273,27 @@
               "const": "agent"
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key",
+            "on"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^((Shift|Alt|Ctrl)\\+)*([A-Za-z0-9]+|[\\[\\]\\-=/.,;'`]|Arrow(Up|Down|Left|Right)|Enter|Escape|Tab|Space|Home|End|PageUp|PageDown)$",
+              "description": "A key pressed with the focus on the target named in on: a key as the browser names it, after any of Shift+, Alt+ and Ctrl+."
+            },
+            "on": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*(:[^\\s\"<>]+)?$",
+              "maxLength": 160,
+              "description": "The target the screen draws (its data-t) the focus is on when the key is pressed."
+            }
+          }
         }
       ]
     },

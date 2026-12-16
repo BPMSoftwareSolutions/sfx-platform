@@ -32,6 +32,8 @@ import { fixtureRequest } from '../../sej/js/fixture-drafts.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
 import { initial, read, listed, failed, linked, lost, apply, step, render, listOf, channelOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
+import { boardCamera } from './boardcam.js';
+import { keepReview } from './review.js';
 import * as frontend from './frontend.js';
 import { fromConversation } from './frontend-reading.js';
 import { completeReading } from './frontend-loop.js';
@@ -46,9 +48,9 @@ import { foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom,
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
-// Frontend kernel, a view of the coding agent's place (?frontend=project|files|kernel|file|doc): drawn with js/frontend.js in place of the
+// Frontend kernel, a view of the coding agent's place (?frontend=project|files|kernel|file|doc|inspect): drawn with js/frontend.js in place of the
 // conversation; Project (?frontend=project&project=<id>) opens a coding agent project in the IDE (js/ide.js).
-const FRONTEND = /^(project|files|kernel|file|doc)$/.test(new URL(location.href).searchParams.get('frontend') ?? '');
+const FRONTEND = /^(project|files|kernel|file|doc|inspect)$/.test(new URL(location.href).searchParams.get('frontend') ?? '');
 /** The view's data and state once its reads have answered, and why they could not. @type {{ D: any, S: any } | null} */
 let fk = null;
 let fkFailed = '';
@@ -741,7 +743,10 @@ async function readRecordFiles() {
 }
 const NO_RECORDS = { modules: {}, written: {}, sources: {}, parity: {}, fixtures: {} };
 /** What the address names, read and drawn: the screen, and where it is a project, that project and its draft. */
+let frontendTurn = 0;
 async function frontendRead() {
+  const turn = ++frontendTurn, address = location.href;
+  fkFailed = '';
   const selection = frontendAt(), id = selection.screen === 'ide' ? selection.project : null;
   // Asked for at once, beside the page's own files. One just made here has none to read until it is made.
   const code = id && !(born.get(id) && !born.get(id)?.made) ? call(`/workspace/agent-projects/${encodeURIComponent(id)}`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' })) : null;
@@ -752,7 +757,21 @@ async function frontendRead() {
     if (selection.screen === 'ide') await projectRead(data, selection.project, own.cm.x.kernels, code);
     const D = frontend.dataOf(data);
     D.whole = whole;
-    fk = { D, S: { ...frontend.initial(D, selection), dock: !!dockBody } };
+    if (turn !== frontendTurn) return;
+    const inspecting = selection.screen === 'inspect';
+    fk = { D, S: { ...frontend.initial(D, inspecting ? { ...selection, screen:'file' } : selection), dock: !!dockBody } };
+    if (inspecting) {
+      D.opening = true;
+      if (selection.file) await readKept(selection.file);
+      if (turn !== frontendTurn || fk?.D !== D) return;
+      D.opening = false;
+      try { fk.S = frontend.inspectFile(D, fk.S, selection.file ?? '', address); }
+      catch (err) {
+        fkFailed = D.inspect.absent[err instanceof Error && err.message === 'STALE_INSPECTION' ? 'stale' : 'missing'];
+        fk = null;
+        return drawFrontend();
+      }
+    }
     if (fk.S.ide && born.has(fk.S.ide.project) && !born.get(fk.S.ide.project)?.made) D.keeping = keepingOf(fk.S.ide.project);
     // A script brought from a conversation is added to the project it was brought to, or to the one chosen or made for it.
     const brought = selection.screen === 'ide' ? carried() : null;
@@ -764,7 +783,7 @@ async function frontendRead() {
     } else if (brought) D.added = fill(W.frontendIde.tree.add.waiting, { file: brought.file });
     // Said once the client knows it: the commit this app, and every document in it, was built at.
     shell.release().then((/** @type {string | null} */ r) => { data.release = r; if (fk) { fk.D.release = r; drawFrontend(); } });
-    if (selection.conversation) {
+    if (selection.conversation && !inspecting) {
       drawFrontend();
       const id = selection.conversation;
       const read = async (/** @type {string} */ path) => {
@@ -787,7 +806,7 @@ async function frontendRead() {
       fk.D.whole = whole;
     }
   } catch (err) {
-    if (frontendAt().conversation !== selection.conversation) return;
+    if (turn !== frontendTurn || frontendAt().conversation !== selection.conversation) return;
     if (fk) fk.D.readFailed = true;
     else fkFailed = String(/** @type {any} */ (err)?.message ?? err);
   }
@@ -1165,13 +1184,25 @@ let shownSteps = '';
  * The view, drawn in place: its bar and its screen, the five panels resized, the dock's conversation, the trail and the address.
  * @param {any} [state] the state drawn: the view's, or a run on a board part way, as it plays
  */
+/** @type {ReturnType<typeof boardCamera> | undefined} */
+let reviewCamera;
+let hit = '';
 function drawFrontend(state = fk?.S) {
+  if (fk?.D.opening) return;
+  if (fk && state?.screen === 'inspect') state.reviewUrl = frontend.reviewAddress(fk.D, state);
   const H = W.frontend.shell.here, themeNow = surface.dataset.theme ?? 'dark';
   const body = fk ? frontend.viewHtml(fk.D, state) : `<main class="stage fk-stage"><div class="fk-page"><p class="ed-note"><span>${fkFailed ? fkFailed.replace(/[<&]/g, '') : ''}</span></p></div></main>`;
   // The surfaces scope their looks to their roots' descendants (@scope), so the view's app stands inside them, as the design's does in its document.
   morph(root, `<div class="wb-surface fk-app" data-theme="${themeNow}"><div id="fk" class="app">${body}</div><div class="fk-framehost" data-preserve-children></div></div>`);
   root.removeAttribute('aria-busy');
   if (fk) resizable(root, fk.D.look.panels, { key: 'fk-panels', words: W.surface.split });
+  if (fk && state.screen === 'inspect') {
+    reviewCamera ??= boardCamera(root, fk.D.look.camera, () => 1);
+    const ed = root.querySelector('.fk-ined'), next = state.file + ':' + ed?.getAttribute('data-hit');
+    if (next !== hit) ed?.querySelector('.is-hit')?.scrollIntoView({ block: 'nearest' });
+    hit = next;
+  } else hit = '';
+  reviewCamera?.draw();
   // The slider stands where the run does, whoever moved it last.
   for (const el of /** @type {NodeListOf<HTMLInputElement>} */ (root.querySelectorAll('input[data-play]'))) if (el.value !== el.dataset.play) el.value = /** @type {string} */ (el.dataset.play);
   if (dockBody && fk) {
@@ -1183,14 +1214,17 @@ function drawFrontend(state = fk?.S) {
   if (fk?.S.screen === 'file' && frontend.convertible(fk.D, fk.S, fk.S.file)) void readCode(fk.S.file);
   // The trail: the coding agent's place, then Frontend kernel, then the screen, the file or the document open.
   const S1 = fk?.S, view = [W.frontendIde.view, ...W.frontend.shell.views].find((/** @type {any} */ v) => v.id === S1?.screen), opened = S1?.ide ? fk?.D.projects[S1.ide.project] : null;
-  const steps = [{ href: frontend.addressOf({ screen: 'files', conversation: S1?.conversation }), label: H.label, glyph: H.glyph }, ...(S1?.screen === 'file' && S1.file ? [{ href: frontend.addressOf(S1), label: S1.file, glyph: 'file' }] : S1?.screen === 'doc' ? [{ href: frontend.addressOf(S1), label: S1.doc, glyph: 'braces' }] : view ? [{ href: frontend.addressOf({ ...S1, ide: null }), label: view.label, glyph: view.glyph }, ...(opened ? [{ href: frontend.addressOf(S1), label: opened.name, glyph: opened.glyph }] : [])] : [])];
+  const steps = [{ href: frontend.addressOf({ screen: 'files', conversation: S1?.conversation }), label: H.label, glyph: H.glyph }, ...((S1?.screen === 'file' || S1?.screen === 'inspect') && S1.file ? [{ href: frontend.addressOf(S1), label: S1.file, glyph: 'file' }] : S1?.screen === 'doc' ? [{ href: frontend.addressOf(S1), label: S1.doc, glyph: 'braces' }] : view ? [{ href: frontend.addressOf({ ...S1, ide: null }), label: view.label, glyph: view.glyph }, ...(opened ? [{ href: frontend.addressOf(S1), label: opened.name, glyph: opened.glyph }] : [])] : [])];
   const said = JSON.stringify(steps);
   if (said !== shownSteps) { shownSteps = said; shell.update({ steps, subject: H.label }); }
   const list = listOf(S, W, { code: S1?.ide?.project ?? null }), json = JSON.stringify(list);
   if (json !== shownList) { shownList = json; shell.list(list); }
   if (fk) {
     const want = frontend.addressOf(fk.S), now = `${location.pathname}${location.search}`;
-    if (want !== now) history.pushState(null, '', want);
+    if (want !== now) {
+      if (fk.S.screen === 'inspect' && frontendAt().screen === 'inspect') history.replaceState(null, '', want);
+      else history.pushState(null, '', want);
+    }
   }
   placeLive();
   placePreview();
@@ -1522,15 +1556,58 @@ async function convertFile(page) {
 /** A press on the view or in its dock: a target the screen draws now goes to the view's one step; Agent opens and closes the shell's dock. @param {Event} e */
 function frontendClick(e) {
   if (!fk) return;
+  if (fk.S.screen === 'inspect' && e instanceof MouseEvent && /** @type {Element} */ (e.target).closest('[data-caret]')) return pickSource(e);
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('[data-t]'));
   if (!el || el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' || /** @type {HTMLButtonElement} */ (el).disabled) return;
   frontendAction(/** @type {string} */ (el.dataset.t), !!el.closest('.fk-board'));
+}
+/** @param {MouseEvent} ev */
+function pickSource(ev) {
+  if (!fk) return;
+  const line = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-caret]'));
+  if (!line || !getSelection()?.isCollapsed) return;
+  const doc = /** @type {any} */ (document), at = doc.caretPositionFromPoint?.(ev.clientX, ev.clientY), r = at ? null : doc.caretRangeFromPoint?.(ev.clientX, ev.clientY);
+  const node = at?.offsetNode ?? r?.startContainer, off = at?.offset ?? r?.startOffset;
+  if (!node || !line.contains(node)) return;
+  const pre = document.createRange(); pre.setStart(line, 0); pre.setEnd(node, off);
+  const col = pre.toString().length + 1, starts = (line.dataset.toks ?? '').split(',').filter(Boolean).map(Number);
+  const c = starts.filter((x) => x <= col).at(-1);
+  const t = c ? `at:${line.dataset.caret}:${c}` : `line:${line.dataset.caret}`;
+  frontendAction(t, true);
+}
+
+/** @param {{D:any,S:any}} page @param {string} t */
+async function reviewPress(page, t) {
+  const { D, S } = page;
+  if (D.saving) return;
+  D.saving = true;
+  D.reviewError = '';
+  try {
+    if (t === 'link:copy') await navigator.clipboard.writeText(new URL(frontend.reviewAddress(D, S), location.href).href);
+    const next = frontend.apply(D, S, t);
+    if (next.insp.store !== S.insp.store || next.insp.decisions !== S.insp.decisions) {
+      const doc = converted[S.file], B = D.inspections[S.insp.id];
+      const kept = await keepReview(doc, B, next.insp, call);
+      if (converted[S.file] === doc) converted[S.file] = kept;
+    }
+    if (page.S === S) page.S = next;
+  } catch {
+    D.reviewError = t === 'link:copy' ? D.inspect.absent.copy : D.inspect.absent.review;
+  } finally {
+    D.saving = false;
+    if (fk === page) drawFrontend();
+  }
 }
 /** @param {string} t @param {boolean} onBoard */
 function frontendAction(t, onBoard) {
   // A control's press carries what was given in it (ui:<name>=<value>); the view offers it by its name.
   if (!fk || !frontend.targets(fk.D, fk.S).has(t.startsWith('ui:') ? t.split('=')[0] : t)) return;
   if (t === 'agent') return void shell.command('agent');
+  if (fk.S.screen === 'inspect') {
+    if (fk.D.saving) return;
+    if (t.startsWith('zoom:')) return reviewCamera?.tool(t.slice(5));
+    if (/^(link:copy$|mean:(accept|save|reject)$|decide:)/.test(t)) return void reviewPress(fk, t);
+  }
   if (t === 'batch:start') return void convertRemaining(fk);
   if (t === 'batch:learned') return void convertRemaining(fk, undefined, 'learned');
   if (t === 'batch:fresh') return void convertRemaining(fk, undefined, 'fresh');
@@ -1559,7 +1636,12 @@ function frontendAction(t, onBoard) {
   if (t === 'view:ide' && !fk.D.places) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: null, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
   // A project chosen opens in Project, read afresh at its address.
   if (t.startsWith('project:')) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: t.slice(8) }, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
-  fk.S = frontend.apply(fk.D, fk.S, t);
+  try { fk.S = frontend.apply(fk.D, fk.S, t); }
+  catch (err) {
+    if (!t.startsWith('insp:')) throw err;
+    fk.D.reviewError = fk.D.inspect.absent.missing;
+    return drawFrontend();
+  }
   // From Project to a screen of the console's own files: it opens at its address, once what it draws is read.
   if (!fk.D.whole && fk.S.screen !== 'ide') { history.pushState(null, '', frontend.addressOf(fk.S)); fk = null; return void frontendRead(); }
   edits();
@@ -1618,10 +1700,25 @@ if (FRONTEND) {
   };
   root.addEventListener('input', (e) => {
     const el = e.target;
+    if (fk?.S.screen === 'inspect' && !fk.D.saving && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && el.dataset.form?.startsWith('insp-')) {
+      fk.S = frontend.typeInto(fk.D, fk.S, 'input:' + el.dataset.form, el.value);
+      return drawFrontend();
+    }
     if (el instanceof HTMLInputElement && el.dataset.play !== undefined) return transport(el.value);
     if (fk && el instanceof HTMLInputElement && (el.dataset.form === 'file' || el.dataset.form === 'projectName')) fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.value } };
   });
   root.addEventListener('change', (e) => { if (e.target instanceof HTMLTextAreaElement && e.target.dataset.form === 'code') typed(e.target); });
+  root.addEventListener('keydown', (ev) => {
+    const on = /** @type {HTMLElement} */ (ev.target).closest?.('[data-t]');
+    if (!fk || !on || !on.closest('.fk-ins')) return;
+    const key = `${ev.ctrlKey ? 'Ctrl+' : ''}${ev.altKey ? 'Alt+' : ''}${ev.shiftKey && ev.key.length > 1 ? 'Shift+' : ''}${ev.key === ' ' ? 'Space' : ev.key}`;
+    const press = frontend.inspectKey(fk.D, fk.S, key, /** @type {string} */ (on.dataset.t));
+    if (!press || (press !== on.dataset.t && !frontend.targets(fk.D, fk.S).has(press))) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    const t = on.dataset.t;
+    frontendAction(press, true);
+    requestAnimationFrame(() => /** @type {HTMLElement | null} */ (root.querySelector(`[data-t="${CSS.escape(t ?? '')}"]`))?.focus({ preventScroll: true }));
+  }, true);
   // Files dropped anywhere on the project are added to it.
   const dropping = (/** @type {DragEvent} */ e, /** @type {boolean} */ on) => {
     if (!fk?.S.ide || !fk.D.adds || !e.dataTransfer?.types.includes('Files')) return false;
@@ -1649,9 +1746,9 @@ if (FRONTEND) {
   });
   // Back and forward walk the view's addresses.
   window.addEventListener('popstate', () => {
-    if (!fk) return;
+    if (!fk) return void frontendRead();
     const back = frontendAt();
-    if (fk.S.conversation !== back.conversation || (back.screen === 'ide' && (back.project ?? null) !== (fk.S.ide?.project ?? null)) || (back.screen !== 'ide' && !fk.D.whole)) { fk = null; void frontendRead(); return; }
+    if (back.screen === 'inspect' || fk.S.screen === 'inspect' || fk.D.opening || fk.S.conversation !== back.conversation || (back.screen === 'ide' && (back.project ?? null) !== (fk.S.ide?.project ?? null)) || (back.screen !== 'ide' && !fk.D.whole)) { fk = null; void frontendRead(); return; }
     fk.S = { ...frontend.initial(fk.D, frontendAt()), dock: fk.S.dock };
     drawFrontend();
   });

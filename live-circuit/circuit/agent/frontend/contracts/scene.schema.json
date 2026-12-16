@@ -65,7 +65,9 @@
             "files",
             "file",
             "kernel",
-            "ide"
+            "catalogue",
+            "ide",
+            "inspect"
           ]
         }
       }
@@ -270,6 +272,61 @@
     "project": {
       "$ref": "#/$defs/id",
       "description": "The project the scene opens in the IDE (agent/js/ide.js): a coding agent project, its files and fixtures kept with the scene."
+    },
+    "inspects": {
+      "$ref": "#/$defs/id",
+      "description": "The inspection the scene plays (data/inspections/<id>.json): a converted file, its original, its circuit and its saved SEJ as one selection, and the comparison of the two on the same input, on the inspection screen (js/inspect.js). It writes no SEJ of its own."
+    },
+    "opens": {
+      "type": "string",
+      "pattern": "^/[A-Za-z0-9:%._~/?=&-]+$",
+      "maxLength": 400,
+      "description": "An inspection scene that starts from a link: the address a copied link names (the file, the pair, the selection, the step, the case and the visit by reference), opened as the scene begins."
+    },
+    "pairs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "description": "An inspection scene's revision pairs, oldest first, by id among the inspection's pairs: the ones the reviewer knows in this scene. Without it, only the checked pair."
+    },
+    "pair": {
+      "$ref": "#/$defs/id",
+      "description": "The pair an inspection scene opens on (one of pairs)."
+    },
+    "variant": {
+      "$ref": "#/$defs/id",
+      "description": "A clearly labelled design case of the inspection the scene opens on (its variants)."
+    },
+    "inferred": {
+      "type": "object",
+      "description": "A design case of inference for this scene: what it proposed for steps of a circuit, by circuit and step, in place of the interpretation kept (data/meaning.json). Marked Inferred, as any proposal is.",
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 36
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        }
+      }
+    },
+    "reviews": {
+      "$ref": "#/$defs/id",
+      "description": "The need the scene reviews: the one data/catalogue.json's review is for (need)."
     }
   },
   "$defs": {
@@ -366,6 +423,27 @@
           "properties": {
             "turn": {
               "const": "agent"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key",
+            "on"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^((Shift|Alt|Ctrl)\\+)*([A-Za-z0-9]+|[\\[\\]\\-=/.,;'`]|Arrow(Up|Down|Left|Right)|Enter|Escape|Tab|Space|Home|End|PageUp|PageDown)$",
+              "description": "A key pressed with the focus on the target named in on: a key as the browser names it, after any of Shift+, Alt+ and Ctrl+."
+            },
+            "on": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*(:[^\\s\"<>]+)?$",
+              "maxLength": 160,
+              "description": "The target the screen draws (its data-t) the focus is on when the key is pressed."
             }
           }
         }
@@ -1592,7 +1670,17 @@
           },
           {
             "required": [
+              "reviews"
+            ]
+          },
+          {
+            "required": [
               "project"
+            ]
+          },
+          {
+            "required": [
+              "inspects"
             ]
           }
         ]
@@ -1621,7 +1709,56 @@
           },
           {
             "required": [
+              "reviews"
+            ]
+          },
+          {
+            "required": [
               "project"
+            ]
+          },
+          {
+            "required": [
+              "inspects"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "reviews"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "use"
+            ]
+          },
+          {
+            "required": [
+              "file"
+            ]
+          },
+          {
+            "required": [
+              "rules"
+            ]
+          },
+          {
+            "required": [
+              "loads"
+            ]
+          },
+          {
+            "required": [
+              "project"
+            ]
+          },
+          {
+            "required": [
+              "inspects"
             ]
           }
         ]
@@ -1651,6 +1788,50 @@
           {
             "required": [
               "loads"
+            ]
+          },
+          {
+            "required": [
+              "reviews"
+            ]
+          },
+          {
+            "required": [
+              "inspects"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "inspects"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "use"
+            ]
+          },
+          {
+            "required": [
+              "file"
+            ]
+          },
+          {
+            "required": [
+              "rules"
+            ]
+          },
+          {
+            "required": [
+              "reviews"
+            ]
+          },
+          {
+            "required": [
+              "project"
             ]
           }
         ]

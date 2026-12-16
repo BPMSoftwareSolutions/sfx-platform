@@ -22,7 +22,7 @@
  */
 // Entering the shared engine at declaration.js, as its own pages do, lets the evaluator stand before the operators it declares are registered.
 import '../../sej/js/declaration.js';
-import { preview, evaluate } from '../../sej/js/sej.js';
+import { preview, evaluate, skippedInvocation } from '../../sej/js/sej.js';
 import { validate } from '../../sej/js/schema.js';
 import './operators.js';
 
@@ -46,6 +46,8 @@ function* runSteps(src, given, o) {
   let caught = null;
   const contractsOf = o.contractsOf ?? (() => ({ request: null, answer: null }));
   for (const st of src.steps ?? []) {
+    const skipped = skippedInvocation(st, { input }, named);
+    if (skipped) { steps.push(skipped); input[st.name] = null; continue; }
     if (st.runs) {
       // A scenario of its own capability, entered through the same kernel: never mocked, only that scenario's own calls are resolved.
       const r = st.expression ? preview(st.expression, { input }, named) : { value: { ...input } };
@@ -70,8 +72,6 @@ function* runSteps(src, given, o) {
       input[st.name] = r.value;
       continue;
     }
-    // A call made only when its condition holds: when it doesn't, the provider is not called and the step answers nothing.
-    if (st.when && preview(st.when, { input }, named).value !== true) { steps.push({ name: st.name, kind: 'call', provider: st.provider, skipped: true, calls: [] }); input[st.name] = null; continue; }
     const c = contractsOf(st.provider);
     /** @returns {Generator<any, any, any>} */
     const call = function* (/** @type {any} */ scope, /** @type {any} */ item) {

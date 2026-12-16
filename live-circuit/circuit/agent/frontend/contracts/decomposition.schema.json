@@ -1,0 +1,576 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A file's decomposition into responsibilities, use cases and scenarios",
+  "description": "data/decompositions/<inspection>.json: what inference proposes about a converted file's structure, for review. The responsibilities a person can do something through, each scenario an Input, Event and Outcome cut from the writing by circuit and step range, the use cases that sequence them (call, event, loop, effect), the shared operations, external dependencies and unassigned logic, design case visits through a use case, proposals to merge or split with the evidence for each, and the measures of structure before and after. Everything here is Proposed: it names existing circuits and steps and creates none. scripts/decomposition.mjs holds every name to the writing and every function of the file to exactly one disposition.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "inspection",
+    "title",
+    "says",
+    "responsibilities",
+    "shared",
+    "external",
+    "unassigned",
+    "scenarios",
+    "useCases",
+    "visits",
+    "proposals",
+    "behavior"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "fn": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "A circuit of the file by its id after the file's own (run-analysis-app-<fn>)."
+    },
+    "at": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "circuit"
+      ],
+      "properties": {
+        "circuit": {
+          "$ref": "#/$defs/fn"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "description": "Where a scenario stands in the writing: a whole circuit, or a run of its steps."
+    },
+    "identity": {
+      "enum": [
+        "declared",
+        "proposed",
+        "unassigned"
+      ]
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "../frontend/contracts/decomposition.schema.json"
+    },
+    "inspection": {
+      "$ref": "#/$defs/id"
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "says": {
+      "$ref": "#/$defs/text"
+    },
+    "responsibilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "does",
+          "glyph",
+          "identity",
+          "functions",
+          "scenarios"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "label": {
+            "$ref": "#/$defs/text"
+          },
+          "does": {
+            "$ref": "#/$defs/text"
+          },
+          "glyph": {
+            "type": "string"
+          },
+          "identity": {
+            "$ref": "#/$defs/identity"
+          },
+          "functions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/fn"
+            }
+          },
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "useCase": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "shared": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "circuit",
+          "label",
+          "says"
+        ],
+        "properties": {
+          "circuit": {
+            "$ref": "#/$defs/fn"
+          },
+          "label": {
+            "$ref": "#/$defs/text"
+          },
+          "says": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "external": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "says"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "says": {
+            "$ref": "#/$defs/text"
+          },
+          "source": {
+            "type": "string",
+            "description": "An excerpt the inspection keeps (its sources), where the dependency's code is shown."
+          }
+        }
+      }
+    },
+    "unassigned": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "circuit",
+          "says"
+        ],
+        "properties": {
+          "circuit": {
+            "$ref": "#/$defs/fn"
+          },
+          "says": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "responsibility",
+          "identity",
+          "at",
+          "input",
+          "event",
+          "outcomes"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "label": {
+            "$ref": "#/$defs/text"
+          },
+          "responsibility": {
+            "$ref": "#/$defs/id"
+          },
+          "identity": {
+            "$ref": "#/$defs/identity"
+          },
+          "at": {
+            "$ref": "#/$defs/at"
+          },
+          "input": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "says"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "says": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          },
+          "event": {
+            "$ref": "#/$defs/text"
+          },
+          "outcomes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "label",
+                "says"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "label": {
+                  "$ref": "#/$defs/text"
+                },
+                "says": {
+                  "$ref": "#/$defs/text"
+                },
+                "step": {
+                  "type": "string"
+                },
+                "failure": {
+                  "type": "boolean"
+                },
+                "cases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The retained comparison cases that reach this outcome."
+                }
+              }
+            }
+          },
+          "reads": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "writes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "useCases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "scenarios",
+          "flow"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "label": {
+            "$ref": "#/$defs/text"
+          },
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "flow": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to",
+                "kind",
+                "label"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "call",
+                    "event",
+                    "loop",
+                    "effect",
+                    "exit"
+                  ]
+                },
+                "label": {
+                  "$ref": "#/$defs/text"
+                },
+                "outcome": {
+                  "$ref": "#/$defs/id"
+                },
+                "step": {
+                  "type": "string",
+                  "description": "The step the call, event, loop, effect or exit leaves from: the arrow's pin."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "visits": {
+      "type": "array",
+      "description": "Design case data: visits through a use case, each its own input and the outcome it reached, never borrowed from another.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "case",
+          "scenario",
+          "label",
+          "outcome",
+          "observed"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "case": {
+            "$ref": "#/$defs/id"
+          },
+          "scenario": {
+            "$ref": "#/$defs/id"
+          },
+          "label": {
+            "$ref": "#/$defs/text"
+          },
+          "outcome": {
+            "$ref": "#/$defs/id"
+          },
+          "observed": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "items": {
+                "type": "string"
+              },
+              "description": "What was observed: its name, its value, and the step it was observed at, where it is one."
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "says",
+          "sites",
+          "compare",
+          "verdict"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "merge",
+              "split"
+            ]
+          },
+          "label": {
+            "$ref": "#/$defs/text"
+          },
+          "says": {
+            "$ref": "#/$defs/text"
+          },
+          "sites": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at",
+                "line",
+                "label"
+              ],
+              "properties": {
+                "at": {
+                  "$ref": "#/$defs/at"
+                },
+                "line": {
+                  "type": "integer"
+                },
+                "label": {
+                  "$ref": "#/$defs/text"
+                },
+                "consumers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "compare": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "sites",
+                "same"
+              ],
+              "properties": {
+                "field": {
+                  "$ref": "#/$defs/text"
+                },
+                "sites": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "same": {
+                  "type": "boolean"
+                },
+                "says": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          },
+          "verdict": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "proposed",
+              "says"
+            ],
+            "properties": {
+              "proposed": {
+                "enum": [
+                  "accept",
+                  "decline"
+                ]
+              },
+              "says": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          },
+          "contract": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "behavior": {
+      "type": "array",
+      "description": "Design case data: each ordered input run against the original, the current writing and the proposed composition, with what each reached; a pre-existing difference kept apart from one the split would add.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "original",
+          "current",
+          "proposed",
+          "scope"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "label": {
+            "$ref": "#/$defs/text"
+          },
+          "original": {
+            "type": "string"
+          },
+          "current": {
+            "type": "string"
+          },
+          "proposed": {
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "child",
+              "parent"
+            ]
+          },
+          "earlier": {
+            "type": "boolean",
+            "description": "A difference the current writing already had, before any split."
+          }
+        }
+      }
+    }
+  }
+}

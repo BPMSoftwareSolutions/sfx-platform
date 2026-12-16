@@ -247,6 +247,14 @@ function evaluateNode(x, scope, named) {
   }
 }
 
+/** A guarded invocation is skipped before evaluating its request or resolving a child.
+ * @param {any} step @param {any} scope @param {Record<string, any>} [named] */
+export function skippedInvocation(step, scope, named = {}) {
+  if (step.when === undefined || (!step.provider && !step.runs) || preview(step.when, scope, named).value === true) return null;
+  return step.runs ? { name: step.name, kind: 'scenario', scenario: step.runs, skipped: true }
+    : { name: step.name, kind: 'call', provider: step.provider, skipped: true, calls: [] };
+}
+
 /** Evaluate, answering a value or the code it was refused with. @param {any} x @param {Record<string, any>} scope @param {Record<string, any>} [named] @returns {{value?: any, refused?: string, node?: any}} */
 export function preview(x, scope, named = {}) {
   try { return { value: evaluate(x, scope, named) }; } catch (e) { return { refused: /** @type {any} */ (e).code ?? /** @type {Error} */ (e).message, node: /** @type {any} */ (e).node ?? null }; }

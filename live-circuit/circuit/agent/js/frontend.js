@@ -53,6 +53,8 @@ import { activeContract, checkDecision, checkLearning, evidenceOf, transitionOf 
 import { leftOf, convertedOf } from './converted.js';
 import { inspectionOf, verifyFixture } from '../../sej/js/inspection.js';
 import { fromWritten } from '../../sej/js/from-structure.js';
+import { inspectInitial, inspectScreen, inspectApply, inspectTargets, inspectVia, inspectKey, addressOf as reviewAddress } from './inspect.js';
+import { openWriting, reviewData } from './review.js';
 import { keptWhen } from './kept.js';
 import { ideInitial, ideApply, ideBegin, ideType, ideTargets, ideVia, ideSteps, ideBar, ideScreen, ideDock, ideChoose } from './ide.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
@@ -64,9 +66,9 @@ export const beatsOf = (scene) => (scene ? scene.chapters.flatMap((/** @type {an
 /** A size as a person reads it. @param {any} D @param {number} n */
 const size = (D, n) => (n >= D.look.files.kb * D.look.files.kb ? `${(n / D.look.files.kb / D.look.files.kb).toFixed(2)} MB` : `${(n / D.look.files.kb).toFixed(1)} KB`);
 /** @param {string} t @param {string} inner @param {string} [cls] @param {string} [label] @param {boolean} [off] */
-const btn = (t, inner, cls = '', label = '', off = false) => `<button type="button" class="${cls}" data-t="${esc(t)}"${label ? ` aria-label="${esc(label)}" title="${esc(label)}"` : ''}${off ? ' disabled' : ''}>${inner}</button>`;
+export const btn = (t, inner, cls = '', label = '', off = false) => `<button type="button" class="${cls}" data-t="${esc(t)}"${label ? ` aria-label="${esc(label)}" title="${esc(label)}"` : ''}${off ? ' disabled' : ''}>${inner}</button>`;
 /** A glyph that guides: the shared chip with its popup, on hover or keyboard focus, themed, with no script. @param {string} g @param {string} title @param {string} [about] @param {string} [cls] @param {string} [t] */
-const guide = (g, title, about = '', cls = '', t = '') => `<span class="chips fk-g"><span class="chip ${cls}" tabindex="0" aria-label="${esc(title)}"${t ? ` data-t="${esc(t)}"` : ''}>${icon(g)}<span class="chip-w">${esc(title)}</span><span class="pop" role="tooltip"><b>${esc(title)}</b>${about ? `<span>${esc(about)}</span>` : ''}</span></span></span>`;
+export const guide = (g, title, about = '', cls = '', t = '') => `<span class="chips fk-g"><span class="chip ${cls}" tabindex="0" aria-label="${esc(title)}"${t ? ` data-t="${esc(t)}"` : ''}>${icon(g)}<span class="chip-w">${esc(title)}</span><span class="pop" role="tooltip"><b>${esc(title)}</b>${about ? `<span>${esc(about)}</span>` : ''}</span></span></span>`;
 /** A lens: the shared panel with its medal, title and line. @param {string} tone @param {string} g @param {string} title @param {string} line @param {string} body @param {string} [cls] */
 const lens = (tone, g, title, line, body, cls = '') => `<section class="lens ${cls}"><header class="lens-head tone-${tone}"><span class="medal">${icon(g)}</span><div class="lens-title"><h2>${esc(title)}</h2>${line ? `<p>${esc(line)}</p>` : ''}</div></header>${body}</section>`;
 /** A pane's head: its icon and title, what it holds in the guide's popup. @param {string} g @param {string} title @param {string} about @param {string} [extra] */
@@ -130,7 +132,7 @@ export function dataOf(o) {
     };
   }
   return {
-    surface: o.W.frontend, look: o.W.frontendLook, languages: o.W.languages.languages, E: o.cm, X: { ...X, D: sejD },
+    ...reviewData(o.W, o.inspection), surface: o.W.frontend, look: o.W.frontendLook, languages: o.W.languages.languages, E: o.cm, X: { ...X, D: sejD },
     kernel: { ...o.kernel, profiles, contracts, digests: o.digests },
     inventory: { ...o.inventory, files: all }, uses, modules,
     mechanics: o.mechanics ?? null, readFailed: !!o.readFailed,
@@ -255,6 +257,7 @@ export function initial(D, at) {
   const base = { conversation: at.conversation ?? null, scene: at.scene ?? null, at: 0, screen: sc?.start.screen ?? at.screen ?? 'files', folder: at.folder ?? D.inventory.folders[0]?.id ?? null, file: at.file ?? null,
     dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: /** @type {number | null} */ (null), diff: false, lives: [], approved: false, mech: null, doc: at.doc ?? null,
     left: /** @type {string | null} */ (null), tie: null, fx: /** @type {Record<string, number>} */ ({}), fxAt: /** @type {number | null} */ (null), play: /** @type {string | null} */ (null) };
+  if (sc?.inspects) return { ...base, insp: inspectInitial(D, sc) };
   if (sc) return sc.project ? { ...base, ide: ideInitial(D, sc) } : base;
   // Project at its address: the project named, when the place has read it, or the place's projects to choose from.
   if (base.screen === 'ide') return { ...base, ide: at.project && D.projects[at.project] ? ideInitial(D, { project: at.project }) : null };
@@ -436,6 +439,9 @@ export function apply(D, s0, t) {
   const s = { ...s0, play: null };
   const [k, ...rest] = t.split(':'), id = rest.join(':');
   // A project in the IDE (js/ide.js), where one is open.
+  if (k === 'insp' && !s.scene) return inspectFile(D, s, id);
+  if (s.insp && inspectApply(D, s, k, id, t)) return s;
+  if (!s.scene && s.insp && (k === 'view' || k === 'file')) s.insp = null;
   if (ideApply(D, s, k, id, t)) return s;
   if (t === 'agent') s.dock = !s.dock;
   else if (t === 'patterns:toggle') s.showPatterns = !s.showPatterns;
@@ -485,6 +491,7 @@ export function seek(D, id, k) {
     for (const a of beats[i].do) {
       // A press, or a line typed into, not drawn where the scene stands goes its way first, as a person's cursor does (viaOf).
       if (a.type) s = typeInto(D, reach(D, s, a.type), a.type, a.text, a);
+      else if (a.key) s = apply(D, reach(D, s, a.on), inspectKey(D, s, a.key, a.on));
       else if (a.click) s = apply(D, reach(D, s, a.click), a.click);
     }
   }
@@ -498,6 +505,7 @@ export function reach(D, S, t) {
 }
 /** The address the state stands at: its screen, and the folder, the file or the document open. @param {any} S */
 export function addressOf(S) {
+  if (S.screen === 'inspect' && S.reviewUrl) return S.reviewUrl;
   // The IDE stands at Project, with the project it opened.
   const q = new URLSearchParams({ frontend: S.screen === 'ide' ? 'project' : S.screen });
   if (S.screen === 'ide' && S.ide) q.set('project', S.ide.project);
@@ -512,6 +520,8 @@ export function addressOf(S) {
 export function targets(D, S) {
   const out = new Set(['agent', 'view:files', 'view:kernel']);
   // A project's screen draws what the IDE draws, and nothing of the other screens.
+  inspectTargets(D, S, out);
+  if (S.screen === 'inspect') return out;
   ideTargets(D, S, out);
   if (S.ide) return out;
   // Project with none chosen: the coding agent's projects, each opened in Project.
@@ -538,6 +548,7 @@ export function targets(D, S) {
     }
     const shown = D.inventory.files.filter((/** @type {any} */ f) => f.folder === folderOf(D, S).id).map((/** @type {any} */ f) => f.id);
     for (const id of shown) {
+      if (!S.scene && inspectable(D.converted[id])) out.add('insp:' + id);
       const d = standsFor(D, S, id);
       if (d) out.add(`doc:${d.id}`);
       else if (!loading(D, S) && moduleOfFile(D, id)) out.add(`file:${id}`);
@@ -561,8 +572,10 @@ export function targets(D, S) {
     }
   }
   if (S.screen === 'file' && convertible(D, S, S.file) && canWrite(D, S.file)) out.add(`rules:${S.file}`);
-  if (S.screen === 'file' && !S.scene && canWrite(D, S.file) && statusOf(D.converted[S.file]) === 'converted')
-    out.add('learn:run');
+  if (S.screen === 'file' && !S.scene) {
+    if (inspectable(D.converted[S.file])) out.add('insp:' + S.file);
+    if (canWrite(D, S.file) && statusOf(D.converted[S.file]) === 'converted') out.add('learn:run');
+  }
   if (on) {
     const M = sourceBoard(D, S, on);
     M.runs.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`fx:${on.id}:${i}`));
@@ -599,6 +612,7 @@ export function targets(D, S) {
 /** The place a target is on, pressed first when the target isn't shown yet: the dock opened, the file opened, Files or Kernel. @param {any} D @param {any} S @param {string} t */
 export function viaOf(D, S, t) {
   const k = t.split(':')[0];
+  if (S.insp) return inspectVia(D, S, t);
   if (S.ide) return ideVia(D, S, t);
   if (!S.dock && /^(input:ask|ask:go|need|approve)(:|$)/.test(t)) return 'agent';
   if (loading(D, S) && /^(source|part|caller|fx|tie)$/.test(k) && S.screen !== 'doc') return `doc:${S.doc ?? D.scenes[S.scene].loads[0]}`;
@@ -917,7 +931,7 @@ export const servedAt = (D, id) => ({ own: `/circuit/${pathOf(id)}`, original: `
 function viewbar(D, S) {
   const H = D.surface.shell.here, m = S.screen === 'file' ? moduleOf(D, S) : null;
   const views = [...(S.ide || D.places || D.offersProjects ? [D.ide.view] : []), ...D.surface.shell.views].map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${S.screen === v.id ? ' on' : ''}`, v.about)).join('');
-  const open = m?.file ?? (S.screen === 'doc' && S.doc ? pathOf(S.doc) : S.screen === 'file' ? S.file : null);
+  const open = (S.screen === 'inspect' ? D.inspections[S.insp.id].listing : null) ?? m?.file ?? (S.screen === 'doc' && S.doc ? pathOf(S.doc) : S.screen === 'file' ? S.file : null);
   const file = open ? `<span class="seg-b on">${icon(S.screen === 'file' ? 'file' : 'braces')}<span>${esc(open.split('/').at(-1))}</span></span>` : '';
   return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(H.label)}"><span class="seg-b on" title="${esc(H.about)}">${icon(H.glyph)}<span>${esc(H.label)}</span></span></div><div class="seg">${views}${file}</div>${S.ide && S.screen === 'ide' ? `${D.places ? `<a class="act fk-other" href="/circuit/agent?${new URLSearchParams({ project: S.ide.project })}" title="${esc(D.ide.bar.conversationsSays)}">${icon('chat')}<span>${esc(D.ide.bar.conversations)}</span></a>` : ''}${ideBar(D, S)}` : `<p class="hint">${esc(H.about)}</p>`}</div>`;
 }
@@ -961,10 +975,11 @@ function files(D, S) {
   const rows = I.files.filter((/** @type {any} */ f) => f.folder === folder.id).map((/** @type {any} */ f) => {
     const st = W.states[stateOf(D, S, f.id)], read = D.read[f.id];
     const doc = standsFor(D, S, f.id);
-    const name = doc ? btn(`doc:${doc.id}`, `${icon('braces')}<span>${esc(pathOf(doc.id).split('/').at(-1))}</span>`, 'fk-link', W.openDoc) : modFiles.has(f.id) || convertible(D, S, f.id) ? btn(`file:${f.id}`, `${icon('file')}<span>${esc(f.name)}</span>`, 'fk-link') : `<span class="fk-name">${icon('file')}<span>${esc(f.name)}</span></span>`;
+    const inspection = S.insp && D.inspections[S.insp.id].listing === f.id;
+    const name = inspection ? btn('insp:' + S.insp.id, icon('inspect') + esc(f.name), 'fk-link', D.inspect.files.open) : doc ? btn(`doc:${doc.id}`, `${icon('braces')}<span>${esc(pathOf(doc.id).split('/').at(-1))}</span>`, 'fk-link', W.openDoc) : modFiles.has(f.id) || convertible(D, S, f.id) ? btn(`file:${f.id}`, `${icon('file')}<span>${esc(f.name)}</span>`, 'fk-link') : `<span class="fk-name">${icon('file')}<span>${esc(f.name)}</span></span>`;
     const kept = S.scene ? null : D.converted[f.id], err = kept?.failed ?? kept?.kept?.code;
     const marks = err ? esc(err) : kept?.sources && !kept.running ? esc(writingSummary(W.batch, kept)) : read && D.mechanics ? markGuides(D, read.found) : `<span class="fk-quiet" title="${esc(W.unreadAbout)}">${esc(W.unread)}</span>`;
-    return `<tr data-file="${esc(f.id)}"><td>${name}</td><td class="num">${esc(size(D, f.bytes))}</td><td class="fk-quiet">${esc(f.listed)}</td><td><span class="fk-marks">${marks}</span></td><td><span class="fk-st tone-${st.tone}" title="${esc(st.about)}">${icon(st.glyph)}<span>${esc(st.label)}</span></span>${convertible(D, S, f.id) ? convertBtn(D, S, f.id) : ''}</td></tr>`;
+    return `<tr data-file="${esc(f.id)}"><td>${name}${inspectButton(D, S, f.id)}</td><td class="num">${esc(size(D, f.bytes))}</td><td class="fk-quiet">${esc(f.listed)}</td><td><span class="fk-marks">${marks}</span></td><td><span class="fk-st tone-${st.tone}" title="${esc(st.about)}">${icon(st.glyph)}<span>${esc(st.label)}</span></span>${convertible(D, S, f.id) ? convertBtn(D, S, f.id) : ''}</td></tr>`;
   }).join('');
   const lit = moduleOf(D, S)?.scene ?? null;
   const plan = D.uses.map((/** @type {any} */ u, /** @type {number} */ i) => `<li class="tile fk-use tone-${u.scene && u.scene === lit ? 'ok' : u.scene ? 'blue' : 'plain'}" tabindex="0">${icon(u.glyph)}<span class="tile-l">${i + 1}. ${esc(u.title)}</span><span class="tile-v">${esc(u.files.length)}</span><span class="tile-s">${esc(u.hosts.join(' · ') || '—')}</span><span class="pop" role="tooltip"><b>${esc(u.title)}</b><span>${esc(u.teaches)}</span></span></li>`).join('');
@@ -1022,7 +1037,7 @@ function codeScreen(D, S) {
   const train = statusOf(at) === 'converted' ? learned + '<details><summary>' + esc(B.learn) + '</summary>' + note(B.learnAbout) +
     '<div class="opts"><label>' + esc(B.previous) + ' <input data-training-run maxlength="36" autocomplete="off"></label>' +
     btn('learn:run', esc(B.learnAction), 'act', '', !canWrite(D,S.file)) + '</div></details>' : '';
-  const act = `<span class="opts">${convertBtn(D, S, S.file)}</span>` + keptNote(D, at?.kept) + mountEvidence(at,B) + train +
+  const act = inspectButton(D, S, S.file) + `<span class="opts">${convertBtn(D, S, S.file)}</span>` + keptNote(D, at?.kept) + mountEvidence(at,B) + train +
     (D.training === S.file ? note(B.learning) : D.trainingError === S.file ? note(B.notLearned, 'refused') : '');
   const left = d ? leftOf(d) : [];
   const writing = d && writingOf(d);
@@ -1334,6 +1349,26 @@ export const projectDock = (D, S) => ideDock(D, S);
 
 /** The view: its bar, and the screen open on its stage. @param {any} D @param {any} S */
 export function viewHtml(D, S) {
-  const page = S.screen === 'ide' && S.ide ? ideScreen(D, S) : S.screen === 'ide' && D.places ? ideChoose(D, S) : S.screen === 'file' && moduleOf(D, S) ? fileScreen(D, S) : S.screen === 'file' && convertible(D, S, S.file) ? codeScreen(D, S) : S.screen === 'doc' && S.doc ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
-  return `${viewbar(D, S)}<main class="stage fk-stage">${page}</main>`;
+  const page = S.screen === 'inspect' ? inspectScreen(D, S) : S.screen === 'ide' && S.ide ? ideScreen(D, S) : S.screen === 'ide' && D.places ? ideChoose(D, S) : S.screen === 'file' && moduleOf(D, S) ? fileScreen(D, S) : S.screen === 'file' && convertible(D, S, S.file) ? codeScreen(D, S) : S.screen === 'doc' && S.doc ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
+  return `${viewbar(D, S)}${D.reviewError ? note(D.reviewError) : ''}<main class="stage fk-stage">${page}</main>`;
 }
+
+/** @param {any} doc */
+const inspectable = doc => ['opened','kept'].includes(doc?.kept?.state) && !doc.stale && !!doc.order?.length && !!doc.code;
+/** @param {any} D @param {any} S @param {string} id */
+function inspectButton(D, S, id) {
+  return !S.scene && inspectable(D.converted[id]) ? btn('insp:' + id, icon('inspect') + esc(D.inspect.files.open), 'act') : '';
+}
+/** @param {any} D @param {any} S @param {string} id @param {string} [url] */
+export function inspectFile(D, S, id, url) {
+  const B = openWriting(D, id, D.converted[id]);
+  const insp = inspectInitial(D, { inspects: B.id, opens: url });
+  const kept = D.converted[id].inspectionReview;
+  if (kept?.basis === B.key && Array.isArray(kept.store) && kept.decisions) {
+    insp.store = kept.store;
+    insp.decisions = kept.decisions;
+  }
+  if (!B.exact) insp.precision = 'line';
+  return { ...S, file: id, screen: 'inspect', insp, form: {}, ide: null, conversion: null };
+}
+export { inspectKey, reviewAddress };

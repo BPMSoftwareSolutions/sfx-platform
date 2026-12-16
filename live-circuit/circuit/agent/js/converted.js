@@ -71,6 +71,8 @@ export function convertedOf({ answer, code, path, run }) {
     ...(written.controller ? { bindings: written.controller.bindings, entries: written.controller.entries,
       ...(written.controller.probes ? {probes:written.controller.probes} : {}) } : {}),
     members: reading?.members ?? [],
+    ...(reading?.sourceReading ? { sourceReading: reading.sourceReading } : {}),
+    ...(written.circuits ? { circuits: written.circuits } : {}),
     functions: functions.length, whole: functions.filter((/** @type {any} */ c) => sourceOf(c) && !holes.some((/** @type {any} */ h) => h.source === sourceOf(c))).length,
     fixtures: [], examples: [], retained: [],
   };

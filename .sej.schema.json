@@ -812,7 +812,7 @@
               },
               "when": {
                 "$ref": "#/$defs/expression",
-                "description": "A call made only when this expression answers true, over the inputs and the steps before it: when it doesn't, the provider is not called and the step answers nothing (null). A fixture run shows the step as not called."
+                "description": "A provider call or child scenario runs only when this expression evaluates to true over the inputs and preceding answers. A skipped step binds null and enters no child."
               },
               "each": {
                 "$ref": "#/$defs/expression",
@@ -887,15 +887,24 @@
                   ]
                 },
                 "then": {
-                  "required": [
-                    "provider"
-                  ],
-                  "properties": {
-                    "provider": {
-                      "type": "string",
-                      "minLength": 1
+                  "anyOf": [
+                    {
+                      "required": [
+                        "provider"
+                      ],
+                      "properties": {
+                        "provider": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "runs"
+                      ]
                     }
-                  }
+                  ]
                 }
               },
               {
@@ -5361,7 +5370,7 @@
               },
               "when": {
                 "$ref": "#/$defs/toolExpression",
-                "description": "A call made only when this expression answers true, over the inputs and the steps before it: when it doesn't, the provider is not called and the step answers nothing (null). A fixture run shows the step as not called."
+                "description": "A provider call or child scenario runs only when this expression evaluates to true over the inputs and preceding answers. A skipped step binds null and enters no child."
               },
               "each": {
                 "$ref": "#/$defs/toolExpression",
@@ -5436,15 +5445,24 @@
                   ]
                 },
                 "then": {
-                  "required": [
-                    "provider"
-                  ],
-                  "properties": {
-                    "provider": {
-                      "type": "string",
-                      "minLength": 1
+                  "anyOf": [
+                    {
+                      "required": [
+                        "provider"
+                      ],
+                      "properties": {
+                        "provider": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "runs"
+                      ]
                     }
-                  }
+                  ]
                 }
               },
               {

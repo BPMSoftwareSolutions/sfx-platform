@@ -168,7 +168,7 @@
       "digest": "sha256:cfb453c612f48fce47d54749c6e7685fb63dc78618411bd16ad5acced3d46874",
       "path": "retirement/agent/js/links.js"
     },
-    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "kernel": "sha256:1e3e02d4a75b27ab2de4da9928bb7bfb8ba9a64a30ae318efe3fb343720ac8ee",
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
@@ -6698,7 +6698,7 @@
   },
   "proof": {
     "file": "agent/links.js",
-    "fingerprint": "sha256:b2f448156d264fd07f9796dab10d8f7b29d2eb6902b2046fc32e9d365e140d76",
+    "fingerprint": "sha256:de12686099bade0d5fdb1d91169b5be9250ea32a8073d1dc2d8dfe926cd8d0a3",
     "original": "sha256:cfb453c612f48fce47d54749c6e7685fb63dc78618411bd16ad5acced3d46874",
     "writing": "sha256:54b97e8f5eaa63666d5952bbf16820ed7ccfc47038661ba7da521dfdb617253e",
     "boundary": "sha256:159063a39d5884234791039faa6e1cd8e0aeff7c506d16596eb88acdde744a26",

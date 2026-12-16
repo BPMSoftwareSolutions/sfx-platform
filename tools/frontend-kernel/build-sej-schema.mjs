@@ -158,9 +158,11 @@ function sourceOf(profile) {
   steps.items.anyOf = [required('expression'), required('runs')];
   steps.items.properties.statement = false;
   steps.items.description = 'Give each step a unique name. An expression computes a value, builds a provider request or supplies the inputs to another source through runs.';
-  steps.items.allOf = ['when', 'each'].map(key => ({
-    if: required(key), then: { ...required('provider'), properties: { provider: word } },
-  }));
+  const provider = { ...required('provider'), properties: { provider: word } };
+  steps.items.allOf = [
+    { if: required('when'), then: { anyOf: [provider, required('runs')] } },
+    { if: required('each'), then: provider },
+  ];
   steps.items.not = { ...required('provider', 'runs'), properties: { provider: text } };
   return contract;
 }

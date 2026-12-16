@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The reader's controller rules",
+  "description": "data/reader.json: how a module of functions (no class, no view) is written as SEJ by js/controller.js. The rules the writer credits, which rule writes each kind of step, the stem each step is named by, the page's actions and their stems, the globals, the operators the page works out, how circuits are named, and the role a step plays in a relation between the original and the SEJ. The writer names no file and no construct of one: everything it decides by name is here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "revision",
+    "provider",
+    "rules",
+    "credits",
+    "stems",
+    "host",
+    "named",
+    "globals",
+    "operate",
+    "names",
+    "roles"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "names": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "frontend/contracts/reader.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The rules revision every step is credited at."
+    },
+    "provider": {
+      "$ref": "#/$defs/id",
+      "description": "The page's provider: every action below is a call to it."
+    },
+    "rules": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "of",
+          "says"
+        ],
+        "properties": {
+          "of": {
+            "type": "string",
+            "minLength": 1
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "credits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "let",
+        "test",
+        "when",
+        "completion",
+        "host",
+        "fold",
+        "runs",
+        "answer"
+      ],
+      "description": "The rule that writes each kind of step: a key of rules.",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "let": {
+          "type": "string"
+        },
+        "test": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string"
+        },
+        "completion": {
+          "type": "string"
+        },
+        "host": {
+          "type": "string"
+        },
+        "fold": {
+          "type": "string"
+        },
+        "runs": {
+          "type": "string"
+        },
+        "answer": {
+          "type": "string"
+        }
+      }
+    },
+    "stems": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "let",
+        "test",
+        "when",
+        "completion",
+        "runs",
+        "answer"
+      ],
+      "description": "The stem a step is named by; the writer counts every step of a circuit once, in order (value-1, test-2, …). The answer is named by its stem alone.",
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/id"
+        },
+        "let": {
+          "$ref": "#/$defs/id"
+        },
+        "test": {
+          "$ref": "#/$defs/id"
+        },
+        "when": {
+          "$ref": "#/$defs/id"
+        },
+        "completion": {
+          "$ref": "#/$defs/id"
+        },
+        "runs": {
+          "$ref": "#/$defs/id"
+        },
+        "answer": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read",
+        "write",
+        "remove",
+        "method",
+        "import",
+        "static",
+        "global",
+        "module",
+        "pattern",
+        "operate",
+        "construct",
+        "bind",
+        "apply",
+        "fold"
+      ],
+      "description": "Each action the page's provider takes, by the stem its step is named by.",
+      "patternProperties": {
+        "^[a-z]+$": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "named": {
+      "$ref": "#/$defs/names",
+      "description": "The actions whose name field is what the code names (a relation's field for the call)."
+    },
+    "globals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespaces",
+        "functions",
+        "values",
+        "absent"
+      ],
+      "properties": {
+        "namespaces": {
+          "$ref": "#/$defs/names"
+        },
+        "functions": {
+          "$ref": "#/$defs/names"
+        },
+        "values": {
+          "$ref": "#/$defs/names"
+        },
+        "absent": {
+          "$ref": "#/$defs/names"
+        }
+      }
+    },
+    "operate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "binary",
+        "unary"
+      ],
+      "properties": {
+        "binary": {
+          "$ref": "#/$defs/names"
+        },
+        "unary": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "names": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "function",
+        "taken",
+        "callback",
+        "loop",
+        "given",
+        "says"
+      ],
+      "description": "How circuits are named: a function by its name, a name already taken under the circuit it's made in, a callback by what it's handed to, a loop's body by its order. A parameter is given by its own name where it matches given (the names SEJ gives by), else by its place (arg-1, arg-2, …).",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "function": {
+          "type": "string"
+        },
+        "taken": {
+          "type": "string"
+        },
+        "callback": {
+          "type": "string"
+        },
+        "loop": {
+          "type": "string"
+        },
+        "given": {
+          "type": "string",
+          "minLength": 2
+        },
+        "says": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "callback",
+            "loop"
+          ],
+          "description": "What a circuit without a name of its own is called: a callback by what it's handed to and its line, a loop's body by its line.",
+          "properties": {
+            "callback": {
+              "type": "string",
+              "minLength": 1
+            },
+            "loop": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "The role a step plays in a relation, by its kind or its action; and the role of an argument and of a captured value.",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

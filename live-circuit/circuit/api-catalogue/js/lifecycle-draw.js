@@ -78,7 +78,13 @@ function blueprint(D, S, id, small = false) {
     }
   }
   const focus = s.open.startsWith('stage:') ? s.open.slice(6) : last?.stage ?? null, chosen = steps.find((x) => x.stage === focus)?.calls[0] ?? null;
-  const placement = !small && id === root && !s.full ? fold(laid(D, c), c, focus, chosen, widthOf(D, S), d.look.fold) : laid(D, c);
+  // A retained run can name a call from the old outline. Fold only on a
+  // wire of this writing. Keep the full blueprint when that call changed.
+  const layout = laid(D, c), operation = c.operations.find((/** @type {any} */ op) => op.name === focus);
+  const linked = !chosen || layout.wires.some((/** @type {any} */ w) =>
+    w.from === 'slot:' + operation?.slot && w.to === 'provider:' + chosen);
+  const placement = !small && id === root && !s.full && linked && (!operation || operation.slot)
+    ? fold(layout, c, focus, chosen, widthOf(D, S), d.look.fold) : layout;
   const observed = small ? undefined : id === root ? last?.observed || (s.run ? d.surface.empty.ready : D.surface.lifecycle.noRun) : providersOf(D).find((p) => p.capability === id)?.does?.slice(0, 85);
   const svg = drawCircuit(placement, { D: D.engine, c, cap: id, mini: small, inspect: false, lights, models: [], observed });
   if (small) minis.set(c, svg);

@@ -1,0 +1,192 @@
+{
+  "$schema": "frontend/contracts/reader.schema.json",
+  "about": "Names and credits used to read the controller trace. The selected authority owns the rules.",
+  "revision": 39,
+  "provider": "embody",
+  "rules": {
+    "controller-port": {
+      "of": "boundary",
+      "says": "Run {name} on the page instance that owns this port."
+    },
+    "controller-test": {
+      "of": "branch",
+      "says": "Only the selected branch can reach a call or return."
+    },
+    "controller-value": {
+      "of": "normalization",
+      "says": "Compute a value using this port's input and the answers before it."
+    },
+    "controller-binding": {
+      "of": "boundary",
+      "says": "Exchange data at a declared page binding. A caller's reference stays on its page."
+    },
+    "controller-loop": {
+      "of": "iteration",
+      "says": "Run the loop's body once for each item, carrying what it changes to the next."
+    }
+  },
+  "credits": {
+    "value": "controller-value",
+    "let": "controller-value",
+    "test": "controller-test",
+    "when": "controller-test",
+    "completion": "controller-test",
+    "host": "controller-binding",
+    "fold": "controller-loop",
+    "runs": "controller-port",
+    "answer": "controller-port"
+  },
+  "stems": {
+    "value": "value",
+    "let": "let",
+    "test": "test",
+    "when": "when",
+    "completion": "completion",
+    "runs": "call",
+    "answer": "answer"
+  },
+  "host": {
+    "read": "read",
+    "write": "write",
+    "remove": "remove",
+    "method": "method",
+    "import": "import",
+    "static": "static",
+    "global": "global",
+    "module": "module",
+    "pattern": "pattern",
+    "operate": "operate",
+    "construct": "new",
+    "bind": "bind",
+    "apply": "apply",
+    "fold": "fold"
+  },
+  "named": [
+    "import",
+    "static",
+    "global",
+    "method",
+    "module"
+  ],
+  "globals": {
+    "namespaces": [
+      "Math",
+      "JSON",
+      "Object",
+      "Array",
+      "Number",
+      "String",
+      "Date",
+      "Promise",
+      "Reflect",
+      "Intl",
+      "Symbol",
+      "URL",
+      "URLSearchParams"
+    ],
+    "functions": [
+      "Number",
+      "String",
+      "Boolean",
+      "parseInt",
+      "parseFloat",
+      "isNaN",
+      "isFinite",
+      "encodeURIComponent",
+      "decodeURIComponent",
+      "structuredClone",
+      "Array",
+      "Object",
+      "Date",
+      "Map",
+      "Set",
+      "RegExp",
+      "Error",
+      "URL",
+      "URLSearchParams"
+    ],
+    "values": [
+      "NaN",
+      "Infinity",
+      "globalThis",
+      "window",
+      "document",
+      "location",
+      "console",
+      "navigator",
+      "localStorage",
+      "sessionStorage",
+      "history"
+    ],
+    "absent": [
+      "undefined"
+    ]
+  },
+  "operate": {
+    "binary": [
+      "+",
+      "-",
+      "*",
+      "/",
+      "%",
+      "**",
+      "<",
+      ">",
+      "<=",
+      ">=",
+      "in",
+      "instanceof",
+      "==",
+      "!=",
+      "&",
+      "|",
+      "^",
+      "<<",
+      ">>",
+      ">>>"
+    ],
+    "unary": {
+      "-": "negate",
+      "+": "to-number",
+      "typeof": "typeof",
+      "~": "bit-not"
+    }
+  },
+  "names": {
+    "file": "{file}",
+    "function": "{file}-{name}",
+    "taken": "{within}-{name}",
+    "callback": "{within}-{use}",
+    "loop": "{within}-each-{n}",
+    "given": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+    "says": {
+      "callback": "{use} at line {line}",
+      "loop": "the loop at line {line}"
+    }
+  },
+  "roles": {
+    "value": "value",
+    "let": "binding",
+    "test": "condition",
+    "when": "guard",
+    "completion": "completion",
+    "answer": "answer",
+    "runs": "call",
+    "read": "read",
+    "write": "effect",
+    "remove": "effect",
+    "method": "call",
+    "import": "call",
+    "static": "call",
+    "global": "operand",
+    "module": "read",
+    "pattern": "call",
+    "operate": "call",
+    "construct": "call",
+    "bind": "closure",
+    "apply": "visit",
+    "fold": "loop",
+    "argument": "argument",
+    "captured": "captured"
+  }
+}

@@ -141,8 +141,8 @@ const SURFACES = {
     ready: '#fk .viewbar',
     look: lookOf('agent/frontend/data/look.json'),
     scene: async (screen) => {
-      const { S, address } = await fkBeatOf(screen.scene.slice(`${screen.design}/`.length), screen.beat.slice(`${screen.scene}/`.length));
-      return { address, host: '/circuit/agent/frontend-capture.js', show: { beat: '/circuit/__design__/fk-beat.json', bundle: '/circuit/__design__/frontend-kernel.json' }, payload: { 'fk-beat': { S } } };
+      const { S, address, answer } = await fkBeatOf(screen.scene.slice(`${screen.design}/`.length), screen.beat.slice(`${screen.scene}/`.length));
+      return { address, answer, ready: S.screen === 'inspect' ? '#fk .fk-stage' : undefined, host: '/circuit/agent/frontend-capture.js', show: { beat: '/circuit/__design__/fk-beat.json', bundle: '/circuit/__design__/frontend-kernel.json' }, payload: { 'fk-beat': { S } } };
     },
   },
   shell: { ready: '[data-pp-bar]' },
@@ -259,7 +259,18 @@ async function fkBeatOf(scene, beat) {
   })();
   const { D, R, F } = await fkReplay;
   const S = R.beatOf(D, scene, beat);
-  return { S, address: F.addressOf(S) };
+  // Project waits for the caller's project list. The isolated capture has no
+  // conversations. Use the retained writing for inspection, never a live read.
+  const answer = /** @type {Record<string,any>} */ ({});
+  if (S.screen === 'ide') answer['/workspace/conversations'] = { contractId:'agent-conversation-list.v1', conversations:[], projects:[] };
+  if (S.screen === 'inspect') {
+    const B = D.inspections[S.insp.id], path = F.fileOf(D, B.listing).path;
+    // There is no caller's personal conversion in the capture session.
+    answer['/workspace/sej-conversions?' + new URLSearchParams({path})] = {contractId:'sej-conversion.v1', path, kept:null};
+    // The scene selects its revision and location when the retained state mounts.
+    return { S, address:'/circuit/agent?' + new URLSearchParams({frontend:'inspect',file:B.listing}), answer };
+  }
+  return { S, address: F.addressOf(S), answer };
 }
 
 /** @type {Map<string, Promise<Map<string, any>>>} */
@@ -503,7 +514,7 @@ async function shoot(name) {
           await C.page.evaluate((o) => localStorage.setItem('sfx.dock', o ? 'open' : 'closed'), open);
           await C.page.goto(new URL(address, C.origin).href);
           await C.page.waitForSelector('[data-pp-bar]', { timeout: 30000 });
-          await C.page.waitForSelector(at?.ready ?? surface.ready, { timeout: 30000 });
+          await C.page.waitForSelector(reach?.ready ?? at?.ready ?? surface.ready, { timeout: 30000 });
           if (at?.after) await at.after(C.page);
         };
         const draw = async () => {

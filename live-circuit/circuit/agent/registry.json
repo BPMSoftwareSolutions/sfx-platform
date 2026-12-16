@@ -40,6 +40,14 @@
   {
    "file": "frontend/data/ide.json",
    "as": "frontendIde"
+  },
+  {
+   "file": "frontend/data/inspect.json",
+   "as": "frontendInspect"
+  },
+  {
+   "file": "frontend/data/reader.json",
+   "as": "frontendReader"
   }
  ],
  "contracts": [
@@ -69,6 +77,12 @@
   "frontend/contracts/project.schema.json",
   "frontend/contracts/scene.schema.json",
   "frontend/contracts/surface.schema.json",
-  "frontend/contracts/ties.schema.json"
+  "frontend/contracts/ties.schema.json",
+  "frontend/contracts/inspect.schema.json",
+  "frontend/contracts/inspection.schema.json",
+  "frontend/contracts/meaning.schema.json",
+  "frontend/contracts/reader.schema.json",
+  "frontend/contracts/catalogue.schema.json",
+  "frontend/contracts/decomposition.schema.json"
  ]
 }

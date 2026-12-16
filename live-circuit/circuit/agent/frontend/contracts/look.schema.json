@@ -11,7 +11,10 @@
     "parting",
     "live",
     "board",
-    "panels"
+    "panels",
+    "inspect",
+    "map",
+    "camera"
   ],
   "properties": {
     "$schema": {
@@ -151,6 +154,94 @@
           "type": "integer",
           "minimum": 1,
           "description": "The most that typing in its preview takes to play."
+        }
+      }
+    },
+    "inspect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mark",
+        "reach"
+      ],
+      "description": "The inspection screen (js/inspect.js): the size of the marks it lays on a circuit (destination numbers, observation letters, the two sides opened over a step) against the parts they sit on, since its camera frames what is open; and how many lines either side of the line in view are drawn token by token (the rest are drawn painted, a click read where the caret falls).",
+      "properties": {
+        "mark": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 4
+        },
+        "reach": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 400
+        }
+      }
+    },
+    "map": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+      },
+      "required": [
+        "pad",
+        "width",
+        "head",
+        "foot",
+        "body",
+        "small",
+        "least",
+        "most",
+        "smallMost",
+        "inset",
+        "gap",
+        "rpad",
+        "rhead",
+        "rgap",
+        "lane",
+        "lanes",
+        "laneStep",
+        "big",
+        "bigMost",
+        "tiny",
+        "tinyWide"
+      ],
+      "description": "A map of circuits (js/map.js): its width, each chip's head, body and foot (a small chip's body for shared work), how wide a blueprint may draw, the gaps between chips and regions, and the lanes arrows take."
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "margin",
+        "most",
+        "glide",
+        "wheel",
+        "drag",
+        "step"
+      ],
+      "description": "The camera over a project's circuit: the room left round what it frames, the closest it comes (screen pixels to a drawing unit), how long it glides, what a turn of the wheel and a press of zoom change, and how far a pointer moves before it drags.",
+      "properties": {
+        "margin": {
+          "type": "integer"
+        },
+        "most": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "glide": {
+          "type": "integer"
+        },
+        "wheel": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "drag": {
+          "type": "integer"
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 1
         }
       }
     }

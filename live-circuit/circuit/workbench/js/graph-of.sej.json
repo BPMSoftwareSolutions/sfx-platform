@@ -143,7 +143,7 @@
       "digest": "sha256:ff6211f9d5b26d30443d2edc7fb3bc927221eacdf150b6aae39089a62be4ce3e",
       "path": "retirement/workbench/js/graph-of.js"
     },
-    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "kernel": "sha256:1e3e02d4a75b27ab2de4da9928bb7bfb8ba9a64a30ae318efe3fb343720ac8ee",
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
@@ -12680,7 +12680,7 @@
   },
   "proof": {
     "file": "workbench/graph-of.js",
-    "fingerprint": "sha256:51f3d15c85d561eeabf7584e1de4ef0fed8be0d270609fbcf4bbba7b92dcc840",
+    "fingerprint": "sha256:08f4e6e2c803bafdb641d6546492351a0531597969c2b4258b3e06bb5e705c31",
     "original": "sha256:ff6211f9d5b26d30443d2edc7fb3bc927221eacdf150b6aae39089a62be4ce3e",
     "writing": "sha256:de82ab679be10fed3c4887436382a3a1193e63ea233742e6c99ac9dddb618c4c",
     "boundary": "sha256:f8943061057cfdc9510e187d94f81bf74eeeee7b6aa02e17e6437218676cd3aa",
