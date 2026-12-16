@@ -16,7 +16,17 @@ node --test deploy/frontend/*.test.mjs
 # The one shell holds in both apps: every cell of each app's recorded pages (docs/app-parity/observed) holds.
 node --test live-circuit/circuit/shell-parity.test.mjs
 node deploy/frontend/prepare.mjs "$context/image"
-docker build --build-arg "FRONTEND_REVISION=${GITHUB_SHA:-development}" --tag "$image" "$context/image"
+build_args=(--build-arg "FRONTEND_REVISION=${GITHUB_SHA:-development}" --tag "$image" "$context/image")
+if ! docker build "${build_args[@]}" 2>&1 | tee "$context/build.log"; then
+  # Some hosted runners send expired credentials for the public Node image.
+  # Retry that pull once with an empty client config. Keep the digest pin and
+  # leave the runner's Docker configuration and subsequent publication alone.
+  [[ ${GITHUB_ACTIONS:-} == true ]] &&
+    grep -Fq 'docker.io/library/node:' "$context/build.log" &&
+    grep -Eq 'auth\.docker\.io/token.*401 Unauthorized' "$context/build.log" || exit 1
+  mkdir "$context/public-pull"
+  docker --config "$context/public-pull" build "${build_args[@]}"
+fi
 container=$(docker run -d -e SFX_BROWSER_ORIGIN=https://browser.example -p 127.0.0.1::8080 "$image")
 origin=http://$(docker port "$container" 8080/tcp)
 # Docker can publish the port before the gateway accepts connections, including a
