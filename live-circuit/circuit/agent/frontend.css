@@ -900,4 +900,50 @@
 .fk-band[data-t] { cursor: pointer; } .fk-band[data-t]:is(:hover, :focus-visible) rect { stroke: var(--blue); stroke-dasharray: none; }
 .fk-inboard .fk-dstrip { flex-wrap: nowrap; overflow-x: auto; padding: 4px 10px; } .fk-inboard .fk-dstrip > * { flex: none; }
 
+/* Inspection responds to the workspace left by the rail, source and dock. */
+.fk-idpage:has(.fk-ins) { container: inspection / inline-size; }
+.fk-board.fk-ins:not(.fk-decboard) { grid-template-columns: min(var(--fk-inleft, 540px), 42%) minmax(0, 1fr); }
+.fk-ins .fk-inboard { container: review / inline-size; overflow: hidden; }
+.fk-inboard .fk-idh > b { white-space: normal; overflow-wrap: anywhere; }
+.fk-inboard .fk-idh .fk-tools { min-width: 0; }
+.fk-inboard .fk-find, .fk-inboard .fk-find input { min-width: 0; }
+.fk-boundary { color: var(--ink2); font-size: 11.5px; margin-left: 4px; }
+.fk-inboard .part.is-dim { opacity: .78; }
+.fk-entry { display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; font-size: 12px; }
+.fk-entry dt { color: var(--ink2); }
+.fk-entry dd { margin: 0; overflow-wrap: anywhere; }
+.fk-entry .fk-link { padding: 0; color: var(--blue); }
+.fk-stepnav { flex: none; background: var(--panel); border-bottom: 1px solid var(--line); }
+.fk-stepbar, .fk-callnav { display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 12px; }
+.fk-callnav { overflow-x: auto; padding-bottom: 0; }
+.fk-callnav > * { flex: none; }
+.fk-callnav b { color: var(--ink2); margin-right: 3px; }
+.fk-stepnav .act, .fk-stepnav .tb { height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; gap: 7px; }
+.fk-stepnav .act.on { color: var(--blue); border-color: var(--blue); background: color-mix(in srgb, var(--blue) 10%, var(--panel)); }
+.fk-stepnav .ic { width: 14px; height: 14px; }
+.fk-stepnav small { color: var(--ink2); font-size: 11.5px; white-space: nowrap; }
+.fk-stepbar > small { margin: 0 auto 0 4px; }
+.fk-stepbar select { color: var(--ink); font: inherit; font-weight: 600; height: 28px; min-width: 0; width: min(48%, 340px); padding: 0 6px; background: var(--bg2); border: 1px solid var(--line); border-radius: 6px; }
+.fk-stepnav :focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+@container review (max-width: 740px) {
+  .fk-stepbar > small span { display: none; }
+}
+@container review (max-width: 540px) {
+  .fk-stepbar > small { display: none; }
+  .fk-stepbar select { flex: 1; }
+  .fk-inboard .fk-idh .fk-tools { width: 100%; }
+  .fk-inboard .fk-find { flex: 1; }
+  .fk-boundary { margin-left: 0; }
+}
+@container inspection (max-width: 920px) {
+  .fk-board.fk-ins:not(.fk-decboard) { display: flex; flex-direction: column; overflow: auto; }
+  .fk-ins .fk-inright, .fk-ins .fk-inlow { display: contents; }
+  .fk-ins .fk-sides { display: inline-flex; }
+  .fk-ins .fk-instrip { order: 0; }
+  .fk-ins .fk-inboard, .fk-ins .fk-inleft { order: 1; min-height: 420px; flex: 1 0 54vh; }
+  .fk-ins .fk-insel, .fk-ins .fk-incmp { order: 2; width: auto; min-height: 230px; }
+  .fk-ins.side-code :is(.fk-inboard, .fk-incmp), .fk-ins.side-circuit .fk-inleft { display: none; }
+  .fk-ins.has-wide .fk-idp[inert], .fk-ins .split-handle { display: none; }
+  .fk-ins.has-wide .fk-idp.is-wide { display: flex; position: relative; inset: auto; min-height: 72vh; }
+}
 }

@@ -199,6 +199,8 @@
     "source": {
       "type": "object",
       "required": [
+        "language",
+        "returnAction",
         "head",
         "about",
         "goto",
@@ -324,8 +326,16 @@
         "producer",
         "consumer",
         "noCircuit",
-        "kernelSays"
-      ]
+        "kernelSays",
+        "navigate"
+      ],
+      "properties": {
+        "navigate": {
+          "type": "object",
+          "required": ["steps", "previous", "next", "count", "option", "operations", "operation", "inputs", "outcomes", "preview", "line", "calls", "focus", "missing", "about", "overview"],
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      }
     },
     "selection": {
       "type": "object",

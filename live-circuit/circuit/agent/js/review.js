@@ -14,7 +14,11 @@ export function reviewData(W, evidence) {
     inspections[B.id] = { ...B, records: evidence.records, key: B.original.full + B.writing.digest, exact: true };
   }
   return {
-    inspect: evidence?.inspect ?? W.frontendInspect, reader: W.frontendReader, inspections,
+    // Replay retains its cases and phrasing. Source controls and circuit
+    // navigation always come from the installed inspection contract.
+    inspect: evidence?.inspect ? { ...evidence.inspect, source: W.frontendInspect.source,
+      circuit: W.frontendInspect.circuit, known: W.frontendInspect.known } : W.frontendInspect,
+    reader: W.frontendReader, inspections,
     decompositions: evidence?.decompositions ?? Object.create(null),
     meaning: evidence?.meaning ?? { words: W.frontendInspect.meaning, inspections: Object.create(null), captions: {} },
   };

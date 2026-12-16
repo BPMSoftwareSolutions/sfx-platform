@@ -7,7 +7,7 @@ import { keepReview } from '../js/review.js';
 import { packOf, unpackOf } from '../js/kept.js';
 import { dataOfKept } from './replay.mjs';
 import * as F from '../js/frontend.js';
-import { inspectionOf, answersOf } from '../js/inspect.js';
+import { inspectionOf, answersOf, inspectInitial } from '../js/inspect.js';
 import { sha256 } from '../../sej/js/declaration.js';
 
 const D = dataOfKept({ inspection: null, converted: {} });
@@ -64,6 +64,31 @@ test('a line-only trace links raw SEJ, never a guessed range or an agreement', (
   assert.equal(open(doc,url).insp.step, 'global-25');
   assert.throws(() => open({...doc,run:'different'},url), /STALE_INSPECTION/);
   assert.throws(() => open({...doc,code:doc.code+' '}), /WRITING_UNAVAILABLE/);
+});
+
+test('an unselected address opens a retained responsibility map, while a source link opens the code', () => {
+  const sc = { inspects:b.id };
+  const pair = F.reviewAddress(E,{insp:inspectInitial(E,sc)});
+  assert.equal(inspectInitial(E,{...sc,opens:pair}).mode, 'file');
+  const selected = inspectInitial(E,{...sc,opens:pair+'&at=605'});
+  assert.equal(selected.mode,'code');
+  assert.equal(selected.sel.line,605);
+});
+
+test('line-only navigation previews a real step, then preserves the chosen credit on reload', () => {
+  const address = F.reviewAddress(D,open(doc));
+  const S = open(doc,address);
+  const html = F.viewHtml(D,S);
+  assert.match(html, /data-step-picker/);
+  assert.match(html, /data-focus="[^"]+"/);
+  assert.equal(S.insp.sel,null);
+  assert.equal(F.reviewAddress(D,S),address);
+  const c = b.circuits.find(c=>c.id===S.insp.circuit || c.id===doc.order[0]);
+  const trace = c.trace.find(t=>c.source.steps.some(st=>st.name===t.at));
+  const step = F.apply(D,S,'spot:'+trace.at);
+  assert.equal(step.insp.sel.line,trace.line);
+  assert.equal(open(doc,F.reviewAddress(D,step)).insp.step,trace.at);
+  assert.equal(answersOf(D,step).agree.id,'unobserved');
 });
 
 test('exact positions require the retained reading and every span to be in bounds', () => {

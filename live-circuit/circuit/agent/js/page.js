@@ -1199,7 +1199,10 @@ function drawFrontend(state = fk?.S) {
   if (fk && state.screen === 'inspect') {
     reviewCamera ??= boardCamera(root, fk.D.look.camera, () => 1);
     const ed = root.querySelector('.fk-ined'), next = state.file + ':' + ed?.getAttribute('data-hit');
-    if (next !== hit) ed?.querySelector('.is-hit')?.scrollIntoView({ block: 'nearest' });
+    if (ed && next !== hit) {
+      const row = ed.querySelector('.is-hit');
+      if (row) ed.scrollTop += row.getBoundingClientRect().top - ed.getBoundingClientRect().top - ed.clientHeight / 3;
+    }
     hit = next;
   } else hit = '';
   reviewCamera?.draw();
@@ -1706,6 +1709,9 @@ if (FRONTEND) {
     }
     if (el instanceof HTMLInputElement && el.dataset.play !== undefined) return transport(el.value);
     if (fk && el instanceof HTMLInputElement && (el.dataset.form === 'file' || el.dataset.form === 'projectName')) fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.value } };
+  });
+  root.addEventListener('change', (e) => {
+    if (e.target instanceof HTMLSelectElement && e.target.hasAttribute('data-step-picker')) frontendAction('spot:' + e.target.value, true);
   });
   root.addEventListener('change', (e) => { if (e.target instanceof HTMLTextAreaElement && e.target.dataset.form === 'code') typed(e.target); });
   root.addEventListener('keydown', (ev) => {

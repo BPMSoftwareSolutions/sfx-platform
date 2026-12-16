@@ -185,6 +185,8 @@
     "lineSays": "The trace as it is saved today: each step credited to a line, with no columns."
   },
   "source": {
+    "language": "javascript",
+    "returnAction": "return",
     "head": "Original",
     "about": "The original file, pinned by its digest. Click a token, or put the caret on it and press Enter, to select the smallest expression it belongs to. A line number selects the line.",
     "goto": "Line",
@@ -382,6 +384,24 @@
       "in": "Zoom in",
       "fit": "Fit"
     },
+    "navigate": {
+      "steps": "Browse steps in declared order",
+      "previous": "Previous step",
+      "next": "Next step",
+      "count": "Step {n} of {total}",
+      "option": "{n}. {word}",
+      "operations": "Operations {first}–{last}",
+      "operation": "Operation {first}",
+      "inputs": "Declared inputs",
+      "outcomes": "Declared outcomes",
+      "preview": "In view",
+      "line": "Line {line}",
+      "calls": "Calls",
+      "focus": "Focus step",
+      "missing": "No saved scenarios",
+      "about": "Showing the saved operations in declared order. The trace gives line numbers only. No scenario boundaries were retained.",
+      "overview": "Fit entire circuit"
+    },
     "producer": "producer",
     "consumer": "consumer",
     "noCircuit": "Select code to see the circuit it went to.",
@@ -538,6 +558,12 @@
       "operate": "Work out {name}",
       "construct": "Make a {name}",
       "bind": "Make {circuit}",
+      "port": "Bind {name}",
+      "keep": "Keep {name}",
+      "take": "Read {name}",
+      "record": "Build record",
+      "list": "Build list",
+      "create": "Create {name}",
       "apply": "Call a function",
       "fold": "Loop over items"
     },

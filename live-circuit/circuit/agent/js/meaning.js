@@ -78,6 +78,7 @@ export function knownOf(D, I, c, s) {
   const action = Object.entries(D.reader.host).find(([, v]) => v === stem)?.[0], kind = action ?? Object.entries(D.reader.stems).find(([, v]) => v === stem)?.[0] ?? stem;
   const f = s.expression?.fields ?? {}, t = c.trace.find((/** @type {any} */ x) => x.at === s.name);
   const target = I.circuits.find((/** @type {any} */ y) => y.id === (s.runs ?? f.circuit));
+  if (kind === 'bind' && !target && typeof f.port === 'string') return [K.steps.port.replace('{name}', f.port), f.port];
   const name = kind === 'let' ? boundName(I, t) ?? K.item : typeof f.name === 'string' ? f.name : K.item;
   return [...new Set([K.steps[kind] ?? kind, K.short[kind], '{name}'].filter(Boolean).map((x) => x.replace('{name}', name).replace('{circuit}', target?.says ?? '').replace('{line}', String(target?.line ?? ''))))];
 }
