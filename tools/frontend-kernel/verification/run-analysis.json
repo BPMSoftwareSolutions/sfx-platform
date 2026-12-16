@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "file": "run-analysis/app.js",
+  "scenarios": ["invisible", "blocker", "agent", "ssms", "recover", "regression", "portable"],
+  "tabKinds": ["explorer","run","sql","claim","compare","analyze","newrun","session","object","package"],
+  "interactions": ["export","cohort","suggestions","calendar","follow","claim","cursor","selection","defaults"],
+  "bounds": [
+    { "id": "empty", "from": "", "to": "" },
+    { "id": "malformed-start", "from": "bad-date", "to": "" },
+    { "id": "malformed-end", "from": "", "to": "bad-date" },
+    { "id": "malformed-both", "from": "bad-date", "to": "bad-date" },
+    { "id": "skipped-hour", "from": "2026-03-08 02:30:00", "to": "" },
+    { "id": "after-transition", "from": "2026-03-08 03:30:00", "to": "" },
+    { "id": "repeated-hour", "from": "2026-11-01 01:30:00", "to": "" },
+    { "id": "calendar-overflow", "from": "2026-02-30 12:00:00", "to": "" },
+    { "id": "hour-overflow", "from": "2026-12-16 25:00:00", "to": "" },
+    { "id": "wall-time", "from": "2026-12-16 10:14:00", "to": "2026-12-17 10:14:00" },
+    { "id": "utc", "from": "2026-12-16T10:14:00Z", "to": "2026-12-17T10:14:00Z" }
+  ],
+  "sequences": [
+    {
+      "id":"workspace",
+      "start":{},
+      "commands":[
+        {"now":0},{"wait":0.5},{"form":{"note":"alpha"}},{"note":"note"},{"select":{"id":1}},
+        {"palette":true},{"menu":"x"},{"menu":null},{"palette":false},{"treeToggle":"a"},{"treeToggle":"a"},
+        {"density":"compact"},{"copy":"ok"},{"theme":true},{"zone":"toggle"},{"showUtc":true},{"showUtc":false},
+        {"layout":{"left":-1,"right":500,"results":2}},{"layout":{"right":"toggle","save":true}},
+        {"layout":{"load":true}},{"layout":{"restore":true}},{"max":"left"},{"max":"left"},{"split":"toggle"},
+        {"pane":"left"},{"narrow":true},{"detach":"t1"},{"refreshCatalog":true},{"reread":"x"}
+      ]
+    },
+    {
+      "id":"explorer",
+      "start":{},
+      "commands":[
+        {"scope":"mine"},{"search":"abc"},{"form":{"search:t1":"market"}},{"search":true},
+        {"sort":"run"},{"sort":"run","add":true},{"where":{"add":{"field":"run","op":"is","value":"x"}}},
+        {"where":{"remove":0}},{"where":{"clear":true}},{"pageSize":"20"},{"more":true},{"nextPage":true},
+        {"firstPage":true},{"freeze":true},{"freeze":false},{"group":"state"},{"charts":false},{"cols":{"run":true}},
+        {"focus":"x"},{"check":"x"},{"check":"y"},{"check":"y"},{"checkAll":true},{"checkAll":false},
+        {"compareChecked":true},{"saveCohort":true},{"clearScope":true},{"grain":"runs"},{"analyzeQuery":true}
+      ]
+    },
+    {
+      "id":"calendar",
+      "start":{},
+      "commands":[
+        {"pick":{"side":"from"}},{"pickShift":-1},{"pickView":"months"},{"pickYear":1},
+        {"pickMonth":"2026-12"},{"pickFocus":1},{"pickToday":true},{"pickDay":"2026-12-16"},
+        {"pickDay":"2026-12-17"},{"pickPreset":{"side":"to","preset":"same"}},{"pickSide":"from"},
+        {"pickTime":{"side":"from","part":"h","by":1}},{"pick":false},{"time":{"typed":true}},
+        {"time":{"from":"2026-12-16T12:00:00Z"}},{"time":{"hours":[2]}},{"time":{"weekdays":[0]}},{"time":null}
+      ]
+    },
+    {
+      "id": "active-tab",
+      "start": { "tabs": [{"kind":"explorer"},{"kind":"sql","text":"one"}], "active": 0 },
+      "commands": [{"tab":"t2"},{"form":{"sql:t2":"two"}},{"open":{"kind":"sql","session":"same"}},{"close":"t2"},{"close":"t3"}]
+    },
+    {
+      "id": "rolling-window",
+      "start": {},
+      "commands": [{"time":{"rolling":"week"}},{"freeze":true},{"freeze":false},{"time":null},{"pick":{"side":"from"}},{"pickClear":true},{"pick":false}]
+    },
+    {
+      "id": "reconnect",
+      "start": { "tabs": [{"kind":"run","run":"demo-run"}] },
+      "commands": [
+        {"answered":{"key":"run:demo-run","state":"ok","value":{"run":{"state":"running"},"events":[{"cursor":1},{"cursor":2}]}}},
+        {"answered":{"key":"follow:demo-run:2","state":"refused","code":"LOST"}},
+        {"follow":{"connected":true}},
+        {"answered":{"key":"follow:demo-run:2","state":"ok","value":{"events":[{"cursor":5},{"cursor":2},{"cursor":3}]}}},
+        {"follow":{"freeze":true}},{"follow":{"freeze":false}}
+      ]
+    }
+  ],
+  "selections": [
+    ["page-size", "pageSize", "50"],
+    ["blank-size", "pageSize", ""],
+    ["nonnumeric-size", "pageSize", "bad"],
+    ["clear-model", "bind:input", ""],
+    ["set-model", "bind:input", "model"],
+    ["group", "group", "state"],
+    ["other", "state", "completed"]
+  ]
+}

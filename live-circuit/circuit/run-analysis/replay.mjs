@@ -4,15 +4,13 @@
 // run it starts on the person's word answered as the design's was (docs/run-analysis/design/scenes.json.gz, the design's kept evidence:
 // design reference for the replays only, never read by either client). Its scenes test holds every beat to the design (scenes.test.mjs), and
 // the capture tool draws each beat's screen from it (tools/coverage/capture.mjs, run-analysis/capture.js). Test source: never served.
-import { readFile } from 'node:fs/promises';
-import { gunzipSync } from 'node:zlib';
+import { kept, hooksOf, viewDigest } from './replay-inputs.mjs';
 import { R as D } from './js/data.js';
-import { initial, step, view, readsOf, activeOf, selectCmd } from './js/app.js';
+import { initial, step as advance, view, readsOf, activeOf, selectCmd } from './js/app.js';
 import { dockHtmlOf } from './js/dock.js';
-import { hooksOf, viewDigest } from '../../../tools/coverage/evidence.mjs';
 import { ticksOf } from './js/time.js';
 
-export const kept = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/run-analysis/design/scenes.json.gz', import.meta.url))).toString());
+export { kept };
 /** The runs the design ran, so a scene that names one the kept evidence never answered departs: New run's submissions, SQL Studio's executions, its agent's rounds and describes. */
 const RAN = ['run', 'execute', 'describe', 'ask'];
 
@@ -46,14 +44,20 @@ const shellCmd = (S, t) => (t === 'top:agent' ? { repair: { open: !S.repair?.ope
 /**
  * One scene replayed: each beat's state, screen and what departed from the design.
  * @param {string} id
+ * @param {(entry:any)=>void} [observe] Ordered boundary observations for a differential replay.
  */
-export function replay(id) {
+export function replay(id, observe) {
   const sc = kept.scenes[id];
   const found = /** @type {string[]} */ ([]);
   // The scene's start as the design gives it (its tabs, zone and the tab in front), at its clock.
   let S = initial(D, sc.start.tabs, ticksOf(sc.start.now));
   let seq = 0;
   let where = 'start';
+  const step = (/** @type {any} */ state, /** @type {any} */ command, /** @type {any} */ data) => {
+    const next = advance(state,command,data);
+    observe?.({where,command,send:next.send,fx:next.fx});
+    return next;
+  };
   // Every run the page names in S.send is answered as the design's was, kept by its key: a New run submission by what admission answered,
   // any other (an execution, a describe, an agent's round, a package kept) by what its run answered, followed by whatever that answer
   // makes the page name next. A submission, an execution, a describe or a round nothing kept departs; a keep the design never ran stays
@@ -72,7 +76,9 @@ export function replay(id) {
   const fold = () => {
     const waiting = new Set();
     for (let round = 0; round < 12; round += 1) {
-      const fresh = readsOf(S, D).filter((r) => !S.answers[r.key] && !waiting.has(r.key));
+      const reads = readsOf(S, D);
+      observe?.({where,reads});
+      const fresh = reads.filter((r) => !S.answers[r.key] && !waiting.has(r.key));
       if (!fresh.length) return;
       for (const r of fresh) {
         const a = sc.answers[r.key];

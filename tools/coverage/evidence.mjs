@@ -28,14 +28,8 @@ const sha = (/** @type {string | Buffer} */ b) => crypto.createHash('sha256').up
 /** The digest of a screen as drawn. @param {string} html */
 export const viewDigest = (html) => `sha256:${sha(html)}`;
 
-/** The fields of a scene's act that name a target on the screen, as the design's map generator reads them. */
-export const TARGETS = ['click', 'hover', 'type', 'select', 'choose', 'menu'];
-/** The hooks an act names, as the map names them: each target, and what it pastes. @param {any} a */
-export function hooksOf(a) {
-  const out = TARGETS.filter((k) => typeof a[k] === 'string').map((k) => a[k]);
-  if (typeof a.paste === 'string') out.push(a.paste);
-  return out;
-}
+import { hooksOf } from './hooks.mjs';
+export { hooksOf, TARGETS } from './hooks.mjs';
 
 /** Each beat of a scene, in order, with the id the map names it by. @param {string} design @param {any} scene */
 export const beatIdsOf = (design, scene) => scene.chapters.flatMap((/** @type {any} */ ch) => ch.beats.map((/** @type {any} */ b) => ({ b, id: `${design}/${scene.id}/${ch.id}/${b.id}` })));
