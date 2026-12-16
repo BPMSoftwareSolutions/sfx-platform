@@ -3,20 +3,23 @@
 **Design brief for sfx-website · Proposal · 16 December 2026**
 
 Design the interaction inside **Coding agent → Frontend kernel → Console files → a file**.
-A reviewer should be able to point at any part of the original and answer three questions
+A reviewer should be able to point at any part of the circuit or original and answer four questions
 without asking the agent or leaving the page.
 
-1. **Where did this go?** Show the exact SEJ that represents this expression, including
+1. **What does this mean?** Name the task, explain the decision and show what changes
+   for the caller. Make the circuit readable before the reviewer opens the code.
+2. **Where did this go?** Show the exact SEJ that represents this expression, including
    the branch that controls it. Account for every selected part, including gaps.
-2. **What did it do?** Put the original observation beside the SEJ observation for the
+3. **What did it do?** Put the original observation beside the SEJ observation for the
    same input and invocation. Let the reviewer follow the first difference to its effect.
-3. **What remains unproved?** Show which source was omitted, which SEJ has no origin,
+4. **What remains unproved?** Show which source was omitted, which SEJ has no origin,
    which paths have no comparison and which evidence belongs to an older revision.
 
 The primary design deliverable is a set of **clickable scenes**. Start with
 [the worked inspection](#the-first-scene-to-design). Leave the visual treatment to the
 designer. A file badge, a score or a static picture of two editors cannot demonstrate
-the interaction.
+the interaction. Every scene should use the [meaning of the circuit](#read-the-circuit-as-a-code-review)
+as its primary language.
 
 ## The first scene to design
 
@@ -27,6 +30,7 @@ or **First difference** and arrive at the same selection.
 
 | Person does | Screen reveals |
 | --- | --- |
+| Open the circuit with the code folded | Read **Resolve a typed time filter**. The summary explains how an empty bound, a valid local time and an invalid local time differ. The decision **Does this local time exist?** leads to **Use the selected instant** or **Mark the time as invalid**. The latter carries a visible difference. |
 | Go to [line 605](../../live-circuit/circuit/run-analysis/js/app.js#L605) and click `NaN` | Select just those three characters. Keep `timeOf › read` and the enclosing conditional visible. Reveal circuit `run-analysis-app-read`, step `global-25`, and the selected field `expression.fields.name` in the saved SEJ. |
 | Open **Why this step?** | Show rule `controller-binding`, revision 39, form `port:global`, the `when` condition, and provider `embody`. The operation asks for `NaN`. Its consumer is the fallback arm of `value-26`. |
 | Click `fromWall(s, z)` on the **same line** | Move to `import-12` and its arguments. Keep the earlier selection in Back history. Selecting the whole conditional lists its multiple steps in evaluation order. |
@@ -92,6 +96,90 @@ Offsets in a new writing can change.
   }
 }
 ```
+
+## Read the circuit as a code review
+
+Use meaningful labels by default. Keep generated identifiers such as `list-1`,
+`list-2` and `test-15` out of primary titles, step labels and branch captions. A reviewer
+should be able to describe a scenario, follow its decisions and predict its effects
+with the source and JSON folded. Use the same words in the circuit picker, nodes,
+connectors, trace, findings, keyboard navigation and SEJ reveal. The agent dock can
+explain further. Reading the circuit must never require a conversation.
+
+| Level | What the reviewer reads | Example from the typed time filter |
+| --- | --- | --- |
+| Scenario | A task title and one sentence naming the trigger, inputs and result for the caller. | **Resolve a typed time filter** · When a person applies a range, interpret each bound in the selected zone and distinguish an invalid time from an empty field. |
+| Input or binding | What the value represents and where it came from. | **Time entered in From** and **Selected time zone**. Show **Time entered in To** on the other visit. |
+| Step | A verb and a specific object. Include the transformation when it matters. | **Find matching instants in this zone** (`import-12`). |
+| Decision and outgoing paths | A concrete question and the condition on each path. | **Does this local time exist?** · **One or more matches** / **No matches**. Keep the earlier **Field is empty** exit separate. |
+| Provider or child | What the caller asks for, what it receives and how it uses the answer. | **Request the invalid time marker** (`global-25`). The provider is `embody`. The fallback reads its answer in `value-26`. |
+| Result or effect | What is returned, changed, requested or refused, including consequential failures. | **Mark the time as invalid** describes the source. **Treated as empty** describes the observed candidate result for the skipped hour. Show the missing filter chip. |
+
+At overview size, group related operations under a purpose such as **Interpret the
+From field**. Expand the group in place to see every guard, binding and operation.
+Keep any discrepancy or missing evidence visible on the collapsed group. Selecting
+a source expression expands its group and lights the precise step. Selecting the
+step's human label lights the contributing source ranges and reveals the SEJ field.
+Selecting a group shows the combined ranges and lets the reviewer choose a member.
+
+### Two lists with different jobs
+
+Build a second scene from [the export handler](../../live-circuit/circuit/run-analysis/js/app.js#L620).
+Use **Prepare a paged export** as the title. The reviewer should see why the file is
+only requested after the last page. The following labels illustrate the meaning to
+infer from the original. The numbered list IDs above are illustrative.
+
+| Source | Primary label on the circuit | Explanation on selection |
+| --- | --- | --- |
+| 622 | **Does this answer belong to the export?** | Ignore an unrelated answer so it cannot change the pending export. |
+| 623 | **Did the page request succeed?** | If the matching request failed, clear the pending export and show the failure. |
+| 626 | **Append this page to the export rows** | Keep previously collected rows and append the rows from the current answer in order. |
+| 627 | **Are there more pages?** | **More pages** keeps the rows and continuation for the next read. **Last page** continues to formatting. |
+| 628 | **Choose visible columns** | Keep the IDs of columns marked for display for the selected grain. |
+| 629 | **Format each row as a JSON line** | Use only the chosen columns. Write missing values as `null`. |
+| 631 | **Request the JSONL download** | Join the lines, request a download and clear the pending export. This step alone cannot prove that a file reached disk. |
+
+Let the person select **Append this page to the export rows** and then **Choose
+visible columns**. The highlighted code, input, consumer and SEJ target must change.
+Replacing `list-1` and `list-2` with “Create list” twice still fails the review.
+Show **Technical IDs** on demand. Searching by either name or ID opens the same
+selection. Keep the saved JSON, step names, references, traces and deep links intact.
+
+### Infer and review meaning
+
+1. **Start with declared intent.** Reuse the approved feature spec, title, purpose,
+   input descriptions, provider responsibilities and outcomes where available. Keep
+   proposed spec sentences identifiable. Show the declared purpose and the observed
+   behavior side by side when they disagree.
+2. **Infer from the operation in context.** Include inference in the authorized
+   conversion flow. Offer **Suggest meaning** for existing conversions. Give the
+   model the permitted source excerpt,
+   enclosing condition, linked SEJ operations and the roles of their inputs and
+   consumers. Follow the [conversion turn's disclosure limits](sej-authoring.md#generate-sej-from-one-javascript-file).
+   Exclude credentials, classified content, runtime payloads and unrelated code.
+   Never infer a business motive from an operator name or a comment alone.
+3. **Require support for each phrase.** Propose a short label and a specific
+   explanation of what happens, when, and what depends on it. **Why this name?**
+   highlights the supporting source, rule, SEJ fields and relevant spec sentence.
+   A reviewer can inspect the actual comparison separately. If the role is unclear,
+   use the most specific supported description and mark **Purpose unknown**.
+   An unavailable inference must leave the deterministic circuit inspectable.
+4. **Keep interpretation separate from execution.** The proposed declaration for
+   meaning binds text to existing identities. Inference cannot author executable
+   steps, change guards, rename machine identifiers, create a source mapping, or
+   turn an untested path into a match. A wrong explanation is a review finding even
+   when the code and SEJ agree. A persuasive explanation cannot clear a difference.
+5. **Make corrections durable.** Mark generated wording **Inferred**. Let an
+   authorized reviewer accept, edit or reject it with the relevant code in view.
+   Show the change before saving. Reload the reviewed wording and its provenance
+   across views. Preserve the previous wording in history. A later suggestion cannot
+   silently replace a correction. If supporting code, SEJ, bindings or spec changes,
+   mark affected wording **Needs review** and show what changed. When saving is
+   unavailable, label edits **Unsaved**. Opening or reloading never starts inference.
+
+The [current conversion loop](../../live-circuit/circuit/agent/js/frontend-loop.js#L87)
+already projects scenario and provider descriptions. The per-operation explanations,
+review controls and durable annotations above are proposed design requirements.
 
 ## One selection across the file
 
@@ -183,6 +271,7 @@ They do not describe a new live endpoint. A missing field needs a visible state.
 | Revision pair | Original file and full digest, imported dependencies, saved SEJ digest, reader run and rule revision, schema profile, provider bindings, comparison scope and their identities. Show changes on reload. |
 | Source inventory | A stable identity per source construct within that revision, its kind, parent, role and range. Define zero-based UTF-16 offsets with exclusive end over the exact decoded input, preserving line endings. Derive one-based display positions. Include repeat occurrences and nested scopes. |
 | Relationship | One or more source identities, circuit and step identities, exact SEJ field pointers, role, writer and rule provenance, precision and explanation of a gap or generated operation. Keep one-to-many and many-to-one links. An empty target list needs a reason. |
+| Meaning | Target identity and scope, short label, explanation, supporting references and revision digests, declared or inferred origin, inference run when applicable, reviewer decision and wording revision. Bind a visit-specific description to its call site. Keep the shared operation's identity stable. |
 | Case and visit | Input origin, initial state, clock, zone, provider data identity, ordered commands, call path, visit and branch. Pair by shared case and observable operation. Preserve each side's native order and identity. |
 | Observation | State before and after, result or exception, requested reads and effects in order, permitted provider evidence and rendered changes. Keep missing, `undefined`, `null`, `NaN`, zero and empty string distinct before JSON encoding. Identify unavailable or redacted values. |
 | Review link | File, pair, source selection, target, case and visit by reference. Recheck access and identity on opening. Exclude source text, payloads and credentials from the address. |
@@ -215,10 +304,14 @@ are acceptance criteria for the design. Visual design and implementation remain 
 | 5. Repeated work across files | Follow an imported helper or callback, switch occurrences, inspect a missing effect on one side and return to the original caller and scroll position. |
 | 6. Review after a repair | Keep the old disagreement open beside a newer pair. Explain a changed dependency, a stale result, an interrupted comparison and an unavailable original. Reload a valid link and a stale one. |
 | 7. A complete keyboard review | Repeat the first scene in a narrow layout and in the desktop shell, opening and closing the agent dock. Preserve selection and make the difference understandable without color. |
+| 8. Understand two lists without reading code | Use [the export scene](#two-lists-with-different-jobs). Predict when a download is requested, distinguish the two collections, and click their labels to check the source and SEJ. Toggle technical IDs without losing the selection. |
+| 9. Correct a plausible but wrong explanation | Start with “Download completed” on the request step. Inspect its evidence, correct it to “Request the JSONL download”, save and reload. Change the supporting revision and show **Needs review**. The comparison verdict stays independent. |
 
-**Design review test.** Give a reviewer the file and no transcript. Ask them to find
-the exact SEJ for one operand, explain a different result, locate one untested branch,
-return from a generated step to its origin and reopen the same evidence. Record where
+**Design review test.** Start with the code hidden. Ask a reviewer to explain the
+scenario, predict the next step for both branches and name the caller-visible effect.
+Then ask them to find the exact SEJ for one operand, explain a different result,
+locate one untested branch, return from a generated step to its origin and reopen
+the same evidence. Record where
 they hesitate or have to guess. An honest **Line only** or **Unavailable** is the
 correct answer when the necessary evidence is missing.
 

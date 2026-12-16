@@ -2,6 +2,48 @@ Feature: Inspect a conversion from either the original code or the saved SEJ
   A reviewer can follow an exact relationship when evidence exists
   and can see what is unaccounted for when it does not.
 
+  Scenario: Understand a decision before opening the code
+    Given the source and raw SEJ are folded
+    When the reviewer opens "Resolve a typed time filter"
+    Then the circuit explains what the caller asks for and what each bound means
+    And the empty field exit is distinct from the invalid time branch
+    And "Does this local time exist?" shows where each answer leads
+    And the invalid branch shows the difference even when its operations are collapsed
+
+  Scenario: Two collections have distinct roles
+    Given the reviewer opens "Prepare a paged export" with technical IDs hidden
+    When the reviewer follows the "More pages" branch
+    Then the circuit explains why it keeps the accumulated rows and the continuation
+    And only the "Last page" path reaches "Request the JSONL download"
+    When the reviewer selects "Append this page to the export rows" and then "Choose visible columns"
+    Then the original highlights line 626 and then line 628
+    And each selection reveals its own SEJ, inputs and consumer
+    And neither primary label is a numbered identifier or a generic "Create list"
+
+  Scenario: Inspect the evidence for an inferred name
+    Given "Request the invalid time marker" is inferred for "global-25"
+    When the reviewer opens "Why this name?"
+    Then the review shows the supporting source, provider request and use in "value-26"
+    And the observed null remains visible beside the original NaN
+    When the reviewer searches for "global-25" or toggles technical IDs
+    Then the same operation, source selection and visit remain selected
+
+  Scenario: Correct an interpretation independently of program behavior
+    Given an inferred label says "Download completed" for the request on line 631
+    When an authorized reviewer corrects the label to "Request the JSONL download" and saves
+    Then reloading restores the correction on the circuit and in the SEJ reveal
+    And the prior wording and review decision remain inspectable
+    And the saved executable SEJ, technical IDs, source links and comparison verdict are unchanged
+    When the supporting code changes
+    Then the affected explanation says "Needs review" with the previous evidence available
+
+  Scenario: There is too little evidence to infer a purpose
+    Given the operation is known but its purpose cannot be supported
+    When the reviewer opens the file
+    Then the circuit describes the known operation and marks "Purpose unknown"
+    And the reviewer can still inspect the original and saved SEJ
+    And opening the file starts no inference or conversion
+
   Scenario: Select different operands on one line
     Given the reviewer has the precise design example for run-analysis/app.js
     When the reviewer selects "NaN" on line 605
