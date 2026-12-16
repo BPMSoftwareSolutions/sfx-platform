@@ -4,7 +4,9 @@
 
 The [wide circuit report](circuit-readability.md) records a failure of this design
 goal. The [review scenarios](scenario-decomposition.feature) include opening a wide
-circuit and keeping a selected branch readable after resizing.
+circuit and keeping a selected branch readable after resizing. The later decision 20
+requires a [coherent interpretation](circuit-readability.md#what-qualifies-a-circuit)
+before drawing. If one is missing, the function is marked **Interpretation pending**.
 
 Open **Coding agent → Frontend kernel → Console files → run-analysis/app.js**.
 Before showing an operation, answer **What can someone do here?** Start with

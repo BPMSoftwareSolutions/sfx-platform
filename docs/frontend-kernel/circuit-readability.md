@@ -1,80 +1,97 @@
-# F6 · A wide circuit collapses into an unreadable strip
+# F6 · Engineering review of a saved circuit
 
-**Reported first-open defect fixed on staging · December 16, 2026 · Web release `76139f4b`**
+**December 16, 2026 · Decision 20**
 
-[Reopen the reported `circuit/circuit-runtime.js` inspection](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=inspect&file=circuit%2Fcircuit-runtime.js&pair=sha256:488e860386c69c646b16e6174bf0ad49467ad333b92a640601331b1e580229f9&positions=line).
-The link selects the saved pair and line-only positions, without a selected step or line.
-It opens [`createCircuitRuntime`](../../live-circuit/circuit/circuit-runtime.js#L43).
+[Open the exact staging link](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=inspect&file=circuit%2Fcircuit-runtime.js&pair=sha256:488e860386c69c646b16e6174bf0ad49467ad333b92a640601331b1e580229f9&positions=line).
+It identifies the line-only conversion from run `a1972828-9b99-4cc1-cacb-9bf93b6f46d6`.
+It does not select a step, start a conversation or authorize a conversion.
+
+## What the engineer should see
+
+The retained pair has 99 circuits and no interpretation. The name
+[`createCircuitRuntime`](../../live-circuit/circuit/circuit-runtime.js#L43)
+comes from the retained port. **Interpretation pending** explains why no diagram
+is available. The source stays visible. Its line credits point to
+[`createRunContext`](../../live-circuit/circuit/circuit-runtime.js#L83) and
+[`createObservePanel`](../../live-circuit/circuit/circuit-runtime.js#L335).
+Source navigation cannot supply a purpose, a scenario, a column or a verdict.
+The original conversion has incomplete coverage and no retained comparison.
 
 ## Live verification
 
-In signed-in Chrome the same URL on [release 76139f4b](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/49900308364)
-opened at **Call createRunContext** beside line 83. Before any interaction with the
-board, the navigator named step 22 of 75 and operations 43–44. The reviewer could read
-the request, the call and **Keep context**. This held at the existing 80% browser zoom
-and at 100% in a 1,920 × 1,080 dark window. Pressing operation 43 selected line 83.
-Pressing **Call createObservePanel** moved to step 39, operations 77–78 and line 335.
-The address still identifies the saved conversion from run
-`a1972828-9b99-4cc1-cacb-9bf93b6f46d6`. No new conversion or comparison was needed.
+On [web release 5fc060b9](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/49907373160)
+the signed-in Chrome footer and the staging gateway identified the same revision.
+The pinned link in a separate window showed **Interpretation pending** under
+`createCircuitRuntime`. In a 1,920 × 1,080 dark window at 100% and at the original
+80% browser zoom, a fresh load showed line 83 and no board. Selecting
+`createObservePanel` at 100% highlighted line 335 and reported three line credits.
+The selection showed **Unobserved**. Compare had no retained comparison.
+In the initial 931-pixel window the Circuit and Code controls shared the available
+width. The screenshots and comparison gallery remain local. No interpretation was
+run against this older pair and no saved record changed.
 
-The browser showed **No saved scenarios**, **Line only**, **Coverage incomplete**
-and **No comparison retained for this writing**. These are limits of the saved data
-tracked in [F4](../integration-status.md#frontend-kernel). The signed-in screenshots
-stay local because the rail contains private conversation titles. The command below
-can regenerate the client screenshots with the retained conversion.
+## What qualifies a circuit
 
-## What changed on December 16
+The [product contract](../sla/product-contract.md) governs. The frontend integration
+plan's decision 20 and test 13 cover this exact failure. The
+[coherence data](../../live-circuit/circuit/agent/frontend/data/coherence.json) and
+[contract](../../live-circuit/circuit/agent/frontend/contracts/coherence.schema.json)
+set the bounds shared by both clients.
 
-The [inspector](../../live-circuit/circuit/agent/js/inspect.js) now opens an unselected
-link on the responsibility map when the writing has a matching decomposition. A source
-selection or a case still opens its own detail. An older line-only writing gives a
-reviewer the actual steps in declared order. It previews the first named call, or the
-first step if there are no calls. This preview leaves the saved pair, URL, history and
-selection unchanged. The input and outcome labels describe the declaration. They make
-no claim that a visit reached an outcome.
+* Use the interpretation's title, purpose and step names. Require at least one
+  step and check the final request and operation labels with the shared renderer.
+  No raw identifier, rule sentence, unknown purpose or empty canvas can stand in.
+* A whole drawing has at most 40 steps and eight decisions. Over either limit,
+  the named purposes must partition the steps in order. A purpose reads only its
+  dependencies. A selection inside one opens that purpose. Its header reaches
+  its siblings and **All purposes**. Fit is an explicit overview.
+* Resolve the same syntax range and form across edits. A new step needs a name
+  for that revision. Keep old reviews in history. Recheck the evidence and
+  circuit digests on read.
+* Only [explicit conversion](../../live-circuit/circuit/agent/js/page.js) can
+  request [interpretation](../../live-circuit/circuit/agent/js/infer-meaning.js)
+  through the coding agent's model loop. The harness supplies the source credits,
+  step keys and dependencies. It screens the question and validates the response
+  separately from the executable writing. The current policy permits one correction.
+  Incomplete results leave the writing available for source review. No model request
+  starts on open, reload, source selection or zoom.
 
-The [camera](../../live-circuit/circuit/agent/js/boardcam.js) frames the step and its
-request together where they fit. **Fit entire circuit** deliberately shows the
-overview. **Focus step** returns to detail. Choose another call or use the step picker,
-Previous step or Next step to change the selection. The source follows the credited
-line. In a narrow workspace the circuit and code share the available space through the
-existing Circuit and Code controls.
+## Reproducible checks
 
-### Reproducible checks
-
-Run the [browser and Electron check](../../tools/frontend-kernel/verify-inspection.mjs)
-from the platform root with the staging session selected.
+Run from the platform root with the staging session selected.
 
 ```powershell
 node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/verify-inspection.mjs
 node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/verify-inspection.mjs --analysis
+node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/coherence.test.mjs
 ```
 
-It reads the retained conversion once, then opens the pinned path and query in the
-locally packaged browser and Electron clients. The test supplies the saved answer to
-the workspace read and refuses writes. It saves screenshots in
-`artifacts/frontend-kernel/f6/`. The client checks exercised both themes. The dark
-theme checks also covered manual zoom, resize, full fit, refocus, a keyboard selection,
-reload, adjacent steps sharing a line, the source round trip, expansion and the open dock.
-The negative control deliberately fits all 148 operations. The measured label on that
-view was under 2 CSS pixels. The focused labels were about 13.6 CSS pixels. The regression
-check uses 12 CSS pixels for a name and 44 by 44 for a target after transforms. These are
-test limits for this case, pending design review.
+The [client check](../../tools/frontend-kernel/verify-inspection.mjs) reads each saved
+conversion once and supplies the result to the local browser and Electron clients.
+It refuses writes. It checks the named pending state, line credits, keyboard use,
+narrow layout, dock, reload and both themes. The second address preserves
+`global-25` on line 605 of the separate Run Analysis writing. Screenshots go to
+`artifacts/frontend-kernel/f6/`. Keep signed-in captures local because the
+conversation rail contains private titles.
 
-The second command follows the retained Run Analysis reading from
-`1275ca8e-7faf-1756-317b-889e66596a54`. In both clients and both themes the
-link opened `global-25` on line 605. From `test-2`, Next step selected the
-empty-input guard `when-3`, then the early return `completion-4`. Back twice
-restored the guard and test. The condition, guard and return were readable
-together even though the trace credits the same line to 30 entries across two
-circuits. This verifies navigation. No run or comparison was admitted.
+The [coherence tests](../../live-circuit/circuit/agent/frontend/coherence.test.mjs)
+check 115 code-view states in 13 inspection scenes. They include 87 whole circuits,
+22 purpose details and six compositions. Independently check a rejected name, stale
+basis, empty purpose, label fit, missing steps, complete partition and return.
+The two comparison boards use the retained design evidence. The merge guard has
+one endpoint. The split has three rows. The child time case keeps the parent's
+skipped-hour difference in view. The model-loop test exercises a refused answer
+and corrected answer with recorded labels and a controlled transport. It cannot
+verify a real inference run or the semantic quality of the model's judgment.
 
-The [inspection tests](../../live-circuit/circuit/agent/frontend/inspection.test.mjs)
-also check that the retained Run Analysis decomposition opens on the map and a link to
-line 605 keeps its source selection. The reported pair has line credits only. Its
-75 SEJ steps produce 148 rendered operations including separate requests and calls.
-The declared outcome is `RETURNED`. A reviewer cannot infer branch coverage, comparison
-results or scenario boundaries from those counts.
+## Earlier first-open correction
+
+[Web release 76139f4b](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/49900308364)
+opened this pair at operations 43–44, then allowed a jump to operations 77–78.
+The 75 steps expand to 148 operations. Fitting them produced text under two CSS
+pixels. Focused labels measured about 13.6 CSS pixels. The interim release proved
+the camera and credits worked. Its mechanically derived names fail decision 20.
+Do not use those screenshots as evidence of an interpreted circuit.
 
 ## Before the fix on eb11c81b
 
@@ -109,7 +126,7 @@ window was 1,920 pixels wide. No conversion, comparison or reader job started.
 This reproduces the reported web failure. Desktop layout here means the web control.
 For the subsequent desktop and theme checks, see [Reproducible checks](#reproducible-checks).
 
-## What the design already says
+## What the earlier design covered
 
 > A reviewer should never need to zoom out until the labels vanish to discover the purpose of the file.
 
@@ -124,7 +141,7 @@ allow an operation name to wrap. A small diagram can help someone navigate an ov
 Opening it must lead to readable detail. Wrapping a label inside a box does not help
 when the entire box is reduced to a few pixels.
 
-The design addresses the case where a file has a proposed decomposition. The prototype
+The earlier design addressed the case where a file had a proposed decomposition. The prototype
 in `sfx-website/designs/frontend-kernel` and the earlier platform shared a gap. In both,
 `js/inspect.js` opened a direct link in code mode and `js/boardcam.js` fitted the entire
 drawing when no part is selected. The recorded Run Analysis scenes exercise a proposed
@@ -134,11 +151,11 @@ decomposition and selected steps. They missed this direct link to a line-only wr
 
 - **Related earlier report.** The [frontend record](README.md#wide-circuits) describes the
   playback clock's roughly 4,200-pixel-wide tick circuit. Keep it as a separate regression case.
-- **Why the map was bypassed.** [Opening a review address](../../live-circuit/circuit/agent/js/inspect.js#L285)
-  forced code mode even when a matching map existed. [Saved reviews](../../live-circuit/circuit/agent/js/review.js#L66)
+- **Why the map was bypassed.** [Opening a review address](../../live-circuit/circuit/agent/js/inspect.js#L291)
+  forced code mode even when a matching map existed. [Saved reviews](../../live-circuit/circuit/agent/js/review.js#L75)
   require exact positions for a retained decomposition. This particular writing has
   line numbers only, so fixing the map alone would not have helped.
-- **Why the diagram shrank.** The [board](../../live-circuit/circuit/agent/js/inspect.js#L937)
+- **Why the diagram shrank.** The [board](../../live-circuit/circuit/agent/js/inspect.js#L1073)
   drew the full function and requested a whole-circuit fit with no selection. The
   [camera](../../live-circuit/circuit/agent/js/boardcam.js#L26) used the smaller
   scale factor. Each label shrank as the drawing grew wider.
@@ -155,40 +172,17 @@ decomposition and selected steps. They missed this direct link to a line-only wr
   concerns the space inside an operation. Neither check establishes the text size
   on screen after scaling or a reviewer's ability to trace a branch.
 
-## Regression checks and broader review
+## Remaining live checks
 
-Use the pinned address above first. Record the revision, client build, theme, viewport,
-board dimensions and camera state. If the pair is stale, report that separately and
-preserve the original case. A smaller example cannot establish the fix.
+1. Prove a new conversion in the same conversation with authorized model runs.
+   Reopen the retained answer and verify the original, trace and every source digest,
+   including the large cases and any rejected or corrected name. Preserve the old
+   pinned pair as a negative control. A pending view does not prove successful inference.
+2. Check the playback clock's tick circuit and the widest Run Analysis circuit when
+   their own interpretations are available. Follow the condition and outcome, resize
+   the board and dock, use the keyboard and return from Fit to the same step.
+3. Walk a successful and failed page of **Export results** with actual visits. Check
+   the return to the caller and the behavior of the download. Keep the unverified
+   source, comparison and scenario evidence under [F4](../integration-status.md#frontend-kernel).
 
-1. On the reported pair, find *Call createRunContext* and follow it to
-   [line 83](../../live-circuit/circuit/circuit-runtime.js#L83). Find operation 77, *Call createObservePanel*,
-   near [line 335](../../live-circuit/circuit/circuit-runtime.js#L335). Check that the
-   names, connections and next step are readable and the path back is clear.
-   Repeat with Fit, expand, reload and the dock open. A direct link with a specific
-   selection should frame that selection. A link without one needs a readable entry point.
-2. Open a wide saved circuit at normal browser zoom with no part selected. Include
-   the clock's tick and the longest relevant saved function in Run Analysis.
-   Try first open, reload and Fit separately. Record which action produces the strip.
-3. In **Run Analysis → Find runs → Resolve a typed time filter**, identify the input,
-   condition, invalid-time path and outcome from the circuit. Select the operation
-   and follow it to line 605, then return. If only line credits exist, show that limit.
-   Keep the selected operation readable even without a proposed decomposition.
-4. In **Export results**, open **Process an export page**. Trace a successful page and
-   a failed page. Identify which visit could lead to a download and return to the same
-   caller, branch and visit. Do not substitute design answers for missing live records.
-5. Repeat with keyboard only, with the dock open, after resizing, and in narrow and
-   expanded layouts. Check the browser and desktop in both themes. Preserve manual pan
-   and zoom while the person is reviewing a step.
-
-**Fail** if the only way to find the first readable operation is to hunt through a strip,
-guess where to zoom, or inspect raw code. A full overview is acceptable when a person can
-choose a named path directly and open its readable detail. If inferred boundaries are
-missing, keep the original circuit navigable and plainly disclose the missing evidence.
-
-Retain comparable before and after views and name the branch a reviewer followed.
-Keep the negative control and the measurements after layout. The clock and export
-visit walkthroughs above remain separate checks. The screenshot cannot establish
-an accessibility standard or prove the behavior of a run.
-
-[Back to the integration register](../integration-status.md) · [Scenario review checks](scenario-decomposition.feature)
+[Back to the register](../integration-status.md) · [Scenario checks](scenario-decomposition.feature)

@@ -14,16 +14,16 @@ required evidence is missing or belongs to another revision. Neither status auth
 publication, activation, retirement or release.
 
 **December 16 update · F6.** [The saved `circuit-runtime.js` inspection](frontend-kernel/circuit-readability.md)
-opened with 148 operations squeezed into a strip on `eb11c81b`. On staging release
-`76139f4b` the same link opens at the named call on line 83. The inventory and
-comparison records below retain their original revision.
+opened with 148 operations squeezed into a strip on `eb11c81b`. Release `76139f4b`
+made the raw drawing legible. Decision 20 superseded that fallback. The saved pair
+has no interpretation. See F6 for the current view and F4 for live evidence still needed.
 
 
 ## What to do next
 
 | Work | Open items | Next check |
 | --- | --- | --- |
-| [Review a circuit](frontend-kernel/circuit-readability.md) | F4 saved inspection, wider F6 review | Preserve the verified first view. Check the clock and export visits against their own retained evidence. |
+| [Review a circuit](frontend-kernel/circuit-readability.md) | F4 saved inspection, wider F6 review | Keep the pending state for the old pair. Check new interpretations, the clock and export visits against their own retained evidence. |
 | [Reader](#reader-and-catalogue) | R1 activation evidence, R2 selection completeness | Compare the 25 pins with the active command. Preserve the verified parser. |
 | [Conversion](#frontend-kernel) | F1 inventory, F2 Run Analysis coverage, F3 two conversion exceptions | Qualify `keep` for `circuit/page-runtime.js`. Address F2 and F3 independently. |
 | [Project](#frontend-kernel) | F5 published answers and live receipt | Follow a pinned revision through admission and an edit. |
@@ -53,6 +53,13 @@ It did not run fresh captures of `eb11c81b`.
 | [API catalogue maintenance](coverage/api-catalogue-maintenance.json) | 47 | 855/855 | 180/180 | 758/758 | 22/22 | 23/23 | 3/3 |
 | [Frontend kernel](coverage/frontend-kernel.json) | 18 | 235/235 | 80/80 | 356/356 | 14/14 | 19/19 | 1/1 |
 
+The table describes the earlier coverage maps. The [current frontend map](coverage/frontend-kernel.json)
+now names **236 beats and 20 contracts**. The change adds coherence and revises
+inspect-overview, inspect-proposals and inspect-structure. The older 235/235 and 19/19
+do not qualify this revision. Recollect affected captures before claiming full coverage.
+The frontend integration plan used for decision 20, normalized to LF, has SHA-256
+`4bba6ebb9e04010569fc7fbf5bbe3c4a485f57b69f8da02449a378cf6064b3dc`.
+
 The six Maintenance scenes listed as stopped in the December 12 record now pass in replay.
 The older frontend count of 98 captures described a smaller map. Captures establish
 what automation drew and checked. Record separately which results a reviewer inspected.
@@ -72,7 +79,7 @@ result from R1 and rerun it. The separate failing repair test in F3 is outside t
 
 ### December 16 follow-up on F6
 
-The agent and frontend suites plus frontend packaging ran 302 checks on the F6 code.
+The agent and frontend suites plus frontend packaging ran 302 checks on the interim F6 release.
 300 passed. The active-reader check above skipped. The
 [Consumers replay check](../live-circuit/circuit/agent/scenes.test.mjs#L70) failed because
 the Coding agent catalogue includes `convert-files` and its saved scene set does not.
@@ -220,21 +227,23 @@ The [IDE replay](../live-circuit/circuit/agent/js/ide.js) can display a supplied
 an edit invalidates the receipt, and V1.6–7 pass. Keep project archiving, mentioned in the
 older record, separate from these three plans unless accepted into scope.
 
-### F6 · First view fixed · Additional review paths remain
+### F6 · Coherence enforced · Live interpretation proof remains under F4
 
-The [report and reproduction](frontend-kernel/circuit-readability.md) record the original
-failure, the fix in `bf1eb305` and the [staging deployment](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/49900308364)
-of `76139f4b`. The first build failed while obtaining the public Node image. The frontend
-build now retries a rejected Docker Hub credential once with a clean client configuration
-using the same pinned image. The deployment succeeded and the app and gateway agreed
-on the revision.
+[Reproduce the original defect and check the result](frontend-kernel/circuit-readability.md).
+The first repair on [76139f4b](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/49900308364)
+made the operations readable. The [pending state](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/49904702419)
+and [decision 20 implementation](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/49907373160)
+replace that interim view. The pinned conversion contains no interpretation.
+In signed-in Chrome the exact link showed **Interpretation pending** with the source
+at line 83. Selecting the second call highlighted line 335 and showed its three line
+credits. The browser footer and gateway agreed on `5fc060b9`. Opening admitted no run.
 
-The signed-in browser opened the exact link at operations 43–44. Selecting operation 43
-highlighted line 83. Choosing the other named call moved to operations 77–78 at line 335.
-Both locally packaged clients passed the saved-pair and Run Analysis branch checks
-in both themes. The desktop check used a test session. There was no desktop release.
-Still to verify separately are the clock's tick circuit and the export visit walkthrough
-with live evidence. The unavailable comparison and scenario data remain under F4.
+The final targeted client, model-loop and packaging suite passed 222 checks. The active
+reader check skipped without `SFX_FRONTEND_READING`. The two local clients exercised the
+saved pair with both themes. The 115 code-view states and two comparison boards are
+replay evidence. The model response test uses a controlled transport. A real conversion
+with the added interpretation step, the clock and the export visit walkthrough still
+need live evidence. Desktop publication is separate.
 
 ## Shared SEJ engine
 

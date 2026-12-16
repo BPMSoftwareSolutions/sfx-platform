@@ -10,15 +10,24 @@ Feature: Review a file by responsibility and improve its scenario boundaries
     And shared operations, external dependencies and unassigned logic are discoverable
     And opening the overview starts no conversion or inference
 
-  Scenario: Open a wide circuit when only line credits are available
+  Scenario: Reopen a saved conversion without an interpretation
     Given the saved circuit/circuit-runtime.js review of createCircuitRuntime
-    And its trace has line credits but no usable scenario boundaries
-    When the reviewer reopens its pinned link without a selected step or line
-    Then the reviewer can choose a named operation without guessing where to zoom
-    And "Call createRunContext" leads to line 83 of that revision
-    And the selected operation, condition and outcome are readable together
-    And the reviewer can return from the credited line to the same operation
-    And the view identifies the missing boundaries without inventing a scenario
+    And its trace has line credits and no retained interpretation
+    When the reviewer reopens its pinned link without a selection
+    Then the function is marked "Interpretation pending" and opens no diagram
+    And the source links to createRunContext on line 83 and createObservePanel on line 335
+    And the reviewer can see the saved line credits without inventing columns
+    And no reader, model or comparison run starts
+
+  Scenario: Open an interpreted circuit that exceeds either bound
+    Given a revision with a current interpretation for every step
+    And the circuit exceeds 40 steps or 8 decisions
+    When the reviewer opens the circuit
+    Then the named purposes cover every step in order without overlap
+    And selecting one opens its named steps within both limits
+    And a source selection contained in one purpose opens that purpose
+    And the header reaches the sibling purposes and "All purposes"
+    And every rendered name fits its part in full
 
   Scenario: Review a branch after changing the available space
     Given the reviewer has selected a branch and a visit in a wide circuit
