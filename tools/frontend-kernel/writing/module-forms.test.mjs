@@ -226,6 +226,11 @@ export function pick(name) { return ({ a: () => 'A', b: () => 'B' })[name]?.(); 
 export function where() { return [location.origin, typeof navigator.userAgent]; }
 export function option() { const o = new Option('x', 'y'); return [o.text, o.value]; }
 export function zone() { return typeof Intl.DateTimeFormat().resolvedOptions().timeZone; }
+export async function numbers(input) {
+  const n = Number(input);
+  const value = await Promise.resolve(input);
+  return [value, value ?? 'missing', !value, n, n || 'fallback', n ?? 'missing', NaN, Infinity, -Infinity];
+}
 export function time(ms) { return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' }).format(ms); }
 export function escape(s) { return CSS.escape(s); }
 export function soon(list) { return new Promise(resolve => queueMicrotask(() => resolve(list.length))); }
@@ -539,6 +544,13 @@ test('in Chromium the SEJ answers what the JavaScript does for the rule examples
         try { return JSON.stringify(await lib[name](...args.map(given))) ?? 'undefined'; } catch (e) { return 'threw ' + e.message; }
       };
       const differ = [];
+      // JSON.stringify collapses non-finite numbers to null. Compare the
+      // actual values and array identities on both sides of the await.
+      for (const value of ['bad', '42', NaN, Infinity, -Infinity, 0, null, undefined, [], [1], [-1]]) {
+        const a = await js.numbers(value), b = await sej.numbers(value);
+        if (a.length !== b.length || a.some((item, i) => !Object.is(item, b[i])))
+          differ.push(['numbers', String(value), a, b]);
+      }
       localStorage.setItem('unrelated', 'unchanged');
       try { sej.panel('unrelated', {}); differ.push(['undeclared preference']); } catch {}
       if (localStorage.getItem('unrelated') !== 'unchanged') differ.push(['unrelated key changed']);

@@ -16,10 +16,14 @@ export async function readParserProvider(get) {
   const { digest } = identityOf(await get('providers/' + id + '/inspection'), id);
   if (!digest) throw Error('Parser provider selection unverified');
   const provider = await get('declarations/' + digest);
+  if (provider.digest !== digest) throw Error('Unexpected parser provider readback');
+  return readParserDependency(get, provider);
+}
+
+export async function readParserDependency(get, provider) {
   const semantics = provider.declaration?.semantics;
   const ref = (semantics?.catalog ?? semantics)?.dependency?.definitionDigest;
-  if (provider.digest !== digest || !/^sha256:[a-f0-9]{64}$/.test(ref))
-    throw Error('Unexpected parser provider readback');
+  if (!/^sha256:[a-f0-9]{64}$/.test(ref)) throw Error('Unexpected parser provider readback');
   const selected = await get('declarations/' + ref);
   if (selected.digest !== ref) throw Error('Unexpected parser dependency readback');
   return { provider, selected };

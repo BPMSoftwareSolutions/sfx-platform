@@ -85,6 +85,10 @@ and explain which decision depends on it.
 
 ### Walk the recorded inspection
 
+The [December 16 check](README.md#parser-check-on-december-16-2026) found the
+provider on staging and identified its profile in a retained run. The example
+below concerns an earlier selection.
+
 The [staging record](README.md#the-converter-on-staging) for catalogue generation 57 says the
 inspection completed and reported `ABSENT`. Should you create the provider?
 

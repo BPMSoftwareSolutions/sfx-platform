@@ -26,8 +26,12 @@ function references() {
   const encode = value => {
     if (value === undefined) return { absent: true };
     if (typeof value === 'bigint') return { bigint: String(value) };
-    if (value === null || typeof value !== 'object' && typeof value !== 'function')
-      return typeof value === 'number' && !Number.isFinite(value) ? null : value;
+    // Page arrays always travel by reference. Reserve inline arrays for
+    // non-finite numbers so JSON round trips preserve them and node-page
+    // still treats NaN as false and either infinity as true.
+    if (typeof value === 'number' && !Number.isFinite(value))
+      return Number.isNaN(value) ? [] : [Math.sign(value)];
+    if (value === null || typeof value !== 'object' && typeof value !== 'function') return value;
     if (!ids.has(value)) {
       ids.set(value, refs.size + 1);
       refs.set(ids.get(value), value);
@@ -36,6 +40,11 @@ function references() {
   };
   const decode = value => {
     if (value == null || typeof value !== 'object') return value;
+    if (Array.isArray(value)) {
+      if (value.length === 0) return NaN;
+      if (value.length === 1 && (value[0] === 1 || value[0] === -1)) return value[0] * Infinity;
+      throw Error('Unbound page reference');
+    }
     if (value.absent === true) return undefined;
     if (typeof value.bigint === 'string' && /^-?\d+$/.test(value.bigint)) return BigInt(value.bigint);
     if (!refs.has(value.ref)) throw Error('Unbound page reference');

@@ -105,6 +105,11 @@ function keep(file, data) {
 /** @param {string[]} args */
 async function main(args) {
   const [action, runId, digest] = args;
+  if (action === 'inspect-parser' && args.length === 2) {
+    const { inspectParser } = await import('./parser/inspection.mjs');
+    console.log(JSON.stringify(await inspectParser(get, runId), null, 2));
+    return;
+  }
   if (action === 'prepare-revision' && args.length === 1) {
     const { readParserProvider } = await import('./parser/preflight.mjs');
     const { revisionOf } = await import('./parser/revision.mjs');
@@ -168,7 +173,7 @@ async function main(args) {
   }
   if (action !== 'verify' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(runId)
       || !/^sha256:[a-f0-9]{64}$/.test(digest) || args.length !== 3)
-    throw Error('Use prepare-revision, preflight-parser [cases.json [steps.json]], prepare, profile <selected-dependency-digest> or verify <activation run id> <selected authority digest>');
+    throw Error('Use inspect-parser <parser run id>, prepare-revision, preflight-parser [cases.json [steps.json]], prepare, profile <selected-dependency-digest> or verify <activation run id> <selected authority digest>');
   const [raw, receipt, declaration] = await Promise.all([
     get('host-catalog/active'), get('runs/' + runId + '/output'), get('declarations/' + digest),
   ]);

@@ -207,6 +207,9 @@ writing revisions.
 
 #### The converter on staging
 
+For the current declaration and a retained run, see the
+[December 16 parser check](#parser-check-on-december-16-2026).
+
 On December 13 we read every provider the estate holds: 224, complete and not cut short. `frontend-parser-v1`
 wasn't one of them, and known providers such as `cpython-statistics-v1` were. So its absence was real, and it was
 declared by the route the [authoring SLA](../sla/authoring-sla.md) admits for a missing dependency: its dependency,
@@ -825,12 +828,18 @@ node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/verific
 ```
 
 The SEJ digest was `sha256:06cf101c57f388acdc70e42171f4c5ec3cbe65d0e59539ae57cc50476ffa96d8`.
-**Keep the original in service.** Five comparisons returned `NaN` in the original
-and `null` in the writing. They were `time/malformed-start`, `time/malformed-end`,
-`time/malformed-both`, `time/skipped-hour` and `select/nonnumeric-size`.
-All 145 circuits and every named outcome were reached. The run reached 4,136 of
-4,214 steps and exercised both directions for 1,490 of 1,606 guards. The 78
-unreached steps and 116 incompletely exercised guards remain separate coverage gaps.
+The first comparison found five differences. The [page adapter](../../live-circuit/circuit/kernel/js/controller.js)
+turned `NaN` into `null` between steps. It now preserves non-finite numbers.
+Repeating the comparison in Chrome with the same original, SEJ and inputs
+matched `time/malformed-start`, `time/malformed-end`, `time/malformed-both`,
+`time/skipped-hour` and `select/nonnumeric-size`. The entire comparison had
+zero differences and zero unavailable cases. The adapter digest was
+`sha256:89fc8997eee826c3ef9f56408dee555cea3ffa1da0353cc1155594bf08442a12`.
+
+**Coverage is incomplete. Keep the original in service.** The comparison reached
+all 145 circuits, every named outcome and 4,136 of 4,214 steps. It exercised both
+directions for 1,490 of 1,606 guards. That leaves 78 unreached steps and 116
+guards with incomplete coverage.
 
 The coverage tool exposed another difference. Revision 115 of
 `tools/coverage/style-translations.mjs` returned empty objects for all 12 regular
@@ -838,3 +847,34 @@ expressions. Applying the table to `#lc-dialog .guide` left it unchanged. The
 original returns `.stage.v-lifecycle .lc-dialog .lc-guide`. The original module
 is back in service until a rule can write the nested patterns with their flags
 and pass the selector tests. The Lifecycle check covers 422 declarations.
+
+### Parser check on December 16, 2026
+
+**Staging has the frontend parser.** The signed-in catalogue reported `READ`
+and `DECLARED` for `PROVIDER sidefx:providers/frontend-parser-v1`. The
+[read-only check](../../tools/frontend-kernel/parser/inspection.mjs) used the
+selected staging CLI session from 19:49 to 19:50 UTC. Independent catalogue
+search in estate model 34 and inspection agreed on the exact keys and digests
+for the parser and the control `ask-model`. The stored bytes matched the
+published digests for both providers, the port and the dependency.
+
+| Selected object | Revision | SHA-256 |
+| --- | ---: | --- |
+| `sidefx:providers/frontend-parser-v1` | 17 | `7103cc38df8348bbbc63b03b4e0b3b0f079d8045ba61763bc2cce61223bcc43e` |
+| `sidefx:dependencies/frontend-parser-v1` | 17 | `2acaf78d9d7027da8bc94d846e6627c1563b3aedf5c17e5665786e797aa0391c` |
+| `sidefx:platform-capabilities/frontend-parser-v1-port.v1` | 1 | `c83d6a926b12178f058a14fb313c55fa1ace7129d20dc27c67732c3cdc6c1d67` |
+| `sidefx:providers/ask-model` | 1 | `90ee4a1ddfefe24364e27f141298c5f6d6a897cdcc4f963762bd24b8e2e5db48` |
+
+Active catalogue generation 83 bound `parse-frontend-syntax.read` to that
+port and profile. The locally verified reader at revision 39 matched the active
+program and reproduced all 17 active parser cases. In the retained run below,
+event 44 identifies profile `frontend-parser-v1` and records the read as
+`completed` with outcome `WRITTEN`. The event does not pin a provider revision.
+
+```powershell
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/catalogue.mjs inspect-parser 1275ca8e-7faf-1756-317b-889e66596a54
+```
+
+The catalogue's **Unverified** badge still applies to the full selection
+review. The filtered searches establish presence. They cannot reconstruct
+the independent list and receipt for the [generation 57 inspection](read-by-rule.md#walk-the-recorded-inspection).
