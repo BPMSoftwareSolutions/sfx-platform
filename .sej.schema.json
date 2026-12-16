@@ -18,8 +18,8 @@
     "$ref": "#/$defs/frontend"
   },
   "$defs": {
-    "conversion": {
-      "description": "Compile this profile into the catalogue mapping. Bind every decision and repair to its canonical digest.",
+    "conversion38": {
+      "description": "Prior contract for replay of measured findings.",
       "const": {
         "revision": 38,
         "authority": "node-module-mappings.v1",
@@ -160,6 +160,283 @@
         }
       }
     },
+    "conversion": {
+      "description": "Compile this profile into the catalogue mapping. Bind every decision and repair to its canonical digest.",
+      "const": {
+        "revision": 39,
+        "authority": "node-module-mappings.v1",
+        "intervals": {
+          "provider": "timer",
+          "set": "setInterval",
+          "clear": "clearInterval",
+          "callbacks": [
+            "ArrowFunctionExpression",
+            "FunctionExpression"
+          ]
+        },
+        "mount": {
+          "id": "static-page-mount.v1",
+          "phase": "initialize",
+          "code": "STATIC_PAGE_MOUNT",
+          "receiver": "fresh-div",
+          "guard": "empty-div-children.v1",
+          "provider": "embody",
+          "maxChildren": 8,
+          "maxLength": 1024,
+          "attributes": {
+            "aria-busy": [
+              "true",
+              "false"
+            ],
+            "role": [
+              "tooltip",
+              "status"
+            ],
+            "hidden": [
+              ""
+            ]
+          }
+        },
+        "rules": [
+          {
+            "id": "tree-filter",
+            "node": "Identifier",
+            "operation": "NodeFilter",
+            "requires": "Measure the tree filter constant"
+          },
+          {
+            "id": "cache-access",
+            "node": "Identifier",
+            "operation": "caches",
+            "requires": "Prove cache scope and session invalidation"
+          },
+          {
+            "id": "preference-access",
+            "node": "Identifier",
+            "operation": "localStorage",
+            "requires": "Bind the preference key and lifetime"
+          },
+          {
+            "id": "console-output",
+            "node": "Identifier",
+            "operation": "console",
+            "requires": "Prove the diagnostic excludes private values"
+          },
+          {
+            "id": "isolated-frame",
+            "node": "AssignmentExpression",
+            "operation": "srcdoc",
+            "requires": "Prove frame isolation and content policy"
+          },
+          {
+            "id": "constructor-read",
+            "node": "MemberExpression",
+            "operation": "constructor",
+            "requires": "Prove type equality without exposing constructors"
+          },
+          {
+            "id": "class-binding",
+            "node": "ClassDeclaration",
+            "operation": null,
+            "requires": "Prove instance identity and method receivers"
+          },
+          {
+            "id": "generator",
+            "node": "FunctionDeclaration",
+            "operation": "generator",
+            "requires": "Prove yields, resumption and completion"
+          },
+          {
+            "id": "block-function",
+            "node": "FunctionDeclaration",
+            "operation": null,
+            "requires": "Prove lexical initialization and lifetime"
+          },
+          {
+            "id": "import-ring",
+            "node": "ImportCycle",
+            "operation": null,
+            "requires": "Prove import order and termination"
+          },
+          {
+            "id": "unmapped",
+            "node": null,
+            "operation": null,
+            "requires": "Qualify the missing operation"
+          }
+        ],
+        "learning": {
+          "outcome": "RETURNED",
+          "classification": "success",
+          "minimumFixturesPerCircuit": 1,
+          "operation": "innerHTML",
+          "coverage": [
+            "VariableDeclarator",
+            "ExpressionStatement",
+            "ExpressionStatement",
+            "ExpressionStatement"
+          ],
+          "sequence": {
+            "start": [
+              "global.document",
+              "method.createElement",
+              "keep",
+              "take",
+              "write.className",
+              "take",
+              "global.document"
+            ],
+            "child": [
+              "method.createElement",
+              "attributes",
+              "method.append"
+            ],
+            "attribute": "method.setAttribute",
+            "finish": [
+              "read.$destination",
+              "take",
+              "method.append",
+              "take"
+            ]
+          },
+          "probes": [
+            "match-comparisons",
+            "clear-condition",
+            "string-results"
+          ]
+        },
+        "repairs": {
+          "tree-filter": [
+            "show-text"
+          ],
+          "cache-access": [
+            "cache",
+            "wrap-fetch"
+          ],
+          "preference-access": [
+            "preference"
+          ],
+          "console-output": [
+            "diagnostic",
+            "edit"
+          ],
+          "isolated-frame": [
+            "frame"
+          ],
+          "constructor-read": [
+            "same-type",
+            "markup"
+          ],
+          "class-binding": [
+            "define-class",
+            "receiver",
+            "dispose",
+            "plain",
+            "copy",
+            "dictionary",
+            "binary",
+            "parameters",
+            "reflect"
+          ],
+          "generator": [
+            "yield",
+            "delegate"
+          ],
+          "block-function": [
+            "self",
+            "scope",
+            "reject-with"
+          ],
+          "import-ring": [
+            "deferred"
+          ]
+        },
+        "grammar": {
+          "methods": [
+            "method",
+            "constructor"
+          ],
+          "storage": [
+            "getItem",
+            "setItem",
+            "removeItem"
+          ],
+          "edits": [
+            "copy",
+            "cut",
+            "insertText",
+            "delete",
+            "undo",
+            "redo",
+            "selectAll"
+          ],
+          "synchronous": [
+            "every",
+            "some",
+            "reduce",
+            "find",
+            "filter",
+            "map",
+            "forEach"
+          ],
+          "deferred": [
+            "IfStatement",
+            "SwitchCase",
+            "ConditionalExpression",
+            "LogicalExpression"
+          ]
+        }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule",
+        "beforeRun",
+        "afterRun",
+        "from",
+        "to",
+        "prior",
+        "proof"
+      ],
+      "properties": {
+        "rule": {
+          "enum": [
+            "tree-filter",
+            "cache-access",
+            "preference-access",
+            "console-output",
+            "isolated-frame",
+            "constructor-read",
+            "class-binding",
+            "generator",
+            "block-function",
+            "import-ring"
+          ]
+        },
+        "beforeRun": {
+          "type": "string",
+          "minLength": 1
+        },
+        "afterRun": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {
+          "$ref": "#/$defs/digest"
+        },
+        "to": {
+          "$ref": "#/$defs/digest"
+        },
+        "prior": {
+          "$ref": "#/$defs/digest"
+        },
+        "proof": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
     "decision": {
       "type": "object",
       "additionalProperties": false,
@@ -170,7 +447,10 @@
       ],
       "properties": {
         "revision": {
-          "const": 38
+          "enum": [
+            38,
+            39
+          ]
         },
         "digest": {
           "$ref": "#/$defs/digest"
@@ -361,7 +641,10 @@
           "minLength": 1
         },
         "revision": {
-          "const": 38
+          "enum": [
+            38,
+            39
+          ]
         },
         "circuits": {
           "type": "integer",

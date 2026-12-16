@@ -10,7 +10,7 @@ import { convertModule } from '../../../live-circuit/circuit/agent/js/convert-mo
 import { dataOfKept } from '../../../live-circuit/circuit/agent/frontend/replay.mjs';
 import * as F from '../../../live-circuit/circuit/agent/js/frontend.js';
 
-const reader = await linkedReader();
+const reader = await linkedReader({revision:38});
 const file = (path, source) => attachmentOf({ name: path, path, source });
 const sample = `import { mountShell as open } from './shell.js';
 const desk = open({});
@@ -56,7 +56,7 @@ test('the training example and three independent page entries each supply their 
     } else assert.ok(written.holes.length, 'later issues remain visible');
     const path=input.file.path, code=Buffer.from(input.file.content,'base64').toString(), id=input.file.name;
     old[id]=records[id]={...convertedOf({answer:previous.read(input),path,code,run:'prior-'+id}),kept:{state:'opened'}};
-    fresh[id]=await convertModule({...input,code,previous:old[id],contract:sejProblems,schema:'test',
+    fresh[id]=await convertModule({...input,code,previous:old[id],contract:sejProblems.forRevision(38),schema:'test',
       current:()=>true,invoke:async(_,step)=>step==='rules'?{output:answer,runId:'new-'+id}:{}});
   }
   const [seed,...others]=Object.keys(records);

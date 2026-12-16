@@ -5,7 +5,7 @@ import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { runSource } from '../../kernel/js/kernel.js';
 import { unpackOf } from './kept.js';
 import { linksIn, linkedPath } from './converted.js';
-import { activeContract, checkDecision, checkRepair, checkLearning, evidenceOf } from './qualification.js';
+import { activeContract, checkDecision, checkRepair, checkLearning, evidenceOf, validTransition, transitionOf } from './qualification.js';
 
 /** @param {any} value */
 const fingerprint = value => sha256(canonical(value));
@@ -113,7 +113,10 @@ export function mountPlan(docs) {
   const seed=verified.find(d=>d.mount.attempt.origin.file===d.file && d.mount.attempt.origin.digest===d.digest);
   const transfers=seed ? verified.filter(d=>d.file!==seed.file &&
     d.mount.attempt.origin.run===seed.mount.attempt.origin.run &&
-    ruleKey(d.mount)===ruleKey(seed.mount)) : [];
+    // Each record was checked under its own authority. A revision can
+    // preserve a specific rule and its measured shell across a release.
+    d.mount.shellDigest===seed.mount.shellDigest &&
+    canonical(d.mount.rule)===canonical(seed.mount.rule)) : [];
   const eligible=(/** @type {any} */ d)=>!!seed && ['failed','partial'].includes(statusOf(d)) &&
     !!d.run && Number.isInteger(d.revision) && d.revision<seed.revision &&
     reported(d,seed.mount.finding.operation) && d.mount?.attempt?.key!==ruleKey(seed.mount);
@@ -139,7 +142,7 @@ export async function checkMount(docs,previous,d) {
         previous.path!==d.path || previous.code!==d.code || d.digest!==sha256(d.code) || previous.digest!==d.digest ||
         previous.revision>d.revision || !prior && (!['failed','partial'].includes(statusOf(previous)) ||
         !reported(previous,m.finding.operation,m.finding.line))) throw Error('MOUNT_BASELINE');
-    const contract=d.revision>=38 ? await activeContract() : null;
+    const contract=d.revision>=38 ? await activeContract(d.revision) : null;
     if (contract) {
       checkDecision(contract,d.decision,d.revision,d.authority);
       checkRepair(contract,m);
@@ -217,6 +220,11 @@ export function lessonOf(doc) {
   const saved = doc?.lesson, before = saved?.before, after = saved?.after;
   if (doc?.revision>=38 && (!saved?.learning || saved.learning.digest!==doc.decision?.digest ||
       saved.evidence!==evidenceOf(doc))) return null;
+  if (doc?.revision>=39 && (!Array.isArray(doc.fixtures) || doc.fixtures.length!==saved?.fixtures ||
+      new Set(doc.fixtures.map((/** @type {any} */ f)=>f.source)).size!==saved?.circuits ||
+      !doc.fixtures.every((/** @type {any} */ f)=>doc.sources?.[f.source]?.outcomes?.some(
+        (/** @type {any} */ o)=>o.id===f.expect?.outcome && o.classification==='success')))) return null;
+  if (doc?.revision>=39 && before?.revision>=38 && (!saved?.transition || !validTransition(doc,saved))) return null;
   if (statusOf(doc) !== 'converted' || !before?.run || !after?.run || before.run === after.run ||
       !['failed','partial'].includes(before.state) || !Number.isInteger(before.revision) ||
       !Number.isInteger(after.revision) || before.revision > after.revision ||
@@ -228,8 +236,8 @@ export function lessonOf(doc) {
 
 /** The only memory is in caller-owned conversions. Examples rank retries,
  * never supply forms, change a rule or establish another file's result.
- * @param {{id:string}[]} files @param {any} documents */
-export function repairGroups(files, documents) {
+ * @param {{id:string}[]} files @param {any} documents @param {typeof lessonOf} example */
+export function repairGroups(files, documents, example=lessonOf) {
   /** @type {Map<string,{key:string,ids:string[],failed:number,partial:number,examples:string[]}>} */
   const groups = new Map();
   const group = (/** @type {string} */ key) => {
@@ -239,7 +247,7 @@ export function repairGroups(files, documents) {
   for (const { id } of files) {
     const doc = documents[id], state = statusOf(doc);
     if (state === 'converted') {
-      const saved = lessonOf(doc);
+      const saved = example(doc);
       if (!saved) continue;
       for (const key of new Set(saved.patterns)) if (typeof key === 'string') group(key).examples.push(id);
     } else for (const key of patternKeys(doc)) {
@@ -276,9 +284,17 @@ export async function readConversion(path, get, source, absent = () => false) {
     if (diagnostic && sha256(codeNow) === doc.digest) doc.code = codeNow;
     if (codeNow !== doc.code) return { stale: true, kept: { state: 'stale', at: doc.keptAt } };
     if (!diagnostic && (doc.revision>=38 || doc.decision)) {
-      const contract=await activeContract();
+      const contract=await activeContract(doc.revision);
       if (doc.decision?.digest!==fingerprint(contract.conversion)) return {stale:true,kept:{state:'stale',at:doc.keptAt}};
+      if (doc.revision>=39 && doc.entries && canonical(doc.probes??[])!==canonical(contract.conversion.learning.probes))
+        throw Error('CONVERSION_PROBES');
       doc.requirement=checkDecision(contract,doc.decision,doc.revision,doc.authority)?.requires;
+      if (doc.repairOf && doc.lesson?.transition?.beforeRun!==doc.repairOf) throw Error('UNVERIFIED_REPAIR');
+      if (doc.lesson?.transition) {
+        const prior=await activeContract(doc.lesson.before.revision);
+        if (fingerprint(prior.conversion)!==doc.lesson.transition.from || canonical(doc.lesson.transition)!==
+            canonical(transitionOf(contract,doc.lesson.transition,doc,doc.lesson))) throw Error('CONVERSION_TRANSITION');
+      }
       if (doc.lesson && (!lessonOf({...doc,kept:{state:'opened'}}) || canonical(doc.lesson.learning)!==
           canonical(checkLearning(contract,doc,doc.lesson.circuits,doc.lesson.fixtures)))) throw Error('CONVERSION_LEARNING');
       if (doc.mount?.attempt?.status==='passed') {

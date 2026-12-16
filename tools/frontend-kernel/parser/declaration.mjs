@@ -2,6 +2,7 @@
 // modules and the digest-pinned Acorn UMD artifact. This tool never evaluates those bytes.
 import { dependency as parser } from '../mapping.mjs';
 import { createHash } from 'node:crypto';
+import { repairController, guardCycles } from './repair.mjs';
 import assert from 'node:assert/strict';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
@@ -387,6 +388,7 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         }
         ` + timer);
                   amend('return { n, sources: scenarios,','return { n, ...decision(selected.sej.$module,[]), sources: scenarios,');
+                  if (moduleBindings >= 39) await repairController(amend, fragment);
                 }
               }
             }
@@ -463,7 +465,7 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
           const cycles = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/cycles.js'), 'utf8')).replaceAll('\r\n', '\n');
           const write = '  const { answer, blocked } = write(root,';
           assert.equal(follow.split(write).length, 2);
-          follow = follow.replace(write, () => cycles + '\n  if (revision >= 34 && shared.cyclic) shared.cyclic = recursiveImports();\n' + write);
+          follow = follow.replace(write, () => (moduleBindings >= 39 ? guardCycles(cycles) : cycles) + '\n  if (revision >= 34 && shared.cyclic) shared.cyclic = recursiveImports();\n' + write);
         }
       }
       if (moduleBindings >= 30) {
@@ -498,6 +500,12 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         follow = follow.replace(filter, () => filter +
           "!(b.reason === 'namespace' && bindings.some(link => link.local.includes('.') && files.get(link.path)?.file === b.dependency)) &&\n      ");
       }
+      if (moduleBindings>=39) {
+        const filter='    const outstanding = blocked.filter(b => ';
+        assert.equal(follow.split(filter).length,2);
+        follow=follow.replace(filter,()=>filter+
+          "!(b.reason==='side effects' && bindings.some(link=>link.sideEffect && files.get(link.path)?.file===b.dependency)) &&\n      ");
+      }
       noDynamicSyntax('writing/links.js', follow);
       const measure = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/measure.js'), 'utf8')).replaceAll('\r\n', '\n');
       noDynamicSyntax('writing/measure.js', measure);
@@ -510,6 +518,10 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       modules.lower = modules.lower.replace(walked, () => walk);
       // A form or a place left as code names its file where that is not the file asked about.
       const swap = (from, to) => { assert.equal(modules.lower.split(from).length, 2, 'The writer changed: ' + from); modules.lower = modules.lower.replace(from, () => to); };
+      if (moduleBindings>=39) swap("        const r = ruleFor(node);\n        if (node.computed)",`        if (n>=39 && ['constructor','prototype','__proto__'].includes(node.computed ? node.property.value : node.property.name))
+          return scalar(hole(s,node));
+        const r = ruleFor(node);
+        if (node.computed)`);
       swap("n: r?.n ?? null, line: node.loc.start.line,", "n: r?.n ?? null, line: node.loc.start.line, ...(node.loc.source ? { file: node.loc.source } : {}),");
       swap("...(node.loc.source ? { file: node.loc.source } : {}),\n  });", "...(node.loc.source ? { file: node.loc.source } : {}),\n    ...(n >= 27 && node.loc.source ? { span: [node.start, node.end], ...(s.c.listener?.port ? { via: s.c.listener.port } : {}) } : {}),\n  });");
       swap("    mark(s, node, r, 'draw:listen');\n", "    mark(s, node, r, 'draw:listen');\n    if (n >= 27 && node.loc.source) s.c.forms[s.c.forms.length - 1].port = binding.port;\n");

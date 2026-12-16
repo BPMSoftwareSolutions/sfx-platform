@@ -259,6 +259,42 @@ export function readsByName(source) {
   return out;
 }
 
+/** Match answers across lets, optional reads and comparisons. Only
+ * propose inputs. The kernel still evaluates every step and outcome.
+ * @param {any} source @param {string[]} probes */
+function pageExamples(source,probes) {
+  const steps=new Map(source.steps.map((/** @type {any} */ s)=>[s.name,s]));
+  const hints=/** @type {Record<string,any>} */ ({}), zero={};
+  /** @param {any} expr @returns {string} */
+  function origin(expr,depth=0) {
+    if (depth>10 || !expr) return '';
+    if (expr.op==='if') return origin(expr.else,depth+1) || origin(expr.then,depth+1);
+    if (expr.op!=='path') return '';
+    const name=expr.path.split('.')[0], step=steps.get(name);
+    if (!step) return '';
+    return step.provider ? (expr.path.endsWith('.item') ? name : '') : origin(step.expression,depth+1);
+  }
+  for (const s of source.steps) {
+    const x=s.expression, q=x?.fields;
+    if (q?.action==='static' && q.name==='String' && probes.includes('string-results'))
+      hints[s.name]=typeof q.args?.items?.[0]?.fields?.item==='string' ? q.args.items[0].fields.item : s.name;
+    if (probes.includes('clear-condition') && ['method','read'].includes(q?.action))
+      Object.assign(zero,{[s.name]:0});
+    if (!probes.includes('match-comparisons')) continue;
+    let expr=x;
+    while (expr?.op==='if' && expr.else===null) expr=expr.then;
+    const eq=expr?.op==='if' && expr.then===false && expr.else===true ? expr.when : expr;
+    if (eq?.op!=='structural-equals') continue;
+    const a=origin(eq.left), b=origin(eq.right);
+    if (a && b) hints[a]=hints[b]=hints[a] ?? hints[b] ?? a;
+    else if (a || b) {
+      const literal=literalOf(a ? eq.right : eq.left)?.v;
+      if (['string','number','boolean'].includes(typeof literal)) hints[a||b]=literal;
+    }
+  }
+  return Object.keys(hints).length || source.outcomes.length>1 ? [hints,{...zero,...hints},zero] : [];
+}
+
 /** The value a kind stands for. A page passes an object, a list included, by a number of its own. @param {string} kind @param {string} name @param {any} made @param {boolean} page */
 const kindValue = (kind, name, made, page) => ({ object: page ? made : {}, list: page ? made : [], text: name, number: 1, true: true, false: false, nothing: page ? ABSENT : null, throws: page ? { throws: made } : undefined })[kind];
 /** What a compared value stands for: itself, or one of the type it is held to. @param {string} c @param {string} name @param {any} made @param {boolean} page */
@@ -457,6 +493,26 @@ export function fromWritten(view, context, o = {}) {
   const bases = [...(context.examples ?? view.examples ?? []).filter((/** @type {any} */ f) => object(f.given)).map((/** @type {any} */ f, /** @type {number} */ i) => ({ given: f.given, from: `example ${i + 1}` })), { given: null, from: 'structure' }];
   // A success that returns nothing is kept; a little more is tried for one that returns something, as the function may return nothing at all.
   const empty = (/** @type {any} */ r) => object(r) && Object.keys(r).length <= 2 && 'value' in r && (r.value === null || canonical(r.value) === canonical(ABSENT));
+  // Ask the written comparisons which provider values must agree. Try a
+  // coordinated example before enumerating unrelated answers individually.
+  const probes = page && context.reading?.probes;
+  if (probes?.length) {
+    const proposed = pageExamples(source,probes);
+    for (const answers of proposed) {
+      const input=Object.fromEntries([...given.keys()].map(name=>[name,whole(name,new Map())]));
+      const reply=answered(view,{given:input,answers},'controller',new Map());
+      if (reply.stuck) continue;
+      const fixture={given:input,answers:reply.answers};
+      const run=fixtureRunOf(source,{...fixture,expect:null},{world,kernel,kernels});
+      if (!run.caught && ends.some((/** @type {any} */ e)=>e.id===run.outcome) &&
+          !unsuccessful(run.result) && (!empty(run.result) || run.result?.failed===false && source.outcomes.length>1)) {
+        const count=Object.keys(fixture.answers).length;
+        return {drafts:[{fixture:{...fixture,expect:{outcome:run.outcome,response:run.result},fromStructure:'structure'},
+          end:run.outcome,tried:proposed.indexOf(answers)+1}],tried:proposed.indexOf(answers)+1,input:'structure',
+          ruled:count-reply.missing.length,calls:count};
+      }
+    }
+  }
   let tried = 0, stop = /** @type {any} */ (null), best = /** @type {any} */ (null), from = bases[0], after = Infinity;
   for (from of bases) {
     let pick = new Map();

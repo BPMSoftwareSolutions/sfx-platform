@@ -23,6 +23,9 @@ function base64(bytes) {
 
 /** What is kept of a conversion: all the page drew, without what only this page knows of it. @param {any} doc */
 export async function packOf(doc) {
+  if (doc.repairOf && (doc.lesson?.transition?.beforeRun!==doc.repairOf ||
+      doc.lesson.transition.afterRun!==doc.run || doc.lesson.fixtures!==doc.fixtures?.length))
+    throw Error('UNVERIFIED_REPAIR');
   const { kept, running, step, files, ...whole } = doc;
   return { content: base64(await through(new TextEncoder().encode(JSON.stringify(whole)), 'gzip', true)) };
 }

@@ -39,7 +39,7 @@ export function contractOf(given) {
 
   /** @type {Record<string, any>} */
   const targets = { document: schema };
-  const fragments = ['app', 'shape', 'trace', 'decision', 'repair', 'learning'];
+  const fragments = ['app', 'shape', 'trace', 'decision', 'repair', 'learning', 'transition'];
   for (const profile of ['source', 'toolSource', 'candidate', ...fragments])
     targets[profile] = { $defs: schema.$defs, $ref: '#/$defs/' + profile };
 
@@ -206,5 +206,8 @@ export function contractOf(given) {
     }
     return errors;
   }
-  return Object.assign(sejProblems,{conversion:schema.$defs.conversion?.const});
+  const current = Object.assign(sejProblems,{conversion:schema.$defs.conversion?.const});
+  const previous = schema.$defs.conversion38?.const;
+  return Object.assign(current,{forRevision: (/** @type {number} */ revision) => previous && revision===previous.revision
+    ? Object.assign((/** @type {any} */ v, /** @type {any} */ type)=>sejProblems(v,type),{conversion:previous}) : current});
 }

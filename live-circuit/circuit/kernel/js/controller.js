@@ -44,19 +44,45 @@ function references() {
   return { encode, decode };
 }
 
+// Never hand the page a string sink. Parse in an inert template and
+// transfer nodes only after the complete subtree has passed inspection.
+function markup(win,target,html) {
+  if (!(target instanceof win.HTMLElement) || typeof html!=='string') throw Error('Invalid view');
+  const template=win.document.createElement('template');
+  template.innerHTML=html;
+  for (const node of template.content.querySelectorAll('*')) {
+    if (node.localName.includes('-') || /^(script|iframe|frame|embed|object|link|meta|base|style|template|foreignobject|animate.*|set|math)$/i.test(node.localName))
+      throw Error('Active view');
+    for (const attr of node.attributes) {
+      if (/^(on|srcdoc$|is$|formaction$|action$|srcset$|ping$)/i.test(attr.name) ||
+          /^(?:javascript|vbscript|data):/i.test(attr.value.replace(/[\x00-\x20]/g,'')) ||
+          attr.name==='style' && /url\s*\(|@import/i.test(attr.value)) throw Error('Active attribute');
+    }
+  }
+  (target instanceof win.HTMLTemplateElement ? target.content : target).replaceChildren(template.content);
+  return html;
+}
+
 // Only the dependencies selected in the trusted binding declaration are
 // available. Module URLs, function bodies and arbitrary globals are never
 // accepted from a draft. A caller supplies the actual verified imports.
 // A whole module (controller.module) is opened at its own address: url is
 // where its relative loads resolve, and modules are the files it imports.
-export function controllerFactory(written, { registry, modules, profiles, contracts, window: win, observe, url, exchangeBindings }) {
+export function controllerFactory(written, { registry, modules, profiles, contracts, window: win, observe, url, exchangeBindings, binary, registerRead }) {
   const { controller, sources, app, original } = written;
   const { entries, bindings } = controller;
   const whole = controller.module === true;
   if (whole && !url) throw Error('Missing module address');
+  const measured=whole && written.n>=39;
   const imported = new Map();
-  for (const { path, name, local, recordMethod } of bindings) {
+  for (const { path, name, local, recordMethod, sideEffect } of bindings) {
+    if (measured && sideEffect && modules.has(path)) continue;
     if (!whole && !own(registry.imports, path)?.includes(name) || !modules.has(path)) throw Error('Undeclared page import');
+    if (measured) {
+      if (imported.has(local) || !Object.hasOwn(modules.get(path),key(name))) throw Error('Missing page binding');
+      imported.set(local,{get value(){return own(modules.get(path),name);},path,name,recordMethod});
+      continue;
+    }
     const value = own(modules.get(path), name);
     if (!whole && typeof value !== 'function' || imported.has(local) || !Object.hasOwn(modules.get(path), name)) throw Error('Missing page binding');
     imported.set(local, { value, name, recordMethod });
@@ -97,17 +123,25 @@ export function controllerFactory(written, { registry, modules, profiles, contra
     };
     authorize(caller, registry.caller);
     const record = obj => { writable.add(obj); return obj; };
+    const generators=new WeakSet(), classes=new WeakSet(), verified=new WeakMap();
     const listeners = new WeakSet();
     const materialize = (port, captures) => {
       const row = own(entries, port);
       if (!row) throw Error('Undeclared listener');
-      const cb = (...args) => invoke(port, args, captures);
+      const cb = function(...args) { return invoke(port,args,captures,row.receiver ? this : undefined,cb); };
+      if (row.generator) generators.add(cb);
       listeners.add(cb);
       if (row.captured.length) return cb;
       if (!callbacks.has(port)) callbacks.set(port, cb);
       return callbacks.get(port);
     };
-    function invoke(port, args, captures = {}) {
+    function invoke(port, args, captures = {}, receiver, self) {
+      const pending=new WeakMap();
+      const pause=(value,delegate=true)=>{
+        const token={};
+        pending.set(token,{value,delegate});
+        return token;
+      };
       const row = own(entries, port);
       if (!row) throw Error('Missing controller port');
       const { encode, decode } = references();
@@ -146,6 +180,14 @@ export function controllerFactory(written, { registry, modules, profiles, contra
         receiver instanceof win.DOMStringMap || receiver instanceof win.CSSStyleDeclaration || plain(receiver));
       const put = (receiver, name, value) => {
         key(name);
+        if (measured && unsafe.has(name)) throw Error('Unsafe page write');
+        if (measured && (win.MessagePort && receiver instanceof win.MessagePort && name==='onmessage' ||
+            win.FileReader && receiver instanceof win.FileReader && ['onload','onerror'].includes(name)) && listeners.has(value)) {
+          receiver[name]=value;
+          return value;
+        }
+        if (measured && win.CanvasRenderingContext2D && receiver instanceof win.CanvasRenderingContext2D &&
+            ['fillStyle','font','textAlign'].includes(name)) {receiver[name]=value;return value;}
         if (recognizers.has(receiver) && ['lang','continuous','interimResults','onstart','onresult','onerror','onend'].includes(name)) {
           receiver[name] = value;
           return value;
@@ -202,6 +244,12 @@ export function controllerFactory(written, { registry, modules, profiles, contra
         const params = unpack(q.args);
         if (!whole && (q.action === 'construct') !== registry.construct.includes(name)) throw Error('Wrong binding mode');
         const result = q.action === 'construct' ? new fn(...params) : fn(...params);
+        if (measured && target.path===registry.scope.frame.path && name===registry.scope.frame.verify)
+          return Promise.resolve(result).then(receipt=>{
+            if (typeof receipt?.html!=='string') throw Error('Unverified page');
+            verified.set(receipt,receipt.html);
+            return receipt;
+          });
         if (whole) {
           if (written.n >= 36 && target.recordMethod === 'write' && plain(result) && !Array.isArray(result)) {
             const method = Object.getOwnPropertyDescriptor(result, 'write')?.value;
@@ -218,9 +266,90 @@ export function controllerFactory(written, { registry, modules, profiles, contra
         if (registry.mutable.includes(name)) return record(result);
         return result;
       }
+      function effect(name,values) {
+        if (!measured || !registry.effects.includes(name)) throw Error('Undeclared operation');
+        const [a,b,c,d]=values, {scope,grammar}=registry;
+        switch (name) {
+          case 'show-text': return win.NodeFilter.SHOW_TEXT;
+          case 'same-type': return Object.getPrototypeOf(a)===Object.getPrototypeOf(b);
+          case 'plain': return Object.getPrototypeOf(a)===Object.prototype;
+          case 'self': return self;
+          case 'parameters': return args;
+          case 'receiver': if (row.receiver && writable.has(receiver)) return receiver; break;
+          case 'yield': case 'delegate':
+            if (row.generator) return pause(a,name==='delegate');
+            break;
+          case 'reject-with':
+            if (listeners.has(a)) return (...params)=>{throw a(...params);};
+            break;
+          case 'define-class': {
+            const methods=new Map();
+            for (let i=1;i<values.length;i+=2) {
+              const k=key(values[i]), fn=values[i+1];
+              if (!listeners.has(fn) || methods.has(k)) throw Error('Invalid method');
+              methods.set(k,fn);
+            }
+            const init=methods.get('');
+            const C=class {
+              constructor(...params) {
+                writable.add(this);
+                const result=init?.apply(this,params);
+                if (result && ['object','function'].includes(typeof result)) return result;
+              }
+            };
+            Object.defineProperty(C,'name',{value:a});
+            for (const [k,fn] of methods) if (k) Object.defineProperty(C.prototype,k,{value:fn,writable:true,configurable:true});
+            classes.add(C);
+            return C;
+          }
+          case 'dispose':
+            if (a==='available') return Boolean(Symbol.dispose);
+            if (a==='alias' && classes.has(b) && Symbol.dispose && Object.hasOwn(b.prototype,key(c)))
+              return b.prototype[Symbol.dispose]=b.prototype[c];
+            break;
+          case 'dictionary': return record(Object.assign(Object.create(null),a));
+          case 'copy': if (a instanceof win.Uint8Array) return win.Uint8Array.prototype.set.call(a,b); break;
+          case 'reflect': return get(a,key(b));
+          case 'binary':
+            // Only a caller that has verified the asset may supply this
+            // adapter. A draft never compiles bytes or obtains the loader.
+            if (a==='available') return binary?.instantiateStreaming;
+            if (binary && ['Module','Instance','instantiate','instantiateStreaming','is-Instance','is-Module'].includes(a)
+                && Object.hasOwn(binary,a)) return binary[a](...values.slice(1));
+            break;
+          case 'preference':
+            if (!['localStorage','sessionStorage'].includes(a) || !grammar.storage.includes(b) || typeof c!=='string' ||
+                !(scope[a].includes(c) || a==='localStorage' && scope.prefixes.some(p=>c.startsWith(p) &&
+                  /^[a-zA-Z0-9_.:-]+$/.test(c.slice(p.length))))) break;
+            if (b==='setItem' && typeof d!=='string') break;
+            return win[a][b](...values.slice(2));
+          case 'cache':
+            if (a==='typeof') return typeof win.caches;
+            if (['delete','open'].includes(a) && b===scope.cache) return win.caches[a](b);
+            break;
+          case 'wrap-fetch':
+            if (registerRead && listeners.has(a)) return registerRead(a);
+            break;
+          case 'diagnostic':
+            if (['warn','error'].includes(a)) return win.console[a]('Page diagnostic (details withheld)');
+            break;
+          case 'edit':
+            if (grammar.edits.includes(a) && (b===false || b===undefined) && (c===undefined || typeof c==='string'))
+              return win.document.execCommand(...values);
+            break;
+          case 'markup': return markup(win,a,b);
+          case 'frame':
+            if (a instanceof win.HTMLIFrameElement && a.getAttribute('sandbox')===scope.frame.sandbox &&
+                scope.frame.sandbox==='allow-scripts' && verified.has(b) && verified.get(b)===b.html)
+              return a.srcdoc=scope.frame.prefix+verified.get(b);
+            break;
+        }
+        throw Error('Unbound page effect '+name);
+      }
       function binding(q) {
         const { name } = q;
         switch (q.action) {
+          case 'effect': return effect(name,unpack(q.args));
           case 'bind': return materialize(q.port, Object.fromEntries(Object.entries(q.captures).map(([k,v]) => [k, decode(v)])));
           case 'raise': return invoke(q.port, unpack(q.args));
           case 'take': case 'keep':
@@ -247,6 +376,12 @@ export function controllerFactory(written, { registry, modules, profiles, contra
           }
           case 'each': {
             const callback = decode(q.handler);
+            if (row.generator && generators.has(callback)) return pause((function*(){
+              for (const item of decode(q.list)) {
+                const result=exited(yield* callback(item));
+                if (result) return result.value;
+              }
+            })());
             if (q.waits) return (async list => { for (const item of list) { const r = exited(await callback(item)); if (r) return r.value; } })(decode(q.list));
             if (q.exits) { for (const item of decode(q.list)) { const r = exited(callback(item)); if (r) return r.value; } return; }
             for (const item of decode(q.list)) callback(item);
@@ -347,6 +482,12 @@ export function controllerFactory(written, { registry, modules, profiles, contra
           }
           case 'repeat': {
             const test = decode(q.test), body = decode(q.handler);
+            if (row.generator && generators.has(body)) return pause((function*(){
+              while (test()) {
+                const result=exited(yield* body());
+                if (result) return result.value;
+              }
+            })());
             if (!whole || typeof test !== 'function' || typeof body !== 'function') throw Error('Unbound loop');
             if (q.waits) return (async () => { while (await test()) { const r = exited(await body()); if (r) return r.value; } })();
             if (q.exits) { while (test()) { const r = exited(body()); if (r) return r.value; } return; }
@@ -424,6 +565,37 @@ export function controllerFactory(written, { registry, modules, profiles, contra
         if (run.result.failed) throw decode(run.result.value);
         return decode(run.result.value);
       };
+      // As for async below, cache the entire prefix and resume with the
+      // answer sent back to the suspended port. Never repeat a provider.
+      if (measured && row.generator && !row.async) return (function*(){
+        const replies=[], stop={};
+        let index,waiting;
+        const once=Object.fromEntries(Object.entries(hosts).map(([id,call])=>[id,request=>{
+          const key=JSON.stringify([id,request]);
+          const prior=replies[index++];
+          if (prior) {
+            if (prior.key!==key) throw Error('Changed generator prefix');
+            return prior.reply;
+          }
+          const reply=call(request);
+          if (reply?.then) throw Error('Async provider in synchronous generator');
+          const item=reply?.value?.item;
+          const suspension=item?.ref && pending.get(decode(item));
+          if (suspension) { waiting={key,...suspension}; throw stop; }
+          replies.push({key,reply});
+          return reply;
+        }]));
+        const kernel=machine(once);
+        for (;;) {
+          index=0;
+          try {return finish(kernel.raiseSync(port,given));}
+          catch (err) {
+            if (err!==stop) throw err;
+            const value=waiting.delegate ? yield* waiting.value : yield waiting.value;
+            replies.push({key:waiting.key,reply:{value:done(value)}});
+          }
+        }
+      })();
       if (!row.async) return finish(machine(hosts).raiseSync(port, given));
       // A JavaScript async function runs synchronously up to its first
       // await. Yielding on every page access allows a close to overtake

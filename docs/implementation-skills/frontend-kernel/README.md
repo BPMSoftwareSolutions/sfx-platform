@@ -564,6 +564,22 @@ attribute and append operations through the existing provider. Dynamic markup, h
 frame writes and writes on existing elements remain excluded. The catalogue fixture covers
 a complete mount. The four page tests exercise independent mounts with subsequent blockers.
 
+For revision 39, run the [repair scenarios](../../frontend-kernel/repair-transitions.feature)
+against the two readers with
+`node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/writing/repair-transitions.test.mjs tools/frontend-kernel/writing/module-forms.test.mjs`.
+Keep the revision 38 profile for reopening the earlier finding. Generate the active profile
+with `node tools/frontend-kernel/build-sej-schema.mjs`. Keep resource names, browser permissions
+and module bindings in the catalogue mapping. A new rule must have an independent fixture,
+a near-match that still fails, and an observed result in the browser for effects it adds.
+
+Compare the same file bytes on both sides. The agent uses the previous finding to group
+retries. It derives example inputs from the written comparisons and provider requests,
+then runs each circuit and verifies its successful outcome. A lesson records the earlier
+finding, both run identities, the profile digests, circuit and fixture counts and the
+evidence digest. After reload, verify these against the saved document and replay from the
+restored sources. Check the rejected callback path in the browser separately. A refusal
+does not count toward the number of successful fixtures.
+
 When several people are publishing, coordinate a single activation window. Compare the full
 active digest after the preceding activation with the revision file's basis. Prepare again if it
 moved. Confirm the activated digest and each ordered fixture before starting the next batch.

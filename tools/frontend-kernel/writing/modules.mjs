@@ -41,11 +41,18 @@ export function moduleProposal(revision = latest, profile) {
     if (update.controller) sej.$module.controller = update.controller;
     if (update.pageMount) sej.$module.pageMount = update.pageMount;
     if (update.profile) {
-      const policy = profile ?? json(path.join(CIRCUIT,'../../.sej.schema.json')).$defs[update.profile].const;
+      const policy = (update.revision.n===revision && profile) || json(path.join(CIRCUIT,'../../.sej.schema.json')).$defs[update.profile].const;
       assert.equal(policy.revision,update.revision.n,'Schema and declaration disagree');
       const {controller,pageMount}=sej.$module;
       controller.intervals=structuredClone(policy.intervals);
-      controller.statics.push(policy.intervals.set,policy.intervals.clear);
+      controller.statics=[...new Set([...controller.statics,policy.intervals.set,policy.intervals.clear])];
+      if (policy.repairs) {
+        controller.pageRequest.properties.action.enum.push('effect');
+        controller.probes=structuredClone(policy.learning.probes);
+        controller.effects=Object.values(policy.repairs).flat();
+        controller.grammar=structuredClone(policy.grammar);
+        controller.scope=structuredClone(update.scope);
+      }
       const {shell,factory,destination}=pageMount;
       sej.$module.pageMount = {...structuredClone(policy.mount),shell,factory,destination};
       sej.$module.conversion = {digest:hash(policy),rules:policy.rules};

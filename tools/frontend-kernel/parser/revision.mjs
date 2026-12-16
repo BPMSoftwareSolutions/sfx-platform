@@ -47,6 +47,36 @@ export function ticks() { return count; }`;
     frontend:{includeSource:false,model:{names:{},types:{},failures:[]}}};
 }
 
+export function repairInputs() {
+  const make=(path,source)=>attachmentOf({name:'client/'+path,path,source});
+  const example=(source,links=[])=>({file:make('main.js',source),links,
+    frontend:{includeSource:false,model:{names:{},types:{},failures:[]}}});
+  return [
+    example(`export class Counter {
+      constructor(n) { this.n=n; }
+      step() { this.n+=1; return this.n; }
+    }
+    export function* count(c) { for(const n of [1,2]) yield c.step(); return 7; }
+    export function* carry(c) { const first=yield 0; yield first; return yield* count(c); }`),
+    example(`export function copy(node,format,data) { node.innerHTML=format(data); }
+      export function same(a,b){return a.constructor===b.constructor;}
+      export function show(){return NodeFilter.SHOW_TEXT;}
+      export function log(e){console.error(e);}
+      export function rethrow(){return e=>{throw e;};}
+      export function edit(){return document.execCommand('copy');}`),
+    example(`import {odd} from './other.js';export function even(n){return n===0 ? true : odd(n-1)}`,
+      [make('other.js',`import {even} from './main.js';export function odd(n){return n===0 ? false : even(n-1)}`)]),
+    example(`let answer;
+      if (document) { answer=read(); function read() {return document.title;} }
+      export function result(){return answer;}`),
+    example(`const store='sfx-workspace-reads';
+      export function clear(){return caches.delete(store);}
+      export function read(id){return localStorage.getItem(\`sfx.project.\${id}.draft\`);}`),
+    example(`import './setup.js'; export function title(){return document.title;}`,
+      [make('setup.js',`document.title='Ready';`)])
+  ];
+}
+
 export async function revisionOf(active, selection) {
   const command = 'parse-frontend-syntax', entry = active.originals.get(command);
   const steps = structuredClone(stepsOf(entry.document));
@@ -79,6 +109,12 @@ export async function revisionOf(active, selection) {
   if (!inputs.some(x => hash(x) === hash(mount))) inputs.push(mount);
   const interval = intervalInput();
   if (!inputs.some(x => hash(x) === hash(interval))) inputs.push(interval);
+  for (const candidate of repairInputs()) {
+    const result=reader.read(candidate);
+    assert.deepEqual(result.written.holes,[]);
+    assert.deepEqual(result.links,[]);
+    if (!inputs.some(x=>hash(x)===hash(candidate))) inputs.push(candidate);
+  }
   const cases = inputs.map(input => ({ input, expected: replay(reader)(input) }));
   checkParserCases(cases, replay(reader));
   const release = { command, basis: active.catalogDigest, steps, cases };

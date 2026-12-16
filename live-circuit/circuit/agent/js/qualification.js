@@ -5,11 +5,11 @@ import { contractOf } from '../../kernel/js/contract.js';
 
 const hash = value => sha256(canonical(value));
 let pending;
-export function activeContract() {
+export function activeContract(revision) {
   const url = new URL(globalThis.document ? '/circuit/.sej.schema.json' : '../../../../.sej.schema.json', import.meta.url);
   pending ??= import(url.href,{with:{type:'json'}}).then(m=>contractOf(m.default))
     .catch(error=>{pending=undefined; throw error;});
-  return pending;
+  return pending.then(contract=>contract.forRevision(revision));
 }
 
 export function checkDecision(contract,decision,revision,authority) {
@@ -37,4 +37,20 @@ export function checkLearning(contract,d,circuits,fixtures) {
   return record;
 }
 
-export const evidenceOf = d => hash([d.file,d.path,d.digest,d.run,d.authority,d.decision,d.order,d.sources,d.trace,d.holes,d.unresolved]);
+// A later proposal can reuse the finding, never the outcome or fixture count.
+export function transitionOf(contract,prior,d,lesson) {
+  const {rule,beforeRun,from,prior:earlier}=prior;
+  if (!contract.conversion.repairs?.[rule] || lesson.patterns[0]!==rule || beforeRun!==lesson.before.run)
+    throw Error('CONVERSION_ORIGIN');
+  const transition={rule,beforeRun,from,prior:earlier,to:d.decision.digest,afterRun:d.run};
+  const record={...transition,proof:hash([transition,lesson.before,lesson.after,lesson.learning,lesson.evidence])};
+  if (contract(record,'transition').length) throw Error('CONVERSION_TRANSITION');
+  return record;
+}
+export const validTransition = (d,s) => {
+  const {proof,...record}=s.transition;
+  return record.rule===s.patterns?.[0] && record.beforeRun===s.before?.run && record.afterRun===d.run &&
+    record.to===d.decision?.digest && proof===hash([record,s.before,s.after,s.learning,s.evidence]);
+};
+
+export const evidenceOf = d => hash([d.file,d.path,d.digest,d.run,d.authority,d.decision,d.order,d.sources,d.trace,d.holes,d.unresolved,...(d.revision>=39 ? [d.bindings??[],d.entries??{},d.probes??[],d.fixtures??[]] : [])]);

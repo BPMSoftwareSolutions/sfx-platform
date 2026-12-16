@@ -203,6 +203,8 @@ export async function convertModule({ file, links, code, previous, attach, curre
     }
     if (profile.revision>=38) {
       checkDecision(contract,result.written.decision,result.written.n,result.authority);
+      if (result.written.controller?.module && profile.learning.probes &&
+          !same(result.written.controller.probes,profile.learning.probes)) throw Error('CONVERSION_PROBES');
       if (result.written.repair) {
         checkRepair(contract,result.written.repair);
         await replayMount(result.written.repair);
@@ -217,6 +219,11 @@ export async function convertModule({ file, links, code, previous, attach, curre
     doc.authority = base.authority;
     doc.requirement = checkDecision(contract,doc.decision,doc.revision,doc.authority)?.requires;
   }
+  // Preserve the previous finding if qualification fails. A retry may
+  // replace it with another incomplete reading or a verified repair.
+  if (profile.repairs && previous?.digest===doc.digest && previous?.decision?.finding &&
+      !doc.decision?.finding && !doc.unresolved.length && !doc.holes.length)
+    doc.repairOf=previous.run;
   if (base.written.repair) {
     if (contract(base.written.repair.source,'source').length) throw Error('INVALID_MOUNT_SOURCE');
     attachMount(doc,base,links);

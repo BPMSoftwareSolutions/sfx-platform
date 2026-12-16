@@ -350,6 +350,48 @@ function serve(req, res) {
   fs.createReadStream(path.join(CIRCUIT, asset[0])).pipe(res);
 }
 
+test('the same qualified class and generator ports keep state, suspend and delegate in Chromium',async()=>{
+  const {repairInputs}=await import('../parser/revision.mjs');
+  const roots=repairInputs().map(input=>reader.read(input).written);
+  const browser=await chromium.launch({headless:true}).catch(()=>chromium.launch({channel:'chrome'}));
+  const server=http.createServer((req,res)=>{
+    if (req.url==='/circuit/other.js') return res.writeHead(200,{'content-type':'text/javascript'})
+      .end("import {even} from '/repair-2.js';export function odd(n){return n===0 ? false : even(n-1)}");
+    const match=/^\/repair-(\d+)\.js$/.exec(req.url);
+    if (match) return res.writeHead(200,{'content-type':'text/javascript'}).end(wrapper(roots[+match[1]],'main.js'));
+    return serve(req,res);
+  });
+  try {
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+    const page=await browser.newPage();
+    await page.goto('http://127.0.0.1:'+server.address().port);
+    const result=await page.evaluate(async()=>{
+      const {Counter,carry}=await import('/repair-0.js');
+      const a=new Counter(3),b=new Counter(8),g=carry(a);
+      const points=[g.next(),g.next(11),a.n,g.next(),b.step(),g.next(),g.next()];
+      const {copy,same,show,rethrow}=await import('/repair-1.js');
+      const reason=new Error('expected');let caught;
+      try{rethrow()(reason);}catch(e){caught=e;}
+      if (caught!==reason) throw Error('Expected original rejection');
+      const div=document.createElement('div');
+      copy(div,x=>'<strong>'+x+'</strong>','hello');
+      let refused=0;
+      for(const html of ['<img onerror="alert(1)">','<script>void 0</script>','<a href="javascript:void(0)">link</a>']) {
+        try{copy(div,()=>html,'');}catch{refused++;}
+      }
+      const {even}=await import('/repair-2.js');
+      if (even(18)!==true || even(11)!==false) throw Error('Guarded call lost its imported binding');
+      document.title='scoped';
+      const {result}=await import('/repair-3.js');
+      const {read}=await import('/repair-4.js');
+      localStorage.setItem('sfx.project.example.draft','kept');
+      return [points,div.innerHTML,refused,show(),same(a,b),same(div,b),result(),read('example')];
+    });
+    assert.deepEqual(result,[[{value:0,done:false},{value:11,done:false},3,{value:4,done:false},9,
+      {value:5,done:false},{value:7,done:true}],'<strong>hello</strong>',3,4,true,false,'scoped','kept']);
+  } finally {await browser.close();server.close();}
+});
+
 test('the declared timer raises its callback twice and clears that same interval in a browser', async () => {
   const {intervalInput} = await import('../parser/revision.mjs');
   const input=intervalInput(), {written}=reader.read(input);

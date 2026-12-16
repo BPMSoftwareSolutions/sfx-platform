@@ -924,7 +924,20 @@
     },
     {
       "revision":{"n":38,"says":"Compile the SEJ conversion profile, bind repeating timers to their provider and identify the first unmet rule for a measured repair."},
-      "profile":"conversion"
+      "profile":"conversion38"
+    },
+    {
+      "revision":{"n":39,"says":"Resolve guarded bindings and lexical blocks, resume synchronous generators and measure browser effects inside the declared scope."},
+      "profile":"conversion",
+      "extendController":{"globals":["Request","HTMLSelectElement","HTMLInputElement","HTMLTextAreaElement","FinalizationRegistry","Uint8Array","self","global","URL"],"constructors":["CompressionStream","FileReader","XMLSerializer","MessageChannel","FinalizationRegistry","Uint8Array","DataView","Array"],"statics":["Math.random"]},
+      "scope":{
+        "cache":"sfx-workspace-reads",
+        "localStorage":["sfx.api-catalogue.sql-ui"],
+        "prefixes":["sfx.agent.screen.","sfx.project."],
+        "sessionStorage":["sfx.project.carried","sfx.maintenance.changes","sfx.api-catalogue.changes","sfx.api-catalogue.engineering","sfx.api-catalogue.repairs"],
+        "frame":{"path":"generated-page-session.mjs","verify":"verifyPage","sandbox":"allow-scripts",
+          "prefix":"<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'\">"}
+      }
     }
   ]
 }

@@ -23,8 +23,8 @@ const corpus = {
   'sej/from-sej.js':'generator', 'workbench/app.js':'import-ring',
   'workbench/morph.js':'constructor-read', 'workbench/page.js':'block-function'
 };
-const reader = await linkedReader();
-const profile = schemaOf().$defs.conversion.const;
+const reader = await linkedReader({revision:38});
+const profile = schemaOf().$defs.conversion38.const;
 const selected = mapping => mapping.writes.rules.find(r => r.id === 'module-bindings').revisions.at(-1).sej.$module;
 test('the selected contract controls lowering before parsing and preserves the previous declaration', async () => {
   const old = await linkedReader({revision:37});
@@ -79,7 +79,7 @@ test('the remaining console entries carry reproducible decisions and only proved
       assert.equal(answer.written.holes.length,0);
     }
     assert.deepEqual(sejProblems(decision,'decision'),[]);
-    const convert = output => convertModule({...input,code,contract:sejProblems,schema:'test',
+    const convert = output => convertModule({...input,code,contract:sejProblems.forRevision(38),schema:'test',
       current:()=>true, invoke:async (request,step)=>{
         if(step!=='rules') return {};
         assert.equal(request.input.frontend.revision,profile.revision);

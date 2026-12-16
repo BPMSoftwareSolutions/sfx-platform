@@ -325,16 +325,32 @@ function conversionProfile() {
         child:['method.createElement','attributes','method.append'],attribute:'method.setAttribute',
         finish:['read.$destination','take','method.append','take']
       }}};
+  const repairs = {
+    'tree-filter':['show-text'], 'cache-access':['cache','wrap-fetch'],
+    'preference-access':['preference'], 'console-output':['diagnostic','edit'],
+    'isolated-frame':['frame'], 'constructor-read':['same-type','markup'],
+    'class-binding':['define-class','receiver','dispose','plain','copy','dictionary','binary','parameters','reflect'],
+    generator:['yield','delegate'], 'block-function':['self','scope','reject-with'], 'import-ring':['deferred']
+  };
+  const next = {...profile,revision:39,repairs,
+    learning:{...profile.learning,probes:['match-comparisons','clear-condition','string-results']},
+    grammar:{methods:['method','constructor'],storage:['getItem','setItem','removeItem'],
+      edits:['copy','cut','insertText','delete','undo','redo','selectAll'],
+      synchronous:['every','some','reduce','find','filter','map','forEach'],
+      deferred:['IfStatement','SwitchCase','ConditionalExpression','LogicalExpression']}};
+  const revision={enum:[profile.revision,next.revision]};
   return {
-    conversion:{description:'Compile this profile into the catalogue mapping. Bind every decision and repair to its canonical digest.',const:profile},
-    decision:record({revision:{const:profile.revision},digest,finding:{anyOf:[{type:'null'},
+    conversion38:{description:'Prior contract for replay of measured findings.',const:profile},
+    conversion:{description:'Compile this profile into the catalogue mapping. Bind every decision and repair to its canonical digest.',const:next},
+    transition:record({rule:named(...Object.keys(repairs)),beforeRun:word,afterRun:word,from:digest,to:digest,prior:digest,proof:digest}),
+    decision:record({revision,digest,finding:{anyOf:[{type:'null'},
       record({rule:named(...rules.map(r=>r.id)),node:word,line:positive},['rule','node'])]}}),
     repair:record({rule:record({shell:modulePath,factory:member,destination:member,
       ...Object.fromEntries(Object.entries(mount).map(([key,value])=>[key,{const:value}]))
     }),source:ref('source'),children:{...list(record({
       class:word,...Object.fromEntries(Object.entries(mount.attributes).map(([key,values])=>[key,named(...values)]))
     },['class']),1),maxItems:mount.maxChildren},operation:{const:profile.learning.operation}}),
-    learning:record({digest,run:word,revision:{const:profile.revision},circuits:positive,fixtures:positive,
+    learning:record({digest,run:word,revision,circuits:positive,fixtures:positive,
       classification:{const:profile.learning.classification}})
   };
 }

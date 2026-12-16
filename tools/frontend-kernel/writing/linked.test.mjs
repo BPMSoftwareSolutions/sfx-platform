@@ -281,11 +281,21 @@ test('a class converted from the list is counted by its ports and its view', () 
   assert.deepEqual([d.kind, d.functions, d.whole], ['component', 4, 3]);
 });
 
-test('files that link to each other link function by function, and one that truly goes round stays code', async () => {
+test('deferred mutual calls become ports while an unconditional cycle stays unresolved', async () => {
   const a = "import { twice, round } from './b.js';\nexport const one = (n) => n + 1;\nexport const three = (n) => one(twice(n));\nexport const turn = (n) => (n > 9 ? n : round(n));\n";
   const b = "import { one, turn } from './a.js';\nexport const twice = (n) => one(n) * 2;\nexport const round = (n) => turn(n + 1);\n";
   const at = (name, source) => attachmentOf({ name, path: name, source });
-  const answer = program.read({ file: at('a.js', a), links: [at('b.js', b)], frontend }), w = answer.written;
+  const input={file:at('a.js',a),links:[at('b.js',b)],frontend};
+  const current=program.read(input);
+  assert.deepEqual(current.written.holes,[]);
+  assert.deepEqual(current.links,[]);
+  assert.equal(current.written.controller.bindings.find(binding=>binding.name==='round').digest,input.links[0].digest);
+  assert.ok(current.written.app.ports.turn.source);
+  const unconditional=program.read({...input,file:at('a.js',a.replace('(n > 9 ? n : round(n))','round(n)'))});
+  assert.ok(unconditional.links.length || unconditional.written.holes.length);
+  // The old fixed-point answer still carries all callable partial ports.
+  const prior=await linkedReader({revision:38,fetchImpl:archive});
+  const answer=prior.read(input), w=answer.written;
   assert.deepEqual(Object.keys(w.app.ports).filter(p => w.app.ports[p].source).sort(), ['one', 'three']);
   assert.ok(w.holes.every(h => h.source.endsWith('-turn') || h.node === 'ImportSpecifier'), JSON.stringify(w.holes));
   assert.deepEqual(answer.links.map(x => x.names), [['round']]);

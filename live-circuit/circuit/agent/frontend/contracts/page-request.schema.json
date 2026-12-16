@@ -35,7 +35,8 @@
     "operate",
     "rest",
     "repeat",
-    "remove"
+    "remove",
+    "effect"
    ]
   },
   "args": {

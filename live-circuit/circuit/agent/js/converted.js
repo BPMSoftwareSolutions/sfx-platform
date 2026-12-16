@@ -68,7 +68,8 @@ export function convertedOf({ answer, code, path, run }) {
     kind: original.kind, revision: written.n, order, sources, ports: app.ports, views: app.views ?? [], original, trace, holes, callers: {}, unresolved: answer.links ?? [],
     // The circuits of the files it links to, which its own steps run: as the reader wrote them, never drawn as its own.
     linked: answer.linked?.sources ?? {},
-    ...(written.controller ? { bindings: written.controller.bindings, entries: written.controller.entries } : {}),
+    ...(written.controller ? { bindings: written.controller.bindings, entries: written.controller.entries,
+      ...(written.controller.probes ? {probes:written.controller.probes} : {}) } : {}),
     members: reading?.members ?? [],
     functions: functions.length, whole: functions.filter((/** @type {any} */ c) => sourceOf(c) && !holes.some((/** @type {any} */ h) => h.source === sourceOf(c))).length,
     fixtures: [], examples: [], retained: [],

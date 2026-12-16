@@ -49,7 +49,7 @@ import { contracts as held } from './data.js';
 import { boardHtml } from './board.js';
 import { ruled, stillOf, tiesOfRun } from './ties.js';
 import { statusOf, writingOf, patternKeys, repairGroups, lessonOf, checkMount, mountLesson, mountPlan } from './remaining.js';
-import { activeContract, checkDecision, checkLearning, evidenceOf } from './qualification.js';
+import { activeContract, checkDecision, checkLearning, evidenceOf, transitionOf } from './qualification.js';
 import { leftOf, convertedOf } from './converted.js';
 import { inspectionOf, verifyFixture } from '../../sej/js/inspection.js';
 import { fromWritten } from '../../sej/js/from-structure.js';
@@ -169,7 +169,7 @@ export function inspectSource(D, S, src) {
   const examples = fixtures.filter((/** @type {any} */ f) => f.source === src.id)
     .map((/** @type {any} */ f) => m ? { ...f, given: givenOf(m, f) } : f);
   // What the agent reads of it beside its steps: the function's own lines, and whether its steps ask the page.
-  const reading = { original: writtenFrom(d, src.id, code), controller: !!d?.entries };
+  const reading = { original: writtenFrom(d, src.id, code), controller: !!d?.entries, probes:d?.probes };
   return { source: world[src.id], world, reading, examples, kernels: D.X.kernels, kernel: D.kernel.kernel.id, revision: d?.revision?.n ?? (typeof d?.revision === 'number' ? d.revision : m ? revisionNow(D, S)?.n : undefined) };
 }
 
@@ -185,7 +185,8 @@ export function priorConversion(D, doc, run, answer) {
       answer.written.n > doc.revision || !run || run === doc.run) throw Error('UNRELATED_READING');
   const earlier = convertedOf({ answer, code: doc.code, path: doc.path, run });
   if (writingOf(earlier) === 'converted') throw Error('NO_PREVIOUS_GAP');
-  return { ...earlier, kept: { state: 'opened' } };
+  return { ...earlier, ...(answer.written.decision ? {decision:answer.written.decision,authority:answer.authority} : {}),
+    kept: { state: 'opened' } };
 }
 
 /** Compare two readings of exactly the same source and qualify the later
@@ -207,6 +208,7 @@ export async function learnRepair(D, id, previous, doc) {
       doc.failed || writingOf(doc) !== 'converted') return null;
   const scope = { ...D, converted: { ...D.converted, [id]: doc } };
   const S = initial(scope, { screen: 'file', file: id });
+  const earned=[];
   let fixtures = 0, circuits = 0;
   for (const src of Object.values(doc.sources)) {
     const context = { ...inspectSource(scope, S, src), doc: circuitOf(scope, src).doc };
@@ -214,17 +216,31 @@ export async function learnRepair(D, id, previous, doc) {
     if (!proposals.drafts?.length) return null;
     for (const { fixture } of proposals.drafts) {
       if (verifyFixture(view, fixture).state !== 'success') return null;
+      earned.push({...fixture,source:src.id,label:fixture.label ?? src.id});
       fixtures++;
     }
     if (++circuits % 8 === 0) await new Promise(resolve => setTimeout(resolve, 0));
   }
   if (!circuits || circuits !== doc.order.length) return null;
-  const contract=doc.revision>=38 ? await activeContract() : null;
+  const contract=doc.revision>=38 ? await activeContract(doc.revision) : null;
   if (contract) checkDecision(contract,doc.decision,doc.revision,doc.authority);
-  return { digest: doc.digest, patterns, circuits, fixtures,
+  if (contract?.conversion.learning.probes) {
+    // Retain the exact answers and expectations the kernel checked. A
+    // reopened board must not have to rediscover a different example.
+    doc.fixtures=earned;
+    docRuns.delete(doc);
+  }
+  const lesson = { digest: doc.digest, patterns, circuits, fixtures,
     ...(contract ? {learning:checkLearning(contract,doc,circuits,fixtures),evidence:evidenceOf(doc)} : {}),
     before: old?.before ?? { run: previous.run, revision: previous.revision, state: writingOf(previous) },
     after: { run: doc.run, revision: doc.revision } };
+  if (contract?.conversion.repairs && (old?.transition || previous.decision?.finding)) {
+    const origin=await activeContract(previous.revision);
+    const found=checkDecision(origin,previous.decision,previous.revision,previous.authority);
+    const earlier=old?.transition ?? {rule:found?.id,from:previous.decision.digest,beforeRun:previous.run,prior:evidenceOf(previous)};
+    return {...lesson,transition:transitionOf(contract,earlier,doc,lesson)};
+  }
+  return lesson;
 }
 
 // ------------------------------------------------------------------ state
@@ -355,6 +371,20 @@ const busy = D => Object.values(D.converted).some((/** @type {any} */ d) => d.ru
 /** @param {any} D @param {string} id */
 const canWrite = (D, id) => !D.batch.running && !D.training && !D.converted[id]?.running &&
   (!D.whole || !!D.converted[id]) && !['reading','keeping'].includes(D.converted[id]?.kept?.state);
+// Display only. Every queue action and restore checks the evidence anew.
+// The page replaces a document on every change of save state. Avoid hashing
+// all the unchanged documents on every progress update and every repaint.
+const shownLessons = new WeakMap();
+/** @param {any} d */
+function displayedLesson(d) {
+  if (d.revision<39 || !d.lesson) return lessonOf(d);
+  const prior=shownLessons.get(d);
+  if (prior?.lesson===d.lesson && prior.state===d.kept?.state && prior.run===d.run &&
+      prior.sources===d.sources && prior.fixtures===d.fixtures) return prior.value;
+  const value=lessonOf(d);
+  shownLessons.set(d,{value,lesson:d.lesson,state:d.kept?.state,run:d.run,sources:d.sources,fixtures:d.fixtures});
+  return value;
+}
 /** The same agent action and counters in the list and its dock. @param {any} D @param {any} S */
 export function batchHtml(D, S) {
   const B = D.batch, W = D.surface.files.batch;
@@ -374,7 +404,7 @@ export function batchHtml(D, S) {
     : B.total ? fill(B.running ? W.progress : W.finished, { done: B.done, total: B.total, active: B.active.join(' · ') }) : '';
   const action = B.running ? btn('batch:stop', esc(B.stop ? W.stopping : W.stop), 'act', '', B.stop)
     : remaining(D, S).length ? btn('batch:start', icon('braces') + esc(W.start), 'act primary', '', busy(D)) : esc(W.none);
-  const groups = repairGroups(D.inventory.files, D.converted);
+  const groups = repairGroups(D.inventory.files, D.converted, S.showPatterns ? lessonOf : displayedLesson);
   const fresh = !B.running && freshFiles(D,S).length;
   const catchUp = fresh ? btn('batch:fresh', esc(fill(W.fresh, { n:fresh })), 'act', '', busy(D)) : '';
   const plan = mountPlan(D.converted);
@@ -495,7 +525,7 @@ export function targets(D, S) {
       if (D.batch.running) { if (!D.batch.stop) out.add('batch:stop'); }
       else if (!busy(D) && remaining(D, S).length) out.add('batch:start');
       if (!D.batch.running && !busy(D) && freshFiles(D,S).length) out.add('batch:fresh');
-      const groups = repairGroups(D.inventory.files, D.converted);
+      const groups = repairGroups(D.inventory.files, D.converted, S.showPatterns ? lessonOf : displayedLesson);
       if (groups.length) out.add('patterns:toggle');
       if ((S.showPatterns || mountPlan(D.converted).ids.length) && !D.batch.running && !busy(D) && learnedRetries(D,S,groups).files.length)
         out.add('batch:learned');
@@ -639,7 +669,7 @@ const docRuns = new WeakMap();
  */
 export function docFixtures(D, d) {
   if (!docRuns.has(d)) {
-    const world = runnable(D, d.sources);
+    const world = runnable(D, withLinked(d), !!d.entries);
     const fixtures = docExamples(D, d);
     docRuns.set(d, fixtures.map((/** @type {any} */ f) => {
       const named = inputsOf(f);
