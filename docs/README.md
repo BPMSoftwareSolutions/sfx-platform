@@ -23,7 +23,7 @@ documents and is subordinate to them.
 
 ## Current guides
 
-Start with [Fixture-first development in SideFX](implementation-skills/fixture-first/README.md)
+Start with [Contract-driven development in SideFX](implementation-skills/contract-driven/README.md)
 for the shared development, delivery and live verification workflow.
 
 These describe the surfaces the platform SLA covers. They must agree with `sla/`; a disagreement
@@ -54,6 +54,7 @@ Not current behavior until an owner implements and verifies them:
 [circuit event baseline](circuit-event-material-baseline-2026-09-23.md),
 [replay timing fidelity](replay-timing-fidelity.md),
 [reading JavaScript and writing SEJ through the catalogue](frontend-kernel/read-by-rule.md),
+[inspecting JavaScript and SEJ side by side](frontend-kernel/visible-conversion-verification.md) with [interaction scenarios](frontend-kernel/inspect-conversion.feature),
 [Python source to capability specification](python-source-capability-authoring.md),
 [GCP integration plan](gcp-integration/implementation-plan.md), its [realization](gcp-integration/realization.md) and its [provider verticals](gcp-integration/provider-verticals.md),
 [run-circuit performance strategy](run-circuit-performance/README.md#implementation-strategy),

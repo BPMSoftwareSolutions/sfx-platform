@@ -6,7 +6,7 @@ on a chat, a local plugin cache or an ignored design ZIP.
 
 | Skill | Use |
 | --- | --- |
-| [Fixture-first development](fixture-first/README.md) | Start here for the shared agent workflow from a proposed fixture and visible engineering probes to declared changes, deployment and live verification after reload. |
+| [Contract-driven development](contract-driven/README.md) | Start with the governing contract. Use visible engineering probes, independent behavioral comparisons, declared changes and live verification after reload. |
 | [Live-app inspection](live-app-inspection/SKILL.md) | Inspect the running desktop/web implementation before design or UI changes; record an honest before-state and qualify changes in the real app. |
 | [Capability maintenance](capability-maintenance/README.md) | Preserve the five console views, compare the reference projections and adapt published scenario reads. Its estate look draws every capability a run executes, including nested children and grandchildren. |
 | [Capability experience](capability-experience/README.md) | Build and keep the second way to watch a run: each capability it executed as the UI component its UI/UX contract describes, drawn by one data-driven engine at `/circuit/experience`, reached by the Experience view in the shell's trail, with its playback export tied out against the scenario circuits and the run's evidence. |

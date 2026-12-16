@@ -1,9 +1,15 @@
-# Fixture-first development in SideFX
+# Contract-driven development in SideFX
 
 This is the shared working guide for people and agents using Codex, Claude Code,
 OpenCode, GitHub Copilot, or another harness. The [product contract](../../sla/product-contract.md),
 [authoring SLA](../../sla/authoring-sla.md) and [change admission contract](../../sla/change-admission.md)
 govern. Start with [AGENTS.md](../../../AGENTS.md) and the [skill for the surface](../README.md).
+
+Identify the applicable schema, declaration revisions and behavioral promises before
+choosing a test. A schema defines valid forms. The original implementation supplies
+independent observations for a conversion. For a new feature, derive expected results
+from the approved requirements. A disagreement between the original and the intended
+contract is a separate product decision. Preserve both observations.
 
 Use the application as the engineering workspace. A second engineer should be able to
 open the same run, examine the same evidence, repeat the checks and explain the result
@@ -42,7 +48,15 @@ permissions the operator provides. Keep one guide for the sequence across harnes
    outcomes and the first failing operation. For a new feature, choose the closest real
    retained behavior as a baseline. Record the missing behavior explicitly.
 
-## Design the fixture before implementing the feature
+## Choose evidence for each contract obligation
+
+Use a fixture when controlled inputs, provider data or a regression case help check
+an obligation. Other evidence includes an independent implementation, an invariant,
+a retained run and a comparison of the original with its proposed replacement.
+Choose the order that exposes the risk. A fixture derived from a generated program
+can check whether that program runs. Its own expected answer cannot establish
+agreement with the original. For a conversion follow the
+[SEJ comparison process](../frontend-kernel/README.md#compare-a-conversion-with-its-original).
 
 Start with the intended public contract and the person's input. Make the desired result
 independently checkable. Describe what each real provider would receive and return.
@@ -59,8 +73,8 @@ cannot establish that the live feature works.
 | What must persist? | Saved additions, edits and removals on every affected board. Check the same principal after reload and in a fresh reader. |
 | What would fool a shallow check? | An opening scenario match, an extractor summary without the source bytes, a successful parent with a failed child, or a previously saved fixture from another run. |
 
-Run the fixture through the shared SEJ engine and a kernel as soon as a runnable declaration
-exists. Mock provider **data**. Execute the actual steps, conditionals, loops, transforms and
+When using a fixture, run it through the shared SEJ engine and a kernel.
+Mock provider **data**. Execute the actual steps, conditionals, loops, transforms and
 child dispatches. A fixture run makes no live provider calls. Confirm the intended failure
 before the change, or document the precise missing surface. A refusal or negative case
 can verify a guard. Only declared success proves the capability.
@@ -69,6 +83,7 @@ can verify a guard. Only declared success proves the capability.
 
 | Screen | Use it for |
 | --- | --- |
+| [Coding agent](https://sidefx-web-staging.azurewebsites.net/circuit/agent) | Inspect the original file, saved SEJ, rule credit and gaps. Follow the [frontend kernel guide](../frontend-kernel/README.md#compare-a-conversion-with-its-original) for independent comparison. |
 | [Explorer](https://sidefx-web-staging.azurewebsites.net/circuit/explorer) | Follow the exact run. Use **In the estate** to see calls join. Inspect the failing visit and its immediate producer and consumer. |
 | [Run analysis](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis) | Reconcile admission, trace, child identities, completion and retained result. Read its [guide](../run-analysis/README.md) first. |
 | [Maintenance](https://sidefx-web-staging.azurewebsites.net/circuit/maintenance) | Open the declared capability, inspect its revision, exercise a saved fixture on a clean trace and compare both fixture views. |
@@ -136,10 +151,10 @@ into a prompt, log, fixture or commit.
   ID to completion. Let the retained trace finish writing. Confirm the parent, the
   actual number of child executions and all success obligations. A second objective
   or an older saved run helps detect request-specific behavior.
-- In Explorer, select **Use run evidence → Review run**. Confirm the ID, all visits,
+- For circuit replay in Explorer, select **Use run evidence → Review run**. Confirm the ID, all visits,
   skipped and incomplete counts and any duplicates. **Apply run data** and wait for
   **Fixture changes saved**. Reload. Confirm the same parent, child records and revision.
-- Use **Open in Maintenance**, reload and check the selected fixture identity. Start
+- For those saved fixtures use **Open in Maintenance**, reload and check the selected fixture identity. Start
   **Run fixture** with a clean trace. Use **One circuit** for the current invocation and
   **In the estate** for the accumulating graph. Check the provider steps, returns,
   terminal expectation and each child's success. Verify every saved occurrence with
@@ -223,7 +238,7 @@ when authorized.
 
 ## What to leave for the next agent
 
-Record the environment, baseline failure, fixture expectation, change and governing
+Record the environment, baseline failure, expected behavior, change and governing
 decision, active digests or their readback, served commit, deployment result, live
 run and saved fixture links, reload counts, verified executions, negative checks,
 remaining limitations and recovery path. Distinguish planned, tested locally,

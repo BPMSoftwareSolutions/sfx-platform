@@ -2,13 +2,19 @@
 
 ## How we develop features
 
-Start with [Fixture-first development in SideFX](docs/implementation-skills/fixture-first/README.md)
+Start with [Contract-driven development in SideFX](docs/implementation-skills/contract-driven/README.md)
 and [the repository instructions](AGENTS.md). People and agents use the same workflow
-across Codex, Claude Code, OpenCode and GitHub Copilot. Specify success and exercise
-the proposed circuit with fixture data before implementation. Investigate through
+across Codex, Claude Code, OpenCode and GitHub Copilot. Define the observable behavior,
+schema and declarations. Check them against independent evidence. For SEJ conversions,
+compare the original and converted modules directly. Use fixtures to preserve specific
+examples and regressions. Investigate through
 Explorer, Run analysis and the catalogue's engineering screens so the work is visible.
 Publish and activate declarations separately, check the served release, then verify an
-authorized live run and its saved fixtures after reload in Maintenance.
+authorized live path. Check saved circuit fixtures after reload in Maintenance.
+
+The [visible SEJ verification design](docs/frontend-kernel/visible-conversion-verification.md)
+describes how a reviewer should select code, inspect its SEJ, compare behavior and
+find missing logic. It includes a worked example and scenes for the design team.
 
 ## Open staging
 
@@ -259,11 +265,10 @@ separately in [Windows signing](docs/desktop-windows-signing.md) and
 | [Electron sign-in tests](desktop/test/auth-desktop.mjs) | Packaged/source UI behavior and actual native storage when available. On Linux without usable storage, the recorded result proves refusal, not successful encrypted persistence. |
 | [Mac runtime](desktop/test/mac-runtime.mjs) and [installed-package checks](desktop/test/mac-installed.mjs) | Native arm64/x64 storage, restart/reinstall restore, no plaintext token in session files, logout deletion and unavailable-store refusal against fixture identity responses. |
 
-These are distinct from [live identity checks](desktop/test/auth-live.mjs).
-Fixture success is not evidence of real-service login or every Linux keyring/OS
-combination. Consult each package's native qualification receipt for the tested OS,
-architecture, source and actual result; this architecture description does not
-claim a new desktop release or fresh native qualification.
+Live identity checks require separate evidence. Fixture results cover only the
+tested cases. Consult each package's native qualification receipt for the tested
+OS, keyring, architecture, source and actual result. This description makes no
+claim of a new desktop release or fresh native qualification.
 
 ## Current surface and release
 

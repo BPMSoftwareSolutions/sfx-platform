@@ -255,6 +255,22 @@ provides concrete qualification references; operational support requires the pin
 inventory readback and receipts. The [content delivery boundary](content-delivery-boundary.v1.json)
 assigns sfx-api accountable host ownership while retaining estate/identity/provider/consumer roles.
 
+## Contract-driven verification
+
+The canonical specification defines the required behavior. Schemas and declarations
+define admissible forms, operations and boundaries. Verification needs independent
+evidence for each claimed behavior. Fixtures are one way to supply controlled data
+and retain regressions. Their order of creation confers no authority.
+
+For a JavaScript to SEJ conversion, compare the exact original and candidate with the
+same dependency revisions, initial conditions and ordered inputs. Check the observable
+results, errors, state changes and ordered effects. Account for observable distinctions
+that JSON loses. Record the scope, differences and missing coverage separately. A
+structural success can guide another reading. It cannot certify a behavioral repair.
+Recheck affected comparisons when the source, declaration, binding, provider or
+contract changes. Differences or missing required evidence prevent replacement.
+Browser parity, outcome coverage and the owner's approval still govern migration.
+
 ## Canonical request and feature lifecycle
 
 The estate retains the request, attachments and conversation identity before acknowledging it.

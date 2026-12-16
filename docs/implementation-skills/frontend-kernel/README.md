@@ -65,7 +65,7 @@ design is a reference only. Nothing in sfx-platform reads, imports, links or pin
    gives a seal only to a document that holds `.sej.schema.json`, and `bootDocument` runs nothing without its seal. No
    page pays for that check, and each packager writes down what it held (`sej-held.json`, by digest) so a packaged app
    doesn't repeat it at every start.
-10. **A source is verified on its own circuit.** Its board (`agent/js/board.js`) runs its fixtures there through the
+10. **A source's fixtures run on its own circuit.** Its board (`agent/js/board.js`) runs its fixtures there through the
     kernel and numbers each tie on the two parts it ends on. The ties are rules as data
     (`agent/frontend/data/ties.json`), read by `agent/js/ties.js`. A tie that reads a record the source doesn't keep
     yet waits: nothing against nothing is never a hold.
@@ -109,6 +109,39 @@ as proof of parity. Qualify each pattern and reach every outcome before retiring
 For the download picker compare opening, changing the platform, closing and returning focus
 in both the original and the generated module. The comparison uses the declared public read
 with credentials omitted. A successful comparison covers those interactions only.
+
+### Compare a conversion with its original
+
+Start from the [contract for verification](../../sla/product-contract.md#contract-driven-verification).
+The [visible review design](../../frontend-kernel/visible-conversion-verification.md)
+and its [interaction scenarios](../../frontend-kernel/inspect-conversion.feature)
+describe a proposed inspection flow. Today's file view can highlight credited lines
+from circuit parts. A line with several expressions needs more evidence for exact
+operand selection. Record that limit in the review.
+
+1. Identify the measured original, saved SEJ, imports, profile, rule revision and
+   provider bindings. Check digests before comparing. Keep new proposals separate
+   from the saved writing. Work from the version the reviewer can identify.
+2. Account for executable source operations independently of what the reader emitted.
+   Trace from source to SEJ and back. List omissions, unexplained steps, ambiguities
+   and generated machinery. A lost branch has no generated step to count.
+3. Run the original and SEJ independently in the browser with equivalent initial
+   state, ordered input, time, locale and isolated provider data. Include real
+   interactions, branch boundaries, invalid input, failure and recovery paths.
+   Compare actual return values, changes to inputs and state, throws, requested
+   effects in order and rendered results before serialization loses distinctions.
+4. Make every difference inspectable. Identify the case, visit, original selection,
+   target field, rule, observed difference and impact. Show the first observable
+   disagreement separately from a suspected cause. A missing original, failed
+   comparison or unexercised branch leaves coverage incomplete.
+5. After a repair repeat the failing case and surrounding behavior against the same
+   original. Recheck each affected file independently. Keep the earlier result.
+   A match applies only to the checked scope. Follow the existing outcome, browser
+   and owner approval requirements before retirement.
+
+Use the [comparison scenarios](../../frontend-kernel/verify-conversion.feature) to
+review the process. A learned structural example can prioritize another reading.
+It supplies no independent observation of the original's behavior.
 
 ### Training the Coding agent from a recovered conversion
 

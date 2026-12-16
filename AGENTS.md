@@ -2,11 +2,13 @@
 
 ## Required development workflow for every agent
 
-Follow [Fixture-first development in SideFX](docs/implementation-skills/fixture-first/README.md)
+Follow [Contract-driven development in SideFX](docs/implementation-skills/contract-driven/README.md)
 for capability, evaluation and product changes in any harness. Read the relevant
-surface guide and the governing SLA. Begin with the canonical spec, the intended
-success and the failing fixture or evidence. For new features, model the behavior
-and provider data in an isolated fixture before implementing it.
+surface guide and the governing SLA. Start with the canonical spec, governing schema,
+declarations and observable behavior. Choose independent evidence for each obligation.
+Use fixtures for specific cases and regressions. For conversions, compare the original
+code and the actual SEJ on the same inputs. Report mismatches and untested paths
+separately. A successful conversion or structural replay cannot establish equivalence.
 
 Use visible Computer Use controls in the signed-in app for investigation,
 engineering probes, catalogue changes and live acceptance. Keep the person
@@ -16,8 +18,8 @@ Do not make the workflow depend on scratch folders or a particular harness.
 
 Publish and activate declarations separately. Read back the selected revisions.
 For a client release, watch the matching deployment and check the served revision.
-Verify the authorized live path, save the parent and child fixtures, reload and run
-them in Maintenance on a fresh trace. Check the original failure explicitly.
+Verify the authorized live path. For circuit replay, save the parent and child fixtures,
+reload and run them in Maintenance on a fresh trace. Check the original failure explicitly.
 Report what passed, what failed and any unverified step. These instructions grant
 no additional authority to run, publish, deploy or disclose data.
 
