@@ -79,3 +79,69 @@ test('an incomplete, stale, unnamed or unreadable interpretation cannot open a b
     } finally { readings[id] = original; }
   }
 });
+
+test('the two comparison boards retain the guard, the split and the parent difference', () => {
+  const at = (id, beat) => seek(D, id, beatsOf(D.scenes[id]).findIndex(b => b.id === beat) + 1);
+  const proposals = beat => viewHtml(D, at('inspect-proposals', beat));
+  const merge = proposals('guard');
+  assert.equal((merge.match(/class="fk-srow"/g) ?? []).length, 2);
+  assert.equal((merge.match(/<g class="fk-cbadge fk-tie [^"]+" data-t="ptie:7"/g) ?? []).length, 1);
+  assert.match(merge, /fk-callout is-red fk-tiecall/);
+  assert.equal((proposals('split').match(/class="fk-srow"/g) ?? []).length, 3);
+  const restored = at('inspect-proposals', 'reload');
+  assert.deepEqual(Object.values(restored.insp.decisions).map(d => d.decision).sort(), ['accept', 'decline']);
+  const child = apply(D, at('inspect-structure','earlier'), 'bh:time-child');
+  const html = viewHtml(D, child);
+  assert.equal((html.match(/class="fk-srow"/g) ?? []).length, 3);
+  assert.match(html, /fk-callout is-ok fk-dobserved/);
+  assert.match(html, /fk-callout is-red fk-dobserved/);
+  assert.match(html, /data-parts="row-time"/);
+});
+
+test('the conversion loop binds every accepted name to the writing and never forwards observations', async () => {
+  const { inferMeaning } = await import('../js/infer-meaning.js');
+  const { openWriting } = await import('../js/review.js');
+  const { sha256 } = await import('../../sej/js/declaration.js');
+  const B = inspectionOf(D,'run-analysis-app');
+  const order = ['run-analysis-app-with-tab','run-analysis-app-read'];
+  const circuits = order.map(id => B.circuits.find(c => c.id === id));
+  const doc = {
+    code:B.code, digest:sha256(B.code), path:'run-analysis/js/app.js', run:'retained', revision:39, order,
+    sources:Object.fromEntries(circuits.map(c => [c.id, c.source])),
+    trace:Object.fromEntries(circuits.map(c => [c.id, c.trace.map(({ at, line, by, rule, n, form }) => ({ at, line, by, rule, n, form }))])),
+    examples:[{ value:'excluded-example' }], observations:['excluded-observation'], kept:{state:'opened'}
+  };
+  const before = JSON.stringify(doc);
+  let calls = 0;
+  const reply = async ({ input }) => {
+    assert.doesNotMatch(JSON.stringify(input), /excluded-example|excluded-observation/);
+    const { evidence } = JSON.parse(input.modelRequest.interaction.messages.at(-1).content);
+    const { basis, origin, ...named } = D.meaning.inspections[B.id].circuits[evidence.id];
+    assert.equal(input.requestLineage.length, calls);
+    assert.deepEqual(evidence.steps.map(st => st.name), doc.sources[evidence.id].steps.map(st => st.name));
+    const runId = '11111111-1111-4111-8111-' + String(++calls).padStart(12,'0');
+    const {requestId,requestLineage} = input;
+    return { runId, output:{ carrierType:'governed-model-response-evidence.v1', requestId, receipt:{requestId, requestLineage, httpStatus:200},
+      disposition:'MODEL_RESPONSE_OBTAINED', response:{ format:'json', structuredValue: calls === 1 ? { ...named, steps:{} } : named } } };
+  };
+  const next = await inferMeaning(D,B.listing,doc,'conversation',reply,()=>true);
+  assert.equal(next.pending,undefined, JSON.stringify(next.pending));
+  assert.equal(calls,3);
+  assert.deepEqual(Object.keys(next.meaning.inspections[B.listing].circuits), order);
+  assert.equal(JSON.stringify(doc), before);
+  const fresh = dataOfKept({inspection:null,converted:{}});
+  const saved = { ...doc, inspection:next };
+  const opened = openWriting(fresh, B.listing, saved);
+  assert.equal(opened.exact, false);
+  assert.ok(fresh.meaning.inspections[opened.id]);
+  const S = { screen:'inspect', insp:{ id:opened.id, circuit:order[0], precision:'line', mode:'code' }, form:{} };
+  assert.equal(inspectionDrawing(fresh,S)?.kind,'whole');
+  openWriting(fresh,B.listing,{ ...saved, run:'another' });
+  assert.equal(inspectionDrawing(fresh,S), null);
+  const refuse = () => assert.fail('no model request admitted');
+  const unsafe = { ...doc, code:doc.code.replace(/[^\n]/g,' ') };
+  unsafe.code = unsafe.code.split('\n').map(()=>'const password = "withheld-value"').join('\n');
+  unsafe.digest = sha256(unsafe.code);
+  assert.equal((await inferMeaning(D,B.listing,unsafe,'conversation',refuse,()=>true)).pending.reason,'withheld');
+  assert.equal((await inferMeaning(D,B.listing,doc,'conversation',refuse,()=>false)).pending.reason,'cancelled');
+});

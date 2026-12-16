@@ -13,7 +13,7 @@
  */
 import { drawCircuit } from '../../workbench/js/draw.js';
 
-import { esc } from './frontend.js';
+import { esc, btn } from './frontend.js';
 
 /** @param {any} D @param {any} M */
 export function mapHtml(D, M) {
@@ -87,3 +87,65 @@ export function mapHtml(D, M) {
 const useGlyph = (g, s) => `<use href="#i-${g}" width="${s}" height="${s}" class="gl"/>`;
 /** @param {string} t @param {number} n */
 const clip = (t, n) => (t.length > n ? `${t.slice(0, Math.max(3, Math.floor(n) - 1))}…` : t);
+
+/**
+ * Circuits one above another on one board, each drawn whole by the shared engine at its own scale, with numbered ties between the parts a
+ * comparison relates: each tie's number on both its ends, a pressed tie's two values opened between them with whether they agree, and a
+ * callout over a part where a case observed something. Every cue of the comparison stands on this one board.
+ *
+ *   stackHtml(D, M)   M = { key, rows: [{ id, label, says?, glyph, marks?, view: { doc, lay }, press?: (part) => press }], ties: [tie], callouts?: [{ row, part, title, lines: [[k, v]], tone }], frame?: [target] }
+ *   tie = { n, label, a: { row, part }, b?: { row, part }, values: [string, string?], same, on? }
+ */
+export function stackHtml(D, M) {
+  const L = D.look.map, gap = L.rgap * 2, head = L.rhead;
+  let y = L.pad;
+  const rows = M.rows.map((/** @type {any} */ r) => { const at = { ...r, y: y + head, w: r.view.lay.w, h: r.view.lay.h }; y += head + r.view.lay.h + gap; return at; });
+  const Wd = Math.max(...rows.map((r) => r.w)) + L.pad * 2, Hd = y - gap + L.pad, x0 = L.pad;
+  const at = new Map(rows.map((r) => [r.id, r]));
+  const box = (/** @type {any} */ e) => { const r = at.get(e.row), p = r?.view.lay.parts.find((/** @type {any} */ z) => z.t === e.part); return p ? { x: x0 + p.x, y: r.y + p.y, w: p.w, h: p.h } : null; };
+  const out = [`<svg class="fk-map fk-stack" viewBox="0 0 ${Wd} ${Hd}" width="${Wd}" height="${Hd}" data-whole="0 0 ${Wd} ${Hd}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img">`];
+  for (const r of rows) {
+    let mx = x0 + 40 + r.label.length * 9.4;
+    out.push(`<g class="fk-srow"><rect class="fk-mframe" data-t="part:row-${esc(r.id)}" x="${x0 - 8}" y="${r.y - head}" width="${r.w + 16}" height="${r.h + head}"/><g transform="translate(${x0} ${r.y - head + 12})">${useGlyph(r.glyph, 22)}</g><text class="fk-mrname" x="${x0 + 32}" y="${r.y - head + 30}">${esc(r.label)}</text>`);
+    for (const m of r.marks ?? []) { const w = 30 + m.word.length * 7.4; out.push(`<g class="fk-mmark tone-${m.tone}"><title>${esc(m.says)}</title><rect x="${mx}" y="${r.y - head + 12}" width="${w}" height="26" rx="13"/><g transform="translate(${mx + 7} ${r.y - head + 17})">${useGlyph(m.glyph, 16)}</g><text x="${mx + 28}" y="${r.y - head + 30}">${esc(m.word)}</text></g>`); mx += w + 8; }
+    if (r.says) out.push(`<text class="fk-mrsays" x="${x0 + 32}" y="${r.y - head + 48}">${esc(r.says)}</text>`);
+    const body = drawCircuit(r.view.lay, { D: D.E.D, c: r.view.doc, cap: r.id }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>\s*$/, '</g>')
+      .replace(/data-t="([^"]+)"/g, (/** @type {string} */ _, /** @type {string} */ t) => { const p = r.press?.(t); return p ? `data-t="${esc(p)}"` : `data-p="${esc(t)}"`; });
+    out.push(`<g transform="translate(${x0} ${r.y})">${body}</g></g>`);
+  }
+  // The ties: a number on each end, joined; the one pressed lit, its two values between its ends.
+  for (const t of M.ties) {
+    const a = box(t.a), b = t.b ? box(t.b) : null, tone = t.same ? 'ok' : 'red';
+    if (!a) continue;
+    const end = (/** @type {any} */ p, /** @type {string} */ side) => `<rect class="fk-mframe" data-t="part:tie-${t.n}-${side}" x="${p.x - 8}" y="${p.y - 8}" width="${p.w + 16}" height="${p.h + 16}"/><g class="fk-cbadge fk-tie is-${tone}${t.on ? ' on' : ''}" data-t="ptie:${t.n}" role="button" tabindex="0" transform="translate(${p.x + p.w - 6} ${p.y + 6})"><title>${esc(t.label)}</title><circle r="13"/><text y="5">${t.n}</text></g>`;
+    if (b) out.push(`<path class="fk-tiepath is-${tone}${t.on ? ' on' : ''}" d="M${a.x + a.w - 6} ${a.y + 6} C${a.x + a.w + 60} ${(a.y + b.y) / 2}, ${b.x + b.w + 60} ${(a.y + b.y) / 2}, ${b.x + b.w - 6} ${b.y + 6}"/>`);
+    out.push(end(a, 'a'));
+    if (b) out.push(end(b, 'b'));
+    if (t.on) {
+      const mid = b ? { x: Math.min(Math.max(a.x + a.w, b.x + b.w) + 40, Wd - 400), y: (a.y + b.y) / 2 - 56 } : { x: Math.min(a.x + a.w + 30, Wd - 400), y: a.y - 130 };
+      const vals = t.values.map((/** @type {string} */ v, /** @type {number} */ i) => `<span><small>${i ? '②' : '①'}</small><code>${esc(v ?? '—')}</code></span>`).join('');
+      out.push(`<foreignObject x="${mid.x}" y="${mid.y}" width="390" height="132"><div xmlns="http://www.w3.org/1999/xhtml" class="fk-callout is-${tone} fk-tiecall"><b><i class="fk-tn">${t.n}</i>${esc(t.label)}</b>${vals}<em>${t.same ? '✓' : '✗'}</em></div></foreignObject>`);
+    }
+  }
+  for (const c of M.callouts ?? []) {
+    const p = box(c); if (!p) continue;
+    const h = 44 + 34 * c.lines.length;
+    out.push(`<path class="fk-leader" d="M${p.x + p.w / 2} ${p.y - 6} V${p.y - 24}"/><foreignObject x="${Math.max(8, Math.min(p.x + p.w / 2 - 210, Wd - 428))}" y="${p.y - 24 - h}" width="420" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" class="fk-callout is-${c.tone} fk-dobserved"><b>${esc(c.title)}</b>${c.lines.map((/** @type {string[]} */ [k, v]) => `<span><small>${esc(k)}</small><b>${esc(v)}</b></span>`).join('')}</div></foreignObject>`);
+  }
+  out.push('</svg>');
+  // Keep readable HTML targets for each comparison, even at overview scale.
+  const called = M.callouts?.[0], selected = M.ties.find((/** @type {any} */ t) => t.on);
+  const chosen = rows.find(r => r.id === (M.pick || called?.row)) ?? rows[0];
+  const marks = (chosen.marks ?? []).map((/** @type {any} */ m) =>
+    '<span class="chip tone-' + esc(m.tone) + '" title="' + esc(m.says) + '">' + esc(m.word) + '</span>').join('');
+  const buttons = rows.map(r => btn('row:' + r.id, esc(r.label), 'act' + (chosen === r ? ' on' : ''), r.says ?? r.label)).join('');
+  const ties = M.ties.map((/** @type {any} */ t) => btn('ptie:' + t.n, esc(t.n + ' · ' + t.label), 'act' + (t.on ? ' on' : ''))).join('');
+  const W = D.inspect.circuit.navigate;
+  const controls = `<nav class="fk-stepnav fk-stacknav" aria-label="${esc(W.steps)}"><div class="fk-callnav">${buttons}${btn('zoom:fit', esc(W.overview), 'act')}</div>`
+    + (ties || marks ? `<div class="fk-callnav">${ties || marks}</div>` : '') + '</nav>';
+  const r = chosen, first = r.view.lay.parts.find((/** @type {any} */ p) => p.kind === 'operation');
+  const focus = called ? box(called) : selected ? box(selected.a) : first && box({ row: r.id, part: first.t });
+  const frame = M.frame ?? [];
+  const target = focus ? [focus.x, focus.y, focus.w, focus.h].join(' ') : '';
+  return controls + `<div class="fk-svg fk-csvg fk-cam fk-mapcv" data-cam="${esc(M.key)}" data-frame="${esc([M.pick, ...frame].join(' '))}" data-parts="${esc(frame.join(' '))}" data-stack="${target}" data-band="${called || selected ? '1' : ''}" role="figure">${out.join('')}</div>`;
+}

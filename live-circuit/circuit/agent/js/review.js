@@ -5,6 +5,7 @@ import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { packOf, unpackOf } from './kept.js';
 import { problems } from '../../contract-check.js';
 import { contracts } from './data.js';
+import { coherentInterpretation } from './inspect.js';
 import { validateDecomposition } from './decompose.js';
 
 /** @param {any} W @param {any} [evidence] */
@@ -16,7 +17,7 @@ export function reviewData(W, evidence) {
   return {
     // Replay retains its cases and phrasing. Source controls and circuit
     // navigation always come from the installed inspection contract.
-    inspect: evidence?.inspect ? { ...evidence.inspect, source: W.frontendInspect.source,
+    inspect: evidence?.inspect ? { ...evidence.inspect, decompose: { ...evidence.inspect.decompose, childRow: W.frontendInspect.decompose.childRow }, source: W.frontendInspect.source,
       circuit: W.frontendInspect.circuit, known: W.frontendInspect.known } : W.frontendInspect,
     reader: W.frontendReader, coherence: W.frontendCoherence, inspections,
     decompositions: evidence?.decompositions ?? Object.create(null),
@@ -24,14 +25,19 @@ export function reviewData(W, evidence) {
   };
 }
 
+/** @param {any} doc */
+export function inspectionBasis(doc) {
+  return sha256(canonical({ original: doc.digest, sources: doc.sources, trace: doc.trace, run: doc.run,
+    reader: doc.revision, reading: doc.sourceReading ?? null, circuits: doc.circuits ?? null }));
+}
+
 /** @param {any} D @param {string} listing @param {any} doc */
 export function openWriting(D, listing, doc) {
   if (!['opened','kept'].includes(doc?.kept?.state) || doc.stale || !doc.order?.length || doc.digest !== sha256(doc.code) ||
       doc.path !== D.inventory.files.find((/** @type {any} */ f) => f.id === listing)?.path)
     throw Error('INSPECTION_WRITING_UNAVAILABLE');
-  const key = sha256(canonical({ original: doc.digest, sources: doc.sources, trace: doc.trace, run: doc.run,
-    reader: doc.revision, reading: doc.sourceReading ?? null, circuits: doc.circuits ?? null }));
-  if (D.inspections[listing]?.key === key) return D.inspections[listing];
+  const key = inspectionBasis(doc);
+  if (D.inspections[listing]?.key === key && D.inspections[listing].review === doc.inspection) return D.inspections[listing];
   const lines = doc.code.replace(/\n$/, '').split('\n');
   const range = (/** @type {any} */ span) => Array.isArray(span) && span.length === 2 && span.every(Number.isInteger)
     && span[0] >= 0 && span[0] < span[1] && span[1] <= doc.code.length;
@@ -60,19 +66,22 @@ export function openWriting(D, listing, doc) {
     reading: { ...(exact ? reading : { tokens: [], nodes: [], arms: [], heads: [], exits: [] }), lines: [1, lines.length] },
     inspect: { circuit: doc.order[0] }, written: { saved: {} },
   };
-  const B = { id, key, listing, file: doc.path, exact, ...record, records: { '||': record },
+  const B = { id, key, review: doc.inspection, listing, file: doc.path, exact, ...record, records: { '||': record },
     pairs: [], cases: [], helpers: [], evidence: { differs: [], unobserved: [] } };
   delete D.decompositions[id];
   delete D.meaning.inspections[id];
   const review = doc.inspection;
-  if (review?.basis === key && exact) {
-    if (review.decomposition && review.decomposition.inspection === id &&
+  if (review?.basis === key) {
+    if (exact && review.decomposition && review.decomposition.inspection === id &&
         !problems(contracts.get('frontend/contracts/decomposition.schema.json'), review.decomposition).length) {
       validateDecomposition(B, review.decomposition);
       D.decompositions[id] = review.decomposition;
     }
-    if (review.meaning && !problems(contracts.get('frontend/contracts/meaning.schema.json'), review.meaning).length)
-      D.meaning.inspections[id] = review.meaning.inspections[id];
+    if (review.meaning && !problems(contracts.get('frontend/contracts/meaning.schema.json'), review.meaning).length) {
+      const proposed = review.meaning.inspections[id];
+      if (proposed && doc.order.every((/** @type {string} */ cid) => coherentInterpretation(D, doc, cid, proposed.circuits[cid])))
+        D.meaning.inspections[id] = proposed;
+    }
   }
   D.inspections[id] = B;
   return B;

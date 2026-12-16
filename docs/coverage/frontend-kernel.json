@@ -13,7 +13,7 @@
     {
       "id": "frontend-kernel",
       "scenes": 18,
-      "digest": "sha256:c48f86dec5baa547a762834668650a0cee5bc0a77450cc7c2aae90dcbb895e58"
+      "digest": "sha256:c1d7ec243a07110182ac846bbed45419d10edd2c0edbc549ae6a34fdb81c883e"
     }
   ],
   "surfaces": [
@@ -2430,7 +2430,7 @@
       "title": "Understand a file at a glance",
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "digest": "sha256:bdf307c7b035812f3990d82c2eb7b081a97d4e1aa87620b0a4a225553c21cad5",
+      "digest": "sha256:bf5d243f54be38da7058a8a8251b1a20b428adf9b63715f2e8a734f19e408a49",
       "chapters": [
         {
           "id": "glance",
@@ -2489,7 +2489,7 @@
               "id": "frontend-kernel/inspect-overview/shared/unassigned",
               "hooks": [
                 "mode:file",
-                "sh:select-cmd"
+                "pending:select-cmd"
               ],
               "keys": [],
               "sej": 0
@@ -2642,7 +2642,7 @@
       "title": "Review a proposed split or merge",
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "digest": "sha256:bf1fd06b4167e73900edaea1275abc60168d8132ddbfb50c3addba9f30cc181e",
+      "digest": "sha256:1f5e6d44fc3eef7cb365cf71727e49637922e3f01d1f9ed6f6f0c6c1b4945376",
       "chapters": [
         {
           "id": "merge",
@@ -2682,7 +2682,16 @@
               "id": "frontend-kernel/inspect-proposals/merge/fields",
               "hooks": [
                 "uc:export",
-                "prop:request-builder"
+                "prop:request-builder",
+                "ptie:4"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-proposals/merge/guard",
+              "hooks": [
+                "ptie:7"
               ],
               "keys": [],
               "sej": 0
@@ -2714,7 +2723,7 @@
             {
               "id": "frontend-kernel/inspect-proposals/split/state",
               "hooks": [
-                "decide:separate-download:decline"
+                "ptie:1"
               ],
               "keys": [],
               "sej": 0
@@ -2756,11 +2765,11 @@
       "title": "Evaluate structural improvement",
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "digest": "sha256:bae0a564db87da1e9e103ce438c690cf1e34a8134f2be240ea9f70695b5bc296",
+      "digest": "sha256:d59ae248a860a80064666657487e73a8ec83da45a6da6261266411da26b6fd7f",
       "chapters": [
         {
           "id": "measures",
-          "title": "Measured, not drawn smaller",
+          "title": "Measured on the circuits",
           "screen": "frontend-kernel/inspect-structure/measures",
           "beats": [
             {
@@ -2802,7 +2811,7 @@
             {
               "id": "frontend-kernel/inspect-structure/behavior/same",
               "hooks": [
-                "mode:structure"
+                "bh:two-pages"
               ],
               "keys": [],
               "sej": 0
@@ -2810,7 +2819,7 @@
             {
               "id": "frontend-kernel/inspect-structure/behavior/earlier",
               "hooks": [
-                "mode:structure"
+                "bh:skipped-hour"
               ],
               "keys": [],
               "sej": 0
@@ -2818,6 +2827,7 @@
             {
               "id": "frontend-kernel/inspect-structure/behavior/child",
               "hooks": [
+                "bh:time-child",
                 "mode:file",
                 "uc:find",
                 "sc:resolve-time-range",
@@ -3695,7 +3705,7 @@
     {
       "id": "frontend-kernel/inspect-structure/measures",
       "design": "frontend-kernel",
-      "title": "Evaluate structural improvement: Measured, not drawn smaller",
+      "title": "Evaluate structural improvement: Measured on the circuits",
       "surface": "frontend-kernel",
       "scene": "frontend-kernel/inspect-structure",
       "beat": "frontend-kernel/inspect-structure/measures/state",
@@ -6924,7 +6934,7 @@
       {
         "design": "frontend-kernel",
         "name": "meaning",
-        "digest": "sha256:eec85ea144725002a8f8602419bb9b9ad0e6ed167151a3b748184f9f068e066c"
+        "digest": "sha256:16bd6e4a41336993639f458bf9de089381806e98b0107e184aa2e5ca80f5648f"
       },
       {
         "design": "frontend-kernel",
@@ -6934,14 +6944,19 @@
       {
         "design": "frontend-kernel",
         "name": "decomposition",
-        "digest": "sha256:0d4404bbed70da3f0aa87c819de9d5a15a550728eccc3f36bbbe44b5ff37ec1c"
+        "digest": "sha256:03ad423191beeb68a4e4f729922e9b5bf8aae779ad9c187f21e0a2d2640b04d4"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "coherence",
+        "digest": "sha256:ddfc92bec7e720581c50b002dead18356f25a7e29e2a5ec18ef88e72657a37da"
       }
     ],
     "styles": [
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:2619a837b8def2eebfd2d7928e9701ed4e779698a83ec36b5ccc601ff8c12d9a"
+        "digest": "sha256:8332b810e8cc767ffa5756b459208cb6787d9ed9d0d6d9c15067b0e597a641b0"
       }
     ]
   },
@@ -7031,14 +7046,14 @@
   "totals": {
     "scenes": 18,
     "chapters": 61,
-    "beats": 235,
+    "beats": 236,
     "sej": 14,
     "agent": 30,
-    "hooks": 194,
+    "hooks": 200,
     "screens": 80,
     "captures": 356,
     "panels": 14,
-    "contracts": 19,
+    "contracts": 20,
     "styles": 1,
     "kernels": 356
   }

@@ -960,3 +960,14 @@
 .fk-pending-body .act:is(:hover, :focus-visible) { border-color: var(--blue); }
 .fk-stepids { display: flex; gap: 18px; padding: 6px 10px; white-space: nowrap; overflow-x: auto; flex: none; }
 .fk-mchip[aria-disabled=true] { cursor: default; }
+
+.fk-stack .fk-tie circle { fill: var(--panel); stroke: var(--green); stroke-width: 2.5; } .fk-stack .fk-tie text { fill: var(--ink); font: 700 13px Inter, system-ui, sans-serif; text-anchor: middle; }
+.fk-stack .fk-tie.is-red circle { stroke: var(--red); } .fk-stack .fk-tie { cursor: pointer; } .fk-stack .fk-tie.on circle { fill: var(--gold); stroke: var(--gold); } .fk-stack .fk-tie.on text { fill: #1d1500; }
+.fk-stack .fk-tiepath { fill: none; stroke: color-mix(in srgb, var(--green) 55%, transparent); stroke-width: 2; stroke-dasharray: 6 5; } .fk-stack .fk-tiepath.is-red { stroke: color-mix(in srgb, var(--red) 60%, transparent); } .fk-stack .fk-tiepath.on { stroke: var(--gold); stroke-width: 3.5; stroke-dasharray: none; }
+.fk-tiecall { display: grid; gap: 4px; } .fk-tiecall b { display: flex; align-items: center; gap: 6px; } .fk-tiecall span { display: flex; gap: 8px; align-items: baseline; } .fk-tiecall code { font-size: 12px; } .fk-tiecall em { font-style: normal; font-weight: 800; justify-self: end; }
+.fk-stack .fk-srow .ic { color: var(--ink2); }
+.fk-dprophead { flex-wrap: wrap; row-gap: 6px; } .fk-dprophead > div { flex: 1 1 420px; } .fk-dprophead .act, .fk-dprophead .chips { flex: none; white-space: nowrap; }
+.fk-stacknav .fk-callnav { overflow-x: auto; flex-wrap: nowrap; }
+.fk-stacknav .act { flex: none; }
+.fk-inboard .fk-idh .fk-stepnav { flex: 1 0 100%; max-width: 100%; flex-wrap: nowrap; overflow-x: auto; }
+.fk-stacknav .chip { flex: none; }

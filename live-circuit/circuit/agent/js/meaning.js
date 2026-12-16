@@ -54,7 +54,7 @@ const readings = new WeakMap();
 export function interpretationOf(D, I, id) {
   const x = D.meaning.inspections[I.id]?.circuits[id] ?? null, c = I.circuits.find((/** @type {any} */ y) => y.id === id), K = D.inspect.known;
   const cached = readings.get(c);
-  if (cached?.inspection === D.meaning.inspections[I.id] && cached?.x === x && cached?.key === I.key && cached) return cached.out;
+  if (cached && cached.inspection === D.meaning.inspections[I.id] && cached.x === x && cached.key === I.key) return cached.out;
   /** @type {Record<string, [string, string]>} */ const steps = Object.create(null);
   /** @type {Record<string, string[]>} */ const forms = Object.create(null);
   const unknown = new Set();

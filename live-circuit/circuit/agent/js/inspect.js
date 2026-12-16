@@ -464,11 +464,14 @@ export function inspectApply(D, s, k, id, t) {
     X.circuit = `${I.id}-${sc.at.circuit}`; X.focus = r.line; }
   else if (k === 'sh') { if (!helpersOf(D, I, X).viewOf({ circuit: id })) return true; const c = circuitIn(I, `${I.id}-${id}`); X.mode = 'code'; X.scenario = null; X.shared = id; moveTo(D, I, X, { s: c.span[0], e: c.span[1], line: c.line }); X.circuit = c.id; X.focus = c.line; }
   else if (k === 'occ') { const [c, step] = id.split('/'); X.mode = 'code'; goStep(D, I, X, step, c); }
-  else if (k === 'prop') { X.mode = 'proposal'; X.prop = id; }
+  else if (k === 'prop') { X.mode = 'proposal'; X.prop = id; X.ptie = null; X.row = null; }
   else if (k === 'site') { const p = decOf(D, I).proposals.find((/** @type {any} */ x) => x.id === X.prop), at = p.sites[Number(id)].at, r = codeOfAt(D, I, at); X.mode = 'code'; X.scenario = null; moveTo(D, I, X, { s: r.s, e: r.e, line: r.line }); X.circuit = `${I.id}-${at.circuit}`; X.focus = r.line; }
   else if (k === 'decide') { const [p, d] = id.split(':'), W = D.inspect.review; X.decisions = { ...X.decisions, [p]: { decision: d, by: W.by, at: W.at || new Date().toISOString(), basis: I.writing.digest } }; }
   else if (k === 'src') X.src = X.src === id ? null : id;
-  else if (k === 'ext') X.src = null;
+  else if (k === 'ext' || k === 'pending') X.src = null;
+  else if (k === 'row') { X.row = id; X.ptie = null; X.bh = null; }
+  else if (k === 'ptie') { X.row = null; X.ptie = X.ptie === Number(id) ? null : Number(id); }
+  else if (k === 'bh') { X.row = null; X.bh = X.bh === id ? null : id; }
   else if (k === 'caret') caretPress(D, I, X, id);
   else if (k === 'jump') jumpPress(D, s, I, X, id);
   else if (k === 'side') X.side = id;
@@ -535,7 +538,7 @@ export function inspectTargets(D, S, out) {
 /** A press that needs the inspection open first: the file's row on Files opens it. @param {any} D @param {any} S @param {string} t */
 export function inspectVia(D, S, t) {
   if (S.insp && S.screen === 'inspect') {
-    if (S.insp.mode === 'code' || /^(mode|uc|uv|sc|sh|prop|site|decide|src|ext|pair|link|back|forward|precision|layout|fv|qa|occ)(:|$)/.test(t)) return null;
+    if (S.insp.mode === 'code' || /^(mode|uc|uv|sc|sh|pending|prop|row|ptie|bh|site|decide|src|ext|pair|link|back|forward|precision|layout|fv|qa|occ)(:|$)/.test(t)) return null;
     const T = new Set(); inspectTargets(D, S, T);
     return T.has(t) ? null : 'mode:code';
   }
@@ -780,6 +783,7 @@ function helpersOf(D, I, X) {
       return view && { doc: view.doc, lay: view.drawn };
     },
     callsOf: (/** @type {any} */ at) => scenarioCalls(D, I, at),
+    purposesOf: (/** @type {string} */ fn) => meaningOf(D, I, I.id + '-' + fn).groups,
     titleOf: (/** @type {string} */ fn) => meaningOf(D, I, `${I.id}-${fn}`).title,
     overlaps: (/** @type {any} */ a, /** @type {any} */ b) => { if (a.circuit !== b.circuit) return false; const p = codeOfAt(D, I, a), q = codeOfAt(D, I, b); return p.s < q.e && q.s < p.e; },
     unresolved: (/** @type {string[]} */ fns) => { const ix = indexOf(D, I, X), spans = fns.map((f) => circuitIn(I, `${I.id}-${f}`)?.span).filter(Boolean); return ['arms', 'exits'].flatMap((k) => ix[k].items).filter((/** @type {any} */ it) => !it.ok && it.range && spans.some((/** @type {number[]} */ sp) => sp[0] <= it.range[0] && it.range[1] <= sp[1])).length; },
@@ -926,7 +930,12 @@ function drawingOf(D, I, main, src, reading, group, selection = [], title = read
   const C = D.coherence, K = D.inspect.known;
   const named = (/** @type {any} */ word) => typeof word === 'string' && word.trim().length &&
     ![main.id, main.port, main.says, K.says, K.mark, D.meaning.words.unresolved].includes(word.trim());
-  if (!reading.interpreted || !reading.bound || !named(reading.title) || !named(reading.purpose) || !named(title)) return null;
+  const ruleTitle = (/** @type {string} */ text) => Object.values(D.reader.rules).some((/** @type {any} */ rule) => {
+    const prefix = rule.says.split('{')[0].trim();
+    return prefix && text.startsWith(prefix);
+  });
+  if (!reading.interpreted || !reading.bound || !named(reading.title) || !named(reading.purpose) ||
+      !named(title) || ruleTitle(reading.title) || ruleTitle(title)) return null;
   const fits = (/** @type {any} */ steps) => steps.length >= C.steps && steps.length <= C.operations &&
     steps.filter((/** @type {any} */ st) => st.name.startsWith(D.reader.stems.test + '-')).length <= C.decisions;
   const view = (/** @type {any} */ source, /** @type {any} */ labels, /** @type {string} */ kind, /** @type {any} */ groups = [], /** @type {any} */ unit = null) => {
@@ -962,6 +971,31 @@ function drawingOf(D, I, main, src, reading, group, selection = [], title = read
   });
   const labels = Object.fromEntries(groups.map((/** @type {any} */ g) => [g.id, [g.short ?? g.label, g.says]]));
   return view({ ...src, steps }, { ...reading, steps: labels, forms: {}, requests: {}, groups: [], unknown: new Set() }, 'composed', groups);
+}
+
+/** Accept an interpretation only if its entire writing and every purpose
+ * it would open can actually be drawn by this client's shared engine.
+ * @param {any} D @param {any} doc @param {string} id @param {any} entry */
+export function coherentInterpretation(D, doc, id, entry) {
+  const source = doc.sources[id];
+  if (!source || !entry || entry.basis !== sha256(canonical(source))) return false;
+  const port = Object.values(/** @type {Record<string,any>} */ (doc.ports ?? {})).find(p => p.source === id);
+  const main = { id, source, says: source.intent, port: port?.says };
+  const names = namesOf(main);
+  if (Object.keys(entry.steps).length !== names.length || names.some(n => !entry.steps[n])) return false;
+  const groups = [];
+  let last = -1;
+  for (const g of entry.groups ?? []) {
+    const i = names.indexOf(g.from), j = names.indexOf(g.to);
+    if (i <= last || j < i) return false;
+    groups.push({ ...g, steps: names.slice(i, j + 1) });
+    last = j;
+  }
+  const I = { circuits: [main] };
+  const reading = { ...entry, groups, bound: true, interpreted: true, unknown: new Set() };
+  const view = drawingOf(D, I, main, source, reading);
+  return !!view && (view.kind !== 'composed' ||
+    groups.every(g => drawingOf(D, I, main, source, reading, g.id)?.kind === 'unit'));
 }
 
 /** @param {any} D @param {any} S @param {any} [A] */
@@ -1097,11 +1131,11 @@ function boardHtml(D, S, A) {
   const parts = pin ? [`operation:${pin.step}`] : grp ? grp.steps.map((/** @type {string} */ n) => `operation:${n}`) : X.precision === 'line' ? credited.map((s) => `operation:${s}`) : mine.map((/** @type {any} */ r) => `operation:${r.step}`);
   const focus = pin && box['operation:' + pin.step] ? pin.step : step;
   const frame = pin ? `obs:${pin.id}:${X.visit}` : `${X.precision}:${X.sel?.s ?? ''}-${X.sel?.e ?? ''}:${focus ?? ''}:${X.group ?? ''}:${X.scenario ?? ''}`;
-  const nav = (view.groups.length ? purposesHtml(D, view) : '') + (composed ? '' : stepNav(D, src, main, reading, focus, !I.exact && !X.scenario, box));
+  const nav = composed ? '' : stepNav(D, src, main, reading, focus, !I.exact && !X.scenario, box);
   const tool = (/** @type {string} */ id, /** @type {string} */ g, /** @type {string} */ word) => btn(`zoom:${id}`, icon(g), 'tb icon-only', word);
   const kernel = D.kernel.kernel, there = run ? `<small class="fk-on">${icon('replay')}<span>${esc(fill(Wk.visit, { n: c.visits.findIndex((/** @type {any} */ v) => v.id === X.visit) + 1, word: Wk.visitWords[X.visit] }))} · ${esc(c.word)}</span></small>` : '';
   const strip = X.scenario || X.shared ? `${scenarioStrip(D, S, I, helpersOf(D, I, X))}${X.shared ? sharedStrip(D, I, X) : ''}` : '';
-  return `<section class="fk-idp fk-idboard fk-inboard" aria-label="${esc(Wc.head)}"><header class="fk-idh">${icon('route')}<b>${esc(view.title)}</b>${btn('names', icon('braces'), 'tb icon-only' + (X.raw ? ' on' : ''), X.raw ? W.show : W.raw)}${guide(W.glyph, W.inferred, W.kept, 'icon-only tone-violet')}${guide(kernel.glyph, kernel.word, fill(Wc.kernelSays, { kernel: kernel.word, runtime: kernel.runtime }), 'icon-only')}${there}<span class="fk-tools">${findHtml(D, S)}${tool('out', 'zoom-out', Wc.zoom.out)}${tool('in', 'zoom-in', Wc.zoom.in)}${tool('fit', 'fit', Wc.navigate.overview)}${wideBtn(D, S, 'board')}</span></header>${strip || purpose}${nav}${X.raw ? `<div class="fk-stepids">${src.steps.map((/** @type {any} */ st) => `<code>${esc(st.name)} · ${esc(reading.steps[st.name][0])}</code>`).join('')}</div>` : ''}`
+  return `<section class="fk-idp fk-idboard fk-inboard" aria-label="${esc(Wc.head)}"><header class="fk-idh">${icon('route')}<b>${esc(view.title)}</b>${btn('names', icon('braces'), 'tb icon-only' + (X.raw ? ' on' : ''), X.raw ? W.show : W.raw)}${guide(W.glyph, W.inferred, W.kept, 'icon-only tone-violet')}${guide(kernel.glyph, kernel.word, fill(Wc.kernelSays, { kernel: kernel.word, runtime: kernel.runtime }), 'icon-only')}${there}<span class="fk-tools">${findHtml(D, S)}${tool('out', 'zoom-out', Wc.zoom.out)}${tool('in', 'zoom-in', Wc.zoom.in)}${tool('fit', 'fit', Wc.navigate.overview)}${wideBtn(D, S, 'board')}</span>${view.groups.length ? purposesHtml(D, view) : ''}</header>${strip || purpose}${nav}${X.raw ? `<div class="fk-stepids">${src.steps.map((/** @type {any} */ st) => `<code>${esc(st.name)} · ${esc(reading.steps[st.name][0])}</code>`).join('')}</div>` : ''}`
     + `<div class="fk-svg fk-csvg fk-cam" data-cam="${esc(`insp|${I.id}|${main.id}`)}" data-frame="${esc(frame)}" data-focus="${esc(focus ?? '')}" data-parts="${esc([...new Set(parts)].join(' '))}" data-band="${pin ? '1' : ''}" role="figure" aria-label="${esc(main.id)}">${svg}</div></section>`;
 }
 

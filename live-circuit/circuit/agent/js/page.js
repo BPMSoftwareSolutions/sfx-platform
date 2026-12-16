@@ -33,6 +33,7 @@ import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
 import { initial, read, listed, failed, linked, lost, apply, step, render, listOf, channelOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
 import { boardCamera } from './boardcam.js';
+import { inferMeaning } from './infer-meaning.js';
 import { keepReview } from './review.js';
 import * as frontend from './frontend.js';
 import { fromConversation } from './frontend-reading.js';
@@ -1484,6 +1485,15 @@ async function convertCode(id, batch = null, source = servedCode) {
     if (lesson) doc.lesson = lesson;
     else if (doc?.lesson) delete doc.lesson;
     if (doc?.sources && !doc.failed) {
+      if (doc.order?.length && !doc.holes?.length && !doc.unresolved?.length) {
+        // This is inside the explicit conversion, never a file read or link.
+        // Keep a valid writing even if the conversation cannot name it.
+        try {
+          doc.inspection = await inferMeaning(page.D, id, doc, conversation, (/** @type {any} */ admission) =>
+            started(call, keptStream, admission, run => say({ ...doc, running: true, step: 'meaning', run })), current);
+        } catch { delete doc.inspection; }
+        if (!current()) return;
+      }
       // Show the pending save immediately. Only its receipt decides the final state.
       converted[id] = doc;
       await keepConversion(id, f.path, doc);

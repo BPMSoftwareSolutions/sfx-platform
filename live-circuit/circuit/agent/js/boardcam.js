@@ -27,6 +27,16 @@ export function boardCamera(app, L, speed) {
   function want(cv, svg) {
     const whole = wholeOf(svg), cw = cv.clientWidth, ch = cv.clientHeight, parts = (cv.dataset.parts ?? '').split(' ').filter(Boolean);
     const fit = Math.min(cw / whole.w, ch / whole.h);
+    if (cv.dataset.stack) {
+      const [x,y,w,h] = cv.dataset.stack.split(' ').map(Number);
+      const focus = { x,y,w,h };
+      const notes = [...svg.querySelectorAll('foreignObject')].map(el => {
+        const b = el.getBBox();
+        return { x:b.x, y:b.y, w:b.width, h:b.height };
+      });
+      const target = unionOf([focus, ...notes], L.margin) ?? focus;
+      return frameOf(target, whole, cw, ch, L.most);
+    }
     if (!parts.length && (!cv.dataset.focus || fit >= L.most)) return frameOf(whole, whole, cw, ch, Math.min(fit, L.most));
     const boxes = boxesOf(svg, parts.map((p) => `part:${p}`));
     if (cv.dataset.band) for (const f of svg.querySelectorAll('.fk-tlayer foreignObject')) { const b = /** @type {SVGGraphicsElement} */ (f).getBBox(); boxes.push({ x: b.x, y: b.y, w: b.width, h: b.height }); }
@@ -77,7 +87,7 @@ export function boardCamera(app, L, speed) {
     if (!cv || !svg || !cv.clientWidth || !cv.clientHeight) return;
     const drawing = cv.dataset.cam ?? '', key = `${drawing}|${cv.dataset.frame}`, same = drawing === cam.drawing && !!cam.box, changed = key !== cam.key;
     cam.drawing = drawing; cam.key = key;
-    if (cv.dataset.focus && changed) cam.own = false;
+    if ((cv.dataset.focus || cv.dataset.stack) && changed) cam.own = false;
     if (cam.own) { cam.box = same ? shaped(cam.box, cv) : frameOf(wholeOf(svg), wholeOf(svg), cv.clientWidth, cv.clientHeight, L.most); paint(svg, cam.box); return; }
     if (same && changed) { paint(svg, cam.box); void glideTo(want(cv, svg)); return; }
     if (same && cam.glide) { paint(svg, cam.box); return; }

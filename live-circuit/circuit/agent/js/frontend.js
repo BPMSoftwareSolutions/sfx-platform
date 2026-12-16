@@ -53,7 +53,7 @@ import { activeContract, checkDecision, checkLearning, evidenceOf, transitionOf 
 import { leftOf, convertedOf } from './converted.js';
 import { inspectionOf, verifyFixture } from '../../sej/js/inspection.js';
 import { fromWritten } from '../../sej/js/from-structure.js';
-import { inspectInitial, inspectScreen, inspectApply, inspectTargets, inspectVia, inspectKey, addressOf as reviewAddress } from './inspect.js';
+import { inspectionDrawing, inspectInitial, inspectScreen, inspectApply, inspectTargets, inspectVia, inspectKey, addressOf as reviewAddress } from './inspect.js';
 import { openWriting, reviewData } from './review.js';
 import { keptWhen } from './kept.js';
 import { ideInitial, ideApply, ideBegin, ideType, ideTargets, ideVia, ideSteps, ideBar, ideScreen, ideDock, ideChoose } from './ide.js';
@@ -833,8 +833,8 @@ export function circuitOf(D, src) {
   return out;
 }
 /** @param {any} D @param {any} S @param {any} src */
-function circuitHtml(D, S, src) {
-  const { doc, lay } = circuitOf(D, src);
+function circuitHtml(D, S, src, named = null) {
+  const { doc, lay } = named ?? circuitOf(D, src);
   const sel = S.sel && lay.parts.some((/** @type {any} */ x) => x.t === S.sel) ? S.sel : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
   // Every part is a target that reveals its SEJ: its data-t is the part's, under part:. The engine's own commands are not this view's.
@@ -842,6 +842,21 @@ function circuitHtml(D, S, src) {
     .replace(/ data-cmd="[^"]*"/g, '').replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`);
   return `<div class="fk-svg wb-surface" role="figure" aria-label="${esc(src.id)}">${svg}</div>`;
 }
+/** The console file's preview uses the inspector's admission and names too.
+ * Opening its inspection is where the reviewer can traverse purposes.
+ * @param {any} D @param {any} S @param {any} src */
+function convertedCircuitHtml(D, S, src) {
+  const doc = D.converted[S.file];
+  if (doc?.inspection?.meaning && inspectable(doc)) {
+    const B = openWriting(D, S.file, doc);
+    const insp = { ...inspectInitial(D, { inspects: B.id }), circuit: src.id, mode: 'code' };
+    const view = inspectionDrawing(D, { ...S, insp });
+    if (view?.kind === 'whole') return circuitHtml(D, S, src, { doc:view.doc, lay:view.drawn });
+    if (view?.kind === 'composed') return inspectButton(D, S, S.file);
+  }
+  return note(D.coherence.words.pending);
+}
+
 /** What a clicked part holds: its expression, the host it calls with its contract and the kernel over it, or the kernel itself. @param {any} D @param {any} S @param {any} src */
 function revealHtml(D, S, src) {
   if (!S.sel) return '';
@@ -1041,7 +1056,7 @@ function codeScreen(D, S) {
     (D.training === S.file ? note(B.learning) : D.trainingError === S.file ? note(B.notLearned, 'refused') : '');
   const left = d ? leftOf(d) : [];
   const writing = d && writingOf(d);
-  const state = at?.running ? fill(W.steps[at.step ?? 'reading'], { n: at.files ?? 1 }) : at?.failed ? fill(W.failed, { code: at.failed }) : writing === 'failed' ? fill(W.noCircuit, { holes: d.holes.length, links: d.unresolved.length }) : d?.kind === 'script' || mountLesson(d) ? writingSummary(D.surface.files.batch, d) : d ? fill(writing === 'partial' ? W.some : W.all, { whole: d.whole, functions: d.functions, left: d.holes.length }) : W.none;
+  const state = at?.running && at.step === 'meaning' ? D.coherence.words.progress : at?.running ? fill(W.steps[at.step ?? 'reading'], { n: at.files ?? 1 }) : at?.failed ? fill(W.failed, { code: at.failed }) : writing === 'failed' ? fill(W.noCircuit, { holes: d.holes.length, links: d.unresolved.length }) : d?.kind === 'script' || mountLesson(d) ? writingSummary(D.surface.files.batch, d) : d ? fill(writing === 'partial' ? W.some : W.all, { whole: d.whole, functions: d.functions, left: d.holes.length }) : W.none;
   const review = d?.review, words = W.review;
   const runs = Object.entries(review?.runs ?? {}).map(([step, run]) =>
     `<a class="fk-edit" href="/circuit/run-analysis?run=${encodeURIComponent(String(run))}" target="_blank" rel="noopener">${esc(words[step])} · ${esc(String(run).slice(0, 8))}</a>`).join(' ');
@@ -1079,7 +1094,7 @@ function codeScreen(D, S) {
   if (!src) return `<div class="fk-page fk-filepage">${head}${leftLens}<div class="fk-panes fk-one">${codePane}</div></div>`;
   const list = `<div class="seg fk-tabs">${tabs}</div>`;
   const browse = d.bindings ? `<details><summary>${esc(fill(W.ports, { count: d.order.length }))}</summary>${list}</details>` : list;
-  const circuitRow = `<section class="fk-circuitrow${S.sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', F.circuit, F.circuitAbout, `<small>${esc(src.id)}</small>`)}${browse}${circuitHtml(D, S, src)}</div>${revealHtml(D, S, src)}</section>`;
+  const circuitRow = `<section class="fk-circuitrow${S.sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', F.circuit, F.circuitAbout, `<small>${esc(src.id)}</small>`)}${browse}${convertedCircuitHtml(D, S, src)}</div>${revealHtml(D, S, src)}</section>`;
   const sejPane = `<section class="fk-sej fk-pane">${paneHead('braces', F.sej, F.sejAbout, `<small>${esc(src.id)}</small>`)}<pre class="sej-out fk-json">${paint(D, null, JSON.stringify(src, null, 2))}</pre></section>`;
   return `<div class="fk-page fk-filepage">${head}${leftLens}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div></div>`;
 }

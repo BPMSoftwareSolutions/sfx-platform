@@ -308,11 +308,12 @@ export function modelAdmission(given, selection, lineage, accepted) {
 /** Every reply has its own run. A restored conversation follows the same
  * sequence, using retained outputs in place of new admissions.
  * @param {any} selection @param {(admission: any) => Promise<any>} invoke
- * @param {(record: any) => void} [observe] */
-export function conversationRounds(selection, invoke, observe = () => {}) {
+ * @param {(record: any) => void} [observe]
+ * @param {typeof modelAdmission} [admit] */
+export function conversationRounds(selection, invoke, observe = () => {}, admit = modelAdmission) {
   const lineage = /** @type {string[]} */ ([]);
   return async (/** @type {any} */ given, /** @type {any} */ accepted) => {
-    const admission = modelAdmission(given, selection, lineage, accepted);
+    const admission = admit(given, selection, lineage, accepted);
     const response = await invoke(admission);
     if (typeof response?.runId !== 'string' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(response.runId) ||
         lineage.includes(response.runId)) return undefined;

@@ -500,6 +500,18 @@
                 },
                 "says": {
                   "$ref": "#/$defs/text"
+                },
+                "ends": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "description": "The step each side of the comparison is at (a site's, or the current and the proposed), where a tie joins them; null where one side has none."
                 }
               }
             }
@@ -525,6 +537,37 @@
           },
           "contract": {
             "$ref": "#/$defs/text"
+          },
+          "split": {
+            "type": "array",
+            "minItems": 2,
+            "description": "A split's proposed scenarios, in the order they would run, each a run of the site's steps.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "says",
+                "from",
+                "to"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
@@ -568,6 +611,27 @@
           "earlier": {
             "type": "boolean",
             "description": "A difference the current writing already had, before any split."
+          },
+          "on": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "row",
+              "part"
+            ],
+            "properties": {
+              "row": {
+                "enum": [
+                  "current",
+                  "proposed",
+                  "time"
+                ]
+              },
+              "part": {
+                "type": "string"
+              }
+            },
+            "description": "Where on the structure board this case's results are called out: a row and a part of its circuit."
           }
         }
       }

@@ -918,7 +918,31 @@
     "carried": "Page carries it out",
     "carriedSays": "The page's own handler does what the step asks: here, writing the file.",
     "untestedSays": "Outcomes no retained case or visit reaches.",
-    "composedSays": "Proposed: this composition is written by rule from the decomposition and drawn by the shared engine. It has no executable authority."
+    "composedSays": "Proposed: this composition is written by rule from the decomposition and drawn by the shared engine. It has no executable authority.",
+    "pending": "Interpretation pending",
+    "pendingSays": "Inference hasn't named this function yet, so it isn't drawn as a circuit. It opens once its interpretation is kept.",
+    "marks": {
+      "largest": "Largest",
+      "builders": "Builders",
+      "state": "Shared state",
+      "cycles": "Cycles",
+      "unresolved": "Unresolved",
+      "uncovered": "Uncovered",
+      "handoff": "Handoff"
+    },
+    "markGlyphs": {
+      "largest": "measure",
+      "builders": "converge",
+      "state": "alert",
+      "cycles": "refresh",
+      "unresolved": "gap",
+      "uncovered": "uncertain",
+      "handoff": "arrow-right"
+    },
+    "childRow": {
+      "glyph": "clock",
+      "id": "time"
+    }
   },
   "meaning": {
     "title": "Meaning",

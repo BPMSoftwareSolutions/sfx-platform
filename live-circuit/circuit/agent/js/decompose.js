@@ -13,7 +13,7 @@ import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
 import { lineOf } from './syntax.js';
 import { esc, btn, guide } from './frontend.js';
-import { mapHtml } from './map.js';
+import { mapHtml, stackHtml } from './map.js';
 import { drawCircuit } from '../../workbench/js/draw.js';
 
 /** @param {any} D @param {any} I */
@@ -111,7 +111,7 @@ function fileHtml(D, S, I, H) {
     const title = view ? y.label ?? H.titleOf(y.circuit) : y.circuit;
     const marks = shared ? [{ glyph: 'relations', tone: 'blue', word: fill(W.sites, { n: H.sitesOf(y.circuit) }), says: y.says }]
       : [{ glyph: 'uncertain', tone: 'plain', word: W.identity.unassigned.word, says: y.says }];
-    return { id: (shared ? 'sh-' : 'un-') + y.circuit, press: 'sh:' + y.circuit, title, says: view ? y.says : D.coherence.words.pending,
+    return { id: (shared ? 'sh-' : 'un-') + y.circuit, press: (view ? 'sh:' : 'pending:') + y.circuit, title, says: view ? y.says : D.coherence.words.pending,
       glyph: shared ? 'relations' : 'uncertain', small: true, view, marks };
   };
   const shared = x.shared.map((/** @type {any} */ y) => chip(y, true));
@@ -168,23 +168,60 @@ export function srcHtml(D, I, id) {
   return x ? `<div class="fk-srcx fk-dsrc"><small>${icon('file')}${esc(fill(W.handled, { file: x.path, line: x.line }))}</small><pre class="ca-paint" data-language="${esc(D.inspect.source.language)}">${x.lines.map((/** @type {string} */ l, /** @type {number} */ i) => `<span class="${x.from + i === x.line ? 'is-hit' : ''}"><i>${x.from + i}</i>${lineOf(D.languages, D.inspect.source.language, l)}</span>`).join('\n')}</pre></div>` : '';
 }
 
-/** A proposal: each site's code with what consumes it, every field compared, what the evidence says, and the reviewer's decision. @param {any} D @param {any} S @param {any} I @param {any} H */
+/** @param {any} D */
+const pendingComparison = D => `<p class="fk-purpose">${icon('uncertain')}${esc(D.coherence.words.pending)}</p>`;
+
+/** A proposal on one board: its sites (or the current update and the proposed split, in its order) as circuits, each compared field a numbered tie between the parts it is built at, the tie pressed opening both values; the evidence's verdict and the reviewer's decision above. @param {any} D @param {any} S @param {any} I @param {any} H */
 function proposalHtml(D, S, I, H) {
-  const x = decOf(D, I), W = D.inspect.decompose, Xs = S.insp, p = x.proposals.find((/** @type {any} */ y) => y.id === Xs.prop), dec = Xs.decisions?.[p.id];
-  const sites = p.sites.map((/** @type {any} */ s, /** @type {number} */ i) => { const r = H.rangeOf(s.at); return `<section class="fk-dsite"><h5><i class="fk-tn">${i + 1}</i>${esc(s.label)} <small>${esc(fill(D.inspect.selection.lineAt, { line: s.line }))}</small>${btn(`site:${i}`, `${icon('file')}<span>${esc(W.code)}</span>`, 'act')}</h5><pre class="ca-paint" data-language="${esc(D.inspect.source.language)}">${lineOf(D.languages, D.inspect.source.language, I.code.slice(r.s, r.e).replace(/\s+/g, ' ').slice(0, 260))}</pre>${(s.consumers ?? []).length ? `<p class="fk-quiet">${icon('arrow-right')}${esc(s.consumers.join(' · '))}</p>` : ''}</section>`; }).join('');
-  const rows = p.compare.map((/** @type {any} */ c) => `<tr class="${c.same ? '' : 'is-red'}"><th>${esc(c.field)}</th>${c.sites.map((/** @type {string} */ v) => `<td><code>${esc(v)}</code></td>`).join('')}<td>${icon(c.same ? 'check' : 'x')}<span>${esc(c.same ? W.same : W.differs)}</span>${c.says ? `<small>${esc(c.says)}</small>` : ''}</td></tr>`).join('');
-  const decided = dec ? `<p class="fk-ddecided tone-${dec.decision === 'accept' ? 'green' : 'amber'}">${icon(dec.decision === 'accept' ? 'check-circle' : 'x')}<span>${esc(fill(W.decidedSays, { word: W.decided[dec.decision], by: dec.by, at: dec.at, digest: dec.basis.slice(7, 19) }))}</span></p>` : '';
-  return `<header class="fk-dhead"><h3>${icon(p.kind === 'merge' ? 'converge' : 'parallel')}<span>${esc(p.label)}</span>${chip(W.identity.proposed)}</h3><p>${esc(p.says)}</p></header><div class="fk-dsites">${sites}</div><table class="fk-dcmp"><tr><th>${esc(W.field)}</th>${p.sites.map((/** @type {any} */ _, /** @type {number} */ i) => `<th>${esc(W.sitesHead)} ${p.sites.length > 1 ? i + 1 : ''}${p.sites.length === 1 ? (i ? '' : ' · now / split') : ''}</th>`).join('')}${p.sites.length === 1 ? '<th></th>' : ''}<th></th></tr>${rows}</table>`
-    + `${p.contract ? `<p class="fk-dcontract">${icon('contract')}<b>${esc(W.contract)}</b> ${esc(p.contract)}</p>` : ''}<p class="fk-dverdict">${icon('verified')}<b>${esc(W.verdict)}</b> ${esc(p.verdict.says)}</p><div class="fk-revacts">${btn(`decide:${p.id}:accept`, `${icon('check')}<span>${esc(W.decide.accept)}</span>`, `act${dec?.decision === 'accept' ? ' on' : ''}`)}${btn(`decide:${p.id}:decline`, `${icon('x')}<span>${esc(W.decide.decline)}</span>`, `act${dec?.decision === 'decline' ? ' on' : ''}`)}</div>${decided}<p class="fk-quiet">${icon('lock')}${esc(W.unchanged)}</p>`;
+  const x = decOf(D, I), W = D.inspect.decompose, Xs = S.insp, p = x.proposals.find((/** @type {any} */ y) => y.id === Xs.prop), dec = Xs.decisions?.[p.id], merge = p.kind === 'merge';
+  const site = p.sites[0], circ = site.at.circuit;
+  const rows = merge
+    ? p.sites.map((/** @type {any} */ s, /** @type {number} */ i) => ({ id: `site-${i}`, label: `${i + 1} · ${s.label}`, says: [fill(D.inspect.selection.lineAt, { line: s.line }), ...(s.consumers ?? [])].join(' · '), glyph: 'route', view: H.viewOf(s.at) }))
+    : [{ id: 'current', label: `${W.current} · ${site.label}`, says: fill(D.inspect.selection.lineAt, { line: site.line }), glyph: 'route', view: H.viewOf(site.at) },
+      ...p.split.map((/** @type {any} */ q, /** @type {number} */ i) => ({ id: `split-${i}`, label: `${W.proposed} ${i + 1} · ${q.label}`, says: q.says, glyph: 'parallel', view: H.viewOf({ circuit: circ, from: q.from, to: q.to }) }))];
+  if (rows.some((/** @type {any} */ row) => !row.view)) return pendingComparison(D);
+  const holds = (/** @type {any} */ r, /** @type {string} */ step) => r.view.lay.parts.some((/** @type {any} */ z) => z.t === `operation:${step}`);
+  const ties = p.compare.map((/** @type {any} */ c, /** @type {number} */ i) => {
+    const [ea, eb] = c.ends ?? [], ra = rows[0], rb = merge ? rows[1] : rows.slice(1).find((/** @type {any} */ r) => eb && holds(r, eb));
+    return { n: i + 1, label: c.field, a: { row: ra.id, part: `operation:${ea}` }, ...(eb && rb ? { b: { row: rb.id, part: `operation:${eb}` } } : {}), values: c.sites, same: c.same, on: Xs.ptie === i + 1 };
+  });
+  const decided = dec ? `<span class="fk-ddecided tone-${dec.decision === 'accept' ? 'green' : 'amber'}">${icon(dec.decision === 'accept' ? 'check-circle' : 'x')}<span>${esc(fill(W.decidedSays, { word: W.decided[dec.decision], by: dec.by, at: dec.at, digest: dec.basis.slice(7, 19) }))}</span></span>` : '';
+  const head = `<div class="fk-purpose fk-dprophead">${icon(merge ? 'converge' : 'parallel')}<div><b>${esc(p.label)}</b> ${esc(p.says)}${p.contract ? ` <small>${esc(W.contract)}: ${esc(p.contract)}</small>` : ''}</div>${guide('verified', W.verdict, p.verdict.says, `tone-${p.verdict.proposed === 'accept' ? 'green' : 'amber'}`)}${p.sites.map((/** @type {any} */ _, /** @type {number} */ i) => btn(`site:${i}`, `${icon('file')}<span>${esc(fill(D.inspect.selection.lineAt, { line: p.sites[i].line }))}</span>`, 'act')).join('')}${btn(`decide:${p.id}:accept`, `${icon('check')}<span>${esc(W.decide.accept)}</span>`, `act${dec?.decision === 'accept' ? ' on' : ''}`)}${btn(`decide:${p.id}:decline`, `${icon('x')}<span>${esc(W.decide.decline)}</span>`, `act${dec?.decision === 'decline' ? ' on' : ''}`)}${guide('lock', W.identity.proposed.word, W.unchanged, 'icon-only tone-violet')}</div>${decided}`;
+  const on = ties.find((/** @type {any} */ t) => t.on);
+  return `${head}${stackHtml(D, { pick: Xs.row, key: `prop|${I.key}|${p.id}|${on?.n ?? ''}`, rows, ties, frame: on ? [`tie-${on.n}-a`, ...(on.b ? [`tie-${on.n}-b`] : [])] : rows.map((/** @type {any} */ r) => `row-${r.id}`) })}`;
 }
 
-/** The structure before and after, each measure defined and counted from the writing, and the same ordered inputs run on each side. @param {any} D @param {any} S @param {any} I @param {any} H */
+/**
+ * The structure on one board: the use case as written (its purposes) above the proposed composition, the time reader below them, each
+ * measure a mark on the row it counts, and the behavior cases above the board as fixtures: a case pressed calls out what the original,
+ * the current writing and the proposed composition did, over the part it concerns; a child's case keeps its parent's difference beside it.
+ * @param {any} D @param {any} S @param {any} I @param {any} H
+ */
 function structureHtml(D, S, I, H) {
-  const x = decOf(D, I), W = D.inspect.decompose, Xs = S.insp, u = x.useCases[0], M = H.measures(u, Xs.decisions ?? {});
-  const rows = Object.entries(M).map(([k, m]) => `<tr class="${m.flag ? 'is-flag' : ''}"><th>${esc(W.rows[k])}<small>${esc(W.defs[k])}</small></th><td>${esc(m.current)}</td><td>${esc(m.proposed)}${m.flag ? `<small class="fk-flag">${icon('alert')}${esc(W.flag)}</small>` : ''}</td></tr>`).join('');
-  const beh = x.behavior.map((/** @type {any} */ b) => { const differs = b.original !== b.current || b.current !== b.proposed; return `<tr class="${differs ? 'is-red' : ''}"><th>${esc(b.label)}<small>${esc(W.scope[b.scope])}</small></th><td>${esc(b.original)}</td><td>${esc(b.current)}</td><td>${esc(b.proposed)}</td><td>${b.earlier ? `${chip({ word: W.earlier, glyph: 'history', tone: 'amber' }, W.earlierSays)}` : differs ? icon('x') : icon('check')}</td></tr>`; }).join('');
-  return `<header class="fk-dhead"><h3>${icon('measure')}<span>${esc(W.measures)}</span></h3><p>${esc(u.label)}</p></header><table class="fk-dmeasures"><tr><th>${esc(W.definition)}</th><th>${esc(W.current)}</th><th>${esc(W.proposed)}</th></tr>${rows}</table>`
-    + `<h5>${icon('comparison')}<span>${esc(W.behavior)}</span></h5><table class="fk-dbeh"><tr><th></th><th>${esc(W.original)}</th><th>${esc(W.sej)}</th><th>${esc(W.composition)}</th><th></th></tr>${beh}</table><p class="fk-quiet">${icon('shield')}${esc(W.passes)}</p><p class="fk-quiet">${icon('lock')}${esc(W.unchanged)}</p>`;
+  const x = decOf(D, I), W = D.inspect.decompose, Xs = S.insp, u = x.useCases[0], r = x.responsibilities.find((/** @type {any} */ y) => y.useCase === u.id), M = H.measures(u, Xs.decisions ?? {});
+  const src = compositionOf(x, r, D.reader.provider), short = (/** @type {string} */ v) => String(v).split(': ').at(-1);
+  const mark = (/** @type {string} */ k, /** @type {'current' | 'proposed'} */ side) => { const m = M[k], v = m[side]; return v === '—' ? null : { glyph: W.markGlyphs[k], tone: side === 'proposed' && m.flag ? 'amber' : 'plain', word: `${W.marks[k]} ${short(v)}`, says: `${W.rows[k]}: ${v}. ${W.defs[k]}` }; };
+  const keys = Object.keys(M);
+  const scenarios = u.scenarios.map((/** @type {string} */ id) => scOf(x, id));
+  // The use case splits one function across multiple scenarios. The child
+  // case refers to a named purpose in another function of this same writing.
+  const main = scenarios.find((/** @type {any} */ sc) => scenarios.some((/** @type {any} */ other) =>
+    sc !== other && sc.at.circuit === other.at.circuit))?.at.circuit;
+  const child = x.behavior.find((/** @type {any} */ y) => y.scope === 'child' && y.on?.row === W.childRow.id)?.on.part;
+  const candidates = x.scenarios.filter((/** @type {any} */ sc) => !sc.at.from &&
+    child && H.purposesOf(sc.at.circuit).some((/** @type {any} */ g) => 'operation:' + g.id === child));
+  const time = candidates.length === 1 && candidates[0].at.circuit;
+  if (!main || !time) return pendingComparison(D);
+  const rows = [
+    { id: 'current', label: `${W.current} · ${H.titleOf(main)}`, glyph: 'route', view: H.viewOf({ circuit: main }), marks: keys.map((k) => mark(k, 'current')).filter(Boolean) },
+    { id: 'proposed', label: `${W.proposed} · ${u.label}`, glyph: r.glyph, view: H.viewOfSource(src, readingOfComposition(D, x, src)), marks: keys.map((k) => mark(k, 'proposed')).filter(Boolean) },
+    { id: W.childRow.id, label: H.titleOf(time), glyph: W.childRow.glyph, view: H.viewOf({ circuit: time }), marks: [] } ];
+  if (rows.some(row => !row.view)) return pendingComparison(D);
+  const b = Xs.bh ? x.behavior.find((/** @type {any} */ y) => y.id === Xs.bh) : null;
+  const shown = b ? [b, ...(b.scope === 'child' ? x.behavior.filter((/** @type {any} */ y) => y.scope === 'parent' && y.on.row === b.on.row && y.id !== b.id) : [])] : [];
+  const callouts = shown.map((/** @type {any} */ y) => { const differs = y.original !== y.current || y.current !== y.proposed; return { row: y.on.row, part: y.on.part, title: `${y.label} · ${W.scope[y.scope]}${y.earlier ? ` · ${W.earlier}` : ''}`, lines: [[W.original, y.original], [W.sej, y.current], [W.composition, y.proposed]], tone: differs ? 'red' : 'ok' }; });
+  const cases = x.behavior.map((/** @type {any} */ y) => btn(`bh:${y.id}`, `${icon(y.scope === 'child' ? 'nest' : 'fixture')}<span>${esc(y.label)}</span>`, `fk-dest${Xs.bh === y.id ? ' on' : ''}`, `${W.scope[y.scope]}${y.earlier ? ` · ${W.earlierSays}` : ''}`)).join('');
+  return `<div class="fk-dfix">${icon('comparison')}<small>${esc(W.behavior)}</small>${cases}${guide('shield', W.passes, W.passes, 'icon-only')}${guide('lock', W.identity.proposed.word, W.unchanged, 'icon-only tone-violet')}</div>${stackHtml(D, { pick: Xs.row, key: `structure|${I.key}|${b?.id ?? ''}`, rows, ties: [], callouts, frame: b ? [`row-${b.on.row}`] : ['row-current', 'row-proposed'] })}`;
 }
 
 /** Every press the decomposition draws now. @param {any} D @param {any} S @param {any} I @param {any} H @param {Set<string>} out */
@@ -194,9 +231,10 @@ export function decomposeTargets(D, S, I, H, out) {
   for (const t of ['mode:file', 'mode:code', 'mode:structure', ...(Xs.mode === 'file' || Xs.mode === 'usecase' ? ['zoom:in', 'zoom:out', 'zoom:fit'] : [])]) out.add(t);
   if (Xs.uc) out.add(`uc:${Xs.uc}`);
   if (Xs.scenario) out.add(`sc:${Xs.scenario}`);
-  if (Xs.mode === 'file') { for (const r of x.responsibilities) out.add(`uc:${r.id}`); for (const s of [...x.shared, ...x.unassigned]) out.add(`sh:${s.circuit}`); for (const e of x.external) out.add(e.source ? `src:${e.source}` : `ext:${e.from}`); for (const p of x.proposals) out.add(`prop:${p.id}`); for (const d of I.evidence.differs) { const w = H.affects(d); if (w) out.add(w.press); } }
+  if (Xs.mode === 'file') { for (const r of x.responsibilities) out.add(`uc:${r.id}`); for (const s of [...x.shared, ...x.unassigned]) out.add(H.viewOf({ circuit: s.circuit }) ? `sh:${s.circuit}` : `pending:${s.circuit}`); for (const e of x.external) out.add(e.source ? `src:${e.source}` : `ext:${e.from}`); for (const p of x.proposals) out.add(`prop:${p.id}`); for (const d of I.evidence.differs) { const w = H.affects(d); if (w) out.add(w.press); } }
   if (Xs.mode === 'usecase') { const r = x.responsibilities.find((/** @type {any} */ y) => y.id === Xs.uc); for (const s of r.scenarios) out.add(`sc:${s}`); if (r.useCase) { for (const v of x.visits) out.add(`uv:${v.id}`); for (const p of x.proposals) out.add(`prop:${p.id}`); for (const e of x.external) if (e.source) out.add(`src:${e.source}`); } }
-  if (Xs.mode === 'proposal') { const p = x.proposals.find((/** @type {any} */ y) => y.id === Xs.prop); p.sites.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`site:${i}`)); out.add(`decide:${p.id}:accept`); out.add(`decide:${p.id}:decline`); }
+  if (Xs.mode === 'proposal') { const p = x.proposals.find((/** @type {any} */ y) => y.id === Xs.prop); p.sites.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`site:${i}`)); out.add(`decide:${p.id}:accept`); out.add(`decide:${p.id}:decline`); p.compare.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`ptie:${i + 1}`)); }
+  if (Xs.mode === 'structure') for (const b of x.behavior) out.add(`bh:${b.id}`);
   if (Xs.mode === 'code' && Xs.scenario) { const s = scOf(x, Xs.scenario); for (const o of s.outcomes) if (o.step) out.add(`ref:${o.step}`); if ((s.effects ?? []).length) for (const e of x.external) if (e.source) out.add(`src:${e.source}`); }
 }
 

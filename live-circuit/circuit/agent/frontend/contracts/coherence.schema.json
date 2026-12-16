@@ -10,7 +10,10 @@
     "operations",
     "decisions",
     "steps",
-    "words"
+    "words",
+    "instruction",
+    "retry",
+    "attempts"
   ],
   "properties": {
     "$schema": {
@@ -47,7 +50,8 @@
         "incomplete",
         "lines",
         "calls",
-        "source"
+        "source",
+        "progress"
       ],
       "properties": {
         "composed": {
@@ -85,8 +89,25 @@
         "source": {
           "type": "string",
           "minLength": 1
+        },
+        "progress": {
+          "type": "string",
+          "minLength": 1
         }
       }
+    },
+    "instruction": {
+      "type": "string",
+      "minLength": 1
+    },
+    "retry": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
     }
   }
 }
