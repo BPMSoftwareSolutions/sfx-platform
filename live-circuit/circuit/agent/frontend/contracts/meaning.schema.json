@@ -63,7 +63,7 @@
           },
           "pairs": {
             "type": "object",
-            "description": "For a newer pair, what inference proposed for the steps only that writing has (steps the same code wrote are named as in the base, by the range they were read from).",
+            "description": "For a newer pair, what inference proposed on that writing: names for the steps only it has (steps the same code wrote are named as in the base, by the range they were read from), the digest it was inferred on (so it reads as current there), and, for a circuit only that writing has (a boundary's new circuit), its whole interpretation.",
             "additionalProperties": {
               "type": "object",
               "additionalProperties": false,
@@ -83,6 +83,12 @@
                     "required": [
                       "steps"
                     ],
+                    "dependentRequired": {
+                      "title": [
+                        "basis",
+                        "purpose"
+                      ]
+                    },
                     "properties": {
                       "steps": {
                         "type": "object",
@@ -99,6 +105,21 @@
                             }
                           ]
                         }
+                      },
+                      "basis": {
+                        "$ref": "#/$defs/digest"
+                      },
+                      "title": {
+                        "$ref": "#/$defs/text"
+                      },
+                      "purpose": {
+                        "$ref": "#/$defs/text"
+                      },
+                      "origin": {
+                        "enum": [
+                          "inferred",
+                          "declared"
+                        ]
                       }
                     }
                   }

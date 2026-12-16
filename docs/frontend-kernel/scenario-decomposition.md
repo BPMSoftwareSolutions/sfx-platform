@@ -163,6 +163,7 @@ lists its callers and returns to the chosen occurrence.
 | --- | --- |
 | **Current** | The saved declaration's actual circuits and their recorded relationships. |
 | **Proposed** | A grouping or extraction to review. Explain the boundary and show the before and after structures. It has no executable authority. |
+| **Written** | The authority wrote an accepted merge at the module's next boundary revision: the code once as a circuit of its own and a call at each site under its guard, every other step keeping its name. It is a new pair beside the checked one. Show each site's call above the circuit it runs and the SEJ before and after. A decision alone writes nothing, and a merge whose sites aren't the same code is refused. |
 | **Compared** | The revised declaration ran against the original. Show differences, scope and coverage gaps independently. A comparison by itself grants no replacement approval. |
 
 A reviewer can challenge a responsibility, propose a split or merge and inspect

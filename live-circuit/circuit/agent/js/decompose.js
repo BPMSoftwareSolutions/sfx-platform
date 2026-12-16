@@ -174,6 +174,8 @@ const pendingComparison = D => `<p class="fk-purpose">${icon('uncertain')}${esc(
 /** A proposal on one board: its sites (or the current update and the proposed split, in its order) as circuits, each compared field a numbered tie between the parts it is built at, the tie pressed opening both values; the evidence's verdict and the reviewer's decision above. @param {any} D @param {any} S @param {any} I @param {any} H */
 function proposalHtml(D, S, I, H) {
   const x = decOf(D, I), W = D.inspect.decompose, Xs = S.insp, p = x.proposals.find((/** @type {any} */ y) => y.id === Xs.prop), dec = Xs.decisions?.[p.id], merge = p.kind === 'merge';
+  const P = merge ? H.realizes(p.id) : null, real = P && Xs.pair === P.id ? P.boundary.extract.find((/** @type {any} */ e) => e.proposal === p.id) : null;
+  if (real) return writtenHtml(D, S, I, H, p, P, real);
   const site = p.sites[0], circ = site.at.circuit;
   const rows = merge
     ? p.sites.map((/** @type {any} */ s, /** @type {number} */ i) => ({ id: `site-${i}`, label: `${i + 1} · ${s.label}`, says: [fill(D.inspect.selection.lineAt, { line: s.line }), ...(s.consumers ?? [])].join(' · '), glyph: 'route', view: H.viewOf(s.at) }))
@@ -186,15 +188,54 @@ function proposalHtml(D, S, I, H) {
     return { n: i + 1, label: c.field, a: { row: ra.id, part: `operation:${ea}` }, ...(eb && rb ? { b: { row: rb.id, part: `operation:${eb}` } } : {}), values: c.sites, same: c.same, on: Xs.ptie === i + 1 };
   });
   const decided = dec ? `<span class="fk-ddecided tone-${dec.decision === 'accept' ? 'green' : 'amber'}">${icon(dec.decision === 'accept' ? 'check-circle' : 'x')}<span>${esc(fill(W.decidedSays, { word: W.decided[dec.decision], by: dec.by, at: dec.at, digest: dec.basis.slice(7, 19) }))}</span></span>` : '';
-  const head = `<div class="fk-purpose fk-dprophead">${icon(merge ? 'converge' : 'parallel')}<div><b>${esc(p.label)}</b> ${esc(p.says)}${p.contract ? ` <small>${esc(W.contract)}: ${esc(p.contract)}</small>` : ''}</div>${guide('verified', W.verdict, p.verdict.says, `tone-${p.verdict.proposed === 'accept' ? 'green' : 'amber'}`)}${p.sites.map((/** @type {any} */ _, /** @type {number} */ i) => btn(`site:${i}`, `${icon('file')}<span>${esc(fill(D.inspect.selection.lineAt, { line: p.sites[i].line }))}</span>`, 'act')).join('')}${btn(`decide:${p.id}:accept`, `${icon('check')}<span>${esc(W.decide.accept)}</span>`, `act${dec?.decision === 'accept' ? ' on' : ''}`)}${btn(`decide:${p.id}:decline`, `${icon('x')}<span>${esc(W.decide.decline)}</span>`, `act${dec?.decision === 'decline' ? ' on' : ''}`)}${guide('lock', W.identity.proposed.word, W.unchanged, 'icon-only tone-violet')}</div>${decided}`;
+  const head = `<div class="fk-purpose fk-dprophead">${icon(merge ? 'converge' : 'parallel')}<div><b>${esc(p.label)}</b> ${esc(p.says)}${p.contract ? ` <small>${esc(W.contract)}: ${esc(p.contract)}</small>` : ''}</div>${guide('verified', W.verdict, p.verdict.says, `tone-${p.verdict.proposed === 'accept' ? 'green' : 'amber'}`)}${p.sites.map((/** @type {any} */ _, /** @type {number} */ i) => btn(`site:${i}`, `${icon('file')}<span>${esc(fill(D.inspect.selection.lineAt, { line: p.sites[i].line }))}</span>`, 'act')).join('')}${btn(`decide:${p.id}:accept`, `${icon('check')}<span>${esc(W.decide.accept)}</span>`, `act${dec?.decision === 'accept' ? ' on' : ''}`)}${btn(`decide:${p.id}:decline`, `${icon('x')}<span>${esc(W.decide.decline)}</span>`, `act${dec?.decision === 'decline' ? ' on' : ''}`)}${writeOf(W, p, P, dec)}${guide('lock', W.identity.proposed.word, W.unchanged, 'icon-only tone-violet')}</div>${decided}`;
   const on = ties.find((/** @type {any} */ t) => t.on);
   return `${head}${stackHtml(D, { pick: Xs.row, key: `prop|${I.key}|${p.id}|${on?.n ?? ''}`, rows, ties, frame: on ? [`tie-${on.n}-a`, ...(on.b ? [`tie-${on.n}-b`] : [])] : rows.map((/** @type {any} */ r) => `row-${r.id}`) })}`;
 }
 
 /**
- * The structure on one board: the use case as written (its purposes) above the proposed composition, the time reader below them, each
- * measure a mark on the row it counts, and the behavior cases above the board as fixtures: a case pressed calls out what the original,
- * the current writing and the proposed composition did, over the part it concerns; a child's case keeps its parent's difference beside it.
+ * Write it, once a merge is accepted: offered where a writing at the module's next boundary revision realizes the merge; drawn not available
+ * yet where none does (the catalogue doesn't write a module's boundary yet), the decision kept and nothing written.
+ * @param {any} W @param {any} p @param {any} P @param {any} dec
+ */
+function writeOf(W, p, P, dec) {
+  if (p.kind !== 'merge' || dec?.decision !== 'accept') return '';
+  const inner = `${icon('pencil')}<span>${esc(W.write)}</span>`;
+  return P ? btn(`write:${p.id}`, inner, 'act primary', fill(W.writeSays, { n: P.boundary.revision })) : btn(`write:${p.id}`, inner, 'act', W.writeWaits, true);
+}
+
+/**
+ * An accepted merge, written: the same file at the module's boundary revision, drawn on one board. Each site's circuit around the call
+ * that now runs the code, and the circuit the code was written once as, each drawn whole by the shared engine; a numbered tie from each
+ * call to what it runs. Under the board, the SEJ before and after for every circuit the boundary moved, in the shared strip.
+ * @param {any} D @param {any} S @param {any} I @param {any} H @param {any} p the proposal @param {any} P the pair @param {any} real its extract
+ */
+function writtenHtml(D, S, I, H, p, P, real) {
+  const W = D.inspect.decompose, Xs = S.insp, R = D.reader.stems, builder = H.circuitOf(real.as), last = builder.source.steps.at(-2).name;
+  const calls = real.sites.map((/** @type {any} */ s) => {
+    const c = H.circuitOf(s.circuit), call = `${R.runs}-${s.from.match(/-(\d+)$/)[1]}`, names = c.source.steps.map((/** @type {any} */ y) => y.name), at = names.indexOf(call);
+    const reads = c.source.steps.slice(at + 1).find((/** @type {any} */ y) => JSON.stringify(y).includes(`"${call}.`));
+    const step = c.source.steps[at], given = Object.entries(step.expression.fields).map(([k, v]) => (/** @type {any} */ (v).path === k ? k : `${k} ← ${/** @type {any} */ (v).path}`));
+    return { s, call, to: reads?.name ?? call, guarded: !!step.when, given, site: p.sites.find((/** @type {any} */ y) => y.at.circuit === s.circuit) };
+  });
+  const rows = [
+    ...calls.map((/** @type {any} */ k, /** @type {number} */ i) => ({ id: `site-${i}`, beside: i > 0, label: `${i + 1} · ${k.site.label}`, says: [fill(D.inspect.selection.lineAt, { line: k.site.line }), ...(k.guarded ? [W.guarded] : [])].join(' · '), glyph: 'route', view: H.viewOf({ circuit: k.s.circuit, from: k.call, to: k.to }) })),
+    { id: 'builder', label: `${W.builtOnce} · ${H.titleOf(real.as)}`, says: fill(W.builtSays, { n: calls.length }), glyph: 'converge', view: H.viewOf({ circuit: real.as }) } ];
+  if (rows.some((/** @type {any} */ row) => !row.view)) return pendingComparison(D);
+  const ties = calls.map((/** @type {any} */ k, /** @type {number} */ i) => ({ n: i + 1, label: W.runs, a: { row: `site-${i}`, part: `operation:${k.call}` }, b: { row: 'builder', part: `operation:${last}` }, values: [fill(W.runsWith, { given: k.given.join(', ') }), p.contract], same: true, on: Xs.ptie === i + 1 }));
+  const on = ties.find((/** @type {any} */ t) => t.on);
+  const head = `<div class="fk-purpose fk-dprophead">${icon('converge')}<div><b>${esc(fill(W.written, { n: P.boundary.revision }))}</b> ${esc(fill(W.writtenSays, { title: H.titleOf(real.as), n: calls.length }))}</div>${guide('verified', P.word, P.comparison.says, 'tone-green')}${p.sites.map((/** @type {any} */ _, /** @type {number} */ i) => btn(`site:${i}`, `${icon('file')}<span>${esc(fill(D.inspect.selection.lineAt, { line: p.sites[i].line }))}</span>`, 'act')).join('')}${guide('lock', W.sameCode, W.sameCodeSays, 'icon-only tone-violet')}</div>`;
+  // The expressions before and after, a press away under the board, so the board keeps its height until they're asked for.
+  const open = !!Xs.sejw, strip = `<section class="fk-wsej${open ? ' on' : ''}">${btn('written-sej', `${icon('difference')}<b>${esc(W.sejChange)}</b><small>${esc(fill(W.sejChangeSays, { n: P.boundary.revision }))}</small>${icon(open ? 'chev-down' : 'chev-updown')}`, `fk-wsejh${open ? ' on' : ''}`, W.sejChange)}${open ? `<section class="sej-strip fk-strip" aria-label="${esc(W.sejChange)}">${H.stripOf([...real.sites.map((/** @type {any} */ s) => s.circuit), real.as])}</section>` : ''}</section>`;
+  return `${head}${stackHtml(D, { pick: Xs.row, key: `written|${I.key}|${p.id}|${on?.n ?? ''}`, rows, ties, frame: on ? [`tie-${on.n}-a`, `tie-${on.n}-b`] : rows.map((/** @type {any} */ r) => `row-${r.id}`) })}${strip}`;
+}
+
+/**
+ * The structure on one board: the use case as written (its purposes) above it as modules (its composition), the time reader below them,
+ * each measure a mark on the row it counts, counted from the writing (the places that build the request: two as written, one once the
+ * accepted builder is written), and the behavior cases above the board as fixtures: a case pressed calls out what the original, the
+ * current writing and the modules did, over the part it concerns; a child's case keeps its parent's difference beside it. As written is
+ * the checked pair's writing whichever pair is open.
  * @param {any} D @param {any} S @param {any} I @param {any} H
  */
 function structureHtml(D, S, I, H) {
@@ -212,9 +253,10 @@ function structureHtml(D, S, I, H) {
     child && H.purposesOf(sc.at.circuit).some((/** @type {any} */ g) => 'operation:' + g.id === child));
   const time = candidates.length === 1 && candidates[0].at.circuit;
   if (!main || !time) return pendingComparison(D);
+  const Hw = H.checked();
   const rows = [
-    { id: 'current', label: `${W.current} · ${H.titleOf(main)}`, glyph: 'route', view: H.viewOf({ circuit: main }), marks: keys.map((k) => mark(k, 'current')).filter(Boolean) },
-    { id: 'proposed', label: `${W.proposed} · ${u.label}`, glyph: r.glyph, view: H.viewOfSource(src, readingOfComposition(D, x, src)), marks: keys.map((k) => mark(k, 'proposed')).filter(Boolean) },
+    { id: 'current', label: `${W.asWritten} · ${Hw.titleOf(main)}`, glyph: 'route', view: Hw.viewOf({ circuit: main }), marks: keys.map((k) => mark(k, 'current')).filter(Boolean) },
+    { id: 'proposed', label: `${W.asModules} · ${u.label}`, glyph: r.glyph, view: H.viewOfSource(src, readingOfComposition(D, x, src)), marks: keys.map((k) => mark(k, 'proposed')).filter(Boolean) },
     { id: W.childRow.id, label: H.titleOf(time), glyph: W.childRow.glyph, view: H.viewOf({ circuit: time }), marks: [] } ];
   if (rows.some(row => !row.view)) return pendingComparison(D);
   const b = Xs.bh ? x.behavior.find((/** @type {any} */ y) => y.id === Xs.bh) : null;
@@ -233,7 +275,13 @@ export function decomposeTargets(D, S, I, H, out) {
   if (Xs.scenario) out.add(`sc:${Xs.scenario}`);
   if (Xs.mode === 'file') { for (const r of x.responsibilities) out.add(`uc:${r.id}`); for (const s of [...x.shared, ...x.unassigned]) out.add(H.viewOf({ circuit: s.circuit }) ? `sh:${s.circuit}` : `pending:${s.circuit}`); for (const e of x.external) out.add(e.source ? `src:${e.source}` : `ext:${e.from}`); for (const p of x.proposals) out.add(`prop:${p.id}`); for (const d of I.evidence.differs) { const w = H.affects(d); if (w) out.add(w.press); } }
   if (Xs.mode === 'usecase') { const r = x.responsibilities.find((/** @type {any} */ y) => y.id === Xs.uc); for (const s of r.scenarios) out.add(`sc:${s}`); if (r.useCase) { for (const v of x.visits) out.add(`uv:${v.id}`); for (const p of x.proposals) out.add(`prop:${p.id}`); for (const e of x.external) if (e.source) out.add(`src:${e.source}`); } }
-  if (Xs.mode === 'proposal') { const p = x.proposals.find((/** @type {any} */ y) => y.id === Xs.prop); p.sites.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`site:${i}`)); out.add(`decide:${p.id}:accept`); out.add(`decide:${p.id}:decline`); p.compare.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`ptie:${i + 1}`)); }
+  if (Xs.mode === 'proposal') {
+    const p = x.proposals.find((/** @type {any} */ y) => y.id === Xs.prop), P = p.kind === 'merge' ? H.realizes(p.id) : null, real = P && Xs.pair === P.id ? P.boundary.extract.find((/** @type {any} */ e) => e.proposal === p.id) : null;
+    p.sites.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`site:${i}`));
+    // Written, the board ties each call to what it runs and shows the expressions before and after; else the decision and its ties.
+    if (real) { real.sites.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`ptie:${i + 1}`)); out.add('written-sej'); }
+    else { out.add(`decide:${p.id}:accept`); out.add(`decide:${p.id}:decline`); p.compare.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`ptie:${i + 1}`)); if (P && Xs.decisions?.[p.id]?.decision === 'accept') out.add(`write:${p.id}`); }
+  }
   if (Xs.mode === 'structure') for (const b of x.behavior) out.add(`bh:${b.id}`);
   if (Xs.mode === 'code' && Xs.scenario) { const s = scOf(x, Xs.scenario); for (const o of s.outcomes) if (o.step) out.add(`ref:${o.step}`); if ((s.effects ?? []).length) for (const e of x.external) if (e.source) out.add(`src:${e.source}`); }
 }
@@ -269,5 +317,11 @@ export function validateDecomposition(I, X) {
     for (const u of X.useCases) for (const e of u.flow) for (const end of [e.from, e.to]) if (!u.scenarios.includes(end) && !X.external.some((/** @type {any} */ x) => x.from === end)) throw new Error(`${where}: ${u.id}'s flow joins ${end}, which is neither its scenario nor an external dependency`);
     for (const v of X.visits) { const s = scenarios.get(v.scenario); if (!s?.outcomes.some((/** @type {any} */ x) => x.id === v.outcome)) throw new Error(`${where}: visit ${v.id} reaches ${v.outcome}, which ${v.scenario} doesn't have`); }
     for (const p of X.proposals) for (const s of p.sites) at(s.at, `proposal ${p.id}`);
+    // A boundary pair writes only an accepted merge, at the sites the merge names: the decision is what lets the writer move the boundary.
+    for (const P of I.pairs ?? []) for (const e of P.boundary?.extract ?? []) {
+      const p = X.proposals.find((/** @type {any} */ y) => y.id === e.proposal);
+      if (p?.kind !== 'merge' || p.verdict.proposed !== 'accept') throw new Error(`${where}: ${P.id} writes ${e.proposal}, which is no merge the evidence accepts`);
+      for (const s of e.sites) { at(s, `${P.id}'s boundary`); if (!p.sites.some((/** @type {any} */ y) => y.at.circuit === s.circuit)) throw new Error(`${where}: ${P.id} extracts from ${s.circuit}, which ${p.id} names no site in`); }
+    }
     if (scenarios.size !== X.scenarios.length) throw Error('DUPLICATE_SCENARIO');
 }

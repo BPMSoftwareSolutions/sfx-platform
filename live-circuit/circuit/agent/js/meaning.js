@@ -52,7 +52,10 @@ const readings = new WeakMap();
  * @returns {{ title: string, purpose: string, steps: Record<string, [string, string]>, forms: Record<string, string[]>, requests?: Record<string, string>, unknown: Set<string>, stale: boolean, interpreted: boolean, bound: boolean, groups: { id: string, label: string, says: string, steps: string[] }[] }}
  */
 export function interpretationOf(D, I, id) {
-  const x = D.meaning.inspections[I.id]?.circuits[id] ?? null, c = I.circuits.find((/** @type {any} */ y) => y.id === id), K = D.inspect.known;
+  // A pair's own interpretation of a circuit: of a circuit only that writing has (a boundary's new circuit), whole; of one it writes
+  // differently, the names of its own steps and the digest it was inferred on, so it reads as current there.
+  const px = I.pair ? D.meaning.inspections[I.id]?.pairs?.[I.pair]?.circuits[id] ?? null : null;
+  const x = (px?.title ? px : D.meaning.inspections[I.id]?.circuits[id]) ?? null, c = I.circuits.find((/** @type {any} */ y) => y.id === id), K = D.inspect.known;
   const cached = readings.get(c);
   if (cached && cached.inspection === D.meaning.inspections[I.id] && cached.x === x && cached.key === I.key) return cached.out;
   /** @type {Record<string, [string, string]>} */ const steps = Object.create(null);
@@ -69,8 +72,15 @@ export function interpretationOf(D, I, id) {
     if (p) steps[s.name] = p;
     else { const f = knownOf(D, I, c, s); steps[s.name] = [f[0], K.says]; forms[s.name] = f; unknown.add(s.name); }
   }
-  const current = !!x && x.basis === sha256(canonical(c.source)), names = c.source.steps.map((/** @type {any} */ s) => s.name);
-  const back = new Map(c.source.steps.map((/** @type {any} */ s) => [nameOf(s), s.name])), at = (/** @type {string} */ n) => names.indexOf(back.get(n) ?? n);
+  const digest = sha256(canonical(c.source)), current = !!x && (x.basis === digest || px?.basis === digest), names = c.source.steps.map((/** @type {any} */ s) => s.name);
+  const back = new Map(c.source.steps.map((/** @type {any} */ s) => [nameOf(s), s.name]));
+  // A purpose's end the writing no longer has (its code now run from a call, at a boundary) is the step whose code holds the end's code.
+  const covering = (/** @type {string} */ n) => {
+    const t = base?.trace.find((/** @type {any} */ y) => y.at === n); if (!t?.span) return -1;
+    const sp = spanOf(t.span), h = c.trace.filter((/** @type {any} */ y) => y.span && y.span[0] <= sp[0] && sp[1] <= y.span[1]).sort((/** @type {any} */ a, /** @type {any} */ b) => (a.span[1] - a.span[0]) - (b.span[1] - b.span[0]))[0];
+    return h ? names.indexOf(h.at) : -1;
+  };
+  const at = (/** @type {string} */ n) => { const i = names.indexOf(back.get(n) ?? n); return i >= 0 ? i : covering(n); };
   const groups = (x?.groups ?? []).map((/** @type {any} */ g) => ({ id: g.id, label: g.label, ...(g.short ? { short: g.short } : {}), says: g.says, steps: at(g.from) >= 0 ? names.slice(at(g.from), at(g.to) + 1) : [] })).filter((/** @type {any} */ g) => g.steps.length);
   const out = { title: x?.title ?? c.says, purpose: x?.purpose ?? K.says, steps, forms, ...(current && x.requests ? { requests: x.requests } : {}), unknown, stale: !!x && !current, interpreted: !!x, bound: current || (!!base && !!x && x.basis === sha256(canonical(base.source))), groups };
   readings.set(c, { inspection: D.meaning.inspections[I.id], x, key: I.key, out });

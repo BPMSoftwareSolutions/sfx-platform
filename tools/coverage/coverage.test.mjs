@@ -13,14 +13,15 @@ import { variableOf } from './panels.mjs';
 const DOCS = path.join(ROOT, 'docs/coverage');
 const PLANS = fs.readdirSync(DOCS).filter((f) => /^[a-z0-9-]+\.json$/.test(f) && !f.endsWith('.schema.json')).map((f) => f.slice(0, -5));
 // Map digests from the adopted sfx-website integration plans at 5172b181.
-// Platform aa0003fe adopted the revised frontend-kernel map from b88a5391.
+// The frontend-kernel and api-catalogue-maintenance maps are those their plans name at sfx-website d5f1aa61 (2026-12-16: a file
+// transformed into modules, an accepted merge written at the module's boundary revision).
 const NAMED = {
   'sej-engine': 'sha256:32a76e09424022500aacb27ae2f4b34cd0823f04da33db459b631e3cef308c73',
-  'api-catalogue-maintenance': 'sha256:fd9d51356e34d6471a1d5fafba346c108af558ec23446fcd24ffee8394724747',
+  'api-catalogue-maintenance': 'sha256:5c0710824c655ddb5f45d183e92b3b8cecc2b1622f3a6591710cd2ee9f67a236',
   'coding-agent': 'sha256:96214003',
   'run-analysis': 'sha256:ecf957f6',
   'capability-experience': 'sha256:5812e152',
-  'frontend-kernel': 'sha256:f6464542bde49d0dea9be2ec4981bc7475748b09478513f7ae96a2ce28e5dd80',
+  'frontend-kernel': 'sha256:4729a9ae0d901ccaa70ecd78620c4ee389872942f157a81ed8184b8a230ddd1b',
 };
 const C = contracts();
 const zero = '0'.repeat(64), at = '2026-12-12T00:00:00Z';

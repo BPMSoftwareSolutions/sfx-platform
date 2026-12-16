@@ -13,7 +13,7 @@
     {
       "id": "frontend-kernel",
       "scenes": 18,
-      "digest": "sha256:c1d7ec243a07110182ac846bbed45419d10edd2c0edbc549ae6a34fdb81c883e"
+      "digest": "sha256:b5b3f3993bee3046308b087ec43dfa29a2a5c92c8fe5a710d3908be7285d0cc9"
     }
   ],
   "surfaces": [
@@ -2427,10 +2427,10 @@
     {
       "id": "frontend-kernel/inspect-overview",
       "design": "frontend-kernel",
-      "title": "Understand a file at a glance",
+      "title": "From a file to its modules",
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "digest": "sha256:bf5d243f54be38da7058a8a8251b1a20b428adf9b63715f2e8a734f19e408a49",
+      "digest": "sha256:a62427e8f90a8e5318e22eed066acdf43c1a68c8af2b6941ecf44dba2e38dfb6",
       "chapters": [
         {
           "id": "glance",
@@ -2525,10 +2525,10 @@
     {
       "id": "frontend-kernel/inspect-export-flow",
       "design": "frontend-kernel",
-      "title": "Follow an export across events",
+      "title": "One handler becomes four scenarios",
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "digest": "sha256:5e7707accf513f30a73175e19486cad782e0ae17af5dd677cf11c5760684c1cb",
+      "digest": "sha256:1202e6edfcd354f6d45178ae964f387cde47ba98366c370499f32e7eb6aecb3c",
       "chapters": [
         {
           "id": "usecase",
@@ -2639,14 +2639,14 @@
     {
       "id": "frontend-kernel/inspect-proposals",
       "design": "frontend-kernel",
-      "title": "Review a proposed split or merge",
+      "title": "Write a merge, decline a split",
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "digest": "sha256:1f5e6d44fc3eef7cb365cf71727e49637922e3f01d1f9ed6f6f0c6c1b4945376",
+      "digest": "sha256:9fe9c4fca321b7eca5969cea8632671e665cccc9c43e7ceefe5f2335e1634bdc",
       "chapters": [
         {
           "id": "merge",
-          "title": "Share one request builder",
+          "title": "Share one request builder, and write it",
           "screen": "frontend-kernel/inspect-proposals/merge",
           "beats": [
             {
@@ -2700,6 +2700,30 @@
               "id": "frontend-kernel/inspect-proposals/merge/accept",
               "hooks": [
                 "decide:request-builder:accept"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-proposals/merge/write",
+              "hooks": [
+                "write:request-builder"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-proposals/merge/runs",
+              "hooks": [
+                "ptie:2"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-proposals/merge/sej",
+              "hooks": [
+                "written-sej"
               ],
               "keys": [],
               "sej": 0
@@ -2762,10 +2786,10 @@
     {
       "id": "frontend-kernel/inspect-structure",
       "design": "frontend-kernel",
-      "title": "Evaluate structural improvement",
+      "title": "Prove the modules are better",
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "digest": "sha256:d59ae248a860a80064666657487e73a8ec83da45a6da6261266411da26b6fd7f",
+      "digest": "sha256:f2182686a7cdb2ffc8b232f77ef4715f40c5920ee400a5b61539987da08354ec",
       "chapters": [
         {
           "id": "measures",
@@ -2780,6 +2804,7 @@
                 "uc:export",
                 "prop:request-builder",
                 "decide:request-builder:accept",
+                "write:request-builder",
                 "mode:structure"
               ],
               "keys": [],
@@ -2787,6 +2812,14 @@
             },
             {
               "id": "frontend-kernel/inspect-structure/measures/largest",
+              "hooks": [
+                "mode:structure"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-structure/measures/builders",
               "hooks": [
                 "mode:structure"
               ],
@@ -3587,7 +3620,7 @@
     {
       "id": "frontend-kernel/inspect-overview/glance",
       "design": "frontend-kernel",
-      "title": "Understand a file at a glance: What someone can do here",
+      "title": "From a file to its modules: What someone can do here",
       "surface": "frontend-kernel",
       "scene": "frontend-kernel/inspect-overview",
       "beat": "frontend-kernel/inspect-overview/glance/proposed",
@@ -3601,7 +3634,7 @@
     {
       "id": "frontend-kernel/inspect-overview/shared",
       "design": "frontend-kernel",
-      "title": "Understand a file at a glance: Shared work and gaps",
+      "title": "From a file to its modules: Shared work and gaps",
       "surface": "frontend-kernel",
       "scene": "frontend-kernel/inspect-overview",
       "beat": "frontend-kernel/inspect-overview/shared/unassigned",
@@ -3615,7 +3648,7 @@
     {
       "id": "frontend-kernel/inspect-overview/difference",
       "design": "frontend-kernel",
-      "title": "Understand a file at a glance: From a difference to its use case",
+      "title": "From a file to its modules: From a difference to its use case",
       "surface": "frontend-kernel",
       "scene": "frontend-kernel/inspect-overview",
       "beat": "frontend-kernel/inspect-overview/difference/scenario",
@@ -3631,7 +3664,7 @@
     {
       "id": "frontend-kernel/inspect-export-flow/usecase",
       "design": "frontend-kernel",
-      "title": "Follow an export across events: The use case",
+      "title": "One handler becomes four scenarios: The use case",
       "surface": "frontend-kernel",
       "scene": "frontend-kernel/inspect-export-flow",
       "beat": "frontend-kernel/inspect-export-flow/usecase/event",
@@ -3645,7 +3678,7 @@
     {
       "id": "frontend-kernel/inspect-export-flow/pages",
       "design": "frontend-kernel",
-      "title": "Follow an export across events: Two pages",
+      "title": "One handler becomes four scenarios: Two pages",
       "surface": "frontend-kernel",
       "scene": "frontend-kernel/inspect-export-flow",
       "beat": "frontend-kernel/inspect-export-flow/pages/failure",
@@ -3659,7 +3692,7 @@
     {
       "id": "frontend-kernel/inspect-export-flow/scenario",
       "design": "frontend-kernel",
-      "title": "Follow an export across events: One scenario, one visit at a time",
+      "title": "One handler becomes four scenarios: One scenario, one visit at a time",
       "surface": "frontend-kernel",
       "scene": "frontend-kernel/inspect-export-flow",
       "beat": "frontend-kernel/inspect-export-flow/scenario/back",
@@ -3675,10 +3708,10 @@
     {
       "id": "frontend-kernel/inspect-proposals/merge",
       "design": "frontend-kernel",
-      "title": "Review a proposed split or merge: Share one request builder",
+      "title": "Write a merge, decline a split: Share one request builder, and write it",
       "surface": "frontend-kernel",
       "scene": "frontend-kernel/inspect-proposals",
-      "beat": "frontend-kernel/inspect-proposals/merge/accept",
+      "beat": "frontend-kernel/inspect-proposals/merge/sej",
       "captures": [
         "frontend-kernel/inspect-proposals/merge@web-dark-1600",
         "frontend-kernel/inspect-proposals/merge@web-light-1600",
@@ -3689,7 +3722,7 @@
     {
       "id": "frontend-kernel/inspect-proposals/split",
       "design": "frontend-kernel",
-      "title": "Review a proposed split or merge: Decline an unsafe split",
+      "title": "Write a merge, decline a split: Decline an unsafe split",
       "surface": "frontend-kernel",
       "scene": "frontend-kernel/inspect-proposals",
       "beat": "frontend-kernel/inspect-proposals/split/site",
@@ -3705,7 +3738,7 @@
     {
       "id": "frontend-kernel/inspect-structure/measures",
       "design": "frontend-kernel",
-      "title": "Evaluate structural improvement: Measured on the circuits",
+      "title": "Prove the modules are better: Measured on the circuits",
       "surface": "frontend-kernel",
       "scene": "frontend-kernel/inspect-structure",
       "beat": "frontend-kernel/inspect-structure/measures/state",
@@ -3719,7 +3752,7 @@
     {
       "id": "frontend-kernel/inspect-structure/behavior",
       "design": "frontend-kernel",
-      "title": "Evaluate structural improvement: The same inputs on every side",
+      "title": "Prove the modules are better: The same inputs on every side",
       "surface": "frontend-kernel",
       "scene": "frontend-kernel/inspect-structure",
       "beat": "frontend-kernel/inspect-structure/behavior/child",
@@ -6929,12 +6962,12 @@
       {
         "design": "frontend-kernel",
         "name": "inspection",
-        "digest": "sha256:32b16f7a4724f1eab0b04fe745018297588b86ab570105168719284a3a635a47"
+        "digest": "sha256:c441ee73bab1c43d1f00b3095740b452c34d4e349927a643a643b6743da9e33b"
       },
       {
         "design": "frontend-kernel",
         "name": "meaning",
-        "digest": "sha256:16bd6e4a41336993639f458bf9de089381806e98b0107e184aa2e5ca80f5648f"
+        "digest": "sha256:acd3aaf8cc6f5d3a364ddae21422abb1d3fc2257587fd9d986f2b10962959c7b"
       },
       {
         "design": "frontend-kernel",
@@ -6956,7 +6989,7 @@
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:8332b810e8cc767ffa5756b459208cb6787d9ed9d0d6d9c15067b0e597a641b0"
+        "digest": "sha256:7ff164749845e88c33b19d52c1dcf08b73bcda9ca9ac7ae320db6611341aee3a"
       }
     ]
   },
@@ -7046,10 +7079,10 @@
   "totals": {
     "scenes": 18,
     "chapters": 61,
-    "beats": 236,
+    "beats": 240,
     "sej": 14,
     "agent": 30,
-    "hooks": 200,
+    "hooks": 203,
     "screens": 80,
     "captures": 356,
     "panels": 14,

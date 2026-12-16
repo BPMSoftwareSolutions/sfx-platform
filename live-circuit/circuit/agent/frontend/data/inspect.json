@@ -880,7 +880,7 @@
     },
     "decidedSays": "{word} by {by} on {at}, against writing {digest}. The saved writing is unchanged.",
     "unchanged": "The saved writing is unchanged: a proposal has no executable authority.",
-    "measures": "Structure, current and proposed",
+    "measures": "Structure, as written and as modules",
     "current": "Current",
     "proposed": "Proposed",
     "definition": "How it is counted",
@@ -895,7 +895,7 @@
     },
     "defs": {
       "largest": "Operations and decisions in the largest scenario of the use case: decisions are the tests that choose a branch.",
-      "builders": "Sites that build the export request and its key.",
+      "builders": "Places that build the export request and its key, counted from the writing: each site still written in place, and the circuit a boundary wrote it once as.",
       "state": "State written by more than one scenario. Splitting must keep each such write with its owner.",
       "cycles": "Loops between scenarios, each explicit: an event loop is not a call cycle.",
       "unresolved": "Executable code in the use case with no step tied to it.",
@@ -907,7 +907,7 @@
     "behavior": "Behavior, same ordered inputs",
     "original": "Original",
     "sej": "Current SEJ",
-    "composition": "Proposed composition",
+    "composition": "As modules",
     "scope": {
       "child": "Child",
       "parent": "Parent"
@@ -942,7 +942,23 @@
     "childRow": {
       "glyph": "clock",
       "id": "time"
-    }
+    },
+    "write": "Write it",
+    "writeSays": "The writer writes the same file again at the module's boundary revision {n}: the accepted code written once, run from each place that built it. No line of code changes.",
+    "written": "Written at boundary revision {n}",
+    "writtenSays": "{title} is a circuit of its own now, and the {n} places that built it run it. Every other step keeps its name.",
+    "builtOnce": "Built once",
+    "builtSays": "Run from {n} places",
+    "runs": "Runs it",
+    "runsWith": "given {given}",
+    "guarded": "under the export guard",
+    "sameCode": "The same code",
+    "sameCodeSays": "The writer held both runs to be the same forms over the same values before writing them once, the guard aside. Code that differed would be refused.",
+    "sejChange": "The SEJ, before and after",
+    "sejChangeSays": "What boundary revision {n} changed, circuit by circuit: the steps it took out, the call it put in their place, and the new circuit.",
+    "asWritten": "As written",
+    "asModules": "As modules",
+    "writeWaits": "Not available yet: the catalogue doesn't write a module's boundary yet. Your decision is kept, and nothing is written until it does."
   },
   "meaning": {
     "title": "Meaning",

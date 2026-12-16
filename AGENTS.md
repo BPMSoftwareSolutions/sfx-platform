@@ -128,6 +128,9 @@ through the declarations that provide it and their results. Never require a sepa
   lines, and runs only as a revision by digest; its preview runs that revision's SEJ on `node-page` in a frame, never the project's code.
   A conversion opens for inspection by revision. Draw its responsibilities on the circuit when retained.
   Keep source credit, behavior comparisons and decisions separate and qualify each by its evidence.
+  Conversion transforms a file into well-designed circuits and modules: its inspection opens on what someone can do
+  in it, drawn on the circuit; every line of it selects its SEJ; an accepted merge is written by the authority at the
+  module's next boundary revision, never by hand; and every review and decision is kept by revision.
   Read the [frontend kernel skill](docs/implementation-skills/frontend-kernel/README.md) before working on it.
 - Run analysis (`/circuit/run-analysis`) reads every kept run the way an engineer reads a database. Its SQL is the API
   catalogue's one workspace (`live-circuit/circuit/sql/`), and its run views are Maintenance's drawing and the

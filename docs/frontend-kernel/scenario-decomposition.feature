@@ -76,6 +76,19 @@ Feature: Review a file by responsibility and improve its scenario boundaries
     And a similar name or matching shape alone cannot authorize reuse
     And the saved writing remains unchanged
 
+  Scenario: Write an accepted merge at the module's boundary revision
+    Given the reviewer accepted the request builder merge on the same revision
+    And the authority wrote the same original at the module's next boundary revision
+    When the reviewer chooses Write it
+    Then the builder is one circuit of its own, given only what the sites read from outside it
+    And each site holds one call to it in place of its run, under the site's guard
+    And every other step keeps its name, and a step that read the run's answer reads the call's
+    And the SEJ before and after differs only where the boundary moved
+    And the new writing is a pair beside the checked one, compared on the same cases
+    And the builders are counted from both writings: two as written, one once written
+    And no line of the original changes
+    And until the catalogue writes a module's boundary, Write it is not available yet and the decision is kept
+
   Scenario: Decline an unsafe split
     Given two operations share mutable state and must run in order
     When the proposed boundary would reorder their effects

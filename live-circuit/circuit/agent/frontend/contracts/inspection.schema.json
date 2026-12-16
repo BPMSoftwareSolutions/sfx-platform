@@ -82,7 +82,7 @@
     "pairs": {
       "type": "array",
       "minItems": 1,
-      "description": "The revision pairs a reviewer can open, oldest first: the checked pair is the inspection itself; a newer pair is the original (and its helpers) with the edits named, written again by the same rules in the page; an older pair whose original wasn't retained keeps only what is named. Each says what its comparison came to. A scene names the pairs it knows (scene pairs); without that, only the checked pair.",
+      "description": "The revision pairs a reviewer can open, oldest first: the checked pair is the inspection itself; a newer pair is the original (and its helpers) with the edits named, written again by the same rules in the page, or the same original written again at the module's next boundary revision (boundary); an older pair whose original wasn't retained keeps only what is named. Each says what its comparison came to. A scene names the pairs it knows (scene pairs); without that, only the checked pair.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -148,6 +148,77 @@
                 "says": {
                   "type": "string",
                   "minLength": 1
+                }
+              }
+            }
+          },
+          "boundary": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "revision",
+              "extract"
+            ],
+            "description": "The module's boundary at a revision, applied by the writer (js/controller.js extractOf) as it writes the same original again: each extract an accepted proposal's code written once as a circuit of its own and run from each site. The code is unchanged; the SEJ differs exactly where the boundary moved.",
+            "properties": {
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "extract": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "proposal",
+                    "as",
+                    "says",
+                    "sites"
+                  ],
+                  "properties": {
+                    "proposal": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$",
+                      "description": "The accepted merge in the file's decomposition this realizes."
+                    },
+                    "as": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$",
+                      "description": "The new circuit's name, under the file's: <file>-<as>."
+                    },
+                    "says": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sites": {
+                      "type": "array",
+                      "minItems": 2,
+                      "description": "One run of steps at each site, the first written as the new circuit; every other must be the same code, a guard aside.",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "circuit",
+                          "from",
+                          "to"
+                        ],
+                        "properties": {
+                          "circuit": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]*$"
+                          },
+                          "from": {
+                            "type": "string"
+                          },
+                          "to": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -387,12 +458,42 @@
         "by",
         "says",
         "saved",
-        "reviewed"
+        "reviewed",
+        "measures"
       ],
       "description": "How the file's SEJ is had: written by the reader's controller rules (js/controller.js, data/reader.json) from the original's own syntax tree when the bundle is put together, every circuit of the file with each step credited to its rule and exact range. The relations between the original and the SEJ are worked out from those credits, never typed. What the brief pins is held against the writing: each saved step must be the step the writer writes at its pointer, and each reviewed range must be one the writer credits to that step.",
       "properties": {
         "by": {
           "const": "data/reader.json"
+        },
+        "measures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision",
+            "circuits",
+            "steps",
+            "holes"
+          ],
+          "description": "What the writer writes for the whole file at the reader's revision, held against the writing as it loads, so a document quoting them (an integration plan) reads them from here and never types them.",
+          "properties": {
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "circuits": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "steps": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "holes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
         },
         "says": {
           "$ref": "#/$defs/words"

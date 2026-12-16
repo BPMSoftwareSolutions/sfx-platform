@@ -488,6 +488,7 @@ docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: sce
 | `node tools/frontend-kernel/replay.mjs` | Compare the console's replay controls in Chromium against the original clock on two retained captures |
 | `npm --prefix desktop run verify:maintenance` | Exercise the desktop console and its replay strip on retained evidence |
 | `agent/frontend/loop.test.mjs` | The harness on the kept rounds and on cases that each break one check |
+| `agent/frontend/decomposition.test.mjs` | A boundary pair writes only an accepted merge, at its sites; the kept boundary writing runs the extracted code once from a call under each site's guard, every other step keeping its name and every circuit holding `.sej.schema.json`; each site the same code as the circuit written once; the request builders counted from both writings, two then one, and a decision alone writing nothing |
 | `kernel/guard.test.mjs` | No module holds a word, a path, a source or capability id, or a glyph the sprite lacks |
 
 ### Catalogue preparation and admission
@@ -671,7 +672,11 @@ is `docs/coverage/frontend-kernel.json`, and its gate is
 
 [The request, 2026-12-12](../../request-frontend-kernel-backends-2026-12-12.md) names each need and where it lands.
 
-- **Asked of another owner:** only `read-by-rule`. It is a revision of the estate's `node-syntax-mappings` and of
-  `read-code-into-circuit`, made from the API catalogue's Consumers view.
+- **Asked of another owner:** `read-by-rule`, and `boundary-writing` beside it. Both are revisions of the estate's
+  `node-syntax-mappings` and of `read-code-into-circuit`, made from the API catalogue's Consumers view.
+  `boundary-writing` keeps the module's boundary as data with revisions beside the writing rules: the request names the
+  boundary revision, and the answer gives the writing, its trace and the circuits it moved. Until it is served, the
+  inspection draws **Write it** as not available yet and keeps the person's decision. The boundary writing in the kept
+  evidence is test evidence only; nothing in sfx-platform runs the design's writer or moves a boundary by hand.
 - **sfx-platform's own:** everything else. That covers `node-page`, the hosts, `entries`, `json-text` and the fraction
   operators. Each is held by the vectors the request lists, which `kernel/kernel.test.mjs` evaluates.

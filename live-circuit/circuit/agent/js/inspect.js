@@ -15,7 +15,8 @@ import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
 import { drawCircuit, opFits } from '../../workbench/js/draw.js';
 import { paintOf, lineOf, inlineOf } from './syntax.js';
-import { esc, btn, guide, circuitOf } from './frontend.js';
+import { esc, btn, guide, circuitOf, paint } from './frontend.js';
+import { stripOfSources, stripHtmlOf } from '../../sej/js/sej-strip.js';
 import { namedLayout, interpretationOf } from './meaning.js';
 import { relationsOf, readersOf } from './relations.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
@@ -34,12 +35,15 @@ const memo = new Map();
  * @param {any} D @param {string} id @param {any} [X] */
 function writingOf(D, id, X = null) {
   const B = D.inspections[id];
-  const pair = B.pairs?.find((/** @type {any} */ p) => p.id === X?.pair && p.edits)?.id;
+  // A newer pair is the original with its edits, or the same original written at the module's next boundary revision (boundary): each
+  // its own kept writing. A boundary moves no code, so a helper followed from it is the helper as the checked pair keeps it.
+  const P = B.pairs?.find((/** @type {any} */ p) => p.id === X?.pair && (p.edits || p.boundary));
+  const pair = P && (P.edits || !X?.file) ? P.id : undefined;
   const slot = [pair, X?.variant, X?.file].join('|');
   const record = B.records[slot];
   if (!record) throw Error('INSPECTION_REVISION_UNAVAILABLE');
   const base = (pair || X?.variant) && !record.helper ? B.records['||'] : null;
-  const toBase = pair && base ? (/** @type {number} */ o) => { const r = shiftOf(B, pair, o, -1); return r.inside ? null : r.at; } : null;
+  const toBase = P?.edits && pair && base ? (/** @type {number} */ o) => { const r = shiftOf(B, pair, o, -1); return r.inside ? null : r.at; } : null;
   return { ...B, ...record, base, toBase, key: B.key + '|' + slot, pair: pair ?? null, variant: X?.variant ?? null,
     ...(record.helper ? { file: record.helper.path, cases: [] } : {}) };
 }
@@ -342,7 +346,7 @@ function carrySel(D, from, to, sel) {
   return { s, e, line: lineAtOf(linesOf(D, to).starts, s), ...(sel.whole ? { whole: true } : {}), ...(node >= 0 ? { node } : {}) };
 }
 /** The pair that is the inspection itself: the one with no edits whose original was retained. @param {any} B */
-const basePair = (B) => (B.pairs ?? []).find((/** @type {any} */ p) => !p.edits && !p.original)?.id ?? null;
+const basePair = (B) => (B.pairs ?? []).find((/** @type {any} */ p) => !p.edits && !p.boundary && !p.original)?.id ?? null;
 /** The pair shown, if its original wasn't retained. @param {any} I @param {any} X */
 const lostPair = (I, X) => (I.pairs ?? []).find((/** @type {any} */ p) => p.id === X.pair && p.original === 'unavailable') ?? null;
 /** The selection moves, the one before kept for Back. @param {any} D @param {any} I @param {any} X @param {any} sel @param {string | null} [step] @param {string | null} [circuit] the circuit the step is in */
@@ -466,6 +470,9 @@ export function inspectApply(D, s, k, id, t) {
   else if (k === 'occ') { const [c, step] = id.split('/'); X.mode = 'code'; goStep(D, I, X, step, c); }
   else if (k === 'prop') { X.mode = 'proposal'; X.prop = id; X.ptie = null; X.row = null; }
   else if (k === 'site') { const p = decOf(D, I).proposals.find((/** @type {any} */ x) => x.id === X.prop), at = p.sites[Number(id)].at, r = codeOfAt(D, I, at); X.mode = 'code'; X.scenario = null; moveTo(D, I, X, { s: r.s, e: r.e, line: r.line }); X.circuit = `${I.id}-${at.circuit}`; X.focus = r.line; }
+  // An accepted merge written: the same file at the module's next boundary revision, the pair that realizes it opened on the proposal.
+  else if (k === 'write') { const p = (I.pairs ?? []).find((/** @type {any} */ y) => y.boundary?.extract.some((/** @type {any} */ e) => e.proposal === id)); if (p && X.decisions?.[id]?.decision === 'accept') { X.pairs = [...new Set([...(X.pairs ?? []), p.id])]; X.pair = p.id; X.mode = 'proposal'; X.prop = id; X.ptie = null; X.row = null; X.sejw = false; } }
+  else if (t === 'written-sej') X.sejw = !X.sejw;
   else if (k === 'decide') { const [p, d] = id.split(':'), W = D.inspect.review; X.decisions = { ...X.decisions, [p]: { decision: d, by: W.by, at: W.at || new Date().toISOString(), basis: I.writing.digest } }; }
   else if (k === 'src') X.src = X.src === id ? null : id;
   else if (k === 'ext' || k === 'pending') X.src = null;
@@ -717,6 +724,8 @@ function indexOf(D, I, X) {
 function codeOfAt(D, I, at) {
   const id = `${I.id}-${at.circuit}`, c = circuitIn(I, id);
   if (!at.from) return { s: c.span[0], e: c.span[1], line: c.line };
+  // Steps the decomposition names in the checked writing that a boundary moved into a call: the same code, found where those names are.
+  if (I.base && !I.toBase && !namesOf(c).includes(at.from)) return codeOfAt(D, writingOf(D, I.id, { file: null }), at);
   const names = namesOf(c), steps = new Set(names.slice(names.indexOf(at.from), names.indexOf(at.to) + 1)), rs = relsOf(D, I).filter((/** @type {any} */ r) => r.circuit === id && steps.has(r.step) && r.step !== D.reader.stems.answer);
   const s = Math.min(...rs.map((/** @type {any} */ r) => r.start)), e = Math.max(...rs.map((/** @type {any} */ r) => r.end));
   return { s, e, line: lineAtOf(linesOf(D, I).starts, s) };
@@ -785,6 +794,13 @@ function helpersOf(D, I, X) {
     callsOf: (/** @type {any} */ at) => scenarioCalls(D, I, at),
     purposesOf: (/** @type {string} */ fn) => meaningOf(D, I, I.id + '-' + fn).groups,
     titleOf: (/** @type {string} */ fn) => meaningOf(D, I, `${I.id}-${fn}`).title,
+    circuitOf: (/** @type {string} */ fn) => circuitIn(I, `${I.id}-${fn}`),
+    // What writing this pair did to each circuit named, against the writing it was made from: the shared strip, SEJ before and after.
+    stripOf: (/** @type {string[]} */ fns) => { const was = I.base ?? I; return fns.map((f) => stripHtmlOf(stripOfSources(circuitIn(was, `${I.id}-${f}`)?.source ?? null, circuitIn(I, `${I.id}-${f}`)?.source ?? null, { D: D.X.D }), { D: D.X.D, W: D.X.words.strip, paint: (/** @type {string} */ l, /** @type {string} */ t) => paint(D, l, t) })).join(''); },
+    // The pair that writes a proposal at the module's boundary.
+    realizes: (/** @type {string} */ id) => (I.pairs ?? []).find((/** @type {any} */ y) => y.boundary?.extract.some((/** @type {any} */ e) => e.proposal === id)) ?? null,
+    // The same helpers on the checked pair's writing: the file as written, whichever pair is open.
+    checked: () => helpersOf(D, { ...writingOf(D, I.id, { ...X, pair: basePair(D.inspections[I.id]), file: null }), X: I.X }, X),
     overlaps: (/** @type {any} */ a, /** @type {any} */ b) => { if (a.circuit !== b.circuit) return false; const p = codeOfAt(D, I, a), q = codeOfAt(D, I, b); return p.s < q.e && q.s < p.e; },
     unresolved: (/** @type {string[]} */ fns) => { const ix = indexOf(D, I, X), spans = fns.map((f) => circuitIn(I, `${I.id}-${f}`)?.span).filter(Boolean); return ['arms', 'exits'].flatMap((k) => ix[k].items).filter((/** @type {any} */ it) => !it.ok && it.range && spans.some((/** @type {number[]} */ sp) => sp[0] <= it.range[0] && it.range[1] <= sp[1])).length; },
     affects: (/** @type {any} */ d) => {
@@ -795,6 +811,18 @@ function helpersOf(D, I, X) {
     },
     measures: (/** @type {any} */ u, /** @type {any} */ decisions) => measuresOf(D, I, X, u, decisions),
   };
+}
+/**
+ * Where a merge's code is written, counted from a writing: each site that still writes it in place, and the circuit a boundary wrote it
+ * once as. As written, the checked pair; written at the boundary (accepted), the pair whose boundary realizes the merge. A merge no kept
+ * writing realizes stays where it is written, whatever was decided: a decision alone writes nothing.
+ * @param {any} D @param {any} I @param {any} X @param {any} merge @param {boolean} written
+ */
+function placesOf(D, I, X, merge, written) {
+  const B = D.inspections[I.id], P = (B.pairs ?? []).find((/** @type {any} */ y) => y.boundary?.extract.some((/** @type {any} */ e) => e.proposal === merge.id)), e = P?.boundary.extract.find((/** @type {any} */ x) => x.proposal === merge.id);
+  const J = writingOf(D, I.id, { ...X, pair: written && P ? P.id : basePair(B), file: null });
+  if (!e || !(written && P)) return merge.sites.filter((/** @type {any} */ s) => circuitIn(J, `${I.id}-${s.at.circuit}`)?.source.steps.some((/** @type {any} */ st) => st.name === s.at.from)).length;
+  return e.sites.filter((/** @type {any} */ s) => circuitIn(J, `${I.id}-${s.circuit}`)?.source.steps.some((/** @type {any} */ st) => st.name === s.from)).length + (circuitIn(J, `${I.id}-${e.as}`) ? 1 : 0);
 }
 /**
  * The use case's structure, counted from the writing: before, the circuits its scenarios are cut from; after, its scenarios. Decisions are
@@ -813,7 +841,7 @@ function measuresOf(D, I, X, u, decisions) {
   const last = scs.find((/** @type {any} */ s) => (s.effects ?? []).length);
   return {
     largest: { current: `${meaningOf(D, I, `${I.id}-${before.c}`).title}: ${fill(W.ops, { ops: before.ops, decisions: before.decisions })}`, proposed: `${after.s.label}: ${fill(W.ops, { ops: after.ops, decisions: after.decisions })}` },
-    builders: { current: String(merge.sites.length), proposed: String(decisions[merge.id]?.decision === 'accept' ? 1 : merge.sites.length) },
+    builders: { current: String(placesOf(D, I, X, merge, false)), proposed: String(placesOf(D, I, X, merge, decisions[merge.id]?.decision === 'accept')) },
     state: { current: '—', proposed: shared.map(([w, ss]) => `${w}: ${ss.length}`).join(', ') || '0', flag: shared.length > 0 },
     cycles: { current: '0', proposed: String(u.flow.filter((/** @type {any} */ e) => e.kind === 'loop').length) },
     unresolved: { current: String(helpersOf(D, I, X).unresolved([...new Set(scs.map((/** @type {any} */ s) => s.at.circuit))])), proposed: String(helpersOf(D, I, X).unresolved([...new Set(scs.map((/** @type {any} */ s) => s.at.circuit))])) },
