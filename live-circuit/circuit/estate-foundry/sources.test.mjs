@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { requestOf, sourceOf } from './js/sources.js';
+import { createHash } from 'node:crypto';
+import { requestOf, sourceOf, fileRequestOf, fileOf, credentialOf } from './js/sources.js';
 import { initial, apply, dock, pageHtml, targets } from './js/view.js';
 import { webClient } from '../../../tools/coverage/clients.mjs';
 import { ACTIVE } from '../api-catalogue/js/publication.js';
@@ -40,6 +41,48 @@ test('Unidentified, partial, repeated and stale answers fail closed', () => {
       {...listing, repositories:[...listing.repositories,...listing.repositories]}]) assert.throws(() => take(list, result));
   for (const result of [{...tree, commit:'0'.repeat(40)}, {...tree, files:[]}, {...tree, files:['../README.md']}, {...tree,files:[...tree.files,...tree.files]}])
     assert.throws(() => take(read, result));
+});
+
+// The vault seals and grants a reference only in the form its security document gives (api-catalogue/data/security.json).
+test('Every source request names its credential by a reference the vault can seal, and the page draws that same reference', () => {
+  const security = json('../api-catalogue/data/security');
+  for (const r of [list, read, requestOf('read', organization, repository)]) {
+    assert.match(r.input.credentialRef, new RegExp(security.reference.pattern));
+    assert.ok(r.input.credentialRef.startsWith('vault:'), r.input.credentialRef);
+  }
+  assert.equal(credentialOf(organization), list.input.credentialRef);
+  assert.equal(json('data/surface').estate.vault.ref.replace('{org}', organization.toLowerCase()), list.input.credentialRef);
+});
+
+test('A read without a commit takes the head the source answers, and a read at a commit holds to it', () => {
+  const head = requestOf('read', organization, repository);
+  assert.deepEqual(Object.keys(head.input).sort(), ['credentialRef','organization','repository']);
+  assert.equal(take(head, tree).commit, commit);
+  for (const c of ['main', commit.slice(0, 7), '', undefined]) assert.throws(() => take(head, {...tree, commit:c}), String(c));
+  assert.throws(() => take(read, {...tree, commit:'f'.repeat(40)}));
+});
+
+test('A file is read by the declared read at the commit its listing was read at, and only its own answer is taken', async () => {
+  const R = take(read, tree), [path, other] = tree.files, text = 'export const one = 1;\n';
+  const want = json('data/commands').commands.find(c => c.action === 'file');
+  const q = fileRequestOf(organization, R, path);
+  assert.equal(q.subject, want.id);
+  assert.ok(q.url.startsWith(want.route + '?'), q.url);
+  assert.deepEqual(Object.fromEntries(new URL(q.url, 'https://sidefx.invalid').searchParams), { organization, credentialRef:list.input.credentialRef, repository, commit, path });
+  for (const p of ['../README.md', 'missing.ts', '']) assert.throws(() => fileRequestOf(organization, R, p), p);
+  assert.throws(() => fileRequestOf(organization, {...R, commit:commit.slice(0, 7)}, path));
+  const answer = { capability:want.id, repository, commit, path, digest:'sha256:' + createHash('sha256').update(text).digest('hex'), text };
+  const file = await fileOf(q, answer);
+  assert.equal(file.path, path);
+  assert.equal(file.digest, answer.digest);
+  assert.deepEqual(file.lines, ['export const one = 1;'], 'a closing newline ends the last line; it is not a line of its own');
+  // Its lines as an editor counts them: a line ends at its newline, either kind, and an empty file has none.
+  for (const [t, lines] of /** @type {[string, string[]][]} */ ([['a\nb', ['a', 'b']], ['a\r\nb\r\n', ['a', 'b']], ['', []], ['\n', ['']], ['a\n\n', ['a', '']]])) {
+    const at = { ...answer, text: t, digest: 'sha256:' + createHash('sha256').update(t).digest('hex') };
+    assert.deepEqual((await fileOf(q, at)).lines, lines, JSON.stringify(t));
+  }
+  for (const bad of [null, {}, {...answer, path:other}, {...answer, commit:'f'.repeat(40)}, {...answer, repository:'other'},
+      {...answer, capability:'other'}, {...answer, text:text + ' '}, {...answer, text:undefined}]) await assert.rejects(fileOf(q, bad), JSON.stringify(bad));
 });
 
 test('A listing and a file inventory render on their own, without a project, reconstruction, or comparison', () => {

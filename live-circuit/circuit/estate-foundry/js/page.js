@@ -8,8 +8,8 @@ import { started } from '../../workbench/js/runs.js';
 import { ACTIVE, activeRead } from '../../api-catalogue/js/publication.js';
 import { fill } from '../../sej/js/model.js';
 import { camera } from './camera.js';
-import { apply, exDoc, exState, initial, pageHtml, dock, targets, typeIn } from './view.js';
-import { requestOf, sourceOf } from './sources.js';
+import { apply, exDoc, exState, initial, pageHtml, dock, targets, typeIn, textOf } from './view.js';
+import { requestOf, sourceOf, fileRequestOf, fileOf } from './sources.js';
 import navigation from '../../shell/data/navigation.json' with {type:'json'};
 import languages from '../../agent/data/languages.json' with {type:'json'};
 import commands from '../data/commands.json' with {type:'json'};
@@ -22,7 +22,7 @@ import accounting from '../data/accounting.json' with {type:'json'};
 import rules from '../data/rules.json' with {type:'json'};
 
 let D = { surface, look, commands, accounting, rules, explorer, workspace: { doc, explorer: workTree },
-  shell: navigation, languages: languages.languages, repository: {}, org: { lanes: [] } };
+  shell: navigation, languages: languages.languages, repository: {}, org: { lanes: [] }, files: [] };
 let S = initial(D);
 let body, lastTrail, ready = false;
 const shell = mountShell({place: surface.place, reload: () => location.reload(), dock(el) {
@@ -50,7 +50,8 @@ async function source(target) {
   const org = list ? S.form.organization?.trim() ?? '' : D.org.id;
   if (!list && !D.org.repositories?.some(r => r.name === name)) return;
   let request;
-  try { request = requestOf(action, org, name, S.form.commit?.trim()); }
+  // No commit typed: the source reads the repository's current head and answers the commit it read.
+  try { request = requestOf(action, org, name, S.form.commit?.trim() || undefined); }
   catch { S = {...S, notice: list ? W.invalid : W.invalidCommit}; return render(); }
   S = {...S, pending: true, notice: null};
   render();
@@ -72,17 +73,59 @@ async function source(target) {
       D = {...D, org: data, measures: {repositories: count, named: count, evidence: {source: data.repositories.map(r => r.name)}}};
       S = {...S, connected: true, discovered: true, granting: false, focus: null, form: {}};
     } else {
-      D = {...D, repository: {...data, ways: data.sites}};
-      S = {...S, view:'repository', read:true, focus:null, tree:true, open:[], shut:[], form:{}};
+      // A repository read starts its editor afresh: no file of another read, or of another commit, is ever shown for it.
+      D = {...D, repository: {...data, ways: data.sites}, files: []};
+      published = null;
+      S = {...S, view:'repository', read:true, focus:null, tree:true, open:[], shut:[], form:{}, opened:null, tabs:[], more:{}, reading:{}};
     }
   } catch {
     S = {...S, notice: fill(W.failed, {code: request.subject})};
   } finally { S = {...S, pending: false}; render(); }
 }
 
+/** The active catalogue's commands, read once for the repository read, on the first file opened. @type {Set<string> | null} */
+let published = null;
+/**
+ * A file opened is read through the declared read (data/commands.json, action file): one GET of a published read at the commit its listing
+ * was read at, never a run. Its text is taken only when it is the file asked for and gives its digest; otherwise the editor says what
+ * stands in the way. Each file is read once per repository read.
+ * @param {string} path
+ */
+async function readFile(path) {
+  const at = D.repository;
+  S = {...S, reading: {...S.reading, [path]: 'pending'}};
+  render();
+  let status = null;
+  try {
+    const request = fileRequestOf(D.org.id, at, path);
+    if (!published) {
+      const answer = await call(ACTIVE);
+      if (answer.status !== 200) throw Error(answer.code ?? 'CATALOGUE_UNREADABLE');
+      published = activeRead(answer.body, new Date().toISOString()).originals;
+    }
+    if (!published.has(request.subject)) status = 'unpublished';
+    else {
+      const answer = await call(request.url);
+      if (answer.status !== 200) status = 'failed:' + (answer.code ?? answer.status);
+      else { const file = await fileOf(request, answer.body); if (D.repository === at && !textOf(D, path)) D.files.push(file); }
+    }
+  } catch (e) { status = 'failed:' + (/** @type {Error} */ (e)?.message || 'UNREADABLE'); }
+  // Another repository read meanwhile: this answer is not its.
+  if (D.repository !== at) return;
+  const { [path]: _, ...rest } = S.reading;
+  S = {...S, reading: status ? {...rest, [path]: status} : rest};
+  render();
+}
+/** The file opened, read when the page holds none of its text and no read of it stands. */
+function wanted() {
+  const f = S.opened;
+  if (D.commands && S.read && f && !S.reading?.[f] && !textOf(D, f)) readFile(f);
+}
+
 const cam = camera(app, D.look.camera);
 new ResizeObserver(() => cam.frame()).observe(app);
 
+let shownFile = '', shownPane = /** @type {Element | null} */ (null);
 let shownSel = /** @type {string | null} */ (null), shownSaid = 0, shownReplaced = false, shownRow = '', shownList = /** @type {Element | null} */ (null), shownTerm = 0, shownMark = '';
 // The explorer's selected row, or else its open file: its classes are the explorer's document's (row.states).
 const inSight = `.fy-tlist .fy-trow.${D.explorer.row.states.selected}, .fy-tlist .fy-trow.${D.explorer.row.states.editor}`;
@@ -103,6 +146,13 @@ function render() {
   }
   resizable(document.body, D.look.panels, { key: 'fy-panels', words: D.surface.panels });
   cam.frame();
+  // Another file in the editor starts at its top, or at the converted method; the page keeps the same pane, so its scroll is set here.
+  const pane = /** @type {HTMLElement | null} */ (app.querySelector('section.fy-code[data-file]'));
+  if (pane && (pane.dataset.file !== shownFile || pane !== shownPane)) {
+    const first = D.writings && pane.dataset.file === D.code?.file ? /** @type {HTMLElement | null} */ (pane.querySelector(`[data-t="line:${D.code.method.line - 1}"]`)) : null;
+    pane.scrollTop = first ? Math.max(0, first.offsetTop - (pane.querySelector('header')?.offsetHeight ?? 0)) : 0;
+  }
+  shownFile = pane?.dataset.file ?? ''; shownPane = pane;
   // A line picked, in sight in the original; the agent's newest turn, in sight as it lands.
   if (S.sel !== shownSel) app.querySelector('.fy-line.on')?.scrollIntoView({ block: 'center' });
   shownSel = S.sel;
@@ -127,6 +177,7 @@ function render() {
   if (mark && markKey !== shownMark) mark.scrollIntoView({ block: 'center' });
   shownMark = markKey;
   requestAnimationFrame(() => cam.frame());
+  queueMicrotask(wanted);
 }
 /** @param {string} t */
 function dispatch(t) {

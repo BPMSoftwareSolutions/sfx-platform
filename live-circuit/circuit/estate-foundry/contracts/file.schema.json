@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/estate-foundry/file.json",
+  "title": "A file's text at a commit, as the declared read answers it",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "capability",
+    "repository",
+    "commit",
+    "path",
+    "digest",
+    "text"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]+$",
+      "description": "The read that answered."
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.-]+$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$",
+      "description": "The commit the file was read at: the one its listing was read at."
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$",
+      "description": "The SHA-256 of the file's bytes at the commit."
+    },
+    "text": {
+      "type": "string",
+      "description": "The bytes as UTF-8. Encoded again, they give the digest."
+    },
+    "taken": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runId": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

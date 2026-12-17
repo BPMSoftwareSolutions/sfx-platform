@@ -3,7 +3,8 @@
   "required": [
     "commands",
     "vault",
-    "catalogue"
+    "catalogue",
+    "credential"
   ],
   "additionalProperties": false,
   "properties": {
@@ -18,10 +19,15 @@
       "type": "string",
       "pattern": "^/circuit/api-catalogue\\?"
     },
+    "credential": {
+      "type": "string",
+      "pattern": "^vault:[a-z][a-z0-9-]*\\{org\\}$",
+      "description": "The vault reference a source request carries for an organization, {org} its name in lower case: the form the security vault seals and grants (api-catalogue/data/security.json reference.pattern)."
+    },
     "commands": {
       "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
+      "minItems": 3,
+      "maxItems": 3,
       "uniqueItems": true,
       "items": {
         "type": "object",
@@ -38,8 +44,14 @@
           "action": {
             "enum": [
               "list",
-              "read"
+              "read",
+              "file"
             ]
+          },
+          "route": {
+            "type": "string",
+            "pattern": "^/workspace/[a-z][a-z0-9-]*$",
+            "description": "A declared read, served at this address: the page reads it with GET, never admitting a run."
           }
         }
       }

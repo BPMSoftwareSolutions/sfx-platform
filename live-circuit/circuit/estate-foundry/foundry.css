@@ -124,6 +124,15 @@ body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fy-line.m-rule .fy-mk { background: var(--green); }
 .fy-line.m-plain .fy-mk { background: var(--ink3); }
 .fy-line.m-model .fy-mk { background: var(--violet); }
+/* Inspect's editor (view.js editorPane): its tabs over its head, both standing as the pane scrolls; a line outside the converted method
+   reads as text and presses nothing; More and Read again under the lines. */
+.fy-code > header.fy-edtop { display: block; padding: 0; }
+.fy-edtop .fy-wtabs { padding: 4px 8px; }
+.fy-edhead { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 8px 12px 6px; min-width: 0; }
+.fy-line:not([data-t]) { cursor: text; }
+.fy-line:not([data-t]):hover { background: transparent; }
+.fy-more { padding: 6px 12px 12px; }
+.fy-inspect > .fy-nocircuit { margin: 12px; }
 .fy-tally { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px; border-top: 1px solid var(--line); position: sticky; bottom: 0; background: var(--bg2); }
 .fy-purpose { margin: 4px 0 8px; color: var(--ink2); }
 .fy-q { margin: 8px 0 4px; font-size: 12px; color: var(--ink3); }

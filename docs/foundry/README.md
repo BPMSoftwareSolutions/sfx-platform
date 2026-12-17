@@ -7,8 +7,9 @@ See the [implementation guide](../implementation-skills/foundry/README.md) and
 ## What opens
 
 Both clients mount `/circuit/estate-foundry` in the existing shell after Coding agent. The real page starts empty.
-Estate can request a listing and then a repository at a full commit SHA. It checks the active catalogue on the
-person’s request, passes a vault reference only, rejects incomplete results and shows absent operations.
+Estate can request a listing and then a repository at a full commit SHA or at its current head. It checks the active
+catalogue on the person’s request, passes a vault reference only, rejects incomplete results and shows absent operations.
+A file pressed in the explorer opens in Inspect's editor, read by `read-source-file` at the listing's commit.
 Work, Inspect, Modules and Verify need retained project and conversion results for the selected revision.
 The shell owns the dock and navigation. The explorer and workspace use the shared SEJ contracts.
 
@@ -63,6 +64,33 @@ The other six use cases without scenes await design acceptance.
   No original Spring Boot application, Java provider, inference, test suite in the source repository or
   replacement ran. The source language does not add a conformant SDA language. These comparisons cannot
   establish live Java equivalence.
+
+## Review of the sfx-springboot connection
+
+The review asked for nothing hardcoded, live data from the codebase, and an editor that follows the file selected.
+
+* The Inspect view under review, showing `WorkbenchService.java` lines 81 to 125, was the local inspection window.
+  It replays the retained design bundle. The staging page starts empty and reaches source only through the
+  source commands. None of them was published at generation 83.
+* The retained tree came from `git ls-files` in a local checkout at `8f0f340`. The private repository's `main` is
+  at `ef39c9c` (November 28), three commits ahead: 117 files added and five changed, 72 of them Java. The snapshot
+  lists 1,481 paths. The head has 1,598, 500 of them Java. Text was kept for two files, `WorkbenchService.java` and
+  `ConsumerPersistenceTest.java`. Both match their digests in the local checkout and are unchanged at the head.
+* A file pressed in the explorer only selected it. The editor drew approve()'s lines from the converted file
+  whichever file was selected. It now opens the pressed file in its own tab, and tabs switch and close.
+  A pressed tab moves the explorer's selection and the sidebar with it. Each file's text comes from
+  `read-source-file` at the listing's commit and is taken only when its digest holds. A file without text says
+  why. Long files draw a page at a time, and painting is limited to texts within `look.editor.paint`.
+* The design's `vault://github/...` reference failed Security's reference pattern, so Seal would have refused it.
+  It is now `vault:github-<organization>`. A read without a commit takes the head the source answers.
+* The editor counted a closing newline as a line, giving 180 for a 179-line file. Lines now end at their newline.
+* All 22 Foundry tests passed, including five editor tests and three new source tests. The deploy gate's
+  21 and 3 tests passed. In this checkout's web image and the desktop app, a visible walk pressed Inspect,
+  a sibling Java file, the test file, three tabs, a close and a method line. The editor, tab, explorer row and
+  sidebar followed every press. Neither client logged a console error. Coverage captures were not repeated.
+* Open: declare, publish and activate the three source commands. The person seals a read-only GitHub token as
+  `vault:github-bpmsoftwaresolutions` and grants it. Then read the repository at its head in both clients and
+  open files from it.
 
 ## Coverage
 

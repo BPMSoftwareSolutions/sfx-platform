@@ -162,6 +162,25 @@
         }
       }
     },
+    "editor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "most",
+        "paint"
+      ],
+      "description": "Inspect's editor (view.js editorPane): how many lines it draws at a time, More drawing the next as many; and the most characters of a file it paints in colour, a larger text drawn plain so the page never stalls.",
+      "properties": {
+        "most": {
+          "type": "integer",
+          "minimum": 100
+        },
+        "paint": {
+          "type": "integer",
+          "minimum": 1000
+        }
+      }
+    },
     "panels": {
       "type": "array",
       "items": {

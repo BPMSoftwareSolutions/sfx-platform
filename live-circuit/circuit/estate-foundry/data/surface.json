@@ -163,7 +163,7 @@
       "cancel": "Cancel"
     },
     "vault": {
-      "ref": "vault://github/{org}",
+      "ref": "vault:github-{org}",
       "about": "A read-only installation token for the organization, kept in the security vault. You add, grant, rotate and revoke it there; the agent and every model see this reference only, and the host puts the value in place when the foundry calls GitHub.",
       "note": "The token stays in your vault. The foundry reads through it, and nothing a model sees holds its value.",
       "grant": "Grant read access"
@@ -191,9 +191,9 @@
       "missing": "No retained reconstruction for this commit.",
       "ask": "The Foundry agent is not available yet. Your question stays here.",
       "line": "{n} repositories listed by GitHub on {taken}",
-      "commit": "Commit SHA",
+      "commit": "Commit SHA, or empty for the current head",
       "invalid": "Enter a GitHub organization name.",
-      "invalidCommit": "Enter the full commit SHA.",
+      "invalidCommit": "Enter the full commit SHA, or leave it empty to read the current head.",
       "count": "{n} repositories",
       "browse": "Inspect the file listing",
       "open": "View the API catalogue",
@@ -201,7 +201,7 @@
       "unknown": "No result yet",
       "privacy": "The list includes the names of private repositories covered by your read grant.",
       "work": "A working copy and task results are unavailable until the workspace declarations are active.",
-      "repository": "List repositories, select one and enter its full commit SHA.",
+      "repository": "List repositories, select one and read it at its current head or at a full commit SHA.",
       "inspect": "Open a repository at a specific commit to inspect its retained reconstruction.",
       "overview": "List repositories covered by your read grant, then select a commit to see its file inventory."
     }
@@ -228,6 +228,17 @@
     "title": "Approve a staged request",
     "none": "Nothing to inspect yet",
     "noneLine": "Read a repository first: its circuits open here.",
+    "editor": {
+      "tabs": "Open files",
+      "empty": "Open a file from the explorer to read it here.",
+      "unread": "Only the path of {file} was listed. Its text was not read.",
+      "reading": "Reading {file} at {commit}…",
+      "failed": "The file could not be read. {code}",
+      "again": "Read again",
+      "line": "{n} lines · {digest}… · {commit}",
+      "more": "Show {n} more lines",
+      "close": "Close {file}"
+    },
     "codeLine": "lines {from} to {to} · {digest}… · {repo}",
     "marks": {
       "rule": "Written by a rule",

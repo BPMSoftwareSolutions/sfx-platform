@@ -1,4 +1,4 @@
-import { lanesOf, areasOf } from './js/sources.js';
+import { lanesOf, areasOf, linesIn } from './js/sources.js';
 // Offline qualification only. Compile the retained inputs with the platform's reader and SEJ engine.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -369,7 +369,9 @@ export function bundle() {
   // is its data, never a change to the words. Other {placeholders} are the screens' to fill as they draw.
   const names = { method: M.name, repo: repo.id, depends: subject.depends.repository, org: org.id, type: T.name, testFile: path.basename(subject.code.tests, path.extname(subject.code.tests)), duplicated: subject.measures.duplicated, shared: subject.measures.shared, shared_by: measures.loadShared.join(', '), learned: facts.learned, operationCount: repo.operations.length, sitesBefore: measures.identitySites.before, modules: facts.modules };
   const named = (/** @type {any} */ x) => typeof x === 'string' ? x.replace(/\{(\w+)\}/g, (m, k) => (k in names ? String(/** @type {any} */ (names)[k]) : m)) : Array.isArray(x) ? x.map(named) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, named(v)])) : x;
-  return { subject, roles, facts: { ...facts, ...workspace.facts }, surface: named(surface), look, uses: uses.uses, needs: needs.needs, workspace: workspace.data, org: { id: org.id, taken: org.taken, by: org.by, provider: org.provider, capability: org.capability, lanes }, repository, explorer, code, rules, model: mm, cases, boundary, writings, circuits, runs, parity, measures, replacement, scenes, shell, cm, languages };
+  // The text of each file the page holds, as the live page holds what it reads (the explorer's content): here the files the design kept.
+  const files = [{ path: code.file, digest: code.digest, kept: kept.kept, lines: linesIn(code.lines.join('\n')) }, { path: code.test.file, digest: code.test.digest, kept: test.kept, lines: linesIn(code.test.lines.join('\n')) }];
+  return { subject, roles, facts: { ...facts, ...workspace.facts }, surface: named(surface), look, uses: uses.uses, needs: needs.needs, workspace: workspace.data, org: { id: org.id, taken: org.taken, by: org.by, provider: org.provider, capability: org.capability, lanes }, repository, explorer, files, code, rules, model: mm, cases, boundary, writings, circuits, runs, parity, measures, replacement, scenes, shell, cm, languages };
 }
 
 const n = (/** @type {number} */ v) => v.toLocaleString('en-US');

@@ -55,6 +55,11 @@
       "what": "Every file of a repository placed in one area by accounting rules kept as data, the counts on the repository's page"
     },
     {
+      "id": "read-github-file",
+      "word": "GitHub file text",
+      "what": "One file of a repository at a commit: its text and the SHA-256 of its bytes, read from GitHub through the installation token kept in the vault, the agent and every model holding only its reference"
+    },
+    {
       "id": "materialize-source-worktree",
       "word": "Working copy",
       "what": "A workspace provider that owns the working tree: a repository's resolved commit made into a working tree once, the first time an edit, a save, a task or an attached file needs one, and reused after; never moved by its branch upstream; an existing checkout attached only once its HEAD and local edits are reconciled; the provider's snapshot still readable when a checkout fails"
@@ -115,7 +120,7 @@
           "from": "connect#list",
           "input": {
             "organization": "BPMSoftwareSolutions",
-            "credentialRef": "vault://github/bpmsoftwaresolutions"
+            "credentialRef": "vault:github-bpmsoftwaresolutions"
           },
           "outcome": "RETURNED"
         }
@@ -146,7 +151,7 @@
           "from": "connect#source",
           "input": {
             "organization": "BPMSoftwareSolutions",
-            "credentialRef": "vault://github/bpmsoftwaresolutions",
+            "credentialRef": "vault:github-bpmsoftwaresolutions",
             "requirement": "measures"
           },
           "outcome": "Evidence of measures"
@@ -173,9 +178,38 @@
           "from": "connect#read",
           "input": {
             "organization": "BPMSoftwareSolutions",
-            "credentialRef": "vault://github/bpmsoftwaresolutions",
+            "credentialRef": "vault:github-bpmsoftwaresolutions",
             "repository": "tiny-svg-editor",
             "commit": "fe49bb40c12d551e304fd48560f25be55365f81c"
+          },
+          "outcome": "RETURNED"
+        }
+      ]
+    },
+    {
+      "kind": "command",
+      "id": "read-source-file",
+      "meets": [
+        "github-source"
+      ],
+      "template": "answer-from-capability",
+      "target": "read-github-file",
+      "domain": "code",
+      "method": "GET",
+      "path": "/source-files",
+      "callers": [
+        "user"
+      ],
+      "about": "One file's text at the commit its repository was read at, with the SHA-256 of its bytes, read through the installation token kept in the vault. The editor reads it when the person opens the file; nothing is written and no run is admitted by opening it.",
+      "fixtures": [
+        {
+          "from": "connect#files",
+          "input": {
+            "organization": "BPMSoftwareSolutions",
+            "credentialRef": "vault:github-bpmsoftwaresolutions",
+            "repository": "tiny-svg-editor",
+            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+            "path": "src/index.ts"
           },
           "outcome": "RETURNED"
         }

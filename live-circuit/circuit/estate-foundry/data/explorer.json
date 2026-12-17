@@ -173,6 +173,21 @@
     },
     {
       "views": [
+        "inspect"
+      ],
+      "of": "state",
+      "state": {
+        "member": "opened",
+        "through": {
+          "key": true
+        }
+      },
+      "file": {
+        "path": "opened"
+      }
+    },
+    {
+      "views": [
         "inspect",
         "modules",
         "verify"
@@ -187,7 +202,8 @@
   },
   "press": {
     "file": [
-      "select"
+      "select",
+      "open"
     ],
     "folder": [
       "toggle",
@@ -285,10 +301,9 @@
     ],
     "content": {
       "list": [
-        "code",
-        "code.test"
+        "files"
       ],
-      "match": "file",
+      "match": "path",
       "take": "lines"
     },
     "folder": [

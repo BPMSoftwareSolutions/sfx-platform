@@ -58,6 +58,10 @@
       "rows": "under"
     }
   },
+  "editor": {
+    "most": 2000,
+    "paint": 400000
+  },
   "panels": [
     {
       "id": "explorer",

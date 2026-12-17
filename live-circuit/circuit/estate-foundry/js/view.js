@@ -22,7 +22,7 @@ import { revealOfDoc, linkedRevealHtmlOf, stripOfSources, stripHtmlOf } from '..
 import { specOfPart } from '../../sej/js/feature.js';
 import { paintOf, lineOf, linesOf as paintedLines, inlineOf, editOf } from '../../agent/js/syntax.js';
 import { namedLayout } from '../../agent/js/meaning.js';
-import { pressOf, recordOf, shownOf, targetsOf, explorerViewOf as viewOf } from '../../sej/js/explorer.js';
+import { pressOf, recordOf, select, shownOf, targetsOf, explorerViewOf as viewOf } from '../../sej/js/explorer.js';
 import { copyOf as workCopy, fieldOf as workField, openedWorkspace as workOpened, pressOf as workPress, problemsOf as workProblems, workspaceProjectOf as workProject, workspaceStateOf as workState, targetsOf as workTargets } from '../../sej/js/workspace.js';
 import { workEvidence, workPage, workPart, workParts, workRecord } from './work.js';
 import { validOrganization } from './sources.js';
@@ -45,8 +45,27 @@ export function initial(D, id) {
     [D.explorer.panel.shown]: st[D.explorer.panel.shown] ?? true, open: /** @type {string[]} */ ([]), shut: /** @type {string[]} */ ([]),
     [D.workspace.doc.state]: st.work ? { ...workOpened(D.workspace.doc, workProject(D, D.workspace.doc)), ...st.work } : null,
     kase: /** @type {string | null} */ (null), tie: /** @type {string | null} */ (null), learned: !!st.learned, authorized: false, replaced: false, pick: /** @type {string | null} */ (null), quiet: false, focus: /** @type {string | null} */ (null),
+    // Inspect's editor: the file it shows (null: the converted file, where there is one), the files opened as tabs, the pages of each
+    // drawn, and each file's read as the page reports it (pending, unavailable, failed:<code>).
+    opened: /** @type {string | null} */ (null), tabs: /** @type {string[]} */ ([]), more: /** @type {Record<string, number>} */ ({}), reading: /** @type {Record<string, string>} */ ({}),
   };
 }
+
+/** The file the repository's reading converts, where it holds a reconstruction. @param {any} D */
+const convertedOf = (D) => (D.writings ? D.code.file : null);
+/** The file Inspect's editor shows: the one opened last, else the converted file. @param {any} D @param {any} s */
+export const editedOf = (D, s) => s.opened ?? convertedOf(D);
+/** Inspect's editor's tabs: the converted file first, then each file opened, in the order opened. @param {any} D @param {any} s */
+const tabsOf = (D, s) => { const c = convertedOf(D); return [...(c ? [c] : []), ...(s.tabs ?? []).filter((/** @type {string} */ p) => p !== c)]; };
+/** The tabs once a file is opened. @param {any} D @param {any} s @param {string} p */
+const tabsWith = (D, s, p) => (p === convertedOf(D) || (s.tabs ?? []).includes(p) ? s.tabs ?? [] : [...(s.tabs ?? []), p]);
+/** The selection once the editor shows a file: its explorer row, as that row's press selects it, so the sidebar shows its record.
+ * @param {any} D @param {any} s @param {string | null} p */
+const shownFocus = (D, s, p) => (p ? { focus: `${D.explorer.targets.file}:${p}`, dock: true, quiet: false } : { focus: null });
+/** A file's lines as the page holds them (the explorer's content: the text read for it), or null when none is held. @param {any} D @param {string} p */
+export const textOf = (D, p) => { const lines = select(D, D.explorer.record.content, p); return lines.length ? lines : null; };
+/** The record a file's text is held in: its digest and where it was read from. @param {any} D @param {string} p */
+const heldOf = (D, p) => { const C = D.explorer.record.content; return select(D, { list: C.list, match: C.match }, p)[0] ?? null; };
 
 /** As beat k begins: the agent's turn, when the beat is the agent's. @param {any} D @param {any} s @param {number} k */
 export function begin(D, s, k) {
@@ -79,12 +98,13 @@ export function apply(D, s, t) {
   // the sidebar shows. Opening a repository to work in takes the page to Work.
   const WX = D.workspace.doc, ws = D.workspace.project && workPress(D, WX, s, t);
   if (ws) return { ...s, ...ws.state, ...(ws.select === undefined ? {} : { focus: ws.select, dock: ws.select ? true : s.dock, quiet: false }), ...(t.startsWith(`${WX.targets.open}:`) ? { view: 'work', focus: null } : {}) };
-  // The explorer's presses are its engine's, from its document: what changes, whose record the sidebar shows, and the file the editor opens.
+  // The explorer's presses are its engine's, from its document: what changes, whose record the sidebar shows, and the file the editor opens:
+  // the working copy's editor on Work, Inspect's editor on the repository's reading.
   const ex = pressOf(D, exDoc(D, s), exState(D, s), t);
   if (ex) {
     let x = { ...s, ...ex.state, ...(ex.select === undefined ? {} : { focus: ex.select, dock: ex.select ? true : s.dock, quiet: false }) };
-    const o = ex.open && D.workspace.project ? workPress(D, WX, x, `${WX.targets.tab}:${ex.open}`) : null;
-    if (o) x = { ...x, ...o.state };
+    if (ex.open && exDoc(D, s) === D.workspace.explorer) { const o = D.workspace.project ? workPress(D, WX, x, `${WX.targets.tab}:${ex.open}`) : null; if (o) x = { ...x, ...o.state }; }
+    else if (ex.open) x = { ...x, opened: ex.open, tabs: tabsWith(D, s, ex.open) };
     return x;
   }
   const [kind, ...rest] = t.split(':'), id = rest.join(':');
@@ -115,6 +135,17 @@ export function apply(D, s, t) {
     case 'tie': return { ...s, focus: null, quiet: false, tie: s.tie === id ? null : id, dock: true };
     case 'learn': { const x = { ...s, learned: true }; const w = reached(D, x); return { ...x, writing: w, ran: x.ran.includes(w) ? x.ran : [...x.ran, w], tie: null }; }
     case 'authorize': return { ...s, authorized: true, replaced: true };
+    // Inspect's editor: a tab pressed shows its file; a tab closed shows the one before it; More draws the next page; Read again lets the
+    // page read a file whose read failed.
+    // A tab pressed shows its file and selects it, as the explorer's press does: its row and its record follow the editor.
+    case 'opened': return { ...s, opened: id, tabs: tabsWith(D, s, id), ...shownFocus(D, s, id) };
+    case 'unopen': {
+      const list = tabsOf(D, s), left = list.filter((p) => p !== id), shown = editedOf(D, s) === id;
+      const opened = shown ? left[Math.max(0, list.indexOf(id) - 1)] ?? null : s.opened, x = { ...s, tabs: (s.tabs ?? []).filter((/** @type {string} */ p) => p !== id), opened };
+      return shown ? { ...x, ...shownFocus(D, x, editedOf(D, x)) } : x;
+    }
+    case 'more': return { ...s, more: { ...s.more, [id]: (s.more?.[id] ?? 1) + 1 } };
+    case 'reread': { const { [id]: _, ...rest } = s.reading ?? {}; return { ...s, reading: rest }; }
     case 'cam': case 'theme': return s;
     default: throw new Error(`no target ${t}`);
   }
@@ -213,6 +244,13 @@ export function targets(D, s) {
   // A repository the foundry holds a project for can be opened to work in, from its record in the sidebar.
   const WP = workProject(D, D.workspace.doc);
   if (WP && workable(D, s, `repo:${WP.repository.id}`)) out.add(`${D.workspace.doc.targets.open}:${WP.repository.id}`);
+  // Inspect's editor: each tab and its close (the converted file's tab stays), More while lines are left, Read again after a failed read.
+  if (s.view === 'inspect' && s.read) {
+    for (const p of tabsOf(D, s)) { out.add(`opened:${p}`); if (p !== convertedOf(D)) out.add(`unopen:${p}`); }
+    const f = editedOf(D, s), lines = f ? textOf(D, f) : null;
+    if (f && lines && lines.length > D.look.editor.most * (s.more?.[f] ?? 1)) out.add(`more:${f}`);
+    if (f && !lines && String(s.reading?.[f] ?? '').startsWith('failed:')) out.add(`reread:${f}`);
+  }
   if (!D.writings) {
     if (s.read && s.view === 'repository') for (const a of D.repository.areas) out.add('area:' + a.id);
     return out;
@@ -464,18 +502,10 @@ function repositoryPage(D, s) {
 
 /** @param {any} D @param {any} s */
 function inspectPage(D, s) {
-  const W = D.surface.inspect, w = wOf(D, s), id = srcOf(D, s), c = laid(D, s.writing, id), src = w.sources[id];
-  const lit = new Set(s.sel ? linesOfPart(D, s, s.sel) : []);
-  const cr = w.credits[id] ?? {}, whole = w.wholeCredits ?? {};
-  // The original: every line of the method, marked by who wrote what it became (a rule, a plain read, the model) and lit by the selection.
-  /** @type {Record<number, string>} */ const by = {};
-  for (const [k, x] of Object.entries(whole)) for (let l = x.lines?.[0]; l && l <= (x.lines?.[1] ?? x.lines?.[0]); l++) by[l] = by[l] === 'model' || x.by === 'model' ? 'model' : 'rule';
-  const lines = [];
-  for (let l = D.code.method.line - 1; l <= D.code.method.end; l++) {
-    const text = D.code.lines[l - 1] ?? '', mark = by[l] ?? (text.trim() && !/^\s*(\/\/|\}|\{|$)/.test(text) ? 'plain' : 'none');
-    lines.push(`<li class="fy-line m-${mark}${lit.has(l) || s.line === l ? ' on' : ''}" data-t="line:${l}" title="${esc(W.marks[mark])}"><span class="fy-ln">${l}</span><i class="fy-mk"></i><code>${lineOf(D.languages, D.subject.language, text)}</code></li>`);
-  }
-  const code = `<div class="fy-pane fy-code"><header>${icon(GL.code)}<b>${esc(D.code.file.split('/').pop())}</b><small>${esc(fill(W.codeLine, { from: D.code.method.line, to: D.code.method.end, digest: D.code.digest.slice(7, 19), repo: D.repository.id }))}</small></header><ol class="fy-lines">${lines.join('')}</ol><footer class="fy-tally">${guide(GL.rule, fill(W.byRule, { n: Object.entries(w.forms).filter(([k]) => k !== 'plain' && k !== 'model').reduce((a, [, v]) => a + Number(v), 0) }), W.byRuleAbout, 'm-rule', 'credit:rules')}${guide(GL.same, fill(W.plain, { n: w.forms.plain ?? 0 }), W.plainAbout, 'm-plain', 'credit:plain')}${guide(GL.agent, fill(W.model, { n: w.forms.model ?? 0 }), w.forms.model ? W.modelAbout : W.noModel, 'm-model', 'credit:model')}${guide(GL.noProfile, fill(W.holes, { n: w.holes.length }), W.holesAbout, '', 'credit:holes')}</footer></div>`;
+  const W = D.surface.inspect, code = editorPane(D, s);
+  // With no reconstruction for this commit, its absence stands where the circuit would, and the editor still reads every file.
+  if (!D.writings) return `<div class="fy-page fy-inspect">${lens('info', GL.inspect, W.none, D.commands ? D.surface.estate.source.missing : W.noneLine, '', 'fy-nocircuit')}<div class="fy-below">${code}</div></div>`;
+  const w = wOf(D, s), id = srcOf(D, s), c = laid(D, s.writing, id), src = w.sources[id];
   // The circuit: the writing chosen, the source in it, drawn by circuit maintenance's engine with the selection's parts lit.
   const related = s.sel ? new Set([s.sel, ...c.lay.wires.filter((/** @type {any} */ x) => x.from === s.sel || x.to === s.sel).flatMap((/** @type {any} */ x) => [x.from, x.to])]) : new Set();
   const { svg } = circuitSvg(D, s.writing, id, { sel: s.sel, related });
@@ -485,6 +515,57 @@ function inspectPage(D, s) {
   const circuit = `<div class="fy-pane fy-circuit">${head}<div class="seg fy-writings">${writings}</div>${sources}${canvas(`${s.writing}/${id}`, c.lay.w, c.lay.h, svg, W.circuit, s.sel ?? '')}</div>`;
   // The circuit is the inspection surface: it stands whole across the top, the original under it; the SEJ of what is pressed is the sidebar's.
   return `<div class="fy-page fy-inspect">${circuit}<div class="fy-below">${code}</div></div>`;
+}
+
+/** A file's lines drawn as the editor draws them: in colour where the app has its language and the text is small enough to paint whole. @param {any} D @param {string} p @param {string[]} lines */
+function paintedOf(D, p, lines) {
+  const language = languageOf(D, p), text = lines.join('\n');
+  return language && D.languages[language] && text.length <= D.look.editor.paint ? paintedLines(D.languages, language, text) : lines.map((l) => esc(l));
+}
+
+/**
+ * Inspect's editor, as VS Code's: a tab for each file open, the converted file's first; the file shown, whole and in colour, read from its
+ * own text, a page of lines at a time; and, where its text isn't held, what stands in the way (reading, not published, failed, or only its
+ * path listed), never another file's lines. On the converted file, the method's lines carry who wrote what each became and find their parts.
+ * @param {any} D @param {any} s
+ */
+function editorPane(D, s) {
+  const W = D.surface.inspect, E = W.editor, file = editedOf(D, s), conv = convertedOf(D), base = (/** @type {string} */ p) => p.slice(p.lastIndexOf('/') + 1);
+  const glyphOf = (/** @type {string} */ p) => recordOf(D, D.explorer, `${D.explorer.targets.file}:${p}`)?.glyph ?? GL.code;
+  const C = D.surface.explorer.marks.converted;
+  const tabs = tabsOf(D, s).map((p) => `<span class="fy-wtab${p === file ? ' on' : ''}">${btn(`opened:${p}`, `${icon(glyphOf(p))}<span>${esc(base(p))}</span>${p === conv ? `<i class="fy-tmk tone-${esc(C.tone)}">${esc(C.letter)}</i>` : ''}`, `seg-b${p === file ? ' on' : ''}`, p)}${p === conv ? '' : btn(`unopen:${p}`, icon(GL.close), 'tb icon-only', fill(E.close, { file: base(p) }))}</span>`).join('');
+  const top = tabs ? `<div class="fy-wtabs"><div class="seg fy-wtabset" role="tablist" aria-label="${esc(E.tabs)}">${tabs}</div></div>` : '';
+  const note = (/** @type {string} */ g, /** @type {string} */ say) => `<p class="ed-note">${icon(g)}<span>${esc(say)}</span></p>`;
+  const pane = (/** @type {string} */ head, /** @type {string} */ body) => `<section class="fy-pane fy-code" data-file="${esc(file ?? '')}"><header class="fy-edtop">${top}${head ? `<div class="fy-edhead">${head}</div>` : ''}</header>${body}</section>`;
+  if (!file) return pane('', note(GL.note, E.empty));
+  const lines = textOf(D, file), commit = String(D.repository.commit ?? '').slice(0, D.workspace.doc.look.commit);
+  if (!lines) {
+    // No text held: what the page's read of it reports, or that only its path was listed.
+    const st = String(s.reading?.[file] ?? ''), F = D.commands?.commands.find((/** @type {any} */ c) => c.action === 'file');
+    const say = st === 'unpublished' ? fill(D.surface.estate.source.unavailable, { command: F?.id }) : st.startsWith('failed:') ? fill(E.failed, { code: st.slice('failed:'.length) }) : st === 'pending' || D.commands ? fill(E.reading, { file, commit }) : fill(E.unread, { file });
+    const acts = st.startsWith('failed:') ? btn(`reread:${file}`, `${icon(GL.restart)}<span>${esc(E.again)}</span>`, 'act') : st === 'unpublished' && D.commands ? `<a href="${esc(D.commands.catalogue)}">${esc(D.surface.estate.source.open)}</a>` : '';
+    return pane(`${icon(glyphOf(file))}<b>${esc(base(file))}</b><small>${esc(file)}</small>`, `${note(st === 'unpublished' || st.startsWith('failed:') ? GL.noProfile : GL.waiting, say)}${acts ? `<span class="opts fy-more">${acts}</span>` : ''}`);
+  }
+  const shown = Math.min(lines.length, D.look.editor.most * (s.more?.[file] ?? 1)), painted = paintedOf(D, file, lines);
+  // The converted file: each line of its method marked by who wrote what it became (a rule, a plain read, the model), pressable, lit by the selection.
+  /** @type {Record<number, string>} */ const by = {};
+  let lit = new Set(), from = 0, to = -1, w = null;
+  if (file === conv) {
+    w = wOf(D, s); from = D.code.method.line - 1; to = D.code.method.end;
+    lit = new Set(s.sel ? linesOfPart(D, s, s.sel) : []);
+    for (const [, x] of Object.entries(w.wholeCredits ?? {})) for (let l = x.lines?.[0]; l && l <= (x.lines?.[1] ?? x.lines?.[0]); l++) by[l] = by[l] === 'model' || x.by === 'model' ? 'model' : 'rule';
+  }
+  const rows = [];
+  for (let l = 1; l <= shown; l++) {
+    const text = lines[l - 1] ?? '', inMethod = l >= from && l <= to;
+    const mark = !inMethod ? 'none' : by[l] ?? (text.trim() && !/^\s*(\/\/|\}|\{|$)/.test(text) ? 'plain' : 'none');
+    rows.push(`<li class="fy-line m-${mark}${inMethod && (lit.has(l) || s.line === l) ? ' on' : ''}"${inMethod ? ` data-t="line:${l}" title="${esc(W.marks[mark])}"` : ''}><span class="fy-ln">${l}</span><i class="fy-mk"></i><code>${painted[l - 1] ?? ''}</code></li>`);
+  }
+  const held = heldOf(D, file), digest = String(held?.digest ?? '').slice(7, 19);
+  const line = file === conv ? fill(W.codeLine, { from: D.code.method.line, to: D.code.method.end, digest: D.code.digest.slice(7, 19), repo: D.repository.id }) : fill(E.line, { n: n(lines.length), digest, commit });
+  const more = shown < lines.length ? `<span class="opts fy-more">${btn(`more:${file}`, `${icon(GL.steps)}<span>${esc(fill(E.more, { n: n(Math.min(D.look.editor.most, lines.length - shown)) }))}</span>`, 'act')}</span>` : '';
+  const tally = w ? `<footer class="fy-tally">${guide(GL.rule, fill(W.byRule, { n: Object.entries(w.forms).filter(([k]) => k !== 'plain' && k !== 'model').reduce((a, [, v]) => a + Number(v), 0) }), W.byRuleAbout, 'm-rule', 'credit:rules')}${guide(GL.same, fill(W.plain, { n: w.forms.plain ?? 0 }), W.plainAbout, 'm-plain', 'credit:plain')}${guide(GL.agent, fill(W.model, { n: w.forms.model ?? 0 }), w.forms.model ? W.modelAbout : W.noModel, 'm-model', 'credit:model')}${guide(GL.noProfile, fill(W.holes, { n: w.holes.length }), W.holesAbout, '', 'credit:holes')}</footer>` : '';
+  return pane(`${icon(glyphOf(file))}<b>${esc(base(file))}</b><small>${esc(line)}</small>`, `<ol class="fy-lines">${rows.join('')}</ol>${more}${tally}`);
 }
 
 // ------------------------------------------------------------------ the sidebar: the SEJ behind whatever is pressed, and its evidence
@@ -580,7 +661,9 @@ function focusEvidence(D, s) {
     const area = x.kind === 'file' && s.view !== 'work' ? R.areas.find((/** @type {any} */ a) => a.id === x.members.area) : null;
     if (area) out.push(block(D, E.rule, { id: area.id, match: area.match, becomes: area.becomes }, `data/accounting.json /areas/${area.at}`));
     out.push(process(x.of, x.listing));
-    if (x.content.length) out.push(`<div class="fy-ev"><p class="fy-q">${esc(E.content)} <code>${esc(x.members.kept?.at ?? key)}</code></p><pre class="sej-out fy-orig">${x.content.map((/** @type {string} */ l, /** @type {number} */ j) => `<span class="fy-ln">${j + 1}</span> ${lineOf(D.languages, languageOf(D, key), l)}`).join('\n')}</pre></div>`);
+    // Its text, where the page holds it and the editor isn't already showing it; on Work, the working copy's content as the engine keeps it.
+    const inEditor = s.view === 'inspect' && editedOf(D, s) === key;
+    if (x.content.length && !inEditor) { const painted = s.view === 'work' ? null : paintedOf(D, key, x.content); out.push(`<div class="fy-ev"><p class="fy-q">${esc(E.content)} <code>${esc(x.members.kept?.at ?? key)}</code></p><pre class="sej-out fy-orig">${x.content.slice(0, D.look.editor.most).map((/** @type {string} */ l, /** @type {number} */ j) => `<span class="fy-ln">${j + 1}</span> ${painted ? painted[j] : lineOf(D.languages, languageOf(D, key), l)}`).join('\n')}</pre></div>`); }
   } else if (kind === 'pin') {
     title = key; g = GL.pin; sub = D.replacement.pins.path;
     out.push(block(D, E.pin, D.replacement.pins.doc[key] ?? null, sub));
@@ -839,7 +922,7 @@ const parts = { esc, btn, icon, guide: (/** @type {any[]} */ ...a) => guide(...a
   circuit: (/** @type {any} */ D, /** @type {string} */ id, /** @type {any} */ o) => circuitSvg(D, WORKSPACE, id, o), laid: (/** @type {any} */ D, /** @type {string} */ id) => laid(D, WORKSPACE, id), lights: (/** @type {any} */ D, /** @type {any} */ c, /** @type {string} */ cap, /** @type {any} */ lit) => lightsFor(D, c, cap, lit),
   canvas: (/** @type {string} */ id, /** @type {number} */ w, /** @type {number} */ h, /** @type {string} */ svg, /** @type {string} */ label, focus = '') => canvas(id, w, h, svg, label, focus), camBar: (/** @type {any} */ D) => camBar(D), block: (/** @type {any} */ D, /** @type {string} */ label, /** @type {any} */ v, /** @type {string} */ from = '') => block(D, label, v, from) };
 /** The language a file reads in, by its extension, as the app's language profiles give it. @param {any} D @param {string} p */
-const languageOf = (D, p) => Object.entries(D.languages).find(([, L]) => (/** @type {any} */ (L).extensions ?? []).some((/** @type {string} */ x) => p.endsWith(x)))?.[0] ?? D.subject.language;
+const languageOf = (D, p) => Object.entries(D.languages).find(([, L]) => (/** @type {any} */ (L).extensions ?? []).some((/** @type {string} */ x) => p.endsWith(x)))?.[0] ?? D.subject?.language ?? null;
 
 /**
  * The explorer, drawn from the row models circuit maintenance's explorer engine gives for data/explorer.json: each row's parts in the
@@ -876,7 +959,7 @@ function page(D, s) {
   }
   if (s.view === 'work') return workPage(D, s, parts);
   if (s.view === 'repository') return s.read ? repositoryPage(D, s) : lens('info', GL.repository, D.surface.repository.none, D.commands ? D.surface.estate.source.repository : D.surface.repository.noneLine, '', 'fy-page');
-  if (s.view === 'inspect') return s.read && D.writings ? inspectPage(D, s) : lens('info', GL.inspect, D.surface.inspect.none, D.commands ? (s.read ? D.surface.estate.source.missing : D.surface.estate.source.inspect) : D.surface.inspect.noneLine, '', 'fy-page');
+  if (s.view === 'inspect') return s.read ? inspectPage(D, s) : lens('info', GL.inspect, D.surface.inspect.none, D.commands ? (s.read ? D.surface.estate.source.missing : D.surface.estate.source.inspect) : D.surface.inspect.noneLine, '', 'fy-page');
   if (s.view === 'modules') return s.read && D.writings ? modulesPage(D, s) : lens('info', GL.modules, D.surface.modules.title, D.commands ? (s.read ? D.surface.estate.source.missing : D.surface.estate.source.inspect) : D.surface.inspect.noneLine, '', 'fy-page');
   if (s.view === 'verify') return s.read && D.writings ? verifyPage(D, s) : lens('info', GL.verified, D.surface.verify.title, D.commands ? (s.read ? D.surface.estate.source.missing : D.surface.estate.source.inspect) : D.surface.inspect.noneLine, '', 'fy-page');
   return estatePage(D, s);

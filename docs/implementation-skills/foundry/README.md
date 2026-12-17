@@ -10,7 +10,13 @@ As the engineer with a source grant I can account for an organization’s reposi
 and inspect the transformation of a selection before deciding on replacement.
 
 * Given a vault reference and a read grant, Estate lists only the repositories the grant covers. Each file
-  belongs to its first matching accounting rule. Repository binds each entry by reference.
+  belongs to its first matching accounting rule. Repository binds each entry by reference. The reference is
+  `vault:github-<organization>`, the form Security seals. A read without a commit takes the head the source answers.
+* A file pressed in the explorer opens in Inspect's editor as itself, in its own tab. Its text comes from
+  `read-source-file`, a published read at the commit the listing was read at, and is taken only when its digest
+  holds. A file without text says why: listed only, reading, not published, or failed with Read again. It never
+  shows another file's lines. A tab press selects its file in the explorer and the sidebar. Long files draw a page
+  at a time. `editor.test.mjs` drives these presses from the bundle and the explorer's document.
 * Opening Work reads the snapshot. Only a requested change or task creates a working copy, once, at that commit.
   Keep the command, folder, toolchain, lock, environment and revision with the result. Only a successful build
   for that revision can supply a launch. Changes invalidate it. A new launch uses an isolated consumer.

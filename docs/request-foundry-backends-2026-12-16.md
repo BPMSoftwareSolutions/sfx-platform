@@ -3,7 +3,8 @@
 Dated request. The [product contract](sla/product-contract.md) governs. Use declarations through the catalogue
 and the existing runtime profiles. Changes to the API host or the SDA runtime kernel are outside this request.
 Only the installation token’s vault reference may be visible. Listing and reading source require the person’s
-request through list-source-repositories and read-source-repository. Verify publication, selection and a successful
+request through list-source-repositories and read-source-repository. A file's text comes from read-source-file,
+a published read at the commit the listing was read at. Verify publication, selection and a successful
 result separately. The [record](foundry/README.md) tracks qualification.
 
 ## Readback on December 17
@@ -16,6 +17,11 @@ The active catalogue shown in the web app had 77 commands at generation 83. Neit
 The design's GitHub reference format also needs to be reconciled with Security's reference contract before a live grant.
 Keep the value in Security.
 
+Later on December 17 the reference became `vault:github-<organization>`, which Security's Seal accepts. The person
+seals a read-only GitHub token under it and grants it. The consumer now proposes `read-source-file` on a
+`read-github-file` capability, with a fixture at the read fixture's commit. A read without a commit takes the
+repository's current head. None of the three source commands is published yet.
+
 The first two proposed command names come from the source contract. The other six names, target capabilities and
 grouping of requirements are local proposals. They identify work to review, with no authority to run, publish,
 activate, write a repository or change the API host. The replacement proposal covers preparation only.
@@ -25,7 +31,7 @@ authorized live check. Record the selected revisions and successful readbacks he
 | Need | Requested from | What it is |
 |---|---|---|
 | `foundry-place` | sfx-platform | The SideFX Foundry place in the one shell, with its six views |
-| `github-source` | API capability catalogue | GitHub as a provider of source: an organization's listing and a repository's files at a commit, through an installation token kept in the vault |
+| `github-source` | API capability catalogue | GitHub as a provider of source: an organization's listing, a repository's files at a commit and each file's text, through an installation token kept in the vault |
 | `working-copy` | API capability catalogue | A workspace provider that owns the working tree: the resolved commit made into a working tree once, the first time an action needs one, never moved by its branch upstream |
 | `dependency-lock` | API capability catalogue | Dependencies resolved before the first task, install scripts off, against a digest-pinned lock |
 | `task-run` | API capability catalogue | A process provider that owns a task's lifecycle: its exact command, folder, environment and lock, bounded output, diagnostics by file and line, its exit and what it emitted by digest; scripts kept apart from credentials, the source grant never a grant to execute |
