@@ -1,0 +1,454 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/publishing.json",
+ "title": "Publishing any number of capabilities: what the Publishing view measures against (api-catalogue/data/publishing.json)",
+ "description": "The publishing scenes' own data (api-catalogue/js/publishing.js reads it, and names nothing it holds): who publishes, the limits a run must stay inside and the budgets it is held to, the measurements those come from (each named by the run it was read from), the simulation's rates (the design admits no run: every run it plays is simulated from these), the commands that share state, the rule a run with no receipt is closed by, and what the publisher's image-kept exception must cover. The words are surface.json `publishing`, the sizes look.json `publishing`.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "contracts",
+  "people",
+  "limits",
+  "budgets",
+  "measured",
+  "simulate",
+  "shared",
+  "authority",
+  "revisions",
+  "lost",
+  "admits",
+  "exception"
+ ],
+ "$defs": {
+  "run": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+  },
+  "ms": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "phase": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "n",
+    "deliveries",
+    "ms"
+   ],
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "deliveries": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "ms": {
+     "$ref": "#/$defs/ms"
+    }
+   }
+  }
+ },
+ "properties": {
+  "$schema": {
+   "const": "contracts/publishing.schema.json"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1
+  },
+  "people": {
+   "type": "array",
+   "minItems": 2,
+   "description": "Who publishes: each with a staged set of their own, sharing the one store and pointer.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "word",
+     "glyph"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     },
+     "glyph": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "limits": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "delivery",
+    "memory"
+   ],
+   "properties": {
+    "delivery": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "ms",
+      "failed"
+     ],
+     "description": "The kernel delivery limit (one delivery), and the whole-form publication that passed it.",
+     "properties": {
+      "ms": {
+       "$ref": "#/$defs/ms"
+      },
+      "failed": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "chars",
+        "ms",
+        "runs"
+       ],
+       "properties": {
+        "chars": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "ms": {
+         "$ref": "#/$defs/ms"
+        },
+        "runs": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "$ref": "#/$defs/run"
+         }
+        }
+       }
+      }
+     }
+    },
+    "memory": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "request",
+      "peak"
+     ],
+     "description": "The API Pod's memory request, and the most a whole-catalogue activation was measured holding.",
+     "properties": {
+      "request": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "peak": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "bytes",
+        "run"
+       ],
+       "properties": {
+        "bytes": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "run": {
+         "$ref": "#/$defs/run"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "budgets": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "publish",
+    "activate"
+   ],
+   "properties": {
+    "publish": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "ms"
+     ],
+     "properties": {
+      "ms": {
+       "$ref": "#/$defs/ms"
+      }
+     }
+    },
+    "activate": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "ms",
+      "fixtures"
+     ],
+     "properties": {
+      "ms": {
+       "$ref": "#/$defs/ms"
+      },
+      "fixtures": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    }
+   }
+  },
+  "measured": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "activation"
+   ],
+   "description": "The phases of one whole-catalogue activation, as its run measured them: the simulation fits its kernel delivery to them (a delivery's fixed time from the selections, a byte's from the fixtures over the bytes the activated generation's fixtures hold).",
+   "properties": {
+    "activation": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "run",
+      "selections",
+      "fixtures",
+      "receipt"
+     ],
+     "properties": {
+      "run": {
+       "$ref": "#/$defs/run"
+      },
+      "selections": {
+       "$ref": "#/$defs/phase"
+      },
+      "fixtures": {
+       "$ref": "#/$defs/phase"
+      },
+      "receipt": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "ms"
+       ],
+       "properties": {
+        "ms": {
+         "$ref": "#/$defs/ms"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "simulate": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "fixedMs",
+    "writeBytesPerSecond",
+    "readBytesPerSecond",
+    "pointerMs",
+    "receiptMs"
+   ],
+   "description": "What the design takes for what it cannot measure: a run's fixed cost (admission, the basis read and the answer), how fast the store writes and reads, the conditional pointer write and the receipt. Each is a target the backend is held to (README, what sfx-api must add).",
+   "properties": {
+    "fixedMs": {
+     "$ref": "#/$defs/ms"
+    },
+    "writeBytesPerSecond": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "readBytesPerSecond": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "pointerMs": {
+     "$ref": "#/$defs/ms"
+    },
+    "receiptMs": {
+     "$ref": "#/$defs/ms"
+    }
+   }
+  },
+  "shared": {
+   "type": "array",
+   "description": "Commands that share state: a fixture of the reader depends on what the writer keeps, so a change to the writer verifies the reader fresh.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "writer",
+     "reader",
+     "source"
+    ],
+    "properties": {
+     "writer": {
+      "type": "string"
+     },
+     "reader": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "authority": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "about",
+    "outcomes"
+   ],
+   "description": "The outcomes that are an authority's answer (the fixture answers by who runs it): the plan verifies such a fixture fresh when the evidence it would reuse was observed under another person. Each is a fixture's expected outcome in the active index (api-catalogue/js/publishing-of.js) (api-catalogue/scenes.test.mjs).",
+   "properties": {
+    "about": {
+     "type": "string",
+     "minLength": 1
+    },
+    "outcomes": {
+     "type": "array",
+     "minItems": 1,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "revisions": {
+   "type": "array",
+   "description": "Revisions the store keeps, offered as drafts while the basis is before their generation: each command's document and fixtures as that generation holds them, by digest.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "capability",
+     "generation",
+     "about"
+    ],
+    "properties": {
+     "capability": {
+      "type": "string",
+      "minLength": 1
+     },
+     "generation": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "about": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "lost": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "evidence"
+   ],
+   "description": "What closes a run that ended with no receipt: every item must hold.",
+   "properties": {
+    "evidence": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "enum": [
+       "past-delivery",
+       "no-output",
+       "no-generation",
+       "pointer-unmoved"
+      ]
+     }
+    }
+   }
+  },
+  "admits": {
+   "type": "array",
+   "minItems": 1,
+   "description": "The only actions that admit a run of the publisher; everything else reads what is kept.",
+   "items": {
+    "enum": [
+     "publish",
+     "activate",
+     "rollback",
+     "read"
+    ]
+   }
+  },
+  "exception": {
+   "type": "array",
+   "minItems": 1,
+   "description": "What publish-host-capabilities, kept in the image, must cover for this design: each a need with what it is for.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "glyph",
+     "need",
+     "why"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "glyph": {
+      "type": "string"
+     },
+     "need": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "why": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     }
+    }
+   }
+  },
+  "contracts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "request",
+    "receipt",
+    "plan"
+   ],
+   "description": "The names the request, its receipt and the activation plan carry (contracts/change-request, receipt and plan).",
+   "properties": {
+    "request": {
+     "const": "host-catalog-change.v2"
+    },
+    "receipt": {
+     "const": "host-catalog-receipt.v2"
+    },
+    "plan": {
+     "const": "host-catalog-activation-plan.v1"
+    }
+   }
+  }
+ }
+}

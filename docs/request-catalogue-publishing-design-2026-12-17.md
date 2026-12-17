@@ -4,6 +4,10 @@ Dated request to sfx-website for new design scenes. It extends the API catalogue
 (`designs/api-catalogue-maintenance`, read at `24d859e2`). The [product contract](sla/product-contract.md#api-catalogue-change-granularity)
 governs until the owner adopts the design. Targets below are proposals for the design to confirm, not requirements.
 
+**Answered, 2026-12-17.** sfx-website designed it at `de630e6d` (decision 18 of its integration plan). The platform adopted it,
+as [Publishing any number of capabilities](maintenance/README.md#publishing-any-number-of-capabilities-2026-12-17) records, with each step
+the publisher does not take yet held as not available. Widening the publisher's exception remains the owner's decision.
+
 ## The owner's direction
 
 On 2026-12-17 the owner said:

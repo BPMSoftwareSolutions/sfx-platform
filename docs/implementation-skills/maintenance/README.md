@@ -74,7 +74,7 @@ experience board in it. The repair agent's dock is the shell's panel, never the 
 | Page | Address query | Change set |
 | --- | --- | --- |
 | Maintenance | `open` (a circuit), `sel` (a part), `check` (a review check), `view`, `run` (the run it stands on) | `sessionStorage['sfx.maintenance.changes']` |
-| The API catalogue | `open`, `area` (an engineering area, `area=estimate` the estimate under Google Cloud), `consumer` (a consumer's view, with `sel=case:<id>` or `sel=need:<id>`), `sel`, `area=credentials` (Security, the vault) with `sel=cred:<reference>`, `sel=use:<capability>` or `sel=cls:<capability>`, `view=lifecycle` (the Lifecycle) with `sel` (the part open) and `run` (a run it names), `view=sql` (the SQL view) with `db=identity` when its tab is on that database | `sessionStorage['sfx.api-catalogue.changes']` for command drafts, each added command's source with its spec; its staged engineering changes in `sessionStorage['sfx.api-catalogue.engineering']`; the repair dock's SEJ edits, the sources a scene creates, the examples it learned and its repairs in `sessionStorage['sfx.api-catalogue.repairs']` (`js/vault.js` `keptEditsOf`). None of them ever holds a secret's value. The SQL view's tabs are kept nowhere: F5 runs what is typed, with nothing to stage. Only its window layout is kept, in `localStorage['sfx.api-catalogue.sql-ui']` (never full screen) |
+| The API catalogue | `open`, `area` (an engineering area, `area=estimate` the estimate under Google Cloud), `consumer` (a consumer's view, with `sel=case:<id>` or `sel=need:<id>`), `sel`, `area=credentials` (Security, the vault) with `sel=cred:<reference>`, `sel=use:<capability>` or `sel=cls:<capability>`, `view=lifecycle` (the Lifecycle) with `sel` (the part open) and `run` (a run it names), `view=sql` (the SQL view) with `db=identity` when its tab is on that database, `view=publish` (Publishing) | `sessionStorage['sfx.api-catalogue.changes']` for command drafts, each added command's source with its spec; its staged engineering changes in `sessionStorage['sfx.api-catalogue.engineering']`; the repair dock's SEJ edits, the sources a scene creates, the examples it learned and its repairs in `sessionStorage['sfx.api-catalogue.repairs']` (`js/vault.js` `keptEditsOf`). None of them ever holds a secret's value. The SQL view's tabs are kept nowhere: F5 runs what is typed, with nothing to stage. Only its window layout is kept, in `localStorage['sfx.api-catalogue.sql-ui']` (never full screen) |
 
 ### Opening a capability without playback
 
@@ -189,6 +189,12 @@ set is staged.
        or anything a model or an agent reads.
      - A command not published says so, and the value typed is dropped.
      - Opening a secret reads who used it (`read-credential-uses`) and admits nothing.
+   - **Publishing** (`view=publish`, `js/publishing.js`, drawn by `js/publishing-draw.js`, both the design's whole; the store as the
+     page reads it by `js/publishing-of.js`): *Read again* admits the publisher's read, and *Publish* the page's own publication
+     when what is picked is the whole change set and one command added or revised. Anything more, and Rebase, Activate and Roll
+     back of a generation the design makes, says it is not available yet with the step it waits on (`publishing.json` `exception`),
+     never a refusal, until the active publisher answers `host-catalog-change.v2`. Staging, ticking, opening a command, a draft, a run
+     or the request admit nothing. The scenes' person switch is never drawn in the page.
    - **The Lifecycle** (`view=lifecycle`, `js/lifecycle.js`, drawn by `js/lifecycle-draw.js`): *Run it* admits
      `capability-lifecycle` on the person's word, only where a published read serves it. Otherwise it says it is not
      available yet, with what it calls for.
@@ -252,6 +258,7 @@ set is staged.
 | The experience preview's figures | the kept run `data/experience.json` names: its output and its events, read behind the page | `reads.js` `outputRead`, `eventsRead`; `evidence-of.js` |
 | The active catalogue | `GET /sfx/v1/host-catalog/active` through `/workspace/host-catalog/active`. Only the operator gets documents. Validate the manifest and every document before enabling Publish. | `api-catalogue/js/publication.js` |
 | The API catalogue | The newest four retained `publish-host-capabilities` outputs, starting with the latest alone. **Load older receipts** reads up to eight more at a time. A link to an older generation or a consumer waiting for activation evidence continues through the retained list as needed. | `api-catalogue/js/catalogue-of.js` and `js/page.js` |
+| Publishing | Nothing of its own: the active read (the manifest and every document, so opening a command reads nothing more), the publisher's retained runs and the receipts read so far, and the change set. It stands on the active generation alone, because no manifest before it is read. It is drawn as its absence, with what it waits on, until the active read, a receipt naming the pointer, a whole publication and an activation have answered | `api-catalogue/js/publishing-of.js` |
 | The API catalogue's host | `GET /sfx/v1/hosted-execution/profile`; the newest completed `publish-host-capabilities` run's events; the newest completed `verify-capability-evolution` run and its receipt | `api-catalogue/js/host-of.js` |
 | The API catalogue's own circuits | the estate where it lists them, else the events of the newest completed run that carries each | `api-catalogue/js/run-circuit-of.js` |
 | The API catalogue's engineering | each area's reads (`kinds.json` `areas.*.reads`), routes from `data/commands.json`, through `/workspace/engineering/...`, one at a time behind the catalogue; the estate's record every page by its cursor; an object read whole when it is opened | `api-catalogue/js/engineering-of.js` |
@@ -286,7 +293,11 @@ What SEJ creates, and how each scene's edits build it, is `api-catalogue/sej.tes
 `api-catalogue/authoring.test.mjs`: every feature spec reads back as its own Gherkin, and every source proves itself by a fixture that
 ends at a success. Every fixture ends as it expects when the engine runs it, its kernel and each call's resolution named, and nothing
 caught, so a refusal is never a pass. An optional input is required neither by its tool nor of its callers.
-`api-catalogue/spec.test.mjs` holds the spec audit: every beat of the 24 scenes reaches the spec of what it touches.
+`api-catalogue/publishing.test.mjs` holds Publishing in the page: the store projected from the active read and the receipts (each command
+by its document's digest and UTF-8 size, each fixture by its digest with what it proves, the pointer's version, the runs and the runs
+that ended with no receipt), the view drawn over it with the change set's command as a draft whose request holds its contract and
+weighs less than the whole form, and what each run-admitting button takes. `scenes.test.mjs` holds the nine publishing scenes' ends.
+`api-catalogue/spec.test.mjs` holds the spec audit: every beat of every scene of the story (33 at de630e6d) reaches the spec of what it touches.
 `api-catalogue/security.test.mjs` holds the vault and classified data:
 - a value typed is nowhere once sealed, whether the state, the change set kept, the SEJ world, a strip, the screen with its dock, or
   what a model sees;

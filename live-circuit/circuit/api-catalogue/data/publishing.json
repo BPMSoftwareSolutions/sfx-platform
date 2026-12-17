@@ -1,0 +1,171 @@
+{
+ "$schema": "contracts/publishing.schema.json",
+ "about": "What the publishing scenes measure against and simulate with. The limits and measurements are the runs' own, each named by its run: the 195 s kernel delivery limit the whole-catalogue form passed on 2026-12-17 (6,187,278 characters in one delivery, about 200 s), the 8 GiB the API Pod requests and the 9,513,604 KiB a whole activation held, and the phases of generation 79's activation, the one measurement the simulation's kernel delivery is fitted to: a delivery's fixed time is its selections' per delivery, and a byte's is what its fixture deliveries took past that over the bytes its fixtures hold (js/publishing.js ratesOf). The failed whole-catalogue delivery is no rate: it took far longer than its bytes would, which is the whole form's own cost. The budgets are the request's. The rest is the simulation's: the design admits no run, so every publication and activation it plays is worked out from these rates, and each target it takes is a need the backend is held to.",
+ "contracts": {
+  "request": "host-catalog-change.v2",
+  "receipt": "host-catalog-receipt.v2",
+  "plan": "host-catalog-activation-plan.v1"
+ },
+ "people": [
+  {
+   "id": "you",
+   "word": "You",
+   "glyph": "user"
+  },
+  {
+   "id": "teammate",
+   "word": "Your teammate",
+   "glyph": "delegated"
+  }
+ ],
+ "limits": {
+  "delivery": {
+   "ms": 195000,
+   "failed": {
+    "chars": 6187278,
+    "ms": 200000,
+    "runs": [
+     "799cb6b9-131b-e4ef-19c0-4a8d338c2f15",
+     "9fda3e5c-222c-732c-f04a-74d087b37f06"
+    ]
+   }
+  },
+  "memory": {
+   "request": 8589934592,
+   "peak": {
+    "bytes": 9741930496,
+    "run": "e8718364-bb5a-ad97-a88e-969ba726f46c"
+   }
+  }
+ },
+ "budgets": {
+  "publish": {
+   "ms": 20000
+  },
+  "activate": {
+   "ms": 60000,
+   "fixtures": 10
+  }
+ },
+ "measured": {
+  "activation": {
+   "run": "e8718364-bb5a-ad97-a88e-969ba726f46c",
+   "selections": {
+    "n": 77,
+    "deliveries": 39,
+    "ms": 34017
+   },
+   "fixtures": {
+    "n": 86,
+    "deliveries": 80,
+    "ms": 78657
+   },
+   "receipt": {
+    "ms": 18463
+   }
+  }
+ },
+ "simulate": {
+  "fixedMs": 2500,
+  "writeBytesPerSecond": 40000000,
+  "readBytesPerSecond": 80000000,
+  "pointerMs": 350,
+  "receiptMs": 400
+ },
+ "shared": [
+  {
+   "writer": "keep-sej-conversion",
+   "reader": "read-sej-conversion",
+   "source": "The publisher runs keep-sej-conversion's fixture before read-sej-conversion's: the reader's fixture reads what the writer's keeps."
+  }
+ ],
+ "authority": {
+  "about": "The outcomes a fixture can only answer by who runs it: an authority refusal. Evidence of one observed under another person is verified fresh, never reused.",
+  "outcomes": [
+   "HOST_CATALOG_OPERATOR_REQUIRED"
+  ]
+ },
+ "revisions": [
+  {
+   "capability": "parse-frontend-syntax",
+   "generation": 83,
+   "about": "The revision generation 83 made, offered as a draft from a basis before it: its document and fixtures as the store keeps them, by digest."
+  }
+ ],
+ "lost": {
+  "evidence": [
+   "past-delivery",
+   "no-output",
+   "no-generation",
+   "pointer-unmoved"
+  ]
+ },
+ "admits": [
+  "publish",
+  "activate",
+  "rollback",
+  "read"
+ ],
+ "exception": [
+  {
+   "id": "change-v2",
+   "glyph": "envelope",
+   "need": "Publish takes host-catalog-change.v2: any number of changes (add, revise, fixtures, route, retire), each whole, against a basis (generation, digest and the pointer version read).",
+   "why": "One capability, two or six publish as one candidate, and nothing of a command not changed is sent."
+  },
+  {
+   "id": "idempotent",
+   "glyph": "digest",
+   "need": "A request's key is the digest of its basis and changes; a request whose key a candidate already has answers that candidate's receipt (ALREADY_PUBLISHED), even after a run that lost its connection wrote it, and writes find what is there by digest.",
+   "why": "A retry after a lost connection makes the same candidate and writes nothing twice."
+  },
+  {
+   "id": "index",
+   "glyph": "outline",
+   "need": "A generation is an index by digest (each command's document, fixtures and route), written whole per generation; documents and fixtures are written once, by digest, and never again.",
+   "why": "What a publication writes grows with the change, never with the catalogue."
+  },
+  {
+   "id": "plan",
+   "glyph": "checklist",
+   "need": "Activate runs the activation plan (host-catalog-activation-plan.v1): fresh fixtures for what changed, its callers, readers of state it keeps, a moved route (addressed by it), unknown dependencies, another authority's evidence and incomplete evidence; the rest reused, naming its run and revision. A retired command's caller or reader refuses the candidate.",
+   "why": "Activation verifies the change, not the catalogue: under 60 s for ten fixtures or fewer."
+  },
+  {
+   "id": "delivery",
+   "glyph": "bolt",
+   "need": "The kernel receives a publication's request as one delivery and each fixture an activation runs as one delivery of its own; a request carries only its changes, and names by digest, without its body, any document or fixture the store keeps.",
+   "why": "A delivery grows with its change, never with the catalogue: the largest the scenes make, parse-frontend-syntax's whole revision, stays far inside the 195 s limit."
+  },
+  {
+   "id": "pointer",
+   "glyph": "pointer",
+   "need": "The pointer moves only by a conditional write on the version the plan was made against; a moved pointer refuses with POINTER_MOVED and what moved.",
+   "why": "Two people publishing never overwrite each other, and nothing staged is lost."
+  },
+  {
+   "id": "rollback",
+   "glyph": "undo",
+   "need": "Roll back checks the earlier generation reads back by its digest, every document and fixture it names is kept, its activation's evidence is kept and its authority is unchanged, then moves the pointer conditionally.",
+   "why": "A verified generation returns without verifying the catalogue again."
+  },
+  {
+   "id": "read",
+   "glyph": "refresh",
+   "need": "Read again answers the pointer, the index and the runs that ended with no receipt, each closed by its evidence.",
+   "why": "The page opens on the pointer and the list of commands, and reads a document only when it is opened."
+  },
+  {
+   "id": "receipt",
+   "glyph": "receipt",
+   "need": "Every receipt (host-catalog-receipt.v2) names its writes by digest, the plan it ran, its fixtures fresh, passed, reused and apart, its refusals and its cost: bytes, time, memory, deliveries and the largest delivery's kernel time.",
+   "why": "Cost is always visible, against the whole-catalogue form and the budgets."
+  },
+  {
+   "id": "authority",
+   "glyph": "shield",
+   "need": "Each observation names who it ran under (the identity the activation ran as) beside the catalogue revision; a fixture whose expected outcome is an authority's answer (publishing.json authority) is verified fresh when its evidence ran under anyone else.",
+   "why": "An operator check observed under one person proves nothing about another, so it is never reused across them."
+  }
+ ]
+}

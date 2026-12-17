@@ -2481,3 +2481,89 @@ It held 36 at `2ba0162`. No screens had been captured at that point.
 - The six scenes and the capture, panel, contract and stylesheet checks for this map
   later passed. See the [current register](../integration-status.md#shared-sej-engine)
   for the separate live checks.
+
+## Publishing any number of capabilities, 2026-12-17
+
+The API catalogue maintenance design at sfx-website `de630e6d` adds decision 18 of its integration plan: a **Publishing** tab
+(`?view=publish`) that publishes one capability, two, three or any number, and never the whole catalogue. It answers
+[the design request of the same day](../request-catalogue-publishing-design-2026-12-17.md). The platform had adopted the plan
+through `6b6cae97`; this adds only Publishing.
+
+### What was adopted
+
+- **Modules.** `js/publishing.js` (the model) and `js/publishing-draw.js` (its drawing), the design's whole, with their imports
+  moved to the platform's paths. `js/app.js` is merged: the tab on the view bar, its canvas and lens, its popups and trail.
+  The scenes' person switch is drawn in the replays only.
+- **Data and contracts.** `data/publishing.json`; the `publishing`, `change-request` (`host-catalog-change.v2`), `receipt`
+  (`host-catalog-receipt.v2`) and `plan` (`host-catalog-activation-plan.v1`) contracts, registered. Also:
+  - `surface.json` gains the design's `publishing` words;
+  - `look.json` gains the `lens-publish` panel and the publishing sizes;
+  - `scene.schema.json` gains the publishing covers and a scene's `start.basis` and `start.faults`.
+- **`api-catalogue.css`** carries the publish lens's panel rule and the `.pb-*` rules value for value.
+- **The design bundle** (`docs/maintenance/design/api-catalogue.json.gz`) was made by the design's own `bundle()` from an export
+  at the pin. It adds the nine publishing scenes and the store the design's readers took on 2026-12-17 (its active index, the
+  publisher's runs and the Foundry's drafts). `design-answers.mjs` puts that store under `store`, so the page's `D.active` stays
+  the active read. It is the tests' evidence only.
+- **Coverage.** The map is the design's at the pin, and `docs/coverage/design/styles.json.gz` keeps the pin's `catalogue.css`.
+
+### What the page does
+
+- **It reads nothing of its own.** `js/publishing-of.js` projects what the page has already read into the shape the model takes:
+  - the active read gives the pointer, the active generation and its index. Each command is named by its document's digest and
+    UTF-8 size, its route, callers and calls, and its outline. Each fixture is named by its digest, with the outcome it expects and
+    what that proves, as the command's variants classify it.
+  - the publisher's retained runs give the runs whose receipts are read so far, and the runs that ended with none.
+  - the change set gives the drafts: each command it adds or revises, whole.
+
+  The view is drawn as its absence, with what it waits on, until the active read, a receipt naming the pointer's version, a whole
+  publication and an activation have answered.
+- **It stands on the active generation alone.** No manifest before it is read, so an earlier generation's index would be a guess.
+  The Catalogue view keeps the history.
+- **It says what it read.** No published read answers the index alone, so the page reads the active catalogue whole, every
+  document with it. Opening a command reads nothing more. The live words (`surface.json` `publishing.live`) say so in the three
+  places where the design's words say the page read only the pointer and the index.
+- **What it admits**, each on the person's word:
+  - *Read again* is the publisher's read.
+  - *Publish* is the page's own publication, when what is picked is the whole change set and one command added or revised. It
+    publishes only when that request is `host-catalog-change.v1`. When a run with no receipt heads the history, the page's
+    publication falls back to the whole catalogue, whose delivery passed the kernel's 195 s limit twice on 2026-12-17. Publishing
+    then says the `delivery` need and sends nothing.
+  - Anything more says *Not available yet* with the step it waits on (`publishing.json` `exception`), never a refusal: two or
+    more together (`change-v2`), Rebase (`pointer`), Activate of a planned candidate (`plan`), Roll back with its checks (`rollback`).
+- Staging, ticking, opening a command, a draft, a run or the request admit nothing.
+
+### What waits, and on whom
+
+- **The publisher's exception.** `publish-host-capabilities` stays in the image. The [product contract](../sla/product-contract.md#api-catalogue-change-granularity)
+  covers `host-catalog-change.v1`, one addition or revision. What decision 18 needs is `publishing.json` `exception`, made where
+  the publisher is kept: any number of changes, an idempotent key, the index by digest, the activation plan, deliveries bounded by
+  the change, the conditional pointer, roll back's checks, Read again's index and lost runs, and the v2 receipt. Widening the
+  exception is the owner's decision. Until it is made, the page holds each step as above.
+- **Runs that ended with no receipt.** The tab draws each with the design's evidence: past the delivery limit, no output, no
+  generation, the pointer unmoved. The page's `publisherGuard` still blocks pointer moves on them, as it did on 2026-12-17 for
+  `799cb6b9` and `9fda3e5c`. The design closes such a run by evidence that includes the time past the kernel's limit. The guard
+  derives supersession from retained evidence, never from elapsed time. Which rule closes a lost run is the owner's to decide.
+- **What is ticked is not kept.** The drafts are the change set, kept in its session storage. Which of them are staged and ticked
+  lives in the page's state, and a reload clears it.
+
+### Verification
+
+- `api-catalogue/scenes.test.mjs` replays all 33 scenes. It holds the nine publishing scenes' ends as the design's `publishingHolds`
+  does, with each generation counted from the scene's `start.basis`. It also holds that each authority outcome is a fixture's and
+  each revision a change the store recorded.
+- `api-catalogue/publishing.test.mjs` (6 tests) holds the projection on the five declarations retained on 2026-12-09:
+  - the index and the whole form's size;
+  - fixture classification;
+  - the pointer's version and what the view waits on;
+  - the runs and the runs with no receipt;
+  - the view drawn over the change set's command, its request holding `change-request` and weighing less than the whole form;
+  - each button's command, never the whole catalogue.
+- The API catalogue's other tests and the Maintenance, shell, console sources and kernel contract tests pass. One exception,
+  `consumer.test.mjs` "every need has one make", fails with `foundry: github-source has no one make`. It fails the same way on a
+  clean export of `57a1b039`, before this change.
+- Coverage: 965/965 beats held, 27/27 contracts held, and every declaration of the three stylesheets carried. 180/208 screens are
+  captured. The 28 publishing screens (112 captures) and the `lens-publish` panel need the capture tool. It shoots the web app in
+  headless Chromium, which the owner ruled out on 2026-12-13, so it was not run.
+- Not verified yet: the walk on sidefx-web-staging and the desktop app. That means opening the tab, opening a command, staging the
+  change set's draft, opening What is sent against the whole form, and dropping it. It needs the frontend deploy, which a push to
+  `main` starts, and a desktop build.

@@ -46,6 +46,10 @@
    "as": "security"
   },
   {
+   "file": "data/publishing.json",
+   "as": "publishing"
+  },
+  {
    "file": "data/sej/compare-kernel-evidence.json",
    "as": "sej"
   },
@@ -275,6 +279,7 @@
   "../sej/contracts/sej-source.schema.json",
   "contracts/art.schema.json",
   "contracts/catalogue.schema.json",
+  "contracts/change-request.schema.json",
   "contracts/checks.schema.json",
   "contracts/commands.schema.json",
   "contracts/consumer.schema.json",
@@ -293,6 +298,9 @@
   "contracts/lifecycle-view.schema.json",
   "contracts/lifecycle.schema.json",
   "contracts/look.schema.json",
+  "contracts/plan.schema.json",
+  "contracts/publishing.schema.json",
+  "contracts/receipt.schema.json",
   "contracts/registry.schema.json",
   "contracts/scale.schema.json",
   "contracts/scene.schema.json",

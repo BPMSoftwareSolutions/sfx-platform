@@ -702,6 +702,7 @@ a.act { text-decoration: none; }
 .stage.has-below > .below { position: relative; display: flex; flex-direction: column; }
 .stage.has-below > .below > * { flex: none; }
 .stage.v-catalogue > .below { height: var(--ac-lens-catalogue, auto); max-height: min(var(--ac-lens-catalogue, 44vh), calc(100vh - 320px)); }
+.stage.v-publish > .below { height: var(--ac-lens-publish, auto); max-height: min(var(--ac-lens-publish, 44vh), calc(100vh - 320px)); }
 .stage.v-circuit > .below { height: var(--ac-lens-circuit, auto); max-height: min(var(--ac-lens-circuit, 44vh), calc(100vh - 320px)); }
 .stage.v-consumer > .below { height: var(--ac-lens-consumer, auto); max-height: min(var(--ac-lens-consumer, 44vh), calc(100vh - 320px)); }
 .stage.v-area > .below { height: var(--ac-lens-engineering, auto); max-height: min(var(--ac-lens-engineering, 44vh), calc(100vh - 320px)); }
@@ -1124,3 +1125,37 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .fk-fxwait .ic { width: 12px; height: 12px; }
 
 }
+
+/*
+ * Publishing (js/publishing-draw.js): a staged change's pick box, a draft not staged yet, a run's time; on the lens, the plan's board (its
+ * ties numbered, expected beside observed, the one pressed drawn on its command's circuit beside them) and the cost strip.
+ */
+.pb-cat .pb-pick { cursor: pointer; outline: none; }
+.pb-cat .pb-box { fill: var(--panel); stroke: var(--line2); stroke-width: 1.5; }
+.pb-cat .pb-pick.on .pb-box { fill: color-mix(in srgb, var(--green) 22%, var(--panel)); stroke: var(--green); }
+.pb-cat .pb-pick .chip-g { color: var(--green); }
+.pb-cat .pb-pick:focus-visible .pb-box { stroke: var(--gold); stroke-width: 2.5; }
+.pb-cat .pb-draft .chip-box { stroke-dasharray: 4 4; }
+.pb-cat .pb-bar { fill: var(--tone, var(--blue)); opacity: .75; }
+.pb-cat .chip.pb-new .chip-box { stroke-width: 2.2; }
+.pb-lens .pb-h { display: flex; gap: 8px; align-items: center; margin: 12px 0 6px; font-size: 14px; }
+.pb-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.pb-ties { display: grid; gap: 6px; align-content: start; }
+.pb-ties h3 { display: flex; gap: 6px; align-items: center; margin: 6px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink2); }
+.pb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 6px; }
+.pb-tie { display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: 8px; row-gap: 2px; align-items: baseline; text-align: left; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); font: inherit; cursor: pointer; }
+.pb-tie > .pb-exp, .pb-tie > .pb-obs, .pb-tie > small { grid-column: 1 / -1; overflow-wrap: anywhere; font-size: 11px; color: var(--ink2); }
+.pb-tie > b { overflow-wrap: anywhere; font-size: 12px; }
+.pb-tie.on { border-color: var(--tone); box-shadow: 0 0 0 1px var(--tone); background: color-mix(in srgb, var(--tone) 10%, var(--panel2)); }
+.pb-tie:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.pb-grid .pb-tie > small, .pb-grid .pb-tie > .pb-exp { display: none; }
+.pb-n { display: inline-grid; place-items: center; min-width: 1.6em; padding: 0 4px; border-radius: 999px; background: var(--tone, var(--blue)); color: var(--bg); font-style: normal; font-weight: 700; font-size: 11px; }
+.pb-on { overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: var(--panel2); }
+.pb-on svg.bp { max-width: 100%; height: auto; }
+.pb-ends { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; font-size: 12px; overflow-wrap: anywhere; }
+.pb-aparts { display: flex; flex-wrap: wrap; gap: 4px; }
+.pb-apart { padding: 2px 8px; border-radius: 999px; border: 1px dashed var(--line2); color: var(--ink3); font-size: 11px; overflow-wrap: anywhere; }
+.pb-cost { margin: 10px 0; }
+.pb-cost h3 { display: flex; gap: 8px; align-items: center; margin: 0 0 6px; font-size: 13px; }
+.pb-json { margin-top: 10px; }
+@media (max-width: 900px) { .pb-board { grid-template-columns: minmax(0, 1fr); } }

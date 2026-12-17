@@ -1,0 +1,333 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/plan.json",
+ "title": "An activation plan: what is verified fresh, what is reused and why (host-catalog-activation-plan.v1)",
+ "description": "What activation verifies before the pointer moves, worked out from the candidate and the generation it follows, never the whole catalogue: every fixture of a changed command; every fixture of a command that calls one changed or retired; of a command reading state one changed writes; of a command whose invocation target is not written as a literal (an unknown dependency); and any fixture whose evidence is missing, empty, not passed or under another authority. Every other fixture is reused, with the run and revision its evidence came from. A fixture that expects a refusal or holds no answer proves no success: it is checked when it runs but counted apart, and a changed command must have a success fixture of its own or its twin's. Route changes are checked against the route table.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contract",
+  "candidate",
+  "generation",
+  "follows",
+  "evidence",
+  "fresh",
+  "reused",
+  "apart",
+  "routes",
+  "refusals",
+  "digest"
+ ],
+ "properties": {
+  "contract": {
+   "const": "host-catalog-activation-plan.v1"
+  },
+  "candidate": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "generation": {
+   "type": "integer"
+  },
+  "follows": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "evidence": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "run",
+    "revision"
+   ],
+   "description": "The activation whose observations are reused.",
+   "properties": {
+    "run": {
+     "type": "string",
+     "minLength": 1
+    },
+    "revision": {
+     "type": "string"
+    }
+   }
+  },
+  "fresh": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "capability",
+     "why",
+     "fixtures"
+    ],
+    "properties": {
+     "capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "why": {
+      "enum": [
+       "changed",
+       "fixtures",
+       "route",
+       "caller",
+       "shared",
+       "unknown",
+       "incomplete",
+       "authority"
+      ]
+     },
+     "because": {
+      "type": "string"
+     },
+     "fixtures": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "digest",
+        "expected",
+        "last"
+       ],
+       "properties": {
+        "digest": {
+         "type": "string",
+         "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "expected": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "outcome",
+          "proves"
+         ],
+         "properties": {
+          "outcome": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "proves": {
+           "enum": [
+            "success",
+            "refusal",
+            "held",
+            "none"
+           ]
+          }
+         }
+        },
+        "last": {
+         "anyOf": [
+          {
+           "type": "null"
+          },
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "outcome",
+            "passed",
+            "run",
+            "revision"
+           ],
+           "properties": {
+            "outcome": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "passed": {
+             "type": "boolean"
+            },
+            "run": {
+             "type": "string",
+             "minLength": 1
+            },
+            "revision": {
+             "type": "string",
+             "pattern": "^[0-9]+@sha256:[0-9a-f]{64}$"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "reused": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "capability",
+     "fixtures"
+    ],
+    "properties": {
+     "capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "fixtures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "digest",
+        "expected",
+        "observed"
+       ],
+       "properties": {
+        "digest": {
+         "type": "string",
+         "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "expected": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "outcome",
+          "proves"
+         ],
+         "properties": {
+          "outcome": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "proves": {
+           "enum": [
+            "success",
+            "refusal",
+            "held",
+            "none"
+           ]
+          }
+         }
+        },
+        "observed": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "outcome",
+          "passed",
+          "run",
+          "revision"
+         ],
+         "properties": {
+          "outcome": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "passed": {
+           "type": "boolean"
+          },
+          "run": {
+           "type": "string",
+           "minLength": 1
+          },
+          "revision": {
+           "type": "string",
+           "pattern": "^[0-9]+@sha256:[0-9a-f]{64}$"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "apart": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "capability",
+     "why"
+    ],
+    "properties": {
+     "capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "why": {
+      "enum": [
+       "refusal-only",
+       "none"
+      ]
+     }
+    }
+   }
+  },
+  "routes": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "checked",
+    "changed"
+   ],
+   "properties": {
+    "checked": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "changed": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     }
+    }
+   }
+  },
+  "refusals": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "code",
+     "capability",
+     "because"
+    ],
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "capability": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "because": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "digest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  }
+ }
+}

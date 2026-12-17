@@ -1,0 +1,375 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/receipt.json",
+ "title": "A publication's or activation's receipt (host-catalog-receipt.v2)",
+ "description": "What publish-host-capabilities answers for a run: the operation, its status, the candidate it made or moved the pointer to and the one it follows, the request key, the pointer's object version before and after, each change by capability, every object it wrote or found already written by digest, the plan it ran (an activation), its fixtures (fresh, passed, reused, and those that prove no success, apart), each refusal with what refused it, and its cost. Read again names each run that ended with no receipt and closes it by the evidence that it wrote nothing.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contract",
+  "run",
+  "operation",
+  "status",
+  "generation",
+  "candidate",
+  "follows",
+  "key",
+  "pointer",
+  "changes",
+  "writes",
+  "fixtures",
+  "refusals",
+  "cost"
+ ],
+ "properties": {
+  "contract": {
+   "const": "host-catalog-receipt.v2"
+  },
+  "run": {
+   "allOf": [
+    {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+   ],
+   "description": "A design run is named by the digest of what ran."
+  },
+  "operation": {
+   "enum": [
+    "publish",
+    "activate",
+    "rollback",
+    "read"
+   ]
+  },
+  "status": {
+   "enum": [
+    "PUBLISHED",
+    "ALREADY_PUBLISHED",
+    "ACTIVATED",
+    "ROLLED_BACK",
+    "READ",
+    "REFUSED"
+   ]
+  },
+  "generation": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "candidate": {
+   "anyOf": [
+    {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "follows": {
+   "anyOf": [
+    {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "key": {
+   "anyOf": [
+    {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "pointer": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "before",
+    "after"
+   ],
+   "properties": {
+    "before": {
+     "type": "string",
+     "pattern": "^[0-9]+$"
+    },
+    "after": {
+     "type": "string",
+     "pattern": "^[0-9]+$"
+    }
+   }
+  },
+  "changes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "capability",
+     "action"
+    ],
+    "properties": {
+     "capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "action": {
+      "enum": [
+       "add",
+       "revise",
+       "fixtures",
+       "route",
+       "retire"
+      ]
+     }
+    }
+   }
+  },
+  "writes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "object",
+     "digest",
+     "bytes",
+     "status"
+    ],
+    "properties": {
+     "object": {
+      "enum": [
+       "document",
+       "fixture",
+       "manifest",
+       "pointer"
+      ]
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "bytes": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "status": {
+      "enum": [
+       "written",
+       "found"
+      ]
+     }
+    }
+   }
+  },
+  "plan": {
+   "allOf": [
+    {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+   ],
+   "description": "The activation plan it ran, by digest."
+  },
+  "fixtures": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "fresh",
+    "passed",
+    "reused",
+    "apart"
+   ],
+   "properties": {
+    "fresh": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "passed": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "apart": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "refusals": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "code",
+     "capability",
+     "because"
+    ],
+    "properties": {
+     "code": {
+      "enum": [
+       "POINTER_MOVED",
+       "CONFLICT",
+       "NO_SUCCESS_PROOF",
+       "CALLER_BROKEN",
+       "SHARED_BROKEN",
+       "ROUTE_TAKEN",
+       "NOT_VERIFIED",
+       "NOT_KEPT",
+       "FIXTURE_FAILED"
+      ]
+     },
+     "capability": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "because": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     }
+    }
+   }
+  },
+  "closed": {
+   "type": "array",
+   "description": "Read again: each run that ended with no receipt, closed by its evidence (every item of publishing.json lost.evidence held).",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "run",
+     "evidence"
+    ],
+    "properties": {
+     "run": {
+      "type": "string",
+      "minLength": 1
+     },
+     "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "cost": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "sent",
+    "written",
+    "read",
+    "ms",
+    "memory",
+    "deliveries",
+    "largest",
+    "kernelMs"
+   ],
+   "description": "What a run cost: bytes sent, written and read; its time; the most it held at once; how many kernel deliveries it made, the largest of them and the kernel time of that largest one (the 195 s delivery limit applies to one delivery).",
+   "properties": {
+    "sent": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "written": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "read": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "ms": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "memory": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "deliveries": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "largest": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kernelMs": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "findings": {
+   "type": "array",
+   "description": "What a fresh run found on a command this change did not touch: shown, never blocking the change.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "capability",
+     "because"
+    ],
+    "properties": {
+     "capability": {
+      "type": "string"
+     },
+     "because": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "checks": {
+   "type": "array",
+   "description": "Roll back: what was checked before the pointer moved.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "ok"
+    ],
+    "properties": {
+     "id": {
+      "enum": [
+       "reads-back",
+       "documents-kept",
+       "evidence-kept",
+       "authority"
+      ]
+     },
+     "ok": {
+      "type": "boolean"
+     },
+     "what": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

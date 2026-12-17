@@ -77,7 +77,7 @@ export function designD(A, W, design) {
     sources[key] = objectLoaded(key, b);
     runBy[b.object] = runByOf(b);
   }
-  const { engineering: _e, infra: _i, sources: _s, runBy: _r, workbench: _w, needed: _n, platform: _p, scale: _c, art: _a, ...rest } = design;
+  const { engineering: _e, infra: _i, sources: _s, runBy: _r, workbench: _w, needed: _n, platform: _p, scale: _c, art: _a, active, runs, staged, publishing: _pb, ...rest } = design;
   return {
     ...rest, kinds: A.kinds, checks: A.checks, surface: A.surface, look: A.look, commands: A.commands, scale: A.scale, art: A.art,
     // The SEJ engine's own documents (sej/data), not the bundle's copy.
@@ -91,6 +91,9 @@ export function designD(A, W, design) {
     features: { ...design.features, ...A.features },
     prices: pricesOf(A, answers[pricesPathOf(A, answers[routeOf(A, 'read-gcp-platform')].body)]),
     needed: neededOf(A),
+    // The catalogue's store as the design's readers took it on 2026-12-17 (its active index, the publisher's runs and the Foundry's drafts):
+    // what the publishing scenes start from, the tests' evidence only (app.js publishingD). What they measure against is the platform's own.
+    store: { active, runs, staged }, publishing: A.publishing,
   };
 }
 

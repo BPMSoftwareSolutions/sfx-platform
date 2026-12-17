@@ -11,8 +11,8 @@
   "designs": [
     {
       "id": "api-catalogue-maintenance",
-      "scenes": 24,
-      "digest": "sha256:fee26f769bc918419671e5935445ab72fb3e380b7dadf57dc87e586ab54f7579"
+      "scenes": 33,
+      "digest": "sha256:2f0daccd289aab2dd58f5a5610a1233eb22b67c3737e2e0ad5174e5525d53d56"
     },
     {
       "id": "frontend-kernel",
@@ -48,6 +48,15 @@
           "selector": ".stage.v-catalogue > .below",
           "edge": "top",
           "variable": "--ac-lens-catalogue",
+          "min": 96,
+          "max": 760,
+          "size": 340
+        },
+        {
+          "id": "lens-publish",
+          "selector": ".stage.v-publish > .below",
+          "edge": "top",
+          "variable": "--ac-lens-publish",
           "min": 96,
           "max": 760,
           "size": 340
@@ -161,7 +170,7 @@
           "size": 260
         }
       ],
-      "screens": 141
+      "screens": 169
     },
     {
       "id": "lifecycle",
@@ -3855,6 +3864,1216 @@
               "id": "api-catalogue-maintenance/pii/redact/telemetry",
               "hooks": [
                 "pii-telemetry"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost",
+      "design": "api-catalogue-maintenance",
+      "title": "What it costs, always in view: the same change as the store made it, and as one capability",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "digest": "sha256:e02c06cafb54d2392075725db4c7224230dd2cc8161bc9ae9e8b3f3a4432e14d",
+      "chapters": [
+        {
+          "id": "today",
+          "title": "The same change, today",
+          "screen": "api-catalogue-maintenance/publish-cost/today",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-cost/today/whole-publish",
+              "hooks": [
+                "run:01969a2a-7e4b-1f0b-a649-f55487f4f398"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-cost/today/whole-activate",
+              "hooks": [
+                "run:bf867706-1a6b-ed92-76e0-e8269a52e014"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "send",
+          "title": "Sent as one capability",
+          "screen": "api-catalogue-maintenance/publish-cost/send",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-cost/send/draft",
+              "hooks": [
+                "draft:parse-frontend-syntax"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-cost/send/stage",
+              "hooks": [
+                "pub:stage"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-cost/send/publish",
+              "hooks": [
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-cost/send/cost",
+              "hooks": [
+                "tile:g-publish",
+                "tile:cost-time"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "verify",
+          "title": "Verified as one capability",
+          "screen": "api-catalogue-maintenance/publish-cost/verify",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-cost/verify/plan",
+              "hooks": [
+                "pub:plan",
+                "tie:4"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-cost/verify/activate",
+              "hooks": [
+                "pub:activate"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-cost/verify/receipt",
+              "hooks": [
+                "pub:receipt",
+                "tile:cost-scope"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-cost/verify/memory",
+              "hooks": [
+                "tile:cost-memory"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "small",
+          "title": "A small change, for the scale",
+          "screen": "api-catalogue-maintenance/publish-cost/small",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-cost/small/small",
+              "hooks": [
+                "draft:read-source-file",
+                "pub:stageOwn",
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-cost/small/small-activate",
+              "hooks": [
+                "pub:activate",
+                "pub:receipt"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed",
+      "design": "api-catalogue-maintenance",
+      "title": "A failed publication: a kernel limit, a lost connection and a refused document, none of them blocking anyone",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "digest": "sha256:8f6fc1077e126d13ff3f0aa382ae799efcd2c655ae096e1601f735a217d9e3ef",
+      "chapters": [
+        {
+          "id": "limit",
+          "title": "Past the kernel's limit",
+          "screen": "api-catalogue-maintenance/publish-failed/limit",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-failed/limit/lost",
+              "hooks": [
+                "run:799cb6b9-131b-e4ef-19c0-4a8d338c2f15"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-failed/limit/evidence",
+              "hooks": [
+                "tile:lost-no-generation"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-failed/limit/read",
+              "hooks": [
+                "pub:read"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "connection",
+          "title": "A lost connection",
+          "screen": "api-catalogue-maintenance/publish-failed/connection",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-failed/connection/stage",
+              "hooks": [
+                "draft:read-source-file",
+                "pub:stageOwn"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-failed/connection/publish",
+              "hooks": [
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-failed/connection/nothing",
+              "hooks": [
+                "tile:lost-blocks"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-failed/connection/retry",
+              "hooks": [
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-failed/connection/activate",
+              "hooks": [
+                "pub:activate"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "refused",
+          "title": "A refused document",
+          "screen": "api-catalogue-maintenance/publish-failed/refused",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-failed/refused/alone",
+              "hooks": [
+                "draft:list-source-repositories",
+                "pub:stage",
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-failed/refused/plan",
+              "hooks": [
+                "tile:g-ref-list-source-repositories"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-failed/refused/refused",
+              "hooks": [
+                "pub:activate"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-failed/refused/pair",
+              "hooks": [
+                "draft:list-source-repositories",
+                "pub:stage",
+                "draft:list-source-repositories-fixture",
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-failed/refused/done",
+              "hooks": [
+                "pub:activate",
+                "pub:receipt"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one",
+      "design": "api-catalogue-maintenance",
+      "title": "Publish one capability: its document, its fixture and its route, nothing else",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "digest": "sha256:f1613cfa0f758176a8c5ff0dd398061c39e287f921f75301377409cba8566c69",
+      "chapters": [
+        {
+          "id": "stage",
+          "title": "Stage it",
+          "screen": "api-catalogue-maintenance/publish-one/stage",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-one/stage/draft",
+              "hooks": [
+                "draft:read-source-file"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-one/stage/own",
+              "hooks": [
+                "pub:stageOwn"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "send",
+          "title": "What is sent",
+          "screen": "api-catalogue-maintenance/publish-one/send",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-one/send/request",
+              "hooks": [
+                "tile:r-request"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-one/send/publish",
+              "hooks": [
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "verify",
+          "title": "What is verified",
+          "screen": "api-catalogue-maintenance/publish-one/verify",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-one/verify/plan",
+              "hooks": [
+                "tie:5"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-one/verify/reused",
+              "hooks": [
+                "tie:6"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-one/verify/activate",
+              "hooks": [
+                "pub:activate"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-one/verify/receipt",
+              "hooks": [
+                "pub:receipt"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open",
+      "design": "api-catalogue-maintenance",
+      "title": "Opening the catalogue: the pointer and the index, and a document only when it is opened",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "digest": "sha256:964526c5ed487eefcf1b691f2bd5016c48d70549ba4cf7798e0c365015d46e3b",
+      "chapters": [
+        {
+          "id": "open",
+          "title": "Two reads",
+          "screen": "api-catalogue-maintenance/publish-open/open",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-open/open/reads",
+              "hooks": [
+                "tile:o-reads"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-open/open/hover",
+              "hooks": [
+                "pc:read-api-content-library"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "documents",
+          "title": "A document when it's opened",
+          "screen": "api-catalogue-maintenance/publish-open/documents",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-open/documents/first",
+              "hooks": [
+                "pc:parse-frontend-syntax"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-open/documents/second",
+              "hooks": [
+                "pc:read-api-content-library"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-open/documents/again",
+              "hooks": [
+                "pc:parse-frontend-syntax",
+                "tile:c-reads"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "again",
+          "title": "Read again",
+          "screen": "api-catalogue-maintenance/publish-open/again",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-open/again/read",
+              "hooks": [
+                "pub:close",
+                "pub:read"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-open/again/total",
+              "hooks": [
+                "pub:close",
+                "tile:o-reads"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise",
+      "design": "api-catalogue-maintenance",
+      "title": "A fixture-only edit, a retirement and a revision, each sent as itself",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "after": "api-catalogue-maintenance/publish-several",
+      "digest": "sha256:345e8213eb4bd0503cc951bdcb0a41cc3dc4bffef7dcee740f95d8ad338e1163",
+      "chapters": [
+        {
+          "id": "fixtures",
+          "title": "Only a fixture",
+          "screen": "api-catalogue-maintenance/publish-revise/fixtures",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-revise/fixtures/draft",
+              "hooks": [
+                "draft:read-source-file"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-revise/fixtures/own",
+              "hooks": [
+                "pub:stageOwn"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-revise/fixtures/publish",
+              "hooks": [
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-revise/fixtures/plan",
+              "hooks": [
+                "tie:3"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-revise/fixtures/activate",
+              "hooks": [
+                "pub:activate"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "retire",
+          "title": "A retirement",
+          "screen": "api-catalogue-maintenance/publish-revise/retire",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-revise/retire/twin",
+              "hooks": [
+                "pc:read-source-file-fixture"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-revise/retire/retire",
+              "hooks": [
+                "pub:retire"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-revise/retire/published",
+              "hooks": [
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-revise/retire/verified",
+              "hooks": [
+                "tile:g-fresh"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-revise/retire/activated",
+              "hooks": [
+                "pub:activate"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "revise",
+          "title": "A revision",
+          "screen": "api-catalogue-maintenance/publish-revise/revise",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-revise/revise/document",
+              "hooks": [
+                "pc:parse-frontend-syntax"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-revise/revise/kept",
+              "hooks": [
+                "tile:kept-82"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-revise/revise/request",
+              "hooks": [
+                "tile:r-request"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-revise/revise/revised",
+              "hooks": [
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-revise/revise/eleven",
+              "hooks": [
+                "tie:4"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-revise/revise/done",
+              "hooks": [
+                "pub:activate",
+                "pub:receipt"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-rollback",
+      "design": "api-catalogue-maintenance",
+      "title": "Roll back to a verified generation, without verifying the catalogue again",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "after": "api-catalogue-maintenance/publish-one",
+      "digest": "sha256:4d53f736ad0044ef967d7b805629b18136c7bbd594f3657e1c6b84552da2706d",
+      "chapters": [
+        {
+          "id": "back",
+          "title": "Back to 83",
+          "screen": "api-catalogue-maintenance/publish-rollback/back",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-rollback/back/open",
+              "hooks": [
+                "pg:83"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-rollback/back/checks",
+              "hooks": [
+                "tile:gb-documents-kept"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-rollback/back/rollback",
+              "hooks": [
+                "pub:rollback"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-rollback/back/receipt",
+              "hooks": [
+                "pub:receipt"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "forward",
+          "title": "Forward to 84",
+          "screen": "api-catalogue-maintenance/publish-rollback/forward",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-rollback/forward/eighty-four",
+              "hooks": [
+                "pg:84"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-rollback/forward/forward",
+              "hooks": [
+                "pub:rollback",
+                "pub:receipt"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several",
+      "design": "api-catalogue-maintenance",
+      "title": "Several at once: the Foundry's six, two of them sent first and four kept staged",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "digest": "sha256:7074a9396ea3fbeff42f14eb5bbde127314ad1524772572b97b814a554fc069a",
+      "chapters": [
+        {
+          "id": "stage",
+          "title": "Stage all six",
+          "screen": "api-catalogue-maintenance/publish-several/stage",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-several/stage/drafts",
+              "hooks": [
+                "draft:list-source-repositories"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-several/stage/all",
+              "hooks": [
+                "pub:stageAll"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-several/stage/request",
+              "hooks": [
+                "tile:r-request"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "pick",
+          "title": "Pick what goes together",
+          "screen": "api-catalogue-maintenance/publish-several/pick",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-several/pick/unpick",
+              "hooks": [
+                "pick:you:add:read-source-repository",
+                "pick:you:add:read-source-file",
+                "pick:you:add:read-source-repository-fixture",
+                "pick:you:add:read-source-file-fixture"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-several/pick/two",
+              "hooks": [
+                "tile:r-key"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "send",
+          "title": "Two of six",
+          "screen": "api-catalogue-maintenance/publish-several/send",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-several/send/publish",
+              "hooks": [
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-several/send/plan",
+              "hooks": [
+                "tie:5"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-several/send/activate",
+              "hooks": [
+                "pub:activate"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "title": "The other four",
+          "screen": "api-catalogue-maintenance/publish-several/rest",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-several/rest/pick",
+              "hooks": [
+                "pick:you:add:read-source-repository",
+                "pick:you:add:read-source-file",
+                "pick:you:add:read-source-repository-fixture",
+                "pick:you:add:read-source-file-fixture"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-several/rest/again",
+              "hooks": [
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-several/rest/live",
+              "hooks": [
+                "pub:activate"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-several/rest/receipt",
+              "hooks": [
+                "pub:receipt"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people",
+      "design": "api-catalogue-maintenance",
+      "title": "Two people on one active generation: the second sees what moved, then rebases or is refused with what conflicts",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "digest": "sha256:9244b99541a6c0e1a457068fc86bdb8c44b0bba86dfc5709730e9114fdb241d2",
+      "chapters": [
+        {
+          "id": "both",
+          "title": "Both on 83",
+          "screen": "api-catalogue-maintenance/publish-two-people/both",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/both/yours",
+              "hooks": [
+                "draft:read-source-file",
+                "pub:stageOwn"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/both/teammate",
+              "hooks": [
+                "top:person",
+                "draft:list-source-repositories",
+                "pub:stage",
+                "draft:list-source-repositories-fixture",
+                "draft:read-source-file"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/both/keep",
+              "hooks": [
+                "pick:teammate:add:read-source-file"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/both/first",
+              "hooks": [
+                "pub:publish",
+                "pub:activate"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "moved",
+          "title": "The pointer moved",
+          "screen": "api-catalogue-maintenance/publish-two-people/moved",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/moved/back",
+              "hooks": [
+                "top:person",
+                "tile:o-staged"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/moved/refused",
+              "hooks": [
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/moved/since",
+              "hooks": [
+                "tile:m-since"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/moved/rebase",
+              "hooks": [
+                "pub:rebase"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/moved/authority",
+              "hooks": [
+                "tie:2"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/moved/activate",
+              "hooks": [
+                "pub:activate"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "conflict",
+          "title": "A conflict",
+          "screen": "api-catalogue-maintenance/publish-two-people/conflict",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/conflict/stage",
+              "hooks": [
+                "top:person",
+                "draft:read-source-repository",
+                "pub:stageOwn",
+                "pick:teammate:add:read-source-file"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/conflict/conflicted",
+              "hooks": [
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/conflict/which",
+              "hooks": [
+                "tile:m-c-read-source-file"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/conflict/drop",
+              "hooks": [
+                "unstage:teammate:add:read-source-file"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/conflict/again",
+              "hooks": [
+                "pub:rebase"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-two-people/conflict/done",
+              "hooks": [
+                "pub:activate",
+                "pub:receipt"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify",
+      "design": "api-catalogue-maintenance",
+      "title": "What activation verifies, and why: the change, callers, shared state, a moved route, unknowns, authority, empty answers",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "after": "api-catalogue-maintenance/publish-one",
+      "digest": "sha256:6798b9de8d6b7bc85b16081e6e2cff6476c2d3b28f3441ae1b5dec3080b50ac3",
+      "chapters": [
+        {
+          "id": "stage",
+          "title": "Your teammate's change",
+          "screen": "api-catalogue-maintenance/publish-verify/stage",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-verify/stage/person",
+              "hooks": [
+                "top:person"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/stage/open",
+              "hooks": [
+                "pc:describe-numbers-numpy-in-memory"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/stage/retire",
+              "hooks": [
+                "pub:retire"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/stage/writer",
+              "hooks": [
+                "pc:keep-sej-conversion",
+                "pub:retire"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/stage/draft",
+              "hooks": [
+                "draft:read-source-repository",
+                "pub:stageOwn"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/stage/publish",
+              "hooks": [
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "plan",
+          "title": "Why each one runs",
+          "screen": "api-catalogue-maintenance/publish-verify/plan",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-verify/plan/changed",
+              "hooks": [
+                "tie:6"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/plan/caller",
+              "hooks": [
+                "tie:3"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/plan/shared",
+              "hooks": [
+                "tie:4"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/plan/unknown",
+              "hooks": [
+                "tie:5"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/plan/authority",
+              "hooks": [
+                "tie:2"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/plan/incomplete",
+              "hooks": [
+                "tie:1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/plan/reused",
+              "hooks": [
+                "tie:7"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/plan/apart",
+              "hooks": [
+                "tile:g-apart"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "settle",
+          "title": "Refused, then sent without them",
+          "screen": "api-catalogue-maintenance/publish-verify/settle",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-verify/settle/refused",
+              "hooks": [
+                "pub:activate"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/settle/again",
+              "hooks": [
+                "draft:read-source-repository",
+                "pub:stageOwn"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/settle/route",
+              "hooks": [
+                "pc:read-source-file",
+                "input:pub-route",
+                "pub:route"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/settle/send",
+              "hooks": [
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/settle/moved",
+              "hooks": [
+                "tie:5"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-verify/settle/activate",
+              "hooks": [
+                "pub:activate",
+                "pub:receipt"
               ],
               "keys": [],
               "sej": 0
@@ -10423,6 +11642,398 @@
       ]
     },
     {
+      "id": "api-catalogue-maintenance/publish-cost/today",
+      "design": "api-catalogue-maintenance",
+      "title": "What it costs, always in view: the same change as the store made it, and as one capability: The same change, today",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-cost",
+      "beat": "api-catalogue-maintenance/publish-cost/today/whole-activate",
+      "captures": [
+        "api-catalogue-maintenance/publish-cost/today@web-dark-1600",
+        "api-catalogue-maintenance/publish-cost/today@web-light-1600",
+        "api-catalogue-maintenance/publish-cost/today@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-cost/today@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/send",
+      "design": "api-catalogue-maintenance",
+      "title": "What it costs, always in view: the same change as the store made it, and as one capability: Sent as one capability",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-cost",
+      "beat": "api-catalogue-maintenance/publish-cost/send/cost",
+      "captures": [
+        "api-catalogue-maintenance/publish-cost/send@web-dark-1600",
+        "api-catalogue-maintenance/publish-cost/send@web-light-1600",
+        "api-catalogue-maintenance/publish-cost/send@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-cost/send@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/verify",
+      "design": "api-catalogue-maintenance",
+      "title": "What it costs, always in view: the same change as the store made it, and as one capability: Verified as one capability",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-cost",
+      "beat": "api-catalogue-maintenance/publish-cost/verify/memory",
+      "captures": [
+        "api-catalogue-maintenance/publish-cost/verify@web-dark-1600",
+        "api-catalogue-maintenance/publish-cost/verify@web-light-1600",
+        "api-catalogue-maintenance/publish-cost/verify@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-cost/verify@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/small",
+      "design": "api-catalogue-maintenance",
+      "title": "What it costs, always in view: the same change as the store made it, and as one capability: A small change, for the scale",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-cost",
+      "beat": "api-catalogue-maintenance/publish-cost/small/small-activate",
+      "captures": [
+        "api-catalogue-maintenance/publish-cost/small@web-dark-1600",
+        "api-catalogue-maintenance/publish-cost/small@web-light-1600",
+        "api-catalogue-maintenance/publish-cost/small@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-cost/small@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/limit",
+      "design": "api-catalogue-maintenance",
+      "title": "A failed publication: a kernel limit, a lost connection and a refused document, none of them blocking anyone: Past the kernel's limit",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-failed",
+      "beat": "api-catalogue-maintenance/publish-failed/limit/read",
+      "captures": [
+        "api-catalogue-maintenance/publish-failed/limit@web-dark-1600",
+        "api-catalogue-maintenance/publish-failed/limit@web-light-1600",
+        "api-catalogue-maintenance/publish-failed/limit@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-failed/limit@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/connection",
+      "design": "api-catalogue-maintenance",
+      "title": "A failed publication: a kernel limit, a lost connection and a refused document, none of them blocking anyone: A lost connection",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-failed",
+      "beat": "api-catalogue-maintenance/publish-failed/connection/activate",
+      "captures": [
+        "api-catalogue-maintenance/publish-failed/connection@web-dark-1600",
+        "api-catalogue-maintenance/publish-failed/connection@web-light-1600",
+        "api-catalogue-maintenance/publish-failed/connection@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-failed/connection@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/refused",
+      "design": "api-catalogue-maintenance",
+      "title": "A failed publication: a kernel limit, a lost connection and a refused document, none of them blocking anyone: A refused document",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-failed",
+      "beat": "api-catalogue-maintenance/publish-failed/refused/done",
+      "captures": [
+        "api-catalogue-maintenance/publish-failed/refused@web-dark-1600",
+        "api-catalogue-maintenance/publish-failed/refused@web-light-1600",
+        "api-catalogue-maintenance/publish-failed/refused@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-failed/refused@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/stage",
+      "design": "api-catalogue-maintenance",
+      "title": "Publish one capability: its document, its fixture and its route, nothing else: Stage it",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-one",
+      "beat": "api-catalogue-maintenance/publish-one/stage/own",
+      "captures": [
+        "api-catalogue-maintenance/publish-one/stage@web-dark-1600",
+        "api-catalogue-maintenance/publish-one/stage@web-light-1600",
+        "api-catalogue-maintenance/publish-one/stage@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-one/stage@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/send",
+      "design": "api-catalogue-maintenance",
+      "title": "Publish one capability: its document, its fixture and its route, nothing else: What is sent",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-one",
+      "beat": "api-catalogue-maintenance/publish-one/send/publish",
+      "captures": [
+        "api-catalogue-maintenance/publish-one/send@web-dark-1600",
+        "api-catalogue-maintenance/publish-one/send@web-light-1600",
+        "api-catalogue-maintenance/publish-one/send@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-one/send@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/verify",
+      "design": "api-catalogue-maintenance",
+      "title": "Publish one capability: its document, its fixture and its route, nothing else: What is verified",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-one",
+      "beat": "api-catalogue-maintenance/publish-one/verify/receipt",
+      "captures": [
+        "api-catalogue-maintenance/publish-one/verify@web-dark-1600",
+        "api-catalogue-maintenance/publish-one/verify@web-light-1600",
+        "api-catalogue-maintenance/publish-one/verify@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-one/verify@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/open",
+      "design": "api-catalogue-maintenance",
+      "title": "Opening the catalogue: the pointer and the index, and a document only when it is opened: Two reads",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-open",
+      "beat": "api-catalogue-maintenance/publish-open/open/hover",
+      "captures": [
+        "api-catalogue-maintenance/publish-open/open@web-dark-1600",
+        "api-catalogue-maintenance/publish-open/open@web-light-1600",
+        "api-catalogue-maintenance/publish-open/open@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-open/open@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/documents",
+      "design": "api-catalogue-maintenance",
+      "title": "Opening the catalogue: the pointer and the index, and a document only when it is opened: A document when it's opened",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-open",
+      "beat": "api-catalogue-maintenance/publish-open/documents/again",
+      "captures": [
+        "api-catalogue-maintenance/publish-open/documents@web-dark-1600",
+        "api-catalogue-maintenance/publish-open/documents@web-light-1600",
+        "api-catalogue-maintenance/publish-open/documents@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-open/documents@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/again",
+      "design": "api-catalogue-maintenance",
+      "title": "Opening the catalogue: the pointer and the index, and a document only when it is opened: Read again",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-open",
+      "beat": "api-catalogue-maintenance/publish-open/again/total",
+      "captures": [
+        "api-catalogue-maintenance/publish-open/again@web-dark-1600",
+        "api-catalogue-maintenance/publish-open/again@web-light-1600",
+        "api-catalogue-maintenance/publish-open/again@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-open/again@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/fixtures",
+      "design": "api-catalogue-maintenance",
+      "title": "A fixture-only edit, a retirement and a revision, each sent as itself: Only a fixture",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-revise",
+      "beat": "api-catalogue-maintenance/publish-revise/fixtures/activate",
+      "captures": [
+        "api-catalogue-maintenance/publish-revise/fixtures@web-dark-1600",
+        "api-catalogue-maintenance/publish-revise/fixtures@web-light-1600",
+        "api-catalogue-maintenance/publish-revise/fixtures@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-revise/fixtures@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/retire",
+      "design": "api-catalogue-maintenance",
+      "title": "A fixture-only edit, a retirement and a revision, each sent as itself: A retirement",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-revise",
+      "beat": "api-catalogue-maintenance/publish-revise/retire/activated",
+      "captures": [
+        "api-catalogue-maintenance/publish-revise/retire@web-dark-1600",
+        "api-catalogue-maintenance/publish-revise/retire@web-light-1600",
+        "api-catalogue-maintenance/publish-revise/retire@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-revise/retire@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/revise",
+      "design": "api-catalogue-maintenance",
+      "title": "A fixture-only edit, a retirement and a revision, each sent as itself: A revision",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-revise",
+      "beat": "api-catalogue-maintenance/publish-revise/revise/done",
+      "captures": [
+        "api-catalogue-maintenance/publish-revise/revise@web-dark-1600",
+        "api-catalogue-maintenance/publish-revise/revise@web-light-1600",
+        "api-catalogue-maintenance/publish-revise/revise@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-revise/revise@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-rollback/back",
+      "design": "api-catalogue-maintenance",
+      "title": "Roll back to a verified generation, without verifying the catalogue again: Back to 83",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-rollback",
+      "beat": "api-catalogue-maintenance/publish-rollback/back/receipt",
+      "captures": [
+        "api-catalogue-maintenance/publish-rollback/back@web-dark-1600",
+        "api-catalogue-maintenance/publish-rollback/back@web-light-1600",
+        "api-catalogue-maintenance/publish-rollback/back@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-rollback/back@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-rollback/forward",
+      "design": "api-catalogue-maintenance",
+      "title": "Roll back to a verified generation, without verifying the catalogue again: Forward to 84",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-rollback",
+      "beat": "api-catalogue-maintenance/publish-rollback/forward/forward",
+      "captures": [
+        "api-catalogue-maintenance/publish-rollback/forward@web-dark-1600",
+        "api-catalogue-maintenance/publish-rollback/forward@web-light-1600",
+        "api-catalogue-maintenance/publish-rollback/forward@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-rollback/forward@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/stage",
+      "design": "api-catalogue-maintenance",
+      "title": "Several at once: the Foundry's six, two of them sent first and four kept staged: Stage all six",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-several",
+      "beat": "api-catalogue-maintenance/publish-several/stage/request",
+      "captures": [
+        "api-catalogue-maintenance/publish-several/stage@web-dark-1600",
+        "api-catalogue-maintenance/publish-several/stage@web-light-1600",
+        "api-catalogue-maintenance/publish-several/stage@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-several/stage@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/pick",
+      "design": "api-catalogue-maintenance",
+      "title": "Several at once: the Foundry's six, two of them sent first and four kept staged: Pick what goes together",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-several",
+      "beat": "api-catalogue-maintenance/publish-several/pick/two",
+      "captures": [
+        "api-catalogue-maintenance/publish-several/pick@web-dark-1600",
+        "api-catalogue-maintenance/publish-several/pick@web-light-1600",
+        "api-catalogue-maintenance/publish-several/pick@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-several/pick@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/send",
+      "design": "api-catalogue-maintenance",
+      "title": "Several at once: the Foundry's six, two of them sent first and four kept staged: Two of six",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-several",
+      "beat": "api-catalogue-maintenance/publish-several/send/activate",
+      "captures": [
+        "api-catalogue-maintenance/publish-several/send@web-dark-1600",
+        "api-catalogue-maintenance/publish-several/send@web-light-1600",
+        "api-catalogue-maintenance/publish-several/send@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-several/send@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/rest",
+      "design": "api-catalogue-maintenance",
+      "title": "Several at once: the Foundry's six, two of them sent first and four kept staged: The other four",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-several",
+      "beat": "api-catalogue-maintenance/publish-several/rest/receipt",
+      "captures": [
+        "api-catalogue-maintenance/publish-several/rest@web-dark-1600",
+        "api-catalogue-maintenance/publish-several/rest@web-light-1600",
+        "api-catalogue-maintenance/publish-several/rest@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-several/rest@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/both",
+      "design": "api-catalogue-maintenance",
+      "title": "Two people on one active generation: the second sees what moved, then rebases or is refused with what conflicts: Both on 83",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-two-people",
+      "beat": "api-catalogue-maintenance/publish-two-people/both/first",
+      "captures": [
+        "api-catalogue-maintenance/publish-two-people/both@web-dark-1600",
+        "api-catalogue-maintenance/publish-two-people/both@web-light-1600",
+        "api-catalogue-maintenance/publish-two-people/both@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-two-people/both@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/moved",
+      "design": "api-catalogue-maintenance",
+      "title": "Two people on one active generation: the second sees what moved, then rebases or is refused with what conflicts: The pointer moved",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-two-people",
+      "beat": "api-catalogue-maintenance/publish-two-people/moved/activate",
+      "captures": [
+        "api-catalogue-maintenance/publish-two-people/moved@web-dark-1600",
+        "api-catalogue-maintenance/publish-two-people/moved@web-light-1600",
+        "api-catalogue-maintenance/publish-two-people/moved@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-two-people/moved@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/conflict",
+      "design": "api-catalogue-maintenance",
+      "title": "Two people on one active generation: the second sees what moved, then rebases or is refused with what conflicts: A conflict",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-two-people",
+      "beat": "api-catalogue-maintenance/publish-two-people/conflict/done",
+      "captures": [
+        "api-catalogue-maintenance/publish-two-people/conflict@web-dark-1600",
+        "api-catalogue-maintenance/publish-two-people/conflict@web-light-1600",
+        "api-catalogue-maintenance/publish-two-people/conflict@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-two-people/conflict@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/stage",
+      "design": "api-catalogue-maintenance",
+      "title": "What activation verifies, and why: the change, callers, shared state, a moved route, unknowns, authority, empty answers: Your teammate's change",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-verify",
+      "beat": "api-catalogue-maintenance/publish-verify/stage/publish",
+      "captures": [
+        "api-catalogue-maintenance/publish-verify/stage@web-dark-1600",
+        "api-catalogue-maintenance/publish-verify/stage@web-light-1600",
+        "api-catalogue-maintenance/publish-verify/stage@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-verify/stage@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/plan",
+      "design": "api-catalogue-maintenance",
+      "title": "What activation verifies, and why: the change, callers, shared state, a moved route, unknowns, authority, empty answers: Why each one runs",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-verify",
+      "beat": "api-catalogue-maintenance/publish-verify/plan/apart",
+      "captures": [
+        "api-catalogue-maintenance/publish-verify/plan@web-dark-1600",
+        "api-catalogue-maintenance/publish-verify/plan@web-light-1600",
+        "api-catalogue-maintenance/publish-verify/plan@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-verify/plan@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/settle",
+      "design": "api-catalogue-maintenance",
+      "title": "What activation verifies, and why: the change, callers, shared state, a moved route, unknowns, authority, empty answers: Refused, then sent without them",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-verify",
+      "beat": "api-catalogue-maintenance/publish-verify/settle/activate",
+      "captures": [
+        "api-catalogue-maintenance/publish-verify/settle@web-dark-1600",
+        "api-catalogue-maintenance/publish-verify/settle@web-light-1600",
+        "api-catalogue-maintenance/publish-verify/settle@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-verify/settle@desktop-light-1600"
+      ]
+    },
+    {
       "id": "api-catalogue-maintenance/real-prices/assumed",
       "design": "api-catalogue-maintenance",
       "title": "Google’s real prices, read through the catalogue, and SQL Server on Azure today beside Cloud SQL tomorrow: What the estimate assumes",
@@ -14459,6 +16070,902 @@
       "height": 1000
     },
     {
+      "id": "api-catalogue-maintenance/publish-cost/today@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/today",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/today@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/today",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/today@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/today",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/today@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/today",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/send@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/send",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/send@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/send",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/send@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/send",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/send@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/send",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/verify@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/verify",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/verify@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/verify",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/verify@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/verify",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/verify@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/verify",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/small@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/small",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/small@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/small",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/small@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/small",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-cost/small@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-cost/small",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/limit@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-failed/limit",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/limit@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-failed/limit",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/limit@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-failed/limit",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/limit@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-failed/limit",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/connection@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-failed/connection",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/connection@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-failed/connection",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/connection@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-failed/connection",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/connection@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-failed/connection",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/refused@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-failed/refused",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/refused@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-failed/refused",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/refused@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-failed/refused",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-failed/refused@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-failed/refused",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/stage@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-one/stage",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/stage@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-one/stage",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/stage@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-one/stage",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/stage@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-one/stage",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/send@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-one/send",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/send@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-one/send",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/send@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-one/send",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/send@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-one/send",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/verify@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-one/verify",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/verify@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-one/verify",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/verify@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-one/verify",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-one/verify@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-one/verify",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/open@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-open/open",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/open@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-open/open",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/open@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-open/open",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/open@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-open/open",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/documents@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-open/documents",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/documents@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-open/documents",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/documents@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-open/documents",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/documents@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-open/documents",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/again@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-open/again",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/again@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-open/again",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/again@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-open/again",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/again@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-open/again",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/fixtures@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-revise/fixtures",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/fixtures@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-revise/fixtures",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/fixtures@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-revise/fixtures",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/fixtures@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-revise/fixtures",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/retire@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-revise/retire",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/retire@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-revise/retire",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/retire@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-revise/retire",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/retire@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-revise/retire",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/revise@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-revise/revise",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/revise@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-revise/revise",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/revise@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-revise/revise",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-revise/revise@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-revise/revise",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-rollback/back@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-rollback/back",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-rollback/back@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-rollback/back",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-rollback/back@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-rollback/back",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-rollback/back@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-rollback/back",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-rollback/forward@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-rollback/forward",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-rollback/forward@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-rollback/forward",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-rollback/forward@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-rollback/forward",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-rollback/forward@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-rollback/forward",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/stage@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-several/stage",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/stage@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-several/stage",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/stage@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-several/stage",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/stage@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-several/stage",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/pick@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-several/pick",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/pick@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-several/pick",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/pick@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-several/pick",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/pick@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-several/pick",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/send@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-several/send",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/send@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-several/send",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/send@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-several/send",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/send@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-several/send",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/rest@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-several/rest",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/rest@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-several/rest",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/rest@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-several/rest",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-several/rest@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-several/rest",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/both@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-two-people/both",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/both@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-two-people/both",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/both@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-two-people/both",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/both@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-two-people/both",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/moved@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-two-people/moved",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/moved@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-two-people/moved",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/moved@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-two-people/moved",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/moved@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-two-people/moved",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/conflict@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-two-people/conflict",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/conflict@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-two-people/conflict",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/conflict@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-two-people/conflict",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-two-people/conflict@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-two-people/conflict",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/stage@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-verify/stage",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/stage@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-verify/stage",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/stage@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-verify/stage",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/stage@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-verify/stage",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/plan@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-verify/plan",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/plan@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-verify/plan",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/plan@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-verify/plan",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/plan@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-verify/plan",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/settle@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-verify/settle",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/settle@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-verify/settle",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/settle@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-verify/settle",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-verify/settle@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-verify/settle",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
       "id": "api-catalogue-maintenance/real-prices/assumed@web-dark-1600",
       "screen": "api-catalogue-maintenance/real-prices/assumed",
       "client": "web",
@@ -17929,12 +20436,12 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "look",
-        "digest": "sha256:54fe13a539788742473621cfc1dd911167c9349c0b15fd8a8557d374a15120aa"
+        "digest": "sha256:1878fa4af4e8a820bd5c15d13d47b18ed0fcd5ec7d95613d1b7942ccbd5fea0e"
       },
       {
         "design": "api-catalogue-maintenance",
         "name": "surface",
-        "digest": "sha256:694a7bd9631963d50e8a44fe816a46ab3ceed787039336f24da58510bade6133"
+        "digest": "sha256:5981ba293e733931661b07aa1519f8861674c006f4856cee7993206dbe8a1ea5"
       },
       {
         "design": "api-catalogue-maintenance",
@@ -17944,12 +20451,32 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "scene",
-        "digest": "sha256:39f8c1c62aa34a57267051caba99a8f57512b4e672aeefaea43d6d4d8b1a99d7"
+        "digest": "sha256:695a9a467226182e45378750d9554ef381e4d02a7aa08e4179bbebd248cecdb9"
       },
       {
         "design": "api-catalogue-maintenance",
         "name": "engineering",
         "digest": "sha256:dda5d9e52e60f3c74f5238427e3af1be88b2af627c903e71666129ef1417be43"
+      },
+      {
+        "design": "api-catalogue-maintenance",
+        "name": "publishing",
+        "digest": "sha256:03120223a25c281f3310b60e09da537723b3ce3e938df18da8856d588cfa4125"
+      },
+      {
+        "design": "api-catalogue-maintenance",
+        "name": "change-request",
+        "digest": "sha256:6f0b4c59b9b0fd1cc578574414f7b52643240a0d07dd6603023f879368f55594"
+      },
+      {
+        "design": "api-catalogue-maintenance",
+        "name": "receipt",
+        "digest": "sha256:f36fc7f06c392e0769bbcaa571b0945a9be759244feea0f910a8db34b64ab3ae"
+      },
+      {
+        "design": "api-catalogue-maintenance",
+        "name": "plan",
+        "digest": "sha256:0830fde15d359f15b0b4f3b5f297c6211b754dc86a924ca0439d5dcbd058db7f"
       },
       {
         "design": "frontend-kernel",
@@ -18021,7 +20548,7 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "styles/catalogue.css",
-        "digest": "sha256:a13ae3e126908fb26850498651456e656302dfeae662ad596ad7586df121f567"
+        "digest": "sha256:4a300824e7fbe73e03e195bb5df31d691f7127ca7e6dbad542e00d8f35893a9a"
       },
       {
         "design": "frontend-kernel",
@@ -18102,17 +20629,17 @@
     ]
   },
   "totals": {
-    "scenes": 47,
-    "chapters": 180,
-    "beats": 855,
+    "scenes": 56,
+    "chapters": 208,
+    "beats": 965,
     "sej": 102,
     "agent": 2,
-    "hooks": 478,
-    "screens": 180,
-    "captures": 758,
-    "panels": 22,
-    "contracts": 23,
+    "hooks": 540,
+    "screens": 208,
+    "captures": 870,
+    "panels": 23,
+    "contracts": 27,
     "styles": 3,
-    "kernels": 758
+    "kernels": 870
   }
 }

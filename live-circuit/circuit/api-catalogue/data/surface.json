@@ -2829,6 +2829,620 @@
       "rebound": "Approved as one pattern: every capability that relied on it now sends its replacement."
     }
   },
+  "publishing": {
+    "seg": "Publishing",
+    "hint": "The catalogue as its store keeps it. Stage what you have, pick what goes together, publish it as one candidate, read its plan, activate it. Nothing else is sent, read or verified.",
+    "title": "Publishing",
+    "sub": "Generation {n} active · {commands} commands · read so far {read} of the {whole} the whole catalogue would take",
+    "aria": "The catalogue as its store keeps it: its generations and the pointer, what is staged, its commands and the publisher's runs",
+    "crumb": "Publishing",
+    "person": "Publishing as {who}",
+    "switchTo": "Switch to {who}",
+    "rows": {
+      "generations": {
+        "word": "Generations",
+        "glyph": "timeline",
+        "n": "{n} kept · {id} active"
+      },
+      "staged": {
+        "word": "Staged",
+        "glyph": "stages",
+        "n": "{picked} of {n} picked · {drafts} drafts"
+      },
+      "commands": {
+        "word": "Commands",
+        "glyph": "list",
+        "n": "{n} · {proven} proven by a success"
+      },
+      "runs": {
+        "word": "The publisher's runs",
+        "glyph": "history",
+        "n": "{n} · {open} with no receipt"
+      }
+    },
+    "drafts": "Drafts to stage",
+    "draftAria": "{id}: a draft of {bytes}, not staged",
+    "stagedAria": "{id}: {action}, staged by {who}",
+    "pickAria": "Pick {id} to go in the next publication",
+    "cmdAria": "{id}: {route}, {n} fixtures",
+    "runAria": "{op} {status}, {s}",
+    "genAria": "Generation {n}: {state}",
+    "pointer": "the pointer",
+    "states": {
+      "active": {
+        "word": "Active",
+        "glyph": "pointer",
+        "tone": "green"
+      },
+      "kept": {
+        "word": "Kept",
+        "glyph": "archive",
+        "tone": "plain"
+      },
+      "candidate": {
+        "word": "Candidate",
+        "glyph": "publish",
+        "tone": "info"
+      },
+      "refused": {
+        "word": "Refused",
+        "glyph": "refused",
+        "tone": "red"
+      }
+    },
+    "actions": {
+      "add": {
+        "word": "Add",
+        "glyph": "plus"
+      },
+      "revise": {
+        "word": "Revise",
+        "glyph": "pencil"
+      },
+      "fixtures": {
+        "word": "Fixtures only",
+        "glyph": "fixture"
+      },
+      "route": {
+        "word": "Route",
+        "glyph": "route"
+      },
+      "retire": {
+        "word": "Retire",
+        "glyph": "minus"
+      }
+    },
+    "why": {
+      "changed": {
+        "word": "Changed",
+        "glyph": "revision",
+        "tone": "cyan",
+        "say": "Its document changed: every fixture runs fresh."
+      },
+      "fixtures": {
+        "word": "New fixtures",
+        "glyph": "fixture",
+        "tone": "cyan",
+        "say": "Only its fixtures changed: the new ones run, the rest are reused."
+      },
+      "route": {
+        "word": "Route moved",
+        "glyph": "route",
+        "tone": "cyan",
+        "say": "Its route is {because} now: its success fixture runs addressed by it, so the route table is proven to reach it."
+      },
+      "caller": {
+        "word": "Calls a changed one",
+        "glyph": "relations",
+        "tone": "amber",
+        "say": "It calls {because}, which this candidate changes or retires."
+      },
+      "shared": {
+        "word": "Shares state",
+        "glyph": "link",
+        "tone": "amber",
+        "say": "It reads what {because} keeps, and {because} changes."
+      },
+      "unknown": {
+        "word": "Unknown dependency",
+        "glyph": "uncertain",
+        "tone": "amber",
+        "say": "An invocation of it names its target only at run time, so it may call what changed."
+      },
+      "incomplete": {
+        "word": "Incomplete evidence",
+        "glyph": "alert",
+        "tone": "red",
+        "say": "Its last answer was missing, empty, not passed, or other than it expects."
+      },
+      "authority": {
+        "word": "Another authority",
+        "glyph": "shield",
+        "tone": "red",
+        "say": "Its answer depends on who runs it, and its last evidence ran under {because}."
+      },
+      "reused": {
+        "word": "Reused",
+        "glyph": "check-circle",
+        "tone": "green",
+        "say": "Reused from {run}, under {revision}."
+      }
+    },
+    "apart": {
+      "word": "Proves no success",
+      "glyph": "minus",
+      "say": "Counted apart: a refusal or an empty answer is never a pass.",
+      "refusal-only": "Proves only refusals",
+      "none": "Has no fixture"
+    },
+    "proves": {
+      "success": "proves a success",
+      "refusal": "proves a refusal",
+      "held": "holds",
+      "none": "proves nothing"
+    },
+    "refusals": {
+      "POINTER_MOVED": "The pointer moved: generation {because} is active now. Rebase onto it; nothing you staged is lost.",
+      "CONFLICT": "{capability} changed in generation {because} too. Drop yours or keep it staged; nothing is lost.",
+      "NO_SUCCESS_PROOF": "{capability} changed and nothing proves it succeeds: stage it with its own fixture, or with its twin.",
+      "CALLER_BROKEN": "{capability} calls {because}, which this candidate retires.",
+      "SHARED_BROKEN": "{capability} reads what {because} keeps, which this candidate retires.",
+      "ROUTE_TAKEN": "{capability}'s route is {because}'s already.",
+      "NOT_KEPT": "It can't be returned to: {because} did not hold.",
+      "NOT_VERIFIED": "It was never activated.",
+      "FIXTURE_FAILED": "{capability}'s fixture did not end as it expects."
+    },
+    "status": {
+      "PUBLISHED": {
+        "word": "Published",
+        "glyph": "publish",
+        "tone": "info"
+      },
+      "ALREADY_PUBLISHED": {
+        "word": "Already published",
+        "glyph": "digest",
+        "tone": "info"
+      },
+      "ACTIVATED": {
+        "word": "Activated",
+        "glyph": "check-circle",
+        "tone": "green"
+      },
+      "ROLLED_BACK": {
+        "word": "Rolled back",
+        "glyph": "undo",
+        "tone": "amber"
+      },
+      "READ": {
+        "word": "Read",
+        "glyph": "refresh",
+        "tone": "plain"
+      },
+      "REFUSED": {
+        "word": "Refused",
+        "glyph": "refused",
+        "tone": "red"
+      },
+      "LOST": {
+        "word": "No receipt",
+        "glyph": "signal-off",
+        "tone": "red"
+      },
+      "CLOSED": {
+        "word": "Closed by evidence",
+        "glyph": "verified",
+        "tone": "plain"
+      }
+    },
+    "ops": {
+      "publish": "Publish",
+      "activate": "Activate",
+      "rollback": "Roll back",
+      "read": "Read again"
+    },
+    "cost": {
+      "title": "What it cost",
+      "sent": {
+        "word": "Sent",
+        "glyph": "arrow-up",
+        "sub": "{pct} of the whole form's {whole}"
+      },
+      "written": {
+        "word": "Written",
+        "glyph": "database",
+        "sub": "{n} objects by digest"
+      },
+      "read": {
+        "word": "Read",
+        "glyph": "download",
+        "sub": "{pct} of the whole form's {whole}"
+      },
+      "time": {
+        "word": "Time",
+        "glyph": "stopwatch",
+        "sub": "budget {budget} · the whole form took {whole} ({run})",
+        "same": "budget {budget} · the same change took {whole} ({run}) as a whole catalogue"
+      },
+      "memory": {
+        "word": "Held at once",
+        "glyph": "gauge",
+        "sub": "of the {request} the API Pod requests · the whole form held {peak} ({run})"
+      },
+      "kernel": {
+        "word": "Largest delivery",
+        "glyph": "bolt",
+        "sub": "{n} deliveries · limit {limit} · the whole form's took {whole} and failed"
+      },
+      "within": "within its budget",
+      "over": "over its budget",
+      "simulated": "Simulated from the measured rates (data/publishing.json): the design admits no run."
+    },
+    "tiles": {
+      "pointer": {
+        "word": "The pointer",
+        "glyph": "pointer",
+        "value": "Generation {n}",
+        "sub": "version {version}"
+      },
+      "reads": {
+        "word": "Read so far",
+        "glyph": "download",
+        "value": "{read}",
+        "sub": "{documents} documents opened · the whole form is {whole}"
+      },
+      "staged": {
+        "word": "Staged",
+        "glyph": "stages",
+        "value": "{picked} of {n} picked",
+        "none": "Nothing staged"
+      },
+      "budgets": {
+        "word": "Budgets",
+        "glyph": "stopwatch",
+        "value": "Publish {publish} · activate {activate}",
+        "sub": "activation for {fixtures} fixtures or fewer"
+      },
+      "limit": {
+        "word": "Delivery limit",
+        "glyph": "bolt",
+        "value": "{limit} a delivery",
+        "sub": "one request or fixture per delivery"
+      },
+      "open": {
+        "word": "With no receipt",
+        "glyph": "signal-off",
+        "value": "{n} runs",
+        "sub": "Read again closes each by its evidence",
+        "none": "None"
+      },
+      "document": {
+        "word": "Document",
+        "glyph": "digest",
+        "value": "{bytes}",
+        "sub": "{digest}"
+      },
+      "route": {
+        "word": "Route",
+        "glyph": "route",
+        "value": "{route}",
+        "none": "No route of its own"
+      },
+      "fixtures": {
+        "word": "Fixtures",
+        "glyph": "fixture",
+        "value": "{success} prove a success · {refusal} a refusal",
+        "none": "None",
+        "sub": "last run by {run}"
+      },
+      "twin": {
+        "word": "Its twin",
+        "glyph": "replay",
+        "value": "{id}",
+        "sub": "{bytes}, a second document"
+      },
+      "own": {
+        "word": "Its own fixture",
+        "glyph": "fixture",
+        "value": "{bytes}",
+        "sub": "its twin's recorded answers, mocked at its own ports: one document, not two"
+      },
+      "request": {
+        "word": "The request",
+        "glyph": "envelope",
+        "value": "{bytes}",
+        "sub": "{n} changes · nothing of the other {rest} commands"
+      },
+      "key": {
+        "word": "Its key",
+        "glyph": "digest",
+        "value": "{key}",
+        "sub": "the same request again makes the same candidate"
+      },
+      "basis": {
+        "word": "Made against",
+        "glyph": "basis",
+        "value": "Generation {n}",
+        "sub": "pointer version {version}"
+      },
+      "candidate": {
+        "word": "Candidate",
+        "glyph": "publish",
+        "value": "Generation {n}",
+        "sub": "{digest}"
+      },
+      "follows": {
+        "word": "Follows",
+        "glyph": "timeline",
+        "value": "Generation {n}"
+      },
+      "fresh": {
+        "word": "Verified fresh",
+        "glyph": "replay",
+        "value": "{n} fixtures",
+        "sub": "of {m} commands"
+      },
+      "reused": {
+        "word": "Reused",
+        "glyph": "check-circle",
+        "value": "{n} fixtures",
+        "sub": "from {run}"
+      },
+      "apartN": {
+        "word": "Proves no success",
+        "glyph": "minus",
+        "value": "{n} commands",
+        "sub": "counted apart"
+      },
+      "routes": {
+        "word": "Route table",
+        "glyph": "route",
+        "value": "{n} routes checked",
+        "sub": "{changed} changed"
+      },
+      "evidence": {
+        "word": "Evidence",
+        "glyph": "verified",
+        "value": "{run}",
+        "sub": "under {revision}"
+      },
+      "status": {
+        "word": "Status",
+        "glyph": "receipt"
+      },
+      "runBy": {
+        "word": "Run",
+        "glyph": "digest",
+        "value": "{run}",
+        "sub": "by {who}"
+      },
+      "since": {
+        "word": "Moved since",
+        "glyph": "timeline",
+        "value": "{list}",
+        "sub": "by {who}"
+      },
+      "conflicts": {
+        "word": "Conflicts",
+        "glyph": "alert",
+        "value": "{n}",
+        "none": "None: yours touch nothing it changed"
+      },
+      "checks": {
+        "word": "Checked first",
+        "glyph": "checklist"
+      },
+      "lost": {
+        "word": "Closed by",
+        "glyph": "verified"
+      },
+      "revision": {
+        "word": "Revision",
+        "glyph": "revision",
+        "value": "As generation {n} holds it",
+        "sub": "kept by digest: {bytes}, its fixtures {fixtures}"
+      },
+      "keptDoc": {
+        "word": "Generation {n}",
+        "glyph": "revision",
+        "value": "{bytes}",
+        "sub": "{fixtures} fixtures · revise it to this"
+      },
+      "answered": {
+        "word": "Answered by",
+        "glyph": "replay",
+        "value": "{run}",
+        "sub": "a retry of the same request: the same candidate"
+      },
+      "blocks": {
+        "word": "Blocks",
+        "glyph": "parallel",
+        "value": "Nothing",
+        "sub": "others stage, publish and activate as before"
+      },
+      "before": {
+        "word": "Checked before the pointer moves",
+        "glyph": "checklist"
+      },
+      "scope": {
+        "word": "Budget",
+        "glyph": "stopwatch",
+        "value": "{budget}",
+        "sub": "for {fixtures} fixtures or fewer: this one ran {n}"
+      }
+    },
+    "checks": {
+      "reads-back": "It reads back by its digest",
+      "documents-kept": "Every document and fixture it names is kept",
+      "evidence-kept": "Its activation's evidence is kept",
+      "authority": "Its authority is the same"
+    },
+    "lost": {
+      "past-delivery": "Admitted longer ago than the delivery limit: it can write nothing more",
+      "no-output": "It answered nothing",
+      "no-generation": "Every generation was published by a run that answered",
+      "pointer-unmoved": "The pointer is where the last receipt left it"
+    },
+    "heads": {
+      "overview": {
+        "title": "Publishing",
+        "sub": "The pointer and the index are all the page read to open. A command's document is read when it is opened."
+      },
+      "draft": {
+        "title": "{id}",
+        "sub": "A draft: {bytes}, its fixtures apart"
+      },
+      "request": {
+        "title": "What is sent",
+        "sub": "{n} of {m} staged, picked to go together"
+      },
+      "gen": {
+        "title": "Generation {n}",
+        "sub": "{state} · {digest}"
+      },
+      "plan": {
+        "title": "What activation verifies",
+        "sub": "{fresh} fresh · {reused} reused · {apart} apart"
+      },
+      "run": {
+        "title": "{op}",
+        "sub": "{status} · {run}"
+      },
+      "lostRun": {
+        "title": "A run with no receipt",
+        "sub": "{run} · admitted {at}"
+      },
+      "moved": {
+        "title": "The pointer moved",
+        "sub": "You staged against {from}; {to} is active now"
+      },
+      "cmd": {
+        "title": "{id}",
+        "sub": "Its document read: {bytes}"
+      }
+    },
+    "buttons": {
+      "publish": {
+        "word": "Publish {n} of {m}",
+        "glyph": "publish"
+      },
+      "activate": {
+        "word": "Activate",
+        "glyph": "check-circle"
+      },
+      "rollback": {
+        "word": "Roll back to {n}",
+        "glyph": "undo"
+      },
+      "read": {
+        "word": "Read again",
+        "glyph": "refresh"
+      },
+      "rebase": {
+        "word": "Rebase onto {n}",
+        "glyph": "reconcile"
+      },
+      "stage": {
+        "word": "Stage it",
+        "glyph": "stages"
+      },
+      "stageOwn": {
+        "word": "Stage it with its own fixture",
+        "glyph": "fixture"
+      },
+      "stageAll": {
+        "word": "Stage all {n} as written",
+        "glyph": "stages"
+      },
+      "request": {
+        "word": "What is sent",
+        "glyph": "envelope"
+      },
+      "retire": {
+        "word": "Retire it",
+        "glyph": "minus"
+      },
+      "drop": {
+        "word": "Drop",
+        "glyph": "x"
+      },
+      "route": {
+        "word": "Move it to {route}",
+        "glyph": "route"
+      },
+      "plan": {
+        "word": "Its plan",
+        "glyph": "checklist"
+      },
+      "close": {
+        "word": "Close",
+        "glyph": "x"
+      },
+      "receipt": {
+        "word": "Its receipt",
+        "glyph": "receipt"
+      }
+    },
+    "marks": {
+      "pick": "check",
+      "fixture": "fixture",
+      "cost": "stopwatch",
+      "note": "info",
+      "document": "digest",
+      "ok": "check-circle",
+      "no": "refused",
+      "waiting": "hourglass"
+    },
+    "units": {
+      "B": "{n} B",
+      "KB": "{n} KB",
+      "MB": "{n} MB",
+      "GB": "{n} GB",
+      "ms": "{n} ms",
+      "s": "{n} s",
+      "min": "{m} min {s} s",
+      "pct": "{n}%"
+    },
+    "board": {
+      "between": "⟷",
+      "expected": "Expected",
+      "observed": "Observed",
+      "last": "Last time",
+      "tie": "Tie {n}",
+      "none": "no answer",
+      "passed": "passed",
+      "failed": "not a pass"
+    },
+    "json": {
+      "request": "The request, as sent",
+      "receipt": "The receipt",
+      "plan": "The plan",
+      "document": "The document, as staged"
+    },
+    "toasts": {
+      "staged": "Staged {id}. {n} staged.",
+      "published": "Published generation {n}: {bytes} sent, nothing served from it yet.",
+      "already": "Already published as generation {n}: the same request makes the same candidate.",
+      "activated": "Generation {n} is active.",
+      "rolledBack": "Rolled back to generation {n}: nothing verified again.",
+      "refused": "Refused: {code}. Nothing moved, nothing staged is lost.",
+      "lost": "No receipt: the connection was lost. Read again to see what it left.",
+      "read": "Read again: {closed} runs closed by their evidence.",
+      "rebased": "Rebased onto generation {n}.",
+      "retried": "Answered: generation {n}, the candidate the lost run made."
+    },
+    "kept": "Its documents the store keeps",
+    "routeField": "Its route: a method, then its path",
+    "held": "{bytes} of it is named here by digest: the store does not keep it yet, so the request sends it whole.",
+    "found": "{bytes} of it is named by digest only: the store keeps it already, so nothing of it is sent again.",
+    "live": {
+      "reading": "Reading the active catalogue and the publisher’s receipts…",
+      "unread": "The catalogue’s store could not be read: {why}. Read again once it answers.",
+      "held": "Not available yet. {need}",
+      "generations": "{id} active · the generations before it are in the Catalogue view",
+      "overview": "Until the publisher answers the index alone, the page reads the active catalogue whole, every document with it: opening a command reads nothing more.",
+      "reads": "the active catalogue, read whole: {whole}"
+    }
+  },
   "lifecycle": {
     "run": "Run it",
     "notYet": "Not available yet",

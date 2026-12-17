@@ -92,7 +92,19 @@
           "authored",
           "declare",
           "vault",
-          "classified"
+          "classified",
+          "index",
+          "pick",
+          "request",
+          "evidence",
+          "rebase",
+          "conflict",
+          "lost",
+          "retry",
+          "cost",
+          "revise",
+          "reads",
+          "refusal"
         ]
       }
     },
@@ -138,6 +150,40 @@
           "pattern": "^[a-z][a-z0-9-]*$",
           "maxLength": 80,
           "description": "Where another scene ends (its ID): scenes that build on each other chain, each starting from the last one’s end."
+        },
+        "basis": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "A publishing scene: the generation of the catalogue as its store keeps it (the store as its readers took it, kept in the tests) the scene starts on, the pointer as it stood then; the publishing view opens on it."
+        },
+        "faults": {
+          "type": "array",
+          "description": "What the simulated publisher meets: the next run of the kind named loses its connection after so many writes.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "on",
+              "kind"
+            ],
+            "properties": {
+              "on": {
+                "enum": [
+                  "publish",
+                  "activate"
+                ]
+              },
+              "kind": {
+                "enum": [
+                  "connection"
+                ]
+              },
+              "after": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
         }
       }
     },

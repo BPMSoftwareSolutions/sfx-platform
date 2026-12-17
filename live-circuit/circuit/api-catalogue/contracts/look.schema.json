@@ -481,6 +481,35 @@
         }
       ]
     },
+    "publishing": {
+      "description": "The publishing view's canvas: its rows of chips (generations genW by genH, commands cmdW by cmdH in cols, staged and runs as wide), each a chip holding its blueprint below its head, and the board's ties; stagger is the last chip of the reveal's order (those after it rise with it, so a long catalogue never keeps a chip blank).",
+      "allOf": [
+        {
+          "$ref": "#/$defs/sizes"
+        },
+        {
+          "required": [
+            "width",
+            "pad",
+            "title",
+            "head",
+            "rowGap",
+            "gap",
+            "genW",
+            "genH",
+            "cmdH",
+            "cols",
+            "chipHead",
+            "inset",
+            "stagedW",
+            "stagedH",
+            "runW",
+            "runH",
+            "stagger"
+          ]
+        }
+      ]
+    },
     "panels": {
       "$ref": "#/$defs/panels",
       "description": "Every panel these screens draw, resized, hidden and brought back by the splitter the designs share (sej/js/splitter.js, held by sej/contracts/panels.schema.json, bundled here): the lens under each view’s canvas and the splits inside an editor. SQL’s windows keep their own splitters (sql). No panel is frozen."

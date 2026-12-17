@@ -229,6 +229,15 @@
    "size": 340
   },
   {
+   "id": "lens-publish",
+   "selector": ".stage.v-publish > .below",
+   "edge": "top",
+   "variable": "--ac-lens-publish",
+   "min": 96,
+   "max": 760,
+   "size": 340
+  },
+  {
    "id": "lens-circuit",
    "selector": ".stage.v-circuit > .below",
    "edge": "top",
@@ -399,5 +408,24 @@
    "max": 700,
    "size": 220
   }
- ]
+ ],
+ "publishing": {
+  "width": 3040,
+  "pad": 28,
+  "title": 64,
+  "head": 170,
+  "rowGap": 26,
+  "gap": 12,
+  "genW": 120,
+  "genH": 96,
+  "cmdH": 132,
+  "cols": 9,
+  "chipHead": 46,
+  "inset": 8,
+  "stagedW": 330,
+  "stagedH": 168,
+  "runW": 196,
+  "runH": 64,
+  "stagger": 24
+ }
 }

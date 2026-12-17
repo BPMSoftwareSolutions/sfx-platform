@@ -74,7 +74,8 @@ import { catalogueOf, PUBLISHER, publisherAdmission, publisherHistory } from './
 import { ACTIVE, activeRead, confirmedMove, publisherGuard, withActive, publicationOf, publicationBasis, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
-import { initial, step, view, popupOf } from './app.js';
+import { initial, step, view, popupOf, publishingD } from './app.js';
+import { draftsOfChanges, liveCommandOf, livePublishing, storeOf } from './publishing-of.js';
 import { activeOf, catalogueOf as catalogueState, generationsOf, genId, genOf, moveBlock, neededOf } from './model.js';
 import { authoredOf, authorRequestOf, consumerOf, makeFor, makeOf } from './consumer.js';
 import { priceReadOf } from './bill.js';
@@ -246,6 +247,23 @@ async function openObject(key) {
   render({ glide: false });
 }
 
+/** The publisher's retained runs, as the history read listed them. @type {any[]} */
+let historyRows = [];
+/** When the active catalogue was read. */
+let activeAt = new Date().toISOString();
+/**
+ * The catalogue's store as the Publishing view reads it (js/publishing-of.js): the active read, the publisher's receipts read so far and the
+ * person's change set, or what is not read yet; the view's state kept over it.
+ */
+function storeNow() {
+  let staged = { drafts: /** @type {any[]} */ ([]), carried: /** @type {any[]} */ ([]) };
+  if (D.active && S?.changes.length) try { staged = draftsOfChanges(publicationOf(S, D), D.active, S.E.circuits); } catch { /* a change set the catalogue refuses has no draft: the Catalogue view says why */ }
+  const r = D.active ? storeOf(D.active, historyRows, receipts, staged, activeAt) : { need: D.readFailure ?? null };
+  D.store = r.store ?? null;
+  D.storeFailure = r.need ?? null;
+  if (S?.view === 'publish') S = { ...S, P: D.store ? livePublishing(publishingD(D), S.P ?? undefined) : null };
+}
+
 /** Replace the command projection only when its source or the host changes. A null draft explicitly discards it.
  * @param {any} [staged] */
 function restate(staged = savedChanges(S)) {
@@ -254,6 +272,7 @@ function restate(staged = savedChanges(S)) {
   const base = { ...S, gens: fresh.gens, pointer: fresh.pointer, E: fresh.E, changes: [], basis: null };
   S = restoreChanges(base, staged);
   if (S.view === 'circuit' && !S.E.circuits[S.cap]) S = { ...S, view: 'catalogue', cap: null, sel: null };
+  storeNow();
   render({ glide: false });
 }
 
@@ -296,6 +315,7 @@ function at(S0) {
   let T = step(S0, { go: 'catalogue' }, D);
   const open = q.get('open'), sel = q.get('sel'), area = q.get('area');
   if (q.get('view') === 'sql') return step(T, { sql: D.engineering.databases.some((/** @type {any} */ d) => d.id === q.get('db')) ? q.get('db') : true }, D);
+  if (q.get('view') === 'publish') return step(T, { pub: 'view' }, D);
   const consumer = q.get('consumer');
   if (consumer && Object.hasOwn(D.consumers, consumer)) return step(T, { consumer, sel }, D);
   // The Lifecycle: the part open (sel), its run read once the page stands (run: js/lifecycle.js, lcReadRun).
@@ -314,6 +334,7 @@ function addressOf(S) {
     if (db && db !== D.engineering.databases[0]?.id) q.set('db', db);
     return `${ADDRESS}?${q}`;
   }
+  if (S.view === 'publish') return `${ADDRESS}?view=publish`;
   if (S.view === 'circuit' && S.cap) q.set('open', S.cap);
   if (S.view === 'area' && S.area) q.set('area', S.area);
   if (S.view === 'consumer' && S.consumer) q.set('consumer', S.consumer);
@@ -566,6 +587,11 @@ async function dispatch(c) {
   }
   if (c.cam) return camCommand(c.cam);
   if (c.moreHistory) return loadHistory();
+  if (S.view === 'publish') {
+    const held = publishingHeld(c);
+    if (held === false) return;
+    if (held) c = held;
+  }
   if ((D.readingActive || D.readingLatest) && ['publish', 'read', 'activate', 'rollback', 'forward'].includes(c.act)) return toast(P.reading);
   if (D.readingActive && c.commit && S.editor?.id === 'new') return toast(P.commands);
   if (c.open && !S.E.circuits[c.open] && !(await circuitFor(c.open))) return toast(fill(P.circuitUnread, { id: c.open }));
@@ -609,6 +635,25 @@ async function dispatch(c) {
   if (c.lc === 'save') return lcSave();
   if (vaultRequestOf(S, D, c)) return vaultAdmit(c);
   advance(c);
+}
+
+/** Whether the page's publication of its change set would send the whole catalogue: the newest receipt does not advertise the incremental
+ *  form (a run with no receipt at the head does that). A change set the catalogue refuses is not: Publish says why, and sends nothing. */
+function wholeForm() {
+  try {
+    const full = publicationOf(S, D);
+    return publicationRequest(full, D.active, S.changes, publicationBasis(receipts, D.pendingRun, D.active)).contractId !== 'host-catalog-change.v1';
+  } catch { return false; }
+}
+
+/** A Publishing command that admits the publisher (js/publishing-of.js liveCommandOf): the command to take instead, false when the step it
+ *  waits on is said, or null when it is not one of these. @param {any} c */
+function publishingHeld(c) {
+  const r = liveCommandOf(c, S.P, S.changes, c.pub === 'publish' && wholeForm());
+  if (!r) return null;
+  if ('act' in r) return r;
+  toast(fill(D.surface.publishing.live.held, { need: D.publishing.exception.find((/** @type {any} */ x) => x.id === r.need)?.need ?? r.need }));
+  return false;
 }
 
 /** A step taken and drawn, the page stood where it lands, and what that place reads read. @param {any} c */
@@ -1556,11 +1601,14 @@ async function readHistory() {
   const rows = retainedRows(await read(historyPath).catch(() => null))
     ?.sort((a, b) => String(b.startedAt ?? '').localeCompare(String(a.startedAt ?? ''))) ?? null;
   D.pendingRun = pendingOf(rows ?? []);
+  historyRows = rows ?? [];
   newest.set(PUBLISHER.capability, Promise.resolve(rows?.find(r => r.state === 'completed') ?? null));
   lineage = publisherHistory(rows, receiptRead, batch => {
     receipts.push(...batch);
     D.catalogue = catalogueNow();
     S = { ...S, ...generationsOf(D) };
+    storeNow();
+    if (S.view === 'publish') render({ glide: false });
     if (D.readingLatest) {
       D.readingLatest = false;
       render({ glide: false });
@@ -1585,6 +1633,7 @@ async function readEstate() {
 
 async function readCommands() {
   Object.assign(D, await readActive(), { readingActive: false });
+  activeAt = new Date().toISOString();
   restate(keptDraft());
   if (needsHistory()) void loadHistory();
   void readPrices();
