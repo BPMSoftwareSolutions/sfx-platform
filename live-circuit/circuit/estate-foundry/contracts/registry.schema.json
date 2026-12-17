@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/estate-foundry/registry.json",
+  "title": "Foundry registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "documents",
+    "contracts"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/registry.schema.json"
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "as"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^data/[a-z0-9-]+.json$"
+          },
+          "as": {
+            "enum": [
+              "surface",
+              "look",
+              "needs",
+              "uses",
+              "rules",
+              "accounting",
+              "fit",
+              "glyphs",
+              "explorer",
+              "explorer-work",
+              "workspace",
+              "commands"
+            ]
+          }
+        }
+      }
+    },
+    "contracts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^contracts/[a-z][a-z-]*.schema.json$"
+      }
+    }
+  }
+}

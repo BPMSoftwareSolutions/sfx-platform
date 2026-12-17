@@ -8,7 +8,7 @@ import { TRANSLATIONS } from './style-translations.mjs';
 import { problems, unknown } from '../../live-circuit/circuit/contract-check.js';
 import { ROOT, canon, collect, contracts, digestOf, mapOf, report, verify } from './coverage.mjs';
 import { beatIdsOf, hooksOf, playScene } from './evidence.mjs';
-import { variableOf } from './panels.mjs';
+import { variableOf } from './surface-panels.mjs';
 
 const DOCS = path.join(ROOT, 'docs/coverage');
 const PLANS = fs.readdirSync(DOCS).filter((f) => /^[a-z0-9-]+\.json$/.test(f) && !f.endsWith('.schema.json')).map((f) => f.slice(0, -5));
@@ -16,7 +16,8 @@ const PLANS = fs.readdirSync(DOCS).filter((f) => /^[a-z0-9-]+\.json$/.test(f) &&
 // The frontend-kernel and api-catalogue-maintenance maps are those their plans name at sfx-website d5f1aa61 (2026-12-16: a file
 // transformed into modules, an accepted merge written at the module's boundary revision).
 const NAMED = {
-  'sej-engine': 'sha256:32a76e09424022500aacb27ae2f4b34cd0823f04da33db459b631e3cef308c73',
+  'foundry': 'sha256:f08dd2dc6e4f41de0b6a18d1258db1a785d896bec189d1047dae5ac58ba36a93',
+  'sej-engine': 'sha256:aa6d7be1b278d3879df2b49033597ecc70a12d70e040750c8a9a97c67eed2615',
   'api-catalogue-maintenance': 'sha256:5c0710824c655ddb5f45d183e92b3b8cecc2b1622f3a6591710cd2ee9f67a236',
   'coding-agent': 'sha256:96214003',
   'run-analysis': 'sha256:ecf957f6',

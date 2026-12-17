@@ -25,6 +25,14 @@
       "sha256": "71df96dea0fda4421c3cea835ace9114c9f89a42a729bdbaa6d307f8b8486686",
       "name": "Python",
       "plate": "light"
+    },
+    "mark-openjdk": {
+      "kind": "mark",
+      "description": "OpenJDK: its mark, for OpenJDK, drawn from its vector (jsDelivr).",
+      "file": "art/mark-openjdk.png",
+      "sha256": "5c47874ebf9e8ee6c475753388e07b38ce97f7eff22eec91f03408514c847f8e",
+      "name": "OpenJDK",
+      "plate": "light"
     }
   }
 }

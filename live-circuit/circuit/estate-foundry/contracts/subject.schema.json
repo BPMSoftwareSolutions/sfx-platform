@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/estate-foundry/subject.json",
+  "title": "What the foundry's scenes are about",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "about",
+    "repo",
+    "method",
+    "kernel",
+    "code",
+    "sites",
+    "depends",
+    "entry",
+    "observe",
+    "measures",
+    "writings",
+    "language"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kernel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "code": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "tests"
+      ],
+      "properties": {
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tests": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sites": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "members"
+      ],
+      "properties": {
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "description": "The ways in: calls of the subject's members through the field that holds it."
+    },
+    "depends": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome"
+      ],
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z_]*$"
+        }
+      },
+      "description": "A way in's circuit: it hands its request to the method, and ends here."
+    },
+    "observe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "admissions",
+        "rows"
+      ],
+      "description": "What a run is compared on besides where it ends: the calls of one provider counted, and the value each call of another writes where it changed a row.",
+      "properties": {
+        "admissions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "rows": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "changed",
+            "value"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "changed": {
+              "type": "integer"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_.]+$"
+            }
+          }
+        }
+      }
+    },
+    "measures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "effects",
+        "identity",
+        "duplicated",
+        "shared"
+      ],
+      "properties": {
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "identity": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "duplicated": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shared": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "writings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "rules",
+          "boundary"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "rules": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "boundary": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]+$",
+      "description": "The code's language, as the app's language profiles name it, so it is painted in its colours."
+    }
+  }
+}

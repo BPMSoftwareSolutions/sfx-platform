@@ -1,0 +1,7 @@
+{
+  "$schema": "contracts/commands.schema.json",
+  "list": "list-source-repositories",
+  "read": "read-source-repository",
+  "vault": "/circuit/api-catalogue?view=security",
+  "catalogue": "/circuit/api-catalogue?view=consumers"
+}

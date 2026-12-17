@@ -1,0 +1,567 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/estate-foundry/surface.json",
+  "title": "The foundry's words",
+  "type": "object",
+  "required": [
+    "title",
+    "place",
+    "views",
+    "camera",
+    "measures",
+    "measure",
+    "estate",
+    "repository",
+    "inspect",
+    "writings",
+    "modules",
+    "verify",
+    "dock",
+    "kernel",
+    "panels",
+    "explorer",
+    "work"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "place": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "glyph",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "estate",
+              "work",
+              "repository",
+              "inspect",
+              "modules",
+              "verify"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "measures": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "glyph",
+          "about",
+          "from"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "source",
+              "behavior",
+              "decisions",
+              "authority",
+              "duplication",
+              "dependency",
+              "semantics",
+              "retirement"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Where the measure is computed from: the data it reads, by file and pointer."
+          }
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "required": [
+        "zoom-out",
+        "zoom-in",
+        "fit",
+        "expand"
+      ]
+    },
+    "panels": {
+      "type": "object"
+    },
+    "explorer": {
+      "type": "object",
+      "description": "The repository's explorer, on the right as VS Code draws its tree: its words, and the marks a file wears for what the reading did with it (a letter, or a count from the data).",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "label",
+        "show",
+        "showAbout",
+        "hide",
+        "collapse",
+        "reveal",
+        "filter",
+        "count",
+        "listed",
+        "none",
+        "marks"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "show": {
+          "type": "string",
+          "minLength": 1
+        },
+        "showAbout": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hide": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collapse": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reveal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "filter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "count": {
+          "type": "string",
+          "minLength": 1
+        },
+        "listed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "none": {
+          "type": "string",
+          "minLength": 1
+        },
+        "marks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "converted",
+            "kept",
+            "test",
+            "calls",
+            "ways"
+          ],
+          "properties": {
+            "converted": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "letter",
+                "word",
+                "about",
+                "tone"
+              ],
+              "properties": {
+                "letter": {
+                  "type": "string",
+                  "pattern": "^[A-Z]$"
+                },
+                "word": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "about": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tone": {
+                  "enum": [
+                    "violet",
+                    "green",
+                    "blue",
+                    "gold",
+                    "info",
+                    "amber",
+                    "red",
+                    "plain"
+                  ]
+                }
+              }
+            },
+            "kept": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "letter",
+                "word",
+                "about",
+                "tone"
+              ],
+              "properties": {
+                "letter": {
+                  "type": "string",
+                  "pattern": "^[A-Z]$"
+                },
+                "word": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "about": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tone": {
+                  "enum": [
+                    "violet",
+                    "green",
+                    "blue",
+                    "gold",
+                    "info",
+                    "amber",
+                    "red",
+                    "plain"
+                  ]
+                }
+              }
+            },
+            "test": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "letter",
+                "word",
+                "about",
+                "tone"
+              ],
+              "properties": {
+                "letter": {
+                  "type": "string",
+                  "pattern": "^[A-Z]$"
+                },
+                "word": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "about": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tone": {
+                  "enum": [
+                    "violet",
+                    "green",
+                    "blue",
+                    "gold",
+                    "info",
+                    "amber",
+                    "red",
+                    "plain"
+                  ]
+                }
+              }
+            },
+            "calls": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "word",
+                "about",
+                "tone"
+              ],
+              "properties": {
+                "word": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "about": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tone": {
+                  "enum": [
+                    "violet",
+                    "green",
+                    "blue",
+                    "gold",
+                    "info",
+                    "amber",
+                    "red",
+                    "plain"
+                  ]
+                }
+              }
+            },
+            "ways": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "word",
+                "about",
+                "tone"
+              ],
+              "properties": {
+                "word": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "about": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tone": {
+                  "enum": [
+                    "violet",
+                    "green",
+                    "blue",
+                    "gold",
+                    "info",
+                    "amber",
+                    "red",
+                    "plain"
+                  ]
+                }
+              }
+            },
+            "changed": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "letter",
+                "word",
+                "about",
+                "tone"
+              ],
+              "properties": {
+                "letter": {
+                  "type": "string",
+                  "pattern": "^[A-Z]$"
+                },
+                "word": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "about": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tone": {
+                  "enum": [
+                    "violet",
+                    "green",
+                    "blue",
+                    "gold",
+                    "info",
+                    "amber",
+                    "red",
+                    "plain"
+                  ]
+                }
+              }
+            },
+            "problems": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "word",
+                "about",
+                "tone"
+              ],
+              "properties": {
+                "word": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "about": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tone": {
+                  "enum": [
+                    "violet",
+                    "green",
+                    "blue",
+                    "gold",
+                    "info",
+                    "amber",
+                    "red",
+                    "plain"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "work": {
+      "type": "object",
+      "description": "Working in a repository: every word the work page (js/work.js, from circuit maintenance's workspace engine) and the estate's Work in it say. Each group holds the words of one part: the empty page, the two working copies, the tasks, what Run runs, the editor and its four views, what a view needs before it can show, the panel and its four tabs, the terminal, the problems, the output, the tests, the status line, and the records a press shows. And the words of a selection transformed to SEJ: Transform to SEJ, where it was written from, its forms counted, the run it is lit by, and what a part pressed shows.",
+      "additionalProperties": false,
+      "required": [
+        "open",
+        "openAbout",
+        "empty",
+        "copies",
+        "tasks",
+        "run",
+        "targets",
+        "editor",
+        "modes",
+        "needs",
+        "panel",
+        "terminal",
+        "problems",
+        "output",
+        "tests",
+        "status",
+        "records",
+        "transform",
+        "compare",
+        "bindings",
+        "fixtures"
+      ],
+      "properties": {
+        "open": {
+          "$ref": "#/$defs/words"
+        },
+        "openAbout": {
+          "$ref": "#/$defs/words"
+        },
+        "empty": {
+          "$ref": "#/$defs/words"
+        },
+        "copies": {
+          "$ref": "#/$defs/words"
+        },
+        "tasks": {
+          "$ref": "#/$defs/words"
+        },
+        "run": {
+          "$ref": "#/$defs/words"
+        },
+        "targets": {
+          "$ref": "#/$defs/words"
+        },
+        "editor": {
+          "$ref": "#/$defs/words"
+        },
+        "modes": {
+          "$ref": "#/$defs/words"
+        },
+        "needs": {
+          "$ref": "#/$defs/words"
+        },
+        "panel": {
+          "$ref": "#/$defs/words"
+        },
+        "terminal": {
+          "$ref": "#/$defs/words"
+        },
+        "problems": {
+          "$ref": "#/$defs/words"
+        },
+        "output": {
+          "$ref": "#/$defs/words"
+        },
+        "tests": {
+          "$ref": "#/$defs/words"
+        },
+        "status": {
+          "$ref": "#/$defs/words"
+        },
+        "records": {
+          "$ref": "#/$defs/words"
+        },
+        "transform": {
+          "$ref": "#/$defs/words"
+        },
+        "compare": {
+          "$ref": "#/$defs/words"
+        },
+        "bindings": {
+          "$ref": "#/$defs/words"
+        },
+        "fixtures": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "words": {
+      "description": "Words, or a group of words by name, each said on the screen.",
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/words"
+          }
+        }
+      ]
+    }
+  }
+}

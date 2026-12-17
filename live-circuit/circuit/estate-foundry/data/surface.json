@@ -1,0 +1,787 @@
+{
+  "$schema": "contracts/surface.schema.json",
+  "title": "SideFX Foundry",
+  "place": "estate-foundry",
+  "views": [
+    {
+      "id": "estate",
+      "label": "Estate",
+      "glyph": "globe",
+      "about": "The organization: a chip for every repository, in lanes by language, each lane with the reading profiles it has, and what the reconstructed ones depend on."
+    },
+    {
+      "id": "work",
+      "label": "Work",
+      "glyph": "pencil",
+      "about": "A repository opened to work in, as an engineer works in an IDE: its files, an editor, its own build and tests in a terminal, its problems, and a status line that says what will run and where."
+    },
+    {
+      "id": "repository",
+      "label": "Repository",
+      "glyph": "folder",
+      "about": "One repository: every file placed in an area, its ways in, each a circuit, and the capability they share."
+    },
+    {
+      "id": "inspect",
+      "label": "Inspect",
+      "glyph": "inspect",
+      "about": "The original code, its circuit and its SEJ as one selection: a line finds its part, a part finds its lines, and every form says who wrote it."
+    },
+    {
+      "id": "modules",
+      "label": "Modules",
+      "glyph": "blocks",
+      "about": "The responsibilities as circuits of their own, composed in order, with each proposal tied on the parts it concerns."
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "glyph": "verified",
+      "about": "Every case over the circuit: what the original did beside what the circuit did, tie by tie, until every case holds and the code can be replaced."
+    }
+  ],
+  "camera": {
+    "zoom-out": "Zoom out",
+    "zoom-in": "Zoom in",
+    "fit": "Fit",
+    "expand": "Expand"
+  },
+  "measures": [
+    {
+      "id": "source",
+      "label": "Source coverage",
+      "glyph": "folders",
+      "about": "How much has been accounted for. On the estate: the repositories reconstructed, of every repository the organization lists. On a repository: the files placed in an area by the accounting rules, of every file git lists.",
+      "from": [
+        "data/org.json /repositories",
+        "data/repos/{repo}.json /files",
+        "data/accounting.json /areas"
+      ]
+    },
+    {
+      "id": "behavior",
+      "label": "Behavioral coverage",
+      "glyph": "target",
+      "about": "The outcomes of the reconstructed circuits that a case has reached on the original and on the circuit, and held. Before the cases run, the outcomes the repository's own tests already reach.",
+      "from": [
+        "data/cases.json /cases",
+        "the bundle's runs of every case on every writing"
+      ]
+    },
+    {
+      "id": "decisions",
+      "label": "Decision extraction",
+      "glyph": "statement",
+      "about": "The decisions the code makes (each guard that throws and each value a catch decides) that are now explicit SEJ, of the decisions the reading found.",
+      "from": [
+        "data/model.json /methods/{method}/throws",
+        "the writing's value steps"
+      ]
+    },
+    {
+      "id": "authority",
+      "label": "Authority coverage",
+      "glyph": "key",
+      "about": "The effects (each row written and each admission sent) that run only once the approver's identity has been confirmed in the same run, of every effect the circuit has.",
+      "from": [
+        "data/subject.json /measures/effects",
+        "data/subject.json /measures/identity"
+      ]
+    },
+    {
+      "id": "duplication",
+      "label": "Capability duplication",
+      "glyph": "copy",
+      "about": "How many places write the same responsibility: {duplicated} stands at {sitesBefore} sites until the merge writes it once. The member {shared}() is already shared by the methods its popup lists.",
+      "from": [
+        "data/subject.json /measures/duplicated",
+        "data/subject.json /measures/shared"
+      ]
+    },
+    {
+      "id": "dependency",
+      "label": "Dependency exposure",
+      "glyph": "plug",
+      "about": "The Host operations the repository calls on {depends}, each a provider the reconstructed circuits depend on, with the files that call it.",
+      "from": [
+        "data/repos/{repo}.json /operations",
+        "data/subject.json /depends"
+      ]
+    },
+    {
+      "id": "semantics",
+      "label": "Unresolved semantics",
+      "glyph": "sparkle",
+      "about": "The forms the model read because no rule writes them yet, and the nodes no rule or model wrote (holes). Each one parity confirms becomes a rule.",
+      "from": [
+        "data/model.json /methods/{method}/holes",
+        "the writing's credits"
+      ]
+    },
+    {
+      "id": "retirement",
+      "label": "Retirement readiness",
+      "glyph": "release",
+      "about": "The cases the proposed composition holds on, of every case. When every case holds, the original's body can be replaced by a call of the composition, pinned by digest.",
+      "from": [
+        "data/cases.json /cases",
+        "the replacement's pins"
+      ]
+    }
+  ],
+  "measure": {
+    "reposRead": "{n} have a reading profile",
+    "filesPlaced": "files placed, every one in one area",
+    "byTests": "outcomes its {tests} tests reach",
+    "cases": "{tests} from its tests and {generated} from its branches",
+    "decisions": "explicit SEJ decisions",
+    "authority": "effects after identity is confirmed",
+    "duplication": "sites of the session check · {shared}() shared by {shared_by}",
+    "dependency": "Host operations on {depends}",
+    "semantics": "forms read by the model · {holes} holes",
+    "ready": "cases the composition holds",
+    "replaced": "Replaced",
+    "retired": "{method}()'s body runs the composition"
+  },
+  "estate": {
+    "title": "{org}",
+    "line": "{n} repositories, as GitHub listed them on {taken}: {named} named, {private} private, kept by language and size only",
+    "waiting": "Listing the organization's repositories.",
+    "kb": "{kb} KB",
+    "archived": "archived",
+    "private": "Private repository",
+    "reconstructed": "Reconstructed",
+    "noLanguage": "No language",
+    "reads": "Read by {profiles}",
+    "noProfile": "No reading profile yet",
+    "depends": "{n} Host operations",
+    "empty": {
+      "title": "No organization connected",
+      "line": "Connect a GitHub organization, and every repository it lists becomes a source for the estate.",
+      "about": "The foundry reads every repository the organization lists, places every file, and reconstructs each repository's behavior as circuits it proves against the code. Nothing is changed in a repository until you authorize a replacement.",
+      "connect": "Connect GitHub",
+      "cancel": "Cancel"
+    },
+    "vault": {
+      "ref": "vault://github/{org}",
+      "about": "A read-only installation token for the organization, kept in the security vault. You add, grant, rotate and revoke it there; the agent and every model see this reference only, and the host puts the value in place when the foundry calls GitHub.",
+      "note": "The token stays in your vault. The foundry reads through it, and nothing a model sees holds its value.",
+      "grant": "Grant read access"
+    },
+    "privacy": {
+      "title": "Private repositories",
+      "about": "This design is published with the website, so a private repository is drawn by its language and size, never its name. {repo} is named because the foundry's intent names it. In the app, every repository your grant can read is named."
+    },
+    "profiles": {
+      "title": "Reading profiles",
+      "about": "A lane is read by rule where the foundry has a profile for its language: Java and Spring Boot (and Jackson), and JavaScript. A lane with no profile yet is listed and placed, and waits for one: the community contributes profiles as data, each proved on examples."
+    },
+    "dep": {
+      "title": "Depends on {depends}",
+      "about": "{repo} calls {operationCount} Host operations, each served by {depends}. The arrow is drawn once the repository is read."
+    },
+    "source": {
+      "organization": "GitHub organization",
+      "vault": "Manage access in Security",
+      "list": "List repositories",
+      "read": "Read repository",
+      "pending": "Reading…",
+      "unavailable": "{command} is not published in the active API catalogue.",
+      "failed": "The operation could not be verified. {code}",
+      "missing": "No retained reconstruction for this commit.",
+      "ask": "The Foundry agent is not available yet. Your question stays here.",
+      "line": "{n} repositories listed by GitHub on {taken}",
+      "commit": "Commit SHA",
+      "invalid": "Enter a GitHub organization name.",
+      "invalidCommit": "Enter the full commit SHA.",
+      "count": "{n} repositories",
+      "browse": "Inspect the file listing",
+      "open": "View the API catalogue",
+      "source": "Source coverage",
+      "unknown": "No result yet"
+    }
+  },
+  "repository": {
+    "none": "No repository read yet",
+    "noneLine": "Connect the organization and ask the agent to read a repository.",
+    "files": "Every file of {repo}, accounted for",
+    "filesLine": "{n} files at {commit}, as git listed them on {taken}, each placed in one area by the first rule its path matches",
+    "areaAbout": "{n} files.",
+    "group": "{repo}: its ways in, and what they share",
+    "groupLine": "{n} ways in, each a circuit of its own, all reaching {member}(), one capability they bind by reference",
+    "title": "{repo} at {commit}",
+    "way": "{file}",
+    "shared": "{member}()",
+    "sharedSub": "{n} ways in · {lines} lines",
+    "open": "Inspect",
+    "ops": "{n} Host operations",
+    "opAbout": "Called from {n} files ({files}), served by {repo}. Each is a provider the reconstructed circuits bind, on the Java kernel through the generic capability invocation.",
+    "entry": "A way in from {file}: it hands its request to {member}().",
+    "handsTo": "Approve the request: {member}()"
+  },
+  "inspect": {
+    "title": "Approve a staged request",
+    "none": "Nothing to inspect yet",
+    "noneLine": "Read a repository first: its circuits open here.",
+    "codeLine": "lines {from} to {to} · {digest}… · {repo}",
+    "marks": {
+      "rule": "Written by a rule",
+      "plain": "Read plainly",
+      "model": "Read by the model",
+      "none": "Runs nothing"
+    },
+    "byRule": "{n} forms by rule",
+    "byRuleAbout": "Each written by a rule of the java, spring or jackson profile, named with its revision and the lines it read. Press a line or a part to see which.",
+    "plain": "{n} read plainly",
+    "plainAbout": "A name, a literal or a local given a value: SEJ says it directly.",
+    "model": "{n} by the model",
+    "modelAbout": "What no rule writes at the rules' first revision is read by the model, and credited to it. Parity decides whether its reading holds.",
+    "noModel": "Nothing was left to the model.",
+    "holes": "{n} holes",
+    "holesAbout": "A node no rule and no model wrote. There are none.",
+    "writing": "Rules r{rules} · boundary {boundary}",
+    "circuitOf": "{member}(), as written",
+    "circuitLine": "{steps} steps · {outcomes} outcomes",
+    "circuit": "The circuit, drawn from its SEJ",
+    "sej": "SEJ",
+    "pick": "Press a line of the code or a part of the circuit",
+    "when": "Runs when",
+    "kernel": "On the {kernel} kernel, by its profile",
+    "runs": "Runs {module}, a scenario of its own, through the same kernel.",
+    "close": "Close",
+    "byModel": "Read by the model",
+    "atLine": "line {line}",
+    "byBoundary": "Written at the module boundary",
+    "catchByModel": "the model read this catch",
+    "since": "since r{n}",
+    "lines": "lines {from}–{to}",
+    "transaction": "in a transaction of its own",
+    "classified": {
+      "pii": "personal data",
+      "secret": "secret"
+    },
+    "meaning": {
+      "unresolved": "Interpretation pending",
+      "request": "its request"
+    },
+    "handsBack": "Hand back the outcome and what follows reads",
+    "ruleData": "The rule that wrote it"
+  },
+  "writings": {
+    "template": "{method}() at rules revision {rules} and boundary revision {boundary}",
+    "first": "as first read: the model read what no rule wrote",
+    "before": "as modules, before the rule was learned",
+    "whole": "read again with the learned rule: every form by rule",
+    "final": "the composition proposed for replacement"
+  },
+  "modules": {
+    "title": "From one method to its modules",
+    "before": "{method}() does {modules} things in one method. Ask the agent for its responsibilities.",
+    "ask": "The reading has found the method's responsibilities. The agent proposes them as modules, each written from its lines by the same rules.",
+    "propose": "Propose modules",
+    "line": "{n} modules composed in order, the way {member}() runs them · {writing}",
+    "boardTitle": "{member}() as {n} modules",
+    "lines": "lines {from}–{to}",
+    "sites": "{n} sites run it",
+    "circuits": "Circuits",
+    "circuitsSub": "one method to a composition",
+    "circuitsAbout": "Each module is a scenario circuit of its own, and {method}() becomes the composition that runs them in order.",
+    "most": "Most steps in one circuit",
+    "mostSub": "the largest circuit",
+    "mostAbout": "The steps of the largest circuit. Each module reads whole.",
+    "outcomes": "Most ways one piece ends",
+    "outcomesSub": "the method, or its largest module",
+    "outcomesAbout": "Whole, the method ends ten ways in one circuit. As modules, each ends only where its own lines can, and the composition ends where they do.",
+    "sitesL": "Session checks written",
+    "sitesSub": "{duplicated}(), written",
+    "sitesAbout": "How many times the session check is written. The merge writes it once.",
+    "kinds": {
+      "merge": "Merge",
+      "split": "Split"
+    },
+    "accept": "Accept",
+    "decline": "Decline",
+    "accepted": "Accepted",
+    "declined": "Declined",
+    "tieMerge": "Tie {n}: line {line} against line {ref}",
+    "expected": "Line {line}",
+    "observed": "Line {line}",
+    "same": "The same call over the same values",
+    "tieSplit": "The split moves the claim after the Host call. Line {line} says why it can't.",
+    "asWritten": "As written",
+    "asSplit": "As split",
+    "reorders": "It reorders an effect",
+    "strip": "The SEJ the merge wrote: each site runs the check, written once as a scenario of its own"
+  },
+  "verify": {
+    "title": "Original against circuit",
+    "line": "{n} cases, each run on the original in isolation and on the circuit through the Java kernel, compared on where {member}() ends, the admissions it sends and the rows it writes",
+    "fromTest": "From {test}, lines {from}–{to}.",
+    "fromBranch": "A branch no test reaches, lines {from}–{to}.",
+    "runAll": "Run all {n} cases",
+    "held": "Cases that hold",
+    "heldSub": "{writing}",
+    "heldAbout": "A case holds when the circuit ends where the original ends, sends the same admissions and writes the same rows.",
+    "reached": "Outcomes reached",
+    "reachedSub": "every outcome the circuit declares",
+    "reachedAbout": "Each outcome is reached by at least one case, a declared failure included.",
+    "fromTests": "From its tests",
+    "fromTestsSub": "assertions of {tests} tests",
+    "fromTestsAbout": "Every assertion {testFile} makes about {method}(), each a case.",
+    "generated": "From its branches",
+    "generatedSub": "branches no test reaches",
+    "generatedAbout": "A case for every branch the reading found that no test reaches, so every outcome is proved.",
+    "kernel": "Java kernel",
+    "kernelAbout": "Every case runs through the Java kernel, each provider resolved by its profile, only its answer mocked from the case.",
+    "tie": "Tie {n}: {member} · {kase}",
+    "members": {
+      "ends": "where it ends",
+      "admissions": "admissions sent",
+      "rows": "rows written"
+    },
+    "original": "The original, in isolation · lines {lines}",
+    "circuit": "The circuit · {writing}",
+    "same": "Holds",
+    "differs": "Differs",
+    "learnTitle": "Learn the rule.",
+    "learn": "Learn {learned}",
+    "readyTitle": "Every case holds.",
+    "readyLine": "The composition holds on all {n} cases, and every outcome is reached.",
+    "authorize": "Authorize the replacement",
+    "replacedTitle": "{method}() replaced",
+    "replacedLine": "{file}, lines {from}–{to}: the head kept, so the web route and the desktop screens call it as before; the body runs the composition, pinned by digest",
+    "before": "As it was",
+    "after": "As replaced",
+    "testAbout": "Run again on the code as replaced: passes.",
+    "testsHeld": "{n} tests pass on the replaced code",
+    "testsAbout": "Every test that asserts something about {method}() passes on the code as it was and as replaced.",
+    "pinAbout": "The composition's revision and digest, pinned beside the code as data. A new revision changes the pin, never the code.",
+    "strip": "The SEJ {learned} wrote: every call in the try now goes to the catch that takes it",
+    "learnLine": "{learned}, rules revision {n}, taught by {kase}."
+  },
+  "dock": {
+    "title": "Foundry agent",
+    "mode": "Reads, writes by rule, proves, and asks before any change",
+    "about": "Ask the agent to connect a repository, reconstruct a behavior, propose its modules or prove a replacement. It works on the screens you're looking at.",
+    "ask": "Ask the agent…",
+    "send": "Send",
+    "you": "You"
+  },
+  "kernel": {
+    "runtime": "Java 21 · Spring Boot 3",
+    "says": {
+      "collaborator-call": "A collaborator {repo} holds, run in the application's own context.",
+      "member-call": "A member of {type}, shared by the methods that call it.",
+      "host-operation": "A Host operation, called through its collaborator by its operation name; {depends} serves it.",
+      "jdbc-update": "Spring's JdbcClient, the statement read by column.",
+      "clock-now": "The clock host: the time the run is handed, never made up.",
+      "default": "Run by the Java kernel through its profile."
+    }
+  },
+  "panels": {
+    "handle": "Drag, or use the arrow keys, to resize the {panel}; double-click or Enter hides it and brings it back",
+    "collapsed": "Hidden: double-click or Enter brings it back",
+    "names": {
+      "dock": "agent's dock",
+      "circuit": "circuit",
+      "evidence": "sidebar's evidence",
+      "explorer": "explorer",
+      "bottom": "panel under the editor"
+    }
+  },
+  "evidence": {
+    "aria": "The SEJ behind what is pressed, and its evidence",
+    "entry": "a way in",
+    "boundary": "Its lines, what it is given and what it hands back",
+    "source": "Its SEJ source, whole",
+    "shape": "The source's shape",
+    "given": "The case's given",
+    "path": "What each step answered on this run",
+    "skipped": "not called: its when was false",
+    "outcomes": "Each outcome's when on this run (it ended at {outcome})",
+    "original": "What the original did",
+    "sej": "Its SEJ",
+    "onRun": "On the run of {kase}",
+    "lines": "The lines it was written from",
+    "kinds": {
+      "lanes": {
+        "glyph": "globe",
+        "label": "The organization's lanes",
+        "from": "data/org.json /repositories by language"
+      },
+      "ways": {
+        "glyph": "connect",
+        "label": "The ways in to {method}()",
+        "from": "data/repos/{repo}.json /sites"
+      },
+      "operations": {
+        "glyph": "plug",
+        "label": "The Host operations it calls, by the files that call them",
+        "from": "data/repos/{repo}.json /operations"
+      },
+      "boundary": {
+        "glyph": "blocks",
+        "label": "The modules the writer wrote",
+        "from": "{writing} · data/boundary.json"
+      },
+      "cases": {
+        "glyph": "flask",
+        "label": "The cases, by where each comes from",
+        "from": "data/cases.json /cases"
+      },
+      "sej-change": {
+        "glyph": "braces",
+        "label": "{source} › {step}, before and after",
+        "from": "{from} → {to}"
+      },
+      "catch": {
+        "glyph": "contract",
+        "label": "What decides {step}: its catches",
+        "from": "{from} → {to}"
+      },
+      "rule": {
+        "glyph": "contract",
+        "label": "The rule {id}",
+        "from": "data/rules.json"
+      },
+      "tie": {
+        "glyph": "difference",
+        "label": "{member} · {case}",
+        "from": "{writing}"
+      },
+      "work-lines": {
+        "glyph": "braces",
+        "label": "{file}, lines {first}–{last}",
+        "from": ""
+      },
+      "work-commit": {
+        "glyph": "digest",
+        "label": "The commit the working copy is pinned to",
+        "from": ""
+      },
+      "work-emitted": {
+        "glyph": "layers",
+        "label": "{path} as the build that exited {exit} wrote it",
+        "from": ""
+      },
+      "work-environment": {
+        "glyph": "link",
+        "label": "The workspace configuration: {path}",
+        "from": ""
+      }
+    },
+    "record": "The record it is drawn from",
+    "process": "The process that produced it",
+    "readBy": "The reading profiles that read its language",
+    "read": "The repository as read",
+    "lane": "The lane, worked out from the listing",
+    "value": "Its value",
+    "counted": "What it counts, item by item",
+    "computedFrom": "What it is computed from",
+    "depends": "What it depends on",
+    "calls": "The operations the method calls on it",
+    "rule": "The rule that places files here",
+    "files": "Every file it places",
+    "operation": "The operation, as read",
+    "calledBy": "The steps that call it, in every writing",
+    "forms": "Every form of the writing, by who wrote it",
+    "test": "The test, and the cases its assertions became",
+    "pin": "The pin, as written beside the code",
+    "open": "Open the repository",
+    "file": "The file, as the listing holds it",
+    "content": "Its content, as it was read and kept",
+    "folder": "The folder, as the listing holds it",
+    "work": "What working in it holds"
+  },
+  "explorer": {
+    "title": "Explorer",
+    "label": "The repository's files, as its listing holds them",
+    "show": "Explorer",
+    "showAbout": "Show or hide the repository's files, on the right",
+    "hide": "Hide the explorer",
+    "collapse": "Collapse every folder",
+    "reveal": "Reveal what's open in the explorer",
+    "filter": "Filter files by name or path",
+    "count": "{n} of {all} files",
+    "listed": "Listed by {by} on {taken}",
+    "none": "No path holds {q}",
+    "marks": {
+      "converted": {
+        "letter": "C",
+        "word": "Converted",
+        "about": "The method the scenes convert is in this file: its lines became the circuit",
+        "tone": "violet"
+      },
+      "kept": {
+        "letter": "K",
+        "word": "Kept",
+        "about": "Its content was read and kept by digest",
+        "tone": "green"
+      },
+      "test": {
+        "letter": "T",
+        "word": "Cases",
+        "about": "The tests the cases come from",
+        "tone": "blue"
+      },
+      "calls": {
+        "word": "{n} Host operations",
+        "about": "It calls the Host: each operation is read from its code",
+        "tone": "gold"
+      },
+      "ways": {
+        "word": "{n} ways in",
+        "about": "It reaches the method the scenes convert",
+        "tone": "info"
+      },
+      "changed": {
+        "letter": "M",
+        "word": "Changed",
+        "about": "The working copy changed it since the commit",
+        "tone": "gold"
+      },
+      "problems": {
+        "word": "{n} problems",
+        "about": "The last build found problems in it",
+        "tone": "red"
+      }
+    }
+  },
+  "work": {
+    "open": "Work in it",
+    "openAbout": "Open the repository here: read its files from the provider's snapshot, and make a working copy the first time you change, build or run something",
+    "empty": {
+      "title": "No repository open to work in",
+      "line": "Open a repository from the estate, and work in it here.",
+      "about": "Pick a repository in the estate and open it to work in. You read its files straight away, and a working copy is made the first time you change, build or run something.",
+      "go": "Go to the estate"
+    },
+    "copies": {
+      "remote": "Snapshot",
+      "worktree": "Working copy"
+    },
+    "tasks": {
+      "build": "Build",
+      "buildAbout": "Run the project's build: {command}, which runs {runs}",
+      "test": "Test",
+      "testAbout": "Run the project's tests: {command}, which runs {runs}"
+    },
+    "run": {
+      "label": "What Run runs",
+      "run": "Run",
+      "runAbout": "Run what the run target names: the build that holds, launched in its consumer page, a fresh page every time; with no build that holds, it builds first",
+      "host": {
+        "running": "Running",
+        "stopped": "Not running"
+      },
+      "stop": "Stop",
+      "stopAbout": "Stop the consumer's page",
+      "restart": "Restart",
+      "restartAbout": "Start the consumer's page again, fresh, as it stands before any launch",
+      "page": "{page} · {isolation}",
+      "pageLabel": "The consumer page {page}, as it renders now",
+      "finds": "Call it on {target}, which the page holds",
+      "findsNone": "Call it on {target}, which the page doesn't hold",
+      "none": "Not run yet. Press Run, and the call above runs in a fresh page.",
+      "notRecorded": "The design keeps the launches it measured, and these arguments aren't one of them. In the app, Run launches them for real.",
+      "returned": "Returned",
+      "record": "Show this launch's record: what it called, the artifact that ran, and what the page observed",
+      "changed": "Changed",
+      "after": "Its attributes after",
+      "logs": "Console",
+      "noLogs": "Nothing written to the console"
+    },
+    "targets": {
+      "original": "Original",
+      "originalAbout": "Run the code as it's written",
+      "circuit": "Circuit",
+      "circuitAbout": "Run the SEJ it was transformed into, through its kernel",
+      "compare": "Compare",
+      "compareAbout": "Run both on the same inputs, and show the first place they differ"
+    },
+    "editor": {
+      "label": "The editor",
+      "tabs": "Open files",
+      "none": "Pick a file in the explorer, and it opens here.",
+      "save": "Save",
+      "saveAbout": "Save the file to the working copy (Ctrl+S)",
+      "unsaved": "Not saved yet",
+      "close": "Close {file}",
+      "diff": "Changes against {commit}",
+      "changes": "Changes",
+      "changesAbout": "Show this file against the commit {commit}, the lines you took out and put in"
+    },
+    "modes": {
+      "source": {
+        "label": "Source",
+        "about": "The file as you edit it, in colour"
+      },
+      "circuit": {
+        "label": "Circuit",
+        "about": "The scenario circuit this selection was transformed into"
+      },
+      "sej": {
+        "label": "SEJ",
+        "about": "The SEJ the circuit is drawn from, written by rule from this code"
+      },
+      "preview": {
+        "label": "Preview",
+        "about": "What the build that holds supplies to run"
+      }
+    },
+    "needs": {
+      "transformed": {
+        "title": "Not transformed yet.",
+        "line": "Transform this selection to SEJ, and its circuit stands here beside its source. You don't need to, to keep working."
+      },
+      "none": {
+        "title": "Nothing's built yet.",
+        "line": "Build the working copy. Only a build that holds on this revision supplies what runs."
+      },
+      "failed": {
+        "title": "The last build failed.",
+        "line": "It still wrote files, but a failed build never supplies what runs."
+      },
+      "stale": {
+        "title": "Built before your change.",
+        "line": "Build again to run what you see in the editor."
+      },
+      "held": {
+        "title": "Built, and ready to run:",
+        "line": "These are the files the build wrote on this revision, by digest."
+      },
+      "unrecorded": {
+        "title": "Not recorded in the design.",
+        "line": "The design keeps the runs it measured, and this source isn't one of them. In the app, the build runs for real."
+      }
+    },
+    "panel": {
+      "label": "The panel under the editor",
+      "terminal": "Terminal",
+      "problems": "Problems",
+      "output": "Output",
+      "tests": "Tests",
+      "hide": "Hide the panel",
+      "show": "Show the panel",
+      "empty": {
+        "terminal": "Nothing's run yet. Build or test, and its command runs here in the working copy.",
+        "problems": "No problems on this revision. A build's diagnostics land here, each linked to its line.",
+        "output": "The working copy isn't made yet. It's made the first time you change, build or run something.",
+        "tests": "No tests have run yet."
+      }
+    },
+    "terminal": {
+      "exit": "exit {code}",
+      "record": "Show this run's record: the command, folder, environment, lock and what it wrote",
+      "unrecorded": "The design keeps the runs it measured, and this source isn't one of them. In the app, it runs for real.",
+      "rev": "revision {rev}"
+    },
+    "problems": {
+      "placed": "placed where {file} names it, since the compiler printed no position",
+      "open": "Open {file} at line {line}",
+      "fix": "Attach the workspace configuration",
+      "fixAbout": "Supply {path} outside the repository, the file {file} names on line {line} ({as}). The tracked source doesn't change."
+    },
+    "output": {
+      "attached": "Attached {path}, outside the tracked source"
+    },
+    "tests": {
+      "summary": "{passed} of {n} passed"
+    },
+    "status": {
+      "changes": "{unsaved} unsaved · {changed} changed",
+      "clean": "No changes",
+      "location": {
+        "local": "This machine",
+        "cloud": "Cloud workspace",
+        "none": "Nothing runs yet"
+      },
+      "artifact": {
+        "none": "Not built",
+        "failed": "Build failed",
+        "stale": "Built before your change",
+        "held": "Built",
+        "unrecorded": "Not recorded"
+      },
+      "about": {
+        "copy": "What you're working in: the provider's snapshot, or a working copy made from it",
+        "branch": "The branch the commit was resolved from. The working copy stays on that commit, whatever the branch does upstream",
+        "commit": "The commit everything here reads and runs",
+        "changes": "Files you haven't saved, and files the working copy changed since the commit",
+        "location": "Where the tasks run",
+        "artifact": "What Run would run: only a build that held on this revision",
+        "target": "What Run runs: the original, the circuit, or both compared"
+      }
+    },
+    "records": {
+      "ran": {
+        "glyph": "keyboard",
+        "label": "A task as it ran"
+      },
+      "problem": {
+        "glyph": "alert",
+        "label": "A problem the build found"
+      },
+      "attach": {
+        "glyph": "link",
+        "label": "An environment file, outside the tracked source"
+      },
+      "status": {
+        "glyph": "desktop",
+        "label": "What the status line says"
+      },
+      "launched": {
+        "glyph": "play",
+        "label": "A launch of the original, as the page observed it"
+      }
+    },
+    "transform": {
+      "go": "Transform to SEJ",
+      "goAbout": "Write {file}'s selection as SEJ, by rule from its syntax tree, and stand its circuit beside its source",
+      "from": "{file} · {fn}() · lines {from}–{to} · rules at revision {revision}",
+      "forms": {
+        "rules": "{n} by rule",
+        "rulesAbout": "Forms a reading rule wrote, each credited to its rule, its profile, its revision and the lines it read",
+        "plain": "{n} read plainly",
+        "plainAbout": "Names and literals, read as they are",
+        "model": "{n} by the model",
+        "modelAbout": "Forms the model read where no rule writes yet",
+        "holes": "{n} holes",
+        "holesAbout": "Code no rule reads yet, listed for the model with where it stands"
+      },
+      "onRun": "On the run of {launch}",
+      "onRunAbout": "The circuit is lit by its run on the case of this launch of the original, through its kernel, each provider answering what the page held",
+      "sej": "The SEJ the rules wrote for {fn}(), at revision {revision}",
+      "rule": "The rule that wrote it",
+      "values": "On the run of {launch}",
+      "readers": "The steps that read it"
+    },
+    "compare": {
+      "none": "The design keeps the circuit's runs on the cases it measured, and these arguments aren't one of them. In the app, the circuit runs for real.",
+      "result": "What it returns",
+      "changes": "What it changes",
+      "attributes": "The element after",
+      "same": "Same",
+      "differs": "Differs",
+      "original": "The original:",
+      "circuit": "The circuit:",
+      "unverified": "Unverified",
+      "unverifiedAt": "No answer at {step}, so the run stopped there and proves nothing",
+      "noCalls": "Nothing left the page: no call reached {kernel}",
+      "noAnswer": "The call to {kernel} was sent, and no answer came back",
+      "before": "Run before this"
+    },
+    "bindings": {
+      "label": "Where the circuit's work runs",
+      "page": "In the page",
+      "pageAbout": "Every step runs in the page, on the frontend kernel",
+      "node": "On Node",
+      "nodeAbout": "The step that composes the new transform calls compose-transform on the Node kernel over HTTP, as the pilot's connected run did"
+    },
+    "fixtures": {
+      "title": "The circuit's fixtures",
+      "planted": "planted",
+      "about": "Run it as Compare: the original and the circuit on the same case"
+    }
+  }
+}

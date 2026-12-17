@@ -1,0 +1,304 @@
+{
+  "$schema": "../sej/contracts/explorer.schema.json",
+  "about": "The repository's explorer, on the right as VS Code draws its tree: every path git listed for the repository read, ordered and compacted as VS Code does, each file in its area's glyph and marked with what the reading did with it, lit by what is pressed, the file the page is about open. Circuit maintenance's js/explorer.js draws it from this document, and the design's check holds it to its contract.",
+  "source": {
+    "paths": {
+      "path": "repository.paths"
+    },
+    "of": {
+      "path": "repository"
+    },
+    "file": "data/repos/{id}.json /files/{index}",
+    "folder": "data/repos/{id}.json /files"
+  },
+  "targets": {
+    "file": "file",
+    "folder": "dir",
+    "tool": "tree",
+    "toggle": "explorer",
+    "filter": "tree",
+    "root": "repo"
+  },
+  "order": {
+    "folders": "first",
+    "collation": {
+      "locale": "en",
+      "sensitivity": "base",
+      "numeric": true
+    }
+  },
+  "compact": true,
+  "filter": {
+    "on": "path",
+    "match": "contains",
+    "case": "insensitive"
+  },
+  "row": {
+    "parts": [
+      "twistie",
+      "glyph",
+      "name",
+      "marks",
+      "dot"
+    ],
+    "states": {
+      "selected": "on",
+      "lit": "is-lit",
+      "editor": "is-editor",
+      "open": "is-open"
+    },
+    "area": {
+      "list": "repository.areas",
+      "test": "match"
+    },
+    "glyph": "glyph",
+    "word": "word",
+    "folder": "folder",
+    "open": "expanded",
+    "closed": "collapsed",
+    "title": [
+      "path",
+      "word",
+      "marks"
+    ]
+  },
+  "marks": [
+    {
+      "id": "converted",
+      "letter": "C",
+      "tone": "violet",
+      "files": {
+        "path": "code.file"
+      }
+    },
+    {
+      "id": "test",
+      "letter": "T",
+      "tone": "blue",
+      "files": {
+        "path": "code.test.file"
+      }
+    },
+    {
+      "id": "kept",
+      "letter": "K",
+      "tone": "green",
+      "files": {
+        "list": "repository.kept",
+        "take": "path"
+      }
+    },
+    {
+      "id": "calls",
+      "tone": "gold",
+      "count": {
+        "list": "repository.operations",
+        "take": "files"
+      }
+    },
+    {
+      "id": "ways",
+      "tone": "info",
+      "count": {
+        "list": "repository.ways",
+        "take": "file"
+      }
+    }
+  ],
+  "dot": true,
+  "lights": [
+    {
+      "on": {
+        "focus": "file"
+      },
+      "files": {
+        "key": true
+      }
+    },
+    {
+      "on": {
+        "focus": "op"
+      },
+      "files": {
+        "list": "repository.operations",
+        "match": "op",
+        "take": "files"
+      }
+    },
+    {
+      "on": {
+        "focus": "area"
+      },
+      "files": {
+        "list": "repository.areas",
+        "match": "id",
+        "take": "files"
+      }
+    },
+    {
+      "on": {
+        "focus": "test"
+      },
+      "files": {
+        "path": "code.test.file"
+      }
+    },
+    {
+      "on": {
+        "state": "pick"
+      },
+      "files": {
+        "list": "repository.ways",
+        "match": "id",
+        "take": "file"
+      }
+    }
+  ],
+  "editor": [
+    {
+      "views": [
+        "verify"
+      ],
+      "state": {
+        "member": "kase",
+        "through": {
+          "list": "cases.cases",
+          "match": "id",
+          "take": "from.test"
+        }
+      },
+      "file": {
+        "path": "code.test.file"
+      }
+    },
+    {
+      "views": [
+        "inspect",
+        "modules",
+        "verify"
+      ],
+      "file": {
+        "path": "code.file"
+      }
+    }
+  ],
+  "reveal": {
+    "most": 12
+  },
+  "press": {
+    "file": [
+      "select"
+    ],
+    "folder": [
+      "toggle",
+      "select"
+    ]
+  },
+  "tools": [
+    {
+      "id": "reveal",
+      "glyph": "reveal",
+      "does": "reveal"
+    },
+    {
+      "id": "collapse",
+      "glyph": "collapseAll",
+      "does": "collapse"
+    },
+    {
+      "id": "hide",
+      "glyph": "close",
+      "does": "hide"
+    }
+  ],
+  "keys": {
+    "ArrowDown": "next",
+    "ArrowUp": "previous",
+    "Home": "first",
+    "End": "last",
+    "ArrowRight": "expand",
+    "ArrowLeft": "collapse",
+    "Enter": "activate",
+    " ": "activate"
+  },
+  "toggle": {
+    "key": "e",
+    "ctrl": true,
+    "shift": true
+  },
+  "panel": {
+    "id": "explorer",
+    "when": "read",
+    "shown": "tree"
+  },
+  "record": {
+    "file": [
+      {
+        "name": "path",
+        "from": {
+          "key": true
+        },
+        "one": true
+      },
+      {
+        "name": "area",
+        "from": {
+          "list": "repository.areas",
+          "test": "match",
+          "take": "id"
+        },
+        "one": true
+      },
+      {
+        "name": "operations",
+        "from": {
+          "list": "repository.operations",
+          "has": "files",
+          "take": "op"
+        }
+      },
+      {
+        "name": "waysIn",
+        "from": {
+          "list": "repository.ways",
+          "match": "file",
+          "take": {
+            "way": "id",
+            "line": "line",
+            "member": "member"
+          }
+        }
+      },
+      {
+        "name": "kept",
+        "from": {
+          "list": "repository.kept",
+          "match": "path",
+          "take": {
+            "at": "kept",
+            "digest": "digest",
+            "lines": "lines"
+          }
+        },
+        "one": true
+      }
+    ],
+    "content": {
+      "list": [
+        "code",
+        "code.test"
+      ],
+      "match": "file",
+      "take": "lines"
+    },
+    "folder": [
+      "path",
+      "files",
+      "folders",
+      "byArea"
+    ]
+  },
+  "look": {
+    "commit": 7
+  }
+}

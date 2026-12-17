@@ -28,11 +28,27 @@
     {
       "file": "data/art.json",
       "as": "art"
+    },
+    {
+      "file": "data/fit.json",
+      "as": "fit"
+    },
+    {
+      "file": "data/glyph-forms.json",
+      "as": "glyph-forms"
+    },
+    {
+      "file": "data/glyphs.json",
+      "as": "glyphs"
     }
   ],
   "contracts": [
     "contracts/art.schema.json",
+    "contracts/explorer.schema.json",
     "contracts/feature-spec.schema.json",
+    "contracts/fit.schema.json",
+    "contracts/glyph-forms.schema.json",
+    "contracts/glyphs.schema.json",
     "contracts/graph.schema.json",
     "contracts/inspect.schema.json",
     "contracts/kernels.schema.json",
@@ -44,6 +60,7 @@
     "contracts/sej-source.schema.json",
     "contracts/sej-vectors.schema.json",
     "contracts/sej.schema.json",
-    "contracts/sweep.schema.json"
+    "contracts/sweep.schema.json",
+    "contracts/workspace.schema.json"
   ]
 }

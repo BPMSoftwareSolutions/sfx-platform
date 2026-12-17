@@ -14,7 +14,7 @@ export async function prepare(destination) {
   for (const [route, [file, type]] of CIRCUIT_FILES) {
     // Retirement mirrors the original module path, including hyphenated roots.
     const original = file.replace(/^retirement\/(?=.+\.js$)/, '');
-    if (!/^\/[a-zA-Z0-9./_-]*$/.test(route) || !/^(assets\/|(console|experience|shell|workbench|api-catalogue|agent|run-analysis|sql|sej|kernel)\/([a-z]+\/){0,3})?[a-zA-Z0-9_-]+(\.[a-z0-9]+){1,2}$/.test(original))
+    if (!/^\/[a-zA-Z0-9./_-]*$/.test(route) || !/^(assets\/|(console|experience|shell|workbench|api-catalogue|agent|estate-foundry|run-analysis|sql|sej|kernel)\/([a-z]+\/){0,3})?[a-zA-Z0-9_-]+(\.[a-z0-9]+){1,2}$/.test(original))
       throw new Error('Invalid frontend asset: ' + route);
     const guard = type.startsWith('text/html') && !publicPages.has(route);
     if (files.has(file) && files.get(file) !== guard) throw new Error('Inconsistent page access: ' + file);
@@ -35,7 +35,7 @@ export async function prepare(destination) {
     'live-circuit/circuit/download-delivery.mjs',
     'live-circuit/circuit/published-desktop-catalog.mjs',
     'live-circuit/circuit/download-catalog.mjs',
-    'clients/api/run-response.mjs', 'live-circuit/circuit/web-assets.mjs', '.sej.schema.json', 'live-circuit/circuit/kernel/js/contract.js', 'live-circuit/circuit/contract-check.js', 'live-circuit/circuit/console/registry.json', 'live-circuit/circuit/experience/registry.json', 'live-circuit/circuit/workbench/registry.json', 'live-circuit/circuit/api-catalogue/registry.json', 'live-circuit/circuit/api-catalogue/data/art.json', 'live-circuit/circuit/sej/registry.json', 'live-circuit/circuit/sej/data/art.json', 'live-circuit/circuit/agent/registry.json', 'live-circuit/circuit/run-analysis/registry.json', 'live-circuit/circuit/kernel/registry.json', 'live-circuit/circuit/shell/registry.json', 'live-circuit/circuit/shell/data/navigation.json', 'live-circuit/circuit/access-policy.mjs']) {
+    'clients/api/run-response.mjs', 'live-circuit/circuit/web-assets.mjs', '.sej.schema.json', 'live-circuit/circuit/kernel/js/contract.js', 'live-circuit/circuit/contract-check.js', 'live-circuit/circuit/console/registry.json', 'live-circuit/circuit/experience/registry.json', 'live-circuit/circuit/workbench/registry.json', 'live-circuit/circuit/api-catalogue/registry.json', 'live-circuit/circuit/api-catalogue/data/art.json', 'live-circuit/circuit/sej/registry.json', 'live-circuit/circuit/sej/data/art.json', 'live-circuit/circuit/agent/registry.json', 'live-circuit/circuit/estate-foundry/registry.json', 'live-circuit/circuit/run-analysis/registry.json', 'live-circuit/circuit/kernel/registry.json', 'live-circuit/circuit/shell/registry.json', 'live-circuit/circuit/shell/data/navigation.json', 'live-circuit/circuit/access-policy.mjs']) {
     const output = path.join(destination, name);
     await mkdir(path.dirname(output), { recursive: true });
     await copyFile(new URL('../../' + name, import.meta.url), output);

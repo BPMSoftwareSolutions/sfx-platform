@@ -1,0 +1,393 @@
+@scope (.fy-surface) {
+/*
+ * SideFX Foundry. The shell, the lenses, the tiles, the chips with their popups, the buttons, the circuit and the agent's dock are circuit
+ * maintenance's (styles/circuit.css: .app, .top, .viewbar, .stage, .lens, .tile, .chips .chip .pop, .act, .tb, .ag-dock, .rp-list, .estate
+ * .chip-box …), read where that design keeps them. This sheet lays out only what the foundry adds: the boards on their canvases, the three
+ * panes of the inspection (the original, the circuit, the SEJ), the ties and what a pressed one opens over its ends, the cases, the replacement and the dock's turns.
+ * Every panel is resized by the shared splitter (look.json panels), and every drawing is fitted by the camera (js/camera.js).
+ */
+:scope { overflow: hidden; }
+
+/* An icon that guides: the shared chip, its words its name, its popup what it indicates. */
+.fy-g { display: inline-flex; flex-wrap: nowrap; }
+.fy-g .chip { cursor: default; }
+.fy-g .chip[data-t] { cursor: pointer; }
+.fy-g .chip .pop { left: 0; right: auto; bottom: auto; top: calc(100% + 6px); width: 340px; z-index: 30; }
+.ag-dock .fy-g .chip .pop, .top-acts .fy-g .chip .pop, .fy-sej .fy-g .chip .pop { left: auto; right: 0; }
+.fy-g .chip:focus-visible .pop, .fy-g .chip.is-hover .pop { display: grid; }
+.fy-g .chip.on { outline: 2px solid var(--blue); outline-offset: -1px; }
+.fy-g .chip.tone-green { --tone: var(--green); color: var(--green); border-color: color-mix(in srgb, var(--green) 45%, var(--line2)); }
+.fy-g .chip.tone-red { --tone: var(--red); color: var(--red); border-color: color-mix(in srgb, var(--red) 55%, var(--line2)); }
+.fy-g .chip.tone-gold { color: var(--amber); }
+.fy-g .chip.m-rule .ic { color: var(--green); }
+.fy-g .chip.m-plain .ic { color: var(--ink2); }
+.fy-g .chip.m-model .ic { color: var(--violet); }
+.tile.is-hover .pop, .tile:focus-visible .pop { display: grid; }
+
+/* The stage: the page, and the dock beside it at the width its splitter keeps. */
+.app.fy-app { grid-template-rows: 54px 46px minmax(0, 1fr); }
+.stage.fy-stage.has-dock { grid-template-columns: minmax(0, 1fr) var(--fy-dock, 360px); }
+.fy-page { grid-column: 1; position: relative; display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; overflow: auto; padding: 14px 16px; }
+.viewbar .seg-b { white-space: nowrap; }
+.viewbar .seg-b .ic { width: 16px; height: 16px; }
+.viewbar span.seg-b { cursor: default; }
+.fy-empty { display: grid; justify-items: start; gap: 10px; padding: 18px; }
+.fy-empty > .ic { width: 34px; height: 34px; color: var(--blue); }
+.fy-grant { display: grid; gap: 8px; padding: 12px; border: 1px dashed var(--line2); border-radius: 10px; }
+
+/* The measures: the modernization dashboard, a tile for each, its popup what it indicates. */
+.fy-measures { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+/* Compact tiles: the icon, its name and its value; what it says in full is its popup's. */
+.fy-compact .tile { min-height: 0; padding: 8px 10px; grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; }
+.fy-compact .tile > .ic { grid-row: 1 / span 2; width: 26px; height: 26px; padding: 4px; }
+.fy-compact .tile-s { display: none; }
+.fy-compact .tile-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fy-compact .tile .pop { width: 300px; }
+.fy-measures .tile-s, .fy-areas .tile-s, .fy-structure .tile-s, .fy-parity .tile-s { white-space: normal; }
+.fy-areas { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.fy-structure, .fy-parity { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin: 0 0 10px; }
+
+/* A drawing on its canvas: the camera fits the whole of it, again whenever its box changes size; it never scrolls. */
+.fy-run { display: flex; flex-direction: column; min-height: 0; }
+.fy-runh { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 0 4px 8px; }
+.fy-runh .fy-cam, .fy-circuit header .fy-cam { margin-left: auto; }
+.fy-canvas { position: relative; width: 100%; aspect-ratio: var(--fy-aspect); min-height: 260px; max-height: 70vh; overflow: hidden; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); cursor: grab; touch-action: none; overscroll-behavior: contain; }
+.fy-canvas:active { cursor: grabbing; }
+.fy-canvas > svg { display: block; width: 100%; height: 100%; }
+.fy-canvas [data-t] { cursor: pointer; }
+body.fy-expanded .fy-over { position: fixed; z-index: 6; margin: 0; display: flex; flex-direction: column; gap: 10px; overflow: auto; border-radius: 0; background: var(--bg); box-shadow: 0 0 0 1px var(--line2); padding: 10px; }
+body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; }
+
+/* The boards: chips holding circuits (circuit maintenance's estate chip), with the foundry's tones and ties. */
+.fy-board .fy-chip.on .chip-box { stroke: var(--blue); stroke-width: 2.5; }
+.fy-board .fy-chip.tone-green .chip-box { stroke: color-mix(in srgb, var(--green) 60%, var(--line2)); }
+.fy-board .fy-chip.tone-gold .chip-box { stroke: color-mix(in srgb, var(--amber) 55%, var(--line2)); stroke-dasharray: 4 3; }
+.fy-board .fy-chip.tone-gold .chip-g { color: var(--amber); }
+.fy-board .fy-chip.tone-green .chip-g { color: var(--green); }
+.fy-board .fy-chip.is-hover .chip-box, .fy-board .fy-chip:hover .chip-box { stroke: var(--blue); }
+.fy-arrow-l { font-size: 12px; fill: var(--ink2); }
+.fy-tie circle { fill: var(--panel); stroke-width: 2; stroke: var(--line2); }
+.fy-tie text { font: 700 12px var(--sans, system-ui); fill: var(--ink); }
+.fy-tie.tone-green circle { stroke: var(--green); }
+.fy-tie.tone-red circle { stroke: var(--red); fill: color-mix(in srgb, var(--red) 20%, var(--panel)); }
+.fy-tie.tone-gold circle { stroke: var(--amber); }
+.fy-tie.on circle { stroke-width: 4; }
+.fy-tie { cursor: pointer; }
+
+/* A tie pressed, opened on the drawing over its ends (view.js tieOver): each end outlined, its values in a callout in the drawing's units
+   (its font the look's tie, as --fy-call), a line between two ends, the verdict at the foot of the last. */
+.fy-call-end { fill: none; stroke-width: 3; stroke: var(--green); }
+.fy-tieon.tone-red .fy-call-end { stroke: var(--red); }
+.fy-call-tie { stroke: var(--amber); stroke-width: 4; stroke-dasharray: 10 6; }
+.fy-call { box-sizing: border-box; height: 100%; overflow: auto; display: flex; flex-direction: column; gap: .45em; padding: .6em .75em; border: 2px solid var(--green); border-radius: 12px; background: var(--panel); color: var(--ink); font: var(--fy-call)/1.35 var(--sans, system-ui); box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 16%, transparent); }
+.fy-call.tone-red { border-color: var(--red); box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 16%, transparent); }
+.fy-call-h { display: flex; align-items: center; gap: .5em; font-weight: 700; overflow-wrap: anywhere; }
+.fy-calln { flex: none; display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 .3em; white-space: nowrap; border-radius: .75em; background: var(--amber); color: #1d1500; font: 800 .8em var(--sans, system-ui); }
+.fy-call-rows { display: grid; gap: .2em .7em; margin: 0; }
+.fy-call-rows.beside { grid-template-columns: max-content minmax(0, 1fr); }
+.fy-call-rows .wide { grid-column: 1 / -1; }
+.fy-call-rows dt { color: var(--ink3); font-size: .85em; overflow-wrap: anywhere; }
+.fy-call-rows dd { margin: 0; min-width: 0; font: .95em/1.35 var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+.fy-call-rows.under dd { margin-bottom: .25em; }
+.fy-call-rows dd .ca-json { font: inherit; }
+.fy-call-v { display: flex; align-items: center; gap: .45em; margin: auto 0 0; font-weight: 700; color: var(--green); }
+.fy-call.tone-red .fy-call-v { color: var(--red); }
+.fy-call-v .ic { width: 1.1em; height: 1.1em; flex: none; }
+.fy-diff small { display: block; color: var(--ink3); margin-bottom: 4px; }
+.fy-diff .sej-out { margin: 0; max-height: 220px; overflow: auto; }
+
+/* Inspect: the circuit whole across the top (its height its splitter's), the original and the SEJ under it, side by side. */
+.fy-inspect { gap: 0; padding: 0; overflow: hidden; }
+.fy-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: auto; }
+.fy-pane > header { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 10px 12px 6px; position: sticky; top: 0; z-index: 2; background: var(--bg); }
+.fy-pane > header .ic { width: 16px; height: 16px; color: var(--ink2); flex: none; }
+.fy-pane > header b { min-width: 0; overflow-wrap: anywhere; }
+.fy-pane > header small { color: var(--ink3); min-width: 0; overflow-wrap: anywhere; }
+.fy-circuit { flex: 0 0 var(--fy-circ, 380px); padding: 0 12px 10px; border-bottom: 1px solid var(--line); overflow: hidden; }
+.fy-circuit .fy-canvas { max-height: none; flex: 1 1 auto; aspect-ratio: auto; min-height: 120px; }
+.fy-below { display: flex; flex: 1 1 auto; min-height: 0; }
+.fy-code { flex: 1 1 auto; min-width: 0; background: var(--bg2); }
+.fy-sej { flex: 1 1 260px; min-width: 240px; padding: 0 12px 12px; gap: 8px; }
+.fy-sej .lk-reveal { grid-template-columns: minmax(0, 1fr); }
+.fy-sej .lk-arrow { padding-top: 0; justify-items: start; }
+.fy-sej .lk-spec { min-width: 0; }
+.fy-sej .lk-table { display: block; max-width: 100%; overflow-x: auto; }
+.fy-writings, .fy-sources { display: flex; flex-wrap: wrap; height: auto; margin: 0 0 8px; }
+.fy-writings .seg-b, .fy-sources .seg-b { font-size: 12px; height: auto; min-height: 28px; white-space: normal; text-align: left; }
+.fy-lines { list-style: none; margin: 0; padding: 0 0 10px; font: 12px/1.55 var(--mono, ui-monospace, monospace); }
+.fy-line { display: grid; grid-template-columns: 34px 10px minmax(0, 1fr); align-items: start; gap: 6px; padding: 0 10px 0 4px; cursor: pointer; border-left: 3px solid transparent; }
+.fy-line:hover { background: var(--raise); }
+.fy-line.on { background: color-mix(in srgb, var(--blue) 16%, transparent); border-left-color: var(--blue); }
+.fy-line code { white-space: pre-wrap; word-break: break-word; }
+.fy-ln { color: var(--ink3); text-align: right; }
+.fy-mk { width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; }
+.fy-line.m-rule .fy-mk { background: var(--green); }
+.fy-line.m-plain .fy-mk { background: var(--ink3); }
+.fy-line.m-model .fy-mk { background: var(--violet); }
+.fy-tally { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px; border-top: 1px solid var(--line); position: sticky; bottom: 0; background: var(--bg2); }
+.fy-purpose { margin: 4px 0 8px; color: var(--ink2); }
+.fy-q { margin: 8px 0 4px; font-size: 12px; color: var(--ink3); }
+.fy-sej .rp-proof.m-model .ic { color: var(--violet); }
+.fy-sej .rp-proof.m-rule .ic { color: var(--green); }
+.fy-sej .sej-out { max-height: 40vh; overflow: auto; }
+
+/* The repository's operations, the proposals, the cases and the replacement. */
+.fy-ops, .fy-cases, .fy-tests { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 0; }
+.fy-cases { margin: 0 0 10px; }
+.fy-props { display: flex; flex-wrap: wrap; gap: 8px 16px; flex: 1 1 520px; min-width: 0; }
+.fy-prop, .fy-learn { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fy-learn { margin: 0 0 10px; }
+.fy-row { display: flex; align-items: flex-start; gap: 8px; flex: 1 1 380px; min-width: 0; }
+.fy-row .ic { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.fy-diff { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+.fy-replaced .sej-out { max-height: 320px; }
+
+/* The dock: your words and the agent's turns. */
+.fy-dock .rp-list { overflow: visible; }
+.fy-you { display: grid; gap: 2px; background: var(--raise); }
+.fy-you small { color: var(--ink3); }
+.fy-turn { display: grid; gap: 6px; }
+.fy-ask { width: 100%; resize: vertical; border-radius: 9px; border: 1px solid var(--line2); background: var(--panel); color: var(--ink); font: inherit; padding: 8px 10px; }
+
+/* The review page. */
+#review { max-width: 1180px; margin: 0 auto; padding: 24px 24px 80px; overflow: auto; height: 100vh; }
+#review h1 { margin: 0 0 6px; }
+#review h2 { margin: 28px 0 8px; }
+#review .lede { color: var(--ink2); max-width: 880px; }
+#review table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#review td, #review th { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+#review .fy-scenes a { font-weight: 600; }
+
+/* A board that verifies stands on one screen: its lens fills the stage, the canvas takes what is left of it. */
+.fy-page:has(> .fy-fill) { overflow: auto; }
+.lens.fy-fill { flex: none; height: max(440px, calc(100vh - var(--player-h, 140px) - 190px)); display: flex; flex-direction: column; overflow: hidden; }
+.lens.fy-fill .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; min-height: 230px; max-height: none; }
+.fy-cases .chip { font-size: 11.5px; padding-top: 2px; padding-bottom: 2px; }
+.fy-props .fy-prop { display: flex; align-items: center; gap: 6px; }
+.fy-props .fy-prop .act { height: 30px; }
+.fy-learn { padding: 6px 10px; flex-wrap: wrap; }
+.fy-learn > .ic { width: 18px; height: 18px; flex: none; }
+.fy-grow { flex: 1 1 320px; min-width: 0; }
+.fy-one { display: block; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg2); font: 12px/1.5 var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+.fy-runh .fy-g .chip { font-size: 12px; }
+.sej-strip.fy-strip { margin: 4px 0 0; flex: none; }
+.fy-strip-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-size: 14px; }
+.fy-strip-h .ic { width: 16px; height: 16px; color: var(--violet); }
+.fy-measure-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.fy-measure-row .chip { font-size: 12px; }
+/* A lens in the page's column keeps its own height; the page scrolls, never the lenses into one another. */
+.fy-page > .lens, .fy-page > .tiles, .fy-page > .fy-measure-row { flex: none; }
+/* A lens's column may shrink, so a long line ends in its ellipsis (the whole line a hover away) instead of pushing the page sideways. */
+#fy .lens { grid-template-columns: minmax(0, 1fr); }
+/* A guide's chip and the guide may be no wider than what holds them; a long identifier breaks where it must. */
+.fy-g, .fy-g .chip { max-width: 100%; }
+.fy-g .chip-w { min-width: 0; overflow-wrap: anywhere; }
+/* The shell's column may shrink to the window: its bars never make the app wider than the window, so nothing at their right is cut off.
+   A crumb ends in its ellipsis; the hint takes what is left; below 1280 px the open place's label leaves the rail's switch (its icon stays
+   lit, its name on hover and in the trail). */
+.app.fy-app { grid-template-columns: minmax(0, 1fr); }
+.fy-app > * { min-width: 0; }
+.fy-app .crumb { min-width: 0; flex: 0 1 auto; }
+.fy-app .top-acts { flex: none; }
+.fy-app .viewbar .seg { flex: none; }
+.fy-app .viewbar .hint { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1280px) { .fy-app .viewbar span.seg-b.on > span:not(.sr) { display: none; } }
+@media (max-width: 1100px) { .fy-app .viewbar .seg-b[data-t^="view:"] > span { display: none; } }
+/* In the SEJ pane, a long identifier (a module path, a profile) breaks where it must, so the pane never goes sideways. */
+.fy-sej .lk-reveal > * { min-width: 0; }
+.fy-sej .rp-proof, .fy-sej .rp-proof span { min-width: 0; overflow-wrap: anywhere; }
+
+/* The sidebar: the SEJ behind what is pressed, and its evidence, above the agent's turns; each scrolls in its own part. */
+.fy-dock.has-evidence { display: flex; flex-direction: column; }
+.fy-evidence { flex: 0 0 var(--fy-ev); min-height: 0; overflow: auto; display: grid; gap: 8px; padding: 4px 2px 10px; border-bottom: 1px solid var(--line); }
+.fy-talk { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 8px; }
+.fy-ev-h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.fy-ev-h .ic { width: 16px; height: 16px; color: var(--violet); }
+.fy-ev-h small { color: var(--ink3); overflow-wrap: anywhere; min-width: 0; flex: 1 1 100%; }
+.fy-ev-h .tb { margin-left: auto; }
+.fy-evidence .sej-out, .fy-talk .sej-out { max-height: none; }
+.fy-ev .fy-q { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.fy-ev .fy-q .ic { width: 14px; height: 14px; }
+.fy-ev .fy-q code, .fy-ev-h small { font: 11px var(--mono, ui-monospace, monospace); color: var(--ink3); }
+.fy-orig { font-size: 11.5px; }
+.fy-orig .fy-ln { color: var(--ink3); }
+.fy-ev-spec .lk-reveal { grid-template-columns: minmax(0, 1fr); }
+.fy-ev-spec .lk-arrow { display: none; }
+.fy-turn > .fy-row b { font-weight: 600; }
+.fy-items { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; }
+.fy-items code { font: 11px var(--mono, ui-monospace, monospace); padding: 1px 5px; border-radius: 5px; background: var(--bg2); border: 1px solid var(--line); }
+/* In the sidebar, code and JSON wrap at the sidebar's width: its column may shrink, and a long line breaks where it must. */
+.fy-evidence { grid-template-columns: minmax(0, 1fr); }
+.fy-evidence > *, .fy-ev { min-width: 0; }
+.fy-evidence .sej-out { white-space: pre-wrap; overflow-wrap: anywhere; }
+.fy-evidence { grid-auto-rows: max-content; }
+.fy-ev-spec .lk-table { display: block; max-width: 100%; overflow-x: auto; }
+.fy-evidence .fy-orig { max-height: none; }
+
+/* The explorer: the repository's files on the right, as VS Code draws its tree, between the work and the dock; its width its splitter's. */
+.stage.fy-stage.has-tree { grid-template-columns: minmax(0, 1fr) var(--fy-tree, 300px); }
+.stage.fy-stage.has-tree.has-dock { grid-template-columns: minmax(0, 1fr) var(--fy-tree, 300px) var(--fy-dock, 360px); }
+.fy-stage.has-tree > .fy-dock { grid-column: 3; }
+.fy-tree { grid-column: 2; grid-row: 1 / -1; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--line); background: var(--bg2); }
+.fy-tree-h { display: flex; align-items: center; gap: 2px; padding: 8px 8px 4px 12px; }
+.fy-tree-h b { flex: 1 1 auto; min-width: 0; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fy-troot { display: flex; align-items: center; gap: 6px; margin: 0 6px; padding: 4px 6px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; white-space: nowrap; }
+.fy-troot b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; }
+.fy-troot small { flex: none; margin-left: auto; color: var(--ink3); font-family: var(--mono); }
+.fy-troot:hover, .fy-troot.on { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.fy-tfind { display: flex; align-items: center; gap: 6px; margin: 6px 10px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink3); }
+.fy-tfind:focus-within { border-color: var(--accent); }
+.fy-tfind input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; }
+.fy-tlist { flex: 1 1 auto; min-height: 0; overflow: auto; margin: 0; padding: 0 0 10px; list-style: none; font-size: 13px; }
+.fy-tb { position: relative; display: flex; align-items: center; gap: 5px; width: 100%; padding: 2px 8px 2px calc(8px + var(--d) * 12px); border: 0; background: transparent; color: var(--ink2); font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+/* Indent guides, one for each folder a row stands in. */
+.fy-tb::before { content: ""; position: absolute; top: 0; bottom: 0; left: 14px; width: calc(var(--d) * 12px); background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 12px); pointer-events: none; }
+.fy-tb:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.fy-tb .ic { flex: none; }
+.k-file > .fy-tb { padding-left: calc(25px + var(--d) * 12px); }
+.fy-tn { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fy-tmk { flex: none; margin-left: 4px; color: var(--tone); font: 700 11px/1 var(--mono); font-style: normal; }
+.fy-tdot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--ink3); }
+.fy-trow.is-lit > .fy-tb { color: var(--ink); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.fy-trow.is-lit .fy-tn { font-weight: 600; }
+.fy-trow.is-editor > .fy-tb { color: var(--ink); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.fy-trow.on > .fy-tb { color: var(--ink); background: color-mix(in srgb, var(--accent) 28%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent); }
+.fy-tree-f { padding: 6px 12px; border-top: 1px solid var(--line); color: var(--ink3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Work: a repository opened to work in, as an IDE (js/work.js, circuit maintenance's workspace engine): the task bar, the editor over the
+   panel (the panel's height its splitter's, --fy-bottom), and the status line, filling the page's column with no scroll of its own. */
+.fy-page.fy-work { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0; padding: 0; overflow: hidden; }
+.fy-wbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line2); }
+.fy-wbar .act { height: 30px; }
+.fy-wtargets { margin-left: auto; }
+.fy-wmain { display: grid; grid-template-rows: minmax(0, 1fr) var(--fy-bottom, 240px); min-height: 0; min-width: 0; }
+.fy-wmain:has(> .fy-bottom.is-shut) { grid-template-rows: minmax(0, 1fr) auto; }
+.fy-ed { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
+.fy-wtabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 12px; border-bottom: 1px solid var(--line2); }
+.fy-wtabset { flex: 1 1 260px; min-width: 0; overflow-x: auto; }
+.fy-wtab { display: inline-flex; align-items: center; flex: none; }
+.fy-wtab .tb.icon-only { width: 22px; height: 22px; }
+.fy-dirty { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--ink); }
+.fy-wm { margin-left: 6px; font: 700 11px var(--mono, ui-monospace, monospace); font-style: normal; color: var(--amber); }
+.fy-wmodes .seg-b.is-wait span { text-decoration: underline dotted; text-underline-offset: 3px; }
+.fy-edbody { min-height: 0; min-width: 0; overflow: auto; }
+.fy-src { display: grid; grid-template-columns: auto minmax(0, 1fr); min-width: 0; font: 13px/20px var(--mono, ui-monospace, monospace); }
+.fy-gut { padding: 9px 10px 9px 12px; text-align: right; color: var(--ink3); user-select: none; border-right: 1px solid var(--line2); }
+.fy-gut i { display: block; height: 20px; font-style: normal; }
+.fy-gut i.on { color: var(--ink); }
+.fy-code { position: relative; min-width: 0; }
+.fy-src .ca-edit { max-height: none; overflow: auto; border: 0; border-radius: 0; background: transparent; font: inherit; }
+.fy-src .ca-edit > .ca-edit-paint, .fy-src .ca-edit > textarea.ca-edit-ta[data-form] { padding: 9px 12px; white-space: pre; overflow-wrap: normal; }
+.fy-hl { position: absolute; left: 0; right: 0; top: calc(9px + (var(--line) - 1) * 20px); height: 20px; background: color-mix(in srgb, var(--amber) 16%, transparent); pointer-events: none; }
+.fy-diffv { padding: 8px 12px; }
+.fy-drows { list-style: none; margin: 0; padding: 0; font: 13px/20px var(--mono, ui-monospace, monospace); }
+.fy-d { display: grid; grid-template-columns: 3em 3em 1.4em minmax(0, 1fr); }
+.fy-d i { padding-right: 8px; font-style: normal; text-align: right; color: var(--ink3); }
+.fy-d code { white-space: pre; font: inherit; }
+.fy-d.add { background: color-mix(in srgb, var(--green) 14%, transparent); }
+.fy-d.del { background: color-mix(in srgb, var(--red) 14%, transparent); }
+.fy-wart { padding: 14px 16px; }
+.fy-emit { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.fy-emit li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fy-emit small { color: var(--ink3); font: 11.5px var(--mono, ui-monospace, monospace); }
+.fy-bottom { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; border-top: 1px solid var(--line2); background: var(--bg); }
+.fy-bottom.is-shut { grid-template-rows: auto; }
+.fy-ptabs { display: flex; align-items: center; gap: 6px; padding: 4px 12px; }
+.fy-ptabs > .seg { flex: 1 1 auto; min-width: 0; }
+.fy-pc { margin-left: 6px; padding: 0 6px; border-radius: 8px; font: 700 10.5px var(--sans, system-ui); font-style: normal; background: var(--line2); }
+.fy-pc.bad { background: color-mix(in srgb, var(--red) 32%, transparent); }
+.fy-pbody { min-height: 0; overflow: auto; padding: 4px 12px 10px; }
+.fy-term { list-style: none; margin: 0; padding: 0; font: 12.5px/18px var(--mono, ui-monospace, monospace); }
+.fy-term li { white-space: pre-wrap; overflow-wrap: anywhere; }
+.fy-term code { font: inherit; }
+.fy-tcmd { margin-top: 6px; }
+.fy-tcmd b { font-weight: 600; }
+.fy-prompt { color: var(--green); }
+.fy-tid { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 6px; color: var(--ink3); }
+.fy-tid code { padding: 1px 6px; border: 1px solid var(--line2); border-radius: 6px; font: 11.5px var(--mono, ui-monospace, monospace); }
+.fy-link { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fy-link:hover span, .fy-link:hover code { text-decoration: underline; }
+.fy-texit.ok .fy-link { color: var(--green); }
+.fy-texit.bad .fy-link { color: var(--red); }
+.fy-probs, .fy-tests { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.fy-prob { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.fy-pline { flex: 1 1 360px; min-width: 0; display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; gap: 2px 8px; padding: 4px 6px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fy-pline:hover { background: var(--panel); }
+.fy-pline small { grid-column: 2 / -1; color: var(--ink3); overflow-wrap: anywhere; }
+.fy-pline span { overflow-wrap: anywhere; }
+.fy-prob.error .fy-pline > .ic { color: var(--red); }
+.fy-tsum { margin: 2px 0 6px; }
+.fy-tests li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fy-tests li.ok > .ic { color: var(--green); }
+.fy-tests li.bad > .ic { color: var(--red); }
+.fy-tests small { color: var(--ink3); }
+.fy-tattach { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fy-wstatus { display: flex; flex-wrap: wrap; gap: 2px 4px; padding: 3px 8px; border-top: 1px solid var(--line2); background: var(--panel); font-size: 12px; }
+.fy-sitem { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border: 0; border-radius: 6px; background: none; color: var(--ink2); font: inherit; white-space: nowrap; flex: none; cursor: pointer; }
+.fy-sitem .ic { width: 13px; height: 13px; }
+.fy-sitem:hover, .fy-sitem.on { background: var(--bg2); color: var(--ink); }
+.fy-sitem.tone-red { color: var(--red); }
+.fy-sitem.tone-green { color: var(--green); }
+.fy-sitem.tone-gold { color: var(--amber); }
+.fy-sitem.tone-blue { color: var(--blue); }
+.fy-evlines i { display: inline-block; min-width: 2.2em; font-style: normal; color: var(--ink3); }
+
+/* Run: the consumer's page in the editor's Preview, its host, the call Run makes, the page as it renders, and what the launch observed. */
+.fy-wrun { box-sizing: border-box; height: 100%; min-height: 260px; overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 300px); grid-template-rows: auto auto minmax(0, 1fr); gap: 10px 14px; padding: 12px 14px; }
+.fy-wrun > .fy-host, .fy-wrun > .fy-callbar { grid-column: 1 / -1; }
+.fy-host { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.fy-host small { color: var(--ink3); font: 11.5px var(--mono, ui-monospace, monospace); }
+.fy-host .opts { margin-left: auto; }
+.fy-callbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 13px/20px var(--mono, ui-monospace, monospace); }
+.fy-op { font-weight: 600; }
+.fy-arg { display: inline-flex; align-items: center; gap: 6px; }
+.fy-arg > span:first-child { color: var(--ink3); font: 11.5px var(--sans, system-ui); }
+.fy-num { width: 9ch; padding: 3px 6px; border: 1px solid var(--line2); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; }
+.fy-pageframe { min-height: 0; border: 1px solid var(--line2); border-radius: 10px; background: var(--fy-page); overflow: hidden; }
+.fy-pagev { display: block; width: 100%; height: 100%; }
+.fy-seen { align-self: start; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 4px 12px; font-size: 12.5px; }
+.fy-wrun > .ed-note { align-self: start; }
+.fy-seen > .fy-link { grid-column: 1 / -1; }
+.fy-seen code { font: 12px var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+.fy-sk { color: var(--ink3); }
+.fy-trev { color: var(--ink3); font: 11px var(--sans, system-ui); }
+
+/* A transformed selection in the editor: its circuit, drawn by the shared engine and fitted by the camera, and its SEJ. */
+.fy-wcirc { box-sizing: border-box; height: 100%; overflow: auto; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; padding: 8px 12px 12px; }
+.fy-wcirc-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.fy-wcirc-h > small { color: var(--ink3); font: 11.5px var(--mono, ui-monospace, monospace); }
+.fy-wcirc-h > .fy-cam { margin-left: auto; }
+.fy-wcirc .fy-canvas { aspect-ratio: auto; max-height: none; height: 100%; min-height: 200px; }
+.fy-wsej { display: grid; gap: 8px; padding: 10px 12px; }
+.fy-wcmp { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.fy-cframes { grid-column: 1 / -1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.fy-cframe { margin: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 4px; }
+.fy-cframe > figcaption { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); }
+.fy-verdict { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.fy-calls { grid-column: 1 / -1; display: grid; gap: 4px; font-size: 12.5px; }
+.fy-calls > p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fy-calls code { font: 12px var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+.fy-hist { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12px; color: var(--ink2); }
+.fy-pageframe.is-blank { display: grid; place-items: center; padding: 10px; }
+.fy-tests .fy-link.on span { font-weight: 700; }
+
+}
+
+@scope (.fy-surface) {
+  #fy.fy-app { grid-template-rows: auto minmax(0, 1fr); }
+  #fy .fy-stage:not(.has-tree) { grid-template-columns: minmax(0, 1fr); }
+  #fy .viewbar { flex-wrap: wrap; min-height: 46px; height: auto; }
+  #fy .viewbar .seg { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+  .fy-grant label { display: grid; gap: 6px; width: 100%; }
+  .fy-grant input { background: var(--bg); border: 1px solid var(--line2); color: var(--ink); padding: 8px; border-radius: 6px; min-width: 0; }
+  .fy-grant a { color: var(--blue); }
+  .fy-dock { grid-column: auto; width: 100%; height: 100%; border: none; }
+  .fy-dock > header { display: none; }
+  .fy-dock .fy-talk { min-height: 0; }
+  @media (max-width: 700px) {
+    #fy .viewbar { padding: 4px; gap: 4px; }
+    #fy .viewbar .hint { display: none; }
+    #fy .viewbar .seg-b { padding: 5px 7px; }
+    #fy .stage.has-tree { grid-template-columns: minmax(0, 1fr) min(65%, var(--fy-tree)); }
+  }
+}

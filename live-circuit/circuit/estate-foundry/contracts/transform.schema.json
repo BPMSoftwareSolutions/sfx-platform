@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/estate-foundry/transform.json",
+  "title": "A selection transformed to SEJ, in the workspace",
+  "description": "What the workspace transforms of the project it works on, and how its circuit is run beside the original: the file and the functions selected, the reading profiles and the revision of the rules they are written by (data/rules.json), the model's share (a document under contract model), the kernel each profile's providers run on, the cases the circuit runs on (each the launch of the original it is compared with, and what each provider answers, by the line of its call), and what is observed of a run to compare it with the original's (what it returns by outcome, the attributes each write changes, in order). Everything the circuit is is the writer's; this names only the selection and the cases.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "about",
+    "project",
+    "file",
+    "language",
+    "profiles",
+    "revision",
+    "model",
+    "select",
+    "kernels",
+    "kernel",
+    "cases",
+    "observe",
+    "bindings"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      }
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The model's share, a document under contract model."
+    },
+    "select": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The functions selected, each written as a circuit of its own."
+    },
+    "kernels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "description": "The kernel each reading profile's providers run on, by profile."
+    },
+    "kernel": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The kernel the circuit itself runs on."
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "function",
+          "launch",
+          "answers"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "function": {
+            "type": "string",
+            "minLength": 1
+          },
+          "launch": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "The launch of the original this case is compared with: its arguments are the circuit's given."
+          },
+          "answers": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            },
+            "description": "What each provider answers, by the line of its call: what the page held when the original ran."
+          },
+          "binding": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "The binding the case runs under; the first where none is named."
+          },
+          "planted": {
+            "type": "boolean",
+            "description": "A fixture planted to prove the comparison catches what it must: an answer altered, or a connection dropped."
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the fixture plants, for a person reading it."
+          }
+        }
+      }
+    },
+    "observe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result",
+        "writes",
+        "name",
+        "value"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "What the function returns, by the outcome it ends at."
+        },
+        "writes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The provider whose calls change the element: each call's name and value an attribute written, in order."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The member of a write's request that names the attribute."
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The member of a write's request that holds its value."
+        }
+      }
+    },
+    "bindings": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Where the circuit's work runs, the first where it runs by default: in the page, or a step bound to a capability that runs on another kernel (the step's own expression becomes that capability's, run there, and the step calls it with what it reads).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "step": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The step bound to the capability."
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The capability the step calls, as a provider."
+          },
+          "kernel": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "via": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How the call reaches the kernel (http)."
+          },
+          "runs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "module",
+              "export"
+            ],
+            "properties": {
+              "module": {
+                "type": "string"
+              },
+              "export": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

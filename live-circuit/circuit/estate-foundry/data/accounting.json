@@ -1,0 +1,83 @@
+{
+  "$schema": "contracts/accounting.schema.json",
+  "about": "Every file is accounted for. Each file of a repository is placed in exactly one area by the first rule whose pattern its path matches, and each area says what the foundry makes of it, as the intent's table maps a construct to its SideFX representation. The last rule takes what no other does, so nothing is left unplaced; a file it takes is still counted and listed.",
+  "areas": [
+    {
+      "id": "tests",
+      "word": "Tests",
+      "glyph": "flask",
+      "match": "^src/(test|desktop-test)/",
+      "becomes": "Verification evidence and fixture candidates"
+    },
+    {
+      "id": "code",
+      "word": "Application code",
+      "glyph": "braces",
+      "match": "^src/main/java/.*\\.java$",
+      "becomes": "Scenario circuits, decisions and reusable capabilities"
+    },
+    {
+      "id": "desktop",
+      "word": "Desktop code",
+      "glyph": "desktop",
+      "match": "^src/desktop/java/.*\\.java$",
+      "becomes": "Ways in: frontend scenarios"
+    },
+    {
+      "id": "database",
+      "word": "Database",
+      "glyph": "database",
+      "match": "\\.sql$",
+      "becomes": "Governed provider operations"
+    },
+    {
+      "id": "contracts",
+      "word": "Contracts",
+      "glyph": "contract",
+      "match": "^src/main/resources/contracts/",
+      "becomes": "Provider and boundary contracts, taken as they are"
+    },
+    {
+      "id": "configuration",
+      "word": "Configuration",
+      "glyph": "sliders",
+      "match": "^src/main/resources/(policy|authority)/|\\.(properties|ya?ml)$",
+      "becomes": "Declarative variability"
+    },
+    {
+      "id": "screens",
+      "word": "Screens",
+      "glyph": "page",
+      "match": "^src/main/resources/(templates|static)/|^src/desktop/resources/",
+      "becomes": "Ways in: frontend scenarios"
+    },
+    {
+      "id": "content",
+      "word": "Content",
+      "glyph": "pilcrow",
+      "match": "^src/main/resources/content/",
+      "becomes": "Words the screens read, kept by content id"
+    },
+    {
+      "id": "documents",
+      "word": "Documents",
+      "glyph": "file",
+      "match": "^docs/|\\.md$",
+      "becomes": "Intent and decisions, read for the spec's sentences"
+    },
+    {
+      "id": "scripts",
+      "word": "Scripts",
+      "glyph": "bolt",
+      "match": "^scripts/",
+      "becomes": "Tools: read, never run by the foundry"
+    },
+    {
+      "id": "build",
+      "word": "Build and deploy",
+      "glyph": "cube",
+      "match": ".",
+      "becomes": "How it is built and shipped: its kernel's runtime"
+    }
+  ]
+}

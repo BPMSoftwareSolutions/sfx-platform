@@ -25,7 +25,7 @@ import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { recorder } from './evidence.mjs';
-import { shellPanelOf } from './panels.mjs';
+import { shellPanelOf } from './surface-panels.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const CIRCUIT = path.join(ROOT, 'live-circuit/circuit');
@@ -73,7 +73,18 @@ const maintenanceAddress = (S) => {
  * that screen which draws it (beat), or where none does, one press a person makes on the screen (press, through the page's own step).
  * @type {Record<string, { scene?: (screen: any, press?: string) => Promise<{ address: string, host: string, show: any, payload?: Record<string, any>, answer?: Record<string, any> }>, at?: (screen: any) => Promise<{ address: string, after?: (page: any) => Promise<void>, ready?: string, kept?: boolean }>, ready: string, look?: any, prefix?: string, kept?: boolean, reveal?: Record<string, { screen: string, beat?: string, press?: string }> }>}
  */
+let foundry;
 const SURFACES = {
+  'estate-foundry': {
+    ready: '#fy .fy-stage',
+    look: lookOf('estate-foundry/data/look.json'),
+    scene: async screen => {
+      foundry ??= (await import('../../live-circuit/circuit/estate-foundry/design.mjs')).bundle();
+      return { address: '/circuit/estate-foundry', host: '/circuit/estate-foundry/capture.js',
+        show: { bundle: '/circuit/__design__/foundry.json', scene: screen.scene.slice(screen.design.length+1), beat: screen.beat.slice(screen.scene.length+1) },
+        payload: { foundry } };
+    },
+  },
   maintenance: {
     ready: '.wb-surface .app',
     look: lookOf('workbench/data/look.json'),

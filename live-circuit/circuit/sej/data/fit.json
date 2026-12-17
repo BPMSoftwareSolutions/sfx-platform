@@ -1,0 +1,408 @@
+{
+  "$schema": "contracts/fit.schema.json",
+  "about": "How every box of the shell holds its words. Every box a stylesheet gives a fixed size is declared here, and every rule any stylesheet drawn in the shell writes for it is held to its way of holding words (js/fit.js), in each design's check, with no browser. A button whose words could wrap inside a fixed height is a red check, never a bleed someone finds on the screen.",
+  "modes": {
+    "none": {
+      "says": "it holds no words: an icon, a handle, a bar, a frame of the page"
+    },
+    "line": {
+      "says": "one line, as wide as its words, never squeezed below them",
+      "requires": [
+        {
+          "property": [
+            "white-space"
+          ],
+          "values": [
+            "nowrap"
+          ]
+        },
+        {
+          "property": [
+            "flex-shrink",
+            "flex"
+          ],
+          "values": [
+            "0",
+            "none"
+          ]
+        }
+      ],
+      "forbids": [
+        {
+          "property": [
+            "width",
+            "max-width"
+          ],
+          "fixed": true
+        }
+      ]
+    },
+    "clip": {
+      "says": "one line cut by an ellipsis, the whole a hover away",
+      "requires": [
+        {
+          "property": [
+            "white-space"
+          ],
+          "values": [
+            "nowrap"
+          ],
+          "on": "text"
+        },
+        {
+          "property": [
+            "overflow",
+            "overflow-x"
+          ],
+          "values": [
+            "hidden",
+            "clip"
+          ],
+          "on": "text"
+        },
+        {
+          "property": [
+            "text-overflow"
+          ],
+          "values": [
+            "ellipsis"
+          ],
+          "on": "text"
+        }
+      ]
+    },
+    "grow": {
+      "says": "its height follows its words, which wrap at whole words",
+      "forbids": [
+        {
+          "property": [
+            "height",
+            "max-height"
+          ],
+          "fixed": true
+        },
+        {
+          "property": [
+            "white-space"
+          ],
+          "values": [
+            "nowrap"
+          ]
+        }
+      ]
+    },
+    "frame": {
+      "says": "it holds content that scrolls or is laid out inside it, never words of its own at its edge",
+      "requires": [
+        {
+          "property": [
+            "overflow",
+            "overflow-y",
+            "overflow-x"
+          ],
+          "values": [
+            "auto",
+            "scroll",
+            "hidden",
+            "clip"
+          ]
+        }
+      ]
+    }
+  },
+  "boxes": [
+    {
+      "box": ".act",
+      "holds": "line",
+      "about": "A button of an action: its label on one line, the row it stands in wrapping instead."
+    },
+    {
+      "box": ".tb",
+      "holds": "line",
+      "about": "A button of a bar: its label on one line."
+    },
+    {
+      "box": ".tb",
+      "within": ".cam",
+      "holds": "none",
+      "about": "The camera's buttons: a glyph alone, named on hover."
+    },
+    {
+      "box": ".opt",
+      "holds": "line",
+      "about": "An option to choose: its label on one line."
+    },
+    {
+      "box": ".opt",
+      "within": ".domains",
+      "holds": "grow",
+      "about": "A domain to choose, its name and its line beneath it."
+    },
+    {
+      "box": ".pl-b",
+      "holds": "line",
+      "about": "A button of the scene player: its glyph and its word on one line."
+    },
+    {
+      "box": ".xp-go",
+      "holds": "line",
+      "about": "The experience's go button."
+    },
+    {
+      "box": ".xp-offer",
+      "holds": "line",
+      "about": "An offer the experience makes: its words on one line."
+    },
+    {
+      "box": ".ag-stage",
+      "holds": "line",
+      "about": "A stage of the agent's work: its name on one line."
+    },
+    {
+      "box": ".count",
+      "holds": "line",
+      "about": "A count's badge: its number on one line, as wide as it needs."
+    },
+    {
+      "box": ".ag-who",
+      "holds": "line",
+      "about": "Who speaks: initials or a glyph in a round badge, as wide as they need."
+    },
+    {
+      "box": ".chip",
+      "holds": "grow",
+      "about": "A chip: its glyph and words, its height following them where they wrap."
+    },
+    {
+      "box": ".crumb",
+      "holds": "clip",
+      "text": "span",
+      "about": "A crumb of the trail: its words cut by an ellipsis, the whole on hover."
+    },
+    {
+      "box": ".sr",
+      "holds": "none",
+      "about": "Words for a reader only, never drawn."
+    },
+    {
+      "box": ".ic",
+      "holds": "none",
+      "about": "An icon."
+    },
+    {
+      "box": ".medal",
+      "holds": "none",
+      "about": "A lens's medal: its glyph."
+    },
+    {
+      "box": ".medal-img",
+      "holds": "none",
+      "about": "A lens's medal: its image."
+    },
+    {
+      "box": ".cs-prof",
+      "holds": "none",
+      "about": "A profile's glyph in its square."
+    },
+    {
+      "box": ".pl-tick",
+      "holds": "none",
+      "about": "A beat's tick on the player's scrubber."
+    },
+    {
+      "box": ".ripple",
+      "holds": "none",
+      "about": "The ripple a press leaves."
+    },
+    {
+      "box": ".screen",
+      "holds": "none",
+      "about": "A screenshot's frame, its page laid out inside it."
+    },
+    {
+      "box": ".app",
+      "holds": "none",
+      "about": "The page: every bar and the stage inside it."
+    },
+    {
+      "box": ".xp-glyph",
+      "holds": "none",
+      "about": "A glyph of the experience."
+    },
+    {
+      "box": ".xp-track",
+      "holds": "none",
+      "about": "The experience's track."
+    },
+    {
+      "box": ".xp-disc",
+      "holds": "none",
+      "about": "A disc on the experience's track."
+    },
+    {
+      "box": ".ag-rail-line",
+      "holds": "none",
+      "about": "The line of the agent's rail."
+    },
+    {
+      "box": ".ag-bar",
+      "holds": "none",
+      "about": "The agent's progress bar."
+    },
+    {
+      "box": ".xc-bar",
+      "holds": "none",
+      "about": "A bar of the execution scale."
+    },
+    {
+      "box": ".xc-ticks",
+      "holds": "none",
+      "about": "The execution scale's ticks."
+    },
+    {
+      "box": ".art-pic",
+      "holds": "none",
+      "about": "A picture."
+    },
+    {
+      "box": ".split-bottom",
+      "holds": "none",
+      "about": "A splitter's handle."
+    },
+    {
+      "box": ".split-top",
+      "holds": "none",
+      "about": "A splitter's handle."
+    },
+    {
+      "box": ".split-left",
+      "holds": "none",
+      "about": "A splitter's handle."
+    },
+    {
+      "box": ".split-right",
+      "holds": "none",
+      "about": "A splitter's handle."
+    },
+    {
+      "box": ".mtile",
+      "holds": "none",
+      "about": "A model's tile: its glyph in a square."
+    },
+    {
+      "box": ".tb.icon-only",
+      "holds": "none",
+      "about": "A bar's button that is its glyph alone, named on hover."
+    },
+    {
+      "box": ".ghost",
+      "holds": "none",
+      "about": "The scene player's cursor."
+    },
+    {
+      "box": ".xc-band",
+      "holds": "none",
+      "about": "A band of the execution scale."
+    },
+    {
+      "box": ".player",
+      "holds": "frame",
+      "about": "The scene player: its size is its splitter's, and what it holds scrolls inside it.",
+      "as": "panel",
+      "variable": "--player-h"
+    },
+    {
+      "box": ".below",
+      "holds": "frame",
+      "about": "The pane below the stage: it scrolls inside its height.",
+      "as": "panel",
+      "variable": "--below-h"
+    },
+    {
+      "box": ".ca-code",
+      "holds": "frame",
+      "about": "Code in colour: it scrolls inside its height.",
+      "as": "block"
+    },
+    {
+      "box": ".ca-edit",
+      "holds": "frame",
+      "about": "A code editor: it scrolls inside its height.",
+      "as": "block"
+    },
+    {
+      "box": ".cx-doc",
+      "holds": "frame",
+      "about": "A contract document: it scrolls inside its height.",
+      "as": "block"
+    },
+    {
+      "box": ".decl",
+      "holds": "frame",
+      "about": "A declaration, whole: it scrolls inside its height.",
+      "as": "block"
+    },
+    {
+      "box": ".sej-out",
+      "holds": "frame",
+      "about": "SEJ in colour: it scrolls inside its height.",
+      "as": "block"
+    },
+    {
+      "box": ".agent-desc",
+      "holds": "frame",
+      "about": "The agent's description: it scrolls inside its height.",
+      "as": "block"
+    },
+    {
+      "box": ".ag-thread",
+      "holds": "frame",
+      "about": "The agent's thread: it scrolls inside its height.",
+      "as": "block"
+    },
+    {
+      "box": ".ag-doc",
+      "holds": "frame",
+      "about": "A document in the agent's work: it scrolls inside its height.",
+      "as": "block"
+    },
+    {
+      "box": ".ag-thoughts",
+      "holds": "frame",
+      "about": "The agent's thoughts: it scrolls inside its height.",
+      "as": "block"
+    },
+    {
+      "box": ".fx-json",
+      "holds": "frame",
+      "about": "A fixture's JSON: it scrolls inside its height.",
+      "as": "block"
+    },
+    {
+      "box": ".rp-caps",
+      "holds": "frame",
+      "about": "The repair agent's capabilities: it scrolls inside its height.",
+      "as": "block"
+    },
+    {
+      "box": ".rp-sample",
+      "holds": "frame",
+      "about": "The repair agent's sample: it scrolls inside its height.",
+      "as": "block"
+    },
+    {
+      "box": ".xp-board",
+      "holds": "frame",
+      "about": "The experience's board: it scrolls inside its height.",
+      "as": "panel",
+      "variable": "--xp-h"
+    },
+    {
+      "box": ".sej-strip",
+      "holds": "frame",
+      "about": "The SEJ strip: it scrolls inside its height.",
+      "as": "panel",
+      "variable": "--strip-h"
+    }
+  ]
+}

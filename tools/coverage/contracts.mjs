@@ -29,6 +29,7 @@ const CIRCUIT = path.join(ROOT, 'live-circuit/circuit');
  * @type {Record<string, { home: string | string[], as?: (name: string) => string }>}
  */
 export const BECAME = {
+  'sidefx-foundry': { home: 'estate-foundry' },
   'circuit-maintenance': { home: 'sej' },
   'api-catalogue-maintenance': { home: 'api-catalogue' },
   'capability-foundation': { home: 'api-catalogue', as: (n) => (n === 'lifecycle' ? n : `lifecycle-${n}`) },

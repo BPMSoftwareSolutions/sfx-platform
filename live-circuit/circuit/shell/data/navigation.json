@@ -134,6 +134,16 @@
    }
   },
   {
+   "id": "estate-foundry",
+   "label": "SideFX Foundry",
+   "glyph": "hexagons",
+   "group": "main",
+   "address": "/circuit/estate-foundry",
+   "title": "SideFX Foundry",
+   "about": "Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced.",
+   "needs": "session"
+  },
+  {
    "id": "maintenance",
    "label": "Maintenance",
    "glyph": "wand",

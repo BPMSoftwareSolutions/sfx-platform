@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/estate-foundry/look.json",
+  "title": "The foundry's measures, as data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "camera",
+    "board",
+    "estate",
+    "tie",
+    "panels"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "camera": {
+      "type": "object",
+      "required": [
+        "controls",
+        "step",
+        "wheel",
+        "drag",
+        "canvas"
+      ],
+      "properties": {
+        "controls": {
+          "const": [
+            "zoom-out",
+            "zoom-in",
+            "fit",
+            "expand"
+          ]
+        }
+      }
+    },
+    "board": {
+      "type": "object",
+      "required": [
+        "pad",
+        "title",
+        "gap",
+        "chip"
+      ],
+      "properties": {
+        "chip": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "w",
+            "h",
+            "inset",
+            "head",
+            "foot"
+          ],
+          "properties": {
+            "w": {
+              "type": "number",
+              "minimum": 0
+            },
+            "h": {
+              "type": "number",
+              "minimum": 0
+            },
+            "inset": {
+              "type": "number",
+              "minimum": 0
+            },
+            "head": {
+              "type": "number",
+              "minimum": 0
+            },
+            "foot": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "estate": {
+      "type": "object",
+      "required": [
+        "cols",
+        "board"
+      ]
+    },
+    "tie": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "about",
+        "chip",
+        "part"
+      ],
+      "description": "A tie pressed, opened on the drawing over its ends (view.js tieOver), in the drawing's own units, so it zooms and moves with the drawing and the camera frames it.",
+      "properties": {
+        "about": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chip": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "font",
+            "rows"
+          ],
+          "description": "Over a board's chip: the callout takes the chip's circuit area.",
+          "properties": {
+            "font": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "rows": {
+              "enum": [
+                "beside",
+                "under"
+              ],
+              "description": "How a callout lays its rows: beside (each word beside its value) or under (each word over its value)."
+            }
+          }
+        },
+        "part": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "w",
+            "h",
+            "gap",
+            "font",
+            "rows"
+          ],
+          "description": "Beside a part of a circuit: the callout's own size, above the part or below it.",
+          "properties": {
+            "w": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "h": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "gap": {
+              "type": "number",
+              "minimum": 0
+            },
+            "font": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "rows": {
+              "enum": [
+                "beside",
+                "under"
+              ],
+              "description": "How a callout lays its rows: beside (each word beside its value) or under (each word over its value)."
+            }
+          }
+        }
+      }
+    },
+    "panels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "selector",
+          "edge",
+          "variable",
+          "min",
+          "max",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "selector": {
+            "type": "string",
+            "minLength": 1
+          },
+          "edge": {
+            "enum": [
+              "left",
+              "right",
+              "top",
+              "bottom"
+            ]
+          },
+          "variable": {
+            "type": "string",
+            "pattern": "^--"
+          },
+          "min": {
+            "type": "integer"
+          },
+          "max": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

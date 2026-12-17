@@ -6,6 +6,7 @@ import apiCatalogueRegistry from './api-catalogue/registry.json' with { type: 'j
 import apiCatalogueArt from './api-catalogue/data/art.json' with { type: 'json' };
 import sejRegistry from './sej/registry.json' with { type: 'json' };
 import sejArt from './sej/data/art.json' with { type: 'json' };
+import foundryRegistry from './estate-foundry/registry.json' with { type: 'json' };
 import agentRegistry from './agent/registry.json' with { type: 'json' };
 import runAnalysisRegistry from './run-analysis/registry.json' with { type: 'json' };
 import kernelRegistry from './kernel/registry.json' with { type: 'json' };
@@ -32,7 +33,7 @@ const sqlModules = ['sql','sql-text','sql-grid','sql-draw','sql-studio','sql-age
 const sqlFiles = ['contracts/sql-draft.schema.json'];
 // The one SEJ engine (sej/), that creates every circuit the API catalogue draws from SEJ: its own files, exactly as its registry lists them, and its modules.
 const sejFiles = ['registry.json', ...sejRegistry.documents.map(d => d.file), ...sejRegistry.contracts];
-const sejModules = ['data','declaration','model','draw','schema','operators','sej','from-sej','feature','sej-strip','repair','dock','splitter','kernels','published','declared','from-run','from-structure','choose','ask-model','fixture-author','fixture-watch','inspect','inspection','fixture-drafts','fixture-controls','fixture-store','fixture-records','fixture-circuits','fixture-trace','estate-grid','fixture-estate','fixture-agent','estate-fixtures','provider-evidence','answer-chunks','circuit-fixture'];
+const sejModules = ['explorer','workspace','data','declaration','model','draw','schema','operators','sej','from-sej','feature','sej-strip','repair','dock','splitter','kernels','published','declared','from-run','from-structure','choose','ask-model','fixture-author','fixture-watch','inspect','inspection','fixture-drafts','fixture-controls','fixture-store','fixture-records','fixture-circuits','fixture-trace','estate-grid','fixture-estate','fixture-agent','estate-fixtures','provider-evidence','answer-chunks','circuit-fixture'];
 // Its pictures: each runtime kernel's language mark, the file data/art.json names.
 const sejArtFiles = Object.values(sejArt.pictures).map(p => p.file);
 // Its pictures, each the file data/art.json names (a logo's tile, an emblem or a crafted tile).
@@ -51,7 +52,7 @@ const kernelModules = ['kernel','hosts','operators','parity','live','boot','stan
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).
-const placeAddresses = navigation.places.filter(p => !['explorer', 'maintenance', 'api-catalogue', 'agent', 'run-analysis'].includes(p.id))
+const placeAddresses = navigation.places.filter(p => !['explorer', 'maintenance', 'api-catalogue', 'agent', 'estate-foundry', 'run-analysis'].includes(p.id))
   .flatMap(p => p.sections ? p.sections.map(s => p.address.replace('{section}', s.id)) : [p.address]);
 export const CIRCUIT_FILES = new Map([
   // The one shell both apps draw (shell.js), its engine and its own data.
@@ -101,6 +102,10 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/agent/frontend.css', ['agent/frontend.css', 'text/css; charset=utf-8']],
   ...agentModules.map(name => ['/circuit/agent/js/' + name + '.js', ['agent/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ...agentFiles.map(file => ['/circuit/agent/' + file, ['agent/' + file, 'application/json; charset=utf-8']]),
+  ['/circuit/estate-foundry', ['estate-foundry.html', 'text/html; charset=utf-8']],
+  ['/circuit/estate-foundry/foundry.css', ['estate-foundry/foundry.css', 'text/css; charset=utf-8']],
+  ...['page', 'view', 'work', 'camera', 'sources'].map(name => ['/circuit/estate-foundry/js/' + name + '.js', ['estate-foundry/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
+  ...['registry.json', ...foundryRegistry.documents.map(d => d.file), ...foundryRegistry.contracts].map(file => ['/circuit/estate-foundry/' + file, ['estate-foundry/' + file, 'application/json; charset=utf-8']]),
   // Run analysis (/circuit/run-analysis): its page, its look and its own data.
   ['/circuit/run-analysis', ['run-analysis.html', 'text/html; charset=utf-8']],
   ['/circuit/run-analysis.css', ['run-analysis.css', 'text/css; charset=utf-8']],
@@ -276,7 +281,7 @@ resolveModules(CIRCUIT_FILES, assetRoot);
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.
-export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'maintenance', 'mcp', 'workbench', 'workbench.html', 'workbench.css', 'api-catalogue', 'api-catalogue.html', 'api-catalogue.css', 'agent', 'agent.html', 'agent.css', 'run-analysis', 'run-analysis.html', 'run-analysis.css', 'sql', 'sej', 'kernel', 'retirement', 'estate', 'deck', 'decks', 'deck-slide',
+export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'maintenance', 'mcp', 'workbench', 'workbench.html', 'workbench.css', 'api-catalogue', 'api-catalogue.html', 'api-catalogue.css', 'agent', 'agent.html', 'agent.css', 'estate-foundry', 'estate-foundry.html', 'run-analysis', 'run-analysis.html', 'run-analysis.css', 'sql', 'sej', 'kernel', 'retirement', 'estate', 'deck', 'decks', 'deck-slide',
   'projects', 'providers', 'build', 'services', 'workspace', 'shell', 'place.html', 'place.js',
   'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
   'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);

@@ -1,0 +1,266 @@
+{
+  "$schema": "contracts/needs.schema.json",
+  "about": "What the backend adds so the foundry works as the scenes show it. The design is never limited by what exists today: each need is what the screens call for, with the beats that rely on it.",
+  "needs": [
+    {
+      "id": "foundry-place",
+      "title": "The SideFX Foundry place in the one shell, with its six views",
+      "for": "sfx-platform",
+      "beats": [
+        "connect#empty/open",
+        "open#snapshot/open"
+      ]
+    },
+    {
+      "id": "github-source",
+      "title": "GitHub as a provider of source: an organization's listing and each repository's files at a commit, read through an installation token kept in the vault, the agent and every model holding only its reference",
+      "for": "sfx-api",
+      "beats": [
+        "connect#empty/connect",
+        "connect#empty/grant",
+        "connect#accounted/list"
+      ]
+    },
+    {
+      "id": "working-copy",
+      "title": "A workspace provider that owns the working tree: a repository's resolved commit made into a working tree once, the first time an edit, a save, a task or an attached file needs one, and reused after; never moved by its branch upstream; an existing checkout attached only once its HEAD and local edits are reconciled; the provider's snapshot still readable when a checkout fails",
+      "for": "API capability catalogue",
+      "beats": [
+        "open#edit/type",
+        "build#fails/build"
+      ]
+    },
+    {
+      "id": "dependency-lock",
+      "title": "Dependencies resolved before a project's first task, with install scripts off, to a lock recorded by digest when the repository keeps none of its own, so every later task runs on the same resolution",
+      "for": "API capability catalogue",
+      "beats": [
+        "build#fails/build"
+      ]
+    },
+    {
+      "id": "task-run",
+      "title": "A process provider that owns a task's lifecycle: the project's own task run in the working tree with its exact command, folder, environment identity and lock, its output bounded and kept, its diagnostics placed by file and line, its exit and every file it emitted kept by digest, and only a run that held on the working revision supplying what runs; the repository's scripts kept apart from the engineer's credentials and production data, the source grant never a grant to execute",
+      "for": "API capability catalogue",
+      "beats": [
+        "build#fails/build",
+        "build#fails/exit",
+        "build#fails/tests",
+        "build#repaired/rebuild",
+        "build#repaired/retest"
+      ]
+    },
+    {
+      "id": "environment-file",
+      "title": "A file a project names but doesn't hold (a parent configuration a build extends), supplied by the workspace outside the tracked source with its text and digest, attached as part of the effective configuration and of every later run's identity, the tracked source unchanged",
+      "for": "API capability catalogue",
+      "beats": [
+        "build#diagnose/attach"
+      ]
+    },
+    {
+      "id": "run-identity",
+      "title": "A run's identity, kept with what it observed: repository, pinned commit, working-tree revision, effective configuration, dependency lock, tool versions, the artifact and its entry; earlier evidence reused only while those inputs still agree, a save or an attached file making it history",
+      "for": "API capability catalogue",
+      "beats": [
+        "build#repaired/artifact",
+        "open#edit/save"
+      ]
+    },
+    {
+      "id": "consumer-launch",
+      "title": "A library launched in its consumer page: the build that holds supplying the artifact by digest, a fresh page for every launch in an isolated browser host with Stop and Restart, the operation called with the arguments as typed, and what the page observes (what the call returned, each attribute changed in order, the element's attributes after, its console) kept with the launch's identity",
+      "for": "sfx-platform",
+      "beats": [
+        "run#launch/move",
+        "run#launch/observe",
+        "run#change/offset",
+        "run#change/restart"
+      ]
+    },
+    {
+      "id": "typescript-reading",
+      "title": "TypeScript read by rule: its types blanked in place so every line and column holds, parsed into its syntax tree, and written as SEJ by the TypeScript and page reading profiles as data with revisions, every form credited to its rule and the lines it read, a node no rule writes a hole listed for the model",
+      "for": "API capability catalogue",
+      "beats": [
+        "transform#transform/select",
+        "transform#transform/sej",
+        "transform#inspect/compose"
+      ]
+    },
+    {
+      "id": "page-providers",
+      "title": "The page's providers on the frontend kernel (Node · page): find the element a selector finds, read an attribute, write one, each with its contract, so a library's page effects run as a circuit's providers",
+      "for": "kernels",
+      "beats": [
+        "transform#inspect/write",
+        "transform#compare/both"
+      ]
+    },
+    {
+      "id": "circuit-parity",
+      "title": "A transformed circuit run on the cases of the original's own launches through its kernels, each provider answering what the page held, and compared with the original on what it returns, each attribute it changes in order and the element after; a call no fixture answers is unverified, never a pass",
+      "for": "API capability catalogue",
+      "beats": [
+        "transform#compare/both",
+        "defect#plant/planted",
+        "unverified#drop/drop"
+      ]
+    },
+    {
+      "id": "bound-capability",
+      "title": "A step of a circuit bound to a capability on another kernel (its own expression, run there) and called over HTTP, each call kept with its request, its answer and the receipt the kernel gives",
+      "for": "API capability catalogue",
+      "beats": [
+        "boundary#bind/bind",
+        "boundary#bind/request",
+        "boundary#missing/missing"
+      ]
+    },
+    {
+      "id": "file-accounting",
+      "title": "Every file of a repository placed in one area by accounting rules kept as data, the counts on the repository's page",
+      "for": "API capability catalogue",
+      "beats": [
+        "connect#start/read",
+        "connect#start/open"
+      ]
+    },
+    {
+      "id": "java-syntax",
+      "title": "Java read into its syntax tree in the reading, as the frontend kernel reads JavaScript with acorn",
+      "for": "API capability catalogue",
+      "beats": [
+        "reconstruct#read/three"
+      ]
+    },
+    {
+      "id": "java-rules",
+      "title": "Java, Spring Boot and Jackson reading rules as data with revisions; the SEJ written by rule and every form credited to its rule, a plain read or the model, with the lines it read",
+      "for": "API capability catalogue",
+      "beats": [
+        "reconstruct#read/three",
+        "reconstruct#read/plain",
+        "reconstruct#selection/claim"
+      ]
+    },
+    {
+      "id": "model-reading",
+      "title": "The model's share kept by line: outcome names, input types, failures the code meets only by crashing, readings of what no rule writes, and each step's meaning",
+      "for": "API capability catalogue",
+      "beats": [
+        "reconstruct#read/model",
+        "reconstruct#read/status"
+      ]
+    },
+    {
+      "id": "collaborator-signatures",
+      "title": "Each collaborator's declaration read from the repository, so a call's request is named as the collaborator names what it takes",
+      "for": "API capability catalogue",
+      "beats": [
+        "reconstruct#selection/admitted"
+      ]
+    },
+    {
+      "id": "ways-in",
+      "title": "A repository's ways in found by rule, each written as a circuit that binds the capability it reaches by reference",
+      "for": "API capability catalogue",
+      "beats": [
+        "connect#start/group",
+        "reconstruct#ways/desktop"
+      ]
+    },
+    {
+      "id": "java-kernel-profiles",
+      "title": "Every provider a Java repository calls profiled onto the Java kernel, a Host operation through the generic capability invocation",
+      "for": "kernels",
+      "beats": [
+        "reconstruct#selection/admitted",
+        "replace#run/all"
+      ]
+    },
+    {
+      "id": "pii-classification",
+      "title": "Classified values (an approver's identifier, a bearer token) marked in the spec, the SEJ and the contracts, and redacted before any model reads the circuit",
+      "for": "API capability catalogue",
+      "beats": [
+        "reconstruct#selection/admitted"
+      ]
+    },
+    {
+      "id": "module-boundary",
+      "title": "A module boundary as data with revisions: each module written by the writer from its lines, given what it reads and handing back what is read after it; a merge written once and run at each site",
+      "for": "API capability catalogue",
+      "beats": [
+        "reconstruct#modules/ask",
+        "reconstruct#modules/six",
+        "reconstruct#modules/merge"
+      ]
+    },
+    {
+      "id": "proposal-ties",
+      "title": "A proposal kept with its decision and the ties that decided it: a merge's sites the same call over the same values, a split's reordered effect",
+      "for": "API capability catalogue",
+      "beats": [
+        "reconstruct#modules/back",
+        "reconstruct#modules/split",
+        "reconstruct#modules/decline"
+      ]
+    },
+    {
+      "id": "cases-from-tests",
+      "title": "Cases derived from a repository's own tests, each assertion a case, and a case generated for every branch no test reaches",
+      "for": "API capability catalogue",
+      "beats": [
+        "replace#cases/open",
+        "replace#cases/branch"
+      ]
+    },
+    {
+      "id": "run-original",
+      "title": "The original run as its own application in isolation, every provider answered from the case, observed on where it ends, the effects it sends and the rows it writes",
+      "for": "kernels",
+      "beats": [
+        "replace#run/all"
+      ]
+    },
+    {
+      "id": "parity",
+      "title": "Original and circuit compared case by case, each difference tied on the part of the circuit it concerns",
+      "for": "API capability catalogue",
+      "beats": [
+        "replace#run/ends",
+        "replace#run/rows",
+        "replace#run/second"
+      ]
+    },
+    {
+      "id": "rule-ratchet",
+      "title": "A rule learned from a difference, kept with the case that proved it, and every writing written again by it",
+      "for": "API capability catalogue",
+      "beats": [
+        "replace#rule/why",
+        "replace#rule/learn"
+      ]
+    },
+    {
+      "id": "measures",
+      "title": "The modernization measures, each worked out from the estate, the writings and the runs, at the organization's and the repository's scope",
+      "for": "API capability catalogue",
+      "beats": [
+        "connect#accounted/source",
+        "replace#replace/ready",
+        "replace#replace/end"
+      ]
+    },
+    {
+      "id": "replacement",
+      "title": "A replacement written by the profile's templates, the capability runner and the pins committed to the repository on the person's word, and its tests run again on the replaced code",
+      "for": "sfx-api",
+      "beats": [
+        "replace#replace/authorize",
+        "replace#replace/tests"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "contracts/fit.schema.json",
+  "about": "The boxes the foundry's own sheet (styles/foundry.css) gives a fixed size, added to the shell's (circuit maintenance's data/fit.json, whose ways of holding words they take). The design's check holds both sheets to both lists with js/fit.js.",
+  "from": "circuit-maintenance/data/fit.json",
+  "boxes": [
+    {
+      "box": ".fy-canvas",
+      "holds": "frame",
+      "about": "A drawing's canvas: the camera fits the drawing inside it, and it never scrolls.",
+      "as": "block"
+    },
+    {
+      "box": ".fy-mk",
+      "holds": "none",
+      "about": "A line's mark: who wrote what it became."
+    },
+    {
+      "box": ".lens.fy-fill",
+      "holds": "frame",
+      "about": "A lens that fills the stage: its board takes what is left of it.",
+      "as": "block"
+    },
+    {
+      "box": ".fy-evidence",
+      "holds": "frame",
+      "about": "The sidebar's evidence: the SEJ behind what is pressed, its height its splitter's, the agent's turns below it.",
+      "as": "panel",
+      "variable": "--fy-ev"
+    },
+    {
+      "box": ".fy-call",
+      "holds": "frame",
+      "about": "A pressed tie's callout, opened on the drawing over an end: its values laid out inside it, scrolling in its own box should they outgrow it.",
+      "as": "block"
+    },
+    {
+      "box": ".fy-calln",
+      "holds": "line",
+      "about": "A pressed tie's number on its callout, as on the ends it ties: one line."
+    },
+    {
+      "box": ".fy-tdot",
+      "holds": "none",
+      "about": "The dot on a folder of the explorer that holds a marked file, as VS Code dots a folder: no words."
+    },
+    {
+      "box": ".fy-dirty",
+      "holds": "none",
+      "about": "The dot on an editor tab whose file has changes not saved yet: no words."
+    },
+    {
+      "box": ".fy-hl",
+      "holds": "none",
+      "about": "The band behind the line a problem or a press opened the editor at: no words."
+    },
+    {
+      "box": ".fy-pagev",
+      "holds": "none",
+      "about": "The consumer's page as it renders in the preview: its own drawing, scaled to the editor's width, holding no words of the foundry's."
+    },
+    {
+      "box": ".fy-wrun",
+      "holds": "frame",
+      "about": "Run's preview, filling the editor: the host and the call above, the page beside what the launch observed; it scrolls in its own box when the editor is shorter than it.",
+      "as": "block"
+    },
+    {
+      "box": ".fy-wcirc",
+      "holds": "frame",
+      "about": "A transformed selection's circuit, filling the editor: its head above, the canvas the camera fits it to below; it scrolls in its own box when the editor is shorter than its head and the canvas's least height.",
+      "as": "block"
+    }
+  ]
+}

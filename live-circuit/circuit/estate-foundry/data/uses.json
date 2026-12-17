@@ -1,0 +1,108 @@
+{
+  "$schema": "contracts/uses.schema.json",
+  "about": "What the foundry is for, each a use case of the intent (intent.md), played as a scene of its own. The first three play the intent's worked example end to end, from an empty foundry to a replaced method, and are the heavy visual tried first (AGENTS.md rule 7): the estate, the repository's group, the original, circuit and SEJ as one selection, the modules board and the verification board. The others are each their own data under the same contracts once those three are confirmed. Working in a repository comes between connecting and reconstructing (the brief seriously-sidefx-is-an-engineering-environment.md): its first two scenes, open and build, are the workspace's heavy visual tried first, and its other uses are each their own data under the same contracts once those two are confirmed.",
+  "uses": [
+    {
+      "id": "connect",
+      "title": "Connect the organization, and account for every repository",
+      "scene": "connect",
+      "intent": "1. The SideFX Foundry; 3. The repository becomes the unit of modernization"
+    },
+    {
+      "id": "work-open",
+      "title": "Open a repository and work in it: read at once from the provider, the working copy made by the first change, the change saved and shown against the commit",
+      "scene": "open",
+      "intent": "seriously-sidefx-is-an-engineering-environment.md 1. The actual engineering workflow; from-zip/SideFX-Foundry-Workspace.md Open and edit"
+    },
+    {
+      "id": "work-build",
+      "title": "Build it as it comes: the failure found and placed, its environment repaired outside the tracked source, only the build that holds what runs",
+      "scene": "build",
+      "intent": "seriously-sidefx-is-an-engineering-environment.md 2. I actually tested this; from-zip/SideFX-Foundry-Workspace.md Build fails, Repair the environment"
+    },
+    {
+      "id": "work-run",
+      "title": "Run the original: the library run in its consumer, the rectangle moved by 48 and 22, a changed offset changing what renders",
+      "scene": "run",
+      "intent": "seriously-sidefx-is-an-engineering-environment.md 3. What actually executes; from-zip/SideFX-Foundry-Workspace.md Run original"
+    },
+    {
+      "id": "work-transform",
+      "title": "Transform a selection: translate() written as SEJ by rule from its tree, its circuit inspected, line 35's expression with its inputs and the value it hands to line 36",
+      "scene": "transform",
+      "intent": "seriously-sidefx-is-an-engineering-environment.md 1. Transform selected code into SEJ; from-zip/SideFX-Foundry-Workspace.md Inspect a circuit"
+    },
+    {
+      "id": "work-boundary",
+      "title": "Cross the boundary: the connected target, a real request reaching Node, its value becoming the transform, a missing target calling nothing",
+      "scene": "boundary",
+      "intent": "seriously-sidefx-is-an-engineering-environment.md 3. What actually executes; from-zip/SideFX-Foundry-Workspace.md Cross the boundary"
+    },
+    {
+      "id": "work-defect",
+      "title": "Find a defect: an altered backend answer shows as a different write and final attribute while both functions return true",
+      "scene": "defect",
+      "intent": "seriously-sidefx-is-an-engineering-environment.md 2. Actual results; from-zip/SideFX-Foundry-Workspace.md Find a defect"
+    },
+    {
+      "id": "work-unverified",
+      "title": "Lose the backend: the run unverified, the current success cleared, the prior verified trace kept as history, and verified again on reconnecting",
+      "scene": "unverified",
+      "intent": "seriously-sidefx-is-an-engineering-environment.md 2. Actual results; from-zip/SideFX-Foundry-Workspace.md Lose the backend"
+    },
+    {
+      "id": "work-resume",
+      "title": "Resume work: edit and rebuild, reopen the project, local changes kept, every earlier proof bound to its own revision",
+      "scene": "resume",
+      "intent": "seriously-sidefx-is-an-engineering-environment.md 4. This changes the adoption strategy; from-zip/SideFX-Foundry-Workspace.md Resume work"
+    },
+    {
+      "id": "reconstruct",
+      "title": "Reconstruct the approval: from its ways in to its modules",
+      "scene": "reconstruct",
+      "intent": "3. Every behavior must be traceable; 6. Discover every capability involved in approving an execution request"
+    },
+    {
+      "id": "replace",
+      "title": "Prove the modules against the original, and replace it",
+      "scene": "replace",
+      "intent": "6. Execute the original and proposed implementations in isolation, and authorize the replacement when the evidence is sufficient"
+    },
+    {
+      "id": "ask-the-estate",
+      "title": "Ask the estate: what can change an approval, what depends on its table, what authority admits a run",
+      "scene": null,
+      "intent": "4. Technical debt becomes measurable"
+    },
+    {
+      "id": "isolate",
+      "title": "Isolate an incident: sfx-api unavailable, every circuit that depends on admitRun found, verified and held",
+      "scene": null,
+      "intent": "5. Security becomes an architectural concern"
+    },
+    {
+      "id": "contribute",
+      "title": "A rule contributed: a TypeScript reading profile proposed, verified on independent examples, made durable",
+      "scene": null,
+      "intent": "7. The open-source opportunity"
+    },
+    {
+      "id": "next-repository",
+      "title": "The next repository, cheaper: the learned rule read sfx-springboot's other services with nothing left to the model",
+      "scene": null,
+      "intent": "7. Every subsequent repository can benefit"
+    },
+    {
+      "id": "observe",
+      "title": "From the flight recorder to improvement: the replaced approval's runs observed, and the next transformation proposed",
+      "scene": null,
+      "intent": "1. Flight recorder and observability; agentic analysis and improvement"
+    },
+    {
+      "id": "estate-spatial",
+      "title": "The estate in Spatial: from the organization down to one decision and the evidence of its execution",
+      "scene": null,
+      "intent": "4. Navigating an entire enterprise estate in 3D"
+    }
+  ]
+}

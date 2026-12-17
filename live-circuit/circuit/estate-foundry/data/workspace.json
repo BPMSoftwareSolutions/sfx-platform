@@ -1,0 +1,195 @@
+{
+  "$schema": "../sej/contracts/workspace.schema.json",
+  "about": "Working in a repository, in the foundry: the repository opened as the provider's snapshot, a working copy made the first time an action needs one, the editor's four views of one selection, the panel under it, the project's own tasks with their exact command, and a status line that says what will run and where. Circuit maintenance's js/workspace.js draws and plays it from this document, and the design's check holds it to its contract.",
+  "project": "workspace.project",
+  "state": "work",
+  "transforms": "workspace.transform.doc.file",
+  "bindings": "workspace.transform.doc.bindings",
+  "fixtures": "workspace.transform.fixtures",
+  "form": "edit:{path}",
+  "targets": {
+    "open": "work",
+    "tab": "tab",
+    "close": "untab",
+    "mode": "mode",
+    "panel": "panel",
+    "task": "task",
+    "problem": "problem",
+    "save": "save",
+    "attach": "attach",
+    "status": "status",
+    "target": "target",
+    "ran": "ran",
+    "change": "change",
+    "launch": "launch",
+    "host": "host",
+    "arg": "arg",
+    "launched": "launched",
+    "transform": "transform",
+    "part": "wpart",
+    "bind": "bind",
+    "fixture": "fixture"
+  },
+  "copies": {
+    "remote": {
+      "glyph": "remote"
+    },
+    "worktree": {
+      "glyph": "worktree"
+    },
+    "needs": [
+      "edit",
+      "save",
+      "task",
+      "attach"
+    ]
+  },
+  "status": [
+    {
+      "id": "copy",
+      "glyph": "worktree"
+    },
+    {
+      "id": "branch",
+      "glyph": "branch"
+    },
+    {
+      "id": "commit",
+      "glyph": "commit"
+    },
+    {
+      "id": "changes",
+      "glyph": "changes"
+    },
+    {
+      "id": "location",
+      "glyph": "location"
+    },
+    {
+      "id": "artifact",
+      "glyph": "artifact"
+    },
+    {
+      "id": "target",
+      "glyph": "runTarget"
+    }
+  ],
+  "editor": {
+    "modes": [
+      {
+        "id": "source",
+        "glyph": "code",
+        "needs": "nothing"
+      },
+      {
+        "id": "circuit",
+        "glyph": "circuit",
+        "needs": "transformed"
+      },
+      {
+        "id": "sej",
+        "glyph": "sej",
+        "needs": "transformed"
+      },
+      {
+        "id": "preview",
+        "glyph": "preview",
+        "needs": "artifact"
+      }
+    ],
+    "first": "source",
+    "diff": {
+      "glyph": "diff"
+    }
+  },
+  "panel": {
+    "id": "bottom",
+    "tabs": [
+      {
+        "id": "terminal",
+        "glyph": "terminal"
+      },
+      {
+        "id": "problems",
+        "glyph": "problems"
+      },
+      {
+        "id": "output",
+        "glyph": "output"
+      },
+      {
+        "id": "tests",
+        "glyph": "test"
+      }
+    ],
+    "first": "output",
+    "shows": {
+      "held": "terminal",
+      "failed": "problems"
+    }
+  },
+  "tasks": {
+    "kinds": [
+      {
+        "id": "build",
+        "glyph": "build"
+      },
+      {
+        "id": "test",
+        "glyph": "test"
+      }
+    ],
+    "artifact": {
+      "task": "build",
+      "exit": 0
+    }
+  },
+  "run": {
+    "targets": [
+      {
+        "id": "original",
+        "glyph": "original"
+      },
+      {
+        "id": "circuit",
+        "glyph": "circuit"
+      },
+      {
+        "id": "compare",
+        "glyph": "compare"
+      }
+    ],
+    "first": "original",
+    "form": "run:{input}"
+  },
+  "keys": [
+    {
+      "chord": {
+        "key": "s",
+        "ctrl": true
+      },
+      "press": "save"
+    },
+    {
+      "chord": {
+        "key": "b",
+        "ctrl": true,
+        "shift": true
+      },
+      "press": "build"
+    },
+    {
+      "chord": {
+        "key": "`",
+        "ctrl": true
+      },
+      "press": "panel"
+    }
+  ],
+  "record": {
+    "project": "data/projects/{id}.json"
+  },
+  "look": {
+    "commit": 7
+  }
+}

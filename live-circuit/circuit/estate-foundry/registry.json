@@ -1,0 +1,72 @@
+{
+  "$schema": "contracts/registry.schema.json",
+  "documents": [
+    {
+      "file": "data/surface.json",
+      "as": "surface"
+    },
+    {
+      "file": "data/look.json",
+      "as": "look"
+    },
+    {
+      "file": "data/needs.json",
+      "as": "needs"
+    },
+    {
+      "file": "data/uses.json",
+      "as": "uses"
+    },
+    {
+      "file": "data/rules.json",
+      "as": "rules"
+    },
+    {
+      "file": "data/accounting.json",
+      "as": "accounting"
+    },
+    {
+      "file": "data/fit.json",
+      "as": "fit"
+    },
+    {
+      "file": "data/glyphs.json",
+      "as": "glyphs"
+    },
+    {
+      "file": "data/explorer.json",
+      "as": "explorer"
+    },
+    {
+      "file": "data/explorer-work.json",
+      "as": "explorer-work"
+    },
+    {
+      "file": "data/workspace.json",
+      "as": "workspace"
+    },
+    {
+      "as": "commands",
+      "file": "data/commands.json"
+    }
+  ],
+  "contracts": [
+    "contracts/accounting.schema.json",
+    "contracts/boundary.schema.json",
+    "contracts/cases.schema.json",
+    "contracts/fit.schema.json",
+    "contracts/look.schema.json",
+    "contracts/model.schema.json",
+    "contracts/needs.schema.json",
+    "contracts/org.schema.json",
+    "contracts/registry.schema.json",
+    "contracts/repo.schema.json",
+    "contracts/rules.schema.json",
+    "contracts/scene.schema.json",
+    "contracts/subject.schema.json",
+    "contracts/surface.schema.json",
+    "contracts/transform.schema.json",
+    "contracts/uses.schema.json",
+    "contracts/commands.schema.json"
+  ]
+}

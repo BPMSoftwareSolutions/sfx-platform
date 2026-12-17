@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/glyphs.json",
+  "title": "Each role a glyph plays on a design's screens, and the glyph that plays it",
+  "description": "The design's code names nothing its data holds (docs/sdlc.md): a glyph is data. Each design keeps one of these as data/glyphs.json and its code imports it, naming a role (GL.close), never a glyph of the sprite. The shared engine imports circuit maintenance's, so its glyphs are the same whichever design calls it. js/glyph-guard.js holds every design's code to it in the design's check: no glyph written where a glyph goes (data/glyph-forms.json says where), every role the code names declared here, every glyph here one of the app's sprite (src/views/workbench/icons.js), and no role nobody names.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "patternProperties": {
+    "^[a-z][A-Za-z0-9]*$": {
+      "description": "A role, named for what it marks on the screen (camelCase), and the sprite glyph that draws it.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    }
+  },
+  "additionalProperties": false,
+  "minProperties": 2
+}

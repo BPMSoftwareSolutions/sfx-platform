@@ -1,0 +1,757 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/explorer.json",
+  "title": "A repository's explorer, as VS Code draws its tree",
+  "description": "The UX and UI contract of a repository explorer in the one shell: where its rows come from, how it orders, compacts and filters them, what each row is made of and the states it takes, the marks a file wears and the data each is derived from, what lights the tree, which file is the open one on each view, what a press and each key does, the tools, the panel it stands in and the record a press shows. js/explorer.js is the one engine that reads it, in every design and in sfx-platform alike: it names no repository, file, view, mark or glyph of its own, and holds nothing a document of this contract doesn't say. Every reach into the data is a selector ($defs/selector), evaluated over the page's data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "about",
+    "source",
+    "targets",
+    "order",
+    "compact",
+    "filter",
+    "row",
+    "marks",
+    "lights",
+    "editor",
+    "reveal",
+    "press",
+    "tools",
+    "keys",
+    "toggle",
+    "panel",
+    "record",
+    "look"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "description": "Where the rows come from: every path of the listing, the record the listing is (whose members fill the pointers), and the pointers a file's and a folder's record are read at.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paths",
+        "of",
+        "file",
+        "folder"
+      ],
+      "properties": {
+        "paths": {
+          "$ref": "#/$defs/selector",
+          "description": "Every path the listing holds, in the listing's order: each becomes a file row, and its folders folder rows."
+        },
+        "of": {
+          "$ref": "#/$defs/selector",
+          "description": "The listing's record: its members fill the pointers ({id}), and it names the process that took it (capability, by, taken)."
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A file's pointer: the listing's members and {index}, the path's place in the listing."
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A folder's pointer: the listing's members."
+        }
+      }
+    },
+    "targets": {
+      "description": "What a press of each part names: a row as <file>:<path> or <folder>:<path>, a tool as <tool>:<id>, the filter's field as input:<filter>, and the panel shown or hidden as <toggle>.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "folder",
+        "tool",
+        "toggle",
+        "filter",
+        "root"
+      ],
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/word"
+        },
+        "folder": {
+          "$ref": "#/$defs/word"
+        },
+        "tool": {
+          "$ref": "#/$defs/word"
+        },
+        "toggle": {
+          "$ref": "#/$defs/word"
+        },
+        "filter": {
+          "$ref": "#/$defs/word"
+        },
+        "root": {
+          "$ref": "#/$defs/word",
+          "description": "The listing's own row pressed: <root>:<the listing's id>."
+        }
+      }
+    },
+    "order": {
+      "description": "How rows are ordered within a folder, as VS Code orders them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "folders",
+        "collation"
+      ],
+      "properties": {
+        "folders": {
+          "enum": [
+            "first",
+            "mixed"
+          ]
+        },
+        "collation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "locale",
+            "sensitivity",
+            "numeric"
+          ],
+          "properties": {
+            "locale": {
+              "type": "string",
+              "minLength": 2
+            },
+            "sensitivity": {
+              "enum": [
+                "base",
+                "accent",
+                "case",
+                "variant"
+              ]
+            },
+            "numeric": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "compact": {
+      "type": "boolean",
+      "description": "A chain of folders holding one folder and no file is one row, named by the chain and pressed as its last folder (VS Code's compact folders)."
+    },
+    "filter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on",
+        "match",
+        "case"
+      ],
+      "properties": {
+        "on": {
+          "enum": [
+            "path",
+            "name"
+          ]
+        },
+        "match": {
+          "enum": [
+            "contains",
+            "prefix"
+          ]
+        },
+        "case": {
+          "enum": [
+            "insensitive",
+            "sensitive"
+          ]
+        }
+      }
+    },
+    "row": {
+      "description": "What a row is made of, in the order its parts are drawn, and the states it takes. A file's glyph and word are its area's: the first item the area selector gives for its path.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parts",
+        "states",
+        "area",
+        "glyph",
+        "word",
+        "folder",
+        "open",
+        "closed",
+        "title"
+      ],
+      "properties": {
+        "parts": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "twistie",
+              "glyph",
+              "name",
+              "marks",
+              "dot"
+            ]
+          }
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "selected",
+            "lit",
+            "editor",
+            "open"
+          ],
+          "description": "Each state and the class a row takes in it: selected (its record is in the sidebar), lit (what is pressed is drawn from it), editor (the page is about it), open (a folder showing its rows).",
+          "properties": {
+            "selected": {
+              "$ref": "#/$defs/word"
+            },
+            "lit": {
+              "$ref": "#/$defs/word"
+            },
+            "editor": {
+              "$ref": "#/$defs/word"
+            },
+            "open": {
+              "$ref": "#/$defs/word"
+            }
+          }
+        },
+        "area": {
+          "$ref": "#/$defs/selector"
+        },
+        "glyph": {
+          "$ref": "#/$defs/word",
+          "description": "The area's member a file's glyph is."
+        },
+        "word": {
+          "$ref": "#/$defs/word",
+          "description": "The area's member a file's word is."
+        },
+        "folder": {
+          "$ref": "#/$defs/role"
+        },
+        "open": {
+          "$ref": "#/$defs/role"
+        },
+        "closed": {
+          "$ref": "#/$defs/role"
+        },
+        "title": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "path",
+              "word",
+              "marks"
+            ]
+          },
+          "description": "What a row's hover reads, in order."
+        }
+      }
+    },
+    "marks": {
+      "description": "The marks a file wears for what the reading did with it, in order. A letter mark is worn by the files its selector gives, and a file wears the first that holds; a count mark is worn by every file its selector gives more than none of, as how many. Each mark's words are the design's (its words' explorer.marks).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "letter",
+              "tone",
+              "files"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/word"
+              },
+              "letter": {
+                "type": "string",
+                "pattern": "^[A-Z]$"
+              },
+              "tone": {
+                "$ref": "#/$defs/tone"
+              },
+              "files": {
+                "$ref": "#/$defs/selector"
+              },
+              "of": {
+                "enum": [
+                  "state"
+                ],
+                "description": "The selector reads the page's state, not its data: what a working copy changed, what a build found."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "tone",
+              "count"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/word"
+              },
+              "tone": {
+                "$ref": "#/$defs/tone"
+              },
+              "count": {
+                "$ref": "#/$defs/selector"
+              },
+              "of": {
+                "enum": [
+                  "state"
+                ],
+                "description": "The selector reads the page's state, not its data: what a working copy changed, what a build found."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "dot": {
+      "type": "boolean",
+      "description": "A folder holding a marked file wears a dot, as VS Code's folders do."
+    },
+    "lights": {
+      "description": "What lights the tree: when the page's focus is <focus>:<key>, or a state member holds a key, the files the selector gives for that key.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "on",
+          "files"
+        ],
+        "properties": {
+          "on": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "maxProperties": 1,
+            "properties": {
+              "focus": {
+                "$ref": "#/$defs/word"
+              },
+              "state": {
+                "$ref": "#/$defs/word"
+              }
+            }
+          },
+          "files": {
+            "$ref": "#/$defs/selector"
+          }
+        }
+      }
+    },
+    "editor": {
+      "description": "The file the page is about on each view, as VS Code's open editor: the first rule whose view (and state, when named) holds.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "views",
+          "file"
+        ],
+        "properties": {
+          "views": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/word"
+            }
+          },
+          "state": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "member",
+              "through"
+            ],
+            "description": "Holds when the selector gives something for the state member's value.",
+            "properties": {
+              "member": {
+                "$ref": "#/$defs/word"
+              },
+              "through": {
+                "$ref": "#/$defs/selector"
+              }
+            }
+          },
+          "file": {
+            "$ref": "#/$defs/selector"
+          },
+          "of": {
+            "enum": [
+              "state"
+            ],
+            "description": "The open file is the page's state's (a workspace's editor), read by the selector over the state."
+          }
+        }
+      }
+    },
+    "reveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "most"
+      ],
+      "properties": {
+        "most": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The folders of lit files open by themselves while the lit files number at most this; the open file's always do."
+        }
+      }
+    },
+    "press": {
+      "description": "What a press of a row does, in order: toggle (a folder opens or closes), select (its record is in the sidebar; a selected file pressed again lets go), open (the file opens in the page's editor).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "folder"
+      ],
+      "properties": {
+        "file": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "select",
+              "open"
+            ]
+          }
+        },
+        "folder": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "toggle",
+              "select"
+            ]
+          }
+        }
+      }
+    },
+    "tools": {
+      "description": "The tools in the explorer's head, each drawn while it would change something: reveal (open the folders of what is lit), collapse (close every folder), hide (the panel).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "glyph",
+          "does"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/word"
+          },
+          "glyph": {
+            "$ref": "#/$defs/role"
+          },
+          "does": {
+            "enum": [
+              "reveal",
+              "collapse",
+              "hide"
+            ]
+          }
+        }
+      }
+    },
+    "keys": {
+      "description": "What each key does on a row with the keyboard's focus, as VS Code's tree: move to the next, previous, first or last row; expand (a closed folder opens, an open one moves to its first row); collapse (an open folder closes, any other row moves to its folder); activate (a press).",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "enum": [
+          "next",
+          "previous",
+          "first",
+          "last",
+          "expand",
+          "collapse",
+          "activate"
+        ]
+      }
+    },
+    "toggle": {
+      "description": "The chord that shows or hides the panel, from anywhere on the page.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "ctrl",
+        "shift"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ctrl": {
+          "type": "boolean"
+        },
+        "shift": {
+          "type": "boolean"
+        }
+      }
+    },
+    "panel": {
+      "description": "The panel the explorer stands in (a panel of the design's look, resized, hidden and kept by the one splitter), the state member that has a listing to show, and the one that holds whether it is shown.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "when",
+        "shown"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/word"
+        },
+        "when": {
+          "$ref": "#/$defs/word"
+        },
+        "shown": {
+          "$ref": "#/$defs/word"
+        }
+      }
+    },
+    "record": {
+      "description": "What a press shows in the sidebar. A file: each member, from its selector over the file's path; its content, from the first kept content that is the file's. A folder: the facts the engine counts under it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "content",
+        "folder"
+      ],
+      "properties": {
+        "file": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "from"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/word"
+              },
+              "from": {
+                "$ref": "#/$defs/selector"
+              },
+              "one": {
+                "type": "boolean",
+                "description": "The member is one value (the first), and is left out when there is none."
+              }
+            }
+          }
+        },
+        "content": {
+          "$ref": "#/$defs/selector",
+          "description": "The kept contents, each { the file's path at <file>, its lines at <lines>, where it is kept at <kept> }."
+        },
+        "folder": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "path",
+              "files",
+              "folders",
+              "byArea"
+            ]
+          }
+        }
+      }
+    },
+    "look": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commit"
+      ],
+      "properties": {
+        "commit": {
+          "type": "integer",
+          "minimum": 7,
+          "maximum": 40,
+          "description": "The listing's commit beside its name, by its first characters."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "word": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9-]*$"
+    },
+    "role": {
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9]*$",
+      "description": "A role of the design's data/glyphs.json."
+    },
+    "tone": {
+      "enum": [
+        "violet",
+        "green",
+        "blue",
+        "gold",
+        "info",
+        "amber",
+        "red",
+        "plain"
+      ]
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^[A-Za-z_$][\\w$]*(\\.[A-Za-z_$][\\w$]*)*$",
+      "description": "A dotted path into the page's data."
+    },
+    "selector": {
+      "description": "A reach into the page's data, for a key (a path, a state's value): the key itself; the value at a path; or the items of one or more lists (an object counts as one item) that match the key on a member (equal), have it (a member that is it or holds it) or test it (a member that is a pattern the key matches), each taken whole, as one member, or as an object of members. A selector always gives a list.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "key": {
+          "const": true
+        },
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "list": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/path"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/path"
+              }
+            }
+          ]
+        },
+        "match": {
+          "$ref": "#/$defs/path"
+        },
+        "has": {
+          "$ref": "#/$defs/path"
+        },
+        "test": {
+          "$ref": "#/$defs/path"
+        },
+        "take": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/path"
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "$ref": "#/$defs/path"
+              }
+            }
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "key"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "path"
+                ]
+              },
+              {
+                "required": [
+                  "list"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "path"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "key"
+                ]
+              },
+              {
+                "required": [
+                  "list"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "list"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "key"
+                ]
+              },
+              {
+                "required": [
+                  "path"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

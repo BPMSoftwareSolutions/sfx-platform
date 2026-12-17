@@ -1,0 +1,991 @@
+{
+  "$schema": "contracts/rules.schema.json",
+  "about": "How Java becomes SEJ, by rule. Each rule matches a node of the syntax tree (js/java.js) by its kind and what it holds, and either writes an SEJ template over the node's parts ({\"$\": part}) or names a directive the writer carries out (a call written as a step, a guard written as a failure, a try's catches). The writer (js/writer.js) knows no construct of its own. Rules belong to the profiles the coding agent keeps (java, spring) and to jackson, which the foundry adds; a rule learned from a difference carries the revision that added it and the case that proved it.",
+  "profiles": [
+    {
+      "id": "java",
+      "word": "Java",
+      "glyph": "braces",
+      "from": "coding-agent/data/profiles/java.json",
+      "language": "Java"
+    },
+    {
+      "id": "spring",
+      "word": "Spring Boot",
+      "glyph": "plug",
+      "from": "coding-agent/data/profiles/spring.json",
+      "language": "Java"
+    },
+    {
+      "id": "jackson",
+      "word": "Jackson",
+      "glyph": "braces",
+      "about": "Jackson's JSON tree, read as SEJ paths. Added by the foundry for sfx-springboot.",
+      "language": "Java"
+    },
+    {
+      "id": "javascript",
+      "word": "JavaScript",
+      "glyph": "braces",
+      "language": "JavaScript",
+      "from": "coding-agent/data/profiles/javascript.json",
+      "about": "JavaScript, as the coding agent reads it and the frontend kernel writes it by rule (its data/mechanics.json)."
+    },
+    {
+      "id": "typescript",
+      "word": "TypeScript",
+      "glyph": "braces",
+      "language": "TypeScript",
+      "about": "TypeScript read as JavaScript with its types blanked in place (js/typescript.js), its statements and expressions written by these rules. Added by the foundry for tiny-svg-editor."
+    },
+    {
+      "id": "dom",
+      "word": "The page",
+      "glyph": "layout",
+      "language": "TypeScript",
+      "about": "A page's own elements and their attributes, found, read and written through the page's providers, which run on the frontend kernel in the page (Node · page)."
+    }
+  ],
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The rules sfx-springboot was first read with: Java's statements and expressions, Spring's JDBC chains and transaction template, Jackson's paths. A catch of an unchecked exception has no rule yet, so the model reads it."
+    },
+    {
+      "n": 2,
+      "note": "catch-unchecked: a catch of RuntimeException takes the failure of every call in its try, not only the call a reading thought of.",
+      "learned": "catch-unchecked",
+      "case": "answer-breaks-contract"
+    }
+  ],
+  "expressions": [
+    {
+      "id": "literal",
+      "profile": "java",
+      "since": 1,
+      "plain": true,
+      "match": {
+        "node": "Literal"
+      },
+      "says": "A literal is itself.",
+      "sej": {
+        "op": "literal",
+        "value": {
+          "$": "value"
+        }
+      }
+    },
+    {
+      "id": "name",
+      "profile": "java",
+      "since": 1,
+      "plain": true,
+      "match": {
+        "node": "Name"
+      },
+      "says": "A name is what it was given or last assigned.",
+      "sej": {
+        "$env": "name"
+      }
+    },
+    {
+      "id": "enum-constant",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Member",
+        "property": "^[A-Z][A-Z0-9_]*$",
+        "object": "type"
+      },
+      "says": "An enum's constant is its name, as text.",
+      "sej": {
+        "op": "literal",
+        "value": {
+          "$": "property"
+        }
+      }
+    },
+    {
+      "id": "to-string",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Call",
+        "method": "^toString$",
+        "args": 0
+      },
+      "says": "A value's text, where SEJ already carries it as text.",
+      "sej": {
+        "$": "object"
+      }
+    },
+    {
+      "id": "enum-name",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Call",
+        "method": "^name$",
+        "args": 0
+      },
+      "says": "An enum's name is the enum, as SEJ carries it.",
+      "sej": {
+        "$": "object"
+      }
+    },
+    {
+      "id": "equals-call",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Call",
+        "method": "^equals$",
+        "args": 1
+      },
+      "says": "Two values the same.",
+      "sej": {
+        "op": "equals",
+        "left": {
+          "$": "object"
+        },
+        "right": {
+          "$": "args.0"
+        }
+      }
+    },
+    {
+      "id": "json-path",
+      "profile": "jackson",
+      "since": 1,
+      "match": {
+        "node": "Call",
+        "method": "^path$",
+        "args": 1,
+        "arg0": "string"
+      },
+      "says": "A member of a JSON tree, by its name.",
+      "sej": {
+        "$extend": "object",
+        "with": {
+          "$": "args.0.value"
+        }
+      }
+    },
+    {
+      "id": "json-text",
+      "profile": "jackson",
+      "since": 1,
+      "match": {
+        "node": "Call",
+        "method": "^(textValue|asText)$",
+        "args": 0
+      },
+      "says": "A JSON text node read as its text.",
+      "sej": {
+        "$": "object"
+      }
+    },
+    {
+      "id": "accessor",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Call",
+        "method": "^[a-z][A-Za-z0-9]*$",
+        "args": 0,
+        "object": "value"
+      },
+      "says": "A record's accessor reads its component.",
+      "sej": {
+        "$extend": "object",
+        "with": {
+          "$": "method"
+        }
+      }
+    },
+    {
+      "id": "empty-map",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Call",
+        "method": "^of$",
+        "args": 0,
+        "object": "type"
+      },
+      "says": "An empty map carries nothing, so a request leaves it out.",
+      "sej": {
+        "$nothing": true
+      }
+    },
+    {
+      "id": "not",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Unary",
+        "op": "!"
+      },
+      "says": "Not: false where it holds, true where it doesn't.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "$": "arg"
+        },
+        "then": false,
+        "else": true
+      }
+    },
+    {
+      "id": "equals-op",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Binary",
+        "op": "=="
+      },
+      "says": "Two values the same.",
+      "sej": {
+        "op": "equals",
+        "left": {
+          "$": "left"
+        },
+        "right": {
+          "$": "right"
+        }
+      }
+    },
+    {
+      "id": "not-equals",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Binary",
+        "op": "!="
+      },
+      "says": "Two values that differ.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "op": "equals",
+          "left": {
+            "$": "left"
+          },
+          "right": {
+            "$": "right"
+          }
+        },
+        "then": false,
+        "else": true
+      }
+    },
+    {
+      "id": "or",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Logical",
+        "op": "||"
+      },
+      "says": "Either holds: the right side only where the left doesn't.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "$": "left"
+        },
+        "then": true,
+        "else": {
+          "$": "right"
+        }
+      }
+    },
+    {
+      "id": "and",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Logical",
+        "op": "&&"
+      },
+      "says": "Both hold: the right side only where the left does.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "$": "left"
+        },
+        "then": {
+          "$": "right"
+        },
+        "else": false
+      }
+    },
+    {
+      "id": "conditional",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Cond"
+      },
+      "says": "One value or another, by a condition.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "$": "test"
+        },
+        "then": {
+          "$": "then"
+        },
+        "else": {
+          "$": "else"
+        }
+      }
+    },
+    {
+      "id": "ts-literal",
+      "profile": "typescript",
+      "since": 1,
+      "plain": true,
+      "match": {
+        "node": "Literal"
+      },
+      "says": "A literal is itself.",
+      "sej": {
+        "op": "literal",
+        "value": {
+          "$": "value"
+        }
+      }
+    },
+    {
+      "id": "ts-name",
+      "profile": "typescript",
+      "since": 1,
+      "plain": true,
+      "match": {
+        "node": "Name"
+      },
+      "says": "A name is what it was given or last assigned.",
+      "sej": {
+        "$env": "name"
+      }
+    },
+    {
+      "id": "ts-not",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Unary",
+        "op": "!"
+      },
+      "says": "Not: false where it holds, true where it doesn't.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "$": "arg"
+        },
+        "then": false,
+        "else": true
+      }
+    },
+    {
+      "id": "ts-type-of",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Unary",
+        "op": "typeof"
+      },
+      "says": "The kind of a value, as text: string, number, object and so on.",
+      "sej": {
+        "op": "type",
+        "value": {
+          "$": "arg"
+        }
+      }
+    },
+    {
+      "id": "ts-strict-equals",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Binary",
+        "op": "==="
+      },
+      "says": "Two values the same.",
+      "sej": {
+        "op": "equals",
+        "left": {
+          "$": "left"
+        },
+        "right": {
+          "$": "right"
+        }
+      }
+    },
+    {
+      "id": "ts-strict-differs",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Binary",
+        "op": "!=="
+      },
+      "says": "Two values that differ.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "op": "equals",
+          "left": {
+            "$": "left"
+          },
+          "right": {
+            "$": "right"
+          }
+        },
+        "then": false,
+        "else": true
+      }
+    },
+    {
+      "id": "ts-nullish",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Logical",
+        "op": "??"
+      },
+      "says": "A value, or another where it is nothing.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "op": "equals",
+          "left": {
+            "$": "left"
+          },
+          "right": {
+            "op": "literal",
+            "value": null
+          }
+        },
+        "then": {
+          "$": "right"
+        },
+        "else": {
+          "$": "left"
+        }
+      }
+    },
+    {
+      "id": "ts-or",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Logical",
+        "op": "||"
+      },
+      "says": "Either holds: the right side only where the left doesn't.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "$": "left"
+        },
+        "then": true,
+        "else": {
+          "$": "right"
+        }
+      }
+    },
+    {
+      "id": "ts-and",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Logical",
+        "op": "&&"
+      },
+      "says": "Both hold: the right side only where the left does.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "$": "left"
+        },
+        "then": {
+          "$": "right"
+        },
+        "else": false
+      }
+    },
+    {
+      "id": "ts-conditional",
+      "profile": "typescript",
+      "since": 1,
+      "branches": true,
+      "match": {
+        "node": "Cond"
+      },
+      "says": "One value or another, by a condition, each branch written under its condition.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "$": "test"
+        },
+        "then": {
+          "$": "then"
+        },
+        "else": {
+          "$": "else"
+        }
+      }
+    },
+    {
+      "id": "ts-trim",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Call",
+        "method": "^trim$",
+        "args": 0
+      },
+      "says": "Text without the spaces at either end.",
+      "sej": {
+        "op": "trim",
+        "value": {
+          "$": "object"
+        }
+      }
+    },
+    {
+      "id": "ts-template",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Template"
+      },
+      "says": "A template literal: its text, each part filled in from the value it reads.",
+      "sej": {
+        "$format": true
+      }
+    },
+    {
+      "id": "ts-helper",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Call",
+        "object": "self"
+      },
+      "says": "A function of the same module: run in place, its parameters given what the call hands it.",
+      "sej": {
+        "$inline": true
+      }
+    }
+  ],
+  "calls": [
+    {
+      "id": "jdbc-update",
+      "profile": "spring",
+      "since": 1,
+      "match": {
+        "base": "sql",
+        "ends": "^update$",
+        "arg0": "string"
+      },
+      "says": "A JDBC update: the statement's SET and WHERE read by column, each ? bound to its parameter in order. Its answer is the count of rows it changed.",
+      "provider": "jdbc.update",
+      "request": "sql",
+      "answers": "count",
+      "runs": {
+        "module": "org.springframework.jdbc.core.simple.JdbcClient",
+        "export": "update"
+      }
+    },
+    {
+      "id": "jdbc-query",
+      "profile": "spring",
+      "since": 1,
+      "match": {
+        "base": "sql",
+        "ends": "^(query|optional|orElseThrow|single|list)$",
+        "arg0": "string"
+      },
+      "says": "A JDBC query: the statement's WHERE read by column, each ? bound to its parameter.",
+      "provider": "jdbc.query",
+      "request": "sql",
+      "answers": "rows",
+      "runs": {
+        "module": "org.springframework.jdbc.core.simple.JdbcClient",
+        "export": "query"
+      }
+    },
+    {
+      "id": "host-operation",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "object": "collaborator",
+        "arg0": "string",
+        "method": "^(call|callResponse)$"
+      },
+      "says": "A collaborator's call whose first argument names an operation: the operation is the provider, the other arguments its request, each named by what it reads.",
+      "provider": {
+        "$join": [
+          "field",
+          "args.0.value"
+        ]
+      },
+      "request": "named",
+      "runs": {
+        "module": "{collaborator}",
+        "export": "call(\"{method}\", …)"
+      }
+    },
+    {
+      "id": "collaborator-call",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "object": "collaborator"
+      },
+      "says": "A call on a collaborator the class holds: a provider, its arguments the request, each named by what it reads.",
+      "provider": {
+        "$join": [
+          "field",
+          "method"
+        ]
+      },
+      "request": "named",
+      "runs": {
+        "module": "{collaborator}",
+        "export": "{method}"
+      }
+    },
+    {
+      "id": "member-call",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "object": "self"
+      },
+      "says": "A call of another member of the same class: a provider of its own, shared by every member that calls it.",
+      "provider": {
+        "$join": [
+          "type",
+          "method"
+        ]
+      },
+      "request": "named",
+      "runs": {
+        "module": "{subject}",
+        "export": "{method}"
+      }
+    },
+    {
+      "id": "clock-now",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "object": "type",
+        "type": "^Instant$",
+        "method": "^now$"
+      },
+      "says": "Reading the clock: the clock host's provider, never a value the circuit makes up.",
+      "provider": "clock.now",
+      "request": "none",
+      "runs": {
+        "module": "java.time.Instant",
+        "export": "now"
+      },
+      "answers": "text"
+    },
+    {
+      "id": "dom-query",
+      "profile": "dom",
+      "since": 1,
+      "match": {
+        "object": "value",
+        "type": "^document$",
+        "method": "^querySelector$"
+      },
+      "says": "The page asked for the element a selector finds: the page's provider, answering the element or nothing.",
+      "provider": "page.query",
+      "request": {
+        "op": "object",
+        "fields": {
+          "selector": {
+            "$": "args.0"
+          }
+        }
+      },
+      "answer": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "kernel": "node-page",
+      "runs": {
+        "module": "kernels/node-page/hosts/page.mjs",
+        "export": "{method}"
+      }
+    },
+    {
+      "id": "dom-read-attribute",
+      "profile": "dom",
+      "since": 1,
+      "match": {
+        "object": "value",
+        "method": "^getAttribute$"
+      },
+      "says": "An element's attribute read: the page's provider, answering its text or nothing.",
+      "provider": "page.read-attribute",
+      "request": {
+        "op": "object",
+        "fields": {
+          "element": {
+            "$": "object"
+          },
+          "name": {
+            "$": "args.0"
+          }
+        }
+      },
+      "answer": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "kernel": "node-page",
+      "runs": {
+        "module": "kernels/node-page/hosts/page.mjs",
+        "export": "{method}"
+      }
+    },
+    {
+      "id": "dom-write-attribute",
+      "profile": "dom",
+      "since": 1,
+      "match": {
+        "object": "value",
+        "method": "^setAttribute$"
+      },
+      "says": "An element's attribute written: the page's provider.",
+      "provider": "page.write-attribute",
+      "request": {
+        "op": "object",
+        "fields": {
+          "element": {
+            "$": "object"
+          },
+          "name": {
+            "$": "args.0"
+          },
+          "value": {
+            "$": "args.1"
+          }
+        }
+      },
+      "answer": {
+        "type": "object"
+      },
+      "kernel": "node-page",
+      "runs": {
+        "module": "kernels/node-page/hosts/page.mjs",
+        "export": "{method}"
+      }
+    }
+  ],
+  "statements": [
+    {
+      "id": "local-call",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Local",
+        "init": "effect"
+      },
+      "says": "A local given what a call answers: the call is a step, named for the local.",
+      "writes": "call"
+    },
+    {
+      "id": "local-value",
+      "profile": "java",
+      "since": 1,
+      "plain": true,
+      "match": {
+        "node": "Local",
+        "init": "value"
+      },
+      "says": "A local given a value: a name for that value, no step.",
+      "writes": "alias"
+    },
+    {
+      "id": "local-declared",
+      "profile": "java",
+      "since": 1,
+      "plain": true,
+      "match": {
+        "node": "Local",
+        "init": "none"
+      },
+      "says": "A local declared for later: assigned on the paths that follow.",
+      "writes": "declare"
+    },
+    {
+      "id": "guard-throw",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "If",
+        "then": "throw",
+        "else": "none"
+      },
+      "says": "A condition that throws is a failure outcome, and what follows runs only where it doesn't hold.",
+      "writes": "fail"
+    },
+    {
+      "id": "transaction-template",
+      "profile": "spring",
+      "since": 1,
+      "match": {
+        "node": "Expr",
+        "expr": "lambda-call",
+        "fieldType": "^TransactionTemplate$",
+        "method": "^(execute|executeWithoutResult)$"
+      },
+      "says": "A transaction template runs its body in a transaction of its own (here REQUIRES_NEW): the body's steps are written in place, each marked as committed on its own.",
+      "writes": "inline"
+    },
+    {
+      "id": "check-call",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Expr",
+        "expr": "effect"
+      },
+      "says": "A call whose answer goes unused is a check: a step, and what follows runs only where it held.",
+      "writes": "call"
+    },
+    {
+      "id": "assign",
+      "profile": "java",
+      "since": 1,
+      "plain": true,
+      "match": {
+        "node": "Expr",
+        "expr": "assign"
+      },
+      "says": "An assignment gives a name a new value from here on, on this path.",
+      "writes": "assign"
+    },
+    {
+      "id": "try-catch",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Try"
+      },
+      "says": "A try's steps run while each before it holds; a failure goes to the catch that takes it, and the names the catches assign become values the rest reads.",
+      "writes": "try"
+    },
+    {
+      "id": "catch-declared",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Catch",
+        "types": "^(?!RuntimeException$|Exception$|Throwable$)"
+      },
+      "says": "A catch of a named exception takes the failure of any call in its try that answers with that exception.",
+      "writes": "catch-named"
+    },
+    {
+      "id": "catch-unchecked",
+      "profile": "java",
+      "since": 2,
+      "match": {
+        "node": "Catch",
+        "types": "^(RuntimeException|Exception|Throwable)$"
+      },
+      "says": "A catch of RuntimeException takes the failure of every call in its try that no earlier catch took.",
+      "writes": "catch-every"
+    },
+    {
+      "id": "return-call",
+      "profile": "java",
+      "since": 1,
+      "match": {
+        "node": "Return",
+        "arg": "effect"
+      },
+      "says": "A return of what a call answers: the call is a step, and the method ends at the outcomes its result is told apart by.",
+      "writes": "return"
+    },
+    {
+      "id": "ts-local-call",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Local",
+        "init": "effect"
+      },
+      "says": "A const given what a call answers: the call is a step, named for the const.",
+      "writes": "call"
+    },
+    {
+      "id": "ts-local-value",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Local",
+        "init": "value"
+      },
+      "says": "A const given a value: a step of its own, named for the const, so what it works out can be pressed, run and compared.",
+      "writes": "keep"
+    },
+    {
+      "id": "ts-guard-return",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "If",
+        "then": "return",
+        "else": "none"
+      },
+      "says": "A condition that returns ends the function at the outcome its return names, and what follows runs only where it doesn't hold.",
+      "writes": "end"
+    },
+    {
+      "id": "ts-check-call",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Expr",
+        "expr": "effect"
+      },
+      "says": "A call whose answer goes unused: a step of its own.",
+      "writes": "call"
+    },
+    {
+      "id": "ts-return",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Return",
+        "arg": "value"
+      },
+      "says": "A return ends the function at the outcome its value names.",
+      "writes": "end"
+    }
+  ],
+  "replace": {
+    "profile": "java",
+    "says": "How a method the composed capability stands in for is written once it does: its annotations and head kept as the reader found them, so neither the web route nor the desktop screens change; its body a call of the capability by its id, handed the method's parameters by name, its answer read as the type the method returns. The capability's revision and digest are pinned beside the code, as data.",
+    "member": "{head} {\n        return Capabilities.run(\"{capability}\", Map.of({params}), {returns}.class);\n    }",
+    "param": "\"{name}\", {name}",
+    "separator": ", ",
+    "import": "import com.sidefx.consumer.capabilities.Capabilities;",
+    "pins": "src/main/resources/capabilities/pins.json"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "required": [
+    "list",
+    "read",
+    "vault",
+    "catalogue"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "list": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]+$"
+    },
+    "read": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]+$"
+    },
+    "vault": {
+      "type": "string",
+      "pattern": "^/circuit/api-catalogue\\?"
+    },
+    "catalogue": {
+      "type": "string",
+      "pattern": "^/circuit/api-catalogue\\?"
+    }
+  }
+}

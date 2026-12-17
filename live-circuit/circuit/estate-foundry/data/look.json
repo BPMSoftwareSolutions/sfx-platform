@@ -1,0 +1,99 @@
+{
+  "$schema": "contracts/look.schema.json",
+  "camera": {
+    "controls": [
+      "zoom-out",
+      "zoom-in",
+      "fit",
+      "expand"
+    ],
+    "step": 1.28,
+    "wheel": 0.0015,
+    "drag": 4,
+    "canvas": {
+      "least": 260,
+      "most": 0.7
+    },
+    "margin": 40,
+    "most": 1.15,
+    "least": 0.42
+  },
+  "board": {
+    "pad": 24,
+    "title": 34,
+    "gap": 22,
+    "chip": {
+      "w": 250,
+      "h": 150,
+      "inset": 10,
+      "head": 34,
+      "foot": 28
+    }
+  },
+  "estate": {
+    "cols": 10,
+    "board": {
+      "gap": 10,
+      "title": 34,
+      "chip": {
+        "w": 210,
+        "h": 62,
+        "inset": 8,
+        "head": 34,
+        "foot": 8
+      }
+    }
+  },
+  "tie": {
+    "about": "A tie pressed, opened on the drawing over its ends, in the drawing's own units: over a board's chip, the callout takes the chip's circuit area (the chip's inset, head and foot); beside a part of a circuit, it stands above the part (below it where the drawing has no room), its own size.",
+    "chip": {
+      "font": 22,
+      "rows": "beside"
+    },
+    "part": {
+      "w": 460,
+      "h": 196,
+      "gap": 14,
+      "font": 16,
+      "rows": "under"
+    }
+  },
+  "panels": [
+    {
+      "id": "explorer",
+      "selector": "#fy .fy-tree",
+      "edge": "left",
+      "variable": "--fy-tree",
+      "min": 200,
+      "max": 720,
+      "size": 300
+    },
+    {
+      "id": "bottom",
+      "selector": "#fy .fy-bottom",
+      "edge": "top",
+      "variable": "--fy-bottom",
+      "min": 120,
+      "max": 640,
+      "size": 240
+    },
+    {
+      "id": "evidence",
+      "selector": ".fy-dock .fy-evidence",
+      "edge": "bottom",
+      "variable": "--fy-ev",
+      "min": 120,
+      "max": 1400,
+      "size": 440
+    },
+    {
+      "id": "circuit",
+      "selector": "#fy .fy-circuit",
+      "edge": "bottom",
+      "variable": "--fy-circ",
+      "min": 220,
+      "max": 1100,
+      "size": 380
+    }
+  ]
+}

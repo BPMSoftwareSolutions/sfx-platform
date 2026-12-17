@@ -1,0 +1,419 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/estate-foundry/rules.json",
+  "title": "How Java becomes SEJ, by rule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profiles",
+    "revisions",
+    "expressions",
+    "calls",
+    "statements",
+    "replace"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "language"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "n",
+          "note"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "learned": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "case": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        }
+      }
+    },
+    "expressions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "profile",
+          "since",
+          "match",
+          "says",
+          "sej"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "profile": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "plain": {
+            "type": "boolean"
+          },
+          "match": {
+            "type": "object"
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sej": {},
+          "writes": {
+            "enum": [
+              "call",
+              "alias",
+              "declare",
+              "fail",
+              "inline",
+              "assign",
+              "try",
+              "catch-named",
+              "catch-every",
+              "return",
+              "keep",
+              "end"
+            ]
+          },
+          "provider": {},
+          "request": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sql",
+                  "named",
+                  "none"
+                ]
+              },
+              {
+                "type": "object",
+                "description": "An SEJ template over the call's parts ({\"$\": \"object\"}, {\"$\": \"args.0\"}): the request as the rule shapes it."
+              }
+            ]
+          },
+          "answers": {
+            "enum": [
+              "count",
+              "rows",
+              "value",
+              "text"
+            ]
+          },
+          "answer": {
+            "type": "object",
+            "description": "The JSON Schema of what the provider answers, where the rule knows it (an element or nothing, text or nothing)."
+          },
+          "branches": {
+            "type": "boolean",
+            "description": "A choice whose branches are each written under their condition, so an effect inside one runs only on its branch."
+          }
+        }
+      }
+    },
+    "calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "profile",
+          "since",
+          "match",
+          "says",
+          "provider",
+          "request",
+          "runs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "profile": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "plain": {
+            "type": "boolean"
+          },
+          "match": {
+            "type": "object"
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sej": {},
+          "writes": {
+            "enum": [
+              "call",
+              "alias",
+              "declare",
+              "fail",
+              "inline",
+              "assign",
+              "try",
+              "catch-named",
+              "catch-every",
+              "return",
+              "keep",
+              "end"
+            ]
+          },
+          "provider": {},
+          "request": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sql",
+                  "named",
+                  "none"
+                ]
+              },
+              {
+                "type": "object",
+                "description": "An SEJ template over the call's parts ({\"$\": \"object\"}, {\"$\": \"args.0\"}): the request as the rule shapes it."
+              }
+            ]
+          },
+          "answers": {
+            "enum": [
+              "count",
+              "rows",
+              "value",
+              "text"
+            ]
+          },
+          "runs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "module",
+              "export"
+            ],
+            "description": "How the provider stands on its kernel: its module and export, {collaborator} the file that declares the field's type, {subject} the subject's file, {method} the provider's method.",
+            "properties": {
+              "module": {
+                "type": "string",
+                "minLength": 1
+              },
+              "export": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "answer": {
+            "type": "object",
+            "description": "The JSON Schema of what the provider answers, where the rule knows it (an element or nothing, text or nothing)."
+          },
+          "branches": {
+            "type": "boolean",
+            "description": "A choice whose branches are each written under their condition, so an effect inside one runs only on its branch."
+          }
+        }
+      }
+    },
+    "statements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "profile",
+          "since",
+          "match",
+          "says",
+          "writes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "profile": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "plain": {
+            "type": "boolean"
+          },
+          "match": {
+            "type": "object"
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sej": {},
+          "writes": {
+            "enum": [
+              "call",
+              "alias",
+              "declare",
+              "fail",
+              "inline",
+              "assign",
+              "try",
+              "catch-named",
+              "catch-every",
+              "return",
+              "keep",
+              "end"
+            ]
+          },
+          "provider": {},
+          "request": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sql",
+                  "named",
+                  "none"
+                ]
+              },
+              {
+                "type": "object",
+                "description": "An SEJ template over the call's parts ({\"$\": \"object\"}, {\"$\": \"args.0\"}): the request as the rule shapes it."
+              }
+            ]
+          },
+          "answers": {
+            "enum": [
+              "count",
+              "rows",
+              "value",
+              "text"
+            ]
+          },
+          "answer": {
+            "type": "object",
+            "description": "The JSON Schema of what the provider answers, where the rule knows it (an element or nothing, text or nothing)."
+          },
+          "branches": {
+            "type": "boolean",
+            "description": "A choice whose branches are each written under their condition, so an effect inside one runs only on its branch."
+          }
+        }
+      }
+    },
+    "replace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "says",
+        "member",
+        "param",
+        "separator",
+        "import",
+        "pins"
+      ],
+      "properties": {
+        "profile": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "says": {
+          "type": "string",
+          "minLength": 1
+        },
+        "member": {
+          "type": "string",
+          "minLength": 1
+        },
+        "param": {
+          "type": "string",
+          "minLength": 1
+        },
+        "separator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "import": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pins": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

@@ -10699,13 +10699,38 @@
         "design": "circuit-maintenance",
         "name": "sej-vectors",
         "digest": "sha256:bb4aec19d48913468074e6216e23e1ef1caa086de16b109dc6ce1384e2988822"
+      },
+      {
+        "design": "circuit-maintenance",
+        "name": "fit",
+        "digest": "sha256:0b964c44cbc536a5a0fe34d2be973c6b89829a96155265cb6a347e5be15029e4"
+      },
+      {
+        "design": "circuit-maintenance",
+        "name": "glyphs",
+        "digest": "sha256:4c29e217955ad4f9be3e54dabc6295de7c3eaf9800f1d583e315c0d9d0671c66"
+      },
+      {
+        "design": "circuit-maintenance",
+        "name": "glyph-forms",
+        "digest": "sha256:e87e40ebb11b8dbbe72b1e0ea20e63c40ce7623b3aed79b475289926c02414bf"
+      },
+      {
+        "design": "circuit-maintenance",
+        "name": "explorer",
+        "digest": "sha256:0fa826040a44565169c95c2dbe121db981bbb7c8ce5e2723f5ea4f491549d31b"
+      },
+      {
+        "design": "circuit-maintenance",
+        "name": "workspace",
+        "digest": "sha256:1a31d785f43398b50ba5949ac16338631a442207bc512debd31d95986a23f6e1"
       }
     ],
     "styles": [
       {
         "design": "circuit-maintenance",
         "name": "styles/circuit.css",
-        "digest": "sha256:4ff9087b7a8b62dafc5461dfb0a62ec4a5fbbd3230bceaba8660a50faf415fe4"
+        "digest": "sha256:4c78d2c9ee6197cf5d4b6c16378f2d3e871f5a6d0ee31aa4dc3b9412dab9b501"
       }
     ]
   },
@@ -10785,7 +10810,7 @@
     "screens": 108,
     "captures": 482,
     "panels": 8,
-    "contracts": 10,
+    "contracts": 15,
     "styles": 1,
     "kernels": 398
   }

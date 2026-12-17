@@ -17,7 +17,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { problems } from '../../live-circuit/circuit/contract-check.js';
-import { variableOf } from './panels.mjs';
+import { variableOf } from './surface-panels.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DOCS = path.join(ROOT, 'docs/coverage');

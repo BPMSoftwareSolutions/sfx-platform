@@ -1,0 +1,39 @@
+# Foundry catalogue needs, 2026-12-16
+
+Dated request. The [product contract](sla/product-contract.md) governs. Use declarations through the catalogue
+and the existing runtime profiles. Changes to the API host or the SDA runtime kernel are outside this request.
+Only the installation token’s vault reference may be visible. Listing and reading source require the person’s
+request through list-source-repositories and read-source-repository. Verify publication, selection and a successful
+result separately. The [record](foundry/README.md) tracks qualification.
+
+| Need | Served by | What it is |
+|---|---|---|
+| `foundry-place` | sfx-platform | The SideFX Foundry place in the one shell, with its six views |
+| `github-source` | API capability catalogue | GitHub as a provider of source: an organization's listing and a repository's files at a commit, through an installation token kept in the vault |
+| `working-copy` | API capability catalogue | A workspace provider that owns the working tree: the resolved commit made into a working tree once, the first time an action needs one, never moved by its branch upstream |
+| `dependency-lock` | API capability catalogue | Dependencies resolved before the first task, install scripts off, against a digest-pinned lock |
+| `task-run` | API capability catalogue | A process provider that owns a task's lifecycle: its exact command, folder, environment and lock, bounded output, diagnostics by file and line, its exit and what it emitted by digest; scripts kept apart from credentials, the source grant never a grant to execute |
+| `environment-file` | API capability catalogue | A file a project names but doesn't hold, supplied outside the tracked source with its text and digest, part of every later run's identity |
+| `run-identity` | API capability catalogue | A run's identity kept with what it observed, earlier evidence reused only while its inputs still agree |
+| `consumer-launch` | sfx-platform | A library launched in its consumer page, a fresh isolated page every launch with Stop and Restart, what the page observes kept with the launch's identity |
+| `typescript-reading` | API capability catalogue | TypeScript read by rule, its types blanked in place, written as SEJ by the TypeScript and page profiles, every form credited |
+| `page-providers` | API capability catalogue | The page's providers on the frontend kernel: find an element, read an attribute, write one, each with its contract |
+| `circuit-parity` | API capability catalogue | A transformed circuit run on the original's own launches and compared with it; an unanswered call unverified, never a pass |
+| `bound-capability` | API capability catalogue | A step bound to a capability on another kernel, called over HTTP, each call kept with its request, answer and receipt |
+| `file-accounting` | API capability catalogue | Every file of a repository placed in one area by accounting rules kept as data |
+| `java-syntax` | API capability catalogue | Java read into its syntax tree in the reading |
+| `java-rules` | API capability catalogue | Java, Spring Boot and Jackson rules with revisions; the SEJ written by rule, every form credited with the lines it read |
+| `model-reading` | API capability catalogue | The model's share kept by line |
+| `collaborator-signatures` | API capability catalogue | Each collaborator's declaration read from the repository, so a request is named as the collaborator names what it takes |
+| `ways-in` | API capability catalogue | A repository's ways in found by rule, each written as a circuit that binds the capability it reaches by reference |
+| `java-kernel-profiles` | API capability catalogue | Every provider a Java repository calls profiled onto the Java kernel, a Host operation through the generic capability invocation |
+| `pii-classification` | API capability catalogue | Classified values marked in the spec, the SEJ and the contracts, redacted before any model reads the circuit |
+| `module-boundary` | API capability catalogue | A module boundary with revisions, each module written by the writer, a merge written once and run at each site |
+| `proposal-ties` | API capability catalogue | A proposal kept with its decision and the ties that decided it |
+| `cases-from-tests` | API capability catalogue | Cases from a repository's own tests, each assertion a case, and a case for every branch no test reaches |
+| `run-original` | API capability catalogue | The original run as its own application in isolation, every provider answered from the case, observed on where it ends, the effects it sends and the rows it writes |
+| `parity` | API capability catalogue | Original and circuit compared case by case, each difference tied on the part it concerns |
+| `rule-ratchet` | API capability catalogue | A rule learned from a difference, kept with the case that proved it, every writing written again |
+| `measures` | API capability catalogue | The modernization measures, worked out from the estate, the writings and the runs |
+| `replacement` | API capability catalogue | The replacement written by the profile's templates, committed to the repository on the person's word, its tests run again |
+

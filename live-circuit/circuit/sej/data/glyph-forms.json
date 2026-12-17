@@ -1,0 +1,150 @@
+{
+  "$schema": "contracts/glyph-forms.schema.json",
+  "about": "Where a glyph goes in the designs' code: the calls that draw one and the members that hold one. A glyph written there as a literal is a red check in the design's check (js/glyph-guard.js): the code names a role of the design's data/glyphs.json, and the data says which glyph plays it.",
+  "calls": [
+    {
+      "call": "icon",
+      "glyph": 0,
+      "only": true
+    },
+    {
+      "call": "ic",
+      "glyph": 0,
+      "only": true
+    },
+    {
+      "call": "wbIcon",
+      "glyph": 0,
+      "only": true
+    },
+    {
+      "call": "glyph",
+      "glyph": 0,
+      "only": true
+    },
+    {
+      "call": "guide",
+      "glyph": 0,
+      "words": 1
+    },
+    {
+      "call": "guideWord",
+      "glyph": 0,
+      "words": 1
+    },
+    {
+      "call": "paneHead",
+      "glyph": 0,
+      "words": 1
+    },
+    {
+      "call": "sec",
+      "glyph": 0,
+      "words": 1
+    },
+    {
+      "call": "row",
+      "glyph": 0,
+      "words": 1
+    },
+    {
+      "call": "head",
+      "glyph": 1,
+      "words": 0
+    },
+    {
+      "call": "lens",
+      "glyph": 1,
+      "words": 2
+    },
+    {
+      "call": "tile",
+      "glyph": 1,
+      "words": 2
+    },
+    {
+      "call": "btn",
+      "glyph": 1,
+      "role": 0
+    },
+    {
+      "call": "tool",
+      "glyph": 1,
+      "role": 0
+    },
+    {
+      "call": "pb",
+      "glyph": 1,
+      "role": 0
+    },
+    {
+      "call": "seg",
+      "glyph": 1,
+      "role": 0
+    },
+    {
+      "call": "chip",
+      "glyph": 1,
+      "role": 0
+    }
+  ],
+  "members": [
+    "glyph",
+    "icon",
+    "g"
+  ],
+  "meanings": {
+    "x": "close",
+    "chev-right": "onward",
+    "chev-left": "back",
+    "chev-down": "opened",
+    "chev-up": "closed",
+    "plus": "add",
+    "minus": "remove"
+  },
+  "generic": [
+    "title",
+    "label",
+    "about",
+    "note",
+    "hint",
+    "text",
+    "head",
+    "heading",
+    "lede",
+    "says",
+    "short",
+    "word",
+    "glyph",
+    "sub",
+    "line",
+    "of",
+    "ask",
+    "surface",
+    "shell"
+  ],
+  "named": {
+    "data/explorer.json": [
+      "row.folder",
+      "row.open",
+      "row.closed",
+      "tools.glyph"
+    ],
+    "data/explorer-work.json": [
+      "row.folder",
+      "row.open",
+      "row.closed",
+      "tools.glyph"
+    ],
+    "data/workspace.json": [
+      "copies.remote.glyph",
+      "copies.worktree.glyph",
+      "status.glyph",
+      "editor.modes.glyph",
+      "editor.diff.glyph",
+      "panel.tabs.glyph",
+      "tasks.kinds.glyph",
+      "run.targets.glyph"
+    ]
+  }
+}

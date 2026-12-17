@@ -1,0 +1,195 @@
+{
+  "$schema": "../sej/contracts/explorer.schema.json",
+  "about": "The explorer of the repository opened for work: every path git tracks at the pinned commit, ordered and compacted as VS Code does, each file in its area's glyph, marked M once the working copy changes it and with a count of the problems the last build found in it, the file open in the editor lit. A file pressed opens in the editor, and its record shows in the sidebar. Circuit maintenance's js/explorer.js draws it from this document, as it draws the reading's.",
+  "source": {
+    "paths": {
+      "path": "workspace.project.repository.files"
+    },
+    "of": {
+      "path": "workspace.project.repository"
+    },
+    "file": "data/projects/{id}.json /repository/files/{index}",
+    "folder": "data/projects/{id}.json /repository/files"
+  },
+  "targets": {
+    "file": "file",
+    "folder": "dir",
+    "tool": "tree",
+    "toggle": "explorer",
+    "filter": "tree",
+    "root": "repo"
+  },
+  "order": {
+    "folders": "first",
+    "collation": {
+      "locale": "en",
+      "sensitivity": "base",
+      "numeric": true
+    }
+  },
+  "compact": true,
+  "filter": {
+    "on": "path",
+    "match": "contains",
+    "case": "insensitive"
+  },
+  "row": {
+    "parts": [
+      "twistie",
+      "glyph",
+      "name",
+      "marks",
+      "dot"
+    ],
+    "states": {
+      "selected": "on",
+      "lit": "is-lit",
+      "editor": "is-editor",
+      "open": "is-open"
+    },
+    "area": {
+      "list": "workspace.project.areas",
+      "test": "match"
+    },
+    "glyph": "glyph",
+    "word": "word",
+    "folder": "folder",
+    "open": "expanded",
+    "closed": "collapsed",
+    "title": [
+      "path",
+      "word",
+      "marks"
+    ]
+  },
+  "marks": [
+    {
+      "id": "changed",
+      "letter": "M",
+      "tone": "gold",
+      "of": "state",
+      "files": {
+        "path": "work.changed"
+      }
+    },
+    {
+      "id": "problems",
+      "tone": "red",
+      "of": "state",
+      "count": {
+        "path": "work.problems"
+      }
+    }
+  ],
+  "dot": true,
+  "lights": [],
+  "editor": [
+    {
+      "views": [
+        "work"
+      ],
+      "of": "state",
+      "file": {
+        "path": "work.file"
+      }
+    }
+  ],
+  "reveal": {
+    "most": 12
+  },
+  "press": {
+    "file": [
+      "open",
+      "select"
+    ],
+    "folder": [
+      "toggle",
+      "select"
+    ]
+  },
+  "tools": [
+    {
+      "id": "reveal",
+      "glyph": "reveal",
+      "does": "reveal"
+    },
+    {
+      "id": "collapse",
+      "glyph": "collapseAll",
+      "does": "collapse"
+    },
+    {
+      "id": "hide",
+      "glyph": "close",
+      "does": "hide"
+    }
+  ],
+  "keys": {
+    "ArrowDown": "next",
+    "ArrowUp": "previous",
+    "Home": "first",
+    "End": "last",
+    "ArrowRight": "expand",
+    "ArrowLeft": "collapse",
+    "Enter": "activate",
+    " ": "activate"
+  },
+  "toggle": {
+    "key": "e",
+    "ctrl": true,
+    "shift": true
+  },
+  "panel": {
+    "id": "explorer",
+    "when": "work",
+    "shown": "tree"
+  },
+  "record": {
+    "file": [
+      {
+        "name": "path",
+        "from": {
+          "key": true
+        },
+        "one": true
+      },
+      {
+        "name": "area",
+        "from": {
+          "list": "workspace.project.areas",
+          "test": "match",
+          "take": "id"
+        },
+        "one": true
+      },
+      {
+        "name": "kept",
+        "from": {
+          "list": "workspace.project.repository.kept",
+          "match": "path",
+          "take": {
+            "at": "kept",
+            "digest": "digest"
+          }
+        },
+        "one": true
+      }
+    ],
+    "content": {
+      "list": [
+        "workspace.project.repository.kept"
+      ],
+      "match": "path",
+      "take": "lines"
+    },
+    "folder": [
+      "path",
+      "files",
+      "folders",
+      "byArea"
+    ]
+  },
+  "look": {
+    "commit": 7
+  }
+}

@@ -28,6 +28,10 @@ const esc = (/** @type {any} */ s) => String(s).replace(/&/g, '&amp;').replace(/
 /** Each set of profiles, compiled once, and what each has classified. @type {WeakMap<object, { classify: Map<string, (text: string) => Token[][]>, seen: Map<string, Token[][]> }>} */
 const compiled = new WeakMap();
 
+/** Paint a file in one pass so multiline tokens keep their colour on each numbered line.
+ * @param {any} L @param {string} language @param {string} text */
+export const linesOf = (L, language, text) => tokensOf(L, language, text).map(tokens => spans(tokens));
+
 /** A set of profiles, compiled once. @param {any} L */
 function compiledOf(L) {
   let c = compiled.get(L);

@@ -113,6 +113,10 @@ through the declarations that provide it and their results. Never require a sepa
   and every circuit, spec, reveal, fixture run and finding is drawn by `live-circuit/circuit/sej/`. The repair
   agent's dock is the shell's panel `agent`, never the page's own. Its contracts, data and code are its own source in `live-circuit/circuit/agent/`. Read the
   [coding agent skill](docs/implementation-skills/coding-agent/README.md) before working on it.
+- SideFX Foundry is a place of the shell (`estate-foundry/`). Its Java reading is `js/java.js` and its writer
+  `js/writer.js`, pure. Keep the rules, the model’s share, the accounting, the boundary and the cases
+  under contracts. No SEJ is written by hand. The page’s state is `js/view.js`, replayed by `scenes.test.mjs`.
+  Read the [Foundry guide](docs/implementation-skills/foundry/README.md) first.
 - The frontend kernel (`kernel/`) runs the console's converted files as SEJ: `node-page`, the Node kernel's law in the
   page over `sej/js/sej.js`, with host providers for what only a browser can do. It is part of the SFX platform, not
   the SDA kernel: it follows the SDA kernel's Node law by design, and never runs on, asks anything of or changes the

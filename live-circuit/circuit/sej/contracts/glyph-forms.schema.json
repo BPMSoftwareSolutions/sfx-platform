@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/glyph-forms.json",
+  "title": "Where a glyph goes in a design's code",
+  "description": "The calls and members of the designs' code that take a glyph, so js/glyph-guard.js finds a glyph written there as a literal (a red check: the code names a role of data/glyphs.json), and scripts/glyph-roles.mjs moves one into the design's roles. A literal is found as the argument itself, or a branch of a ternary, or a default after ?? or ||, at that argument's own depth.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "about",
+    "calls",
+    "members"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "calls": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "call",
+          "glyph"
+        ],
+        "properties": {
+          "call": {
+            "description": "The function's name as the code calls it (a method of an object is not this call).",
+            "type": "string",
+            "pattern": "^[A-Za-z_$][\\w$]*$"
+          },
+          "glyph": {
+            "description": "Which argument takes the glyph, from 0.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "role": {
+            "description": "For moving a literal: the argument that names what the glyph marks (an action's target), whose last segment names the role.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "words": {
+            "description": "For moving a literal: the argument holding the words the glyph stands beside, whose key names the role.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "only": {
+            "description": "The argument takes nothing but a glyph, so any literal there must be one of the sprite's: a word the sprite lacks draws nothing, and is a finding too. Members always take only a glyph.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "members": {
+      "description": "Object members whose value is a glyph.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_$][\\w$]*$"
+      }
+    },
+    "meanings": {
+      "description": "For moving a literal with no words beside it: the role a glyph named for its shape plays, so the role says what it marks.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$"
+      }
+    },
+    "generic": {
+      "description": "For moving a literal: the last keys of a words path that say how the words read (a title, a label), never what they are about, so the role is named by the key before them.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "named": {
+      "description": "The data documents a design's roles are named in besides its code, each with the fields that name a role (a dotted path, an array's items walked through): a role named there is named.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z_$][\\w$]*(\\.[A-Za-z_$][\\w$]*)*$"
+        }
+      }
+    }
+  }
+}

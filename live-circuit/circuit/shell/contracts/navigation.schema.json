@@ -626,7 +626,7 @@
   "places": {
    "type": "array",
    "minItems": 2,
-   "maxItems": 10,
+   "maxItems": 11,
    "items": {
     "$ref": "#/$defs/place"
    },

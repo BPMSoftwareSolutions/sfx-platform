@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/estate-foundry/model.json",
+  "title": "The model's share of reading a repository, keyed by line",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "simulated",
+    "methods"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "simulated": {
+      "const": true
+    },
+    "methods": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "purpose",
+          "inputs",
+          "throws",
+          "fails",
+          "returns",
+          "names",
+          "story"
+        ],
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "type",
+                "schema"
+              ]
+            }
+          },
+          "throws": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "outcome",
+                "says"
+              ],
+              "properties": {
+                "outcome": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z_]*$"
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "fails": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "outcome",
+                "says"
+              ],
+              "properties": {
+                "outcome": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z_]*$"
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "holes": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "node",
+                "reads",
+                "takes"
+              ],
+              "properties": {
+                "node": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reads": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "takes": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          "returns": {
+            "type": "object",
+            "required": [
+              "by",
+              "outcomes"
+            ],
+            "properties": {
+              "by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "outcomes": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "classification",
+                    "says"
+                  ],
+                  "properties": {
+                    "classification": {
+                      "enum": [
+                        "success",
+                        "failure"
+                      ]
+                    },
+                    "says": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "classified": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "as",
+                "says"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "as": {
+                  "enum": [
+                    "pii",
+                    "phi",
+                    "secret"
+                  ]
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "names": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[0-9]+(:[a-z][a-zA-Z0-9]*)?$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Each step's name, by the line it was written from; a value kept as a step on a line that also makes a call is named by line:name."
+          },
+          "story": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "as",
+              "want",
+              "soThat"
+            ],
+            "properties": {
+              "as": {
+                "type": "string",
+                "minLength": 1
+              },
+              "want": {
+                "type": "string",
+                "minLength": 1
+              },
+              "soThat": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "description": "The spec's story, as the model writes it."
+          },
+          "ends": {
+            "type": "object",
+            "description": "Where a function ends by returning: each return's line, the outcome it ends at and its classification (a language whose functions answer by what they return).",
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "outcome",
+                "classification",
+                "says"
+              ],
+              "properties": {
+                "outcome": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z_]*$"
+                },
+                "classification": {
+                  "enum": [
+                    "success",
+                    "failure"
+                  ]
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/estate-foundry/fit.json",
+  "title": "The boxes the foundry's own sheet adds to the shell's",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "about",
+    "from",
+    "boxes"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "from": {
+      "const": "circuit-maintenance/data/fit.json"
+    },
+    "boxes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "box",
+          "holds",
+          "about"
+        ],
+        "properties": {
+          "box": {
+            "type": "string",
+            "pattern": "^(\\.[a-zA-Z][\\w-]*)+$",
+            "description": "The classes the box's element carries, as a compound (.act, .chip, .pl-b.big). A rule writes the box when its subject carries them all."
+          },
+          "within": {
+            "type": "string",
+            "pattern": "^\\.[a-zA-Z][\\w-]*$",
+            "description": "Only where the box stands inside an element of this class (the camera's .tb, say)."
+          },
+          "holds": {
+            "enum": [
+              "none",
+              "line",
+              "clip",
+              "grow",
+              "frame"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "pattern": "^(\\.[a-zA-Z][\\w-]*|[a-z]+)$",
+            "description": "For clip: the child that holds the words, where the ellipsis is written on it (.crumb's span)."
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1
+          },
+          "as": {
+            "enum": [
+              "panel",
+              "block"
+            ],
+            "description": "For frame: a panel (a region of the page or a sidebar sharing space with others: its size is its splitter's, read from its declared panel's variable) or a block (content in the flow, bounded, scrolling in its own box: code, a thread, a document)."
+          },
+          "variable": {
+            "type": "string",
+            "pattern": "^--[a-z][a-z0-9-]*$",
+            "description": "For a panel: the variable its size is read from, declared by a panel of the design's look (look.json panels), so the splitter resizes it, hides it and keeps its size."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "holds": {
+                  "const": "frame"
+                }
+              },
+              "required": [
+                "holds"
+              ]
+            },
+            "then": {
+              "required": [
+                "as"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "as": {
+                  "const": "panel"
+                }
+              },
+              "required": [
+                "as"
+              ]
+            },
+            "then": {
+              "required": [
+                "variable"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
