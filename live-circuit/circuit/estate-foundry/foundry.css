@@ -373,6 +373,8 @@ body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 
 }
 
+/* Let the shell size its column. Long evidence and conversations scroll inside the two resizable panes. */
+.pp-dock-body > .fy-sidebar { display: flex; flex: 1 1 0; min-height: 0; contain: size; }
 @scope (.fy-surface) {
   #fy.fy-app { grid-template-rows: auto minmax(0, 1fr); }
   #fy .fy-stage:not(.has-tree) { grid-template-columns: minmax(0, 1fr); }

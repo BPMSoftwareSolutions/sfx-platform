@@ -31,8 +31,10 @@ export function areasOf(paths, accounting) {
   return areas.map(a => ({ ...a, count: a.files.length }));
 }
 
+export const validOrganization = name => typeof name === 'string' && /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(name);
+
 export function requestOf(action, organization, repository, commit) {
-  if (typeof organization !== 'string' || !/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(organization)) throw Error('INVALID_ORGANIZATION');
+  if (!validOrganization(organization)) throw Error('INVALID_ORGANIZATION');
   const input = { organization, credentialRef: 'vault://github/' + organization.toLowerCase() };
   if (action === 'read') {
     if (!/^[a-f0-9]{40}$/.test(commit) || !repositoryName(repository)) throw Error('INVALID_REVISION');

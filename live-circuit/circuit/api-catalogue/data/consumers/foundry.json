@@ -46,7 +46,7 @@
   "capabilities": [
     {
       "id": "list-github-organization",
-      "word": "Github source",
+      "word": "GitHub source",
       "what": "GitHub as a provider of source: an organization's listing and each repository's files at a commit, read through an installation token kept in the vault, the agent and every model holding only its reference"
     },
     {
@@ -66,7 +66,7 @@
     },
     {
       "id": "read-typescript-selection",
-      "word": "Typescript reading",
+      "word": "TypeScript reading",
       "what": "TypeScript read by rule: its types blanked in place so every line and column holds, parsed into its syntax tree, and written as SEJ by the TypeScript and page reading profiles as data with revisions, every form credited to its rule and the lines it read, a node no rule writes a hole listed for the model"
     },
     {
@@ -670,7 +670,7 @@
         "read-java-method"
       ],
       "contract": "evidence",
-      "word": "Java kernel profiles",
+      "word": "Profiles for Java source",
       "about": "Resolve each provider of a Java source through declared profiles in a conformant language. Keep the source language and selected profile separate.",
       "addition": {
         "requirement": "java-kernel-profiles",
@@ -689,7 +689,7 @@
             "method": "approve",
             "requirement": "java-kernel-profiles"
           },
-          "outcome": "Evidence of java kernel profiles"
+          "outcome": "Evidence of profiles for Java source"
         }
       ]
     },
@@ -703,7 +703,7 @@
         "read-java-method"
       ],
       "contract": "evidence",
-      "word": "Pii classification",
+      "word": "PII classification",
       "about": "Classified values (an approver's identifier, a bearer token) marked in the spec, the SEJ and the contracts, and redacted before any model reads the circuit",
       "addition": {
         "requirement": "pii-classification",
@@ -1178,7 +1178,7 @@
     },
     {
       "id": "github-source",
-      "word": "Github source",
+      "word": "GitHub source",
       "what": "GitHub as a provider of source: an organization's listing and each repository's files at a commit, read through an installation token kept in the vault, the agent and every model holding only its reference",
       "where": "catalogue",
       "via": "list-source-repositories",
@@ -1273,7 +1273,7 @@
     },
     {
       "id": "typescript-reading",
-      "word": "Typescript reading",
+      "word": "TypeScript reading",
       "what": "TypeScript read by rule: its types blanked in place so every line and column holds, parsed into its syntax tree, and written as SEJ by the TypeScript and page reading profiles as data with revisions, every form credited to its rule and the lines it read, a node no rule writes a hole listed for the model",
       "where": "catalogue",
       "via": "transform-workspace-source",
@@ -1405,7 +1405,7 @@
     },
     {
       "id": "java-kernel-profiles",
-      "word": "Java kernel profiles",
+      "word": "Profiles for Java source",
       "what": "Resolve each provider of a Java source through declared profiles in a conformant language. Keep the source language and selected profile separate.",
       "where": "catalogue",
       "via": null,
@@ -1418,7 +1418,7 @@
     },
     {
       "id": "pii-classification",
-      "word": "Pii classification",
+      "word": "PII classification",
       "what": "Classified values (an approver's identifier, a bearer token) marked in the spec, the SEJ and the contracts, and redacted before any model reads the circuit",
       "where": "catalogue",
       "via": null,

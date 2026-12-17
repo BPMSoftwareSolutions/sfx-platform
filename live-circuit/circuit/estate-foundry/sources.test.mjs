@@ -77,11 +77,24 @@ test('The packaged page opens every view without a run and handles an unavailabl
     for (const {id} of json('data/surface').views) await press('view:' + id);
     await press('view:estate');
     await press('connect');
-    await C.page.locator('[data-form="organization"]').fill(organization, {timeout:4000});
+    const field = C.page.locator('[data-form="organization"]');
+    const reference = C.page.locator('#fy .fy-grant code');
+    assert.equal(await reference.count(), 0);
+    const catalogueLink = C.page.locator('#fy .fy-grant a[href*="consumer="]');
+    assert.ok(await catalogueLink.isVisible());
+    await field.fill('../invalid', {timeout:4000});
+    assert.equal(await reference.count(), 0);
+    await field.fill(organization, {timeout:4000});
+    assert.equal(await reference.textContent({timeout:4000}), list.input.credentialRef);
     assert.deepEqual(sent, []);
     await press('grant');
     await C.page.locator('#fy [role=status]').waitFor({timeout:4000});
     assert.deepEqual(sent, [['GET', ACTIVE]]);
+    await catalogueLink.click({timeout:4000});
+    const canvas = C.page.locator(`[data-canvas="consumer:${catalogue.id}"]`);
+    await canvas.waitFor({timeout:8000});
+    assert.equal(await canvas.locator('[data-t^="need:"]').count(), catalogue.needs.length);
+    assert.ok(sent.every(([method]) => method === 'GET'));
     assert.deepEqual(errors, []);
   } finally { await C.close(); }
 });

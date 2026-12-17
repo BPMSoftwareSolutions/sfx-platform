@@ -25,6 +25,7 @@ import { namedLayout } from '../../agent/js/meaning.js';
 import { pressOf, recordOf, shownOf, targetsOf, explorerViewOf as viewOf } from '../../sej/js/explorer.js';
 import { copyOf as workCopy, fieldOf as workField, openedWorkspace as workOpened, pressOf as workPress, problemsOf as workProblems, workspaceProjectOf as workProject, workspaceStateOf as workState, targetsOf as workTargets } from '../../sej/js/workspace.js';
 import { workEvidence, workPage, workPart, workParts, workRecord } from './work.js';
+import { validOrganization } from './sources.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
 export const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -406,11 +407,13 @@ function viewbar(D, s) {
 function connection(D, s, repository) {
   const W = D.surface.estate, text = W.source;
   const field = repository ? 'commit' : 'organization';
-  const reference = fill(W.vault.ref, { org: s.form.organization?.trim().toLowerCase() || text.organization });
+  const org = s.form.organization?.trim().toLowerCase();
+  const reference = validOrganization(org) ? `<code>${esc(fill(W.vault.ref, { org }))}</code>` : '';
   const input = `<label>${esc(text[field])}<input type="text" autocomplete="off" spellcheck="false" data-form="${field}" data-live="true" value="${esc(s.form[field] ?? '')}"></label>`;
-  const vault = `<code>${esc(reference)}</code><a href="${esc(D.commands.vault)}">${esc(text.vault)}</a><p>${esc(W.vault.note)}</p>`;
-  const notice = s.notice ? `<p role="status">${esc(s.notice)} <a href="${esc(D.commands.catalogue)}">${esc(text.open)}</a></p>` : '';
-  return `<div class="fy-grant">${input}${repository ? '' : vault}${btn(repository ? 'read:' + repository : 'grant', esc(s.pending ? text.pending : repository ? text.read : text.list), 'act primary')}${notice}</div>`;
+  const vault = `${reference}<a href="${esc(D.commands.vault)}">${esc(text.vault)}</a><p>${esc(W.vault.note)}</p>`;
+  const notice = s.notice ? `<p role="status">${esc(s.notice)}</p>` : '';
+  const catalogue = `<a href="${esc(D.commands.catalogue)}">${esc(text.open)}</a>`;
+  return `<div class="fy-grant">${input}${repository ? '' : vault}${btn(repository ? 'read:' + repository : 'grant', esc(s.pending ? text.pending : repository ? text.read : text.list), 'act primary')}${notice}${catalogue}</div>`;
 }
 
 function estatePage(D, s) {

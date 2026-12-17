@@ -9,7 +9,9 @@ result separately. The [record](foundry/README.md) tracks qualification.
 ## Readback on December 17
 
 The [catalogue consumer](../live-circuit/circuit/api-catalogue/data/consumers/foundry.json) maps all 28 needs to
-11 scenes. Only the shell entry and inspection are qualified locally. The other rows below are requests.
+11 scenes. The signed-in web app at `7524433d` showed the Foundry shell entry, six views and GitHub setup
+form. The local browser check opened the consumer and verified all 28 needs. The local inspection uses
+retained observations. The rows requiring catalogue operations remain requests.
 The active catalogue shown in the web app had 77 commands at generation 83. Neither source command was listed.
 The design's GitHub reference format also needs to be reconciled with Security's reference contract before a live grant.
 Keep the value in Security.

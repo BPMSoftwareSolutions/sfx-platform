@@ -34,6 +34,17 @@ The other six use cases without scenes await design acceptance.
   with no admitted runs. The five handles resized their panels. All 14 adopted Foundry contracts held,
   including validation of the inputs for the generated sources. The writer checked 31 SEJ sources and
   27 feature specs against the shared contracts. All 960 design style declarations were carried.
+  A long evidence record could scroll the conversation out of the dock. The two panes now scroll
+  independently. The repeated captures check that the conversation remains visible when the dock opens.
+* All 14 Foundry tests, 74 shared engine and catalogue checks, and 78 release, shell and coverage checks
+  passed. The packaged browser test followed the setup link to the Foundry consumer and counted its
+  28 needs. It also checked the vault reference against the request and rejected an invalid name.
+  The unavailable-catalogue case used a local 503 response and verified that no run was submitted.
+* The wider regression run passed 652 of 654 tests in 486 seconds. One failure caught names shared
+  by new engine exports and coding agent functions. After the exports were renamed, the targeted
+  check passed. The other failure remains in the coding agent scene replay. Its consumer has 15 use
+  cases and its saved scenes have 14, missing `convert-files`. The consumer, scenes and replay test
+  are byte-identical to those at `d844aaff`. The full suite has not been repeated.
 * Connect used the retained listing of 157 repositories, 86 named. A live result must name every repository.
   The inspected tree at `8f0f340` placed all 1,481 files, with four ways in and 12 Host operations.
   The manual desktop walk verified the listing and file count. Computer Use reset before manual selection
@@ -84,13 +95,19 @@ Remove-Item Env:SFX_COVERAGE
 
 ## Release and open evidence
 
-The starting checkout was `d844aaff`. During implementation `946945e2` appeared on main.
-[Frontend image run 50097017866](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50097017866)
-failed the publication path check before deployment. The local workflow now includes the Foundry directory
-and the build smoke test checks the page and registry. The staging health read still reported `6ed8860`.
-Docker Desktop’s Linux engine was unavailable for a full container smoke check.
+Two commits reached main independently during inspection. The [first frontend build](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50097017866)
+at `946945e2` failed the publication path check before deployment. The corrected workflow includes
+the Foundry directory and the build smoke test checks the page and registry. The
+[second deployment](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50101870181)
+succeeded. The staging health read returned `7524433d93b87981f0615160fbd3ab0fc9c47031`.
+The signed-in [web page](https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry)
+showed the shell entry, six views, empty estate and GitHub setup form. No listing was submitted.
+The dock sizing correction, the direct consumer link and the change to show a vault reference only
+for a valid organization were checked locally after that release. The hosted Foundry consumer panel
+and an installed desktop release remain unverified. Docker Desktop’s Linux engine was unavailable
+for a local container smoke check.
 
-The signed-in API catalogue showed generation 83. No source listing or repository read command appeared.
-The local consumer records proposed declarations. Publication, activation, readback, live source grants,
-worktree and task evidence, live comparison and owner-authorized replacement are outstanding.
-No push or deployment is part of this inspection.
+The signed-in API catalogue showed 77 commands in generation 83. Neither `list-source-repositories`
+nor `read-source-repository` appeared. The consumer records proposed declarations. Publication, activation,
+readback, live source grants, working copy and task evidence, live comparison and owner-authorized
+replacement are outstanding. No push, grant, publication or live run was initiated by this inspection.

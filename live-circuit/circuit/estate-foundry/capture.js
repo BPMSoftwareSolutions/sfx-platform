@@ -7,7 +7,15 @@ export async function show({ bundle, scene, beat }) {
   const D = await loaded;
   const end = beatsOf(D.scenes[scene]).findIndex(b => b.chapter + '/' + b.id === beat);
   if (end < 0) throw Error(beat);
-  display(D, seek(D, scene, end + 1));
+  const state = seek(D, scene, end + 1);
+  display(D, state);
+  if (state.dock) {
+    // A previous long turn must never scroll the whole shell column past the next drawing.
+    const frame = document.querySelector('.pp-shell-dock').getBoundingClientRect();
+    const pane = document.querySelector('.fy-talk').getBoundingClientRect();
+    if (!pane.width || !pane.height || pane.bottom <= frame.top || pane.top >= frame.bottom)
+      throw Error('The conversation pane is outside the visible dock on ' + scene + '/' + beat);
+  }
 }
 
 export async function walk(input) {
