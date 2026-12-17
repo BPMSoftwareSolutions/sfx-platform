@@ -94,7 +94,15 @@ The review asked for nothing hardcoded, live data from the codebase, and an edit
   `list-source-repositories` is not published. Each made only GET reads, ending with the active catalogue, and
   logged no errors. Non-GET requests were blocked, and none was attempted. The installed desktop release was
   not checked.
-* Open: declare, publish and activate the three source commands. The person seals a read-only GitHub token as
+* The three source commands and a fixture twin for each are written by `tools/foundry/source-commands.mjs`.
+  Its test evaluates them on GitHub answers recorded for public repositories and holds them to the page's checks.
+  Each calls the estate's `http-exchange` with the vault reference, sent as `Authorization: Bearer`. All six were
+  staged in the live API catalogue twice, and the page found no refusal. Publishing them together sent the whole
+  catalogue and failed at the host kernels' 195 s limit both times. Their publication waits for
+  [a design that publishes capabilities in any number](../request-catalogue-publishing-design-2026-12-17.md).
+* Sealing the GitHub token also waits. Security's Seal (`store-engineering-credential`) is not published. The
+  estate's `store-credential` takes the value in its run input, which is retained.
+* Open: publish and activate the three source commands and their twins. The person seals a read-only GitHub token as
   `vault:github-bpmsoftwaresolutions` and grants it. Then read the repository at its head in both clients and
   open files from it.
 

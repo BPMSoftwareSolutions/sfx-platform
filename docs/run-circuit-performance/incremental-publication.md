@@ -507,6 +507,15 @@ Reproduce the timings without admitting a run. Read the traces one at a time.
 node tools/live-circuit/activation-timing.mjs f3148518-fdde-1bc4-6ab6-cf3001428d7c e8718364-bb5a-ad97-a88e-969ba726f46c
 ~~~
 
+## A whole-catalogue publication past the kernel limit, December 17, 2026
+
+Six commands staged together were sent in the full form, 6,187,278 characters on generation 83. Both
+attempts (`799cb6b9`, `9fda3e5c`) ended `KERNEL_DELIVERY_FAILED` about 200 s after admission, at the host
+kernels' 195 s delivery limit. Neither left events, output or a receipt. The page can prove only one such
+gap harmless, so two adjacent gaps block Activate for every candidate. The owner asked for a new design
+that publishes any number of capabilities without the whole catalogue:
+[the design request](../request-catalogue-publishing-design-2026-12-17.md).
+
 ## Further reductions in verification time
 
 Measure publication separately before reducing activation work. An unchanged document digest

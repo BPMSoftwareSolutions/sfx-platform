@@ -22,6 +22,11 @@ seals a read-only GitHub token under it and grants it. The consumer now proposes
 `read-github-file` capability, with a fixture at the read fixture's commit. A read without a commit takes the
 repository's current head. None of the three source commands is published yet.
 
+The declarations target the estate's existing `http-exchange`, not new GitHub capabilities. `tools/foundry/source-commands.mjs`
+writes them with a fixture twin for each. Publishing all six together failed twice at the API host kernels' 195 s limit,
+because the page sends the whole catalogue for more than one change. Publication waits for
+[the publishing design](request-catalogue-publishing-design-2026-12-17.md).
+
 The first two proposed command names come from the source contract. The other six names, target capabilities and
 grouping of requirements are local proposals. They identify work to review, with no authority to run, publish,
 activate, write a repository or change the API host. The replacement proposal covers preparation only.
