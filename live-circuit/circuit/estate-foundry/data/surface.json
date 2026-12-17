@@ -198,7 +198,12 @@
       "browse": "Inspect the file listing",
       "open": "View the API catalogue",
       "source": "Source coverage",
-      "unknown": "No result yet"
+      "unknown": "No result yet",
+      "privacy": "The list includes the names of private repositories covered by your read grant.",
+      "work": "A working copy and task results are unavailable until the workspace declarations are active.",
+      "repository": "List repositories, select one and enter its full commit SHA.",
+      "inspect": "Open a repository at a specific commit to inspect its retained reconstruction.",
+      "overview": "List repositories covered by your read grant, then select a commit to see its file inventory."
     }
   },
   "repository": {

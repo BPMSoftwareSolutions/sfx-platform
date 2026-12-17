@@ -10,7 +10,7 @@ const { chromium, _electron: electron } = await import('../../desktop/node_modul
 const SESSION = { sessionId: '22222222-2222-4222-8222-222222222222', principalId: '11111111-1111-4111-8111-111111111111' };
 
 /** The web app: this checkout's image (deploy/frontend/prepare.mjs) served by its own gateway over local HTTPS, its session check answered as a verified session. */
-export async function webClient() {
+export async function webClient({ headless = true } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'sfx-capture-web-'));
   const { prepare } = await import('../../deploy/frontend/prepare.mjs');
   await prepare(path.join(dir, 'image'));
@@ -29,8 +29,8 @@ export async function webClient() {
     ? Response.json({ ...SESSION, expiresAt: new Date(Date.now() + 3600000).toISOString() })
     : new Promise(() => {}));
   handler = gateway({ origin, assets: path.join(dir, 'image', 'public'), request }).listeners('request')[0];
-  const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
-  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1600, height: 1000 } });
+  const browser = await chromium.launch({ headless }).catch(() => chromium.launch({ headless, channel: 'chrome' }));
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: headless ? { width: 1600, height: 1000 } : null });
   await context.addCookies([{ name: '__Host-sfx-session', value: `${'A'.repeat(43)}=`, url: `${origin}/`, secure: true, httpOnly: true, sameSite: 'Strict' }]);
   const page = await context.newPage();
   return {

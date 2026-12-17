@@ -13,7 +13,7 @@
  *   h: the view's small parts { esc, btn, icon, guide, json, paint, line, edit, languageOf }
  */
 import { fill } from '../../sej/js/model.js';
-import { argsOf, artifactOf, copyOf, diffOf, doneOf, fieldOf, launchesOf, modesOf, outputOf, pageOf, problemsOf, projectOf, recordOf, stateOf, statusOf, terminalOf, testsOf, textOf, transformable } from '../../sej/js/workspace.js';
+import { argsOf, artifactOf, copyOf, diffOf, doneOf, fieldOf, launchesOf, modesOf, outputOf, pageOf, problemsOf, workspaceProjectOf as projectOf, recordOf, workspaceStateOf as stateOf, workspaceStatusOf as statusOf, terminalOf, testsOf, workspaceTextOf as textOf, transformable } from '../../sej/js/workspace.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @typedef {{ circuit: (D: any, id: string, o: any) => { c: any, svg: string }, laid: (D: any, id: string) => any, lights: (D: any, c: any, cap: string, lit: any) => any, canvas: (id: string, w: number, h: number, svg: string, label: string, focus?: string) => string, camBar: (D: any) => string, block: (D: any, label: string, v: any, from?: string) => string, esc: (v: any) => string, btn: (t: string, inner: string, cls?: string, label?: string) => string, icon: (g: string) => string, guide: (g: string, title: string, about?: string, cls?: string, t?: string, extra?: string) => string, json: (D: any, v: any) => string, paint: (D: any, language: string, text: string) => string, line: (D: any, language: string, text: string) => string, lines: (D: any, language: string, text: string) => string[], edit: (D: any, language: string, text: string, attrs?: string) => string, languageOf: (D: any, path: string) => string }} Parts */

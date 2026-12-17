@@ -5,7 +5,7 @@
  * draw one, by the argument that takes it, and the members that hold one. A literal there, as the argument, a branch of a ternary or a
  * default after ?? or ||, that names a glyph of the sprite is a finding. Pure: a design's check calls it through scripts/glyph-check.mjs.
  *
- *   classify(text)                 each character's kind: code, comment, string, template text or regex
+ *   classifyGlyphSource(text)                 each character's kind: code, comment, string, template text or regex
  *   glyphSites(text, forms)        every literal written where a glyph goes: { at, end, line, value, form, call?, arg?, args? }
  *   roleRefs(text)                 every role the code names (GL.role, GL['role']), and whether it looks one up by a value
  *   glyphFindings(o)               o: { files: [{ name, text }], sprite: Set, roles, forms } → findings, each a line: a glyph written where
@@ -17,7 +17,7 @@ const REGEX_AFTER = new Set([...'(,=:[!&|?{};+-*%<>~^', '']);
 const REGEX_WORDS = new Set(['return', 'typeof', 'case', 'in', 'of', 'delete', 'void', 'throw', 'new', 'else', 'do', 'yield', 'await']);
 
 /** Each character's kind. @param {string} t */
-export function classify(t) {
+export function classifyGlyphSource(t) {
   const k = new Uint8Array(t.length);
   /** @type {number[]} */
   const stack = [];
@@ -145,7 +145,7 @@ const lineAt = (t, i) => t.slice(0, i).split('\n').length;
  * @param {string} t @param {{ calls: { call: string, glyph: number }[], members: string[] }} forms
  */
 export function glyphSites(t, forms) {
-  const k = classify(t);
+  const k = classifyGlyphSource(t);
   /** @type {{ at: number, end: number, line: number, value: string, form: string, call?: string, arg?: number, args?: { from: number, to: number }[], close?: number }[]} */
   const out = [];
   const calls = new Map(forms.calls.map((c) => [c.call, c]));
@@ -170,7 +170,7 @@ export function glyphSites(t, forms) {
 
 /** Every role the code names, and whether it looks one up by a value. @param {string} t */
 export function roleRefs(t) {
-  const k = classify(t);
+  const k = classifyGlyphSource(t);
   /** @type {{ role: string, line: number }[]} */
   const refs = [];
   let dynamic = false;

@@ -403,6 +403,40 @@
       "about": "The SEJ strip: it scrolls inside its height.",
       "as": "panel",
       "variable": "--strip-h"
+    },
+    {
+      "box": ".si-recorded",
+      "holds": "frame",
+      "about": "The contents scroll within the available panel height.",
+      "as": "block"
+    },
+    {
+      "box": ".si-editor",
+      "holds": "frame",
+      "about": "The contents scroll within the available panel height.",
+      "as": "block"
+    },
+    {
+      "box": ".si-compact",
+      "holds": "frame",
+      "about": "The contents scroll within the available panel height.",
+      "as": "block"
+    },
+    {
+      "box": ".si-trace",
+      "holds": "frame",
+      "about": "The contents scroll within the available panel height.",
+      "as": "block"
+    },
+    {
+      "box": ".si-pin",
+      "holds": "line",
+      "about": "The step number stays on one line and expands the badge as needed."
+    },
+    {
+      "box": ".si-ask-leaders",
+      "holds": "none",
+      "about": "The lines between a question and its parts contain no text."
     }
   ]
 }

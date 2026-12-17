@@ -99,10 +99,10 @@ test('the navigation and both shells break none of the rules no schema can say',
   assert.deepEqual(rulesOf(nav, shells), []);
 });
 
-test('the observed pages expect 210 cells in each app: 420, 6 pages × 2 apps', () => {
+test('the observed pages expect 251 cells in each app: 502, 7 pages × 2 apps', () => {
   const counts = OBSERVED.map(p => Object.values(expectedOf(nav, p)).filter(v => v !== null).length);
-  assert.deepEqual(counts, [36, 36, 35, 34, 35, 34]);
-  assert.equal(counts.reduce((a, b) => a + b, 0) * Object.keys(shells).length, 420);
+  assert.deepEqual(counts, [37, 37, 36, 35, 36, 35, 35]);
+  assert.equal(counts.reduce((a, b) => a + b, 0) * Object.keys(shells).length, 502);
 });
 
 test("the bar marks each of its slots with the slot's name, never with what it holds now", () => {
@@ -128,7 +128,7 @@ test('every command the navigation gives keys has them on both platforms, and no
 // Every place the rail names has a page at its address in the web app: the place's own page where the web draws it, and
 // otherwise the place's head under the shell, saying where it is drawn instead.
 test('the web serves every place and section the rail and sections name, at its address', () => {
-  const pages = new Set(['explorer.html', 'workbench.html', 'api-catalogue.html', 'agent.html', 'run-analysis.html', 'place.html']);
+  const pages = new Set(['explorer.html', 'workbench.html', 'api-catalogue.html', 'agent.html', 'estate-foundry.html', 'run-analysis.html', 'place.html']);
   for (const p of nav.places) for (const section of p.sections?.map(s => s.id) ?? [null]) {
     const address = p.address.replace('{section}', section ?? '');
     assert(pages.has(CIRCUIT_FILES.get(address)?.[0]), address);
@@ -142,7 +142,7 @@ test('the web serves every place and section the rail and sections name, at its 
 });
 
 test('the places the web does not draw yet stand as their heads, each saying where it is drawn', async () => {
-  const drawn = new Set(['explorer', 'maintenance', 'api-catalogue', 'agent', 'run-analysis', 'workspace']), web = shells.web;
+  const drawn = new Set(['explorer', 'maintenance', 'api-catalogue', 'agent', 'estate-foundry', 'run-analysis', 'workspace']), web = shells.web;
   assert.deepEqual(web.elsewhere.map(e => e.place).sort(), nav.places.filter(p => !drawn.has(p.id)).map(p => p.id).sort());
   assert.deepEqual(shells.desktop.elsewhere ?? [], []);
   assert([...CIRCUIT_FILES.values()].some(([file]) => file === 'place.html'));

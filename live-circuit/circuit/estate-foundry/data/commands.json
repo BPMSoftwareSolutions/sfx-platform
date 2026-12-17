@@ -1,7 +1,15 @@
 {
   "$schema": "contracts/commands.schema.json",
-  "list": "list-source-repositories",
-  "read": "read-source-repository",
-  "vault": "/circuit/api-catalogue?view=security",
-  "catalogue": "/circuit/api-catalogue?view=consumers"
+  "vault": "/circuit/api-catalogue?area=credentials",
+  "catalogue": "/circuit/api-catalogue?consumer=foundry",
+  "commands": [
+    {
+      "id": "list-source-repositories",
+      "action": "list"
+    },
+    {
+      "id": "read-source-repository",
+      "action": "read"
+    }
+  ]
 }

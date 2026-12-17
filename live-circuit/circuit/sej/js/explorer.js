@@ -10,7 +10,7 @@
  *   explorerOf(D, X)             the tree, each file's area and marks, the folders holding a mark (kept for the page's data)
  *   activeOf(D, X, s)            the open file (the page's editor), the files lit, the folders they open
  *   shownOf(X, s)                whether the panel stands: the page has a listing and the person hasn't hidden it
- *   viewOf(D, X, s, roles)       what the panel draws: the head's tools, the listing's root, the filter, the row models, the counts
+ *   explorerViewOf(D, X, s, roles)       what the panel draws: the head's tools, the listing's root, the filter, the row models, the counts
  *   targetsOf(D, X, s)           every target the panel draws
  *   pressOf(D, X, s, t)          a press of the panel's target → { state, select, open } (select: the target whose record shows, or
  *                                null; open: the file the page's editor opens), else null
@@ -29,7 +29,7 @@ const patterns = new Map();
 /** @param {string} p */
 const pattern = (p) => { let r = patterns.get(p); if (!r) { r = new RegExp(p); patterns.set(p, r); } return r; };
 /** @param {string} p */
-export const baseOf = (p) => p.slice(p.lastIndexOf('/') + 1);
+export const explorerBaseOf = (p) => p.slice(p.lastIndexOf('/') + 1);
 /** The folders a path stands in, outermost first. @param {string} p */
 export const foldersOf = (p) => { const out = []; for (let i = p.indexOf('/'); i >= 0; i = p.indexOf('/', i + 1)) out.push(p.slice(0, i)); return out; };
 /** @param {string} s @param {Record<string, any>} v */
@@ -76,7 +76,7 @@ export function explorerOf(D, X) {
       while (X.compact && !x.files.length && x.dirs.size === 1) { x = [...x.dirs.values()][0]; name += `/${x.name}`; }
       return { ...nodeOf(x), name };
     });
-    const files = n.files.map((/** @type {string} */ p) => ({ kind: 'file', name: baseOf(p), path: p }));
+    const files = n.files.map((/** @type {string} */ p) => ({ kind: 'file', name: explorerBaseOf(p), path: p }));
     const kids = X.order.folders === 'first'
       ? [...dirs.sort((a, b) => by.compare(a.name, b.name)), ...files.sort((a, b) => by.compare(a.name, b.name))]
       : [...dirs, ...files].sort((a, b) => by.compare(a.name, b.name));
@@ -128,14 +128,14 @@ export const shownOf = (X, s) => !!s[X.panel.when] && !!s[X.panel.shown];
 /** @param {any} X @param {any} s */
 const queryOf = (X, s) => { const q = String(s.form?.[X.targets.filter] ?? '').trim(); return X.filter.case === 'insensitive' ? q.toLowerCase() : q; };
 /** Whether a path holds the filter's text. @param {any} X @param {string} q @param {string} p */
-const matches = (X, q, p) => { const v = X.filter.on === 'name' ? baseOf(p) : p, t = X.filter.case === 'insensitive' ? v.toLowerCase() : v; return X.filter.match === 'prefix' ? t.startsWith(q) : t.includes(q); };
+const matches = (X, q, p) => { const v = X.filter.on === 'name' ? explorerBaseOf(p) : p, t = X.filter.case === 'insensitive' ? v.toLowerCase() : v; return X.filter.match === 'prefix' ? t.startsWith(q) : t.includes(q); };
 
 /**
  * What the panel draws: its tools (each while it would change something), the listing's root, the filter, and a model for every row in
  * sight, in order: { kind, target, path, name, depth, glyph, word, marks, dot, states, title }.
  * @param {any} D @param {any} X @param {any} s @param {Record<string, string>} roles the design's data/glyphs.json
  */
-export function viewOf(D, X, s, roles) {
+export function explorerViewOf(D, X, s, roles) {
   const E = explorerOf(D, X), A = activeOf(D, X, s), T = X.targets, q = queryOf(X, s), S = stateMarks(X, s), under = new Set([...E.under, ...(X.dot ? [...S.keys()].flatMap(foldersOf) : [])]);
   const match = new Set(q ? E.paths.filter((p) => matches(X, q, p)) : []), within = new Set([...match].flatMap(foldersOf));
   /** @type {any[]} */ const rows = [];
@@ -254,7 +254,7 @@ export function recordOf(D, X, t) {
     const area = E.areaOf(key);
     /** @type {Record<string, any>} */ const members = {};
     for (const m of X.record.file) { const v = select(D, m.from, key); if (m.one) { if (v.length) members[m.name] = v[0]; } else members[m.name] = v; }
-    return { kind: 'file', key, title: baseOf(key), glyph: area?.[X.row.glyph] ?? null, pointer: fill(X.source.file, { ...of, index: E.paths.indexOf(key) }), members, content: select(D, X.record.content, key), of, listing };
+    return { kind: 'file', key, title: explorerBaseOf(key), glyph: area?.[X.row.glyph] ?? null, pointer: fill(X.source.file, { ...of, index: E.paths.indexOf(key) }), members, content: select(D, X.record.content, key), of, listing };
   }
   if (kind === T.folder) {
     const under = E.paths.filter((p) => p.startsWith(`${key}/`));
@@ -264,7 +264,7 @@ export function recordOf(D, X, t) {
       folders: new Set(under.map((p) => p.slice(key.length + 1)).filter((r) => r.includes('/')).map((r) => r.split('/')[0])).size,
       byArea: under.reduce((/** @type {Record<string, number>} */ m, p) => { const w = String(E.areaOf(p)?.[X.row.word] ?? ''); m[w] = (m[w] ?? 0) + 1; return m; }, {}),
     };
-    return { kind: 'folder', key, title: baseOf(key), glyph: null, pointer: listing, members: Object.fromEntries(X.record.folder.map((/** @type {string} */ f) => [f, facts[f]])), content: [], of, listing };
+    return { kind: 'folder', key, title: explorerBaseOf(key), glyph: null, pointer: listing, members: Object.fromEntries(X.record.folder.map((/** @type {string} */ f) => [f, facts[f]])), content: [], of, listing };
   }
   return null;
 }

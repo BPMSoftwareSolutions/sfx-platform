@@ -1,7 +1,7 @@
 import { mountShell, theme } from '../../shell.js';
 import { morph } from '../../workbench/js/morph.js';
 import { resizable } from '../../sej/js/splitter.js';
-import { chordOf, keyOf, viewOf } from '../../sej/js/explorer.js';
+import { chordOf, keyOf, explorerViewOf as viewOf } from '../../sej/js/explorer.js';
 import { keyOf as workKey } from '../../sej/js/workspace.js';
 import { readEventStream } from '../../observe-panel.js';
 import { started } from '../../workbench/js/runs.js';
@@ -91,7 +91,7 @@ function render() {
   if (S.dock !== shell.docked()) shell.command('agent');
   const view = D.surface.views.find(v => v.id === S.view);
   const repo = S.view === 'work' ? S[D.workspace.doc.state]?.repo : S.view === 'estate' ? null : D.repository.id;
-  const steps = [D.org?.id, repo, view.label].filter(Boolean).map(label => ({label, href: location.pathname}));
+  const steps = [S.connected && D.org?.id, repo, view.label].filter(Boolean).map(label => ({label, href: location.pathname}));
   if (lastTrail !== JSON.stringify(steps)) {
     lastTrail = JSON.stringify(steps);
     shell.update({ steps, subject: view.label });
@@ -134,11 +134,10 @@ function dispatch(t) {
   if (D.commands) {
     if (t === 'grant' || t.startsWith('read:')) return void source(t);
     if (t === 'ask:go') { S = { ...S, askNotice: D.surface.estate.source.ask }; return render(); }
-    if (t === 'connect' || t.startsWith('repo:')) S = { ...S, notice: null };
+    if (t === 'connect' || t.startsWith('repo:')) S = { ...S, notice: null, form: { ...S.form, commit:'' } };
   }
   S = apply(D, S, t);
   render();
-
 }
 document.addEventListener('click', (ev) => {
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-t]'));

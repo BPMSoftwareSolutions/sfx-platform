@@ -34,7 +34,7 @@ export function rulesOf(css) {
       // The block's end, its braces balanced.
       let depth = 1, j = open + 1;
       for (; j < to && depth; j++) { if (text[j] === '{') depth++; else if (text[j] === '}') depth--; }
-      if (head.startsWith('@media') || head.startsWith('@supports') || head.startsWith('@container')) block(open + 1, j - 1);
+      if (head.startsWith('@media') || head.startsWith('@supports') || head.startsWith('@container') || head.startsWith('@scope') || head.startsWith('@layer')) block(open + 1, j - 1);
       else if (!head.startsWith('@')) {
         /** @type {Map<string, string>} */
         const decls = new Map();

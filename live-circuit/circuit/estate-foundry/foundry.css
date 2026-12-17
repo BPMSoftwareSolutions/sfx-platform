@@ -381,7 +381,7 @@ body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
   .fy-grant label { display: grid; gap: 6px; width: 100%; }
   .fy-grant input { background: var(--bg); border: 1px solid var(--line2); color: var(--ink); padding: 8px; border-radius: 6px; min-width: 0; }
   .fy-grant a { color: var(--blue); }
-  .fy-dock { grid-column: auto; width: 100%; height: 100%; border: none; }
+  .fy-dock { overflow: hidden; grid-column: auto; width: 100%; height: 100%; border: none; }
   .fy-dock > header { display: none; }
   .fy-dock .fy-talk { min-height: 0; }
   @media (max-width: 700px) {

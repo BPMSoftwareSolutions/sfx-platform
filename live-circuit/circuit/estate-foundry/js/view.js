@@ -22,8 +22,8 @@ import { revealOfDoc, linkedRevealHtmlOf, stripOfSources, stripHtmlOf } from '..
 import { specOfPart } from '../../sej/js/feature.js';
 import { paintOf, lineOf, linesOf as paintedLines, inlineOf, editOf } from '../../agent/js/syntax.js';
 import { namedLayout } from '../../agent/js/meaning.js';
-import { pressOf, recordOf, shownOf, targetsOf, viewOf } from '../../sej/js/explorer.js';
-import { copyOf as workCopy, fieldOf as workField, opened as workOpened, pressOf as workPress, problemsOf as workProblems, projectOf as workProject, stateOf as workState, targetsOf as workTargets } from '../../sej/js/workspace.js';
+import { pressOf, recordOf, shownOf, targetsOf, explorerViewOf as viewOf } from '../../sej/js/explorer.js';
+import { copyOf as workCopy, fieldOf as workField, openedWorkspace as workOpened, pressOf as workPress, problemsOf as workProblems, workspaceProjectOf as workProject, workspaceStateOf as workState, targetsOf as workTargets } from '../../sej/js/workspace.js';
 import { workEvidence, workPage, workPart, workParts, workRecord } from './work.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
@@ -212,7 +212,10 @@ export function targets(D, s) {
   // A repository the foundry holds a project for can be opened to work in, from its record in the sidebar.
   const WP = workProject(D, D.workspace.doc);
   if (WP && workable(D, s, `repo:${WP.repository.id}`)) out.add(`${D.workspace.doc.targets.open}:${WP.repository.id}`);
-  if (!D.writings) return out;
+  if (!D.writings) {
+    if (s.read && s.view === 'repository') for (const a of D.repository.areas) out.add('area:' + a.id);
+    return out;
+  }
   if (s.view === 'work') {
     for (const x of workTargets(D, D.workspace.doc, s)) out.add(x);
     const W = workState(D.workspace.doc, s);
@@ -370,7 +373,7 @@ function board(D, items, arrows, o = {}) {
 /** @param {any} D @param {any} s */
 function measuresOf(D, s) {
   const M = D.measures, W = D.surface.measures, v = /** @type {Record<string, any>} */ ({});
-  if (!D.roles) return `<div class="tiles fy-measures fy-compact">${W.map(m => tile('info', m.glyph, m.label, m.id === 'source' ? `${D.repository.commit ? 1 : 0} / ${M.repositories}` : '·', m.id === 'source' ? D.org.by : D.surface.estate.source.unknown, m.about, 'measure:' + m.id)).join('')}</div>`;
+  if (!D.roles) return `<div class="tiles fy-measures fy-compact">${W.map(m => tile('info', m.glyph, m.label, m.id === 'source' ? `${D.repository.commit ? 1 : 0} / ${M.repositories}` : '·', m.id === 'source' ? D.org.by : D.surface.estate.source.unknown, m.id === 'source' ? fill(D.surface.estate.source.line, {n: M.repositories, taken: D.org.taken}) : D.surface.estate.source.unknown, 'measure:' + m.id)).join('')}</div>`;
   const verified = s.ran.includes(D.roles.final) || (s.learned && s.ran.length);
   v.source = s.view === 'estate' ? { v: `${s.read ? 1 : 0} / ${M.repositories}`, sub: fill(D.surface.measure.reposRead, { n: M.withProfile }) } : { v: `${n(M.placed)} / ${n(M.files)}`, sub: D.surface.measure.filesPlaced };
   v.behavior = { v: verified ? `${M.outcomes} / ${M.outcomes}` : s.read ? `${M.byTests} / ${M.outcomes}` : '·', sub: verified ? fill(D.surface.measure.cases, { tests: M.testCases, generated: M.generated }) : fill(D.surface.measure.byTests, { tests: M.tests }) };
@@ -403,8 +406,8 @@ function viewbar(D, s) {
 function connection(D, s, repository) {
   const W = D.surface.estate, text = W.source;
   const field = repository ? 'commit' : 'organization';
-  const reference = fill(W.vault.ref, { org: s.form.organization || text.organization });
-  const input = `<label>${esc(text[field])}<input type="text" autocomplete="off" spellcheck="false" data-form="${field}" value="${esc(s.form[field])}"></label>`;
+  const reference = fill(W.vault.ref, { org: s.form.organization?.trim().toLowerCase() || text.organization });
+  const input = `<label>${esc(text[field])}<input type="text" autocomplete="off" spellcheck="false" data-form="${field}" data-live="true" value="${esc(s.form[field] ?? '')}"></label>`;
   const vault = `<code>${esc(reference)}</code><a href="${esc(D.commands.vault)}">${esc(text.vault)}</a><p>${esc(W.vault.note)}</p>`;
   const notice = s.notice ? `<p role="status">${esc(s.notice)} <a href="${esc(D.commands.catalogue)}">${esc(text.open)}</a></p>` : '';
   return `<div class="fy-grant">${input}${repository ? '' : vault}${btn(repository ? 'read:' + repository : 'grant', esc(s.pending ? text.pending : repository ? text.read : text.list), 'act primary')}${notice}</div>`;
@@ -414,7 +417,7 @@ function estatePage(D, s) {
   const W = D.surface.estate;
   if (!s.connected) {
     const grant = s.granting && D.commands ? connection(D, s) : s.granting ? `<div class="fy-grant">${guide(GL.secret, W.vault.ref, W.vault.about, 'fy-secret')}<p class="ed-note">${icon(GL.classified)}<span>${esc(W.vault.note)}</span></p><span class="opts">${btn('grant', `${icon(GL.done)}<span>${esc(W.vault.grant)}</span>`, 'act primary')}</span></div>` : '';
-    return lens('info', GL.estate, W.empty.title, W.empty.line, `<div class="empty fy-empty">${icon(GL.connect)}<p>${esc(W.empty.about)}</p><span class="opts">${btn('connect', `${icon(s.granting ? GL.close : GL.connect)}<span>${esc(s.granting ? W.empty.cancel : W.empty.connect)}</span>`, s.granting ? 'act' : 'act primary')}</span>${grant}</div>`, 'fy-page');
+    return lens('info', GL.estate, W.empty.title, W.empty.line, `<div class="empty fy-empty">${icon(GL.connect)}<p>${esc(D.commands ? W.source.overview : W.empty.about)}</p><span class="opts">${btn('connect', `${icon(s.granting ? GL.close : GL.connect)}<span>${esc(s.granting ? W.empty.cancel : W.empty.connect)}</span>`, s.granting ? 'act' : 'act primary')}</span>${grant}</div>`, 'fy-page');
   }
   if (!s.discovered) return lens('info', GL.estate, fill(W.title, { org: D.org.id }), W.waiting, `<p class="ed-note">${icon(GL.waiting)}<span>${esc(W.waiting)}</span></p>`, 'fy-page');
   const L = D.look.estate, items = /** @type {any[]} */ ([]);
@@ -425,14 +428,14 @@ function estatePage(D, s) {
     heads.push({ row, lang, lane });
     lane.repositories.forEach((/** @type {any} */ r, /** @type {number} */ i) => {
       const me = r.name === D.repository.id;
-      items.push({ id: r.name ?? `${lang}-${i}`, t: `repo:${r.name ?? `@${r.at}`}`, on: s.focus === `repo:${r.name ?? `@${r.at}`}` || me, col: 1 + (i % L.cols), row: row + Math.floor(i / L.cols), title: r.name ?? W.private, sub: `${fill(W.kb, { kb: n(r.kb) })} · ${r.pushed}${r.archived ? ` · ${W.archived}` : ''}`, glyph: r.name ? (me && s.read ? GL.group : reads ? GL.repository : GL.unread) : GL.private, tone: me && s.read ? 'green' : reads ? 'info' : 'gold', mark: me && s.read ? W.reconstructed : '' });
+      items.push({ id: r.name ?? `${lang}-${i}`, t: `repo:${r.name ?? `@${r.at}`}`, on: s.focus === `repo:${r.name ?? `@${r.at}`}` || me, col: 1 + (i % L.cols), row: row + Math.floor(i / L.cols), title: r.name ?? W.private, sub: `${fill(W.kb, { kb: n(r.kb) })} · ${r.pushed}${r.archived ? ` · ${W.archived}` : ''}`, glyph: r.name ? (me && s.read ? GL.group : reads ? GL.repository : GL.unread) : GL.private, tone: me && s.read ? 'green' : reads ? 'info' : 'gold', mark: me && s.read && D.writings ? W.reconstructed : '' });
     });
     row += Math.ceil(lane.repositories.length / L.cols);
   }
   for (const h of heads) items.push({ id: `lane-${h.lang}`, t: `lane:${h.lang}`, on: s.focus === `lane:${h.lang}`, col: 0, row: h.row, title: `${h.lane.language ?? W.noLanguage} · ${h.lane.repositories.length}`, sub: h.lane.reads ? fill(W.reads, { profiles: h.lane.reads.join(', ') }) : W.noProfile, glyph: h.lane.reads ? GL.code : GL.noProfile, tone: h.lane.reads ? 'green' : 'gold' });
-  const b = board(D, items, s.read ? [{ from: D.repository.id, to: D.repository.depends.repository, tone: 'success', label: fill(W.depends, { n: D.measures.operations }) }] : [], { title: fill(W.title, { org: D.org.id }), look: L.board });
+  const b = board(D, items, s.read && D.repository.depends ? [{ from: D.repository.id, to: D.repository.depends.repository, tone: 'success', label: fill(W.depends, { n: D.measures.operations }) }] : [], { title: fill(W.title, { org: D.org.id }), look: L.board });
   const line = fill(D.commands ? W.source.line : W.line, { n: D.measures.repositories, named: D.measures.named, private: D.measures.repositories - D.measures.named, taken: D.org.taken });
-  return `<div class="fy-page">${measuresOf(D, s)}${lens('info', GL.estate, fill(W.title, { org: D.org.id }), line, `<div class="fy-runh">${guide(GL.private, W.privacy.title, W.privacy.about, s.focus === 'guide:private' ? 'on' : '', 'guide:private')}${guide(GL.code, W.profiles.title, W.profiles.about, s.focus === 'guide:profiles' ? 'on' : '', 'guide:profiles')}${D.repository.depends ? guide(GL.connect, W.dep.title, W.dep.about, '', 'dep:' + D.repository.depends.repository) : ''}${camBar(D)}</div>${canvas('estate', b.w, b.h, b.svg, line)}`, 'fy-run')}</div>`;
+  return `<div class="fy-page">${measuresOf(D, s)}${lens('info', GL.estate, fill(W.title, { org: D.org.id }), line, `<div class="fy-runh">${guide(GL.private, W.privacy.title, D.commands ? W.source.privacy : W.privacy.about, s.focus === 'guide:private' ? 'on' : '', 'guide:private')}${guide(GL.code, W.profiles.title, W.profiles.about, s.focus === 'guide:profiles' ? 'on' : '', 'guide:profiles')}${D.repository.depends ? guide(GL.connect, W.dep.title, W.dep.about, '', 'dep:' + D.repository.depends.repository) : ''}${camBar(D)}</div>${canvas('estate', b.w, b.h, b.svg, line)}`, 'fy-run')}</div>`;
 }
 
 // ------------------------------------------------------------------ Repository
@@ -510,7 +513,7 @@ const linesOf = (D, lines) => lines.length ? `<pre class="sej-out fy-orig">${lin
 function focusEvidence(D, s) {
   const E = D.surface.evidence, R = D.repository, [kind, ...rest] = String(s.focus).split(':'), key = rest.join(':');
   const head = (/** @type {string} */ g, /** @type {string} */ title, /** @type {string} */ sub) => `<header class="fy-ev-h">${icon(g)}<b>${esc(title)}</b>${btn('close', icon(GL.close), 'tb icon-only', D.surface.inspect.close)}<small>${esc(sub)}</small></header>`;
-  const process = (/** @type {any} */ x, /** @type {string} */ from) => block(D, E.process, { capability: x.capability, provider: x.provider ?? D.org.provider, by: x.by, taken: x.taken }, from);
+  const process = (/** @type {any} */ x, /** @type {string} */ from) => block(D, E.process, { capability: x.capability, provider: x.provider ?? D.org.provider, by: x.by, taken: x.taken, runId: x.runId }, x.runId ?? from);
   const repos = D.org.lanes.flatMap((/** @type {any} */ l) => l.repositories);
   const out = [];
   let title = key, sub = '', g = GL.code;
@@ -542,8 +545,9 @@ function focusEvidence(D, s) {
     else { sub = 'data/rules.json /profiles'; out.push(block(D, E.record, D.rules.profiles, sub)); }
   } else if (kind === 'measure') {
     const m = D.surface.measures.find((/** @type {any} */ x) => x.id === key);
-    title = m.label; g = m.glyph; sub = m.from.join(' · ');
-    out.push(block(D, E.counted, D.measures.evidence[key] ?? []), block(D, E.computedFrom, m.from));
+    const from = D.commands ? [D.org.runId, R.runId].filter(Boolean) : m.from;
+    title = m.label; g = m.glyph; sub = from.join(' · ');
+    out.push(block(D, E.counted, D.measures.evidence[key] ?? []), block(D, E.computedFrom, from));
   } else if (kind === 'dep') {
     title = key; g = GL.dependency; sub = 'data/subject.json /depends';
     out.push(block(D, E.depends, D.subject.depends, sub), block(D, E.calls, R.calls), block(D, E.operation, Object.fromEntries(R.operations.map((/** @type {any} */ o) => [o.op, o.files])), `data/repos/${R.id}.json /operations`), process(R, `data/repos/${R.id}.json`));
@@ -863,11 +867,15 @@ function explorer(D, s) {
 
 /** @param {any} D @param {any} s */
 function page(D, s) {
+  if (D.commands && !D.workspace.project && s.view === 'work') {
+    const W = D.surface.work.empty;
+    return lens('info', GL.work, W.title, D.surface.estate.source.work, btn('view:estate', esc(W.go), 'act primary'), 'fy-page');
+  }
   if (s.view === 'work') return workPage(D, s, parts);
-  if (s.view === 'repository') return s.read ? repositoryPage(D, s) : lens('info', GL.repository, D.surface.repository.none, D.surface.repository.noneLine, '', 'fy-page');
-  if (s.view === 'inspect') return s.read && D.writings ? inspectPage(D, s) : lens('info', GL.inspect, D.surface.inspect.none, D.surface.inspect.noneLine, '', 'fy-page');
-  if (s.view === 'modules') return s.read && D.writings ? modulesPage(D, s) : lens('info', GL.modules, D.surface.modules.title, D.surface.inspect.noneLine, '', 'fy-page');
-  if (s.view === 'verify') return s.read && D.writings ? verifyPage(D, s) : lens('info', GL.verified, D.surface.verify.title, D.surface.inspect.noneLine, '', 'fy-page');
+  if (s.view === 'repository') return s.read ? repositoryPage(D, s) : lens('info', GL.repository, D.surface.repository.none, D.commands ? D.surface.estate.source.repository : D.surface.repository.noneLine, '', 'fy-page');
+  if (s.view === 'inspect') return s.read && D.writings ? inspectPage(D, s) : lens('info', GL.inspect, D.surface.inspect.none, D.commands ? (s.read ? D.surface.estate.source.missing : D.surface.estate.source.inspect) : D.surface.inspect.noneLine, '', 'fy-page');
+  if (s.view === 'modules') return s.read && D.writings ? modulesPage(D, s) : lens('info', GL.modules, D.surface.modules.title, D.commands ? (s.read ? D.surface.estate.source.missing : D.surface.estate.source.inspect) : D.surface.inspect.noneLine, '', 'fy-page');
+  if (s.view === 'verify') return s.read && D.writings ? verifyPage(D, s) : lens('info', GL.verified, D.surface.verify.title, D.commands ? (s.read ? D.surface.estate.source.missing : D.surface.estate.source.inspect) : D.surface.inspect.noneLine, '', 'fy-page');
   return estatePage(D, s);
 }
 

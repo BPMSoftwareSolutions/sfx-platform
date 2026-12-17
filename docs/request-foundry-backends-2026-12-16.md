@@ -6,7 +6,21 @@ Only the installation token’s vault reference may be visible. Listing and read
 request through list-source-repositories and read-source-repository. Verify publication, selection and a successful
 result separately. The [record](foundry/README.md) tracks qualification.
 
-| Need | Served by | What it is |
+## Readback on December 17
+
+The [catalogue consumer](../live-circuit/circuit/api-catalogue/data/consumers/foundry.json) maps all 28 needs to
+11 scenes. Only the shell entry and inspection are qualified locally. The other rows below are requests.
+The active catalogue shown in the web app had 77 commands at generation 83. Neither source command was listed.
+The design's GitHub reference format also needs to be reconciled with Security's reference contract before a live grant.
+Keep the value in Security.
+
+The first two proposed command names come from the source contract. The other six names, target capabilities and
+grouping of requirements are local proposals. They identify work to review, with no authority to run, publish,
+activate, write a repository or change the API host. The replacement proposal covers preparation only.
+Every draft needs reviewed inputs, complete expected answers, successful activation evidence and a separate
+authorized live check. Record the selected revisions and successful readbacks here as those become available.
+
+| Need | Requested from | What it is |
 |---|---|---|
 | `foundry-place` | sfx-platform | The SideFX Foundry place in the one shell, with its six views |
 | `github-source` | API capability catalogue | GitHub as a provider of source: an organization's listing and a repository's files at a commit, through an installation token kept in the vault |
@@ -26,7 +40,7 @@ result separately. The [record](foundry/README.md) tracks qualification.
 | `model-reading` | API capability catalogue | The model's share kept by line |
 | `collaborator-signatures` | API capability catalogue | Each collaborator's declaration read from the repository, so a request is named as the collaborator names what it takes |
 | `ways-in` | API capability catalogue | A repository's ways in found by rule, each written as a circuit that binds the capability it reaches by reference |
-| `java-kernel-profiles` | API capability catalogue | Every provider a Java repository calls profiled onto the Java kernel, a Host operation through the generic capability invocation |
+| `java-kernel-profiles` | API capability catalogue | Resolve each provider of a Java source through declared profiles in a conformant language. Keep the source language and selected profile separate. |
 | `pii-classification` | API capability catalogue | Classified values marked in the spec, the SEJ and the contracts, redacted before any model reads the circuit |
 | `module-boundary` | API capability catalogue | A module boundary with revisions, each module written by the writer, a merge written once and run at each site |
 | `proposal-ties` | API capability catalogue | A proposal kept with its decision and the ties that decided it |

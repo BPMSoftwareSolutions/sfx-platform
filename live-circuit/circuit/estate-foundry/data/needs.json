@@ -1,6 +1,6 @@
 {
   "$schema": "contracts/needs.schema.json",
-  "about": "What the backend adds so the foundry works as the scenes show it. The design is never limited by what exists today: each need is what the screens call for, with the beats that rely on it.",
+  "about": "The Foundry requirements and their inspection steps. The catalogue provides the declarations. Java sources are inputs to the reader. The local comparison uses retained observations.",
   "needs": [
     {
       "id": "foundry-place",
@@ -14,7 +14,7 @@
     {
       "id": "github-source",
       "title": "GitHub as a provider of source: an organization's listing and each repository's files at a commit, read through an installation token kept in the vault, the agent and every model holding only its reference",
-      "for": "sfx-api",
+      "for": "API capability catalogue",
       "beats": [
         "connect#empty/connect",
         "connect#empty/grant",
@@ -91,7 +91,7 @@
     {
       "id": "page-providers",
       "title": "The page's providers on the frontend kernel (Node · page): find the element a selector finds, read an attribute, write one, each with its contract, so a library's page effects run as a circuit's providers",
-      "for": "kernels",
+      "for": "API capability catalogue",
       "beats": [
         "transform#inspect/write",
         "transform#compare/both"
@@ -172,8 +172,8 @@
     },
     {
       "id": "java-kernel-profiles",
-      "title": "Every provider a Java repository calls profiled onto the Java kernel, a Host operation through the generic capability invocation",
-      "for": "kernels",
+      "title": "Resolve each provider of a Java source through declared profiles in a conformant language. Keep the source language and selected profile separate.",
+      "for": "API capability catalogue",
       "beats": [
         "reconstruct#selection/admitted",
         "replace#run/all"
@@ -219,7 +219,7 @@
     {
       "id": "run-original",
       "title": "The original run as its own application in isolation, every provider answered from the case, observed on where it ends, the effects it sends and the rows it writes",
-      "for": "kernels",
+      "for": "API capability catalogue",
       "beats": [
         "replace#run/all"
       ]
@@ -256,7 +256,7 @@
     {
       "id": "replacement",
       "title": "A replacement written by the profile's templates, the capability runner and the pins committed to the repository on the person's word, and its tests run again on the replaced code",
-      "for": "sfx-api",
+      "for": "API capability catalogue",
       "beats": [
         "replace#replace/authorize",
         "replace#replace/tests"

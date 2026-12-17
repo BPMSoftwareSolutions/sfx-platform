@@ -1,8 +1,96 @@
-# Foundry integration, December 17, 2026
+# SideFX Foundry integration, December 17, 2026
 
-The clean starting checkout was d844aaff. Staging served 6ed8860. The signed-in web rail put Maintenance
-after Coding agent without a Foundry place. The catalogue showed generation 83 active. The checkout desktop
-requested sign-in again for staging. No live run, publication, activation, repository write or deployment
-is part of the retained-data walk.
+Dated engineering record. The [product contract](../sla/product-contract.md) governs.
+See the [implementation guide](../implementation-skills/foundry/README.md) and
+[catalogue needs](../request-foundry-backends-2026-12-16.md).
 
-[Feature and checks](../implementation-skills/foundry/README.md) · [Catalogue needs](../request-foundry-backends-2026-12-16.md)
+## What opens
+
+Both clients mount `/circuit/estate-foundry` in the existing shell after Coding agent. The real page starts empty.
+Estate can request a listing and then a repository at a full commit SHA. It checks the active catalogue on the
+person’s request, passes a vault reference only, rejects incomplete results and shows absent operations.
+Work, Inspect, Modules and Verify need retained project and conversion results for the selected revision.
+The shell owns the dock and navigation. The explorer and workspace use the shared SEJ contracts.
+
+For local inspection in PowerShell, start either command in its own terminal from the checkout.
+
+```powershell
+node --import ./tools/frontend-kernel/register.mjs tools/foundry/inspect.mjs web
+node --import ./tools/frontend-kernel/register.mjs tools/foundry/inspect.mjs desktop
+```
+
+Keep the inspection window open. Alt+Right or the bottom badge advances a beat. Alt+Left goes back.
+Connect starts empty. Reconstruct follows it. Select a line or a circuit part in Inspect to see its SEJ.
+This window uses a local inspection session. It holds workspace reads and blocks outgoing actions.
+Its retained listings, source, project, observations and writers stay outside both products’ served files.
+The other six use cases without scenes await design acceptance.
+
+## What was checked
+
+* The signed-in desktop and the local web image against staging each held 251 shell cells on seven pages,
+  including the palette and the signed-out state. The first desktop pass missed five signed-out sheets.
+  The recorder now keeps the covered window painting and both recordings pass.
+* Eleven scenes exercised 84 beats and 90 hooks. All 82 browser and 60 desktop captures were clean,
+  with no admitted runs. The five handles resized their panels. All 14 adopted Foundry contracts held,
+  including validation of the inputs for the generated sources. The writer checked 31 SEJ sources and
+  27 feature specs against the shared contracts. All 960 design style declarations were carried.
+* Connect used the retained listing of 157 repositories, 86 named. A live result must name every repository.
+  The inspected tree at `8f0f340` placed all 1,481 files, with four ways in and 12 Host operations.
+  The manual desktop walk verified the listing and file count. Computer Use reset before manual selection
+  was confirmed. Automated selection captures were checked separately.
+* The four original SVG launches ran in fresh offline Chromium pages using the digest-checked artifact.
+  Each reproduced the retained result, ordered attribute changes, final attributes and console.
+  The actual written SEJ was evaluated with the same inputs and fixture answers for three launches.
+  Four comparisons agreed. The deliberately changed bound result returned true but changed the final
+  attributes. The unanswered call remained unverified. The edited build had no matching SEJ case.
+  No live remote call or build was exercised.
+* The first Java writing credited 71 forms to rules, 59 to plain reads and one to the model, with no holes.
+  Against the retained observations, `answer-breaks-contract` and `signed-out-before-admission` differed.
+  Both reach the same catch. Its initial reading omitted the calls on lines 101 and 103.
+  Revision two matched all 17 observations and reached all nine outcomes. The whole method and module
+  boundaries agreed within each revision. The replacement head and digests were checked offline.
+  No original Spring Boot application, Java provider, inference, test suite in the source repository or
+  replacement ran. The source language does not add a conformant SDA language. These comparisons cannot
+  establish live Java equivalence.
+
+## Coverage
+
+```text
+sej-engine: 431/431 beats held, 108/108 screens captured, 0 findings
+sej-engine: complete
+foundry: 84/84 beats held, 30/30 screens captured, 24 findings (kernel 24)
+foundry: not complete
+```
+
+The supplied Foundry map omits `node-page`. The transform declares it for DOM operations and the
+frontend kernel prerequisite includes it. The unmodified verifier reports three providers on each of
+eight captures. The separate provider check compares their profiles, declared kernel and one wire each
+with both the frontend kernel map and the platform's kernel document. All 24 bindings agree. This does
+not clear the supplied map. A revised source map is needed for the gate to accept those bindings.
+The shared gate reused existing scene and capture evidence for unchanged scenes, with new contract and
+style checks. The style reports also identify 33 Foundry selectors and 133 shared selectors without a
+matching drawing in the static scan.
+
+```powershell
+$env:NODE_OPTIONS = '--import=./tools/frontend-kernel/register.mjs'
+$env:SFX_COVERAGE = 'foundry'
+node --test (Get-ChildItem live-circuit/circuit/estate-foundry -Filter '*.test.mjs').FullName
+node tools/coverage/styles.mjs foundry
+node tools/coverage/capture.mjs foundry
+node tools/coverage/coverage.mjs foundry
+node tools/foundry/check-providers.mjs
+Remove-Item Env:SFX_COVERAGE
+```
+
+## Release and open evidence
+
+The starting checkout was `d844aaff`. During implementation `946945e2` appeared on main.
+[Frontend image run 50097017866](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50097017866)
+failed the publication path check before deployment. The local workflow now includes the Foundry directory
+and the build smoke test checks the page and registry. The staging health read still reported `6ed8860`.
+Docker Desktop’s Linux engine was unavailable for a full container smoke check.
+
+The signed-in API catalogue showed generation 83. No source listing or repository read command appeared.
+The local consumer records proposed declarations. Publication, activation, readback, live source grants,
+worktree and task evidence, live comparison and owner-authorized replacement are outstanding.
+No push or deployment is part of this inspection.

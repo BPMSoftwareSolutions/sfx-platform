@@ -264,6 +264,10 @@
   {
    "file": "data/consumers/frontend-kernel.json",
    "as": "consumer"
+  },
+  {
+   "file": "data/consumers/foundry.json",
+   "as": "consumer"
   }
  ],
  "contracts": [

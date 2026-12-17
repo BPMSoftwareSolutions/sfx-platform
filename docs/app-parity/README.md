@@ -17,8 +17,10 @@ block (`pp-list`) where other places keep their sections. The check then observe
 the fifth, with its list as a cell.
 
 On 2026-12-10 Run analysis joined the shell as a place after Explorer, built to the run analysis design
-([the record](../run-analysis/README.md)). The check now observes six pages: Run analysis is the sixth, opened on all
-history.
+([the record](../run-analysis/README.md)). The check then observed six pages. Run analysis opened on all history.
+
+On 2026-12-17 [SideFX Foundry](../foundry/README.md) joined after Coding agent. Its Estate view is the seventh
+observed page. The signed-in local gateway and desktop each held all 251 cells against staging.
 
 ## What was built
 
@@ -42,10 +44,10 @@ The design gave four steps. Each is done in both apps.
    - The web adds the rail, the palette, the status bar and the sign-in sheet at the shell's own places, the other
      places served at their addresses.
 4. **Every shell fact is marked and recorded.** Each fact carries a `data-pp-*` mark. One recorder,
-   [`parity-record.mjs`](../../tools/live-circuit/README.md), records each app's six pages (Explorer, a run's
-   experience, Maintenance's Ontology review, the API catalogue, the coding agent and Run analysis) under the observed contract into [`observed/`](observed/). The check
+   [`parity-record.mjs`](../../tools/live-circuit/README.md), records each app's seven pages (Explorer, a run's
+   experience, Maintenance's Ontology review, the API catalogue, the coding agent, Foundry and Run analysis) under the observed contract into [`observed/`](observed/). The check
    ([`shell-parity.test.mjs`](../../live-circuit/circuit/shell-parity.test.mjs)) holds each recording to what the
-   navigation and the blocks expect: 210 cells per app, 420 in all, the agent's dock among them (opened by the recorder
+   navigation and the blocks expect: 251 cells per app, 502 in all, the agent's dock among them (opened by the recorder
    with its keys, its name, its panel and the bar's Agent). The frontend image build and the desktop's
    offline verify fail when a cell does not hold.
 

@@ -69,6 +69,12 @@
       "holds": "frame",
       "about": "A transformed selection's circuit, filling the editor: its head above, the canvas the camera fits it to below; it scrolls in its own box when the editor is shorter than its head and the canvas's least height.",
       "as": "block"
+    },
+    {
+      "box": ".fy-dock",
+      "holds": "frame",
+      "about": "The shell sizes the dock. Its contents scroll inside it.",
+      "as": "block"
     }
   ]
 }

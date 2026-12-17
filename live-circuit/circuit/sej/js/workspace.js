@@ -6,8 +6,8 @@
  * the models it gives with its own parts, and applies the state it gives. Its own state is one member of the page's (X.state); a file's
  * draft is the page's form, at X.form, as typed.
  *
- *   projectOf(D, X) · stateOf(X, s) · opened(X, P)          the project, the workspace's state, the state it opens with
- *   textOf(D, X, s, path)                                    a file as the editor holds it: its draft, else as saved, else as the commit has it
+ *   workspaceProjectOf(D, X) · workspaceStateOf(X, s) · openedWorkspace(X, P)          the project, the workspace's state, the state it opens with
+ *   workspaceTextOf(D, X, s, path)                                    a file as the editor holds it: its draft, else as saved, else as the commit has it
  *   copyOf(D, X, s)                                          the working copy: remote or the working tree, its branch, commit and revision, and
  *                                                            the files unsaved, changed against the commit and untracked
  *   runFor(P, task, attached, saved) · doneOf(D, X, s)       the recorded run a task plays with what is attached on the source as saved (none
@@ -16,7 +16,7 @@
  *   problemsOf(D, X, s) · testsOf(D, X, s)                   the last build's diagnostics on this revision, each with the fix the project
  *                                                            holds for it; the last test run's cases
  *   terminalOf(D, X, s) · outputOf(D, X, s)                  each task's command, folder, environment and output; the working copy's own log
- *   statusOf(D, X, s) · modesOf(D, X, s)                     the status line; the editor's views of the selection, each with whether its need is met
+ *   workspaceStatusOf(D, X, s) · modesOf(D, X, s)                     the status line; the editor's views of the selection, each with whether its need is met
  *   transformable(D, X, s, path)                             whether a file has a selection the page can transform (X.transforms)
  *   diffOf(a, b)                                             two texts, line by line: { kind: same | add | del, a?, b?, text }
  *   argsOf(D, X, s) · launchesOf(D, X, s) · pageOf(D, X, s) Run: the operation and its arguments as they stand, every launch done (each the
@@ -36,21 +36,21 @@ const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (v[k] == null ? m : Str
 const split = (t) => { const i = t.indexOf(':'); return i < 0 ? { kind: t, key: '' } : { kind: t.slice(0, i), key: t.slice(i + 1) }; };
 
 /** The project the workspace works on. @param {any} D @param {any} X */
-export const projectOf = (D, X) => at(D, X.project);
+export const workspaceProjectOf = (D, X) => at(D, X.project);
 /** The workspace's own state, absent until the repository is opened for work. @param {any} X @param {any} s */
-export const stateOf = (X, s) => s?.[X.state] ?? null;
+export const workspaceStateOf = (X, s) => s?.[X.state] ?? null;
 /** A file's editor field. @param {any} X @param {string} path */
 export const fieldOf = (X, path) => fill(X.form, { path });
 /** The state the workspace opens with: the provider's snapshot, nothing made, nothing run. @param {any} X @param {any} P */
-export const opened = (X, P) => ({ repo: P.repository.id, tabs: /** @type {string[]} */ ([]), file: /** @type {string | null} */ (null), line: /** @type {number | null} */ (null), mode: X.editor.first, panel: X.panel.first, shown: true, made: false, installed: false, saved: /** @type {Record<string, string>} */ ({}), attached: /** @type {string[]} */ ([]), rev: 0, ran: /** @type {{ run: string, rev: number }[]} */ ([]), target: X.run.first, diff: /** @type {string | null} */ (null) });
+export const openedWorkspace = (X, P) => ({ repo: P.repository.id, tabs: /** @type {string[]} */ ([]), file: /** @type {string | null} */ (null), line: /** @type {number | null} */ (null), mode: X.editor.first, panel: X.panel.first, shown: true, made: false, installed: false, saved: /** @type {Record<string, string>} */ ({}), attached: /** @type {string[]} */ ([]), rev: 0, ran: /** @type {{ run: string, rev: number }[]} */ ([]), target: X.run.first, diff: /** @type {string | null} */ (null) });
 
 /** A file as the commit has it (the page's data keeps each kept file's text). @param {any} P @param {string} path */
 const committed = (P, path) => P.repository.kept.find((/** @type {any} */ k) => k.path === path)?.text ?? null;
 /** A file as saved in the working tree, else as the commit has it. @param {any} P @param {any} W @param {string} path */
 const savedText = (P, W, path) => W?.saved?.[path] ?? committed(P, path);
 /** @param {any} D @param {any} X @param {any} s @param {string} path */
-export function textOf(D, X, s, path) {
-  const P = projectOf(D, X), W = stateOf(X, s), f = s.form?.[fieldOf(X, path)];
+export function workspaceTextOf(D, X, s, path) {
+  const P = workspaceProjectOf(D, X), W = workspaceStateOf(X, s), f = s.form?.[fieldOf(X, path)];
   return f ?? savedText(P, W, path);
 }
 
@@ -67,7 +67,7 @@ export function runFor(P, task, attached, saved = {}) {
 }
 /** Every run done, in order, each with its task and the revision it ran on. @param {any} D @param {any} X @param {any} s */
 export function doneOf(D, X, s) {
-  const P = projectOf(D, X), W = stateOf(X, s);
+  const P = workspaceProjectOf(D, X), W = workspaceStateOf(X, s);
   return (W?.ran ?? []).map((/** @type {any} */ r, /** @type {number} */ i) => { const run = P.runs.find((/** @type {any} */ x) => x.id === r.run) ?? null; return { i, run, rev: r.rev, task: P.tasks.find((/** @type {any} */ t) => t.id === (run?.task ?? r.task)) }; });
 }
 /** The last run done of a task kind. @param {any} D @param {any} X @param {any} s @param {string} kind */
@@ -75,7 +75,7 @@ const lastOf = (D, X, s, kind) => doneOf(D, X, s).filter((d) => d.task.kind === 
 
 /** The working copy as it stands. @param {any} D @param {any} X @param {any} s */
 export function copyOf(D, X, s) {
-  const P = projectOf(D, X), W = stateOf(X, s);
+  const P = workspaceProjectOf(D, X), W = workspaceStateOf(X, s);
   const files = P.repository.files;
   const unsaved = files.filter((/** @type {string} */ p) => { const f = s.form?.[fieldOf(X, p)]; return f != null && f !== savedText(P, W, p); });
   const changed = files.filter((/** @type {string} */ p) => W?.saved?.[p] != null && W.saved[p] !== committed(P, p));
@@ -87,7 +87,7 @@ export function copyOf(D, X, s) {
 
 /** What Run would run: the last build, when it held, on the working revision as it stands. @param {any} D @param {any} X @param {any} s */
 export function artifactOf(D, X, s) {
-  const A = X.tasks.artifact, last = lastOf(D, X, s, A.task), W = stateOf(X, s);
+  const A = X.tasks.artifact, last = lastOf(D, X, s, A.task), W = workspaceStateOf(X, s);
   if (!last) return { done: null, why: 'none' };
   if (!last.run) return { done: last, why: 'unrecorded' };
   if (last.run.exit !== A.exit) return { done: last, why: 'failed' };
@@ -97,7 +97,7 @@ export function artifactOf(D, X, s) {
 
 /** The diagnostics of the last build on this revision, each with what the project holds that would fix it. @param {any} D @param {any} X @param {any} s */
 export function problemsOf(D, X, s) {
-  const P = projectOf(D, X), last = lastOf(D, X, s, X.tasks.artifact.task), W = stateOf(X, s);
+  const P = workspaceProjectOf(D, X), last = lastOf(D, X, s, X.tasks.artifact.task), W = workspaceStateOf(X, s);
   if (!last?.run || last.rev !== W.rev) return [];
   return last.run.diagnostics.map((/** @type {any} */ d, /** @type {number} */ i) => ({ ...d, i, ran: last.i, fix: P.environment.find((/** @type {any} */ e) => e.named.file === d.file && e.named.line === d.line && !W.attached.includes(e.id)) ?? null }));
 }
@@ -109,7 +109,7 @@ export function testsOf(D, X, s) {
 
 /** The terminal: before the first task, the dependencies resolved; then each task as run, its command in its folder, and what it printed. @param {any} D @param {any} X @param {any} s */
 export function terminalOf(D, X, s) {
-  const P = projectOf(D, X), W = stateOf(X, s), out = [];
+  const P = workspaceProjectOf(D, X), W = workspaceStateOf(X, s), out = [];
   if (!W?.installed) return [];
   out.push({ kind: 'command', folder: P.worktree.folder, text: P.dependencies.command }, ...P.dependencies.output.map((/** @type {string} */ t) => ({ kind: 'out', text: t })));
   // Each run stays in the terminal with the revision it ran on, so earlier evidence reads as history once the revision moves.
@@ -121,7 +121,7 @@ export function terminalOf(D, X, s) {
 }
 /** The working copy's own log: the working tree made, and each environment file attached. @param {any} D @param {any} X @param {any} s */
 export function outputOf(D, X, s) {
-  const P = projectOf(D, X), W = stateOf(X, s), C = copyOf(D, X, s), out = [];
+  const P = workspaceProjectOf(D, X), W = workspaceStateOf(X, s), C = copyOf(D, X, s), out = [];
   if (!C.made) return [];
   out.push(...P.worktree.commands.map((/** @type {string} */ t) => ({ kind: 'command', text: t })), ...P.worktree.output.map((/** @type {string} */ t) => ({ kind: 'out', text: t })));
   for (const id of W.attached) { const e = P.environment.find((/** @type {any} */ x) => x.id === id); out.push({ kind: 'attach', text: e.path, digest: e.digest }); }
@@ -129,8 +129,8 @@ export function outputOf(D, X, s) {
 }
 
 /** The status line, in the document's order. @param {any} D @param {any} X @param {any} s */
-export function statusOf(D, X, s) {
-  const P = projectOf(D, X), W = stateOf(X, s), C = copyOf(D, X, s), A = artifactOf(D, X, s);
+export function workspaceStatusOf(D, X, s) {
+  const P = workspaceProjectOf(D, X), W = workspaceStateOf(X, s), C = copyOf(D, X, s), A = artifactOf(D, X, s);
   /** @type {Record<string, any>} */ const v = {
     copy: { value: C.kind, glyph: X.copies[C.kind].glyph },
     branch: { value: C.branch },
@@ -146,7 +146,7 @@ export function statusOf(D, X, s) {
 export const transformable = (D, X, path) => [at(D, X.transforms)].flat().includes(path);
 /** The editor's views of the selection, each with whether its need is met. @param {any} D @param {any} X @param {any} s */
 export function modesOf(D, X, s) {
-  const W = stateOf(X, s), held = artifactOf(D, X, s).why === 'held';
+  const W = workspaceStateOf(X, s), held = artifactOf(D, X, s).why === 'held';
   return X.editor.modes.map((/** @type {any} */ m) => ({ ...m, on: W?.mode === m.id, ready: m.needs === 'nothing' || (m.needs === 'artifact' ? held : !!W?.transformed?.[W.file ?? '']), target: `${X.targets.mode}:${m.id}` }));
 }
 
@@ -173,7 +173,7 @@ export function diffOf(a, b) {
  * state, else the first recorded launch's. Null for a project with no consumer. @param {any} D @param {any} X @param {any} s
  */
 export function argsOf(D, X, s) {
-  const P = projectOf(D, X), C = P.consumer, W = stateOf(X, s);
+  const P = workspaceProjectOf(D, X), C = P.consumer, W = workspaceStateOf(X, s);
   if (!C) return null;
   const op = C.operations.find((/** @type {any} */ o) => o.id === (W?.op ?? C.operations[0].id)), first = (P.launches ?? []).find((/** @type {any} */ l) => l.op === op.id);
   /** @type {Record<string, any>} */ const args = {};
@@ -190,12 +190,12 @@ const restartable = (W) => W?.host !== 'running' || (W?.launched ?? []).length >
 const launchFor = (P, op, args, build) => (P.launches ?? []).find((/** @type {any} */ l) => l.op === op && l.build === build && JSON.stringify(Object.entries(l.args).sort()) === JSON.stringify(Object.entries(args).sort())) ?? null;
 /** Every launch done, in order: what it called, the build that ran, and the recorded launch it played (null when the design keeps none for those arguments). @param {any} D @param {any} X @param {any} s */
 export function launchesOf(D, X, s) {
-  const P = projectOf(D, X), W = stateOf(X, s);
+  const P = workspaceProjectOf(D, X), W = workspaceStateOf(X, s);
   return (W?.launched ?? []).map((/** @type {any} */ x, /** @type {number} */ i) => ({ ...x, i, launch: (P.launches ?? []).find((/** @type {any} */ l) => l.id === x.launch) ?? null }));
 }
 /** The consumer's page as it renders now: its marks, and its element as the last launch since the host started left it, else as the page stands it. @param {any} D @param {any} X @param {any} s */
 export function pageOf(D, X, s) {
-  const P = projectOf(D, X), C = P.consumer, W = stateOf(X, s);
+  const P = workspaceProjectOf(D, X), C = P.consumer, W = workspaceStateOf(X, s);
   if (!C) return null;
   const last = W?.host === 'running' ? launchesOf(D, X, s).slice(W.fresh ?? 0).at(-1) ?? null : null;
   const finds = C.targets.find((/** @type {any} */ t) => t.id === last?.args.target)?.finds;
@@ -214,9 +214,9 @@ const making = (W, task) => ({ ...W, made: true, installed: W.installed || task 
  * @returns {{ state: Record<string, any>, select?: string | null } | null}
  */
 export function pressOf(D, X, s, t) {
-  const T = X.targets, P = projectOf(D, X), { kind, key } = split(t), W = stateOf(X, s);
+  const T = X.targets, P = workspaceProjectOf(D, X), { kind, key } = split(t), W = workspaceStateOf(X, s);
   const set = (/** @type {any} */ w, /** @type {any} */ more = {}) => ({ state: { [X.state]: w, ...more } });
-  if (kind === T.open) return key === P.repository.id ? set(W ?? opened(X, P)) : null;
+  if (kind === T.open) return key === P.repository.id ? set(W ?? openedWorkspace(X, P)) : null;
   if (!W) return null;
   if (kind === T.tab) return P.repository.files.includes(key) ? set(opening(W, key)) : null;
   if (kind === T.close) { const tabs = W.tabs.filter((/** @type {string} */ p) => p !== key); return set({ ...W, tabs, file: W.file === key ? tabs.at(-1) ?? null : W.file, diff: W.diff === key ? null : W.diff, line: null }); }
@@ -276,7 +276,7 @@ export function pressOf(D, X, s, t) {
 
 /** Every target the workspace draws. @param {any} D @param {any} X @param {any} s */
 export function targetsOf(D, X, s) {
-  const T = X.targets, P = projectOf(D, X), W = stateOf(X, s), out = new Set();
+  const T = X.targets, P = workspaceProjectOf(D, X), W = workspaceStateOf(X, s), out = new Set();
   if (!W) return out;
   const C = copyOf(D, X, s);
   for (const p of P.repository.files) out.add(`${T.tab}:${p}`);
@@ -297,7 +297,7 @@ export function targetsOf(D, X, s) {
     for (const b of bs) if (b !== on) out.add(`${T.bind}:${b}`);
     for (const f of [at(D, X.fixtures)].flat()) out.add(`${T.fixture}:${f}`);
   }
-  const P2 = projectOf(D, X), a = argsOf(D, X, s);
+  const P2 = workspaceProjectOf(D, X), a = argsOf(D, X, s);
   if (P2.consumer && a) {
     out.add(T.launch);
     if (restartable(W)) out.add(`${T.host}:restart`);
@@ -314,13 +314,13 @@ export function keyOf(D, X, ev) {
   if (!k) return null;
   if (k.press === 'save') return X.targets.save;
   if (k.press === 'panel') return `${X.targets.panel}:`;
-  const task = projectOf(D, X).tasks.find((/** @type {any} */ t) => t.kind === k.press);
+  const task = workspaceProjectOf(D, X).tasks.find((/** @type {any} */ t) => t.kind === k.press);
   return task ? `${X.targets.task}:${task.id}` : null;
 }
 
 /** What a press shows in the sidebar: its title, the pointer it is read at and its members. @param {any} D @param {any} X @param {any} s @param {string} t */
 export function recordOf(D, X, s, t) {
-  const T = X.targets, P = projectOf(D, X), { kind, key } = split(t), doc = fill(X.record.project, { id: P.id }), C = copyOf(D, X, s);
+  const T = X.targets, P = workspaceProjectOf(D, X), { kind, key } = split(t), doc = fill(X.record.project, { id: P.id }), C = copyOf(D, X, s);
   if (kind === T.ran) {
     const d = doneOf(D, X, s)[Number(key)];
     if (!d) return null;
@@ -352,7 +352,7 @@ export function recordOf(D, X, s, t) {
       changes: () => ({ pointer: `${doc} /repository/files`, members: { unsaved: C.unsaved, changed: C.changed, untracked: C.untracked, revision: C.rev } }),
       location: () => ({ pointer: `${doc} /toolchain`, members: { location: C.made ? P.worktree.location : null, toolchain: P.toolchain } }),
       artifact: () => { const A = artifactOf(D, X, s); return { pointer: A.done ? `${doc} /runs/${P.runs.indexOf(A.done.run)}/emitted` : `${doc} /runs`, members: { held: A.why, ...(A.done ? { run: A.done.run.id, exit: A.done.run.exit, revision: A.done.rev, emitted: A.done.run.emitted } : {}) } }; },
-      target: () => ({ pointer: `${doc}`, members: { target: stateOf(X, s)?.target ?? X.run.first } }),
+      target: () => ({ pointer: `${doc}`, members: { target: workspaceStateOf(X, s)?.target ?? X.run.first } }),
     });
     const r = by[key]?.();
     return r ? { kind: 'status', title: key, ...r } : null;
@@ -369,7 +369,7 @@ export function recordOf(D, X, s, t) {
  * @returns {string[]}
  */
 export function workspaceFindings(D, X, o) {
-  const P = projectOf(D, X), found = [], files = new Set(P.repository.files);
+  const P = workspaceProjectOf(D, X), found = [], files = new Set(P.repository.files);
   for (const k of P.repository.kept) { if (!files.has(k.path)) found.push(`kept ${k.path} is no tracked file`); if (typeof k.text !== 'string') found.push(`kept ${k.path} has no text`); }
   const lines = (/** @type {string} */ p) => (committed(P, p) ?? '').split('\n').length;
   const envs = new Set(P.environment.map((/** @type {any} */ e) => e.id));

@@ -1,8 +1,7 @@
 {
   "type": "object",
   "required": [
-    "list",
-    "read",
+    "commands",
     "vault",
     "catalogue"
   ],
@@ -11,14 +10,6 @@
     "$schema": {
       "type": "string"
     },
-    "list": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9-]+$"
-    },
-    "read": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9-]+$"
-    },
     "vault": {
       "type": "string",
       "pattern": "^/circuit/api-catalogue\\?"
@@ -26,6 +17,32 @@
     "catalogue": {
       "type": "string",
       "pattern": "^/circuit/api-catalogue\\?"
+    },
+    "commands": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "action"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]+$"
+          },
+          "action": {
+            "enum": [
+              "list",
+              "read"
+            ]
+          }
+        }
+      }
     }
   }
 }

@@ -1,4 +1,5 @@
 // @ts-check
+import GL from '../data/glyphs.json' with { type: 'json' };
 /**
  * The SEJ transformation strip, shared: what one step did to the expressions of a circuit or declaration, and how it is drawn. Pure; no
  * design's state is inside it. The owner, 2026-12-10: “every step in each of the scenes shows the SEJ transformation as the circuit is being
@@ -521,5 +522,5 @@ export function linkedRevealHtmlOf(spec, sejHtml, o) {
   const scenarios = spec.scenarios.length ? `<ul class="lk-list">${spec.scenarios.map((/** @type {string} */ s) => `<li>${icon(G.fixture)}${esc(s)}</li>`).join('')}</ul>` : '';
   const own = spec.spec ? `<button type="button" class="lk-own" data-t="spec:${esc(spec.spec)}"${o.cmd ? ` data-cmd="${esc(o.cmd(spec.spec))}"` : ''}>${icon(G.given)}${esc(W.ownSpec)} <code>${esc(spec.spec)}</code></button>` : '';
   const left = `<div class="lk-spec" data-t="reveal-spec" data-at="${esc(spec.at ?? '')}"><small>${icon(G.request)}${esc(W.from)} <code>${esc(spec.at ?? '')}</code></small>${says}${lines}${levels ? `<small>${esc(W.levels)}</small>${levels}` : ''}${scenarios ? `<small>${esc(W.scenarios)}</small>${scenarios}` : ''}${own}</div>`;
-  return `<section class="lk-reveal" data-t="reveal-linked" data-part="${esc(spec.part)}">${left}<div class="lk-arrow" aria-hidden="true">${icon('arrow-right')}<small>${esc(W.becomes)}</small></div><div class="lk-sej">${sejHtml}</div></section>`;
+  return `<section class="lk-reveal" data-t="reveal-linked" data-part="${esc(spec.part)}">${left}<div class="lk-arrow" aria-hidden="true">${icon(GL.becomes)}<small>${esc(W.becomes)}</small></div><div class="lk-sej">${sejHtml}</div></section>`;
 }

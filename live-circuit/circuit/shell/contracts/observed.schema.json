@@ -92,7 +92,8 @@
     "ontology",
     "api-catalogue",
     "agent",
-    "run-analysis"
+    "run-analysis",
+    "estate-foundry"
    ],
    "properties": {
     "explorer": {
@@ -111,6 +112,9 @@
      "$ref": "#/$defs/page"
     },
     "run-analysis": {
+     "$ref": "#/$defs/page"
+    },
+    "estate-foundry": {
      "$ref": "#/$defs/page"
     }
    }

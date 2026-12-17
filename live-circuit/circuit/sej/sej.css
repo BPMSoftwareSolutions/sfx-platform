@@ -180,7 +180,7 @@ svg g.sej-fixtures:is(:hover,:focus-visible) rect { stroke-width:3; }
 .si-toolbar .si-recorded summary { cursor:pointer; }
 .si-toolbar [data-ask] { font-weight:600; color:var(--blue,inherit); text-underline-offset:3px; }
 .si-toolbar .si-editor:not(:empty) {
-  display:grid; grid-template-columns:minmax(0,1fr); gap:6px; max-height:32vh; overflow:auto;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:6px;
   padding:8px 4px 3px; margin-top:6px; border-top:1px solid var(--line2,var(--line,#435773));
 }
 .si-toolbar .si-editor :is(textarea,input) {
@@ -246,7 +246,7 @@ svg g.sej-fixtures:is(:hover,:focus-visible) rect { stroke-width:3; }
 /* Asking the agent for a fixture, as it goes (js/fixture-watch.js), with nothing to scroll: the newest ask open, its run drawn whole and
    fitted to the row; each earlier ask one line, opened with a press. A row still asking is blue, one answered without a draft amber, one
    that failed red. While it asks, the toolbar takes the height it needs. */
-.si-toolbar .si-editor:has(.si-asks-host) { max-height:none; overflow:visible; }
+.si-toolbar .si-editor:not(:empty):not(:has(.si-asks-host)) { max-height:32vh; overflow:auto; }
 .si-asks-host { margin-top:4px; display:flex; flex-direction:column; gap:4px; }
 .si-asks-title { font-size:11px; letter-spacing:.05em; text-transform:uppercase; opacity:.75; }
 .si-asks { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
@@ -277,7 +277,7 @@ svg g.sej-fixtures:is(:hover,:focus-visible) rect { stroke-width:3; }
 .si-said.is-ok { --tone:#3ddc97; } .si-said.is-amber { --tone:#ffb547; } .si-said.is-red { --tone:#ff6b6b; } .si-said.is-wait { --tone:#59a8ff; }
 .si-said header { display:flex; align-items:center; gap:7px; font:600 13px/18px Inter, system-ui, sans-serif; }
 .si-said header small { margin-left:auto; font:600 10.5px "JetBrains Mono", Consolas, monospace; letter-spacing:.07em; text-transform:uppercase; opacity:.7; }
-.si-pin { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 4px; border-radius:10px; background:var(--tone); color:#1d1500; font:700 11px/1 "JetBrains Mono", Consolas, monospace; font-style:normal; }
+.si-pin { display:inline-grid; flex:none; white-space:nowrap; place-items:center; min-width:20px; height:20px; padding:0 4px; border-radius:10px; background:var(--tone); color:#1d1500; font:700 11px/1 "JetBrains Mono", Consolas, monospace; font-style:normal; }
 .si-said pre { margin:0; font:12px/17px "JetBrains Mono", Consolas, monospace; white-space:pre-wrap; overflow-wrap:anywhere; max-height:calc(17px * 6); overflow:hidden; }
 .si-said.is-whole pre { max-height:none; }
 .si-said button { justify-self:start; }

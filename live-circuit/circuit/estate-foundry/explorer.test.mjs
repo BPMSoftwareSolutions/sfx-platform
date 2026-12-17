@@ -28,7 +28,7 @@ test("Hold the explorer to its document and exercise the keys", async () => {
       for (const f of want) if (!new RegExp(`<li class="[^"]*\\b${C.lit}\\b[^"]*"[^>]*><button[^>]*data-t="${X.targets.file}:${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).test(html)) found.push(`light ${on} ${key}: ${f} is not drawn lit`);
     }
     // Rows draw their parts in the document's order.
-    const V = EX.viewOf(D, X, { ...opened, view: X.editor.at(-1).views[0] }, roles), editor = V.rows.find((/** @type {any} */ r) => r.states.editor);
+    const V = EX.explorerViewOf(D, X, { ...opened, view: X.editor.at(-1).views[0] }, roles), editor = V.rows.find((/** @type {any} */ r) => r.states.editor);
     if (!editor) found.push('the open file is drawn nowhere');
     else {
       const li = shellHtml(D, { ...opened, view: X.editor.at(-1).views[0] }).match(new RegExp(`<li class="[^"]*\\b${C.editor}\\b[^"]*"[^>]*>[\\s\\S]*?</li>`))?.[0] ?? '';

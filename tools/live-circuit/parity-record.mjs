@@ -41,7 +41,7 @@ const WHERE = {
 };
 const whereOf = fact => WHERE[fact] ?? (fact.startsWith('place-') ? 'the rail: data-pp-place'
   : fact.startsWith('section-') ? 'the sections: data-pp-section' : 'signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys');
-const settle = { explorer: '[data-pp-strip]', experience: 'body:has([data-pp-strip]) [data-slot=page][aria-busy=false]', ontology: '.wb-surface .app:not([aria-busy])', 'api-catalogue': '.wb-surface .app:not([aria-busy])', agent: '.ca-surface .ca-root:not([aria-busy])', 'run-analysis': '.ra-surface .ra-root:not([aria-busy])' };
+const settle = { 'estate-foundry': '.fy-surface .fy-app', explorer: '[data-pp-strip]', experience: 'body:has([data-pp-strip]) [data-slot=page][aria-busy=false]', ontology: '.wb-surface .app:not([aria-busy])', 'api-catalogue': '.wb-surface .app:not([aria-busy])', agent: '.ca-surface .ca-root:not([aria-busy])', 'run-analysis': '.ra-surface .ra-root:not([aria-busy])' };
 const palette = nav.commands.find(c => c.id === 'palette').keys.pc.replace(/^Ctrl /, 'Control+');
 const agent = nav.commands.find(c => c.id === 'agent').keys.pc.replace(/^Ctrl /, 'Control+');
 
@@ -103,7 +103,8 @@ async function recordWeb() {
 async function recordDesktop() {
   const desktop = new URL('desktop/', root);
   const launch = async env => {
-    const app = await electron.launch({ args: [desktop.pathname.replace(/^\/([A-Za-z]:)/, '$1')], env, chromiumSandbox: true, timeout: 60000 });
+    // The signed-out window must keep painting its sheet while the signed-in window is in front.
+    const app = await electron.launch({ args: ['--disable-backgrounding-occluded-windows', desktop.pathname.replace(/^\/([A-Za-z]:)/, '$1')], env, chromiumSandbox: true, timeout: 60000 });
     const page = await app.firstWindow();
     await page.waitForURL(url => url.protocol === 'http:', { waitUntil: 'load', timeout: 60000 }).catch(() => null);
     return { app, page };

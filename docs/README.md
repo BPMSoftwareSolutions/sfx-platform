@@ -44,6 +44,7 @@ product acceptance or change the governing boundary and lifecycle contracts.
 | Desktop | [Desktop commands and packaging](../desktop/README.md), [sign-in](desktop-sign-in.md), [project management](desktop-project-management.md), [macOS packages](desktop-macos.md), [Windows signing](desktop-windows-signing.md) |
 | Installer publication | [Desktop web downloads](desktop-web-downloads.md) |
 | Installed CLI | [API clients](../clients/api/README.md), [CLI sign-in](cli-login-client.md) |
+| SideFX Foundry | [Implementation guide](implementation-skills/foundry/README.md), [inspection record](foundry/README.md) and [catalogue needs](request-foundry-backends-2026-12-16.md) |
 | Explorer | [Implementation skills](implementation-skills/README.md), [semantic agent IDE direction](semantic-agent-ide-direction.md), [live circuit](../live-circuit/circuit/README.md), [observation altitudes](observation-altitudes.md), [naming vocabulary](canonical-scenario-blueprint.md) |
 | Tools | [Live circuit tools](../tools/live-circuit/README.md), [retained requests](../tools/requests/README.md), [Git reconciliation](../tools/reconcile/README.md), [scene and screen coverage](coverage/README.md) |
 | API catalogue | [Incremental publication protocol and local verification](run-circuit-performance/incremental-publication.md) |

@@ -15,6 +15,7 @@ on:
       - 'live-circuit/circuit/sql/**'
       - 'live-circuit/circuit/sej/**'
       - 'live-circuit/circuit/agent/**'
+      - 'live-circuit/circuit/estate-foundry/**'
       - 'live-circuit/circuit/run-analysis/**'
       - 'live-circuit/circuit/kernel/**'
       - 'live-circuit/circuit/retirement/**'

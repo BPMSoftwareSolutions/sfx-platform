@@ -44,6 +44,7 @@ Each plan's replays, run for its ledger:
 | `coding-agent` | `live-circuit/circuit/agent/scenes.test.mjs` |
 | `run-analysis` | `live-circuit/circuit/run-analysis/scenes.test.mjs` |
 | `capability-experience` | None: the plan has no scenes, only screens reached at an address |
+| `foundry` | `live-circuit/circuit/estate-foundry/scenes.test.mjs` replays the [inspection inputs](../foundry/README.md). The contract test also verifies generated SEJ and specs. |
 | `frontend-kernel` | `live-circuit/circuit/agent/frontend/scenes.test.mjs`, over the kept evidence (`docs/frontend-kernel/design/scenes.json.gz`) |
 
 ```

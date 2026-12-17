@@ -16,12 +16,12 @@ test("Hold the workspace to its document and exercise the keys", async () => {
   {
     const WK = await import('../sej/js/workspace.js');
     const EX = await import('../sej/js/explorer.js');
-    const WX = D.workspace.doc, P = WK.projectOf(D, WX), roles = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/glyphs.json'), 'utf8')), panels = D.look.panels.map((/** @type {any} */ p) => p.id);
+    const WX = D.workspace.doc, P = WK.workspaceProjectOf(D, WX), roles = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/glyphs.json'), 'utf8')), panels = D.look.panels.map((/** @type {any} */ p) => p.id);
     const found = [...WK.workspaceFindings(D, WX, { panels, roles }), ...EX.explorerFindings(D, D.workspace.explorer, { panels, roles })];
     const start = Object.keys(D.scenes).map((/** @type {string} */ id) => initial(D, id)).find((/** @type {any} */ x) => x[WX.state]?.file);
     if (!start) found.push('no scene starts with a file open in the workspace');
     else {
-      const file = start[WX.state].file, typed = { ...start, form: { ...start.form, [WK.fieldOf(WX, file)]: `${WK.textOf(D, WX, start, file)}\n` } };
+      const file = start[WX.state].file, typed = { ...start, form: { ...start.form, [WK.fieldOf(WX, file)]: `${WK.workspaceTextOf(D, WX, start, file)}\n` } };
       for (const k of WX.keys) {
         const t = WK.keyOf(D, WX, { key: k.chord.key, ctrlKey: !!k.chord.ctrl, shiftKey: !!k.chord.shift });
         if (!t || !targets(D, typed).has(t)) { found.push(`the key ${JSON.stringify(k.chord)} presses no target the workspace draws`); continue; }

@@ -9,3 +9,27 @@ export async function show({ bundle, scene, beat }) {
   if (end < 0) throw Error(beat);
   display(D, seek(D, scene, end + 1));
 }
+
+export async function walk(input) {
+  const D = await fetch(input).then(r => r.json());
+  const order = [D.uses[0], D.uses.find(u => u.scene === 'reconstruct')];
+  const steps = [...order, ...D.uses.filter(u => u.scene && !order.includes(u))].flatMap(u => [{scene: u.scene, k: 0}, ...beatsOf(D.scenes[u.scene]).map((b, i) =>
+    ({scene: u.scene, k: i + 1, beat: b.chapter + '/' + b.id}))]);
+  let at = 0;
+  const badge = document.createElement('button');
+  badge.style.cssText = 'position:fixed;bottom:2px;left:50%;transform:translateX(-50%);z-index:9999;background:#172639;color:white;border:1px solid #4fbfd1;border-radius:5px;font:12px system-ui;padding:4px 10px;cursor:pointer';
+  document.body.append(badge);
+  function step(delta) {
+    at = (at + delta + steps.length) % steps.length;
+    const { scene, k, beat } = steps[at];
+    display(D, seek(D, scene, k));
+    badge.textContent = ['Local inspection', scene, beat ?? 'Start', 'Alt + ← / →'].join(' · ');
+  }
+  badge.onclick = () => step(1);
+  window.addEventListener('keydown', e => {
+    if (!e.altKey || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    step(e.key === 'ArrowRight' ? 1 : -1);
+  }, true);
+  step(0);
+}
