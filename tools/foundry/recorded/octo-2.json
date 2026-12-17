@@ -1,0 +1,9 @@
+{
+ "method": "POST",
+ "url": "https://api.github.com/graphql",
+ "body": "{\"query\":\"query($org:String!,$after:String){repositoryOwner(login:$org){repositories(first:100,after:$after,ownerAffiliations:[OWNER],orderBy:{field:NAME,direction:ASC}){pageInfo{hasNextPage endCursor}nodes{name isPrivate isArchived isFork diskUsage pushedAt primaryLanguage{name}}}}}\",\"variables\":{\"org\":\"octocat\",\"after\":\"Y3Vyc29yOnYyOpKqdGVzdC1yZXBvMc4DWqE8\"}}",
+ "status": 200,
+ "contentType": "application/json; charset=utf-8",
+ "text": "{\"data\":{\"repositoryOwner\":{\"repositories\":{\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null},\"nodes\":[]}}}}",
+ "recorded": "2026-12-17"
+}

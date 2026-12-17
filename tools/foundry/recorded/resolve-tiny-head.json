@@ -1,0 +1,9 @@
+{
+ "method": "POST",
+ "url": "https://api.github.com/graphql",
+ "body": "{\"query\":\"query($org:String!,$repo:String!,$at:String!){repository(owner:$org,name:$repo){head:defaultBranchRef{target{oid}}at:object(expression:$at){oid}}}\",\"variables\":{\"org\":\"BPMSoftwareSolutions\",\"repo\":\"tiny-svg-editor\",\"at\":\"HEAD\"}}",
+ "status": 200,
+ "contentType": "application/json; charset=utf-8",
+ "text": "{\"data\":{\"repository\":{\"head\":{\"target\":{\"oid\":\"fe49bb40c12d551e304fd48560f25be55365f81c\"}},\"at\":{\"oid\":\"fe49bb40c12d551e304fd48560f25be55365f81c\"}}}}",
+ "recorded": "2026-12-17"
+}

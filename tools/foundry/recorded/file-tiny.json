@@ -1,0 +1,9 @@
+{
+ "method": "GET",
+ "url": "https://raw.githubusercontent.com/BPMSoftwareSolutions/tiny-svg-editor/fe49bb40c12d551e304fd48560f25be55365f81c/src/index.ts",
+ "body": null,
+ "status": 200,
+ "contentType": "text/plain; charset=utf-8",
+ "text": "/**\n * svg-editor\n * Tiny SVG DOM manipulation helpers for UI\n */\n\nexport type SvgSelector = string | SVGGraphicsElement;\n\nconst sel = (s: SvgSelector) =>\n  typeof s === \"string\" ? (document.querySelector(s) as SVGGraphicsElement|null) : s;\n\n/**\n * Set multiple attributes on an SVG element\n * @param target - CSS selector or SVG element\n * @param attrs - Object with attribute key-value pairs\n * @returns true if successful, false if element not found\n */\nexport function setAttrs(target: SvgSelector, attrs: Record<string, string|number|boolean>) {\n  const el = sel(target);\n  if (!el) return false;\n  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));\n  return true;\n}\n\n/**\n * Apply a translate transform to an SVG element\n * @param target - CSS selector or SVG element\n * @param x - X offset\n * @param y - Y offset\n * @returns true if successful, false if element not found\n */\nexport function translate(target: SvgSelector, x: number, y: number) {\n  const el = sel(target);\n  if (!el) return false;\n  const prev = el.getAttribute(\"transform\") ?? \"\";\n  const next = prev.trim() ? `${prev} translate(${x}, ${y})` : `translate(${x}, ${y})`;\n  el.setAttribute(\"transform\", next);\n  return true;\n}\n",
+ "recorded": "2026-12-17"
+}
