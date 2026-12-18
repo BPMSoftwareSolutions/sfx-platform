@@ -633,7 +633,8 @@ async function dispatch(c) {
   }
   // Selection shows route metadata immediately. A circuit, its edits and repairs
   // require the verified declaration. Never replay an action against a moved pointer.
-  if (!D.active && (c.declarations || c.doc || c.edit === 'new' || c.act === 'steps' || c.repair?.estate || (c.open && capabilityOf(S.E, c.open)))) {
+  const makingCommand = c.make && S.view === 'consumer' && makeOf(consumerOf(S, D), c.make)?.kind === 'command';
+  if (!D.active && (c.declarations || c.doc || c.edit === 'new' || makingCommand || c.act === 'steps' || c.repair?.estate || (c.open && capabilityOf(S.E, c.open)))) {
     if (D.readingActive) return toast(P.reading);
     const was = S.view, selected = S.sel;
     if (!await readDeclarations()) return;

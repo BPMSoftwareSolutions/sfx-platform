@@ -207,9 +207,17 @@
         "unfinished": "The run’s final state is unconfirmed. Check the run before retrying.",
         "earlier": "Earlier pages"
       },
+      "inventory": {
+        "checkingResult": "Verifying the commit and file inventory…",
+        "done": "File inventory verified",
+        "issue": "The repository inventory could not be verified."
+      },
       "none": "GitHub returned no public repositories for this account.",
       "publicLine": "Public repositories only · {n} listed by GitHub on {taken}",
       "publicPrivacy": "This list was read without a credential. Private repositories are excluded.",
+      "snapshot": "{repo} · {commit} · Read-only snapshot",
+      "restoring": "Reading the saved public repository runs…",
+      "restoreFailed": "The saved public repository runs could not be verified. Reload to retry or connect again.",
       "read": "Read repository",
       "pending": "Reading…",
       "unavailable": "{command} is not published in the active API catalogue.",

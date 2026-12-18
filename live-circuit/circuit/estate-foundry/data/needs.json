@@ -26,7 +26,26 @@
       "title": "List public repositories owned by a GitHub user or organization without a credential",
       "for": "API capability catalogue",
       "beats": [
-        "connect#accounted/list"
+        "connect#accounted/list",
+        "open#snapshot/find"
+      ]
+    },
+    {
+      "id": "public-file-accounting",
+      "title": "Resolve the public repository and account for each file at its immutable commit without a credential",
+      "for": "API capability catalogue",
+      "beats": [
+        "connect#start/read",
+        "open#snapshot/open"
+      ]
+    },
+    {
+      "id": "public-file-text",
+      "title": "Read a listed public file at the inventory commit and verify its SHA-256 before opening it without a credential",
+      "for": "API capability catalogue",
+      "beats": [
+        "connect#start/files",
+        "open#snapshot/read"
       ]
     },
     {
@@ -35,7 +54,8 @@
       "for": "API capability catalogue",
       "beats": [
         "connect#start/files",
-        "open#snapshot/read"
+        "open#snapshot/read",
+        "reconstruct#read/three"
       ]
     },
     {
@@ -44,7 +64,9 @@
       "for": "API capability catalogue",
       "beats": [
         "open#edit/type",
-        "build#fails/build"
+        "build#fails/build",
+        "resume#change/edit",
+        "resume#reopen/leave"
       ]
     },
     {
@@ -52,7 +74,8 @@
       "title": "Dependencies resolved before a project's first task, with install scripts off, to a lock recorded by digest when the repository keeps none of its own, so every later task runs on the same resolution",
       "for": "API capability catalogue",
       "beats": [
-        "build#fails/build"
+        "build#fails/build",
+        "resume#change/rebuild"
       ]
     },
     {
@@ -64,7 +87,10 @@
         "build#fails/exit",
         "build#fails/tests",
         "build#repaired/rebuild",
-        "build#repaired/retest"
+        "build#repaired/retest",
+        "resume#change/rebuild",
+        "run#launch/page",
+        "transform#compare/both"
       ]
     },
     {
@@ -72,7 +98,8 @@
       "title": "A file a project names but doesn't hold (a parent configuration a build extends), supplied by the workspace outside the tracked source with its text and digest, attached as part of the effective configuration and of every later run's identity, the tracked source unchanged",
       "for": "API capability catalogue",
       "beats": [
-        "build#diagnose/attach"
+        "build#diagnose/attach",
+        "resume#change/rebuild"
       ]
     },
     {
@@ -81,7 +108,12 @@
       "for": "API capability catalogue",
       "beats": [
         "build#repaired/artifact",
-        "open#edit/save"
+        "open#edit/save",
+        "resume#change/history",
+        "resume#change/rerun",
+        "run#launch/page",
+        "transform#compare/both",
+        "unverified#drop/history"
       ]
     },
     {
@@ -92,7 +124,9 @@
         "run#launch/move",
         "run#launch/observe",
         "run#change/offset",
-        "run#change/restart"
+        "run#change/restart",
+        "resume#change/rerun",
+        "transform#compare/both"
       ]
     },
     {
@@ -102,7 +136,10 @@
       "beats": [
         "transform#transform/select",
         "transform#transform/sej",
-        "transform#inspect/compose"
+        "transform#inspect/compose",
+        "boundary#bind/bind",
+        "defect#plant/write",
+        "unverified#held/held"
       ]
     },
     {
@@ -121,7 +158,8 @@
       "beats": [
         "transform#compare/both",
         "defect#plant/planted",
-        "unverified#drop/drop"
+        "unverified#drop/drop",
+        "boundary#bind/request"
       ]
     },
     {
@@ -131,7 +169,9 @@
       "beats": [
         "boundary#bind/bind",
         "boundary#bind/request",
-        "boundary#missing/missing"
+        "boundary#missing/missing",
+        "defect#plant/planted",
+        "unverified#drop/drop"
       ]
     },
     {
@@ -140,7 +180,8 @@
       "for": "API capability catalogue",
       "beats": [
         "connect#start/read",
-        "connect#start/open"
+        "connect#start/open",
+        "reconstruct#ways/desktop"
       ]
     },
     {
@@ -148,7 +189,8 @@
       "title": "Java read into its syntax tree in the reading, as the frontend kernel reads JavaScript with acorn",
       "for": "API capability catalogue",
       "beats": [
-        "reconstruct#read/three"
+        "reconstruct#read/three",
+        "replace#rule/learn"
       ]
     },
     {
@@ -158,7 +200,8 @@
       "beats": [
         "reconstruct#read/three",
         "reconstruct#read/plain",
-        "reconstruct#selection/claim"
+        "reconstruct#selection/claim",
+        "replace#rule/learn"
       ]
     },
     {
@@ -211,7 +254,9 @@
       "beats": [
         "reconstruct#modules/ask",
         "reconstruct#modules/six",
-        "reconstruct#modules/merge"
+        "reconstruct#modules/merge",
+        "replace#run/all",
+        "reconstruct#modules/claim"
       ]
     },
     {

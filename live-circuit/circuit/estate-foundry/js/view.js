@@ -25,7 +25,7 @@ import { namedLayout } from '../../agent/js/meaning.js';
 import { pressOf, recordOf, select, shownOf, targetsOf, explorerViewOf as viewOf } from '../../sej/js/explorer.js';
 import { copyOf as workCopy, fieldOf as workField, openedWorkspace as workOpened, pressOf as workPress, problemsOf as workProblems, workspaceProjectOf as workProject, workspaceStateOf as workState, targetsOf as workTargets } from '../../sej/js/workspace.js';
 import { workEvidence, workPage, workPart, workParts, workRecord } from './work.js';
-import { validOrganization } from './sources.js';
+import { fileReadOf, validOrganization } from './sources.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
 export const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -63,7 +63,7 @@ const tabsWith = (D, s, p) => (p === convertedOf(D) || (s.tabs ?? []).includes(p
  * @param {any} D @param {any} s @param {string | null} p */
 const shownFocus = (D, s, p) => (p ? { focus: `${D.explorer.targets.file}:${p}`, dock: true, quiet: false } : { focus: null });
 /** A file's lines as the page holds them (the explorer's content: the text read for it), or null when none is held. @param {any} D @param {string} p */
-export const textOf = (D, p) => { const lines = select(D, D.explorer.record.content, p); return lines.length ? lines : null; };
+export const textOf = (D, p) => { const lines = select(D, D.explorer.record.content, p); return lines.length || D.files?.some(f => f.path === p && f.lines?.length === 0) ? lines : null; };
 /** The record a file's text is held in: its digest and where it was read from. @param {any} D @param {string} p */
 const heldOf = (D, p) => { const C = D.explorer.record.content; return select(D, { list: C.list, match: C.match }, p)[0] ?? null; };
 
@@ -104,7 +104,8 @@ export function apply(D, s, t) {
   if (ex) {
     let x = { ...s, ...ex.state, ...(ex.select === undefined ? {} : { focus: ex.select, dock: ex.select ? true : s.dock, quiet: false }) };
     if (ex.open && exDoc(D, s) === D.workspace.explorer) { const o = D.workspace.project ? workPress(D, WX, x, `${WX.targets.tab}:${ex.open}`) : null; if (o) x = { ...x, ...o.state }; }
-    else if (ex.open) x = { ...x, opened: ex.open, tabs: tabsWith(D, s, ex.open) };
+    else if (ex.open) x = { ...x, opened: ex.open, tabs: tabsWith(D, s, ex.open),
+      ...(D.commands && { view: s.view === 'work' ? 'work' : 'inspect', ...shownFocus(D, s, ex.open) }) };
     return x;
   }
   const [kind, ...rest] = t.split(':'), id = rest.join(':');
@@ -167,7 +168,7 @@ export function typedOf(D, s, a) {
 /** Whether Work in it stands for a repository's record: the foundry holds its project, and it isn't the one open on Work. @param {any} D @param {any} s @param {string} focus */
 const workable = (D, s, focus) => { const WX = D.workspace.doc, id = workProject(D, WX)?.repository.id; return !!id && s.focus === focus && focus === `repo:${id}` && !(s.view === 'work' && workState(WX, s)?.repo === id); };
 /** The explorer's document on this view: the working copy's on Work, else the reading's. @param {any} D @param {any} s */
-export const exDoc = (D, s) => (s.view === 'work' ? D.workspace.explorer : D.explorer);
+export const exDoc = (D, s) => (s.view === 'work' && (!D.commands || D.workspace.project) ? D.workspace.explorer : D.explorer);
 /**
  * The state the explorer reads on this view: on Work, the workspace's with what the working copy changed and what the last build found,
  * by file, so the rows it names are marked. @param {any} D @param {any} s
@@ -238,6 +239,7 @@ export function targets(D, s) {
     if (!s.connected) { out.add('connect'); if (s.granting) { out.add('grant'); if (D.commands) out.add('public'); } }
     if (s.discovered) { for (const l of D.org.lanes) { out.add(`lane:${l.language ?? 'none'}`); for (const r of l.repositories) out.add(`repo:${r.name ?? `@${r.at}`}`); } if (D.repository.depends) out.add(`dep:${D.repository.depends.repository}`); for (const g of ['private', 'profiles']) out.add(`guide:${g}`); }
     if (s.focus === `repo:${D.repository.id}` && s.read) out.add(`open:${D.repository.id}`);
+    if (D.commands && s.focus?.startsWith('repo:')) out.add('work:' + s.focus.slice(5));
   }
   if (s.focus) out.add('close');
   for (const x of targetsOf(D, exDoc(D, s), exState(D, s))) out.add(x);
@@ -245,11 +247,11 @@ export function targets(D, s) {
   const WP = workProject(D, D.workspace.doc);
   if (WP && workable(D, s, `repo:${WP.repository.id}`)) out.add(`${D.workspace.doc.targets.open}:${WP.repository.id}`);
   // Inspect's editor: each tab and its close (the converted file's tab stays), More while lines are left, Read again after a failed read.
-  if (s.view === 'inspect' && s.read) {
+  if ((s.view === 'inspect' || (s.view === 'work' && !WP)) && s.read) {
     for (const p of tabsOf(D, s)) { out.add(`opened:${p}`); if (p !== convertedOf(D)) out.add(`unopen:${p}`); }
     const f = editedOf(D, s), lines = f ? textOf(D, f) : null;
     if (f && lines && lines.length > D.look.editor.most * (s.more?.[f] ?? 1)) out.add(`more:${f}`);
-    if (f && !lines && String(s.reading?.[f] ?? '').startsWith('failed:')) out.add(`reread:${f}`);
+    if (f && !lines && (s.reading?.[f] === 'unpublished' || String(s.reading?.[f] ?? '').startsWith('failed:'))) out.add(`reread:${f}`);
   }
   if (!D.writings) {
     if (s.read && s.view === 'repository') for (const a of D.repository.areas) out.add('area:' + a.id);
@@ -454,16 +456,17 @@ function connection(D, s, repository) {
   const link = analysis ? `<a href="${esc(analysis.address)}?run=${encodeURIComponent(s.failedRun)}">${esc(text.analysis)}</a>` : '';
   const notice = s.notice ? `<p role="status">${esc(s.notice)}</p>${link}` : '';
   const catalogue = `<a href="${esc(D.commands.catalogue)}">${esc(text.open)}</a>`;
-  const actions = repository ? action('read:' + repository, text.read) : action('public', text.list) + vault;
+  const same = repository && s.read && repository === D.repository.id && (!s.form.commit?.trim() || s.form.commit.trim() === D.repository.commit);
+  const actions = repository ? action('read:' + repository, text.read) +
+    action(same ? 'view:work' : 'work:' + repository, D.surface.work.open, 'act') : action('public', text.list) + vault;
   return `<div class="fy-grant">${input}${actions}${notice}${catalogue}</div>`;
 }
 
 // The circuit opens in place. Its SVG is the shared run drawing, fed by this
 // request's stream. Keep the exact page and run accessible when the list lands.
-function listingPanel(D, s) {
-  const x = s.listing;
+function sourcePanel(D, x, inventory = false) {
   if (!x) return '';
-  const W = D.surface.estate.source, w = W.watch;
+  const W = D.surface.estate.source, w = inventory ? { ...W.watch, ...W.inventory } : W.watch;
   const to = (place, run) => esc(D.shell.places.find(p => p.id === place).address) + '?run=' + encodeURIComponent(run)
     + (place === 'explorer' ? '&amp;capability=' + encodeURIComponent(x.subject) + '&amp;namespace=sidefx%3Acapabilities' : '');
   const run = id => esc(fill(w.run, { id: id.slice(0, 8) }));
@@ -482,9 +485,11 @@ function listingPanel(D, s) {
 function estatePage(D, s) {
   const W = D.surface.estate;
   if (!s.connected) {
-    if (s.pending && s.listing) return `<div class="fy-page">${listingPanel(D, s)}</div>`;
+    if (s.restoring) return lens('info', GL.estate, W.source.restoring, '', '', 'fy-page');
+    if (s.restoreFailed) return lens('gold', GL.estate, W.empty.title, W.source.restoreFailed, btn('connect', esc(W.empty.connect), 'act primary'), 'fy-page');
+    if (s.pending && s.listing) return `<div class="fy-page">${sourcePanel(D, s.listing)}</div>`;
     const grant = s.granting && D.commands ? connection(D, s) : s.granting ? `<div class="fy-grant">${guide(GL.secret, W.vault.ref, W.vault.about, 'fy-secret')}<p class="ed-note">${icon(GL.classified)}<span>${esc(W.vault.note)}</span></p><span class="opts">${btn('grant', `${icon(GL.done)}<span>${esc(W.vault.grant)}</span>`, 'act primary')}</span></div>` : '';
-    return lens('info', GL.estate, W.empty.title, W.empty.line, `${listingPanel(D, s)}<div class="empty fy-empty">${icon(GL.connect)}<p>${esc(D.commands ? W.source.overview : W.empty.about)}</p><span class="opts">${btn('connect', `${icon(s.granting ? GL.close : GL.connect)}<span>${esc(s.granting ? W.empty.cancel : W.empty.connect)}</span>`, s.granting ? 'act' : 'act primary')}</span>${grant}</div>`, 'fy-page');
+    return lens('info', GL.estate, W.empty.title, W.empty.line, `${sourcePanel(D, s.listing)}<div class="empty fy-empty">${icon(GL.connect)}<p>${esc(D.commands ? W.source.overview : W.empty.about)}</p><span class="opts">${btn('connect', `${icon(s.granting ? GL.close : GL.connect)}<span>${esc(s.granting ? W.empty.cancel : W.empty.connect)}</span>`, s.granting ? 'act' : 'act primary')}</span>${grant}</div>`, 'fy-page');
   }
   if (!s.discovered) return lens('info', GL.estate, fill(W.title, { org: D.org.id }), W.waiting, `<p class="ed-note">${icon(GL.waiting)}<span>${esc(W.waiting)}</span></p>`, 'fy-page');
   const L = D.look.estate, items = /** @type {any[]} */ ([]);
@@ -504,7 +509,7 @@ function estatePage(D, s) {
   const publicOnly = D.commands && D.org.capability === D.commands.commands.find(c => c.action === 'public')?.id;
   const privacy = publicOnly ? W.source.publicPrivacy : D.commands ? W.source.privacy : W.privacy.about;
   const line = fill(publicOnly ? W.source.publicLine : D.commands ? W.source.line : W.line, { n: D.measures.repositories, named: D.measures.named, private: D.measures.repositories - D.measures.named, taken: D.org.taken });
-  return `<div class="fy-page">${listingPanel(D, s)}${measuresOf(D, s)}${lens('info', GL.estate, fill(W.title, { org: D.org.id }), line, `<div class="fy-runh">${guide(GL.private, W.privacy.title, privacy, s.focus === 'guide:private' ? 'on' : '', 'guide:private')}${guide(GL.code, W.profiles.title, W.profiles.about, s.focus === 'guide:profiles' ? 'on' : '', 'guide:profiles')}${D.repository.depends ? guide(GL.connect, W.dep.title, W.dep.about, '', 'dep:' + D.repository.depends.repository) : ''}${camBar(D)}</div>${canvas('estate', b.w, b.h, b.svg, line)}`, 'fy-run')}</div>`;
+  return `<div class="fy-page">${sourcePanel(D, s.inventory, true)}${sourcePanel(D, s.listing)}${measuresOf(D, s)}${lens('info', GL.estate, fill(W.title, { org: D.org.id }), line, `<div class="fy-runh">${guide(GL.private, W.privacy.title, privacy, s.focus === 'guide:private' ? 'on' : '', 'guide:private')}${guide(GL.code, W.profiles.title, W.profiles.about, s.focus === 'guide:profiles' ? 'on' : '', 'guide:profiles')}${D.repository.depends ? guide(GL.connect, W.dep.title, W.dep.about, '', 'dep:' + D.repository.depends.repository) : ''}${camBar(D)}</div>${canvas('estate', b.w, b.h, b.svg, line)}`, 'fy-run')}</div>`;
 }
 
 // ------------------------------------------------------------------ Repository
@@ -513,7 +518,7 @@ function estatePage(D, s) {
 function repositoryPage(D, s) {
   const W = D.surface.repository, R = D.repository;
   const areas = `<div class="tiles fy-areas fy-compact">${R.areas.map((/** @type {any} */ a) => tile(a.count ? 'info' : 'gold', a.glyph, a.word, n(a.count), a.becomes, `${a.becomes}. ${fill(W.areaAbout, { n: n(a.count) })}`, `area:${a.id}`)).join('')}</div>`;
-  if (!D.writings) return `<div class="fy-page">${areas}${lens('info', GL.repository, R.id, R.commit, esc(D.surface.estate.source.missing))}</div>`;
+  if (!D.writings) return `<div class="fy-page">${sourcePanel(D, s.inventory, true)}${areas}${lens('info', GL.repository, R.id, R.commit, esc(D.surface.estate.source.missing))}</div>`;
   const items = [
     ...R.ways.map((/** @type {any} */ w, /** @type {number} */ i) => ({ id: w.id, t: `way:${w.id}`, on: s.pick === w.id, col: 0, row: i, title: fill(W.way, { file: w.file.split('/').pop() }), sub: `${w.file.split('/').slice(-2).join('/')}:${w.line}`, glyph: w.area === 'desktop' ? GL.desktop : GL.estate, circuit: ['entry', w.id], tone: 'info' })),
     { id: D.writings[D.roles.first].root, t: `chip:${D.writings[D.roles.first].root}`, col: 1, row: 0, w: 2, h: R.ways.length, title: fill(W.shared, { member: D.code.method.name }), sub: fill(W.sharedSub, { n: R.ways.length, lines: D.code.method.end - D.code.method.line + 1 }), glyph: GL.group, circuit: [s.writing, D.writings[s.writing].root], tone: 'green', mark: W.open },
@@ -569,9 +574,9 @@ function editorPane(D, s) {
   const lines = textOf(D, file), commit = String(D.repository.commit ?? '').slice(0, D.workspace.doc.look.commit);
   if (!lines) {
     // No text held: what the page's read of it reports, or that only its path was listed.
-    const st = String(s.reading?.[file] ?? ''), F = D.commands?.commands.find((/** @type {any} */ c) => c.action === 'file');
+    const st = String(s.reading?.[file] ?? ''), F = fileReadOf(D.repository);
     const say = st === 'unpublished' ? fill(D.surface.estate.source.unavailable, { command: F?.id }) : st.startsWith('failed:') ? fill(E.failed, { code: st.slice('failed:'.length) }) : st === 'pending' || D.commands ? fill(E.reading, { file, commit }) : fill(E.unread, { file });
-    const acts = st.startsWith('failed:') ? btn(`reread:${file}`, `${icon(GL.restart)}<span>${esc(E.again)}</span>`, 'act') : st === 'unpublished' && D.commands ? `<a href="${esc(D.commands.catalogue)}">${esc(D.surface.estate.source.open)}</a>` : '';
+    const acts = (st.startsWith('failed:') || st === 'unpublished' ? btn(`reread:${file}`, `${icon(GL.restart)}<span>${esc(E.again)}</span>`, 'act') : '') + (st === 'unpublished' && D.commands ? `<a href="${esc(D.commands.catalogue)}">${esc(D.surface.estate.source.open)}</a>` : '');
     return pane(`${icon(glyphOf(file))}<b>${esc(base(file))}</b><small>${esc(file)}</small>`, `${note(st === 'unpublished' || st.startsWith('failed:') ? GL.noProfile : GL.waiting, say)}${acts ? `<span class="opts fy-more">${acts}</span>` : ''}`);
   }
   const shown = Math.min(lines.length, D.look.editor.most * (s.more?.[file] ?? 1)), painted = paintedOf(D, file, lines);
@@ -688,12 +693,12 @@ function focusEvidence(D, s) {
     const x = /** @type {any} */ (recordOf(D, exDoc(D, s), String(s.focus)));
     title = x.title; g = x.glyph ?? GL.folder; sub = x.pointer;
     out.push(block(D, x.kind === 'file' ? E.file : E.folder, x.members, x.pointer));
-    if (s.view === 'work') { const P = workProject(D, D.workspace.doc), a = x.kind === 'file' ? P.areas.find((/** @type {any} */ y) => y.id === x.members.area) : null; if (a) out.push(block(D, E.rule, a, `data/projects/${P.id}.json /areas/${P.areas.indexOf(a)}`)); }
-    const area = x.kind === 'file' && s.view !== 'work' ? R.areas.find((/** @type {any} */ a) => a.id === x.members.area) : null;
+    if (exDoc(D, s) === D.workspace.explorer) { const P = workProject(D, D.workspace.doc), a = x.kind === 'file' ? P.areas.find((/** @type {any} */ y) => y.id === x.members.area) : null; if (a) out.push(block(D, E.rule, a, `data/projects/${P.id}.json /areas/${P.areas.indexOf(a)}`)); }
+    const area = x.kind === 'file' && exDoc(D, s) === D.explorer ? R.areas.find((/** @type {any} */ a) => a.id === x.members.area) : null;
     if (area) out.push(block(D, E.rule, { id: area.id, match: area.match, becomes: area.becomes }, `data/accounting.json /areas/${area.at}`));
     out.push(process(x.of, x.listing));
     // Its text, where the page holds it and the editor isn't already showing it; on Work, the working copy's content as the engine keeps it.
-    const inEditor = s.view === 'inspect' && editedOf(D, s) === key;
+    const inEditor = (s.view === 'inspect' || (s.view === 'work' && !D.workspace.project)) && editedOf(D, s) === key;
     if (x.content.length && !inEditor) { const painted = s.view === 'work' ? null : paintedOf(D, key, x.content); out.push(`<div class="fy-ev"><p class="fy-q">${esc(E.content)} <code>${esc(x.members.kept?.at ?? key)}</code></p><pre class="sej-out fy-orig">${x.content.slice(0, D.look.editor.most).map((/** @type {string} */ l, /** @type {number} */ j) => `<span class="fy-ln">${j + 1}</span> ${painted ? painted[j] : lineOf(D.languages, languageOf(D, key), l)}`).join('\n')}</pre></div>`); }
   } else if (kind === 'pin') {
     title = key; g = GL.pin; sub = D.replacement.pins.path;
@@ -985,6 +990,12 @@ function explorer(D, s) {
 /** @param {any} D @param {any} s */
 function page(D, s) {
   if (D.commands && !D.workspace.project && s.view === 'work') {
+    if (s.read) {
+      const source = D.surface.estate.source;
+      const title = fill(source.snapshot, { repo: D.repository.id, commit: D.repository.commit.slice(0, D.workspace.doc.look.commit) });
+      const link = `<a href="${esc(D.commands.catalogue)}">${esc(source.open)}</a>`;
+      return `<div class="fy-page fy-inspect">${sourcePanel(D, s.inventory, true)}${lens('info', GL.work, title, source.work, link, 'fy-nocircuit')}<div class="fy-below">${editorPane(D, s)}</div></div>`;
+    }
     const W = D.surface.work.empty;
     return lens('info', GL.work, W.title, D.surface.estate.source.work, btn('view:estate', esc(W.go), 'act primary'), 'fy-page');
   }

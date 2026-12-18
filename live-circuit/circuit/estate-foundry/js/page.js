@@ -9,7 +9,7 @@ import { INDEX, catalogueIndex } from '../../api-catalogue/js/publication.js';
 import { fill } from '../../sej/js/model.js';
 import { camera } from './camera.js';
 import { apply, exDoc, exState, initial, pageHtml, dock, targets, typeIn, textOf } from './view.js';
-import { requestOf, sourceOf, publicListing, fileRequestOf, fileOf } from './sources.js';
+import { readAction, requestOf, sourceOf, publicListing, retainedSnapshot, fileRequestOf, fileOf } from './sources.js';
 import { commandEngine, commandObserver, linkCommands } from '../../workbench/js/live-command.js';
 import navigation from '../../shell/data/navigation.json' with {type:'json'};
 import languages from '../../agent/data/languages.json' with {type:'json'};
@@ -54,12 +54,67 @@ async function publishedNow() {
   return new Set(catalogueIndex(answer.body).commands.map((/** @type {any} */ c) => c.id));
 }
 
+function showListing(data) {
+  const count = data.repositories.length;
+  D = {...D, org: data, measures: {repositories: count, named: count, evidence: {source: data.repositories.map(r => r.name)}}};
+  S = {...S, connected: true, discovered: true, granting: false, focus: null, form: {}};
+}
+
+function showRepository(data, destination) {
+  // No file of another inventory or commit may be shown in the new snapshot.
+  D = {...D, repository: {...data, ways: data.sites}, files: []};
+  published = null;
+  S = {...S, view:destination, read:true, focus:null, tree:true, open:[], shut:[], form:{}, opened:null, tabs:[], more:{}, reading:{}};
+}
+
+// Preserve a public snapshot by run identity alone. Use a file's position in its
+// immutable inventory so even long paths and source text stay out of the link.
+function snapshotAddress() {
+  if (!D.commands || !D.org.runIds?.length) return;
+  const url = new URL(location.href), q = url.searchParams;
+  q.delete('listing');
+  for (const id of D.org.runIds) q.append('listing', id);
+  if (S.read) {
+    q.set('inventory', D.repository.runId);
+    q.set('view', S.view);
+    if (S.opened) q.set('file', D.repository.paths.indexOf(S.opened));
+    else q.delete('file');
+  }
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
+
+async function restore(query) {
+  S = {...S, restoring:true};
+  render();
+  try {
+    const { org, repo } = await retainedSnapshot(query, call, rules, accounting);
+    const file = query.get('file'), view = query.get('view');
+    if (file !== null && (!/^(0|[1-9][0-9]*)$/.test(file) || !repo?.paths[Number(file)])) throw Error('INVALID_FILE');
+    showListing(org);
+    const kept = (data, owner, earlier = []) => ({ owner, subject:data.capability, runId:data.runId, earlier, stage:'done' });
+    S.listing = kept({...org, runId:org.runIds.at(-1)}, org.id, org.runIds.slice(0,-1));
+    if (repo) {
+      showRepository(repo, surface.views.some(v => v.id === view) ? view : 'repository');
+      S.inventory = kept(repo, org.id + '/' + repo.id);
+      if (file !== null) {
+        const path = repo.paths[Number(file)];
+        S = {...S, opened:path, tabs:[path], focus:['inspect','work'].includes(S.view) ? 'file:' + path : null};
+      }
+    }
+  } catch {
+    S = {...S, restoreFailed:true};
+  } finally {
+    S = {...S, restoring:false};
+    render();
+  }
+}
+
 // Check the selected catalogue only on an explicit request. Never fall back to the inspection data.
-async function source(target) {
+async function source(target, destination = 'repository') {
   if (S.pending) return;
   const W = surface.estate.source;
   const list = target === 'public' || target === 'grant';
-  const action = target === 'public' ? 'public' : list ? 'list' : 'read';
+  const action = target === 'public' ? 'public' : list ? 'list' : readAction(D.org);
   const name = target.slice(5);
   const org = list ? S.form.organization?.trim() ?? '' : D.org.id;
   if (!list && !D.org.repositories?.some(r => r.name === name)) return;
@@ -67,28 +122,26 @@ async function source(target) {
   // No commit typed: the source reads the repository's current head and answers the commit it read.
   try { request = requestOf(action, org, name, S.form.commit?.trim() || undefined); }
   catch { S = {...S, notice: list ? W.invalid : W.invalidCommit}; return render(); }
-  const listing = list ? { owner: org, subject: request.subject, stage: 'checking', earlier: [] } : null;
-  S = {...S, pending: target, notice: null, failedRun: null, ...(list && {listing})};
+  const slot = list ? 'listing' : 'inventory';
+  const watch = { owner: list ? org : org + '/' + name, subject: request.subject, stage: 'checking', earlier: [] };
+  S = {...S, pending: target, notice: null, failedRun: null, [slot]: watch};
   render();
-  const engine = list && commandEngine(call);
+  const engine = commandEngine(call);
   let runId;
   const run = async admission => {
-    if (listing) {
-      if (runId) listing.earlier.push(runId);
-      Object.assign(listing, { stage: 'admitting', page: admission.input.page, runId: null,
-        cursor: 0, operation: null, svg: null, unread: false, partial: false });
-      render();
-    }
+    if (runId) watch.earlier.push(runId);
+    Object.assign(watch, { stage: 'admitting', page: admission.input.page, runId: null,
+      cursor: 0, operation: null, svg: null, unread: false, partial: false });
+    render();
     runId = null;
     let observer;
     const admitted = id => {
       runId = id;
-      if (!listing) return;
-      Object.assign(listing, { runId, stage: 'admitted' });
+      Object.assign(watch, { runId, stage: 'admitted' });
       render();
-      observer = commandObserver(id, request.subject, engine, () => S.listing === listing && listing.runId === id, change => {
-        Object.assign(listing, change);
-        if (listing.cursor && listing.stage === 'admitted') listing.stage = 'running';
+      observer = commandObserver(id, request.subject, engine, () => S[slot] === watch && watch.runId === id, change => {
+        Object.assign(watch, change);
+        if (watch.cursor && watch.stage === 'admitted') watch.stage = 'running';
         if (S.view === 'estate') render();
       });
     };
@@ -98,35 +151,27 @@ async function source(target) {
         return on(kind, event);
       });
     const result = await started(call, stream, admission, admitted, undefined, () => {
-      if (listing) { listing.stage = 'reading'; render(); }
+      watch.stage = 'reading'; render();
     });
     observer?.finish(!!result.output || ['RUN_FAILED', 'RUN_CANCELLED'].includes(result.code));
     if (!runId || !result.output) throw Error(result.code);
-    if (listing) { listing.stage = 'checkingResult'; render(); }
+    watch.stage = 'checkingResult'; render();
     return result;
   };
   try {
     if (!(await publishedNow()).has(request.subject)) {
-      if (listing) listing.stage = 'issue';
+      watch.stage = 'issue';
       S = {...S, notice: fill(W.unavailable, {command: request.subject})};
       return;
     }
     const data = action === 'public' ? await publicListing(request, run, rules)
       : sourceOf(request, (await run(request)).output, rules, accounting);
     data.runId ??= runId;
-    if (list) {
-      listing.stage = 'done';
-      const count = data.repositories.length;
-      D = {...D, org: data, measures: {repositories: count, named: count, evidence: {source: data.repositories.map(r => r.name)}}};
-      S = {...S, connected: true, discovered: true, granting: false, focus: null, form: {}};
-    } else {
-      // A repository read starts its editor afresh: no file of another read, or of another commit, is ever shown for it.
-      D = {...D, repository: {...data, ways: data.sites}, files: []};
-      published = null;
-      S = {...S, view:'repository', read:true, focus:null, tree:true, open:[], shut:[], form:{}, opened:null, tabs:[], more:{}, reading:{}};
-    }
+    watch.stage = 'done';
+    if (list) showListing(data);
+    else showRepository(data, destination);
   } catch (error) {
-    if (listing) listing.stage = error?.message === 'RUN_UNFINISHED' ? 'unfinished' : 'issue';
+    watch.stage = error?.message === 'RUN_UNFINISHED' ? 'unfinished' : 'issue';
     const message = error?.message === 'NO_PUBLIC_REPOSITORIES' ? W.none :
       error?.message === 'RUN_FAILED' && action === 'list' ? W.grantFailed : fill(W.failed, {code: request.subject});
     S = {...S, notice: message, failedRun: runId};
@@ -148,7 +193,11 @@ async function readFile(path) {
   let status = null;
   try {
     const request = fileRequestOf(D.org.id, at, path);
-    if (!published) published = await publishedNow();
+    if (!published) {
+      const active = await publishedNow();
+      if (D.repository !== at) return;
+      published = active;
+    }
     if (!published.has(request.subject)) status = 'unpublished';
     else {
       const answer = await call(request.url);
@@ -177,9 +226,10 @@ let shownSel = /** @type {string | null} */ (null), shownSaid = 0, shownReplaced
 const inSight = `.fy-tlist .fy-trow.${D.explorer.row.states.selected}, .fy-tlist .fy-trow.${D.explorer.row.states.editor}`;
 const listSize = new ResizeObserver(() => /** @type {HTMLElement | null} */ (app.querySelector(inSight))?.scrollIntoView({ block: 'nearest' }));
 function render() {
+  snapshotAddress();
   if (S.dock !== shell.docked()) shell.command('agent');
   const view = D.surface.views.find(v => v.id === S.view);
-  const repo = S.view === 'work' ? S[D.workspace.doc.state]?.repo : S.view === 'estate' ? null : D.repository.id;
+  const repo = S.view === 'work' ? S[D.workspace.doc.state]?.repo ?? D.repository.id : S.view === 'estate' ? null : D.repository.id;
   const steps = [S.connected && D.org?.id, repo, view.label].filter(Boolean).map(label => ({label, href: location.pathname}));
   if (lastTrail !== JSON.stringify(steps)) {
     lastTrail = JSON.stringify(steps);
@@ -227,9 +277,16 @@ function render() {
 }
 /** @param {string} t */
 function dispatch(t) {
+  if (S.restoring) return;
+  if (S.restoreFailed && t === 'connect') {
+    history.replaceState(history.state, '', location.pathname);
+    S = {...S, restoreFailed:false};
+  }
   if (t.startsWith('cam:')) { cam.command(t.slice(4)); return; }
   if (D.commands) {
     if (t === 'public' || t === 'grant' || t.startsWith('read:')) return void source(t);
+    if (t.startsWith('reread:')) published = null;
+    if (t.startsWith('work:') && !D.workspace.project) return void source('read:' + t.slice(5), 'work');
     if (t === 'ask:go') { S = { ...S, askNotice: D.surface.estate.source.ask }; return render(); }
     if (t === 'connect' || t.startsWith('repo:')) S = { ...S, notice: null, failedRun: null, ...(t === 'connect' && {listing: null}), form: { ...S.form, commit:'' } };
   }
@@ -286,4 +343,6 @@ export function display(data, state) {
 }
 ready = true;
 S.dock = shell.docked();
-render();
+const query = new URLSearchParams(location.search);
+if (query.has('listing')) void restore(query);
+else render();

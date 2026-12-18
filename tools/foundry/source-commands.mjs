@@ -1,7 +1,7 @@
 // The Foundry's GitHub source commands (estate-foundry/data/commands.json) and their fixture twins, as the API catalogue's New command
 // form takes them (Declare the steps): an id, a meaning, a response contract, a telemetry name, its route where it has one, and its steps.
 //
-// Each command reads the estate's date. The public listing uses http-exchange-public. For http-exchange the vault reference the Foundry
+// Each command reads the estate's date. All public reads use http-exchange-public. For http-exchange the vault reference the Foundry
 // derives from the owner (vault:github-<owner>) is released in the host vault and sent as `Authorization: Bearer`, never seen by a step.
 // GitHub's answers are shaped into the Foundry's contracts (estate-foundry/contracts/org, repo and file). A twin keeps every step of its
 // command but its data steps, each a declared read that answers what the estate answered for that call (recorded/), so its fixture runs on
@@ -139,24 +139,49 @@ const askTree = transform('ask-tree', LET({ repo: BODY('data.repository') },
       exchange('GET', FORMAT('https://api.github.com/repos/{owner}/{repo}/git/trees/{commit}?recursive=1', { owner: R('organization'), repo: R('repository'), commit: P('', 'commit') }), L(''),
         { taken: P('result.carry.taken'), commit: P('', 'commit') }),
       REFUSE('SOURCE_REVISION_CHANGED')), REFUSE('SOURCE_REVISION_NOT_FOUND'))), REFUSE('SOURCE_REPOSITORY_NOT_FOUND')), REFUSE('SOURCE_READ_FAILED'))));
-const readAnswer = transform('answer', LET({ tree: BODY('') },
+const inventory = id => transform('answer', LET({ tree: BODY('') },
   IF(DONE, IF(P('truncated', 'tree'), REFUSE('SOURCE_TREE_TRUNCATED'), O({
     id: R('repository'), commit: P('result.carry.commit'), taken: P('result.carry.taken'), by: L('github-git-trees'),
     files: { op: 'map', from: { op: 'filter', from: P('tree', 'tree'), as: 't', where: SAME(P('type', 't'), L('blob')) }, as: 't', value: P('path', 't') },
-    copied: L([]), types: L({}), operations: L([]), sites: L([]), capability: L('read-source-repository'),
+    copied: L([]), types: L({}), operations: L([]), sites: L([]), capability: L(id),
   })), REFUSE('SOURCE_READ_FAILED'))));
 
 const askFile = transform('ask-file', IF(ALL([OWNED, FITS(R('repository'), NAME), FITS(R('commit'), SHA), FITS(R('path'), PATH)]),
   exchange('GET', FORMAT('https://raw.githubusercontent.com/{owner}/{repo}/{commit}/{path}', { owner: R('organization'), repo: R('repository'), commit: R('commit'), path: R('path') }), L(''), { taken: P('taken') }),
   REFUSE('SOURCE_REQUEST_INVALID')));
 const HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
-const fileAnswer = transform('answer', IF(DONE, O({
+const fileResult = id => transform('answer', IF(DONE, O({
   contractId: L('api-response.v1'), status: L(200), headers: L(HEADERS),
-  body: O({ capability: L('read-source-file'), repository: R('repository'), commit: R('commit'), path: R('path'), digest: P('result.responseBodyHash'), text: P('result.responseBodyText'), taken: P('result.carry.taken') }),
+  body: O({ capability: L(id), repository: R('repository'), commit: R('commit'), path: R('path'), digest: P('result.responseBodyHash'), text: P('result.responseBodyText'), taken: P('result.carry.taken') }),
 }), O({
   contractId: L('api-response.v1'), status: IF(SAME(P('result.httpStatus'), L(404)), L(404), L(502)), headers: L(HEADERS),
   body: O({ error: O({ code: IF(SAME(P('result.httpStatus'), L(404)), L('SOURCE_FILE_NOT_FOUND'), L('SOURCE_FILE_UNAVAILABLE')), httpStatus: P('result.httpStatus') }) }),
 })));
+
+// Resolve to an immutable commit before reading the tree. The SHA media type keeps the
+// commit message, author data and patch out of the retained exchange.
+const publicRead = 'read-public-source-repository', publicFile = 'read-public-source-file';
+const publicGet = (url, accept, carry) => O({
+  executionTarget: L('http-exchange-public'), executionNamespace: L('sidefx:capabilities'), executionScenario: L('http-exchange-public'), inputType: L('json'),
+  dispatchRequest: O({ method: L('GET'), url, accept: L(accept), context: O({ carry: O(carry) }) }),
+});
+const address = { owner: R('organization'), repo: R('repository') };
+const validAddress = [FITS(address.owner, OWNER), FITS(address.repo, NAME)];
+const fields = n => SAME({ op: 'length', value: { op: 'object-entries', value: R('') } }, L(n));
+const ok = ALL([DONE, SAME(P('result.httpStatus'), L(200))]);
+const resolvePublic = transform('ask-commit', IF(ALL([...validAddress, IF(GIVEN, ALL([fields(3), FITS(R('commit'), SHA)]), fields(2))]),
+  publicGet(FORMAT('https://api.github.com/repos/{owner}/{repo}/commits/{at}', { ...address, at: IF(GIVEN, R('commit'), L('HEAD')) }),
+    'application/vnd.github.sha', { taken: P('taken') }), REFUSE('SOURCE_REQUEST_INVALID')));
+const resolved = P('result.responseBodyText');
+const treePublic = transform('ask-tree', IF(ok, IF(FITS(resolved, SHA), IF(IF(GIVEN, SAME(resolved, R('commit')), L(true)),
+  publicGet(FORMAT('https://api.github.com/repos/{owner}/{repo}/git/trees/{commit}?recursive=1', { ...address, commit: resolved }),
+    'application/vnd.github+json', { taken: P('result.carry.taken'), commit: resolved }),
+  REFUSE('SOURCE_REVISION_CHANGED')), REFUSE('SOURCE_REVISION_NOT_FOUND')), REFUSE('SOURCE_READ_FAILED')));
+const readPublic = transform('answer', IF(ALL([ok, SAME(BODY('truncated'), L(false)), SAME(TYPE(BODY('tree')), L('array'))]),
+  inventory(publicRead).configuration.expression, REFUSE('SOURCE_INCOMPLETE_TREE')));
+const filePublic = transform('ask-file', IF(ALL([...validAddress, fields(4), FITS(R('commit'), SHA), FITS(R('path'), PATH)]),
+  publicGet(FORMAT('https://raw.githubusercontent.com/{owner}/{repo}/{commit}/{path}', { ...address, commit: R('commit'), path: R('path') }),
+    'text/plain', { taken: P('taken') }), REFUSE('SOURCE_REQUEST_INVALID')));
 
 // ------------------------------------------------------------------ what the estate answers, and the twins that hold it
 /**
@@ -184,17 +209,27 @@ export function sourceCommands(recorded) {
       fixtureInput: { organization: 'octocat', credentialRef: 'vault:github-octocat' } },
     { id: 'read-source-repository', output: 'foundry-source-repository.v1', telemetry: 'foundry.source.read',
       meaning: 'Read a GitHub repository at a full commit SHA, or at the head of its default branch when none is given, and answer the commit read and every file it holds, as SideFX Foundry accounts for them, through the estate\'s http-exchange with the GitHub token the vault holds under vault:github-<owner>. Nothing is written.',
-      ports: [clock, askResolve, call('call-commit'), askTree, call('call-tree'), readAnswer],
+      ports: [clock, askResolve, call('call-commit'), askTree, call('call-tree'), inventory('read-source-repository')],
       fixtureInput: { organization: 'BPMSoftwareSolutions', credentialRef: 'vault:github-bpmsoftwaresolutions', repository: 'tiny-svg-editor', commit: 'fe49bb40c12d551e304fd48560f25be55365f81c' } },
     { id: 'read-source-file', output: 'api-response.v1', telemetry: 'foundry.source.file', method: 'GET', path: '/source-files',
       routeMeaning: 'One file of a GitHub repository at a commit, its text whole with the SHA-256 of its bytes, for SideFX Foundry\'s editor. A read: it admits no run of its own and writes nothing.',
       routeInput: { organization: '$query.organization', credentialRef: '$query.credentialRef', repository: '$query.repository', commit: '$query.commit', path: '$query.path' },
       meaning: 'Read one file of a GitHub repository at a full commit SHA, raw, and answer its text whole with the SHA-256 of its bytes, through the estate\'s http-exchange with the GitHub token the vault holds under vault:github-<owner>. Nothing is written.',
-      ports: [clock, askFile, call('call-file'), fileAnswer],
+      ports: [clock, askFile, call('call-file'), fileResult('read-source-file')],
       fixtureInput: { organization: 'BPMSoftwareSolutions', credentialRef: 'vault:github-bpmsoftwaresolutions', repository: 'tiny-svg-editor', commit: 'fe49bb40c12d551e304fd48560f25be55365f81c', path: 'src/index.ts' } },
     { id: publicId, output: 'foundry-public-repository-page.v1', telemetry: 'foundry.source.public',
       meaning: 'List one page of public repositories owned by a GitHub user or organization. Only the owner and page number are sent to GitHub through http-exchange-public. No credential is used. A full page names the next page.',
       ports: [clock, publicRequest, call('fetch'), publicAnswer], fixtureInput: { organization: 'octocat', page: 1 } },
+    { id: publicRead, output: 'foundry-source-repository.v1', telemetry: 'foundry.public.repository',
+      meaning: 'Resolve a public GitHub repository at HEAD or a full commit SHA and return its pinned file inventory through http-exchange-public without a credential. Refuse an incomplete tree or a different commit.',
+      ports: [clock, resolvePublic, call('call-commit'), treePublic, call('call-tree'), readPublic],
+      fixtureInput: { organization: 'BPMSoftwareSolutions', repository: 'tiny-svg-editor' } },
+    { id: publicFile, output: 'api-response.v1', telemetry: 'foundry.public.file', method: 'GET', path: '/public-source-files',
+      routeMeaning: 'Read one public source file at an immutable commit with its SHA-256 digest for the Foundry editor.',
+      routeInput: { organization: '$query.organization', repository: '$query.repository', commit: '$query.commit', path: '$query.path' },
+      meaning: 'Read the requested file at the specified full commit SHA of a public GitHub repository without a credential. Return its UTF-8 text and the SHA-256 of the response bytes.',
+      ports: [clock, filePublic, call('call-file'), fileResult(publicFile)],
+      fixtureInput: { organization: 'BPMSoftwareSolutions', repository: 'tiny-svg-editor', commit: 'fe49bb40c12d551e304fd48560f25be55365f81c', path: 'src/index.ts' } },
   ];
   const twins = commands.map((cmd) => {
     // The command run once on the recorded answers: each data step's value as the estate gave it, and the answer they come to.

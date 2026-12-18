@@ -20,6 +20,15 @@
     {
       "id": "list-public-source-repositories",
       "action": "public"
+    },
+    {
+      "id": "read-public-source-repository",
+      "action": "publicRead"
+    },
+    {
+      "id": "read-public-source-file",
+      "action": "publicFile",
+      "route": "/workspace/public-source-files"
     }
   ]
 }

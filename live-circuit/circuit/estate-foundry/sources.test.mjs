@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { requestOf, sourceOf, publicListing, fileRequestOf, fileOf, credentialOf } from './js/sources.js';
+import { requestOf, sourceOf, publicListing, retainedSnapshot, fileRequestOf, fileOf, credentialOf } from './js/sources.js';
+import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
 import { initial, apply, dock, pageHtml, targets } from './js/view.js';
 import { webClient } from '../../../tools/coverage/clients.mjs';
 import { ACTIVE, INDEX } from '../api-catalogue/js/publication.js';
@@ -140,6 +141,125 @@ test('A listing and a file inventory render on their own, without a project, rec
 // The selected catalogue's list (host-catalog-list.v1, the index's list view): names and routes, never a declaration.
 const listed = (...ids) => ({ contractId: 'host-catalog-list.v1', revision: '85@sha256:' + 'a'.repeat(64), capabilities: ids,
   operations: ids.map(capabilityId => ({ capabilityId, method: 'GET', path: '/' + capabilityId, callers: ['user'] })) });
+
+const keptRun = (runId, request) => ({ runId, state:'completed', partial:false, capability:{
+  namespace:'sidefx:capabilities', subject:request.subject,
+  inputDigest:'sha256:' + createHash('sha256').update(JSON.stringify(request.input)).digest('hex')
+}});
+
+test('The shared workspace forwards only the exact public file query, without credentials', async () => {
+  const path = 'src/index.ts', request = fileRequestOf(organization, {
+    capability: requestOf('publicRead', organization, repository).subject, id:repository, commit, paths:[path]
+  }, path);
+  const url = new URL(request.url, 'https://sidefx.invalid');
+  const given = [];
+  const forward = async address => { given.push(address); return Response.json({}); };
+  assert.equal((await declaredWorkspaceResponse(url, 'GET', forward)).status, 200);
+  for (const edit of [{path:'../secret'}, {path:'a/./b'}, {path:'a?#'}, {repository:'..'}, {credentialRef:'vault:github-owner'}, {organization:'abc/def'}, {commit:'main'}]) {
+    const bad = new URL(url);
+    for (const [k,v] of Object.entries(edit)) bad.searchParams.set(k,v);
+    assert.equal((await declaredWorkspaceResponse(bad, 'GET', forward)).status, 400);
+  }
+  assert.equal((await declaredWorkspaceResponse(new URL(url.href + '&path=README.md'), 'GET', forward)).status, 400);
+  assert.equal((await declaredWorkspaceResponse(url, 'POST', forward)).status, 501);
+  assert.deepEqual(given, ['/sfx/v1/public-source-files?' + new URLSearchParams({organization, repository, commit, path})]);
+});
+
+test('A retained public snapshot rejects crossed owners, stale commits, incomplete evidence and spliced pages', async () => {
+  const read = requestOf('publicRead',organization,repository,commit);
+  const values = {
+    a:keptRun('a',publicRequest), 'a/output':publicPage(1,[openRepo]), b:keptRun('b',read),
+    'b/output':{ ...tree, capability:read.subject }
+  };
+  const open = (edits = {}, query = 'listing=a&inventory=b') => retainedSnapshot(new URLSearchParams(query), async (path, init) => {
+    assert.equal(init, undefined);
+    return {status:200, body:{...values, ...edits}[path.slice('/workspace/runs/'.length)]};
+  }, rules, accounting);
+  assert.equal((await open()).repo.commit, commit);
+  for (const bad of [{ b:keptRun('b',requestOf('publicRead','different',repository,commit)) },
+    { b:{...values.b,partial:true} }, { a:{...values.a,state:'failed'} }, { b:keptRun('b',publicRequest) },
+    { 'b/output':{ ...values['b/output'],commit:'f'.repeat(40) } }, { 'a/output':null }]) await assert.rejects(open(bad));
+  for (const q of ['listing=a&inventory=a','listing=a&listing=b','listing=../runs','inventory=b']) await assert.rejects(open({}, q));
+});
+
+test('A public repository opens in Work and Inspect at the same commit. Failed and empty files never borrow lines or loop', async () => {
+  const C = await webClient(), W = json('data/surface').estate.source, admitted = [], reads = [], errors = [];
+  const request = requestOf('publicRead', organization, repository);
+  const inventory = { ...tree, capability: request.subject };
+  const file = inputs.find(x => x.action === 'publicFile');
+  const text = 'export const value = 47;\n';
+  let available = false;
+  try {
+    C.page.on('pageerror', e => errors.push(e.message));
+    await C.context.route('**/workspace/**', async route => {
+      const req = route.request(), url = new URL(req.url()), path = url.pathname;
+      if (path === '/workspace/runs/run-1') return route.fulfill({json:keptRun('run-1', publicRequest)});
+      if (path === '/workspace/runs/run-2') return route.fulfill({json:keptRun('run-2', request)});
+      if (path === INDEX) return route.fulfill({ json: listed(publicRequest.subject, request.subject, ...(available ? [file.id] : [])) });
+      if (path === '/workspace/runs' && req.method() === 'POST') {
+        admitted.push(req.postDataJSON());
+        return route.fulfill({status:202, json:{runId:'run-' + admitted.length}});
+      }
+      if (path.endsWith('/events/stream')) return route.fulfill({contentType:'text/event-stream', body:'event: end\ndata: {"state":"completed"}\n\n'});
+      if (path.endsWith('/output')) return route.fulfill({ json: path.includes('/run-1/') ? publicPage(1, [openRepo]) : inventory });
+      if (path === file.route) {
+        const input = Object.fromEntries(url.searchParams);
+        reads.push([req.method(),input]);
+        const content = input.path === tree.files[0] ? text : '';
+        const digest = 'sha256:' + createHash('sha256').update(reads.length === 1 ? 'wrong' : content).digest('hex');
+        return route.fulfill({json:{capability:file.id,repository,commit,path:input.path,digest,text:content}});
+      }
+      return route.continue();
+    });
+    await C.page.goto(C.origin + '/circuit/' + catalogue.place);
+    const click = target => C.page.locator('[data-t="' + target + '"]').first().click({timeout:5000});
+    const editor = C.page.locator('section.fy-code');
+    await click('connect');
+    await C.page.getByLabel(W.organization).fill(organization);
+    await click('public');
+    await click('repo:' + repository);
+    await click('work:' + repository);
+    await C.page.getByText(fill(W.snapshot,{repo:repository,commit:commit.slice(0,7)}),{exact:true}).waitFor({timeout:5000});
+    const proof = C.page.locator('details.fy-list-run');
+    assert.match(await proof.locator('summary').innerText(), /run-2/);
+    assert.ok((await proof.locator('summary').innerText()).includes(W.inventory.done));
+    await proof.locator('summary').click();
+    assert.equal(await proof.getByRole('link',{name:W.analysis}).getAttribute('href'), '/circuit/run-analysis?run=run-2');
+    await proof.locator('summary').click();
+    await click('dir:src');
+    await click('file:' + tree.files[0]);
+    await editor.getByText(fill(W.unavailable,{command:file.id})).waitFor({timeout:5000});
+    available = true;
+    await click('reread:' + tree.files[0]);
+    await editor.getByText(/DIGEST_MISMATCH/).waitFor({timeout:5000});
+    await click('reread:' + tree.files[0]);
+    await editor.locator('.fy-line').waitFor({timeout:5000});
+    assert.match(await editor.innerText(), /47/);
+    await click('view:repository');
+    await click('file:' + tree.files[1]);
+    await editor.locator('.fy-lines').waitFor({timeout:5000});
+    assert.equal(await editor.locator('.fy-line').count(), 0);
+    await click('opened:' + tree.files[0]);
+    assert.match(await editor.innerText(), /47/);
+    await click('view:work');
+    await click('unopen:' + tree.files[0]);
+    assert.equal(await editor.getAttribute('data-file'), tree.files[1]);
+    await click('view:estate');
+    assert.deepEqual(await C.page.locator('details.fy-list-run summary').allInnerTexts(),
+      ['Live circuit Run run-2 · ' + W.inventory.done, 'Live circuit Run run-1 · ' + W.watch.done]);
+    assert.deepEqual(admitted, [publicRequest, request]);
+    assert.deepEqual(request.input, {organization, repository});
+    assert.deepEqual(reads, [0,0,1].map(i => ['GET',{organization,repository,commit,path:tree.files[i]}]));
+    assert.doesNotMatch(C.page.url(), /vault|README|index\.ts/);
+    await click('view:work');
+    await C.page.reload();
+    await editor.locator('.fy-lines').waitFor({timeout:5000});
+    assert.equal(await editor.getAttribute('data-file'), tree.files[1]);
+    assert.equal(reads.length, 4);
+    assert.deepEqual(admitted, [publicRequest, request]);
+    assert.deepEqual(errors, []);
+  } finally { await C.close(); }
+});
 
 test('The packaged page opens every view without a run, and the granted listing checks only the catalogue index before admission', async () => {
   const C = await webClient();

@@ -6,7 +6,9 @@ import fileSchema from '../contracts/file.schema.json' with {type:'json'};
 import commands from '../data/commands.json' with {type:'json'};
 
 const command = Object.fromEntries(commands.commands.map(c => [c.action, c.id]));
-const fileRead = commands.commands.find(c => c.action === 'file');
+export const readAction = org => org.capability === command.public ? 'publicRead' : 'read';
+export const fileReadOf = repository => commands.commands.find(c => c.action ===
+  (repository?.capability === command.publicRead ? 'publicFile' : 'file'));
 const SHA = /^[a-f0-9]{40}$/;
 
 export function lanesOf(org, rules) {
@@ -48,8 +50,9 @@ export function requestOf(action, organization, repository, commit) {
     if (!validOrganization(organization)) throw Error('INVALID_ORGANIZATION');
     return hostAdmissionOf(command.public, RUNS.namespace, { organization, page: 1 });
   }
-  const input = { organization, credentialRef: credentialOf(organization) };
-  if (action === 'read') {
+  if (!validOrganization(organization)) throw Error('INVALID_ORGANIZATION');
+  const input = { organization, ...(action !== 'publicRead' && {credentialRef: credentialOf(organization)}) };
+  if (action === 'read' || action === 'publicRead') {
     if ((commit != null && !SHA.test(commit)) || !repositoryName(repository)) throw Error('INVALID_REVISION');
     Object.assign(input, { repository }, commit == null ? {} : { commit });
   } else if (action !== 'list') throw Error('UNKNOWN_ACTION');
@@ -91,7 +94,9 @@ export async function publicListing(request, run, rules) {
 // A file of a repository read, at the commit its listing was read at, by the declared read: a GET of a published read, never a run.
 export function fileRequestOf(organization, repository, path) {
   if (!SHA.test(repository?.commit) || !repositoryName(repository?.id) || !repository.paths?.includes(path)) throw Error('INVALID_FILE');
-  const input = { organization, credentialRef: credentialOf(organization), repository: repository.id, commit: repository.commit, path };
+  if (!validOrganization(organization)) throw Error('INVALID_ORGANIZATION');
+  const fileRead = fileReadOf(repository);
+  const input = { organization, ...(fileRead.action === 'file' && {credentialRef: credentialOf(organization)}), repository: repository.id, commit: repository.commit, path };
   return { subject: fileRead.id, input, url: fileRead.route + '?' + new URLSearchParams(input) };
 }
 
@@ -103,12 +108,51 @@ export function linesIn(text) {
 }
 
 const hex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
+const digestOf = async text => 'sha256:' + hex(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+
+// A link identifies retained runs, never their answers. Bind each output to the exact
+// public admission, including the owner (which the tree itself does not repeat).
+export async function retainedSnapshot(query, call, rules, accounting) {
+  const ids = query.getAll('listing'), inventory = query.get('inventory');
+  const all = inventory === null ? ids : [...ids, inventory];
+  if (!ids.length || query.getAll('inventory').length > 1 || new Set(all).size !== all.length ||
+      !all.every(id => /^[a-zA-Z0-9-]{1,128}$/.test(id))) throw Error('INVALID_SOURCE_LINK');
+  async function retained(runId, subject) {
+    const path = '/workspace/runs/' + runId;
+    const answer = await call(path);
+    const run = answer.body, cap = run?.capability;
+    if (answer.status !== 200 || run?.runId !== runId || run.state !== 'completed' || run.partial !== false ||
+        cap?.subject !== subject || cap.namespace !== RUNS.namespace || !cap.inputDigest) throw Error('INVALID_SOURCE_RUN');
+    const { status, body } = await call(path + '/output');
+    if (status !== 200 || !body) throw Error('MISSING_SOURCE_OUTPUT');
+    return { output:body, runId, digest:cap.inputDigest };
+  }
+  const first = await retained(ids[0], command.public);
+  const request = requestOf('public', first.output.id);
+  const org = await publicListing(request, async ({ input }) => {
+    if (input.page > ids.length) throw Error('MISSING_SOURCE_PAGE');
+    const page = input.page === 1 ? first : await retained(ids[input.page - 1], command.public);
+    if (page.digest !== await digestOf(JSON.stringify(input))) throw Error('INVALID_SOURCE_INPUT');
+    return page;
+  }, rules);
+  if (ids.length !== org.runIds.length) throw Error('EXTRA_SOURCE_PAGE');
+  if (!inventory) return { org };
+  const result = await retained(inventory, command.publicRead);
+  const { id, commit } = result.output;
+  if (!org.repositories.some(row => row.name === id)) throw Error('UNKNOWN_REPOSITORY');
+  const pinned = requestOf('publicRead', org.id, id, commit);
+  const head = requestOf('publicRead', org.id, id);
+  if (result.digest !== await digestOf(JSON.stringify(pinned.input)) &&
+      result.digest !== await digestOf(JSON.stringify(head.input))) throw Error('INVALID_SOURCE_INPUT');
+  const repo = sourceOf(pinned, result.output, rules, accounting);
+  return { org, repo: { ...repo, runId: inventory } };
+}
 // Only the file asked for, at the commit asked for, whose text gives the digest it is answered with, is taken as read.
 export async function fileOf(request, answer) {
   const { repository, commit, path } = request.input;
   if (problems(fileSchema, answer).length || answer.capability !== request.subject || answer.repository !== repository || answer.commit !== commit ||
       answer.path !== path) throw Error('INVALID_FILE_RESULT');
-  const digest = 'sha256:' + hex(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(answer.text)));
+  const digest = await digestOf(answer.text);
   if (digest !== answer.digest) throw Error('DIGEST_MISMATCH');
   return { path, commit, digest, lines: linesIn(answer.text), by: answer.capability, taken: answer.taken ?? null, runId: answer.runId ?? null };
 }
@@ -117,7 +161,7 @@ export async function fileOf(request, answer) {
 export function sourceOf(request, answer, rules, accounting) {
   const { organization, repository, commit } = request.input;
   const list = request.subject === command.list;
-  if ((!list && request.subject !== command.read) || problems(list ? orgSchema : repoSchema, answer).length || answer.capability !== request.subject ||
+  if ((!list && ![command.read, command.publicRead].includes(request.subject)) || problems(list ? orgSchema : repoSchema, answer).length || answer.capability !== request.subject ||
       answer.id !== (list ? organization : repository)) throw Error('INVALID_SOURCE_RESULT');
   if (list) {
     const names = answer.repositories.map(r => r.name);

@@ -385,6 +385,18 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     if (project) return forward('/sfx/v1/agent-projects/' + project[1]);
     const conversation = /^\/workspace\/conversations\/([A-Za-z0-9-]{1,80})$/.exec(path);
     if (conversation) return forward('/sfx/v1/conversations/' + conversation[1]);
+    // The Foundry snapshot is a GET at one full commit. A public read never
+    // forwards a credential reference, client URL, extra field or duplicate key.
+    if (path === '/workspace/public-source-files') {
+      const given = url.searchParams, keys = ['organization', 'repository', 'commit', 'path'];
+      const { organization, repository, commit, path: file } = Object.fromEntries(given);
+      if (given.size !== keys.length || keys.some(key => given.getAll(key).length !== 1) ||
+          !/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(organization) ||
+          !/^(?!\.\.?$)[a-zA-Z0-9_.-]+$/.test(repository) || !/^[a-f0-9]{40}$/.test(commit) ||
+          file.split('/').some(part => !/^(?!\.\.?$)[a-zA-Z0-9_.@+-]+$/.test(part)))
+        return Response.json({ error: 'PUBLIC_SOURCE_FILE_QUERY_INVALID' }, { status: 400 });
+      return forward('/sfx/v1/public-source-files?' + new URLSearchParams({ organization, repository, commit, path:file }));
+    }
     // The conversion to SEJ the person kept of a file (read-sej-conversion). Only the file's path leaves in its place: the host gives
     // the read its caller's principal.
     if (path === '/workspace/sej-conversions') {

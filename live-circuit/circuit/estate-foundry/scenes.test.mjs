@@ -4,8 +4,27 @@ import { sha } from './design.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { bundle } from './design.mjs';
+import catalogue from '../api-catalogue/data/consumers/foundry.json' with {type:'json'};
 const D = bundle();
 const ok = assert.ok;
+
+test('The live catalogue accounts for every scene step, including repeated names across chapters', () => {
+  const refs = new Map();
+  assert.deepEqual(catalogue.cases.map(x => x.id).sort(), Object.keys(D.scenes).sort());
+  for (const entry of catalogue.cases) {
+    const beats = beatsOf(D.scenes[entry.id]);
+    const expected = beats.map(b => {
+      const multiple = beats.filter(x => x.id === b.id).length > 1;
+      const key = multiple ? b.chapter + '-' + b.id : b.id;
+      refs.set(entry.id + '#' + b.chapter + '/' + b.id, entry.id + '#' + key);
+      return key;
+    });
+    assert.deepEqual(entry.beats, expected, entry.id);
+    assert.ok(catalogue.needs.some(n => n.where === 'catalogue' && n.seen.some(b => b.startsWith(entry.id + '#'))), entry.id);
+  }
+  for (const n of D.needs) assert.deepEqual(catalogue.needs.find(x => x.id === n.id)?.seen,
+    n.beats.map(b => refs.get(b)), n.id);
+});
 
 test("Every action has a target, each press changes the view and each scene reaches its declared end", async () => {
   const rec = process.env.SFX_COVERAGE === 'foundry' && recorder({ id: 'scenes', tool: 'live-circuit/circuit/estate-foundry/scenes.test.mjs', client: 'node' });

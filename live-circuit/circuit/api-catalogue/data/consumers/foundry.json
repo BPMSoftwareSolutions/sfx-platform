@@ -129,18 +129,80 @@
     {
       "kind": "command",
       "id": "list-public-source-repositories",
-      "meets": ["github-public"],
+      "meets": [
+        "github-public"
+      ],
       "template": "answer-from-capability",
       "target": "http-exchange-public",
       "domain": "code",
       "method": "POST",
       "path": "",
-      "callers": ["user"],
+      "callers": [
+        "user"
+      ],
       "about": "List one page of public repositories owned by a GitHub user or organization without a credential.",
       "fixtures": [
         {
           "from": "connect#list",
-          "input": { "organization": "octocat", "page": 1 },
+          "input": {
+            "organization": "octocat",
+            "page": 1
+          },
+          "outcome": "RETURNED"
+        }
+      ]
+    },
+    {
+      "kind": "command",
+      "id": "read-public-source-repository",
+      "meets": [
+        "public-file-accounting"
+      ],
+      "template": "answer-from-capability",
+      "target": "http-exchange-public",
+      "domain": "code",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user"
+      ],
+      "about": "Resolve the public repository and account for each file at its immutable commit without a credential",
+      "fixtures": [
+        {
+          "from": "open#open",
+          "input": {
+            "organization": "BPMSoftwareSolutions",
+            "repository": "tiny-svg-editor",
+            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c"
+          },
+          "outcome": "RETURNED"
+        }
+      ]
+    },
+    {
+      "kind": "command",
+      "id": "read-public-source-file",
+      "meets": [
+        "public-file-text"
+      ],
+      "template": "answer-from-capability",
+      "target": "http-exchange-public",
+      "domain": "code",
+      "method": "GET",
+      "path": "/public-source-files",
+      "callers": [
+        "user"
+      ],
+      "about": "Read a listed public file at the inventory commit and verify its SHA-256 before opening it without a credential",
+      "fixtures": [
+        {
+          "from": "open#read",
+          "input": {
+            "organization": "BPMSoftwareSolutions",
+            "repository": "tiny-svg-editor",
+            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+            "path": "src/index.ts"
+          },
           "outcome": "RETURNED"
         }
       ]
@@ -276,7 +338,8 @@
       "addition": {
         "requirement": "environment-file",
         "beats": [
-          "build#attach"
+          "build#attach",
+          "resume#rebuild"
         ]
       },
       "fixtures": [
@@ -335,7 +398,8 @@
       "addition": {
         "requirement": "dependency-lock",
         "beats": [
-          "build#build"
+          "build#build",
+          "resume#rebuild"
         ]
       },
       "fixtures": [
@@ -368,7 +432,12 @@
         "requirement": "run-identity",
         "beats": [
           "build#artifact",
-          "open#save"
+          "open#save",
+          "resume#history",
+          "resume#rerun",
+          "run#page",
+          "transform#both",
+          "unverified#history"
         ]
       },
       "fixtures": [
@@ -403,7 +472,9 @@
           "run#move",
           "run#observe",
           "run#offset",
-          "run#restart"
+          "run#restart",
+          "resume#rerun",
+          "transform#both"
         ]
       },
       "fixtures": [
@@ -500,7 +571,8 @@
         "beats": [
           "transform#both",
           "defect#planted",
-          "unverified#drop"
+          "unverified#drop",
+          "boundary#request"
         ]
       },
       "fixtures": [
@@ -535,7 +607,9 @@
         "beats": [
           "boundary#bind",
           "boundary#request",
-          "boundary#missing"
+          "boundary#missing",
+          "defect#planted",
+          "unverified#drop"
         ]
       },
       "fixtures": [
@@ -598,7 +672,8 @@
         "beats": [
           "reconstruct#three",
           "reconstruct#plain",
-          "reconstruct#claim"
+          "reconstruct#selection-claim",
+          "replace#learn"
         ]
       },
       "fixtures": [
@@ -795,7 +870,9 @@
         "beats": [
           "reconstruct#ask",
           "reconstruct#six",
-          "reconstruct#merge"
+          "reconstruct#merge",
+          "replace#all",
+          "reconstruct#modules-claim"
         ]
       },
       "fixtures": [
@@ -1013,7 +1090,7 @@
         "Where to start"
       ],
       "beats": [
-        "open",
+        "empty-open",
         "connect",
         "grant",
         "list",
@@ -1022,6 +1099,7 @@
         "ask",
         "read",
         "depends",
+        "start-open",
         "files",
         "group",
         "end"
@@ -1177,10 +1255,11 @@
         "model",
         "status",
         "admitted",
-        "claim",
+        "selection-claim",
         "conflict",
         "ask",
         "six",
+        "modules-claim",
         "back",
         "merge",
         "split",
@@ -1224,7 +1303,7 @@
       "via": null,
       "shares": null,
       "seen": [
-        "connect#open",
+        "connect#empty-open",
         "open#open"
       ],
       "shared": false
@@ -1250,7 +1329,36 @@
       "where": "catalogue",
       "via": "list-public-source-repositories",
       "shares": null,
-      "seen": ["connect#list"],
+      "seen": [
+        "connect#list",
+        "open#find"
+      ],
+      "shared": false
+    },
+    {
+      "id": "public-file-accounting",
+      "word": "Public inventory",
+      "what": "Resolve the public repository and account for each file at its immutable commit without a credential",
+      "where": "catalogue",
+      "via": "read-public-source-repository",
+      "shares": null,
+      "seen": [
+        "connect#read",
+        "open#open"
+      ],
+      "shared": false
+    },
+    {
+      "id": "public-file-text",
+      "word": "Public file text",
+      "what": "Read a listed public file at the inventory commit and verify its SHA-256 before opening it without a credential",
+      "where": "catalogue",
+      "via": "read-public-source-file",
+      "shares": null,
+      "seen": [
+        "connect#files",
+        "open#read"
+      ],
       "shared": false
     },
     {
@@ -1262,7 +1370,8 @@
       "shares": null,
       "seen": [
         "connect#files",
-        "open#read"
+        "open#read",
+        "reconstruct#three"
       ],
       "shared": false
     },
@@ -1275,7 +1384,9 @@
       "shares": null,
       "seen": [
         "open#type",
-        "build#build"
+        "build#build",
+        "resume#edit",
+        "resume#leave"
       ],
       "shared": false
     },
@@ -1287,7 +1398,8 @@
       "via": null,
       "shares": null,
       "seen": [
-        "build#build"
+        "build#build",
+        "resume#rebuild"
       ],
       "shared": false
     },
@@ -1303,7 +1415,10 @@
         "build#exit",
         "build#tests",
         "build#rebuild",
-        "build#retest"
+        "build#retest",
+        "resume#rebuild",
+        "run#page",
+        "transform#both"
       ],
       "shared": false
     },
@@ -1315,7 +1430,8 @@
       "via": null,
       "shares": null,
       "seen": [
-        "build#attach"
+        "build#attach",
+        "resume#rebuild"
       ],
       "shared": false
     },
@@ -1328,7 +1444,12 @@
       "shares": null,
       "seen": [
         "build#artifact",
-        "open#save"
+        "open#save",
+        "resume#history",
+        "resume#rerun",
+        "run#page",
+        "transform#both",
+        "unverified#history"
       ],
       "shared": false
     },
@@ -1343,7 +1464,9 @@
         "run#move",
         "run#observe",
         "run#offset",
-        "run#restart"
+        "run#restart",
+        "resume#rerun",
+        "transform#both"
       ],
       "shared": false
     },
@@ -1357,7 +1480,10 @@
       "seen": [
         "transform#select",
         "transform#sej",
-        "transform#compose"
+        "transform#compose",
+        "boundary#bind",
+        "defect#write",
+        "unverified#held"
       ],
       "shared": false
     },
@@ -1384,7 +1510,8 @@
       "seen": [
         "transform#both",
         "defect#planted",
-        "unverified#drop"
+        "unverified#drop",
+        "boundary#request"
       ],
       "shared": false
     },
@@ -1398,7 +1525,9 @@
       "seen": [
         "boundary#bind",
         "boundary#request",
-        "boundary#missing"
+        "boundary#missing",
+        "defect#planted",
+        "unverified#drop"
       ],
       "shared": false
     },
@@ -1411,7 +1540,8 @@
       "shares": null,
       "seen": [
         "connect#read",
-        "connect#open"
+        "connect#start-open",
+        "reconstruct#desktop"
       ],
       "shared": false
     },
@@ -1423,7 +1553,8 @@
       "via": "read-java-method",
       "shares": null,
       "seen": [
-        "reconstruct#three"
+        "reconstruct#three",
+        "replace#learn"
       ],
       "shared": false
     },
@@ -1437,7 +1568,8 @@
       "seen": [
         "reconstruct#three",
         "reconstruct#plain",
-        "reconstruct#claim"
+        "reconstruct#selection-claim",
+        "replace#learn"
       ],
       "shared": false
     },
@@ -1514,7 +1646,9 @@
       "seen": [
         "reconstruct#ask",
         "reconstruct#six",
-        "reconstruct#merge"
+        "reconstruct#merge",
+        "replace#all",
+        "reconstruct#modules-claim"
       ],
       "shared": false
     },

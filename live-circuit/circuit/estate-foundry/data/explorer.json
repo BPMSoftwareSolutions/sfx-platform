@@ -173,7 +173,8 @@
     },
     {
       "views": [
-        "inspect"
+          "inspect",
+          "work"
       ],
       "of": "state",
       "state": {

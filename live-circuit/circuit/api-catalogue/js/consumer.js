@@ -66,7 +66,10 @@ const storeArea = (D, db) => Object.keys(D.kinds.areas).find((k) => D.kinds.area
 export function unreadOf(D, m) {
   const R = D.surface.consumer.reads;
   if (!D.liveCatalogue || !m || m.kind === 'own') return null;
-  if (m.kind === 'command' || m.kind === 'foundation') return D.active ? null : R.active;
+  // The selected index supplies command identities and routes. A foundation still
+  // needs the full read and the matching activation observations.
+  if (m.kind === 'command') return D.active || D.index?.listed ? null : R.active;
+  if (m.kind === 'foundation') return D.active ? null : R.active;
   if (m.kind === 'authored') return D.declarations == null ? R.circuits : null;
   if (m.kind === 'sql') {
     const area = storeArea(D, m.db), gone = area ? D.engineering?.unread?.[area] : null;

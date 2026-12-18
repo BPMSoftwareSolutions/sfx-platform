@@ -24,6 +24,20 @@ and inspect the transformation of a selection before deciding on replacement.
 * Given a vault reference and a read grant, Estate lists only the repositories the grant covers. Each file
   belongs to its first matching accounting rule. Repository binds each entry by reference. The reference is
   `vault:github-<organization>`, the form Security seals. A read without a commit takes the head the source answers.
+* A public listing keeps that scope when Read repository is pressed. Resolve the selected commit or HEAD
+  to a full SHA through `read-public-source-repository`. Read the complete tree at that SHA and reject
+  truncated, empty or mismatched results. Open each listed file through `read-public-source-file` at the
+  same SHA. Neither request carries a credential. Never retry a public read with a grant or vice versa.
+  Read repository and Work in it reveal the inventory run just as List reveals the list run. Preserve
+  both links. Work opens the pinned snapshot read-only until a working copy is available. A file picked
+  in Repository opens Inspect, and Work and Inspect share the snapshot's tabs and verified text.
+  Reload a public snapshot from its retained run identifiers. Check completed state, capability, namespace
+  and request digest for each page and inventory. A missing, stale or substituted output must fail visibly.
+  Keep file text and credentials out of the address. Reload admits no new run and creates no working copy.
+* Check every scene from its real starting state through its declared end. A scene needs the operations
+  that produce its starting evidence as well as those used by its own controls. In particular Resume
+  requires a working copy, revision history, environment, build and launch. Opening the shell alone
+  cannot establish readiness. Report missing operations and unexercised steps separately from results.
 * A file pressed in the explorer opens in Inspect's editor as itself, in its own tab. Its text comes from
   `read-source-file`, a published read at the commit the listing was read at, and is taken only when its digest
   holds. A file without text says why: listed only, reading, not published, or failed with Read again. It never

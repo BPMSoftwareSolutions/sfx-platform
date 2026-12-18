@@ -1,0 +1,9 @@
+{
+  "recorded": "2026-12-18",
+  "method": "GET",
+  "url": "https://api.github.com/repos/BPMSoftwareSolutions/tiny-svg-editor/commits/HEAD",
+  "accept": "application/vnd.github.sha",
+  "status": 200,
+  "contentType": "application/vnd.github.sha; charset=utf-8",
+  "text": "fe49bb40c12d551e304fd48560f25be55365f81c"
+}

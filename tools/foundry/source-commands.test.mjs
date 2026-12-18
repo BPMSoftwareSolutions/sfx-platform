@@ -78,8 +78,43 @@ test('The public listing refuses invalid requests, wrong owners, private rows an
   assert.equal(page([]).nextPage, null);
 });
 
+test('Public source reads pin the tree and file, never sending credentials or accepting an incomplete inventory', async () => {
+  const repo = byId['read-public-source-repository'], file = byId['read-public-source-file'];
+  const tree = recorded['tree-tiny'], head = recorded['public-head-tiny'], raw = recorded['file-tiny'];
+  const input = repo.fixtureInput;
+  const requests = [];
+  const exchange = d => {
+    assert.equal(d.executionTarget, 'http-exchange-public');
+    assert.deepEqual(Object.keys(d.dispatchRequest).sort(), ['accept', 'context', 'method', 'url']);
+    requests.push(d.dispatchRequest.url);
+    return answered(d);
+  };
+  const inventory = run(repo, input, exchange);
+  assert.deepEqual(inventory.files, JSON.parse(tree.text).tree.filter(f => f.type === 'blob').map(f => f.path));
+  assert.equal(inventory.commit, head.text);
+  const result = run(file, file.fixtureInput, exchange);
+  assert.deepEqual(requests, [head.url, tree.url, raw.url]);
+  assert.equal(result.status, 200);
+  assert.equal(result.body.text, raw.text);
+  assert.equal(result.body.digest, 'sha256:' + createHash('sha256').update(raw.text).digest('hex'));
+  for (const cmd of [repo, file]) for (const change of [{ organization: '../org' }, { repository: '..' }, { credentialRef:'vault:github-test' }, { commit:'main' }])
+    assert.equal(refusal(() => run(cmd, { ...cmd.fixtureInput, ...change }, () => assert.fail('request sent'))), 'SOURCE_REQUEST_INVALID');
+  assert.equal(refusal(() => run(file, { ...file.fixtureInput, path:'../README.md' }, exchange)), 'SOURCE_REQUEST_INVALID');
+  const pinned = { ...input, commit: head.text };
+  const at = d => {
+    if (d.dispatchRequest.url === tree.url) return exchange(d);
+    assert.equal(d.dispatchRequest.url, head.url.replace('HEAD', head.text));
+    return envelopeOf(head, d.dispatchRequest).result;
+  };
+  assert.deepEqual(run(repo, pinned, at), inventory);
+  assert.equal(refusal(() => run(repo, { ...pinned, commit:'f'.repeat(40) }, d => envelopeOf(head,d.dispatchRequest).result)), 'SOURCE_REVISION_CHANGED');
+  assert.equal(refusal(() => run(repo, input, d => d.dispatchRequest.url === tree.url ?
+    envelopeOf({ ...tree, text: JSON.stringify({ ...JSON.parse(tree.text), truncated:true }) }, d.dispatchRequest).result : exchange(d))), 'SOURCE_INCOMPLETE_TREE');
+  assert.equal(refusal(() => run(repo, input, d => envelopeOf({ ...head, status:404 }, d.dispatchRequest).result)), 'SOURCE_READ_FAILED');
+});
+
 test('Each granted command sends its GitHub request with the vault reference the Foundry names, and nothing else of the vault', () => {
-  for (const cmd of C.commands.filter(c => c !== publicList)) {
+  for (const cmd of C.commands.filter(c => c.fixtureInput.credentialRef)) {
     const sent = [];
     const input = cmd.fixtureInput;
     run(cmd, input, (d) => { sent.push(d.dispatchRequest); return answered(d); });

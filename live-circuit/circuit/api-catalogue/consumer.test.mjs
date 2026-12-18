@@ -17,7 +17,7 @@ import { initial, step, view } from './js/app.js';
 import { routeOf } from './js/engineering-of.js';
 import { statementsOf } from './js/engineering.js';
 import { neededOf } from './js/model.js';
-import { publicationOf } from './js/publication.js';
+import { publicationOf, catalogueIndex, withActive } from './js/publication.js';
 import { batchesOf, parseOf } from '../sql/sql-text.js';
 import { caseFacts, makeFor, placeOf, reliesOf, statusOf, unreadOf, usedBy } from './js/consumer.js';
 import { estateIds, evidence, liveD as live, retainedActive as published } from './retained.mjs';
@@ -239,6 +239,23 @@ test('with nothing read, every need but the consumer\'s own is not read yet, say
       assert.equal(f.served, own, `${C.id}: ${x.id} counts a need not read as served`);
     }
   }
+});
+
+test('The selected index answers command coverage without claiming foundation evidence or a working Resume scene', () => {
+  const C = A.consumers.foundry;
+  const m = id => makeFor(C, id);
+  const index = catalogueIndex({ contractId:'host-catalog-list.v1', revision:'89@sha256:' + 'a'.repeat(64),
+    capabilities:[m('github-public').id], operations:[] });
+  const base = live(null, null, {});
+  const D = { ...base, index, catalogue: withActive(base.catalogue, index) };
+  const S = initial(D, { consumer:C.id });
+  assert.equal(statusOf(S, D, m('github-public')), 'served');
+  assert.equal(statusOf(S, D, m('public-file-text')), 'open');
+  assert.equal(statusOf(S, D, m('consumer-launch')), 'unread');
+  for (const x of C.cases) assert.equal(caseFacts(S, D, C, x.id).ready, false, x.id);
+  const resume = reliesOf(C, 'resume').map(n => n.id);
+  for (const need of ['working-copy','run-identity','environment-file','dependency-lock','task-run','consumer-launch'])
+    assert.ok(resume.includes(need), need);
 });
 
 test('on generation 25\'s catalogue and the estate\'s capability IDs, each command, foundation and authored capability stands as those reads say; a store waits for its inventory', () => {
