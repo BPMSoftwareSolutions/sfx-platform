@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/sla/host-catalog-evidence.json",
  "title": "What one fixture run observed (host-catalog-evidence.v1)",
- "description": "CAT-STORE, CAT-PLAN and CAT-PROVEN in capability-catalogue.md. Written once under its digest. It names everything the run depended on: the command's document, the documents of the commands it reached, the host image, the kernel and its revision, the identity it ran under and the generation it was admitted under. An activation reuses it only while each of these is unchanged. It proves the command only when proves is success and passed is true.",
+ "description": "CAT-STORE, CAT-PLAN and CAT-PROVEN in capability-catalogue.md. Written once under its digest. It names everything the run depended on: the capability's document, the documents of the capabilities it reached, the host image, the kernel and its revision, the identity it ran under and the generation it was admitted under. An activation reuses it only while each of these is unchanged. It proves the capability only when proves is success and passed is true.",
  "type": "object",
  "additionalProperties": false,
  "required": ["contract", "fixture", "capability", "document", "closure", "image", "kernel", "authority", "generation", "catalog", "run", "at", "ms", "outcome", "proves", "passed", "digest"],
@@ -12,7 +12,7 @@
   "capability": { "$ref": "#/$defs/id" },
   "document": { "$ref": "#/$defs/digest" },
   "closure": {
-   "description": "Each command the run reached, with the document it ran.",
+   "description": "Each capability the run reached, with the document it ran.",
    "type": "array",
    "items": {
     "type": "object",

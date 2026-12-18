@@ -4,7 +4,7 @@
   "version": "1.0",
   "effectiveFrom": "2026-12-17",
   "governingDocument": "capability-catalogue.md",
-  "scope": "The API capability catalogue end to end: the objects in its store and the operations that read, publish, activate and roll them back (backend); the pages of both clients that list, open and publish commands (UI); and how each requirement and objective is observed and judged (observability).",
+  "scope": "The API capability catalogue end to end: the objects in its store and the operations that read, publish, activate and roll them back (backend); the pages of both clients that list, open and publish capabilities (UI); and how each requirement and objective is observed and judged (observability).",
   "environment": {
     "name": "staging",
     "apiOrigin": "https://api-staging.sidefx.io",
@@ -15,7 +15,7 @@
     "podRequest": { "cpu": 4, "memoryBytes": 8589934592 }
   },
   "layers": {
-    "backend": "What the store holds and the API host answers. Each object is held to its schema, pinned here by digest; each operation names its route, what it takes and what it answers.",
+    "backend": "What the store holds and the API host answers. Each object is held to its schema, pinned here by digest; each operation declares its intent, execution mode, execution history and result access. Synchronous operations specify a route. Asynchronous operations name the capability submitted through POST /sfx/v1/runs. The publisher's Read again action submits a run with operation 'read'. It is distinct from a synchronous query for a stored receipt.",
     "ui": "What each page of the SFX platform reads and shows, in the web app and the desktop app. A surface names the catalogue reads its code may make, and each thing it shows names the requirements and objectives it makes visible.",
     "observability": "How each requirement and objective is judged: from observations in the ledger, each held to the observation schema and naming its source, environment and revision. An objective's measure reads named values, which a receipt fills from fields its schema declares. Conformance is computed from the ledger, never written by hand."
   },
@@ -35,11 +35,11 @@
     ]
   },
   "objects": [
-    { "id": "document", "contract": "sfx-api-host-capability.v1", "schema": null, "heldBy": "The image's readers check contractId, namespaceId and capabilityId (sfx-api providers/hosted/CatalogReader.cs).", "owner": "API host", "about": "A command's SEJ, written once under its digest." },
-    { "id": "fixture", "contract": null, "schema": null, "heldBy": "The publisher declaration kept in the image (publish-host-capabilities).", "owner": "API host", "about": "One case a command must pass: an input and its expected answer, written once under its digest." },
-    { "id": "index", "contract": "host-catalog.v1", "schema": "docs/sla/contracts/host-catalog-index.schema.json", "sha256": "97f65e53f6c3f2e51a5d6a880247778b9044c0add096284b86359b25b1cee2e9", "owner": "API host", "about": "One generation's commands, each by digest. The manifest." },
+    { "id": "document", "contract": "sfx-api-host-capability.v1", "schema": null, "heldBy": "The image's readers check contractId, namespaceId and capabilityId (sfx-api providers/hosted/CatalogReader.cs).", "owner": "API host", "about": "A capability's SEJ, written once under its digest." },
+    { "id": "fixture", "contract": null, "schema": null, "heldBy": "The publisher declaration kept in the image (publish-host-capabilities).", "owner": "API host", "about": "One case a capability must pass: an input and its expected answer, written once under its digest." },
+    { "id": "index", "contract": "host-catalog.v1", "schema": "docs/sla/contracts/host-catalog-index.schema.json", "sha256": "fed7ed46ab268f7f75aec9d1621018702b1e12cb3e4b4ad02b174137635dc654", "owner": "API host", "about": "One generation's capabilities, each by digest. The manifest." },
     { "id": "pointer", "contract": "host-catalog-pointer.v1", "schema": "docs/sla/contracts/host-catalog-pointer.schema.json", "sha256": "560ea330138262d971e4d5f13dcf84ede28b03b6e4c2633b5ea2fb4c2f65bb94", "owner": "API host", "about": "The one object that changes, as a read answers it." },
-    { "id": "evidence", "contract": "host-catalog-evidence.v1", "schema": "docs/sla/contracts/host-catalog-evidence.schema.json", "sha256": "0fc1bdb9cf71be1ecfdcce7b54a8584b7e7d791aa0aacd086dfcd63218690514", "owner": "API host", "about": "What one fixture run observed, and everything it depended on." },
+    { "id": "evidence", "contract": "host-catalog-evidence.v1", "schema": "docs/sla/contracts/host-catalog-evidence.schema.json", "sha256": "f19d47f94eee8121d707262d6ebca45369ea2c551ccbb36174fc88cf64f42b8a", "owner": "API host", "about": "What one fixture run observed, and everything it depended on." },
     { "id": "change-request", "contract": "host-catalog-change.v2", "schema": "live-circuit/circuit/api-catalogue/contracts/change-request.schema.json", "sha256": "fb38687f4bd5ddead61c1a3280a9f62205cfee68650d78d226d83e61885762a9", "owner": "SFX platform (sends it) and API host (accepts it)", "about": "Any number of changes against one basis, keyed by their digest." },
     { "id": "plan", "contract": "host-catalog-activation-plan.v1", "schema": "live-circuit/circuit/api-catalogue/contracts/plan.schema.json", "sha256": "d3e56fd0a48eaeca86e62a9ecb3ea34756e15d569adf552899fe22982c939d69", "owner": "API host", "about": "What an activation runs fresh and what it reuses, and why." },
     { "id": "receipt", "contract": "host-catalog-receipt.v2", "schema": "live-circuit/circuit/api-catalogue/contracts/receipt.schema.json", "sha256": "077d10e51ba41e4da9169e1147379398c8a21b0dc136286e121c94afe86b8a7a", "owner": "API host", "about": "What a publication, activation or rollback did, and what it cost." }
@@ -66,10 +66,10 @@
       "opens": ["read-document", "read-fixture", "read-evidence"],
       "acts": ["publish", "activate", "rollback"],
       "shows": [
-        { "id": "commands", "view": "catalogue", "what": "Each active command, listed from the index: its namespace, id, route and generation. No document body is read to list it.", "requirements": ["CAT-INDEX", "CAT-DISCOVER", "CAT-PAGES"], "objectives": ["CAT-SLO-DISCOVER", "CAT-SLO-PAGE"] },
-        { "id": "command", "view": "catalogue", "what": "A command the person opens: its document and fixtures, each read by digest when opened.", "requirements": ["CAT-DISCOVER", "CAT-PAGES"], "objectives": ["CAT-SLO-OPEN"] },
-        { "id": "change", "view": "publish", "what": "The change the person stages, sent as one change request against the basis read: any number of commands, the body of each new or changed object and the digest of the rest, and its key.", "requirements": ["CAT-CHANGE", "CAT-PROPORTIONAL", "CAT-IDEMPOTENT", "CAT-GRANTS-NOTHING"], "objectives": ["CAT-SLO-PUBLISH"] },
-        { "id": "plan", "view": "publish", "what": "An activation's plan: each command run fresh and why, each kept with the run and revision its evidence came from, and each set apart because its fixtures prove no success.", "requirements": ["CAT-PLAN", "CAT-PROVEN", "CAT-ACTIVATE"], "objectives": ["CAT-SLO-ACTIVATE"] },
+        { "id": "commands", "view": "catalogue", "what": "Each active capability, listed from the index: its namespace, id, route and generation. No document body is read to list it.", "requirements": ["CAT-INDEX", "CAT-DISCOVER", "CAT-PAGES"], "objectives": ["CAT-SLO-DISCOVER", "CAT-SLO-PAGE"] },
+        { "id": "command", "view": "catalogue", "what": "A capability the person opens: its document and fixtures, each read by digest when opened.", "requirements": ["CAT-DISCOVER", "CAT-PAGES"], "objectives": ["CAT-SLO-OPEN"] },
+        { "id": "change", "view": "publish", "what": "The change the person stages, sent as one change request against the basis read: any number of capabilities, the body of each new or changed object and the digest of the rest, and its key.", "requirements": ["CAT-CHANGE", "CAT-PROPORTIONAL", "CAT-IDEMPOTENT", "CAT-GRANTS-NOTHING"], "objectives": ["CAT-SLO-PUBLISH"] },
+        { "id": "plan", "view": "publish", "what": "An activation's plan: each capability whose fixtures run fresh and why, each kept with the run and revision its evidence came from, and each set apart because its fixtures prove no success.", "requirements": ["CAT-PLAN", "CAT-PROVEN", "CAT-ACTIVATE"], "objectives": ["CAT-SLO-ACTIVATE"] },
         { "id": "receipt", "view": "publish", "what": "Each publication, activation and rollback: its writes by digest, its fixtures (fresh, passed, reused, apart), its refusals and its cost, each figure beside its objective's target.", "requirements": ["CAT-RECEIPT", "CAT-STORE", "CAT-BOUNDED", "CAT-SIGNALS"], "objectives": ["CAT-SLO-PUBLISH", "CAT-SLO-ACTIVATE", "CAT-SLO-ROLLBACK", "CAT-SLO-HEADROOM"],
           "signals": [
             { "objective": "CAT-SLO-PUBLISH", "value": "ms", "drawnAs": "cost-time" },
@@ -78,7 +78,7 @@
             { "objective": "CAT-SLO-HEADROOM", "value": "kernelMs", "drawnAs": "cost-kernel" },
             { "objective": "CAT-SLO-HEADROOM", "value": "memoryBytes", "drawnAs": "cost-memory" }
           ] },
-        { "id": "pointer", "view": "publish", "what": "The active generation and the pointer's version; after a move, how long until every kernel answered from it, and what a command's first request then added.", "requirements": ["CAT-POINTER", "CAT-PROPAGATE", "CAT-LOAD", "CAT-PINNED"], "objectives": ["CAT-SLO-PROPAGATE", "CAT-SLO-COLD"] },
+        { "id": "pointer", "view": "publish", "what": "The active generation and the pointer's version; after a move, how long until every kernel answered from it, and what a capability's first request then added.", "requirements": ["CAT-POINTER", "CAT-PROPAGATE", "CAT-LOAD", "CAT-PINNED"], "objectives": ["CAT-SLO-PROPAGATE", "CAT-SLO-COLD"] },
         { "id": "unfinished", "view": "publish", "what": "A run that ended with no receipt: within its delivery bound it may still be writing; past it, what the store shows it wrote. It blocks no Publish, Activate or Roll back, and nothing re-sends it.", "requirements": ["CAT-STATE"], "objectives": ["CAT-SLO-UNBLOCKED"] },
         { "id": "rollback", "view": "publish", "what": "Rolling back to a generation whose evidence holds: the checks made (reads back, documents kept, evidence kept, authority), then the pointer moved.", "requirements": ["CAT-ROLLBACK", "CAT-STORE"], "objectives": ["CAT-SLO-ROLLBACK"] },
         { "id": "authority", "view": "publish", "what": "Who may publish, activate and roll back: the operator the host binds. Anyone else sees the actions as not theirs.", "requirements": ["CAT-AUTHORITY"], "objectives": [] },
@@ -94,25 +94,25 @@
       "opens": ["read-document"],
       "acts": [],
       "shows": [
-        { "id": "sweep", "view": null, "what": "The repairs sweep's designation of each command (its generation, id and route), from the index alone.", "requirements": ["CAT-PAGES", "CAT-DISCOVER"], "objectives": ["CAT-SLO-PAGE"] }
+        { "id": "sweep", "view": null, "what": "The repairs sweep's designation of each capability (its generation, id and route), from the index alone.", "requirements": ["CAT-PAGES", "CAT-DISCOVER"], "objectives": ["CAT-SLO-PAGE"] }
       ]
     }
   ],
   "requirements": [
     { "id": "CAT-STORE", "predicate": "Documents, fixtures, indexes and evidence are immutable objects under their own digest, written only where none is; nothing is deleted.", "unit": "store writes", "owner": "API host (publisher)", "backend": [{ "object": "evidence" }, { "object": "receipt", "at": "#/properties/writes" }], "observe": "Each write a receipt names is judged: written where none was, or found by its digest; no object under a digest ever reads back different." },
-    { "id": "CAT-INDEX", "predicate": "An index names each command's document, fixtures, route, calls and state by digest and size, with its generation and parent, and holds no body.", "unit": "indexes", "owner": "API host (publisher)", "backend": [{ "object": "index", "at": "#/$defs/named" }, { "operation": "read-index" }], "observe": "Each index read is held to host-catalog-index.schema.json; any departure is a bad index." },
+    { "id": "CAT-INDEX", "predicate": "An index names each capability's document, fixtures, route, calls and state by digest and size, with its generation and parent, and holds no body.", "unit": "indexes", "owner": "API host (publisher)", "backend": [{ "object": "index", "at": "#/$defs/named" }, { "operation": "read-index" }], "observe": "Each index read is held to host-catalog-index.schema.json; any departure is a bad index." },
     { "id": "CAT-POINTER", "predicate": "The pointer moves only by a conditional write on the version the plan was made against.", "unit": "pointer writes", "owner": "API host (publisher)", "backend": [{ "object": "pointer", "at": "#/properties/version" }, { "object": "receipt", "at": "#/properties/pointer" }], "observe": "Each move's receipt names the version before and after; a move whose before is not the version the plan read is bad." },
     { "id": "CAT-DISCOVER", "predicate": "A published read answers the pointer and the active index alone; reads answer one document, one fixture or one piece of evidence by digest; listing reads no document body.", "unit": "catalogue listings", "owner": "API host (catalogue reads)", "backend": [{ "operation": "read-pointer" }, { "operation": "read-index" }, { "operation": "read-document" }, { "operation": "read-fixture" }], "observe": "Each listing names the reads it made and their bytes; a listing that read a document body is bad." },
-    { "id": "CAT-PAGES", "predicate": "Every page that lists commands discovers them from the index and reads a document only when the person opens it.", "unit": "page openings", "owner": "SFX platform", "backend": [{ "operation": "read-index" }, { "operation": "read-document" }], "observe": "Each surface's code makes only the catalogue reads its surface names (tools/slo/capability-catalogue.test.mjs); each opening observed in a client names the reads it made." },
-    { "id": "CAT-LOAD", "predicate": "A kernel reads a command's document the first time it runs it, keeps it by digest, and on a pointer move reads only the pointer and the new index.", "unit": "pointer moves per kernel", "owner": "API host (readers)", "backend": [{ "object": "index", "at": "#/$defs/capability/properties/documentDigest" }], "observe": "After a pointer move, the documents each kernel read before its first answer; any beyond the index is bad." },
+    { "id": "CAT-PAGES", "predicate": "Every page that lists capabilities discovers them from the index and reads a document only when the person opens it.", "unit": "page openings", "owner": "SFX platform", "backend": [{ "operation": "read-index" }, { "operation": "read-document" }], "observe": "Each surface's code makes only the catalogue reads its surface names (tools/slo/capability-catalogue.test.mjs); each opening observed in a client names the reads it made." },
+    { "id": "CAT-LOAD", "predicate": "A kernel reads a capability's document on first invocation, keeps it by digest, and on a pointer move reads only the pointer and the new index.", "unit": "pointer moves per kernel", "owner": "API host (readers)", "backend": [{ "object": "index", "at": "#/$defs/capability/properties/documentDigest" }], "observe": "After a pointer move, the documents each kernel read before its first answer; any beyond the index is bad." },
     { "id": "CAT-PINNED", "predicate": "A run executes under the generation it was admitted under, to its end.", "unit": "runs", "owner": "API host", "backend": [{ "object": "evidence", "at": "#/properties/generation" }], "observe": "Each run's admitted generation against the generation in its evidence." },
     { "id": "CAT-WHOLE", "predicate": "An index with a missing or failing document serves nothing; a pointer unread within the stale bound fails published reads with HOST_CATALOG_STALE; the bootstrap stays readable.", "unit": "catalogue reads", "owner": "API host (readers)", "backend": [{ "object": "pointer", "at": "#/properties/read" }, { "object": "index" }], "observe": "Each failed load or stale pointer names its code, and no partial generation answers." },
-    { "id": "CAT-CHANGE", "predicate": "A publication carries a change set of any number of commands, sends only new or changed bodies and names the rest by digest.", "unit": "publications", "owner": "API host (publisher)", "backend": [{ "object": "change-request", "at": "#/properties/changes" }, { "operation": "publish" }], "observe": "Each publication's request is held to change-request.schema.json; one that carries an unchanged body or the whole catalogue is bad." },
+    { "id": "CAT-CHANGE", "predicate": "A publication carries a change set of any number of capabilities, sends only new or changed bodies and names the rest by digest.", "unit": "publications", "owner": "API host (publisher)", "backend": [{ "object": "change-request", "at": "#/properties/changes" }, { "operation": "publish" }], "observe": "Each publication's request is held to change-request.schema.json; one that carries an unchanged body or the whole catalogue is bad." },
     { "id": "CAT-PROPORTIONAL", "predicate": "A publication's bytes, writes, time and memory grow with its change set, never with the catalogue.", "unit": "publications", "owner": "API host (publisher)", "backend": [{ "object": "receipt", "at": "#/properties/cost" }, { "operation": "publish" }], "observe": "Each publication receipt's cost against its change set's size." },
     { "id": "CAT-IDEMPOTENT", "predicate": "A change set's key is the digest of its basis and changes; the same key answers the candidate already made, and nothing is written twice.", "unit": "publication attempts", "owner": "API host (publisher)", "backend": [{ "object": "change-request", "at": "#/properties/key" }, { "object": "receipt", "at": "#/properties/key" }], "observe": "A repeated key answers ALREADY_PUBLISHED with every write found." },
     { "id": "CAT-GRANTS-NOTHING", "predicate": "Publication stores a candidate and serves nothing from it; only activation changes what is served.", "unit": "publications", "owner": "API host (publisher)", "backend": [{ "object": "receipt", "at": "#/properties/pointer" }, { "operation": "publish" }], "observe": "Each publication receipt's pointer version after equals its version before." },
-    { "id": "CAT-PLAN", "predicate": "An activation runs fixtures fresh only for what the change affects (changed commands, changed fixtures, moved routes, callers, readers of state it writes, unknown dependencies, incomplete evidence, evidence under another authority, evidence under another host image or kernel revision) and reuses named evidence for the rest; a retired command still called or read refuses the candidate.", "unit": "activations", "owner": "API host (publisher)", "backend": [{ "object": "plan" }, { "object": "plan", "at": "#/properties/fresh/items/properties/why", "includes": ["changed", "fixtures", "route", "caller", "shared", "unknown", "incomplete", "authority", "revision"] }, { "operation": "activate" }], "observe": "Each activation's plan against its change set and the index: a fixture run fresh for no reason the plan names, or reused when a reason applies, is bad." },
-    { "id": "CAT-PROVEN", "predicate": "A fixture proves a command only by ending in its expected success; a refusal, NOT_FOUND, 4xx or empty answer is never a pass.", "unit": "fixture runs", "owner": "API host (publisher) and every command's author", "backend": [{ "object": "plan", "at": "#/properties/apart" }, { "object": "evidence", "at": "#/properties/proves" }], "observe": "Each evidence object counted as proof has proves success and passed true." },
+    { "id": "CAT-PLAN", "predicate": "An activation runs fixtures fresh only for what the change affects (changed capabilities, changed fixtures, moved routes, callers, readers of state it writes, unknown dependencies, incomplete evidence, evidence under another authority, evidence under another host image or kernel revision) and reuses named evidence for the rest; a retired capability still called or read refuses the candidate.", "unit": "activations", "owner": "API host (publisher)", "backend": [{ "object": "plan" }, { "object": "plan", "at": "#/properties/fresh/items/properties/why", "includes": ["changed", "fixtures", "route", "caller", "shared", "unknown", "incomplete", "authority", "revision"] }, { "operation": "activate" }], "observe": "Each activation's plan against its change set and the index: a fixture run fresh for no reason the plan names, or reused when a reason applies, is bad." },
+    { "id": "CAT-PROVEN", "predicate": "A fixture proves a capability only by ending in its expected success; a refusal, NOT_FOUND, 4xx or empty answer is never a pass.", "unit": "fixture runs", "owner": "API host (publisher) and every capability's author", "backend": [{ "object": "plan", "at": "#/properties/apart" }, { "object": "evidence", "at": "#/properties/proves" }], "observe": "Each evidence object counted as proof has proves success and passed true." },
     { "id": "CAT-ACTIVATE", "predicate": "Activation is the plan's fixtures, then one conditional pointer write naming a complete, immutable index.", "unit": "activations", "owner": "API host (publisher)", "backend": [{ "operation": "activate" }, { "object": "receipt", "at": "#/properties/plan" }], "observe": "Each activation receipt names its plan by digest and one pointer write." },
     { "id": "CAT-ROLLBACK", "predicate": "Rolling back checks the earlier index and its objects read back by digest and its evidence still holds, then moves the pointer conditionally, without verifying the catalogue again.", "unit": "rollbacks", "owner": "API host (publisher)", "backend": [{ "operation": "rollback" }, { "object": "receipt", "at": "#/properties/checks" }], "observe": "Each rollback receipt names its checks and runs no fixture." },
     { "id": "CAT-PROPAGATE", "predicate": "Every kernel answers from the new generation within the pointer's refresh interval after the write.", "unit": "pointer moves", "owner": "API host (readers)", "backend": [{ "operation": "read-pointer" }, { "object": "evidence", "at": "#/properties/generation" }], "observe": "The generation each kernel answers from, after the pointer write." },
@@ -138,8 +138,8 @@
           }
         },
         "from": "From the request to the answer, at the client.",
-        "experience": "The command list appears 1 to 1.5 s after the page opens. At 300 commands, 2 to 3 s.",
-        "acceptable": "Yes. Proposed: 1.5 s p95, reviewed for each further 100 commands; with a device cache, a repeat visit draws at once.",
+        "experience": "The capability list appears 1 to 1.5 s after the page opens. At 300 capabilities, 2 to 3 s.",
+        "acceptable": "Yes. Proposed: 1.5 s p95, reviewed for each further 100 capabilities; with a device cache, a repeat visit draws at once.",
         "options": [
           {
             "option": "Keep the index on the device by its digest; draw it at once and confirm it by the pointer read, shown as checking.",
@@ -147,7 +147,7 @@
             "owner": "SFX platform"
           },
           {
-            "option": "A thin list index of about 150 bytes a command, apart from the plan's fields.",
+            "option": "A thin list index of about 150 bytes per capability, apart from the plan's fields.",
             "gain": "About 12 KB instead of 35 to 50 KB.",
             "owner": "catalogue"
           },
@@ -177,19 +177,19 @@
             "quote": "the 715 KB one took 10.6 s"
           },
           {
-            "claim": "Generation 76 holds 75 commands and 82 cases.",
+            "claim": "Generation 76 holds 75 capabilities and 82 cases.",
             "class": "measured",
             "ref": "docs/run-circuit-performance/incremental-publication.md#L371",
             "quote": "75 commands and 82 cases"
           },
           {
-            "claim": "An index entry with no body holds 450 to 650 bytes (the index schema's fields), 35 to 50 KB for 75 commands, adding 0.2 to 0.45 s at the measured cost per byte.",
+            "claim": "An index entry with no body holds 450 to 650 bytes (the index schema's fields), 35 to 50 KB for 75 capabilities, adding 0.2 to 0.45 s at the measured cost per byte.",
             "class": "inferred"
           }
         ],
         "verdict": "narrow"
       } },
-    { "id": "CAT-SLO-OPEN", "predicate": "One command's document is read by digest.", "unit": "document reads up to 1 MiB", "owner": "API host (catalogue reads)", "dependsOn": ["CAT-DISCOVER"], "measure": { "kind": "read", "where": { "operation": ["read-document"] }, "receipt": {}, "within": [{ "value": "bytes", "max": 1048576 }], "checks": [{ "value": "ms", "max": 1000 }], "quantile": 0.95 },
+    { "id": "CAT-SLO-OPEN", "predicate": "One capability's document is read by digest.", "unit": "document reads up to 1 MiB", "owner": "API host (catalogue reads)", "dependsOn": ["CAT-DISCOVER"], "measure": { "kind": "read", "where": { "operation": ["read-document"] }, "receipt": {}, "within": [{ "value": "bytes", "max": 1048576 }], "checks": [{ "value": "ms", "max": 1000 }], "quantile": 0.95 },
       "feasibility": {
         "at": "2026-12-17",
         "best": {
@@ -199,11 +199,11 @@
           }
         },
         "from": "From the request to the answer, at the client, for a document of up to 100 KB. One near 1 MiB takes 6 to 10 s.",
-        "experience": "A typical command's circuit appears about 1.5 s after the click. The few largest documents take 6 to 10 s.",
+        "experience": "A typical capability's circuit appears about 1.5 s after the click. The few largest documents take 6 to 10 s.",
         "acceptable": "Yes for typical documents, restated as 1.5 s up to 100 KB. The largest need a smaller first read to be acceptable.",
         "options": [
           {
-            "option": "Read a command's document when the person hovers its row.",
+            "option": "Read a capability's document when the person hovers its row.",
             "gain": "Most opens draw at once.",
             "owner": "SFX platform"
           },
@@ -213,7 +213,7 @@
             "owner": "SFX platform"
           },
           {
-            "option": "An outline of each command by digest in the index, read before the whole document.",
+            "option": "An outline of each capability by digest in the index, read before the whole document.",
             "gain": "The circuit draws in about 1 s whatever the document's size.",
             "owner": "catalogue"
           }
@@ -246,7 +246,7 @@
         ],
         "verdict": "not-reachable"
       } },
-    { "id": "CAT-SLO-PAGE", "predicate": "A page that lists commands draws them, from navigation, signed in.", "unit": "page openings, web and desktop", "owner": "SFX platform", "dependsOn": ["CAT-PAGES", "CAT-DISCOVER"], "measure": { "kind": "page", "where": { "surface": ["api-catalogue", "maintenance"] }, "receipt": {}, "within": [], "checks": [{ "value": "ms", "max": 5000 }], "quantile": 0.95 },
+    { "id": "CAT-SLO-PAGE", "predicate": "A page that lists capabilities draws them, from navigation, signed in.", "unit": "page openings, web and desktop", "owner": "SFX platform", "dependsOn": ["CAT-PAGES", "CAT-DISCOVER"], "measure": { "kind": "page", "where": { "surface": ["api-catalogue", "maintenance"] }, "receipt": {}, "within": [], "checks": [{ "value": "ms", "max": 5000 }], "quantile": 0.95 },
       "feasibility": {
         "at": "2026-12-17",
         "best": {
@@ -255,7 +255,7 @@
             "high": 4500
           }
         },
-        "from": "From navigation to the listed commands and the active generation, signed in.",
+        "from": "From navigation to the listed capabilities and the active generation, signed in.",
         "experience": "The catalogue and the active generation are drawn 3 to 4.5 s after navigation. Publishing's history completes at about 10 s, drawn as reading until then.",
         "acceptable": "Yes, with the target set for the first draw and the history drawn as it arrives.",
         "options": [
@@ -310,7 +310,7 @@
         ],
         "verdict": "reachable"
       } },
-    { "id": "CAT-SLO-PUBLISH", "predicate": "A change set of up to 10 commands, writing at most 2 MiB, is published.", "unit": "publications", "owner": "API host (publisher)", "basis": "The adopted design's budget: live-circuit/circuit/api-catalogue/data/publishing.json budgets.publish.", "dependsOn": ["CAT-CHANGE", "CAT-PROPORTIONAL", "CAT-BOUNDED"], "measure": { "kind": "run", "where": { "operation": ["publish"] }, "receipt": { "ms": "/cost/ms", "changes": "/changes", "writtenBytes": "/cost/written" }, "within": [{ "value": "changes", "max": 10 }, { "value": "writtenBytes", "max": 2097152 }], "checks": [{ "value": "ms", "max": 20000 }], "quantile": 0.95 },
+    { "id": "CAT-SLO-PUBLISH", "predicate": "A change set of up to 10 capabilities, writing at most 2 MiB, is published.", "unit": "publications", "owner": "API host (publisher)", "basis": "The adopted design's budget: live-circuit/circuit/api-catalogue/data/publishing.json budgets.publish.", "dependsOn": ["CAT-CHANGE", "CAT-PROPORTIONAL", "CAT-BOUNDED"], "measure": { "kind": "run", "where": { "operation": ["publish"] }, "receipt": { "ms": "/cost/ms", "changes": "/changes", "writtenBytes": "/cost/written" }, "within": [{ "value": "changes", "max": 10 }, { "value": "writtenBytes", "max": 2097152 }], "checks": [{ "value": "ms", "max": 20000 }], "quantile": 0.95 },
       "feasibility": {
         "at": "2026-12-17",
         "best": {
@@ -320,7 +320,7 @@
           }
         },
         "from": "From admission to the receipt. Before admission, 2 to 3 s for a small request.",
-        "experience": "A new candidate appears 35 to 50 s after Publish. Today one command takes 83 s, and the whole form fails.",
+        "experience": "A new candidate appears 35 to 50 s after Publish. Today one capability takes 83 s, and the whole form fails.",
         "acceptable": "Likely yes for a deliberate action with progress shown. 20 s is not reachable while every operation pays the publisher's 25 s.",
         "options": [
           {
@@ -342,13 +342,13 @@
             "quote": "25.205 s from admission"
           },
           {
-            "claim": "The publisher's read operation answered in 28 s on 2026-12-08.",
+            "claim": "The publisher's Read again run completed in 28 s on 2026-12-08.",
             "class": "measured",
             "ref": "docs/coding-agent/README.md#L754",
             "quote": "answered in 28 s"
           },
           {
-            "claim": "A one-command publish (a 40,475-byte request) took 67.658 s from admission and 83.299 s from the click.",
+            "claim": "Publishing one capability (a 40,475-byte request) took 67.658 s from admission and 83.299 s from the click.",
             "class": "measured",
             "ref": "docs/run-circuit-performance/incremental-publication.md#L440",
             "quote": "Publish took 67.658 s from admission"
@@ -392,7 +392,7 @@
           },
           {
             "option": "Keep language selections as evidence by digest, like fixtures.",
-            "gain": "About 0.45 s for each unchanged command.",
+            "gain": "About 0.45 s for each unchanged capability.",
             "owner": "publisher"
           }
         ],
@@ -416,13 +416,13 @@
             "quote": "\"ms\": 78657"
           },
           {
-            "claim": "Its receipt, naming every command's observations, took 18,463 ms.",
+            "claim": "Its receipt, naming every capability's observations, took 18,463 ms.",
             "class": "measured",
             "ref": "live-circuit/circuit/api-catalogue/data/publishing.json#L64",
             "quote": "\"ms\": 18463"
           },
           {
-            "claim": "Four fixture calls that invoke other commands or cross languages took 33.763 s together.",
+            "claim": "Four fixture calls that invoke other capabilities or cross languages took 33.763 s together.",
             "class": "measured",
             "ref": "docs/run-circuit-performance/incremental-publication.md#L359",
             "quote": "33.763 seconds"
@@ -472,10 +472,10 @@
             "quote": "25.205 s from admission"
           },
           {
-            "claim": "Today a rollback verifies every candidate command and fixture.",
+            "claim": "Today a rollback verifies every candidate capability and fixture.",
             "class": "code",
-            "ref": "docs/sla/product-contract.md#L259",
-            "quote": "publisher still verifies every candidate command and fixture"
+            "ref": "docs/sla/product-contract.md#L270",
+            "quote": "publisher still verifies every candidate capability and fixture"
           },
           {
             "claim": "An ordinary run, Run circuit reading changed code, takes 6.5 to 7.7 s after revision 17.",
@@ -524,7 +524,7 @@
         ],
         "verdict": "reachable"
       } },
-    { "id": "CAT-SLO-COLD", "predicate": "A command's first request after a pointer move, against the same request warm.", "unit": "first requests per command per kernel", "owner": "API host (readers)", "dependsOn": ["CAT-LOAD"], "measure": { "kind": "cold", "where": {}, "receipt": {}, "within": [], "checks": [{ "value": "addedMs", "max": 1000 }], "quantile": 0.95 },
+    { "id": "CAT-SLO-COLD", "predicate": "A capability's first request after a pointer move, against the same request warm.", "unit": "first requests per capability per kernel", "owner": "API host (readers)", "dependsOn": ["CAT-LOAD"], "measure": { "kind": "cold", "where": {}, "receipt": {}, "within": [], "checks": [{ "value": "addedMs", "max": 1000 }], "quantile": 0.95 },
       "feasibility": {
         "at": "2026-12-17",
         "best": {
@@ -533,8 +533,8 @@
             "high": 700
           }
         },
-        "from": "A command's first request after a pointer move, against the same request warm.",
-        "experience": "The first call of a changed command is about 0.5 s slower. Unchanged commands are not slower at all.",
+        "from": "A capability's first request after a pointer move, against the same request warm.",
+        "experience": "The first call of a changed capability is about 0.5 s slower. Unchanged capabilities are not slower at all.",
         "acceptable": "Yes, once measured.",
         "options": [
           {
@@ -653,7 +653,7 @@
   },
   "measurementRules": [
     "An observation names its source, environment and revision, and the evidence that holds it. One observation is a baseline, not attainment over a window.",
-    "Page times are observed in the web app on staging and in the desktop app, signed in, from navigation to the drawn commands. No script reads the API directly to stand in for a page.",
+    "Page times are observed in the web app on staging and in the desktop app, signed in, from navigation to the visible list of capabilities. No script reads the API directly to stand in for a page.",
     "Cost, plan and fixtures come from the operations' receipts, read through the values each objective's receipt map names. Memory comes from the receipts or the staging cluster's own metrics.",
     "For each requirement, the newest observation of each subject decides; an objective is breached while any requirement it depends on is breached, and otherwise by its measure's quantile over the observations it qualifies.",
     "A change to any pinned schema changes its digest here in the same commit, so no contract moves without this one."
