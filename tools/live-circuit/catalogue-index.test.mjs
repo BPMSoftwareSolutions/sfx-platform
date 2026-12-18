@@ -41,12 +41,15 @@ for (const projection of [expectedList, expectedSummary]) test(projection.name +
   assert.equal(index.originals, undefined);
   for (const c of active.commands) {
     assert.ok(list.includes(`data-t="command:${c.id}"`), c.id);
+    assert.ok(list.includes(`data-t="browse:${c.id}"`), c.id);
     assert.ok(publishing.includes(`data-t="pc:${c.id}"`), c.id);
   }
   const lens = render(step(S, { sel: 'command:read-active-host-catalog' }, D));
   assert.ok(lens.includes('GET /host-catalog/active'));
   assert.ok(lens.includes('Revise its steps'));
   assert.ok(list.includes('data-command-list'));
+  assert.ok(list.includes('Find by name or route'));
+  assert.ok(list.includes('GET /host-catalog/active'));
 });
 
 test('the list refuses an empty or mixed projection, duplicate entries and dangling routes', () => {

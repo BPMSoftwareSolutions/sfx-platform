@@ -45,8 +45,8 @@ export function tile(t, v) {
 function headOf(D, h) {
   const chips = [];
   if (h.choices?.length) {
-    const label = D.surface.lens.tiles.commands.word;
-    chips.push(`<input type="search" data-command-list list="catalogue-options" class="act" autocomplete="off" aria-label="${esc(label)}" placeholder="${esc(label)} (${h.choices.length})"><datalist id="catalogue-options">${h.choices.map(id => `<option value="${esc(id)}"></option>`).join('')}</datalist>`);
+    const label = D.surface.lens.overview.find;
+    chips.push(`<input type="search" data-command-list data-typed-only aria-controls="catalogue-options" class="act" autocomplete="off" aria-label="${esc(label)}" placeholder="${esc(label)}">`);
   }
   if (h.item?._state) chips.push(`<span class="chip st-${h.item._state}">${icon(D.surface.states[h.item._state].glyph)}${esc(D.surface.states[h.item._state].word)}</span>`);
   for (const f of h.found ?? []) {
@@ -77,7 +77,7 @@ export function lensOf(S, D) {
   const tiles = [];
   /** @type {string[]} */
   const acts = [];
-  let head = '', extra = '';
+  let head = '', extra = '', names = '';
   const cmdId = cmdKey(S);
   if (cmdId && commandOf(S.E, cmdId)?.listed) {
     const c = commandOf(S.E, cmdId);
@@ -87,6 +87,7 @@ export function lensOf(S, D) {
     tiles.push(tile('document', { ...T.document, value: short(c.document.digest) || D.surface.catalogue.unread, sub: D.surface.publishing.live.details, pop: c.document.digest }));
     acts.push(act(D, 'open-circuit', { c: { open: cmdId }, off: D.readingActive }));
     acts.push(act(D, 'steps', { off: D.readingActive }));
+    if (D.readingActive) extra = `<p class="ed-note" role="status">${esc(D.surface.lens.overview.checking)}</p>`;
   } else if (cmdId && commandOf(S.E, cmdId) && (S.view === 'circuit' ? !S.sel : true)) {
     const c = commandOf(S.E, cmdId), circ = S.E.circuits[cmdId];
     const fs = found.filter((f) => f.key === cmdId);
@@ -220,6 +221,12 @@ export function lensOf(S, D) {
     const P = C.proof, active = activeOf(S), UW = D.surface.catalogue;
     head = headOf(D, { glyph: 'catalog', choices: D.liveCatalogue ? S.E.commands.filter(live).map((/** @type {any} */ c) => c.id).sort() : [], title: D.surface.lens.overview.title, sub: fill(D.surface.lens.overview.sub, { found: D.index ? UW.unread : found.length, active: active?.id ?? UW.unread, staged: S.changes.length }), tone: 'blue' });
     const live_ = S.E.commands.filter(live), commandsRead = !C.unread?.['/commands'];
+    if (D.liveCatalogue && live_.length) {
+      const entries = [...live_].sort((a, b) => a.id.localeCompare(b.id)).map(c =>
+        btn('browse:' + c.id, { sel: 'command:' + c.id },
+          `<b>${esc(c.id)}</b><small>${esc(routeKey(c.route) ?? T.route.none)}</small>`, 'ac-entry'));
+      names = `<div id="catalogue-options" class="ac-list" role="group" aria-label="${esc(T.commands.word)}">${entries.join('')}<p role="status" hidden>${esc(D.surface.lens.overview.empty)}</p></div>`;
+    }
     tiles.push(tile('ov-active', active ? { ...T.active, value: active.id, sub: active.digest, go: { sel: `gen:${active.id}` } } : { ...T.active, value: UW.unread, sub: D.readingActive ? UW.page.reading : UW.unreadWhy }));
     // Repair across the estate, over the catalogue's commands.
     tiles.push(tile('ov-repairs', { word: D.engine.surface.agent.repair.estate, glyph: 'sparkle', value: D.surface.lens.repairs, go: { repair: { estate: true } } }));
@@ -246,7 +253,7 @@ export function lensOf(S, D) {
     if (h.read < h.total) acts.push(btn('history:more', { moreHistory: true }, esc(P.earlier), 'act ghost', h.busy));
   }
   const ed = S.editor ? editorOf(S, D) : '';
-  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${head}<div class="tiles">${tiles.join('')}</div>${extra}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${ed}</section>`;
+  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${head}<div class="tiles">${tiles.join('')}</div>${extra}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${names}${ed}</section>`;
 }
 
 /** What a part of a circuit is, row by row, from the circuit. @param {any} S @param {any} D @param {string | null} kind @param {string | null} key @returns {[string, string][]} */

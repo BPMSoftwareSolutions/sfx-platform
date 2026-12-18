@@ -466,6 +466,8 @@ function render(o = {}) {
     return;
   }
   morph(app, view(S, D));
+  const picker = /** @type {HTMLInputElement | null} */ (app.querySelector('[data-command-list]'));
+  if (picker?.value) filterCommands(picker);
   // Measure the first actual list, never an empty frame or a receipt. Only the board
   // needs another draw to include that observation when Publishing is opened directly.
   if ((D.index || D.active) && !seen.pages.length && app.querySelector('[data-t^="command:"], [data-t^="pc:"]')) {
@@ -1176,22 +1178,37 @@ app.addEventListener('change', async ev => {
   try { rows = JSON.parse(await file.text()); } catch { /* The step reports the invalid list. */ }
   if (S?.consumer === consumer && S.sel === sel && !S.publishing) advance({ fixtureList, rows });
 });
+// Keep the same filter when background receipt reads redraw the lens. Filtering
+// never fetches a document, admits a run or changes the selected capability.
+/** @param {HTMLInputElement} picker */
+function filterCommands(picker) {
+  const list = app.querySelector('#catalogue-options');
+  const query = picker.value.trim().toLowerCase();
+  let count = 0;
+  for (const item of list?.querySelectorAll('button') ?? []) {
+    const name = item.querySelector('b')?.textContent ?? '';
+    const route = item.querySelector('small')?.textContent ?? '';
+    item.hidden = !name.toLowerCase().includes(query) && !route.toLowerCase().includes(query);
+    if (!item.hidden) count++;
+  }
+  const empty = list?.querySelector('p');
+  if (empty) empty.hidden = count > 0;
+}
 app.addEventListener('keydown', (ev) => {
   const picker = /** @type {HTMLInputElement} */ (ev.target);
-  if (ev.key !== 'Enter' || !picker.hasAttribute('data-command-list')) return;
-  const id = picker.value.trim();
-  const matches = S.E.commands.filter((/** @type {any} */ c) => c.id.includes(id));
-  const chosen = capabilityOf(S.E, id) ?? (matches.length === 1 ? matches[0] : null);
-  if (chosen) {
+  if (ev.isComposing || ev.key !== 'Enter' || !picker.hasAttribute('data-command-list')) return;
+  const id = picker.value.trim().toLowerCase();
+  const matches = [...app.querySelectorAll('#catalogue-options button:not([hidden])')];
+  const chosen = matches.find(b => b.getAttribute('data-t') === 'browse:' + id) ?? matches[0];
+  if (chosen instanceof HTMLButtonElement) {
     ev.preventDefault();
-    void dispatch({ sel: 'command:' + chosen.id });
+    chosen.click();
   }
 });
 app.addEventListener('input', (ev) => {
   const picker = /** @type {HTMLInputElement} */ (ev.target);
   if (picker.hasAttribute('data-command-list')) {
-    if (ev instanceof InputEvent && ev.inputType === 'insertText') return;
-    if (capabilityOf(S.E, picker.value)) void dispatch({ sel: 'command:' + picker.value });
+    filterCommands(picker);
     return;
   }
   const el = /** @type {HTMLInputElement} */ (ev.target);

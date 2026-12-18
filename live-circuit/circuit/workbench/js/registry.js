@@ -2,7 +2,15 @@
 // in parallel with Maintenance. Never export unvalidated documents.
 import { problems } from '../../contract-check.js';
 
-const moduleJSON = url => import(url.href, { with: { type: 'json' } }).then(m => m.default);
+// Only a page preloading the shared design inputs opts into this transport.
+// On a rolling deployment missing the asset, use the original file reads.
+const path = '/circuit/api-catalogue/resources.json';
+const resources = globalThis.document?.querySelector?.('link[rel="preload"][href="' + path + '"]')
+  ? fetch(path).then(r => r.ok ? r.json() : null).catch(() => null) : null;
+export async function resourceOf(url) {
+  return (await resources)?.[url.pathname];
+}
+const moduleJSON = async url => (await resourceOf(url)) ?? import(url.href, { with: { type: 'json' } }).then(m => m.default);
 const freshJSON = async url => {
   const r = await fetch(url, { cache: 'no-store' });
   if (!r.ok) throw new Error(url.pathname + ' (HTTP ' + r.status + ')');

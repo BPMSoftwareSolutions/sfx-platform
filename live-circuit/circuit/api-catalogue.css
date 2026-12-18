@@ -7,6 +7,16 @@
  * shell (.wb-surface), over the workbench's own look (workbench.css).
  */
 @scope (.wb-surface) {
+.lens-head:has([data-command-list]) { flex-wrap: wrap; }
+.lens-head [data-command-list] { width: min(280px, 65vw); cursor: text; color: var(--ink); }
+.lens-head [data-command-list]::placeholder { color: var(--ink2); }
+.ac-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap: 0 22px; }
+.ac-entry { text-align: left; background: transparent; color: var(--ink); border: 0; border-top: 1px solid var(--line); padding: 10px; cursor: pointer; overflow-wrap: anywhere; }
+.ac-entry b { font-size: 14px; font-weight: 600; }
+.ac-entry small { display: block; margin-top: 3px; font-size: 12px; color: var(--ink2); }
+.ac-entry:hover, .ac-entry:focus-visible { background: color-mix(in srgb, var(--blue) 10%, var(--panel)); color: var(--blue); }
+.lens:has([data-command-list]:not(:placeholder-shown)) > .tiles { display: none; }
+.ac-list p { grid-column: 1 / -1; color: var(--ink2); }
 .ac-cat .chip.ac { --tone: var(--blue); }
 .ac-cat .chip.ac .chip-g { color: var(--tone); fill: none; stroke: currentColor; }
 .ac-cat .chip.ac.cir { --tone: var(--violet); }

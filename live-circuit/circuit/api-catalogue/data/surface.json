@@ -204,6 +204,9 @@
     "aria": "What is open",
     "repairWith": "Repair: {word}",
     "overview": {
+      "find": "Find by name or route",
+      "empty": "No matching capabilities. Clear the search to see them all.",
+      "checking": "Reading and verifying the full catalogue for this action. You can keep browsing.",
       "title": "The API capability catalogue",
       "sub": "findings: {found} · the pointer names {active} · staged: {staged}"
     },

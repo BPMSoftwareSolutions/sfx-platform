@@ -105,12 +105,34 @@ async function measure(args) {
     const counts = { bytes: raw.length, full, blocked, errors, reads };
     console.log({ start, client: local || 'deployed', source: offline ? 'retained' : 'staging', revision, publishing,
       generation: index.manifest.generation, capabilities: drawn.length, ...timing, ...counts });
+    if (args.includes('--profile')) console.table(await page.evaluate(() => {
+      const timing = {};
+      for (const entry of performance.getEntriesByType('resource')) {
+        const path = new URL(entry.name).pathname;
+        if (!path.startsWith('/circuit/')) continue;
+        const key = path.split('/')[2] + ' ' + path.split('.').pop();
+        const row = timing[key] ??= { files: 0, first: Infinity, last: 0, bytes: 0 };
+        row.files++;
+        row.first = Math.min(row.first, Math.floor(entry.startTime));
+        row.last = Math.max(row.last, Math.ceil(entry.responseEnd));
+        row.bytes += entry.encodedBodySize;
+      }
+      return Object.fromEntries(Object.entries(timing).filter(([, r]) => r.files > 1));
+    }));
     checkList({ index, ...result, ...counts });
     if (exercise) {
       const id = 'read-active-host-catalog';
       const search = page.locator('[data-command-list]');
-      await search.fill(id);
-      if (await search.isVisible()) await search.press('Enter');
+      const entries = page.locator('#catalogue-options button:visible');
+      assert.equal(await entries.count(), drawn.length);
+      await search.fill('no such capability');
+      assert.equal(await entries.count(), 0);
+      assert.ok(await page.locator('#catalogue-options [role="status"]').isVisible());
+      await search.fill('GET /host-catalog/active');
+      assert.equal(await entries.count(), 1);
+      assert.equal(await entries.locator('b').textContent(), id);
+      await search.fill(id.toUpperCase());
+      await search.press('Enter');
       const revise = page.locator('[data-t="act:steps"]');
       await revise.waitFor({ timeout: 4000 });
       assert.ok(page.url().includes(id));

@@ -10,7 +10,7 @@
 //   SEJ: what the one SEJ engine reads (sej/data): how a circuit is drawn from SEJ (sej), the kernels' operators (kernel), the kernels that
 //      resolve a fixture's run (kernels) and the repair agent's recipes (repairs), the parts of
 //      D.engine the page and its tests add to the workbench's
-import { registryData } from '../../workbench/js/registry.js';
+import { registryData, resourceOf } from '../../workbench/js/registry.js';
 import { problems } from '../../contract-check.js';
 import { profilesOf } from '../../agent/js/profiles.js';
 import { J } from '../../sej/js/data.js';
@@ -23,6 +23,8 @@ export const { registry, contracts } = data;
 /** A file's text: read from disk where the page's own files are (Node), fetched where they are served (the browser, the desktop). @param {URL} url */
 const textOf = async (url) => {
   if (url.protocol === 'file:') return (await import('node:fs/promises')).readFile(url, 'utf8');
+  const text = await resourceOf(url);
+  if (typeof text === 'string') return text;
   const r = await fetch(url, { cache: 'no-store' });
   if (!r.ok) throw new Error(`${url.pathname} (HTTP ${r.status})`);
   return r.text();

@@ -26,7 +26,7 @@ const workbenchModules = ['registry','scene','page','fixtures','data','app','cam
 // The API catalogue's own files, exactly as its registry lists them (a contract it names in another folder is that folder's, served there),
 // and the modules of its own its page reaches (the rest are Maintenance's).
 const apiCatalogueFiles = ['registry.json', ...apiCatalogueRegistry.documents.map(d => d.file), ...apiCatalogueRegistry.contracts.filter(f => !f.startsWith('../'))];
-const apiCatalogueModules = ['scene','page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','declaration','publication','gcp','gcp-draw','art','bill','estimate-draw','consumer','reader-review','sej-view','declare','declare-draw','vault','dock','lifecycle','lifecycle-fold','lifecycle-draw','publishing','publishing-draw','publishing-of'];
+const apiCatalogueModules = ['scene','start','page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','declaration','publication','gcp','gcp-draw','art','bill','estimate-draw','consumer','reader-review','sej-view','declare','declare-draw','vault','dock','lifecycle','lifecycle-fold','lifecycle-draw','publishing','publishing-draw','publishing-of'];
 // The one SQL workspace (sql/), shared by the API catalogue's SQL view and Run analysis's SQL Studio.
 const sqlModules = ['sql','sql-text','sql-grid','sql-draw','sql-studio','sql-agent'];
 // Its own contract its modules import: the SQL agent's draft, which every reply is held to.
@@ -278,6 +278,27 @@ export function resolveModules(routes, root) {
   stand('/circuit/.sej.schema.json', 'sej/contracts/sej-source.schema.json', schemaText);
 }
 resolveModules(CIRCUIT_FILES, assetRoot);
+// Serve the catalogue's static design inputs together. Only group files already
+// shipped by both clients, resolving cross-registry references at their own URL.
+// No workspace, operator or active catalogue data belongs in this asset.
+function catalogueResources() {
+  const files = new Map();
+  for (const [area, registry] of [['api-catalogue', apiCatalogueRegistry], ['sej', sejRegistry], ['workbench', workbenchRegistry]]) {
+    const base = new URL(area + '/', assetRoot);
+    for (const file of ['registry.json', ...registry.contracts, ...registry.documents.map(d => d.file), ...(registry.features ?? [])]) {
+      const path = new URL(file, base);
+      const route = '/circuit/' + path.href.slice(assetRoot.href.length);
+      if (files.has(route)) continue;
+      const [source, type] = CIRCUIT_FILES.get(route) ?? [];
+      if (!source || route !== '/circuit/' + source || !/^(application\/json|text\/plain);/.test(type))
+        throw Error('Not a static catalogue resource: ' + file);
+      const text = readFileSync(new URL(source, assetRoot), 'utf8');
+      files.set(route, file.endsWith('.json') ? JSON.parse(text) : text);
+    }
+  }
+  return Buffer.from(JSON.stringify(Object.fromEntries(files)));
+}
+CIRCUIT_FILES.set('/circuit/api-catalogue/resources.json', ['api-catalogue/registry.json', jsonType, catalogueResources()]);
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.

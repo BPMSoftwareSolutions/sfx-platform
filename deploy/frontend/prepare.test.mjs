@@ -14,6 +14,20 @@ test('the image ships exactly the registered browser assets and their local modu
   await prepare(context);
   const packaged = await import(pathToFileURL(path.join(context, 'live-circuit/circuit/web-assets.mjs')).href);
   assert.deepEqual(packaged.CIRCUIT_FILES, CIRCUIT_FILES, 'packaged imports resolve exactly as in the checkout');
+  const resources = JSON.parse(packaged.CIRCUIT_FILES.get('/circuit/api-catalogue/resources.json')[2]);
+  for (const [route, content] of Object.entries(resources)) {
+    const [file] = CIRCUIT_FILES.get(route);
+    assert.equal(route, '/circuit/' + file);
+    const source = await readFile(path.join(context, 'public', file), 'utf8');
+    assert.deepEqual(content, file.endsWith('.json') ? JSON.parse(source) : source, route);
+  }
+  for (const area of ['api-catalogue', 'sej', 'workbench']) {
+    const base = '/circuit/' + area + '/';
+    const registry = resources[base + 'registry.json'];
+    for (const file of [...registry.contracts, ...registry.documents.map(d => d.file), ...(registry.features ?? [])]) {
+      assert.ok(Object.hasOwn(resources, new URL(base + file, 'https://local.invalid').pathname), file);
+    }
+  }
   // The image starts from what was held when it was made. A document changed since is held again, and refused when the schema refuses it.
   const record = JSON.parse(await readFile(path.join(context, 'live-circuit/circuit/sej-held.json'), 'utf8'));
   assert.deepEqual(record, HELD);
