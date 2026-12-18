@@ -75,7 +75,7 @@ import { ACTIVE, activeRead, confirmedMove, publisherGuard, withActive, publicat
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf, publishingD } from './app.js';
-import { draftsOfChanges, liveCommandOf, livePublishing, storeOf } from './publishing-of.js';
+import { draftsOfChanges, liveCommandOf, livePublishing, readsMoreHistory, storeOf } from './publishing-of.js';
 import { activeOf, catalogueOf as catalogueState, generationsOf, genId, genOf, moveBlock, neededOf } from './model.js';
 import { authoredOf, authorRequestOf, consumerOf, makeFor, makeOf } from './consumer.js';
 import { priceReadOf } from './bill.js';
@@ -1579,12 +1579,14 @@ const pendingOf = rows => rows.find(r => !r.endedAt && r.captureStatus === 'capt
 /** @type {ReturnType<typeof publisherHistory> | null} */
 let lineage = null;
 
-// A generation link and a consumer's activation evidence may be older than the
-// opening receipts. Stop looking as soon as the person moves away or we find it.
+// A generation link, a consumer's activation evidence and the receipts Publishing's store
+// stands on may be older than the opening receipts. Stop looking as soon as the person
+// moves away or we find it.
 function needsHistory() {
   const { kind, key } = partOf(S.sel);
   return (S.view === 'catalogue' && kind === 'gen' && !genOf(S, key))
-    || (S.view === 'consumer' && D.active && !D.catalogue.activation);
+    || (S.view === 'consumer' && D.active && !D.catalogue.activation)
+    || (S.view === 'publish' && !!D.active && readsMoreHistory(D.storeFailure, D.history));
 }
 async function loadHistory() {
   if (!lineage || lineage.state.busy) return;

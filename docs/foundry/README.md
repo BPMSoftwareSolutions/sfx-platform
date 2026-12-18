@@ -106,6 +106,47 @@ The review asked for nothing hardcoded, live data from the codebase, and an edit
   `vault:github-bpmsoftwaresolutions` and grants it. Then read the repository at its head in both clients and
   open files from it.
 
+## Completion audit, December 17 evening
+
+This audit checks the plan's *Done* list against the checkout and staging at generation 83. The plan in sfx-website is
+unchanged since `2a42d1be`, the commit it was adopted at.
+
+| Done item | Holds | What is open, and on whom |
+|---|---|---|
+| Everything the design draws, in both apps and themes, from real reads | Drawn from kept data in the inspection window | Staging starts empty. It reads nothing until the needs below are served |
+| The coverage gate | 84/84 beats, 30/30 screens | 24 kernel findings: the map's kernel document lacks `node-page` (below) |
+| Every page does what it did, and its tests pass | Foundry 22/22, API catalogue 174/174, Foundry tools 5/5 | The coding agent's replay fails 1 of 175 (below) |
+| Tests 1 to 6 | Pass | |
+| No SEJ written by hand | The guard and writer tests hold | |
+| Every need in decision 8 served on staging | 1 of 29 (`foundry-place`) | 28 catalogue needs, through 9 proposed commands and 19 foundations (below) |
+| The owner's live verification | Not started | The needs above |
+| The governing documents | Product contract row, `AGENTS.md`, the skill and its index row, the request, this record | |
+| The owner's local proof and word to push | Not given | The owner |
+
+* **One make per need.** `consumer.test.mjs` failed because `read-source-file` met `github-source`, which
+  `list-source-repositories` already meets. The file read is now its own need, `source-file-text`. It is seen at
+  `connect#files` and `open#read`, in the consumer and in `data/needs.json`. That makes 29 needs, the design's 28 and this one.
+* **The Publishing tab on staging.** At `2e601ba2` it never drew, saying `HOST_CATALOG_RECEIPTS_UNREAD`, because the page
+  stopped reading receipts before reaching a whole publication and an activation. Fixed and checked in this checkout's
+  desktop app against staging ([maintenance record](../maintenance/README.md#staging-at-2e601ba2-december-17)).
+* **The source commands wait on the owner.** The tab lists four publisher runs with no receipt, the two failed Foundry
+  publications adjacent and newest. While they stand, every Activate is blocked and Publish would send the whole
+  catalogue. Which rule closes such a run is the owner's decision. The design's tab says "Read again closes each by its
+  evidence", including time past the delivery limit. The page's `publisherGuard` never uses elapsed time. After that,
+  the six declarations go one per generation, each activated before the next: the three commands and their twins.
+  Then the person seals and grants the GitHub token. Security's Seal is not published at generation 83.
+* **The other six commands are not declared.** `open-working-copy`, `run-workspace-task`, `transform-workspace-source`,
+  `read-java-method`, `compare-method-behavior` and `prepare-repository-replacement` have no declaration yet. Each is
+  written from its make in the consumer, staged, published and activated through the API catalogue's page. None needs
+  a change to the API host or the SDA kernel.
+* **The coverage map's kernels.** The map lists four kernels, from circuit maintenance's kernel document. The transform's
+  page providers stand under `node-page`, the frontend kernel the plan depends on, and the gate counts each as no kernel
+  of the document. The map is generated from the designs' data. Its kernel document must name `node-page`, as the
+  frontend kernel's map does, before the gate can pass. Re-recording against a revised map then needs the capture tool,
+  which runs headless Chromium. That needs the owner's word.
+* **The coding agent's replay** fails because `871d5fc2` (December 15) added the use case `convert-files` to its consumer,
+  and no saved scene plays it. This is the coding agent plan's gap, not the Foundry's.
+
 ## Coverage
 
 ```text

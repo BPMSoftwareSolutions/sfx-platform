@@ -36,7 +36,7 @@ import { lcInitial, lcStep, viewOf as lcViewOf } from './lifecycle.js';
 import { drawLifecycle, lcCrumbOf, lcPopupOf } from './lifecycle-draw.js';
 import { crumbOf as pubCrumbOf, drawPublishing, nextPerson, publishingLensOf, publishingPopupOf, publishingStep } from './publishing-draw.js';
 import { publishingOf } from './publishing.js';
-import { livePublishing } from './publishing-of.js';
+import { livePublishing, readsMoreHistory } from './publishing-of.js';
 
 /**
  * What the publishing view reads (js/publishing.js, drawn by js/publishing-draw.js): D with the catalogue's store in place of D.active, D.runs
@@ -273,7 +273,8 @@ export function view(S, D, strip = '') {
 
 /** Publishing before the store is read: what it waits on, or why it could not be read. @param {any} D */
 function unreadLensOf(D) {
-  const L = D.surface.publishing.live, why = D.readFailure ?? (D.readingActive || D.readingLatest ? null : D.storeFailure ?? null);
+  const L = D.surface.publishing.live;
+  const why = D.readFailure ?? (D.readingActive || D.readingLatest || readsMoreHistory(D.storeFailure, D.history) ? null : D.storeFailure ?? null);
   return `<section class="lens pb-lens" aria-label="${esc(D.surface.publishing.title)}"><header class="lens-head tone-${why ? 'warn' : 'info'}"><span class="medal">${icon(why ? 'alert' : 'hourglass')}</span><div class="lens-title"><h2>${esc(D.surface.publishing.title)}</h2><p>${esc(why ? fill(L.unread, { why }) : L.reading)}</p></div></header></section>`;
 }
 

@@ -19,6 +19,7 @@
  * by revision. The page read the active catalogue whole, so what it read is that one read, and opening a command reads nothing more.
  *
  *   storeOf(source, rows, receipts, drafts, at) → { store } | { need }   need names what is not read yet
+ *   readsMoreHistory(need, history)          → whether that need is a receipt older history can still give, and some is left to read
  *   draftsOfChanges(full, source, circuits)  → the change set's drafts and the fixtures it carries, from publicationOf's projection
  *   livePublishing(D, before)               → the publishing state over the store as read, keeping what the person staged and had open
  *   liveCommandOf(c, P, changes, whole)      → what a Publishing command that admits the publisher takes in the page, or the need it waits on
@@ -140,6 +141,17 @@ export function storeOf(source, rows, receipts, staged, at) {
   };
   return { store: { active, runs: { runs, evidence: [] }, staged } };
 }
+
+/** What the store waits on that only the publisher's older receipts give: the receipt that names the pointer, and a whole publication
+ * with an activation. The page reads its history a few receipts at a time, newest first, so either can lie past the first read. */
+export const HISTORY_NEEDS = Object.freeze(['HOST_CATALOG_POINTER_UNREAD', 'HOST_CATALOG_RECEIPTS_UNREAD']);
+
+/**
+ * Whether the Publishing view reads on: the store waits on a receipt the history can still give, and some of the history is not read
+ * yet. Once every run listed is read, what is still missing is said as the failure it is.
+ * @param {string | null | undefined} need what storeOf said it waits on @param {{ read: number, total: number } | null | undefined} history
+ */
+export const readsMoreHistory = (need, history) => !!need && HISTORY_NEEDS.includes(need) && !!history && history.read < history.total;
 
 /**
  * The publishing state over the store as read: what the page read is the active catalogue whole, once; what the person staged and had open

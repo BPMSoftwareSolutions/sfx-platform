@@ -190,7 +190,7 @@
       "kind": "command",
       "id": "read-source-file",
       "meets": [
-        "github-source"
+        "source-file-text"
       ],
       "template": "answer-from-capability",
       "target": "read-github-file",
@@ -1221,6 +1221,19 @@
         "connect#connect",
         "connect#grant",
         "connect#list"
+      ],
+      "shared": false
+    },
+    {
+      "id": "source-file-text",
+      "word": "GitHub file text",
+      "what": "One file of a repository at the commit its listing was read at: its text and the SHA-256 of its bytes, read through the installation token kept in the vault when the person opens the file, the agent and every model holding only its reference",
+      "where": "catalogue",
+      "via": "read-source-file",
+      "shares": null,
+      "seen": [
+        "connect#files",
+        "open#read"
       ],
       "shared": false
     },

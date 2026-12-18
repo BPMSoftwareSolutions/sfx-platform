@@ -2560,10 +2560,26 @@ through `6b6cae97`; this adds only Publishing.
   - each button's command, never the whole catalogue.
 - The API catalogue's other tests and the Maintenance, shell, console sources and kernel contract tests pass. One exception,
   `consumer.test.mjs` "every need has one make", fails with `foundry: github-source has no one make`. It fails the same way on a
-  clean export of `57a1b039`, before this change.
+  clean export of `57a1b039`, before this change. Later on December 17 `read-source-file` was given its own need,
+  `source-file-text`, and the test passes ([Foundry's request](../request-foundry-backends-2026-12-16.md)).
 - Coverage: 965/965 beats held, 27/27 contracts held, and every declaration of the three stylesheets carried. 180/208 screens are
   captured. The 28 publishing screens (112 captures) and the `lens-publish` panel need the capture tool. It shoots the web app in
   headless Chromium, which the owner ruled out on 2026-12-13, so it was not run.
 - Not verified yet: the walk on sidefx-web-staging and the desktop app. That means opening the tab, opening a command, staging the
   change set's draft, opening What is sent against the whole form, and dropping it. It needs the frontend deploy, which a push to
   `main` starts, and a desktop build.
+
+#### Staging at `2e601ba2`, December 17
+
+- [Run 50181202143](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50181202143) deployed `2e601ba2`. Signed in,
+  the web page's Publishing tab said *The catalogue's store could not be read: HOST_CATALOG_RECEIPTS_UNREAD* and never drew.
+  The window allowed GET only, and no request was blocked.
+- Cause: the page reads the publisher's receipts four at first, then eight at a time, only while a view asks for more
+  (`needsHistory`). Publishing did not ask. On staging the newest runs are two with no receipt, so the first receipts held no
+  whole publication and no activation, and `storeOf` waited on receipts that were never read.
+- Fix: `readsMoreHistory` (`js/publishing-of.js`) reads on while the store waits on the pointer's receipt or on a whole publication
+  and an activation, and some of the history is unread. The lens says it is reading until then, and names the failure only once
+  every listed run is read. `publishing.test.mjs` holds both.
+- This checkout's desktop app, signed in to staging with GET only, drew the tab after 196 s, most of it reading the 5.9 MB active
+  catalogue whole. It showed generation 83 active, 17 publisher runs and four runs with no receipt. It read 18 receipts, blocked
+  nothing and logged no page error. The web walk follows the frontend deploy.

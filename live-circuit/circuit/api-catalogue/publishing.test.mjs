@@ -17,7 +17,7 @@ import { activeRead, withActive, publicationOf } from './js/publication.js';
 import { storedText } from './js/declaration.js';
 import { sha256 } from './js/sha256.js';
 import { problems } from '../contract-check.js';
-import { draftsOfChanges, fixtureRefOf, liveCommandOf, livePublishing, storeOf } from './js/publishing-of.js';
+import { draftsOfChanges, fixtureRefOf, liveCommandOf, livePublishing, readsMoreHistory, HISTORY_NEEDS, storeOf } from './js/publishing-of.js';
 import * as PB from './js/publishing.js';
 
 const file = new URL('../../../docs/maintenance/evidence/2026-12-09/api-catalogue/publication.json.gz', import.meta.url);
@@ -101,6 +101,23 @@ test('the pointer\'s version is the one the newest receipt answered while that c
   // The read alone names the catalogue; a receipt of another catalogue names none of it.
   assert.deepEqual(storeOf(active, rows, receipts.slice(1).map((r) => ({ ...r, output: { ...r.output, candidateDigest: receipt.candidateDigest } })), none, AT), { need: 'HOST_CATALOG_POINTER_UNREAD' });
   assert.deepEqual(storeOf(active, rows, receipts.slice(0, 1), none, AT), { need: 'HOST_CATALOG_RECEIPTS_UNREAD' });
+});
+
+// Staging, 2026-12-17: the newest publisher runs were two with no receipt, so the first receipts the page read held no whole publication
+// and no activation, and the view said HOST_CATALOG_RECEIPTS_UNREAD while older receipts that would answer it were never read.
+test('while the store waits on a receipt the history can still give, the view reads on, and says the failure only once every run is read', () => {
+  const { active, rows, receipts } = page(5), none = { drafts: [], carried: [] };
+  const waits = [storeOf(active, rows, receipts.slice(0, 1), none, AT), storeOf(active, rows, receipts.slice(1).map((r) => ({ ...r, output: { ...r.output, candidateDigest: receipt.candidateDigest } })), none, AT)]
+    .map((r) => /** @type {any} */ (r).need);
+  assert.deepEqual(waits.sort(), [...HISTORY_NEEDS].sort(), 'each need the history can answer is one storeOf says');
+  assert.ok(rows.length > 0);
+  for (const need of waits) {
+    assert.equal(readsMoreHistory(need, { read: rows.length - 1, total: rows.length }), true, `${need}: some of the history is left`);
+    assert.equal(readsMoreHistory(need, { read: rows.length, total: rows.length }), false, `${need}: every run is read`);
+    assert.equal(readsMoreHistory(need, null), false, `${need}: no history is listed`);
+  }
+  for (const need of ['HOST_CATALOG_UNREAD', null, undefined]) assert.equal(readsMoreHistory(need, { read: 0, total: 9 }), false, String(need));
+  assert.ok(storeOf(active, rows, receipts, none, AT).store, 'the whole history read forms the store');
 });
 
 test('a receipt read is a run, oldest first; a run still capturing is one that ended with none; a run whose receipt is not read yet is not drawn; a roll back that moved is ROLLED_BACK, and failures REFUSED with their codes', () => {

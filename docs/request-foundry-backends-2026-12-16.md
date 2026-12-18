@@ -24,8 +24,18 @@ repository's current head. None of the three source commands is published yet.
 
 The declarations target the estate's existing `http-exchange`, not new GitHub capabilities. `tools/foundry/source-commands.mjs`
 writes them with a fixture twin for each. Publishing all six together failed twice at the API host kernels' 195 s limit,
-because the page sends the whole catalogue for more than one change. Publication waits for
-[the publishing design](request-catalogue-publishing-design-2026-12-17.md).
+because the page sends the whole catalogue for more than one change. The design that publishes capabilities in any
+number was adopted and deployed on staging at `2e601ba2`. It publishes one command at a time
+(`host-catalog-change.v1`), each activated before the next. On staging the Publishing tab lists four publisher runs
+with no receipt, including those two failed publications, adjacent and newest. With one at the head, Publish would send
+the whole catalogue, so the tab names the delivery need and sends nothing. A Read again receipt at the head would allow a
+one-command publication. Every Activate stays blocked, because the page's `publisherGuard` closes a run with no receipt
+only when a completed activation and publication bracket it. Which rule closes such a run is the owner's decision
+([maintenance record](maintenance/README.md#what-waits-and-on-whom)). The six declarations wait on it.
+
+Also on December 17, `read-source-file` was given its own need, `source-file-text`. Until then it shared `github-source` with
+`list-source-repositories`, which broke the consumer contract's rule of one make per need. The design names 28 needs. The
+consumer and the Foundry's `data/needs.json` hold those 28 and this one, 29 in all.
 
 The first two proposed command names come from the source contract. The other six names, target capabilities and
 grouping of requirements are local proposals. They identify work to review, with no authority to run, publish,
@@ -36,7 +46,8 @@ authorized live check. Record the selected revisions and successful readbacks he
 | Need | Requested from | What it is |
 |---|---|---|
 | `foundry-place` | sfx-platform | The SideFX Foundry place in the one shell, with its six views |
-| `github-source` | API capability catalogue | GitHub as a provider of source: an organization's listing, a repository's files at a commit and each file's text, through an installation token kept in the vault |
+| `github-source` | API capability catalogue | GitHub as a provider of source: an organization's listing and a repository's files at a commit, through an installation token kept in the vault |
+| `source-file-text` | API capability catalogue | One file of a repository at the commit its listing was read at: its text and the SHA-256 of its bytes, read through the same token when the person opens the file |
 | `working-copy` | API capability catalogue | A workspace provider that owns the working tree: the resolved commit made into a working tree once, the first time an action needs one, never moved by its branch upstream |
 | `dependency-lock` | API capability catalogue | Dependencies resolved before the first task, install scripts off, against a digest-pinned lock |
 | `task-run` | API capability catalogue | A process provider that owns a task's lifecycle: its exact command, folder, environment and lock, bounded output, diagnostics by file and line, its exit and what it emitted by digest; scripts kept apart from credentials, the source grant never a grant to execute |

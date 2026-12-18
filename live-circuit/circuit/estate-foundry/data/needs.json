@@ -22,6 +22,15 @@
       ]
     },
     {
+      "id": "source-file-text",
+      "title": "One file of a repository at the commit its listing was read at: its text and the SHA-256 of its bytes, read through the installation token kept in the vault when the person opens the file, the agent and every model holding only its reference",
+      "for": "API capability catalogue",
+      "beats": [
+        "connect#start/files",
+        "open#snapshot/read"
+      ]
+    },
+    {
       "id": "working-copy",
       "title": "A workspace provider that owns the working tree: a repository's resolved commit made into a working tree once, the first time an edit, a save, a task or an attached file needs one, and reused after; never moved by its branch upstream; an existing checkout attached only once its HEAD and local edits are reconciled; the provider's snapshot still readable when a checkout fails",
       "for": "API capability catalogue",
