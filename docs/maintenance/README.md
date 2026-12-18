@@ -2665,8 +2665,11 @@ The platform last adopted at `de630e6d`. Each change was merged three ways, from
 - `agent/agent.test.mjs` (35 tests) holds each capability's operation to the product contract.
 - The other API catalogue tests pass.
 - `tools/slo/capability-catalogue.test.mjs` passes 21 of 22. CAT-PAGES stays red, as the contract says it must until the platform
-  conforms: the page reads the active catalogue whole (`read-active-host-catalog`) until the publisher serves the pointer and the
-  index. That is the publisher's exception, and the owner's decision.
+  conforms: the page reads the active catalogue whole (`read-active-host-catalog`), 5.9 MB, and a list of 77 capabilities took
+  59.5 s on staging. The fix is the platform's, within today's authority (the governing contract's departure 1): a new read
+  declared and published through the API catalogue page. `read-active-host-catalog` already reads the pointer, then the
+  manifest, then every document, through `sfx-api-host-catalog-read-port.v1` (`read-pointer`, `read-documents`). The index
+  read is the same declaration without the documents, answering each capability by its digest. It needs no host or image change.
 - `coverage.mjs api-catalogue-maintenance` reports 958/1014 beats and 180/219 screens. Every gap is a publishing scene with no
   capture: the nine adopted at `de630e6d` and the two new ones. Recording them needs the headless capture tool, which waits on the
   owner's word.
