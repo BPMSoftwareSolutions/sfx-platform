@@ -7,8 +7,38 @@ import { checkedDocument, documentOf, operationOf, domainOf, storedText, revised
 import { activeOf, findingsOf, genId } from './model.js';
 
 export const ACTIVE = '/workspace/host-catalog/active';
+export const INDEX = '/workspace/host-catalog/index';
 const object = (/** @type {any} */ v) => v && typeof v === 'object' && !Array.isArray(v);
 const valid = (/** @type {any} */ ok) => { if (!ok) throw Error('HOST_CATALOG_INCOMPLETE'); };
+
+/** A listing can never be a publication basis. Only public route metadata and identifiers
+ * are projected here. The digest identifies the selected manifest, not this projection.
+ * @param {any} body */
+export function catalogueIndex(body) {
+  const { catalogDigest, generation, previousCatalogDigest, capabilities, operations } = body ?? {};
+  const digest = /^sha256:[0-9a-f]{64}$/;
+  valid(body?.contractId === 'host-catalog-list.v1' && digest.test(catalogDigest)
+    && Number.isSafeInteger(generation) && generation > 0 && (previousCatalogDigest === null || digest.test(previousCatalogDigest))
+    && Array.isArray(capabilities) && capabilities.length && Array.isArray(operations) && !('documents' in body));
+  const routes = new Map(), ids = new Set();
+  for (const op of operations) {
+    valid(typeof op?.path === 'string' && op.path.startsWith('/') && ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(op.method)
+      && Array.isArray(op.callers) && op.callers.every((/** @type {any} */ v) => typeof v === 'string'));
+    if (!routes.has(op.capabilityId)) routes.set(op.capabilityId, op);
+  }
+  const commands = capabilities.map((/** @type {any} */ e) => {
+    const id = e?.capabilityId;
+    valid(typeof id === 'string' && /^[a-z][a-z0-9-]{0,119}$/.test(id) && !ids.has(id) && e.namespaceId === 'sidefx:capabilities'
+      && digest.test(e.documentDigest) && !('document' in e) && !('fixtures' in e));
+    ids.add(id);
+    const op = routes.get(id);
+    return { id, listed: true, domain: domainOf(id, op?.path), route: routeOfOperation(op), callers: op?.callers ?? [],
+      document: { digest: e.documentDigest }, fixtures: [], calls: [], revised: [] };
+  });
+  for (const id of routes.keys()) valid(ids.has(id));
+  return { listed: true, catalogDigest, commands, manifest: { generation, previousCatalogDigest, capabilities, operations },
+    bytes: new TextEncoder().encode(JSON.stringify(body)).length };
+}
 
 /** Project a document's root scenario for the circuit engine. Retain the complete graph separately.
  * @param {any} doc @param {string} digest @param {any} operation @param {string} at */
@@ -43,13 +73,48 @@ function circuitOf(doc, digest, operation, at) {
   };
 }
 
+/** Keep a stream on the route through every projection. Older manifests give just a method and path.
+ * @param {any} op */
+export function routeOfOperation(op) {
+  if (!op) return null;
+  const result = op.operation?.result ?? op.characteristics?.result ?? op.result;
+  return { method: op.method, path: op.path, ...(result === 'stream' ? { result } : {}) };
+}
+
 /** @param {any} answer @param {string} at */
 export function activeRead(answer, at) {
+  return projectActive(answer, at, (text, digest) => valid(digest === 'sha256:' + sha256(text)));
+}
+
+/** Verify the exact stored bytes off the UI thread. No projection leaves this function until
+ * every digest matches. The synchronous reader remains available to offline tools.
+ * @param {any} answer @param {string} at */
+export async function verifiedActiveRead(answer, at) {
+  const encoder = new TextEncoder();
+  /** @type {Promise<boolean>[]} */
+  const checks = [];
+  const source = projectActive(answer, at, (text, digest) => {
+    checks.push(crypto.subtle.digest('SHA-256', encoder.encode(text)).then(hash =>
+      digest === 'sha256:' + [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('')));
+  });
+  valid((await Promise.all(checks)).every(Boolean));
+  return source;
+}
+
+/** @param {any} answer @param {string} at @param {(text:string, digest:string) => void} verify */
+function projectActive(answer, at, verify) {
   const { manifest, documents, catalogDigest } = answer ?? {};
   valid(answer?.contractId === 'active-host-catalog.v1' && manifest?.contractId === 'host-catalog.v1'
     && Number.isSafeInteger(manifest.generation) && manifest.generation > 0 && Array.isArray(manifest.capabilities)
     && Array.isArray(manifest.operations) && Array.isArray(documents) && documents.length === manifest.capabilities.length
-    && catalogDigest === 'sha256:' + sha256(storedText(manifest)));
+    && typeof catalogDigest === 'string');
+  const manifestText = storedText(manifest);
+  verify(manifestText, catalogDigest);
+  const routes = new Map();
+  for (const op of manifest.operations) {
+    const id = op?.resolves?.capabilityId;
+    if (!routes.has(id)) routes.set(id, op);
+  }
   const originals = new Map(), circuits = Object.create(null), commands = [];
   for (const [i, entry] of manifest.capabilities.entries()) {
     const item = documents[i], doc = item?.document, id = entry.capabilityId;
@@ -58,15 +123,16 @@ export function activeRead(answer, at) {
       && entry.namespaceId === 'sidefx:capabilities' && doc.namespaceId === entry.namespaceId && Array.isArray(entry.fixtures)
       && entry.fixtures.every((/** @type {any} */ f) => object(f) && Object.hasOwn(f, 'expected')) && item.digest === entry.documentDigest);
     const text = storedText(doc);
-    valid(item.digest === 'sha256:' + sha256(text));
+    verify(text, item.digest);
     originals.set(id, { document: doc, fixtures: entry.fixtures });
-    const op = manifest.operations.find((/** @type {any} */ o) => o.resolves.capabilityId === id);
+    const op = routes.get(id);
     const c = circuits[id] = circuitOf(doc, item.digest, op, at);
     commands.push(recordOf(c, item.digest, text.length, entry.fixtures, op, !!doc.cliConfiguration));
   }
   for (const op of manifest.operations) valid(op?.resolves?.kind === 'capability' && originals.has(op.resolves.capabilityId)
     && typeof op.operationId === 'string' && typeof op.path === 'string' && Array.isArray(op.callers) && object(op.segments));
-  return { manifest, catalogDigest, originals, circuits, commands };
+  // storedText escapes every non-ASCII code unit, so its length is also its UTF-8 byte count.
+  return { manifest, manifestBytes: manifestText.length, catalogDigest, originals, circuits, commands };
 }
 
 /** @param {any} c @param {string} digest @param {number} bytes @param {any[]} fixtures @param {any} op @param {boolean} cli */
@@ -74,7 +140,7 @@ function recordOf(c, digest, bytes, fixtures, op, cli) {
   const id = c.id;
   return {
     id, domain: domainOf(id, op?.path),
-    route: op ? { method: op.method, path: op.path } : null, callers: op?.callers ?? [],
+    route: routeOfOperation(op), callers: op?.callers ?? [],
     meaning: op?.meaning ?? c.words.intent, telemetry: op?.telemetry ?? null, timeout: op?.resolves.timeoutMilliseconds ?? null,
     input: c.given.contract, output: op?.resolves.outputContractId ?? c.then.contract,
     document: { file: 'documents/sha256/' + digest.slice(7) + '.json', digest, bytes },
@@ -178,7 +244,7 @@ export function withActive(catalogue, source, receipts = []) {
   delete unread['/generations'];
   unread['/commands/since'] = 'not-read-yet';
   if (!catalogue.governed) unread['/commands/governed'] = 'not-read-yet';
-  return { ...catalogue, generations, unread, activation: activationEvidence(source, receipts), commands: commands.map((/** @type {any} */ c) => ({ ...c, governed: catalogue.governed?.capabilities.includes(c.id) ?? null })) };
+  return { ...catalogue, generations, unread, activation: source.listed ? null : activationEvidence(source, receipts), commands: commands.map((/** @type {any} */ c) => ({ ...c, governed: catalogue.governed?.capabilities.includes(c.id) ?? null })) };
 }
 
 /** Only staged edits belong in tab storage. The active documents stay in memory.

@@ -41,7 +41,7 @@ import { livePublishing, readsMoreHistory } from './publishing-of.js';
 /**
  * What the publishing view reads (js/publishing.js, drawn by js/publishing-draw.js): D with the catalogue's store in place of D.active, D.runs
  * and D.staged. In the scene replays the store is the design's, as its readers took it on 2026-12-17 (design-answers.mjs); in the page, the
- * store as the page reads it (js/publishing-of.js), and absent until the active read and the publisher's receipts have answered.
+ * store as the page reads it (js/publishing-of.js), available as soon as the active catalogue is verified.
  * @param {any} D
  */
 export const publishingD = (D) => (!D.store ? D : D.liveCatalogue ? { ...D, ...D.store, publishing: livePeople(D), surface: { ...D.surface, publishing: liveWords(D.surface.publishing) } } : { ...D, ...D.store });
@@ -51,7 +51,7 @@ export const publishingD = (D) => (!D.store ? D : D.liveCatalogue ? { ...D, ...D
  * (CAT-AUTHORITY). The design's teammate and reader are its scenes' people, and never drawn here.
  * @param {any} D
  */
-const livePeople = (D) => ({ ...D.publishing, people: D.publishing.people.slice(0, 1).map((/** @type {any} */ p) => ({ ...p, operator: !!D.active })) });
+const livePeople = (D) => ({ ...D.publishing, people: D.publishing.people.slice(0, 1).map((/** @type {any} */ p) => ({ ...p, operator: !!(D.active || D.index) })) });
 /** The Publishing words where the page reads the active catalogue whole, not the pointer and the index alone (js/publishing-of.js). @param {any} W */
 const liveWords = (W) => ({ ...W, rows: { ...W.rows, generations: { ...W.rows.generations, n: W.live.generations } }, heads: { ...W.heads, overview: { ...W.heads.overview, sub: W.live.overview } }, tiles: { ...W.tiles, reads: { ...W.tiles.reads, sub: W.live.reads }, image: { ...W.tiles.image, ...W.live.image } } });
 /** Whether the store is read, so the publishing view can stand on it. @param {any} D */
@@ -96,12 +96,11 @@ export function step(S, c, D) {
   if (c.repair && typeof c.repair === 'object') return repairStep(S, T, D, c.repair);
   const lc = lcStep(S, T, c, D);
   if (lc) return lc;
-  // Publishing (js/publishing-draw.js). In the page, Publish, Rebase, Activate, Roll back and Read again admit the publisher on the person's
-  // word (js/page.js), never the design's simulation of a run; and there is one person, the one signed in.
+  // In the live page, page.js handles the publisher actions and Read again (queries only).
   if (S.view === 'publish' && D.liveCatalogue && (['publish', 'rebase', 'read'].includes(c.pub) || c.activate != null || c.rollback != null || c.person)) return T;
   // The page read the active catalogue whole: opening a command reads nothing more (js/publishing-of.js).
   if (S.view === 'publish' && D.liveCatalogue && c.doc && S.P) return { ...T, form: {}, P: { ...S.P, open: `cmd:${c.doc}` } };
-  if (c.pub === 'view' && (!storeRead(D) || (D.liveCatalogue && !S.P))) return { ...T, view: 'publish', P: D.liveCatalogue && storeRead(D) ? livePublishing(publishingD(D)) : null, sel: null, editor: null, panel: null };
+  if (c.pub === 'view' && (!storeRead(D) || (D.liveCatalogue && !S.P))) return { ...T, view: 'publish', P: D.liveCatalogue && storeRead(D) ? livePublishing(publishingD(D)) : S.P, sel: null, editor: null, panel: null };
   const pb = storeRead(D) ? publishingStep(T, c, publishingD(D)) : null;
   if (pb) return pb;
   const Tw = D.surface.toasts, refresh = D.catalogue.host?.store?.refreshSeconds ?? '—';

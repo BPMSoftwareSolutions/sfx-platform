@@ -150,6 +150,7 @@ function hits(t, item, L) {
 
 /** Every finding on one command, each with the values it names. @param {any} E @param {any} cmd @param {any} D @param {Record<string, string[] | null>} [L] */
 export function findingsOfCommand(E, cmd, D, L = listsOf(E, D)) {
+  if (cmd.listed) return []; // The index has no fixture or circuit evidence.
   const item = factsOf(E, cmd);
   return D.checks.rules.filter((/** @type {any} */ r) => holds(r.test, item, L)).map((/** @type {any} */ r) => ({ rule: r, key: cmd.id, t: `command:${cmd.id}`, what: [...new Set(hits(r.test, item, L))] }));
 }

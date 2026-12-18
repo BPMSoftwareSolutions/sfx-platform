@@ -19,13 +19,27 @@
   "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
   "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 120 },
   "named": {
-   "description": "An object named by its digest and size. Never its body: an index entry with any other member breaches CAT-INDEX.",
+   "description": "A fixture reference and the result it expects. Only an observation can establish what ran.",
    "type": "object",
    "additionalProperties": false,
-   "required": ["digest", "bytes"],
+   "required": ["digest", "bytes", "outcome", "proves"],
    "properties": {
     "digest": { "$ref": "#/$defs/digest" },
-    "bytes": { "type": "integer", "minimum": 1 }
+    "bytes": { "type": "integer", "minimum": 1 },
+    "outcome": { "type": ["string", "null"], "maxLength": 120 },
+    "proves": { "enum": ["success", "refusal", "held", "none"] }
+   }
+  },
+  "operation": {
+   "description": "The four characteristics of a dedicated route. A capability invoked only through POST /runs has a null route.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["intent", "mode", "history", "result"],
+   "properties": {
+    "intent": { "enum": ["query", "command"] },
+    "mode": { "const": "synchronous" },
+    "history": { "const": "transient" },
+    "result": { "enum": ["response", "stream"] }
    }
   },
   "capability": {
@@ -44,11 +58,16 @@
       {
        "type": "object",
        "additionalProperties": false,
-       "required": ["method", "path"],
+       "required": ["method", "path", "operation"],
        "properties": {
-        "method": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
-        "path": { "type": "string", "pattern": "^/", "maxLength": 200 }
-       }
+        "method": { "enum": ["GET", "POST"] },
+        "path": { "type": "string", "pattern": "^/", "maxLength": 200 },
+        "operation": { "$ref": "#/$defs/operation" }
+       },
+       "oneOf": [
+        { "properties": { "method": { "const": "GET" }, "operation": { "properties": { "intent": { "const": "query" } } } } },
+        { "properties": { "method": { "const": "POST" }, "operation": { "properties": { "intent": { "const": "command" }, "result": { "const": "response" } } } } }
+       ]
       }
      ]
     },

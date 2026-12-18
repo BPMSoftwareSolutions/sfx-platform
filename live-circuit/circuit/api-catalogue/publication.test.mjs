@@ -516,7 +516,10 @@ test('workspace forwards only the declared GET and never accepts a client princi
   const forward = path => calls.push(path);
   await declaredWorkspaceResponse(url, 'GET', forward);
   assert.equal((await declaredWorkspaceResponse(url, 'POST', forward)).status, 501);
-  assert.deepEqual(calls, ['/sfx/v1/host-catalog/active']);
+  url.pathname = '/workspace/host-catalog/index';
+  await declaredWorkspaceResponse(url, 'GET', forward);
+  assert.equal((await declaredWorkspaceResponse(url, 'POST', forward)).status, 501);
+  assert.deepEqual(calls, ['/sfx/v1/host-catalog/active', '/sfx/v1/host-catalog/index']);
 });
 test('a receipt must cover the exact outgoing documents and manifest and leave the pointer alone', () => {
   const D = page(5), payload = { previousCatalogDigest: receipt.previousCatalogDigest, capabilities: [...D.active.originals.values()], operations };

@@ -56,8 +56,9 @@ name alone does not determine its execution characteristics.
 - **CAT-STORE.** Documents, fixtures, indexes and evidence are immutable objects under their own digest. An object is
   written only where none is, and one already present under its digest answers `EXISTING`. Nothing is ever deleted, so
   every index that was active can be active again.
-- **CAT-INDEX.** An index names each capability by namespace and id, with its document's digest and size, its routes, its
-  fixtures by digest and size, and the capabilities it calls. It also names its generation and its parent index. It never
+- **CAT-INDEX.** An index names each capability by namespace and id, its document and fixtures by digest and size,
+  each fixture's expected outcome and proof class, each route's four execution characteristics and the capabilities it calls.
+  An expectation alone proves no invocation. The index names its generation and its parent index. It never
   holds a document's or fixture's body. Its size grows with the number of capabilities, and with nothing else.
 - **CAT-POINTER.** The pointer moves only by a conditional write on the version that the activation's plan was made
   against. A pointer that moved in between refuses the write, naming what moved. Two people publishing never overwrite
@@ -68,8 +69,9 @@ name alone does not determine its execution characteristics.
 - **CAT-DISCOVER.** A synchronous query returns the pointer and active index alone. Separate queries retrieve
   a capability document or a fixture by digest. Listing the catalogue retrieves no document bodies.
   Opening a capability retrieves only its own document.
-- **CAT-PAGES.** The API catalogue's pages, and every page that lists capabilities, discover them from the index. They read a
-  document only when the person opens it. No page needs the whole catalogue, every document included, to draw.
+- **CAT-PAGES.** Every page that lists capabilities discovers them from the index. Opening the API catalogue or choosing
+  Read again queries the pointer, index, missing circuit outlines and receipts. Request missing outlines together and
+  reuse each by document digest. Read a document, fixture or observation only when the person opens it. No query admits a run.
 
 ### Loading and execution
 

@@ -501,15 +501,28 @@ function operationsFor(id) {
 }
 
 /** The sweep across both designations from what the page holds now (js/sweep-of.js): the catalogue of circuits, the active catalogue, each circuit read. */
-const sweepNow = () => sweepOf({ circuits: held.catalogue, active: held.active instanceof Promise ? null : held.active ?? null, graphs: D.graphs, at: new Date().toISOString(), words: D.surface.agent.sweep });
+const sweepNow = () => {
+  const active = held.active instanceof Promise ? null : held.active ?? null;
+  const sweep = sweepOf({ circuits: held.catalogue, active, graphs: D.graphs, at: new Date().toISOString(), words: D.surface.agent.sweep });
+  // sweepOf's converted program still names the older read in its provenance.
+  if (!sweep || !active) return sweep;
+  const from = sweep.read.from.map((/** @type {string} */ path) => path.startsWith('/workspace/host-catalog/') ? indexPath : path);
+  return { ...sweep, read: { ...sweep.read, from } };
+};
 
 /**
  * The sweep, where "Repair across the estate" shows (the review's panel, or the dock with no circuit open): the active catalogue is read once, then
  * the sweep is made from what the page holds, and again as each circuit is read. A read only: it admits nothing.
  */
+const indexPath = '/workspace/host-catalog/index';
 function sweepFor() {
   if (!D || !(S.panel === 'repairs' || (!S.cap && S.repair?.open)) || held.active !== undefined) return;
-  held.active = read('/workspace/host-catalog/active').catch(() => null).then((/** @type {any} */ a) => { held.active = a; D.sweep = sweepNow(); render({ glide: false }); });
+  held.active = read(indexPath).catch(() => null).then((/** @type {any} */ a) => {
+    held.active = a?.contractId === 'host-catalog-list.v1' && Number.isSafeInteger(a.generation) && a.generation > 0
+      && Array.isArray(a.capabilities) && a.capabilities.length && Array.isArray(a.operations) ? { manifest: a } : null;
+    D.sweep = sweepNow();
+    render({ glide: false });
+  });
 }
 
 /** The estate again from every circuit read: what was read enters it, and the run is lit again; the person's edits and runs stay. */

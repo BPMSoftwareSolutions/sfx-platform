@@ -13,12 +13,11 @@ import { variableOf } from './surface-panels.mjs';
 const DOCS = path.join(ROOT, 'docs/coverage');
 const PLANS = fs.readdirSync(DOCS).filter((f) => /^[a-z0-9-]+\.json$/.test(f) && !f.endsWith('.schema.json')).map((f) => f.slice(0, -5));
 // Map digests from the adopted sfx-website integration plans at 5172b181.
-// The frontend-kernel and api-catalogue-maintenance maps are those their plans name at sfx-website d5f1aa61 (2026-12-16: a file
-// transformed into modules, an accepted merge written at the module's boundary revision).
+// The frontend-kernel map is from d5f1aa61. The catalogue plan at ef3ede04 adds Publishing and operation characteristics.
 const NAMED = {
   'foundry': 'sha256:f08dd2dc6e4f41de0b6a18d1258db1a785d896bec189d1047dae5ac58ba36a93',
   'sej-engine': 'sha256:aa6d7be1b278d3879df2b49033597ecc70a12d70e040750c8a9a97c67eed2615',
-  'api-catalogue-maintenance': 'sha256:5c0710824c655ddb5f45d183e92b3b8cecc2b1622f3a6591710cd2ee9f67a236',
+  'api-catalogue-maintenance': 'sha256:9c372dac5cdbacafba17f92e322ccd727ca450e0db1c2a1d352bbf8176820526',
   'coding-agent': 'sha256:96214003',
   'run-analysis': 'sha256:ecf957f6',
   'capability-experience': 'sha256:5812e152',

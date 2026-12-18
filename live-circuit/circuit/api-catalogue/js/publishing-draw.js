@@ -41,8 +41,9 @@ export function sizeWord(D, b) {
   if (b < 1024 ** 3) return fill(U.MB, { n: (b / 1024 ** 2).toFixed(1) });
   return fill(U.GB, { n: (b / 1024 ** 3).toFixed(2) });
 }
-/** A time in the units the words give. @param {any} D @param {number} ms */
+/** A time in the units the words give. @param {any} D @param {number | null} ms */
 export function timeWord(D, ms) {
+  if (ms == null || !Number.isFinite(ms)) return D.surface.publishing.signals.states.unverified.word;
   const U = D.surface.publishing.units;
   if (ms < 1000) return fill(U.ms, { n: Math.round(ms) });
   if (ms < 60000) return fill(U.s, { n: (ms / 1000).toFixed(1) });
@@ -173,12 +174,12 @@ export function drawPublishing(S, D) {
       const wy = why.get(e.id), Y = wy && wy !== 'apart' ? W.why[wy] : null;
       const cls = `chip ac cmd${Y ? ` tone-${Y.tone} pb-${wy}` : ''}${wy === 'apart' || (plan && !wy) ? ' is-off' : ''}${lit === e.id ? ' is-on is-sel' : lit ? ' is-off' : ''}`;
       const route = e.route ? `${e.route.method} ${e.route.path}` : '';
-      const fx = `${glyph(W.marks.fixture, cx + w - 70, cy + 29, 12, 'chip-g ac-fx')}<text class="chip-n" x="${cx + w - 54}" y="${cy + 39}">${ok}·${no}</text>`;
+      const fx = e.listed ? '' : `${glyph(W.marks.fixture, cx + w - 70, cy + 29, 12, 'chip-g ac-fx')}<text class="chip-n" x="${cx + w - 54}" y="${cy + 39}">${ok}·${no}</text>`;
       const tag = Y ? glyph(Y.glyph, cx + w - 24, cy + 9, 15, 'chip-g') : '';
-      body.push(link(`pc:${e.id}`, { doc: e.id }, cls, fill(W.cmdAria, { id: e.id, route: route || '—', n: e.fixtures.length }), `${chipBox(cx, cy, w, L.cmdH)}<text class="chip-name" x="${cx + 10}" y="${cy + 20}">${esc(cut(e.id, w - 40, 12.5))}</text>${tag}${e.route ? `<text class="ac-meth m-${esc(e.route.method)}" x="${cx + 10}" y="${cy + 39}">${esc(e.route.method)}</text><text class="chip-n mono" x="${cx + 46}" y="${cy + 39}">${esc(cut(e.route.path, w - 130, 10.5))}</text>` : ''}${fx}${miniOf(mini, D.engine, e.id, cx + L.inset, cy + L.chipHead, w - L.inset * 2, L.cmdH - L.chipHead - L.inset)}`));
+      body.push(link(`pc:${e.id}`, { doc: e.id }, cls, fill(W.cmdAria, { id: e.id, route: route || '—', n: e.listed ? D.surface.catalogue.unread : e.fixtures.length }), `${chipBox(cx, cy, w, L.cmdH)}<text class="chip-name" x="${cx + 10}" y="${cy + 20}">${esc(cut(e.id, w - 40, 12.5))}</text>${tag}${e.route ? `<text class="ac-meth m-${esc(e.route.method)}" x="${cx + 10}" y="${cy + 39}">${esc(e.route.method)}</text><text class="chip-n mono" x="${cx + 46}" y="${cy + 39}">${esc(cut(e.route.path, w - 130, 10.5))}</text>` : ''}${fx}${miniOf(mini, D.engine, e.id, cx + L.inset, cy + L.chipHead, w - L.inset * 2, L.cmdH - L.chipHead - L.inset)}`));
     });
     const h = Math.ceil(index.length / L.cols) * (L.cmdH + L.gap) - L.gap;
-    rows.push({ id: 'commands', top, h, n: fill(W.rows.commands.n, { n: index.length, proven: index.filter((/** @type {any} */ e) => e.fixtures.some((/** @type {any} */ f) => f.proves === 'success')).length }) });
+    rows.push({ id: 'commands', top, h, n: fill(W.rows.commands.n, { n: index.length, proven: index[0]?.listed ? D.surface.catalogue.unread : index.filter((/** @type {any} */ e) => e.fixtures.some((/** @type {any} */ f) => f.proves === 'success')).length }) });
     y += h + L.rowGap;
   }
 
@@ -327,8 +328,8 @@ function foundRowOf(D) {
   const notReachable = O.filter((/** @type {any} */ o) => o.of === 'run' && M.reachOf(o).verdict === 'not-reachable').map((/** @type {any} */ o) => `${W.objectives[o.id].word} ${o.checks.map((/** @type {any} */ c) => fill(W.service.le, { max: valueWord(D, c.value, c.max) })).join(' · ')}`).join(', ');
   const discover = O.find((/** @type {any} */ o) => o.of === 'read' && o.where.includes('index'));
   const tiles = [
-    tile('found-floor', { ...F.floor, value: timeWord(D, f.floor.ms), sub: fill(F.floor.sub, { run: short(f.floor.run) }), pop: fill(F.floor.pop, { list: notReachable }), tone: 'warn', go: { see: `run:${f.floor.run}` } }),
-    tile('found-before', { ...F.before, value: timeWord(D, f.before.ms), sub: fill(F.before.sub, { run: short(f.before.run) }), pop: F.before.pop, tone: 'warn', go: { see: `run:${f.before.run}` } }),
+    tile('found-floor', { ...F.floor, value: timeWord(D, f.floor.ms), sub: fill(F.floor.sub, { run: short(f.floor.run) }), pop: fill(F.floor.pop, { list: notReachable }), tone: f.floor.ms == null ? 'plain' : 'warn', go: f.floor.ms == null ? undefined : { see: `run:${f.floor.run}` } }),
+    tile('found-before', { ...F.before, value: timeWord(D, f.before.ms), sub: fill(F.before.sub, { run: short(f.before.run) }), pop: F.before.pop, tone: f.before.ms == null ? 'plain' : 'warn', go: f.before.ms == null ? undefined : { see: `run:${f.before.run}` } }),
     tile('found-request', { ...F.request, value: timeWord(D, f.request.ms), sub: F.request.sub, pop: fill(F.request.pop, { target: discover ? discover.checks.map((/** @type {any} */ c) => fill(W.service.le, { max: valueWord(D, c.value, c.max) }))[0] : '' }) }),
   ];
   return `<h3 class="pb-h">${icon(F.floor.glyph)}${esc(F.title)}</h3><div class="tiles" data-t="found">${tiles.join('')}</div>`;
@@ -370,7 +371,7 @@ function reachLensOf(P, D, o) {
   const where = (/** @type {any} */ e) => (e.run ? fill(Rw.run, { run: short(e.run), ms: timeWord(D, M.runMsOf(D, e.run)) }) : e.held ? fill(Rw.held, { pointer: e.held }) : e.ref ? fill(Rw.ref, { by: D.publishing.feasibility.by, file: e.ref.split('#L')[0], line: e.ref.split('#L')[1] }) : e.class === 'assumed' ? Rw.unheld : Rw.classes[e.class].word);
   const evidence = f.evidence.map((/** @type {any} */ e, /** @type {number} */ i) => {
     const K = Rw.classes[e.class], at = [e.ref ? fill(Rw.ref, { by: D.publishing.feasibility.by, file: e.ref.split('#L')[0], line: e.ref.split('#L')[1] }) : '', e.held ? fill(Rw.held, { pointer: e.held }) : '', e.run ? fill(Rw.run, { run: e.run, ms: timeWord(D, M.runMsOf(D, e.run)) }) : ''].filter(Boolean);
-    return tile(`evidence-${i + 1}`, { word: K.word, glyph: K.glyph, value: e.quote ?? e.claim, sub: where(e), pop: [e.claim, ...at].join('\n'), tone: e.class === 'assumed' ? 'warn' : 'plain', go: e.run ? { see: `run:${e.run}` } : undefined });
+    return tile(`evidence-${i + 1}`, { word: K.word, glyph: K.glyph, value: e.quote ?? e.claim, sub: where(e), pop: [e.claim, ...at].join('\n'), tone: e.class === 'assumed' ? 'warn' : 'plain', go: e.run && M.runMsOf(D, e.run) != null ? { see: `run:${e.run}` } : undefined });
   }).join('');
   const extra = `${bars}<h3 class="pb-h">${icon(Rw.owners.publisher.glyph)}${esc(Rw.options)}</h3><div class="tiles" data-t="options">${options}</div><h3 class="pb-h">${icon(Rw.classes.measured.glyph)}${esc(Rw.evidence)}</h3><div class="tiles" data-t="evidence">${evidence}</div><p class="ed-note">${icon(Rw.glyph)}${esc(basisOf(D))}</p>`;
   return { head, tiles, extra };
@@ -438,7 +439,7 @@ export function publishingLensOf(S, D) {
     const found = req.changes.reduce((/** @type {number} */ a, /** @type {any} */ c) => a + (c.document && !c.document.body && P.store.has(c.document.digest) ? c.document.bytes : 0) + (c.fixtures?.add ?? []).reduce((/** @type {number} */ b, /** @type {any} */ f) => b + (!f.body && P.store.has(f.digest) ? f.bytes : 0), 0), 0);
     head = headOf(W.buttons.request.glyph, H.request.title, fill(H.request.sub, { n: picked.length, m: mine.length }), 'info');
     tiles.push(tile('r-request', { ...T.request, value: sizeWord(D, bytes), sub: fill(T.request.sub, { n: req.changes.length, rest: index.length - req.changes.filter((/** @type {any} */ c) => index.some((/** @type {any} */ e) => e.id === c.capability)).length }), tone: 'ok' }));
-    tiles.push(tile('r-basis', { ...T.basis, value: fill(T.basis.value, { n: req.basis.generation }), sub: fill(T.basis.sub, { version: req.basis.pointer }) }));
+    tiles.push(tile('r-basis', { ...T.basis, value: fill(T.basis.value, { n: req.basis.generation }), sub: fill(T.basis.sub, { version: req.basis.pointer ?? W.signals.states.unverified.word }) }));
     tiles.push(tile('r-key', { ...T.key, value: short(req.key), sub: T.key.sub, pop: req.key }));
     for (const x of mine) tiles.push(tile(`r-${x.key}`, { word: W.actions[x.action].word, glyph: W.actions[x.action].glyph, value: x.capability, sub: [x.action === 'route' && x.route ? `${x.route.method} ${x.route.path}` : '', x.picked ? '' : W.rows.staged.word].filter(Boolean).join(' · ') || undefined, tone: x.picked ? 'ok' : 'plain', go: { pick: x.key } }));
     const notes = [sent.held ? fill(W.held, { bytes: sizeWord(D, sent.held) }) : '', found ? fill(W.found, { bytes: sizeWord(D, found) }) : ''].filter(Boolean);
@@ -518,7 +519,7 @@ export function publishingLensOf(S, D) {
     tiles.push(tile('c-doc', { ...T.document, value: sizeWord(D, e.document.bytes), sub: short(e.document.digest), pop: e.document.digest }));
     tiles.push(tile('c-route', { ...T.route, value: e.route ? `${e.route.method} ${e.route.path}` : T.route.none, sub: operationWord(D, e.route) }));
     tiles.push(tile('c-fixtures', { ...T.fixtures, value: e.fixtures.length ? fill(T.fixtures.value, { success: e.fixtures.filter((/** @type {any} */ f) => f.proves === 'success').length, refusal: e.fixtures.filter((/** @type {any} */ f) => f.proves !== 'success').length }) : T.fixtures.none, sub: ev[0] ? fill(T.fixtures.sub, { run: short(ev[0].run) }) : undefined, tone: e.fixtures.some((/** @type {any} */ f) => f.proves === 'success') ? 'ok' : 'warn', pop: e.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => `${f.outcome ?? '—'} · ${W.proves[f.proves]} · ${ev[i]?.outcome ?? D.surface.publishing.board.none}`).join('\n') || T.fixtures.none }));
-    tiles.push(tile('c-reads', { ...T.reads, value: sizeWord(D, rd.bytes), sub: fill(T.reads.sub, { documents: rd.documents, whole: sizeWord(D, rd.whole) }) }));
+    tiles.push(tile('c-reads', { ...T.reads, value: sizeWord(D, rd.bytes), sub: rd.whole == null ? W.live.index : fill(T.reads.sub, { documents: rd.documents, whole: sizeWord(D, rd.whole) }) }));
     const c = e.outline, lay = layoutCircuit(c, [], D.engine.look.layout, { edit: false, kernels: D.engine.kernels });
     // Its route, typed as a method and a path: a route other than the one it holds is staged as a route change, and nothing else of it.
     const now = e.route ? `${e.route.method} ${e.route.path}` : '', typed = String(S.form?.['pub-route'] ?? now), to = /^([A-Z]+)\s+(\/\S*)$/.exec(typed.trim());
@@ -544,8 +545,8 @@ export function publishingLensOf(S, D) {
     head = headOf(W.states.active.glyph, H.overview.title, H.overview.sub, 'info');
     const none = M.unansweredOf(P, D), writing = none.filter((r) => M.writingOf(P, D, r)).length;
     if (!can) tiles.push(tile('not-yours', { ...T.notYours, sub: fill(T.notYours.sub, { who: personOf(D, P.person).word }), tone: 'info' }));
-    tiles.push(tile('o-pointer', { ...T.pointer, value: fill(T.pointer.value, { n: P.pointer.generation }), sub: fill(T.pointer.sub, { version: P.pointer.version }), tone: 'ok', go: { see: `gen:${P.pointer.generation}` } }));
-    tiles.push(tile('o-reads', { ...T.reads, value: sizeWord(D, rd.bytes), sub: fill(T.reads.sub, { documents: rd.documents, whole: sizeWord(D, rd.whole) }), tone: 'ok', pop: P.reads.map((/** @type {any} */ r) => `${r.what}${r.key != null ? ` ${typeof r.key === 'string' ? short(r.key) : r.key}` : ''} · ${sizeWord(D, r.bytes)} · ${timeWord(D, r.ms)}`).join('\n') }));
+    tiles.push(tile('o-pointer', { ...T.pointer, value: fill(T.pointer.value, { n: P.pointer.generation }), sub: P.pointer.version == null ? W.signals.states.unverified.word : fill(T.pointer.sub, { version: P.pointer.version }), tone: P.pointer.version == null ? 'plain' : 'ok', go: { see: `gen:${P.pointer.generation}` } }));
+    tiles.push(tile('o-reads', { ...T.reads, value: sizeWord(D, rd.bytes), sub: fill(T.reads.sub, { documents: rd.documents, whole: sizeWord(D, rd.whole) }), tone: D.liveCatalogue ? 'plain' : 'ok', pop: P.reads.map((/** @type {any} */ r) => `${r.what}${r.key != null ? ` ${typeof r.key === 'string' ? short(r.key) : r.key}` : ''} · ${sizeWord(D, r.bytes)} · ${timeWord(D, r.ms)}`).join('\n') }));
     tiles.push(tile('o-staged', { ...T.staged, value: mine.length ? fill(T.staged.value, { picked: picked.length, n: mine.length }) : T.staged.none, go: mine.length ? { see: 'request' } : undefined }));
     tiles.push(tile('o-image', { ...T.image, value: fill(T.image.value, { revision: P.serving.revision }), sub: P.serving.release ? T.image.release : short(P.serving.image), pop: P.serving.image, tone: P.serving.release ? 'info' : 'plain' }));
     tiles.push(tile('o-limit', { ...T.limit, value: fill(T.limit.value, { limit: timeWord(D, D.publishing.limits.delivery.ms) }), sub: T.limit.sub }));
@@ -570,7 +571,7 @@ export function publishingPopupOf(S, D, t) {
     rows.push([W.tiles.status.word, st.word], [W.tiles.document.word, x.digest], ...x.changes.map((/** @type {any} */ c) => /** @type {[string, string]} */ ([W.actions[c.action].word, c.capability])));
   } else if (kind === 'pc') {
     const e = M.activeIndex(P, D).find((/** @type {any} */ x) => x.id === key) ?? M.indexOf(P, D, openGen(S) ?? P.pointer.generation).find((/** @type {any} */ x) => x.id === key);
-    g = W.tiles.route.glyph; rows.push([W.tiles.route.word, e?.route ? `${e.route.method} ${e.route.path}` : W.tiles.route.none], [W.tiles.document.word, `${sizeWord(D, e?.document.bytes ?? 0)} · ${short(e?.document.digest)}`], [W.tiles.fixtures.word, (e?.fixtures ?? []).map((/** @type {any} */ f) => `${f.outcome ?? '—'} · ${W.proves[f.proves]}`).join('\n') || W.tiles.fixtures.none]);
+    g = W.tiles.route.glyph; rows.push([W.tiles.route.word, e?.route ? `${e.route.method} ${e.route.path}` : W.tiles.route.none], [W.tiles.document.word, e?.listed ? short(e.document.digest) : `${sizeWord(D, e?.document.bytes ?? 0)} · ${short(e?.document.digest)}`], [W.tiles.fixtures.word, e?.listed ? D.surface.catalogue.unread : (e?.fixtures ?? []).map((/** @type {any} */ f) => `${f.outcome ?? '—'} · ${W.proves[f.proves]}`).join('\n') || W.tiles.fixtures.none]);
     const plan = shownPlan(S, D), f = plan?.fresh.find((/** @type {any} */ x) => x.capability === key);
     if (f) { const Y = W.why[f.why]; rows.push([Y.word, fill(Y.say, { because: f.because ?? '' })]); }
   } else if (kind === 'draft') {

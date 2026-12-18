@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "How the API catalogue meets read-by-rule, as a person reviews it",
-  "description": "data/catalogue.json: the review a consumer's need opens in API catalogue › Consumers (js/catalogue.js draws it, scripts/catalogue.mjs puts it together). The commands it reviews are kept as their SEJ in data/commands (circuit maintenance's SEJ source contract) and drawn by the shared engine. What can be worked out is worked out, never typed: a declaration's definition names the values it holds by reference ($parser, $file, $folder, $program, $contract, $digest), each filled from the bytes and data this design holds and digested in order, so a later declaration carries an earlier one's digest; the independent selection is the estate's providers as the infographic layer read them (inspection.selection.from), its receipt the digest of their ordered keys; the trace's detections, forms and step are the reading and the writer's, by rule, and its examples are evaluated by the kernels' evaluator; the decision is the first row whose facts all hold.",
+  "description": "data/catalogue.json: the review a consumer's need opens in API catalogue › Consumers (js/catalogue.js draws it, scripts/catalogue.mjs puts it together). The capabilities it reviews are kept as their SEJ in data/commands (circuit maintenance's SEJ source contract) and drawn by the shared engine. What can be worked out is worked out, never typed: a declaration's definition names the values it holds by reference ($parser, $file, $folder, $program, $contract, $digest), each filled from the bytes and data this design holds and digested in order, so a later declaration carries an earlier one's digest; the independent selection is the estate's providers as the infographic layer read them (inspection.selection.from), its receipt the digest of their ordered keys; the trace's detections, forms and step are the reading and the writer's, by rule, and its examples are evaluated by the kernels' evaluator; the decision is the first row whose facts all hold.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -88,7 +88,7 @@
               "minimum": 2
             }
           },
-          "description": "The generation that makes the child command active first: the publisher looks up commands in the active generation, so the child is active before the parent can call it."
+          "description": "The generation that makes the child capability active first: the publisher looks up capabilities in the active generation, so the child is active before the parent can call it."
         },
         "candidate": {
           "type": "object",
@@ -113,7 +113,7 @@
       "items": {
         "$ref": "#/$defs/id"
       },
-      "description": "The commands reviewed, each kept as data/commands/<id>.json; the first is the spine."
+      "description": "The capabilities reviewed, each kept as data/commands/<id>.json; the first is the spine."
     },
     "checks": {
       "type": "array",
@@ -121,11 +121,11 @@
       "items": {
         "$ref": "#/$defs/id"
       },
-      "description": "The catalogue's own commands a check of the review runs, each kept as data/commands/<id>.json under the same SEJ source contract: a verification is a capability's run, and its ties stand on its circuit. The first verifies the recorded inspection."
+      "description": "The catalogue's own capabilities a check of the review runs, each kept as data/commands/<id>.json under the same SEJ source contract: a verification is a capability's run, and its ties stand on its circuit. The first verifies the recorded inspection."
     },
     "boards": {
       "type": "object",
-      "description": "A verification drawn on a command's circuit and driven by its fixtures: run any fixture and each tie lights as the run reaches it. A tie is two SEJ expressions read off the run (the given, each step's value by its name, and the records named), evaluated by the kernels' evaluator for every fixture; the step it waits for is the last step either reads, worked out, never typed. Its two ends are parts of the circuit, the expected end first; `outcome` is the outcome the run reached. Besides the given, the steps and calls, a tie may read `expect`, the outcome the fixture declares.",
+      "description": "A verification drawn on a capability's circuit and driven by its fixtures: run any fixture and each tie lights as the run reaches it. A tie is two SEJ expressions read off the run (the given, each step's value by its name, and the records named), evaluated by the kernels' evaluator for every fixture; the step it waits for is the last step either reads, worked out, never typed. Its two ends are parts of the circuit, the expected end first; `outcome` is the outcome the run reached. Besides the given, the steps and calls, a tie may read `expect`, the outcome the fixture declares.",
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
@@ -518,7 +518,7 @@
           },
           "outcome": {
             "type": "string",
-            "description": "The outcome the verification command ends at when its facts meet this row first; the check holds every fixture of it to the table."
+            "description": "The outcome the verification capability ends at when its facts meet this row first; the check holds every fixture of it to the table."
           },
           "if": {
             "type": "object",
@@ -710,7 +710,7 @@
         "stored",
         "together"
       ],
-      "description": "What activation reads and stores beyond what the review already holds: the definitions this change replaces, as generation 57 selects them; the four records the storage command stores together; and the command revised with the reader so both select the same authority.",
+      "description": "What activation reads and stores beyond what the review already holds: the definitions this change replaces, as generation 57 selects them; the four records the storage capability stores together; and the capability revised with the reader so both select the same authority.",
       "properties": {
         "previous": {
           "type": "array",

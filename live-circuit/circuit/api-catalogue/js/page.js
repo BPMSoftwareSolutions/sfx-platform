@@ -12,7 +12,7 @@
  * (js/host-of.js), from the hosted-execution profile it publishes, the newest completed publisher run's events and the newest completed
  * verify-capability-evolution run's receipt and run; and the catalogue's own circuits, from the estate where it lists them, else from the
  * events of the newest completed run that carries each (js/run-circuit-of.js). The active read supplies every document and route.
- * Opening admits nothing. Only Publish, Activate, Roll back and Read again admit publish-host-capabilities (POST /workspace/runs).
+ * Opening and Read again list by index. Only Publish, Activate and Roll back admit publish-host-capabilities.
  * The open command and the part are in the address (open, sel); the change set is kept in
  * the tab's session storage (sfx.api-catalogue.changes).
  *
@@ -71,7 +71,7 @@ import { A, SEJ } from './data.js';
 import { retainedReview, readerData, readerView, readerStart, readerStep } from './reader-review.js';
 import { W as readerWords } from '../../agent/js/data.js';
 import { catalogueOf, PUBLISHER, publisherAdmission, publisherHistory } from './catalogue-of.js';
-import { ACTIVE, activeRead, confirmedMove, withActive, publicationOf, publicationBasis, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
+import { ACTIVE, INDEX, catalogueIndex, verifiedActiveRead, confirmedMove, withActive, publicationOf, publicationBasis, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf, publishingD } from './app.js';
@@ -150,8 +150,14 @@ const fetched = async (path) => { const r = await call(path); if (r.status !== 2
 const read = paced(fetched, 2);
 /** @param {string} path @param {(kind: string, event: any) => void} on @param {AbortSignal} signal */
 const stream = async (path, on, signal) => readEventStream(await fetch(path, { credentials: 'same-origin', cache: 'no-store', signal }), on);
-/** A publisher run's receipt, or null where its output is not one. @param {string} runId */
-const receiptRead = async (runId) => ({ runId, output: await read(`/workspace/runs/${encodeURIComponent(runId)}/output`).then((b) => b?.output ?? b, () => null) });
+/** Share the history and measurement queries within one refresh. @type {Map<string, Promise<any>>} */
+const outputs = new Map();
+/** @param {string} runId */
+function receiptRead(runId) {
+  if (!outputs.has(runId)) outputs.set(runId, read(`/workspace/runs/${encodeURIComponent(runId)}/output`)
+    .then((b) => ({ runId, output: b?.output ?? b }), () => ({ runId, output: null })));
+  return /** @type {Promise<any>} */ (outputs.get(runId));
+}
 
 /** The newest completed run of a capability, as its retained runs list it, read once; null where none is. @type {Map<string, Promise<any>>} */
 const newest = new Map();
@@ -172,18 +178,18 @@ let receipts = [];
 /** The receipts of the runs publishing.json `measured` names, read by their IDs. @type {{ runId: string, output: any }[]} */
 let measured = [];
 /** What the page measured of its own reads of the active catalogue, and of its opening (CAT-PAGES, CAT-SLO-PAGE): never the design's. */
-const seen = { reads: /** @type {{ ms: number }[]} */ ([]), pages: /** @type {{ ms: number }[]} */ ([]) };
+const seen = { reads: /** @type {{ ms: number, what: string, key: number, bytes: number, n?: number }[]} */ ([]), pages: /** @type {{ ms: number }[]} */ ([]) };
 /** What is read of the host behind the catalogue (js/host-of.js): the profile, the newest completed publisher run's events, the evolution proof. */
 let hostRead = /** @type {{ profile: any, events: any[] | null, proof: { output: any, run: any } | null }} */ ({ profile: null, events: null, proof: null });
 /** The capabilities the estate lists, or null where its catalogue could not be read. @type {string[] | null} */
 let listed = null;
 /** The catalogue from every receipt read, with the host read behind it. */
-const catalogueNow = () => withActive(hostOf(catalogueOf(A.catalogue, receipts), hostRead), D?.active, receipts);
+const catalogueNow = () => withActive(hostOf(catalogueOf(A.catalogue, receipts), hostRead), D?.active ?? D?.index, receipts);
 async function readActive() {
   try {
     const body = await read.first(ACTIVE);
     if (body?.code && !body.manifest) return { active: null, readFailure: body.code };
-    return { active: activeRead(body, new Date().toISOString()), readFailure: null };
+    return { active: await verifiedActiveRead(body, new Date().toISOString()), readFailure: null };
   } catch (error) {
     const e = /** @type {any} */ (error);
     return { active: null, readFailure: e.body?.error?.code ?? e.body?.code ?? (e.status ? `HTTP_${e.status}` : e.message === 'HOST_CATALOG_INCOMPLETE' ? e.message : 'HOST_CATALOG_UNAVAILABLE') };
@@ -200,7 +206,7 @@ const opened = { sources: /** @type {Record<string, any>} */ ({}), runBy: /** @t
 function restateEngineering() {
   Object.assign(D, engineeringParts(A, answers, opened));
   if (S && S.X.active == null && D.engineering.releases.serving != null) S = { ...S, X: { ...S.X, active: D.engineering.releases.serving } };
-  if (S) render({ glide: false });
+  if (S && S.view !== 'publish') render({ glide: false });
   void readPrices();
 }
 
@@ -260,12 +266,20 @@ let activeAt = new Date().toISOString();
  * person's change set, or what is not read yet; the view's state kept over it.
  */
 function storeNow() {
+  if (S?.view !== 'publish') { D.store = null; return; }
   let staged = { drafts: /** @type {any[]} */ ([]), carried: /** @type {any[]} */ ([]) };
   if (D.active && S?.changes.length) try { staged = draftsOfChanges(publicationOf(S, D), D.active, S.E.circuits); } catch { /* a change set the catalogue refuses has no draft: the Catalogue view says why */ }
-  const r = D.active ? storeOf(D.active, historyRows, receipts, staged, activeAt, { ids: measuredRunsOf(D.publishing), receipts: measured }) : { need: D.readFailure ?? null };
+  const source = D.active ?? D.index;
+  const r = source ? storeOf(source, historyRows, receipts, staged, activeAt, { ids: measuredRunsOf(D.publishing), receipts: measured }) : { need: D.readFailure ?? null };
   D.store = r.store ?? null;
   D.storeFailure = r.need ?? null;
-  if (S?.view === 'publish') S = { ...S, P: D.store ? livePublishing(publishingD(D), S.P ?? undefined, seen) : null };
+  S = { ...S, P: D.store ? livePublishing(publishingD(D), S.P ?? undefined, seen) : null };
+}
+
+/** Build the Publishing projection on entry, including any edits made since leaving it. */
+function enterView() {
+  storeNow();
+  if (S.view === 'publish') void readMeasured(historyRows);
 }
 
 /** Replace the command projection only when its source or the host changes. A null draft explicitly discards it.
@@ -373,7 +387,7 @@ function keep(S) {
     else sessionStorage.removeItem(KEPT_DOCK);
   } catch { /* a session that keeps nothing loses the repairs at a reload, never sooner */ }
   // Navigating before the active read finishes must not erase the draft awaiting its basis.
-  if (D.readingActive) return;
+  if (D.readingActive || (!D.active && keptDraft())) return;
   try {
     if (!S.changes.length) { sessionStorage.removeItem(KEPT); return; }
     sessionStorage.setItem(KEPT, JSON.stringify(savedChanges(S)));
@@ -451,6 +465,16 @@ function render(o = {}) {
     return;
   }
   morph(app, view(S, D));
+  // Measure the first actual list, never an empty frame or a receipt. Only the board
+  // needs another draw to include that observation when Publishing is opened directly.
+  if ((D.index || D.active) && !seen.pages.length && app.querySelector('[data-t^="command:"], [data-t^="pc:"]')) {
+    const ms = Math.ceil(performance.now());
+    seen.pages.push({ ms });
+    if (S.view === 'publish' && S.P) {
+      S = { ...S, P: { ...S.P, pages: [{ ms, whole: ms, reads: 1 }] } };
+      morph(app, view(S, D));
+    }
+  }
   // The Lifecycle folds its circuit to the width it is drawn at, and links each invocation to the one that called it once they are measured.
   if (S.view === 'lifecycle') {
     const w = app.querySelector('.stage.v-lifecycle .lc-drawing')?.clientWidth;
@@ -591,6 +615,14 @@ async function dispatch(c) {
   }
   if (c.cam) return camCommand(c.cam);
   if (c.moreHistory) return loadHistory();
+  // Selection shows route metadata immediately. A circuit, its edits and repairs
+  // require the verified declaration. Never replay an action against a moved pointer.
+  if (!D.active && (c.declarations || c.doc || c.edit === 'new' || c.repair?.estate || (c.open && commandOf(S.E, c.open)))) {
+    if (D.readingActive) return toast(P.reading);
+    const was = S.view, selected = S.sel;
+    if (!await readDeclarations()) return;
+    if (c.declarations || was !== S.view || selected !== S.sel) return;
+  }
   if (S.view === 'publish') {
     const held = publishingHeld(c);
     if (held === false) return;
@@ -664,6 +696,7 @@ function publishingHeld(c) {
 function advance(c) {
   const was = S;
   S = step(S, c, D);
+  if (was.view !== S.view) enterView();
   sqlFx('before');
   unpop();
   render();
@@ -935,16 +968,10 @@ async function publisher(payload, wire = payload) {
       // The pointer is read again; run history is not consulted. A run with no receipt withholds nothing (CAT-STATE), and the
       // publisher's conditional pointer write refuses a move whose basis moved since.
       toast(P.busy);
-      const source = await readActive();
       if (!basis) return toast(P.refreshMove);
-      if (source.active) {
-        if (source.active.catalogDigest !== basis) return toast(P.refreshMove);
-      } else {
-        // Bootstrap can only use receipts until the active read is installed.
-        const missing = ['OPERATION_NOT_DECLARED', 'HTTP_404'].includes(source.readFailure);
-        const rows = missing && !D.active ? retainedRows(await read.first(historyPath)) : null;
-        if (!rows || rows[0]?.runId !== receipts[0]?.runId) return toast(P.refreshMove);
-      }
+      // Only the selected digest is required here. Verify all declarations after the move.
+      const current = await readIndex().catch(() => null);
+      if (current?.catalogDigest !== basis) return toast(P.refreshMove);
     }
     await followPublisher(payload, wire);
   } catch {
@@ -970,7 +997,7 @@ async function followPublisher(payload, wire) {
     });
   // A completed move may have changed the pointer even if the output is unavailable.
   if (exited && !r.output) {
-    Object.assign(D, { active: null, readFailure: r.code ?? 'HOST_CATALOG_RECEIPT_INVALID' });
+    Object.assign(D, { active: null, index: null, readFailure: r.code ?? 'HOST_CATALOG_RECEIPT_INVALID' });
     restate();
     return toast(fill(P.unconfirmed, { run: r.runId, code: D.readFailure }));
   }
@@ -985,7 +1012,7 @@ async function followPublisher(payload, wire) {
     return toast(fill(P.publishFailed, { code: (code ?? 'HOST_CATALOG_RECEIPT_INVALID') + ' · ' + receipt.runId }));
   if (moving && !code) {
     // The old commands can no longer be trusted while the active read finishes.
-    Object.assign(D, { active: null, readFailure: 'HOST_CATALOG_REFRESHING' });
+    Object.assign(D, { active: null, index: null, readFailure: 'HOST_CATALOG_REFRESHING' });
     restate();
     const source = await readActive();
     if (!confirmedMove(payload, receipt.runId, receipt.output, source?.active)) {
@@ -1148,7 +1175,9 @@ app.addEventListener('focusout', () => unpop());
 addEventListener('resize', () => { cam.key = ''; render({ glide: false }); });
 addEventListener('popstate', () => {
   if (!S) return;
+  const was = S.view;
   S = at({ ...S, toast: null });
+  if (was !== S.view) enterView();
   unpop();
   render();
   if (needsHistory()) void loadHistory();
@@ -1568,7 +1597,7 @@ function needsHistory() {
   const { kind, key } = partOf(S.sel);
   return (S.view === 'catalogue' && kind === 'gen' && !genOf(S, key))
     || (S.view === 'consumer' && D.active && !D.catalogue.activation)
-    || (S.view === 'publish' && !!D.active && readsMoreHistory(D.storeFailure, D.history));
+    || (S.view === 'publish' && !!(D.index || D.active) && readsMoreHistory(D.storeFailure, D.history));
 }
 async function loadHistory() {
   if (!lineage || lineage.state.busy) return;
@@ -1576,39 +1605,51 @@ async function loadHistory() {
   do {
     if (state.read >= state.total) return;
     const batch = more();
-    if (state.read) render({ glide: false });
+    if (state.read && S.view === 'catalogue') render({ glide: false });
     await batch;
+    if (lineage?.state !== state) return;
+    updateHistory();
     render({ glide: false });
   } while (needsHistory());
 }
+function updateHistory() {
+  D.catalogue = catalogueNow();
+  S = { ...S, ...generationsOf(D) };
+  storeNow();
+}
 async function readHistory() {
+  lineage = null;
+  outputs.clear();
   const rows = retainedRows(await read(historyPath).catch(() => null))
     ?.sort((a, b) => String(b.startedAt ?? '').localeCompare(String(a.startedAt ?? ''))) ?? null;
   // A run with no receipt stays among the store's runs, drawn from its admission, writing or settled: it withholds nothing (CAT-STATE).
   historyRows = rows ?? [];
-  void readMeasured(rows ?? []);
   newest.set(PUBLISHER.capability, Promise.resolve(rows?.find(r => r.state === 'completed') ?? null));
   // A receipt read again replaces the one held; the receipts stay newest first, in the history's order (a run this page admitted
   // since is newer than every row).
   const order = new Map((rows ?? []).map((r, i) => [r.runId, i]));
-  lineage = publisherHistory(rows, receiptRead, batch => {
+  const current = publisherHistory(rows, receiptRead, batch => {
+    if (lineage !== current) return;
     const byId = new Map(receipts.map((r) => [r.runId, r]));
     for (const b of batch) byId.set(b.runId, b);
     receipts = [...byId.values()].sort((a, b) => (order.get(a.runId) ?? -1) - (order.get(b.runId) ?? -1));
-    D.catalogue = catalogueNow();
-    S = { ...S, ...generationsOf(D) };
-    storeNow();
-    if (S.view === 'publish') render({ glide: false });
+    // Release the newest receipt immediately. Project subsequent receipts once per page.
     if (D.readingLatest) {
       D.readingLatest = false;
+      updateHistory();
       render({ glide: false });
     }
   });
-  D.history = lineage.state;
+  lineage = current;
+  D.history = current.state;
   if (!rows?.length) {
     D.readingLatest = false;
+    updateHistory();
     render({ glide: false });
-  } else void loadHistory();
+  } else {
+    void loadHistory();
+    if (S.view === 'publish') void readMeasured(historyRows);
+  }
   return rows;
 }
 
@@ -1621,6 +1662,7 @@ async function readMeasured(rows) {
   const want = measuredRunsOf(A.publishing).filter((id) => rows.some((r) => r.runId === id) && !measured.some((m) => m.runId === id && m.output));
   if (!want.length) return;
   const got = await Promise.all(want.map(receiptRead));
+  if (historyRows !== rows) return;
   measured = [...measured.filter((m) => !want.includes(m.runId)), ...got];
   storeNow();
   if (S.view === 'publish') render({ glide: false });
@@ -1635,7 +1677,7 @@ async function readAgain() {
   D.readingActive = D.readingLatest = true;
   render({ glide: false });
   await Promise.all([readCommands(), readHistory()]);
-  toast(D.active ? D.surface.publishing.live.read : fill(P.unavailable, { why: D.readFailure }));
+  toast(D.index || D.active ? D.surface.publishing.live.read : fill(P.unavailable, { why: D.readFailure }));
 }
 
 async function readEstate() {
@@ -1647,14 +1689,58 @@ async function readEstate() {
   render({ glide: false });
 }
 
-async function readCommands() {
+/** The current publisher requires every original for edits and exposes no single-document
+ * query yet. Keep that read out of listing, navigation, and receipt updates. */
+async function readDeclarations() {
+  if (D.active) return true;
+  if (D.readingActive) return false;
+  D.readingActive = true;
+  toast(P.commands);
   const t0 = performance.now();
-  Object.assign(D, await readActive(), { readingActive: false });
-  if (D.active) seen.reads.push({ ms: Math.round(performance.now() - t0) });
+  const result = await readActive();
+  D.readingActive = false;
+  if (!result.active || (D.index && result.active.catalogDigest !== D.index.catalogDigest)) {
+    D.readFailure = result.readFailure ?? 'HOST_CATALOG_CHANGED';
+    toast(fill(P.unavailable, { why: D.readFailure }));
+    return false;
+  }
+  const { manifest, manifestBytes, commands } = result.active;
+  seen.reads.push({ what: 'active', key: manifest.generation, ms: Math.ceil(performance.now() - t0),
+    bytes: manifestBytes + commands.reduce((/** @type {number} */ n, /** @type {any} */ c) => n + c.document.bytes, 0) });
+  Object.assign(D, result, { index: null });
+  S = { ...S, toast: null };
   activeAt = new Date().toISOString();
   restate(keptDraft());
-  // The page's opening: from navigation to its first draw of the capabilities, measured once (CAT-SLO-PAGE).
-  if (D.active && !seen.pages.length) { seen.pages.push({ ms: Math.round(performance.now()) }); storeNow(); render({ glide: false }); }
+  if (needsHistory()) void loadHistory();
+  void readPrices();
+  return true;
+}
+
+async function readIndex() {
+  const t0 = performance.now();
+  const body = await read.first(INDEX);
+  if (body?.code) throw Error(body.code);
+  const index = catalogueIndex(body);
+  seen.reads.push({ what: 'index', key: index.manifest.generation, ms: Math.ceil(performance.now() - t0),
+    bytes: index.bytes, n: index.commands.length });
+  return index;
+}
+
+async function readCommands() {
+  try {
+    const index = await readIndex();
+    // A verified declaration set remains valid only under its exact immutable digest.
+    if (D.active?.catalogDigest !== index.catalogDigest) Object.assign(D, { index, active: null });
+    D.readFailure = null;
+  } catch (error) {
+    const e = /** @type {any} */ (error);
+    Object.assign(D, { active: null, index: null, readFailure: e.body?.error?.code ?? e.body?.code ?? (e.status ? `HTTP_${e.status}` : e.message) });
+  }
+  D.readingActive = false;
+  activeAt = new Date().toISOString();
+  const draft = keptDraft();
+  restate(D.active ? draft : null);
+  if (D.index && draft?.changes.length) await readDeclarations();
   if (needsHistory()) void loadHistory();
   void readPrices();
 }
@@ -1664,6 +1750,7 @@ async function readCommands() {
 async function openAddress() {
   const open = new URLSearchParams(location.search).get('open');
   if (!open || S.view === 'circuit') return;
+  if (!D.active && commandOf(S.E, open) && !await readDeclarations()) return;
   if (!S.E.circuits[open] && (D.estate.includes(open) || Object.hasOwn(OWN, open))) await circuitFor(open);
   if (new URLSearchParams(location.search).get('open') !== open) return;
   if (!S.E.circuits[open]) return toast(fill(P.circuitUnread, { id: open }));
@@ -1684,7 +1771,7 @@ async function readHost() {
     hostRead = { ...hostRead, proof: { output, run: ran } };
     restate();
   }
-  for (const id of Object.values(A.catalogue.circuits)) { await circuitFor(/** @type {string} */ (id)); render({ glide: false }); }
+  for (const id of Object.values(A.catalogue.circuits)) { await circuitFor(/** @type {string} */ (id)); if (S.view !== 'publish') render({ glide: false }); }
   await readEngineering();
   const { kind, key } = partOf(S.sel);
   if (S.view === 'area' && kind === 'obj' && key) await openObject(key);

@@ -42,11 +42,32 @@ test('the governing document and the contract name the same requirements and obj
 
 test('the index holds no body: an entry carrying a fixture or a document whole departs from it', () => {
   const index = L.schemas.get(OBJ.get('index').schema), digest = 'sha256:' + 'a'.repeat(64);
-  const entry = { namespaceId: 'sidefx:capabilities', capabilityId: 'read-x', documentDigest: digest, documentBytes: 10, fixtures: [{ digest, bytes: 4 }], route: null, calls: [], state: { reads: [], writes: [] } };
+  const fixture = { digest, bytes: 4, outcome: 'RETURNED', proves: 'success' };
+  const entry = { namespaceId: 'sidefx:capabilities', capabilityId: 'read-x', documentDigest: digest, documentBytes: 10, fixtures: [fixture], route: null, calls: [], state: { reads: [], writes: [] } };
   const of = (capability) => ({ contractId: 'host-catalog.v1', generation: 2, parent: digest, capabilities: [capability] });
   assert.deepEqual(problems(index, of(entry)), []);
-  assert.notDeepEqual(problems(index, of({ ...entry, fixtures: [{ digest, bytes: 4, input: {} }] })), []);
+  assert.notDeepEqual(problems(index, of({ ...entry, fixtures: [{ ...fixture, input: {} }] })), []);
+  assert.notDeepEqual(problems(index, of({ ...entry, fixtures: [{ digest, bytes: 4 }] })), []);
   assert.notDeepEqual(problems(index, of({ ...entry, document: { steps: [] } })), []);
+  const route = { method: 'GET', path: '/events', operation: { ...OPS.get('read-index').characteristics, result: 'stream' } };
+  assert.deepEqual(problems(index, of({ ...entry, route })), []);
+  assert.notDeepEqual(problems(index, of({ ...entry, route: { ...route, method: 'POST' } })), []);
+  assert.notDeepEqual(problems(index, of({ ...entry, route: { ...route, operation: OPS.get('publish').characteristics } })), []);
+});
+
+test('the Publishing design groups the bound queries by opening the page or opening one object', () => {
+  const { reads } = readJson('live-circuit/circuit/api-catalogue/data/publishing.json');
+  const page = C.surfaces.find((s) => s.id === 'api-catalogue');
+  for (const [when, expected] of [['open', page.reads], ['opened', page.opens]]) {
+    assert.deepEqual(ids(reads.filter((r) => r.when === when)), expected);
+  }
+  for (const read of reads) {
+    const op = OPS.get(read.id);
+    assert.equal(op.characteristics.intent, 'query');
+    assert.equal(op.route.method, read.route.method);
+    // Receipts are currently read per retained run, not through an aggregate route.
+    if (read.id !== 'read-receipt') assert.equal(op.route.path, '/sfx/v1' + read.route.path);
+  }
 });
 
 // Binding: backend.

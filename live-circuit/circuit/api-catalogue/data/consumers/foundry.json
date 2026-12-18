@@ -14,15 +14,15 @@
   "lanes": [
     {
       "id": "command",
-      "word": "Commands",
+      "word": "Capabilities",
       "glyph": "route",
-      "about": "Proposed catalogue commands admitted through POST /runs only on request. Each needs its estate capability and complete fixture answers."
+      "about": "Proposed catalogue capabilities invoked through POST /runs only on request. Each needs the estate capability it calls and complete fixture answers."
     },
     {
       "id": "foundation",
       "word": "Foundations",
       "glyph": "basis",
-      "about": "Behavior provided by declared commands and estate declarations. Check the active declarations and their observed results against each required case."
+      "about": "Behavior provided by catalogue capabilities and estate declarations. Check the active declarations and their observed results against each required case."
     },
     {
       "id": "own",

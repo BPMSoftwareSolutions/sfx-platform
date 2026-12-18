@@ -13,7 +13,7 @@ import { initial, step, view, publishingD } from './js/app.js';
 import { act, targetIn } from './js/scene.js';
 import { catalogueOf } from './js/catalogue-of.js';
 import { engineeringParts } from './js/engineering-of.js';
-import { activeRead, withActive, publicationOf } from './js/publication.js';
+import { activeRead, verifiedActiveRead, withActive, publicationOf } from './js/publication.js';
 import { storedText } from './js/declaration.js';
 import { sha256 } from './js/sha256.js';
 import { problems } from '../contract-check.js';
@@ -75,6 +75,21 @@ test('the index is the active read\'s: each command by its document\'s digest an
   assert.deepEqual(store.active.generations.map((/** @type {any} */ g) => [g.generation, g.digest, g.changed]), [[receipt.generation, active.catalogDigest, null]]);
 });
 
+test('the browser verifies every digest before exposing a list and preserves streaming queries', async () => {
+  const x = structuredClone(answer(5));
+  x.manifest.operations[0].operation = { result: 'stream' };
+  x.catalogDigest = digest(x.manifest);
+  const active = await verifiedActiveRead(x, AT);
+  assert.deepEqual(active, activeRead(x, AT));
+  const store = storeOf(active, [], [], { drafts: [], carried: [] }, AT).store;
+  assert.equal(store.active.commands[0].route.result, 'stream');
+  x.manifest.generation++;
+  await assert.rejects(verifiedActiveRead(x, AT), /HOST_CATALOG_INCOMPLETE/);
+  x.manifest.generation--;
+  x.documents.at(-1).document.extra = true;
+  await assert.rejects(verifiedActiveRead(x, AT), /HOST_CATALOG_INCOMPLETE/);
+});
+
 test('a fixture is named by the digest of its JSON and its size, with the outcome it expects and what that proves, as its command\'s variants classify it', () => {
   const variants = new Map([['OPEN', 'success'], ['DENIED', 'refusal']]);
   const cases = [
@@ -86,6 +101,9 @@ test('a fixture is named by the digest of its JSON and its size, with the outcom
     [{ input: {}, expected: { status: 'COMMAND_NOT_FOUND' } }, 'COMMAND_NOT_FOUND', 'refusal'],
     [{ input: {}, expected: { contractId: 'answer.v1', rows: [] } }, 'answer.v1', 'success'],
     [{ input: {}, expected: { code: 'X', message: 'no' } }, 'X', 'refusal'],
+    [{ input: {}, expected: { status: 'FAILED' } }, 'FAILED', 'refusal'],
+    [{ input: {}, expected: { status: 'UNKNOWN' } }, 'UNKNOWN', 'none'],
+    [{ input: {}, expected: {} }, null, 'none'],
     [{ input: {} }, null, 'none'],
   ];
   for (const [f, outcome, proves] of cases) {
@@ -102,8 +120,29 @@ test('the pointer\'s version is the one the newest receipt answered while that c
   assert.equal(/** @type {any} */ (storeOf(active, rows, receipts, none, AT)).store.active.pointer.version, '7');
   assert.deepEqual(storeOf(null, rows, receipts, none, AT), { need: 'HOST_CATALOG_UNREAD' });
   // The read alone names the catalogue; a receipt of another catalogue names none of it.
-  assert.deepEqual(storeOf(active, rows, receipts.slice(1).map((r) => ({ ...r, output: { ...r.output, candidateDigest: receipt.candidateDigest } })), none, AT), { need: 'HOST_CATALOG_POINTER_UNREAD' });
-  assert.deepEqual(storeOf(active, rows, receipts.slice(0, 1), none, AT), { need: 'HOST_CATALOG_RECEIPTS_UNREAD' });
+  assert.equal(storeOf(active, rows, receipts.slice(1).map((r) => ({ ...r, output: { ...r.output, candidateDigest: receipt.candidateDigest } })), none, AT).need, 'HOST_CATALOG_POINTER_UNREAD');
+  assert.equal(storeOf(active, rows, receipts.slice(0, 1), none, AT).need, 'HOST_CATALOG_RECEIPTS_UNREAD');
+});
+
+test('a verified list is usable before history, and receipt arrivals reuse only that read and preserve the open objective', () => {
+  const { active, rows, receipts, D } = page(5), none = { drafts: [], carried: [] };
+  const first = storeOf(active, [], [], none, AT).store;
+  const data = { ...D, store: first }, PD = publishingD(data);
+  const S = step(initial(data, { framed: true }), { pub: 'view' }, data);
+  assert.equal(S.P.pointer.version, null);
+  assert.equal(PB.foundOf(PD).floor.ms, null);
+  const html = view(S, data);
+  for (const c of active.commands) assert(targetIn(html, 'pc:' + c.id));
+  assert.doesNotMatch(html, /NaN|undefined|version null/);
+  const open = 'slo:' + D.publishing.objectives[0].id;
+  const next = step(S, { see: open }, data);
+  assert.doesNotMatch(view(next, data), /NaN|undefined/);
+  const store = storeOf(active, rows, receipts, none, AT).store;
+  assert.equal(first.active.commands, store.active.commands);
+  assert.notEqual(storeOf(activeRead(answer(5), AT), rows, receipts, none, AT).store.active.commands, first.active.commands);
+  const loaded = livePublishing(publishingD({ ...data, store }), next.P);
+  assert.equal(loaded.open, open);
+  assert.equal(loaded.pointer.version, '7');
 });
 
 // Staging, 2026-12-17: the newest publisher runs were two with no receipt, so the first receipts the page read held no whole publication
@@ -211,7 +250,7 @@ test('the store stands on the runs publishing.json `measured` names, read by the
   const { D: D0, active, rows, receipts } = page(5), none = { drafts: [], carried: [] }, ids = [ACT, FLOOR];
   // Listed but not read: the store says what it waits on, and the page reads it by ID. Here the floor's receipt is the one not read.
   const later = receipts.filter((r) => r.runId !== FLOOR);
-  assert.deepEqual(storeOf(active, rows, later, none, AT, { ids, receipts: [] }), { need: 'HOST_CATALOG_MEASURED_UNREAD' });
+  assert.equal(storeOf(active, rows, later, none, AT, { ids, receipts: [] }).need, 'HOST_CATALOG_MEASURED_UNREAD');
   assert.equal(HISTORY_NEEDS.includes('HOST_CATALOG_MEASURED_UNREAD'), false, 'the history is not read on for it');
   const { store } = /** @type {any} */ (storeOf(active, rows, later, none, AT, { ids, receipts: receipts.filter((r) => r.runId === FLOOR) }));
   assert.ok(store, 'read by ID, the measured runs form the store');

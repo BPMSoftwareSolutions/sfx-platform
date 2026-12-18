@@ -25,8 +25,11 @@ export function holds(contracts, file, doc) {
 async function load(base, read) {
   const json = file => read(new URL(file, base));
   const registry = await json('registry.json');
-  const contracts = new Map(await Promise.all(registry.contracts.map(async f => [f, await json(f)])));
-  const loaded = await Promise.all(registry.documents.map(async d => [d.as, await json(d.file), d.file]));
+  const [schemas, loaded] = await Promise.all([
+    Promise.all(registry.contracts.map(async f => [f, await json(f)])),
+    Promise.all(registry.documents.map(async d => [d.as, await json(d.file), d.file])),
+  ]);
+  const contracts = new Map(schemas);
   const departures = [['registry.json', registry], ...loaded.map(([, doc, file]) => [file, doc])].flatMap(([file, doc]) => holds(contracts, file, doc));
   if (departures.length) throw new Error('The data departs from its contracts:\n' + departures.join('\n'));
   return { registry, contracts, docs: Object.fromEntries(loaded.map(([as, doc]) => [as, doc])), files: Object.fromEntries(loaded.map(([, doc, file]) => [file, doc])) };

@@ -75,7 +75,14 @@ export function lensOf(S, D) {
   const acts = [];
   let head = '', extra = '';
   const cmdId = cmdKey(S);
-  if (cmdId && commandOf(S.E, cmdId) && (S.view === 'circuit' ? !S.sel : true)) {
+  if (cmdId && commandOf(S.E, cmdId)?.listed) {
+    const c = commandOf(S.E, cmdId);
+    head = headOf(D, { glyph: K.kinds.command.glyph, title: c.id, sub: D.surface.publishing.live.details, tone: 'blue' });
+    tiles.push(tile('route', { ...T.route, value: c.route ? routeKey(c.route) : T.route.none,
+      sub: fill(c.route ? T.route.sub : T.route.noneSub, { ...K.admission, operation: operationWord(D, c.route) }) }));
+    tiles.push(tile('document', { ...T.document, value: short(c.document.digest), sub: D.surface.catalogue.unread, pop: c.document.digest }));
+    acts.push(act(D, 'open-circuit', { c: { open: cmdId }, off: D.readingActive }));
+  } else if (cmdId && commandOf(S.E, cmdId) && (S.view === 'circuit' ? !S.sel : true)) {
     const c = commandOf(S.E, cmdId), circ = S.E.circuits[cmdId];
     const fs = found.filter((f) => f.key === cmdId);
     const dw = K.domains[c.domain] ?? { word: c.domain, glyph: 'route' }, spec = specOf(S, D, cmdId), tool = spec ? toolOfFeature(spec) : null;
@@ -205,22 +212,25 @@ export function lensOf(S, D) {
   } else {
     const by = ['danger', 'warn'].map((s) => found.filter((f) => f.rule.severity === s).length);
     const P = C.proof, active = activeOf(S), UW = D.surface.catalogue;
-    head = headOf(D, { glyph: 'catalog', title: D.surface.lens.overview.title, sub: fill(D.surface.lens.overview.sub, { found: found.length, active: active?.id ?? UW.unread, staged: S.changes.length }), tone: 'blue' });
+    head = headOf(D, { glyph: 'catalog', title: D.surface.lens.overview.title, sub: fill(D.surface.lens.overview.sub, { found: D.index ? UW.unread : found.length, active: active?.id ?? UW.unread, staged: S.changes.length }), tone: 'blue' });
     const live_ = S.E.commands.filter(live), commandsRead = !C.unread?.['/commands'];
     tiles.push(tile('ov-active', active ? { ...T.active, value: active.id, sub: active.digest, go: { sel: `gen:${active.id}` } } : { ...T.active, value: UW.unread, sub: D.readingActive ? UW.page.reading : UW.unreadWhy }));
     // Repair across the estate, over the catalogue's commands.
     tiles.push(tile('ov-repairs', { word: D.engine.surface.agent.repair.estate, glyph: 'sparkle', value: D.surface.lens.repairs, go: { repair: { estate: true } } }));
     tiles.push(tile('ov-commands', commandsRead ? { ...T.commands, value: String(live_.length), sub: fill(T.commands.sub, { routes: live_.filter((/** @type {any} */ c) => c.route).length, runs: live_.filter((/** @type {any} */ c) => !c.route).length }) } : { ...T.commands, value: UW.unread, sub: D.readingActive ? UW.page.commands : UW.unreadWhy }));
     const noFix = found.find((f) => f.rule.id === 'fixtures-none');
-    if (commandsRead) tiles.push(tile('ov-fixtures', { ...T.fixtures, value: fill(T.fixtures.value, { n: live_.filter((/** @type {any} */ c) => c.fixtures.length).length, of: live_.length }), tone: noFix ? 'warn' : 'ok', go: noFix ? { sel: noFix.t } : undefined }));
-    tiles.push(tile('ov-found', { ...T.found, value: String(found.length), sub: fill(T.found.sub, { danger: by[0], warn: by[1] }), tone: by[0] ? 'danger' : by[1] ? 'warn' : 'ok', go: found[0] ? { sel: found[0].t } : undefined, pop: [...new Set(found.map((f) => f.rule.title))].map((x) => `${x} · ${found.filter((f) => f.rule.title === x).length}`).join('\n') }));
+    if (commandsRead && !D.index) tiles.push(tile('ov-fixtures', { ...T.fixtures, value: fill(T.fixtures.value, { n: live_.filter((/** @type {any} */ c) => c.fixtures.length).length, of: live_.length }), tone: noFix ? 'warn' : 'ok', go: noFix ? { sel: noFix.t } : undefined }));
+    if (D.index) {
+      tiles.push(tile('ov-fixtures', { ...T.fixtures, value: UW.unread, sub: D.surface.publishing.live.details, go: { declarations: true } }));
+      tiles.push(tile('ov-found', { ...T.found, value: UW.unread, sub: D.surface.publishing.live.details, go: { declarations: true } }));
+    } else tiles.push(tile('ov-found', { ...T.found, value: String(found.length), sub: fill(T.found.sub, { danger: by[0], warn: by[1] }), tone: by[0] ? 'danger' : by[1] ? 'warn' : 'ok', go: found[0] ? { sel: found[0].t } : undefined, pop: [...new Set(found.map((f) => f.rule.title))].map((x) => `${x} · ${found.filter((f) => f.rule.title === x).length}`).join('\n') }));
     const unreadTile = (/** @type {any} */ w) => ({ ...w, value: UW.unread, sub: UW.unreadWhy, tone: 'plain' });
     tiles.push(tile('ov-refresh', C.host?.store ? { ...T.refresh, value: fill(T.refresh.value, { n: C.host.store.refreshSeconds }), sub: fill(T.refresh.sub, { stale: C.host.store.staleSeconds }), go: { sel: 'host:store' } } : { ...unreadTile(T.refresh), go: { sel: 'host:store' } }));
     tiles.push(tile('ov-bootstrap', C.bootstrap ? { ...T.bootstrap, value: String(C.bootstrap.length), sub: T.bootstrap.sub, go: { sel: 'host:bootstrap' } } : { ...unreadTile(T.bootstrap), go: { sel: 'host:bootstrap' } }));
     tiles.push(tile('ov-governed', C.governed ? { ...T.governed, value: String(C.governed.capabilities.length), sub: T.governed.sub, go: { sel: 'host:governed' } } : { ...unreadTile(T.governed), go: { sel: 'host:governed' } }));
     tiles.push(tile('ov-proof', P ? { ...T.proof, value: fill(T.proof.value, { held: Object.values(P.properties).filter((x) => x === 'HELD').length, of: Object.keys(P.properties).length }), sub: proofSub(T, P), tone: 'ok', go: { sel: 'host:proof' } } : { ...unreadTile(T.proof), go: { sel: 'host:proof' } }));
     tiles.push(tile('ov-staged', { ...T.staged, value: fill(T.staged.value, { n: S.changes.length }), sub: T.staged.sub, go: { panel: 'changes' } }));
-    // Read again: publish-host-capabilities reads the pointer once more, on the person's word.
+    // Refresh by query only.
     acts.push(act(D, 'read', { off: D.readingActive || D.readingLatest || S.publishing }));
   }
   if (S.view === 'catalogue' && (kind === 'gen' || !S.sel) && !S.editor && D.history) {
@@ -527,7 +537,7 @@ export function catalogPopupOf(S, D, t) {
   const found = kind === 'command' ? findingsOf(S.E, D).filter((f) => f.key === key) : [];
   if (kind === 'op') { const c = S.E.circuits[key ?? '']; g = D.engine.kinds.kinds.capability.glyph; rows.push([W.intent, cut(c?.words?.intent ?? '', 300, 10)], [W.steps, String((c?.operations ?? []).length)]); open = W.openCircuit; }
   else if (kind === 'gen') { const x = genOf(S, key); const st = K.states[stateOf(S, x)]; g = st.glyph; rows.push([W.state, st.word], [W.commands, x.commands ? String(x.commands.length) : D.surface.catalogue.unread], [W.changed, [...(x.added ?? []).map((/** @type {string} */ a) => `+ ${a}`), ...(x.revised ?? []).map((/** @type {string} */ a) => `~ ${a}`), ...(x.retired ?? []).map((/** @type {string} */ a) => `− ${a}`)].join('\n') || '—'], [W.digest, x.digest]); }
-  else if (kind === 'command') { const c = commandOf(S.E, key), sp = specOf(S, D, key); g = K.kinds.command.glyph; if (sp) rows.push([W.meaning, cut(toolOfFeature(sp).description, 300, 10)]); rows.push([W.route, c.route ? routeKey(c.route) : fill(D.surface.catalogue.runs, K.admission)], [W.operation, operationWord(D, c.route)], [W.callers, c.callers.map((/** @type {string} */ w) => K.callers[w]?.word ?? w).join(', ') || '—'], [W.fixtures, String(c.fixtures.length)], [W.calls, c.calls.join(', ') || '—'], [W.document, short(c.document.digest)]); }
+  else if (kind === 'command') { const c = commandOf(S.E, key), sp = specOf(S, D, key); g = K.kinds.command.glyph; if (sp) rows.push([W.meaning, cut(toolOfFeature(sp).description, 300, 10)]); rows.push([W.route, c.route ? routeKey(c.route) : fill(D.surface.catalogue.runs, K.admission)], [W.operation, operationWord(D, c.route)], [W.callers, c.callers.map((/** @type {string} */ w) => K.callers[w]?.word ?? w).join(', ') || '—'], [W.fixtures, c.listed ? D.surface.catalogue.unread : String(c.fixtures.length)], [W.calls, c.listed ? D.surface.catalogue.unread : c.calls.join(', ') || '—'], [W.document, short(c.document.digest)]); }
   else if (kind === 'domain') { const dw = K.domains[key ?? '']; title = dw?.word ?? key; g = dw?.glyph ?? 'route'; rows.push([W.commands, String(S.E.commands.filter((/** @type {any} */ c) => c.domain === key).length)]); }
   else if (kind === 'host') { const w = D.surface.catalogue.host[key ?? '']; title = w.word; g = w.glyph; pic = picHtml(D, w.art, w.glyph); rows.push([W.meaning, C.host?.origin ?? D.surface.catalogue.unread]); if (w.art) rows.push([W.pictured, artWord(D, w.art)]); }
   else if (kind === 'area') { const A = areaOf(D, key ?? ''); title = A.word; g = A.glyph; pic = picHtml(D, A.art, A.glyph); rows.push([W.meaning, cut(A.about, 1200, 10)], [W.holds, areaFactsOf(S, D, A.id).line]); if (A.art) rows.push([W.pictured, artWord(D, A.art)]); }

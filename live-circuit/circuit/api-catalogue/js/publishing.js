@@ -54,7 +54,7 @@ export function indexAt(D, n) {
 }
 
 /** The run that published or activated a generation the store keeps, from its receipt. @param {any} D @param {number} n @param {string} op */
-const runOfGen = (D, n, op) => D.runs.runs.find((/** @type {any} */ r) => r.receipt?.generation === n && r.receipt.operation === op && /ED$/.test(r.receipt.status ?? '')) ?? null;
+const runOfGen = (D, n, op) => D.runs.runs.find((/** @type {any} */ r) => r.receipt?.generation === n && r.receipt.operation === op && r.receipt.status === (op === 'publish' ? 'PUBLISHED' : 'ACTIVATED')) ?? null;
 
 /**
  * The evidence an activation left, by command, its observations in their order, each with the image it ran in. The store's v1 evidence
@@ -107,7 +107,7 @@ function readsAt(P, D, index, n) {
   ];
   const rank = (/** @type {string[]} */ w) => Math.max(0, ...reads.filter((r) => w.includes(r.what)).map((r) => r.ms));
   const first = rank(['pointer', 'index']), rest = rank(['outlines', 'receipts']);
-  return { reads, held: new Set([...P.held, ...O.digests]), first, ms: first + rest };
+  return { reads, held: new Set([...P.held, ...O.digests]), first, ms: first + rest, overhead: R.shellMs + R.drawMs };
 }
 
 /**
@@ -135,13 +135,13 @@ export function publishingOf(D, start = {}) {
   // The store keeps every object of every generation it keeps, by digest.
   const kept = D.active.generations.filter((/** @type {any} */ x) => x.generation <= n).flatMap((/** @type {any} */ x) => indexAt(D, x.generation));
   const clock = Date.parse(act && n !== D.active.generations.at(-1).generation ? act.completed : D.active.source.read);
-  const opened = readsAt({ held: new Set() }, D, index, n), R = ratesOf(D);
+  const opened = D.liveCatalogue ? null : readsAt({ held: new Set() }, D, index, n);
   return {
-    at: n, pointer: { generation: n, digest: g.digest, version: String(version) }, gens, ev,
+    at: n, pointer: { generation: n, digest: g.digest, version: version == null ? null : String(version) }, gens, ev,
     staged: [], base: {}, person: D.publishing.people[0].id, runs: [], faults: [...(start.faults ?? [])],
-    clock, open: null, moved: null, tie: null, serving: servingOf(D, start), moves: [],
+    clock, open: null, moved: null, tie: null, serving: D.liveCatalogue ? null : servingOf(D, start), moves: [],
     // The page first draws after the shell, the pointer and the index; its history fills in as the rest of the reads arrive.
-    reads: opened.reads, held: opened.held, pages: [{ ms: R.shellMs + opened.first + R.drawMs, whole: R.shellMs + opened.ms + R.drawMs, reads: opened.reads.length }],
+    reads: opened?.reads ?? [], held: opened?.held ?? new Set(), pages: opened ? [{ ms: opened.overhead + opened.first, whole: opened.overhead + opened.ms, reads: opened.reads.length }] : [],
     store: new Set(kept.flatMap((e) => [e.document.digest, ...e.fixtures.map((/** @type {any} */ f) => f.digest)])),
   };
 }
@@ -275,7 +275,7 @@ export function ratesOf(D) {
 }
 
 /** A run the store keeps: its time from admission to completion. @param {any} D @param {string} id */
-export const runMsOf = (D, id) => { const r = D.runs.runs.find((/** @type {any} */ x) => x.run === id); return Date.parse(r.completed) - Date.parse(r.admitted); };
+export const runMsOf = (D, id) => { const r = D.runs.runs.find((/** @type {any} */ x) => x.run === id); return r?.completed && r.receipt ? Date.parse(r.completed) - Date.parse(r.admitted) : null; };
 
 /** What a delivery of so many bytes takes in the kernel. @param {any} R @param {number} bytes */
 const deliveryMs = (R, bytes) => Math.round(R.delivery + bytes * R.perByte);
@@ -607,7 +607,7 @@ export function lostEvidenceOf(P, D, r) {
     'past-delivery': P.clock - at >= L,
     'no-output': !r.receipt,
     'no-generation': P.gens.every((/** @type {any} */ g) => g.publish && g.publish !== r.run),
-    'pointer-unmoved': !moves.length || moves.at(-1).receipt.pointer.after === P.pointer.version,
+    'pointer-unmoved': P.pointer.version != null && (!moves.length || moves.at(-1).receipt.pointer.after === P.pointer.version),
   };
   return D.publishing.lost.evidence.map((/** @type {string} */ id) => ({ id, ok: /** @type {any} */ (held)[id] }));
 }
@@ -690,7 +690,7 @@ export function reachOf(o) {
  */
 export function foundOf(D) {
   const X = D.publishing.measured, r = D.runs.runs.find((/** @type {any} */ x) => x.run === X.click.run);
-  return { floor: { run: X.floor.run, ms: runMsOf(D, X.floor.run) }, before: { run: X.click.run, ms: Date.parse(r.admitted) - Date.parse(X.click.at) }, request: { ms: X.request.ms } };
+  return { floor: { run: X.floor.run, ms: runMsOf(D, X.floor.run) }, before: { run: X.click.run, ms: r?.receipt ? Date.parse(r.admitted) - Date.parse(X.click.at) : null }, request: { ms: X.request.ms } };
 }
 
 /** A receipt's observation for its operation's objectives: each value from the receipt field the contract maps it to. @param {any} x */
@@ -749,4 +749,4 @@ export function serviceOf(D, obs) {
 }
 
 /** What the page has read so far, against the whole-catalogue form. @param {any} P @param {any} D */
-export const readsOf = (P, D) => ({ bytes: P.reads.reduce((/** @type {number} */ a, /** @type {any} */ r) => a + r.bytes, 0), documents: P.reads.filter((/** @type {any} */ r) => r.what === 'document').length, whole: wholeOf(D).bytes });
+export const readsOf = (P, D) => ({ bytes: P.reads.reduce((/** @type {number} */ a, /** @type {any} */ r) => a + r.bytes, 0), documents: P.reads.filter((/** @type {any} */ r) => r.what === 'document').length, whole: D.active.whole ? D.active.whole.manifest + D.active.whole.documents : null });

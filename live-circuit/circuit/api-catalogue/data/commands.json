@@ -1,6 +1,6 @@
 {
  "$schema": "contracts/commands.schema.json",
- "about": "Every command the API catalogue's engineering areas call, read or name, as sfx-platform integrates the sfx-website design api-catalogue-maintenance (revision e534a699, README “SQL, the way SSMS works it”, “Engineering, below the catalogue” and “Google Cloud, narrow and deep”). A read answers by its route through the workspace adapter, so opening an area admits no run. A run is admitted through POST /runs on the person's word, its request whole at its input's root. A command a run calls, or that Maintenance calls, is named so each step of a change says what does it; the page never calls it. Each command has its own ID: where the design named a command by an ID the estate already declares (plan-infrastructure, apply-infrastructure-plan, store-credential), the catalogue's command is named apart, and the estate's capability is what it calls today (`today`), as every catalogue command names what it calls. `status` is what was read on `read`; a read that answers is served whatever this says. `request` and `answer` name a definition in contracts/engineering.schema.json, which holds what the page sends and what it draws from.",
+ "about": "Every capability the API catalogue's engineering areas call, read or name, as sfx-platform integrates the sfx-website design api-catalogue-maintenance (revision e534a699, README “SQL, the way SSMS works it”, “Engineering, below the catalogue” and “Google Cloud, narrow and deep”). A read answers by its route through the workspace adapter, so opening an area admits no run. A run is admitted through POST /runs on the person's word, its request whole at its input's root. A capability a run calls, or that Maintenance calls, is named so each step of a change says what does it; the page never calls it. Each capability has its own ID: where the design named a capability by an ID the estate already declares (plan-infrastructure, apply-infrastructure-plan, store-credential), the catalogue's capability is named apart, and the estate's capability is what it calls today (`today`), as every catalogue capability names what it calls. `status` is what was read on `read`; a read that answers is served whatever this says. `request` and `answer` name a definition in contracts/engineering.schema.json, which holds what the page sends and what it draws from.",
  "namespace": "sidefx:capabilities",
  "read": "2026-12-09",
  "absent": [
@@ -140,7 +140,7 @@
    "today": [
     {
      "id": "apply-engineering-change",
-     "what": "The estate runs a retained engineering change through model.apply_declared_change, bounded at 131,072 characters, and refuses its own revision; the catalogue's command must not call it (authors-through-estate-writers)."
+     "what": "The estate runs a retained engineering change through model.apply_declared_change, bounded at 131,072 characters, and refuses its own revision; the catalogue capability must not call it (authors-through-estate-writers)."
     },
     {
      "id": "apply-data-source-revision",

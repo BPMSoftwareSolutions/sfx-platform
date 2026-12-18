@@ -51,6 +51,7 @@
         "path"
       ],
       "properties": {
+        "result": { "enum": ["response", "stream"] },
         "method": {
           "enum": [
             "GET",

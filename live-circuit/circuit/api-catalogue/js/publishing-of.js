@@ -20,7 +20,7 @@
  * by revision. The page read the active catalogue whole, so what it read is that one read, and opening a command reads nothing more.
  *
  *   measuredRunsOf(publishing)              → the IDs of the retained runs publishing.json `measured` names
- *   storeOf(source, rows, receipts, drafts, at, measured) → { store } | { need }   need names what is not read yet
+ *   storeOf(source, rows, receipts, drafts, at, measured) → { store?, need }   need names what is not read yet
  *   readsMoreHistory(need, history)          → whether that need is a receipt older history can still give, and some is left to read
  *   draftsOfChanges(full, source, circuits)  → the change set's drafts and the fixtures it carries, from publicationOf's projection
  *   livePublishing(D, before, seen)         → the publishing state over the store as read, its reads and opening those the page measured,
@@ -30,6 +30,7 @@
  */
 import { sha256 } from './sha256.js';
 import { storedText } from './declaration.js';
+import { ACTIVE, INDEX, routeOfOperation } from './publication.js';
 import { mineOf, pickedOf, publishingOf, sizeOf } from './publishing.js';
 
 /** @param {any} v */
@@ -49,17 +50,18 @@ export function fixtureRefOf(f, variants) {
   const x = f?.expected;
   const outcome = object(x) ? (typeof x.status === 'number' ? `HTTP ${x.status}` : x.status ?? x.contractId ?? x.code ?? null) : null;
   const proves = !object(x) ? 'none'
-    : typeof x.status === 'number' ? (x.status < 400 ? 'success' : 'refusal')
-      : typeof x.status === 'string' ? (variants.get(x.status) ?? (x.status === 'HELD' ? 'held' : /REFUS|NOT_FOUND|INVALID/.test(x.status) ? 'refusal' : 'success'))
-        : x.code && x.message ? 'refusal' : 'success';
-  return { digest: fixtureDigest(f), bytes: sizeOf(f), outcome, proves, body: f };
+    : typeof x.status === 'number' ? (x.status >= 400 ? 'refusal' : x.status >= 200 && x.status < 300 ? 'success' : 'none')
+      : typeof x.status === 'string' ? (/REFUS|NOT_FOUND|INVALID|FAILED|DENIED/.test(x.status) ? 'refusal' : variants.get(x.status) ?? (x.status === 'HELD' ? 'held' : 'none'))
+        : x.code ? 'refusal' : x.contractId ? 'success' : 'none';
+  const text = JSON.stringify(f);
+  return { digest: `sha256:${sha256(text)}`, bytes: sizeOf(text), outcome, proves, body: f };
 }
 
 /** A circuit as an outline: its operations with every binding left to the document. @param {any} c */
 const outlineOf = (c) => (c ? { ...c, operations: (c.operations ?? []).map((/** @type {any} */ o) => ({ ...o, binding: '' })) } : null);
 
 /** A route of a command in a manifest's operations. @param {any[]} operations @param {string} id */
-const routeOf = (operations, id) => { const op = operations.find((o) => o.resolves?.capabilityId === id); return op ? { method: op.method, path: op.path } : null; };
+const routeOf = (operations, id) => routeOfOperation(operations.find((o) => o.resolves?.capabilityId === id));
 
 /**
  * A v1 receipt as the model reads a receipt, its own fields kept. @param {string} runId @param {any} r
@@ -90,6 +92,8 @@ const activeAt = (r) => (['activate', 'rollback'].includes(r.operation) && r.sta
 export function draftsOfChanges(full, source, circuits) {
   const drafts = [], carried = [];
   for (const cap of full?.capabilities ?? []) {
+    // publicationOf preserves the original entry by reference for every untouched capability.
+    if (source.originals.get(cap.document.capabilityId) === cap) continue;
     const doc = cap.document, id = doc?.capabilityId, text = storedText(doc), digest = `sha256:${sha256(text)}`;
     const was = source.originals.get(id), wasDigest = was ? `sha256:${sha256(storedText(was.document))}` : null;
     const variants = variantsOf(doc), fixtures = (cap.fixtures ?? []).map((/** @type {any} */ f) => fixtureRefOf(f, variants));
@@ -106,6 +110,31 @@ export function draftsOfChanges(full, source, circuits) {
 /** The retained runs publishing.json `measured` names: the activation the rates are fitted to, the floor and the click. @param {any} publishing */
 export const measuredRunsOf = (publishing) => [...new Set([publishing.measured.activation.run, publishing.measured.floor.run, publishing.measured.click.run])];
 
+// The active read is immutable. A new read always has a new identity, even when its generation
+// number matches. History batches must not serialize the documents or hash all fixtures again.
+const indexes = new WeakMap();
+/** @param {any} source */
+function publishingIndex(source) {
+  if (source.listed) return { commands: source.commands, whole: null };
+  const known = indexes.get(source);
+  if (known) return known;
+  let documents = 0;
+  const commands = source.commands.map((/** @type {any} */ c) => {
+    const { document, fixtures } = source.originals.get(c.id);
+    documents += c.document.bytes;
+    const variants = variantsOf(document);
+    return {
+      id: c.id, route: c.route, callers: c.callers,
+      document: { digest: c.document.digest, bytes: c.document.bytes },
+      fixtures: fixtures.map((/** @type {any} */ f) => fixtureRefOf(f, variants)),
+      calls: c.calls, since: null, outline: outlineOf(source.circuits[c.id]),
+    };
+  });
+  const index = { commands, whole: { manifest: source.manifestBytes, documents } };
+  indexes.set(source, index);
+  return index;
+}
+
 /**
  * The store as the page reads it, or what is not read yet.
  * @param {any} source the active read @param {any[]} rows the publisher's retained runs @param {{ runId: string, output: any }[]} receipts those read, newest first
@@ -114,42 +143,28 @@ export const measuredRunsOf = (publishing) => [...new Set([publishing.measured.a
  */
 export function storeOf(source, rows, receipts, staged, at, measured = { ids: [], receipts: [] }) {
   if (!source?.manifest) return { need: 'HOST_CATALOG_UNREAD' };
-  const { manifest, catalogDigest, originals, circuits } = source;
+  const { manifest, catalogDigest } = source;
   const read = new Map([...measured.receipts, ...receipts].map((r) => [r.runId, r]));
   const v1 = receipts.filter((r) => r.output?.contractId === 'host-catalog-receipt.v1');
   // The pointer's version: the newest receipt that answered while this catalogue was active names it.
-  const named = v1.find((r) => activeAt(r.output) === catalogDigest && Number.isSafeInteger(r.output.pointerGenerationAfter));
-  if (!named) return { need: 'HOST_CATALOG_POINTER_UNREAD' };
-  let documents = 0;
-  const commands = manifest.capabilities.map((/** @type {any} */ e) => {
-    const doc = originals.get(e.capabilityId).document, text = storedText(doc), c = circuits[e.capabilityId];
-    documents += sizeOf(text);
-    const op = manifest.operations.find((/** @type {any} */ o) => o.resolves?.capabilityId === e.capabilityId);
-    const variants = variantsOf(doc);
-    return {
-      id: e.capabilityId, route: op ? { method: op.method, path: op.path } : null, callers: op?.callers ?? [],
-      document: { digest: e.documentDigest, bytes: sizeOf(text) },
-      fixtures: (e.fixtures ?? []).map((/** @type {any} */ f) => fixtureRefOf(f, variants)),
-      calls: [...new Set((c?.operations ?? []).map((/** @type {any} */ o) => o.calls).filter(Boolean))], since: null, outline: outlineOf(c),
-    };
-  });
-  const bytes = sizeOf(storedText(manifest));
+  const named = v1.find((r) => !r.output.failures?.length && activeAt(r.output) === catalogDigest && Number.isSafeInteger(r.output.pointerGenerationAfter));
+  const { commands, whole } = publishingIndex(source), bytes = whole?.manifest ?? source.bytes;
   const runs = [...rows].sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt))
     .filter((r) => read.has(r.runId) || (!r.endedAt && r.captureStatus === 'capturing'))
     .map((r) => { const o = read.get(r.runId)?.output; return { run: r.runId, admitted: r.startedAt, completed: r.endedAt ?? null, receipt: o?.contractId === 'host-catalog-receipt.v1' ? receiptOf(r.runId, o) : null }; });
-  // What the whole-catalogue form cost is measured on the runs read: the last publication of the whole catalogue, and the last activation.
+  // Older receipts fill in comparisons and the version. None is required to list the verified generation.
   const done = runs.filter((r) => r.receipt && r.completed);
-  if (!done.some((r) => r.receipt.operation === 'publish' && r.receipt.status === 'PUBLISHED' && !r.receipt.change) || !done.some((r) => r.receipt.operation === 'activate' && r.receipt.status === 'ACTIVATED')) return { need: 'HOST_CATALOG_RECEIPTS_UNREAD' };
-  // The findings and the rates stand on the runs publishing.json `measured` names: each is listed, and its receipt is read.
-  if (!measured.ids.every((id) => done.some((r) => r.run === id))) return { need: 'HOST_CATALOG_MEASURED_UNREAD' };
+  const need = !named ? 'HOST_CATALOG_POINTER_UNREAD'
+    : !done.some((r) => r.receipt.operation === 'publish' && r.receipt.status === 'PUBLISHED' && !r.receipt.change) || !done.some((r) => r.receipt.operation === 'activate' && r.receipt.status === 'ACTIVATED') ? 'HOST_CATALOG_RECEIPTS_UNREAD'
+      : !measured.ids.every((id) => done.some((r) => r.run === id)) ? 'HOST_CATALOG_MEASURED_UNREAD' : null;
   const active = {
-    source: { file: '/workspace/host-catalog/active', read: at },
-    pointer: { digest: catalogDigest, version: String(named.output.pointerGenerationAfter), bytes: 0 },
-    whole: { manifest: bytes, documents },
+    source: { file: source.listed ? INDEX : ACTIVE, read: at },
+    pointer: { digest: catalogDigest, version: named ? String(named.output.pointerGenerationAfter) : null, bytes: 0 },
+    whole,
     generations: [{ generation: manifest.generation, digest: catalogDigest, follows: manifest.previousCatalogDigest ?? null, bytes, commands: commands.length, fixtures: commands.reduce((/** @type {number} */ a, /** @type {any} */ c) => a + c.fixtures.length, 0), routes: manifest.operations.length, changed: null }],
     commands,
   };
-  return { store: { active, runs: { runs, evidence: [] }, staged } };
+  return { store: { active, runs: { runs, evidence: [] }, staged }, need };
 }
 
 /** What the store waits on that only the publisher's older receipts give: the receipt that names the pointer, and a whole publication
@@ -169,20 +184,22 @@ export const readsMoreHistory = (need, history) => !!need && HISTORY_NEEDS.inclu
  * simulated reads and page never stand in for them. The image that serves is the host read's, its revision null until a read carries it.
  * What the person staged and had open stays, as far as the store still holds it.
  * @param {any} D publishingD's: the store spread over the page's data @param {any} [before] the state before this read
- * @param {{ reads: { ms: number | null }[], pages: { ms: number }[] }} [seen] the page's own reads of the active catalogue and its opening
+ * @param {{ reads: { ms: number | null, what?: string, key?: number, bytes?: number, n?: number }[], pages: { ms: number }[] }} [seen] the page's own reads of the active catalogue and its opening
  */
 export function livePublishing(D, before, seen = { reads: [], pages: [] }) {
   const H = D.catalogue.host;
   const P = publishingOf(H ? D : { ...D, catalogue: { ...D.catalogue, host: { image: null, revision: null, kernels: [] } } }), n = P.pointer.generation;
-  const bytes = D.active.whole.manifest + D.active.whole.documents;
-  const reads = (seen.reads.length ? seen.reads : [{ ms: null }]).map((r) => ({ what: 'active', key: n, bytes, ms: r.ms }));
+  const bytes = D.active.whole ? D.active.whole.manifest + D.active.whole.documents : D.active.generations.at(-1).bytes;
+  const reads = (seen.reads.length ? seen.reads : [{ ms: null }]).map((r) => ({ what: D.active.whole ? 'active' : 'index', key: n, bytes, ...r }));
   const live = { reads, pages: seen.pages.map((p) => ({ ms: p.ms, whole: p.ms, reads: 1 })), serving: { image: H?.image ?? null, revision: H?.revision ?? null, release: false } };
   if (!before) return { ...P, ...live };
   const drafts = new Set(D.staged.drafts.map((/** @type {any} */ d) => d.id)), held = new Set(D.active.commands.map((/** @type {any} */ c) => c.id));
   // A change staged stays while its draft does (a retirement or a route while its command is served), and only against this basis.
-  const staged = before.pointer?.generation === n ? before.staged.filter((/** @type {any} */ x) => (x.draft ? drafts.has(x.draft) : held.has(x.capability))) : [];
+  const staged = before.pointer?.generation === n && before.pointer.digest === P.pointer.digest
+    ? before.staged.filter((/** @type {any} */ x) => (x.draft ? drafts.has(x.draft) : held.has(x.capability))) : [];
   const open = String(before.open ?? '');
-  const still = !open || open === 'request' ? (open === 'request' && !staged.length ? null : before.open)
+  const still = open === 'people' || (open.startsWith('slo:') && D.publishing.objectives.some((/** @type {any} */ o) => o.id === open.slice(4))) ? open
+    : !open || open === 'request' ? (open === 'request' && !staged.length ? null : before.open)
     : open.startsWith('cmd:') ? (held.has(open.slice(4)) ? before.open : null)
       : open.startsWith('draft:') ? (drafts.has(open.slice(6)) ? before.open : null)
         : open.startsWith('run:') ? (D.runs.runs.some((/** @type {any} */ r) => r.run === open.slice(4)) ? before.open : null)

@@ -329,7 +329,8 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     // The host's hosted-execution profile, as the host publishes it: the API catalogue reads the host it is served by from
     // it. Nothing of the client's query leaves.
     if (path === '/workspace/hosted-execution/profile') return forward('/sfx/v1/hosted-execution/profile');
-    // The active pointer selects the complete catalogue. No client-supplied digest or principal.
+    // Both operator reads select the current pointer. Never forward a supplied digest or principal.
+    if (path === '/workspace/host-catalog/index') return forward('/sfx/v1/host-catalog/index');
     if (path === '/workspace/host-catalog/active') return forward('/sfx/v1/host-catalog/active');
     // A bounded selection of published drawings and their replay declarations.
     // The estate selects the model. Run IDs and account data never go here.
