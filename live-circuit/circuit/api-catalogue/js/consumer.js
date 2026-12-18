@@ -450,7 +450,11 @@ const headOf = (h) => `<header class="lens-head tone-${h.tone}"><span class="med
 /** An action of the consumer's lens. @param {any} D @param {string} id @param {any} c @param {{ primary?: boolean, off?: boolean }} [o] */
 const act = (D, id, c, o = {}) => { const A = D.surface.consumer.actions[id]; return btn(`act:${id}`, c, `${icon(A.glyph)}<span>${esc(A.word)}</span>`, `act${o.primary ? ' primary' : ''}`, !!o.off); };
 /** The link that opens the consumer's own place in the shell, or nothing where the navigation has no such place. @param {any} D @param {any} C */
-const visit = (D, C) => { const A = D.surface.consumer.actions.visit, href = placeOf(C); return href ? `<a class="act" href="${esc(href)}" data-t="act:visit">${icon(A.glyph)}<span>${esc(A.word)}</span></a>` : ''; };
+const visit = (D, C) => {
+  const A = D.surface.consumer.actions.visit, href = placeOf(C);
+  const word = fill(A.word, { consumer: C.word.replace(/^The /, 'the ') });
+  return href ? `<a class="act" href="${esc(href)}" data-t="act:visit">${icon(A.glyph)}<span>${esc(word)}</span></a>` : '';
+};
 
 /** A need as an icon of a row of icons: its status, its name on hover, a link to it. @param {any} S @param {any} D @param {any} C @param {any} n */
 function needIcon(S, D, C, n) {

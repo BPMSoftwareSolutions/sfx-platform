@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { requestOf, sourceOf, publicListing, retainedSnapshot, fileRequestOf, fileOf, credentialOf } from './js/sources.js';
+import { requestOf, sourceOf, publicListing, retainedSnapshot, fileRequestOf, fileOf, credentialOf, areasOf } from './js/sources.js';
 import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
 import { initial, apply, dock, pageHtml, targets } from './js/view.js';
 import { webClient } from '../../../tools/coverage/clients.mjs';
@@ -17,6 +17,12 @@ const { organization, repository, commit } = get('read');
 const list = requestOf('list', organization), read = requestOf('read', organization, repository, commit);
 const rules = json('data/rules'), accounting = json('data/accounting');
 const take = (request, result) => sourceOf(request, result, rules, accounting);
+
+test('TypeScript source and tests have their own areas alongside the build configuration', () => {
+  const paths = ['src/index.ts', 'test/index.test.ts', 'src/translate.spec.ts', 'vitest.config.ts', 'src/main/resources/static/view.js'];
+  const areas = areasOf(paths, accounting);
+  assert.deepEqual(paths.map(path => areas.find(a => a.files.includes(path)).id), ['code','tests','tests','build','screens']);
+});
 
 test('The catalogue covers every need and the two source requests carry only a vault reference', () => {
   assert.deepEqual(catalogue.needs.map(n => n.id), json('data/needs').needs.map(n => n.id));

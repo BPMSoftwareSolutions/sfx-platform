@@ -249,6 +249,9 @@ test('The selected index answers command coverage without claiming foundation ev
   const base = live(null, null, {});
   const D = { ...base, index, catalogue: withActive(base.catalogue, index) };
   const S = initial(D, { consumer:C.id });
+  const open = view(step(S, { sel:'case:open' }, D), D);
+  assert.ok(open.includes('href="' + placeOf(C) + '" data-t="act:visit"'));
+  assert.ok(open.includes('Open SideFX Foundry'));
   assert.equal(statusOf(S, D, m('github-public')), 'served');
   assert.equal(statusOf(S, D, m('public-file-text')), 'open');
   assert.equal(statusOf(S, D, m('consumer-launch')), 'unread');

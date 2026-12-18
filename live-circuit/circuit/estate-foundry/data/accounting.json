@@ -6,14 +6,14 @@
       "id": "tests",
       "word": "Tests",
       "glyph": "flask",
-      "match": "^src/(test|desktop-test)/",
+      "match": "^src/(test|desktop-test)/|^(tests?|__tests__)/|^src/.*\\.(test|spec)\\.[cm]?[jt]sx?$",
       "becomes": "Verification evidence and fixture candidates"
     },
     {
       "id": "code",
       "word": "Application code",
       "glyph": "braces",
-      "match": "^src/main/java/.*\\.java$",
+      "match": "^src/main/java/.*\\.java$|^src/(?!main/resources/|desktop/resources/).*\\.[cm]?[jt]sx?$",
       "becomes": "Scenario circuits, decisions and reusable capabilities"
     },
     {

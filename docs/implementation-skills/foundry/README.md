@@ -67,3 +67,26 @@ The catalogue owns authoring. The pure Java, TypeScript and writer modules exerc
 Ask whether a command is published from the selected catalogue's list (`/workspace/host-catalog/index`), never from
 the active read, which carries every declaration. `tools/foundry/open.mjs` times Estate's List press on staging.
 Do not ship source snapshots or permit the browser to substitute recorded tasks for real work.
+
+## Checking the live scenes
+
+In the signed-in staging app, open [Foundry's use cases](https://sidefx-web-staging.azurewebsites.net/circuit/api-catalogue?consumer=foundry).
+Wait for the selected generation before counting requirements. Open each case and check its steps
+against the actual controls in Foundry. Record the last successful step and the first unavailable
+one. A catalogue entry establishes availability of a command only. Verify a foundation against the
+observations for the selected revision and each end state against the actual result.
+
+After an authorized public listing and inventory, copy the Work link. With the installed CLI
+signed in to staging, the following read-only check reports the missing commands by scene,
+the foundations needing separate evidence and the verified snapshot counts. The last argument
+selects a path in the inventory. Omit it to check only the listing and inventory, or omit both
+arguments to check the selected catalogue alone.
+
+```powershell
+node --import ./tools/frontend-kernel/register.mjs tools/foundry/check-live.mjs $workLink 'src/index.ts'
+```
+
+Compare the commit, paths and file bytes independently with the public repository. Change
+tabs in Work and Inspect and reload the link in the browser. Confirm the same inventory run
+is still selected. Use Run analysis for a failed request and retain its ID alongside any
+later successful run. A successful public read says nothing about a vault grant.

@@ -2179,7 +2179,7 @@
         "glyph": "arrow-right"
       },
       "visit": {
-        "word": "Open in the coding agent",
+        "word": "Open {consumer}",
         "glyph": "external"
       },
       "back": {
