@@ -67,20 +67,35 @@ test('backend: every operation takes, executes and answers objects the contract 
   }
 });
 
-// The product contract's Reads and runs: a read is a GET route answered inside the request; a run is a capability that
-// POST /sfx/v1/runs admits, with no route of its own. Each objective measures operations of its own kind.
-test('backend: every operation is a read or a run, as the product contract defines them, and each objective measures its own kind', () => {
-  const product = fs.readFileSync(path.join(repoRoot, 'docs/sla/product-contract.md'), 'utf8');
-  assert.match(product, /^### Reads and runs$/m, 'the product contract defines reads and runs');
+// The product contract's Capability invocation and execution characteristics: every operation is a capability
+// invocation, described by the four characteristics it names, in a combination its Supported API operations table
+// names. The schema carries both, by the product contract's own words. An objective measuring a read measures a
+// synchronous query, and one measuring a run measures an asynchronous invocation.
+const INVOCATION = '### Capability invocation and execution characteristics', SUPPORTED = '#### Supported API operations';
+const sectionAfter = (text, heading) => { const from = text.indexOf(heading); return from < 0 ? '' : text.slice(from + heading.length).split(/^#{2,4} /m)[0]; };
+const rowsOf = (section) => [...section.matchAll(/^\| ([^|]+?) \|/gm)].map((m) => m[1]).filter((c) => !/^(Characteristic|Operation|-+)$/.test(c));
+
+test('backend: every operation is a capability invocation with the product contract\'s four characteristics, in a combination it supports', () => {
+  const product = fs.readFileSync(path.join(repoRoot, 'docs/sla/product-contract.md'), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(product, new RegExp(`^${INVOCATION}$`, 'm'), 'the product contract defines capability invocation');
+  const operation = L.schemas.get(contractPath).properties.operations.items;
+  const characteristics = operation.properties.characteristics;
+  assert.deepEqual(Object.values(characteristics?.properties ?? {}).map((p) => p.title), rowsOf(sectionAfter(product, INVOCATION)),
+    'the schema names the characteristics the product contract names, in its order');
+  const supported = operation.allOf.find((x) => x.oneOf)?.oneOf ?? [];
+  assert.deepEqual(supported.map((s) => s.title), rowsOf(sectionAfter(product, SUPPORTED)),
+    'the schema admits exactly the operations the product contract supports, in its order');
   for (const op of C.operations) {
-    if (op.kind === 'read') assert.equal(op.route?.method, 'GET', `${op.id}: a read is a GET route`);
-    else assert.ok(op.kind === 'run' && op.route === null && !!op.capability, `${op.id}: a run names the capability its admission names, and no route`);
+    const fits = supported.filter((s) => problems({ ...s, $defs: L.schemas.get(contractPath).$defs }, op).length === 0);
+    assert.equal(fits.length, 1, `${op.id}: ${JSON.stringify(op.characteristics)} on ${JSON.stringify(op.route)} is not one supported operation`);
   }
-  const kinds = new Map(C.operations.map((op) => [op.id, op.kind]));
-  for (const o of C.objectives) {
-    for (const id of o.measure.where.operation ?? []) {
-      if (o.measure.kind === 'read' || o.measure.kind === 'run') assert.equal(kinds.get(id), o.measure.kind, `${o.id} measures a ${o.measure.kind}, and ${id} is a ${kinds.get(id)}`);
-    }
+});
+
+test('backend: an objective measuring a read measures synchronous queries, and one measuring a run asynchronous invocations', () => {
+  const of = new Map(C.operations.map((op) => [op.id, op.characteristics]));
+  const mode = { read: (c) => c?.intent === 'query' && c?.mode === 'synchronous', run: (c) => c?.mode === 'asynchronous' };
+  for (const o of C.objectives) for (const id of o.measure.where.operation ?? []) {
+    if (mode[o.measure.kind]) assert.ok(mode[o.measure.kind](of.get(id)), `${o.id} measures a ${o.measure.kind}, and ${id} is ${JSON.stringify(of.get(id))}`);
   }
 });
 

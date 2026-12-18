@@ -116,38 +116,63 @@ Vocabulary:
   the declaration is next revised.
 - Do not use *kernel host*, *execution runtime* or *host runtime*.
 
-### Reads and runs
+<a id="reads-and-runs"></a>
 
-The SFX platform asks the API host for reads and runs. Both execute as deliveries. A delivery is one kernel executing one
-capability's declared graph for one envelope, after resolving that capability's declaration. The sources are sfx-api
-`features/serve-api-request.feature`, `features/admit-api-run-live.feature`, `features/host-facade.feature` and
-`sfx-api.config.json`.
+### Capability invocation and execution characteristics
 
-| | Read | Run |
-| --- | --- | --- |
-| Asked by | A `GET` on a route that the image's bootstrap or the active API catalogue declares | `POST /sfx/v1/runs`, the admission, naming a declared capability and its input |
-| Executed | Inside the request, as one delivery on a request kernel, within that kernel's bound (195 s today) | After the admission has answered, on a run worker of the language its closure selects, within the worker's bound (3600 s today) |
-| Answers | The HTTP response. A stream's answer arrives over time. | The run's id, at once. Then its events as they happen, and its outcome and output once its completion is stored. |
-| Changes | No declaration, data or run | What its steps declare. The admission registers the run in the identity database. |
-| Leaves | Nothing in the run store | The run, in the identity database: its admission, start, events, trace, outcome and output |
-| Can name | Only a capability with a route: one that the bootstrap or the active catalogue names | Any declared capability, the estate's, the catalogue's or the bootstrap's, routed or not, except one declared to run only on the request path |
-| Catalogue generation | The one its delivery resolves | The one its admission resolved, kept to its end |
+**Capability invocation is the invariant.** The SFX platform requests a capability through the API host.
+The API host admits the request. The runtime kernel resolves the capability's declaration and executes
+its declared graph for the supplied input. One **delivery** is one kernel executing one capability's
+graph for one envelope. A step in that graph can invoke another capability.
 
-How they compose:
-- A run begins with a request, its admission. It is followed only through reads: its event stream, its state and its
-  output.
-- A read never admits a run. Opening, refreshing or selecting a view only reads.
-- A nested invocation is a step that invokes another capability, in the same language or across to another. It belongs to
-  the read or run whose delivery made it. It has no route, run id or trace of its own; a run's trace records it.
-- An estate capability has no route. A read reaches it, or the estate's data, only as a nested invocation inside a
-  catalogue or bootstrap command.
-- A fixture run is a delivery the publisher makes under the candidate's catalogue generation, inside the publisher's own
-  run.
-- A request-path write is neither a read nor a run. It is a `POST` route answered inside the request that changes
-  something: opening a session, publishing content, or any `POST` route the catalogue declares. It leaves no run.
-- A measurement names whether it measures a read or a run. A read is measured from its request to the last byte of its
-  answer. A run is measured from its admission to its stored completion. Time the client spends before the request or
-  after the answer is measured and named separately.
+**Execution characteristics vary by declaration.** The route and capability declarations determine
+which combinations the API host supports. The caller selects an available operation and supplies its input.
+
+| Characteristic | Meaning |
+| --- | --- |
+| Operation intent | A **query** requests information without changing domain state. A **command** requests an authorized action. |
+| Execution mode | **Synchronous** execution takes place within the HTTP request. **Asynchronous** execution proceeds on a worker after the API host responds to the admission request. |
+| Execution history | A **run** is a durable, independently tracked execution with a run ID. An invocation can change domain state without creating a run. |
+| Result access | The caller receives the result in the HTTP response, consumes a stream, or uses a run ID to retrieve the result after completion. |
+
+#### Supported API operations
+
+| Operation | Request | Execution and response | State and evidence |
+| --- | --- | --- | --- |
+| Synchronous query (published read) | `GET` on a route declared by the image's bootstrap or the active API catalogue | The request kernel returns the result in the response, either all at once or as a stream. The current bound is 195 seconds. | Leaves declarations, domain data and runs unchanged. Access logging is permitted. |
+| Synchronous command (request-path write) | `POST` on a declared route for an action such as opening a session or publishing content | The action completes within the request. The response carries the result. | Applies the declared changes without creating a run. |
+| Asynchronous invocation (run) | `POST /sfx/v1/runs` with a declared capability and its input | On admission, the API host returns a run ID. A worker then executes the capability in the language selected by its resolved closure. The current worker bound is 3,600 seconds. | Admission registers the run in the identity database, which retains its admission, start, events, trace, outcome and output. The kernel applies only effects that the steps declare and the execution authority permits. |
+
+Submitting a run is a command. The capability it invokes may itself be a query. For example, a report
+can leave domain data unchanged while the identity database records the run. The run ID confirms
+admission. The stored outcome establishes how execution ended.
+
+#### Routing, observation and composition
+
+- **Routing.** A published read requires a declared route. Estate capabilities have no routes.
+  A read reaches an estate capability or estate data only through a nested invocation inside a catalogue
+  or bootstrap capability. A run request may name any declared estate, catalogue or bootstrap capability,
+  with or without a route, unless its declaration restricts it to the request path.
+- **Catalogue generation.** A published read uses the generation resolved for its delivery. A run retains
+  the generation resolved at admission through completion.
+- **Observation.** Opening, refreshing or selecting a view issues only queries. A published read never
+  admits a run. The SFX platform uses queries to follow a run's live event stream, inspect its state
+  and retrieve its outcome and output once completion is stored.
+- **Nested invocation.** A step may invoke another capability in the same language or across languages.
+  It belongs to the parent execution and has no separate route, run ID or trace. When the parent is
+  part of a run, that run's trace records the nested invocation.
+- **Fixture execution.** The publisher executes a fixture under the candidate catalogue generation
+  as a delivery within the publisher's own run.
+
+#### Measurement
+
+Identify the operation and execution mode for each measurement. Measure a published read from the
+request to the last byte of the response, including streamed responses. Measure a run from admission
+to stored completion. The admission response ends the submission request. It does
+not mark run completion. Report client time before the request and after the response separately.
+
+The corresponding sfx-api sources are `features/serve-api-request.feature`,
+`features/admit-api-run-live.feature`, `features/host-facade.feature` and `sfx-api.config.json`.
 
 ## Boundary contracts
 

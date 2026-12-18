@@ -95,12 +95,20 @@
    "items": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["id", "kind", "route", "clientPath", "capability", "takes", "executes", "answers", "status", "requirements"],
+    "required": ["id", "characteristics", "route", "clientPath", "capability", "takes", "executes", "answers", "status", "requirements"],
     "properties": {
      "id": { "$ref": "#/$defs/name" },
-     "kind": {
-      "description": "read or run, as docs/sla/product-contract.md, Reads and runs, defines them. A read is a GET route answered inside the request. A run is a capability that POST /sfx/v1/runs admits; it has no route of its own.",
-      "enum": ["read", "run"]
+     "characteristics": {
+      "description": "The operation's execution characteristics, as docs/sla/product-contract.md, Capability invocation and execution characteristics, names them. Every operation is a capability invocation.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intent", "mode", "history", "result"],
+      "properties": {
+       "intent": { "title": "Operation intent", "description": "query: requests information without changing domain state. command: requests an authorized action. Submitting a run is a command.", "enum": ["query", "command"] },
+       "mode": { "title": "Execution mode", "description": "synchronous: within the HTTP request. asynchronous: on a worker after the API host answers the admission.", "enum": ["synchronous", "asynchronous"] },
+       "history": { "title": "Execution history", "description": "durable: a run, independently tracked with a run ID in the identity database. transient: no run.", "enum": ["transient", "durable"] },
+       "result": { "title": "Result access", "description": "response: in the HTTP response. stream: consumed as a stream. retrieval: by its run ID after completion.", "enum": ["response", "stream", "retrieval"] }
+      }
      },
      "route": {
       "anyOf": [
@@ -141,9 +149,32 @@
       "else": { "not": { "required": ["departs"] } }
      },
      {
-      "if": { "properties": { "kind": { "const": "read" } } },
-      "then": { "properties": { "route": { "type": "object", "properties": { "method": { "const": "GET" } } } } },
-      "else": { "properties": { "route": { "type": "null" }, "capability": { "$ref": "#/$defs/name" } } }
+      "description": "The operations docs/sla/product-contract.md, Supported API operations, supports: one of them, by its characteristics and its request.",
+      "oneOf": [
+       {
+        "title": "Synchronous query (published read)",
+        "properties": {
+         "characteristics": { "properties": { "intent": { "const": "query" }, "mode": { "const": "synchronous" }, "history": { "const": "transient" }, "result": { "enum": ["response", "stream"] } } },
+         "route": { "type": "object", "properties": { "method": { "const": "GET" } } }
+        }
+       },
+       {
+        "title": "Synchronous command (request-path write)",
+        "properties": {
+         "characteristics": { "properties": { "intent": { "const": "command" }, "mode": { "const": "synchronous" }, "history": { "const": "transient" }, "result": { "const": "response" } } },
+         "route": { "type": "object", "properties": { "method": { "const": "POST" } } }
+        }
+       },
+       {
+        "title": "Asynchronous invocation (run)",
+        "description": "Submitted through POST /sfx/v1/runs, naming the capability. It has no route of its own.",
+        "properties": {
+         "characteristics": { "properties": { "intent": { "const": "command" }, "mode": { "const": "asynchronous" }, "history": { "const": "durable" }, "result": { "const": "retrieval" } } },
+         "route": { "type": "null" },
+         "capability": { "$ref": "#/$defs/name" }
+        }
+       }
+      ]
      }
     ]
    }
@@ -311,7 +342,7 @@
       "additionalProperties": false,
       "required": ["kind", "where", "receipt", "within", "checks", "quantile"],
       "properties": {
-       "kind": { "description": "What the objective measures: a read or a run (docs/sla/product-contract.md, Reads and runs), a page made of reads, or the catalogue's state.", "enum": ["page", "read", "run", "propagation", "cold", "blocked"] },
+       "kind": { "description": "What the objective measures: a read (a synchronous query) or a run (an asynchronous invocation), as docs/sla/product-contract.md, Capability invocation and execution characteristics, names them; a page made of reads; or the catalogue's state.", "enum": ["page", "read", "run", "propagation", "cold", "blocked"] },
        "where": {
         "type": "object",
         "additionalProperties": false,
