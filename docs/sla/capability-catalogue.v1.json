@@ -45,16 +45,16 @@
     { "id": "receipt", "contract": "host-catalog-receipt.v2", "schema": "live-circuit/circuit/api-catalogue/contracts/receipt.schema.json", "sha256": "077d10e51ba41e4da9169e1147379398c8a21b0dc136286e121c94afe86b8a7a", "owner": "API host", "about": "What a publication, activation or rollback did, and what it cost." }
   ],
   "operations": [
-    { "id": "read-pointer", "kind": "read", "route": { "method": "GET", "path": "/sfx/v1/host-catalog/pointer" }, "clientPath": "/workspace/host-catalog/pointer", "capability": null, "takes": null, "runs": null, "answers": [{ "at": "", "object": "pointer" }], "status": "not-published", "requirements": ["CAT-DISCOVER", "CAT-POINTER", "CAT-PROPAGATE"] },
-    { "id": "read-index", "kind": "read", "route": { "method": "GET", "path": "/sfx/v1/host-catalog/index" }, "clientPath": "/workspace/host-catalog/index", "capability": null, "takes": null, "runs": null, "answers": [{ "at": "/pointer", "object": "pointer" }, { "at": "/index", "object": "index" }], "status": "not-published", "requirements": ["CAT-DISCOVER", "CAT-INDEX", "CAT-PAGES"] },
-    { "id": "read-document", "kind": "read", "route": { "method": "GET", "path": "/sfx/v1/host-catalog/documents/{digest}" }, "clientPath": "/workspace/host-catalog/documents/", "capability": null, "takes": null, "runs": null, "answers": [{ "at": "", "object": "document" }], "status": "not-published", "requirements": ["CAT-DISCOVER", "CAT-PAGES"] },
-    { "id": "read-fixture", "kind": "read", "route": { "method": "GET", "path": "/sfx/v1/host-catalog/fixtures/{digest}" }, "clientPath": "/workspace/host-catalog/fixtures/", "capability": null, "takes": null, "runs": null, "answers": [{ "at": "", "object": "fixture" }], "status": "not-published", "requirements": ["CAT-DISCOVER"] },
-    { "id": "read-evidence", "kind": "read", "route": { "method": "GET", "path": "/sfx/v1/host-catalog/evidence/{digest}" }, "clientPath": "/workspace/host-catalog/evidence/", "capability": null, "takes": null, "runs": null, "answers": [{ "at": "", "object": "evidence" }], "status": "not-published", "requirements": ["CAT-PLAN", "CAT-PROVEN"] },
-    { "id": "read-receipt", "kind": "read", "route": null, "clientPath": "/workspace/runs/", "capability": null, "takes": null, "runs": null, "answers": [{ "at": "/output", "object": "receipt" }], "status": "published", "requirements": ["CAT-RECEIPT"] },
-    { "id": "publish", "kind": "command", "route": null, "clientPath": null, "capability": "publish-host-capabilities", "takes": "change-request", "runs": null, "answers": [{ "at": "", "object": "receipt" }], "status": "departs", "departs": ["CAT-CHANGE", "CAT-PROPORTIONAL", "CAT-IDEMPOTENT", "CAT-BOUNDED"], "requirements": ["CAT-CHANGE", "CAT-PROPORTIONAL", "CAT-IDEMPOTENT", "CAT-GRANTS-NOTHING", "CAT-STORE", "CAT-RECEIPT", "CAT-AUTHORITY"] },
-    { "id": "activate", "kind": "command", "route": null, "clientPath": null, "capability": "publish-host-capabilities", "takes": null, "runs": "plan", "answers": [{ "at": "", "object": "receipt" }], "status": "departs", "departs": ["CAT-PLAN", "CAT-ACTIVATE", "CAT-BOUNDED"], "requirements": ["CAT-PLAN", "CAT-PROVEN", "CAT-ACTIVATE", "CAT-POINTER", "CAT-RECEIPT", "CAT-AUTHORITY"] },
-    { "id": "rollback", "kind": "command", "route": null, "clientPath": null, "capability": "publish-host-capabilities", "takes": null, "runs": null, "answers": [{ "at": "", "object": "receipt" }], "status": "departs", "departs": ["CAT-ROLLBACK"], "requirements": ["CAT-ROLLBACK", "CAT-POINTER", "CAT-RECEIPT", "CAT-AUTHORITY"] },
-    { "id": "read-active-host-catalog", "kind": "read", "route": { "method": "GET", "path": "/sfx/v1/host-catalog/active" }, "clientPath": "/workspace/host-catalog/active", "capability": "read-active-host-catalog", "takes": null, "runs": null, "answers": [{ "at": "/manifest", "object": "index" }, { "at": "/documents", "object": "document", "many": true }], "status": "departs", "departs": ["CAT-DISCOVER"], "requirements": ["CAT-WHOLE"] }
+    { "id": "read-pointer", "kind": "read", "route": { "method": "GET", "path": "/sfx/v1/host-catalog/pointer" }, "clientPath": "/workspace/host-catalog/pointer", "capability": null, "takes": null, "executes": null, "answers": [{ "at": "", "object": "pointer" }], "status": "not-published", "requirements": ["CAT-DISCOVER", "CAT-POINTER", "CAT-PROPAGATE"] },
+    { "id": "read-index", "kind": "read", "route": { "method": "GET", "path": "/sfx/v1/host-catalog/index" }, "clientPath": "/workspace/host-catalog/index", "capability": null, "takes": null, "executes": null, "answers": [{ "at": "/pointer", "object": "pointer" }, { "at": "/index", "object": "index" }], "status": "not-published", "requirements": ["CAT-DISCOVER", "CAT-INDEX", "CAT-PAGES"] },
+    { "id": "read-document", "kind": "read", "route": { "method": "GET", "path": "/sfx/v1/host-catalog/documents/{digest}" }, "clientPath": "/workspace/host-catalog/documents/", "capability": null, "takes": null, "executes": null, "answers": [{ "at": "", "object": "document" }], "status": "not-published", "requirements": ["CAT-DISCOVER", "CAT-PAGES"] },
+    { "id": "read-fixture", "kind": "read", "route": { "method": "GET", "path": "/sfx/v1/host-catalog/fixtures/{digest}" }, "clientPath": "/workspace/host-catalog/fixtures/", "capability": null, "takes": null, "executes": null, "answers": [{ "at": "", "object": "fixture" }], "status": "not-published", "requirements": ["CAT-DISCOVER"] },
+    { "id": "read-evidence", "kind": "read", "route": { "method": "GET", "path": "/sfx/v1/host-catalog/evidence/{digest}" }, "clientPath": "/workspace/host-catalog/evidence/", "capability": null, "takes": null, "executes": null, "answers": [{ "at": "", "object": "evidence" }], "status": "not-published", "requirements": ["CAT-PLAN", "CAT-PROVEN"] },
+    { "id": "read-receipt", "kind": "read", "route": { "method": "GET", "path": "/sfx/v1/runs/{runId}/output" }, "clientPath": "/workspace/runs/", "capability": "read-run-output", "takes": null, "executes": null, "answers": [{ "at": "/output", "object": "receipt" }], "status": "published", "requirements": ["CAT-RECEIPT"] },
+    { "id": "publish", "kind": "run", "route": null, "clientPath": null, "capability": "publish-host-capabilities", "takes": "change-request", "executes": null, "answers": [{ "at": "", "object": "receipt" }], "status": "departs", "departs": ["CAT-CHANGE", "CAT-PROPORTIONAL", "CAT-IDEMPOTENT", "CAT-BOUNDED"], "requirements": ["CAT-CHANGE", "CAT-PROPORTIONAL", "CAT-IDEMPOTENT", "CAT-GRANTS-NOTHING", "CAT-STORE", "CAT-RECEIPT", "CAT-AUTHORITY"] },
+    { "id": "activate", "kind": "run", "route": null, "clientPath": null, "capability": "publish-host-capabilities", "takes": null, "executes": "plan", "answers": [{ "at": "", "object": "receipt" }], "status": "departs", "departs": ["CAT-PLAN", "CAT-ACTIVATE", "CAT-BOUNDED"], "requirements": ["CAT-PLAN", "CAT-PROVEN", "CAT-ACTIVATE", "CAT-POINTER", "CAT-RECEIPT", "CAT-AUTHORITY"] },
+    { "id": "rollback", "kind": "run", "route": null, "clientPath": null, "capability": "publish-host-capabilities", "takes": null, "executes": null, "answers": [{ "at": "", "object": "receipt" }], "status": "departs", "departs": ["CAT-ROLLBACK"], "requirements": ["CAT-ROLLBACK", "CAT-POINTER", "CAT-RECEIPT", "CAT-AUTHORITY"] },
+    { "id": "read-active-host-catalog", "kind": "read", "route": { "method": "GET", "path": "/sfx/v1/host-catalog/active" }, "clientPath": "/workspace/host-catalog/active", "capability": "read-active-host-catalog", "takes": null, "executes": null, "answers": [{ "at": "/manifest", "object": "index" }, { "at": "/documents", "object": "document", "many": true }], "status": "departs", "departs": ["CAT-DISCOVER"], "requirements": ["CAT-WHOLE"] }
   ],
   "surfaces": [
     {
@@ -310,7 +310,7 @@
         ],
         "verdict": "reachable"
       } },
-    { "id": "CAT-SLO-PUBLISH", "predicate": "A change set of up to 10 commands, writing at most 2 MiB, is published.", "unit": "publications", "owner": "API host (publisher)", "basis": "The adopted design's budget: live-circuit/circuit/api-catalogue/data/publishing.json budgets.publish.", "dependsOn": ["CAT-CHANGE", "CAT-PROPORTIONAL", "CAT-BOUNDED"], "measure": { "kind": "operation", "where": { "operation": ["publish"] }, "receipt": { "ms": "/cost/ms", "changes": "/changes", "writtenBytes": "/cost/written" }, "within": [{ "value": "changes", "max": 10 }, { "value": "writtenBytes", "max": 2097152 }], "checks": [{ "value": "ms", "max": 20000 }], "quantile": 0.95 },
+    { "id": "CAT-SLO-PUBLISH", "predicate": "A change set of up to 10 commands, writing at most 2 MiB, is published.", "unit": "publications", "owner": "API host (publisher)", "basis": "The adopted design's budget: live-circuit/circuit/api-catalogue/data/publishing.json budgets.publish.", "dependsOn": ["CAT-CHANGE", "CAT-PROPORTIONAL", "CAT-BOUNDED"], "measure": { "kind": "run", "where": { "operation": ["publish"] }, "receipt": { "ms": "/cost/ms", "changes": "/changes", "writtenBytes": "/cost/written" }, "within": [{ "value": "changes", "max": 10 }, { "value": "writtenBytes", "max": 2097152 }], "checks": [{ "value": "ms", "max": 20000 }], "quantile": 0.95 },
       "feasibility": {
         "at": "2026-12-17",
         "best": {
@@ -372,7 +372,7 @@
         ],
         "verdict": "not-reachable"
       } },
-    { "id": "CAT-SLO-ACTIVATE", "predicate": "An activation whose plan runs at most 10 fresh fixtures ends with the pointer moved.", "unit": "activations", "owner": "API host (publisher)", "basis": "The adopted design's budget: live-circuit/circuit/api-catalogue/data/publishing.json budgets.activate.", "dependsOn": ["CAT-PLAN", "CAT-ACTIVATE", "CAT-BOUNDED"], "measure": { "kind": "operation", "where": { "operation": ["activate"] }, "receipt": { "ms": "/cost/ms", "freshFixtures": "/fixtures/fresh" }, "within": [{ "value": "freshFixtures", "max": 10 }], "checks": [{ "value": "ms", "max": 60000 }], "quantile": 0.95 },
+    { "id": "CAT-SLO-ACTIVATE", "predicate": "An activation whose plan runs at most 10 fresh fixtures ends with the pointer moved.", "unit": "activations", "owner": "API host (publisher)", "basis": "The adopted design's budget: live-circuit/circuit/api-catalogue/data/publishing.json budgets.activate.", "dependsOn": ["CAT-PLAN", "CAT-ACTIVATE", "CAT-BOUNDED"], "measure": { "kind": "run", "where": { "operation": ["activate"] }, "receipt": { "ms": "/cost/ms", "freshFixtures": "/fixtures/fresh" }, "within": [{ "value": "freshFixtures", "max": 10 }], "checks": [{ "value": "ms", "max": 60000 }], "quantile": 0.95 },
       "feasibility": {
         "at": "2026-12-17",
         "best": {
@@ -440,7 +440,7 @@
         ],
         "verdict": "reachable"
       } },
-    { "id": "CAT-SLO-ROLLBACK", "predicate": "A rollback to a generation whose evidence holds ends with the pointer moved.", "unit": "rollbacks", "owner": "API host (publisher)", "dependsOn": ["CAT-ROLLBACK"], "measure": { "kind": "operation", "where": { "operation": ["rollback"] }, "receipt": { "ms": "/cost/ms" }, "within": [], "checks": [{ "value": "ms", "max": 10000 }], "quantile": 0.95 },
+    { "id": "CAT-SLO-ROLLBACK", "predicate": "A rollback to a generation whose evidence holds ends with the pointer moved.", "unit": "rollbacks", "owner": "API host (publisher)", "dependsOn": ["CAT-ROLLBACK"], "measure": { "kind": "run", "where": { "operation": ["rollback"] }, "receipt": { "ms": "/cost/ms" }, "within": [], "checks": [{ "value": "ms", "max": 10000 }], "quantile": 0.95 },
       "feasibility": {
         "at": "2026-12-17",
         "best": {
@@ -474,7 +474,7 @@
           {
             "claim": "Today a rollback verifies every candidate command and fixture.",
             "class": "code",
-            "ref": "docs/sla/product-contract.md#L201",
+            "ref": "docs/sla/product-contract.md#L234",
             "quote": "publisher still verifies every candidate command and fixture"
           },
           {
@@ -563,7 +563,7 @@
         ],
         "verdict": "unverified"
       } },
-    { "id": "CAT-SLO-HEADROOM", "predicate": "Each catalogue delivery's kernel time stays within half the delivery bound, and the Pod's peak memory within its request.", "unit": "catalogue operations", "owner": "API host (publisher)", "dependsOn": ["CAT-BOUNDED"], "measure": { "kind": "operation", "where": { "operation": ["publish", "activate", "rollback"] }, "receipt": { "kernelMs": "/cost/kernelMs", "memoryBytes": "/cost/memory" }, "within": [], "checks": [{ "value": "kernelMs", "max": 97500 }, { "value": "memoryBytes", "max": 8589934592 }], "quantile": 1 },
+    { "id": "CAT-SLO-HEADROOM", "predicate": "Each catalogue delivery's kernel time stays within half the delivery bound, and the Pod's peak memory within its request.", "unit": "catalogue operations", "owner": "API host (publisher)", "dependsOn": ["CAT-BOUNDED"], "measure": { "kind": "run", "where": { "operation": ["publish", "activate", "rollback"] }, "receipt": { "kernelMs": "/cost/kernelMs", "memoryBytes": "/cost/memory" }, "within": [], "checks": [{ "value": "kernelMs", "max": 97500 }, { "value": "memoryBytes", "max": 8589934592 }], "quantile": 1 },
       "feasibility": {
         "at": "2026-12-17",
         "best": {
@@ -648,7 +648,7 @@
   ],
   "observations": {
     "schema": "docs/sla/contracts/capability-catalogue-observations.schema.json",
-    "sha256": "87862aba5945442498693ce03c092b2a9fb9be38ebb2364779a8a8ed6b8eeafa",
+    "sha256": "1ba068a95c73a14b944ead46e780d574ef7989c0e8f4ce1bbb1c9f2f0a726773",
     "ledger": "docs/sla/capability-catalogue-observations"
   },
   "measurementRules": [

@@ -60,11 +60,27 @@ test('backend: every requirement binds to objects and operations the contract ho
   }
 });
 
-test('backend: every operation takes, runs and answers objects the contract holds, and names requirements it has', () => {
+test('backend: every operation takes, executes and answers objects the contract holds, and names requirements it has', () => {
   for (const op of C.operations) {
-    for (const o of [op.takes, op.runs, ...op.answers.map((a) => a.object)].filter(Boolean)) assert.ok(OBJ.has(o), `${op.id}: no object ${o}`);
+    for (const o of [op.takes, op.executes, ...op.answers.map((a) => a.object)].filter(Boolean)) assert.ok(OBJ.has(o), `${op.id}: no object ${o}`);
     for (const id of [...op.requirements, ...(op.departs ?? [])]) assert.ok(R.has(id), `${op.id}: no requirement ${id}`);
-    assert.ok(op.kind === 'command' ? !!op.capability : !!op.clientPath || !!op.route, op.id);
+  }
+});
+
+// The product contract's Reads and runs: a read is a GET route answered inside the request; a run is a capability that
+// POST /sfx/v1/runs admits, with no route of its own. Each objective measures operations of its own kind.
+test('backend: every operation is a read or a run, as the product contract defines them, and each objective measures its own kind', () => {
+  const product = fs.readFileSync(path.join(repoRoot, 'docs/sla/product-contract.md'), 'utf8');
+  assert.match(product, /^### Reads and runs$/m, 'the product contract defines reads and runs');
+  for (const op of C.operations) {
+    if (op.kind === 'read') assert.equal(op.route?.method, 'GET', `${op.id}: a read is a GET route`);
+    else assert.ok(op.kind === 'run' && op.route === null && !!op.capability, `${op.id}: a run names the capability its admission names, and no route`);
+  }
+  const kinds = new Map(C.operations.map((op) => [op.id, op.kind]));
+  for (const o of C.objectives) {
+    for (const id of o.measure.where.operation ?? []) {
+      if (o.measure.kind === 'read' || o.measure.kind === 'run') assert.equal(kinds.get(id), o.measure.kind, `${o.id} measures a ${o.measure.kind}, and ${id} is a ${kinds.get(id)}`);
+    }
   }
 });
 

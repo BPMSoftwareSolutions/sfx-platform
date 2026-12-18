@@ -116,6 +116,39 @@ Vocabulary:
   the declaration is next revised.
 - Do not use *kernel host*, *execution runtime* or *host runtime*.
 
+### Reads and runs
+
+The SFX platform asks the API host for reads and runs. Both execute as deliveries. A delivery is one kernel executing one
+capability's declared graph for one envelope, after resolving that capability's declaration. The sources are sfx-api
+`features/serve-api-request.feature`, `features/admit-api-run-live.feature`, `features/host-facade.feature` and
+`sfx-api.config.json`.
+
+| | Read | Run |
+| --- | --- | --- |
+| Asked by | A `GET` on a route that the image's bootstrap or the active API catalogue declares | `POST /sfx/v1/runs`, the admission, naming a declared capability and its input |
+| Executed | Inside the request, as one delivery on a request kernel, within that kernel's bound (195 s today) | After the admission has answered, on a run worker of the language its closure selects, within the worker's bound (3600 s today) |
+| Answers | The HTTP response. A stream's answer arrives over time. | The run's id, at once. Then its events as they happen, and its outcome and output once its completion is stored. |
+| Changes | No declaration, data or run | What its steps declare. The admission registers the run in the identity database. |
+| Leaves | Nothing in the run store | The run, in the identity database: its admission, start, events, trace, outcome and output |
+| Can name | Only a capability with a route: one that the bootstrap or the active catalogue names | Any declared capability, the estate's, the catalogue's or the bootstrap's, routed or not, except one declared to run only on the request path |
+| Catalogue generation | The one its delivery resolves | The one its admission resolved, kept to its end |
+
+How they compose:
+- A run begins with a request, its admission. It is followed only through reads: its event stream, its state and its
+  output.
+- A read never admits a run. Opening, refreshing or selecting a view only reads.
+- A nested invocation is a step that invokes another capability, in the same language or across to another. It belongs to
+  the read or run whose delivery made it. It has no route, run id or trace of its own; a run's trace records it.
+- An estate capability has no route. A read reaches it, or the estate's data, only as a nested invocation inside a
+  catalogue or bootstrap command.
+- A fixture run is a delivery the publisher makes under the candidate's catalogue generation, inside the publisher's own
+  run.
+- A request-path write is neither a read nor a run. It is a `POST` route answered inside the request that changes
+  something: opening a session, publishing content, or any `POST` route the catalogue declares. It leaves no run.
+- A measurement names whether it measures a read or a run. A read is measured from its request to the last byte of its
+  answer. A run is measured from its admission to its stored completion. Time the client spends before the request or
+  after the answer is measured and named separately.
+
 ## Boundary contracts
 
 ### Strategic control rule
