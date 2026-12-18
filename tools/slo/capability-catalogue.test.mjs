@@ -137,6 +137,51 @@ test('observability: the departures the governing document records are exactly w
   assert.deepEqual([...recorded].sort(), breached.sort());
 });
 
+// Feasibility: what is reachable, each verdict computed and every figure linked to where it is retained.
+
+const VERDICT_WORDS ={ reachable: 'Reachable', narrow: 'Narrow', 'not-reachable': 'Not reachable', unverified: 'Unverified' };
+const verdictOf = (o) => {
+  const f = o.feasibility;
+  if (f.evidence.some((e) => e.class === 'assumed')) return 'unverified';
+  const each = o.measure.checks.map((c) => { const b = f.best[c.value]; return b.high <= c.max ? 'reachable' : b.low <= c.max ? 'narrow' : 'not-reachable'; });
+  return each.includes('not-reachable') ? 'not-reachable' : each.includes('narrow') ? 'narrow' : 'reachable';
+};
+
+test('feasibility: each objective judges every value it checks, and its verdict is the one its best figures and evidence give', () => {
+  for (const o of C.objectives) {
+    assert.deepEqual(Object.keys(o.feasibility.best).sort(), o.measure.checks.map((c) => c.value).sort(), o.id);
+    for (const [v, b] of Object.entries(o.feasibility.best)) assert.ok(b.low <= b.high, `${o.id} ${v}: low above high`);
+    assert.equal(o.feasibility.verdict, verdictOf(o), o.id);
+    assert.ok(o.feasibility.evidence.some((e) => e.class === 'measured' || e.class === 'code'), `${o.id} rests on no measurement`);
+  }
+});
+
+test('feasibility: every figure that is not assumed links to a line that holds its quote', () => {
+  const lost = [];
+  for (const o of C.objectives) for (const e of o.feasibility.evidence.filter((x) => x.ref)) {
+    const [file, line] = e.ref.split('#L');
+    if (!exists(file)) { lost.push(`${o.id}: no ${file}`); continue; }
+    const at = fs.readFileSync(path.join(repoRoot, file), 'utf8').split(/\r?\n/)[Number(line) - 1] ?? '';
+    if (!at.includes(e.quote)) lost.push(`${o.id}: ${e.ref} does not hold "${e.quote}"`);
+  }
+  assert.deepEqual(lost, []);
+});
+
+test('feasibility: the governing document draws each objective\'s verdict and links every figure behind it', () => {
+  const section = md.split(/^## /m).find((s) => s.startsWith('What is reachable'));
+  assert.ok(section, 'the governing document has a What is reachable section');
+  for (const o of C.objectives) {
+    const row = section.split('\n').find((l) => l.startsWith(`| ${o.id} |`));
+    assert.ok(row, `${o.id} has no row`);
+    assert.ok(row.includes(`**${VERDICT_WORDS[o.feasibility.verdict]}**`), `${o.id}: the row does not say ${VERDICT_WORDS[o.feasibility.verdict]}`);
+    for (const e of o.feasibility.evidence.filter((x) => x.ref)) {
+      const [file, line] = e.ref.split('#L');
+      const target = `](${path.posix.relative('docs/sla', file)}#L${line})`;
+      assert.ok(row.includes(target), `${o.id}: the row does not link ${e.ref}`);
+    }
+  }
+});
+
 // Conformance: the SFX platform held to the contract. Red until the platform aligns.
 
 test('CAT-PAGES: each surface\'s code makes only the catalogue reads its contract names', () => {
