@@ -4,6 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>API capability catalogue · SideFX</title>
 <link rel="icon" href="/circuit/assets/sfx-emblem.png">
+<link rel="modulepreload" href="/circuit/api-catalogue/js/data.js">
+<link rel="modulepreload" href="/circuit/workbench/js/registry.js">
+<link rel="modulepreload" href="/circuit/api-catalogue/js/app.js">
 <link rel="stylesheet" href="/circuit/shell.css">
 <link rel="stylesheet" href="/circuit/workbench.css">
 <link rel="stylesheet" href="/circuit/sej/sej.css">
@@ -12,6 +15,7 @@
 <script type="module" src="/circuit/api-catalogue/js/page.js"></script>
 </head>
 <body class="wb-page-body">
+<p id="catalogue-start" class="wb-said" role="status">Opening the API catalogue…</p>
 <!-- The API catalogue: /circuit/api-catalogue, the same in the browser and the desktop app, inside the one shell both
      apps draw (shell.js). The shell mounts the bar, the rail, the trail and the status bar; the page mounts the catalogue
      in the shell's page before it reads, drawn by Maintenance's engine, and each read says its own availability. It

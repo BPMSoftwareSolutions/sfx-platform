@@ -125,7 +125,7 @@ set is staged.
        (`workbench/js/submission.js`). Only what the estate committed leaves the tab. A held change, and one the
        change set has no field for, stay, saying why.
    - **The API catalogue:** Publish, Activate and Roll back, each `publish-host-capabilities`. The operator check
-     is the publisher's own (`HOST_CATALOG_OPERATOR_REQUIRED`). Read again reads the active catalogue and the receipts
+     is the publisher's own (`HOST_CATALOG_OPERATOR_REQUIRED`). Read again reads the selected index and the receipts
      again as queries and admits no run (decision 19).
      - For Activate and Roll back, finish reading the completed run's receipt before reading the active
        catalogue. Both can carry the full fixture suite. A publisher run with no receipt withholds nothing
@@ -157,7 +157,7 @@ set is staged.
        digest before clearing the draft. A refusal never triggers an automatic second submission.
        Batches, removals and publishers without that evidence use the complete replacement form.
        See the [publication protocol](../../run-circuit-performance/incremental-publication.md).
-     - **New command** compiles its form or imports a complete declaration with multiple scenarios.
+     - **New capability** compiles its form or imports a complete declaration with multiple scenarios.
        To prepare a file from a reviewed directory containing `capability.json` and `fixtures.json`,
        run `node --import ./tools/frontend-kernel/register.mjs tools/live-circuit/catalogue-command-file.mjs <directory> <active-digest> <output.json>`.
        Review the document digest, basis, graph and fixtures before **Add the command**.
@@ -259,7 +259,8 @@ set is staged.
 | MCP catalogue | `read-mcp-catalog`'s and `read-provider-registry`'s newest runs, then their outputs | `mcp-of.js` |
 | The model roles | `analysis-read-capability-model-invocation-declaration`'s kept runs, then each output, the newest per capability | `models-of.js` |
 | The experience preview's figures | the kept run `data/experience.json` names: its output and its events, read behind the page | `reads.js` `outputRead`, `eventsRead`; `evidence-of.js` |
-| The active catalogue | `GET /sfx/v1/host-catalog/active` through `/workspace/host-catalog/active`. Only the operator gets documents. Validate the manifest and every document before enabling Publish. | `api-catalogue/js/publication.js` |
+| Capability list and repair sweep | `GET /sfx/v1/host-catalog/index?view=list` through `/workspace/host-catalog/index`. Search by ID. Select a row to see its route. No documents or fixtures are needed to list capabilities. | `api-catalogue/js/publication.js` |
+| Verified declaration set | `GET /sfx/v1/host-catalog/active` through `/workspace/host-catalog/active`. Open its circuit and Revise its steps still require this operator read. Verify the manifest and every document before enabling Publish. | `api-catalogue/js/publication.js` |
 | The API catalogue | The newest four retained `publish-host-capabilities` outputs, starting with the latest alone. **Load older receipts** reads up to eight more at a time. A link to an older generation or a consumer waiting for activation evidence continues through the retained list as needed. | `api-catalogue/js/catalogue-of.js` and `js/page.js` |
 | Publishing | Nothing of its own: the active read (the manifest and every document, so opening a command reads nothing more), the publisher's retained runs and the receipts read so far, and the change set. It stands on the active generation alone, because no manifest before it is read. It is drawn as its absence, with what it waits on, until the active read, a receipt naming the pointer, a whole publication and an activation have answered | `api-catalogue/js/publishing-of.js` |
 | The API catalogue's host | `GET /sfx/v1/hosted-execution/profile`; the newest completed `publish-host-capabilities` run's events; the newest completed `verify-capability-evolution` run and its receipt | `api-catalogue/js/host-of.js` |
@@ -279,8 +280,8 @@ Each scene of both designs replays against the page's own step:
 
 - Maintenance's troubleshoot, compose, ontology and mcp (`workbench/scenes.test.mjs`), where every panel the page declares is drawn on
   some screen and sized by its variable alone;
-- the catalogue's twenty-four: catalogue, retire, scale, sql, ssms, engineering, estimate, scaled-up, scaled-down, real-prices, the four
-  agent scenes, which chain, the seven declare scenes, pii, vault and vault-agent (`api-catalogue/scenes.test.mjs`, the screens drawn
+- the catalogue scenes, including Publishing, declaration authoring, the coding agent, SQL, Engineering and the vault
+  (`api-catalogue/scenes.test.mjs`, the screens drawn
   as the page draws them with the shell's dock, by the test helper `api-catalogue/replay.mjs`). Every panel is drawn on some screen and
   sized by its variable alone, every screen but SQL's full screen has Agent, and the dock's repairs and proofs are the engine's.
 

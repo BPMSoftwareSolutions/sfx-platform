@@ -133,13 +133,13 @@
     "subCommands": "{active} is active · {n} capabilities including staged changes",
     "page": {
       "reading": "Checking the active catalogue and the latest publisher receipt…",
-      "commands": "Reading and verifying the active capabilities…",
+      "commands": "Verifying the full catalogue for editing and inspection. You can keep browsing while it loads.",
       "history": "Reading publisher history…",
       "receipts": "Checked {n} of {of} publisher runs",
       "earlier": "Load older receipts",
       "noHistory": "Publisher history is unavailable. Reload to try again.",
       "missing": "{n} publisher runs have no readable receipt.",
-      "unavailable": "The API catalogue could not read what it stands on: {why}",
+      "unavailable": "Couldn’t load the catalogue ({why}). Select Read again to retry.",
       "busy": "A catalogue action is in progress. Wait for its receipt.",
       "pending": "Publisher run {run} has no receipt yet. Nothing waits on it: Read again once it finishes.",
       "publishedOnly": "Published only",
@@ -149,6 +149,7 @@
       "refreshMove": "The catalogue changed or could not be verified. Reload before choosing a generation.",
       "admitting": "Admitting publish-host-capabilities to {operation}…",
       "following": "Following publish-host-capabilities: run {run}…",
+      "selection": "Current selection · {active}. Still waiting for the receipt for run {run}.",
       "confirming": "Run {run} completed. Checking the receipt and active catalogue…",
       "unconfirmed": "Could not confirm the active catalogue for run {run} ({code}). Reload and check the selected generation before retrying.",
       "refused": "publish-host-capabilities did not {operation}: {code}",
@@ -3730,15 +3731,15 @@
       }
     },
     "live": {
-      "reading": "Reading the active catalogue and the publisher’s receipts…",
-      "unread": "The catalogue’s store could not be read: {why}. Read again once it answers.",
+      "reading": "Loading the capability list…",
+      "unread": "Couldn’t load the capability list ({why}). Select Read again to retry.",
       "held": "Not available yet. {need}",
       "generations": "{id} active · the generations before it are in the Catalogue view",
       "overview": "The index lists the active capabilities and their routes. Opening a declaration or editing requires a verified catalogue.",
       "index": "Catalogue index · declarations and fixtures unread",
       "details": "Read the verified catalogue to inspect declarations and fixtures",
       "reads": "the active catalogue, read whole: {whole}",
-      "read": "Read again: the active catalogue and the publisher’s receipts, read by queries. No run was admitted.",
+      "read": "Capability list refreshed. Publisher receipts load separately.",
       "image": { "value": "Revision not read yet" }
     }
   },

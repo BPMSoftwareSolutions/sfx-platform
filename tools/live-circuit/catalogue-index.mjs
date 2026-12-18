@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { sessionStore } from '../../clients/api/session-store.mjs';
-import { activeRead } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
+import { activeRead, catalogueIndex } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
 import { stepsOf, revisedOf, checkedDocument, storedText } from '../../live-circuit/circuit/api-catalogue/js/declaration.js';
 import { sha256 } from '../../live-circuit/circuit/api-catalogue/js/sha256.js';
 
@@ -101,15 +102,40 @@ export async function stagingRead(suffix) {
   });
   if (!response.ok) throw Error('Catalogue GET ' + response.status);
   const bytes = await response.arrayBuffer();
-  const ms = Math.ceil(performance.now() - start);
   const body = JSON.parse(new TextDecoder().decode(bytes));
+  const ms = Math.ceil(performance.now() - start);
   if (body.code) throw Error(body.code);
   return { body, bytes: bytes.byteLength, ms };
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const [action, file] = process.argv.slice(2);
-  assert.ok(['prepare', 'verify', 'revise', 'check-list'].includes(action));
+  assert.ok(['prepare', 'verify', 'revise', 'check-list', 'sample'].includes(action));
+  if (action === 'sample') {
+    const { load } = await import('../slo/capability-catalogue.mjs');
+    const { judgeOf } = await import('../../live-circuit/circuit/api-catalogue/js/publishing.js');
+    const { id, measure } = load().contract.objectives.find(o => o.id === 'CAT-SLO-DISCOVER');
+    let baseline, size, met = 0;
+    const times = [];
+    for (let i = 0; i < 20; i++) {
+      const { body, bytes, ms } = await stagingRead(listPath);
+      const list = catalogueIndex(body);
+      assert.ok(body.revision && list.commands.length);
+      const sorted = { ...body, capabilities: [...body.capabilities].sort() };
+      baseline ??= sorted;
+      assert.ok(isDeepStrictEqual(sorted, baseline), 'Different catalogue revisions or entries in one sample');
+      size = bytes;
+      const values = { ms, bytesPerCommand: bytes / list.commands.length };
+      if (judgeOf({ id, ...measure }, { values }).state === 'holds') met++;
+      times.push(ms);
+    }
+    const p95 = [...times].sort((a, b) => a - b)[Math.ceil(measure.quantile * times.length) - 1];
+    console.log({ revision: baseline.revision, capabilities: baseline.capabilities.length, routes: baseline.operations.length, size, times, met, p95 });
+    if (met / times.length < measure.quantile) process.exitCode = 1;
+  } else await inspect(action, file);
+}
+
+async function inspect(action, file) {
   const { body } = await stagingRead('/host-catalog/active');
   const active = activeRead(body, new Date().toISOString());
   const form = indexForm(active);
@@ -136,9 +162,9 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       assert.equal(active.commands.find(c => c.id === id)?.document.digest, digest);
       assert.deepEqual(route.input, queryInput);
       const { body: list, bytes, ms } = await stagingRead(listPath);
-      assert.deepEqual({ ...list, capabilities: [...list.capabilities].sort() }, expectedSummary(active));
+      assert.ok(isDeepStrictEqual({ ...list, capabilities: [...list.capabilities].sort() }, expectedSummary(active)), 'List differs from selected catalogue');
       console.log({ count: list.capabilities.length, routes: list.operations.length, bytes, ms });
-      assert.deepEqual((await stagingRead(path)).body, expectedList(active));
+      assert.ok(isDeepStrictEqual((await stagingRead(path)).body, expectedList(active)), 'Digest view differs from selected catalogue');
     }
   } else {
     assert.equal(active.commands.find(c => c.id === id)?.document.digest, record.document.digest);

@@ -46,7 +46,7 @@ function headOf(D, h) {
   const chips = [];
   if (h.choices?.length) {
     const label = D.surface.lens.tiles.commands.word;
-    chips.push(`<select data-command-list class="act" aria-label="${esc(label)}"><option value="">${esc(label)} (${h.choices.length})</option>${h.choices.map(id => `<option value="${esc(id)}">${esc(id)}</option>`).join('')}</select>`);
+    chips.push(`<input type="search" data-command-list list="catalogue-options" class="act" autocomplete="off" aria-label="${esc(label)}" placeholder="${esc(label)} (${h.choices.length})"><datalist id="catalogue-options">${h.choices.map(id => `<option value="${esc(id)}"></option>`).join('')}</datalist>`);
   }
   if (h.item?._state) chips.push(`<span class="chip st-${h.item._state}">${icon(D.surface.states[h.item._state].glyph)}${esc(D.surface.states[h.item._state].word)}</span>`);
   for (const f of h.found ?? []) {
@@ -84,8 +84,9 @@ export function lensOf(S, D) {
     head = headOf(D, { glyph: K.kinds.command.glyph, title: c.id, sub: D.surface.publishing.live.details, tone: 'blue' });
     tiles.push(tile('route', { ...T.route, value: c.route ? routeKey(c.route) : T.route.none,
       sub: fill(c.route ? T.route.sub : T.route.noneSub, { ...K.admission, operation: operationWord(D, c.route) }) }));
-    tiles.push(tile('document', { ...T.document, value: short(c.document.digest), sub: D.surface.catalogue.unread, pop: c.document.digest }));
+    tiles.push(tile('document', { ...T.document, value: short(c.document.digest) || D.surface.catalogue.unread, sub: D.surface.publishing.live.details, pop: c.document.digest }));
     acts.push(act(D, 'open-circuit', { c: { open: cmdId }, off: D.readingActive }));
+    acts.push(act(D, 'steps', { off: D.readingActive }));
   } else if (cmdId && commandOf(S.E, cmdId) && (S.view === 'circuit' ? !S.sel : true)) {
     const c = commandOf(S.E, cmdId), circ = S.E.circuits[cmdId];
     const fs = found.filter((f) => f.key === cmdId);
@@ -152,6 +153,7 @@ export function lensOf(S, D) {
       const action = st === 'candidate' || st === 'refused' ? 'activate' : active && g.generation < active.generation ? 'rollback' : 'forward';
       const reason = D.liveCatalogue ? moveBlock(S, D, g, action) : null;
       acts.push(act(D, action, { primary: true, off: !!reason }));
+      if (D.moving) acts.push(act(D, 'read', { c: { checkPointer: true }, off: !!D.checkingPointer }));
       if (reason) extra += `<p class="ed-note" role="status">${esc(reason)}</p>`;
     }
   } else if (kind === 'domain') {
@@ -221,7 +223,7 @@ export function lensOf(S, D) {
     tiles.push(tile('ov-active', active ? { ...T.active, value: active.id, sub: active.digest, go: { sel: `gen:${active.id}` } } : { ...T.active, value: UW.unread, sub: D.readingActive ? UW.page.reading : UW.unreadWhy }));
     // Repair across the estate, over the catalogue's commands.
     tiles.push(tile('ov-repairs', { word: D.engine.surface.agent.repair.estate, glyph: 'sparkle', value: D.surface.lens.repairs, go: { repair: { estate: true } } }));
-    tiles.push(tile('ov-commands', commandsRead ? { ...T.commands, value: String(live_.length), sub: fill(T.commands.sub, { routes: live_.filter((/** @type {any} */ c) => c.route).length, runs: live_.filter((/** @type {any} */ c) => !c.route).length }) } : { ...T.commands, value: UW.unread, sub: D.readingActive ? UW.page.commands : UW.unreadWhy }));
+    tiles.push(tile('ov-commands', commandsRead ? { ...T.commands, value: String(live_.length), sub: fill(T.commands.sub, { routes: live_.filter((/** @type {any} */ c) => c.route).length, runs: live_.filter((/** @type {any} */ c) => !c.route).length }) } : { ...T.commands, value: UW.unread, sub: D.readingActive ? D.surface.publishing.live.reading : D.readFailure ?? UW.unreadWhy }));
     const noFix = found.find((f) => f.rule.id === 'fixtures-none');
     if (commandsRead && !D.index) tiles.push(tile('ov-fixtures', { ...T.fixtures, value: fill(T.fixtures.value, { n: live_.filter((/** @type {any} */ c) => c.fixtures.length).length, of: live_.length }), tone: noFix ? 'warn' : 'ok', go: noFix ? { sel: noFix.t } : undefined }));
     if (D.index) {
@@ -235,7 +237,7 @@ export function lensOf(S, D) {
     tiles.push(tile('ov-proof', P ? { ...T.proof, value: fill(T.proof.value, { held: Object.values(P.properties).filter((x) => x === 'HELD').length, of: Object.keys(P.properties).length }), sub: proofSub(T, P), tone: 'ok', go: { sel: 'host:proof' } } : { ...unreadTile(T.proof), go: { sel: 'host:proof' } }));
     tiles.push(tile('ov-staged', { ...T.staged, value: fill(T.staged.value, { n: S.changes.length }), sub: T.staged.sub, go: { panel: 'changes' } }));
     // Refresh by query only.
-    acts.push(act(D, 'read', { off: D.readingActive || D.readingLatest || S.publishing }));
+    acts.push(act(D, 'read', { off: D.readingActive || S.publishing }));
   }
   if (S.view === 'catalogue' && (kind === 'gen' || !S.sel) && !S.editor && D.history) {
     const h = D.history, P = D.surface.catalogue.page;

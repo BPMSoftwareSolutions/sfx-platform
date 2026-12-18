@@ -26,8 +26,8 @@ const doc = documentOf(circuit);
 const bindings = doc.graphSource.interfaceAuthority.portBindings;
 const direct = ['serve-http-request', 'serve-api-request', id];
 
-test('the two list views render every ID and the route lens with no declarations or receipts', () => {
-  const index = catalogueIndex(expectedList(active));
+for (const projection of [expectedList, expectedSummary]) test(projection.name + ' renders every ID and the route lens with no declarations or receipts', () => {
+  const index = catalogueIndex(projection(active));
   const catalogue = withActive(catalogueOf(A.catalogue, []), index);
   const { store } = storeOf(index, [], [], { drafts: [], carried: [] }, new Date().toISOString());
   const D = { ...A, liveCatalogue: true, index, active: null, store, catalogue, circuits: {}, estate: [], engine: { ...W, ...SEJ }, ...engineeringParts(A) };
@@ -43,7 +43,10 @@ test('the two list views render every ID and the route lens with no declarations
     assert.ok(list.includes(`data-t="command:${c.id}"`), c.id);
     assert.ok(publishing.includes(`data-t="pc:${c.id}"`), c.id);
   }
-  assert.ok(render(step(S, { sel: 'command:read-active-host-catalog' }, D)).includes('GET /host-catalog/active'));
+  const lens = render(step(S, { sel: 'command:read-active-host-catalog' }, D));
+  assert.ok(lens.includes('GET /host-catalog/active'));
+  assert.ok(lens.includes('Revise its steps'));
+  assert.ok(list.includes('data-command-list'));
 });
 
 test('the list refuses an empty or mixed projection, duplicate entries and dangling routes', () => {

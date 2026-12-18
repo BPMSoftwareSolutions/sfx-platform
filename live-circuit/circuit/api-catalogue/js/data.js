@@ -10,7 +10,7 @@
 //   SEJ: what the one SEJ engine reads (sej/data): how a circuit is drawn from SEJ (sej), the kernels' operators (kernel), the kernels that
 //      resolve a fixture's run (kernels) and the repair agent's recipes (repairs), the parts of
 //      D.engine the page and its tests add to the workbench's
-import { registryData } from '../../workbench/js/data.js';
+import { registryData } from '../../workbench/js/registry.js';
 import { problems } from '../../contract-check.js';
 import { profilesOf } from '../../agent/js/profiles.js';
 import { J } from '../../sej/js/data.js';

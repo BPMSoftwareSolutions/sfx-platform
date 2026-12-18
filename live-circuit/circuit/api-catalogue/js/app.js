@@ -52,7 +52,7 @@ export const publishingD = (D) => (!D.store ? D : D.liveCatalogue ? { ...D, ...D
  * @param {any} D
  */
 const livePeople = (D) => ({ ...D.publishing, people: D.publishing.people.slice(0, 1).map((/** @type {any} */ p) => ({ ...p, operator: !!(D.active || D.index) })) });
-/** The Publishing words where the page reads the active catalogue whole, not the pointer and the index alone (js/publishing-of.js). @param {any} W */
+/** The live page distinguishes the list from verified details (js/publishing-of.js). @param {any} W */
 const liveWords = (W) => ({ ...W, rows: { ...W.rows, generations: { ...W.rows.generations, n: W.live.generations } }, heads: { ...W.heads, overview: { ...W.heads.overview, sub: W.live.overview } }, tiles: { ...W.tiles, reads: { ...W.tiles.reads, sub: W.live.reads }, image: { ...W.tiles.image, ...W.live.image } } });
 /** Whether the store is read, so the publishing view can stand on it. @param {any} D */
 const storeRead = (D) => !!D.store?.active?.generations?.length;
@@ -98,7 +98,7 @@ export function step(S, c, D) {
   if (lc) return lc;
   // In the live page, page.js handles the publisher actions and Read again (queries only).
   if (S.view === 'publish' && D.liveCatalogue && (['publish', 'rebase', 'read'].includes(c.pub) || c.activate != null || c.rollback != null || c.person)) return T;
-  // The page read the active catalogue whole: opening a command reads nothing more (js/publishing-of.js).
+  // The page controller verifies the declarations before opening a document.
   if (S.view === 'publish' && D.liveCatalogue && c.doc && S.P) return { ...T, form: {}, P: { ...S.P, open: `cmd:${c.doc}` } };
   if (c.pub === 'view' && (!storeRead(D) || (D.liveCatalogue && !S.P))) return { ...T, view: 'publish', P: D.liveCatalogue && storeRead(D) ? livePublishing(publishingD(D)) : S.P, sel: null, editor: null, panel: null };
   const pb = storeRead(D) ? publishingStep(T, c, publishingD(D)) : null;
@@ -274,7 +274,7 @@ export function view(S, D, strip = '') {
   const canvas = lcs ? lcs.canvas : S.view === 'publish' ? (S.P ? drawPublishing(S, PD) : '') : S.view === 'consumer' ? drawConsumer(S, D) : S.view === 'circuit' ? circuitOf(S, D).svg : cloudy ? drawGcp(S, D) : S.view === 'area' && isVault(D, S.area) ? drawVault(S, D) : costed ? drawEstimate(S, D) : S.view === 'area' ? (({ svg, html }) => svg ?? html)(drawArea(S, D)) : drawCatalogue(S, D).svg;
   const said = strip ? `<section class="lens panel sej-strip" aria-label="${esc(D.surface.strip.title)}" data-t="strip"><header class="lens-head tone-violet"><div class="lens-title"><h2>${esc(D.surface.strip.title)}</h2></div></header>${strip}</section>` : '';
   const below = said + (S.panel === 'repairs' ? repairsPanelOf(S, D) : lcs && !S.panel ? lcs.below : S.view === 'publish' ? (S.P ? publishingLensOf(S, PD) : unreadLensOf(D)) : S.view === 'consumer' ? consumerLensOf(S, D) : S.view === 'area' && S.panel !== 'changes' ? (cloudy ? gcpLensOf(S, D) : isVault(D, S.area) ? vaultLensOf(S, D) : costed ? estimateLensOf(S, D) : areaLensOf(S, D)) : lensOf(S, D));
-  const toast = S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : '';
+  const toast = S.toast ? `<div class="toast" role="status">${icon(D.liveCatalogue ? 'info' : 'check-circle')}<span>${esc(S.toast)}</span></div>` : '';
   return `${top}${viewbar}<main class="stage v-${S.view} has-below"><div class="canvas" data-canvas="${esc(S.view === 'publish' ? 'publish' : S.view === 'consumer' ? `consumer:${S.consumer}` : S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : S.view === 'lifecycle' ? 'lifecycle' : 'catalogue')}">${canvas}</div><div class="below">${below}</div>${lcs?.over ?? ''}</main>${toast}`;
 }
 
@@ -282,7 +282,7 @@ export function view(S, D, strip = '') {
 function unreadLensOf(D) {
   const L = D.surface.publishing.live;
   const why = D.readFailure ?? (D.readingActive || D.readingLatest || readsMoreHistory(D.storeFailure, D.history) ? null : D.storeFailure ?? null);
-  return `<section class="lens pb-lens" aria-label="${esc(D.surface.publishing.title)}"><header class="lens-head tone-${why ? 'warn' : 'info'}"><span class="medal">${icon(why ? 'alert' : 'hourglass')}</span><div class="lens-title"><h2>${esc(D.surface.publishing.title)}</h2><p>${esc(why ? fill(L.unread, { why }) : L.reading)}</p></div></header></section>`;
+  return `<section class="lens pb-lens" aria-label="${esc(D.surface.publishing.title)}"><header class="lens-head tone-${why ? 'warn' : 'info'}"><span class="medal">${icon(why ? 'alert' : 'hourglass')}</span><div class="lens-title"><h2>${esc(D.surface.publishing.title)}</h2><p>${esc(why ? fill(L.unread, { why }) : L.reading)}</p></div>${why ? btn('act:read', { act: 'read' }, esc(D.surface.lens.actions.read.word), 'act', !!D.readingActive) : ''}</header></section>`;
 }
 
 export { activeOf };

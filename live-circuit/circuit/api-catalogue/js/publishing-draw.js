@@ -571,7 +571,7 @@ export function publishingPopupOf(S, D, t) {
     rows.push([W.tiles.status.word, st.word], [W.tiles.document.word, x.digest], ...x.changes.map((/** @type {any} */ c) => /** @type {[string, string]} */ ([W.actions[c.action].word, c.capability])));
   } else if (kind === 'pc') {
     const e = M.activeIndex(P, D).find((/** @type {any} */ x) => x.id === key) ?? M.indexOf(P, D, openGen(S) ?? P.pointer.generation).find((/** @type {any} */ x) => x.id === key);
-    g = W.tiles.route.glyph; rows.push([W.tiles.route.word, e?.route ? `${e.route.method} ${e.route.path}` : W.tiles.route.none], [W.tiles.document.word, e?.listed ? short(e.document.digest) : `${sizeWord(D, e?.document.bytes ?? 0)} · ${short(e?.document.digest)}`], [W.tiles.fixtures.word, e?.listed ? D.surface.catalogue.unread : (e?.fixtures ?? []).map((/** @type {any} */ f) => `${f.outcome ?? '—'} · ${W.proves[f.proves]}`).join('\n') || W.tiles.fixtures.none]);
+    g = W.tiles.route.glyph; rows.push([W.tiles.route.word, e?.route ? `${e.route.method} ${e.route.path}` : W.tiles.route.none], [W.tiles.document.word, e?.listed ? short(e.document.digest) || D.surface.catalogue.unread : `${sizeWord(D, e?.document.bytes ?? 0)} · ${short(e?.document.digest)}`], [W.tiles.fixtures.word, e?.listed ? D.surface.catalogue.unread : (e?.fixtures ?? []).map((/** @type {any} */ f) => `${f.outcome ?? '—'} · ${W.proves[f.proves]}`).join('\n') || W.tiles.fixtures.none]);
     const plan = shownPlan(S, D), f = plan?.fresh.find((/** @type {any} */ x) => x.capability === key);
     if (f) { const Y = W.why[f.why]; rows.push([Y.word, fill(Y.say, { because: f.because ?? '' })]); }
   } else if (kind === 'draft') {

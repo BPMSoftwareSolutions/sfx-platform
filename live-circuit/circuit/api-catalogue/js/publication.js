@@ -15,7 +15,15 @@ const valid = (/** @type {any} */ ok) => { if (!ok) throw Error('HOST_CATALOG_IN
  * are projected here. The digest identifies the selected manifest, not this projection.
  * @param {any} body */
 export function catalogueIndex(body) {
-  const { catalogDigest, generation, previousCatalogDigest, capabilities, operations } = body ?? {};
+  const { operations, revision } = body ?? {};
+  const selected = typeof revision === 'string' && /^([1-9]\d*)@(sha256:[a-f0-9]{64})$/.exec(revision);
+  valid(revision === undefined || (selected && !('generation' in body) && !('catalogDigest' in body) && !('previousCatalogDigest' in body)));
+  const catalogDigest = selected ? selected[2] : body?.catalogDigest;
+  const generation = selected ? Number(selected[1]) : body?.generation;
+  const previousCatalogDigest = selected ? null : body?.previousCatalogDigest;
+  const capabilities = selected && Array.isArray(body.capabilities)
+    ? [...body.capabilities].sort().map(capabilityId => ({ namespaceId: 'sidefx:capabilities', capabilityId }))
+    : body?.capabilities;
   const digest = /^sha256:[0-9a-f]{64}$/;
   valid(body?.contractId === 'host-catalog-list.v1' && digest.test(catalogDigest)
     && Number.isSafeInteger(generation) && generation > 0 && (previousCatalogDigest === null || digest.test(previousCatalogDigest))
@@ -29,11 +37,11 @@ export function catalogueIndex(body) {
   const commands = capabilities.map((/** @type {any} */ e) => {
     const id = e?.capabilityId;
     valid(typeof id === 'string' && /^[a-z][a-z0-9-]{0,119}$/.test(id) && !ids.has(id) && e.namespaceId === 'sidefx:capabilities'
-      && digest.test(e.documentDigest) && !('document' in e) && !('fixtures' in e));
+      && (selected || digest.test(e.documentDigest)) && !('document' in e) && !('fixtures' in e));
     ids.add(id);
     const op = routes.get(id);
     return { id, listed: true, domain: domainOf(id, op?.path), route: routeOfOperation(op), callers: op?.callers ?? [],
-      document: { digest: e.documentDigest }, fixtures: [], calls: [], revised: [] };
+      document: { digest: e.documentDigest ?? null }, fixtures: [], calls: [], revised: [] };
   });
   for (const id of routes.keys()) valid(ids.has(id));
   return { listed: true, catalogDigest, commands, manifest: { generation, previousCatalogDigest, capabilities, operations },

@@ -8,6 +8,7 @@ import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { webClient, desktopClient } from '../coverage/clients.mjs';
 import { activeRead } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
+import { expectedSummary } from '../live-circuit/catalogue-index.mjs';
 
 const out = process.argv[2];
 if (out) mkdirSync(out, { recursive: true });
@@ -82,6 +83,7 @@ async function walk(start) {
         inspections.push(u.pathname);
         return route.fulfill({ contentType: 'application/json', body: JSON.stringify(inspection) });
       }
+      if (u.pathname === '/workspace/host-catalog/index') return route.fulfill({ json: expectedSummary(active) });
       if (u.pathname === '/workspace/host-catalog/active') return route.fulfill({ json: active });
       if (u.pathname === '/workspace/retained-runs' && u.searchParams.get('capabilityId') === 'publish-host-capabilities')
         return route.fulfill({ json: { contractId: 'retained-run-list.v1', status: 'READ', runs: [

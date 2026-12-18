@@ -4,10 +4,11 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { sessionStore } from '../../clients/api/session-store.mjs';
+import { declaredWorkspaceResponse } from '../../clients/api/workspace.mjs';
 import { load } from '../slo/capability-catalogue.mjs';
 import { judgeOf } from '../../live-circuit/circuit/api-catalogue/js/publishing.js';
 import { activeRead, catalogueIndex, INDEX, ACTIVE } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
-import { expectedList, path, retained, stagingRead } from './catalogue-index.mjs';
+import { expectedSummary, listPath, retained, stagingRead } from './catalogue-index.mjs';
 
 const { contract } = load();
 export function checkList({ index, drawn, ms, readMs, bytes, full, blocked, errors, reads }) {
@@ -40,22 +41,34 @@ async function measure(args) {
   const local = args.includes('--local') && args[args.indexOf('--local') + 1];
   const publishing = args.includes('--publishing'), offline = args.includes('--retained');
   assert.ok(!offline || local);
-  const saved = offline && expectedList(activeRead(retained(), ''));
+  const original = offline && retained(), saved = offline && expectedSummary(activeRead(original, ''));
+  const exercise = args.includes('--exercise');
+  assert.ok(!exercise || (offline && !publishing), 'Exercise the editor only with retained evidence');
   if (local) assert.ok(['web', 'desktop'].includes(local));
   const C = local ? await (await import('../coverage/clients.mjs'))[local + 'Client']() : await deployed();
   const { page, origin } = C;
   try {
-    let blocked = 0, errors = 0, full = 0, reads = 0;
+    let blocked = 0, errors = 0, full = 0, reads = 0, opening = true;
     page.on('pageerror', () => errors++);
     await page.route('**/*', async route => {
       const request = route.request(), url = new URL(request.url());
       if (!['GET', 'HEAD'].includes(request.method())) { blocked++; return route.abort(); }
-      if (url.pathname === ACTIVE) { full++; return route.abort(); }
+      if (url.pathname === ACTIVE) {
+        full++;
+        if (exercise && !opening) return route.fulfill({ json: original });
+        return route.abort();
+      }
       if (url.pathname === INDEX) {
         reads++;
         if (local) {
           assert.equal(url.origin, origin);
-          try { return await route.fulfill({ json: saved || (await stagingRead(path)).body }); }
+          try {
+            const response = await declaredWorkspaceResponse(url, request.method(), async suffix => {
+              assert.equal(suffix, '/sfx/v1' + listPath);
+              return Response.json(saved || (await stagingRead(listPath)).body);
+            });
+            return await route.fulfill({ json: await response.json() });
+          }
           catch { errors++; return route.abort(); }
         }
       }
@@ -93,6 +106,25 @@ async function measure(args) {
     console.log({ start, client: local || 'deployed', source: offline ? 'retained' : 'staging', revision, publishing,
       generation: index.manifest.generation, capabilities: drawn.length, ...timing, ...counts });
     checkList({ index, ...result, ...counts });
+    if (exercise) {
+      const id = 'read-active-host-catalog';
+      const search = page.locator('[data-command-list]');
+      await search.fill(id);
+      if (await search.isVisible()) await search.press('Enter');
+      const revise = page.locator('[data-t="act:steps"]');
+      await revise.waitFor({ timeout: 4000 });
+      assert.ok(page.url().includes(id));
+      assert.equal(full, 0, 'Selection must not read declarations');
+      opening = false;
+      await revise.click();
+      const ports = page.locator('[data-form="ports"]');
+      await ports.waitFor({ timeout: 12000 });
+      const rawSteps = JSON.parse(await ports.inputValue());
+      assert.deepEqual(rawSteps.map(p => p.name), ['settings-prepare', 'settings', 'facts', 'authorize', 'pointer',
+        'plan-manifest', 'manifests', 'plan-documents', 'documents', 'answer']);
+      assert.deepEqual({ full, blocked, errors }, { full: 1, blocked: 0, errors: 0 });
+      console.log('Search, route selection and explicit revision loaded the verified steps.');
+    }
   } finally { await C.close(); }
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await measure(process.argv.slice(2));

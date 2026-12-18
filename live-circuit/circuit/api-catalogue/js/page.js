@@ -76,7 +76,7 @@ import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf, publishingD } from './app.js';
 import { draftsOfChanges, liveCommandOf, livePublishing, measuredRunsOf, readsMoreHistory, storeOf } from './publishing-of.js';
-import { activeOf, catalogueOf as catalogueState, generationsOf, genId, genOf, moveBlock, neededOf } from './model.js';
+import { activeOf, commandOf as capabilityOf, catalogueOf as catalogueState, generationsOf, genId, genOf, moveBlock, neededOf } from './model.js';
 import { authoredOf, authorRequestOf, consumerOf, makeFor, makeOf } from './consumer.js';
 import { priceReadOf } from './bill.js';
 import { partOf } from './lens.js';
@@ -117,6 +117,7 @@ const surface = document.createElement('div');
 surface.className = 'wb-surface';
 surface.innerHTML = '<div class="app" aria-busy="true"></div><div class="pop-float" role="tooltip" hidden></div>';
 shell.page.append(surface);
+document.getElementById('catalogue-start')?.remove();
 const dockSurface = document.createElement('div');
 dockSurface.className = 'wb-surface wb-dock';
 theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; dockSurface.dataset.theme = t; });
@@ -615,9 +616,21 @@ async function dispatch(c) {
   }
   if (c.cam) return camCommand(c.cam);
   if (c.moreHistory) return loadHistory();
+  if (c.checkPointer && D.moving && !D.checkingPointer) {
+    // The publisher may still be retaining its receipt after the pointer moved.
+    // Show the observed selection without confirming a run or admitting another.
+    const moving = D.moving;
+    D.checkingPointer = true;
+    toast(P.reading);
+    const index = await readIndex().catch(() => null);
+    D.checkingPointer = false;
+    if (D.moving !== moving) return;
+    const active = index ? genId(index.manifest.generation, index.catalogDigest) : D.surface.catalogue.unread;
+    return toast(fill(P.selection, { active, run: moving.slice(0, 8) }));
+  }
   // Selection shows route metadata immediately. A circuit, its edits and repairs
   // require the verified declaration. Never replay an action against a moved pointer.
-  if (!D.active && (c.declarations || c.doc || c.edit === 'new' || c.repair?.estate || (c.open && commandOf(S.E, c.open)))) {
+  if (!D.active && (c.declarations || c.doc || c.edit === 'new' || c.act === 'steps' || c.repair?.estate || (c.open && capabilityOf(S.E, c.open)))) {
     if (D.readingActive) return toast(P.reading);
     const was = S.view, selected = S.sel;
     if (!await readDeclarations()) return;
@@ -628,7 +641,8 @@ async function dispatch(c) {
     if (held === false) return;
     if (held) c = held;
   }
-  if ((D.readingActive || D.readingLatest) && ['publish', 'read', 'activate', 'rollback', 'forward'].includes(c.act)) return toast(P.reading);
+  if (D.readingActive && c.act === 'read') return toast(P.reading);
+  if ((D.readingActive || D.readingLatest) && ['publish', 'activate', 'rollback', 'forward'].includes(c.act)) return toast(P.reading);
   if (D.readingActive && c.commit && S.editor?.id === 'new') return toast(P.commands);
   if (c.open && !S.E.circuits[c.open] && !(await circuitFor(c.open))) return toast(fill(P.circuitUnread, { id: c.open }));
   if (S.publishing && (c.edit || c.commit || c.discard || ['publish', 'read', 'activate', 'rollback', 'forward'].includes(c.act))) return;
@@ -977,6 +991,7 @@ async function publisher(payload, wire = payload) {
   } catch {
     toast(fill(P.refused, { operation: payload.operation, code: 'NETWORK' }));
   } finally {
+    D.moving = null;
     S = { ...S, publishing: false };
     render({ glide: false });
   }
@@ -990,8 +1005,12 @@ async function followPublisher(payload, wire) {
   // suite. Finish reading the receipt before asking for the active catalogue.
   let exited = false;
   const r = await started(call, stream, publisherAdmission(wire),
-    runId => toast(fill(P.following, { run: runId.slice(0, 8) })), undefined, runId => {
+    runId => {
+      if (moving) D.moving = runId;
+      toast(fill(P.following, { run: runId.slice(0, 8) }));
+    }, undefined, runId => {
       if (!moving) return;
+      D.moving = null;
       exited = true;
       toast(fill(P.confirming, { run: runId.slice(0, 8) }));
     });
@@ -1139,10 +1158,6 @@ addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !ev.defaultPrev
 // Read only the file the person selected for the need still open.
 app.addEventListener('change', async ev => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
-  if (el.hasAttribute('data-command-list') && commandOf(S.E, el.value)) {
-    await dispatch({ sel: 'command:' + el.value });
-    return;
-  }
   if (el.hasAttribute('data-comparison')) { advance({ compare: Number(el.value) }); return; }
   const fixtureList = el.dataset.fixtureList, file = el.files?.[0];
   if (!file || !S || S.publishing) return;
@@ -1161,7 +1176,24 @@ app.addEventListener('change', async ev => {
   try { rows = JSON.parse(await file.text()); } catch { /* The step reports the invalid list. */ }
   if (S?.consumer === consumer && S.sel === sel && !S.publishing) advance({ fixtureList, rows });
 });
+app.addEventListener('keydown', (ev) => {
+  const picker = /** @type {HTMLInputElement} */ (ev.target);
+  if (ev.key !== 'Enter' || !picker.hasAttribute('data-command-list')) return;
+  const id = picker.value.trim();
+  const matches = S.E.commands.filter((/** @type {any} */ c) => c.id.includes(id));
+  const chosen = capabilityOf(S.E, id) ?? (matches.length === 1 ? matches[0] : null);
+  if (chosen) {
+    ev.preventDefault();
+    void dispatch({ sel: 'command:' + chosen.id });
+  }
+});
 app.addEventListener('input', (ev) => {
+  const picker = /** @type {HTMLInputElement} */ (ev.target);
+  if (picker.hasAttribute('data-command-list')) {
+    if (ev instanceof InputEvent && ev.inputType === 'insertText') return;
+    if (capabilityOf(S.E, picker.value)) void dispatch({ sel: 'command:' + picker.value });
+    return;
+  }
   const el = /** @type {HTMLInputElement} */ (ev.target);
   if (muted) return;
   if (el.dataset.ui) { void dispatch({ ui: { [el.dataset.ui]: Number(el.value) } }); return; }
@@ -1677,10 +1709,14 @@ async function readMeasured(rows) {
  * receipt never needed closing. What it read is drawn among the page's reads.
  */
 async function readAgain() {
-  if (S.publishing) return;
-  D.readingActive = D.readingLatest = true;
+  if (S.publishing || D.readingActive) return;
+  D.readingActive = true;
+  if (!D.readingLatest) {
+    D.readingLatest = true;
+    void readHistory();
+  }
   render({ glide: false });
-  await Promise.all([readCommands(), readHistory()]);
+  await readCommands();
   toast(D.index || D.active ? D.surface.publishing.live.read : fill(P.unavailable, { why: D.readFailure }));
 }
 
@@ -1754,7 +1790,7 @@ async function readCommands() {
 async function openAddress() {
   const open = new URLSearchParams(location.search).get('open');
   if (!open || S.view === 'circuit') return;
-  if (!D.active && commandOf(S.E, open) && !await readDeclarations()) return;
+  if (!D.active && capabilityOf(S.E, open) && !await readDeclarations()) return;
   if (!S.E.circuits[open] && (D.estate.includes(open) || Object.hasOwn(OWN, open))) await circuitFor(open);
   if (new URLSearchParams(location.search).get('open') !== open) return;
   if (!S.E.circuits[open]) return toast(fill(P.circuitUnread, { id: open }));

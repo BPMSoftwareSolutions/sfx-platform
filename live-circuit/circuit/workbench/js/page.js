@@ -517,9 +517,9 @@ const sweepNow = () => {
 const indexPath = '/workspace/host-catalog/index';
 function sweepFor() {
   if (!D || !(S.panel === 'repairs' || (!S.cap && S.repair?.open)) || held.active !== undefined) return;
-  held.active = read(indexPath).catch(() => null).then((/** @type {any} */ a) => {
-    held.active = a?.contractId === 'host-catalog-list.v1' && Number.isSafeInteger(a.generation) && a.generation > 0
-      && Array.isArray(a.capabilities) && a.capabilities.length && Array.isArray(a.operations) ? { manifest: a } : null;
+  held.active = Promise.all([read(indexPath), import('../../api-catalogue/js/publication.js')])
+    .then(([body, { catalogueIndex }]) => catalogueIndex(body)).catch(() => null).then(active => {
+    held.active = active;
     D.sweep = sweepNow();
     render({ glide: false });
   });
