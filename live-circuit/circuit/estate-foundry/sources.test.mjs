@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto';
 import { requestOf, sourceOf, fileRequestOf, fileOf, credentialOf } from './js/sources.js';
 import { initial, apply, dock, pageHtml, targets } from './js/view.js';
 import { webClient } from '../../../tools/coverage/clients.mjs';
-import { ACTIVE } from '../api-catalogue/js/publication.js';
+import { ACTIVE, INDEX } from '../api-catalogue/js/publication.js';
+import { fill } from '../sej/js/model.js';
 
 const json = file => JSON.parse(readFileSync(new URL(file + '.json', import.meta.url), 'utf8'));
 const catalogue = json('../api-catalogue/data/consumers/foundry');
@@ -104,15 +105,22 @@ test('A listing and a file inventory render on their own, without a project, rec
   assert.equal(info.areas.reduce((n,a) => n + a.files.length, 0), tree.files.length);
 });
 
-test('The packaged page opens every view without a run and handles an unavailable catalogue on explicit request', async () => {
+// The selected catalogue's list (host-catalog-list.v1, the index's list view): names and routes, never a declaration.
+const listed = (...ids) => ({ contractId: 'host-catalog-list.v1', revision: '85@sha256:' + 'a'.repeat(64), capabilities: ids,
+  operations: ids.map(capabilityId => ({ capabilityId, method: 'GET', path: '/' + capabilityId, callers: ['user'] })) });
+
+test('The packaged page opens every view without a run, and List asks only the selected catalogue\'s list whether its command is published', async () => {
   const C = await webClient();
-  const sent = [], errors = [];
+  const sent = [], errors = [], W = json('data/surface').estate.source;
+  /** @type {{status?: number, json: any}} */
+  let index = { status: 503, json: {} };
   try {
     C.page.on('pageerror', e => errors.push(e.message));
     await C.context.route('**/workspace/**', route => {
       const r = route.request(), path = new URL(r.url()).pathname;
-      if (path === ACTIVE || r.method() !== 'GET' || path.includes('/runs')) sent.push([r.method(), path]);
-      if (path === ACTIVE) return route.fulfill({ status:503, json:{} });
+      if ([ACTIVE, INDEX].includes(path) || r.method() !== 'GET' || path.includes('/runs')) sent.push([r.method(), path, r.postDataJSON?.() ?? null]);
+      if (path === INDEX) return route.fulfill(index);
+      if (path === ACTIVE || r.method() !== 'GET') return route.fulfill({ status:503, json:{} });
       return route.continue();
     });
     await C.page.goto(C.origin + '/circuit/' + catalogue.place);
@@ -130,14 +138,26 @@ test('The packaged page opens every view without a run and handles an unavailabl
     await field.fill(organization, {timeout:4000});
     assert.equal(await reference.textContent({timeout:4000}), list.input.credentialRef);
     assert.deepEqual(sent, []);
+    const said = text => C.page.locator('#fy [role=status]', { hasText: text }).waitFor({timeout:4000});
+    // An unanswered list is a failed check, said as one.
     await press('grant');
-    await C.page.locator('#fy [role=status]').waitFor({timeout:4000});
-    assert.deepEqual(sent, [['GET', ACTIVE]]);
+    await said(fill(W.failed, { code: list.subject }));
+    assert.deepEqual(sent, [['GET', INDEX, null]]);
+    // A list without the command says it is not published, and nothing is admitted.
+    index = { json: listed('read-host-catalog-index') };
+    await press('grant');
+    await said(fill(W.unavailable, { command: list.subject }));
+    assert.deepEqual(sent.slice(1), [['GET', INDEX, null]]);
+    // A list naming it admits exactly the list request, carrying only the vault reference.
+    index = { json: listed('read-host-catalog-index', list.subject) };
+    await press('grant');
+    await said(fill(W.failed, { code: list.subject }));
+    assert.deepEqual(sent.slice(2), [['GET', INDEX, null], ['POST', '/workspace/runs', list]]);
     await catalogueLink.click({timeout:4000});
     const canvas = C.page.locator(`[data-canvas="consumer:${catalogue.id}"]`);
     await canvas.waitFor({timeout:8000});
     assert.equal(await canvas.locator('[data-t^="need:"]').count(), catalogue.needs.length);
-    assert.ok(sent.every(([method]) => method === 'GET'));
+    assert.ok(sent.slice(4).every(([method]) => method === 'GET'));
     assert.deepEqual(errors, []);
   } finally { await C.close(); }
 });

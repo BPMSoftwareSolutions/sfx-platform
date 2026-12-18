@@ -10,7 +10,8 @@ const { chromium, _electron: electron } = await import('../../desktop/node_modul
 const SESSION = { sessionId: '22222222-2222-4222-8222-222222222222', principalId: '11111111-1111-4111-8111-111111111111' };
 
 /** The web app: this checkout's image (deploy/frontend/prepare.mjs) served by its own gateway over local HTTPS, its session check answered as a verified session. */
-export async function webClient({ headless = true } = {}) {
+// SFX_SHOW_BROWSER=1 opens the window, so a person can watch any check that drives the page.
+export async function webClient({ headless = process.env.SFX_SHOW_BROWSER !== '1' } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'sfx-capture-web-'));
   const { prepare } = await import('../../deploy/frontend/prepare.mjs');
   await prepare(path.join(dir, 'image'));

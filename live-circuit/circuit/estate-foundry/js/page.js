@@ -5,7 +5,7 @@ import { chordOf, keyOf, explorerViewOf as viewOf } from '../../sej/js/explorer.
 import { keyOf as workKey } from '../../sej/js/workspace.js';
 import { readEventStream } from '../../observe-panel.js';
 import { started } from '../../workbench/js/runs.js';
-import { ACTIVE, activeRead } from '../../api-catalogue/js/publication.js';
+import { INDEX, catalogueIndex } from '../../api-catalogue/js/publication.js';
 import { fill } from '../../sej/js/model.js';
 import { camera } from './camera.js';
 import { apply, exDoc, exState, initial, pageHtml, dock, targets, typeIn, textOf } from './view.js';
@@ -41,6 +41,17 @@ async function call(path, init = {}) {
   return { status: response.status, body, code: body?.error?.code ?? body?.code };
 }
 
+/**
+ * The commands the selected catalogue publishes, from its list (host-catalog-list.v1: names and routes, about 8 KB), never from every
+ * declaration (the active read, 6 MB and tens of seconds): whether a command is published is all the page asks.
+ * @returns {Promise<Set<string>>}
+ */
+async function publishedNow() {
+  const answer = await call(INDEX);
+  if (answer.status !== 200) throw Error(answer.code ?? 'CATALOGUE_UNREADABLE');
+  return new Set(catalogueIndex(answer.body).commands.map((/** @type {any} */ c) => c.id));
+}
+
 // Check the selected catalogue only on an explicit request. Never fall back to the inspection data.
 async function source(target) {
   if (S.pending) return;
@@ -56,10 +67,7 @@ async function source(target) {
   S = {...S, pending: true, notice: null};
   render();
   try {
-    const answer = await call(ACTIVE);
-    if (answer.status !== 200) throw Error();
-    const active = activeRead(answer.body, new Date().toISOString());
-    if (!active.originals.has(request.subject)) {
+    if (!(await publishedNow()).has(request.subject)) {
       S = {...S, notice: fill(W.unavailable, {command: request.subject})};
       return;
     }
@@ -83,7 +91,7 @@ async function source(target) {
   } finally { S = {...S, pending: false}; render(); }
 }
 
-/** The active catalogue's commands, read once for the repository read, on the first file opened. @type {Set<string> | null} */
+/** The selected catalogue's commands, read once for the repository read, on the first file opened. @type {Set<string> | null} */
 let published = null;
 /**
  * A file opened is read through the declared read (data/commands.json, action file): one GET of a published read at the commit its listing
@@ -98,11 +106,7 @@ async function readFile(path) {
   let status = null;
   try {
     const request = fileRequestOf(D.org.id, at, path);
-    if (!published) {
-      const answer = await call(ACTIVE);
-      if (answer.status !== 200) throw Error(answer.code ?? 'CATALOGUE_UNREADABLE');
-      published = activeRead(answer.body, new Date().toISOString()).originals;
-    }
+    if (!published) published = await publishedNow();
     if (!published.has(request.subject)) status = 'unpublished';
     else {
       const answer = await call(request.url);
