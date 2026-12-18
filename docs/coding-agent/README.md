@@ -5,6 +5,11 @@ page as built. The [product contract](../sla/product-contract.md) governs, throu
 *One shell*. The [original request](../request-coding-agent-backends-2026-12-08.md) records the
 command contracts. Changes go through the capability catalogue and its declared operations.
 
+**Vocabulary, 2026-12-18.** This record says *command* for a capability the API catalogue serves, as everyone did when
+it was written. The [product contract](../sla/product-contract.md#capability-invocation-and-execution-characteristics)
+now calls that a capability and keeps *command* for an operation's intent: a query requests information, a command
+requests an authorized action. The dated sections below are kept as written.
+
 ## Staging evidence, 2026-12-10
 
 The active pointer advanced from 48 to 49 at
@@ -291,7 +296,7 @@ The design's README section "Where conversations live, and what manages them" is
 follows it:
 
 - Conversations live in the identity database.
-- The API capability catalogue's commands manage them.
+- The API catalogue's capabilities manage them.
 - The app keeps nothing of a conversation beyond its own screen.
 - A line references its run's evidence and never copies it.
 

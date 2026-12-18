@@ -16,12 +16,13 @@ never changes sfx-website. Everything the page draws is sfx-platform's own sourc
 The design's README section "Where conversations live, and what manages them" is the owner's decision:
 
 - **Conversations live in the identity database.**
-- **The API capability catalogue's commands manage them.** A read answers by its route. A change is admitted through
-  `POST /sfx/v1/runs`.
+- **The API catalogue's capabilities manage them.** A query answers synchronously by its route, whole or as a
+  stream. The rest are commands, and most are submitted as runs through `POST /sfx/v1/runs`: `data/commands.json`
+  says which.
 - **The app keeps nothing of a conversation.** Each device keeps only its own screen state.
 - **A line references its run's evidence and never copies it.**
 
-Build against the commands in the page's registry. When a command is missing, show its absence and use the
+Build against the catalogue capabilities in the page's registry. When one is missing, show its absence and use the
 [catalogue requirements](../../request-coding-agent-backends-2026-12-08.md) to declare its steps, route and
 fixtures in the API catalogue. Keep declarations in the estate database and conversations, runs and evidence
 in the identity database. Publish, activate and verify through the catalogue. The API host and SDA kernel stay
@@ -36,9 +37,12 @@ stable. Do not substitute the legacy conversation capabilities or request a host
   which the shell mounts.
 - **The words, keys and timings** are the page's data (`data/surface.json`, `keys.json`, `look.json`). Words never
   live in code.
-- **The commands** are `data/commands.json`: each command's ID, whether it reads or runs, a read's route, and what
-  follows when it is not published. It also holds the namespace runs are admitted in, and the codes that mean "not
-  published".
+- **The capabilities** the page invokes are `data/commands.json`: each one's ID, how the page invokes it, and what
+  follows when it is not published. Its `kind` is one of the product contract's
+  [supported operations](../../sla/product-contract.md#capability-invocation-and-execution-characteristics):
+  `read`, a synchronous query on its route; `write`, a synchronous command on its `POST` route; or `run`, an
+  asynchronous invocation submitted through `POST /sfx/v1/runs`. It also holds the namespace runs are admitted in,
+  and the codes that mean "not published". The file keeps its name.
 - **The contracts:**
   - `inspection.schema.json` is the proposed run evidence for an object with an `inspection` key.
     `js/inspection.js` renders its facts, relations and value bindings. `js/links.js` constructs only
@@ -72,7 +76,7 @@ stable. Do not substitute the legacy conversation capabilities or request a host
   - `js/app.js` is pure:
     - the state (`initial`, `read`, `listed`, `failed`, `linked`, `lost`);
     - one stream event (`apply`);
-    - one command (`step`), which names the commands to admit in `send`;
+    - one of the person's actions (`step`), which names the runs to submit in `send`;
     - what is drawn (`viewOf`, `listOf`, `view`);
     - the keys (`keyCmd`) and Export (`transcriptOf`).
   - `js/parts.js` holds the small drawing parts every line shares (a relation, a list, a guide). `js/repo.js`
@@ -101,8 +105,8 @@ stable. Do not substitute the legacy conversation capabilities or request a host
     A block names its language in `data-language` and never in words.
   - The palette (`wb-ls-syn-*`), numbers, indentation guides and hanging wraps are `agent.css`, copied from the app's
     `workbench-learning.css`.
-- **A code file sent** (Code into a circuit): a message that starts a turn with a file whose extension a command
-  `reads` (`data/commands.json`) is sent through that command, `read-code-into-circuit`, after
+- **A code file sent** (Code into a circuit): a message that starts a turn with a file whose extension a capability
+  `reads` (`data/commands.json`) is submitted as a run of that capability, `read-code-into-circuit`, after
   `keep-agent-attachment`. `page.js` `admit` adds the file's bytes. Its run is the turn, and its output is the turn's
   occurrence with the program in it (`programOf`). A steer or a queued message with a file stays a message.
   The page never reads code's structure itself: the file's language derives it in the estate, and a model answers
@@ -177,7 +181,7 @@ stable. Do not substitute the legacy conversation capabilities or request a host
     programs), so a pattern approved across the estate has the capabilities the design's has;
   - the open capability: the one inspected from the dock, else the one the opened line names, else the one the
     conversation is about;
-  - the person's commands (`repairStep`): open, start, approve, approveRule, auto, pilot, pause, inspect, visit and
+  - the person's actions (`repairStep`): open, start, approve, approveRule, auto, pilot, pause, inspect, visit and
     estate.
 
   Under the dock, each repair opened and not approved draws the engine's strip of the capability before against
@@ -198,7 +202,7 @@ stable. Do not substitute the legacy conversation capabilities or request a host
   hands the shell its items, its groups (the projects) and what it said of its read with
   `shell.list({ items, groups, current, said })`. Each item carries its menu, and the groups carry the naming form.
   The shell sends what a menu, an add or the form asks back to the page whole, as a `pp-list-do` event on the
-  document. The page takes it as one command. The navigation holds only the groups' glyph and address key
+  document. The page takes it as one action. The navigation holds only the groups' glyph and address key
   (`list.groups`); every word is the page's. A page never draws a list or side panel of its own.
 - **The reads, in both apps:** `clients/api/workspace.mjs` passes `/workspace/conversations`,
   `/workspace/conversations/{id}` and `/workspace/conversations/events` to the API host's routes:
@@ -219,14 +223,14 @@ stable. Do not substitute the legacy conversation capabilities or request a host
     JSON import's `type`.
 - **Words or keys:** change the data, and its contract if the shape changes. `agent/agent.test.mjs` holds every
   document at load.
-- **A new command or route:** add it to `data/commands.json`. For a read, add its route to `workspace.mjs` too, and
-  test the route in `agent.test.mjs`.
-- **What a read answers:** when the catalogue publishes a command's contract, replace the page's contract with it.
+- **A new capability or route:** add it to `data/commands.json`. For a synchronous query or command, add its route to
+  `workspace.mjs` too, and test the route in `agent.test.mjs`.
+- **What a query answers:** when the catalogue publishes a capability's contract, replace the page's contract with it.
   Then adjust `apply`, `read` or `listed`, keeping every projection held to `view.schema.json`.
 - **A language:** adopt the app's profile value for value, or the design's draft, at a revision. Give it an
   extension and a fence no other profile has. `syntax.test.mjs` compiles every grammar and holds every role to a
   palette colour in both themes. A code file the composer takes is in `surface.json` `composer.accept`.
-- **What a program says:** change `contracts/program.schema.json` with the catalogue's command contract once it is
+- **What a program says:** change `contracts/program.schema.json` with the catalogue capability's contract once it is
   published, then `js/program.js`. `program.test.mjs` opens every program line three levels down, and
   `repository.test.mjs` and `reuse.test.mjs` every repository and reuse line.
 - **The look:** re-copy from the design value for value, and inspect both themes and 390 px wide.
@@ -304,8 +308,8 @@ stable. Do not substitute the legacy conversation capabilities or request a host
   catalogue page, never in the API host. Generation 27 on staging serves it. The form compresses only the
   fixed statement and binds the request separately. See the integration's publication evidence
   for the remaining timeout on larger catalogues. Reload a page opened before activation.
-  A command the catalogue does not publish says it is not available
+  A capability the catalogue does not publish says it is not available
   yet (the chip: *Live updates not available yet*), and a message not sent comes back to the composer.
 - Admit nothing while inspecting. A message is sent only on the person's word.
-- To see the look with a conversation before the commands exist, answer the three reads inside an inspection
+- To see the look with a conversation before its capabilities exist, answer the three reads inside an inspection
   browser only (route interception), from a conversation built to the contract. Never ship one.
