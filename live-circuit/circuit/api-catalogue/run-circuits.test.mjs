@@ -15,6 +15,8 @@ import { W, holds, contracts as WC } from '../workbench/js/data.js';
 import { C as CD, registry as CR } from '../console-data.js';
 import { catalogueOf } from './js/catalogue-of.js';
 import { runCircuitOf } from './js/run-circuit-of.js';
+import { commandEngine, commandObserver } from '../workbench/js/live-command.js';
+import { eventRunId } from '../observe-panel.js';
 import { initial, step, view } from './js/app.js';
 import { engineeringParts } from './js/engineering-of.js';
 
@@ -22,6 +24,35 @@ const DOCS = new URL('../../../docs/maintenance/evidence/2026-12-07/', import.me
 const kept = async (/** @type {string} */ f) => JSON.parse(gunzipSync(await readFile(new URL(f, DOCS))).toString('utf8'));
 const reads = JSON.parse(await readFile(new URL('api-catalogue-circuits/reads.json', DOCS), 'utf8'));
 const publisher = (await kept('api-catalogue-host/publisher-events.json.gz')).events;
+test('The publisher lights its own steps during execution, before a final receipt or a retained event read', async () => {
+  const subject = publisher[0].payload.capability.subject, id = eventRunId(publisher[0]);
+  const reads = [], ready = commandEngine(async path => { reads.push(path); return { status: 404 }; });
+  const seen = {};
+  let current = true, painted;
+  const next = () => new Promise(resolve => { painted = resolve; });
+  const observer = commandObserver(id, subject, ready, () => current, d => {
+    Object.assign(seen, d);
+    if (d.svg) painted();
+  });
+  const first = next();
+  for (const e of publisher.slice(0,21)) observer.receive(e.kind,e);
+  await first;
+  assert.equal(seen.cursor, 21);
+  assert.match(seen.svg, /operation:settings-prepare/);
+  assert.match(seen.svg, /chip end-working/);
+  assert.doesNotMatch(seen.svg, /chip:read-api-host-configuration/);
+  const second = next();
+  for (const e of publisher.slice(21,41)) observer.receive(e.kind,e);
+  await second;
+  assert.equal(seen.cursor,41);
+  assert.match(seen.svg, /chip:read-api-host-configuration/);
+  assert.ok(reads.every(p => !p.includes('/events') && !p.includes('/output') && !p.includes('/circuits/' + subject)));
+  observer.receive('observation', { ...publisher[42], runId: 'wrong' });
+  observer.receive(publisher[8].kind,publisher[8]);
+  current = false;
+  observer.finish(true);
+  assert.equal(seen.cursor,41);
+});
 const verify = (await kept('api-catalogue-circuits/verify-events.json.gz')).events;
 const proof = await kept('api-catalogue-host/proof-output.json.gz');
 const ID = A.catalogue.circuits;

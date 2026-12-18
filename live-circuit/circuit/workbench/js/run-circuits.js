@@ -97,9 +97,9 @@ export const circuitCache = () => ({
 /**
  * The run built from the events its live stream sent so far, each graph marker read once (as reads.js runRead reads them).
  * @param {(path: string) => Promise<any>} read @param {string} runId @param {any[]} events @param {ReturnType<typeof circuitCache>} cache
- * @param {boolean} working
+ * @param {boolean} working @param {Map<string, any>} [captured]
  */
-async function liveRead(read, runId, events, cache, working) {
+async function liveRead(read, runId, events, cache, working, captured) {
   const at = `/workspace/runs/${encodeURIComponent(runId)}`;
   for (const e of events) {
     const marker = e?.kind === 'graph.captured' && !inlineGraph(e) ? e.payload?.rootExecutionId : null;
@@ -109,15 +109,17 @@ async function liveRead(read, runId, events, cache, working) {
     try { for (const [root, g] of graphsRead(await read(`${at}/graph?rootExecutionId=${encodeURIComponent(marker)}`))) if (!cache.graphs.has(root)) cache.graphs.set(root, g); }
     catch (x) { if (/** @type {any} */ (x).status !== 409) cache.graphAsked.delete(marker); }
   }
-  return { run: { state: working ? 'running' : 'completed' }, built: timelineOf(recordsOf(events.filter((e) => e && typeof e === 'object' && Number.isFinite(e.cursor)), cache.graphs)) };
+  const capability = events[0]?.payload?.capability?.subject;
+  const entry = captured?.get(capability) ? { capability, key: 'execution:graph:' + capability } : null;
+  return { run: { state: working ? 'running' : 'completed' }, built: timelineOf(recordsOf(events.filter((e) => e && typeof e === 'object' && Number.isFinite(e.cursor)), cache.graphs), { entry }) };
 }
 
 /**
  * @param {(path: string) => Promise<any>} read @param {string} runId @param {any} W
- * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, project?: boolean, explore?: string, shared?: ReturnType<typeof import('./reads.js').declarationReads> | null, wait?: boolean }} [o]
+ * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, project?: boolean, explore?: string, shared?: ReturnType<typeof import('./reads.js').declarationReads> | null, wait?: boolean, captured?: Map<string, any> }} [o]
  */
-export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), shared = null, project = false, explore = '', wait = true } = {}) {
-  const r = events ? await liveRead(read, runId, events, cache, working) : await runRead(read, runId);
+export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), shared = null, project = false, explore = '', wait = true, captured } = {}) {
+  const r = events ? await liveRead(read, runId, events, cache, working, captured) : await runRead(read, runId);
   const built = /** @type {any} */ (r.built);
   if (!built || built.refused) {
     if (events) return null;
@@ -133,7 +135,7 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   if (!reached.length) { if (events) return null; throw Object.assign(new Error(`run ${runId.slice(0, 8)} reached no capability`), { status: 422 }); }
   const run = runOf(T, { file: `GET /sfx/v1/runs/${runId}/events`, through: 'live-circuit/circuit/experience-timeline.js', state: String(r.run?.state ?? 'completed') });
   // A chip can represent repeated calls. Link the execution whose outcome the chip displays.
-  const calls = explore ? new Map(runExecutions(built.run).map(x => [x.key, x.invocation])) : null;
+  const calls = explore ? new Map(runExecutions(built.run, built.entry).map(x => [x.key, x.invocation])) : null;
   const explorerLink = (/** @type {any} */ execution) => {
     const root = built.roots.get(execution.key), child = execution.parent != null;
     if (child && !root) return null;
@@ -147,13 +149,16 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   };
   // The run lit by every circuit read so far; a chip whose circuit is still being read says it is not read yet.
   const draw = () => {
-    const circuits = Object.fromEntries(reached.filter((c) => cache.circuits[c.capability]).map((c) => [c.capability, cache.circuits[c.capability]]));
+    // A catalogue command can have no estate scenario read. Its own run
+    // supplies the circuit at this prefix, without a different revision.
+    const circuit = (/** @type {string} */ id) => captured?.get(id) ?? cache.circuits[id];
+    const circuits = Object.fromEntries(reached.filter(c => circuit(c.capability)).map(c => [c.capability, circuit(c.capability)]));
     const result = resultOf(T, Object.fromEntries(Object.entries(circuits).filter(([, c]) => !c.unread?.['/'])), { working });
     const D = { ...W, explorerLink: explore ? explorerLink : null, scenes: {}, review: null, circuits, models: { providers: [], roles: [] }, run, result };
     const d = drawEstate({ E: { circuits, roles: [] }, history: { estate: result } }, D);
     const out = { svg: d.svg, w: d.w, h: d.h, short: run.short, reached: reached.map((/** @type {any} */ c) => c.capability),
       pending: [...cache.pending].filter(id => seen.has(id)), refused: Object.fromEntries([...cache.refused].filter(([id]) => seen.has(id))),
-      unread: cache.unread.filter((id) => seen.has(id)), reading: reached.filter((c) => !cache.circuits[c.capability]).length };
+      unread: cache.unread.filter((id) => seen.has(id) && !captured?.get(id)), reading: reached.filter((c) => !circuit(c.capability)).length };
     drawn(out);
     return out;
   };
@@ -177,6 +182,7 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   if (cache.refresh !== refresh) return first;
   const asks = reached.map((c) => {
     const id = c.capability;
+    if (captured?.has(id)) return;
     const versions = new Set(c.roots.map((/** @type {string} */ root) => digests.get(root)).filter(Boolean));
     const digest = versions.size === 1 ? [...versions][0] ?? '' : '';
     const identity = digest && stamp ? stamp + ':' + digest : project ? '' : digest;

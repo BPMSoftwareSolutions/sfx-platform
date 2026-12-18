@@ -59,6 +59,7 @@
  */
 import { mountShell, theme } from '../../shell.js';
 import { readEventStream } from '../../observe-panel.js';
+import { commandEngine, commandObserver, linkCommands } from '../../workbench/js/live-command.js';
 import { retainedRows } from '../../estate-runs.mjs';
 import { W } from '../../workbench/js/data.js';
 import { fill } from '../../sej/js/model.js';
@@ -976,6 +977,7 @@ async function gcpLoad() {
  * @param {any} payload @param {any} [wire] */
 async function publisher(payload, wire = payload) {
   if (S.publishing) return;
+  const watch = payload.operation === 'activate' ? activationWatch(payload.candidateDigest) : null;
   S = { ...S, publishing: true };
   try {
     if (payload.candidateDigest) {
@@ -989,31 +991,85 @@ async function publisher(payload, wire = payload) {
       const current = await readIndex().catch(() => null);
       if (current?.catalogDigest !== basis) return toast(P.refreshMove);
     }
-    await followPublisher(payload, wire);
+    await followPublisher(payload, wire, watch);
   } catch {
     toast(fill(P.refused, { operation: payload.operation, code: 'NETWORK' }));
   } finally {
+    watch?.end();
     D.moving = null;
     S = { ...S, publishing: false };
     render({ glide: false });
   }
 }
 
-/** @param {any} payload @param {any} wire */
-async function followPublisher(payload, wire) {
+// Keep the observer outside the catalogue redraw. A minimized circuit keeps
+// following its own admission and never changes selection or receipt checks.
+/** @param {string} digest */
+function activationWatch(digest) {
+  surface.querySelector('.ac-activation')?.remove();
+  const words = P.activationWatch, ready = commandEngine(call);
+  const host = document.createElement('details');
+  host.className = 'ac-activation';
+  host.open = true;
+  const title = document.createElement('summary'), phase = document.createElement('p');
+  const links = document.createElement('div'), drawing = document.createElement('div');
+  title.textContent = words.title + ' · ' + digest.slice(7, 15);
+  phase.setAttribute('role', 'status');
+  phase.textContent = words.preflight;
+  host.append(title, phase, links, drawing);
+  surface.append(host);
+  linkCommands(drawing);
+  let observer, confirmed = false, checking = false, ended = false;
+  return {
+    admit(/** @type {string} */ id) {
+      title.textContent += ' · ' + id.slice(0, 8);
+      phase.textContent = words.waiting;
+      for (const [label, page] of [[words.explorer, 'explorer'], [words.analysis, 'run-analysis']]) {
+        const a = document.createElement('a');
+        a.textContent = label;
+        a.href = '/circuit/' + page + '?run=' + encodeURIComponent(id) +
+          (page === 'explorer' ? '&capability=' + PUBLISHER.capability + '&namespace=' + encodeURIComponent(PUBLISHER.namespace) : '');
+        a.target = '_blank'; a.rel = 'noopener'; links.append(a);
+      }
+      observer = commandObserver(id, PUBLISHER.capability, ready, () => host.isConnected, change => {
+        if (change.cursor && !checking && !ended) phase.textContent = [fill(words.event, change), change.operation].filter(Boolean).join(' · ');
+        if (change.svg) morph(drawing, change.svg);
+        else if (change.unread && !drawing.querySelector('svg')) drawing.textContent = words.unavailable;
+      });
+    },
+    receive(/** @type {string} */ kind, /** @type {any} */ event) { observer?.receive(kind, event); },
+    confirming() { checking = true; phase.textContent = words.confirming; },
+    verified() { confirmed = true; },
+    end() {
+      ended = true;
+      observer?.finish(checking);
+      phase.textContent = confirmed ? words.finished : words.unconfirmed;
+      const close = document.createElement('button');
+      close.textContent = words.close; close.onclick = () => host.remove(); links.append(close);
+    }
+  };
+}
+
+/** @param {any} payload @param {any} wire @param {ReturnType<typeof activationWatch> | null} watch */
+async function followPublisher(payload, wire, watch) {
   toast(fill(P.admitting, { operation: payload.operation }));
   const moving = payload.operation === 'activate' || payload.operation === 'rollback';
   // Both the receipt and the active catalogue can contain the entire fixture
   // suite. Finish reading the receipt before asking for the active catalogue.
   let exited = false;
-  const r = await started(call, stream, publisherAdmission(wire),
+  const r = await started(call, (path, on, signal) => stream(path, (kind, event) => {
+    watch?.receive(kind, event);
+    on(kind, event);
+  }, signal), publisherAdmission(wire),
     runId => {
+      watch?.admit(runId);
       if (moving) D.moving = runId;
       toast(fill(P.following, { run: runId.slice(0, 8) }));
     }, undefined, runId => {
       if (!moving) return;
       D.moving = null;
       exited = true;
+      watch?.confirming();
       toast(fill(P.confirming, { run: runId.slice(0, 8) }));
     });
   // A completed move may have changed the pointer even if the output is unavailable.
@@ -1043,6 +1099,7 @@ async function followPublisher(payload, wire) {
       return toast(fill(P.unconfirmed, { run: receipt.runId, code: D.readFailure }));
     }
     Object.assign(D, source);
+    watch?.verified();
   }
   receipts = [receipt, ...receipts.filter((x) => x.runId !== receipt.runId)];
   if (isPublish) {

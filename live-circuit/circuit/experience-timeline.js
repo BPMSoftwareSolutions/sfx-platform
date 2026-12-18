@@ -67,9 +67,9 @@ export function runOf(records) {
   return run;
 }
 
-export function timelineOf(records, { at = new Date().toISOString() } = {}) {
+export function timelineOf(records, { at = new Date().toISOString(), entry = null } = {}) {
   const run = runOf(records);
-  const xs = run ? runExecutions(run) : [];
+  const xs = run ? runExecutions(run, entry) : [];
   if (!xs.length) return { refused: true };
   const t0 = capturedTimestamp(run.startedAt);
   const ms = t => (Number.isFinite(t) && Number.isFinite(t0) ? Math.max(0, Math.round(t - t0)) : null);
@@ -104,11 +104,16 @@ export function timelineOf(records, { at = new Date().toISOString() } = {}) {
       returned: x.returnedAt == null ? null : ms(x.returnedAt),
       disposition: back?.disposition ?? null,
       variant: back?.outcomeVariant ?? null,
-      operations: graph ? graphOperations(graph, x.invocation?.scenarioId).map(op => {
+      operations: (graph ? graphOperations(graph, x.invocation?.scenarioId) :
+        // An admitted catalogue command can testify its own steps without a
+        // complete graph. Only those exact top-level cells can be lit.
+        x.key === entry?.key ? [...new Set([...run.cells.values()].filter(p =>
+          p.rootExecutionId === entry.key && /^cell:mechanic:[^:]+$/.test(p.cellId)).map(p => p.cellId))]
+          .map(cellId => ({cellId, operationId:operationOf(cellId)})) : []).map(op => {
         const calls = made.filter(c => c.invokingCellId === op.cellId).map(c => String(seqOf.get(c)));
         return { id: localName(op.operationId, x.capability), role: calls.length ? 'call' : 'step',
           runs: (ran.get(x.key + ' ' + op.operationId) ?? []).sort((a, b) => (a.from ?? 0) - (b.from ?? 0)), calls };
-      }) : [],
+      }),
     };
   });
   const last = run.events.at(-1)?.record ?? run.startRecord;
@@ -120,7 +125,7 @@ export function timelineOf(records, { at = new Date().toISOString() } = {}) {
     ms: msAt(last.receivedAt),
     executions,
   };
-  return { timeline, roots: new Map(xs.map(x => [keyOf.get(x.key), x.key])), run };
+  return { timeline, roots: new Map(xs.map(x => [keyOf.get(x.key), x.key])), run, ...(entry && { entry }) };
 }
 
 // Index each received prefix once. Component and root identities stay intact even
@@ -193,8 +198,8 @@ export function keptOutcome(built, kept) {
 // Each capability the run executed, in the order it first appears: the namespace and scenario its first invocation
 // names (none for the run's own: its entry is the capability's root scenario), and every execution of it.
 //   capabilitiesOf(built) → [{ capability, namespace, scenario, roots: [rootExecutionId] }]
-export function capabilitiesOf({ timeline, roots, run }) {
-  const byRoot = new Map(runExecutions(run).map(x => [x.key, x]));
+export function capabilitiesOf({ timeline, roots, run, entry }) {
+  const byRoot = new Map(runExecutions(run, entry).map(x => [x.key, x]));
   const out = new Map();
   for (const x of timeline.executions) {
     const root = roots.get(x.key), fact = byRoot.get(root)?.invocation;

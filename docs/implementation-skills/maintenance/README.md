@@ -24,6 +24,10 @@ Maintenance and the API catalogue are two places in the one shell, the same in t
     masked field and never held again; the page keeps references only;
   - the declarations, which open Maintenance;
   - sfx-api's releases.
+  Pressing **Activate it** opens the publisher's live circuit in the catalogue. Follow the admitted
+  run's event stream, including nested calls, with the shared run drawing. The observer can be
+  collapsed without interrupting the action. It never admits a run or confirms activation.
+  Only the matching receipt and verified active read establish the move.
 
   **Google Cloud** (`js/gcp.js`, drawn by `js/gcp-draw.js`) is the platform sfx-api runs on, managed for scale on
   one canvas: each tier's settings, Pods and cost, the findings they raise, the classes of service, the stages to

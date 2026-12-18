@@ -450,7 +450,7 @@ function connection(D, s, repository) {
   const input = `<label>${esc(text[field])}<input type="text" autocomplete="off" spellcheck="false" data-form="${field}" data-live="true" value="${esc(s.form[field] ?? '')}"${s.pending ? ' readonly' : ''}></label>`;
   const action = (target, word, cls = 'act primary') => btn(target, esc(s.pending === target ? text.pending : word), cls, '', !!s.pending);
   const vault = `<p>${esc(W.vault.note)}</p>${reference}<a href="${esc(D.commands.vault)}">${esc(text.vault)}</a>${action('grant', text.granted, 'act')}`;
-  const analysis = s.failedRun && D.shell.places.find(p => p.id === 'run-analysis');
+  const analysis = repository && s.failedRun && D.shell.places.find(p => p.id === 'run-analysis');
   const link = analysis ? `<a href="${esc(analysis.address)}?run=${encodeURIComponent(s.failedRun)}">${esc(text.analysis)}</a>` : '';
   const notice = s.notice ? `<p role="status">${esc(s.notice)}</p>${link}` : '';
   const catalogue = `<a href="${esc(D.commands.catalogue)}">${esc(text.open)}</a>`;
@@ -458,11 +458,33 @@ function connection(D, s, repository) {
   return `<div class="fy-grant">${input}${actions}${notice}${catalogue}</div>`;
 }
 
+// The circuit opens in place. Its SVG is the shared run drawing, fed by this
+// request's stream. Keep the exact page and run accessible when the list lands.
+function listingPanel(D, s) {
+  const x = s.listing;
+  if (!x) return '';
+  const W = D.surface.estate.source, w = W.watch;
+  const to = (place, run) => esc(D.shell.places.find(p => p.id === place).address) + '?run=' + encodeURIComponent(run)
+    + (place === 'explorer' ? '&amp;capability=' + encodeURIComponent(x.subject) + '&amp;namespace=sidefx%3Acapabilities' : '');
+  const run = id => esc(fill(w.run, { id: id.slice(0, 8) }));
+  const links = x.runId ? `<a href="${to('explorer', x.runId)}" target="_blank" rel="noopener">${esc(w.open)}</a><a href="${to('run-analysis', x.runId)}" target="_blank" rel="noopener">${esc(W.analysis)}</a>` : '';
+  const earlier = x.earlier.length ? `<span>${esc(w.earlier)}</span>` + x.earlier.map((id, i) =>
+    `<a href="${to('explorer', id)}" target="_blank" rel="noopener">${esc(fill(w.page,{ n:i+1 }))} · ${run(id)}</a>`).join('') : '';
+  const phase = [w[x.stage], x.cursor && fill(w.event, { cursor: x.cursor }), x.operation].filter(Boolean).join(' · ');
+  const details = [x.owner, x.subject, x.page && fill(w.page, {n:x.page})].filter(Boolean).join(' · ');
+  const title = `<strong>${esc(w.title)}</strong> ${x.runId ? run(x.runId) : ''}`;
+  const drawing = `${x.svg ? `<div class="fy-list-svg">${x.svg}</div>` : ''}${x.unread || x.partial || !x.svg ? `<p>${esc(x.unread ? w.unread : x.partial ? w.partial : w.missing)}</p>` : ''}`;
+  const body = `<div class="fy-list-head">${title}${links}${earlier}</div><p>${esc(details)}</p><p role="status">${esc(phase)}</p>${drawing}`;
+  if (x.stage === 'done') return `<details class="fy-list-run"><summary>${title} · ${esc(w.done)}</summary>${body}</details>`;
+  return `<section class="fy-list-run" aria-label="${esc(w.title)}">${body}</section>`;
+}
+
 function estatePage(D, s) {
   const W = D.surface.estate;
   if (!s.connected) {
+    if (s.pending && s.listing) return `<div class="fy-page">${listingPanel(D, s)}</div>`;
     const grant = s.granting && D.commands ? connection(D, s) : s.granting ? `<div class="fy-grant">${guide(GL.secret, W.vault.ref, W.vault.about, 'fy-secret')}<p class="ed-note">${icon(GL.classified)}<span>${esc(W.vault.note)}</span></p><span class="opts">${btn('grant', `${icon(GL.done)}<span>${esc(W.vault.grant)}</span>`, 'act primary')}</span></div>` : '';
-    return lens('info', GL.estate, W.empty.title, W.empty.line, `<div class="empty fy-empty">${icon(GL.connect)}<p>${esc(D.commands ? W.source.overview : W.empty.about)}</p><span class="opts">${btn('connect', `${icon(s.granting ? GL.close : GL.connect)}<span>${esc(s.granting ? W.empty.cancel : W.empty.connect)}</span>`, s.granting ? 'act' : 'act primary')}</span>${grant}</div>`, 'fy-page');
+    return lens('info', GL.estate, W.empty.title, W.empty.line, `${listingPanel(D, s)}<div class="empty fy-empty">${icon(GL.connect)}<p>${esc(D.commands ? W.source.overview : W.empty.about)}</p><span class="opts">${btn('connect', `${icon(s.granting ? GL.close : GL.connect)}<span>${esc(s.granting ? W.empty.cancel : W.empty.connect)}</span>`, s.granting ? 'act' : 'act primary')}</span>${grant}</div>`, 'fy-page');
   }
   if (!s.discovered) return lens('info', GL.estate, fill(W.title, { org: D.org.id }), W.waiting, `<p class="ed-note">${icon(GL.waiting)}<span>${esc(W.waiting)}</span></p>`, 'fy-page');
   const L = D.look.estate, items = /** @type {any[]} */ ([]);
@@ -482,7 +504,7 @@ function estatePage(D, s) {
   const publicOnly = D.commands && D.org.capability === D.commands.commands.find(c => c.action === 'public')?.id;
   const privacy = publicOnly ? W.source.publicPrivacy : D.commands ? W.source.privacy : W.privacy.about;
   const line = fill(publicOnly ? W.source.publicLine : D.commands ? W.source.line : W.line, { n: D.measures.repositories, named: D.measures.named, private: D.measures.repositories - D.measures.named, taken: D.org.taken });
-  return `<div class="fy-page">${measuresOf(D, s)}${lens('info', GL.estate, fill(W.title, { org: D.org.id }), line, `<div class="fy-runh">${guide(GL.private, W.privacy.title, privacy, s.focus === 'guide:private' ? 'on' : '', 'guide:private')}${guide(GL.code, W.profiles.title, W.profiles.about, s.focus === 'guide:profiles' ? 'on' : '', 'guide:profiles')}${D.repository.depends ? guide(GL.connect, W.dep.title, W.dep.about, '', 'dep:' + D.repository.depends.repository) : ''}${camBar(D)}</div>${canvas('estate', b.w, b.h, b.svg, line)}`, 'fy-run')}</div>`;
+  return `<div class="fy-page">${listingPanel(D, s)}${measuresOf(D, s)}${lens('info', GL.estate, fill(W.title, { org: D.org.id }), line, `<div class="fy-runh">${guide(GL.private, W.privacy.title, privacy, s.focus === 'guide:private' ? 'on' : '', 'guide:private')}${guide(GL.code, W.profiles.title, W.profiles.about, s.focus === 'guide:profiles' ? 'on' : '', 'guide:profiles')}${D.repository.depends ? guide(GL.connect, W.dep.title, W.dep.about, '', 'dep:' + D.repository.depends.repository) : ''}${camBar(D)}</div>${canvas('estate', b.w, b.h, b.svg, line)}`, 'fy-run')}</div>`;
 }
 
 // ------------------------------------------------------------------ Repository

@@ -15,6 +15,12 @@ and inspect the transformation of a selection before deciding on replacement.
   Show all unique public repositories in language lanes and identify the scope. A failed page, wrong owner,
   private entry, repeated name or empty listing cannot establish success. Keep the request available to retry.
   A granted listing is a separate explicit choice. Never silently turn a failed granted listing into a public one.
+* Pressing either list button immediately reveals Live circuit inside Estate. Identify the request while
+  checking publication and waiting for admission. As soon as a run is admitted, link to that exact run
+  in Explorer and Run analysis. Draw its operations and nested calls as their evidence arrives, using
+  Maintenance's shared run drawing and the same event stream that follows the request. Keep the current
+  page distinct from earlier pages. Missing evidence stays visibly unavailable. Retain access to the
+  run after success or failure. Opening an observer or changing views never submits the listing again.
 * Given a vault reference and a read grant, Estate lists only the repositories the grant covers. Each file
   belongs to its first matching accounting rule. Repository binds each entry by reference. The reference is
   `vault:github-<organization>`, the form Security seals. A read without a commit takes the head the source answers.

@@ -7,6 +7,13 @@
  * shell (.wb-surface), over the workbench's own look (workbench.css).
  */
 @scope (.wb-surface) {
+.ac-activation { position: absolute; z-index: 24; right: 16px; bottom: 56px; width: min(800px, calc(100% - 32px)); max-height: 68%; overflow: auto; padding: 12px; border: 1px solid var(--line2); border-radius: 12px; background: var(--panel); color: var(--ink); box-shadow: 0 8px 28px #0004; }
+.ac-activation[open] { resize: both; }
+.ac-activation summary { cursor: pointer; font-weight: 600; }
+.ac-activation p { margin: 8px 0; overflow-wrap: anywhere; color: var(--ink2); }
+.ac-activation a { margin-right: 16px; color: var(--blue); }
+.ac-activation svg.estate { display: block; width: 100%; min-width: 560px; height: auto; }
+.ac-activation button { float: right; cursor: pointer; color: var(--blue); }
 .lens-head:has([data-command-list]) { flex-wrap: wrap; }
 .lens-head [data-command-list] { width: min(280px, 65vw); cursor: text; color: var(--ink); }
 .lens-head [data-command-list]::placeholder { color: var(--ink2); }

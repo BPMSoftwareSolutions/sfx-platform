@@ -197,9 +197,11 @@ test('The packaged page opens every view without a run, and the granted listing 
 test('The main List action shows public repositories without a vault after a failed granted run, with no implicit retry', async () => {
   const C = await webClient(), admitted = [], W = json('data/surface').estate.source;
   const errors = [];
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
   try {
     C.page.on('pageerror', e => errors.push(e.message));
-    await C.context.route('**/workspace/**', route => {
+    await C.context.route('**/workspace/**', async route => {
       const req = route.request(), path = new URL(req.url()).pathname;
       if (path === INDEX) return route.fulfill({ json: listed(list.subject, publicRequest.subject) });
       if (path === '/workspace/runs' && req.method() === 'POST') {
@@ -208,6 +210,7 @@ test('The main List action shows public repositories without a vault after a fai
       }
       if (path.endsWith('/events/stream')) {
         const state = path.includes('run-1/') ? 'failed' : 'completed';
+        if (state === 'completed') await hold;
         return route.fulfill({contentType: 'text/event-stream', body: 'event: end\ndata: ' + JSON.stringify({ state }) + '\n\n'});
       }
       if (path === '/workspace/runs/run-2/output') return route.fulfill({ json: { output: publicPage(1, [openRepo]) } });
@@ -224,11 +227,22 @@ test('The main List action shows public repositories without a vault after a fai
     assert.deepEqual(admitted, [list]);
     assert.ok(await C.page.getByText(W.grantFailed).isVisible());
     await press(W.list);
+    const watch = C.page.getByRole('region', { name: W.watch.title });
+    await watch.getByText(W.watch.admitted).waitFor({timeout:5000});
+    assert.equal(await watch.getByRole('link', { name: W.analysis }).getAttribute('href'), '/circuit/run-analysis?run=run-2');
+    const explorer = new URL(await watch.getByRole('link', { name: W.watch.open }).getAttribute('href'), C.origin);
+    assert.equal(explorer.searchParams.get('run'), 'run-2');
+    assert.equal(explorer.searchParams.get('capability'), publicRequest.subject);
+    assert.deepEqual(admitted, [list, publicRequest]);
+    assert.equal(await C.page.locator('[data-drawing="estate"]').count(), 0);
+    release();
     await C.page.locator('[data-drawing="estate"]').waitFor({timeout:5000});
     assert.deepEqual(admitted, [list, publicRequest]);
     assert.equal(await link.count(), 0);
+    await C.page.locator('details.fy-list-run summary').click();
+    assert.equal(await link.getAttribute('href'), '/circuit/run-analysis?run=run-2');
     assert.ok(await C.page.getByText(fill(W.publicLine, {n:1, taken:date}), {exact:true}).isVisible());
     assert.ok(await C.page.getByRole('button', {name:repository, exact:true}).isVisible());
     assert.deepEqual(errors, []);
-  } finally { await C.close(); }
+  } finally { release(); await C.close(); }
 });

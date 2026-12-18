@@ -10,6 +10,7 @@ import { fill } from '../../sej/js/model.js';
 import { camera } from './camera.js';
 import { apply, exDoc, exState, initial, pageHtml, dock, targets, typeIn, textOf } from './view.js';
 import { requestOf, sourceOf, publicListing, fileRequestOf, fileOf } from './sources.js';
+import { commandEngine, commandObserver, linkCommands } from '../../workbench/js/live-command.js';
 import navigation from '../../shell/data/navigation.json' with {type:'json'};
 import languages from '../../agent/data/languages.json' with {type:'json'};
 import commands from '../data/commands.json' with {type:'json'};
@@ -33,6 +34,7 @@ const app = document.createElement('div'), panel = document.createElement('div')
 app.className = panel.className = 'wb-surface ca-surface fy-surface';
 panel.classList.add('fy-sidebar');
 shell.page.append(app);
+linkCommands(app);
 theme.follow(t => { app.dataset.theme = panel.dataset.theme = t; });
 
 async function call(path, init = {}) {
@@ -65,19 +67,47 @@ async function source(target) {
   // No commit typed: the source reads the repository's current head and answers the commit it read.
   try { request = requestOf(action, org, name, S.form.commit?.trim() || undefined); }
   catch { S = {...S, notice: list ? W.invalid : W.invalidCommit}; return render(); }
-  S = {...S, pending: target, notice: null, failedRun: null};
+  const listing = list ? { owner: org, subject: request.subject, stage: 'checking', earlier: [] } : null;
+  S = {...S, pending: target, notice: null, failedRun: null, ...(list && {listing})};
   render();
+  const engine = list && commandEngine(call);
   let runId;
   const run = async admission => {
+    if (listing) {
+      if (runId) listing.earlier.push(runId);
+      Object.assign(listing, { stage: 'admitting', page: admission.input.page, runId: null,
+        cursor: 0, operation: null, svg: null, unread: false, partial: false });
+      render();
+    }
     runId = null;
-    const result = await started(call, async (path, on, signal) =>
-      readEventStream(await fetch(path, {signal, credentials:'same-origin', cache:'no-store'}), on), admission);
-    runId = result.runId;
+    let observer;
+    const admitted = id => {
+      runId = id;
+      if (!listing) return;
+      Object.assign(listing, { runId, stage: 'admitted' });
+      render();
+      observer = commandObserver(id, request.subject, engine, () => S.listing === listing && listing.runId === id, change => {
+        Object.assign(listing, change);
+        if (listing.cursor && listing.stage === 'admitted') listing.stage = 'running';
+        if (S.view === 'estate') render();
+      });
+    };
+    const stream = async (path, on, signal) => readEventStream(
+      await fetch(path, {signal, credentials:'same-origin', cache:'no-store'}), (kind, event) => {
+        observer?.receive(kind, event);
+        return on(kind, event);
+      });
+    const result = await started(call, stream, admission, admitted, undefined, () => {
+      if (listing) { listing.stage = 'reading'; render(); }
+    });
+    observer?.finish(!!result.output || ['RUN_FAILED', 'RUN_CANCELLED'].includes(result.code));
     if (!runId || !result.output) throw Error(result.code);
+    if (listing) { listing.stage = 'checkingResult'; render(); }
     return result;
   };
   try {
     if (!(await publishedNow()).has(request.subject)) {
+      if (listing) listing.stage = 'issue';
       S = {...S, notice: fill(W.unavailable, {command: request.subject})};
       return;
     }
@@ -85,6 +115,7 @@ async function source(target) {
       : sourceOf(request, (await run(request)).output, rules, accounting);
     data.runId ??= runId;
     if (list) {
+      listing.stage = 'done';
       const count = data.repositories.length;
       D = {...D, org: data, measures: {repositories: count, named: count, evidence: {source: data.repositories.map(r => r.name)}}};
       S = {...S, connected: true, discovered: true, granting: false, focus: null, form: {}};
@@ -95,6 +126,7 @@ async function source(target) {
       S = {...S, view:'repository', read:true, focus:null, tree:true, open:[], shut:[], form:{}, opened:null, tabs:[], more:{}, reading:{}};
     }
   } catch (error) {
+    if (listing) listing.stage = error?.message === 'RUN_UNFINISHED' ? 'unfinished' : 'issue';
     const message = error?.message === 'NO_PUBLIC_REPOSITORIES' ? W.none :
       error?.message === 'RUN_FAILED' && action === 'list' ? W.grantFailed : fill(W.failed, {code: request.subject});
     S = {...S, notice: message, failedRun: runId};
@@ -199,7 +231,7 @@ function dispatch(t) {
   if (D.commands) {
     if (t === 'public' || t === 'grant' || t.startsWith('read:')) return void source(t);
     if (t === 'ask:go') { S = { ...S, askNotice: D.surface.estate.source.ask }; return render(); }
-    if (t === 'connect' || t.startsWith('repo:')) S = { ...S, notice: null, failedRun: null, form: { ...S.form, commit:'' } };
+    if (t === 'connect' || t.startsWith('repo:')) S = { ...S, notice: null, failedRun: null, ...(t === 'connect' && {listing: null}), form: { ...S.form, commit:'' } };
   }
   S = apply(D, S, t);
   render();
@@ -216,7 +248,7 @@ document.addEventListener('input', (ev) => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
   if (!(app.contains(el) || panel.contains(el))) return;
   if (el.dataset.form) S = typeIn(S, `input:${el.dataset.form}`, el.value);
-  if (['organization', 'commit'].includes(el.dataset.form)) S = {...S, notice: null, failedRun: null};
+  if (['organization', 'commit'].includes(el.dataset.form)) S = {...S, notice: null, failedRun: null, ...(el.dataset.form === 'organization' && {listing: null})};
   // A field that draws as it is typed (the explorer's filter, a file in the editor) redraws the page; the others keep what is typed until it is sent.
   if (el.dataset.live) render();
   // In the editor, the line the caret is on stays in sight as it is typed.

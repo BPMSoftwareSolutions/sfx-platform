@@ -34,6 +34,16 @@
 .fy-empty { display: grid; justify-items: start; gap: 10px; padding: 18px; }
 .fy-empty > .ic { width: 34px; height: 34px; color: var(--blue); }
 .fy-grant { display: grid; gap: 8px; padding: 12px; border: 1px dashed var(--line2); border-radius: 10px; }
+.fy-list-run { flex: none; min-width: 0; padding: 12px 16px; border: 1px solid var(--line2); border-radius: 10px; overflow-wrap: anywhere; }
+.fy-list-head { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+.fy-list-run summary { cursor: pointer; color: var(--ink2); }
+.fy-list-run[open] summary { margin-bottom: 10px; }
+.fy-list-run strong { color: var(--ink); }
+.fy-list-run a, .fy-list-run [role=status] { color: var(--blue); }
+.fy-list-run p { margin: 8px 0 0; color: var(--ink2); }
+.fy-list-svg { margin-top: 10px; overflow: auto; }
+.fy-list-svg > svg.estate { display: block; width: 100%; height: auto; min-width: 520px; }
+.fy-list-svg .chip, .fy-list-svg .chip-explore { cursor: pointer; }
 
 /* The measures: the modernization dashboard, a tile for each, its popup what it indicates. */
 .fy-measures { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
