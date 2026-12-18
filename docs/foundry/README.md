@@ -4,6 +4,106 @@ Dated engineering record. The [product contract](../sla/product-contract.md) gov
 See the [implementation guide](../implementation-skills/foundry/README.md) and
 [catalogue needs](../request-foundry-backends-2026-12-16.md).
 
+## Public repository walk on staging, December 18
+
+This section updates the earlier integration checks below. The hosted client at
+[`aae34eff`](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50384230699)
+reopened the [public listing](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=ec3ba298-7b3a-e85d-cf83-2c5b10e0c426)
+with 83 repositories in 10 language lanes. The granted listing's earlier failure in
+`http-exchange` was `DECLARED_PROVIDER_TARGET_MISSING:voEntry`. Public listing uses
+`http-exchange-public` without the vault. No granted read was qualified by this walk.
+
+In Estate, selecting `tiny-svg-editor` and pressing **Work in it** opened Live circuit.
+The [inventory run](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=1fdb520f-a73f-1d2a-2b35-1cac5299d5c5)
+showed three executions of two capabilities. Work listed seven files at
+[`fe49bb4`](https://github.com/BPMSoftwareSolutions/tiny-svg-editor/tree/fe49bb40c12d551e304fd48560f25be55365f81c).
+Before the file route was selected, pressing `src/index.ts` named the missing operation
+and offered **Read again**.
+
+| Change | Publication | Activation | Selected generation |
+| --- | --- | --- | --- |
+| Public inventory fixture | [Publish](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d3d0e5aa-5c9b-d0a3-4817-bf3a9d60ff3b) | [Activate](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=df715c00-bf5c-7b24-bbc7-ed9f2902bdff) | `90@541464fa` |
+| Public inventory | [Publish](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d1a676e7-4c54-d5bd-2a56-339cbebcacc5) | [Activate](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=86731b36-a5bf-b6ff-e882-2ca5fb87d994) | `91@dceef6cb` |
+| Public file fixture | [Publish](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=1dc68110-602c-d142-a6f7-bf2822476208) | [Activate](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=a8905dfb-e0e7-f937-6ad3-7210059fe58c) | `92@714c0a1d` |
+| Public file read | [Publish](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d8e95b42-8932-e398-4f0d-0e78ad4d8db5) | [Activate](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=2451dc91-f990-73db-fc8f-65c96d88c538) | `93@528cbb0c` |
+
+Activation displayed its circuit before admission, then the run ID, event cursor and
+observed operations. Staging returned HTTP 502 during receipt reads. The page showed
+**Activation unconfirmed**. A fresh selected catalogue matched each published candidate.
+For generations 90 and 92, the retained event streams ended with `ACTIVATED` and
+`run.exited` at cursors 5583 and 5620 even when the output read had no receipt.
+The generation 91 receipt reported 99 fixtures and zero failures. Generation 93
+returned `ACTIVATED` with 100 fixtures and zero failures after the read recovered.
+Its terminal cursor was 5609. The signed-in catalogue showed the selected digest
+`sha256:528cbb0c90720ff4fcd246ff9bf84b92e7b1be0280779147703b3919d676fe50`
+and the signed-in GET route. No activation was submitted twice.
+
+The [second deployment](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50388035437)
+served `e986813695bccb80f48a13c89a49da7d1a48bb42`. From an empty Estate, **List repositories**
+showed the catalogue check immediately. The [new listing](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=04534d62-7053-f84b-450f-f869b5803cba)
+showed the parent and `http-exchange-public` while running. All 83 names matched the earlier
+list and every entry was public. The TypeScript and Java lanes opened with 28 and six
+repositories. **Read repository** at the exact SHA produced a
+[second inventory](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=49e5a22d-ab47-aaca-3db4-290fbae4e7a4).
+Both sets of paths matched every blob in the recorded GitHub tree. In Repository,
+`src/index.ts` appeared in Application code and `test/index.test.ts` in Tests.
+
+At generation 93, **Read again** on the unpublished-file message opened the same
+`src/index.ts` tab with 38 lines. Work and Inspect showed the same source. All seven
+files opened in separate tabs. A second read through `GET /public-source-files`
+verified each SHA-256 and recomputed each Git blob ID from the returned bytes. All
+seven matched GitHub's blobs at the pinned commit. The source SHA-256 was
+`eb56798122534f4c78c3ec5b8e8787cad39275f68b954020f28caa2936512539`.
+
+Reloading the explicit SHA failed at `e9868136`. The request object's insertion
+order put `commit` last, while the retained input digest uses canonical key order.
+The regression in `sources.test.mjs` uses the input digest from the second inventory.
+Both owner and repository still have to match, and a different commit is rejected.
+After the [reload fix deployed](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50389808969),
+`/healthz` served `f4d811fa8735fc26bdc9d6f0c19a79e92d6579ff`. Both the
+[pinned snapshot](https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry?inventory=49e5a22d-ab47-aaca-3db4-290fbae4e7a4&view=work&file=3&listing=04534d62-7053-f84b-450f-f869b5803cba) and the
+[HEAD snapshot](https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry?inventory=1fdb520f-a73f-1d2a-2b35-1cac5299d5c5&view=work&file=3&listing=ec3ba298-7b3a-e85d-cf83-2c5b10e0c426)
+reopened with their original run IDs, seven files and the same 38 lines of source.
+Returning to Estate showed both circuit links. The two latest listings and inventories
+were still the same completed runs after reload.
+
+The catalogue, Foundry and source command suites passed 220 checks before the reload
+fix. All 38 Foundry and source command checks passed again after it. These checks
+include local design replay. This staging walk covered the hosted browser only.
+
+### Live limits by scene
+
+The [catalogue checklist](https://sidefx-web-staging.azurewebsites.net/circuit/api-catalogue?consumer=foundry)
+and the [GET-only check](../implementation-skills/foundry/README.md#checking-the-live-scenes)
+expose prerequisites. The local design replay covers 84 steps across eleven scenes.
+Its retained project and expected outcomes remain outside the served client.
+All eleven detail panels opened on staging at generation 93 and showed **Not yet**.
+The step counts totaled 84. The catalogue counted five of 32 needs served, including
+the shell and the existing granted list command. It counts publication separately
+from successful execution. No complete scene passed live acceptance.
+
+| Scene | Steps | Limit on the live walk |
+| --- | ---: | --- |
+| Connect | 13 | The public list and language lanes work. The grant and the design's `sfx-springboot` repository are outside the public walk. |
+| Open | 6 | The pinned repository opens. Editing, saving and reopening changes require `open-working-copy`. |
+| Build | 10 | No isolated `run-workspace-task` for the project's build, failing tests, environment repair and retest. |
+| Run | 5 | No current successful build or isolated consumer launch to inspect and restart. |
+| Transform | 5 | No `transform-workspace-source` result for the selection or original launch to compare. |
+| Boundary | 3 | No generated composition to bind to the Node step and run. |
+| Defect | 3 | No executed comparison to identify the wrong answer and its operation. |
+| Unverified | 4 | No bound request, dropped answer or comparison history. |
+| Resume | 5 | Snapshot reload cannot establish saved edits, build history or relaunch. |
+| Reconstruct | 16 | No authorized design repository or `read-java-method` result. Modules had no retained reconstruction. |
+| Replace | 14 | No `compare-method-behavior` or `prepare-repository-replacement` evidence. Replacement was excluded. |
+
+Estate search returned no exact matches for `materialize-source-worktree`,
+`execute-locked-project-task`, `read-typescript-selection`, `read-java-selection`,
+`compare-isolated-methods` or `prepare-pinned-composition`. Explorer reported mismatched
+fixture or operation revisions for `realize-node-execute-bounded-process` and
+`materialize-authorized-file-batch`. The TypeScript port's detail read returned
+`CELL_EXECUTION_FAILED`. None established an isolated working tree, a pinned dependency
+lock or a runnable task. No project scripts were executed.
+
 ## What opens
 
 Both clients mount `/circuit/estate-foundry` in the existing shell after Coding agent. The real page starts empty.
