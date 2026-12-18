@@ -14,7 +14,10 @@ import { engineeringParts } from '../../live-circuit/circuit/api-catalogue/js/en
 import { storeOf } from '../../live-circuit/circuit/api-catalogue/js/publishing-of.js';
 import { SEJ } from '../../live-circuit/circuit/api-catalogue/js/data.js';
 import { W } from '../../live-circuit/circuit/workbench/js/data.js';
-import { id, path, retained, indexForm, expectedList } from './catalogue-index.mjs';
+import { id, path, retained, indexForm, expectedList, listingSteps, expectedSummary, queryInput } from './catalogue-index.mjs';
+import { checkList } from './catalogue-open.mjs';
+import { loadRevision } from '../../live-circuit/circuit/api-catalogue/js/lens.js';
+import { publicationOf, publicationRequest, queryInputOf } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
 
 const active = activeRead(retained(), '');
 const form = indexForm(active);
@@ -67,15 +70,20 @@ test('the catalogue editor produces one operator query with no caller-controlled
 const evaluators = [['shared SEJ', evaluate]];
 if (process.env.SFX_NODE_EVALUATOR) evaluators.push(['Node kernel', (await import(pathToFileURL(resolve(process.env.SFX_NODE_EVALUATOR)))).evaluateExpression]);
 for (const [name, run] of evaluators) {
-  const execute = ({ principalId = 'operator', invocationChain = direct, manifest = active.manifest } = {}) => {
-    const root = { principalId }, requested = [];
+  const execute = ({ principalId = 'operator', invocationChain = direct, manifest = active.manifest, view, revised = false } = {}) => {
+    const root = { principalId, view }, requested = [];
     let input = root;
-    for (const binding of bindings) {
+    for (const binding of revised ? listingSteps(active) : bindings) {
       const c = binding.configuration;
       if (c.expression) { input = run(c.expression, { input, root }); continue; }
       let answer;
       if (c.resultPath === 'result') answer = { hostCatalog: { operatorPrincipalId: 'operator' } };
       else if (c.resultPath === 'facts') answer = { invocationChain };
+      else if (binding.name === 'interface') {
+        const { revision, capabilities } = expectedSummary(active);
+        input = { ...input, catalog: { revision, capabilities, operations: manifest.operations } };
+        continue;
+      }
       else if (c.operation === 'read-pointer') answer = { catalogDigest: active.catalogDigest };
       else if (c.operation === 'read-documents') {
         requested.push(...input[c.argumentsPath].digests);
@@ -85,6 +93,13 @@ for (const [name, run] of evaluators) {
     }
     return { answer: input, requested };
   };
+  test(name + ' serves the selected list without retrieving the manifest and retains digest mode', () => {
+    assert.deepEqual(execute({ revised: true, view: 'list' }), { requested: [], answer: expectedSummary(active) });
+    assert.deepEqual(execute({ revised: true }), execute());
+    for (const input of [{ principalId: 'other' }, { invocationChain: ['invoke', id] }]) {
+      assert.deepEqual(execute({ ...input, revised: true, view: 'list' }), execute(input));
+    }
+  });
   test(name + ' lists every retained entry and route using only the manifest digest', () => {
     const { requested, answer } = execute();
     assert.deepEqual(requested, [active.catalogDigest]);
@@ -103,3 +118,35 @@ for (const [name, run] of evaluators) {
     }
   });
 }
+
+test('the edit is one incremental revision, preserving the principal and making the new query binding visible', () => {
+  const op = operationOf(record, null, circuit.authored.routeInput);
+  const basis = { ...active, manifest: { ...active.manifest, operations: [...active.manifest.operations, op] },
+    originals: new Map([...active.originals, [id, { document: doc, fixtures: [] }]]), commands: [...active.commands, record] };
+  const D = { ...A, liveCatalogue: true, active: basis, catalogue: withActive(catalogueOf(A.catalogue, []), basis), circuits: {},
+    estate: [], engine: { ...W, ...SEJ }, ...engineeringParts(A) };
+  let S = initial(D, { framed: true });
+  S = step(step(S, { sel: 'command:' + id }, D), { act: 'steps' }, D);
+  const file = { basis: active.catalogDigest, command: id, steps: listingSteps(active), query: 'view' };
+  assert.throws(() => queryInputOf(basis, id, 'principalId'), /INVALID/);
+  S = loadRevision(S, D, file);
+  assert.equal(S.form.query, 'view');
+  assert.ok(view(S, D).includes('$query.view'));
+  S = step(S, { commit: true }, D);
+  assert.deepEqual(S.changes.map(c => c.field), ['steps', 'query']);
+  const full = publicationOf(S, D);
+  const receipt = { runId: 'publisher', contractId: 'host-catalog-receipt.v1', operation: 'publish', status: 'PUBLISHED',
+    previousCatalogDigest: basis.manifest.previousCatalogDigest, candidateDigest: basis.catalogDigest, failures: [], publicationContracts: ['host-catalog-change.v1'] };
+  const request = publicationRequest(full, basis, S.changes, { runId: receipt.runId, output: receipt });
+  assert.equal(request.action, 'revise');
+  assert.deepEqual(request.routes, [{ ...op, input: queryInput }]);
+});
+
+test('opening must draw the complete list within both measured budgets, without any full reads', () => {
+  const index = catalogueIndex(expectedList(active)), drawn = index.commands.map(c => c.id);
+  const pass = { index, drawn, ms: 5000, readMs: 1000, bytes: 2048 * drawn.length, reads: 1, blocked: 0, errors: 0, full: 0 };
+  checkList(pass);
+  for (const miss of [{ drawn: drawn.slice(1) }, { ms: 5001 }, { readMs: 1001 }, { bytes: pass.bytes + 1 }, { full: 1 }, { reads: 2 }, { errors: 1 }, { blocked: 1 }]) {
+    assert.throws(() => checkList({ ...pass, ...miss }));
+  }
+});

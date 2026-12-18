@@ -5,7 +5,7 @@
  * hover or focus. Every word is surface.json's; the controls are the circuit maintenance design's own (its btn, icon, input, choices).
  */
 import { authoredOf, invokedOf, invokesIn, invokesOf, operationOf, revisedOf, stepsOf } from './declaration.js';
-import { commandFile } from './publication.js';
+import { commandFile, queryInputOf } from './publication.js';
 import { codeOf } from '../../agent/js/syntax.js';
 import { cut } from '../../workbench/js/draw.js';
 import { esc } from '../../sej/js/draw.js';
@@ -41,9 +41,13 @@ export function tile(t, v) {
   return v.go ? btn(`tile:${t}`, v.go, inner, `tile tone-${v.tone ?? 'plain'}`) : `<div class="tile tone-${v.tone ?? 'plain'}" tabindex="0" data-t="tile:${esc(t)}">${inner}</div>`;
 }
 
-/** The lens's head: the open thing, its state and its findings, each finding a button to its repair. @param {any} D @param {{ glyph: string, pic?: string, title: string, sub: string, tone: string, item?: any, found?: any[] }} h */
+/** The lens's head: the open thing, its state and its findings, each finding a button to its repair. @param {any} D @param {{ glyph: string, pic?: string, title: string, sub: string, tone: string, item?: any, found?: any[], choices?: string[] }} h */
 function headOf(D, h) {
   const chips = [];
+  if (h.choices?.length) {
+    const label = D.surface.lens.tiles.commands.word;
+    chips.push(`<select data-command-list class="act" aria-label="${esc(label)}"><option value="">${esc(label)} (${h.choices.length})</option>${h.choices.map(id => `<option value="${esc(id)}">${esc(id)}</option>`).join('')}</select>`);
+  }
   if (h.item?._state) chips.push(`<span class="chip st-${h.item._state}">${icon(D.surface.states[h.item._state].glyph)}${esc(D.surface.states[h.item._state].word)}</span>`);
   for (const f of h.found ?? []) {
     const inner = `${icon(D.checks.severity[f.rule.severity].glyph)}<span>${esc(f.rule.short)}</span><span class="pop" role="tooltip"><b>${esc(f.rule.title)}</b><span>${esc(f.rule.about)}${f.what.length ? `\n\n${f.what.join('\n')}` : ''}${f.rule.refuses ? `\n\n${f.rule.refuses}` : ''}</span><em>${esc(fill(D.surface.lens.repairWith, { word: f.rule.repair.word }))}</em></span>`;
@@ -212,7 +216,7 @@ export function lensOf(S, D) {
   } else {
     const by = ['danger', 'warn'].map((s) => found.filter((f) => f.rule.severity === s).length);
     const P = C.proof, active = activeOf(S), UW = D.surface.catalogue;
-    head = headOf(D, { glyph: 'catalog', title: D.surface.lens.overview.title, sub: fill(D.surface.lens.overview.sub, { found: D.index ? UW.unread : found.length, active: active?.id ?? UW.unread, staged: S.changes.length }), tone: 'blue' });
+    head = headOf(D, { glyph: 'catalog', choices: D.liveCatalogue ? S.E.commands.filter(live).map((/** @type {any} */ c) => c.id).sort() : [], title: D.surface.lens.overview.title, sub: fill(D.surface.lens.overview.sub, { found: D.index ? UW.unread : found.length, active: active?.id ?? UW.unread, staged: S.changes.length }), tone: 'blue' });
     const live_ = S.E.commands.filter(live), commandsRead = !C.unread?.['/commands'];
     tiles.push(tile('ov-active', active ? { ...T.active, value: active.id, sub: active.digest, go: { sel: `gen:${active.id}` } } : { ...T.active, value: UW.unread, sub: D.readingActive ? UW.page.reading : UW.unreadWhy }));
     // Repair across the estate, over the catalogue's commands.
@@ -292,11 +296,13 @@ export function loadRevision(S, D, file) {
   if (S.editor?.id !== 'steps' || S.publishing) return S;
   try {
     if (!D.active?.catalogDigest || file?.basis !== D.active.catalogDigest || file.command !== key ||
-        !Array.isArray(file.steps) || !file.steps.length || !Array.isArray(file.cases)) throw Error('INVALID_REVISION');
-    const ports = JSON.stringify(file.steps), cases = JSON.stringify(file.cases);
+        !Array.isArray(file.steps) || !file.steps.length || (file.cases !== undefined && !Array.isArray(file.cases))) throw Error('INVALID_REVISION');
+    const ports = JSON.stringify(file.steps), cases = file.cases === undefined ? S.form.cases : JSON.stringify(file.cases);
+    const query = file.query ?? '';
+    if (query) queryInputOf(D.active, key, query);
     casesIn(cases);
     revisedOf(D.active.originals.get(key).document, file.steps, invokedOf(invokesIn(S.form.invokes), publishedFor(D), key));
-    return { ...S, form: { ...S.form, ports, cases }, toast: fill(W.loaded, { steps: file.steps.length, cases: file.cases.length }) };
+    return { ...S, form: { ...S.form, ports, cases, query }, toast: fill(W.loaded, { steps: file.steps.length, cases: file.cases?.length ?? 0 }) };
   } catch { return { ...S, toast: W.rejected }; }
 }
 
@@ -379,6 +385,7 @@ export function editorOf(S, D, more = { html: '', off: false }) {
       steps = JSON.parse(String(f.ports ?? ''));
       invokes = invokesIn(f.invokes);
       cases = casesIn(f.cases);
+      if (f.query) queryInputOf(D.active, ed.key, f.query);
       revisedOf(D.active.originals.get(ed.key).document, steps, invokedOf(invokes, publishedFor(D), ed.key));
     } catch (e) {
       steps = null;
@@ -390,6 +397,7 @@ export function editorOf(S, D, more = { html: '', off: false }) {
     body.push(h(fill(W.steps.title, { id: ed.key }), 'assembly'), `<p class="ed-note">${esc(W.steps.note)}</p>`, input(S, 'ports', W.steps.ports, { ...jsonField('ports'), area: true, hint: W.steps.portsHint }));
     body.push(input(S, 'invokes', W.steps.invokes, { ...jsonIn(D), hint: W.steps.invokesHint }));
     body.push(input(S, 'cases', W.steps.cases, { ...jsonField('cases'), area: true, hint: W.steps.casesHint }));
+    if (f.query) body.push(`<p class="ed-note">${esc(W.new.routeInput)} · ${esc(f.query)} ← $query.${esc(f.query)}</p>`);
     if (error) body.push(`<p class="ed-note" role="alert">${esc(error)}</p>`);
     body.push(foot(D, W.steps.ok, !steps || (JSON.stringify(steps) === JSON.stringify(was) && JSON.stringify(invokes) === JSON.stringify(wasInvokes) && JSON.stringify(cases) === JSON.stringify(cmd.cases ?? null))));
   } else if (ed.id === 'retire') {
@@ -477,6 +485,7 @@ export function commitOf(S, D) {
     const cmd = commandOf(S.E, ed.key), steps = JSON.parse(String(f.ports)), invokes = invokesIn(f.invokes);
     const edits = [];
     if (JSON.stringify(steps) !== JSON.stringify(cmd.steps ?? declaredSteps(D, ed.key))) edits.push({ verb: 'set', cap: ed.key, kind: 'command', key: ed.key, field: 'steps', value: steps });
+    if (f.query && f.query !== cmd.query) edits.push({ verb: 'set', cap: ed.key, kind: 'command', key: ed.key, field: 'query', value: f.query });
     if (JSON.stringify(invokes) !== JSON.stringify(cmd.invokes ?? declaredInvokes(D, ed.key))) edits.push({ verb: 'set', cap: ed.key, kind: 'command', key: ed.key, field: 'invokes', value: invokes });
     const cases = casesIn(f.cases);
     if (JSON.stringify(cases) !== JSON.stringify(cmd.cases ?? null)) edits.push({ verb: 'set', cap: ed.key, kind: 'command', key: ed.key, field: 'cases', value: cases });

@@ -1139,6 +1139,10 @@ addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !ev.defaultPrev
 // Read only the file the person selected for the need still open.
 app.addEventListener('change', async ev => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
+  if (el.hasAttribute('data-command-list') && commandOf(S.E, el.value)) {
+    await dispatch({ sel: 'command:' + el.value });
+    return;
+  }
   if (el.hasAttribute('data-comparison')) { advance({ compare: Number(el.value) }); return; }
   const fixtureList = el.dataset.fixtureList, file = el.files?.[0];
   if (!file || !S || S.publishing) return;

@@ -276,6 +276,17 @@ export function restoreChanges(S, saved) {
     E: { ...S.E, commands: [...commands, ...staged.values()], circuits: { ...S.E.circuits, ...saved.circuits } } };
 }
 
+/** An operator can add a query parameter to a single existing GET during a
+ * revision. Never overwrite or shadow a caller, path or other binding.
+ * @param {any} active @param {string} id @param {string} name */
+export function queryInputOf(active, id, name) {
+  const routes = active.manifest.operations.filter((/** @type {any} */ op) => op.resolves.capabilityId === id);
+  const [route] = routes;
+  if (typeof name !== 'string' || !/^[a-z][a-zA-Z0-9]{0,63}$/.test(name) || name in Object.prototype ||
+      routes.length !== 1 || route.method !== 'GET' || !object(route.input) || Object.hasOwn(route.input, name)) throw Error('HOST_CATALOG_INPUT_INVALID');
+  return { ...route.input, [name]: '$query.' + name };
+}
+
 /** @param {any} S @param {any} D */
 export function publicationOf(S, D) {
   const source = D.active;
@@ -312,8 +323,11 @@ export function publicationOf(S, D) {
     if (revising && (adding || !Array.isArray(steps))) throw Error('HOST_CATALOG_DECLARATION_INVALID');
     const invokes = Array.isArray(cmd.invokes) ? invokedOf(cmd.invokes, (x) => D.active?.originals.get(x)?.document, id) : undefined;
     capabilities.set(id, { document: revising ? revisedOf(prior.document, steps, invokes) : prior?.document ?? documentOf(circuit), fixtures: [...fixtures, ...appended] });
-    if (adding || edits.some((/** @type {any} */ e) => ['route', 'callers'].includes(e.field))) {
-      const op = operationOf(cmd, operations[index], adding ? circuit.authored.routeInput : undefined);
+    if (adding || edits.some((/** @type {any} */ e) => ['route', 'callers', 'query'].includes(e.field))) {
+      const query = edits.find((/** @type {any} */ e) => e.field === 'query');
+      if (query && (cmd.route?.method !== 'GET' || cmd.query !== query.after)) throw Error('HOST_CATALOG_INPUT_INVALID');
+      const input = adding ? circuit.authored.routeInput : query ? queryInputOf(source, id, cmd.query) : undefined;
+      const op = operationOf(cmd, operations[index], input);
       if (index >= 0) operations.splice(index, 1, ...(op ? [op] : []));
       else if (op) operations.push(op);
     }
@@ -349,7 +363,9 @@ export function publicationRequest(full, active, changes, latest) {
   const moved = ['activate', 'rollback'].includes(r.operation) && r.status === 'ACTIVATED';
   const read = r.operation === 'read' && r.status === 'READ';
   const published = r.operation === 'publish' && r.status === 'PUBLISHED';
-  if (!(moved || read || published) || (moved ? r.candidateDigest : r.previousCatalogDigest) !== active.catalogDigest) return full;
+  // A lost activation receipt does not invalidate a verified, selected candidate.
+  const selected = published && r.candidateDigest === active.catalogDigest && r.previousCatalogDigest === active.manifest.previousCatalogDigest;
+  if (!selected && (!(moved || read || published) || (moved ? r.candidateDigest : r.previousCatalogDigest) !== active.catalogDigest)) return full;
 
   const ids = new Set(changes.map(c => c.cap));
   if (ids.size !== 1) return full;

@@ -7,7 +7,8 @@ import { gunzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import { sessionStore } from '../../clients/api/session-store.mjs';
 import { activeRead } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
-import { stepsOf } from '../../live-circuit/circuit/api-catalogue/js/declaration.js';
+import { stepsOf, revisedOf, checkedDocument, storedText } from '../../live-circuit/circuit/api-catalogue/js/declaration.js';
+import { sha256 } from '../../live-circuit/circuit/api-catalogue/js/sha256.js';
 
 const original = 'read-active-host-catalog';
 const reviewed = 'sha256:d4f151306ca62e9fb85006b5f2d882471f836212b039f219cce65ed3e95d2297';
@@ -58,9 +59,38 @@ export function indexForm(active) {
     routeInput: JSON.stringify(route.input), ports: JSON.stringify(ports) };
 }
 
+export const listPath = path + '?view=list';
+export const queryInput = { principalId: '$caller.principalId', view: '$query.view' };
+
+// Derive the second view from the first. Use the same selected interface binding
+// as serve-api-request. Its revision pins both arrays. In list mode the store
+// receives an empty set of digests even for the catalogue manifest.
+export function listingSteps(active) {
+  const steps = JSON.parse(indexForm(active).ports);
+  const pointer = steps[4], plan = steps[5].configuration.expression.fields;
+  const answer = steps.at(-1).configuration.expression;
+  const result = answer.then.then;
+  const equals = steps[3].configuration.expression.fields.authorized.when;
+  const list = { ...equals, left: { ...equals.left, from: 'root', path: 'view' },
+    right: { ...equals.right, value: 'list' } };
+  const digests = plan.reads.fields.digests;
+  plan.reads.fields.digests = { ...digests, when: list, then: digests.else, else: digests };
+  steps.splice(6, 0, { name: 'interface', platform: 'sfx-api-catalog-interface-port.v1',
+    configuration: { bucket: pointer.configuration.bucket, refreshSeconds: 10, staleSeconds: 60 } });
+  const operations = result.fields.operations;
+  const read = path => ({ ...operations.from, path: 'catalog.' + path });
+  const summary = { ...result, fields: {
+    contractId: result.fields.contractId, revision: read('revision'), capabilities: read('capabilities'),
+    operations: { ...operations, from: read('operations') }
+  } };
+  const whenSelected = { ...answer.then, when: read('capabilities'), then: summary };
+  answer.then = { ...answer.then, when: list, then: whenSelected, else: answer.then };
+  return steps;
+}
+
 // Only the fixed operator reads below may receive the staging session.
 export async function stagingRead(suffix) {
-  assert.ok([path, '/host-catalog/active'].includes(suffix));
+  assert.ok([path, listPath, '/host-catalog/active'].includes(suffix));
   const store = sessionStore(), { endpoint } = store.selected();
   assert.equal(endpoint, 'https://api-staging.sidefx.io');
   const token = store.read(endpoint)?.token;
@@ -79,7 +109,7 @@ export async function stagingRead(suffix) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const [action, file] = process.argv.slice(2);
-  assert.ok(['prepare', 'verify'].includes(action));
+  assert.ok(['prepare', 'verify', 'revise', 'check-list'].includes(action));
   const { body } = await stagingRead('/host-catalog/active');
   const active = activeRead(body, new Date().toISOString());
   const form = indexForm(active);
@@ -90,12 +120,38 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   if (action === 'prepare') {
     assert.ok(!active.originals.has(id) && !active.manifest.operations.some(o => o.path === path));
     writeFileSync(file, form.ports, { flag: 'wx' });
+  } else if (action === 'revise' || action === 'check-list') {
+    const steps = listingSteps(active), prior = active.originals.get(id);
+    const document = revisedOf(prior.document, steps);
+    const digest = 'sha256:' + sha256(storedText(document));
+    checkedDocument(document, digest, id);
+    console.log({ digest, steps: steps.length });
+    const route = active.manifest.operations.find(o => o.resolves.capabilityId === id);
+    if (action === 'revise') {
+      assert.equal(active.commands.find(c => c.id === id)?.document.digest, record.document.digest);
+      assert.deepEqual(route.input, JSON.parse(form.routeInput));
+      assert.equal(prior.fixtures.length, 0);
+      writeFileSync(file, JSON.stringify({ basis: active.catalogDigest, command: id, steps, query: 'view' }), { flag: 'wx' });
+    } else {
+      assert.equal(active.commands.find(c => c.id === id)?.document.digest, digest);
+      assert.deepEqual(route.input, queryInput);
+      const { body: list, bytes, ms } = await stagingRead(listPath);
+      assert.deepEqual({ ...list, capabilities: [...list.capabilities].sort() }, expectedSummary(active));
+      console.log({ count: list.capabilities.length, routes: list.operations.length, bytes, ms });
+      assert.deepEqual((await stagingRead(path)).body, expectedList(active));
+    }
   } else {
     assert.equal(active.commands.find(c => c.id === id)?.document.digest, record.document.digest);
     const { body: list, bytes, ms } = await stagingRead(path);
     assert.deepEqual(list, expectedList(active));
     console.log({ count: list.capabilities.length, routes: list.operations.length, bytes, ms });
   }
+}
+
+export function expectedSummary(active) {
+  const { generation, catalogDigest, capabilities, operations } = expectedList(active);
+  return { contractId: output, revision: generation + '@' + catalogDigest,
+    capabilities: capabilities.map(c => c.capabilityId).sort(), operations };
 }
 
 export function expectedList({ manifest, catalogDigest }) {
