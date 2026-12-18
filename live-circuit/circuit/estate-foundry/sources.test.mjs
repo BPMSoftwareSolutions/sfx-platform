@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { requestOf, sourceOf, fileRequestOf, fileOf, credentialOf } from './js/sources.js';
+import { requestOf, sourceOf, publicListing, fileRequestOf, fileOf, credentialOf } from './js/sources.js';
 import { initial, apply, dock, pageHtml, targets } from './js/view.js';
 import { webClient } from '../../../tools/coverage/clients.mjs';
 import { ACTIVE, INDEX } from '../api-catalogue/js/publication.js';
@@ -35,6 +35,38 @@ const listing = { id:organization, provider:'github', taken:date, by:list.subjec
   repositories:[{ name:repository, private:true, language:null, kb:1, pushed:date }] };
 const tree = { id:repository, commit, taken:date, by:read.subject, capability:read.subject,
   files:['src/index.ts','README.md'], copied:[], types:{}, operations:[], sites:[] };
+
+const publicRequest = requestOf('public', organization);
+const openRepo = { ...listing.repositories[0], private: false };
+const publicPage = (page, repositories) => ({ ...listing, capability: publicRequest.subject, by: 'github-rest-public',
+  page, nextPage: repositories.length === 100 ? page + 1 : null, repositories });
+
+test('The public listing accepts only complete, distinct pages for the requested owner and admits no granted request', async () => {
+  assert.deepEqual(publicRequest.input, { organization, page: 1 });
+  assert.throws(() => requestOf('public', '../owner'));
+  const full = publicPage(1, Array.from({ length: 100 }, (_, i) => ({ ...openRepo, name: 'repo-' + i })));
+  const collect = (...pages) => publicListing(publicRequest, async request => {
+    const { page } = request.input;
+    assert.deepEqual(request, { ...publicRequest, input: { organization, page } });
+    const output = pages[page-1];
+    if (!output) throw Error('PAGE_FAILED');
+    return { runId: 'run-' + page, output };
+  }, rules);
+  const all = await collect(full, publicPage(2, [openRepo]));
+  assert.equal(all.repositories.length, 101);
+  assert.equal(all.lanes[0].repositories[100].name, repository);
+  assert.deepEqual(all.runIds, ['run-1', 'run-2']);
+  assert.equal((await collect(full, publicPage(2, []))).repositories.length, 100);
+  await assert.rejects(collect(full, { ...publicPage(2, []), taken: null }), /INVALID_SOURCE_RESULT/);
+  await assert.rejects(publicListing(publicRequest, async ({ input }) => ({
+    runId: 'same', output: input.page === 1 ? full : publicPage(2, [])
+  }), rules), /INVALID_SOURCE_PAGE/);
+  await assert.rejects(collect(full), /PAGE_FAILED/);
+  await assert.rejects(collect(publicPage(1, [])), /NO_PUBLIC_REPOSITORIES/);
+  for (const bad of [{...full,nextPage:null}, {...full,page:2}, {...full,id:'another'}, {...full,capability:list.subject},
+    publicPage(1, listing.repositories), publicPage(1,[{...openRepo,name:'../file'}])]) await assert.rejects(collect(bad));
+  await assert.rejects(collect(full, publicPage(2, [{...openRepo, name:'REPO-1'}])), /INVALID_SOURCE_LIST/);
+});
 
 test('Unidentified, partial, repeated and stale answers fail closed', () => {
   for (const result of [null, {}, {code:'NOT_FOUND'}, {...listing, id:repository}, {...listing, repositories:[]},
@@ -109,7 +141,7 @@ test('A listing and a file inventory render on their own, without a project, rec
 const listed = (...ids) => ({ contractId: 'host-catalog-list.v1', revision: '85@sha256:' + 'a'.repeat(64), capabilities: ids,
   operations: ids.map(capabilityId => ({ capabilityId, method: 'GET', path: '/' + capabilityId, callers: ['user'] })) });
 
-test('The packaged page opens every view without a run, and List asks only the selected catalogue\'s list whether its command is published', async () => {
+test('The packaged page opens every view without a run, and the granted listing checks only the catalogue index before admission', async () => {
   const C = await webClient();
   const sent = [], errors = [], W = json('data/surface').estate.source;
   /** @type {{status?: number, json: any}} */
@@ -158,6 +190,45 @@ test('The packaged page opens every view without a run, and List asks only the s
     await canvas.waitFor({timeout:8000});
     assert.equal(await canvas.locator('[data-t^="need:"]').count(), catalogue.needs.length);
     assert.ok(sent.slice(4).every(([method]) => method === 'GET'));
+    assert.deepEqual(errors, []);
+  } finally { await C.close(); }
+});
+
+test('The main List action shows public repositories without a vault after a failed granted run, with no implicit retry', async () => {
+  const C = await webClient(), admitted = [], W = json('data/surface').estate.source;
+  const errors = [];
+  try {
+    C.page.on('pageerror', e => errors.push(e.message));
+    await C.context.route('**/workspace/**', route => {
+      const req = route.request(), path = new URL(req.url()).pathname;
+      if (path === INDEX) return route.fulfill({ json: listed(list.subject, publicRequest.subject) });
+      if (path === '/workspace/runs' && req.method() === 'POST') {
+        admitted.push(req.postDataJSON());
+        return route.fulfill({ status: 202, json: { runId: 'run-' + admitted.length } });
+      }
+      if (path.endsWith('/events/stream')) {
+        const state = path.includes('run-1/') ? 'failed' : 'completed';
+        return route.fulfill({contentType: 'text/event-stream', body: 'event: end\ndata: ' + JSON.stringify({ state }) + '\n\n'});
+      }
+      if (path === '/workspace/runs/run-2/output') return route.fulfill({ json: { output: publicPage(1, [openRepo]) } });
+      return route.continue();
+    });
+    await C.page.goto(C.origin + '/circuit/' + catalogue.place);
+    const press = name => C.page.getByRole('button',{name,exact:true}).click({timeout:5000});
+    await press(json('data/surface').estate.empty.connect);
+    await C.page.getByLabel(W.organization).fill(organization);
+    assert.deepEqual(admitted, []);
+    await press(W.granted);
+    const link = C.page.getByRole('link', { name: W.analysis });
+    assert.equal(await link.getAttribute('href',{timeout:5000}), '/circuit/run-analysis?run=run-1');
+    assert.deepEqual(admitted, [list]);
+    assert.ok(await C.page.getByText(W.grantFailed).isVisible());
+    await press(W.list);
+    await C.page.locator('[data-drawing="estate"]').waitFor({timeout:5000});
+    assert.deepEqual(admitted, [list, publicRequest]);
+    assert.equal(await link.count(), 0);
+    assert.ok(await C.page.getByText(fill(W.publicLine, {n:1, taken:date}), {exact:true}).isVisible());
+    assert.ok(await C.page.getByRole('button', {name:repository, exact:true}).isVisible());
     assert.deepEqual(errors, []);
   } finally { await C.close(); }
 });

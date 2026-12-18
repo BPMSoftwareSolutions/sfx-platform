@@ -9,7 +9,7 @@ import { INDEX, catalogueIndex } from '../../api-catalogue/js/publication.js';
 import { fill } from '../../sej/js/model.js';
 import { camera } from './camera.js';
 import { apply, exDoc, exState, initial, pageHtml, dock, targets, typeIn, textOf } from './view.js';
-import { requestOf, sourceOf, fileRequestOf, fileOf } from './sources.js';
+import { requestOf, sourceOf, publicListing, fileRequestOf, fileOf } from './sources.js';
 import navigation from '../../shell/data/navigation.json' with {type:'json'};
 import languages from '../../agent/data/languages.json' with {type:'json'};
 import commands from '../data/commands.json' with {type:'json'};
@@ -56,7 +56,8 @@ async function publishedNow() {
 async function source(target) {
   if (S.pending) return;
   const W = surface.estate.source;
-  const list = target === 'grant', action = list ? 'list' : 'read';
+  const list = target === 'public' || target === 'grant';
+  const action = target === 'public' ? 'public' : list ? 'list' : 'read';
   const name = target.slice(5);
   const org = list ? S.form.organization?.trim() ?? '' : D.org.id;
   if (!list && !D.org.repositories?.some(r => r.name === name)) return;
@@ -64,18 +65,25 @@ async function source(target) {
   // No commit typed: the source reads the repository's current head and answers the commit it read.
   try { request = requestOf(action, org, name, S.form.commit?.trim() || undefined); }
   catch { S = {...S, notice: list ? W.invalid : W.invalidCommit}; return render(); }
-  S = {...S, pending: true, notice: null};
+  S = {...S, pending: target, notice: null, failedRun: null};
   render();
+  let runId;
+  const run = async admission => {
+    runId = null;
+    const result = await started(call, async (path, on, signal) =>
+      readEventStream(await fetch(path, {signal, credentials:'same-origin', cache:'no-store'}), on), admission);
+    runId = result.runId;
+    if (!runId || !result.output) throw Error(result.code);
+    return result;
+  };
   try {
     if (!(await publishedNow()).has(request.subject)) {
       S = {...S, notice: fill(W.unavailable, {command: request.subject})};
       return;
     }
-    const result = await started(call, async (path, on, signal) =>
-      readEventStream(await fetch(path, {signal, credentials:'same-origin', cache:'no-store'}), on), request);
-    if (!result.runId || !result.output) throw Error();
-    const data = sourceOf(request, result.output, rules, accounting);
-    data.runId = result.runId;
+    const data = action === 'public' ? await publicListing(request, run, rules)
+      : sourceOf(request, (await run(request)).output, rules, accounting);
+    data.runId ??= runId;
     if (list) {
       const count = data.repositories.length;
       D = {...D, org: data, measures: {repositories: count, named: count, evidence: {source: data.repositories.map(r => r.name)}}};
@@ -86,8 +94,10 @@ async function source(target) {
       published = null;
       S = {...S, view:'repository', read:true, focus:null, tree:true, open:[], shut:[], form:{}, opened:null, tabs:[], more:{}, reading:{}};
     }
-  } catch {
-    S = {...S, notice: fill(W.failed, {code: request.subject})};
+  } catch (error) {
+    const message = error?.message === 'NO_PUBLIC_REPOSITORIES' ? W.none :
+      error?.message === 'RUN_FAILED' && action === 'list' ? W.grantFailed : fill(W.failed, {code: request.subject});
+    S = {...S, notice: message, failedRun: runId};
   } finally { S = {...S, pending: false}; render(); }
 }
 
@@ -187,9 +197,9 @@ function render() {
 function dispatch(t) {
   if (t.startsWith('cam:')) { cam.command(t.slice(4)); return; }
   if (D.commands) {
-    if (t === 'grant' || t.startsWith('read:')) return void source(t);
+    if (t === 'public' || t === 'grant' || t.startsWith('read:')) return void source(t);
     if (t === 'ask:go') { S = { ...S, askNotice: D.surface.estate.source.ask }; return render(); }
-    if (t === 'connect' || t.startsWith('repo:')) S = { ...S, notice: null, form: { ...S.form, commit:'' } };
+    if (t === 'connect' || t.startsWith('repo:')) S = { ...S, notice: null, failedRun: null, form: { ...S.form, commit:'' } };
   }
   S = apply(D, S, t);
   render();
@@ -206,6 +216,7 @@ document.addEventListener('input', (ev) => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
   if (!(app.contains(el) || panel.contains(el))) return;
   if (el.dataset.form) S = typeIn(S, `input:${el.dataset.form}`, el.value);
+  if (['organization', 'commit'].includes(el.dataset.form)) S = {...S, notice: null, failedRun: null};
   // A field that draws as it is typed (the explorer's filter, a file in the editor) redraws the page; the others keep what is typed until it is sent.
   if (el.dataset.live) render();
   // In the editor, the line the caret is on stays in sight as it is typed.

@@ -31,23 +31,55 @@ function run(cmd, input, exchange) {
     const c = step.configuration;
     if (step.platform === 'sda-authority-transformation-port.v1') state = evaluate(c.expression, { input: state, root: input });
     else if (step.platform === 'generic-capability-invocation.v1') state = { executionTarget: state.executionTarget, result: exchange(state) };
-    else if (step.platform === 'sda-embodiment-plan-port.v1') state = /^SELECT N'/.test(c.statement) ? literalOf(c.statement) : { taken: TAKEN };
+    else if (step.platform === 'sda-embodiment-plan-port.v1') state = /^SELECT N'/.test(c.statement) ? literalOf(c.statement) : { taken: cmd.id === publicList.id ? recorded['public-octo'].recorded : TAKEN };
     else assert.fail(`${cmd.id}: ${step.name} is on ${step.platform}`);
   }
   return state;
 }
 /** The recorded answer to exactly this request: its method, its URL and its body. @param {any} d */
 function answered(d) {
-  assert.equal(d.executionTarget, 'http-exchange');
+  assert.equal(d.executionTarget, d.dispatchRequest.credentialReference ? 'http-exchange' : 'http-exchange-public');
   const q = d.dispatchRequest;
-  const hit = Object.values(recorded).find((r) => r.method === q.method && r.url === q.url && (r.body ?? '') === q.body);
-  assert.ok(hit, `nothing was recorded for ${q.method} ${q.url} ${q.body.slice(0, 120)}`);
+  const hit = Object.values(recorded).find((r) => r.method === q.method && r.url === q.url && (r.body ?? '') === (q.body ?? ''));
+  assert.ok(hit, `nothing was recorded for ${q.method} ${q.url}`);
   return envelopeOf(hit, q).result;
 }
 const refusal = (/** @type {() => any} */ f) => { try { f(); } catch (e) { return /** @type {any} */ (e).code; } return null; };
 
-test('Each command sends its GitHub request with the vault reference the Foundry names, and nothing else of the vault', () => {
-  for (const cmd of C.commands) {
+const publicList = byId['list-public-source-repositories'];
+
+test('A public page reads the requested owner without a vault or caller-controlled headers and projects GitHub metadata', () => {
+  const response = recorded['public-octo'], rows = JSON.parse(response.text);
+  const page = run(publicList, publicList.fixtureInput, d => {
+    assert.equal(d.executionTarget, 'http-exchange-public');
+    assert.deepEqual(d.dispatchRequest, { method: 'GET', url: response.url, accept: 'application/vnd.github+json', context: { carry: { taken: response.recorded } } });
+    return answered(d);
+  });
+  assert.deepEqual(page, {
+    id: 'octocat', page: 1, nextPage: null, capability: publicList.id, provider: 'github', by: 'github-rest-public', taken: response.recorded,
+    repositories: rows.map(r => ({ name: r.name, private: false, language: r.language, kb: r.size, pushed: r.pushed_at,
+      ...(r.archived && { archived: true }), ...(r.fork && { fork: true }) })),
+  });
+  assert.ok(page.repositories.length);
+});
+
+test('The public listing refuses invalid requests, wrong owners, private rows and failed HTTP calls', () => {
+  const input = publicList.fixtureInput, recording = recorded['public-octo'], row = JSON.parse(recording.text)[0];
+  for (const edit of [{ credentialRef: 'vault:github-octocat' }, { organization: '../owner' }, { page: 0 }, { page: '1&extra' }, { page: 1.2 }])
+    assert.equal(refusal(() => run(publicList, {...input, ...edit}, () => assert.fail('invalid request sent'))), 'SOURCE_REQUEST_INVALID');
+  const page = (rows, status = 200) => run(publicList, { organization: 'OctoCat', page: 2 }, d => {
+    assert.match(d.dispatchRequest.url, /\/users\/OctoCat\/repos\?.*&page=2$/);
+    return envelopeOf({ ...recording, status, text: JSON.stringify(rows) }, d.dispatchRequest).result;
+  });
+  for (const invalid of [{}, [{ ...row, private: true }], [{ ...row, owner: {login:'other'} }], [{ ...row, visibility: 'internal' }]])
+    assert.equal(refusal(() => page(invalid)), 'SOURCE_LIST_INVALID');
+  for (const status of [403, 404, 429, 500]) assert.equal(refusal(() => page([row], status)), 'SOURCE_LIST_FAILED');
+  assert.equal(page(Array.from({length:100}, (_,i) => ({...row, name: 'repo-' + i}))).nextPage, 3);
+  assert.equal(page([]).nextPage, null);
+});
+
+test('Each granted command sends its GitHub request with the vault reference the Foundry names, and nothing else of the vault', () => {
+  for (const cmd of C.commands.filter(c => c !== publicList)) {
     const sent = [];
     const input = cmd.fixtureInput;
     run(cmd, input, (d) => { sent.push(d.dispatchRequest); return answered(d); });

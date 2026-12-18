@@ -16,6 +16,10 @@
       "id": "read-source-file",
       "action": "file",
       "route": "/workspace/source-files"
+    },
+    {
+      "id": "list-public-source-repositories",
+      "action": "public"
     }
   ]
 }

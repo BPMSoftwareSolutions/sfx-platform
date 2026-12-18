@@ -127,6 +127,25 @@
       ]
     },
     {
+      "kind": "command",
+      "id": "list-public-source-repositories",
+      "meets": ["github-public"],
+      "template": "answer-from-capability",
+      "target": "http-exchange-public",
+      "domain": "code",
+      "method": "POST",
+      "path": "",
+      "callers": ["user"],
+      "about": "List one page of public repositories owned by a GitHub user or organization without a credential.",
+      "fixtures": [
+        {
+          "from": "connect#list",
+          "input": { "organization": "octocat", "page": 1 },
+          "outcome": "RETURNED"
+        }
+      ]
+    },
+    {
       "kind": "foundation",
       "id": "measures",
       "meets": [
@@ -1222,6 +1241,16 @@
         "connect#grant",
         "connect#list"
       ],
+      "shared": false
+    },
+    {
+      "id": "github-public",
+      "word": "Public repositories",
+      "what": "List public repositories owned by a GitHub user or organization without a credential",
+      "where": "catalogue",
+      "via": "list-public-source-repositories",
+      "shares": null,
+      "seen": ["connect#list"],
       "shared": false
     },
     {

@@ -6,9 +6,15 @@ The place lives in live-circuit/circuit/estate-foundry. The [record](../../found
 
 ## Feature
 
-As the engineer with a source grant I can account for an organization’s repositories, open a commit, work on it
+As an engineer I can account for a GitHub owner’s repositories, open a commit, work on it
 and inspect the transformation of a selection before deciding on replacement.
 
+* Given a GitHub user or organization, List repositories requests public repositories by default.
+  Each page of `list-public-source-repositories` calls `http-exchange-public` with the validated owner
+  and page number. No credential or reference is needed. Continue through full pages on that press alone.
+  Show all unique public repositories in language lanes and identify the scope. A failed page, wrong owner,
+  private entry, repeated name or empty listing cannot establish success. Keep the request available to retry.
+  A granted listing is a separate explicit choice. Never silently turn a failed granted listing into a public one.
 * Given a vault reference and a read grant, Estate lists only the repositories the grant covers. Each file
   belongs to its first matching accounting rule. Repository binds each entry by reference. The reference is
   `vault:github-<organization>`, the form Security seals. A read without a commit takes the head the source answers.

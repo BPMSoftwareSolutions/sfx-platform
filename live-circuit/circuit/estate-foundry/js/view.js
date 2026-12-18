@@ -235,7 +235,7 @@ export function targets(D, s) {
   for (const k of D.look.camera.controls) out.add(`cam:${k}`);
   for (const m of D.surface.measures) out.add(`measure:${m.id}`);
   if (s.view === 'estate') {
-    if (!s.connected) { out.add('connect'); if (s.granting) out.add('grant'); }
+    if (!s.connected) { out.add('connect'); if (s.granting) { out.add('grant'); if (D.commands) out.add('public'); } }
     if (s.discovered) { for (const l of D.org.lanes) { out.add(`lane:${l.language ?? 'none'}`); for (const r of l.repositories) out.add(`repo:${r.name ?? `@${r.at}`}`); } if (D.repository.depends) out.add(`dep:${D.repository.depends.repository}`); for (const g of ['private', 'profiles']) out.add(`guide:${g}`); }
     if (s.focus === `repo:${D.repository.id}` && s.read) out.add(`open:${D.repository.id}`);
   }
@@ -279,7 +279,7 @@ export function targets(D, s) {
 
 // ------------------------------------------------------------------ small parts
 
-const btn = (/** @type {string} */ t, /** @type {string} */ inner, cls = '', label = '') => `<button type="button" class="${cls}" data-t="${esc(t)}"${label ? ` aria-label="${esc(label)}" title="${esc(label)}"` : ''}>${inner}</button>`;
+const btn = (/** @type {string} */ t, /** @type {string} */ inner, cls = '', label = '', disabled = false) => `<button type="button" class="${cls}" data-t="${esc(t)}"${label ? ` aria-label="${esc(label)}" title="${esc(label)}"` : ''}${disabled ? ' disabled' : ''}>${inner}</button>`;
 /** A lens: the shared panel with its medal, title and line. */
 const lens = (/** @type {string} */ tone, /** @type {string} */ g, /** @type {string} */ title, /** @type {string} */ line, /** @type {string} */ body, cls = '', acts = '') => `<section class="lens ${cls}"><header class="lens-head tone-${tone}"><span class="medal">${icon(g)}</span><div class="lens-title"><h2 title="${esc(title)}">${esc(title)}</h2>${line ? `<p title="${esc(line)}">${esc(line)}</p>` : ''}</div>${acts ? `<span class="opts">${acts}</span>` : ''}</header>${body}</section>`;
 /** A tile with its popup: an icon as the guide, its value, and what it indicates at full fidelity. */
@@ -447,11 +447,15 @@ function connection(D, s, repository) {
   const field = repository ? 'commit' : 'organization';
   const org = s.form.organization?.trim().toLowerCase();
   const reference = validOrganization(org) ? `<code>${esc(fill(W.vault.ref, { org }))}</code>` : '';
-  const input = `<label>${esc(text[field])}<input type="text" autocomplete="off" spellcheck="false" data-form="${field}" data-live="true" value="${esc(s.form[field] ?? '')}"></label>`;
-  const vault = `${reference}<a href="${esc(D.commands.vault)}">${esc(text.vault)}</a><p>${esc(W.vault.note)}</p>`;
-  const notice = s.notice ? `<p role="status">${esc(s.notice)}</p>` : '';
+  const input = `<label>${esc(text[field])}<input type="text" autocomplete="off" spellcheck="false" data-form="${field}" data-live="true" value="${esc(s.form[field] ?? '')}"${s.pending ? ' readonly' : ''}></label>`;
+  const action = (target, word, cls = 'act primary') => btn(target, esc(s.pending === target ? text.pending : word), cls, '', !!s.pending);
+  const vault = `<p>${esc(W.vault.note)}</p>${reference}<a href="${esc(D.commands.vault)}">${esc(text.vault)}</a>${action('grant', text.granted, 'act')}`;
+  const analysis = s.failedRun && D.shell.places.find(p => p.id === 'run-analysis');
+  const link = analysis ? `<a href="${esc(analysis.address)}?run=${encodeURIComponent(s.failedRun)}">${esc(text.analysis)}</a>` : '';
+  const notice = s.notice ? `<p role="status">${esc(s.notice)}</p>${link}` : '';
   const catalogue = `<a href="${esc(D.commands.catalogue)}">${esc(text.open)}</a>`;
-  return `<div class="fy-grant">${input}${repository ? '' : vault}${btn(repository ? 'read:' + repository : 'grant', esc(s.pending ? text.pending : repository ? text.read : text.list), 'act primary')}${notice}${catalogue}</div>`;
+  const actions = repository ? action('read:' + repository, text.read) : action('public', text.list) + vault;
+  return `<div class="fy-grant">${input}${actions}${notice}${catalogue}</div>`;
 }
 
 function estatePage(D, s) {
@@ -475,8 +479,10 @@ function estatePage(D, s) {
   }
   for (const h of heads) items.push({ id: `lane-${h.lang}`, t: `lane:${h.lang}`, on: s.focus === `lane:${h.lang}`, col: 0, row: h.row, title: `${h.lane.language ?? W.noLanguage} · ${h.lane.repositories.length}`, sub: h.lane.reads ? fill(W.reads, { profiles: h.lane.reads.join(', ') }) : W.noProfile, glyph: h.lane.reads ? GL.code : GL.noProfile, tone: h.lane.reads ? 'green' : 'gold' });
   const b = board(D, items, s.read && D.repository.depends ? [{ from: D.repository.id, to: D.repository.depends.repository, tone: 'success', label: fill(W.depends, { n: D.measures.operations }) }] : [], { title: fill(W.title, { org: D.org.id }), look: L.board });
-  const line = fill(D.commands ? W.source.line : W.line, { n: D.measures.repositories, named: D.measures.named, private: D.measures.repositories - D.measures.named, taken: D.org.taken });
-  return `<div class="fy-page">${measuresOf(D, s)}${lens('info', GL.estate, fill(W.title, { org: D.org.id }), line, `<div class="fy-runh">${guide(GL.private, W.privacy.title, D.commands ? W.source.privacy : W.privacy.about, s.focus === 'guide:private' ? 'on' : '', 'guide:private')}${guide(GL.code, W.profiles.title, W.profiles.about, s.focus === 'guide:profiles' ? 'on' : '', 'guide:profiles')}${D.repository.depends ? guide(GL.connect, W.dep.title, W.dep.about, '', 'dep:' + D.repository.depends.repository) : ''}${camBar(D)}</div>${canvas('estate', b.w, b.h, b.svg, line)}`, 'fy-run')}</div>`;
+  const publicOnly = D.commands && D.org.capability === D.commands.commands.find(c => c.action === 'public')?.id;
+  const privacy = publicOnly ? W.source.publicPrivacy : D.commands ? W.source.privacy : W.privacy.about;
+  const line = fill(publicOnly ? W.source.publicLine : D.commands ? W.source.line : W.line, { n: D.measures.repositories, named: D.measures.named, private: D.measures.repositories - D.measures.named, taken: D.org.taken });
+  return `<div class="fy-page">${measuresOf(D, s)}${lens('info', GL.estate, fill(W.title, { org: D.org.id }), line, `<div class="fy-runh">${guide(GL.private, W.privacy.title, privacy, s.focus === 'guide:private' ? 'on' : '', 'guide:private')}${guide(GL.code, W.profiles.title, W.profiles.about, s.focus === 'guide:profiles' ? 'on' : '', 'guide:profiles')}${D.repository.depends ? guide(GL.connect, W.dep.title, W.dep.about, '', 'dep:' + D.repository.depends.repository) : ''}${camBar(D)}</div>${canvas('estate', b.w, b.h, b.svg, line)}`, 'fy-run')}</div>`;
 }
 
 // ------------------------------------------------------------------ Repository
@@ -597,7 +603,10 @@ const linesOf = (D, lines) => lines.length ? `<pre class="sej-out fy-orig">${lin
 function focusEvidence(D, s) {
   const E = D.surface.evidence, R = D.repository, [kind, ...rest] = String(s.focus).split(':'), key = rest.join(':');
   const head = (/** @type {string} */ g, /** @type {string} */ title, /** @type {string} */ sub) => `<header class="fy-ev-h">${icon(g)}<b>${esc(title)}</b>${btn('close', icon(GL.close), 'tb icon-only', D.surface.inspect.close)}<small>${esc(sub)}</small></header>`;
-  const process = (/** @type {any} */ x, /** @type {string} */ from) => block(D, E.process, { capability: x.capability, provider: x.provider ?? D.org.provider, by: x.by, taken: x.taken, runId: x.runId }, x.runId ?? from);
+  const process = (/** @type {any} */ x, /** @type {string} */ from) => block(D, E.process, {
+    capability: x.capability, provider: x.provider ?? D.org.provider, by: x.by, taken: x.taken,
+    ...(x.runIds?.length > 1 ? { runIds: x.runIds } : { runId: x.runId })
+  }, x.runIds?.join(' · ') ?? x.runId ?? from);
   const repos = D.org.lanes.flatMap((/** @type {any} */ l) => l.repositories);
   const out = [];
   let title = key, sub = '', g = GL.code;
@@ -629,7 +638,7 @@ function focusEvidence(D, s) {
     else { sub = 'data/rules.json /profiles'; out.push(block(D, E.record, D.rules.profiles, sub)); }
   } else if (kind === 'measure') {
     const m = D.surface.measures.find((/** @type {any} */ x) => x.id === key);
-    const from = D.commands ? [D.org.runId, R.runId].filter(Boolean) : m.from;
+    const from = D.commands ? [...(D.org.runIds ?? [D.org.runId]), R.runId].filter(Boolean) : m.from;
     title = m.label; g = m.glyph; sub = from.join(' · ');
     out.push(block(D, E.counted, D.measures.evidence[key] ?? []), block(D, E.computedFrom, from));
   } else if (kind === 'dep') {

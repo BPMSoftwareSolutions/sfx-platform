@@ -1,13 +1,13 @@
 // The Foundry's GitHub source commands (estate-foundry/data/commands.json) and their fixture twins, as the API catalogue's New command
 // form takes them (Declare the steps): an id, a meaning, a response contract, a telemetry name, its route where it has one, and its steps.
 //
-// Each command reads the estate's date, then calls the estate's http-exchange: the credential named by the vault reference the Foundry
+// Each command reads the estate's date. The public listing uses http-exchange-public. For http-exchange the vault reference the Foundry
 // derives from the owner (vault:github-<owner>) is released in the host vault and sent as `Authorization: Bearer`, never seen by a step.
 // GitHub's answers are shaped into the Foundry's contracts (estate-foundry/contracts/org, repo and file). A twin keeps every step of its
 // command but its data steps, each a declared read that answers what the estate answered for that call (recorded/), so its fixture runs on
 // the kernel with only its data mocked and ends in its command's success.
 //
-// node tools/foundry/source-commands.mjs [out.json]   writes the six forms
+// node tools/foundry/source-commands.mjs [out.json]   writes the commands and fixture twins
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -69,6 +69,37 @@ const read = (/** @type {string} */ name, /** @type {string} */ statement) => ({
   statement, resultColumn: 'value', providerId: provider.providerId, estateProvider: provider } });
 /** The estate's date: the day the listing or reading is taken. */
 const clock = read('clock', 'SELECT (SELECT CONVERT(char(10),SYSUTCDATETIME(),23) AS taken FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;');
+
+// GitHub's users endpoint covers both personal and organization owners. Only the two validated path/query
+// parameters cross this boundary. Never take a URL, headers, a credential or a continuation URL from the caller.
+const publicId = 'list-public-source-repositories';
+const publicUrl = 'https://api.github.com/users/{owner}/repos?type=owner&sort=full_name&direction=asc&per_page=100&page={page}';
+const publicRequest = transform('ask', IF(ALL([
+  FITS(R('organization'), OWNER), SAME(TYPE(R('page')), L('number')),
+  FITS(FORMAT('{n}', { n: R('page') }), '^[1-9][0-9]*$'),
+  SAME({ op: 'length', value: { op: 'object-entries', value: R('') } }, L(2)),
+]), O({
+  executionTarget: L('http-exchange-public'), executionNamespace: L('sidefx:capabilities'), executionScenario: L('http-exchange-public'), inputType: L('json'),
+  dispatchRequest: O({ method: L('GET'), url: FORMAT(publicUrl, { owner: R('organization'), page: R('page') }),
+    accept: L('application/vnd.github+json'), context: O({ carry: O({ taken: P('taken') }) }) }),
+}), REFUSE('SOURCE_REQUEST_INVALID')));
+
+const lower = value => ({ op: 'lower-case', value });
+const publicAnswer = transform('answer', IF(ALL([DONE, SAME(P('result.httpStatus'), L(200))]),
+  LET({ rows: BODY('') }, IF(ALL([
+    SAME(TYPE(P('', 'rows')), L('array')),
+    { op: 'every', from: P('', 'rows'), as: 'repo', where: ALL([
+      SAME(P('private', 'repo'), L(false)), SAME(P('visibility', 'repo'), L('public')),
+      SAME(lower(P('owner.login', 'repo')), lower(R('organization'))), FITS(P('name', 'repo'), NAME),
+    ]) },
+  ]), O({
+    capability: L(publicId), id: R('organization'), provider: L('github'), by: L('github-rest-public'), taken: P('result.carry.taken'),
+    page: R('page'), nextPage: IF(SAME({ op: 'length', value: P('', 'rows') }, L(100)), { op: 'add', left: R('page'), right: L(1) }, L(null)),
+    repositories: { op: 'map', from: P('', 'rows'), as: 'repo', value: { op: 'merge', values: [
+      O({ name: P('name', 'repo'), private: P('private', 'repo'), language: P('language', 'repo'), kb: P('size', 'repo'), pushed: P('pushed_at', 'repo') }),
+      IF(P('archived', 'repo'), L({ archived: true }), L({})), IF(P('fork', 'repo'), L({ fork: true }), L({})),
+    ] } },
+  }), REFUSE('SOURCE_LIST_INVALID'))), REFUSE('SOURCE_LIST_FAILED')));
 
 /** One page of an owner's repositories asked for: the first, or the one after the page the step before read. @param {number} n */
 const askPage = (n) => transform(`ask-${n}`, n === 1
@@ -135,7 +166,7 @@ const fileAnswer = transform('answer', IF(DONE, O({
  */
 export function envelopeOf(r, q) {
   const ok = r.status >= 200 && r.status <= 299, bytes = Buffer.from(r.text, 'utf8');
-  return { executionTarget: 'http-exchange', result: {
+  return { executionTarget: q.credentialReference ? 'http-exchange' : 'http-exchange-public', result: {
     status: ok ? 'EXCHANGED' : 'HTTP_ERROR', disposition: ok ? 'completed' : 'http-error', httpStatus: r.status, contentType: r.contentType,
     responseBodyText: r.text, responseBodyBytes: bytes.toString('base64'), responseBodyHash: 'sha256:' + createHash('sha256').update(bytes).digest('hex'),
     allowedResponseHeaders: { 'content-type': r.contentType, 'retry-after': null, location: null }, ...(q.context ?? {}),
@@ -144,7 +175,7 @@ export function envelopeOf(r, q) {
 /** A declared read answering one literal: the value a data step's call gave. @param {string} name @param {any} value */
 const mock = (name, value) => read(name, `SELECT N'${JSON.stringify(value).replaceAll("'", "''")}' AS value;`);
 
-/** The Foundry's three source commands and their twins. @param {Record<string, any>} recorded the answers recorded (recorded/*.json) */
+/** The Foundry's source commands and their twins. @param {Record<string, any>} recorded the answers recorded (recorded/*.json) */
 export function sourceCommands(recorded) {
   const commands = [
     { id: 'list-source-repositories', output: 'foundry-source-organization.v1', telemetry: 'foundry.source.list',
@@ -161,20 +192,24 @@ export function sourceCommands(recorded) {
       meaning: 'Read one file of a GitHub repository at a full commit SHA, raw, and answer its text whole with the SHA-256 of its bytes, through the estate\'s http-exchange with the GitHub token the vault holds under vault:github-<owner>. Nothing is written.',
       ports: [clock, askFile, call('call-file'), fileAnswer],
       fixtureInput: { organization: 'BPMSoftwareSolutions', credentialRef: 'vault:github-bpmsoftwaresolutions', repository: 'tiny-svg-editor', commit: 'fe49bb40c12d551e304fd48560f25be55365f81c', path: 'src/index.ts' } },
+    { id: publicId, output: 'foundry-public-repository-page.v1', telemetry: 'foundry.source.public',
+      meaning: 'List one page of public repositories owned by a GitHub user or organization. Only the owner and page number are sent to GitHub through http-exchange-public. No credential is used. A full page names the next page.',
+      ports: [clock, publicRequest, call('fetch'), publicAnswer], fixtureInput: { organization: 'octocat', page: 1 } },
   ];
   const twins = commands.map((cmd) => {
     // The command run once on the recorded answers: each data step's value as the estate gave it, and the answer they come to.
+    const taken = cmd.id === publicId ? recorded['public-octo'].recorded : TAKEN;
     let state = cmd.fixtureInput;
     const ports = cmd.ports.map((p) => {
       if (p.platform === 'sda-authority-transformation-port.v1') { state = evaluateStep(p, state, cmd.fixtureInput); return p; }
-      if (p.name === 'clock') { state = { taken: TAKEN }; return mock(p.name, state); }
-      const q = state.dispatchRequest, hit = Object.values(recorded).find((r) => r.method === q.method && r.url === q.url && (r.body ?? '') === q.body);
+      if (p.name === 'clock') { state = { taken }; return mock(p.name, state); }
+      const q = state.dispatchRequest, hit = Object.values(recorded).find((r) => r.method === q.method && r.url === q.url && (r.body ?? '') === (q.body ?? ''));
       if (!hit) throw Error(`NOT_RECORDED: ${q.method} ${q.url}`);
       state = envelopeOf(hit, q);
       return mock(p.name, state);
     });
     return { id: cmd.id + '-fixture', output: cmd.output, telemetry: cmd.telemetry + '.fixture', ports, fixtures: [{ input: cmd.fixtureInput, expected: state }],
-      meaning: `The fixture twin of ${cmd.id}: its steps as the command declares them, and its estate date and each GitHub call answered by a declared read of what the estate answered on ${TAKEN}, so its fixture runs on the kernel with only its data mocked and ends in the command's success.` };
+      meaning: `The fixture twin of ${cmd.id}: its steps as the command declares them, and its estate date and each GitHub call answered by a declared read of what the estate answered on ${taken}, so its fixture runs on the kernel with only its data mocked and ends in the command's success.` };
   });
   return { commands, twins };
 }

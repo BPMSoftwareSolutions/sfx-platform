@@ -156,8 +156,8 @@
     "noProfile": "No reading profile yet",
     "depends": "{n} Host operations",
     "empty": {
-      "title": "No organization connected",
-      "line": "Connect a GitHub organization, and every repository it lists becomes a source for the estate.",
+      "title": "Connect a GitHub account",
+      "line": "Browse repositories owned by a GitHub user or organization.",
       "about": "The foundry reads every repository the organization lists, places every file, and reconstructs each repository's behavior as circuits it proves against the code. Nothing is changed in a repository until you authorize a replacement.",
       "connect": "Connect GitHub",
       "cancel": "Cancel"
@@ -165,7 +165,7 @@
     "vault": {
       "ref": "vault:github-{org}",
       "about": "A read-only installation token for the organization, kept in the security vault. You add, grant, rotate and revoke it there; the agent and every model see this reference only, and the host puts the value in place when the foundry calls GitHub.",
-      "note": "The token stays in your vault. The foundry reads through it, and nothing a model sees holds its value.",
+      "note": "To include private repositories, use a read grant stored in your vault.",
       "grant": "Grant read access"
     },
     "privacy": {
@@ -181,9 +181,15 @@
       "about": "{repo} calls {operationCount} Host operations, each served by {depends}. The arrow is drawn once the repository is read."
     },
     "source": {
-      "organization": "GitHub organization",
+      "organization": "GitHub user or organization",
       "vault": "Manage access in Security",
       "list": "List repositories",
+      "granted": "List with read grant",
+      "grantFailed": "The granted listing failed. Check your vault reference and read access, or use List repositories for public repositories only.",
+      "analysis": "View run in Run analysis",
+      "none": "GitHub returned no public repositories for this account.",
+      "publicLine": "Public repositories only · {n} listed by GitHub on {taken}",
+      "publicPrivacy": "This list was read without a credential. Private repositories are excluded.",
       "read": "Read repository",
       "pending": "Reading…",
       "unavailable": "{command} is not published in the active API catalogue.",
@@ -192,7 +198,7 @@
       "ask": "The Foundry agent is not available yet. Your question stays here.",
       "line": "{n} repositories listed by GitHub on {taken}",
       "commit": "Commit SHA, or empty for the current head",
-      "invalid": "Enter a GitHub organization name.",
+      "invalid": "Enter a GitHub user or organization name.",
       "invalidCommit": "Enter the full commit SHA, or leave it empty to read the current head.",
       "count": "{n} repositories",
       "browse": "Inspect the file listing",
@@ -203,7 +209,7 @@
       "work": "A working copy and task results are unavailable until the workspace declarations are active.",
       "repository": "List repositories, select one and read it at its current head or at a full commit SHA.",
       "inspect": "Open a repository at a specific commit to inspect its retained reconstruction.",
-      "overview": "List repositories covered by your read grant, then select a commit to see its file inventory."
+      "overview": "List public repositories without a token, or use your read grant to include private repositories."
     }
   },
   "repository": {

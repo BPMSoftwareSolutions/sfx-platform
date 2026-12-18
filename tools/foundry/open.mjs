@@ -68,11 +68,11 @@ export async function measure({ origin = 'https://sidefx-web-staging.azurewebsit
     await connect.click();
     const field = page.locator('[data-form="organization"]');
     await field.fill(org);
-    const list = page.locator('[data-t="grant"]');
+    const list = page.locator('[data-t="public"]');
     const pressed = await page.evaluate(() => performance.now());
     await list.click();
     await page.waitForFunction(() => {
-      const b = document.querySelector('[data-t="grant"]');
+      const b = document.querySelector('[data-t="public"]');
       return !b || !/Reading/.test(b.textContent ?? '');
     }, null, { timeout: wait, polling: 250 });
     const answered = await page.evaluate(() => performance.now());

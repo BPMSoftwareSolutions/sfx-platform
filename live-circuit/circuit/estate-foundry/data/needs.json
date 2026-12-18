@@ -22,6 +22,14 @@
       ]
     },
     {
+      "id": "github-public",
+      "title": "List public repositories owned by a GitHub user or organization without a credential",
+      "for": "API capability catalogue",
+      "beats": [
+        "connect#accounted/list"
+      ]
+    },
+    {
       "id": "source-file-text",
       "title": "One file of a repository at the commit its listing was read at: its text and the SHA-256 of its bytes, read through the installation token kept in the vault when the person opens the file, the agent and every model holding only its reference",
       "for": "API capability catalogue",

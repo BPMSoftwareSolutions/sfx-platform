@@ -44,12 +44,48 @@ export function credentialOf(organization) {
 
 // A read names a full commit, or none: then the source reads the repository's current head and answers the commit it read.
 export function requestOf(action, organization, repository, commit) {
+  if (action === 'public') {
+    if (!validOrganization(organization)) throw Error('INVALID_ORGANIZATION');
+    return hostAdmissionOf(command.public, RUNS.namespace, { organization, page: 1 });
+  }
   const input = { organization, credentialRef: credentialOf(organization) };
   if (action === 'read') {
     if ((commit != null && !SHA.test(commit)) || !repositoryName(repository)) throw Error('INVALID_REVISION');
     Object.assign(input, { repository }, commit == null ? {} : { commit });
   } else if (action !== 'list') throw Error('UNKNOWN_ACTION');
   return hostAdmissionOf(command[action], RUNS.namespace, input);
+}
+
+// A page can be empty. The assembled organization still requires at least one repository.
+const pageSchema = { ...orgSchema, properties: { ...orgSchema.properties,
+  repositories: { ...orgSchema.properties.repositories, minItems: 0 } } };
+
+// Each run returns one page. Only expose the assembled list after the last page has been
+// verified, including the empty trailing page for an exact multiple of the page size.
+export async function publicListing(request, run, rules) {
+  const repositories = [], runIds = [], names = new Set();
+  const { organization } = request.input;
+  let first;
+  for (let page = 1; ; page++) {
+    const { runId, output } = await run({ ...request, input: { organization, page } });
+    const { page: received, nextPage, ...org } = output;
+    const rows = org.repositories;
+    if (!runId || runIds.includes(runId) || received !== page || org.id !== organization || org.capability !== command.public ||
+        org.provider !== 'github' || org.by !== 'github-rest-public' || !Array.isArray(rows) || rows.length > 100 ||
+        nextPage !== (rows.length === 100 ? page + 1 : null)) throw Error('INVALID_SOURCE_PAGE');
+    if (problems(pageSchema, org).length) throw Error('INVALID_SOURCE_RESULT');
+    if (!rows.length && !first) throw Error('NO_PUBLIC_REPOSITORIES');
+    for (const row of rows) {
+      if (row.private !== false || !repositoryName(row.name) || names.has(row.name.toLowerCase())) throw Error('INVALID_SOURCE_LIST');
+      names.add(row.name.toLowerCase());
+      repositories.push(row);
+    }
+    first ??= org;
+    runIds.push(runId);
+    if (nextPage == null) break;
+  }
+  const org = { ...first, repositories, runIds, runId: runIds[0] };
+  return { ...org, lanes: lanesOf(org, rules) };
 }
 
 // A file of a repository read, at the commit its listing was read at, by the declared read: a GET of a published read, never a run.
