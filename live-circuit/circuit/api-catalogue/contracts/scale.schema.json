@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/scale.json",
  "title": "Google Cloud's strategy for scale (sfx-platform, live-circuit/circuit/api-catalogue/data/scale.json)",
- "description": "data/scale.json: the platform’s tiers and every setting a person can change on each (its value now read from data/platform.json where `read` names it, else as the record states it), the findings a setting can raise, each with the repair that clears it, the nine classes of service, the seven stages of the roadmap with the condition each one’s exit holds to, the load model the load test plays, and the per-operation service declaration a command carries. js/gcp.js is its one reader; nothing in code names a tier, a setting, a rule, a class or a stage.",
+ "description": "data/scale.json: the platform’s tiers and every setting a person can change on each (its value now read from data/platform.json where `read` names it, else as the record states it), the findings a setting can raise, each with the repair that clears it, the nine classes of service, the seven stages of the roadmap with the condition each one’s exit holds to, the load model the load test plays, and the per-operation service declaration a capability carries. js/gcp.js is its one reader; nothing in code names a tier, a setting, a rule, a class or a stage.",
  "type": "object",
  "additionalProperties": false,
  "required": [

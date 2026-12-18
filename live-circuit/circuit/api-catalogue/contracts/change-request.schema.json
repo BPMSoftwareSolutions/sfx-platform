@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/change-request.json",
  "title": "A change request: any number of capabilities published as one candidate (host-catalog-change.v2)",
- "description": "What Publish sends to publish-host-capabilities: the basis it was made against (the generation and its digest, and the pointer's object version read), who sends it, and each change picked, whole: a new or revised document, the fixtures added and dropped, a route, or a retirement. Nothing of a command it does not change is carried: its size grows with the change and never with the catalogue. Its key is the digest of its basis and changes, so a retry of the same request makes the same candidate.",
+ "description": "What Publish sends to publish-host-capabilities: the basis it was made against (the generation and its digest, and the pointer's object version read), who sends it, and each change picked, whole: a new or revised document, the fixtures added and dropped, a route, or a retirement. Nothing of a capability it does not change is carried: its size grows with the change and never with the catalogue. Its key is the digest of its basis and changes, so a retry of the same request makes the same candidate.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -63,7 +63,7 @@
        "route",
        "retire"
       ],
-      "description": "add: a new command, its document and fixtures. revise: a new document for a command the basis holds. fixtures: only its fixtures change. route: only its route. retire: it leaves the catalogue."
+      "description": "add: a new capability, its document and fixtures. revise: a new document for a capability the basis holds. fixtures: only its fixtures change. route: only its route. retire: it leaves the catalogue."
      },
      "capability": {
       "type": "string",

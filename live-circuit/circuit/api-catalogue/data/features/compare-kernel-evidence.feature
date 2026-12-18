@@ -1,6 +1,6 @@
 @capability:compare-kernel-evidence @status:proposed-for-review
 Feature: Compare the kernels’ evidence
-  As the verify command
+  As the verify capability
   I want a capability's scenarios run on every kernel and each kernel's evidence kept in one shape
   So that I can tell whether the kernels agree
 

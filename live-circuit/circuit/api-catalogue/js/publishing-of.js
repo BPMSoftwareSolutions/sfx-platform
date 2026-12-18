@@ -9,8 +9,9 @@
  *            binding left to the document). The pointer's version is the one the newest receipt read names for that catalogue.
  *   runs     the publisher's retained runs whose receipts are read, oldest first; each receipt (host-catalog-receipt.v1) as the model reads a
  *            receipt: its status (a roll back that moved the pointer is ROLLED_BACK; one that answered failures is REFUSED with each failure's
- *            code), its pointer before and after, and its fixtures ran and passed. A run still capturing with no receipt is one that ended
- *            with none, and is drawn with its evidence.
+ *            code), its pointer before and after, and its fixtures ran and passed. A run still capturing with no receipt is drawn from its
+ *            admission, writing or settled, and withholds nothing (CAT-STATE). The runs publishing.json `measured` names (the activation the
+ *            rates are fitted to, the floor, the click) are read by their IDs, so the findings and the rates stand on the runs themselves.
  *   staged   the person's change set (js/publication.js publicationOf): each command it adds or revises as a draft, its document whole and its
  *            fixtures beside it; a change to its fixtures alone as the fixtures it carries. Nothing else: the page holds no draft of its own.
  *
@@ -18,11 +19,14 @@
  * Publishing view stands on the active generation alone and the Catalogue view keeps their history; no activation's observations are read
  * by revision. The page read the active catalogue whole, so what it read is that one read, and opening a command reads nothing more.
  *
- *   storeOf(source, rows, receipts, drafts, at) → { store } | { need }   need names what is not read yet
+ *   measuredRunsOf(publishing)              → the IDs of the retained runs publishing.json `measured` names
+ *   storeOf(source, rows, receipts, drafts, at, measured) → { store } | { need }   need names what is not read yet
  *   readsMoreHistory(need, history)          → whether that need is a receipt older history can still give, and some is left to read
  *   draftsOfChanges(full, source, circuits)  → the change set's drafts and the fixtures it carries, from publicationOf's projection
- *   livePublishing(D, before)               → the publishing state over the store as read, keeping what the person staged and had open
- *   liveCommandOf(c, P, changes, whole)      → what a Publishing command that admits the publisher takes in the page, or the need it waits on
+ *   livePublishing(D, before, seen)         → the publishing state over the store as read, its reads and opening those the page measured,
+ *                                             keeping what the person staged and had open
+ *   liveCommandOf(c, P, changes, whole)      → what a Publishing command takes in the page: Read again's queries, a run admitted on the
+ *                                             person's word, or the need it waits on
  */
 import { sha256 } from './sha256.js';
 import { storedText } from './declaration.js';
@@ -70,7 +74,7 @@ function receiptOf(runId, r) {
     pointer: { before: version(r.pointerGenerationBefore), after: version(r.pointerGenerationAfter) },
     fixtures: { ran: fx.length, passed: fx.filter((/** @type {any} */ f) => f?.passed === true).length, fresh: fx.length, reused: 0, apart: 0 },
     refusals: failures.map((/** @type {any} */ f) => ({ code: String(f?.code ?? 'FAILED'), capability: f?.capabilityId ?? null })),
-    checks: [], closed: [], findings: [],
+    checks: [], findings: [],
   };
 }
 
@@ -99,15 +103,19 @@ export function draftsOfChanges(full, source, circuits) {
   return { drafts, carried };
 }
 
+/** The retained runs publishing.json `measured` names: the activation the rates are fitted to, the floor and the click. @param {any} publishing */
+export const measuredRunsOf = (publishing) => [...new Set([publishing.measured.activation.run, publishing.measured.floor.run, publishing.measured.click.run])];
+
 /**
  * The store as the page reads it, or what is not read yet.
  * @param {any} source the active read @param {any[]} rows the publisher's retained runs @param {{ runId: string, output: any }[]} receipts those read, newest first
  * @param {{ drafts: any[], carried: any[] }} staged @param {string} at when the active catalogue was read
+ * @param {{ ids: string[], receipts: { runId: string, output: any }[] }} [measured] the runs publishing.json `measured` names, and their receipts as read by ID
  */
-export function storeOf(source, rows, receipts, staged, at) {
+export function storeOf(source, rows, receipts, staged, at, measured = { ids: [], receipts: [] }) {
   if (!source?.manifest) return { need: 'HOST_CATALOG_UNREAD' };
   const { manifest, catalogDigest, originals, circuits } = source;
-  const read = new Map(receipts.map((r) => [r.runId, r]));
+  const read = new Map([...measured.receipts, ...receipts].map((r) => [r.runId, r]));
   const v1 = receipts.filter((r) => r.output?.contractId === 'host-catalog-receipt.v1');
   // The pointer's version: the newest receipt that answered while this catalogue was active names it.
   const named = v1.find((r) => activeAt(r.output) === catalogDigest && Number.isSafeInteger(r.output.pointerGenerationAfter));
@@ -132,6 +140,8 @@ export function storeOf(source, rows, receipts, staged, at) {
   // What the whole-catalogue form cost is measured on the runs read: the last publication of the whole catalogue, and the last activation.
   const done = runs.filter((r) => r.receipt && r.completed);
   if (!done.some((r) => r.receipt.operation === 'publish' && r.receipt.status === 'PUBLISHED' && !r.receipt.change) || !done.some((r) => r.receipt.operation === 'activate' && r.receipt.status === 'ACTIVATED')) return { need: 'HOST_CATALOG_RECEIPTS_UNREAD' };
+  // The findings and the rates stand on the runs publishing.json `measured` names: each is listed, and its receipt is read.
+  if (!measured.ids.every((id) => done.some((r) => r.run === id))) return { need: 'HOST_CATALOG_MEASURED_UNREAD' };
   const active = {
     source: { file: '/workspace/host-catalog/active', read: at },
     pointer: { digest: catalogDigest, version: String(named.output.pointerGenerationAfter), bytes: 0 },
@@ -154,14 +164,20 @@ export const HISTORY_NEEDS = Object.freeze(['HOST_CATALOG_POINTER_UNREAD', 'HOST
 export const readsMoreHistory = (need, history) => !!need && HISTORY_NEEDS.includes(need) && !!history && history.read < history.total;
 
 /**
- * The publishing state over the store as read: what the page read is the active catalogue whole, once; what the person staged and had open
- * stays, as far as the store still holds it.
+ * The publishing state over the store as read. What the page read and how long it took to open are what the page measured (`seen`): the
+ * active catalogue whole, each time it was read, and the time from navigation to its first draw of the capabilities; the design's
+ * simulated reads and page never stand in for them. The image that serves is the host read's, its revision null until a read carries it.
+ * What the person staged and had open stays, as far as the store still holds it.
  * @param {any} D publishingD's: the store spread over the page's data @param {any} [before] the state before this read
+ * @param {{ reads: { ms: number | null }[], pages: { ms: number }[] }} [seen] the page's own reads of the active catalogue and its opening
  */
-export function livePublishing(D, before) {
-  const P = publishingOf(D), n = P.pointer.generation;
-  const reads = [{ what: 'active', key: n, bytes: D.active.whole.manifest + D.active.whole.documents }];
-  if (!before) return { ...P, reads };
+export function livePublishing(D, before, seen = { reads: [], pages: [] }) {
+  const H = D.catalogue.host;
+  const P = publishingOf(H ? D : { ...D, catalogue: { ...D.catalogue, host: { image: null, revision: null, kernels: [] } } }), n = P.pointer.generation;
+  const bytes = D.active.whole.manifest + D.active.whole.documents;
+  const reads = (seen.reads.length ? seen.reads : [{ ms: null }]).map((r) => ({ what: 'active', key: n, bytes, ms: r.ms }));
+  const live = { reads, pages: seen.pages.map((p) => ({ ms: p.ms, whole: p.ms, reads: 1 })), serving: { image: H?.image ?? null, revision: H?.revision ?? null, release: false } };
+  if (!before) return { ...P, ...live };
   const drafts = new Set(D.staged.drafts.map((/** @type {any} */ d) => d.id)), held = new Set(D.active.commands.map((/** @type {any} */ c) => c.id));
   // A change staged stays while its draft does (a retirement or a route while its command is served), and only against this basis.
   const staged = before.pointer?.generation === n ? before.staged.filter((/** @type {any} */ x) => (x.draft ? drafts.has(x.draft) : held.has(x.capability))) : [];
@@ -171,11 +187,12 @@ export function livePublishing(D, before) {
       : open.startsWith('draft:') ? (drafts.has(open.slice(6)) ? before.open : null)
         : open.startsWith('run:') ? (D.runs.runs.some((/** @type {any} */ r) => r.run === open.slice(4)) ? before.open : null)
           : open.startsWith('gen:') ? (Number(open.slice(4)) === n ? before.open : null) : null;
-  return { ...P, reads, staged, base: staged.length ? before.base : {}, open: still };
+  return { ...P, ...live, staged, base: staged.length ? before.base : {}, open: still };
 }
 
 /**
- * What a Publishing command that admits the publisher takes in the page, on the person's word: Read again is the publisher's read; Publish is
+ * What a Publishing command takes in the page, on the person's word: Read again reads the active catalogue and the receipts again as
+ * queries and admits no run (decision 19; the page's `read`); Publish is
  * the page's own publication when what is picked is the whole change set and one command added or revised (the one form the active publisher
  * takes, host-catalog-change.v1), and only when the request it makes is that form: the page never sends the whole catalogue from here, whose
  * delivery passes the kernel's limit (2026-12-17). Anything more, and Rebase, Activate and Roll back of a generation the design makes, wait on the step

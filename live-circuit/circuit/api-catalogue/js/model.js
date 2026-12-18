@@ -13,7 +13,7 @@ import { sha256 } from './sha256.js';
 import { documentOf as declarationOf, domainOf, invokedOf, storedText } from './declaration.js';
 import { circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { commandRun, declOf, declsOf, digestOf, fixtureRun } from './declare.js';
-import { get, live } from '../../sej/js/model.js';
+import { fill, get, live } from '../../sej/js/model.js';
 
 /** A digest's first eight hex characters, as the record names a catalogue. @param {string | null | undefined} d */
 export const short = (d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 8);
@@ -21,6 +21,17 @@ export const short = (d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 8);
 export const genId = (n, d) => `${n}@${short(d)}`;
 /** A route as one key: its method and its path. @param {any} r */
 export const routeKey = (r) => (r ? `${r.method} ${r.path}` : null);
+/**
+ * An operation's four characteristics (kinds.json `operations`, the product contract of 2026-12-18): a route's by its method, and a
+ * capability with no route of its own invoked through the admission route as a run. A route that answers as a stream says so on its record.
+ * @param {any} D @param {any} route
+ */
+export function operationOf(D, route) {
+  const O = D.kinds.operations, o = O.kinds[route ? O.byMethod[route.method] : O.none];
+  return route?.result ? { ...o, result: route.result } : o;
+}
+/** The characteristics in words: intent · mode · history · result. @param {any} D @param {any} route */
+export const operationWord = (D, route) => fill(D.surface.catalogue.operation, operationOf(D, route));
 
 // ------------------------------------------------------------------ the catalogue as staged
 
@@ -74,9 +85,7 @@ export function moveBlock(S, D, g, action) {
   const P = D.surface.catalogue.page, active = activeOf(S);
   if (S.publishing) return P.busy;
   if (D.readingActive || D.readingLatest) return P.reading;
-  if (D.pendingRun && !(D.recovery?.run === D.pendingRun && !D.recovery.move && action === 'activate' &&
-      D.recovery.parent === active?.digest && D.recovery.candidate === g?.digest))
-    return fillAll(P.pending, { run: D.pendingRun });
+  // A run with no receipt withholds nothing (CAT-STATE): the conditional pointer write keeps a move safe.
   if (!g || !active || !active.digest) return P.unknownPointer;
   const state = stateOf(S, g);
   if (state === 'active' || state === 'withdrawn') return P.unavailableMove;

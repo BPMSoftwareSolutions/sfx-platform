@@ -447,7 +447,7 @@
     "id": "compare-kernel-evidence",
     "title": "Compare the kernels’ evidence",
     "story": {
-      "as": "the verify command",
+      "as": "the verify capability",
       "want": "a capability's scenarios run on every kernel and each kernel's evidence kept in one shape",
       "soThat": "I can tell whether the kernels agree"
     },

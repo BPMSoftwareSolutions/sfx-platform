@@ -1,6 +1,6 @@
 {
  "$schema": "contracts/checks.schema.json",
- "about": "What the screens find on a command, as data, each rule a test over the command and the facts every command has (its route as one key, the platforms its circuit's slots run on, the capabilities it calls, its fixtures), against the catalogue's own lists: what the image keeps, what it installs, what the estate declares and what the governed lane names. A rule that names a refusal is one the publisher refuses an activation with (publish-host-capabilities.feature), naming the command; the screens find it as the command is changed, before anything is published.",
+ "about": "What the screens find on a catalogue capability, as data, each rule a test over the catalogue capability and the facts every catalogue capability has (its route as one key, the platforms its circuit's slots run on, the capabilities it calls, its fixtures), against the catalogue's own lists: what the image keeps, what it installs, what the estate declares and what the governed lane names. A rule that names a refusal is one the publisher refuses an activation with (publish-host-capabilities.feature), naming the catalogue capability; the screens find it as the command is changed, before anything is published.",
  "severity": {
   "danger": {
    "word": "Refused",
@@ -23,7 +23,7 @@
   "bootstrap": "The capabilities and the routes the image's bootstrap keeps, which no catalogue may name.",
   "routes": "The routes the image's bootstrap keeps, each as its method and its path.",
   "installed": "The platform capabilities the image's host provider authorities install.",
-  "known": "The capabilities a command may call: the candidate's own commands, the bootstrap, every capability the active catalogue's circuits already call, the estate's capabilities this design reads, and the capabilities not published yet.",
+  "known": "The capabilities a catalogue capability may call: the candidate's own catalogue capabilities, the bootstrap, every capability the active catalogue's circuits already call, the estate's capabilities this design reads, and the capabilities not published yet.",
   "needed": "The commands not published yet, as data/commands.json lists them (each whose status is not exists: the engineering areas' reads and runs, and the authoring the Declarations area opens in Maintenance), less any the estate already declares.",
   "governed": "The capabilities that commit declared changes, which run only on the governed lane."
  },
@@ -70,7 +70,7 @@
    "refuses": "HOST_PROVIDER_NOT_INSTALLED",
    "title": "It binds a provider the image does not install",
    "short": "Provider not installed",
-   "about": "A provider's program is code in the image, so a command that needs a new one needs a release of the host first.",
+   "about": "A provider's program is code in the image, so a capability that needs a new one needs a release of the host first.",
    "test": {
     "out": {
      "field": "platforms",
@@ -89,7 +89,7 @@
    "refuses": "CAPABILITY_NOT_DECLARED",
    "title": "It calls a capability nothing declares",
    "short": "Calls nothing declared",
-   "about": "Every capability a command calls is declared by the candidate, the bootstrap or the estate, or the activation is refused.",
+   "about": "Every capability a catalogue capability calls is declared by the candidate, the bootstrap or the estate, or the activation is refused.",
    "test": {
     "out": {
      "field": "calls",
@@ -107,7 +107,7 @@
    "severity": "need",
    "title": "It calls a capability not published yet",
    "short": "Calls what is not published yet",
-   "about": "The design shows the most a command should do, and never narrows it to what the catalogue and the estate declare today. A capability it calls that neither declares yet is listed as not published yet, with what it calls for, and the command is published and tried as if it were there.",
+   "about": "The design shows the most a catalogue capability should do, and never narrows it to what the catalogue and the estate declare today. A capability it calls that neither declares yet is listed as not published yet, with what it calls for, and the catalogue capability is published and tried as if it were there.",
    "test": {
     "in": {
      "field": "calls",
@@ -125,7 +125,7 @@
    "severity": "danger",
    "title": "It authors through the estate's own writers",
    "short": "Estate alters itself",
-   "about": "The owner decided on 2026-12-07 that the API catalogue authors and the estate only stores. A command that calls apply-declared-change or an estate writer has the estate alter itself, the recursive pattern that decision ends, governed lane or not. Generation 20 set sql-database-reader's provider role that way, and was rolled back.",
+   "about": "The owner decided on 2026-12-07 that the API catalogue authors and the estate only stores. A catalogue capability that calls apply-declared-change or an estate writer has the estate alter itself, the recursive pattern that decision ends, governed lane or not. Generation 20 set sql-database-reader's provider role that way, and was rolled back.",
    "test": {
     "in": {
      "field": "calls",
@@ -143,7 +143,7 @@
    "severity": "warn",
    "title": "No one may call its route",
    "short": "No callers",
-   "about": "A routed command answers the callers it names: people signed in, machines, or anyone. With none, its route answers no one.",
+   "about": "A routed capability answers the callers it names: people signed in, machines, or anyone. With none, its route answers no one.",
    "test": {
     "all": [
      {
@@ -167,7 +167,7 @@
    "severity": "warn",
    "title": "No fixture proves it answers",
    "short": "No fixture",
-   "about": "Activation compiles every command of the candidate and runs every fixture it declares. A command with no fixture is proved only to compile.",
+   "about": "Activation compiles every capability of the candidate and runs every fixture it declares. A capability with no fixture is proved only to compile.",
    "test": {
     "empty": "fixtures"
    },

@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/publishing.json",
  "title": "Publishing any number of capabilities: what the Publishing view measures against (api-catalogue/data/publishing.json)",
- "description": "The publishing scenes' own data (api-catalogue/js/publishing.js reads it, and names nothing it holds): who publishes, the limits a run must stay inside and the budgets it is held to, the measurements those come from (each named by the run it was read from), the simulation's rates (the design admits no run: every run it plays is simulated from these), the commands that share state, the rule a run with no receipt is closed by, and what the publisher's image-kept exception must cover. The words are surface.json `publishing`, the sizes look.json `publishing`.",
+ "description": "The publishing scenes' own data (api-catalogue/js/publishing.js reads it, and names nothing it holds): who publishes and whether the host binds them as an operator, the limits a run must stay inside, the objectives every figure is judged by (the capability catalogue contract's service levels: each one's measure, what qualifies an observation, its checks and its quantile), the measurements the limits come from (each named by the run it was read from), the simulation's rates (the design admits no run: every run and read it plays is simulated from these), the capabilities that share state, what the store shows of a run that ended with no receipt, the catalogue reads the page makes, and what the publisher's image-kept exception must cover. The words are surface.json `publishing`, the sizes look.json `publishing`.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -11,7 +11,9 @@
   "contracts",
   "people",
   "limits",
-  "budgets",
+  "values",
+  "feasibility",
+  "objectives",
   "measured",
   "simulate",
   "shared",
@@ -19,6 +21,7 @@
   "revisions",
   "lost",
   "admits",
+  "reads",
   "exception"
  ],
  "$defs": {
@@ -51,6 +54,214 @@
      "$ref": "#/$defs/ms"
     }
    }
+  },
+  "value": {
+   "enum": [
+    "ms",
+    "kernelMs",
+    "addedMs",
+    "bytes",
+    "bytesPerCommand",
+    "writtenBytes",
+    "memoryBytes",
+    "changes",
+    "freshFixtures",
+    "blockers"
+   ]
+  },
+  "bound": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "max"
+   ],
+   "properties": {
+    "value": {
+     "$ref": "#/$defs/value"
+    },
+    "max": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "feasibility": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at",
+    "best",
+    "from",
+    "experience",
+    "acceptable",
+    "options",
+    "evidence"
+   ],
+   "description": "What the evidence says the objective can reach with the intended design built and today's API host and kernels unchanged (sfx-platform's record, publishing.json feasibility). Its verdict is never written: js/publishing.js reachOf computes it from best against the objective's checks, unverified while any evidence is assumed. Every check value has its best; whether that best is acceptable is proposed, and the target changes only on the owner's decision.",
+   "properties": {
+    "at": {
+     "type": "string",
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "best": {
+     "type": "object",
+     "minProperties": 1,
+     "propertyNames": {
+      "$ref": "#/$defs/value"
+     },
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "low",
+       "high"
+      ],
+      "properties": {
+       "low": {
+        "type": "number",
+        "minimum": 0
+       },
+       "high": {
+        "type": "number",
+        "minimum": 0
+       }
+      }
+     }
+    },
+    "from": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "experience": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "acceptable": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "options": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "option",
+       "gain",
+       "owner"
+      ],
+      "properties": {
+       "option": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+       },
+       "gain": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+       },
+       "owner": {
+        "enum": [
+         "SFX platform",
+         "catalogue",
+         "publisher",
+         "readers",
+         "host configuration",
+         "image"
+        ]
+       }
+      }
+     }
+    },
+    "evidence": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "claim",
+       "class"
+      ],
+      "description": "One figure behind the verdict: measured, read from code, inferred, or assumed (nothing retained measures it). A measured or code figure names where it is retained: the line of sfx-platform's record that holds its quote (ref), this design's own data at a pointer (held), or a run the store keeps (run), whose time from admission to completion its quote holds.",
+      "properties": {
+       "claim": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+       },
+       "class": {
+        "enum": [
+         "measured",
+         "code",
+         "inferred",
+         "assumed"
+        ]
+       },
+       "ref": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9/._-]*#L[0-9]+$"
+       },
+       "quote": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 200
+       },
+       "held": {
+        "type": "string",
+        "pattern": "^(/[A-Za-z0-9_.-]+)+$"
+       },
+       "run": {
+        "$ref": "#/$defs/run"
+       }
+      },
+      "if": {
+       "properties": {
+        "class": {
+         "enum": [
+          "measured",
+          "code"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "quote"
+       ],
+       "anyOf": [
+        {
+         "required": [
+          "ref"
+         ]
+        },
+        {
+         "required": [
+          "held"
+         ]
+        },
+        {
+         "required": [
+          "run"
+         ]
+        }
+       ]
+      },
+      "else": {
+       "not": {
+        "required": [
+         "quote"
+        ]
+       }
+      }
+     }
+    }
+   }
   }
  },
  "properties": {
@@ -64,14 +275,15 @@
   "people": {
    "type": "array",
    "minItems": 2,
-   "description": "Who publishes: each with a staged set of their own, sharing the one store and pointer.",
+   "description": "Who opens the catalogue: each with a staged set of their own, sharing the one store and pointer. At least one is an operator and one is not.",
    "items": {
     "type": "object",
     "additionalProperties": false,
     "required": [
      "id",
      "word",
-     "glyph"
+     "glyph",
+     "operator"
     ],
     "properties": {
      "id": {
@@ -86,6 +298,10 @@
      "glyph": {
       "type": "string",
       "minLength": 1
+     },
+     "operator": {
+      "type": "boolean",
+      "description": "Whether the host binds them as an operator: only an operator publishes, activates or rolls back (CAT-AUTHORITY); anyone else reads everything and sees those actions as not theirs."
      }
     }
    }
@@ -171,41 +387,196 @@
     }
    }
   },
-  "budgets": {
+  "values": {
    "type": "object",
    "additionalProperties": false,
    "required": [
-    "publish",
-    "activate"
+    "ms",
+    "kernelMs",
+    "addedMs",
+    "bytes",
+    "bytesPerCommand",
+    "writtenBytes",
+    "memoryBytes",
+    "changes",
+    "freshFixtures",
+    "blockers"
    ],
+   "description": "How each value an objective reads is drawn: a time, a size or a count.",
    "properties": {
-    "publish": {
-     "type": "object",
-     "additionalProperties": false,
-     "required": [
-      "ms"
-     ],
-     "properties": {
-      "ms": {
-       "$ref": "#/$defs/ms"
-      }
-     }
+    "ms": {
+     "enum": [
+      "time",
+      "size",
+      "count"
+     ]
     },
-    "activate": {
-     "type": "object",
-     "additionalProperties": false,
-     "required": [
-      "ms",
-      "fixtures"
-     ],
-     "properties": {
-      "ms": {
-       "$ref": "#/$defs/ms"
-      },
-      "fixtures": {
-       "type": "integer",
-       "minimum": 1
+    "kernelMs": {
+     "enum": [
+      "time",
+      "size",
+      "count"
+     ]
+    },
+    "addedMs": {
+     "enum": [
+      "time",
+      "size",
+      "count"
+     ]
+    },
+    "bytes": {
+     "enum": [
+      "time",
+      "size",
+      "count"
+     ]
+    },
+    "bytesPerCommand": {
+     "enum": [
+      "time",
+      "size",
+      "count"
+     ]
+    },
+    "writtenBytes": {
+     "enum": [
+      "time",
+      "size",
+      "count"
+     ]
+    },
+    "memoryBytes": {
+     "enum": [
+      "time",
+      "size",
+      "count"
+     ]
+    },
+    "changes": {
+     "enum": [
+      "time",
+      "size",
+      "count"
+     ]
+    },
+    "freshFixtures": {
+     "enum": [
+      "time",
+      "size",
+      "count"
+     ]
+    },
+    "blockers": {
+     "enum": [
+      "time",
+      "size",
+      "count"
+     ]
+    }
+   }
+  },
+  "feasibility": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "by",
+    "commit",
+    "at"
+   ],
+   "description": "Whose record the objectives' feasibility is and at what commit: a ref names a line of that repository, never a link from here.",
+   "properties": {
+    "by": {
+     "const": "sfx-platform"
+    },
+    "commit": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "at": {
+     "type": "string",
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    }
+   }
+  },
+  "objectives": {
+   "type": "array",
+   "minItems": 1,
+   "description": "The service levels every figure on the page is judged by (CAT-SIGNALS), one rule for the cost strip, the board and every lens. Each names the requirements it depends on, what it observes (a read of the index or a document, the page opening, a run of the operations named, a pointer move, or what is withheld), the bounds that qualify an observation (one outside them is not judged by it), its checks with their targets, and the quantile its board takes over the observations that qualify.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "glyph",
+     "requirements",
+     "of",
+     "where",
+     "within",
+     "checks",
+     "quantile",
+     "feasibility"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^CAT-SLO-[A-Z]+$"
+     },
+     "glyph": {
+      "type": "string",
+      "minLength": 1
+     },
+     "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "pattern": "^CAT-[A-Z-]+$"
       }
+     },
+     "of": {
+      "enum": [
+       "read",
+       "page",
+       "run",
+       "move",
+       "blocked"
+      ]
+     },
+     "where": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+       "enum": [
+        "index",
+        "document",
+        "publish",
+        "activate",
+        "rollback"
+       ]
+      }
+     },
+     "within": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/bound"
+      }
+     },
+     "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "$ref": "#/$defs/bound"
+      }
+     },
+     "quantile": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+     },
+     "feasibility": {
+      "$ref": "#/$defs/feasibility"
      }
     }
    }
@@ -214,9 +585,14 @@
    "type": "object",
    "additionalProperties": false,
    "required": [
-    "activation"
+    "activation",
+    "floor",
+    "click",
+    "request",
+    "answers",
+    "shell"
    ],
-   "description": "The phases of one whole-catalogue activation, as its run measured them: the simulation fits its kernel delivery to them (a delivery's fixed time from the selections, a byte's from the fixtures over the bytes the activated generation's fixtures hold).",
+   "description": "What the store's runs and the host measured, which the simulation is fitted to: the phases of one whole-catalogue activation (a delivery's fixed time from the selections, a byte's from the fixtures over the bytes the activated generation's fixtures hold); the floor every publisher operation pays (a run that wrote nothing, its time from admission to completion); the click before one run's admission; a warm request through the API host; two answers whose slope is the host's cost per byte; and the shell a page draws before its reads.",
    "properties": {
     "activation": {
      "type": "object",
@@ -250,6 +626,81 @@
        }
       }
      }
+    },
+    "floor": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "run"
+     ],
+     "properties": {
+      "run": {
+       "$ref": "#/$defs/run"
+      }
+     }
+    },
+    "click": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "run",
+      "at"
+     ],
+     "properties": {
+      "run": {
+       "$ref": "#/$defs/run"
+      },
+      "at": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+      }
+     }
+    },
+    "request": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "ms"
+     ],
+     "properties": {
+      "ms": {
+       "$ref": "#/$defs/ms"
+      }
+     }
+    },
+    "answers": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "bytes",
+       "ms"
+      ],
+      "properties": {
+       "bytes": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "ms": {
+        "$ref": "#/$defs/ms"
+       }
+      }
+     }
+    },
+    "shell": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "ms"
+     ],
+     "properties": {
+      "ms": {
+       "$ref": "#/$defs/ms"
+      }
+     }
     }
    }
   },
@@ -257,22 +708,15 @@
    "type": "object",
    "additionalProperties": false,
    "required": [
-    "fixedMs",
     "writeBytesPerSecond",
-    "readBytesPerSecond",
     "pointerMs",
-    "receiptMs"
+    "receiptMs",
+    "drawMs",
+    "storeMs"
    ],
-   "description": "What the design takes for what it cannot measure: a run's fixed cost (admission, the basis read and the answer), how fast the store writes and reads, the conditional pointer write and the receipt. Each is a target the backend is held to (README, what sfx-api must add).",
+   "description": "What the design takes for what nothing measures: how fast the store writes, the conditional pointer write, the receipt, the page drawing what it read, and one store object read from inside the cluster (the same assumption the first-request objective's evidence names). Each is a target the backend is held to (README, what sfx-api must add).",
    "properties": {
-    "fixedMs": {
-     "$ref": "#/$defs/ms"
-    },
     "writeBytesPerSecond": {
-     "type": "integer",
-     "minimum": 1
-    },
-    "readBytesPerSecond": {
      "type": "integer",
      "minimum": 1
     },
@@ -281,12 +725,20 @@
     },
     "receiptMs": {
      "$ref": "#/$defs/ms"
+    },
+    "drawMs": {
+     "$ref": "#/$defs/ms",
+     "description": "What the page takes to draw what it read."
+    },
+    "storeMs": {
+     "$ref": "#/$defs/ms",
+     "description": "One store object read by a kernel inside the cluster, past its bytes."
     }
    }
   },
   "shared": {
    "type": "array",
-   "description": "Commands that share state: a fixture of the reader depends on what the writer keeps, so a change to the writer verifies the reader fresh.",
+   "description": "Capabilities that share state: a fixture of the reader depends on what the writer keeps, so a change to the writer verifies the reader fresh.",
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -335,7 +787,7 @@
   },
   "revisions": {
    "type": "array",
-   "description": "Revisions the store keeps, offered as drafts while the basis is before their generation: each command's document and fixtures as that generation holds them, by digest.",
+   "description": "Revisions the store keeps, offered as drafts while the basis is before their generation: each capability's document and fixtures as that generation holds them, by digest.",
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -366,7 +818,7 @@
    "required": [
     "evidence"
    ],
-   "description": "What closes a run that ended with no receipt: every item must hold.",
+   "description": "What the store shows of a run that ended with no receipt once it is past its delivery limit (CAT-STATE): until then it may still be writing; after, each item says what it did. Nothing waits on it and nothing sends it again.",
    "properties": {
     "evidence": {
      "type": "array",
@@ -385,14 +837,69 @@
   "admits": {
    "type": "array",
    "minItems": 1,
-   "description": "The only actions that admit a run of the publisher; everything else reads what is kept.",
+   "description": "The only actions that admit a run of the publisher, each a command; everything else reads what is kept as synchronous queries, Read again included, which replaces today's Read again run of the publisher's read operation.",
    "items": {
     "enum": [
      "publish",
      "activate",
-     "rollback",
-     "read"
+     "rollback"
     ]
+   }
+  },
+  "reads": {
+   "type": "array",
+   "minItems": 1,
+   "description": "The catalogue reads the page makes, each a capability the catalogue declares and publishes, read as a synchronous query (not the publisher's exception): what it answers, its route, and whether the page makes it on opening or when the person opens what it answers. The page makes no other read of the catalogue (CAT-PAGES).",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "glyph",
+     "route",
+     "when",
+     "answers"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^read-[a-z][a-z0-9-]*$"
+     },
+     "glyph": {
+      "type": "string",
+      "minLength": 1
+     },
+     "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "method",
+       "path"
+      ],
+      "properties": {
+       "method": {
+        "enum": [
+         "GET"
+        ]
+       },
+       "path": {
+        "type": "string",
+        "pattern": "^/"
+       }
+      }
+     },
+     "when": {
+      "enum": [
+       "open",
+       "opened"
+      ]
+     },
+     "answers": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     }
+    }
    }
   },
   "exception": {

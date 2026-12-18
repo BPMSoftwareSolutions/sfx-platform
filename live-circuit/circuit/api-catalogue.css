@@ -1158,4 +1158,20 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .pb-cost { margin: 10px 0; }
 .pb-cost h3 { display: flex; gap: 8px; align-items: center; margin: 0 0 6px; font-size: 13px; }
 .pb-json { margin-top: 10px; }
+.pb-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.pb-sig { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--tone, var(--line2)) 45%, var(--line)); background: color-mix(in srgb, var(--tone, var(--line2)) 8%, var(--panel)); font-size: 12px; cursor: default; outline: none; }
+.pb-sig > .ic { width: 15px; height: 15px; color: var(--tone, var(--ink2)); }
+.pb-sig > b { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.pb-sig:hover .pop, .pb-sig:focus-visible .pop, .pb-sig.is-hover .pop { display: grid; }
+.pb-sig:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+/* An objective's reach: one bar for each check, the best a band, the target a dashed line, what this page observed a dot; the figures are
+   the chips beneath it, so the drawing holds no words. */
+.pb-reach { display: grid; gap: 4px; margin: 8px 0 12px; }
+.pb-reach > b { font-size: 12px; font-weight: 600; color: var(--ink2); overflow-wrap: anywhere; }
+.pb-reach > svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.pb-reach .pb-axis { stroke: var(--line2); stroke-width: 2; }
+.pb-reach .pb-band { fill: color-mix(in srgb, var(--tone, var(--blue)) 35%, transparent); stroke: var(--tone, var(--blue)); stroke-width: 1.5; }
+.pb-reach .pb-tgt { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 5 3; }
+.pb-reach .pb-dot { fill: var(--tone, var(--ink2)); stroke: var(--panel); stroke-width: 2; }
+.pb-reach .pb-legend { margin: 0; }
 @media (max-width: 900px) { .pb-board { grid-template-columns: minmax(0, 1fr); } }

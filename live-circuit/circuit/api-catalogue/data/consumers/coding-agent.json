@@ -3,7 +3,7 @@
  "id": "coding-agent",
  "word": "The coding agent",
  "glyph": "chat",
- "about": "The Workbench's coding agent: a conversation with OV3 that answers questions, builds capabilities, turns attached code and whole repositories into circuits, and replaces code with the capabilities it declares. Its 13 use cases are its own scenes, and everything it needs from the catalogue is its own needs.json, both read where that design keeps them. Each need is made here: a command with its fixtures, an addition to a contract every kernel holds, a store in SQL, or a capability the catalogue authors.",
+ "about": "The Workbench's coding agent: a conversation with OV3 that answers questions, builds capabilities, turns attached code and whole repositories into circuits, and replaces code with the capabilities it declares. Its 13 use cases are its own scenes, and everything it needs from the catalogue is its own needs.json, both read where that design keeps them. Each need is made here: a capability with its fixtures, an addition to a contract every kernel holds, a store in SQL, or a capability the catalogue authors.",
  "place": "agent",
  "every": {
   "about": "Every use case is a conversation: it is listed, read, followed and sent to, kept with the person in the identity database, and worked by OV3 turn by turn.",
@@ -19,9 +19,9 @@
  "lanes": [
   {
    "id": "command",
-   "word": "Commands",
+   "word": "Capabilities",
    "glyph": "route",
-   "about": "A command of the catalogue: its route, or POST /runs, and its circuit answering from an estate capability, with fixtures taken from the coding agent's own examples. Served once a catalogue that names it is active."
+   "about": "A capability of the catalogue: its route, or POST /runs, and its circuit answering from an estate capability, with fixtures taken from the coding agent's own examples. Served once a catalogue that names it is active."
   },
   {
    "id": "foundation",
@@ -39,7 +39,7 @@
    "id": "authored",
    "word": "Authored",
    "glyph": "compose",
-   "about": "A capability the catalogue authors through its own authoring command, and the estate only stores."
+   "about": "A capability the catalogue authors through its own authoring capability, and the estate only stores."
   },
   {
    "id": "own",
@@ -57,7 +57,7 @@
   "circuit": {
    "word": "The scenario circuit specification",
    "glyph": "contract",
-   "about": "What every circuit is held to, a command's and a capability's: its given, its steps and how each runs, its slots and providers, its then.",
+   "about": "What every circuit is held to, a catalogue capability's and an estate capability's: its given, its steps and how each runs, its slots and providers, its then.",
    "kernels": true
   },
   "sej": {
@@ -190,7 +190,7 @@
    "id": "compose-declaration",
    "command": "author-capability",
    "word": "Compose a declaration whole",
-   "about": "Compiles a capability's SEJ against the kernels' operators, validates its contracts, composes the declaration whole, mints its digest over the canonical JSON and checks that every outcome has a selection. author-capability's compose step calls it, so the command can author a capability it was handed.",
+   "about": "Compiles a capability's SEJ against the kernels' operators, validates its contracts, composes the declaration whole, mints its digest over the canonical JSON and checks that every outcome has a selection. author-capability's compose step calls it, so the capability can author a capability it was handed.",
    "returns": "answer",
    "declaration": {
     "id": "compose-declaration",
@@ -1224,6 +1224,7 @@
    "domain": "agent",
    "method": "GET",
    "path": "/conversations/events",
+   "result": "stream",
    "callers": [
     "user"
    ],

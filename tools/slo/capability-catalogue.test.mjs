@@ -118,15 +118,21 @@ test('UI: every requirement and every objective is shown to the person on some s
   assert.deepEqual([...R, ...O].filter((id) => !shown.includes(id)), []);
 });
 
-test('UI: the Publishing view\'s budgets and limits are the contract\'s objectives and environment', () => {
+test('UI: the Publishing view judges by the contract\'s objectives, each as the contract measures it, under its environment', () => {
   const P = readJson('live-circuit/circuit/api-catalogue/data/publishing.json');
-  const check = (id, value) => C.objectives.find((o) => o.id === id).measure.checks.find((c) => c.value === value).max;
-  const within = (id, value) => C.objectives.find((o) => o.id === id).measure.within.find((c) => c.value === value).max;
-  assert.equal(P.budgets.publish.ms, check('CAT-SLO-PUBLISH', 'ms'));
-  assert.equal(P.budgets.activate.ms, check('CAT-SLO-ACTIVATE', 'ms'));
-  assert.equal(P.budgets.activate.fixtures, within('CAT-SLO-ACTIVATE', 'freshFixtures'));
+  const pairs = (list) => list.map((c) => [c.value, c.max]);
+  assert.equal(Object.hasOwn(P, 'budgets'), false, 'the view keeps budgets of its own');
+  assert.deepEqual(ids(P.objectives), ids(C.objectives));
+  for (const o of C.objectives) {
+    const p = P.objectives.find((x) => x.id === o.id), where = o.measure.where;
+    assert.deepEqual(pairs(p.checks), pairs(o.measure.checks), `${o.id} checks`);
+    assert.deepEqual(pairs(p.within), pairs(o.measure.within), `${o.id} within`);
+    assert.equal(p.quantile, o.measure.quantile, `${o.id} quantile`);
+    assert.equal(p.of, { read: 'read', blocked: 'blocked' }[o.measure.kind] ?? (where.operation ? 'run' : where.surface ? 'page' : p.of), `${o.id} observes`);
+  }
   assert.equal(P.limits.delivery.ms, C.environment.kernelDeliveryBoundMs);
   assert.equal(P.limits.memory.request, C.environment.podRequest.memoryBytes);
+  const check = (id, value) => C.objectives.find((o) => o.id === id).measure.checks.find((c) => c.value === value).max;
   assert.equal(check('CAT-SLO-HEADROOM', 'kernelMs'), C.environment.kernelDeliveryBoundMs / 2);
   assert.equal(check('CAT-SLO-HEADROOM', 'memoryBytes'), C.environment.podRequest.memoryBytes);
 });
@@ -219,17 +225,25 @@ test('CAT-PAGES: each surface\'s code makes only the catalogue reads its contrac
   for (const s of C.surfaces) assert.deepEqual(readsIn(C, s.code).filter((op) => ![...s.reads, ...s.opens].includes(op)), [], `${s.id} reads beyond its contract`);
 });
 
-test('CAT-STATE: runs past their delivery bound with no receipt withhold no Activate', async () => {
+test('CAT-STATE: runs with no receipt, writing or settled, withhold no action', async () => {
   await import('../frontend-kernel/register.mjs');
-  const { publisherGuard } = await import('../../live-circuit/circuit/api-catalogue/js/publication.js');
-  const now = Date.now(), iso = (minutes) => new Date(now - minutes * 60000).toISOString();
-  const run = (id, started, ended) => ({ runId: id, capabilityId: 'publish-host-capabilities', namespaceId: 'sidefx:capabilities', startedAt: iso(started),
-    ...(ended == null ? { endedAt: null, state: 'not completed', captureStatus: 'capturing', exitCode: null } : { endedAt: iso(ended), state: 'completed', captureStatus: 'complete', exitCode: 0 }) });
-  const rows = [run('a-activate', 60, 58), run('b-lost', 30, null), run('c-lost', 20, null)];
-  assert.ok(now - Date.parse(rows[1].startedAt) > C.environment.kernelDeliveryBoundMs);
-  const active = { digest: 'sha256:' + 'a'.repeat(64), generation: 83 };
-  const guard = await publisherGuard(rows, active, async () => { throw Object.assign(new Error('NOT_FOUND'), { status: 404 }); });
-  assert.equal(guard.pendingRun, null, `Activate is withheld for ${guard.pendingRun}`);
+  const { moveBlock } = await import('../../live-circuit/circuit/api-catalogue/js/model.js');
+  const M = await import('../../live-circuit/circuit/api-catalogue/js/publishing.js');
+  const surface = readJson('live-circuit/circuit/api-catalogue/data/surface.json'), publishing = readJson('live-circuit/circuit/api-catalogue/data/publishing.json');
+  const now = Date.now(), iso = (minutes) => new Date(now - minutes * 60000).toISOString(), bound = C.environment.kernelDeliveryBoundMs;
+  // Two runs past their delivery bound and one within it, none with a receipt, after an activation that answered.
+  const runs = [{ run: 'a-activate', admitted: iso(60), completed: iso(58), receipt: { operation: 'activate', status: 'ACTIVATED', generation: 83 } },
+    { run: 'b-lost', admitted: iso(30), completed: null, receipt: null }, { run: 'c-lost', admitted: iso(20), completed: null, receipt: null },
+    { run: 'd-writing', admitted: new Date(now - bound / 2).toISOString(), completed: null, receipt: null }];
+  assert.ok(now - Date.parse(runs[1].admitted) > bound);
+  const D = { surface, publishing, runs: { runs } }, P = { clock: now, runs: [] };
+  assert.deepEqual(M.unansweredOf(P, D).map((r) => [r.run, M.writingOf(P, D, r)]), [['b-lost', false], ['c-lost', false], ['d-writing', true]]);
+  // A move is offered whatever the runs: the page's eligibility reads no run history.
+  const active = { id: '83@aaaaaaaa', generation: 83, digest: 'sha256:' + 'a'.repeat(64), state: 'active' };
+  const next = { id: '84@bbbbbbbb', generation: 84, digest: 'sha256:' + 'b'.repeat(64), follows: active.digest, state: 'candidate' };
+  const S = { gens: [active, next], pointer: active.id, publishing: false };
+  assert.equal(moveBlock(S, { ...D, store: { runs: { runs } }, pendingRun: 'c-lost' }, next, 'activate'), null, 'Activate is withheld');
+  assert.equal(moveBlock({ ...S, gens: [{ ...active, state: 'past' }, { ...next, state: 'active' }], pointer: next.id }, D, active, 'rollback'), null, 'Roll back is withheld');
 });
 
 test('CAT-SIGNALS: each figure the Publishing view judges is drawn holding at its objective\'s target and missing past it', async () => {
@@ -247,7 +261,8 @@ test('CAT-SIGNALS: each figure the Publishing view judges is drawn holding at it
     const o = C.objectives.find((x) => x.id === sig.objective), max = o.measure.checks.find((c) => c.value === sig.value).max;
     const [, , field] = o.measure.receipt[sig.value].split('/');
     for (const operation of o.measure.where.operation) for (const [value, want] of [[max, 'holds'], [max + 1, 'misses']]) {
-      const receipt = { operation, generation: null, writes: [], fixtures: { fresh: 1, passed: 1, reused: 0, apart: 0 },
+      // Each receipt holds to the receipt's schema: its changes are named, so a publication's time is in its objective's scope.
+      const receipt = { operation, generation: null, writes: [], changes: [{ action: 'revise', capability: 'read-x' }], fixtures: { fresh: 1, passed: 1, reused: 0, apart: 0 },
         cost: { sent: 1, written: 0, read: 0, ms: 1, memory: 1, deliveries: 1, largest: 1, kernelMs: 1, [field]: value } };
       const tone = toneOf(costOf({}, D, receipt), sig.drawnAs);
       if (!state(want).includes(tone)) missed.push(`${sig.objective} ${operation} ${sig.value} ${value}: drawn ${tone}, the contract says ${want}`);

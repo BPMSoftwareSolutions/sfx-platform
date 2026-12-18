@@ -12,54 +12,114 @@
   {
    "id": "list-agent-conversations",
    "kind": "read",
+   "operation": {
+    "intent": "query",
+    "mode": "synchronous",
+    "history": "transient",
+    "result": "response"
+   },
    "route": "/workspace/conversations",
    "why": "Your conversations are listed once it is."
   },
   {
    "id": "read-agent-conversation",
    "kind": "read",
+   "operation": {
+    "intent": "query",
+    "mode": "synchronous",
+    "history": "transient",
+    "result": "response"
+   },
    "route": "/workspace/conversations/{conversationId}",
    "why": "This conversation is drawn once it is."
   },
   {
    "id": "follow-agent-conversations",
    "kind": "read",
+   "operation": {
+    "intent": "query",
+    "mode": "synchronous",
+    "history": "transient",
+    "result": "stream"
+   },
    "route": "/workspace/conversations/events",
    "why": "Until it is, an answer appears when its run ends, and what changes elsewhere appears when the conversation is read again."
   },
   {
    "id": "send-agent-message",
    "kind": "run",
+   "operation": {
+    "intent": "command",
+    "mode": "asynchronous",
+    "history": "durable",
+    "result": "retrieval"
+   },
    "why": "Nothing was sent."
   },
   {
    "id": "withdraw-agent-message",
    "kind": "run",
+   "operation": {
+    "intent": "command",
+    "mode": "asynchronous",
+    "history": "durable",
+    "result": "retrieval"
+   },
    "why": "The message is still queued."
   },
   {
    "id": "stop-agent-turn",
    "kind": "run",
+   "operation": {
+    "intent": "command",
+    "mode": "asynchronous",
+    "history": "durable",
+    "result": "retrieval"
+   },
    "why": "The turn goes on."
   },
   {
    "id": "resume-agent-turn",
    "kind": "run",
+   "operation": {
+    "intent": "command",
+    "mode": "asynchronous",
+    "history": "durable",
+    "result": "retrieval"
+   },
    "why": "The turn stays stopped."
   },
   {
    "id": "arrange-agent-conversation",
    "kind": "run",
+   "operation": {
+    "intent": "command",
+    "mode": "asynchronous",
+    "history": "durable",
+    "result": "retrieval"
+   },
    "why": "The conversation stays as it is."
   },
   {
    "id": "keep-agent-attachment",
    "kind": "run",
+   "operation": {
+    "intent": "command",
+    "mode": "asynchronous",
+    "history": "durable",
+    "result": "retrieval"
+   },
    "why": "The file was not kept, and nothing was sent."
   },
   {
    "id": "read-code-into-circuit",
    "kind": "run",
+   "operation": {
+    "intent": "command",
+    "mode": "asynchronous",
+    "history": "durable",
+    "result": "retrieval"
+   },
    "reads": [
     ".js",
     ".mjs",
@@ -73,6 +133,12 @@
   {
    "id": "read-repository-into-circuits",
    "kind": "run",
+   "operation": {
+    "intent": "command",
+    "mode": "asynchronous",
+    "history": "durable",
+    "result": "retrieval"
+   },
    "reads": [
     ".zip"
    ],
@@ -81,18 +147,36 @@
   {
    "id": "read-declaration",
    "kind": "read",
+   "operation": {
+    "intent": "query",
+    "mode": "synchronous",
+    "history": "transient",
+    "result": "response"
+   },
    "route": "/workspace/declarations/{digest}",
    "why": "A line that pins a declaration opens onto it at its revision once it is."
   },
   {
    "id": "keep-sej-conversion",
    "kind": "write",
+   "operation": {
+    "intent": "command",
+    "mode": "synchronous",
+    "history": "transient",
+    "result": "response"
+   },
    "route": "/workspace/sej-conversions",
    "why": "The conversion is drawn, and lasts until the page closes."
   },
   {
    "id": "read-sej-conversion",
    "kind": "read",
+   "operation": {
+    "intent": "query",
+    "mode": "synchronous",
+    "history": "transient",
+    "result": "response"
+   },
    "route": "/workspace/sej-conversions",
    "why": "A file opens as code; Convert to SEJ reads it again."
   }

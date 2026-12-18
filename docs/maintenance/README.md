@@ -2587,3 +2587,86 @@ through `6b6cae97`; this adds only Publishing.
   with GET only, the web page drew the same tab after 194 s, with the same generation and runs, and Read again offered. It blocked
   nothing and logged no page error. Most of the wait is the whole active read. The design's budget is the index alone, which waits
   on the publisher's exception.
+
+## Capability, query and command, 2026-12-18
+
+The API catalogue maintenance design at sfx-website `ef3ede04` revises decision 18 (Publishing) and adds decision 19 (Capability,
+query and command). The design's [catalogue contract record](https://github.com/BPMSoftwareSolutions/sfx-website/blob/ef3ede04/docs/catalogue-contract-2026-12-17.md)
+(`bcf2ad57`) answers the platform's binding of the [capability catalogue contract](../sla/capability-catalogue.md), and its
+vocabulary record (`ef3ede04`) answers [the platform's vocabulary request](../request-capability-vocabulary-design-2026-12-18.md).
+The platform last adopted at `de630e6d`. Each change was merged three ways, from the old pin to the new one, onto the platform's copy.
+
+### What was adopted
+
+- **Decision 18, bound to the contract.**
+  - `publishing.json` `objectives` are the contract's ten service levels and replace `budgets`. `judgeOf` decides every figure the
+    page draws, in one of four states. Each objective carries its feasibility, and `reachOf` computes its verdict.
+  - The board draws a verdict beside each state. The findings row shows the floor, the wait before admission and a warm request.
+    The reach lens draws a bar for each check.
+  - A run with no receipt is drawn from its admission: writing within the delivery bound, settled past it. Nothing is withheld for
+    it. The receipt has no `closed`. The plan gains the `revision` reason.
+  - `HOST_CATALOG_CHANGED` replaces `POINTER_MOVED`. Two scenes are new: `publish-release` and `publish-reach`.
+  - `js/publishing.js` and `js/publishing-draw.js` are the design's whole again. `api-catalogue.css` gains the legend, signal and
+    reach rules.
+- **Decision 19, the words.**
+  - Every entry the catalogue serves is a capability. The top bar says **New capability**.
+  - Every route shows its operation: `kinds.json` `operations`, read by `model.js` `operationOf` and `operationWord`. The operation
+    appears on the capability's *Operation* tile and in its popup, under a route in Publishing, and in a consumer's how line.
+  - The coding agent's `follow-agent-conversations` record says `result: stream`.
+  - The coding agent page's capabilities (`agent/data/commands.json`) each carry their `operation` in the product contract's four
+    characteristics. A read is a synchronous query, a write a synchronous command, and a run an asynchronous command kept as a
+    run. `follow-agent-conversations` answers as a stream.
+- **Evidence.** The design bundle (`docs/maintenance/design/api-catalogue.json.gz`, 35 scenes) and the frontend kernel's reader
+  bundle (`docs/frontend-kernel/design/reader.json.gz`) were rebuilt by the designs' own scripts from an export at the pin. The
+  coverage map is the design's at the pin. `docs/coverage/design/styles.json.gz` keeps the pin's `catalogue.css`.
+
+### What the page does now
+
+- **Read again reads.** It reads the active catalogue and the publisher's receipts again, as queries, and admits no run
+  (`js/page.js` `readAgain`). The publisher's `read` run `f7c50fdd` is kept as the measured floor of every publisher operation.
+- **Nothing waits on a receipt (CAT-STATE).** The page's `publisherGuard` is removed:
+  - `moveBlock` reads no run history;
+  - before a move, the page reads the pointer again, and the publisher's conditional pointer write refuses a move whose basis moved;
+  - Publish stands on the newest receipt read (`publicationBasis`). A run with no receipt at the head no longer turns the page's
+    publication into the whole form.
+- **The store stands on the measured runs.** The runs `publishing.json` `measured` names (the activation `e8718364`, which is
+  also the measured click, and the floor `f7c50fdd`) are read by their IDs through the published receipt read
+  (`js/page.js` `readMeasured`). Until each is listed and read, the store says `HOST_CATALOG_MEASURED_UNREAD`.
+- **It draws its own figures.** The reads are the page's timed reads of the active catalogue. The opening is the time from
+  navigation to its first draw of the capabilities. The design's simulated reads and page never stand in for them. The image
+  that serves is the host read's. Its revision is not read, and the tile says so.
+- **Who is publishing** is the signed-in person alone. They are an operator once the active catalogue is read, because that read
+  is the operator query. The host's binding still decides each action on admission.
+
+### The contract and its documents
+
+- `docs/sla/capability-catalogue.v1.json`:
+  - pins the adopted `change-request`, `plan` and `receipt` schemas;
+  - binds CAT-STATE to the receipt's `status`;
+  - names the publisher's read as the floor;
+  - links CAT-SLO-UNBLOCKED's evidence to `moveBlock`.
+- Evidence links that commit `700a22d3` and the new `publishing.json` had moved are corrected in the contract and in
+  [capability-catalogue.md](../sla/capability-catalogue.md).
+- The governing text on Read again is corrected in [capability-catalogue.md](../sla/capability-catalogue.md#terms) and the
+  [product contract](../sla/product-contract.md), and the AGENTS.md list of run-admitting actions drops it.
+- Departure 4 records the guard's removal. The ledger keeps CAT-STATE and CAT-SLO-UNBLOCKED breached until a client observes it.
+
+### Verification
+
+- `api-catalogue/scenes.test.mjs` (22 tests) replays all 35 scenes, the eleven publishing scenes held as the design's
+  `publishingHolds` holds them, with the cost strip's tones and the reach tests.
+- `api-catalogue/publishing.test.mjs` (8 tests) holds the projection:
+  - a run with no receipt is writing or settled;
+  - the measured runs are read by ID;
+  - the page's own reads and opening are drawn;
+  - who is publishing is the signed-in person;
+  - Read again leaves the state to the page's queries.
+- `api-catalogue/publication.test.mjs` (27 tests) holds that no run withholds Activate and that Publish stands on the newest receipt.
+- `agent/agent.test.mjs` (35 tests) holds each capability's operation to the product contract.
+- The other API catalogue tests pass.
+- `tools/slo/capability-catalogue.test.mjs` passes 21 of 22. CAT-PAGES stays red, as the contract says it must until the platform
+  conforms: the page reads the active catalogue whole (`read-active-host-catalog`) until the publisher serves the pointer and the
+  index. That is the publisher's exception, and the owner's decision.
+- `coverage.mjs api-catalogue-maintenance` reports 958/1014 beats and 180/219 screens. Every gap is a publishing scene with no
+  capture: the nine adopted at `de630e6d` and the two new ones. Recording them needs the headless capture tool, which waits on the
+  owner's word.

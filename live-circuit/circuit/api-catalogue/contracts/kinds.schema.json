@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/kinds.json",
   "title": "The kinds of thing the API catalogue maintenance screens keep",
-  "description": "data/kinds.json: the command kind the circuit engine's edits apply to, the domains, callers and methods a command is drawn with, the states a generation stands in, the admission route, the manifest and receipt contracts and a command's document path, the shapes a new command starts from, and where the circuit engine is read. Nothing here names a command. Its areas are the engineering the platform runs on besides the catalogue: each area, the kinds of SQL object, the shapes a new one starts from, the verbs of a change, every capability a change calls with whether the backend has it, and the needs a verb calls for. Its sql is SQL as SSMS shows it: Object Explorer’s folders by kind, the script a table opens with, the patterns that say what a batch does, the catalog views a SELECT names, and the words the editor lights.",
+  "description": "data/kinds.json: the capability kind the circuit engine's edits apply to, the domains, callers and methods a capability is drawn with, the states a generation stands in, the admission route, the manifest and receipt contracts and a capability's document path, the shapes a new capability starts from, and where the circuit engine is read. Nothing here names a command. Its areas are the engineering the platform runs on besides the catalogue: each area, the kinds of SQL object, the shapes a new one starts from, the verbs of a change, every capability a change calls with whether the backend has it, and the needs a verb calls for. Its sql is SQL as SSMS shows it: Object Explorer’s folders by kind, the script a table opens with, the patterns that say what a batch does, the catalog views a SELECT names, and the words the editor lights.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,6 +16,7 @@
     "methods",
     "states",
     "admission",
+    "operations",
     "manifest",
     "receipt",
     "document",
@@ -108,7 +109,7 @@
             "namespace",
             "file"
           ],
-          "description": "What a command written as SEJ is drawn under (sej/js/from-sej.js circuitDocOfSej options): the namespace its circuit stands in and the file it is written in.",
+          "description": "What a capability written as SEJ is drawn under (sej/js/from-sej.js circuitDocOfSej options): the namespace its circuit stands in and the file it is written in.",
           "properties": {
             "namespace": {
               "type": "string"
@@ -258,6 +259,102 @@
         },
         "by": {
           "type": "string"
+        }
+      }
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "about",
+        "none",
+        "byMethod",
+        "kinds"
+      ],
+      "description": "How a caller invokes a capability (the product contract, 2026-12-18): every operation's intent, execution mode, execution history and result access. A route's method names its kind; a capability with no route of its own is a run through the admission route; a route that streams says so on its record (result: stream).",
+      "properties": {
+        "about": {
+          "type": "string",
+          "minLength": 1
+        },
+        "none": {
+          "enum": [
+            "query",
+            "command",
+            "run"
+          ],
+          "description": "The kind of a capability with no route of its own."
+        },
+        "byMethod": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          },
+          "additionalProperties": {
+            "enum": [
+              "query",
+              "command"
+            ]
+          }
+        },
+        "kinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "query",
+            "command",
+            "run"
+          ],
+          "patternProperties": {
+            "": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "word",
+                "intent",
+                "mode",
+                "history",
+                "result"
+              ],
+              "properties": {
+                "word": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "intent": {
+                  "enum": [
+                    "query",
+                    "command"
+                  ]
+                },
+                "mode": {
+                  "enum": [
+                    "synchronous",
+                    "asynchronous"
+                  ]
+                },
+                "history": {
+                  "enum": [
+                    "transient",
+                    "durable"
+                  ]
+                },
+                "result": {
+                  "enum": [
+                    "response",
+                    "stream",
+                    "retrieval"
+                  ]
+                }
+              }
+            }
+          }
         }
       }
     },

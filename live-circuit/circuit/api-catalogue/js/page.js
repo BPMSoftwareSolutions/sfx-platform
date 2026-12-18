@@ -71,11 +71,11 @@ import { A, SEJ } from './data.js';
 import { retainedReview, readerData, readerView, readerStart, readerStep } from './reader-review.js';
 import { W as readerWords } from '../../agent/js/data.js';
 import { catalogueOf, PUBLISHER, publisherAdmission, publisherHistory } from './catalogue-of.js';
-import { ACTIVE, activeRead, confirmedMove, publisherGuard, withActive, publicationOf, publicationBasis, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
+import { ACTIVE, activeRead, confirmedMove, withActive, publicationOf, publicationBasis, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf, publishingD } from './app.js';
-import { draftsOfChanges, liveCommandOf, livePublishing, readsMoreHistory, storeOf } from './publishing-of.js';
+import { draftsOfChanges, liveCommandOf, livePublishing, measuredRunsOf, readsMoreHistory, storeOf } from './publishing-of.js';
 import { activeOf, catalogueOf as catalogueState, generationsOf, genId, genOf, moveBlock, neededOf } from './model.js';
 import { authoredOf, authorRequestOf, consumerOf, makeFor, makeOf } from './consumer.js';
 import { priceReadOf } from './bill.js';
@@ -169,6 +169,10 @@ const eventsRead = (/** @type {string} */ runId) => {
 
 /** The receipts read so far, newest first. @type {{ runId: string, output: any }[]} */
 let receipts = [];
+/** The receipts of the runs publishing.json `measured` names, read by their IDs. @type {{ runId: string, output: any }[]} */
+let measured = [];
+/** What the page measured of its own reads of the active catalogue, and of its opening (CAT-PAGES, CAT-SLO-PAGE): never the design's. */
+const seen = { reads: /** @type {{ ms: number }[]} */ ([]), pages: /** @type {{ ms: number }[]} */ ([]) };
 /** What is read of the host behind the catalogue (js/host-of.js): the profile, the newest completed publisher run's events, the evolution proof. */
 let hostRead = /** @type {{ profile: any, events: any[] | null, proof: { output: any, run: any } | null }} */ ({ profile: null, events: null, proof: null });
 /** The capabilities the estate lists, or null where its catalogue could not be read. @type {string[] | null} */
@@ -258,10 +262,10 @@ let activeAt = new Date().toISOString();
 function storeNow() {
   let staged = { drafts: /** @type {any[]} */ ([]), carried: /** @type {any[]} */ ([]) };
   if (D.active && S?.changes.length) try { staged = draftsOfChanges(publicationOf(S, D), D.active, S.E.circuits); } catch { /* a change set the catalogue refuses has no draft: the Catalogue view says why */ }
-  const r = D.active ? storeOf(D.active, historyRows, receipts, staged, activeAt) : { need: D.readFailure ?? null };
+  const r = D.active ? storeOf(D.active, historyRows, receipts, staged, activeAt, { ids: measuredRunsOf(D.publishing), receipts: measured }) : { need: D.readFailure ?? null };
   D.store = r.store ?? null;
   D.storeFailure = r.need ?? null;
-  if (S?.view === 'publish') S = { ...S, P: D.store ? livePublishing(publishingD(D), S.P ?? undefined) : null };
+  if (S?.view === 'publish') S = { ...S, P: D.store ? livePublishing(publishingD(D), S.P ?? undefined, seen) : null };
 }
 
 /** Replace the command projection only when its source or the host changes. A null draft explicitly discards it.
@@ -609,13 +613,13 @@ async function dispatch(c) {
     if (!D.active) return toast(fill(P.publishUnavailable, { code: D.readFailure }));
     try {
       const full = publicationOf(S, D);
-      const basis = publicationBasis(receipts, D.pendingRun, D.active);
-      return publisher(full, publicationRequest(full, D.active, S.changes, basis));
+      return publisher(full, publicationRequest(full, D.active, S.changes, publicationBasis(receipts)));
     }
     catch (e) { return toast(fill(P.publishFailed, { code: /** @type {Error} */ (e).message })); }
   }
   if (c.act === 'try') return toast(P.tryUnavailable);
-  if (c.act === 'read') return publisher({ operation: 'read' });
+  // Read again reads: the active catalogue and the publisher's receipts again, as queries. It admits no run (decision 19).
+  if (c.act === 'read') return readAgain();
   if (c.act === 'activate' || c.act === 'rollback' || c.act === 'forward') {
     const g = genOf(S, partOf(S.sel).key);
     const reason = moveBlock(S, D, g, c.act);
@@ -642,7 +646,7 @@ async function dispatch(c) {
 function wholeForm() {
   try {
     const full = publicationOf(S, D);
-    return publicationRequest(full, D.active, S.changes, publicationBasis(receipts, D.pendingRun, D.active)).contractId !== 'host-catalog-change.v1';
+    return publicationRequest(full, D.active, S.changes, publicationBasis(receipts)).contractId !== 'host-catalog-change.v1';
   } catch { return false; }
 }
 
@@ -928,34 +932,18 @@ async function publisher(payload, wire = payload) {
     if (payload.candidateDigest) {
       // A different tab may have started or finished a move since this page opened.
       const basis = activeOf(S)?.digest;
+      // The pointer is read again; run history is not consulted. A run with no receipt withholds nothing (CAT-STATE), and the
+      // publisher's conditional pointer write refuses a move whose basis moved since.
       toast(P.busy);
-      const history = await read.first(historyPath), source = await readActive();
-      const rows = retainedRows(history);
-      if (!rows || !basis) return toast(P.refreshMove);
-      const previous = D.recovery;
-      Object.assign(D, await publisherGuard(rows, source.active, read.first));
-      if (D.pendingRun) {
-        const proof = D.recovery;
-        if (!proof || !previous || payload.operation !== 'activate' || payload.candidateDigest !== proof.candidate ||
-            proof.parent !== basis || previous?.run !== proof.run || previous.publication !== proof.publication ||
-            previous.pointer !== proof.pointer) return toast(fill(P.pending, { run: D.pendingRun }));
-      }
-      if (D.recovery) {
-        // Recheck every registration after the independent receipt and trace reads,
-        // including when all historical gaps already have a confirmed move.
-        const latest = retainedRows(await read.first(historyPath));
-        if (!latest || latest.length !== rows.length ||
-            (D.pendingRun && (latest[0]?.runId !== D.recovery.publication || pendingOf(latest) !== D.recovery.run)) ||
-            latest.some((row,n) => row.runId !== rows[n].runId || row.startedAt !== rows[n].startedAt ||
-              row.endedAt !== rows[n].endedAt || row.captureStatus !== rows[n].captureStatus ||
-              row.state !== rows[n].state || row.exitCode !== rows[n].exitCode)) return toast(P.refreshMove);
-      }
+      const source = await readActive();
+      if (!basis) return toast(P.refreshMove);
       if (source.active) {
         if (source.active.catalogDigest !== basis) return toast(P.refreshMove);
       } else {
         // Bootstrap can only use receipts until the active read is installed.
         const missing = ['OPERATION_NOT_DECLARED', 'HTTP_404'].includes(source.readFailure);
-        if (D.active || !missing || rows[0]?.runId !== receipts[0]?.runId) return toast(P.refreshMove);
+        const rows = missing && !D.active ? retainedRows(await read.first(historyPath)) : null;
+        if (!rows || rows[0]?.runId !== receipts[0]?.runId) return toast(P.refreshMove);
       }
     }
     await followPublisher(payload, wire);
@@ -1007,10 +995,6 @@ async function followPublisher(payload, wire) {
       return toast(fill(P.unconfirmed, { run: receipt.runId, code: D.readFailure }));
     }
     Object.assign(D, source);
-    if (D.pendingRun && D.recovery?.candidate === payload.candidateDigest && receipt.output.pointerGenerationBefore === D.recovery.pointer) {
-      D.pendingRun = null;
-      D.recovery.move = receipt.runId;
-    }
   }
   receipts = [receipt, ...receipts.filter((x) => x.runId !== receipt.runId)];
   if (isPublish) {
@@ -1573,8 +1557,6 @@ app.addEventListener('wheel', (ev) => {
 // ------------------------------------------------------------------ start: the reads, once everything above stands
 
 const historyPath = `/workspace/retained-runs?${new URLSearchParams({ limit: '200', capabilityId: PUBLISHER.capability })}`;
-/** @param {any[]} rows */
-const pendingOf = rows => rows.find(r => !r.endedAt && r.captureStatus === 'capturing')?.runId ?? null;
 
 /** @type {ReturnType<typeof publisherHistory> | null} */
 let lineage = null;
@@ -1602,11 +1584,17 @@ async function loadHistory() {
 async function readHistory() {
   const rows = retainedRows(await read(historyPath).catch(() => null))
     ?.sort((a, b) => String(b.startedAt ?? '').localeCompare(String(a.startedAt ?? ''))) ?? null;
-  D.pendingRun = pendingOf(rows ?? []);
+  // A run with no receipt stays among the store's runs, drawn from its admission, writing or settled: it withholds nothing (CAT-STATE).
   historyRows = rows ?? [];
+  void readMeasured(rows ?? []);
   newest.set(PUBLISHER.capability, Promise.resolve(rows?.find(r => r.state === 'completed') ?? null));
+  // A receipt read again replaces the one held; the receipts stay newest first, in the history's order (a run this page admitted
+  // since is newer than every row).
+  const order = new Map((rows ?? []).map((r, i) => [r.runId, i]));
   lineage = publisherHistory(rows, receiptRead, batch => {
-    receipts.push(...batch);
+    const byId = new Map(receipts.map((r) => [r.runId, r]));
+    for (const b of batch) byId.set(b.runId, b);
+    receipts = [...byId.values()].sort((a, b) => (order.get(a.runId) ?? -1) - (order.get(b.runId) ?? -1));
     D.catalogue = catalogueNow();
     S = { ...S, ...generationsOf(D) };
     storeNow();
@@ -1624,6 +1612,32 @@ async function readHistory() {
   return rows;
 }
 
+/**
+ * The runs publishing.json `measured` names, by their IDs through the published receipt read, once: the findings and the rates stand
+ * on them, so the page reads them rather than any figure the design holds. Each listed in the publisher's history is read; one that is
+ * not stays unread, and the store says what it waits on. @param {any[]} rows
+ */
+async function readMeasured(rows) {
+  const want = measuredRunsOf(A.publishing).filter((id) => rows.some((r) => r.runId === id) && !measured.some((m) => m.runId === id && m.output));
+  if (!want.length) return;
+  const got = await Promise.all(want.map(receiptRead));
+  measured = [...measured.filter((m) => !want.includes(m.runId)), ...got];
+  storeNow();
+  if (S.view === 'publish') render({ glide: false });
+}
+
+/**
+ * Read again (decision 19): the active catalogue and the publisher's receipts read again, as queries. It admits no run; a run with no
+ * receipt never needed closing. What it read is drawn among the page's reads.
+ */
+async function readAgain() {
+  if (S.publishing) return;
+  D.readingActive = D.readingLatest = true;
+  render({ glide: false });
+  await Promise.all([readCommands(), readHistory()]);
+  toast(D.active ? D.surface.publishing.live.read : fill(P.unavailable, { why: D.readFailure }));
+}
+
 async function readEstate() {
   const estate = await catalogueRead(read).catch(() => null);
   if (!estate) return;
@@ -1634,9 +1648,13 @@ async function readEstate() {
 }
 
 async function readCommands() {
+  const t0 = performance.now();
   Object.assign(D, await readActive(), { readingActive: false });
+  if (D.active) seen.reads.push({ ms: Math.round(performance.now() - t0) });
   activeAt = new Date().toISOString();
   restate(keptDraft());
+  // The page's opening: from navigation to its first draw of the capabilities, measured once (CAT-SLO-PAGE).
+  if (D.active && !seen.pages.length) { seen.pages.push({ ms: Math.round(performance.now()) }); storeNow(); render({ glide: false }); }
   if (needsHistory()) void loadHistory();
   void readPrices();
 }
@@ -1687,14 +1705,6 @@ try {
   // Mount before any workspace read. The active read has its own lane. History
   // and the estate fill in independently on the other, using the same two slots.
   const active = readCommands(), history = readHistory(), estate = readEstate();
-  void Promise.all([active, history]).then(async ([,rows]) => {
-    if (!rows || !D.pendingRun || !D.active) return;
-    const basis = D.active;
-    const guard = await publisherGuard(rows,basis,read.first);
-    if (basis !== D.active || S.publishing) return;
-    Object.assign(D,guard);
-    render({ glide:false });
-  });
   const q = new URLSearchParams(location.search), open = q.get('open'), lcRun = q.get('run');
   if (S.view === 'lifecycle' && lcRun) void lcReadRun(lcRun);
   if (open) {

@@ -25,6 +25,9 @@ const { receipt, entries, documents, operations } = JSON.parse(gunzipSync(readFi
 const digest = (/** @type {any} */ v) => 'sha256:' + sha256(storedText(v));
 const bytes = (/** @type {string} */ t) => new TextEncoder().encode(t).length;
 const AT = '2026-12-17T12:00:00.000Z';
+// The runs publishing.json `measured` names, which the page reads by their IDs: the activation the rates are fitted to (whose click was
+// measured) and the floor. Here they are the case's activation and read.
+const ACT = A.publishing.measured.activation.run, FLOOR = A.publishing.measured.floor.run;
 
 /** The active read of the first n retained declarations. @param {number} n */
 function answer(n) {
@@ -40,11 +43,11 @@ const rowOf = (runId, n, s) => ({ runId, capabilityId: 'publish-host-capabilitie
 function history(active) {
   const was = active.manifest.previousCatalogDigest, g = active.manifest.generation;
   const receipts = [
-    receiptOf('read', { operation: 'read', status: 'READ', generation: null, candidateDigest: null, previousCatalogDigest: active.catalogDigest, pointerGenerationBefore: 7, pointerGenerationAfter: 7, writes: [] }),
-    receiptOf('activate', { operation: 'activate', status: 'ACTIVATED', generation: g, candidateDigest: active.catalogDigest, previousCatalogDigest: was, pointerGenerationBefore: 6, pointerGenerationAfter: 7, fixtures: [{ passed: true }] }),
+    receiptOf(FLOOR, { operation: 'read', status: 'READ', generation: null, candidateDigest: null, previousCatalogDigest: active.catalogDigest, pointerGenerationBefore: 7, pointerGenerationAfter: 7, writes: [] }),
+    receiptOf(ACT, { operation: 'activate', status: 'ACTIVATED', generation: g, candidateDigest: active.catalogDigest, previousCatalogDigest: was, pointerGenerationBefore: 6, pointerGenerationAfter: 7, fixtures: [{ passed: true }] }),
     receiptOf('publish', { operation: 'publish', status: 'PUBLISHED', generation: g, candidateDigest: active.catalogDigest, previousCatalogDigest: was, pointerGenerationBefore: 6, pointerGenerationAfter: 6 }),
   ];
-  return { receipts, rows: [rowOf('read', 30, 9), rowOf('activate', 20, 40), rowOf('publish', 10, 50)] };
+  return { receipts, rows: [rowOf(FLOOR, 30, 25), rowOf(ACT, 20, 40), rowOf('publish', 10, 50)] };
 }
 /** The page over the first n retained declarations, the store projected from them and the history. @param {number} n */
 function page(n) {
@@ -120,7 +123,7 @@ test('while the store waits on a receipt the history can still give, the view re
   assert.ok(storeOf(active, rows, receipts, none, AT).store, 'the whole history read forms the store');
 });
 
-test('a receipt read is a run, oldest first; a run still capturing is one that ended with none; a run whose receipt is not read yet is not drawn; a roll back that moved is ROLLED_BACK, and failures REFUSED with their codes', () => {
+test('a receipt read is a run, oldest first; a run still capturing has no receipt, writing within the delivery limit and settled past it, and withholds nothing; a run whose receipt is not read yet is not drawn; a roll back that moved is ROLLED_BACK, and failures REFUSED with their codes', () => {
   const { active, rows, receipts } = page(5);
   const more = [
     receiptOf('rollback', { operation: 'rollback', status: 'ACTIVATED', generation: receipt.generation, candidateDigest: active.catalogDigest, previousCatalogDigest: receipt.candidateDigest, pointerGenerationBefore: 8, pointerGenerationAfter: 9 }),
@@ -128,12 +131,20 @@ test('a receipt read is a run, oldest first; a run still capturing is one that e
   ];
   const all = [rowOf('unread', 59, 5), rowOf('lost', 50, null), rowOf('refused', 45, 30), rowOf('rollback', 40, 20), ...rows];
   const { store } = /** @type {any} */ (storeOf(active, all, [...more, ...receipts], { drafts: [], carried: [] }, AT));
-  assert.deepEqual(store.runs.runs.map((/** @type {any} */ r) => [r.run, r.receipt?.status ?? null]), [['publish', 'PUBLISHED'], ['activate', 'ACTIVATED'], ['read', 'READ'], ['rollback', 'ROLLED_BACK'], ['refused', 'REFUSED'], ['lost', null]]);
+  assert.deepEqual(store.runs.runs.map((/** @type {any} */ r) => [r.run, r.receipt?.status ?? null]), [['publish', 'PUBLISHED'], [ACT, 'ACTIVATED'], [FLOOR, 'READ'], ['rollback', 'ROLLED_BACK'], ['refused', 'REFUSED'], ['lost', null]]);
   assert.deepEqual(store.runs.runs.find((/** @type {any} */ r) => r.run === 'refused').receipt.refusals, [{ code: 'HOST_CATALOG_FIXTURE_FAILED', capability: entries[0].capabilityId }]);
-  // The run with no receipt is drawn with its evidence, against the publisher's delivery limit.
-  const D = publishingD({ ...page(5).D, store }), P = livePublishing(D);
-  assert.deepEqual(PB.openRunsOf(P, D).map((r) => r.run), ['lost']);
-  assert.deepEqual(PB.lostEvidenceOf(P, D, store.runs.runs.at(-1)).map((/** @type {any} */ e) => e.id), D.publishing.lost.evidence);
+  // The run with no receipt is drawn from its admission with its evidence, against the publisher's delivery limit (CAT-STATE). The page
+  // read the store at noon; the run was admitted ten minutes before, past the limit, so it is settled; a run admitted within it is writing.
+  const D = publishingD({ ...page(5).D, store }), P = livePublishing(D), lost = store.runs.runs.at(-1);
+  assert.deepEqual(PB.unansweredOf(P, D).map((/** @type {any} */ r) => r.run), ['lost']);
+  assert.ok(D.publishing.limits.delivery.ms < 10 * 60000);
+  assert.equal(PB.writingOf(P, D, lost), false);
+  assert.equal(PB.writingOf({ ...P, clock: Date.parse(lost.admitted) + D.publishing.limits.delivery.ms - 1 }, D, lost), true);
+  assert.deepEqual(PB.lostEvidenceOf(P, D, lost).map((/** @type {any} */ e) => e.id), D.publishing.lost.evidence);
+  assert.equal(Object.hasOwn(lost, 'closed') || store.runs.runs.some((/** @type {any} */ r) => r.receipt && Object.hasOwn(r.receipt, 'closed')), false, 'a receipt has no `closed`: nothing needed closing');
+  // Nothing on the overview waits on it: Read again and every staged action stay offered.
+  const html = view({ ...initial(D, { framed: true }), view: 'publish', P }, D);
+  assert(targetIn(html, 'pub:read') && !targetIn(html, 'pub:read').disabled, 'Read again is withheld');
 });
 
 test('the Publishing view draws the store as read: the change set\'s new command is a draft; staged, What is sent holds its contract and is less than the whole form; dropped, nothing is staged', () => {
@@ -178,8 +189,9 @@ test('the Publishing view draws the store as read: the change set\'s new command
   assert.deepEqual(livePublishing(publishingD(D), { ...kept, pointer: { ...kept.pointer, generation: kept.pointer.generation - 1 } }).staged, []);
 });
 
-test('in the page, Read again is the publisher\'s read and Publish the page\'s own publication of one command the change set holds whole, never the whole catalogue; anything more waits on the step it needs, never refused', () => {
+test('in the page, Read again reads as queries and admits no run, and Publish is the page\'s own publication of one command the change set holds whole, never the whole catalogue; anything more waits on the step it needs, never refused', () => {
   const P = { person: 'you', staged: [{ key: 'you:add:a', person: 'you', action: 'add', capability: 'a', picked: true }] };
+  // The page's `read` is its queries (js/page.js readAgain): the active catalogue and the receipts read again. No publisher run.
   assert.deepEqual(liveCommandOf({ pub: 'read' }, P, []), { act: 'read' });
   assert.deepEqual(liveCommandOf({ pub: 'publish' }, P, [{ cap: 'a' }]), { act: 'publish' });
   assert.deepEqual(liveCommandOf({ pub: 'publish' }, P, [{ cap: 'a' }, { cap: 'b' }]), { need: 'change-v2' });
@@ -193,4 +205,35 @@ test('in the page, Read again is the publisher\'s read and Publish the page\'s o
   assert.equal(liveCommandOf({ see: 'request' }, P, []), null);
   // Each need is a step data/publishing.json's exception names.
   for (const need of ['change-v2', 'delivery', 'pointer', 'plan', 'rollback']) assert(A.publishing.exception.some((/** @type {any} */ x) => x.id === need), need);
+});
+
+test('the store stands on the runs publishing.json `measured` names, read by their IDs; the page draws its own reads, its own opening and the signed-in person, never the design\'s', () => {
+  const { D: D0, active, rows, receipts } = page(5), none = { drafts: [], carried: [] }, ids = [ACT, FLOOR];
+  // Listed but not read: the store says what it waits on, and the page reads it by ID. Here the floor's receipt is the one not read.
+  const later = receipts.filter((r) => r.runId !== FLOOR);
+  assert.deepEqual(storeOf(active, rows, later, none, AT, { ids, receipts: [] }), { need: 'HOST_CATALOG_MEASURED_UNREAD' });
+  assert.equal(HISTORY_NEEDS.includes('HOST_CATALOG_MEASURED_UNREAD'), false, 'the history is not read on for it');
+  const { store } = /** @type {any} */ (storeOf(active, rows, later, none, AT, { ids, receipts: receipts.filter((r) => r.runId === FLOOR) }));
+  assert.ok(store, 'read by ID, the measured runs form the store');
+  assert.deepEqual(ids.filter((id) => store.runs.runs.some((/** @type {any} */ r) => r.run === id && r.receipt)), ids);
+  // The page's reads and opening are what it measured; the image that serves is the host read's, its revision not read.
+  const D = publishingD({ ...D0, store }), seen = { reads: [{ ms: 812 }, { ms: 640 }], pages: [{ ms: 2400 }] };
+  const P = livePublishing(D, undefined, seen);
+  assert.deepEqual(P.reads.map((/** @type {any} */ r) => [r.what, r.ms]), [['active', 812], ['active', 640]]);
+  assert.deepEqual(P.pages.map((/** @type {any} */ p) => p.ms), [2400]);
+  assert.deepEqual(P.serving, { image: null, revision: null, release: false });
+  const bare = livePublishing(D);
+  assert.deepEqual(bare.reads.map((/** @type {any} */ r) => r.ms), [null], 'unmeasured, a read has no time: none is simulated');
+  assert.deepEqual(bare.pages, []);
+  // The board judges the page's own figures: its opening by CAT-SLO-PAGE.
+  const opening = PB.serviceOf(D, PB.observationsOf(P)).find((/** @type {any} */ o) => o.o.of === 'page');
+  assert.deepEqual(opening?.checks.map((/** @type {any} */ c) => c.v), [2400]);
+  // Who is publishing is the signed-in person alone.
+  assert.deepEqual(D.publishing.people.map((/** @type {any} */ p) => [p.id, p.operator]), [['you', true]]);
+  const html = view({ ...initial(D, { framed: true }), view: 'publish', P }, D);
+  assert.match(html, new RegExp(D.surface.publishing.live.image.value));
+  assert.doesNotMatch(html, /Your teammate|A reader/);
+  // Read again, in the page, is not the design's simulated read: the step leaves the state for the page's queries.
+  const S = { ...initial(D, { framed: true }), view: 'publish', P };
+  assert.equal(step(S, { pub: 'read' }, D).P, P);
 });

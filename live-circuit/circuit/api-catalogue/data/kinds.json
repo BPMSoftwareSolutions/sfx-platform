@@ -1,6 +1,6 @@
 {
  "$schema": "contracts/kinds.schema.json",
- "about": "The kinds of thing the API catalogue maintenance screens keep, as data: a command of the catalogue (kept in the catalogue's own list, not in any circuit), the domains and callers a command is drawn with, the states a catalogue generation stands in, the shapes a new command starts from (answering from an estate capability, or authoring a declaration in the catalogue and having the estate store it), and where the circuit engine and the estate's declared capabilities are read. Edits to a command are the circuit engine's own edits (js/model.js apply, from the circuit maintenance design), so a change is staged and published like every change there. Nothing here names a command.",
+ "about": "The kinds of thing the API catalogue maintenance screens keep, as data: a capability of the catalogue (kept in the catalogue's own list, not in any circuit), the domains and callers a capability is drawn with, the states a catalogue generation stands in, the shapes a new command starts from (answering from an estate capability, or authoring a declaration in the catalogue and having the estate store it), and where the circuit engine and the estate's declared capabilities are read. Edits to a capability are the circuit engine's own edits (js/model.js apply, from the circuit maintenance design), so a change is staged and published like every change there. Nothing here names a command.",
  "engine": {
   "design": "designs/circuit-maintenance",
   "estate": {
@@ -21,7 +21,7 @@
  },
  "kinds": {
   "command": {
-   "label": "Command",
+   "label": "Capability",
    "glyph": "route",
    "tone": "blue",
    "where": "@commands",
@@ -117,6 +117,40 @@
   "path": "/runs",
   "by": "admit-api-run-live"
  },
+ "operations": {
+  "about": "How a caller invokes a capability, as the product contract of 2026-12-18 gives every operation four characteristics: its intent, its execution mode, its execution history and how its result is reached. A GET on a declared route is a synchronous query and a POST on one a synchronous command, and neither makes a run; a capability with no route of its own is invoked through the admission route, asynchronously, as a run. A route that answers as a stream says so.",
+  "none": "run",
+  "byMethod": {
+   "GET": "query",
+   "POST": "command",
+   "PUT": "command",
+   "PATCH": "command",
+   "DELETE": "command"
+  },
+  "kinds": {
+   "query": {
+    "word": "Synchronous query",
+    "intent": "query",
+    "mode": "synchronous",
+    "history": "transient",
+    "result": "response"
+   },
+   "command": {
+    "word": "Synchronous command",
+    "intent": "command",
+    "mode": "synchronous",
+    "history": "transient",
+    "result": "response"
+   },
+   "run": {
+    "word": "Asynchronous invocation",
+    "intent": "command",
+    "mode": "asynchronous",
+    "history": "durable",
+    "result": "retrieval"
+   }
+  }
+ },
  "manifest": "host-catalog.v1",
  "receipt": "host-catalog-receipt.v1",
  "document": "catalog/{domain}/{id}/capability.json",
@@ -125,7 +159,7 @@
    "id": "answer-from-capability",
    "word": "Answer from an estate capability",
    "glyph": "connect",
-   "about": "The shape the catalogue's ontology commands have: the request prepared as a call, the estate capability called through the generic invocation port, its result answered as an API response.",
+   "about": "The shape the catalogue's ontology capabilities have: the request prepared as a call, the estate capability called through the generic invocation port, its result answered as an API response.",
    "calls": "{target}",
    "handed": "command",
    "source": {

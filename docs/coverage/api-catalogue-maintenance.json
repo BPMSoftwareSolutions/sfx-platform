@@ -11,13 +11,13 @@
   "designs": [
     {
       "id": "api-catalogue-maintenance",
-      "scenes": 33,
-      "digest": "sha256:2f0daccd289aab2dd58f5a5610a1233eb22b67c3737e2e0ad5174e5525d53d56"
+      "scenes": 35,
+      "digest": "sha256:276f11d3d596115041134b9544afcb7bb22098bccf11d0dfc83ddfd5963b17ab"
     },
     {
       "id": "frontend-kernel",
       "scenes": 4,
-      "digest": "sha256:9fd6f3fd0a26a92fdca9d334c7d1df6841baac30af3dba0f441f49bece25e744"
+      "digest": "sha256:ac82ebbbdbde8c7f14d7ec5712df32fb53fa9c18916c4504a54e37ef7261bd6a"
     },
     {
       "id": "capability-foundation",
@@ -170,7 +170,7 @@
           "size": 260
         }
       ],
-      "screens": 169
+      "screens": 180
     },
     {
       "id": "lifecycle",
@@ -264,7 +264,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/agent-conversations",
-      "digest": "sha256:d471f7552be986812e3c7968de3ecd5d3dd1da2a088fa64182ffe725d25b8033",
+      "digest": "sha256:e60e940b5a79bce3e65ecd8a72d45d31f1b7b100ad2f989ee88b910125c00c7d",
       "chapters": [
         {
           "id": "store",
@@ -427,7 +427,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/agent-authoring",
-      "digest": "sha256:291ed2713d2ecfd85283f3b8aec39e577368a529fe3342087697f81b2a467910",
+      "digest": "sha256:f63cb4c2eace1262cb1a19c8d4d023b84e2385f0875393117e884915f9c44d3e",
       "chapters": [
         {
           "id": "decimals",
@@ -547,10 +547,10 @@
     {
       "id": "api-catalogue-maintenance/agent-conversations",
       "design": "api-catalogue-maintenance",
-      "title": "Make what the coding agent's conversations need: their store, nine commands, OV3's turn, read and verify",
+      "title": "Make what the coding agent's conversations need: their store, nine capabilities, OV3's turn, read and verify",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "digest": "sha256:54a8401f88730439452cb5490aa1ddf3328cabd3885ccee452141bb98ce0d0af",
+      "digest": "sha256:14866c47374c37d5dce809a58192b9e3e934e1411012d594d2c37ff90fa81f93",
       "chapters": [
         {
           "id": "needs",
@@ -617,7 +617,7 @@
         },
         {
           "id": "commands",
-          "title": "Nine conversation commands",
+          "title": "Nine conversation capabilities",
           "screen": "api-catalogue-maintenance/agent-conversations/commands",
           "beats": [
             {
@@ -854,7 +854,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/agent-code",
-      "digest": "sha256:8ab94a76064cb6b6b46c30ae6de5ec5f2aba2f19c069b851191f17f97d252734",
+      "digest": "sha256:12dd6685d271caf2153a693f0c31721eac8e6ff2160eac059a33d7e504aa8d1a",
       "chapters": [
         {
           "id": "circuit",
@@ -1088,10 +1088,10 @@
     {
       "id": "api-catalogue-maintenance/catalogue",
       "design": "api-catalogue-maintenance",
-      "title": "Keep the API's catalogue: a fixture, a new command, publish, activate, roll back",
+      "title": "Keep the API's catalogue: a fixture, a new capability, publish, activate, roll back",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "digest": "sha256:65332e0d0445f073a41a36a2250e7c8ebd82b5264bbf6c5c0dfffd7cffb84a95",
+      "digest": "sha256:5cb7a378c05927efad914c0e9d4d8e97849cbf53586ee886d1287dcff612db11",
       "chapters": [
         {
           "id": "catalogue",
@@ -1141,7 +1141,7 @@
         },
         {
           "id": "command",
-          "title": "One command, one level deeper",
+          "title": "One capability, one level deeper",
           "screen": "api-catalogue-maintenance/catalogue/command",
           "beats": [
             {
@@ -1189,7 +1189,7 @@
         },
         {
           "id": "new",
-          "title": "A new command",
+          "title": "A new capability",
           "screen": "api-catalogue-maintenance/catalogue/new",
           "beats": [
             {
@@ -1295,11 +1295,11 @@
     {
       "id": "api-catalogue-maintenance/declare-application",
       "design": "api-catalogue-maintenance",
-      "title": "Author the check that holds a service against its circuits, so the command can verify a whole application",
+      "title": "Author the check that holds a service against its circuits, so the catalogue capability can verify a whole application",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/declare-groups",
-      "digest": "sha256:1658f1820cf4fe3a41f744c13b3e8f21568e436cc61e567d1b7c68dd5966fe2e",
+      "digest": "sha256:5b1eba90daaea085f658806cf0e705734fd97a58dcfe87728fa993ac99cb3c81",
       "chapters": [
         {
           "id": "gap",
@@ -1452,7 +1452,7 @@
         },
         {
           "id": "check",
-          "title": "Check it, then bind the command",
+          "title": "Check it, then bind the capability",
           "screen": "api-catalogue-maintenance/declare-application/check",
           "beats": [
             {
@@ -1562,11 +1562,11 @@
     {
       "id": "api-catalogue-maintenance/declare-compose",
       "design": "api-catalogue-maintenance",
-      "title": "Author the capability behind author-capability, so the command can compose a declaration whole",
+      "title": "Author the capability author-capability calls, so it can compose a declaration whole",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/agent-repository",
-      "digest": "sha256:ad35f5b2d84d781f345ebeff547eaa53b9240a27e553a23b8a45374c6b9f0a0a",
+      "digest": "sha256:2b7dcb29557dbea2f65867fe430fc71be6a002f1f653da3a675b65cc293725b9",
       "chapters": [
         {
           "id": "gap",
@@ -1736,7 +1736,7 @@
         },
         {
           "id": "check",
-          "title": "Check it, then bind the command",
+          "title": "Check it, then bind the capability",
           "screen": "api-catalogue-maintenance/declare-compose/check",
           "beats": [
             {
@@ -1850,7 +1850,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/declare-kernel-evidence",
-      "digest": "sha256:081b878cfb6b1ed0fd9dd13d223458877dc43b688833cbc126b9c3b15fc693f8",
+      "digest": "sha256:70c406d4f08775d2b7d5e52d7decce2bf5bf7c6554023eb71c6af44b0800a133",
       "chapters": [
         {
           "id": "gap",
@@ -1985,7 +1985,7 @@
         },
         {
           "id": "check",
-          "title": "Check it, then bind the command",
+          "title": "Check it, then bind the capability",
           "screen": "api-catalogue-maintenance/declare-groups/check",
           "beats": [
             {
@@ -2099,7 +2099,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/declare-sandbox",
-      "digest": "sha256:b860e54a4e99dba0d6265b342c32d4678342f80191bc64c4f15f29c9bff87c17",
+      "digest": "sha256:518d5be09e228d3476e43b0a3648780bbfd7dddc959dfe0a2badcf91e88b4126",
       "chapters": [
         {
           "id": "gap",
@@ -2216,7 +2216,7 @@
         },
         {
           "id": "check",
-          "title": "Check it, then bind the command",
+          "title": "Check it, then bind the capability",
           "screen": "api-catalogue-maintenance/declare-kernel-evidence/check",
           "beats": [
             {
@@ -2326,11 +2326,11 @@
     {
       "id": "api-catalogue-maintenance/declare-parity",
       "design": "api-catalogue-maintenance",
-      "title": "Author the proof of parity, so the command hands over a change that is proven first",
+      "title": "Author the proof of parity, so the catalogue capability hands over a change that is proven first",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/declare-application",
-      "digest": "sha256:5e4e3c28a62f9e68d54d8108ec7ab4c0dec8a3e8ba17963d0d654822e1e6b11c",
+      "digest": "sha256:b6a277d78786da4216ef4e407ae3680b2f9fb0e345ce5e271055a06a334d5247",
       "chapters": [
         {
           "id": "gap",
@@ -2572,11 +2572,11 @@
     {
       "id": "api-catalogue-maintenance/declare-sandbox",
       "design": "api-catalogue-maintenance",
-      "title": "Author the sandbox behind run code on examples, so the command can safely evaluate supplied code",
+      "title": "Author the sandbox behind run code on examples, so the catalogue capability can safely evaluate supplied code",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/declare-compose",
-      "digest": "sha256:eafe7d22a81307fde7698323b737c64ae320e7505f09ad6b68ff630e885480fe",
+      "digest": "sha256:ebbe8890c64c50228c95e992917c8236a8cb8172336eb62e4e93c9300506ffc0",
       "chapters": [
         {
           "id": "gap",
@@ -2814,7 +2814,7 @@
         },
         {
           "id": "check",
-          "title": "Check it, then bind the command",
+          "title": "Check it, then bind the capability",
           "screen": "api-catalogue-maintenance/declare-sandbox/check",
           "beats": [
             {
@@ -2928,7 +2928,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/declare-parity",
-      "digest": "sha256:3920f2520ddd02b4c0e3fdaf781e019603672a809a368c7c731b1f78d03bb260",
+      "digest": "sha256:fcbb4d62fdca58f4b221545e0b6a56e4c34869951bb776a5cd2273aa9e2df4e9",
       "chapters": [
         {
           "id": "gap",
@@ -3878,7 +3878,7 @@
       "title": "What it costs, always in view: the same change as the store made it, and as one capability",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "digest": "sha256:e02c06cafb54d2392075725db4c7224230dd2cc8161bc9ae9e8b3f3a4432e14d",
+      "digest": "sha256:f05710bb324a229595bbe3fb367c02f660f4f2793d7acaffd8c0088b583ffbe7",
       "chapters": [
         {
           "id": "today",
@@ -3888,7 +3888,8 @@
             {
               "id": "api-catalogue-maintenance/publish-cost/today/whole-publish",
               "hooks": [
-                "run:01969a2a-7e4b-1f0b-a649-f55487f4f398"
+                "run:01969a2a-7e4b-1f0b-a649-f55487f4f398",
+                "tile:cost-time"
               ],
               "keys": [],
               "sej": 0
@@ -3896,7 +3897,8 @@
             {
               "id": "api-catalogue-maintenance/publish-cost/today/whole-activate",
               "hooks": [
-                "run:bf867706-1a6b-ed92-76e0-e8269a52e014"
+                "run:bf867706-1a6b-ed92-76e0-e8269a52e014",
+                "tile:cost-scope"
               ],
               "keys": [],
               "sej": 0
@@ -3937,6 +3939,14 @@
               "hooks": [
                 "tile:g-publish",
                 "tile:cost-time"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-cost/send/before",
+              "hooks": [
+                "tile:cost-before"
               ],
               "keys": [],
               "sej": 0
@@ -4018,7 +4028,7 @@
       "title": "A failed publication: a kernel limit, a lost connection and a refused document, none of them blocking anyone",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "digest": "sha256:8f6fc1077e126d13ff3f0aa382ae799efcd2c655ae096e1601f735a217d9e3ef",
+      "digest": "sha256:f30b6d2ed7986ed9a9f0c8186658e4d2c8f746ee0cc188768fa2617a380a85f2",
       "chapters": [
         {
           "id": "limit",
@@ -4037,6 +4047,14 @@
               "id": "api-catalogue-maintenance/publish-failed/limit/evidence",
               "hooks": [
                 "tile:lost-no-generation"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-failed/limit/kernel",
+              "hooks": [
+                "tile:cost-kernel"
               ],
               "keys": [],
               "sej": 0
@@ -4149,6 +4167,16 @@
               ],
               "keys": [],
               "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-failed/refused/board",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-UNBLOCKED",
+                "tile:slo-CAT-SLO-PUBLISH"
+              ],
+              "keys": [],
+              "sej": 0
             }
           ]
         }
@@ -4160,7 +4188,7 @@
       "title": "Publish one capability: its document, its fixture and its route, nothing else",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "digest": "sha256:f1613cfa0f758176a8c5ff0dd398061c39e287f921f75301377409cba8566c69",
+      "digest": "sha256:84cd2300bede92c54d5bd6798374d5edb4fefb2ed176942bd92efc0fc72581cf",
       "chapters": [
         {
           "id": "stage",
@@ -4238,6 +4266,22 @@
               "sej": 0
             },
             {
+              "id": "api-catalogue-maintenance/publish-one/verify/kernels",
+              "hooks": [
+                "tile:prop-kernels"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-one/verify/first",
+              "hooks": [
+                "tile:prop-CAT-SLO-COLD"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
               "id": "api-catalogue-maintenance/publish-one/verify/receipt",
               "hooks": [
                 "pub:receipt"
@@ -4252,14 +4296,14 @@
     {
       "id": "api-catalogue-maintenance/publish-open",
       "design": "api-catalogue-maintenance",
-      "title": "Opening the catalogue: the pointer and the index, and a document only when it is opened",
+      "title": "Opening the catalogue: four reads, a document only when it is opened, and every figure judged by the contract",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "digest": "sha256:964526c5ed487eefcf1b691f2bd5016c48d70549ba4cf7798e0c365015d46e3b",
+      "digest": "sha256:5565d524f1eebd41e1e5ef3fa1974d01d7c1fdb2818bdfc22f415a20594b47e6",
       "chapters": [
         {
           "id": "open",
-          "title": "Two reads",
+          "title": "Four reads",
           "screen": "api-catalogue-maintenance/publish-open/open",
           "beats": [
             {
@@ -4313,6 +4357,46 @@
           ]
         },
         {
+          "id": "service",
+          "title": "Judged by the contract",
+          "screen": "api-catalogue-maintenance/publish-open/service",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-open/service/board",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-PAGE"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-open/service/discover",
+              "hooks": [
+                "tile:slo-CAT-SLO-DISCOVER"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-open/service/publish",
+              "hooks": [
+                "tile:slo-CAT-SLO-PUBLISH"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-open/service/states",
+              "hooks": [
+                "sig:unavailable"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
           "id": "again",
           "title": "Read again",
           "screen": "api-catalogue-maintenance/publish-open/again",
@@ -4320,7 +4404,6 @@
             {
               "id": "api-catalogue-maintenance/publish-open/again/read",
               "hooks": [
-                "pub:close",
                 "pub:read"
               ],
               "keys": [],
@@ -4329,8 +4412,438 @@
             {
               "id": "api-catalogue-maintenance/publish-open/again/total",
               "hooks": [
-                "pub:close",
                 "tile:o-reads"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "reader",
+          "title": "A reader",
+          "screen": "api-catalogue-maintenance/publish-open/reader",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-open/reader/people",
+              "hooks": [
+                "top:person"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-open/reader/reader",
+              "hooks": [
+                "tile:person-reader",
+                "tile:not-yours"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-open/reader/command",
+              "hooks": [
+                "pc:parse-frontend-syntax"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach",
+      "design": "api-catalogue-maintenance",
+      "title": "What each objective can reach: its verdict, what the person sees at best, the options and the evidence behind it",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "digest": "sha256:53fd1e479ff555dcc88527e82521a42b6917b7ddf256721b8a8eccf2a95d0077",
+      "chapters": [
+        {
+          "id": "board",
+          "title": "Two signals for every objective",
+          "screen": "api-catalogue-maintenance/publish-reach/board",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-reach/board/board",
+              "hooks": [
+                "tile:slo-CAT-SLO-PAGE"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/board/verdicts",
+              "hooks": [
+                "verdict:narrow"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/board/floor",
+              "hooks": [
+                "tile:found-floor"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/board/before",
+              "hooks": [
+                "tile:found-before"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "narrow",
+          "title": "Narrow, and not reachable",
+          "screen": "api-catalogue-maintenance/publish-reach/narrow",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-reach/narrow/discover",
+              "hooks": [
+                "tile:slo-CAT-SLO-DISCOVER"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/narrow/bar",
+              "hooks": [
+                "bar-best:ms"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/narrow/options",
+              "hooks": [
+                "tile:option-1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/narrow/open",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-OPEN"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "publisher",
+          "title": "What the publisher's floor rules out",
+          "screen": "api-catalogue-maintenance/publish-reach/publisher",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-reach/publisher/publish",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-PUBLISH"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/publisher/why",
+              "hooks": [
+                "tile:evidence-1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/publisher/run",
+              "hooks": [
+                "tile:evidence-1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/publisher/split",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-PUBLISH",
+                "tile:option-1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/publisher/rollback",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-ROLLBACK",
+                "tile:option-1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/publisher/activate",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-ACTIVATE",
+                "tile:option-1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "assumed",
+          "title": "Unverified until measured",
+          "screen": "api-catalogue-maintenance/publish-reach/assumed",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-reach/assumed/cold",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-COLD",
+                "tile:evidence-3"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/assumed/headroom",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-HEADROOM",
+                "tile:evidence-6"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "runs",
+          "title": "Each run, against what it can reach",
+          "screen": "api-catalogue-maintenance/publish-reach/runs",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-reach/runs/publish-one",
+              "hooks": [
+                "pub:close",
+                "draft:read-source-file",
+                "pub:stageOwn",
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/runs/cost",
+              "hooks": [
+                "tile:g-publish",
+                "tile:cost-time"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/runs/click",
+              "hooks": [
+                "tile:cost-before"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/runs/judged",
+              "hooks": [
+                "tile:cost-time"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/runs/activate-run",
+              "hooks": [
+                "pg:84",
+                "pub:activate",
+                "pub:receipt",
+                "tile:cost-time"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/runs/rollback-run",
+              "hooks": [
+                "pg:83",
+                "pub:rollback",
+                "pub:receipt",
+                "tile:cost-time"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/runs/end",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-ROLLBACK"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release",
+      "design": "api-catalogue-maintenance",
+      "title": "A new release: evidence from the image before runs fresh, once",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "digest": "sha256:ab2032b589628c76a811b2418d468651fbc09e1fc95e7178ca12e21d17f0bbd5",
+      "chapters": [
+        {
+          "id": "image",
+          "title": "A new image",
+          "screen": "api-catalogue-maintenance/publish-release/image",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-release/image/image",
+              "hooks": [
+                "tile:o-image"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "fresh",
+          "title": "Everything runs fresh",
+          "screen": "api-catalogue-maintenance/publish-release/fresh",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-release/fresh/stage",
+              "hooks": [
+                "draft:read-source-file",
+                "pub:stageOwn"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-release/fresh/publish",
+              "hooks": [
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-release/fresh/why",
+              "hooks": [
+                "tie:1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-release/fresh/activate",
+              "hooks": [
+                "pub:activate",
+                "pub:receipt"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-release/fresh/scope",
+              "hooks": [
+                "tile:cost-scope"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-release/fresh/headroom",
+              "hooks": [
+                "tile:cost-kernel"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "title": "Back across a release",
+          "screen": "api-catalogue-maintenance/publish-release/back",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-release/back/open",
+              "hooks": [
+                "pg:83"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-release/back/check",
+              "hooks": [
+                "tile:gb-revisions"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-release/back/refused",
+              "hooks": [
+                "pub:rollback"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "title": "The next change reuses again",
+          "screen": "api-catalogue-maintenance/publish-release/next",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-release/next/another",
+              "hooks": [
+                "draft:read-source-repository",
+                "pub:stageOwn",
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-release/next/reused",
+              "hooks": [
+                "tile:g-reused"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-release/next/done",
+              "hooks": [
+                "pub:activate",
+                "pub:receipt"
               ],
               "keys": [],
               "sej": 0
@@ -4346,7 +4859,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/publish-several",
-      "digest": "sha256:345e8213eb4bd0503cc951bdcb0a41cc3dc4bffef7dcee740f95d8ad338e1163",
+      "digest": "sha256:cff7d0b7ac8a603ce4ca0c3456d359c472b8dbca80541150367f00c46dc8e3eb",
       "chapters": [
         {
           "id": "fixtures",
@@ -4507,7 +5020,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/publish-one",
-      "digest": "sha256:4d53f736ad0044ef967d7b805629b18136c7bbd594f3657e1c6b84552da2706d",
+      "digest": "sha256:d9a8944ab720543e26939758f47341a8f50b6a81a51cd92cb5427bf097ce8894",
       "chapters": [
         {
           "id": "back",
@@ -4531,6 +5044,14 @@
               "sej": 0
             },
             {
+              "id": "api-catalogue-maintenance/publish-rollback/back/image",
+              "hooks": [
+                "tile:gb-revisions"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
               "id": "api-catalogue-maintenance/publish-rollback/back/rollback",
               "hooks": [
                 "pub:rollback"
@@ -4541,7 +5062,8 @@
             {
               "id": "api-catalogue-maintenance/publish-rollback/back/receipt",
               "hooks": [
-                "pub:receipt"
+                "pub:receipt",
+                "tile:cost-time"
               ],
               "keys": [],
               "sej": 0
@@ -4580,7 +5102,7 @@
       "title": "Several at once: the Foundry's six, two of them sent first and four kept staged",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "digest": "sha256:7074a9396ea3fbeff42f14eb5bbde127314ad1524772572b97b814a554fc069a",
+      "digest": "sha256:18c9ad525ac37e6aad5a4fb45f41f20ea627f7d3898a09fb1cae916aaa69f79d",
       "chapters": [
         {
           "id": "stage",
@@ -4720,7 +5242,7 @@
       "title": "Two people on one active generation: the second sees what moved, then rebases or is refused with what conflicts",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "digest": "sha256:9244b99541a6c0e1a457068fc86bdb8c44b0bba86dfc5709730e9114fdb241d2",
+      "digest": "sha256:90981a0ff5cf284c97d44bc27de366f7d48d78cb95219f27c3b8f430e8d46d31",
       "chapters": [
         {
           "id": "both",
@@ -4740,6 +5262,7 @@
               "id": "api-catalogue-maintenance/publish-two-people/both/teammate",
               "hooks": [
                 "top:person",
+                "tile:person-teammate",
                 "draft:list-source-repositories",
                 "pub:stage",
                 "draft:list-source-repositories-fixture",
@@ -4776,6 +5299,7 @@
               "id": "api-catalogue-maintenance/publish-two-people/moved/back",
               "hooks": [
                 "top:person",
+                "tile:person-you",
                 "tile:o-staged"
               ],
               "keys": [],
@@ -4832,6 +5356,7 @@
               "id": "api-catalogue-maintenance/publish-two-people/conflict/stage",
               "hooks": [
                 "top:person",
+                "tile:person-teammate",
                 "draft:read-source-repository",
                 "pub:stageOwn",
                 "pick:teammate:add:read-source-file"
@@ -4891,7 +5416,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/publish-one",
-      "digest": "sha256:6798b9de8d6b7bc85b16081e6e2cff6476c2d3b28f3441ae1b5dec3080b50ac3",
+      "digest": "sha256:ad85c9c721965a18d393c084a9b0cd0fe55e573751a9505864249adcf207742b",
       "chapters": [
         {
           "id": "stage",
@@ -4901,7 +5426,8 @@
             {
               "id": "api-catalogue-maintenance/publish-verify/stage/person",
               "hooks": [
-                "top:person"
+                "top:person",
+                "tile:person-teammate"
               ],
               "keys": [],
               "sej": 0
@@ -5088,7 +5614,7 @@
       "title": "Google’s real prices, read through the catalogue, and SQL Server on Azure today beside Cloud SQL tomorrow",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "digest": "sha256:54b65c3c9fc0d3e79eca1063910b2fbc182921463ba671350447c7ae67ffba9a",
+      "digest": "sha256:1ba426d9dcd64e81dab321ed6e9843fd1dca6ee65f16331fd694576a527b0533",
       "chapters": [
         {
           "id": "assumed",
@@ -5116,7 +5642,7 @@
         },
         {
           "id": "reader",
-          "title": "A command that reads Google’s prices",
+          "title": "A capability that reads Google’s prices",
           "screen": "api-catalogue-maintenance/real-prices/reader",
           "beats": [
             {
@@ -5161,7 +5687,7 @@
         },
         {
           "id": "estimator",
-          "title": "The estimate’s own command",
+          "title": "The estimate’s own capability",
           "screen": "api-catalogue-maintenance/real-prices/estimator",
           "beats": [
             {
@@ -5315,14 +5841,14 @@
     {
       "id": "api-catalogue-maintenance/retire",
       "design": "api-catalogue-maintenance",
-      "title": "Retire a command, and a route the image keeps refused before it is published",
+      "title": "Retire a capability, and a route the image keeps refused before it is published",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "digest": "sha256:07e0a3168bdf343d0660fa809b68b2a3b1d06b15a0ee70a225b2e4640c87e55f",
+      "digest": "sha256:79a840155026e67c168f3795b804474fa0ee274daba2b8cd8a01134086d080ba",
       "chapters": [
         {
           "id": "retire",
-          "title": "Retire a command",
+          "title": "Retire a capability",
           "screen": "api-catalogue-maintenance/retire/retire",
           "beats": [
             {
@@ -6648,7 +7174,7 @@
       "title": "Follow a line of the playback clock, from the code to the rule to the step",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/read-by-rule.test.mjs",
-      "digest": "sha256:e29d6b39c6250d75892dafe52201a4d0a55b686f61b9d612f8fc8dd9da26d43f",
+      "digest": "sha256:28bceb99339d7dfc0ff3c5cdeca97a01eaafcc8be7bd6939c70eb0c98eeefd1f",
       "chapters": [
         {
           "id": "open",
@@ -6860,7 +7386,7 @@
       "title": "Walk the recorded inspection, then declare the parser",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/read-by-rule.test.mjs",
-      "digest": "sha256:569fd8e7165377789e230fadb801add3b535b1e901c398e55b1239c444ab3a2d",
+      "digest": "sha256:e4bab066264005cbc6c54e1dc063025e30bd54acd54efb4c0372727189ad37e2",
       "chapters": [
         {
           "id": "absent",
@@ -10622,7 +11148,7 @@
     {
       "id": "api-catalogue-maintenance/agent-conversations/needs",
       "design": "api-catalogue-maintenance",
-      "title": "Make what the coding agent's conversations need: their store, nine commands, OV3's turn, read and verify: What the coding agent needs",
+      "title": "Make what the coding agent's conversations need: their store, nine capabilities, OV3's turn, read and verify: What the coding agent needs",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/agent-conversations",
       "beat": "api-catalogue-maintenance/agent-conversations/needs/case",
@@ -10636,7 +11162,7 @@
     {
       "id": "api-catalogue-maintenance/agent-conversations/store",
       "design": "api-catalogue-maintenance",
-      "title": "Make what the coding agent's conversations need: their store, nine commands, OV3's turn, read and verify: Conversations kept",
+      "title": "Make what the coding agent's conversations need: their store, nine capabilities, OV3's turn, read and verify: Conversations kept",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/agent-conversations",
       "beat": "api-catalogue-maintenance/agent-conversations/store/served",
@@ -10650,7 +11176,7 @@
     {
       "id": "api-catalogue-maintenance/agent-conversations/commands",
       "design": "api-catalogue-maintenance",
-      "title": "Make what the coding agent's conversations need: their store, nine commands, OV3's turn, read and verify: Nine conversation commands",
+      "title": "Make what the coding agent's conversations need: their store, nine capabilities, OV3's turn, read and verify: Nine conversation capabilities",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/agent-conversations",
       "beat": "api-catalogue-maintenance/agent-conversations/commands/keep",
@@ -10664,7 +11190,7 @@
     {
       "id": "api-catalogue-maintenance/agent-conversations/turn",
       "design": "api-catalogue-maintenance",
-      "title": "Make what the coding agent's conversations need: their store, nine commands, OV3's turn, read and verify: OV3's turn",
+      "title": "Make what the coding agent's conversations need: their store, nine capabilities, OV3's turn, read and verify: OV3's turn",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/agent-conversations",
       "beat": "api-catalogue-maintenance/agent-conversations/turn/told",
@@ -10678,7 +11204,7 @@
     {
       "id": "api-catalogue-maintenance/agent-conversations/reads",
       "design": "api-catalogue-maintenance",
-      "title": "Make what the coding agent's conversations need: their store, nine commands, OV3's turn, read and verify: Read and verify",
+      "title": "Make what the coding agent's conversations need: their store, nine capabilities, OV3's turn, read and verify: Read and verify",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/agent-conversations",
       "beat": "api-catalogue-maintenance/agent-conversations/reads/verify",
@@ -10692,7 +11218,7 @@
     {
       "id": "api-catalogue-maintenance/agent-conversations/publish",
       "design": "api-catalogue-maintenance",
-      "title": "Make what the coding agent's conversations need: their store, nine commands, OV3's turn, read and verify: Publish and activate",
+      "title": "Make what the coding agent's conversations need: their store, nine capabilities, OV3's turn, read and verify: Publish and activate",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/agent-conversations",
       "beat": "api-catalogue-maintenance/agent-conversations/publish/activated",
@@ -10706,7 +11232,7 @@
     {
       "id": "api-catalogue-maintenance/agent-conversations/ready",
       "design": "api-catalogue-maintenance",
-      "title": "Make what the coding agent's conversations need: their store, nine commands, OV3's turn, read and verify: Ready to run",
+      "title": "Make what the coding agent's conversations need: their store, nine capabilities, OV3's turn, read and verify: Ready to run",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/agent-conversations",
       "beat": "api-catalogue-maintenance/agent-conversations/ready/resilience",
@@ -10804,7 +11330,7 @@
     {
       "id": "api-catalogue-maintenance/catalogue/catalogue",
       "design": "api-catalogue-maintenance",
-      "title": "Keep the API's catalogue: a fixture, a new command, publish, activate, roll back: The catalogue",
+      "title": "Keep the API's catalogue: a fixture, a new capability, publish, activate, roll back: The catalogue",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/catalogue",
       "beat": "api-catalogue-maintenance/catalogue/catalogue/overview",
@@ -10818,7 +11344,7 @@
     {
       "id": "api-catalogue-maintenance/catalogue/history",
       "design": "api-catalogue-maintenance",
-      "title": "Keep the API's catalogue: a fixture, a new command, publish, activate, roll back: Its history",
+      "title": "Keep the API's catalogue: a fixture, a new capability, publish, activate, roll back: Its history",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/catalogue",
       "beat": "api-catalogue-maintenance/catalogue/history/active",
@@ -10832,7 +11358,7 @@
     {
       "id": "api-catalogue-maintenance/catalogue/command",
       "design": "api-catalogue-maintenance",
-      "title": "Keep the API's catalogue: a fixture, a new command, publish, activate, roll back: One command, one level deeper",
+      "title": "Keep the API's catalogue: a fixture, a new capability, publish, activate, roll back: One capability, one level deeper",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/catalogue",
       "beat": "api-catalogue-maintenance/catalogue/command/fixture-staged",
@@ -10846,7 +11372,7 @@
     {
       "id": "api-catalogue-maintenance/catalogue/new",
       "design": "api-catalogue-maintenance",
-      "title": "Keep the API's catalogue: a fixture, a new command, publish, activate, roll back: A new command",
+      "title": "Keep the API's catalogue: a fixture, a new capability, publish, activate, roll back: A new capability",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/catalogue",
       "beat": "api-catalogue-maintenance/catalogue/new/its-fixture",
@@ -10860,7 +11386,7 @@
     {
       "id": "api-catalogue-maintenance/catalogue/publish",
       "design": "api-catalogue-maintenance",
-      "title": "Keep the API's catalogue: a fixture, a new command, publish, activate, roll back: Publish, activate, roll back",
+      "title": "Keep the API's catalogue: a fixture, a new capability, publish, activate, roll back: Publish, activate, roll back",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/catalogue",
       "beat": "api-catalogue-maintenance/catalogue/publish/pointer",
@@ -10874,7 +11400,7 @@
     {
       "id": "api-catalogue-maintenance/declare-application/gap",
       "design": "api-catalogue-maintenance",
-      "title": "Author the check that holds a service against its circuits, so the command can verify a whole application: The gap",
+      "title": "Author the check that holds a service against its circuits, so the catalogue capability can verify a whole application: The gap",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-application",
       "beat": "api-catalogue-maintenance/declare-application/gap/gap",
@@ -10888,7 +11414,7 @@
     {
       "id": "api-catalogue-maintenance/declare-application/contract",
       "design": "api-catalogue-maintenance",
-      "title": "Author the check that holds a service against its circuits, so the command can verify a whole application: Its contract",
+      "title": "Author the check that holds a service against its circuits, so the catalogue capability can verify a whole application: Its contract",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-application",
       "beat": "api-catalogue-maintenance/declare-application/contract/spec-reveal",
@@ -10902,7 +11428,7 @@
     {
       "id": "api-catalogue-maintenance/declare-application/expressions",
       "design": "api-catalogue-maintenance",
-      "title": "Author the check that holds a service against its circuits, so the command can verify a whole application: Write its expressions",
+      "title": "Author the check that holds a service against its circuits, so the catalogue capability can verify a whole application: Write its expressions",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-application",
       "beat": "api-catalogue-maintenance/declare-application/expressions/sel-differs",
@@ -10916,7 +11442,7 @@
     {
       "id": "api-catalogue-maintenance/declare-application/try",
       "design": "api-catalogue-maintenance",
-      "title": "Author the check that holds a service against its circuits, so the command can verify a whole application: Try it on its fixtures",
+      "title": "Author the check that holds a service against its circuits, so the catalogue capability can verify a whole application: Try it on its fixtures",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-application",
       "beat": "api-catalogue-maintenance/declare-application/try/fixtures",
@@ -10930,7 +11456,7 @@
     {
       "id": "api-catalogue-maintenance/declare-application/check",
       "design": "api-catalogue-maintenance",
-      "title": "Author the check that holds a service against its circuits, so the command can verify a whole application: Check it, then bind the command",
+      "title": "Author the check that holds a service against its circuits, so the catalogue capability can verify a whole application: Check it, then bind the capability",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-application",
       "beat": "api-catalogue-maintenance/declare-application/check/reveal",
@@ -10944,7 +11470,7 @@
     {
       "id": "api-catalogue-maintenance/declare-application/land",
       "design": "api-catalogue-maintenance",
-      "title": "Author the check that holds a service against its circuits, so the command can verify a whole application: Publish and activate",
+      "title": "Author the check that holds a service against its circuits, so the catalogue capability can verify a whole application: Publish and activate",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-application",
       "beat": "api-catalogue-maintenance/declare-application/land/activated",
@@ -10958,7 +11484,7 @@
     {
       "id": "api-catalogue-maintenance/declare-application/served",
       "design": "api-catalogue-maintenance",
-      "title": "Author the check that holds a service against its circuits, so the command can verify a whole application: Run it again",
+      "title": "Author the check that holds a service against its circuits, so the catalogue capability can verify a whole application: Run it again",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-application",
       "beat": "api-catalogue-maintenance/declare-application/served/served",
@@ -10972,7 +11498,7 @@
     {
       "id": "api-catalogue-maintenance/declare-compose/gap",
       "design": "api-catalogue-maintenance",
-      "title": "Author the capability behind author-capability, so the command can compose a declaration whole: The gap",
+      "title": "Author the capability author-capability calls, so it can compose a declaration whole: The gap",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-compose",
       "beat": "api-catalogue-maintenance/declare-compose/gap/gap",
@@ -10986,7 +11512,7 @@
     {
       "id": "api-catalogue-maintenance/declare-compose/contract",
       "design": "api-catalogue-maintenance",
-      "title": "Author the capability behind author-capability, so the command can compose a declaration whole: Its contract",
+      "title": "Author the capability author-capability calls, so it can compose a declaration whole: Its contract",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-compose",
       "beat": "api-catalogue-maintenance/declare-compose/contract/spec-reveal",
@@ -11000,7 +11526,7 @@
     {
       "id": "api-catalogue-maintenance/declare-compose/expressions",
       "design": "api-catalogue-maintenance",
-      "title": "Author the capability behind author-capability, so the command can compose a declaration whole: Write its expressions",
+      "title": "Author the capability author-capability calls, so it can compose a declaration whole: Write its expressions",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-compose",
       "beat": "api-catalogue-maintenance/declare-compose/expressions/sel-composed",
@@ -11014,7 +11540,7 @@
     {
       "id": "api-catalogue-maintenance/declare-compose/try",
       "design": "api-catalogue-maintenance",
-      "title": "Author the capability behind author-capability, so the command can compose a declaration whole: Try it on its fixtures",
+      "title": "Author the capability author-capability calls, so it can compose a declaration whole: Try it on its fixtures",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-compose",
       "beat": "api-catalogue-maintenance/declare-compose/try/fixtures",
@@ -11028,7 +11554,7 @@
     {
       "id": "api-catalogue-maintenance/declare-compose/check",
       "design": "api-catalogue-maintenance",
-      "title": "Author the capability behind author-capability, so the command can compose a declaration whole: Check it, then bind the command",
+      "title": "Author the capability author-capability calls, so it can compose a declaration whole: Check it, then bind the capability",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-compose",
       "beat": "api-catalogue-maintenance/declare-compose/check/reveal",
@@ -11042,7 +11568,7 @@
     {
       "id": "api-catalogue-maintenance/declare-compose/land",
       "design": "api-catalogue-maintenance",
-      "title": "Author the capability behind author-capability, so the command can compose a declaration whole: Publish and activate",
+      "title": "Author the capability author-capability calls, so it can compose a declaration whole: Publish and activate",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-compose",
       "beat": "api-catalogue-maintenance/declare-compose/land/activated",
@@ -11056,7 +11582,7 @@
     {
       "id": "api-catalogue-maintenance/declare-compose/served",
       "design": "api-catalogue-maintenance",
-      "title": "Author the capability behind author-capability, so the command can compose a declaration whole: Run it again",
+      "title": "Author the capability author-capability calls, so it can compose a declaration whole: Run it again",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-compose",
       "beat": "api-catalogue-maintenance/declare-compose/served/served",
@@ -11126,7 +11652,7 @@
     {
       "id": "api-catalogue-maintenance/declare-groups/check",
       "design": "api-catalogue-maintenance",
-      "title": "Author the grouping behind reading a repository, so shared code is declared once: Check it, then bind the command",
+      "title": "Author the grouping behind reading a repository, so shared code is declared once: Check it, then bind the capability",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-groups",
       "beat": "api-catalogue-maintenance/declare-groups/check/reveal",
@@ -11224,7 +11750,7 @@
     {
       "id": "api-catalogue-maintenance/declare-kernel-evidence/check",
       "design": "api-catalogue-maintenance",
-      "title": "Author the comparison behind verify, so the kernels’ evidence stands side by side: Check it, then bind the command",
+      "title": "Author the comparison behind verify, so the kernels’ evidence stands side by side: Check it, then bind the capability",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-kernel-evidence",
       "beat": "api-catalogue-maintenance/declare-kernel-evidence/check/reveal",
@@ -11266,7 +11792,7 @@
     {
       "id": "api-catalogue-maintenance/declare-parity/gap",
       "design": "api-catalogue-maintenance",
-      "title": "Author the proof of parity, so the command hands over a change that is proven first: The gap",
+      "title": "Author the proof of parity, so the catalogue capability hands over a change that is proven first: The gap",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-parity",
       "beat": "api-catalogue-maintenance/declare-parity/gap/gap",
@@ -11280,7 +11806,7 @@
     {
       "id": "api-catalogue-maintenance/declare-parity/proof",
       "design": "api-catalogue-maintenance",
-      "title": "Author the proof of parity, so the command hands over a change that is proven first: Author the proof of parity",
+      "title": "Author the proof of parity, so the catalogue capability hands over a change that is proven first: Author the proof of parity",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-parity",
       "beat": "api-catalogue-maintenance/declare-parity/proof/reveal",
@@ -11294,7 +11820,7 @@
     {
       "id": "api-catalogue-maintenance/declare-parity/land",
       "design": "api-catalogue-maintenance",
-      "title": "Author the proof of parity, so the command hands over a change that is proven first: Publish and activate",
+      "title": "Author the proof of parity, so the catalogue capability hands over a change that is proven first: Publish and activate",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-parity",
       "beat": "api-catalogue-maintenance/declare-parity/land/activated",
@@ -11308,7 +11834,7 @@
     {
       "id": "api-catalogue-maintenance/declare-parity/served",
       "design": "api-catalogue-maintenance",
-      "title": "Author the proof of parity, so the command hands over a change that is proven first: Run it again",
+      "title": "Author the proof of parity, so the catalogue capability hands over a change that is proven first: Run it again",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-parity",
       "beat": "api-catalogue-maintenance/declare-parity/served/served",
@@ -11322,7 +11848,7 @@
     {
       "id": "api-catalogue-maintenance/declare-sandbox/gap",
       "design": "api-catalogue-maintenance",
-      "title": "Author the sandbox behind run code on examples, so the command can safely evaluate supplied code: The gap",
+      "title": "Author the sandbox behind run code on examples, so the catalogue capability can safely evaluate supplied code: The gap",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-sandbox",
       "beat": "api-catalogue-maintenance/declare-sandbox/gap/gap",
@@ -11336,7 +11862,7 @@
     {
       "id": "api-catalogue-maintenance/declare-sandbox/contract",
       "design": "api-catalogue-maintenance",
-      "title": "Author the sandbox behind run code on examples, so the command can safely evaluate supplied code: Its feature spec",
+      "title": "Author the sandbox behind run code on examples, so the catalogue capability can safely evaluate supplied code: Its feature spec",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-sandbox",
       "beat": "api-catalogue-maintenance/declare-sandbox/contract/spec-reveal",
@@ -11350,7 +11876,7 @@
     {
       "id": "api-catalogue-maintenance/declare-sandbox/expressions",
       "design": "api-catalogue-maintenance",
-      "title": "Author the sandbox behind run code on examples, so the command can safely evaluate supplied code: Write its expressions",
+      "title": "Author the sandbox behind run code on examples, so the catalogue capability can safely evaluate supplied code: Write its expressions",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-sandbox",
       "beat": "api-catalogue-maintenance/declare-sandbox/expressions/sel-not-run",
@@ -11364,7 +11890,7 @@
     {
       "id": "api-catalogue-maintenance/declare-sandbox/try",
       "design": "api-catalogue-maintenance",
-      "title": "Author the sandbox behind run code on examples, so the command can safely evaluate supplied code: Try it on its fixtures",
+      "title": "Author the sandbox behind run code on examples, so the catalogue capability can safely evaluate supplied code: Try it on its fixtures",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-sandbox",
       "beat": "api-catalogue-maintenance/declare-sandbox/try/port-failed-holds",
@@ -11378,7 +11904,7 @@
     {
       "id": "api-catalogue-maintenance/declare-sandbox/check",
       "design": "api-catalogue-maintenance",
-      "title": "Author the sandbox behind run code on examples, so the command can safely evaluate supplied code: Check it, then bind the command",
+      "title": "Author the sandbox behind run code on examples, so the catalogue capability can safely evaluate supplied code: Check it, then bind the capability",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-sandbox",
       "beat": "api-catalogue-maintenance/declare-sandbox/check/reveal",
@@ -11392,7 +11918,7 @@
     {
       "id": "api-catalogue-maintenance/declare-sandbox/land",
       "design": "api-catalogue-maintenance",
-      "title": "Author the sandbox behind run code on examples, so the command can safely evaluate supplied code: Publish and activate",
+      "title": "Author the sandbox behind run code on examples, so the catalogue capability can safely evaluate supplied code: Publish and activate",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-sandbox",
       "beat": "api-catalogue-maintenance/declare-sandbox/land/activated",
@@ -11406,7 +11932,7 @@
     {
       "id": "api-catalogue-maintenance/declare-sandbox/served",
       "design": "api-catalogue-maintenance",
-      "title": "Author the sandbox behind run code on examples, so the command can safely evaluate supplied code: Run it again",
+      "title": "Author the sandbox behind run code on examples, so the catalogue capability can safely evaluate supplied code: Run it again",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/declare-sandbox",
       "beat": "api-catalogue-maintenance/declare-sandbox/served/served",
@@ -11661,7 +12187,7 @@
       "title": "What it costs, always in view: the same change as the store made it, and as one capability: Sent as one capability",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/publish-cost",
-      "beat": "api-catalogue-maintenance/publish-cost/send/cost",
+      "beat": "api-catalogue-maintenance/publish-cost/send/before",
       "captures": [
         "api-catalogue-maintenance/publish-cost/send@web-dark-1600",
         "api-catalogue-maintenance/publish-cost/send@web-light-1600",
@@ -11731,7 +12257,7 @@
       "title": "A failed publication: a kernel limit, a lost connection and a refused document, none of them blocking anyone: A refused document",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/publish-failed",
-      "beat": "api-catalogue-maintenance/publish-failed/refused/done",
+      "beat": "api-catalogue-maintenance/publish-failed/refused/board",
       "captures": [
         "api-catalogue-maintenance/publish-failed/refused@web-dark-1600",
         "api-catalogue-maintenance/publish-failed/refused@web-light-1600",
@@ -11784,7 +12310,7 @@
     {
       "id": "api-catalogue-maintenance/publish-open/open",
       "design": "api-catalogue-maintenance",
-      "title": "Opening the catalogue: the pointer and the index, and a document only when it is opened: Two reads",
+      "title": "Opening the catalogue: four reads, a document only when it is opened, and every figure judged by the contract: Four reads",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/publish-open",
       "beat": "api-catalogue-maintenance/publish-open/open/hover",
@@ -11798,7 +12324,7 @@
     {
       "id": "api-catalogue-maintenance/publish-open/documents",
       "design": "api-catalogue-maintenance",
-      "title": "Opening the catalogue: the pointer and the index, and a document only when it is opened: A document when it's opened",
+      "title": "Opening the catalogue: four reads, a document only when it is opened, and every figure judged by the contract: A document when it's opened",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/publish-open",
       "beat": "api-catalogue-maintenance/publish-open/documents/again",
@@ -11810,9 +12336,23 @@
       ]
     },
     {
+      "id": "api-catalogue-maintenance/publish-open/service",
+      "design": "api-catalogue-maintenance",
+      "title": "Opening the catalogue: four reads, a document only when it is opened, and every figure judged by the contract: Judged by the contract",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-open",
+      "beat": "api-catalogue-maintenance/publish-open/service/states",
+      "captures": [
+        "api-catalogue-maintenance/publish-open/service@web-dark-1600",
+        "api-catalogue-maintenance/publish-open/service@web-light-1600",
+        "api-catalogue-maintenance/publish-open/service@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-open/service@desktop-light-1600"
+      ]
+    },
+    {
       "id": "api-catalogue-maintenance/publish-open/again",
       "design": "api-catalogue-maintenance",
-      "title": "Opening the catalogue: the pointer and the index, and a document only when it is opened: Read again",
+      "title": "Opening the catalogue: four reads, a document only when it is opened, and every figure judged by the contract: Read again",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/publish-open",
       "beat": "api-catalogue-maintenance/publish-open/again/total",
@@ -11821,6 +12361,146 @@
         "api-catalogue-maintenance/publish-open/again@web-light-1600",
         "api-catalogue-maintenance/publish-open/again@desktop-dark-1600",
         "api-catalogue-maintenance/publish-open/again@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/reader",
+      "design": "api-catalogue-maintenance",
+      "title": "Opening the catalogue: four reads, a document only when it is opened, and every figure judged by the contract: A reader",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-open",
+      "beat": "api-catalogue-maintenance/publish-open/reader/command",
+      "captures": [
+        "api-catalogue-maintenance/publish-open/reader@web-dark-1600",
+        "api-catalogue-maintenance/publish-open/reader@web-light-1600",
+        "api-catalogue-maintenance/publish-open/reader@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-open/reader@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/board",
+      "design": "api-catalogue-maintenance",
+      "title": "What each objective can reach: its verdict, what the person sees at best, the options and the evidence behind it: Two signals for every objective",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-reach",
+      "beat": "api-catalogue-maintenance/publish-reach/board/before",
+      "captures": [
+        "api-catalogue-maintenance/publish-reach/board@web-dark-1600",
+        "api-catalogue-maintenance/publish-reach/board@web-light-1600",
+        "api-catalogue-maintenance/publish-reach/board@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-reach/board@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/narrow",
+      "design": "api-catalogue-maintenance",
+      "title": "What each objective can reach: its verdict, what the person sees at best, the options and the evidence behind it: Narrow, and not reachable",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-reach",
+      "beat": "api-catalogue-maintenance/publish-reach/narrow/open",
+      "captures": [
+        "api-catalogue-maintenance/publish-reach/narrow@web-dark-1600",
+        "api-catalogue-maintenance/publish-reach/narrow@web-light-1600",
+        "api-catalogue-maintenance/publish-reach/narrow@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-reach/narrow@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/publisher",
+      "design": "api-catalogue-maintenance",
+      "title": "What each objective can reach: its verdict, what the person sees at best, the options and the evidence behind it: What the publisher's floor rules out",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-reach",
+      "beat": "api-catalogue-maintenance/publish-reach/publisher/activate",
+      "captures": [
+        "api-catalogue-maintenance/publish-reach/publisher@web-dark-1600",
+        "api-catalogue-maintenance/publish-reach/publisher@web-light-1600",
+        "api-catalogue-maintenance/publish-reach/publisher@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-reach/publisher@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/assumed",
+      "design": "api-catalogue-maintenance",
+      "title": "What each objective can reach: its verdict, what the person sees at best, the options and the evidence behind it: Unverified until measured",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-reach",
+      "beat": "api-catalogue-maintenance/publish-reach/assumed/headroom",
+      "captures": [
+        "api-catalogue-maintenance/publish-reach/assumed@web-dark-1600",
+        "api-catalogue-maintenance/publish-reach/assumed@web-light-1600",
+        "api-catalogue-maintenance/publish-reach/assumed@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-reach/assumed@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/runs",
+      "design": "api-catalogue-maintenance",
+      "title": "What each objective can reach: its verdict, what the person sees at best, the options and the evidence behind it: Each run, against what it can reach",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-reach",
+      "beat": "api-catalogue-maintenance/publish-reach/runs/end",
+      "captures": [
+        "api-catalogue-maintenance/publish-reach/runs@web-dark-1600",
+        "api-catalogue-maintenance/publish-reach/runs@web-light-1600",
+        "api-catalogue-maintenance/publish-reach/runs@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-reach/runs@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/image",
+      "design": "api-catalogue-maintenance",
+      "title": "A new release: evidence from the image before runs fresh, once: A new image",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-release",
+      "beat": "api-catalogue-maintenance/publish-release/image/image",
+      "captures": [
+        "api-catalogue-maintenance/publish-release/image@web-dark-1600",
+        "api-catalogue-maintenance/publish-release/image@web-light-1600",
+        "api-catalogue-maintenance/publish-release/image@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-release/image@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/fresh",
+      "design": "api-catalogue-maintenance",
+      "title": "A new release: evidence from the image before runs fresh, once: Everything runs fresh",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-release",
+      "beat": "api-catalogue-maintenance/publish-release/fresh/headroom",
+      "captures": [
+        "api-catalogue-maintenance/publish-release/fresh@web-dark-1600",
+        "api-catalogue-maintenance/publish-release/fresh@web-light-1600",
+        "api-catalogue-maintenance/publish-release/fresh@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-release/fresh@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/back",
+      "design": "api-catalogue-maintenance",
+      "title": "A new release: evidence from the image before runs fresh, once: Back across a release",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-release",
+      "beat": "api-catalogue-maintenance/publish-release/back/refused",
+      "captures": [
+        "api-catalogue-maintenance/publish-release/back@web-dark-1600",
+        "api-catalogue-maintenance/publish-release/back@web-light-1600",
+        "api-catalogue-maintenance/publish-release/back@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-release/back@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/next",
+      "design": "api-catalogue-maintenance",
+      "title": "A new release: evidence from the image before runs fresh, once: The next change reuses again",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-release",
+      "beat": "api-catalogue-maintenance/publish-release/next/done",
+      "captures": [
+        "api-catalogue-maintenance/publish-release/next@web-dark-1600",
+        "api-catalogue-maintenance/publish-release/next@web-light-1600",
+        "api-catalogue-maintenance/publish-release/next@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-release/next@desktop-light-1600"
       ]
     },
     {
@@ -12050,7 +12730,7 @@
     {
       "id": "api-catalogue-maintenance/real-prices/reader",
       "design": "api-catalogue-maintenance",
-      "title": "Google’s real prices, read through the catalogue, and SQL Server on Azure today beside Cloud SQL tomorrow: A command that reads Google’s prices",
+      "title": "Google’s real prices, read through the catalogue, and SQL Server on Azure today beside Cloud SQL tomorrow: A capability that reads Google’s prices",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/real-prices",
       "beat": "api-catalogue-maintenance/real-prices/reader/fixture",
@@ -12064,7 +12744,7 @@
     {
       "id": "api-catalogue-maintenance/real-prices/estimator",
       "design": "api-catalogue-maintenance",
-      "title": "Google’s real prices, read through the catalogue, and SQL Server on Azure today beside Cloud SQL tomorrow: The estimate’s own command",
+      "title": "Google’s real prices, read through the catalogue, and SQL Server on Azure today beside Cloud SQL tomorrow: The estimate’s own capability",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/real-prices",
       "beat": "api-catalogue-maintenance/real-prices/estimator/fixture-estimate",
@@ -12120,7 +12800,7 @@
     {
       "id": "api-catalogue-maintenance/retire/retire",
       "design": "api-catalogue-maintenance",
-      "title": "Retire a command, and a route the image keeps refused before it is published: Retire a command",
+      "title": "Retire a capability, and a route the image keeps refused before it is published: Retire a capability",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/retire",
       "beat": "api-catalogue-maintenance/retire/retire/activated",
@@ -12134,7 +12814,7 @@
     {
       "id": "api-catalogue-maintenance/retire/refused",
       "design": "api-catalogue-maintenance",
-      "title": "Retire a command, and a route the image keeps refused before it is published: A route the image keeps",
+      "title": "Retire a capability, and a route the image keeps refused before it is published: A route the image keeps",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/retire",
       "beat": "api-catalogue-maintenance/retire/refused/changes",
@@ -16454,6 +17134,38 @@
       "height": 1000
     },
     {
+      "id": "api-catalogue-maintenance/publish-open/service@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-open/service",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/service@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-open/service",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/service@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-open/service",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/service@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-open/service",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
       "id": "api-catalogue-maintenance/publish-open/again@web-dark-1600",
       "screen": "api-catalogue-maintenance/publish-open/again",
       "client": "web",
@@ -16480,6 +17192,326 @@
     {
       "id": "api-catalogue-maintenance/publish-open/again@desktop-light-1600",
       "screen": "api-catalogue-maintenance/publish-open/again",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/reader@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-open/reader",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/reader@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-open/reader",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/reader@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-open/reader",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-open/reader@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-open/reader",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/board@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/board",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/board@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/board",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/board@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/board",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/board@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/board",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/narrow@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/narrow",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/narrow@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/narrow",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/narrow@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/narrow",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/narrow@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/narrow",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/publisher@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/publisher",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/publisher@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/publisher",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/publisher@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/publisher",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/publisher@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/publisher",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/assumed@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/assumed",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/assumed@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/assumed",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/assumed@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/assumed",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/assumed@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/assumed",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/runs@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/runs",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/runs@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/runs",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/runs@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/runs",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/runs@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/runs",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/image@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-release/image",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/image@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-release/image",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/image@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-release/image",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/image@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-release/image",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/fresh@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-release/fresh",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/fresh@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-release/fresh",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/fresh@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-release/fresh",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/fresh@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-release/fresh",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/back@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-release/back",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/back@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-release/back",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/back@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-release/back",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/back@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-release/back",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/next@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-release/next",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/next@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-release/next",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/next@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-release/next",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-release/next@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-release/next",
       "client": "desktop",
       "theme": "light",
       "width": 1600,
@@ -20411,12 +21443,12 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "consumer",
-        "digest": "sha256:0fcbd9e1193c6844cfe1a5bd86397489c3539ee30ec831103aa94991dec15d3a"
+        "digest": "sha256:4f9bfec460788e324198ec581dd738d40f82213f084d5d129cecf4d3355b3b93"
       },
       {
         "design": "api-catalogue-maintenance",
         "name": "flow",
-        "digest": "sha256:a4dbea859bbb74cb6fc3a2de47632e6e6b1cdd9e6dce3261a89e86a760bee201"
+        "digest": "sha256:b4b8df9081f084426aa9239296fc044f4d40c004bd502e95379784de3de11f8e"
       },
       {
         "design": "api-catalogue-maintenance",
@@ -20426,17 +21458,17 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "spec-audit",
-        "digest": "sha256:90c16cd585034f4018914e3ba0591d7d306907749707be7bf807645d4fe57572"
+        "digest": "sha256:7df1a91dcbf9d06a0cf9c6821a5884ad6c17b167babd997662b1911776130df1"
       },
       {
         "design": "api-catalogue-maintenance",
         "name": "kinds",
-        "digest": "sha256:66abd8ddcfdeb90e36c81c5d7802b316c209f0175eaef0d1be6d84f5802b5883"
+        "digest": "sha256:923c308d29d06e8b4d51ffe17a75f00994931dd6dbfea0114e4a492cfbbb7397"
       },
       {
         "design": "api-catalogue-maintenance",
         "name": "look",
-        "digest": "sha256:1878fa4af4e8a820bd5c15d13d47b18ed0fcd5ec7d95613d1b7942ccbd5fea0e"
+        "digest": "sha256:1503cd830adb3e14e44c9096955b3132489e8afc7c7ee80399aa29ff909f22ea"
       },
       {
         "design": "api-catalogue-maintenance",
@@ -20446,12 +21478,12 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "scale",
-        "digest": "sha256:527fd06601b42208c5934c9efb0728ec5d7cc8ffe652c7ae6b6102da9c43cf18"
+        "digest": "sha256:66a439172e72c08512856c29e754a328f506cd06940bcbaa0d8035abb8fb5d89"
       },
       {
         "design": "api-catalogue-maintenance",
         "name": "scene",
-        "digest": "sha256:695a9a467226182e45378750d9554ef381e4d02a7aa08e4179bbebd248cecdb9"
+        "digest": "sha256:d9870519b7a61a9b6278a59b3ba559324a7525a90f427ebabdea6f4e08606342"
       },
       {
         "design": "api-catalogue-maintenance",
@@ -20461,27 +21493,27 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "publishing",
-        "digest": "sha256:03120223a25c281f3310b60e09da537723b3ce3e938df18da8856d588cfa4125"
+        "digest": "sha256:b69db39db90ec24f0b43b7cdeacd8856b526929fb7c4b7242d37f6ec787aac7a"
       },
       {
         "design": "api-catalogue-maintenance",
         "name": "change-request",
-        "digest": "sha256:6f0b4c59b9b0fd1cc578574414f7b52643240a0d07dd6603023f879368f55594"
+        "digest": "sha256:29313db9935b839da8daff49e4b55d2727ec412bac596b0f04910cd9ae15b437"
       },
       {
         "design": "api-catalogue-maintenance",
         "name": "receipt",
-        "digest": "sha256:f36fc7f06c392e0769bbcaa571b0945a9be759244feea0f910a8db34b64ab3ae"
+        "digest": "sha256:d4bd4a2e3568dcd13c20a7373143583189afa0a59a39d0606d4681e1e5b2735d"
       },
       {
         "design": "api-catalogue-maintenance",
         "name": "plan",
-        "digest": "sha256:0830fde15d359f15b0b4f3b5f297c6211b754dc86a924ca0439d5dcbd058db7f"
+        "digest": "sha256:d07ed4406a18e3c77c128a14cc655fcd72d1427baf8f9af44d4ed2cd6873ff0d"
       },
       {
         "design": "frontend-kernel",
         "name": "catalogue",
-        "digest": "sha256:5a761fc45c21e7f18dff9ea68e54a4f2e1642474397c2b386e39ad6b5ab68bfd"
+        "digest": "sha256:4650eb8858a589ab04165ba52ed151fcaa39aa89a0c9d135bd252175a0341118"
       },
       {
         "design": "frontend-kernel",
@@ -20548,7 +21580,7 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "styles/catalogue.css",
-        "digest": "sha256:4a300824e7fbe73e03e195bb5df31d691f7127ca7e6dbad542e00d8f35893a9a"
+        "digest": "sha256:00612f374de91b97513b8ce98c18e8ecfdf5c8c055250a20cbcc79db5b2fe852"
       },
       {
         "design": "frontend-kernel",
@@ -20629,17 +21661,17 @@
     ]
   },
   "totals": {
-    "scenes": 56,
-    "chapters": 208,
-    "beats": 965,
+    "scenes": 58,
+    "chapters": 219,
+    "beats": 1014,
     "sej": 102,
     "agent": 2,
-    "hooks": 540,
-    "screens": 208,
-    "captures": 870,
+    "hooks": 569,
+    "screens": 219,
+    "captures": 914,
     "panels": 23,
     "contracts": 27,
     "styles": 3,
-    "kernels": 870
+    "kernels": 914
   }
 }

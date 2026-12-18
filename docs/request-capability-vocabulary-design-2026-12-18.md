@@ -6,6 +6,12 @@ line with the product contract's new vocabulary. The designs were read at sfx-we
 governs. The labels proposed below are for each design to choose. The platform keeps its current labels and identifiers
 until a design changes them.
 
+**Answered, 2026-12-18.** sfx-website answered at `ef3ede04` (decision 19 of its integration plan, recorded in its
+`docs/capability-vocabulary-2026-12-18.md`): catalogue entries are capabilities, the top bar says **New capability**,
+every route shows its operation, and Read again reads as queries and admits no run. The platform adopted it, as
+[Capability, query and command](maintenance/README.md#capability-query-and-command-2026-12-18) records, and corrected the
+governing paragraph on Read again ([capability catalogue](sla/capability-catalogue.md#terms)).
+
 ## What changed
 
 On 2026-12-18 the owner revised the product contract (sfx-platform `f3b92d31`, `538476c4` and `f2c556de`). Capability

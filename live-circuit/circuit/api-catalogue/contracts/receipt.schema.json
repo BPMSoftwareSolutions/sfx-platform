@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/receipt.json",
  "title": "A publication's or activation's receipt (host-catalog-receipt.v2)",
- "description": "What publish-host-capabilities answers for a run: the operation, its status, the candidate it made or moved the pointer to and the one it follows, the request key, the pointer's object version before and after, each change by capability, every object it wrote or found already written by digest, the plan it ran (an activation), its fixtures (fresh, passed, reused, and those that prove no success, apart), each refusal with what refused it, and its cost. Read again names each run that ended with no receipt and closes it by the evidence that it wrote nothing.",
+ "description": "What publish-host-capabilities answers for a run: the operation, its status, the candidate it made or moved the pointer to and the one it follows, the request key, the pointer's object version before and after, each change by capability, every object it wrote or found already written by digest, the plan it ran (an activation), its fixtures (fresh, passed, reused, and those that prove no success, apart), each refusal with what refused it, a roll back's checks, and its cost. Nothing gates on a receipt being present (CAT-RECEIPT): a run with none blocks nothing, and once past its delivery limit the store says what it wrote.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -38,8 +38,7 @@
    "enum": [
     "publish",
     "activate",
-    "rollback",
-    "read"
+    "rollback"
    ]
   },
   "status": {
@@ -48,7 +47,6 @@
     "ALREADY_PUBLISHED",
     "ACTIVATED",
     "ROLLED_BACK",
-    "READ",
     "REFUSED"
    ]
   },
@@ -223,7 +221,7 @@
     "properties": {
      "code": {
       "enum": [
-       "POINTER_MOVED",
+       "HOST_CATALOG_CHANGED",
        "CONFLICT",
        "NO_SUCCESS_PROOF",
        "CALLER_BROKEN",
@@ -244,31 +242,6 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 400
-     }
-    }
-   }
-  },
-  "closed": {
-   "type": "array",
-   "description": "Read again: each run that ended with no receipt, closed by its evidence (every item of publishing.json lost.evidence held).",
-   "items": {
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-     "run",
-     "evidence"
-    ],
-    "properties": {
-     "run": {
-      "type": "string",
-      "minLength": 1
-     },
-     "evidence": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-       "type": "string"
-      }
      }
     }
    }
@@ -324,7 +297,7 @@
   },
   "findings": {
    "type": "array",
-   "description": "What a fresh run found on a command this change did not touch: shown, never blocking the change.",
+   "description": "What a fresh run found on a capability this change did not touch: shown, never blocking the change.",
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -359,6 +332,7 @@
        "reads-back",
        "documents-kept",
        "evidence-kept",
+       "revisions",
        "authority"
       ]
      },

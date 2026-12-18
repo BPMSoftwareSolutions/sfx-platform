@@ -131,76 +131,6 @@ function moveReceipt(runId, r) {
       && w.digest === r.candidateDigest && w.expectedGeneration === r.pointerGenerationBefore && w.objectGeneration === r.pointerGenerationAfter);
 }
 
-/** A missing completion stays missing. Derive supersession from retained evidence,
- * never from elapsed time, a local dismissal, or an absent response. Read directly
- * again on a move. Only the publication bracketed by these receipts can advance.
- * @param {any[]} rows @param {any} active @param {(path:string)=>Promise<any>} read
- * @returns {Promise<{pendingRun:string|null,recovery:any}>} */
-export async function publisherGuard(rows, active, read) {
-  const history = [...rows].sort((a,b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
-  const pending = history.filter(r => !r.endedAt && r.captureStatus === 'capturing');
-  const lost = pending[0], blocked = { pendingRun: lost?.runId ?? null, recovery: null };
-  if (!active || !lost || new Set(history.map(r => r.runId)).size !== history.length) return blocked;
-  // Each older gap needs its own completed pointer move. Only the latest
-  // gap can permit a move that has yet to happen. Never reuse a prior read.
-  let newest;
-  for (const row of pending) {
-    const result = await registrationProof(history, row, active, read);
-    if (!result.recovery || (row !== lost && !result.recovery.move)) return blocked;
-    if (row === lost) newest = result;
-  }
-  return newest ?? blocked;
-}
-
-/** @param {any[]} history @param {any} lost @param {any} active @param {(path:string)=>Promise<any>} read */
-async function registrationProof(history, lost, active, read) {
-  const blocked = { pendingRun: lost.runId, recovery: null };
-  if (lost.state !== 'not completed' || lost.exitCode != null) return blocked;
-  const i = history.indexOf(lost), older = history[i+1], newer = history[i-1], moved = history[i-2];
-  const publisher = (/** @type {any} */ r) => r?.capabilityId === 'publish-host-capabilities' &&
-    r.namespaceId === 'sidefx:capabilities' && !!r.runId;
-  const complete = (/** @type {any} */ r) => publisher(r) && r.state === 'completed' &&
-    r.captureStatus === 'complete' && r.exitCode === 0 && Date.parse(r.endedAt) >= Date.parse(r.startedAt);
-  if (!publisher(lost) || !complete(older) || !complete(newer) ||
-      !(Date.parse(older.endedAt) < Date.parse(lost.startedAt) && Date.parse(lost.startedAt) < Date.parse(newer.startedAt)) ||
-      (moved && (!complete(moved) || !(Date.parse(newer.endedAt) < Date.parse(moved.startedAt))))) return blocked;
-  const path = (/** @type {any} */ r) => '/workspace/runs/' + encodeURIComponent(r.runId);
-  async function output(/** @type {any} */ r) {
-    const body = await read(path(r) + '/output');
-    return body?.output ?? body;
-  }
-  try {
-    // A move receipt may include every command's observed fixtures.
-    const a = await output(older), b = await output(newer), c = moved ? await output(moved) : null;
-    const sha = (/** @type {any} */ v) => /^sha256:[0-9a-f]{64}$/.test(v);
-    const verified = (/** @type {any} */ receipt, /** @type {any} */ row) => receipt &&
-      sha(receipt.candidateDigest) && Number.isSafeInteger(receipt.generation) && receipt.generation > 0 &&
-      moveReceipt(row.runId,receipt) &&
-      receipt.fixtures.length && receipt.fixtures.every((/** @type {any} */ f) => f?.passed === true);
-    if (!verified(a,older) || b?.contractId !== 'host-catalog-receipt.v1' || b.runId !== newer.runId ||
-        b.operation !== 'publish' || b.status !== 'PUBLISHED' || !b.operatorPrincipalId ||
-        !Array.isArray(b.failures) || b.failures.length || b.previousCatalogDigest !== a.candidateDigest ||
-        b.generation !== a.generation + 1 || !sha(b.candidateDigest) || b.candidateDigest === a.candidateDigest ||
-        b.pointerGenerationBefore !== a.pointerGenerationAfter || b.pointerGenerationAfter !== a.pointerGenerationAfter ||
-        !Array.isArray(b.writes) || b.writes.at(-1)?.digest !== b.candidateDigest ||
-        !b.writes.every((/** @type {any} */ w) => w?.operation === 'write-document' && sha(w.digest) &&
-          ['EXISTING','WRITTEN'].includes(w.status))) return blocked;
-    if (moved) {
-      // Once a full verification has moved that exact pointer, the older
-      // registration is historical, including when reopening for rollback.
-      if (!verified(c,moved) || c.operation !== 'activate' || c.candidateDigest !== b.candidateDigest ||
-          c.generation !== b.generation || c.previousCatalogDigest !== a.candidateDigest ||
-          c.pointerGenerationBefore !== b.pointerGenerationAfter ||
-          (i === 2 && (active.catalogDigest !== c.candidateDigest || active.manifest.generation !== c.generation))) return blocked;
-    } else if (active.catalogDigest !== a.candidateDigest || active.manifest.generation !== a.generation) return blocked;
-    const [registration, trace] = await Promise.all([read(path(lost)),read(path(lost) + '/events?after=0')]);
-    if (registration?.runId !== lost.runId || Object.keys(registration).length !== 1 ||
-        trace?.runId !== lost.runId || !Array.isArray(trace.events) || trace.events.length ||
-        trace.hasMore !== false || trace.nextCursor !== 0 || trace.latestCursor !== 0) return blocked;
-    return { pendingRun:moved ? null : lost.runId, recovery:{ run:lost.runId, publication:b.runId,
-      candidate:b.candidateDigest, parent:a.candidateDigest, pointer:b.pointerGenerationAfter, move:c?.runId ?? null } };
-  } catch { return blocked; }
-}
 
 /** Join the active declaration's inputs to observed answers by the publisher's one-based
  * ordinal across the generation. Never infer a pass from publication or an expected answer.
@@ -333,17 +263,11 @@ export function publicationOf(S, D) {
 const CHANGE = 'host-catalog-change.v1';
 const different = (/** @type {any} */ a, /** @type {any} */ b) => JSON.stringify(a) !== JSON.stringify(b);
 
-/** A registration without output cannot advertise the wire contract. Use the
- * immediately preceding verified move only for choosing the publication format.
- * The unfinished run still blocks pointer movement until independently proved.
- * @param {any[]} receipts @param {string|null} pending @param {any} active */
-export function publicationBasis(receipts, pending, active) {
-  const [head, prior] = receipts;
-  if (!pending || head?.runId !== pending || !prior ||
-      (head.output != null && (head.output.runId !== pending || Object.keys(head.output).length !== 1))) return head;
-  const r = prior.output;
-  return confirmedMove({ operation:r?.operation, candidateDigest:active?.catalogDigest },prior.runId,r,active) &&
-    r.fixtures.length && r.fixtures.every((/** @type {any} */ f) => f?.passed === true) ? prior : head;
+/** The receipt a publication stands on: the newest one read. A run with no receipt is passed over (CAT-STATE): it advertises no
+ * wire contract and withholds nothing. Whatever that receipt says, publicationRequest decides the form from it.
+ * @param {{ runId: string, output: any }[]} receipts newest first */
+export function publicationBasis(receipts) {
+  return receipts.find((r) => typeof r?.output?.contractId === 'string') ?? null;
 }
 
 /** The full projection stays local for independent receipt verification. Only a

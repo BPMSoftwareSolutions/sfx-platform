@@ -482,7 +482,7 @@
       ]
     },
     "publishing": {
-      "description": "The publishing view's canvas: its rows of chips (generations genW by genH, commands cmdW by cmdH in cols, staged and runs as wide), each a chip holding its blueprint below its head, and the board's ties; stagger is the last chip of the reveal's order (those after it rise with it, so a long catalogue never keeps a chip blank).",
+      "description": "The publishing view's canvas: its rows of chips (generations genW by genH, commands cmdW by cmdH in cols, staged and runs as wide), each a chip holding its blueprint below its head, and the board's ties; stagger is the last chip of the reveal's order (those after it rise with it, so a long catalogue never keeps a chip blank). The reach bar is reachW by reachH, its observed dot reachDot across, its scale reachSpan times the largest of the target, the best and what was observed.",
       "allOf": [
         {
           "$ref": "#/$defs/sizes"
@@ -505,7 +505,11 @@
             "stagedH",
             "runW",
             "runH",
-            "stagger"
+            "stagger",
+            "reachW",
+            "reachH",
+            "reachDot",
+            "reachSpan"
           ]
         }
       ]

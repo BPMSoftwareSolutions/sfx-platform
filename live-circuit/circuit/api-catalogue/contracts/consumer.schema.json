@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/consumer.json",
   "title": "A consumer of the API catalogue, and how the catalogue meets every need it has (sfx-platform, live-circuit/circuit/api-catalogue/data/consumers)",
-  "description": "A consumer (data/consumers/<id>.json) is a place of the platform that relies on the API capability catalogue: the coding agent is the first. Its use cases and its needs were read whole from its design at adoption (cases, needs) and are the platform's own. What else it holds is the catalogue's side: for every need, how it is made on these screens (a command added with its fixtures, an addition to a contract every kernel holds, a store run in SQL, a capability authored through the catalogue, or a change the consumer draws on its own screens), and for each need it shares with Maintenance, the beats of the consumer's use cases that rely on it. Every need is met by exactly one make, and every beat a fixture or a shared need cites is one of its use cases': consumer.test.mjs holds both. js/consumer.js is its one reader; nothing in code names a consumer, a use case or a need.",
+  "description": "A consumer (data/consumers/<id>.json) is a place of the platform that relies on the API capability catalogue: the coding agent is the first. Its use cases and its needs were read whole from its design at adoption (cases, needs) and are the platform's own. What else it holds is the catalogue's side: for every need, how it is made on these screens (a capability added with its fixtures, an addition to a contract every kernel holds, a store run in SQL, a capability authored through the catalogue, or a change the consumer draws on its own screens), and for each need it shares with Maintenance, the beats of the consumer's use cases that rely on it. Every need is met by exactly one make, and every beat a fixture or a shared need cites is one of its use cases': consumer.test.mjs holds both. js/consumer.js is its one reader; nothing in code names a consumer, a use case or a need.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -114,7 +114,7 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "description": "The catalogue domains (kinds.json `domains`) its commands are added to.",
+      "description": "The catalogue domains (kinds.json `domains`) its catalogue capabilities are added to.",
       "items": {
         "$ref": "#/$defs/id"
       }
@@ -169,7 +169,7 @@
     },
     "capabilities": {
       "type": "array",
-      "description": "Estate capabilities its commands call that no need lists yet: each is what the backend must add, as Maintenance's needs are.",
+      "description": "Estate capabilities its catalogue capabilities call that no need lists yet: each is what the backend must add, as Maintenance's needs are.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -197,7 +197,7 @@
     },
     "declarations": {
       "type": "array",
-      "description": "The capabilities the catalogue declares behind a command, each authored on these screens by the one flow: the declaration whole, its fixtures, the fixture its command is run on, and the edits that pin the command's circuit to it by digest. A command whose target is not declared holds where it calls it; once the declaration is active, it runs to a real outcome.",
+      "description": "The capabilities a catalogue capability calls, declared by the catalogue and each authored on these screens by the one flow: the declaration whole, its fixtures, the fixture its catalogue capability is run on, and the edits that pin the catalogue capability's circuit to it by digest. A catalogue capability whose target is not declared holds where it calls it; once the declaration is active, it runs to a real outcome.",
       "items": {
         "$ref": "#/$defs/declaration"
       }
@@ -383,7 +383,7 @@
         "input",
         "outcome"
       ],
-      "description": "A fixture taken from the consumer's own example at a beat of its use cases: the input given, and the outcome the run ends at (a command's) or the answer every kernel gives (a foundation's).",
+      "description": "A fixture taken from the consumer's own example at a beat of its use cases: the input given, and the outcome the run ends at (a capability's) or the answer every kernel gives (a foundation's).",
       "properties": {
         "observation": {
           "description": "Exact activation fixture, inline or by the canonical SHA-256 of the complete request and answer. Large attachments stay out of the consumer document.",
@@ -468,7 +468,7 @@
             "about",
             "fixtures"
           ],
-          "description": "A command added to the catalogue from a template, with its fixtures; served once a catalogue that names it is active.",
+          "description": "A capability added to the catalogue from a template, with its fixtures; served once a catalogue that names it is active.",
           "properties": {
             "id": {
               "$ref": "#/$defs/id"
@@ -537,6 +537,10 @@
               "pattern": "^(/[A-Za-z0-9{}._-]+)*$",
               "maxLength": 160,
               "description": "Empty: it runs only through POST /runs."
+            },
+            "result": {
+              "const": "stream",
+              "description": "Its route answers as a stream (the product contract's result access); without it a route answers whole."
             },
             "callers": {
               "type": "array",
@@ -703,7 +707,7 @@
             "about",
             "declaration"
           ],
-          "description": "A capability authored through the catalogue's own authoring command (by) once what it needs is served (after), the estate storing the declaration as given.",
+          "description": "A capability authored through the catalogue's own authoring capability (by) once what it needs is served (after), the estate storing the declaration as given.",
           "properties": {
             "id": {
               "$ref": "#/$defs/id"
@@ -804,7 +808,7 @@
         },
         "command": {
           "$ref": "#/$defs/id",
-          "description": "The command (one of its makes) whose circuit calls this capability."
+          "description": "The catalogue capability (one of its makes) whose circuit calls this capability."
         },
         "word": {
           "type": "string",
@@ -823,7 +827,7 @@
             "declaration",
             "step"
           ],
-          "description": "Present when this capability is not the one the command calls but the provider of a call step of another declaration behind the same command: it is authored first, and that declaration binds it into the step's slot through its port (bindAsProvider). It has no run and no bind of its own.",
+          "description": "Present when this capability is not the one the catalogue capability calls but the provider of a call step of another declaration for the same catalogue capability: it is authored first, and that declaration binds it into the step's slot through its port (bindAsProvider). It has no run and no bind of its own.",
           "properties": {
             "declaration": {
               "$ref": "#/$defs/id"
@@ -835,7 +839,7 @@
         },
         "returns": {
           "$ref": "#/$defs/id",
-          "description": "The step whose value is what the capability answers; the command's call carries it with the outcome the SEJ selected."
+          "description": "The step whose value is what the capability answers; the catalogue capability's call carries it with the outcome the SEJ selected."
         },
         "declaration": {
           "type": "object",
@@ -952,7 +956,7 @@
             "outcome",
             "use"
           ],
-          "description": "The fixture the command is run on, before the capability is declared and after: its input, the outcome its circuit ends at, and which of the capability's fixtures gives the call's answer.",
+          "description": "The fixture the catalogue capability is run on, before the capability is declared and after: its input, the outcome its circuit ends at, and which of the capability's fixtures gives the call's answer.",
           "properties": {
             "from": {
               "$ref": "#/$defs/from"
@@ -977,7 +981,7 @@
             "step",
             "edits"
           ],
-          "description": "How the command's circuit is pinned: the step that calls the capability, and the edits that put its digest into the request and the call's binding ({digest} is the declaration's).",
+          "description": "How the catalogue capability's circuit is pinned: the step that calls the capability, and the edits that put its digest into the request and the call's binding ({digest} is the declaration's).",
           "properties": {
             "step": {
               "$ref": "#/$defs/id"

@@ -1,6 +1,6 @@
 @capability:compose-declaration @status:proposed-for-review
 Feature: Compose a declaration whole
-  As the catalogue's authoring command
+  As the catalogue's authoring capability
   I want a capability's SEJ compiled and its declaration composed whole
   So that what the estate stores is complete, and named by its digest
 

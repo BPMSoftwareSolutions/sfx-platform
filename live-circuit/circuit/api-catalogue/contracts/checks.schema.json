@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/checks.json",
-  "title": "What the screens find on a command",
-  "description": "data/checks.json: each rule a test over a command's facts against the catalogue's lists; a rule that names a refusal is one the publisher refuses an activation with. The test grammar: all, any, not, is (a field equals a value), empty (a field is empty), in (a field's value, or any of its values, is in a list), out (any of a field's values is not in a list). Its sql section is what a SQL change is held to before its preflight (apply-estate-sql-change's refusals and what the screens find first); its infra section how a configuration file is read into blocks.",
+  "title": "What the screens find on a capability",
+  "description": "data/checks.json: each rule a test over a capability's facts against the catalogue's lists; a rule that names a refusal is one the publisher refuses an activation with. The test grammar: all, any, not, is (a field equals a value), empty (a field is empty), in (a field's value, or any of its values, is in a list), out (any of a field's values is not in a list). Its sql section is what a SQL change is held to before its preflight (apply-estate-sql-change's refusals and what the screens find first); its infra section how a configuration file is read into blocks.",
   "type": "object",
   "additionalProperties": false,
   "required": [

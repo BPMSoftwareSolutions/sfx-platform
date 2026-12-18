@@ -673,7 +673,7 @@
     "id": "compose-declaration",
     "title": "Compose a declaration whole",
     "story": {
-      "as": "the catalogue's authoring command",
+      "as": "the catalogue's authoring capability",
       "want": "a capability's SEJ compiled and its declaration composed whole",
       "soThat": "what the estate stores is complete, and named by its digest"
     },

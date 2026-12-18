@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/plan.json",
  "title": "An activation plan: what is verified fresh, what is reused and why (host-catalog-activation-plan.v1)",
- "description": "What activation verifies before the pointer moves, worked out from the candidate and the generation it follows, never the whole catalogue: every fixture of a changed command; every fixture of a command that calls one changed or retired; of a command reading state one changed writes; of a command whose invocation target is not written as a literal (an unknown dependency); and any fixture whose evidence is missing, empty, not passed or under another authority. Every other fixture is reused, with the run and revision its evidence came from. A fixture that expects a refusal or holds no answer proves no success: it is checked when it runs but counted apart, and a changed command must have a success fixture of its own or its twin's. Route changes are checked against the route table.",
+ "description": "What activation verifies before the pointer moves, worked out from the candidate and the generation it follows, never the whole catalogue: every fixture of a changed capability; every fixture of a capability that calls one changed or retired; of a capability reading state one changed writes; of a capability whose invocation target is not written as a literal (an unknown dependency); and any fixture whose evidence is under another authority, ran in another image than the one that serves now, or is missing, empty or not passed. Every other fixture is reused, with the run and revision its evidence came from and the image it ran in. A fixture that expects a refusal or holds no answer proves no success: it is checked when it runs but counted apart, and a changed capability must have a success fixture of its own or its twin's. Route changes are checked against the route table.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -38,7 +38,8 @@
    "additionalProperties": false,
    "required": [
     "run",
-    "revision"
+    "revision",
+    "image"
    ],
    "description": "The activation whose observations are reused.",
    "properties": {
@@ -48,6 +49,11 @@
     },
     "revision": {
      "type": "string"
+    },
+    "image": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "description": "The image the cluster serves as the plan is made: evidence observed in any other runs fresh (revision)."
     }
    }
   },
@@ -75,6 +81,7 @@
        "caller",
        "shared",
        "unknown",
+       "revision",
        "incomplete",
        "authority"
       ]
@@ -133,7 +140,8 @@
             "outcome",
             "passed",
             "run",
-            "revision"
+            "revision",
+            "image"
            ],
            "properties": {
             "outcome": {
@@ -152,6 +160,11 @@
             "revision": {
              "type": "string",
              "pattern": "^[0-9]+@sha256:[0-9a-f]{64}$"
+            },
+            "image": {
+             "type": "string",
+             "pattern": "^sha256:[0-9a-f]{64}$",
+             "description": "The API host image it ran in."
             }
            }
           }
@@ -225,7 +238,8 @@
           "outcome",
           "passed",
           "run",
-          "revision"
+          "revision",
+          "image"
          ],
          "properties": {
           "outcome": {
@@ -244,6 +258,11 @@
           "revision": {
            "type": "string",
            "pattern": "^[0-9]+@sha256:[0-9a-f]{64}$"
+          },
+          "image": {
+           "type": "string",
+           "pattern": "^sha256:[0-9a-f]{64}$",
+           "description": "The API host image it ran in."
           }
          }
         }

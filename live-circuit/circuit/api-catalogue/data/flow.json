@@ -1,6 +1,6 @@
 {
   "$schema": "contracts/flow.schema.json",
-  "about": "The flow of authoring a capability behind a command, as data the editor engine reads: its tabs in the order a person goes through them and the panels each shows, what a person types or pastes for each provider contract, expression and fixture (a fixture only when its declaration says it is pasted), what Resolve does with it, how a part the last expression created is lit, and what must hold before Stage. The words are surface.json's; the engine in api-catalogue/js/declare.js and declare-draw.js names no tab, panel order or requirement of its own.",
+  "about": "The flow of authoring a capability a catalogue capability calls, as data the editor engine reads: its tabs in the order a person goes through them and the panels each shows, what a person types or pastes for each provider contract, expression and fixture (a fixture only when its declaration says it is pasted), what Resolve does with it, how a part the last expression created is lit, and what must hold before Stage. The words are surface.json's; the engine in api-catalogue/js/declare.js and declare-draw.js names no tab, panel order or requirement of its own.",
   "tabs": [
     {
       "id": "feature",

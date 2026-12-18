@@ -54,6 +54,22 @@ test('the commands are the twelve the design names and the two that keep a conve
   assert(W.commands.absent.includes('OPERATION_NOT_DECLARED'), 'the host says an unpublished route this way (observed 2026-12-08)');
 });
 
+test('each capability the agent calls carries its operation, by the product contract\'s characteristics: a read is a synchronous query, a write a synchronous command, a run an asynchronous command kept as a run', () => {
+  // docs/sla/product-contract.md, capability invocation and execution characteristics; the coding agent design's needs at sfx-website ef3ede04.
+  const want = {
+    read: { intent: 'query', mode: 'synchronous', history: 'transient', result: 'response' },
+    write: { intent: 'command', mode: 'synchronous', history: 'transient', result: 'response' },
+    run: { intent: 'command', mode: 'asynchronous', history: 'durable', result: 'retrieval' },
+  };
+  for (const c of W.commands.commands) {
+    // The conversation's events answer as a stream; every other read answers whole.
+    const result = c.id === 'follow-agent-conversations' ? 'stream' : /** @type {any} */ (want)[c.kind].result;
+    assert.deepEqual(c.operation, { .../** @type {any} */ (want)[c.kind], result }, c.id);
+  }
+  // A run that reads code changes no domain state; submitting it is still a command.
+  for (const id of ['read-code-into-circuit', 'read-repository-into-circuits']) assert.equal(W.commands.commands.find((/** @type {any} */ c) => c.id === id).operation.intent, 'command', id);
+});
+
 test("every panel the page's look declares holds the engine's panels contract, is drawn on the page, and is sized by its variable", async () => {
   const { contracts: sej } = await import('../sej/js/data.js');
   const panels = W.look.panels;

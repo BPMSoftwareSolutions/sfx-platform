@@ -43,6 +43,7 @@
     "required": [
      "id",
      "kind",
+     "operation",
      "why"
     ],
     "properties": {
@@ -70,6 +71,44 @@
        "write",
        "run"
       ]
+     },
+     "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "intent",
+       "mode",
+       "history",
+       "result"
+      ],
+      "description": "How the page invokes it, in the product contract's four characteristics (docs/sla/product-contract.md, capability invocation and execution characteristics): a read is a synchronous query, a write a synchronous command, a run an asynchronous command kept as a run and retrieved by its ID. The coding agent design gives each need its operation (sfx-website ef3ede04).",
+      "properties": {
+       "intent": {
+        "enum": [
+         "query",
+         "command"
+        ]
+       },
+       "mode": {
+        "enum": [
+         "synchronous",
+         "asynchronous"
+        ]
+       },
+       "history": {
+        "enum": [
+         "transient",
+         "durable"
+        ]
+       },
+       "result": {
+        "enum": [
+         "response",
+         "stream",
+         "retrieval"
+        ]
+       }
+      }
      },
      "route": {
       "type": "string",

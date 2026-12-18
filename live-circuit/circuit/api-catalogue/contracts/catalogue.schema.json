@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/catalogue.json",
   "title": "The API's capability catalogue, as sfx-api keeps it",
-  "description": "data/catalogue.json, written by scripts/read.mjs from the sfx-api repository (read only): its host and store, the circuits that change it, the governed lane, what the image installs and keeps, the publisher's refusals, every generation the record names, and every command with its route, callers, contracts and document by digest. Nothing here is the design's own invention. In sfx-platform the generations and the pointer are read from publish-host-capabilities' receipts (host-catalog-receipt.v1, each run's output); a member no published read carries is null or empty, and `unread` names it.",
+  "description": "data/catalogue.json, written by scripts/read.mjs from the sfx-api repository (read only): its host and store, the circuits that change it, the governed lane, what the image installs and keeps, the publisher's refusals, every generation the record names, and every capability with its route, callers, contracts and document by digest. Nothing here is the design's own invention. In sfx-platform the generations and the pointer are read from publish-host-capabilities' receipts (host-catalog-receipt.v1, each run's output); a member no published read carries is null or empty, and `unread` names it.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -673,7 +673,10 @@
           "id": {
             "$ref": "#/$defs/id"
           },
-          "domain": { "type": "string", "minLength": 1 },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
           "route": {
             "oneOf": [
               {
@@ -751,7 +754,10 @@
             }
           },
           "since": {
-            "type": ["integer", "null"],
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 1
           },
           "revised": {
@@ -767,7 +773,10 @@
             "type": "boolean"
           },
           "governed": {
-            "type": ["boolean", "null"]
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         }
       }

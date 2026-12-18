@@ -124,14 +124,14 @@ set is staged.
      - Submit: the change set, to the estate's governed change `submit-ontology-change-set`
        (`workbench/js/submission.js`). Only what the estate committed leaves the tab. A held change, and one the
        change set has no field for, stay, saying why.
-   - **The API catalogue:** Publish, Activate, Roll back and Read again, each `publish-host-capabilities`. The operator check
-     is the publisher's own (`HOST_CATALOG_OPERATOR_REQUIRED`).
+   - **The API catalogue:** Publish, Activate and Roll back, each `publish-host-capabilities`. The operator check
+     is the publisher's own (`HOST_CATALOG_OPERATOR_REQUIRED`). Read again reads the active catalogue and the receipts
+     again as queries and admits no run (decision 19).
      - For Activate and Roll back, finish reading the completed run's receipt before reading the active
-       catalogue. Both can carry the full fixture suite. For each unfinished publisher registration,
-       check its empty run and trace and the adjacent verified receipts. Every older gap needs a matching
-       pointer move. Only the newest can allow activation of its exact successor after rechecking history.
-       A missing output may use the immediately preceding verified move for the same active catalogue to
-       select the publication format. It grants no permission to move the pointer.
+       catalogue. Both can carry the full fixture suite. A publisher run with no receipt withholds nothing
+       (CAT-STATE): it is drawn from its admission, writing within the delivery bound and settled past it, and the
+       page reads no run history before a move. Before a move it reads the pointer again; the publisher's
+       conditional pointer write refuses one whose basis moved. Publish stands on the newest receipt read.
        Confirm the run, candidate, pointer write and selected generation. Keep a missing receipt
        unconfirmed. Use the [retained timing check](../../run-circuit-performance/incremental-publication.md#where-activation-waits-december-15-2026)
        to separate verification, retention and readback time without admitting another run.
@@ -152,7 +152,7 @@ set is staged.
      - A consumer's store is opened in SQL as a new query tab holding its script; nothing runs until the person's F5.
      - **Publish** computes the complete reviewed candidate locally. The newest successful publisher receipt must
        identify the active basis and advertise `host-catalog-change.v1` for a one-command add or revision to send
-       just the change. **Read again** can obtain that receipt on the person's word. The request omits unchanged
+       just the change. **Read again** reads the receipts again; it admits no run, so it makes none. The request omits unchanged
        documents, routes and fixture fields. The page checks the candidate digest, actual writes and the change
        digest before clearing the draft. A refusal never triggers an automatic second submission.
        Batches, removals and publishers without that evidence use the complete replacement form.
@@ -190,11 +190,14 @@ set is staged.
      - A command not published says so, and the value typed is dropped.
      - Opening a secret reads who used it (`read-credential-uses`) and admits nothing.
    - **Publishing** (`view=publish`, `js/publishing.js`, drawn by `js/publishing-draw.js`, both the design's whole; the store as the
-     page reads it by `js/publishing-of.js`): *Read again* admits the publisher's read, and *Publish* the page's own publication
+     page reads it by `js/publishing-of.js`): *Read again* reads the active catalogue and the receipts again as queries and
+     admits no run, and *Publish* is the page's own publication
      when what is picked is the whole change set and one command added or revised. Anything more, and Rebase, Activate and Roll
      back of a generation the design makes, says it is not available yet with the step it waits on (`publishing.json` `exception`),
      never a refusal, until the active publisher answers `host-catalog-change.v2`. Staging, ticking, opening a command, a draft, a run
-     or the request admit nothing. The scenes' person switch is never drawn in the page.
+     or the request admit nothing. Who is publishing is the signed-in person alone: the design's teammate and reader are
+     its scenes' people. The store stands on the runs `publishing.json` `measured` names, each read by ID through its
+     receipt; the page draws its own reads and its own opening time, never the design's simulated ones.
    - **The Lifecycle** (`view=lifecycle`, `js/lifecycle.js`, drawn by `js/lifecycle-draw.js`): *Run it* admits
      `capability-lifecycle` on the person's word, only where a published read serves it. Otherwise it says it is not
      available yet, with what it calls for.
@@ -297,7 +300,7 @@ caught, so a refusal is never a pass. An optional input is required neither by i
 by its document's digest and UTF-8 size, each fixture by its digest with what it proves, the pointer's version, the runs and the runs
 that ended with no receipt), the view drawn over it with the change set's command as a draft whose request holds its contract and
 weighs less than the whole form, and what each run-admitting button takes. `scenes.test.mjs` holds the nine publishing scenes' ends.
-`api-catalogue/spec.test.mjs` holds the spec audit: every beat of every scene of the story (33 at de630e6d) reaches the spec of what it touches.
+`api-catalogue/spec.test.mjs` holds the spec audit: every beat of every scene of the story (35 at ef3ede04) reaches the spec of what it touches.
 `api-catalogue/security.test.mjs` holds the vault and classified data:
 - a value typed is nowhere once sealed, whether the state, the change set kept, the SEJ world, a strip, the screen with its dock, or
   what a model sees;

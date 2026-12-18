@@ -9,7 +9,8 @@ import { initial, step, view } from './js/app.js';
 import { act, targetIn } from './js/scene.js';
 import { catalogueOf } from './js/catalogue-of.js';
 import { engineeringParts } from './js/engineering-of.js';
-import { activeRead, activationEvidence, confirmedMove, withActive, publicationOf, publicationRequest, publicationInput, published, savedChanges, restoreChanges } from './js/publication.js';
+import { activeRead, activationEvidence, confirmedMove, withActive, publicationOf, publicationBasis, publicationRequest, publicationInput, published, savedChanges, restoreChanges } from './js/publication.js';
+import { moveBlock } from './js/model.js';
 import { revisedOf, stepsOf, storedText } from './js/declaration.js';
 import { sha256 } from './js/sha256.js';
 import { canonical } from '../sej/js/declaration.js';
@@ -113,87 +114,34 @@ test('project revisions preserve existing arrangements and compile against retai
     }
   }
 });
-test('only a verified successor can supersede an empty publisher registration, including on reload', async () => {
-  const { publisherGuard } = await import('./js/publication.js');
-  const {moveBlock} = await import('./js/model.js');
-  const digest = 'sha256:'+'a'.repeat(64), next = 'sha256:'+'b'.repeat(64);
-  const active = {catalogDigest:digest,manifest:{generation:5}};
-  const row = (runId,n)=>({runId,capabilityId:'publish-host-capabilities',namespaceId:'sidefx:capabilities',
-    state:'completed',captureStatus:'complete',exitCode:0,startedAt:new Date(n*1000).toISOString(),endedAt:new Date(n*1000+500).toISOString()});
-  const rows = [row('publish',3),{...row('lost',2),state:'not completed',endedAt:null,exitCode:null,captureStatus:'capturing'},row('parent',1)];
-  const base = {contractId:'host-catalog-receipt.v1',failures:[],operatorPrincipalId:'op'};
-  const parent = {...base,operation:'activate',status:'ACTIVATED',runId:'parent',pointerGenerationBefore:7,pointerGenerationAfter:9,
-    generation:5,candidateDigest:digest,writes:[{operation:'write-pointer',expectedGeneration:7,objectGeneration:9,digest}],fixtures:[{passed:true}]};
-  const publish = {...base,runId:'publish',operation:'publish',status:'PUBLISHED',generation:6,previousCatalogDigest:digest,
-    candidateDigest:next,pointerGenerationBefore:9,pointerGenerationAfter:9,writes:[{operation:'write-document',status:'WRITTEN',digest:next}]};
-  const events = {runId:'lost',events:[],nextCursor:0,latestCursor:0,hasMore:false};
-  const responses = {parent,publish,events,lost:{runId:'lost'}};
-  const guard = (patch={},history=rows,source=active)=>publisherGuard(history,source,async p=>{
-    const [,id,view]=p.match(/runs\/([^/]+)(.*)/);
-    return {...responses,...patch}[view.startsWith('/events')?'events':id];
-  });
-  const result = await guard();
-  assert.equal(result.pendingRun,'lost');
-  assert.equal(result.recovery.candidate,next);
-  const D = {...page(5),...result}, S = initial(D,{});
-  const g = {id:'6@bbbbbbbb',generation:6,digest:next,state:'candidate',follows:digest};
-  const state = {...S,gens:[{id:'5@aaaaaaaa',state:'active',generation:5,digest},g],pointer:'5@aaaaaaaa'};
-  assert.equal(moveBlock(state,D,g,'activate'),null);
-  assert.ok(moveBlock(state,D,{...g,digest:'else'},'activate'));
-  assert.ok(moveBlock(state,D,g,'rollback'));
-  for (const patch of [{events:null},{events:{...events,events:[{}]}},{events:{...events,runId:'else'}},
-    {lost:{runId:'lost',state:'running'}},{parent:null},{parent:{...parent,fixtures:[{passed:false}]}},
-    ...[{generation:7},{pointerGenerationAfter:11},{previousCatalogDigest:next},{writes:[]},{failures:[{}]},{runId:'else'}]
-      .map(x=>({publish:{...publish,...x}}))]) assert.equal((await guard(patch)).recovery,null);
-  for (const history of [rows.slice(1),[row('new',4),...rows],[{...rows[1],runId:'live'},...rows]])
-    assert.equal((await guard({},history)).recovery,null);
-  assert.equal((await guard({},rows,{...active,catalogDigest:next})).recovery,null);
-  const moved = {...parent,runId:'move',generation:6,candidateDigest:next,previousCatalogDigest:digest,
-    pointerGenerationBefore:9,pointerGenerationAfter:10,writes:[{operation:'write-pointer',expectedGeneration:9,objectGeneration:10,digest:next}]};
-  const after = {catalogDigest:next,manifest:{generation:6}};
-  const { publicationBasis } = await import('./js/publication.js');
-  const missing = {runId:'interrupted',output:{runId:'interrupted'}};
-  const latest = {runId:'move',output:{...moved,publicationContracts:['host-catalog-change.v1']}};
-  const basis = (head=missing, source=after, pending='interrupted', prior=latest) =>
-    publicationBasis([head,prior],pending,source);
-  assert.equal(basis(),latest);
-  assert.equal(basis({...missing,output:null}),latest);
-  assert.equal(basis(missing,active),missing);
-  assert.equal(basis(missing,after,'other'),missing);
-  assert.equal(basis(missing,after,'interrupted',{...latest,output:{...moved,fixtures:[{passed:false}]}}),missing);
-  const refusal = {...missing,output:{contractId:'host-catalog-receipt.v1',status:'REFUSED'}};
-  assert.equal(basis(refusal),refusal);
-  assert.equal((await guard({move:moved},[row('move',4),...rows],after)).pendingRun,null);
-  assert.equal((await guard({move:{...moved,fixtures:[{passed:false}]}},[row('move',4),...rows],after)).pendingRun,'lost');
-
-  // A second interruption must have an independent proof, even after a reload.
-  const last = 'sha256:'+'c'.repeat(64);
-  const second = {...publish,runId:'second',generation:7,candidateDigest:last,previousCatalogDigest:next,
-    pointerGenerationBefore:10,pointerGenerationAfter:10,writes:[{operation:'write-document',status:'WRITTEN',digest:last}]};
-  const advance = {...moved,runId:'advance',generation:7,candidateDigest:last,previousCatalogDigest:next,
-    pointerGenerationBefore:10,pointerGenerationAfter:11,writes:[{operation:'write-pointer',expectedGeneration:10,objectGeneration:11,digest:last}]};
-  const history = [row('second',6),{...row('interrupted',5),state:'not completed',endedAt:null,exitCode:null,captureStatus:'capturing'},
-    row('move',4),...rows];
-  const both = (patch={},list=history,source=after)=>publisherGuard(list,source,async path=>{
-    const [,id,view]=path.match(/runs\/([^/]+)(.*)/);
-    const values = {...responses,move:moved,second,advance,interrupted:{runId:'interrupted'},
-      'lost/events':events,'interrupted/events':{...events,runId:'interrupted'},...patch};
-    return values[view.startsWith('/events') ? id+'/events' : id];
-  });
-  const again = await both();
-  assert.equal(again.pendingRun,'interrupted');
-  assert.equal(again.recovery.candidate,last);
-  assert.equal(again.recovery.publication,'second');
-  assert.equal((await both({},[row('advance',7),...history],{catalogDigest:last,manifest:{generation:7}})).pendingRun,null);
-  for (const patch of [{'lost/events':{...events,events:[{}]}},{'interrupted/events':events},{parent:null},
-    {move:{...moved,pointerGenerationAfter:12}},{lost:null},{publish:{...publish,writes:[]}},{second:null}]) {
-    assert.deepEqual(await both(patch),{pendingRun:'interrupted',recovery:null});
+// CAT-STATE (docs/sla/capability-catalogue.md): the catalogue's state is the store, and safety comes from immutable objects and the
+// conditional pointer write, never from blocking on run history. A run with no receipt withholds nothing (CAT-SLO-UNBLOCKED: nobody's
+// Publish, Activate or Roll back waits on it). The page reads no run history to offer a move, and publishes on the newest receipt read.
+test('a run with no receipt withholds nothing: Activate is offered whatever the publisher\'s history holds', () => {
+  const D = page(5), S = initial(D, {});
+  const active = S.gens.find(g => g.id === S.pointer);
+  const next = { ...active, id: '26@833c0a1e', digest: receipt.candidateDigest, generation: 26, state: 'candidate', follows: active.digest };
+  const eligible = { ...S, gens: [...S.gens, next], sel: 'gen:' + next.id };
+  // What the page once withheld a move on is read no more.
+  for (const d of [D, { ...D, pendingRun: receipt.runId }, { ...D, recovery: { run: receipt.runId, candidate: next.digest } }]) {
+    assert.equal(moveBlock(eligible, d, next, 'activate'), null);
+    assert.equal(targetIn(view(eligible, d), 'act:activate').disabled, false);
   }
-  assert.equal((await both({},history.slice(1))).recovery,null);
-  assert.equal((await both({},[...history,history[1]])).recovery,null);
+  assert.equal(Object.hasOwn(A.surface.catalogue.page, 'recovery'), false, 'no word says a registration must be superseded first');
 });
 
-test('Activate requires the active parent and stays disabled during a move and after reopening a pending run', () => {
+test('a run with no receipt is never the basis of a publication: the newest receipt read is, whatever it says', () => {
+  const next = 'sha256:' + 'b'.repeat(64);
+  const moved = { runId: 'move', output: { contractId: 'host-catalog-receipt.v1', operation: 'activate', status: 'ACTIVATED', runId: 'move', failures: [], candidateDigest: next, generation: 6 } };
+  const none = { runId: 'interrupted', output: null }, registered = { runId: 'registered', output: { runId: 'registered' } };
+  assert.equal(publicationBasis([none, moved]), moved);
+  assert.equal(publicationBasis([registered, none, moved]), moved, 'every run with no receipt at the head is passed over');
+  const refusal = { runId: 'refused', output: { contractId: 'host-catalog-receipt.v1', runId: 'refused', status: 'REFUSED', failures: [{ code: 'X' }] } };
+  assert.equal(publicationBasis([refusal, moved]), refusal, 'a refusal is a receipt: the page then sends the form any refusal leaves');
+  assert.equal(publicationBasis([none]), null, 'with no receipt read there is no basis');
+  assert.equal(publicationBasis([]), null);
+});
+test('Activate requires the active parent and stays disabled during a move', () => {
   const D = page(5), S = initial(D, {});
   const active = S.gens.find(g => g.id === S.pointer);
   const g = { ...active, id: '25@833c0a1e', digest: receipt.candidateDigest, state: 'candidate', follows: receipt.previousCatalogDigest };
@@ -205,7 +153,6 @@ test('Activate requires the active parent and stays disabled during a move and a
   const eligible = { ...S, gens: [...S.gens, next], sel: 'gen:' + next.id };
   assert.equal(button(eligible).disabled, false);
   assert.ok(button({ ...eligible, publishing: true }).disabled);
-  assert.ok(button(eligible, { ...D, pendingRun: receipt.runId }).disabled);
   assert.ok(button({ ...eligible, pointer: null }).disabled);
   assert.equal(button({ ...S, sel: 'gen:' + active.id }), null);
 });

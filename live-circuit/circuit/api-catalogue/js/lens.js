@@ -14,7 +14,7 @@ import { btn, choices, icon, input, jsonIn } from '../../workbench/js/lens.js';
 import { fill as words } from '../../sql/sql.js';
 import { areaFactsOf, areaOf, engChangesOf } from './areas.js';
 import { artWord, picHtml, rowTile } from './art.js';
-import { activeOf, commandOf, findingsOf, findingsOfCommand, foundationOf, genOf, moveBlock, newCommandOf, publishableOf, receiptOf, routeKey, short, stateOf } from './model.js';
+import { activeOf, commandOf, findingsOf, findingsOfCommand, foundationOf, genOf, moveBlock, newCommandOf, operationWord, publishableOf, receiptOf, routeKey, short, stateOf } from './model.js';
 import { programOfCircuit, sejOf, stripsOf, templateOf, trialOfCircuit } from './sej-view.js';
 import { declOf, digestOf, sourceOfCommand } from './declare.js';
 import { componentSejOf, findingsHtmlOf, specHtmlOf, specLinkOf, specOf } from './declare-draw.js';
@@ -80,7 +80,7 @@ export function lensOf(S, D) {
     const fs = found.filter((f) => f.key === cmdId);
     const dw = K.domains[c.domain] ?? { word: c.domain, glyph: 'route' }, spec = specOf(S, D, cmdId), tool = spec ? toolOfFeature(spec) : null;
     head = headOf(D, { glyph: dw.glyph, title: c.id, sub: `${dw.word} · ${cut(tool?.description ?? c.meaning ?? '', 600, 10)}`, tone: fs.some((f) => f.rule.severity === 'danger') ? 'red' : 'blue', item: c, found: fs });
-    tiles.push(tile('route', { ...T.route, value: c.route ? routeKey(c.route) : T.route.none, sub: c.route ? undefined : fill(T.route.noneSub, K.admission), tone: fs.some((f) => f.rule.id === 'shadows-bootstrap') ? 'danger' : 'plain', go: { act: 'route' } }));
+    tiles.push(tile('route', { ...T.route, value: c.route ? routeKey(c.route) : T.route.none, sub: fill(c.route ? T.route.sub : T.route.noneSub, { ...K.admission, operation: operationWord(D, c.route) }), tone: fs.some((f) => f.rule.id === 'shadows-bootstrap') ? 'danger' : 'plain', go: { act: 'route' } }));
     tiles.push(tile('callers', { ...T.callers, glyph: K.callers[c.callers[0]]?.glyph ?? T.callers.glyph, value: c.callers.length ? c.callers.map((/** @type {string} */ w) => K.callers[w]?.word ?? w).join(', ') : T.callers.none, tone: c.route && !c.callers.length ? 'warn' : 'plain', go: { act: 'route' } }));
     tiles.push(tile('input', { ...T.input, value: c.input, sub: fill(T.input.sub, { n: (circ?.given?.fields ?? []).length }), pop: (tool ? Object.entries(tool.inputSchema.properties).map(([k, v]) => `${k} · ${/** @type {any} */ (v).type ?? ''}${/** @type {any} */ (v).description ? ` · ${/** @type {any} */ (v).description}` : ''}`) : (circ?.given?.fields ?? []).map((/** @type {any} */ f) => `${f.name}${f.required ? '*' : ''} · ${f.type}`)).join('\n') || c.input }));
     tiles.push(tile('output', { ...T.output, value: c.output, sub: fill(T.output.sub, { variants: (circ?.then?.variants ?? []).map((/** @type {any} */ v) => v.id).join(', ') }) }));
@@ -137,7 +137,6 @@ export function lensOf(S, D) {
     if (rc) tiles.push(tile('g-receipt', { ...T.receipt, value: fill(T.receipt.value, { kind: rc.kind }), sub: fill(T.receipt.sub, rc), pop: `${D.kinds.receipt}\n${rc.kind} ${rc.gen}\n${rc.before} → ${rc.after}${rc.code ? `\n${rc.code}` : ''}${rc.fixtures.map((/** @type {any} */ x) => `\n${x.cmd} #${x.i + 1}: ${x.got}`).join('')}` }));
     // What it offers that changed, each linked to the spec it comes from.
     extra = [...(g.added ?? []), ...(g.revised ?? []), ...(g.declaredNew ?? [])].map((/** @type {string} */ id) => specLinkOf(S, D, specOf(S, D, id))).join('');
-    if (D.recovery?.candidate === g.digest) extra += `<p class="ed-note" role="status">${esc(fill(UW.page.recovery, D.recovery))}</p>`;
     if (st !== 'active' && st !== 'withdrawn') {
       const action = st === 'candidate' || st === 'refused' ? 'activate' : active && g.generation < active.generation ? 'rollback' : 'forward';
       const reason = D.liveCatalogue ? moveBlock(S, D, g, action) : null;
@@ -528,7 +527,7 @@ export function catalogPopupOf(S, D, t) {
   const found = kind === 'command' ? findingsOf(S.E, D).filter((f) => f.key === key) : [];
   if (kind === 'op') { const c = S.E.circuits[key ?? '']; g = D.engine.kinds.kinds.capability.glyph; rows.push([W.intent, cut(c?.words?.intent ?? '', 300, 10)], [W.steps, String((c?.operations ?? []).length)]); open = W.openCircuit; }
   else if (kind === 'gen') { const x = genOf(S, key); const st = K.states[stateOf(S, x)]; g = st.glyph; rows.push([W.state, st.word], [W.commands, x.commands ? String(x.commands.length) : D.surface.catalogue.unread], [W.changed, [...(x.added ?? []).map((/** @type {string} */ a) => `+ ${a}`), ...(x.revised ?? []).map((/** @type {string} */ a) => `~ ${a}`), ...(x.retired ?? []).map((/** @type {string} */ a) => `− ${a}`)].join('\n') || '—'], [W.digest, x.digest]); }
-  else if (kind === 'command') { const c = commandOf(S.E, key), sp = specOf(S, D, key); g = K.kinds.command.glyph; if (sp) rows.push([W.meaning, cut(toolOfFeature(sp).description, 300, 10)]); rows.push([W.route, c.route ? routeKey(c.route) : fill(D.surface.catalogue.runs, K.admission)], [W.callers, c.callers.map((/** @type {string} */ w) => K.callers[w]?.word ?? w).join(', ') || '—'], [W.fixtures, String(c.fixtures.length)], [W.calls, c.calls.join(', ') || '—'], [W.document, short(c.document.digest)]); }
+  else if (kind === 'command') { const c = commandOf(S.E, key), sp = specOf(S, D, key); g = K.kinds.command.glyph; if (sp) rows.push([W.meaning, cut(toolOfFeature(sp).description, 300, 10)]); rows.push([W.route, c.route ? routeKey(c.route) : fill(D.surface.catalogue.runs, K.admission)], [W.operation, operationWord(D, c.route)], [W.callers, c.callers.map((/** @type {string} */ w) => K.callers[w]?.word ?? w).join(', ') || '—'], [W.fixtures, String(c.fixtures.length)], [W.calls, c.calls.join(', ') || '—'], [W.document, short(c.document.digest)]); }
   else if (kind === 'domain') { const dw = K.domains[key ?? '']; title = dw?.word ?? key; g = dw?.glyph ?? 'route'; rows.push([W.commands, String(S.E.commands.filter((/** @type {any} */ c) => c.domain === key).length)]); }
   else if (kind === 'host') { const w = D.surface.catalogue.host[key ?? '']; title = w.word; g = w.glyph; pic = picHtml(D, w.art, w.glyph); rows.push([W.meaning, C.host?.origin ?? D.surface.catalogue.unread]); if (w.art) rows.push([W.pictured, artWord(D, w.art)]); }
   else if (kind === 'area') { const A = areaOf(D, key ?? ''); title = A.word; g = A.glyph; pic = picHtml(D, A.art, A.glyph); rows.push([W.meaning, cut(A.about, 1200, 10)], [W.holds, areaFactsOf(S, D, A.id).line]); if (A.art) rows.push([W.pictured, artWord(D, A.art)]); }

@@ -426,6 +426,10 @@
   "stagedH": 168,
   "runW": 196,
   "runH": 64,
-  "stagger": 24
+  "stagger": 24,
+  "reachW": 600,
+  "reachH": 28,
+  "reachDot": 7,
+  "reachSpan": 1.15
  }
 }

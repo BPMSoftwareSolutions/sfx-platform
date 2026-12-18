@@ -6,7 +6,7 @@
     "product": "API catalogue maintenance",
     "trail": "Where you are",
     "catalogue": "Catalogue",
-    "new": "New command",
+    "new": "New capability",
     "changes": "Changes",
     "publish": "Publish",
     "agent": "Agent",
@@ -17,8 +17,8 @@
     "catalogue": "The catalogue",
     "circuit": "Its circuit",
     "hints": {
-      "catalogue": "Everything the API serves from its catalogue: its own circuits, every generation and the pointer, each command, and the host that serves them. Click anything to open it.",
-      "circuit": "The command's scenario circuit, as its document declares it. Try it to see a run go through it.",
+      "catalogue": "Everything the API serves from its catalogue: its own circuits, every generation and the pointer, each capability, and the host that serves them. Click anything to open it.",
+      "circuit": "The capability's scenario circuit, as its document declares it. Try it to see a run go through it.",
       "area": "Everything else the platform runs on: its SQL, its credentials, its declarations and its releases. Open anything to change it here.",
       "vault": "Security: the vault, where a person keeps every secret the platform uses, and the classes of the data capabilities take. A value is typed once and never shown again; everything else holds its reference.",
       "gcp": "Google Cloud, where sfx-api runs: each tier wired to what it calls, a box for every Pod and a tick for every kernel, what it costs, how each class of service stands and the roadmap to 10K users. Click anything to change it.",
@@ -41,7 +41,7 @@
   },
   "catalogue": {
     "title": "The API capability catalogue",
-    "sub": "{active} active · {n} commands, {routes} routes · served by sfx-api revision {revision} at {host}",
+    "sub": "{active} active · {n} capabilities, {routes} routes · served by sfx-api revision {revision} at {host}",
     "aria": "The API capability catalogue",
     "rows": {
       "circuits": {
@@ -55,9 +55,9 @@
         "n": "{n} published · the pointer at {id}"
       },
       "commands": {
-        "word": "Commands",
+        "word": "Capabilities",
         "glyph": "route",
-        "n": "{n} commands · {f} with a fixture"
+        "n": "{n} capabilities · {f} with a fixture"
       },
       "host": {
         "word": "The host",
@@ -85,6 +85,7 @@
     "genAria": "Generation {id}, {state}",
     "cmdAria": "{id}, {route}",
     "runs": "runs through {method} {path}",
+    "operation": "{intent} · {mode} · {history} · {result}",
     "pointer": "Pointer",
     "changed": "+{a} ~{r} −{x}",
     "domain": "{word} · {n}",
@@ -140,9 +141,8 @@
       "missing": "{n} publisher runs have no readable receipt.",
       "unavailable": "The API catalogue could not read what it stands on: {why}",
       "busy": "A catalogue action is in progress. Wait for its receipt.",
-      "pending": "Publisher run {run} has no completion yet. Reload after it finishes.",
+      "pending": "Publisher run {run} has no receipt yet. Nothing waits on it: Read again once it finishes.",
       "publishedOnly": "Published only",
-      "recovery": "Registration {run} has no trace or completion. Publication {publication} supersedes it for this candidate at pointer version {pointer}. The original registration remains incomplete. Activation still requires all checks.",
       "unknownPointer": "Waiting for the active generation. Reload if it remains unavailable.",
       "unavailableMove": "This generation cannot be selected for that action.",
       "wrongParent": "This generation was built from a different catalogue. Activation requires a candidate based on {active}.",
@@ -212,9 +212,9 @@
         "glyph": "pin"
       },
       "commands": {
-        "word": "Commands",
+        "word": "Capabilities",
         "glyph": "route",
-        "sub": "{routes} routes · {runs} run through POST /runs"
+        "sub": "{routes} synchronous, on their routes · {runs} asynchronous, as runs through POST /runs"
       },
       "fixtures": {
         "word": "With a fixture",
@@ -256,10 +256,11 @@
         "sub": "published as a candidate, nothing served from it until activated"
       },
       "route": {
-        "word": "Route",
+        "word": "Operation",
         "glyph": "route",
+        "sub": "{operation}",
         "none": "No route of its own",
-        "noneSub": "runs through {method} {path}"
+        "noneSub": "a run through {method} {path} · {operation}"
       },
       "callers": {
         "word": "Callers",
@@ -327,7 +328,7 @@
       "holds": {
         "word": "Holds",
         "glyph": "route",
-        "value": "{n} commands"
+        "value": "{n} capabilities"
       },
       "delta": {
         "word": "Changed",
@@ -498,13 +499,13 @@
         "glyph": "refresh"
       }
     },
-    "repairs": "Findings on every command, each with its repair"
+    "repairs": "Findings on every capability, each with its repair"
   },
   "editors": {
     "cancel": "Cancel",
     "fixture": {
       "title": "A fixture for {id}",
-      "note": "Activation runs it under the candidate: its input given to the command, its run ending at the outcome it expects. Its input contract: {fields}.",
+      "note": "Activation runs it under the candidate: its input given to the capability, its run ending at the outcome it expects. Its input contract: {fields}.",
       "input": "Input",
       "inputHint": "a JSON object, as a caller sends it",
       "outcome": "Ends at",
@@ -544,10 +545,10 @@
       "ok": "Retire it"
     },
     "new": {
-      "title": "A new command",
+      "title": "A new capability",
       "template": "Its shape",
       "note": "Stage a command and its optional route. Publish stores a candidate. Activate serves it after verification.",
-      "id": "Command",
+      "id": "Capability",
       "idHint": "kebab-case, what it answers",
       "target": "Answers from",
       "targetHint": "type part of an estate capability's name",
@@ -586,7 +587,7 @@
       "pathHint": "leave empty to run it only through POST /runs",
       "callers": "Who may call it",
       "found": "As it stands it would be refused",
-      "ok": "Add the command"
+      "ok": "Add the capability"
     },
     "sej": {
       "title": "SEJ, as the circuit holds it",
@@ -612,20 +613,20 @@
       "unchanged": "The SEJ is as it was before this edit.",
       "handed": {
         "author": "author-capability compiles this SEJ, and the estate stores what it compiles as given, against its digest.",
-        "command": "Adding the command stages this circuit. Publishing stores it under its digest, and activating the generation compiles it and runs every fixture under it.",
-        "bind": "Staging pins the command's circuit to the capability by its digest. Publishing stores the revised document, and activating the generation runs every fixture under it, the command's new one included.",
-        "run": "The run is the command's circuit on its fixture, worked out the way the kernels evaluate it: each step's answer joins the request for the steps after it, and the first outcome that holds is selected."
+        "command": "Adding the capability stages this circuit. Publishing stores it under its digest, and activating the generation compiles it and runs every fixture under it.",
+        "bind": "Staging pins the catalogue capability's circuit to the capability it calls by its digest. Publishing stores the revised document, and activating the generation runs every fixture under it, the capability's new one included.",
+        "run": "The run is the capability's circuit on its fixture, worked out the way the kernels evaluate it: each step's answer joins the request for the steps after it, and the first outcome that holds is selected."
       }
     }
   },
   "changes": {
     "title": "Changes to the catalogue",
-    "sub": "Staged: {n} · commands: {m} · published together as one candidate",
-    "empty": "Nothing staged. Every change to a command is staged here first.",
+    "sub": "Staged: {n} · capabilities: {m} · published together as one candidate",
+    "empty": "Nothing staged. Every change to a capability is staged here first.",
     "refusing": "{code} would refuse its activation: {id}. {title}",
     "none": "No refusal found by the page’s checks",
-    "fixtures": "{n} of {of} commands carry a fixture",
-    "how": "Published, it is stored as a candidate under its digest: nothing is served from it until it is activated, and the pointer moves only after every command compiles and every fixture ends as it expects.",
+    "fixtures": "{n} of {of} capabilities carry a fixture",
+    "how": "Published, it is stored as a candidate under its digest: nothing is served from it until it is activated, and the pointer moves only after every capability compiles and every fixture ends as it expects.",
     "publish": "Publish",
     "engOnly": "Nothing staged for the catalogue. The engineering changes below are each applied on their own."
   },
@@ -645,7 +646,8 @@
     "steps": "Steps",
     "intent": "What it does",
     "state": "Stands",
-    "commands": "Commands",
+    "commands": "Capabilities",
+    "operation": "Operation",
     "changed": "Changed",
     "digest": "Digest",
     "follows": "Follows",
@@ -1496,7 +1498,7 @@
     "loadNote": {
       "A": "Two Pods or more across two zones, and every request answered: what the Pods can answer over what arrives.",
       "L1": "A request’s server time times the tail staging measured, plus its wait for a kernel. A session read is held to 100 ms.",
-      "L3": "A request’s server time times the tail staging measured, plus its wait for a kernel. A command is held to 1 s.",
+      "L3": "A request’s server time times the tail staging measured, plus its wait for a kernel. A command (a synchronous one, or a run's admission) is held to 1 s.",
       "C": "The wait for one of a Pod’s four kernels, from how busy they run. At or past all four busy, a request waits out its 30 s bound and is refused.",
       "R": "Runs in flight (the builders’ runs at 10K users, today’s share of POST /runs otherwise) against the slots the worker Pods hold."
     },
@@ -1504,7 +1506,7 @@
     "facts": {
       "load-run": "The declared load test, run",
       "load-met": "Every class met at 10K users",
-      "service-active": "A command’s service declared and active",
+      "service-active": "A capability’s service declared and active",
       "elsewhere": "Delivered in {repos}"
     },
     "elsewhereSub": "Code, not a setting: this screen shows its exit when it lands.",
@@ -1597,7 +1599,7 @@
         "glyph": "receipt"
       },
       "service": {
-        "word": "Declare a command’s service",
+        "word": "Declare a capability’s service",
         "glyph": "route"
       }
     },
@@ -2109,7 +2111,7 @@
       "capability": {
         "word": "What the backend must add",
         "glyph": "catalog",
-        "sub": "an estate capability its command calls"
+        "sub": "an estate capability its catalogue capability calls"
       },
       "declaration": {
         "word": "Its declaration",
@@ -2139,7 +2141,7 @@
       "host": "The host"
     },
     "how": {
-      "command": "A command, {id}: {route}, answering from {target}",
+      "command": "{route}, an operation of {id} ({operation}), answering from {target}",
       "foundation": "An addition to {contract}",
       "sql": "{title}, run whole in {db}",
       "authored": "Authored through {by}, stored by the estate",
@@ -2183,7 +2185,7 @@
     "editor": {
       "fixtures": "Its fixtures, from the coding agent's own examples",
       "from": "from {at}",
-      "made": "Adding it stages the command with its {n} {n|fixture|fixtures}. Publishing the changes and activating them serves it.",
+      "made": "Adding it stages the capability with its {n} {n|fixture|fixtures}. Publishing the changes and activating them serves it.",
       "foundation": {
         "matched": "Answer matched",
         "different": "Answer differs",
@@ -2232,11 +2234,11 @@
         "unverified": "No matching activation evidence has been read for this generation.",
         "observed": "Activation run {run}",
         "title": "{word}: an addition to {contract}",
-        "note": "Staged as an addition to the contract the catalogue publishes. Publishing puts it in the next generation with its fixtures; activating that generation runs every fixture under it, and every command it holds still has to compile.",
+        "note": "Staged as an addition to the contract the catalogue publishes. Publishing puts it in the next generation with its fixtures; activating that generation runs every fixture under it, and every capability it holds still has to compile.",
         "addition": "The addition",
         "behavior": "Required behavior",
         "proves": "What activation proves",
-        "compiles": "Every command still compiles: {n} of {n}",
+        "compiles": "Every capability still compiles: {n} of {n}",
         "kernels": "Each kernel answers every fixture alike",
         "turn": "OV3's turn holds it on every fixture",
         "simulated": "Activating its generation runs every fixture under it on every kernel. Each kernel’s own observation is read from verify-capability-evolution’s newest receipt.",
@@ -2302,25 +2304,25 @@
       },
       "glyph": "compose",
       "word": "Capabilities declared",
-      "row": "Declared behind {command}, pinned by {digest}",
+      "row": "Called by {command}, pinned by {digest}",
       "tile": "The capability behind it",
-      "toast": "{id} written and checked, and its command pinned to {digest}. Waiting to be published: {staged}",
+      "toast": "{id} written and checked, and the catalogue capability that calls it pinned to {digest}. Waiting to be published: {staged}",
       "ok": "Stage it",
       "wait": "Stage opens once everything is written, the checks hold, and the checks and the binding have been seen.",
       "live": "Not available yet on the live catalogue: the capability is written, resolved into its circuit and checked here, and nothing is staged.",
-      "title": "Author {id}, the capability behind {command}",
+      "title": "Author {id}, the capability {command} calls",
       "status": {
         "open": {
-          "word": "Not declared: the command holds",
+          "word": "Not declared: the catalogue capability holds",
           "glyph": "gap",
           "tone": "warn",
-          "about": "The command calls a capability the catalogue does not declare, so its run holds where it calls it."
+          "about": "The catalogue capability calls one the catalogue does not declare, so its run holds where it calls it."
         },
         "staged": {
           "word": "Staged",
           "glyph": "proposal",
           "tone": "plain",
-          "about": "Written, checked and staged with the command's pin: publish the changes and activate them to serve it."
+          "about": "Written, checked and staged with the catalogue capability's pin: publish the changes and activate them to serve it."
         },
         "published": {
           "word": "Published",
@@ -2332,7 +2334,7 @@
           "word": "Declared and served",
           "glyph": "check-circle",
           "tone": "ok",
-          "about": "The active catalogue declares it, and the command's circuit is pinned to its digest."
+          "about": "The active catalogue declares it, and the catalogue capability's circuit is pinned to its digest."
         }
       },
       "generation": {
@@ -2358,7 +2360,7 @@
           "glyph": "verified"
         },
         "bind": {
-          "word": "Bind the command",
+          "word": "Bind the catalogue capability",
           "glyph": "connect"
         }
       },
@@ -2413,8 +2415,8 @@
           "no": "{n} findings between its feature spec and its expressions block it"
         },
         "id": {
-          "ok": "Its id is the target the command names",
-          "no": "Its id is not yet the target the command names"
+          "ok": "Its id is the target the catalogue capability names",
+          "no": "Its id is not yet the target the catalogue capability names"
         },
         "operators": {
           "ok": "Every operator it uses is one of the kernels' {of}: {n} used",
@@ -2442,9 +2444,9 @@
         }
       },
       "bind": {
-        "note": "{command} is pinned to {id} by its identity and its digest, so the command runs exactly this declaration. Here is its circuit before and after, at each pointer that changed.",
+        "note": "{command} is pinned to {id} by its identity and its digest, so it runs exactly this declaration. Here is its circuit before and after, at each pointer that changed.",
         "digest": "The digest it is pinned to",
-        "noteProvider": "{id} is not pinned on the command: {by} binds it as the provider of its step {step}, through its port into that step's slot. Here is its circuit, ready to arrive there.",
+        "noteProvider": "{id} is not pinned on the catalogue capability: {by} binds it as the provider of its step {step}, through its port into that step's slot. Here is its circuit, ready to arrive there.",
         "arrives": "It arrives in slot {slot} of {platform}, through its port {port}, as the provider {provider}.",
         "fractal": {
           "command": "{provider} becomes the provider of {of}'s call step {step}",
@@ -2833,11 +2835,11 @@
     "seg": "Publishing",
     "hint": "The catalogue as its store keeps it. Stage what you have, pick what goes together, publish it as one candidate, read its plan, activate it. Nothing else is sent, read or verified.",
     "title": "Publishing",
-    "sub": "Generation {n} active · {commands} commands · read so far {read} of the {whole} the whole catalogue would take",
-    "aria": "The catalogue as its store keeps it: its generations and the pointer, what is staged, its commands and the publisher's runs",
+    "sub": "Generation {n} active · {commands} capabilities · read so far {read} of the {whole} the whole catalogue would take",
+    "aria": "The catalogue as its store keeps it: its generations and the pointer, what is staged, its capabilities and the publisher's runs",
     "crumb": "Publishing",
     "person": "Publishing as {who}",
-    "switchTo": "Switch to {who}",
+    "switchTo": "Choose who is publishing",
     "rows": {
       "generations": {
         "word": "Generations",
@@ -2850,14 +2852,14 @@
         "n": "{picked} of {n} picked · {drafts} drafts"
       },
       "commands": {
-        "word": "Commands",
+        "word": "Capabilities",
         "glyph": "list",
         "n": "{n} · {proven} proven by a success"
       },
       "runs": {
         "word": "The publisher's runs",
         "glyph": "history",
-        "n": "{n} · {open} with no receipt"
+        "n": "{n} · {open} with no receipt, blocking nothing"
       }
     },
     "drafts": "Drafts to stage",
@@ -2949,17 +2951,23 @@
         "tone": "amber",
         "say": "An invocation of it names its target only at run time, so it may call what changed."
       },
-      "incomplete": {
-        "word": "Incomplete evidence",
-        "glyph": "alert",
-        "tone": "red",
-        "say": "Its last answer was missing, empty, not passed, or other than it expects."
+      "revision": {
+        "word": "Another image",
+        "glyph": "layers",
+        "tone": "amber",
+        "say": "Its last evidence ran in image {because}, and the cluster serves another now."
       },
       "authority": {
         "word": "Another authority",
         "glyph": "shield",
         "tone": "red",
         "say": "Its answer depends on who runs it, and its last evidence ran under {because}."
+      },
+      "incomplete": {
+        "word": "Incomplete evidence",
+        "glyph": "alert",
+        "tone": "red",
+        "say": "Its last answer was missing, empty, not passed, or other than it expects."
       },
       "reused": {
         "word": "Reused",
@@ -2982,7 +2990,7 @@
       "none": "proves nothing"
     },
     "refusals": {
-      "POINTER_MOVED": "The pointer moved: generation {because} is active now. Rebase onto it; nothing you staged is lost.",
+      "HOST_CATALOG_CHANGED": "The pointer moved: generation {because} is active now. Rebase onto it; nothing you staged is lost.",
       "CONFLICT": "{capability} changed in generation {because} too. Drop yours or keep it staged; nothing is lost.",
       "NO_SUCCESS_PROOF": "{capability} changed and nothing proves it succeeds: stage it with its own fixture, or with its twin.",
       "CALLER_BROKEN": "{capability} calls {because}, which this candidate retires.",
@@ -3024,13 +3032,18 @@
         "tone": "red"
       },
       "LOST": {
-        "word": "No receipt",
+        "word": "No receipt, settled",
         "glyph": "signal-off",
-        "tone": "red"
+        "tone": "plain"
       },
-      "CLOSED": {
-        "word": "Closed by evidence",
-        "glyph": "verified",
+      "WRITING": {
+        "word": "May still be writing",
+        "glyph": "hourglass",
+        "tone": "info"
+      },
+      "ANSWERED": {
+        "word": "Answered by a retry",
+        "glyph": "replay",
         "tone": "plain"
       }
     },
@@ -3060,22 +3073,30 @@
       "time": {
         "word": "Time",
         "glyph": "stopwatch",
-        "sub": "budget {budget} · the whole form took {whole} ({run})",
-        "same": "budget {budget} · the same change took {whole} ({run}) as a whole catalogue"
+        "sub": "target {target} · the whole form took {whole} ({run})",
+        "same": "target {target} · the same change took {whole} ({run}) as a whole catalogue",
+        "none": "target {target} · {objective}"
       },
       "memory": {
         "word": "Held at once",
         "glyph": "gauge",
-        "sub": "of the {request} the API Pod requests · the whole form held {peak} ({run})"
+        "sub": "target {target}, what the API Pod requests · the whole form held {peak} ({run})"
       },
       "kernel": {
         "word": "Largest delivery",
         "glyph": "bolt",
-        "sub": "{n} deliveries · limit {limit} · the whole form's took {whole} and failed"
+        "sub": "{n} deliveries · target {target}, half the {limit} limit · the whole form's took {whole} and failed",
+        "none": "No delivery"
       },
-      "within": "within its budget",
-      "over": "over its budget",
-      "simulated": "Simulated from the measured rates (data/publishing.json): the design admits no run."
+      "before": {
+        "word": "Before admission",
+        "glyph": "admission",
+        "sub": "the request through the API host · {total} from the click",
+        "pop": "What passes between the click and the run's admission, the request carried through the API host. The person waits through it; the receipt counts from admission."
+      },
+      "reach": "{verdict} at best: {best}. {experience}",
+      "simulated": "Simulated from the measured figures (data/publishing.json): every publisher operation starts from the floor today's Read again run measured, and the design admits no run.",
+      "store": "Measured by the store's run, admitted {admitted}. Its v1 receipt carries no cost: what it wrote, its kernel time and what it held are not available yet (host-catalog-receipt.v2)."
     },
     "tiles": {
       "pointer": {
@@ -3096,12 +3117,6 @@
         "value": "{picked} of {n} picked",
         "none": "Nothing staged"
       },
-      "budgets": {
-        "word": "Budgets",
-        "glyph": "stopwatch",
-        "value": "Publish {publish} · activate {activate}",
-        "sub": "activation for {fixtures} fixtures or fewer"
-      },
       "limit": {
         "word": "Delivery limit",
         "glyph": "bolt",
@@ -3112,7 +3127,8 @@
         "word": "With no receipt",
         "glyph": "signal-off",
         "value": "{n} runs",
-        "sub": "Read again closes each by its evidence",
+        "sub": "blocking nothing: each settled past the delivery limit",
+        "writing": "{n} may still be writing, blocking nothing",
         "none": "None"
       },
       "document": {
@@ -3150,7 +3166,7 @@
         "word": "The request",
         "glyph": "envelope",
         "value": "{bytes}",
-        "sub": "{n} changes · nothing of the other {rest} commands"
+        "sub": "{n} changes · nothing of the other {rest} capabilities"
       },
       "key": {
         "word": "Its key",
@@ -3179,7 +3195,7 @@
         "word": "Verified fresh",
         "glyph": "replay",
         "value": "{n} fixtures",
-        "sub": "of {m} commands"
+        "sub": "of {m} capabilities"
       },
       "reused": {
         "word": "Reused",
@@ -3190,7 +3206,7 @@
       "apartN": {
         "word": "Proves no success",
         "glyph": "minus",
-        "value": "{n} commands",
+        "value": "{n} capabilities",
         "sub": "counted apart"
       },
       "routes": {
@@ -3232,7 +3248,7 @@
         "glyph": "checklist"
       },
       "lost": {
-        "word": "Closed by",
+        "word": "The store shows",
         "glyph": "verified"
       },
       "revision": {
@@ -3257,23 +3273,63 @@
         "word": "Blocks",
         "glyph": "parallel",
         "value": "Nothing",
-        "sub": "others stage, publish and activate as before"
+        "sub": "nothing waits on a receipt: others stage, publish and activate as before"
       },
       "before": {
         "word": "Checked before the pointer moves",
         "glyph": "checklist"
       },
       "scope": {
-        "word": "Budget",
+        "word": "Outside its scope",
         "glyph": "stopwatch",
-        "value": "{budget}",
-        "sub": "for {fixtures} fixtures or fewer: this one ran {n}"
+        "value": "{value} {v}",
+        "sub": "{objective} holds for {max} or fewer: not verified"
+      },
+      "image": {
+        "word": "The image that serves",
+        "glyph": "layers",
+        "value": "Revision {revision}",
+        "sub": "{digest}",
+        "release": "A new release: evidence from the image before runs fresh"
+      },
+      "notYours": {
+        "word": "Reads only",
+        "glyph": "lock",
+        "value": "Publishing is an operator's",
+        "sub": "{who} sees every generation, plan and receipt, and changes nothing"
+      },
+      "person": {
+        "operator": {
+          "value": "Operator",
+          "sub": "publishes, activates and rolls back"
+        },
+        "reader": {
+          "value": "Reads only",
+          "sub": "sees everything, changes nothing"
+        },
+        "now": "at the screen"
+      },
+      "propagate": {
+        "word": "Every kernel answers from it",
+        "glyph": "network",
+        "sub": "each kernel reads the pointer on its {refresh} refresh, then the index",
+        "pop": "Answers from generation {n} {ms} after the pointer moved. A first request of a capability it changed waits {added} more."
+      },
+      "answer": {
+        "word": "The last kernel",
+        "glyph": "network"
+      },
+      "first": {
+        "word": "A first request",
+        "glyph": "clock",
+        "sub": "reads only {n} changed documents"
       }
     },
     "checks": {
       "reads-back": "It reads back by its digest",
       "documents-kept": "Every document and fixture it names is kept",
       "evidence-kept": "Its activation's evidence is kept",
+      "revisions": "Its evidence ran in the image that serves now",
       "authority": "Its authority is the same"
     },
     "lost": {
@@ -3285,7 +3341,10 @@
     "heads": {
       "overview": {
         "title": "Publishing",
-        "sub": "The pointer and the index are all the page read to open. A command's document is read when it is opened."
+        "sub": "The pointer, the index and the outlines are all the page read to open. A capability's document is read when it is opened."
+      },
+      "slo": {
+        "title": "{word} · {verdict}"
       },
       "draft": {
         "title": "{id}",
@@ -3318,6 +3377,10 @@
       "cmd": {
         "title": "{id}",
         "sub": "Its document read: {bytes}"
+      },
+      "people": {
+        "title": "Who is publishing",
+        "sub": "Only an operator publishes, activates or rolls back. Anyone else reads."
       }
     },
     "buttons": {
@@ -3425,22 +3488,256 @@
       "activated": "Generation {n} is active.",
       "rolledBack": "Rolled back to generation {n}: nothing verified again.",
       "refused": "Refused: {code}. Nothing moved, nothing staged is lost.",
-      "lost": "No receipt: the connection was lost. Read again to see what it left.",
-      "read": "Read again: {closed} runs closed by their evidence.",
+      "lost": "No receipt: the connection was lost. Nothing waits on it, and your change is still staged.",
+      "read": "Read again: {bytes} read by queries, {outlines} outlines new. No run was admitted.",
       "rebased": "Rebased onto generation {n}.",
-      "retried": "Answered: generation {n}, the candidate the lost run made."
+      "retried": "Answered: generation {n}, the candidate the lost run made.",
+      "person": "Publishing as {who}."
     },
     "kept": "Its documents the store keeps",
     "routeField": "Its route: a method, then its path",
     "held": "{bytes} of it is named here by digest: the store does not keep it yet, so the request sends it whole.",
     "found": "{bytes} of it is named by digest only: the store keeps it already, so nothing of it is sent again.",
+    "signals": {
+      "title": "Four states",
+      "states": {
+        "holds": {
+          "word": "Holds",
+          "glyph": "check-circle",
+          "tone": "ok",
+          "means": "What was read meets its objective's target."
+        },
+        "misses": {
+          "word": "Misses",
+          "glyph": "alert",
+          "tone": "warn",
+          "means": "What was read misses its target: the figure is drawn beside it."
+        },
+        "unverified": {
+          "word": "Not verified",
+          "glyph": "uncertain",
+          "tone": "plain",
+          "means": "Nothing read yet shows it, or what was read is outside the objective. Never drawn as holding."
+        },
+        "unavailable": {
+          "word": "Not available yet",
+          "glyph": "hourglass",
+          "tone": "plain",
+          "means": "What it needs is not published yet. Never drawn as a failure."
+        }
+      },
+      "outside": "outside its scope: {value} {v}, it holds for {max} or fewer",
+      "unknown": "{value} not shown by what was read"
+    },
+    "service": {
+      "glyph": "gauge",
+      "title": "Service levels",
+      "sub": "Each objective of the capability catalogue contract, judged by its own rule over what this page observed since it opened",
+      "target": "target {target}",
+      "none": "Nothing observed yet",
+      "seen": "{n} observed · {outside} outside its scope · {open} not judged yet",
+      "whole": "The whole form today, from the store's runs: {state}{figure}",
+      "needs": "Requirements: {list}",
+      "le": "≤ {max}",
+      "board": "{target} · {verdict}"
+    },
+    "reach": {
+      "glyph": "target",
+      "basis": "What each objective can reach with the intended design built on today's API host and kernels: {by}'s record at {commit}, {at}. Each verdict is computed from its best figures against its target. Whether a best is acceptable is proposed; a target changes only on the owner's decision.",
+      "verdicts": {
+        "reachable": {
+          "word": "Reachable",
+          "glyph": "check-circle",
+          "tone": "ok",
+          "means": "Its best reachable figure is within the target."
+        },
+        "narrow": {
+          "word": "Narrow",
+          "glyph": "measure",
+          "tone": "warn",
+          "means": "The target falls inside the best reachable range."
+        },
+        "not-reachable": {
+          "word": "Not reachable",
+          "glyph": "gap",
+          "tone": "danger",
+          "means": "Even its best reachable figure is past the target."
+        },
+        "unverified": {
+          "word": "Unverified",
+          "glyph": "uncertain",
+          "tone": "plain",
+          "means": "Part of its evidence is assumed: nothing retained measures it, and measuring it settles the verdict."
+        }
+      },
+      "classes": {
+        "measured": {
+          "word": "Measured",
+          "glyph": "stopwatch"
+        },
+        "code": {
+          "word": "In the code",
+          "glyph": "braces"
+        },
+        "inferred": {
+          "word": "Inferred",
+          "glyph": "hypothesis"
+        },
+        "assumed": {
+          "word": "Assumed",
+          "glyph": "uncertain"
+        }
+      },
+      "owners": {
+        "SFX platform": {
+          "word": "SFX platform",
+          "glyph": "desktop"
+        },
+        "catalogue": {
+          "word": "Catalogue",
+          "glyph": "catalog"
+        },
+        "publisher": {
+          "word": "Publisher",
+          "glyph": "publish"
+        },
+        "readers": {
+          "word": "Readers",
+          "glyph": "download"
+        },
+        "host configuration": {
+          "word": "Host configuration",
+          "glyph": "sliders"
+        },
+        "image": {
+          "word": "Image",
+          "glyph": "cube"
+        }
+      },
+      "tiles": {
+        "target": {
+          "word": "Target",
+          "glyph": "target",
+          "sub": "p{q} · {from}"
+        },
+        "observed": {
+          "word": "This page",
+          "glyph": "eye",
+          "sub": "{n} observed"
+        },
+        "best": {
+          "word": "Best reachable",
+          "glyph": "trend"
+        },
+        "sees": {
+          "word": "What the person sees",
+          "glyph": "user"
+        },
+        "acceptable": {
+          "word": "Acceptable? (proposed)",
+          "glyph": "check-ask"
+        }
+      },
+      "bar": {
+        "target": "Target {v}",
+        "best": "Best {v}",
+        "observed": "This page {v}",
+        "none": "This page: nothing observed yet",
+        "aria": "{value}: the target, the best reachable range and what this page observed"
+      },
+      "range": "{low}–{high}",
+      "options": "Options not yet taken",
+      "noOptions": "None needed: it is reachable as it stands.",
+      "evidence": "The evidence",
+      "ref": "{by}: {file}, line {line}",
+      "held": "This design's data · {pointer}",
+      "run": "The store's run {run}, {ms} from admission",
+      "unheld": "Nothing retained measures it",
+      "found": {
+        "title": "What every publisher operation pays",
+        "floor": {
+          "word": "The publisher's floor",
+          "glyph": "hourglass",
+          "sub": "Today's Read again, a run of the publisher's read operation, wrote nothing and took this from admission ({run})",
+          "pop": "Every Publish, Activate and Roll back pays it before its own work, so these are not reachable through the publisher: {list}."
+        },
+        "before": {
+          "word": "Before admission, today",
+          "glyph": "admission",
+          "sub": "from the click on Activate to admission ({run})",
+          "pop": "Requests carry the whole catalogue today, and the receipt does not count the wait. Measured from the click, Publish, Activate and Roll back would count what the person waits through."
+        },
+        "request": {
+          "word": "A warm request",
+          "glyph": "clock",
+          "sub": "through the API host, p95 · every read pays it",
+          "pop": "Every read the page makes pays it before its bytes, so reading the index alone comes close to Discover's target: {target}."
+        }
+      }
+    },
+    "values": {
+      "ms": "Time",
+      "kernelMs": "Kernel time",
+      "addedMs": "Added",
+      "bytes": "Document",
+      "bytesPerCommand": "A capability in the index",
+      "writtenBytes": "Written",
+      "memoryBytes": "Held at once",
+      "changes": "Changes",
+      "freshFixtures": "Fresh fixtures",
+      "blockers": "Blocked"
+    },
+    "objectives": {
+      "CAT-SLO-DISCOVER": {
+        "word": "Discover",
+        "says": "The active index is read alone, in {ms} or less, at {bytesPerCommand} or less a capability."
+      },
+      "CAT-SLO-OPEN": {
+        "word": "Open a document",
+        "says": "One capability's document of {bytes} or less is read by its digest in {ms} or less."
+      },
+      "CAT-SLO-PAGE": {
+        "word": "Open the page",
+        "says": "The page lists the active capabilities within {ms} of being opened."
+      },
+      "CAT-SLO-PUBLISH": {
+        "word": "Publish",
+        "says": "A change of {changes} capabilities or fewer, writing {writtenBytes} or less, is published in {ms} or less."
+      },
+      "CAT-SLO-ACTIVATE": {
+        "word": "Activate",
+        "says": "An activation whose plan runs {freshFixtures} fresh fixtures or fewer takes {ms} or less."
+      },
+      "CAT-SLO-ROLLBACK": {
+        "word": "Roll back",
+        "says": "Rolling back to a generation whose evidence holds takes {ms} or less."
+      },
+      "CAT-SLO-PROPAGATE": {
+        "word": "Every kernel",
+        "says": "Every kernel answers from the new generation within {ms} of the pointer moving."
+      },
+      "CAT-SLO-COLD": {
+        "word": "First request",
+        "says": "A capability's first request after the pointer moves waits {addedMs} or less more."
+      },
+      "CAT-SLO-HEADROOM": {
+        "word": "Headroom",
+        "says": "A catalogue delivery takes {kernelMs} or less, half the kernel's limit, and the Pod holds {memoryBytes} or less, what it requests."
+      },
+      "CAT-SLO-UNBLOCKED": {
+        "word": "Nothing blocked",
+        "says": "Failed or abandoned runs block {blockers} operations of anyone else."
+      }
+    },
     "live": {
       "reading": "Reading the active catalogue and the publisher’s receipts…",
       "unread": "The catalogue’s store could not be read: {why}. Read again once it answers.",
       "held": "Not available yet. {need}",
       "generations": "{id} active · the generations before it are in the Catalogue view",
       "overview": "Until the publisher answers the index alone, the page reads the active catalogue whole, every document with it: opening a command reads nothing more.",
-      "reads": "the active catalogue, read whole: {whole}"
+      "reads": "the active catalogue, read whole: {whole}",
+      "read": "Read again: the active catalogue and the publisher’s receipts, read by queries. No run was admitted.",
+      "image": { "value": "Revision not read yet" }
     }
   },
   "lifecycle": {

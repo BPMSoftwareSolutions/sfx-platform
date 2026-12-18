@@ -44,6 +44,7 @@ import { contracts } from './js/data.js';
 import { problems } from '../contract-check.js';
 import * as PB from './js/publishing.js';
 import { publishingD } from './js/app.js';
+import { costOf, publishingLensOf } from './js/publishing-draw.js';
 import { commandRun, declsOf, declStatus } from './js/declare.js';
 import { beatIdsOf, hooksOf, recorder, viewDigest } from '../../../tools/coverage/evidence.mjs';
 
@@ -357,10 +358,13 @@ test('each scene of classified data: every beat plays on a clean screen, and it 
 });
 
 // Publishing any number of capabilities (decision 18), as the design's scripts/check.mjs publishingHolds holds it: each scene replayed again,
-// each screen's request, each plan opened and each new receipt held to its contract; each run within its budget and the kernel's limit;
-// every scene ending complete, where it says. Its generations are counted from the store generation the scene starts on (its start.basis,
-// or that of the scene it follows), never typed: one past it is the first the scene publishes.
-const PD = publishingD(D), B = PD.publishing.budgets, L = PD.publishing.limits;
+// each screen's request, each plan opened and each new receipt held to its contract; no run it plays and no state of its service levels board
+// contradicting what the evidence says its objective can reach (js/publishing.js reachOf): a figure misses only an objective that is not
+// reachable, narrow or unverified, and holds no run objective that is not reachable (a publication in 20 s and a roll back in 10 s are not,
+// through the publisher's floor); no delivery past the kernel's limit; every scene ending complete, where it says. Its generations are
+// counted from the store generation the scene starts on (its start.basis, or that of the scene it follows), never typed: one past it is the
+// first the scene publishes.
+const PD = publishingD(D), L = PD.publishing.limits;
 const pc = (/** @type {string} */ n) => contracts.get(`contracts/${n}.schema.json`);
 /** The store generation a scene stands on, from the first scene of its chain. @param {any} scene @returns {number} */
 const basisOf = (scene) => (scene.start.after ? basisOf(D.scenes[scene.start.after]) : scene.start.basis);
@@ -375,7 +379,7 @@ function publishingHolds(id) {
     if (P.open === 'request' && PB.pickedOf(P).length) {
       const req = PB.requestOf(P, PD), index = PB.activeIndex(P, PD), named = new Set(req.changes.map((/** @type {any} */ c) => c.capability));
       bad.push(...holds('change-request', req, `${where} request`));
-      // Only what changes is sent: a document for each add or revise, nothing of a command it does not name.
+      // Only what changes is sent: a document for each add or revise, nothing of a capability it does not name.
       if (req.changes.some((/** @type {any} */ c) => !named.has(c.capability) || (c.action === 'retire' && c.document))) bad.push(`${where}: the request carries more than its changes`);
       if (PB.sentOf(P, req).bytes >= PB.wholeOf(PD).bytes && index.length > req.changes.length) bad.push(`${where}: the request is the whole catalogue's size`);
     }
@@ -394,22 +398,41 @@ function publishingHolds(id) {
       if (!x) continue;
       bad.push(...holds('receipt', x, `${where} receipt ${x.operation}`));
       if (x.cost && x.cost.kernelMs >= L.delivery.ms) bad.push(`${where}: a delivery took ${x.cost.kernelMs} ms, past the kernel's limit`);
-      if (x.status === 'PUBLISHED' && x.cost.ms > B.publish.ms) bad.push(`${where}: publishing took ${x.cost.ms} ms, over its budget`);
-      if (x.status === 'ACTIVATED' && x.fixtures.fresh <= B.activate.fixtures && x.cost.ms > B.activate.ms) bad.push(`${where}: activating ${x.fixtures.fresh} fixtures took ${x.cost.ms} ms, over its budget`);
-      if (x.status === 'ACTIVATED' && x.findings.some((/** @type {any} */ f) => PB.genAt(P, x.generation)?.changes.some((/** @type {any} */ c) => c.capability === f.capability))) bad.push(`${where}: a command it changed did not end as it expects`);
+      for (const o of PD.publishing.objectives.filter((/** @type {any} */ y) => y.of === 'run' && y.where.includes(x.operation))) {
+        const j = PB.judgeOf(o, { values: PB.receiptValues(x) }), v = PB.reachOf(o).verdict;
+        if (j.state === 'misses' && v === 'reachable') bad.push(`${where}: ${x.operation} misses ${o.id}, which its evidence says is reachable (${j.checks.filter((/** @type {any} */ c) => c.state === 'misses').map((/** @type {any} */ c) => `${c.value} ${c.v} past ${c.max}`).join(', ')})`);
+        if (j.state === 'holds' && v === 'not-reachable') bad.push(`${where}: ${x.operation} holds ${o.id}, which its evidence says is not reachable`);
+      }
+      if (x.status === 'ACTIVATED' && x.findings.some((/** @type {any} */ f) => PB.genAt(P, x.generation)?.changes.some((/** @type {any} */ c) => c.capability === f.capability))) bad.push(`${where}: a capability it changed did not end as it expects`);
+    }
+  };
+  // The board never draws a state its objective's verdict rules out: it misses nothing reachable, and holds no run objective that is not
+  // reachable (every run pays the publisher's floor).
+  const board = (/** @type {any} */ s, /** @type {string} */ where) => {
+    if (!s.P) return;
+    for (const x of PB.serviceOf(PD, PB.observationsOf(s.P))) {
+      const v = PB.reachOf(x.o).verdict, k = `board:${x.id}:${x.state}`;
+      if (seen.has(k)) continue;
+      if ((x.state === 'holds' && v === 'not-reachable' && x.o.of === 'run') || (x.state === 'misses' && v === 'reachable')) { seen.add(k); bad.push(`${where}: the board draws ${x.id} ${x.state}, which its evidence says is ${v}`); }
     }
   };
   let T = startAt(scene);
-  check(T, 'start');
-  for (const [i, bt] of beats.entries()) for (const a of bt.do) { T = act(T, a, D); check(T, `beat ${i + 1} (${bt.id})`); }
+  check(T, 'start'); board(T, 'start');
+  for (const [i, bt] of beats.entries()) for (const a of bt.do) { T = act(T, a, D); check(T, `beat ${i + 1} (${bt.id})`); board(T, `beat ${i + 1} (${bt.id})`); }
   const P = S.P, rs = P.runs.map((/** @type {any} */ r) => r.receipt).filter(Boolean), st = (/** @type {string} */ s) => rs.filter((/** @type {any} */ r) => r.status === s);
   const refused = (/** @type {string} */ code) => st('REFUSED').some((/** @type {any} */ r) => r.refusals.some((/** @type {any} */ f) => f.code === code));
-  // Every scene ends complete: nothing staged, no candidate waiting, no run of its own open.
+  // Every scene ends complete: nothing staged, no candidate waiting, no run of its own that may still be writing.
   if (P.staged.length) bad.push(`it ends with ${P.staged.length} changes staged`);
   if (P.gens.some((/** @type {any} */ g) => g.state === 'candidate')) bad.push('it ends with a candidate not activated');
-  if (PB.openRunsOf(P, PD).some((/** @type {any} */ r) => !r.store)) bad.push('it ends with a run of its own left open');
+  if (PB.unansweredOf(P, PD).some((/** @type {any} */ r) => !r.store && PB.writingOf(P, PD, r))) bad.push('it ends with a run of its own that may still be writing');
   const E = /** @type {Record<string, () => string[]>} */ ({
-    'publish-open': () => [...(PB.readsOf(P, PD).documents === 2 ? [] : [`${PB.readsOf(P, PD).documents} documents read, not the 2 opened`]), ...(P.reads.filter((/** @type {any} */ r) => r.what === 'index').length === 2 ? [] : ['the index was not read on opening and on Read again alone'])],
+    'publish-open': () => [
+      ...(PB.readsOf(P, PD).documents === 2 ? [] : [`${PB.readsOf(P, PD).documents} documents read, not the 2 opened`]),
+      ...(P.reads.filter((/** @type {any} */ r) => r.what === 'index').length === 2 ? [] : ['the index was not read on opening and on Read again alone']),
+      ...(P.reads.filter((/** @type {any} */ r) => r.what === 'outlines').length === 1 ? [] : ['the outlines were read again though the page held them']),
+      ...(P.runs.length ? ['Read again admitted a run'] : []),
+      ...(!PD.publishing.people.find((/** @type {any} */ p) => p.id === P.person)?.operator && !['pub:retire', 'input:pub-route', 'pub:stage', 'pub:publish'].some((t) => targetIn(view(S, D), t)) ? [] : ['it does not end on a reader offered nothing that changes the catalogue']),
+    ],
     'publish-one': () => (P.pointer.generation === b + 1 && PB.genAt(P, b + 1).changes.length === 1 ? [] : [`generation ${b + 1} is not active with one change`]),
     'publish-several': () => (PB.genAt(P, b + 1)?.changes.length === 2 && PB.genAt(P, b + 2)?.changes.length === 4 && P.pointer.generation === b + 2 ? [] : ['the six did not go as two of six, then four']),
     'publish-verify': () => {
@@ -421,12 +444,36 @@ function publishingHolds(id) {
       const w = (/** @type {number} */ n) => rs.find((/** @type {any} */ r) => r.operation === 'publish' && r.generation === n);
       return [...(PB.genAt(P, b + 3)?.changes[0]?.action === 'fixtures' ? [] : [`${b + 3} is not a fixture-only change`]), ...(PB.genAt(P, b + 4)?.changes[0]?.action === 'retire' && !w(b + 4).writes.some((/** @type {any} */ x) => x.object === 'document') ? [] : [`${b + 4} is not a retirement that writes no document`]), ...(PB.genAt(P, b + 5)?.changes[0]?.action === 'revise' && w(b + 5).writes.filter((/** @type {any} */ x) => x.object !== 'manifest').every((/** @type {any} */ x) => x.status === 'found') ? [] : [`${b + 5} is not a revision found by digest`])];
     },
-    'publish-two-people': () => [...(st('REFUSED').filter((/** @type {any} */ r) => r.refusals.some((/** @type {any} */ f) => f.code === 'POINTER_MOVED')).length === 2 ? [] : ['the pointer did not move under each person once']), ...(after.which?.P.moved?.conflicts.length === 1 ? [] : ['the conflict was not named']), ...(P.pointer.generation === b + 3 && !P.staged.length ? [] : [`it does not end on ${b + 3} with nothing staged`])],
+    'publish-two-people': () => [...(st('REFUSED').filter((/** @type {any} */ r) => r.refusals.some((/** @type {any} */ f) => f.code === 'HOST_CATALOG_CHANGED')).length === 2 ? [] : ['the pointer did not move under each person once']), ...(after.which?.P.moved?.conflicts.length === 1 ? [] : ['the conflict was not named']), ...(P.pointer.generation === b + 3 && !P.staged.length ? [] : [`it does not end on ${b + 3} with nothing staged`])],
     'publish-failed': () => {
       const lost = P.runs.find((/** @type {any} */ r) => r.lost), again = lost && PB.answeredBy(P, PD, lost);
-      return [...(PD.runs.runs.filter((/** @type {any} */ r) => !r.receipt).every((/** @type {any} */ r) => P.closed.includes(r.run)) ? [] : ['a store run with no receipt is still open']), ...(again?.receipt.status === 'ALREADY_PUBLISHED' && again.receipt.candidate === PB.genAt(P, lost.lost.generation)?.digest ? [] : ['the retry did not answer the lost run with its candidate']), ...(refused('NO_SUCCESS_PROOF') ? [] : ['the unproven document was not refused'])];
+      const S0 = startAt(scene), blocked = PB.serviceOf(PD, PB.observationsOf(P)).find((/** @type {any} */ x) => x.o.of === 'blocked');
+      return [...(PD.runs.runs.filter((/** @type {any} */ r) => !r.receipt).every((/** @type {any} */ r) => !PB.writingOf(S0.P, PD, r)) ? [] : ['a store run with no receipt may still be writing as it opens']), ...(P.runs.every((/** @type {any} */ r) => r.receipt?.operation !== 'read') ? [] : ['Read again admitted a run']), ...(blocked?.state === 'holds' ? [] : ['something is blocked']), ...(again?.receipt.status === 'ALREADY_PUBLISHED' && again.receipt.candidate === PB.genAt(P, lost.lost.generation)?.digest ? [] : ['the retry did not answer the lost run with its candidate']), ...(refused('NO_SUCCESS_PROOF') ? [] : ['the unproven document was not refused'])];
     },
     'publish-rollback': () => [...(st('ROLLED_BACK').length === 2 && st('ROLLED_BACK').every((/** @type {any} */ r) => r.checks.every((/** @type {any} */ c) => c.ok) && r.fixtures.fresh === 0) ? [] : ['the roll backs did not check first and verify nothing again']), ...(P.pointer.generation === b + 1 ? [] : [`it does not end on ${b + 1}`])],
+    'publish-release': () => {
+      const plan = PB.planOf({ ...after.why.P }, PD, b + 1), first = rs.find((/** @type {any} */ r) => r.operation === 'activate' && r.generation === b + 1 && r.status === 'ACTIVATED');
+      const o = PB.objectiveOf(PD, 'activate', 'ms'), back = st('REFUSED').find((/** @type {any} */ r) => r.operation === 'rollback'), next = rs.find((/** @type {any} */ r) => r.operation === 'activate' && r.generation === b + 2 && r.status === 'ACTIVATED');
+      return [
+        ...(plan.reused.length === 0 && plan.fresh.some((/** @type {any} */ f) => f.why === 'revision') && plan.evidence.image === P.serving.image ? [] : [`generation ${b + 1}'s plan reuses evidence from the image before`]),
+        ...(first && PB.judgeOf(o, { values: PB.receiptValues(first) }).scope?.outside ? [] : [`${b + 1}'s activation is not outside the activation objective`]),
+        ...(back?.refusals.some((/** @type {any} */ f) => f.code === 'NOT_KEPT' && f.because.includes('revisions')) ? [] : ['rolling back across the release was not refused by its image']),
+        ...(next && PB.judgeOf(o, { values: PB.receiptValues(next) }).state === 'holds' ? [] : [`${b + 2}'s activation does not hold the activation objective`]),
+        ...(P.pointer.generation === b + 2 ? [] : [`it does not end on ${b + 2}`]),
+      ];
+    },
+    'publish-reach': () => {
+      const op = (/** @type {string} */ o) => rs.find((/** @type {any} */ r) => r.operation === o && r.status !== 'REFUSED'), judge = (/** @type {string} */ o) => { const r = op(o); return r ? PB.judgeOf(PB.objectiveOf(PD, o, 'ms'), { values: PB.receiptValues(r) }).state : null; };
+      const lensed = new Set(beats.flatMap((/** @type {any} */ x) => x.do.map((/** @type {any} */ a) => a.click)).filter((/** @type {any} */ c) => String(c).startsWith('tile:slo-')).map((/** @type {string} */ c) => c.slice(9)));
+      const wanted = new Set(PD.publishing.objectives.map((/** @type {any} */ o) => PB.reachOf(o).verdict));
+      const shown = new Set([...lensed].map((x) => PB.reachOf(PD.publishing.objectives.find((/** @type {any} */ o) => o.id === x)).verdict));
+      return [
+        ...[...wanted].filter((v) => !shown.has(v)).map((v) => `no objective whose verdict is ${v} is opened`),
+        ...(judge('publish') === 'misses' && judge('activate') === 'holds' && judge('rollback') === 'misses' ? [] : ['its publication and roll back do not miss and its activation hold, as their evidence says']),
+        ...(P.runs.every((/** @type {any} */ r) => r.before > 0 && r.admitted === r.clicked + r.before) ? [] : ['a run has no wait before admission from its click']),
+        ...(P.pointer.generation === b ? [] : [`it does not end on ${b}`]),
+      ];
+    },
     'publish-cost': () => {
       const same = PB.sameChangeOf(P, PD, b + 1), pub = rs.find((/** @type {any} */ r) => r.operation === 'publish' && r.generation === b + 1), ac = rs.find((/** @type {any} */ r) => r.operation === 'activate' && r.generation === b + 1);
       return [...(same && pub && ac && pub.cost.ms < same.publish.ms && ac.cost.ms < same.activate.ms ? [] : ['the revision did not cost less than the same change did whole']), ...(P.pointer.generation === b + 2 ? [] : [`it does not end on ${b + 2}`])];
@@ -435,10 +482,58 @@ function publishingHolds(id) {
   return [...bad.slice(0, 12), ...(E[id]?.() ?? [])];
 }
 
-test('each publishing scene: every request, plan and receipt holds its contract, each run keeps its budget and the kernel\'s limit, and it ends complete where it says', () => {
+test('each publishing scene: every request, plan and receipt holds its contract, no run and no board contradicts what its objective can reach, and it ends complete where it says', () => {
   const ids = D.story.scenes.filter((/** @type {string} */ id) => basisOf(D.scenes[id]) != null);
-  assert.equal(ids.length, 9, `the story has ${ids.length} publishing scenes, not the design's nine`);
+  assert.equal(ids.length, 11, `the story has ${ids.length} publishing scenes, not the design's eleven`);
   for (const id of ids) assert.deepEqual(publishingHolds(id), [], id);
+});
+
+// CAT-SIGNALS, as the design's check holds it: every figure the cost strip judges is drawn in its state's tone at its objective's target and
+// missing one past it, by the one rule the ledger uses (js/publishing.js judgeOf); the headroom objective's targets are half the kernel's
+// delivery limit and the Pod's request; and the board's four states are the words' four.
+test('publishing: every figure the cost strip judges holds at its objective\'s target and misses past it, and headroom is half the delivery limit and the Pod\'s request', () => {
+  const tileOf = { ms: 'cost-time', kernelMs: 'cost-kernel', memoryBytes: 'cost-memory' }, G = PD.surface.publishing.signals.states, missed = [];
+  const toneOf = (/** @type {string} */ html, /** @type {string} */ t) => html.match(new RegExp(`tile tone-([a-z]+)"[^>]*data-t="tile:${t}"`))?.[1];
+  for (const o of PD.publishing.objectives.filter((/** @type {any} */ y) => y.of === 'run')) for (const op of o.where) for (const c of o.checks) for (const [v, want] of [[c.max, 'holds'], [c.max + 1, 'misses']]) {
+    const value = /** @type {keyof typeof tileOf} */ (c.value), field = { ms: 'ms', kernelMs: 'kernelMs', memoryBytes: 'memory' }[value];
+    const receipt = { operation: op, generation: null, changes: [], writes: [], fixtures: { fresh: 1, passed: 1, reused: 0, apart: 0 }, cost: { sent: 1, written: 0, read: 0, ms: 1, memory: 1, deliveries: 1, largest: 1, kernelMs: 1, [field]: v } };
+    const tone = toneOf(costOf({}, PD, receipt), tileOf[value]);
+    if (tone !== G[want].tone) missed.push(`${o.id} ${op} ${c.value} ${v}: drawn ${tone}, ${want} is ${G[want].tone}`);
+  }
+  const H = PD.publishing.objectives.find((/** @type {any} */ y) => y.checks.some((/** @type {any} */ c) => c.value === 'kernelMs')), max = (/** @type {string} */ v) => H?.checks.find((/** @type {any} */ c) => c.value === v)?.max;
+  assert.deepEqual(missed, []);
+  assert.equal(max('kernelMs'), PD.publishing.limits.delivery.ms / 2, 'kernel time is judged by half the delivery limit');
+  assert.equal(max('memoryBytes'), PD.publishing.limits.memory.request, 'memory is judged by the Pod\'s request');
+  assert.equal(Object.keys(G).join(), 'holds,misses,unverified,unavailable', 'the words name the contract\'s four states');
+});
+
+// What each objective can reach, as the design's check holds it: every value it checks has its best; every figure that is not inferred or
+// assumed names where it is retained, and what the design holds of it is the figure its quote gives (a pointer into the data, or a run the
+// store keeps, by its time from admission); the simulation starts every publisher run from the run that wrote nothing; and the board draws
+// each objective's verdict in the words' four.
+test('publishing: what each objective can reach is computed from its best and its evidence, every figure held is the one its quote gives, and the board draws each verdict', () => {
+  const bad = [], Rw = PD.surface.publishing.reach;
+  const at = (/** @type {string} */ p) => p.split('/').slice(1).reduce((/** @type {any} */ v, /** @type {string} */ k) => v?.[k], PD);
+  const says = (/** @type {number} */ v, /** @type {string} */ text) => [String(v), v.toLocaleString('en-US'), String(v / 1000)].some((w) => text.includes(w));
+  for (const o of PD.publishing.objectives) {
+    const f = o.feasibility, values = o.checks.map((/** @type {any} */ c) => c.value);
+    if (Object.keys(f.best).sort().join() !== [...values].sort().join()) bad.push(`${o.id}: its best names ${Object.keys(f.best).join(', ')}, not what it checks (${values.join(', ')})`);
+    for (const [k, x] of Object.entries(f.best)) if (/** @type {any} */ (x).low > /** @type {any} */ (x).high) bad.push(`${o.id}: its best ${k} runs from high to low`);
+    for (const e of f.evidence) {
+      if (e.held) { const v = at(e.held); if (v == null) bad.push(`${o.id}: ${e.held} holds nothing`); else if (e.quote && !says(v, `${e.quote} ${e.claim}`)) bad.push(`${o.id}: ${e.held} holds ${v}, which its quote and claim do not`); }
+      if (e.run) { const r = PD.runs.runs.find((/** @type {any} */ x) => x.run === e.run); if (!r) bad.push(`${o.id}: the store keeps no run ${e.run}`); else if (![0, 1].some((d) => e.quote.includes(((PB.runMsOf(PD, e.run) + d) / 1000).toFixed(3)))) bad.push(`${o.id}: run ${e.run} took ${PB.runMsOf(PD, e.run)} ms, not what its quote says`); }
+      if (!Rw.classes[e.class]) bad.push(`${o.id}: no words for evidence ${e.class}`);
+    }
+    for (const x of f.options) if (!Rw.owners[x.owner]) bad.push(`${o.id}: no words for the owner ${x.owner}`);
+  }
+  const floor = PD.runs.runs.find((/** @type {any} */ r) => r.run === PD.publishing.measured.floor.run);
+  if (!floor?.receipt || floor.receipt.operation !== 'read' || floor.receipt.writes?.length) bad.push(`the publisher's floor ${PD.publishing.measured.floor.run} is not a read that wrote nothing`);
+  if (PB.ratesOf(PD).floorMs !== PB.runMsOf(PD, PD.publishing.measured.floor.run)) bad.push('the simulation does not start a publisher run from its floor');
+  if (!PD.publishing.objectives.some((/** @type {any} */ o) => o.feasibility.evidence.some((/** @type {any} */ e) => e.class === 'assumed' && e.held === '/publishing/simulate/storeMs'))) bad.push("the simulation's store read is no assumption the evidence names");
+  if (Object.keys(Rw.verdicts).join() !== 'reachable,narrow,not-reachable,unverified') bad.push('the words do not name the four verdicts');
+  const html = publishingLensOf({ P: PB.publishingOf(PD), view: 'publish' }, PD);
+  for (const o of PD.publishing.objectives) { const m = html.match(new RegExp(`data-t="tile:slo-${o.id}"[\\s\\S]*?</button>`)); if (!m || !m[0].includes(Rw.verdicts[PB.reachOf(o).verdict].word)) bad.push(`the board does not draw ${o.id}'s verdict`); }
+  assert.deepEqual(bad, []);
 });
 
 test('publishing: each authority outcome is a fixture\'s, and each revision is a change the store recorded', () => {

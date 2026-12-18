@@ -21,7 +21,7 @@ import { live } from '../../sej/js/model.js';
 import { btn, icon, input } from '../../workbench/js/lens.js';
 import { codeOf, inlineOf } from '../../agent/js/syntax.js';
 import { navigation } from '../../shell-data.js';
-import { activeOf, addCommand, edit, newCommandOf, short, tryOf } from './model.js';
+import { activeOf, addCommand, edit, newCommandOf, operationWord, short, tryOf } from './model.js';
 import { changesOf, commitOf, editorOf, formOf, jsonIn, namesTarget, objectIn, partOf, tile } from './lens.js';
 import { picHtml, rowTile } from './art.js';
 import { objectOf } from './engineering.js';
@@ -242,7 +242,7 @@ const targetOf = (D, m) => m.target ?? D.kinds.templates.find((/** @type {any} *
 /** How a make is made here, in words. @param {any} D @param {any} C @param {any} m */
 function howOf(D, C, m) {
   const H = D.surface.consumer.how;
-  if (m.kind === 'command') return fill(H.command, { id: m.id, route: m.path ? `${m.method} ${m.path}` : D.surface.consumer.runs, target: targetOf(D, m) });
+  if (m.kind === 'command') return fill(H.command, { id: m.id, route: m.path ? `${m.method} ${m.path}` : D.surface.consumer.runs, operation: operationWord(D, m.path ? { method: m.method, path: m.path, result: m.result } : null), target: targetOf(D, m) });
   if (m.kind === 'foundation' && D.liveCatalogue) return m.commands.join(', ');
   if (m.kind === 'foundation') return fill(H.foundation, { contract: C.contracts[m.contract].word });
   if (m.kind === 'sql') return fill(H.sql, { title: m.title, db: D.engineering.databases.find((/** @type {any} */ d) => d.id === m.db)?.name ?? m.db });

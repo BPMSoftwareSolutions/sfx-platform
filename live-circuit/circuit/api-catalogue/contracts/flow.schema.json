@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/flow.json",
   "title": "The authoring flow (api-catalogue/data/flow.json)",
-  "description": "The flow of authoring a capability behind a command, as data the editor engine reads: the tabs, in order, each with the panels it shows; the order a capability's expressions are written in and the form a person types or pastes for each; how Resolve matches it; the light a newly created part gets; and what must hold before Stage. The engine names none of them.",
+  "description": "The flow of authoring a capability behind a capability, as data the editor engine reads: the tabs, in order, each with the panels it shows; the order a capability's expressions are written in and the form a person types or pastes for each; how Resolve matches it; the light a newly created part gets; and what must hold before Stage. The engine names none of them.",
   "type": "object",
   "additionalProperties": false,
   "required": [

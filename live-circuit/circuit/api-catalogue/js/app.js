@@ -34,7 +34,7 @@ import { drawVault, isVault, vaultLensOf, vaultStep } from './vault.js';
 import { repairsPanelOf, repairStep, worldOf } from './dock.js';
 import { lcInitial, lcStep, viewOf as lcViewOf } from './lifecycle.js';
 import { drawLifecycle, lcCrumbOf, lcPopupOf } from './lifecycle-draw.js';
-import { crumbOf as pubCrumbOf, drawPublishing, nextPerson, publishingLensOf, publishingPopupOf, publishingStep } from './publishing-draw.js';
+import { crumbOf as pubCrumbOf, drawPublishing, publishingLensOf, publishingPopupOf, publishingStep } from './publishing-draw.js';
 import { publishingOf } from './publishing.js';
 import { livePublishing, readsMoreHistory } from './publishing-of.js';
 
@@ -44,9 +44,16 @@ import { livePublishing, readsMoreHistory } from './publishing-of.js';
  * store as the page reads it (js/publishing-of.js), and absent until the active read and the publisher's receipts have answered.
  * @param {any} D
  */
-export const publishingD = (D) => (!D.store ? D : D.liveCatalogue ? { ...D, ...D.store, surface: { ...D.surface, publishing: liveWords(D.surface.publishing) } } : { ...D, ...D.store });
+export const publishingD = (D) => (!D.store ? D : D.liveCatalogue ? { ...D, ...D.store, publishing: livePeople(D), surface: { ...D.surface, publishing: liveWords(D.surface.publishing) } } : { ...D, ...D.store });
+/**
+ * Who is publishing, in the page: the signed-in person alone (publishing.json `people`' own entry), an operator once the active catalogue is
+ * read, since that read is the operator query (docs/sla/product-contract.md). The host's binding still decides each action on admission
+ * (CAT-AUTHORITY). The design's teammate and reader are its scenes' people, and never drawn here.
+ * @param {any} D
+ */
+const livePeople = (D) => ({ ...D.publishing, people: D.publishing.people.slice(0, 1).map((/** @type {any} */ p) => ({ ...p, operator: !!D.active })) });
 /** The Publishing words where the page reads the active catalogue whole, not the pointer and the index alone (js/publishing-of.js). @param {any} W */
-const liveWords = (W) => ({ ...W, rows: { ...W.rows, generations: { ...W.rows.generations, n: W.live.generations } }, heads: { ...W.heads, overview: { ...W.heads.overview, sub: W.live.overview } }, tiles: { ...W.tiles, reads: { ...W.tiles.reads, sub: W.live.reads } } });
+const liveWords = (W) => ({ ...W, rows: { ...W.rows, generations: { ...W.rows.generations, n: W.live.generations } }, heads: { ...W.heads, overview: { ...W.heads.overview, sub: W.live.overview } }, tiles: { ...W.tiles, reads: { ...W.tiles.reads, sub: W.live.reads }, image: { ...W.tiles.image, ...W.live.image } } });
 /** Whether the store is read, so the publishing view can stand on it. @param {any} D */
 const storeRead = (D) => !!D.store?.active?.generations?.length;
 
@@ -248,9 +255,10 @@ export function view(S, D, strip = '') {
     if (S.P?.open) crumbs.push(`<span class="crumb here">${esc(pubCrumbOf(S, publishingD(D)))}</span>`);
   }
   const refusing = found.some((f) => f.rule.refuses && S.changes.some((/** @type {any} */ ch) => ch.cap === f.key));
-  // Publishing as one person or another: the scenes' switch stands for a second person's session. The page has one person, the one signed in.
-  const who = S.view === 'publish' && S.P && !D.liveCatalogue ? D.publishing.people.find((/** @type {any} */ p) => p.id === S.P.person) : null;
-  const person = who ? btn('top:person', { person: nextPerson(S, publishingD(D)).id }, `${icon(who.glyph)}<span>${esc(fill(D.surface.publishing.person, { who: who.word }))}</span><span class="pop" role="tooltip"><b>${esc(fill(D.surface.publishing.switchTo, { who: nextPerson(S, publishingD(D)).word }))}</b></span>`, 'tb on') : '';
+  // Who is publishing: the top bar's person opens the people and what each may do (publishing.json `people`). In the page the people are
+  // the signed-in person and what the estate says they may do (js/publishing-of.js).
+  const who = S.view === 'publish' && S.P ? publishingD(D).publishing.people.find((/** @type {any} */ p) => p.id === S.P.person) : null;
+  const person = who ? btn('top:person', { see: 'people' }, `${icon(who.glyph)}<span>${esc(fill(D.surface.publishing.person, { who: who.word }))}</span><span class="pop" role="tooltip"><b>${esc(D.surface.publishing.switchTo)}</b></span>`, `tb${S.P.open === 'people' ? ' on' : ''}`) : '';
   const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${person}${btn('top:sql', { sql: true }, `${icon('database')}<span>${esc(T.sql)}</span>`, `tb${S.view === 'sql' ? ' on' : ''}`)}${btn('top:agent', { repair: { open: 'toggle' } }, `${icon('sparkle')}<span>${esc(T.agent)}</span>`, `tb${S.R?.open ? ' on' : ''}`)}${btn('top:new', { edit: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb', !!S.publishing)}${btn('top:changes', { panel: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length + S.found.length + S.decl.length + S.X.staged.length ? `<i class="count">${S.changes.length + S.found.length + S.decl.length + S.X.staged.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(T.publish)}</span>`, 'tb primary', !publishableOf(S, D) || refusing || !!S.publishing || (D.liveCatalogue && (S.editor || !D.active || (S.basis && S.basis !== D.active.catalogDigest))))}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
   const cap = cmdKey(S) ?? (S.view === 'circuit' ? S.cap : null);
   // Engineering opens the area open (or the first that is neither SQL nor Google Cloud's); Google Cloud is a tab of its own.
