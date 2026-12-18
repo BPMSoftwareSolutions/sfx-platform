@@ -5,7 +5,8 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { apiOrigin, gateway } from './gateway.mjs';
 import { stagedApi } from '../../clients/api/sfx-api.mjs';
-import { safeReturn } from '../../live-circuit/circuit/access-policy.mjs';
+import { fileURLToPath } from 'node:url';
+import { safeReturn, openAddresses } from '../../live-circuit/circuit/access-policy.mjs';
 import navigation from '../../live-circuit/circuit/shell/data/navigation.json' with { type: 'json' };
 
 // Maintenance's three ways in and the API catalogue, by the address the browser serves each at.
@@ -30,6 +31,29 @@ test('signing in returns a person to the Maintenance view or the API catalogue t
   assert.equal(safeReturn('/circuit/api-catalogue/extra'), '/circuit/explorer');
   assert.equal(safeReturn('/circuit/Ontology'), '/circuit/explorer');
   assert.equal(safeReturn('/circuit/ontology?token=x&check=a'), '/circuit/ontology?check=a');
+});
+
+// The places that need no session open signed out, as in the desktop, and read nothing upstream to do so; every other
+// place sends the person to sign in first.
+test('Providers, Build and Workspace open signed out; Projects and Services ask for a sign-in', async t => {
+  const assets = fileURLToPath(new URL('../../live-circuit/circuit/', import.meta.url));
+  const server = gateway({ origin: 'https://staging.example', assets, request: () => { throw new Error('no API call'); } });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const local = 'http://127.0.0.1:' + server.address().port;
+  const open = [...openAddresses(navigation)].sort();
+  assert.deepEqual(open, ['/circuit/build', '/circuit/providers', '/circuit/workspace']);
+  for (const address of open) {
+    const response = await fetch(local + address, { redirect: 'manual' });
+    assert.equal(response.status, 200, address);
+    assert.match(await response.text(), /<script type="module" src="\/circuit\/places\/places\.mjs"><\/script>/, address);
+  }
+  for (const address of ['/circuit/services', '/circuit/projects/portfolio', '/circuit/explorer']) {
+    const response = await fetch(local + address, { redirect: 'manual' });
+    assert.equal(response.status, 303, address);
+    assert.equal(response.headers.get('location'), '/circuit/login?return=' + encodeURIComponent(address), address);
+  }
 });
 
 test("the status bar's Platform status and release read the web app's own health, without a session or an API call", async t => {

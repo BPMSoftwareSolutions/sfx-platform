@@ -64,7 +64,8 @@ const web = {
   status: () => '/healthz',
   openTab: href => window.open(href, '_blank', 'noopener'),
   workspaceReadonly: true,
-  onSessionRequired: () => {},
+  // An open place's session that ended, which the session guard reports (session-guard.js); every other page goes to sign-in.
+  onSessionRequired: listener => document.addEventListener('pp-session-required', e => listener(e.detail)),
   onCommand: () => {},
 };
 const desktop = bridge && {

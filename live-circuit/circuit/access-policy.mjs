@@ -16,4 +16,9 @@ export function safeReturn(value) {
   } catch { return '/circuit/explorer'; }
 }
 
+// The addresses of the places a person may open signed out (the navigation's needs: none, at each section's address):
+// the server sends them without a session, and the session guard leaves them standing when one ends.
+export const openAddresses = navigation => new Set(navigation.places.filter(p => p.needs === 'none')
+  .flatMap(p => p.sections ? p.sections.map(s => p.address.replace('{section}', s.id)) : [p.address]));
+
 export const loginLocation = target => '/circuit/login?return=' + encodeURIComponent(safeReturn(target));

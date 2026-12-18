@@ -8,7 +8,8 @@ import { pipeline } from 'node:stream/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CIRCUIT_FILES, reservedCircuitSlugs } from '../../live-circuit/circuit/web-assets.mjs';
-import { loginLocation } from '../../live-circuit/circuit/access-policy.mjs';
+import { loginLocation, openAddresses } from '../../live-circuit/circuit/access-policy.mjs';
+import navigation from '../../live-circuit/circuit/shell/data/navigation.json' with { type: 'json' };
 import { declaredWorkspaceResponse } from '../../clients/api/workspace.mjs';
 
 import { createDownloadHandler } from '../../live-circuit/circuit/download-host.mjs';
@@ -24,6 +25,8 @@ const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const cookie = (token, seconds) => name + '=' + token + '; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=' + seconds;
 const websitePolicy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
 const publicPages = new Set(['home.html', 'login.html', 'get-started.html']);
+// The places a person may open signed out (Providers, Build, Workspace), as the desktop opens them.
+const openPlaces = openAddresses(navigation);
 const json = (res, status, body) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
 
 function sessionToken(req) {
@@ -180,7 +183,7 @@ export function gateway({ origin, assets, request = fetch }) {
       const asset = CIRCUIT_FILES.get(path) ?? (slug && !reservedCircuitSlugs.has(slug) ? CIRCUIT_FILES.get('/circuit/page.html') : null);
       if (!asset) return json(res, 404, { error: 'NOT_FOUND' });
       const [file, type] = asset;
-      if (type.startsWith('text/html') && !publicPages.has(file)) {
+      if (type.startsWith('text/html') && !publicPages.has(file) && !openPlaces.has(path)) {
         const { status } = await sessionRead();
         if (status === 401) return res.writeHead(303, { location: loginLocation(req.url) }).end();
         if (status !== 200) return json(res, status, { disposition: 'IDENTITY_UNAVAILABLE' });

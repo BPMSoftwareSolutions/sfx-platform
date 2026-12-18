@@ -22,7 +22,7 @@
    "id": "session",
    "label": "Session",
    "glyph": "lock",
-   "how": "The gateway's host-only cookie. A page opened with no session draws the sign-in sheet over the shell at /circuit/login?return=…, and returns to that page."
+   "how": "The gateway's host-only cookie. A page that needs a session, opened with none, draws the sign-in sheet over the shell at /circuit/login?return=…, and returns to that page. A place that needs none (Providers, Build, Workspace) opens signed out; when its session ends the sheet stands over it, as in the desktop, and signing in again as the same person keeps what was drafted."
   },
   {
    "id": "workspace",
