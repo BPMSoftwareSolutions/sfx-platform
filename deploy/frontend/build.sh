@@ -55,12 +55,17 @@ for part in workbench api-catalogue agent estate-foundry run-analysis; do
   curl -fsS "$origin/circuit/$part/registry.json" -o "$context/$part-registry"
   cmp "$context/$part-registry" "$context/image/public/$part/registry.json"
 done
-# The one shell's other places are served at their addresses behind sign-in, each on the place page; the shell's
-# status reads the gateway's own health.
-curl -sS -D "$context/place" -o /dev/null "$origin/circuit/workspace"
-grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fworkspace[[:space:]]*$' "$context/place"
+# The one shell's other places are served at their addresses, each on the place page: those that need a session
+# (Projects, Services) behind sign-in, and those that need none (Providers, Build, Workspace) signed out, as in the
+# desktop. The shell's status reads the gateway's own health.
 curl -sS -D "$context/section" -o /dev/null "$origin/circuit/projects/portfolio"
 grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fprojects%2Fportfolio[[:space:]]*$' "$context/section"
+curl -sS -D "$context/place" -o /dev/null "$origin/circuit/services"
+grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fservices[[:space:]]*$' "$context/place"
+for place in providers build workspace; do
+  curl -fsS "$origin/circuit/$place" -o "$context/open-place"
+  cmp "$context/open-place" "$context/image/public/place.html"
+done
 for entry in login place; do
   [[ $(curl -fsS -o "$context/$entry-module" -w '%{content_type}' "$origin/circuit/$entry.js") == text/javascript* ]]
   if [[ -f "$context/image/public/$entry.js" ]]; then
