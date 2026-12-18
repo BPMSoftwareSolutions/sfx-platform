@@ -2582,4 +2582,8 @@ through `6b6cae97`; this adds only Publishing.
   every listed run is read. `publishing.test.mjs` holds both.
 - This checkout's desktop app, signed in to staging with GET only, drew the tab after 196 s, most of it reading the 5.9 MB active
   catalogue whole. It showed generation 83 active, 17 publisher runs and four runs with no receipt. It read 18 receipts, blocked
-  nothing and logged no page error. The web walk follows the frontend deploy.
+  nothing and logged no page error.
+- [Run 50194119272](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50194119272) deployed `edf30a64`. Signed in,
+  with GET only, the web page drew the same tab after 194 s, with the same generation and runs, and Read again offered. It blocked
+  nothing and logged no page error. Most of the wait is the whole active read. The design's budget is the index alone, which waits
+  on the publisher's exception.

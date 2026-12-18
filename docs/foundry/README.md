@@ -127,8 +127,9 @@ unchanged since `2a42d1be`, the commit it was adopted at.
   `list-source-repositories` already meets. The file read is now its own need, `source-file-text`. It is seen at
   `connect#files` and `open#read`, in the consumer and in `data/needs.json`. That makes 29 needs, the design's 28 and this one.
 * **The Publishing tab on staging.** At `2e601ba2` it never drew, saying `HOST_CATALOG_RECEIPTS_UNREAD`, because the page
-  stopped reading receipts before reaching a whole publication and an activation. Fixed and checked in this checkout's
-  desktop app against staging ([maintenance record](../maintenance/README.md#staging-at-2e601ba2-december-17)).
+  stopped reading receipts before reaching a whole publication and an activation. The fix was checked in this checkout's
+  desktop app against staging, then deployed at `edf30a64` and checked on the web page
+  ([maintenance record](../maintenance/README.md#staging-at-2e601ba2-december-17)).
 * **The source commands wait on the owner.** The tab lists four publisher runs with no receipt, the two failed Foundry
   publications adjacent and newest. While they stand, every Activate is blocked and Publish would send the whole
   catalogue. Which rule closes such a run is the owner's decision. The design's tab says "Read again closes each by its
