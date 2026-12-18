@@ -71,10 +71,9 @@ export async function measure({ origin = 'https://sidefx-web-staging.azurewebsit
     const list = page.locator('[data-t="public"]');
     const pressed = await page.evaluate(() => performance.now());
     await list.click();
-    await page.waitForFunction(() => {
-      const b = document.querySelector('[data-t="public"]');
-      return !b || !/Reading/.test(b.textContent ?? '');
-    }, null, { timeout: wait, polling: 250 });
+    // The circuit replaces the form immediately. Only the notice after the
+    // index check or refused admission ends this read-only measurement.
+    await page.locator('.fy-grant [role="status"]').waitFor({ timeout: wait });
     const answered = await page.evaluate(() => performance.now());
     const notice = await page.evaluate(() => document.querySelector('.fy-grant [role="status"]')?.textContent?.trim() ?? null);
     const reads = await page.evaluate(at => performance.getEntriesByType('resource')
