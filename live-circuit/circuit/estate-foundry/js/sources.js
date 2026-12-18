@@ -109,6 +109,9 @@ export function linesIn(text) {
 
 const hex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
 const digestOf = async text => 'sha256:' + hex(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+// The retained run hashes canonical JSON. Both source inputs are flat records of
+// scalars. In particular, a supplied commit sorts before organization.
+const sourceDigest = input => digestOf(JSON.stringify(input, Object.keys(input).sort()));
 
 // A link identifies retained runs, never their answers. Bind each output to the exact
 // public admission, including the owner (which the tree itself does not repeat).
@@ -132,7 +135,7 @@ export async function retainedSnapshot(query, call, rules, accounting) {
   const org = await publicListing(request, async ({ input }) => {
     if (input.page > ids.length) throw Error('MISSING_SOURCE_PAGE');
     const page = input.page === 1 ? first : await retained(ids[input.page - 1], command.public);
-    if (page.digest !== await digestOf(JSON.stringify(input))) throw Error('INVALID_SOURCE_INPUT');
+    if (page.digest !== await sourceDigest(input)) throw Error('INVALID_SOURCE_INPUT');
     return page;
   }, rules);
   if (ids.length !== org.runIds.length) throw Error('EXTRA_SOURCE_PAGE');
@@ -142,8 +145,8 @@ export async function retainedSnapshot(query, call, rules, accounting) {
   if (!org.repositories.some(row => row.name === id)) throw Error('UNKNOWN_REPOSITORY');
   const pinned = requestOf('publicRead', org.id, id, commit);
   const head = requestOf('publicRead', org.id, id);
-  if (result.digest !== await digestOf(JSON.stringify(pinned.input)) &&
-      result.digest !== await digestOf(JSON.stringify(head.input))) throw Error('INVALID_SOURCE_INPUT');
+  if (result.digest !== await sourceDigest(pinned.input) &&
+      result.digest !== await sourceDigest(head.input)) throw Error('INVALID_SOURCE_INPUT');
   const repo = sourceOf(pinned, result.output, rules, accounting);
   return { org, repo: { ...repo, runId: inventory } };
 }

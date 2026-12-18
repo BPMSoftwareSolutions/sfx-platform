@@ -150,7 +150,9 @@ const listed = (...ids) => ({ contractId: 'host-catalog-list.v1', revision: '85@
 
 const keptRun = (runId, request) => ({ runId, state:'completed', partial:false, capability:{
   namespace:'sidefx:capabilities', subject:request.subject,
-  inputDigest:'sha256:' + createHash('sha256').update(JSON.stringify(request.input)).digest('hex')
+  inputDigest:'sha256:' + createHash('sha256').update(JSON.stringify(
+    Object.fromEntries(Object.entries(request.input).sort(([a],[b]) => a.localeCompare(b)))
+  )).digest('hex')
 }});
 
 test('The shared workspace forwards only the exact public file query, without credentials', async () => {
@@ -182,6 +184,15 @@ test('A retained public snapshot rejects crossed owners, stale commits, incomple
     return {status:200, body:{...values, ...edits}[path.slice('/workspace/runs/'.length)]};
   }, rules, accounting);
   assert.equal((await open()).repo.commit, commit);
+  // The explicit SHA in staging run 49e5a22d-ab47-aaca-3db4-290fbae4e7a4
+  // put commit first in the retained digest, although the form sends it last.
+  const org = 'BPMSoftwareSolutions', name = 'tiny-svg-editor', sha = 'fe49bb40c12d551e304fd48560f25be55365f81c';
+  const pinned = await open({
+    a:keptRun('a', requestOf('public', org)), 'a/output':{...publicPage(1,[{...openRepo,name}]),id:org},
+    b:{...values.b,capability:{...values.b.capability,inputDigest:'sha256:fed5cfefabf5683b11aa536808411e6ac5498720ccd6049db2ea86e1b7447591'}},
+    'b/output':{...values['b/output'],id:name,commit:sha}
+  });
+  assert.equal(pinned.repo.commit, sha);
   for (const bad of [{ b:keptRun('b',requestOf('publicRead','different',repository,commit)) },
     { b:{...values.b,partial:true} }, { a:{...values.a,state:'failed'} }, { b:keptRun('b',publicRequest) },
     { 'b/output':{ ...values['b/output'],commit:'f'.repeat(40) } }, { 'a/output':null }]) await assert.rejects(open(bad));
