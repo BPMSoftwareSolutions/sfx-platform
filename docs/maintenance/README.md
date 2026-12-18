@@ -2670,6 +2670,13 @@ The platform last adopted at `de630e6d`. Each change was merged three ways, from
   declared and published through the API catalogue page. `read-active-host-catalog` already reads the pointer, then the
   manifest, then every document, through `sfx-api-host-catalog-read-port.v1` (`read-pointer`, `read-documents`). The index
   read is the same declaration without the documents, answering each capability by its digest. It needs no host or image change.
+- The index read is live. Generation 84 on staging declares `read-host-catalog-index` (GET `/host-catalog/index`, answering
+  `host-catalog-list.v1`), and the page served at `bcdff048` opens on it alone. Two visible openings of the web app on
+  2026-12-18 asked only the index. Each answered 78 capabilities and 49 routes in 19,437 bytes (249 bytes a capability) in
+  8.4 s and 8.6 s, and the list was drawn at 12.2 s and 12.1 s from navigation. That is down from 59.5 s, but it still misses
+  the contract's objectives: CAT-SLO-DISCOVER (1,000 ms) and CAT-SLO-PAGE (5,000 ms). The index keeps the active read's
+  manifest step, so each list still reads the whole manifest from the store, about 4.3 MB with its fixtures inline
+  (departure 2), to answer 19 KB.
 - `coverage.mjs api-catalogue-maintenance` reports 958/1014 beats and 180/219 screens. Every gap is a publishing scene with no
   capture: the nine adopted at `de630e6d` and the two new ones. Recording them needs the headless capture tool, which waits on the
   owner's word.
