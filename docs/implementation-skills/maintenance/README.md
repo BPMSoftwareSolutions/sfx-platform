@@ -100,12 +100,13 @@ set is staged.
    A page stands once what it opens on is read, and never waits on the rest. In the estate draws once the run is
    read, with the circuit its address opens read first. The run's other circuits are read behind it, two at a time
    in the run's order, and each is drawn as it arrives. A chip still being read is opened by reading it then.
-   The API catalogue mounts navigation and the editor before asking for workspace data. The active read,
+   The API catalogue mounts navigation and the editor before asking for workspace data. The index,
    publisher history and estate list update the mounted page independently. Keep the person's selection,
    typed fields and tab draft through those updates. A receipt can fill in history while the commands
    are loading. It cannot supply the active documents. Wait for the newest output before choosing a
-   publication protocol. Measure the controls, first generation and verified commands separately with
-   `node tools/live-circuit/catalogue-open.mjs` against staging using a signed-in operator session.
+   publication protocol. Measure controls, index and first list separately with
+   `node --import ./tools/frontend-kernel/register.mjs tools/live-circuit/catalogue-open.mjs` against
+   staging using a signed-in operator session. Use `--profile` to see static file groups and their timings.
 2. **Admit a run only on the person's word**, through `POST /sfx/v1/runs`, and follow it on its event stream.
    An estate capability reads its request in the envelope its given contract names (`{ contractId, payload }`,
    `runs.js` `admissionOf`). A host capability sfx-api publishes reads its request object whole at its input's root,
@@ -259,10 +260,10 @@ set is staged.
 | MCP catalogue | `read-mcp-catalog`'s and `read-provider-registry`'s newest runs, then their outputs | `mcp-of.js` |
 | The model roles | `analysis-read-capability-model-invocation-declaration`'s kept runs, then each output, the newest per capability | `models-of.js` |
 | The experience preview's figures | the kept run `data/experience.json` names: its output and its events, read behind the page | `reads.js` `outputRead`, `eventsRead`; `evidence-of.js` |
-| Capability list and repair sweep | `GET /sfx/v1/host-catalog/index?view=list` through `/workspace/host-catalog/index`. Search by ID. Select a row to see its route. No documents or fixtures are needed to list capabilities. | `api-catalogue/js/publication.js` |
+| Capability list and repair sweep | `GET /sfx/v1/host-catalog/index?view=list` through `/workspace/host-catalog/index`. Filter locally by ID or route. Select a name or press Enter to see the operation. No documents or fixtures are needed to list capabilities. | `api-catalogue/js/publication.js` |
 | Verified declaration set | `GET /sfx/v1/host-catalog/active` through `/workspace/host-catalog/active`. Open its circuit and Revise its steps still require this operator read. Verify the manifest and every document before enabling Publish. | `api-catalogue/js/publication.js` |
 | The API catalogue | The newest four retained `publish-host-capabilities` outputs, starting with the latest alone. **Load older receipts** reads up to eight more at a time. A link to an older generation or a consumer waiting for activation evidence continues through the retained list as needed. | `api-catalogue/js/catalogue-of.js` and `js/page.js` |
-| Publishing | Nothing of its own: the active read (the manifest and every document, so opening a command reads nothing more), the publisher's retained runs and the receipts read so far, and the change set. It stands on the active generation alone, because no manifest before it is read. It is drawn as its absence, with what it waits on, until the active read, a receipt naming the pointer, a whole publication and an activation have answered | `api-catalogue/js/publishing-of.js` |
+| Publishing | The same index, the publisher's retained runs and receipts, and the change set. List the selected generation as soon as the index answers. Leave costs and evidence unread until each is available. A change requires verified declarations. | `api-catalogue/js/publishing-of.js` |
 | The API catalogue's host | `GET /sfx/v1/hosted-execution/profile`; the newest completed `publish-host-capabilities` run's events; the newest completed `verify-capability-evolution` run and its receipt | `api-catalogue/js/host-of.js` |
 | The API catalogue's own circuits | the estate where it lists them, else the events of the newest completed run that carries each | `api-catalogue/js/run-circuit-of.js` |
 | The API catalogue's engineering | each area's reads (`kinds.json` `areas.*.reads`), routes from `data/commands.json`, through `/workspace/engineering/...`, one at a time behind the catalogue; the estate's record every page by its cursor; an object read whole when it is opened | `api-catalogue/js/engineering-of.js` |

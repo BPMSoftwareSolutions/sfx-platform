@@ -2677,6 +2677,94 @@ The platform last adopted at `de630e6d`. Each change was merged three ways, from
   the contract's objectives: CAT-SLO-DISCOVER (1,000 ms) and CAT-SLO-PAGE (5,000 ms). The index keeps the active read's
   manifest step, so each list still reads the whole manifest from the store, about 4.3 MB with its fixtures inline
   (departure 2), to answer 19 KB.
-- `coverage.mjs api-catalogue-maintenance` reports 958/1014 beats and 180/219 screens. Every gap is a publishing scene with no
-  capture: the nine adopted at `de630e6d` and the two new ones. Recording them needs the headless capture tool, which waits on the
-  owner's word.
+- The earlier ledger held 958/1014 beats and 180/219 screens. The refreshed captures include all eleven publishing scenes.
+
+### Catalogue generation 85
+
+On 2026-12-18 the signed-in operator published and activated two staging generations through the API catalogue.
+The operator read `read-host-catalog-index` was the only changed capability in each.
+
+| Generation | Publish | Activate | Selected catalogue digest |
+| --- | --- | --- | --- |
+| 84 | [Published](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=b07a71f9-f7db-38b9-beaa-f3c89eef4429) | [Admitted](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=91d63560-6df3-c8c3-1c83-93100976f7c6) | `sha256:829c3d8b3f3a6468fb67a035a1feb8a485b692b474d5f7a9b090c9ae1ee8c1c8` |
+| 85 | [Published](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=3520a48f-ca37-5859-40f2-df625147cdce) | [Activated](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=a866bd42-3c4f-bcf4-e6f2-bf0d79380401) | `sha256:83d3f3c9d17bb0872e853e400e6e8bedf84ee2ae15239808e65be93451af75f8` |
+
+Generation 84 was observed active. Its activation capture remained incomplete when checked. Generation 85's
+activation receipt names 84 as its predecessor and reports 96 passing fixtures, zero failures. The API returned HTTP 502
+temporarily around each activation. It recovered without a second admission. The new query had no fixtures of its own
+in that activation. The independent comparison after recovery verified the selected nine-step declaration
+`sha256:daeb9791f85ca9b05185674d7f2236a9089f33ae85fad1ae28dba276d1630e69`, both response shapes, all
+78 capability IDs and all 49 routes against the verified active catalogue.
+
+The shared workspace adapter pins `GET /sfx/v1/host-catalog/index?view=list`. The query uses the revision selected
+for the request and requests zero document digests, including the manifest. Omitting the view still answers with
+document digests. The new list is 8,089 bytes (104 B per capability). Neither form supplies a publication basis.
+
+#### List timing on staging
+
+In 20 consecutive direct operator queries against generation 85, only one met the 1,000 ms discovery target.
+The p95 was 1,626 ms. Every response had the same revision and content. All timings in milliseconds, in order.
+
+```text
+6793 1419 1453 1626 1384 1289 1117 1135 1198 1354
+1188 1244 1107 1246 1072 1444  997 1248 1047 1124
+```
+
+A second set after deployment on the same generation had a median of 951 ms and a p95 of 1,171 ms.
+Thirteen of twenty reads met the target. All 78 entries and 49 routes remained identical.
+
+```text
+1598 1005  892  943 1015  868  867 1171 1149 979
+ 925  875 1053  984  939  894  959  897 1131 854
+```
+
+[Deployment 876099b6](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50332568684)
+switched the gateway to the selected list. The web probe showed it after 6,515 ms.
+[Deployment 6839613b](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50335002949)
+groups 215 existing static design files into one request. Both deployment jobs succeeded and both served their exact revisions.
+The shared data loader still checks every document against its registered schema.
+
+Every final page probe listed the 78 entries using one index request, with zero whole-catalogue requests,
+attempted writes or page errors. These are individual observations at `6839613b`. Page time starts at navigation.
+
+| Surface | Index read | List shown |
+| --- | --- | --- |
+| Signed-in Chrome on staging, page's own measurements | 1.4 s | 4.4 s |
+| Signed-in desktop from source, generation selected | 4.9 s | 5.7 s |
+| Signed-in desktop from source, Publishing | 1.9 s | 2.5 s |
+| Deployed web, fresh catalogue probes | 1,466 and 1,267 ms | 4,775 and 4,190 ms |
+| Deployed web, fresh Publishing probes | 2,649 and 1,274 ms | 5,969 and 3,970 ms |
+| Checkout desktop, isolated staging index, catalogue | 2,264 ms | 4,033 ms |
+| Checkout desktop, isolated staging index, Publishing | 2,082 ms | 3,561 ms |
+
+The isolated desktop probe uses the test shell session and a real signed-in staging index through the workspace
+adapter. It blocks other workspace reads. The signed-in desktop observations above used the real app and its
+normal transport. No desktop release was made. CAT-SLO-PAGE and CAT-SLO-DISCOVER remain breached.
+
+#### Using and checking the list
+
+Filter the readable list under the diagram by name or route. Enter opens the exact ID or the first match.
+Selecting a row shows the route, operation and **Revise its steps** without reading a declaration.
+The signed-in desktop search for `/host-catalog/active` returned one match. Opening its editor showed all ten
+original steps. No change was staged. It required the full 5.9 MB read. The window was in the background for part
+of the observation, so there is no reliable completion time. CAT-PAGES still detects this overread. A published
+single-document query is missing. The check stays red.
+
+From the platform root, use `node --import ./tools/frontend-kernel/register.mjs` followed by the command in the first column.
+
+| Command | Evidence |
+| --- | --- |
+| `tools/live-circuit/catalogue-index.mjs check-list` | Compare both list shapes and the declaration with the verified full staging read. |
+| `tools/live-circuit/catalogue-index.mjs sample` | Twenty staging reads with revision, contents, size and p95 checks. |
+| `tools/live-circuit/catalogue-open.mjs` | Fresh deployed web opening. Add `--publishing` for Publishing or `--local desktop` for the isolated desktop probe. A missed timing target fails the check. |
+| `tools/live-circuit/catalogue-open.mjs --local web --retained --exercise` | Repeat with `desktop`. Check the empty state, route filter, keyboard selection and the ten steps against retained generation 55. Only the explicit edit reads the declarations. |
+
+The 180 catalogue tests and 106 follow-up checks passed. The latter cover packaging, gateway, shell, publication,
+the index and its evaluators. The design ledger uses the recorded web and desktop scene captures. The final
+live-only list and editor were checked separately above. All 27 adopted contracts held. Collection and independent
+verification of the local ledger both ended with
+
+```text
+api-catalogue-maintenance: 1014/1014 beats held, 219/219 screens captured, 0 findings
+api-catalogue-maintenance: complete
+```

@@ -217,10 +217,13 @@ Three findings change the picture:
 Each departure below is a defect against this contract. Fixing it can't be waived, deferred into the design or met by a
 workaround that keeps the departure.
 
-1. **No cheap read.** The only published read of the catalogue, `GET /sfx/v1/host-catalog/active`
-   (`read-active-host-catalog`), answers the index and every capability's document: 5.9 MB. The Publishing tab took 194 s to
-   draw on the web and 196 s on the desktop. The index is in the store, but nothing serves it alone. Breaches CAT-DISCOVER,
-   CAT-PAGES, CAT-SLO-DISCOVER, CAT-SLO-OPEN and CAT-SLO-PAGE.
+1. **Partial discovery.** On 2026-12-17 the only read answered the entire catalogue (5.9 MB). On 2026-12-18 staging
+   generation 85 served `GET /sfx/v1/host-catalog/index?view=list` through `read-host-catalog-index`. The operator
+   receives the selected revision, capability IDs and routes in `host-catalog-list.v1`. The default view retains
+   the parent and document digests for earlier clients. Neither view provides the fixture references and sizes
+   required by CAT-INDEX. Opening a circuit or revising its steps still requires `read-active-host-catalog`.
+   A list alone cannot authorize a change. See the [staging checks](../maintenance/README.md#catalogue-generation-85).
+   Breaches CAT-INDEX, CAT-DISCOVER, CAT-PAGES, CAT-SLO-DISCOVER, CAT-SLO-OPEN and CAT-SLO-PAGE.
 2. **Publication is a long kernel run carrying the catalogue.** `publish-host-capabilities` is a 711 KB SEJ program in the
    image. It runs on the one staging Pod (4 vCPU, an 8 GiB request) under the kernels' 195 s bound.
    - The full form sends the whole candidate in the run's input: 6,187,278 characters for six new capabilities of about 0.1 MB.
@@ -261,7 +264,7 @@ What each departure touches decides who may remove it:
 
 | Departure | Where it lives | Authority to remove it |
 | --- | --- | --- |
-| 1. No cheap read | A catalogue read; the API catalogue's pages | A new read declared and published through the API catalogue page. The read provider already offers the pointer and single documents by digest. The pages are the SFX platform's. Both are within today's authority. |
+| 1. Partial discovery | Catalogue reads and their pages | Declare the missing reads through the API catalogue page. The provider offers the pointer and individual documents by digest. The SFX platform owns the pages. |
 | 2. Publication carries the catalogue | The publisher declaration kept in the image | Beyond the [product contract's exception](product-contract.md#api-catalogue-change-granularity), which covers only the incremental form for one capability. Widening it is the owner's decision. |
 | 3. Whole verification | The publisher declaration kept in the image | The same exception. It covers bounded parallel verification, not a plan. The owner's decision. |
 | 4. A lost run leaves no receipt | The publisher's receipts. The page's guard, which made it block activation, was removed on 2026-12-18 (SFX platform) | Writing evidence objects into the store, so the store says what a lost run did, is the publisher's, under the same exception. |
