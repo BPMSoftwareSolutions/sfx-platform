@@ -47,7 +47,7 @@ or "execution runtime". The
 [product contract](docs/sla/product-contract.md#architecture-components-and-vocabulary) defines them.
 
 The API host and SDA runtime kernel are stable surfaces. Every change from now on applies through the catalogue: declare it, then publish
-and activate it from the API catalogue page (`/circuit/api-catalogue`). This covers a command, a read, a route, a
+and activate it from the API catalogue page (`/circuit/api-catalogue`). This covers a capability, an operation, a route, a
 fixture, revised steps and a performance fix. The sole exception for the declarations the image keeps is the
 incremental publication, trimming intermediate data and bounded parallel verification during activation and rollback in
 `publish-host-capabilities` described in the
@@ -104,10 +104,10 @@ through the declarations that provide it and their results. Never require a sepa
   [maintenance skill](docs/implementation-skills/maintenance/README.md) before working on either.
 - The coding agent (`/circuit/agent`) is one conversation with SideFX's agent in both clients. The
   person's conversations are its place's list in the shell. Conversations live in the identity
-  database, and the API capability catalogue's commands manage them. The page keeps nothing of a
-  conversation but its own screen, per device. Build against the commands the design names, never
-  against today's conversation capabilities. A command not yet published is drawn as not available
-  yet. Conversations can be kept in projects; a repository attached becomes a circuit group; a codebase's functions
+  database, and the API catalogue's capabilities manage them. The page keeps nothing of a
+  conversation but its own screen, per device. Build against the catalogue capabilities the design names,
+  never against today's conversation capabilities. A capability the catalogue does not yet publish is drawn
+  as not available yet. Conversations can be kept in projects; a repository attached becomes a circuit group; a codebase's functions
   become capabilities and its code is replaced only on the person's word, written into the repository where the code
   lives. The page never reads code itself. Every capability it reads begins from the feature spec the agent writes,
   and every circuit, spec, reveal, fixture run and finding is drawn by `live-circuit/circuit/sej/`. The repair
