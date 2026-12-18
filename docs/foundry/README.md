@@ -7,8 +7,9 @@ See the [implementation guide](../implementation-skills/foundry/README.md) and
 ## What opens
 
 Both clients mount `/circuit/estate-foundry` in the existing shell after Coding agent. The real page starts empty.
-Estate can request a listing and then a repository at a full commit SHA or at its current head. It checks the active
-catalogue on the person’s request, passes a vault reference only, rejects incomplete results and shows absent operations.
+Estate can request a listing and then a repository at a full commit SHA or at its current head. On the person’s request
+it asks the selected catalogue's list whether the command is published, passes a vault reference only, rejects incomplete
+results and shows absent operations.
 A file pressed in the explorer opens in Inspect's editor, read by `read-source-file` at the listing's commit.
 Work, Inspect, Modules and Verify need retained project and conversion results for the selected revision.
 The shell owns the dock and navigation. The explorer and workspace use the shared SEJ contracts.
@@ -147,6 +148,40 @@ unchanged since `2a42d1be`, the commit it was adopted at.
   which runs headless Chromium. That needs the owner's word.
 * **The coding agent's replay** fails because `871d5fc2` (December 15) added the use case `convert-files` to its consumer,
   and no saved scene plays it. This is the coding agent plan's gap, not the Foundry's.
+
+## Estate's List press, December 18
+
+Pressing List with `BPMSoftwareSolutions` sat on "Reading…" for 42.7 s and 43.0 s on the deployed web page at `6839613b`.
+The page read the whole active catalogue (`/workspace/host-catalog/active`, 6,217,520 bytes, 776,144 on the wire) in
+42.5 s only to learn whether `list-source-repositories` is published, and said that it is not. The first file opened
+would read it again.
+
+At [`51bda20a`](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50339358863) both checks ask the
+selected catalogue's list (`/workspace/host-catalog/index`, `host-catalog-list.v1`) and decide from its capability IDs.
+Staging served `51bda20a` after the deployment. Each run below opened the page signed in, pressed Connect GitHub, typed
+the organization and pressed List. Every non-GET request was refused and none was attempted.
+
+| Surface | List press to answer | The one catalogue read |
+| --- | --- | --- |
+| Deployed web at `6839613b` (two runs) | 42.7 s, 43.0 s | active, 42.5 s, 6.2 MB |
+| Deployed web at `51bda20a` (two runs) | 1.36 s, 1.37 s | index, 1.07 s and 1.09 s, 8,089 bytes (1,386 on the wire) |
+| This checkout's desktop, its own staging session | 4.2 s | index, 4.1 s, 8,089 bytes |
+
+The index read's own time is the catalogue's CAT-SLO-DISCOVER, still breached
+([departure 1](../sla/capability-catalogue.md)). The Connect button is drawn 2.5 s to 2.7 s after navigation, from 223
+files. The HTML answers at about 1.2 s. The last 51 files are the shared shell's and console's blocks, unchanged here.
+In the local inspection window, the 95 recorded beats drew in 25 ms on average, the slowest in 93 ms. Presses on
+explorer rows, the filter and the six views took 7 ms to 143 ms.
+
+* The packaged page test drives an unanswered list, a list without the command and a list naming it. Each press
+  sends one index GET and never the active read. The page admits exactly the list request only when the list names it.
+  It was red against the old page and green after. All 22 Foundry tests and the deploy gate's 24 passed.
+* Not verified: a List or Read press that reaches a published command, because none of the source commands is
+  published at generation 85. The file read's check uses the same function, but no page test drives it. The installed
+  desktop release was not checked.
+* Repeat with `node --import ./tools/frontend-kernel/register.mjs tools/foundry/open.mjs`, or add `--desktop` for this
+  checkout's desktop app. Both open a visible window. `SFX_SHOW_BROWSER=1` opens the window for any test that uses
+  `webClient`.
 
 ## Coverage
 

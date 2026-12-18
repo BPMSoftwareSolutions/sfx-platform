@@ -38,4 +38,6 @@ SEJ reveals and splitter. Keep camera framing until the person moves it, then re
 Every measure and evidence block must name its inputs. Keep credentials in the vault and redact classified
 values before inference. Use the [consumer needs](../../request-foundry-backends-2026-12-16.md) to track published evidence.
 The catalogue owns authoring. The pure Java, TypeScript and writer modules exercise the mapping in offline checks.
+Ask whether a command is published from the selected catalogue's list (`/workspace/host-catalog/index`), never from
+the active read, which carries every declaration. `tools/foundry/open.mjs` times Estate's List press on staging.
 Do not ship source snapshots or permit the browser to substitute recorded tasks for real work.
