@@ -61,6 +61,9 @@ export const CIRCUIT_FILES = new Map([
   ...shellFiles.map(file => ['/circuit/shell/' + file, ['shell/' + file, 'application/json; charset=utf-8']]),
   ...placeAddresses.map(address => [address, ['place.html', 'text/html; charset=utf-8']]),
   ['/circuit/place.js', ['place.js', 'text/javascript; charset=utf-8']],
+  // The places' bodies under the place page's head (Projects, Providers, Build, Services), the same in both apps.
+  ...['places','contracts','drafts','service-map','project-model','projects'].map(name => ['/circuit/places/' + name + '.mjs', ['places/' + name + '.mjs', 'text/javascript; charset=utf-8']]),
+  ...['places','projects'].map(name => ['/circuit/places/' + name + '.css', ['places/' + name + '.css', 'text/css; charset=utf-8']]),
   ['/circuit/assets/pdfcraft.js', ['assets/pdfcraft.js','text/javascript']],
   ['/circuit/assets/pdfcraft-licenses.txt', ['assets/pdfcraft-licenses.txt','text/plain']],
   ['/circuit/assets/pdfcraft_bg.wasm', ['assets/pdfcraft_bg.wasm','application/wasm']],
@@ -299,10 +302,12 @@ function catalogueResources() {
   return Buffer.from(JSON.stringify(Object.fromEntries(files)));
 }
 CIRCUIT_FILES.set('/circuit/api-catalogue/resources.json', ['api-catalogue/registry.json', jsonType, catalogueResources()]);
+// The screens and services Services maps (docs/desktop-ide-api-catalog.json), behind the module that reads them.
+CIRCUIT_FILES.set('/circuit/places/catalog.json', ['places/service-map.mjs', jsonType, readFileSync(new URL('../../docs/desktop-ide-api-catalog.json', import.meta.url))]);
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.
 export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'maintenance', 'mcp', 'workbench', 'workbench.html', 'workbench.css', 'api-catalogue', 'api-catalogue.html', 'api-catalogue.css', 'agent', 'agent.html', 'agent.css', 'estate-foundry', 'estate-foundry.html', 'run-analysis', 'run-analysis.html', 'run-analysis.css', 'sql', 'sej', 'kernel', 'retirement', 'estate', 'deck', 'decks', 'deck-slide',
-  'projects', 'providers', 'build', 'services', 'workspace', 'shell', 'place.html', 'place.js',
+  'projects', 'providers', 'build', 'services', 'workspace', 'shell', 'place.html', 'place.js', 'places',
   'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
   'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);

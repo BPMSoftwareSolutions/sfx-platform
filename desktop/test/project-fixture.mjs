@@ -1,4 +1,4 @@
-import {projectFields,taskFields} from '../src/ui/project-model.mjs';
+import {projectFields,taskFields} from '../../live-circuit/circuit/places/project-model.mjs';
 export function fixture() {
   const projects=[['objective-agent-full-reliance','Objective-agent full reliance','ACTIVE'],['no-silent-failure-law','No-silent-failure law','ACTIVE'],['equity-v2-catalog','Equity v2 catalog readiness','COMPLETED']].map(([project_id,project_display_name,project_status])=>({project_id,project_display_name,project_status,project_assigned_actor:'Example semantic role',goal:'Verify project workflows',modified_date:'2026-10-13T12:00:00',completion_reconciled:true}));
   const taskIds=[['oa-u1','oa-u8','oa-u2','oa-u3','oa-u4','oa-u5','oa-u6','oa-u7','oa-adopted','oa-tracker-loop-proven'],['nsf-n1','nsf-n2','nsf-n3','nsf-n4','nsf-n5','nsf-n6','nsf-n7','nsf-n8','nsf-dim33'],['ev2-providers','ev2-catalog','ev2-identity','ev2-guidance']];

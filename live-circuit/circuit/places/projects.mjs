@@ -8,14 +8,16 @@ const field=(label,value)=>{const n=el('div',undefined,'pm-field');n.append(el('
 const panel=(title,...children)=>{const n=el('section',undefined,'panel');if(title)n.append(el('h2',title));n.append(...children.filter(Boolean));return n;};
 const raw=(title,value)=>{const d=el('details');d.append(el('summary',title),el('pre',text(value)));return d;};
 const labels={projectId:'Project ID',displayName:'Project name',capabilityId:'Project capability',planMd:'Plan / context',status:'Workflow status',projectSponsor:'Human sponsor',assignedActor:'Assigned actor',actorRole:'Actor role',goal:'Goal',benefit:'Benefit',agentUserStory:'Actor user story',acceptanceCriteria:'Acceptance criteria',completionEvidenceRef:'Completion evidence reference',projectTaskId:'Task ID',description:'Description',md:'Context / decision and attribution',requiredOutcome:'Required outcome',capabilityRef:'Capability reference(s)',dependencyRefs:'Declared dependency task IDs',executionEvidenceRef:'Execution evidence reference',completionDisposition:'Completion disposition'};
-export function createProjects({root,native,openCircuit,projectReadAvailable = () => true,screen = 'portfolio'}) {
+// The Projects workspace, the same in both apps. carrier(method, value) opens and saves the person's files as the app
+// does (importProjects, exportDraft); service(route, body) → { status, value } answers the project routes (/read, /jobs/{id},
+// /review, /submit, /resolve-run, /attempt) as the app answers them.
+export function createProjects({root,carrier,service,openCircuit,projectReadAvailable = () => true,screen = 'portfolio'}) {
   const s={snapshot:null,screen,projectId:null,taskId:null,mode:'board',search:'',filter:'ALL',started:false,busy:false,error:null,jobs:[],attempts:[],attemptDrafts:{},draft:null,review:null,receipt:null,generation:0,needsRead:false};
   const view=()=>s.snapshot?.view;
   const currentProject=()=>view()?.projects.find(p=>p.project_id===s.projectId);
   const currentTask=()=>view()?.tasks.find(t=>t.project_task_id===s.taskId);
-  const callNative=native;
-  native=async(...args)=>{const generation=s.generation;const result=await callNative(...args);if(generation!==s.generation)throw new Error('PROJECT_SESSION_CHANGED');return result;};
-  const api=async(route,body)=>{const generation=s.generation;const r=await fetch('/api/desktop/projects'+route,{method:body===undefined?'GET':'POST',...(body===undefined?{}:{headers:{'content-type':'application/json'},body:JSON.stringify(body)})});const v=await r.json();if(generation!==s.generation)throw new Error('PROJECT_SESSION_CHANGED');if(r.status===401)throw new Error('Sign in to access this workspace. Open Workspace to sign in or select your service.');if(r.status===403)throw new Error('Workspace access denied. Contact your workspace administrator for project permissions.');if(!r.ok)throw Object.assign(new Error(v.error || 'PROJECT_SERVICE_FAILED'),{detail:v.detail});return v;};
+  const native=async(...args)=>{const generation=s.generation;const result=await carrier(...args);if(generation!==s.generation)throw new Error('PROJECT_SESSION_CHANGED');return result;};
+  const api=async(route,body)=>{const generation=s.generation;const {status,value:v}=await service(route,body);if(generation!==s.generation)throw new Error('PROJECT_SESSION_CHANGED');if(status===401)throw new Error('Sign in to access this workspace. Open Workspace to sign in or select your service.');if(status===403)throw new Error('Workspace access denied. Contact your workspace administrator for project permissions.');if(status<200||status>299)throw Object.assign(new Error(v?.error || 'PROJECT_SERVICE_FAILED'),{detail:v?.detail});return v;};
   const act=async fn=>{const generation=s.generation;s.error=null;try{await fn();}catch(e){if(generation===s.generation)s.error={message:e.message,detail:e.detail};}if(generation===s.generation)render();};
   const go=(screen,projectId=s.projectId,taskId=null)=>{s.screen=screen;s.projectId=projectId;s.taskId=taskId;s.error=null;render();};
   const projectLink=p=>button(p.project_display_name || p.project_id,()=>go('project',p.project_id),'pm-link');

@@ -76,7 +76,7 @@ test("a window opens only the host's own pages", () => {
 });
 
 test('the desktop serves every page and file at the address the web serves it', async t => {
-  const host = await startDesktopHost({ platform: platformRoot(), ui: path.resolve(platformRoot(), 'desktop/src/ui'), getConnection: () => { throw new Error('SESSION_VERIFICATION_REQUIRED'); }, diagnostic: () => {} });
+  const host = await startDesktopHost({ platform: platformRoot(), getConnection: () => { throw new Error('SESSION_VERIFICATION_REQUIRED'); }, diagnostic: () => {} });
   t.after(() => host.close());
   const get = p => fetch(host.origin + p, { redirect: 'manual', headers: { cookie: `${host.cookie.name}=${host.cookie.value}` } });
   // The app's pages: the web's public site (its home, get started, the operator pages) is not the app's.
@@ -88,8 +88,8 @@ test('the desktop serves every page and file at the address the web serves it', 
     const r = await get(address);
     assert.equal(r.status, 200, address);
     const body = await r.text(), source = await readFile(path.join(platformRoot(), 'live-circuit/circuit', file), 'utf8');
-    // The desktop adds its own places' bodies to the place page, and nothing else to any page.
-    assert.equal(body.replace(/<script type="module" src="\/desktop\/places\.mjs"><\/script><link rel="stylesheet" href="\/desktop\/places\.css">/, ''), source, address);
+    // The desktop adds nothing to any page: every place draws its body from the page the web serves.
+    assert.equal(body, source, address);
   }
   // Every file of the app's the web serves, at its address and as the web types it: a page that reads one (a feature spec, an image) reads
   // the same in both.
@@ -102,7 +102,7 @@ test('the desktop serves every page and file at the address the web serves it', 
   assert.deepEqual(unlike, []);
   assert.equal((await get('/')).headers.get('location'), '/circuit/explorer');
   assert.equal((await get('/circuit/not-a-page')).status, 404);
-  assert.match(await (await get('/circuit/workspace')).text(), /src="\/desktop\/places\.mjs"/);
+  assert.match(await (await get('/circuit/workspace')).text(), /src="\/circuit\/places\/places\.mjs"/);
 });
 
 test('a read that arrives before the session is verified waits for its verification, and is refused only signed out', async t => {
@@ -111,7 +111,7 @@ test('a read that arrives before the session is verified waits for its verificat
   const upstream = [];
   const hostWith = async verifies => {
     let verified = false, asked = 0;
-    const host = await startDesktopHost({ platform: platformRoot(), ui: path.resolve(platformRoot(), 'desktop/src/ui'), diagnostic: () => {},
+    const host = await startDesktopHost({ platform: platformRoot(), diagnostic: () => {},
       getConnection: () => { if (!verified) throw new Error('SESSION_VERIFICATION_REQUIRED'); return { endpoint: 'https://api.invalid', token: 'held', epoch: 1 }; },
       ready: async () => { asked += 1; await new Promise(r => setTimeout(r, 20)); verified = verifies; },
       request: async url => { upstream.push(url); return new Response(JSON.stringify({ read: true }), { status: 200, headers: { 'content-type': 'application/json' } }); } });

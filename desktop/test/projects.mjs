@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {createProjectService} from '../src/project-service.mjs';
-import {projection,scopedBasis,evidence,dependencies,dependents,resolveCapabilities,validateSchema,parseTrackerTsv,projectFields,taskFields} from '../src/ui/project-model.mjs';
+import {projection,scopedBasis,evidence,dependencies,dependents,resolveCapabilities,validateSchema,parseTrackerTsv,importedSnapshot,projectFields,taskFields} from '../../live-circuit/circuit/places/project-model.mjs';
 import {fixture,authorityFixture} from './project-fixture.mjs';
-const standalone = createProjectService({ getConnection: () => ({ sessionApi: 'declared' }),
+const standalone = await createProjectService({ getConnection: () => ({ sessionApi: 'declared' }),
   request: () => assert.fail('Project inspection started a remote request') });
 await assert.rejects(standalone.handle('POST', new URL('http://desktop/api/desktop/projects/read'), {}),
   error => error.status === 501 && error.message === 'PROJECT_READ_NOT_DECLARED');
@@ -34,7 +34,7 @@ const request=async(url,init)=>{
   if(route.endsWith('/output'))return response(r.output);
   return response({runId:id,state:'completed',exitCode:0,capability:{subject:r.subject},output:{available:true}});
 };
-const service=createProjectService({getConnection:()=>({endpoint:'https://fixture.invalid',token}),request,pollMs:0});
+const service=await createProjectService({getConnection:()=>({endpoint:'https://fixture.invalid',token}),request,pollMs:0});
 const call=(route,body)=>service.handle(body===undefined?'GET':'POST',new URL('/api/desktop/projects'+route,'http://127.0.0.1'),body);
 async function finish(admitted){for(let i=0;i<100;i++){const j=(await call('/jobs/'+admitted.body.jobId)).body;if(j.state!=='working')return j;await new Promise(r=>setTimeout(r,0));}throw new Error('Fixture operation did not terminate');}
 async function read(){const j=await finish(await call('/read',{}));assert.equal(j.state,'completed',JSON.stringify(j));return j.result;}
@@ -50,6 +50,12 @@ assert(validateSchema({}, {type:'object',allOf:[]}).some(x=>x.includes('unsuppor
 const headers=['project_pk','project_id','project_display_name','capability_pk','project_plan_md','project_status','created_date','modified_date','project_sponsor','goal','benefit','agent_user_story','project_plan_approval_date','project_completion_approval_date','created_by','assigned_actor','actor_role','acceptance_criteria','completion_evidence_ref','project_task_pk','project_task_id','project_task_description','project_pk','project_task_md','project_task_status','completed_date','created_date','modified_date','required_outcome','capability_ref','dependency_refs','execution_evidence_ref','completion_disposition','assigned_actor'];
 const row=Array(34).fill('NULL');Object.assign(row,{0:'1',1:'p',2:'Project',5:'ACTIVE',15:'Project actor',19:'7',20:'t',21:'Task',22:'1',23:'"quoted\ncontext"',24:'OPEN',28:'Result',32:'DEFERRED'});
 const parsed=parseTrackerTsv(headers.join('\t')+'\n'+row.join('\t'));assert.equal(parsed.projects[0].project_assigned_actor,'Project actor');assert.equal(parsed.tasks[0].task_assigned_actor,null);assert.equal(parsed.tasks[0].project_task_md,'quoted\ncontext');assert.equal(parsed.tasks[0].completion_disposition,'DEFERRED');
+// A supplied snapshot, the same in both apps: the tracker's TSV, or a Projects snapshot export with its provenance, opened
+// for inspection with no write authority.
+const opened=await importedSnapshot('\uFEFF'+headers.join('\t')+'\n'+row.join('\t'),'tracker.tsv');
+assert.deepEqual([opened.source.kind,opened.source.name,opened.authority.unavailable,opened.view.projects.length],['imported','tracker.tsv','IMPORTED_SNAPSHOT_HAS_NO_WRITE_AUTHORITY',1]);
+const reopened=await importedSnapshot(JSON.stringify({contract:'sidefx.project-snapshot.v1',document:opened.document,source:opened.source}),'snapshot.json');
+assert.deepEqual([reopened.document,reopened.source.suppliedProvenance.name,reopened.source.projectionDigest],[opened.document,'tracker.tsv',opened.source.projectionDigest]);
 const command=(snap,changes)=>({snapshotId:snap.id,intent:'task.update',projectId:'objective-agent-full-reliance',tasks:[{projectTaskId:'oa-u4',changes}]});
 let review=(await call('/review',command(snapshot,{description:'A reviewed fixture change'}))).body;
 document.tasks.find(t=>t.project_task_id==='oa-u4').modified_date='later';

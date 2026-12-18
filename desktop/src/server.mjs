@@ -7,9 +7,6 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { pathToFileURL } from 'node:url';
 import { createProjectService } from './project-service.mjs';
-const types = { '.wasm': 'application/wasm', '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain' };
-// The desktop's own places (Projects, Providers, Build, Services) draw their bodies under the place page's head.
-const places = '<script type="module" src="/desktop/places.mjs"></script><link rel="stylesheet" href="/desktop/places.css">';
 export const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 export function routeAllowed(method, pathname) {
   return method === 'GET' && (pathname.startsWith('/workspace/') || ['/healthz', '/events'].includes(pathname))
@@ -17,8 +14,8 @@ export function routeAllowed(method, pathname) {
 }
 // ready: the session verified before a read passes through it (a session available but not yet verified is verified
 // first), so the first page a launch opens is not refused for reading before the shell asked for the session.
-export async function startDesktopHost({ platform, ui, getConnection, ready = async () => {}, request = fetch, diagnostic = value => console.error(JSON.stringify(value)) }) {
-  const projects = createProjectService({getConnection,request});
+export async function startDesktopHost({ platform, getConnection, ready = async () => {}, request = fetch, diagnostic = value => console.error(JSON.stringify(value)) }) {
+  const projects = await createProjectService({getConnection,request});
   // Every page and file at the address the web serves it: the web's own asset map (web-assets.mjs).
   const { CIRCUIT_FILES } = await import(pathToFileURL(path.join(platform, 'live-circuit/circuit/web-assets.mjs')).href);
   const secret = randomBytes(32).toString('hex');
@@ -39,7 +36,7 @@ export async function startDesktopHost({ platform, ui, getConnection, ready = as
         || !timingSafeEqual(Buffer.from(cookie), Buffer.from(secret))) return send(res, 403, { error: 'DESKTOP_SESSION_REQUIRED' });
       const url = new URL(req.url, origin);
       route = url.pathname;
-      // type: a file the web serves (web-assets.mjs) is typed as the web types it; the desktop's own files by their extension.
+      // Every file is one the web serves (web-assets.mjs), typed as the web types it: the desktop serves none of its own.
       let root, file, type, generated;
       if (url.pathname === '/' && req.method === 'GET') { res.writeHead(302, { location: '/circuit/explorer', 'cache-control': 'no-store' }); return res.end(); }
       if (url.pathname.startsWith('/circuit/')) {
@@ -47,21 +44,16 @@ export async function startDesktopHost({ platform, ui, getConnection, ready = as
         [file, type, generated] = CIRCUIT_FILES.get(url.pathname) ?? [];
         if (!file) return send(res, 404, { error: 'NOT_FOUND' });
         if (file === 'explorer.html') res.setHeader('content-security-policy', policy.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"));
-      } else if (url.pathname === '/desktop/catalog.json') {
-        root = path.join(platform, 'docs'); file = 'desktop-ide-api-catalog.json';
-      } else if (url.pathname.startsWith('/desktop/')) {
-        root = ui; file = decodeURIComponent(url.pathname.slice(9));
       }
       if (root && req.method === 'GET') {
         const absolute = path.resolve(root, file), relative = path.relative(root, absolute);
-        if (!relative || relative.startsWith('..') || path.isAbsolute(relative) || !(type ??= types[path.extname(file)])) return send(res, 404, { error: 'NOT_FOUND' });
+        if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) return send(res, 404, { error: 'NOT_FOUND' });
         let body;
         try {
           const actual = await realpath(absolute), inside = path.relative(await realpath(root), actual);
           if (inside.startsWith('..') || path.isAbsolute(inside)) throw new Error();
           body = generated ?? await readFile(actual);
         } catch { return send(res, 404, { error: 'NOT_FOUND' }); }
-        if (root !== ui && file === 'place.html') body = Buffer.from(body.toString().replace('</head>', places + '</head>'));
         res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); return;
       }
       if (!url.pathname.startsWith('/api/desktop/projects') && !routeAllowed(req.method,url.pathname)) return send(res,501,{error:'SERVICE_NOT_IMPLEMENTED'});

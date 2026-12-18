@@ -6,7 +6,7 @@ import os from 'node:os';
 import {desktopRoot} from '../src/paths.mjs';
 import {createProjectService} from '../src/project-service.mjs';
 import {fixture,authorityFixture} from './project-fixture.mjs';
-import {projectFields,taskFields} from '../src/ui/project-model.mjs';
+import {projectFields,taskFields} from '../../live-circuit/circuit/places/project-model.mjs';
 import {verifiedSession} from './session-fixture.mjs';
 
 const principalA='11111111-1111-4111-8111-111111111111',principalB='22222222-2222-4222-8222-222222222222';
@@ -35,7 +35,7 @@ const request=async(url,init)=>{
   const runId=route.split('/')[3],r=runs.get(runId);assert(r,'Unknown fixture run');
   return response(route.endsWith('/output')?r.output:{runId,state:'completed',exitCode:0,capability:{subject:r.subject},output:{available:true}});
 };
-const service=createProjectService({getConnection:()=>({endpoint:'https://fixture.invalid',token:'test'}),request,pollMs:0});
+const service=await createProjectService({getConnection:()=>({endpoint:'https://fixture.invalid',token:'test'}),request,pollMs:0});
 const output=path.join(desktopRoot,'.test-output');await mkdir(output,{recursive:true});
 const profile=await mkdtemp(path.join(os.tmpdir(),'sfx-projects-'));
 const env={...process.env,SFX_DESKTOP_USER_DATA:profile,SFX_SESSION_HOME:path.join(profile,'empty'),SFX_API_CONFIG:path.join(profile,'empty.json')};

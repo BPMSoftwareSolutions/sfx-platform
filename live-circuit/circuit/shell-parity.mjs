@@ -51,7 +51,6 @@ export function rulesOf(nav, shells) {
       if (it.add && !adds.has(it.add)) found.push(`shells/${client}.json menu ${m.label}: ${it.add} is none of its adds`);
     }
     for (const a of sh.adds) if (commands.has(a.id) || places.has(a.id)) found.push(`shells/${client}.json adds ${a.id}, which the navigation already declares`);
-    for (const e of sh.elsewhere ?? []) if (!places.has(e.place)) found.push(`shells/${client}.json says ${e.place} is drawn elsewhere, which is no place`);
   }
   return found;
 }

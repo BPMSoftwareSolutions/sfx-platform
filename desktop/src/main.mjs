@@ -9,6 +9,7 @@ import { app, BrowserWindow, session, ipcMain, dialog, safeStorage, Menu } from 
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { readFile, writeFile, stat } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 import { desktopRoot, platformRoot } from './paths.mjs';
 import { startDesktopHost } from './server.mjs';
 import { createIdentity } from './session.mjs';
@@ -17,8 +18,9 @@ import { principalWatch } from './principal-watch.mjs';
 import { menuTemplate } from './menu.mjs';
 import { addressOfLink, pageAllowed } from './addresses.mjs';
 import { createPreferences } from './preferences.mjs';
-import { validateContract } from './ui/contracts.mjs';
-import { parseTrackerTsv, projection, digest } from './ui/project-model.mjs';
+// The places' own rules (live-circuit/circuit/places), the ones the web applies in the page: what a contract, a tracker
+// snapshot and an exported draft must be. Read once the app is ready: entry.cjs requires this module, so it awaits nothing.
+const place = name => import(pathToFileURL(path.join(platformRoot(), 'live-circuit/circuit/places', name)).href);
 app.setName('SideFX');
 const endpointArg = process.argv.find(a => a.startsWith('--endpoint='));
 let loopbackEndpoint;
@@ -43,11 +45,12 @@ app.on('open-url', (event, link) => { event.preventDefault(); const address = ad
 const codeOf = error => /^[A-Z_]+(?::|$)/.test(error?.message ?? '') ? error.message.split(':')[0] : 'DESKTOP_OPERATION_FAILED';
 if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(async () => {
+  const [{ validateContract, contractLimit }, { importedSnapshot, snapshotLimit }, { exportable }] = await Promise.all(['contracts.mjs', 'project-model.mjs', 'drafts.mjs'].map(place));
   const identity = await createIdentity(platformRoot(), app.getPath('userData'), safeStorage, { loopbackEndpoint });
   if (endpointArg) identity.connect(endpointArg.slice(11));
   // A read waits for the session's verification (below) before it passes through: ready is set once verify is.
   let ready = async () => {};
-  const host = await startDesktopHost({ platform: platformRoot(), ui: path.join(desktopRoot, 'src/ui'), getConnection: identity.connection, ready: () => ready(), request: identity.transport });
+  const host = await startDesktopHost({ platform: platformRoot(), getConnection: identity.connection, ready: () => ready(), request: identity.transport });
   const preferences = createPreferences(path.join(app.getPath('userData'), 'preferences.json'));
   const shellData = async rel => JSON.parse(await readFile(path.join(platformRoot(), 'live-circuit/circuit/shell/data', rel), 'utf8'));
   const nav = await shellData('navigation.json'), frame = await shellData('shells/desktop.json');
@@ -129,25 +132,20 @@ else app.whenReady().then(async () => {
   handle('import-contract', async (_arg, w) => {
     const result = await dialog.showOpenDialog(w, { title: 'Open provider configuration contract', properties: ['openFile'], filters: [{ name: 'JSON contract', extensions: ['json'] }] });
     if (result.canceled) return null;
-    if ((await stat(result.filePaths[0])).size > 1024 * 1024) throw new Error('CONTRACT_TOO_LARGE');
+    if ((await stat(result.filePaths[0])).size > contractLimit) throw new Error('CONTRACT_TOO_LARGE');
     const contract = JSON.parse(await readFile(result.filePaths[0], 'utf8')); validateContract(contract); return contract;
   });
   handle('import-projects', async (_arg, w) => {
     const result=await dialog.showOpenDialog(w,{title:'Open project tracker snapshot',properties:['openFile'],filters:[{name:'Tracker export',extensions:['json','tsv','txt']}]});
     if(result.canceled)return null;
-    const file=result.filePaths[0];if((await stat(file)).size>2*1024*1024)throw new Error('PROJECT_IMPORT_TOO_LARGE');
-    const text=(await readFile(file,'utf8')).replace(/^﻿/,'');let document,suppliedProvenance;
-    if(text.trimStart().startsWith('{')) {const data=JSON.parse(text);document=data.contract==='sidefx.project-snapshot.v1'?data.document:data;if(data.contract==='sidefx.project-snapshot.v1')suppliedProvenance=data.source;}
-    else document=parseTrackerTsv(text);
-    const view=projection(document);
-    return {document,view,catalog:[],authority:{unavailable:'IMPORTED_SNAPSHOT_HAS_NO_WRITE_AUTHORITY'},source:{kind:'imported',name:path.basename(file),importedAt:new Date().toISOString(),suppliedProvenance,projectionDigest:await digest(document),basisMeaning:'User-supplied snapshot and provenance; no live authority or actor inheritance is inferred.'}};
+    const file=result.filePaths[0];if((await stat(file)).size>snapshotLimit)throw new Error('PROJECT_IMPORT_TOO_LARGE');
+    return importedSnapshot(await readFile(file,'utf8'),path.basename(file));
   });
   handle('export-draft', async (draft, w) => {
-    if (!draft || typeof draft !== 'object' || !['sidefx.local-circuit-draft.v1', 'sidefx.local-provider-draft.v1','sidefx.project-snapshot.v1','sidefx.project-change-draft.v1','sidefx.project-command-receipt.v1'].includes(draft.contract)) throw new Error('DRAFT_CONTRACT_INVALID');
-    const data = JSON.stringify(draft, null, 2); if (data.length > 1024 * 1024) throw new Error('DRAFT_TOO_LARGE');
+    const data = exportable(draft);
     const result = await dialog.showSaveDialog(w, { title: 'Export local draft', defaultPath: 'sidefx-draft.json', filters: [{ name: 'JSON draft', extensions: ['json'] }] });
     if (result.canceled) return null;
-    await writeFile(result.filePath, data + '\n', { mode: 0o600 }); return { saved: true };
+    await writeFile(result.filePath, data, { mode: 0o600 }); return { saved: true };
   });
 
   // ------------------------------------------------------------------------------------------- the application menu

@@ -32,7 +32,7 @@ Windows uses the installed `sfx-api` user-session/DPAPI store. The native form c
 
 ## Semantic service boundary and authoring
 
-[`service-map.mjs`](../desktop/src/ui/service-map.mjs) combines implementation status with each requirement from [`desktop-ide-api-catalog.json`](desktop-ide-api-catalog.json). The Services screen shows every requirement's endpoint, native operation, semantic operation and local-action references. Tests enforce the complete 32-screen/153-interaction coverage.
+[`service-map.mjs`](../live-circuit/circuit/places/service-map.mjs) combines implementation status with each requirement from [`desktop-ide-api-catalog.json`](desktop-ide-api-catalog.json). The Services screen shows every requirement's endpoint, native operation, semantic operation and local-action references. Tests enforce the complete 32-screen/153-interaction coverage.
 
 The proposed `/api/ide/v1` API is a desktop-facing facade over the semantic owner's proposed `/semantic/v1` services from [`semantic-agent-ide-api-inventory.json`](semantic-agent-ide-api-inventory.json). Neither namespace is implemented or advertised as deployed. Existing circuit/session APIs remain named as their actual current routes. The C# semantic library in `sfx-dal` and its immutable read contracts remain the source; no replacement projection or database access is introduced here.
 

@@ -10,9 +10,12 @@ Projects supports portfolio, project overview/readiness, plan, task board/list, 
 
 ## Existing authority and transport
 
-After the API cutover, the desktop reports `PROJECT_READ_NOT_DECLARED` until the
+Projects is drawn the same in the web app and the desktop, from `live-circuit/circuit/places/`.
+After the API cutover, both report `PROJECT_READ_NOT_DECLARED` until the
 API owner publishes the [project snapshot read](declared-workspace-reads.md).
-The run-based adapter below describes the legacy session path.
+Both open supplied snapshots and resolve a recorded run UUID by reading it; the web's
+project service runs in the page and starts no reader run.
+The run-based adapter below describes the desktop's legacy session path.
 
 The fixed local adapter at `/api/desktop/projects` calls existing `/api/circuit/v1` capability transport under the current user session. Credentials remain in the main process. It never executes SQL, resolves an arbitrary writer from a response, bundles a kernel or changes another owner's declarations.
 
@@ -42,7 +45,7 @@ Findings are derived from tracker data, with `derived:` identities and no persis
 
 An `idempotency-key:` evidence reference is retained literally. The current run API has no established read-only resolver for it; the desktop reports that gap and never invents a UUID or starts a replacement execution. Historical `NO_MATCH` child evidence remains visible. Narrative/commit references establish provenance rather than runtime acceptance.
 
-The writer defines no delete or clear operation. Empty existing fields are explicitly refused. Drafts, review state and attempt links are the Projects page's memory, kept through a sign-in of the same principal; receipts and snapshots can be exported through native dialogs. There is no durable desktop command-recovery service across app restarts. Unknown write outcomes retain their original run/key for inspection and are never automatically retried. Imported JSON/TSV snapshots grant no write authority. The reader currently limits portfolio reads to 100 projects; incomplete counts/coverage disable write preparation.
+The writer defines no delete or clear operation. Empty existing fields are explicitly refused. Drafts, review state and attempt links are the Projects page's memory, kept through a sign-in of the same principal; receipts and snapshots can be exported, through native dialogs on the desktop and as browser downloads on the web. There is no durable desktop command-recovery service across app restarts. Unknown write outcomes retain their original run/key for inspection and are never automatically retried. Imported JSON/TSV snapshots grant no write authority. The reader currently limits portfolio reads to 100 projects; incomplete counts/coverage disable write preparation.
 
 ## Verification
 

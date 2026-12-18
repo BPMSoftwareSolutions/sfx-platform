@@ -141,12 +141,20 @@ test('the web serves every place and section the rail and sections name, at its 
     }
 });
 
-test('the places the web does not draw yet stand as their heads, each saying where it is drawn', async () => {
-  const drawn = new Set(['explorer', 'maintenance', 'api-catalogue', 'agent', 'estate-foundry', 'run-analysis', 'workspace']), web = shells.web;
-  assert.deepEqual(web.elsewhere.map(e => e.place).sort(), nav.places.filter(p => !drawn.has(p.id)).map(p => p.id).sort());
-  assert.deepEqual(shells.desktop.elsewhere ?? [], []);
-  assert([...CIRCUIT_FILES.values()].some(([file]) => file === 'place.html'));
+// Projects, Providers, Build and Services draw their bodies under the place page's head in both apps, from one module:
+// no app sends a person to the other to use a place.
+test('both apps draw every place, the place page its head and its body from one module', async () => {
+  for (const [client, shell] of Object.entries(shells)) assert(!('elsewhere' in shell), `${client} names a place it does not draw`);
   await shellEntry('place.html', 'place.js', /mountShell\(/);
+  const html = await text('place.html'), body = await text('places/places.mjs');
+  assert.match(html, /<script type="module" src="\/circuit\/places\/places\.mjs"><\/script>/);
+  for (const css of ['places', 'projects']) assert.match(html, new RegExp(`<link rel="stylesheet" href="/circuit/places/${css}\\.css">`));
+  for (const address of ['/circuit/providers', '/circuit/build', '/circuit/services']) assert.match(body, new RegExp(`at === '${address}'`), address);
+  assert(body.includes(String.raw`/^\/circuit\/projects\/([a-z-]+)$/`), 'Projects draws at each of its sections');
+  assert.doesNotMatch(body, /desktop app|\/download/i);
+  for (const file of ['places', 'contracts', 'drafts', 'service-map', 'project-model', 'projects'].map(n => `places/${n}.mjs`).concat('places/places.css', 'places/projects.css'))
+    assert(CIRCUIT_FILES.get('/circuit/' + file)?.[0] === file, file);
+  assert.equal(CIRCUIT_FILES.get('/circuit/places/catalog.json')?.[1], 'application/json; charset=utf-8');
 });
 
 test("signing in on the web is the shell's sign-in sheet, over the shell, returning to the page asked for", async () => {

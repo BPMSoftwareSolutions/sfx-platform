@@ -1,6 +1,7 @@
 // A local, explicitly proposed contract profile. Provider kinds are open strings.
 // This UI projects fields; it does not implement any provider's behavior.
 const widgets = new Set(['text', 'multiline', 'number', 'boolean', 'select', 'reference']);
+export const contractLimit = 1024 * 1024;
 export function validateContract(contract) {
   if (!contract || contract.contract !== 'provider-configuration-contract' || contract.version !== 1
     || typeof contract.id !== 'string' || !contract.id || typeof contract.title !== 'string'

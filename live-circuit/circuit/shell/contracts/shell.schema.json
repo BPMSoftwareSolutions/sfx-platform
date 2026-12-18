@@ -293,42 +293,6 @@
     }
    },
    "description": "What only this app offers, in the one slot left for it: the web's link to the desktop app."
-  },
-  "elsewhere": {
-   "type": "array",
-   "items": {
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-     "place",
-     "glyph",
-     "note"
-    ],
-    "properties": {
-     "place": {
-      "$ref": "#/$defs/name",
-      "description": "One of the navigation's places."
-     },
-     "glyph": {
-      "$ref": "#/$defs/glyph"
-     },
-     "note": {
-      "$ref": "#/$defs/words",
-      "description": "Where the place is drawn instead, and what it does there, said under its head."
-     },
-     "link": {
-      "$ref": "#/$defs/label",
-      "description": "The words of the link to where it is drawn."
-     },
-     "href": {
-      "type": "string",
-      "pattern": "^/[a-z][a-z0-9/-]*$",
-      "maxLength": 120,
-      "description": "Where that link goes, on this app's own origin."
-     }
-    }
-   },
-   "description": "The places this app does not draw yet. Each stands at its address as its head under the shell, saying where it is drawn instead: the rail, the palette and the trail reach every place in both apps."
   }
  },
  "dependentRequired": {

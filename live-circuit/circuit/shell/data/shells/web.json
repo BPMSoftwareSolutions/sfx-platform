@@ -75,35 +75,5 @@
    "glyph": "download",
    "about": "Opens /download, where the desktop app for Windows, macOS and Linux is kept."
   }
- ],
- "elsewhere": [
-  {
-   "place": "projects",
-   "glyph": "desktop",
-   "note": "Projects is in the desktop app today: it opens a project tracker from your computer, shows each project's tasks, plan and evidence, and opens a task's circuit in its own tab. The web app does not draw it yet.",
-   "link": "Get the desktop app",
-   "href": "/download"
-  },
-  {
-   "place": "providers",
-   "glyph": "desktop",
-   "note": "Providers is in the desktop app today: it opens a provider contract from your computer, checks it, and keeps it as a draft there while you are signed out. The web app does not draw it yet.",
-   "link": "Get the desktop app",
-   "href": "/download"
-  },
-  {
-   "place": "build",
-   "glyph": "desktop",
-   "note": "Build is in the desktop app today: it drafts a circuit from its given, operations and then, and exports the draft to your computer. The web app does not draw it yet.",
-   "link": "Get the desktop app",
-   "href": "/download"
-  },
-  {
-   "place": "services",
-   "glyph": "desktop",
-   "note": "Services is in the desktop app today: every screen and the workspace services each one reads. The web app does not draw it yet.",
-   "link": "Get the desktop app",
-   "href": "/download"
-  }
  ]
 }

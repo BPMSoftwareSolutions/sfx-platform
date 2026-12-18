@@ -53,7 +53,7 @@ const web = {
   async signIn({ username, password }) {
     await forgetReads();
     const r = await call('/workspace/session', { method: 'POST', body: JSON.stringify({ identifier: username, password }) });
-    if (r.ok && r.body?.disposition === 'AUTHENTICATED') return { ok: true };
+    if (r.ok && r.body?.disposition === 'AUTHENTICATED') return { ok: true, principal: r.body.principalId ?? null };
     return { ok: false, code: r.body?.disposition ?? 'HTTP_' + r.status };
   },
   async signOut() { await forgetReads(); await call('/workspace/session/logout', { method: 'POST', body: '{}' }); },

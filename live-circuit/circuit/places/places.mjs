@@ -1,14 +1,67 @@
-// The desktop's own places, drawn under the place page's head inside the one shell (live-circuit/circuit/place.js), at
-// the navigation's addresses: Providers and Build keep local drafts on this device and never admit or run them, Services
-// maps the designed screens to their services, and Projects reads the project tracker through the desktop's project
-// adapter. The desktop's server adds this module to the place page; the web app draws these places as their heads alone
-// (shells/web.json elsewhere). Files open and save through the operating system's dialogs (window.sidefx).
-import { validateContract, providerDraft } from './contracts.mjs';
-import { circuitDraft, localDiff } from './drafts.mjs';
+// The places Providers, Build, Services and Projects, drawn under the place page's head inside the one shell (place.js), at
+// the navigation's addresses, the same in both apps: Providers and Build keep local drafts and never admit or run them,
+// Services maps the designed screens to their services, and Projects reads the project tracker through the app's project
+// service. Each app carries files and tabs as its shell document says: the desktop through the operating system's dialogs
+// and its own windows (window.sidefx), the web through the browser's file picker, downloads and tabs.
+import { validateContract, providerDraft, contractLimit } from './contracts.mjs';
+import { circuitDraft, localDiff, exportable } from './drafts.mjs';
 import { serviceMap } from './service-map.mjs';
 import { createProjects } from './projects.mjs';
+import { importedSnapshot, snapshotLimit } from './project-model.mjs';
 
-const bridge = window.sidefx;
+const bridge = globalThis.sidefx?.shell ? globalThis.sidefx : null;
+const json = async (path, init) => { const r = await fetch(path, { credentials: 'same-origin', redirect: 'error', ...init, headers: { accept: 'application/json', ...init?.headers } }); return { status: r.status, value: await r.json().catch(() => null) }; };
+// One file the person picks, or null where they cancel.
+const pick = accept => new Promise(resolve => {
+  const input = Object.assign(document.createElement('input'), { type: 'file', accept });
+  input.onchange = () => resolve(input.files[0] ?? null);
+  input.oncancel = () => resolve(null);
+  input.click();
+});
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const desktop = bridge && {
+  call: async (method, value) => { const r = await bridge[method](value); if (!r.ok) throw new Error(r.error); return r.value; },
+  status: () => bridge.status().then(r => (r.ok ? r.value : null)),
+  openTab: href => bridge.openTab(href),
+  onSessionRequired: listener => bridge.onSessionRequired(listener),
+  // The desktop's project adapter, in its own process (desktop/src/project-service.mjs).
+  projects: (route, body) => json('/api/desktop/projects' + route, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+};
+const files = {
+  async importContract() {
+    const file = await pick('.json,application/json'); if (!file) return null;
+    if (file.size > contractLimit) throw new Error('CONTRACT_TOO_LARGE');
+    return validateContract(JSON.parse(await file.text()));
+  },
+  async importProjects() {
+    const file = await pick('.json,.tsv,.txt'); if (!file) return null;
+    if (file.size > snapshotLimit) throw new Error('PROJECT_IMPORT_TOO_LARGE');
+    return importedSnapshot(await file.text(), file.name);
+  },
+  async exportDraft(draft) {
+    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([exportable(draft)], { type: 'application/json' })), download: 'sidefx-draft.json' });
+    link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 0);
+    return { saved: true };
+  },
+};
+const web = {
+  call: (method, value) => files[method](value),
+  status: async () => { const r = await json('/workspace/session'); return r.status === 200 && r.value?.authenticated ? r.value : null; },
+  openTab: href => window.open(href, '_blank', 'noopener'),
+  onSessionRequired: listener => document.addEventListener('pp-signed-out', listener),
+  // The web's project service, in the page. Its session is the declared API's, which has not published the project
+  // tracker read (docs/declared-workspace-reads.md): as the desktop's adapter refuses it there, no reading, review,
+  // submission or attempt begins. A recorded run is resolved by reading it.
+  async projects(route, body) {
+    if (route !== '/resolve-run') return { status: 501, value: { error: 'PROJECT_READ_NOT_DECLARED', detail: 'This API has not published the project tracker read.' } };
+    if (!uuid.test(body.runRef || '')) return { status: 200, value: { resolved: false, runRef: body.runRef, reason: 'The current API exposes run UUID reads, but no read-only resolver for this reference. No run was started.' } };
+    const run = await json('/workspace/runs/' + encodeURIComponent(body.runRef));
+    if (run.status !== 200) return { status: run.status, value: { error: 'PROJECT_UPSTREAM_REFUSAL', detail: { upstreamStatus: run.status, error: run.value?.error ?? run.value } } };
+    if (!run.value?.capability?.subject) return { status: 409, value: { error: 'PROJECT_RUN_CAPABILITY_UNAVAILABLE' } };
+    return { status: 200, value: { resolved: true, run: run.value } };
+  },
+};
+const app = desktop || web;
 // The place page mounts the shell once its data is read: the body is drawn in the shell's page, under the head.
 const page = await new Promise(resolve => {
   const found = () => document.querySelector('.pp-shell-page');
@@ -18,14 +71,14 @@ const page = await new Promise(resolve => {
 });
 const at = location.pathname.replace(/\/+$/, '');
 const node = (tag, text, className) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (className) n.className = className; return n; };
-const native = async (method, value) => { const r = await bridge[method](value); if (!r.ok) throw new Error(r.error); return r.value; };
+const native = app.call;
 const result = (out, task) => { out.textContent = 'Working…'; return task().then(v => { out.textContent = typeof v === 'string' ? v : JSON.stringify(v, null, 2); }).catch(e => { out.textContent = e.message; }); };
 // Static markup only: every value a person or a file supplies is set as text.
 // A page holding a person's local draft keeps it through a sign-in of the principal the page was opened under, or a
 // first sign-in from none: it takes the sign-in itself (the shell's pp-signed-in). A sign-in of another principal loads
 // the page again, the draft gone. Answers the session the page was opened under.
 async function keepDrafts() {
-  const held = await bridge.status().then(r => (r.ok ? r.value : null)).catch(() => null);
+  const held = await app.status().catch(() => null);
   document.addEventListener('pp-signed-in', e => { if (!held?.principalId || e.detail?.principal === held.principalId) e.preventDefault(); });
   return held;
 }
@@ -119,10 +172,10 @@ function build() {
 }
 
 async function services() {
-  const $ = body(`<div class="notice">Projects uses a fixed local adapter over the existing tracker, declared-change writer and circuit services. The broader /api/ide/v1 and /semantic/v1 services remain planned. Each interaction below states its current delivery and limits.</div><div id="service-map" class="panel"></div>`);
-  const response = await fetch('/desktop/catalog.json');
-  if (!response.ok) { $('service-map').textContent = 'The service catalogue could not be read.'; return; }
-  for (const screen of serviceMap(await response.json())) {
+  const $ = body(`<div class="notice">Projects reads the project tracker through the workspace's published reads, and until the API publishes that read it opens a supplied snapshot. The broader /api/ide/v1 and /semantic/v1 services remain planned. Each interaction below states its current delivery and limits.</div><div id="service-map" class="panel"></div>`);
+  const catalog = await json('/circuit/places/catalog.json');
+  if (catalog.status !== 200 || !catalog.value) { $('service-map').textContent = 'The service catalogue could not be read.'; return; }
+  for (const screen of serviceMap(catalog.value)) {
     const details = node('details'), summary = node('summary', screen.name); summary.append(node('span', screen.id, 'tag')); details.append(summary);
     const table = node('table'), heading = node('tr'); ['Interaction', 'Implementation', 'Service references (proposed)'].forEach(t => heading.append(node('th', t))); table.append(heading);
     for (const item of screen.interactions) {
@@ -142,14 +195,14 @@ async function projects(section) {
   const $ = body('<section id="projects" aria-label="Projects workspace"></section>');
   const screen = { portfolio: 'portfolio', tasks: 'all-tasks', review: 'review' }[section] ?? 'portfolio';
   const held = await keepDrafts();
-  const view = createProjects({ root: $('projects'), native, screen,
-    openCircuit: ({ capability, run }) => bridge.openTab('/circuit/explorer?' + new URLSearchParams({ capability, ...(run ? { run } : {}) })),
+  const view = createProjects({ root: $('projects'), carrier: native, service: app.projects, screen,
+    openCircuit: ({ capability, run }) => app.openTab('/circuit/explorer?' + new URLSearchParams({ capability, ...(run ? { run } : {}) })),
     projectReadAvailable: () => held?.sessionApi !== 'declared' });
-  bridge.onSessionRequired(() => view.suspend());
+  app.onSessionRequired(() => view.suspend());
 }
 
 const section = /^\/circuit\/projects\/([a-z-]+)$/.exec(at)?.[1];
-if (page && bridge) {
+if (page) {
   if (at === '/circuit/providers') { providers(); void keepDrafts(); }
   else if (at === '/circuit/build') { build(); void keepDrafts(); }
   else if (at === '/circuit/services') void services();

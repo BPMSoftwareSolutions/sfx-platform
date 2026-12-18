@@ -1,11 +1,15 @@
 // A fixed desktop adapter over existing capability invocation. It does not
 // execute SQL, select an alternate writer, or turn runtime success into closure.
 import { randomUUID, createHash } from 'node:crypto';
-import { projection, projectFields, taskFields, scopedBasis, stable, freeze, validateSchema } from './ui/project-model.mjs';
-const hash = value => 'sha256:'+createHash('sha256').update(stable(value)).digest('hex');
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { platformRoot } from './paths.mjs';
 const problem = (code,status=422,detail) => Object.assign(new Error(code),{status,detail});
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function createProjectService({getConnection,request=fetch,now=()=>Date.now(),pollMs=350,waitMs=120000}) {
+// The project model both apps' Projects reads (live-circuit/circuit/places).
+export async function createProjectService({getConnection,request=fetch,now=()=>Date.now(),pollMs=350,waitMs=120000}) {
+  const { projection, projectFields, taskFields, scopedBasis, stable, freeze, validateSchema } = await import(pathToFileURL(path.join(platformRoot(), 'live-circuit/circuit/places/project-model.mjs')).href);
+  const hash = value => 'sha256:'+createHash('sha256').update(stable(value)).digest('hex');
   const jobs=new Map(),snapshots=new Map(),reviews=new Map(),attempts=new Map();
   const scope=c=>hash({endpoint:c.endpoint,token:c.token});
   const trim=map=>{while(map.size>80) {const first=[...map].find(([,v])=>v.state!=='working'); if(!first)break;map.delete(first[0]);}};

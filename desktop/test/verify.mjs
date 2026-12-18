@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import http from 'node:http';
-import { desktopRoot, platformRoot } from '../src/paths.mjs';
+import { platformRoot } from '../src/paths.mjs';
 import { startDesktopHost } from '../src/server.mjs';
-import * as contracts from '../src/ui/contracts.mjs';
-import * as drafts from '../src/ui/drafts.mjs';
-const { validateContract, providerDraft } = contracts, { circuitDraft, localDiff } = drafts;
-import { serviceMap } from '../src/ui/service-map.mjs';
+import * as contracts from '../../live-circuit/circuit/places/contracts.mjs';
+import * as drafts from '../../live-circuit/circuit/places/drafts.mjs';
+const { validateContract, providerDraft } = contracts, { circuitDraft, localDiff, exportable } = drafts;
+import { serviceMap } from '../../live-circuit/circuit/places/service-map.mjs';
 import { permits, savesDownload } from '../src/permissions.mjs';
 
 const permissionOrigin = 'http://127.0.0.1:8792';
@@ -42,6 +42,10 @@ const diff = await localDiff({ instruction: 'original' }, { instruction: 'change
 assert.match(diff.baseDigest, /^sha256:[a-f0-9]{64}$/);
 assert.equal(diff.eligibleWriter, null);
 assert.deepEqual(diff.fields, [{ field: 'instruction', before: 'original', after: 'changed' }]);
+// Either app saves only the places' own drafts, snapshots and receipts, as JSON of at most 1 MiB.
+assert.equal(exportable(circuitDraft(draft)), JSON.stringify(circuitDraft(draft), null, 2) + '\n');
+assert.throws(() => exportable({ contract: 'sidefx.unknown.v1' }), /DRAFT_CONTRACT_INVALID/);
+assert.throws(() => exportable({ contract: 'sidefx.local-circuit-draft.v1', name: 'x'.repeat(1024 * 1024) }), /DRAFT_TOO_LARGE/);
 const catalog = JSON.parse(await readFile(path.join(platformRoot(), 'docs/desktop-ide-api-catalog.json')));
 const map = serviceMap(catalog);
 assert.equal(map.length, catalog.scope.screenCount);
@@ -61,7 +65,7 @@ for(const screen of semantic.screenTaxonomy)for(const action of screen.actions)f
 assert.equal(semantic.coverage.screenCount,semantic.screenTaxonomy.length);
 
 const calls = [], diagnostics = []; let transportFailure = false;
-const host = await startDesktopHost({ platform: platformRoot(), ui: path.join(desktopRoot, 'src/ui'),
+const host = await startDesktopHost({ platform: platformRoot(),
   diagnostic: value => diagnostics.push(value),
   getConnection: () => ({ endpoint: 'https://example.invalid', token: 'server-only-secret' }),
   request: async (url, options) => { calls.push({ url, options });
@@ -81,7 +85,9 @@ try {
   const explorer = await fetch(host.origin + '/circuit/explorer', { headers }); assert.equal(explorer.status, 200); assert.match(explorer.headers.get('content-security-policy'), /script-src 'self'/);
   const page = await explorer.text(); assert(!page.includes('server-only-secret'));
   assert.equal(page, await readFile(path.join(platformRoot(), 'live-circuit/circuit/explorer.html'), 'utf8'), "Explorer is the web's own page");
-  assert.equal((await fetch(host.origin + '/desktop/%2e%2e%2fpackage.json', { headers })).status, 404);
+  // The desktop serves no file of its own: Services reads the catalogue where the web serves it.
+  assert.equal((await fetch(host.origin + '/desktop/%2e%2e%2fpackage.json', { headers })).status, 501);
+  assert.deepEqual(await (await fetch(host.origin + '/circuit/places/catalog.json', { headers })).json(), catalog);
   const read = await fetch(host.origin + '/workspace/scenario', { headers });
   assert.equal(read.status, 502); assert.deepEqual(await read.json(), { error: 'CIRCUIT_READ_TIMEOUT' });
   const stream = await fetch(host.origin + '/events', { headers }); assert.match(await stream.text(), /owningRun/);

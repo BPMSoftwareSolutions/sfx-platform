@@ -103,3 +103,14 @@ export function parseTrackerTsv(text) {
   const document={contractId:'project-tracker-result.v1',status:projects.size?'READ':'NO_MATCH',projects:[...projects.values()],tasks,summary:{projects:projects.size,tasks:tasks.length}};
   projection(document); return document;
 }
+// A tracker snapshot the person supplies (a Projects snapshot export, the tracker's JSON or its TSV export): evidence to
+// inspect, which grants no write authority.
+export const snapshotLimit = 2 * 1024 * 1024;
+export async function importedSnapshot(text, name) {
+  text = text.replace(/^\uFEFF/, ''); let document, suppliedProvenance;
+  if (text.trimStart().startsWith('{')) { const data = JSON.parse(text); document = data.contract === 'sidefx.project-snapshot.v1' ? data.document : data; if (data.contract === 'sidefx.project-snapshot.v1') suppliedProvenance = data.source; }
+  else document = parseTrackerTsv(text);
+  const view = projection(document);
+  return { document, view, catalog: [], authority: { unavailable: 'IMPORTED_SNAPSHOT_HAS_NO_WRITE_AUTHORITY' }, source: { kind: 'imported', name, importedAt: new Date().toISOString(), suppliedProvenance,
+    projectionDigest: await digest(document), basisMeaning: 'User-supplied snapshot and provenance; no live authority or actor inheritance is inferred.' } };
+}
