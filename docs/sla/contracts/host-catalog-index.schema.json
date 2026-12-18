@@ -1,0 +1,75 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/sla/host-catalog-index.json",
+ "title": "A catalogue index: one generation's commands, each by digest (host-catalog.v1)",
+ "description": "CAT-INDEX in capability-catalogue.md. The manifest of one generation, written once under its digest. It names each command by namespace and id, with its document's digest and size, its fixtures by digest and size, its route, the commands it calls and the state it reads and writes. It never holds a document's or a fixture's body, so its size grows with the number of commands and nothing else. The image's readers check contractId, generation and each command's namespaceId, capabilityId and documentDigest; discovery, the pages and the activation plan read the rest.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["contractId", "generation", "parent", "capabilities"],
+ "properties": {
+  "contractId": { "const": "host-catalog.v1" },
+  "generation": { "type": "integer", "minimum": 1 },
+  "parent": {
+   "description": "The index this generation follows, by digest; null only for the first generation.",
+   "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+  },
+  "capabilities": { "type": "array", "items": { "$ref": "#/$defs/capability" } }
+ },
+ "$defs": {
+  "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+  "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 120 },
+  "named": {
+   "description": "An object named by its digest and size. Never its body: an index entry with any other member breaches CAT-INDEX.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["digest", "bytes"],
+   "properties": {
+    "digest": { "$ref": "#/$defs/digest" },
+    "bytes": { "type": "integer", "minimum": 1 }
+   }
+  },
+  "capability": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["namespaceId", "capabilityId", "documentDigest", "documentBytes", "fixtures", "route", "calls", "state"],
+   "properties": {
+    "namespaceId": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "capabilityId": { "$ref": "#/$defs/id" },
+    "documentDigest": { "$ref": "#/$defs/digest" },
+    "documentBytes": { "type": "integer", "minimum": 1 },
+    "fixtures": { "type": "array", "items": { "$ref": "#/$defs/named" } },
+    "route": {
+     "anyOf": [
+      { "type": "null" },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": ["method", "path"],
+       "properties": {
+        "method": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+        "path": { "type": "string", "pattern": "^/", "maxLength": 200 }
+       }
+      }
+     ]
+    },
+    "calls": {
+     "description": "The commands its document invokes by a literal target. Null when a target is not a literal: an unknown dependency, which the activation plan runs fresh (CAT-PLAN).",
+     "anyOf": [
+      { "type": "null" },
+      { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } }
+     ]
+    },
+    "state": {
+     "description": "The state it reads and writes, by name, so the plan can run the readers of state a change writes.",
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["reads", "writes"],
+     "properties": {
+      "reads": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+      "writes": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 200 } }
+     }
+    }
+   }
+  }
+ }
+}

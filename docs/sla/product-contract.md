@@ -202,6 +202,11 @@ publisher still verifies every candidate command and fixture on separate activat
 The pointer may move only from the version checked. See the
 [protocol and local verification](../run-circuit-performance/incremental-publication.md).
 
+The [capability catalogue design contract](capability-catalogue.md) states the catalogue's intended design and its service
+level objectives, bound end to end in [capability-catalogue.v1.json](capability-catalogue.v1.json). The protocol above is
+today's. Where it departs from that contract, the departure is a recorded defect, not part of the design. That contract
+grants no authority this section does not.
+
 ## Invariants, enforcement and evidence
 
 | Invariant | Predicate | Enforcing owner | Required evidence |

@@ -1,0 +1,58 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/sla/host-catalog-evidence.json",
+ "title": "What one fixture run observed (host-catalog-evidence.v1)",
+ "description": "CAT-STORE, CAT-PLAN and CAT-PROVEN in capability-catalogue.md. Written once under its digest. It names everything the run depended on: the command's document, the documents of the commands it reached, the host image, the kernel and its revision, the identity it ran under and the generation it was admitted under. An activation reuses it only while each of these is unchanged. It proves the command only when proves is success and passed is true.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["contract", "fixture", "capability", "document", "closure", "image", "kernel", "authority", "generation", "catalog", "run", "at", "ms", "outcome", "proves", "passed", "digest"],
+ "properties": {
+  "contract": { "const": "host-catalog-evidence.v1" },
+  "fixture": { "$ref": "#/$defs/digest" },
+  "capability": { "$ref": "#/$defs/id" },
+  "document": { "$ref": "#/$defs/digest" },
+  "closure": {
+   "description": "Each command the run reached, with the document it ran.",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["capability", "document"],
+    "properties": {
+     "capability": { "$ref": "#/$defs/id" },
+     "document": { "$ref": "#/$defs/digest" }
+    }
+   }
+  },
+  "image": { "description": "The API host image's digest.", "$ref": "#/$defs/digest" },
+  "kernel": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["language", "revision"],
+   "properties": {
+    "language": { "enum": ["node", "python", "csharp"] },
+    "revision": { "type": "string", "minLength": 1, "maxLength": 120 }
+   }
+  },
+  "authority": {
+   "description": "The identity it ran under. Evidence whose expected answer is an authority's is reused only under the same principal.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["principal"],
+   "properties": { "principal": { "type": "string", "minLength": 1, "maxLength": 200 } }
+  },
+  "generation": { "type": "integer", "minimum": 1 },
+  "catalog": { "$ref": "#/$defs/digest" },
+  "run": { "type": "string", "minLength": 1, "maxLength": 120 },
+  "at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$" },
+  "ms": { "type": "integer", "minimum": 0 },
+  "outcome": { "type": ["string", "null"] },
+  "proves": { "enum": ["success", "refusal", "held", "none"] },
+  "passed": { "type": "boolean" },
+  "digest": { "$ref": "#/$defs/digest" }
+ },
+ "$defs": {
+  "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+  "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 120 }
+ }
+}

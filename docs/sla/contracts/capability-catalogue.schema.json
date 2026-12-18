@@ -1,0 +1,297 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/sla/capability-catalogue.json",
+ "title": "The capability catalogue contract, bound end to end (capability-catalogue.v1)",
+ "description": "The machine-readable half of docs/sla/capability-catalogue.md. Backend: the objects, each with its schema pinned by digest, and the operations. UI: the surfaces of both clients, the catalogue reads their code may make and what each shows. Observability: each requirement's backend binding and how it is observed, and each objective's measure over the observation ledger. tools/slo/capability-catalogue.test.mjs holds every binding to what it names.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["$schema", "document", "version", "effectiveFrom", "governingDocument", "scope", "environment", "layers", "conformanceValues", "signals", "objects", "operations", "surfaces", "requirements", "objectives", "observations", "measurementRules"],
+ "properties": {
+  "$schema": { "const": "contracts/capability-catalogue.schema.json" },
+  "document": { "const": "capability-catalogue.v1" },
+  "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+  "effectiveFrom": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+  "governingDocument": { "const": "capability-catalogue.md" },
+  "scope": { "$ref": "#/$defs/text" },
+  "environment": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["name", "apiOrigin", "hostedBrowserOrigin", "kernelDeliveryBoundMs", "pointerRefreshSeconds", "pointerStaleSeconds", "podRequest"],
+   "properties": {
+    "name": { "const": "staging" },
+    "apiOrigin": { "type": "string", "pattern": "^https://" },
+    "hostedBrowserOrigin": { "type": "string", "pattern": "^https://" },
+    "kernelDeliveryBoundMs": { "type": "integer", "minimum": 1 },
+    "pointerRefreshSeconds": { "type": "integer", "minimum": 1 },
+    "pointerStaleSeconds": { "type": "integer", "minimum": 1 },
+    "podRequest": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["cpu", "memoryBytes"],
+     "properties": { "cpu": { "type": "number", "exclusiveMinimum": 0 }, "memoryBytes": { "type": "integer", "minimum": 1 } }
+    }
+   }
+  },
+  "layers": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["backend", "ui", "observability"],
+   "properties": { "backend": { "$ref": "#/$defs/text" }, "ui": { "$ref": "#/$defs/text" }, "observability": { "$ref": "#/$defs/text" } }
+  },
+  "conformanceValues": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["breached", "observed", "code-only", "not-verified"],
+   "properties": { "breached": { "$ref": "#/$defs/text" }, "observed": { "$ref": "#/$defs/text" }, "code-only": { "$ref": "#/$defs/text" }, "not-verified": { "$ref": "#/$defs/text" } }
+  },
+  "signals": {
+   "description": "What the person sees of verification (CAT-SIGNALS): the states a page draws a requirement or objective in, and the tones each is drawn with.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["about", "states"],
+   "properties": {
+    "about": { "$ref": "#/$defs/text" },
+    "states": {
+     "type": "array",
+     "minItems": 4,
+     "maxItems": 4,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "tones", "means"],
+      "properties": {
+       "id": { "enum": ["holds", "misses", "unverified", "unavailable"] },
+       "tones": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/name" } },
+       "means": { "$ref": "#/$defs/text" }
+      }
+     }
+    }
+   }
+  },
+  "objects": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "contract", "schema", "owner", "about"],
+    "properties": {
+     "id": { "$ref": "#/$defs/name" },
+     "contract": { "type": ["string", "null"] },
+     "schema": { "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^[a-z][a-z0-9/._-]*\\.schema\\.json$" }] },
+     "sha256": { "$ref": "#/$defs/sha256" },
+     "heldBy": { "$ref": "#/$defs/text" },
+     "owner": { "$ref": "#/$defs/text" },
+     "about": { "$ref": "#/$defs/text" }
+    },
+    "if": { "properties": { "schema": { "type": "string" } } },
+    "then": { "required": ["sha256"] },
+    "else": { "required": ["heldBy"] }
+   }
+  },
+  "operations": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "kind", "route", "clientPath", "capability", "takes", "runs", "answers", "status", "requirements"],
+    "properties": {
+     "id": { "$ref": "#/$defs/name" },
+     "kind": { "enum": ["read", "command"] },
+     "route": {
+      "anyOf": [
+       { "type": "null" },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["method", "path"],
+        "properties": { "method": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] }, "path": { "type": "string", "pattern": "^/sfx/v1/" } }
+       }
+      ]
+     },
+     "clientPath": { "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^/workspace/" }] },
+     "capability": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/name" }] },
+     "takes": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/name" }] },
+     "runs": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/name" }] },
+     "answers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": ["at", "object"],
+       "properties": { "at": { "type": "string", "pattern": "^(/[A-Za-z0-9_-]+)*$" }, "object": { "$ref": "#/$defs/name" }, "many": { "type": "boolean" } }
+      }
+     },
+     "status": {
+      "description": "published: served today and conforming. not-published: the contract's operation, not yet declared through the catalogue. departs: served today in a form this contract names as a defect.",
+      "enum": ["published", "not-published", "departs"]
+     },
+     "departs": { "$ref": "#/$defs/requirementIds" },
+     "requirements": { "$ref": "#/$defs/requirementIds" }
+    },
+    "if": { "properties": { "status": { "const": "departs" } } },
+    "then": { "required": ["departs"] },
+    "else": { "not": { "required": ["departs"] } }
+   }
+  },
+  "surfaces": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "page", "clients", "code", "reads", "opens", "acts", "shows"],
+    "properties": {
+     "id": { "$ref": "#/$defs/name" },
+     "page": { "type": "string", "pattern": "^/circuit/[a-z][a-z0-9-]*$" },
+     "clients": { "const": ["web", "desktop"] },
+     "code": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^live-circuit/circuit/[a-z0-9/._-]+\\.js$" } },
+     "reads": { "$ref": "#/$defs/names" },
+     "opens": { "$ref": "#/$defs/names" },
+     "acts": { "$ref": "#/$defs/names" },
+     "shows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": ["id", "view", "what", "requirements", "objectives"],
+       "properties": {
+        "id": { "$ref": "#/$defs/name" },
+        "view": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/name" }] },
+        "what": { "$ref": "#/$defs/text" },
+        "requirements": { "$ref": "#/$defs/requirementIds" },
+        "objectives": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/objectiveId" } },
+        "signals": {
+         "description": "Each figure the show judges: the objective and value it is judged by, and the drawn element (its data-t, tile:<drawnAs>) whose tone says the state.",
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["objective", "value", "drawnAs"],
+          "properties": {
+           "objective": { "$ref": "#/$defs/objectiveId" },
+           "value": { "$ref": "#/$defs/valueName" },
+           "drawnAs": { "$ref": "#/$defs/name" }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "requirements": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "predicate", "unit", "owner", "backend", "observe"],
+    "properties": {
+     "id": { "$ref": "#/$defs/requirementId" },
+     "predicate": { "$ref": "#/$defs/text" },
+     "unit": { "$ref": "#/$defs/text" },
+     "owner": { "$ref": "#/$defs/text" },
+     "backend": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "oneOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": ["object"],
+         "properties": {
+          "object": { "$ref": "#/$defs/name" },
+          "at": { "type": "string", "pattern": "^#(/[A-Za-z0-9$_-]+)+$" },
+          "includes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } }
+         },
+         "dependentRequired": { "includes": ["at"] }
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": ["operation"],
+         "properties": { "operation": { "$ref": "#/$defs/name" } }
+        }
+       ]
+      }
+     },
+     "observe": { "$ref": "#/$defs/text" }
+    }
+   }
+  },
+  "objectives": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "predicate", "unit", "owner", "dependsOn", "measure"],
+    "properties": {
+     "id": { "$ref": "#/$defs/objectiveId" },
+     "predicate": { "$ref": "#/$defs/text" },
+     "unit": { "$ref": "#/$defs/text" },
+     "owner": { "$ref": "#/$defs/text" },
+     "basis": { "$ref": "#/$defs/text" },
+     "dependsOn": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/requirementId" } },
+     "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "where", "receipt", "within", "checks", "quantile"],
+      "properties": {
+       "kind": { "enum": ["page", "read", "operation", "propagation", "cold", "blocked"] },
+       "where": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": { "operation": { "$ref": "#/$defs/names" }, "surface": { "$ref": "#/$defs/names" } }
+       },
+       "receipt": {
+        "description": "Each value an observation read from a receipt takes, and the receipt field it is read from (a JSON pointer into host-catalog-receipt.v2; an array gives its length).",
+        "type": "object",
+        "additionalProperties": { "type": "string", "pattern": "^(/[A-Za-z0-9_-]+)+$" }
+       },
+       "within": { "type": "array", "items": { "$ref": "#/$defs/bound" } },
+       "checks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/bound" } },
+       "quantile": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+      }
+     }
+    }
+   }
+  },
+  "observations": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["schema", "sha256", "ledger"],
+   "properties": {
+    "schema": { "const": "docs/sla/contracts/capability-catalogue-observations.schema.json" },
+    "sha256": { "$ref": "#/$defs/sha256" },
+    "ledger": { "type": "string", "pattern": "^docs/sla/[a-z0-9/-]+$" }
+   }
+  },
+  "measurementRules": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } }
+ },
+ "$defs": {
+  "text": { "type": "string", "minLength": 1, "maxLength": 1200 },
+  "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+  "names": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/name" } },
+  "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+  "requirementId": { "type": "string", "pattern": "^CAT-(?!SLO-)[A-Z][A-Z-]*[A-Z]$" },
+  "objectiveId": { "type": "string", "pattern": "^CAT-SLO-[A-Z][A-Z-]*[A-Z]$" },
+  "requirementIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/requirementId" } },
+  "valueName": { "enum": ["ms", "kernelMs", "addedMs", "memoryBytes", "bytes", "bytesPerCommand", "writtenBytes", "changes", "freshFixtures", "blockers"] },
+  "bound": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["value", "max"],
+   "properties": {
+    "value": { "$ref": "#/$defs/valueName" },
+    "max": { "type": "number", "minimum": 0 }
+   }
+  }
+ }
+}

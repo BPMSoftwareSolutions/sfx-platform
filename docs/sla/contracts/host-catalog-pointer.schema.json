@@ -1,0 +1,24 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/sla/host-catalog-pointer.json",
+ "title": "The catalogue's pointer as a read answers it (host-catalog-pointer.v1)",
+ "description": "CAT-POINTER in capability-catalogue.md. The one object that changes. The store keeps it as active.json, holding the active index's digest (catalogDigest). A read answers it with the generation of that index and the store's version of the object, which the next activation's conditional write names. Reading it never reads the index's documents.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["contract", "catalogDigest", "generation", "version", "read"],
+ "properties": {
+  "contract": { "const": "host-catalog-pointer.v1" },
+  "catalogDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+  "generation": { "type": "integer", "minimum": 1 },
+  "version": {
+   "description": "The store's object generation of active.json: what a conditional write must match.",
+   "type": "string",
+   "pattern": "^[0-9]+$"
+  },
+  "read": {
+   "description": "When the host last read the pointer. A read older than the stale bound fails with HOST_CATALOG_STALE (CAT-WHOLE).",
+   "type": "string",
+   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+  }
+ }
+}

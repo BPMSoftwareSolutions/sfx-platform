@@ -1,0 +1,71 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/sla/capability-catalogue-observations.json",
+ "title": "One day's observations of the capability catalogue contract (capability-catalogue-observations.v1)",
+ "description": "The ledger capability-catalogue.v1.json computes conformance from. A conformance observation counts units judged good or bad against a requirement. A measured observation carries named values, which an objective's measure checks. Each names its source, environment, revision and evidence.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["contract", "observed", "environment", "observations"],
+ "properties": {
+  "contract": { "const": "capability-catalogue-observations.v1" },
+  "observed": { "$ref": "#/$defs/date" },
+  "environment": { "const": "staging" },
+  "observations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/observation" } }
+ },
+ "$defs": {
+  "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+  "observation": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["id", "of", "kind", "at", "source", "subject", "revision", "evidence"],
+   "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 120 },
+    "of": { "type": "string", "pattern": "^CAT-[A-Z][A-Z-]*[A-Z]$" },
+    "kind": { "enum": ["conformance", "page", "read", "operation", "propagation", "cold", "blocked"] },
+    "at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9:.]+Z)?$" },
+    "source": {
+     "description": "web or desktop: seen in that client, signed in. receipt: read from an operation's receipt. run: read from a run's record. store: read from the store. cluster: the staging cluster's metrics. code: read in an implementation's source. record: read in a governing record of the protocol.",
+     "enum": ["web", "desktop", "receipt", "run", "store", "cluster", "code", "record"]
+    },
+    "subject": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "operation": { "enum": ["read-pointer", "read-index", "read-document", "read-fixture", "read-evidence", "read-receipt", "publish", "activate", "rollback", "read-active-host-catalog"] },
+    "surface": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "revision": {
+     "description": "What the observation was made against: the platform's and the API host's commits, and the catalogue's generation.",
+     "type": "object",
+     "additionalProperties": false,
+     "minProperties": 1,
+     "properties": {
+      "platform": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+      "api": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+      "generation": { "type": "integer", "minimum": 1 }
+     }
+    },
+    "units": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["good", "bad"],
+     "properties": {
+      "good": { "type": "integer", "minimum": 0 },
+      "bad": { "type": "integer", "minimum": 0 }
+     }
+    },
+    "values": {
+     "type": "object",
+     "minProperties": 1,
+     "propertyNames": { "enum": ["ms", "kernelMs", "addedMs", "memoryBytes", "bytes", "bytesPerCommand", "writtenBytes", "changes", "freshFixtures", "blockers"] },
+     "additionalProperties": { "type": "number", "minimum": 0 }
+    },
+    "evidence": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 400 } },
+    "notes": { "type": "string", "maxLength": 600 }
+   },
+   "allOf": [
+    {
+     "if": { "properties": { "kind": { "const": "conformance" } } },
+     "then": { "required": ["units"], "not": { "required": ["values"] } },
+     "else": { "required": ["values"], "not": { "required": ["units"] } }
+    }
+   ]
+  }
+ }
+}

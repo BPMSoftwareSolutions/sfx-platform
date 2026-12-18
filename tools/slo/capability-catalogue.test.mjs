@@ -1,0 +1,188 @@
+// Holds the capability catalogue contract (docs/sla/capability-catalogue.md) to everything it names, end to end.
+// The first part checks that each binding resolves: the backend's objects and operations, the UI's surfaces and what
+// they show, and each objective's measure in the receipt and the ledger. The second part holds the SFX platform to
+// the contract. Those tests stay red until the platform conforms: a departure is never written down as expected.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { problems, unknown } from '../../live-circuit/circuit/contract-check.js';
+import { at, conformance, contractPath, digestOf, fieldOf, load, markdownPath, readJson, readsIn, repoRoot } from './capability-catalogue.mjs';
+
+const L = load();
+const { contract: C } = L;
+const md = fs.readFileSync(path.join(repoRoot, markdownPath), 'utf8').replace(/\r\n/g, '\n');
+const ids = (list) => list.map((x) => x.id);
+const R = new Set(ids(C.requirements)), O = new Set(ids(C.objectives)), OBJ = new Map(C.objects.map((o) => [o.id, o]));
+const OPS = new Map(C.operations.map((o) => [o.id, o])), SURF = new Map(C.surfaces.map((s) => [s.id, s]));
+const exists = (file) => fs.existsSync(path.join(repoRoot, file));
+
+// Binding: the contract and its schemas.
+
+test('the contract, every schema it pins and every day of its ledger hold to their contracts, with no keyword left unchecked', () => {
+  for (const [file, schema] of L.schemas) assert.deepEqual(unknown(schema), [], file);
+  assert.deepEqual(problems(L.schemas.get(contractPath), C), []);
+  const ledger = L.schemas.get(C.observations.schema);
+  for (const day of L.ledger) assert.deepEqual(problems(ledger, day.body), [], day.file);
+});
+
+test('each pinned schema is the one the contract was written against: a schema changes only with its pin', () => {
+  for (const o of C.objects.filter((x) => x.schema)) assert.equal(digestOf(o.schema), o.sha256, `${o.id}: ${o.schema}`);
+  assert.equal(digestOf(C.observations.schema), C.observations.sha256, C.observations.schema);
+});
+
+test('the governing document and the contract name the same requirements and objectives, in the same order', () => {
+  const required = [...md.matchAll(/^- \*\*(CAT-[A-Z-]+)\.\*\*/gm)].map((m) => m[1]);
+  const slos = md.split(/^## /m).find((s) => s.startsWith('Service level objectives')) ?? '';
+  const objectives = [...slos.matchAll(/^\| (CAT-SLO-[A-Z-]+) \|/gm)].map((m) => m[1]);
+  assert.deepEqual(required, ids(C.requirements));
+  assert.deepEqual(objectives, ids(C.objectives));
+  assert.equal(new Set([...required, ...objectives]).size, required.length + objectives.length);
+});
+
+test('the index holds no body: an entry carrying a fixture or a document whole departs from it', () => {
+  const index = L.schemas.get(OBJ.get('index').schema), digest = 'sha256:' + 'a'.repeat(64);
+  const entry = { namespaceId: 'sidefx:capabilities', capabilityId: 'read-x', documentDigest: digest, documentBytes: 10, fixtures: [{ digest, bytes: 4 }], route: null, calls: [], state: { reads: [], writes: [] } };
+  const of = (capability) => ({ contractId: 'host-catalog.v1', generation: 2, parent: digest, capabilities: [capability] });
+  assert.deepEqual(problems(index, of(entry)), []);
+  assert.notDeepEqual(problems(index, of({ ...entry, fixtures: [{ digest, bytes: 4, input: {} }] })), []);
+  assert.notDeepEqual(problems(index, of({ ...entry, document: { steps: [] } })), []);
+});
+
+// Binding: backend.
+
+test('backend: every requirement binds to objects and operations the contract holds, at parts their schemas have', () => {
+  for (const r of C.requirements) for (const b of r.backend) {
+    if (b.operation) { assert.ok(OPS.has(b.operation), `${r.id}: no operation ${b.operation}`); continue; }
+    const o = OBJ.get(b.object);
+    assert.ok(o, `${r.id}: no object ${b.object}`);
+    if (b.at) assert.ok(o.schema && at(L.schemas.get(o.schema), b.at) !== undefined, `${r.id}: ${b.object} has no ${b.at}`);
+  }
+});
+
+test('backend: every operation takes, runs and answers objects the contract holds, and names requirements it has', () => {
+  for (const op of C.operations) {
+    for (const o of [op.takes, op.runs, ...op.answers.map((a) => a.object)].filter(Boolean)) assert.ok(OBJ.has(o), `${op.id}: no object ${o}`);
+    for (const id of [...op.requirements, ...(op.departs ?? [])]) assert.ok(R.has(id), `${op.id}: no requirement ${id}`);
+    assert.ok(op.kind === 'command' ? !!op.capability : !!op.clientPath || !!op.route, op.id);
+  }
+});
+
+// Binding: UI.
+
+test('UI: every surface is a page of the shell\'s navigation in both clients, its code exists and draws the views it names', () => {
+  const navigation = JSON.stringify(readJson('live-circuit/circuit/shell/data/navigation.json'));
+  for (const s of C.surfaces) {
+    assert.ok(navigation.includes(`"${s.page}"`), `${s.id}: ${s.page} is not in the navigation`);
+    for (const f of s.code) assert.ok(exists(f), `${s.id}: no ${f}`);
+    const code = s.code.map((f) => fs.readFileSync(path.join(repoRoot, f), 'utf8')).join('\n');
+    for (const v of new Set(s.shows.map((x) => x.view).filter(Boolean))) assert.ok(code.includes(`'${v}'`), `${s.id}: no view ${v}`);
+    for (const op of [...s.reads, ...s.opens, ...s.acts]) assert.ok(OPS.has(op), `${s.id}: no operation ${op}`);
+  }
+});
+
+test('UI: every requirement and every objective is shown to the person on some surface', () => {
+  const shown = C.surfaces.flatMap((s) => s.shows.flatMap((x) => [...x.requirements, ...x.objectives]));
+  for (const id of shown) assert.ok(R.has(id) || O.has(id), `shows ${id}, which the contract does not hold`);
+  assert.deepEqual([...R, ...O].filter((id) => !shown.includes(id)), []);
+});
+
+test('UI: the Publishing view\'s budgets and limits are the contract\'s objectives and environment', () => {
+  const P = readJson('live-circuit/circuit/api-catalogue/data/publishing.json');
+  const check = (id, value) => C.objectives.find((o) => o.id === id).measure.checks.find((c) => c.value === value).max;
+  const within = (id, value) => C.objectives.find((o) => o.id === id).measure.within.find((c) => c.value === value).max;
+  assert.equal(P.budgets.publish.ms, check('CAT-SLO-PUBLISH', 'ms'));
+  assert.equal(P.budgets.activate.ms, check('CAT-SLO-ACTIVATE', 'ms'));
+  assert.equal(P.budgets.activate.fixtures, within('CAT-SLO-ACTIVATE', 'freshFixtures'));
+  assert.equal(P.limits.delivery.ms, C.environment.kernelDeliveryBoundMs);
+  assert.equal(P.limits.memory.request, C.environment.podRequest.memoryBytes);
+  assert.equal(check('CAT-SLO-HEADROOM', 'kernelMs'), C.environment.kernelDeliveryBoundMs / 2);
+  assert.equal(check('CAT-SLO-HEADROOM', 'memoryBytes'), C.environment.podRequest.memoryBytes);
+});
+
+// Binding: observability.
+
+test('observability: each value an objective reads from a receipt is a field the receipt\'s schema declares', () => {
+  const receipt = L.schemas.get(OBJ.get('receipt').schema);
+  for (const o of C.objectives) for (const [value, pointer] of Object.entries(o.measure.receipt)) {
+    const f = fieldOf(receipt, pointer);
+    assert.ok(f && (f.type === 'integer' || f.type === 'number' || f.type === 'array'), `${o.id}: ${value} reads ${pointer}, which no receipt holds as a number`);
+  }
+});
+
+test('observability: each objective depends on requirements the contract holds, and measures values that operations or pages can give', () => {
+  for (const o of C.objectives) {
+    for (const r of o.dependsOn) assert.ok(R.has(r), `${o.id}: no requirement ${r}`);
+    for (const op of o.measure.where.operation ?? []) assert.ok(OPS.has(op), `${o.id}: no operation ${op}`);
+    for (const s of o.measure.where.surface ?? []) assert.ok(SURF.has(s), `${o.id}: no surface ${s}`);
+  }
+});
+
+test('observability: every observation is of a requirement or objective the contract holds, by its kind, on operations and surfaces it has', () => {
+  for (const ob of L.observations) {
+    if (ob.kind === 'conformance') assert.ok(R.has(ob.of), `${ob.id}: no requirement ${ob.of}`);
+    else assert.equal(C.objectives.find((o) => o.id === ob.of)?.measure.kind, ob.kind, `${ob.id}: ${ob.of} measures no ${ob.kind}`);
+    if (ob.operation) assert.ok(OPS.has(ob.operation), ob.id);
+    if (ob.surface) assert.ok(SURF.has(ob.surface), ob.id);
+  }
+  assert.equal(new Set(L.observations.map((o) => o.id)).size, L.observations.length, 'observation ids are unique');
+});
+
+test('observability: the departures the governing document records are exactly what the ledger computes as breached', () => {
+  const section = md.split(/^## /m).find((s) => s.startsWith('Conformance on '));
+  assert.ok(section, 'the governing document has a Conformance section');
+  const recorded = new Set([...section.matchAll(/Breaches ([^.]+)\./g)].flatMap((m) => m[1].match(/CAT-[A-Z-]*[A-Z]/g)));
+  const c = conformance(L);
+  const breached = Object.entries({ ...c.requirements, ...c.objectives }).filter(([, v]) => v === 'breached').map(([id]) => id);
+  assert.deepEqual([...recorded].sort(), breached.sort());
+});
+
+// Conformance: the SFX platform held to the contract. Red until the platform aligns.
+
+test('CAT-PAGES: each surface\'s code makes only the catalogue reads its contract names', () => {
+  for (const s of C.surfaces) assert.deepEqual(readsIn(C, s.code).filter((op) => ![...s.reads, ...s.opens].includes(op)), [], `${s.id} reads beyond its contract`);
+});
+
+test('CAT-STATE: runs past their delivery bound with no receipt withhold no Activate', async () => {
+  await import('../frontend-kernel/register.mjs');
+  const { publisherGuard } = await import('../../live-circuit/circuit/api-catalogue/js/publication.js');
+  const now = Date.now(), iso = (minutes) => new Date(now - minutes * 60000).toISOString();
+  const run = (id, started, ended) => ({ runId: id, capabilityId: 'publish-host-capabilities', namespaceId: 'sidefx:capabilities', startedAt: iso(started),
+    ...(ended == null ? { endedAt: null, state: 'not completed', captureStatus: 'capturing', exitCode: null } : { endedAt: iso(ended), state: 'completed', captureStatus: 'complete', exitCode: 0 }) });
+  const rows = [run('a-activate', 60, 58), run('b-lost', 30, null), run('c-lost', 20, null)];
+  assert.ok(now - Date.parse(rows[1].startedAt) > C.environment.kernelDeliveryBoundMs);
+  const active = { digest: 'sha256:' + 'a'.repeat(64), generation: 83 };
+  const guard = await publisherGuard(rows, active, async () => { throw Object.assign(new Error('NOT_FOUND'), { status: 404 }); });
+  assert.equal(guard.pendingRun, null, `Activate is withheld for ${guard.pendingRun}`);
+});
+
+test('CAT-SIGNALS: each figure the Publishing view judges is drawn holding at its objective\'s target and missing past it', async () => {
+  await import('../frontend-kernel/register.mjs');
+  const { costOf } = await import('../../live-circuit/circuit/api-catalogue/js/publishing-draw.js');
+  const state = (id) => C.signals.states.find((s) => s.id === id).tones;
+  // The page's own words and data; the run history and the whole form's size it compares against are the least costOf reads.
+  const D = { surface: readJson('live-circuit/circuit/api-catalogue/data/surface.json'), publishing: readJson('live-circuit/circuit/api-catalogue/data/publishing.json'),
+    active: { whole: { manifest: 1, documents: 1 } },
+    runs: { runs: [{ run: 'w-publish', admitted: '2026-12-01T00:00:00Z', completed: '2026-12-01T00:01:00Z', receipt: { operation: 'publish', generation: 1 } },
+      { run: 'w-activate', admitted: '2026-12-01T00:02:00Z', completed: '2026-12-01T00:05:00Z', receipt: { operation: 'activate', generation: 1, fixtures: { ran: 1 } } }] } };
+  const toneOf = (html, id) => html.match(new RegExp(`tile tone-([a-z]+)"[^>]*data-t="tile:${id}"`))?.[1];
+  const missed = [];
+  for (const s of C.surfaces) for (const show of s.shows) for (const sig of show.signals ?? []) {
+    const o = C.objectives.find((x) => x.id === sig.objective), max = o.measure.checks.find((c) => c.value === sig.value).max;
+    const [, , field] = o.measure.receipt[sig.value].split('/');
+    for (const operation of o.measure.where.operation) for (const [value, want] of [[max, 'holds'], [max + 1, 'misses']]) {
+      const receipt = { operation, generation: null, writes: [], fixtures: { fresh: 1, passed: 1, reused: 0, apart: 0 },
+        cost: { sent: 1, written: 0, read: 0, ms: 1, memory: 1, deliveries: 1, largest: 1, kernelMs: 1, [field]: value } };
+      const tone = toneOf(costOf({}, D, receipt), sig.drawnAs);
+      if (!state(want).includes(tone)) missed.push(`${sig.objective} ${operation} ${sig.value} ${value}: drawn ${tone}, the contract says ${want}`);
+    }
+  }
+  assert.deepEqual(missed, []);
+});
+
+test('CAT-PLAN: the activation plan names every reason the requirement runs a fixture fresh for', () => {
+  for (const r of C.requirements) for (const b of r.backend.filter((x) => x.includes)) {
+    const part = at(L.schemas.get(OBJ.get(b.object).schema), b.at);
+    assert.deepEqual(b.includes.filter((v) => !part?.enum?.includes(v)), [], `${r.id}: ${b.object} ${b.at}`);
+  }
+});
