@@ -55,28 +55,29 @@ const shell = mountShell({
   reload: () => location.reload(),
   dock(/** @type {HTMLElement | null} */ el) { body = el; if (S.dock !== !!el) { S = { ...S, dock: !!el }; render(); } },
 });
-const app = document.createElement('div');
-app.className = 'wb-surface ca-surface fv-surface';
+// The page's body in the shell's page, and one sidebar kept in the shell's dock while it is open: the evidence of what is pressed above
+// the agent's turns, each in its own pane that scrolls, the dock's width the shell's.
+const app = document.createElement('div'), panel = document.createElement('div');
+app.className = panel.className = 'wb-surface ca-surface fv-surface';
+panel.classList.add('fv-sidebar');
 shell.page.append(app);
-theme.follow((/** @type {string} */ t) => { app.dataset.theme = t; });
+theme.follow((/** @type {string} */ t) => { app.dataset.theme = panel.dataset.theme = t; });
 const cam = camera(app, D.look.camera);
 new ResizeObserver(() => cam.frame()).observe(app);
 
 let shownSaid = 0;
 function render() {
-  app.querySelectorAll('.split-handle').forEach((h) => h.remove());
   morph(app, S.live ? liveHtml(D, S) : pageHtml(D, S));
-  if (body) {
-    const dock = document.createElement('div');
-    dock.className = 'wb-surface ca-surface fv-surface fv-docked';
-    dock.dataset.theme = app.dataset.theme ?? '';
-    dock.innerHTML = S.live ? '' : dockHtml(D, S);
-    body.replaceChildren(dock);
-  }
-  resizable(app, D.look.panels, { key: 'fv-panels', words: D.surface.panels });
+  // The live page has no sidebar of its own yet: the shell's dock says so itself.
+  if (body && !S.live) {
+    if (panel.parentNode !== body) body.append(panel);
+    morph(panel, dockHtml(D, S));
+  } else panel.remove();
+  // Every panel the page and its sidebar draw, each with its handle: the sidebar's stands in the shell's dock.
+  resizable(document.body, D.look.panels, { key: 'fv-panels', words: D.surface.panels });
   cam.frame();
   // The agent's newest turn, in sight as it lands.
-  if (!S.live && S.said.length !== shownSaid) { [...(body?.querySelectorAll('.fv-dock .rp-item') ?? [])].at(-1)?.scrollIntoView({ block: 'end' }); shownSaid = S.said.length; }
+  if (!S.live && S.said.length !== shownSaid) { [...panel.querySelectorAll('.fv-dock .rp-item')].at(-1)?.scrollIntoView({ block: 'end' }); shownSaid = S.said.length; }
   requestAnimationFrame(() => cam.frame());
 }
 

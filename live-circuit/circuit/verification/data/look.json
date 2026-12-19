@@ -56,17 +56,8 @@
   },
   "panels": [
     {
-      "id": "dock",
-      "selector": "#fv .fv-dock",
-      "edge": "left",
-      "variable": "--fv-dock",
-      "min": 300,
-      "max": 900,
-      "size": 380
-    },
-    {
       "id": "evidence",
-      "selector": "#fv .fv-evidence",
+      "selector": ".fv-dock .fv-evidence",
       "edge": "bottom",
       "variable": "--fv-ev",
       "min": 120,

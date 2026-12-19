@@ -51,6 +51,12 @@
       "about": "The circuit's lens: the capability's circuit fitted inside it, every obligation numbered on its ends, its height its splitter's.",
       "as": "panel",
       "variable": "--fv-circ"
+    },
+    {
+      "box": ".fv-dock",
+      "holds": "frame",
+      "about": "The sidebar in the shell's dock: the shell sizes it, and the evidence and the turns scroll inside it.",
+      "as": "block"
     }
   ]
 }

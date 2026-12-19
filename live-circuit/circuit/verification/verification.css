@@ -46,6 +46,10 @@
 .stage.fv-stage.has-dock { grid-template-columns: minmax(0, 1fr) var(--fv-dock, 380px); }
 /* In the platform the one shell draws the bar, the trail and Explorer’s views: the page is its stage alone, the whole of the shell’s page. */
 :scope > .app.fv-app { grid-template-rows: minmax(0, 1fr); }
+/* The sidebar in the shell's dock: the shell sizes its column and closes it; the evidence and the turns scroll in their own panes. */
+:scope.fv-sidebar { display: flex; flex: 1 1 0; min-height: 0; contain: size; }
+.fv-dock { overflow: hidden; grid-column: auto; width: 100%; height: 100%; border: none; }
+.fv-dock > header { display: none; }
 /* The live page: each need the views stand on, and what meets it. */
 .fv-needs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .fv-needs li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--ink2); }
