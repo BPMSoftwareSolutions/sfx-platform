@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/edits.json",
+  "title": "A repair, as SEJ edits",
+  "description": "A change the verification calls for, as circuit maintenance's SEJ edits the engine applies: what it is for, and the edits.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "about",
+    "edits"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "edits": {
+      "$ref": "https://www.sidefx.io/contracts/sfx-platform/sej/sej-edit.json"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "contracts/registry.schema.json",
+  "documents": [
+    {
+      "file": "data/surface.json",
+      "as": "surface"
+    },
+    {
+      "file": "data/look.json",
+      "as": "look"
+    },
+    {
+      "file": "data/fit.json",
+      "as": "fit"
+    },
+    {
+      "file": "data/glyphs.json",
+      "as": "glyphs"
+    },
+    {
+      "file": "data/uses.json",
+      "as": "uses"
+    },
+    {
+      "file": "data/needs.json",
+      "as": "needs"
+    },
+    {
+      "file": "data/dispositions.json",
+      "as": "dispositions"
+    },
+    {
+      "file": "data/rules.json",
+      "as": "rules"
+    }
+  ],
+  "contracts": [
+    "contracts/subject.schema.json",
+    "contracts/obligations.schema.json",
+    "contracts/dispositions.schema.json",
+    "contracts/providers.schema.json",
+    "contracts/receipts.schema.json",
+    "contracts/evidence.schema.json",
+    "contracts/edits.schema.json",
+    "contracts/rules.schema.json",
+    "contracts/acts.schema.json",
+    "contracts/scene.schema.json",
+    "contracts/surface.schema.json",
+    "contracts/look.schema.json",
+    "contracts/uses.schema.json",
+    "contracts/needs.schema.json",
+    "contracts/fit.schema.json",
+    "contracts/registry.schema.json"
+  ]
+}

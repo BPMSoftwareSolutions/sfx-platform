@@ -1,0 +1,110 @@
+{
+  "$schema": "contracts/uses.schema.json",
+  "about": "What formal verification is for, each a use case of the intent (formal-verification-intent.md), played as a scene of its own on the same two views. Every one ends with every obligation it touched at a disposition its own method could claim, and nothing left open. Together they reach every altitude: an expression, a scenario, a circuit, a provider, the kernels, the runtime and the business; and they verify four capabilities read where each is kept: the coding agent's pickup check, a hold declared over it as SEJ, the estate's own governed formal verification as taken from its repository, and the foundry's approve() written from its Java source.",
+  "uses": [
+    {
+      "id": "obligations",
+      "title": "Derive what a capability must be shown to do, and discharge it",
+      "intent": "Obligations are derived from the circuit by rule (each call a face, each decision total, the outcomes exclusive, the examples) and read where declared; each is discharged by the method that can, and stands at what that method may claim. An assumption about a provider is discharged in the provider's own contract.",
+      "altitudes": [
+        "expression",
+        "scenario",
+        "circuit",
+        "provider"
+      ],
+      "scene": "obligations"
+    },
+    {
+      "id": "counterexample",
+      "title": "Keep a counterexample as a fixture and see it through",
+      "intent": "The fixture loop: a counterexample becomes a fixture, runs in the kernel, reveals the SEJ that decided, shows what it does downstream, is repaired by an SEJ edit, is verified again, and is retained beside the examples.",
+      "altitudes": [
+        "expression",
+        "business"
+      ],
+      "scene": "counterexample"
+    },
+    {
+      "id": "routing",
+      "title": "Prove a declaration's routes, and catch what faces can't",
+      "intent": "The governed-formal-verification experiment: every face of every connection matches, every reading reaches its verifier, every admitted route behaves and nothing cycles; then a copy with two destinations exchanged keeps every face matching while two readings reach the wrong verifier, and only the routes can tell.",
+      "altitudes": [
+        "scenario",
+        "circuit"
+      ],
+      "scene": "routing"
+    },
+    {
+      "id": "kernels",
+      "title": "Show every kernel decides the same",
+      "intent": "One fixture resolved in Node, Python, Java and C#, each at the revision it has pinned, compared by the catalogue's own comparison; a stale pin is a counterexample until it moves.",
+      "altitudes": [
+        "kernel"
+      ],
+      "scene": "kernels"
+    },
+    {
+      "id": "equivalence",
+      "title": "Show a circuit does what its code did",
+      "intent": "A circuit the foundry wrote from Java, run case by case against the original in isolation; a difference teaches a rule; and the claim stays what the cases can support.",
+      "altitudes": [
+        "expression",
+        "scenario"
+      ],
+      "scene": "equivalence"
+    },
+    {
+      "id": "concurrency",
+      "title": "Explore every interleaving of overlapping runs",
+      "intent": "Two registers, then three, hold the last unit at once: every order of their calls is explored, an oversold store is a counterexample, and a conditional hold repairs it.",
+      "altitudes": [
+        "runtime",
+        "circuit",
+        "scenario"
+      ],
+      "scene": "concurrency"
+    },
+    {
+      "id": "idempotency",
+      "title": "Hold a provider to what it promises when called again",
+      "intent": "A register that loses its answer sends the hold again; the provider's promise is declared, a double hold is found, and the order passed as its key repairs it.",
+      "altitudes": [
+        "provider"
+      ],
+      "scene": "idempotency"
+    },
+    {
+      "id": "trace",
+      "title": "Tie out what the estate executed against what it declares",
+      "intent": "Every statement the estate recorded executing, by its digest, against the declaration, with the reader's authority; and every reading seen reaching its verifier once it is invoked.",
+      "altitudes": [
+        "runtime"
+      ],
+      "scene": "trace"
+    },
+    {
+      "id": "fulfillment",
+      "title": "Tie a run out against the business's records",
+      "intent": "What a hold's run says happened, against the store's receipt, stock movement and handover scan: not observable until the scan is recorded, then conformant.",
+      "altitudes": [
+        "business"
+      ],
+      "scene": "fulfillment"
+    },
+    {
+      "id": "coverage",
+      "title": "See every obligation of the estate, and verify only what changed",
+      "intent": "Every capability under verification, every obligation by altitude at its own disposition, never one score; a revision lands, exactly what it touched goes stale, and only that runs again.",
+      "altitudes": [
+        "expression",
+        "scenario",
+        "circuit",
+        "provider",
+        "kernel",
+        "runtime",
+        "business"
+      ],
+      "scene": "coverage"
+    }
+  ]
+}

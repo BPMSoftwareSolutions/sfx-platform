@@ -1,0 +1,236 @@
+{
+  "$schema": "contracts/needs.schema.json",
+  "about": "What the backend adds so verification works as the scenes show it, each need named by what meets it, by the id it is published and bound under. The intent proposed ten capabilities. Reconciled with what the estate and the catalogue already hold, four of them are scenarios of governed-formal-verification, which the estate already declares (semantics, totality, satisfiability, predicates, witnesses, compatibility, coverage and cycles); kernel conformance is compare-kernel-evidence and business fulfillment is establish-fulfillment with reconcile-effect, both already needs of the capability foundation; the execution trace reads what read-run-evidence and assess-verification-evidence read. Three are new: deriving obligations by rule, a counterexample made a fixture, and coverage by altitude. Bounded exploration, interleavings and a solver's proof are the methods the decision methods lack.",
+  "needs": [
+    {
+      "id": "verification-place",
+      "title": "Verification, a view of Explorer: a capability opened there has two views, Verify, one capability's circuit with every obligation tied on its ends and the method that discharges it beneath, and Ledger, every capability by altitude, each obligation at its own disposition",
+      "for": "sfx-platform",
+      "by": [],
+      "beats": [
+        "obligations#derive/open",
+        "coverage#ledger/open"
+      ]
+    },
+    {
+      "id": "obligations-by-rule",
+      "title": "A capability's obligations derived by rule from its SEJ and its declaration: a contract face for each provider step, each decision total over the answer it reads, exclusive outcomes, its examples, and every property it declares over a run or a schedule, each at the altitude it concerns",
+      "for": "API capability catalogue",
+      "by": [
+        "derive-verification-obligations"
+      ],
+      "reconciles": [
+        "derive-verification-obligations"
+      ],
+      "beats": [
+        "obligations#derive/derive",
+        "routing#declared/derive",
+        "equivalence#cases/derive",
+        "concurrency#one/derive"
+      ]
+    },
+    {
+      "id": "decision-methods",
+      "title": "The decision method: contract faces, exclusive outcomes, routes, reachability and cycles decided over a declaration by the estate's own governed formal verification, its scenarios each a verifier",
+      "for": "estate",
+      "by": [
+        "governed-formal-verification"
+      ],
+      "reconciles": [
+        "verify-expression-properties",
+        "verify-scenario-contract",
+        "verify-circuit-topology",
+        "verify-data-flow"
+      ],
+      "beats": [
+        "obligations#decide/face",
+        "obligations#decide/exclusive",
+        "routing#declared/faces",
+        "routing#declared/cycles"
+      ]
+    },
+    {
+      "id": "bounded-exploration",
+      "title": "Bounded checking: every point of an obligation's declared domains run through the capability's kernel with each provider answered from the point, every point that breaks the property kept with its input, its answers and where it ended",
+      "for": "API capability catalogue",
+      "by": [
+        "explore-bounded-domain"
+      ],
+      "beats": [
+        "obligations#total/bounded",
+        "counterexample#find/run",
+        "routing#declared/routes",
+        "routing#experiment/routes"
+      ]
+    },
+    {
+      "id": "solver-proof",
+      "title": "A proof over every input: the obligation written as a solver query from its SEJ, and the solver's receipt (unsatisfiable, or a model that breaks it) kept by digest beside the query",
+      "for": "API capability catalogue",
+      "by": [
+        "prove-with-solver"
+      ],
+      "beats": [
+        "counterexample#repair/prove",
+        "coverage#revision/shelf"
+      ]
+    },
+    {
+      "id": "counterexample-fixture",
+      "title": "A counterexample made a fixture: its input and answers as a fixture that expects what the obligation requires, run through the kernel, run downstream through every capability that binds this one, and kept with the capability's examples once the repair holds",
+      "for": "API capability catalogue",
+      "by": [
+        "materialize-counterexample-fixture"
+      ],
+      "reconciles": [
+        "materialize-counterexample-fixture"
+      ],
+      "beats": [
+        "counterexample#loop/fixture",
+        "counterexample#loop/kernel",
+        "counterexample#loop/downstream",
+        "counterexample#repair/retain"
+      ]
+    },
+    {
+      "id": "interleavings",
+      "title": "Every schedule of two or three instances of a capability over one store, their provider calls interleaved and each retry run again, the store's state after each kept and held to the properties declared over it",
+      "for": "API capability catalogue",
+      "by": [
+        "explore-interleavings"
+      ],
+      "beats": [
+        "concurrency#two/safety",
+        "concurrency#two/three",
+        "idempotency#retry/run",
+        "idempotency#key/two"
+      ]
+    },
+    {
+      "id": "repairs-authored",
+      "title": "Each repair an act makes (an SEJ edit, a provider's contract revised, a revision landed) authored through the catalogue and stored by the estate by digest, its SEJ before and after on the screen",
+      "for": "API capability catalogue",
+      "by": [
+        "compose-declaration"
+      ],
+      "beats": [
+        "obligations#total/tighten",
+        "counterexample#repair/repair",
+        "concurrency#two/repair",
+        "idempotency#key/repair",
+        "coverage#revision/land"
+      ]
+    },
+    {
+      "id": "kernel-conformance",
+      "title": "One example run in every kernel at the revision each has pinned and compared by the catalogue, and a kernel's pin moved to the revision in force",
+      "for": "API capability catalogue",
+      "by": [
+        "compare-kernel-evidence",
+        "pin-kernel-revision"
+      ],
+      "reconciles": [
+        "verify-kernel-conformance"
+      ],
+      "beats": [
+        "kernels#observe/declare",
+        "kernels#observe/run",
+        "kernels#pin/repin",
+        "kernels#pin/rerun"
+      ]
+    },
+    {
+      "id": "execution-trace",
+      "title": "What the estate recorded executing, read by statement and digest and tied out against the declaration, and each reading's path to the verifier it reached, read from its runs",
+      "for": "API capability catalogue",
+      "by": [
+        "read-run-evidence",
+        "assess-verification-evidence"
+      ],
+      "reconciles": [
+        "verify-execution-trace"
+      ],
+      "beats": [
+        "trace#statements/declare",
+        "trace#statements/trace",
+        "trace#readings/invocations"
+      ]
+    },
+    {
+      "id": "unseen-readings",
+      "title": "Each reading no run has shown invoked once, as a governed run admitted through the existing admission and read back from its evidence",
+      "for": "sfx-platform",
+      "by": [],
+      "beats": [
+        "trace#readings/invoke",
+        "trace#readings/rerun"
+      ]
+    },
+    {
+      "id": "business-fulfillment",
+      "title": "What a run says reconciled with the records the business keeps (the reservation's receipt, the stock movement, the pickup scan), each tie expected beside observed, a record not yet kept left unobserved and never passed",
+      "for": "API capability catalogue",
+      "by": [
+        "establish-fulfillment",
+        "reconcile-effect"
+      ],
+      "reconciles": [
+        "verify-business-fulfillment"
+      ],
+      "beats": [
+        "fulfillment#records/declare",
+        "fulfillment#records/run",
+        "fulfillment#scan/scan",
+        "fulfillment#scan/rerun"
+      ]
+    },
+    {
+      "id": "parity",
+      "title": "Every case run on the original code and on the circuit written from it, each in isolation with only its providers mocked, and the reading rule a difference teaches learned and written again",
+      "for": "API capability catalogue",
+      "by": [
+        "compare-original-and-circuit",
+        "learn-reading-rule"
+      ],
+      "beats": [
+        "equivalence#cases/run",
+        "equivalence#rule/learn",
+        "equivalence#rule/reached"
+      ]
+    },
+    {
+      "id": "verification-coverage",
+      "title": "Coverage by altitude: every obligation of every capability at its own disposition, each result kept with the digest of what it covers, gone stale when that changes, and only what is stale or new run again",
+      "for": "API capability catalogue",
+      "by": [
+        "evaluate-verification-coverage"
+      ],
+      "reconciles": [
+        "evaluate-verification-coverage"
+      ],
+      "beats": [
+        "coverage#ledger/side",
+        "coverage#revision/stale",
+        "coverage#revision/verify"
+      ]
+    },
+    {
+      "id": "scene-saving",
+      "title": "What each verification saves the person, worked out from the runs it kept: every input, schedule, case, statement and record checked, every obligation derived and fixture written for them, and every current run left alone, beside the presses it took, the records behind it one press away",
+      "for": "sfx-platform",
+      "by": [],
+      "beats": [
+        "obligations#total/saves",
+        "counterexample#repair/saves",
+        "routing#experiment/saves",
+        "kernels#pin/saves",
+        "equivalence#rule/saves",
+        "concurrency#two/saves",
+        "idempotency#key/saves",
+        "trace#readings/saves",
+        "fulfillment#scan/saves",
+        "coverage#revision/saves"
+      ]
+    }
+  ]
+}

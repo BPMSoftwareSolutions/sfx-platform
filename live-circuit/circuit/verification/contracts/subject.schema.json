@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/subject.json",
+  "title": "The capabilities under verification",
+  "description": "Each capability the scenes verify, read where it is kept (a subject, a design SEJ source, a declaration taken from the estate, a foundry writing), and the states it stands at in the scenes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "about",
+    "capabilities"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "reads",
+          "title",
+          "glyph",
+          "kernel",
+          "states"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+          },
+          "kernel": {
+            "enum": [
+              "node",
+              "python",
+              "java",
+              "csharp"
+            ]
+          },
+          "reads": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "from"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "subject",
+                  "sej",
+                  "declaration",
+                  "writing"
+                ]
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "rules": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "delivery": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "invocation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          },
+          "decide": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "success": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "example": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "least": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "binds": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "maxLength": 80
+            }
+          },
+          "states": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "label"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "writing": {
+                  "enum": [
+                    "first",
+                    "whole"
+                  ]
+                },
+                "contracts": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "edits": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "exchange": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "What the capability is at this state, as the screens name it."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

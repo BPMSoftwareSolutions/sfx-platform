@@ -1,0 +1,56 @@
+{
+  "$schema": "contracts/fit.schema.json",
+  "about": "The boxes formal verification's own sheet (styles/formal-verification.css) gives a fixed size, added to the shell's (circuit maintenance's data/fit.json, whose ways of holding words they take). The design's check holds both sheets to both lists with js/fit.js.",
+  "from": "circuit-maintenance/data/fit.json",
+  "boxes": [
+    {
+      "box": ".fv-canvas",
+      "holds": "frame",
+      "as": "block",
+      "about": "A drawing's canvas: the camera fits the drawing inside it, and it never scrolls."
+    },
+    {
+      "box": ".fv-evidence",
+      "holds": "frame",
+      "as": "panel",
+      "variable": "--fv-ev",
+      "about": "The sidebar's record of what is pressed, its height its splitter's, the agent's turns below it."
+    },
+    {
+      "box": ".fv-method",
+      "holds": "frame",
+      "as": "panel",
+      "variable": "--fv-method",
+      "about": "The method's lens under the circuit: its board takes what is left of it, its height its splitter's."
+    },
+    {
+      "box": ".fv-call",
+      "holds": "frame",
+      "as": "block",
+      "about": "A pressed tie's callout, opened on the drawing over an end: its values laid out inside it, scrolling in its own box should they outgrow it."
+    },
+    {
+      "box": ".fv-calln",
+      "holds": "line",
+      "about": "A pressed tie's number on its callout, as on the ends it ties: one line."
+    },
+    {
+      "box": ".fv-chipv",
+      "holds": "frame",
+      "as": "block",
+      "about": "A value a chip holds in place of a circuit, in colour, scrolling in its own box."
+    },
+    {
+      "box": ".fv-loop-s",
+      "holds": "none",
+      "about": "The line between two steps of the loop: no words."
+    },
+    {
+      "box": ".fv-circuit",
+      "holds": "frame",
+      "about": "The circuit's lens: the capability's circuit fitted inside it, every obligation numbered on its ends, its height its splitter's.",
+      "as": "panel",
+      "variable": "--fv-circ"
+    }
+  ]
+}

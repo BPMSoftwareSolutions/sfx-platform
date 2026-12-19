@@ -37,9 +37,25 @@
       "address": "/circuit/experience",
       "title": "The capability experience",
       "about": "The run as the person who asked for it lives it, every capability it invoked a card under its UI/UX contract; or a capability's UI/UX contract beside its circuit."
+     },
+     {
+      "id": "verify",
+      "label": "Verify",
+      "glyph": "verified",
+      "address": "/circuit/verification",
+      "title": "Formal verification",
+      "about": "One capability's circuit, every obligation it carries tied on the parts it concerns, each discharged by a method you run and standing at what that method may claim."
+     },
+     {
+      "id": "ledger",
+      "label": "Ledger",
+      "glyph": "ledger",
+      "address": "/circuit/verification/ledger",
+      "title": "The verification ledger",
+      "about": "Every capability under verification, each its own circuit, and every obligation it carries by altitude, each at its own disposition: never one score."
      }
     ],
-    "keeps": "Both views keep the run and its clock: the run strip stands over each, the same."
+    "keeps": "Live circuit and Experience keep the run and its clock: the run strip stands over each, the same. Verify and Ledger keep the capability."
    },
    "strip": {
     "label": "Run strip",

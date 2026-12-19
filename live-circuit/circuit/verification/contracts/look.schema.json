@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/look.json",
+  "title": "Formal verification's measures, as data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "camera",
+    "board",
+    "cells",
+    "tie",
+    "panels"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "camera": {
+      "type": "object",
+      "required": [
+        "controls",
+        "step",
+        "wheel",
+        "drag",
+        "canvas",
+        "margin",
+        "most"
+      ],
+      "properties": {
+        "controls": {
+          "const": [
+            "zoom-out",
+            "zoom-in",
+            "fit",
+            "expand"
+          ]
+        }
+      }
+    },
+    "board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pad",
+        "title",
+        "gap",
+        "chip"
+      ],
+      "properties": {
+        "pad": {
+          "type": "number"
+        },
+        "title": {
+          "type": "number"
+        },
+        "gap": {
+          "type": "number"
+        },
+        "chip": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "w",
+            "h",
+            "inset",
+            "head",
+            "foot"
+          ],
+          "properties": {
+            "w": {
+              "type": "number",
+              "minimum": 0
+            },
+            "h": {
+              "type": "number",
+              "minimum": 0
+            },
+            "inset": {
+              "type": "number",
+              "minimum": 0
+            },
+            "head": {
+              "type": "number",
+              "minimum": 0
+            },
+            "foot": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "cells": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A grid of the items a method went through: one cell for each, or for each pair of values on the obligation's axes.",
+      "required": [
+        "pad",
+        "title",
+        "axis",
+        "side",
+        "cols",
+        "w",
+        "h",
+        "gap"
+      ],
+      "properties": {
+        "pad": {
+          "type": "number",
+          "minimum": 0
+        },
+        "title": {
+          "type": "number",
+          "minimum": 0
+        },
+        "axis": {
+          "type": "number",
+          "minimum": 0
+        },
+        "side": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cols": {
+          "type": "number",
+          "minimum": 0
+        },
+        "w": {
+          "type": "number",
+          "minimum": 0
+        },
+        "h": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "tie": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "about",
+        "chip",
+        "part"
+      ],
+      "properties": {
+        "about": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "chip": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "font",
+            "rows"
+          ],
+          "properties": {
+            "font": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "rows": {
+              "enum": [
+                "beside",
+                "under"
+              ]
+            }
+          }
+        },
+        "part": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "w",
+            "h",
+            "gap",
+            "font",
+            "rows"
+          ],
+          "properties": {
+            "w": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "h": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "gap": {
+              "type": "number",
+              "minimum": 0
+            },
+            "font": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "rows": {
+              "enum": [
+                "beside",
+                "under"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "panels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "selector",
+          "edge",
+          "variable",
+          "min",
+          "max",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "selector": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "edge": {
+            "enum": [
+              "left",
+              "right",
+              "top",
+              "bottom"
+            ]
+          },
+          "variable": {
+            "type": "string",
+            "pattern": "^--[a-z-]+$"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/acts.json",
+  "title": "What is done once a method has found something",
+  "description": "Each act stands beside the result that calls for it (when) and changes data only: a state of the capability, an obligation declared, a kernel pinned, evidence brought in.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "about",
+    "acts"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "acts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "cap",
+          "glyph",
+          "label",
+          "about",
+          "when",
+          "does"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "cap": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "when": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "st": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                }
+              },
+              "ob": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                }
+              },
+              "found": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "PROVED",
+                    "BOUNDED_VERIFIED",
+                    "FIXTURE_PASSED",
+                    "OBSERVED_CONFORMANT",
+                    "COUNTEREXAMPLE",
+                    "ASSUMPTION_REQUIRED",
+                    "NOT_OBSERVABLE",
+                    "STALE"
+                  ]
+                }
+              },
+              "undeclared": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                }
+              },
+              "pinned": {
+                "const": true
+              },
+              "loop": {
+                "enum": [
+                  "counterexample",
+                  "fixture",
+                  "kernel",
+                  "reveal",
+                  "downstream",
+                  "repair",
+                  "reverify",
+                  "retain"
+                ]
+              },
+              "ledger": {
+                "const": true
+              }
+            }
+          },
+          "does": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "st": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 80
+              },
+              "declare": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                },
+                "minItems": 1
+              },
+              "pins": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                ]
+              },
+              "records": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                }
+              },
+              "invoked": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

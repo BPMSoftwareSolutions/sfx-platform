@@ -1,0 +1,576 @@
+{
+  "$schema": "contracts/surface.schema.json",
+  "title": "Formal verification",
+  "place": "explorer",
+  "surface": "explorer-verification",
+  "address": "/circuit/verification",
+  "views": [
+    {
+      "id": "verify",
+      "label": "Verify",
+      "glyph": "verified",
+      "about": "One capability's circuit, every obligation it carries tied on the parts it concerns, each discharged by a method you run and standing at what that method may claim."
+    },
+    {
+      "id": "ledger",
+      "label": "Ledger",
+      "glyph": "ledger",
+      "about": "Every capability under verification, each its own circuit, and every obligation it carries by altitude, each at its own disposition: never one score."
+    }
+  ],
+  "camera": {
+    "zoom-out": "Zoom out",
+    "zoom-in": "Zoom in",
+    "fit": "Fit",
+    "expand": "Expand"
+  },
+  "panels": {
+    "handle": "Drag, or use the arrow keys, to resize the {panel}; double-click or Enter hides it and brings it back",
+    "collapsed": "Hidden: double-click or Enter brings it back",
+    "names": {
+      "dock": "agent's dock",
+      "evidence": "sidebar's evidence",
+      "circuit": "capability's circuit",
+      "method": "method's board"
+    }
+  },
+  "dock": {
+    "title": "Verification agent",
+    "mode": "Derives, runs every method, and keeps what each found",
+    "about": "Ask the agent to derive a capability's obligations, run a method, keep a counterexample as a fixture or repair what it found. It works on the screens you're looking at, and it never claims more than a method did.",
+    "ask": "Ask the agent…",
+    "send": "Send",
+    "you": "You"
+  },
+  "facets": [
+    {
+      "id": "intent",
+      "label": "Intent",
+      "glyph": "target",
+      "shows": "outcomes",
+      "about": "What the capability is for: the obligation it states and the outcomes it can end at, read from its own SEJ."
+    },
+    {
+      "id": "properties",
+      "label": "Properties",
+      "glyph": "contract",
+      "shows": "obligations",
+      "about": "Every obligation it carries: those any circuit implies, derived by rule, and those declared as properties over a run or a schedule."
+    },
+    {
+      "id": "proofs",
+      "label": "Proofs",
+      "glyph": "verified",
+      "shows": "held",
+      "held": [
+        "PROVED"
+      ],
+      "about": "The obligations shown for every input: by a decision over the declaration, by trying every value a finite contract admits, or by a prover's receipt for exactly what is covered."
+    },
+    {
+      "id": "fixtures",
+      "label": "Fixtures",
+      "glyph": "fixture",
+      "shows": "held",
+      "methods": [
+        "fixtures",
+        "parity"
+      ],
+      "held": [
+        "FIXTURE_PASSED",
+        "PROVED",
+        "BOUNDED_VERIFIED"
+      ],
+      "about": "The obligations its fixtures and cases stand behind, each run through its kernel with only the providers' answers mocked."
+    },
+    {
+      "id": "observed",
+      "label": "Observed",
+      "glyph": "eye",
+      "shows": "held",
+      "methods": [
+        "kernels",
+        "trace",
+        "invocations",
+        "reconcile"
+      ],
+      "held": [
+        "OBSERVED_CONFORMANT"
+      ],
+      "about": "The obligations that rest on what runs were seen to do: each kernel's observation, the statements the estate executed, the records a business keeps."
+    },
+    {
+      "id": "dependencies",
+      "label": "Dependencies",
+      "glyph": "relations",
+      "shows": "providers",
+      "about": "The providers its circuit calls and the capabilities that bind it, and every assumption a dependency still has to promise in its own contract."
+    },
+    {
+      "id": "counterexamples",
+      "label": "Counterexamples",
+      "glyph": "difference",
+      "shows": "found",
+      "held": [
+        "COUNTEREXAMPLE",
+        "ASSUMPTION_REQUIRED"
+      ],
+      "about": "The obligations a method found an input, answer or schedule for that breaks them, and the fixtures kept from them."
+    },
+    {
+      "id": "fulfillment",
+      "label": "Fulfillment",
+      "glyph": "handover",
+      "shows": "held",
+      "altitudes": [
+        "business"
+      ],
+      "held": [
+        "PROVED",
+        "BOUNDED_VERIFIED",
+        "FIXTURE_PASSED",
+        "OBSERVED_CONFORMANT"
+      ],
+      "about": "The business obligations: what the capability promises a person, held over its runs and tied out against the records the business keeps."
+    }
+  ],
+  "facet": {
+    "outcomes": "{n} outcomes",
+    "obligations": "{derived} derived · {declared} declared",
+    "held": "{held} of {of} hold",
+    "found": "{n} found · {kept} kept",
+    "providers": "{providers} providers · {assumptions} assumed",
+    "none": "Derive first"
+  },
+  "altitudes": [
+    {
+      "id": "expression",
+      "label": "Expression",
+      "glyph": "statement",
+      "about": "One SEJ expression: it ends at a value for every input it can be given."
+    },
+    {
+      "id": "scenario",
+      "label": "Scenario",
+      "glyph": "walkthrough",
+      "about": "A scenario as a Hoare triple: from its precondition, its steps end at the outcome its postcondition names, and at exactly one."
+    },
+    {
+      "id": "circuit",
+      "label": "Circuit",
+      "glyph": "route",
+      "about": "The connections between scenarios: what one hands on, the next accepts, every route reaches a scenario that behaves, and nothing loops."
+    },
+    {
+      "id": "provider",
+      "label": "Provider",
+      "glyph": "plug",
+      "about": "What a provider promises in its contract and nothing more: its request, its answer, and what it does when called again."
+    },
+    {
+      "id": "kernel",
+      "label": "Kernel",
+      "glyph": "cube",
+      "about": "The same SEJ resolved in Node, Python, Java and C#, each kernel observed to decide the same."
+    },
+    {
+      "id": "runtime",
+      "label": "Runtime",
+      "glyph": "timeline",
+      "about": "What actually ran: the statements the estate executed against what was declared, and runs that overlap in time."
+    },
+    {
+      "id": "business",
+      "label": "Business",
+      "glyph": "company",
+      "about": "What the capability promises a person, tied out against the records the business keeps."
+    }
+  ],
+  "methods": {
+    "decision": {
+      "label": "Decide",
+      "about": "Decided from the declaration itself, with nothing run: a contract against what is passed, guards against values, faces against faces, routes against routes."
+    },
+    "fixtures": {
+      "label": "Fixtures",
+      "about": "Every fixture run through the kernel, each provider mocked by an answer its contract holds, each ending at the outcome it expects or failing."
+    },
+    "bounded": {
+      "label": "Every point",
+      "about": "Every point of the domain the obligation states, run through the kernel and judged by the property. Where the domain is all the contract admits, that is a proof."
+    },
+    "proof": {
+      "label": "Prove",
+      "about": "A prover asked whether the property can be false over unbounded integers. Its receipt counts only for exactly what it was asked about, by digest."
+    },
+    "kernels": {
+      "label": "Every kernel",
+      "about": "One fixture run in every kernel, each at the revision it has pinned, and their observations compared by the catalogue's own comparison."
+    },
+    "interleavings": {
+      "label": "Interleavings",
+      "about": "Instances of the capability run over one store, every order of their calls explored, each schedule judged by the property."
+    },
+    "trace": {
+      "label": "Trace",
+      "about": "Each statement the estate recorded executing, by its digest, against the statement the declaration holds; and the reader's authority."
+    },
+    "invocations": {
+      "label": "Invocations",
+      "about": "Each reading invoked, and the verifier it reached against the verifier its contract names."
+    },
+    "reconcile": {
+      "label": "Reconcile",
+      "about": "What a run says happened, tied out against the records the business keeps, field by field."
+    },
+    "parity": {
+      "label": "Every case",
+      "about": "Every case run on the original code and on the circuit, each in isolation, compared on where it ends and what it writes."
+    },
+    "option": "{n} at once",
+    "run": "Run {method}",
+    "ran": "Ran at {state}",
+    "stale": "Ran at {state}: what it covers has changed",
+    "none": "Run a method to discharge this obligation. Each claims only what it did.",
+    "pick": "Pick an obligation: a tie on the circuit or a chip above it."
+  },
+  "obligations": {
+    "face": {
+      "title": "{provider} takes what {step} passes",
+      "says": "Every field the step passes is one the provider's request contract takes, of the type it takes, and nothing it requires is missing."
+    },
+    "total": {
+      "title": "{step} decides for every answer of {provider}",
+      "says": "The value step that reads the provider's answer ends at an outcome for every answer the provider's contract admits."
+    },
+    "exclusive": {
+      "title": "Exactly one outcome for every decision",
+      "says": "The outcomes select on one value, each on its own value, and every value it can end at selects one."
+    },
+    "examples": {
+      "title": "Every example ends where it expects",
+      "says": "Each example the capability declares, run through its kernel with only the providers' answers mocked, ends at the outcome it expects."
+    },
+    "covers": {
+      "title": "Stock that covers the request is available",
+      "says": "When what is on hand less what is reserved covers the request, the answer is available, an exact fit included."
+    },
+    "no-oversell": {
+      "title": "Never available beyond what is unreserved",
+      "says": "Whenever the answer is available, what is on hand less what is reserved covers the request."
+    },
+    "shelf": {
+      "title": "One unit always stays on the shelf",
+      "says": "Whenever the answer is available, at least one unreserved unit is left after the request."
+    },
+    "kernels": {
+      "title": "Every kernel decides the same",
+      "says": "Node, Python, Java and C# each resolve the same SEJ on the same fixture, and the catalogue's comparison finds their observations comparable."
+    },
+    "safety": {
+      "title": "Never more reserved than on hand",
+      "says": "However the holds of different orders interleave, the store never reserves more units than it has."
+    },
+    "uniqueness": {
+      "title": "No more holds than free units",
+      "says": "However they interleave, no more orders are held than there were unreserved units when they started."
+    },
+    "atomicity": {
+      "title": "Overlapping holds leave what one at a time would",
+      "says": "Every interleaving leaves the store as some order of the holds run one at a time would."
+    },
+    "liveness": {
+      "title": "Every hold ends at an outcome",
+      "says": "However they interleave, every hold ends at one of its declared outcomes."
+    },
+    "idempotency": {
+      "title": "A retried hold holds once",
+      "says": "When a register never sees the answer to its hold and sends it again, the order is held once, and every hold kept is an order that ends held."
+    },
+    "reconcile": {
+      "title": "The store's records show the hold",
+      "says": "What a hold's run says happened is what the store's receipt, stock movement and shelf scan record, field by field."
+    },
+    "faces": {
+      "title": "Every connection's faces match",
+      "says": "For every transition, what the scenario upstream hands on is the contract the scenario downstream accepts: every output that satisfies one satisfies the other."
+    },
+    "routes": {
+      "title": "Every reading reaches its own verifier",
+      "says": "For every reading the request contract admits, the routes lead to the verifier whose contract answers that reading."
+    },
+    "reachable": {
+      "title": "Every admitted route behaves",
+      "says": "Every group and reading the route contract admits either is never sent there, or reaches a scenario that ends at an outcome."
+    },
+    "cycles": {
+      "title": "No scenario reaches itself",
+      "says": "No chain of transitions leads from a scenario back to itself."
+    },
+    "trace": {
+      "title": "What the estate ran is what was declared",
+      "says": "Every statement the estate recorded executing has the digest and length of the statement the declaration holds, and the reader holds no authority to repair."
+    },
+    "invocations": {
+      "title": "Every reading reaches its verifier when invoked",
+      "says": "Each reading invoked reached the verifier its outcome contract names, seen in the evidence of its run."
+    },
+    "equivalence": {
+      "title": "The circuit does what the code did",
+      "says": "On every case, the circuit ends where the original code ends, sends the same admissions and writes the same rows."
+    },
+    "reached": {
+      "title": "Every outcome is reached",
+      "says": "Every outcome the circuit declares is reached by at least one case."
+    }
+  },
+  "verify": {
+    "states": "States",
+    "derive": "Derive obligations",
+    "deriveAbout": "Derive the obligations its circuit implies, by rule, and read the ones declared for it.",
+    "underived": "Its obligations aren't derived yet. Deriving reads the circuit: every call a face, every value step that reads an answer total, the outcomes exclusive, the examples.",
+    "stale": "Verify what's stale or new",
+    "staleAbout": "Run again every method whose result covered parts that have changed, and every obligation that hasn't run yet.",
+    "line": "{state} · {n} obligations · {kernel}",
+    "tieTitle": "{n} · {title}",
+    "expected": "Expected",
+    "observed": "Observed",
+    "notRun": "Not run yet",
+    "derived": "derived by rule",
+    "declared": "declared"
+  },
+  "ties": {
+    "decision": {
+      "expected": "What the contract takes",
+      "observed": "What the step passes"
+    },
+    "exclusive": {
+      "expected": "The outcomes select on",
+      "observed": "Values the decision can end at"
+    },
+    "faces": {
+      "expected": "Handed on upstream",
+      "observed": "Accepted downstream"
+    },
+    "cycles": {
+      "expected": "Transitions",
+      "observed": "Scenarios that reach themselves"
+    },
+    "fixtures": {
+      "expected": "The fixture expects",
+      "observed": "The run ended at"
+    },
+    "bounded": {
+      "expected": "The property",
+      "observed": "At this point"
+    },
+    "proof": {
+      "expected": "Asked of the prover",
+      "observed": "Its receipt"
+    },
+    "kernels": {
+      "expected": "Declared, at its revision",
+      "observed": "Observed"
+    },
+    "interleavings": {
+      "expected": "The property",
+      "observed": "This schedule leaves"
+    },
+    "trace": {
+      "expected": "Declared statement",
+      "observed": "Recorded executing"
+    },
+    "invocations": {
+      "expected": "Its contract names",
+      "observed": "The run reached"
+    },
+    "reconcile": {
+      "expected": "The run says",
+      "observed": "The record says"
+    },
+    "parity": {
+      "expected": "The original",
+      "observed": "The circuit"
+    },
+    "held": "{held} of {of} hold",
+    "first": "First that fails"
+  },
+  "boards": {
+    "points": "{of} points · {failed} fail · {outside} outside the contract",
+    "schedules": "{of} schedules of {instances} · {violating} violate",
+    "fixtures": "{of} fixtures · {held} reach what they expect",
+    "kernels": "{of} kernels · {outcome}",
+    "scenarios": "{of} scenarios · {transitions} transitions",
+    "readings": "{of} readings · {observed} seen",
+    "records": "{of} ties · {held} hold",
+    "cases": "{of} cases · {held} hold",
+    "receipt": "The prover's receipt",
+    "card": "What was decided",
+    "x": "requested",
+    "y": "unreserved",
+    "retained": "kept",
+    "revision": "at revision {n}",
+    "compare": "compared",
+    "run": "the run",
+    "same": "same",
+    "differs": "differs",
+    "unseen": "not seen yet",
+    "point": "Point {n}",
+    "schedule": "Schedule {n}",
+    "downstream": "{cap} with this answer"
+  },
+  "loop": {
+    "title": "From counterexample to retained fixture",
+    "steps": [
+      {
+        "id": "counterexample",
+        "glyph": "difference",
+        "label": "Counterexample",
+        "about": "A point, answer or schedule the obligation fails on."
+      },
+      {
+        "id": "fixture",
+        "glyph": "fixture",
+        "label": "Fixture",
+        "about": "The point kept as a fixture: its input, its mocked answers, and the outcome the obligation expects."
+      },
+      {
+        "id": "kernel",
+        "glyph": "cube",
+        "label": "Kernel",
+        "about": "The fixture run through the capability's kernel, its run lit on the circuit."
+      },
+      {
+        "id": "reveal",
+        "glyph": "braces",
+        "label": "Reveal",
+        "about": "The SEJ of the part that decided, with its value on the fixture's run."
+      },
+      {
+        "id": "downstream",
+        "glyph": "relations",
+        "label": "Downstream",
+        "about": "What every capability that binds this one does with the answer the fixture gets."
+      },
+      {
+        "id": "repair",
+        "glyph": "remedy",
+        "label": "Repair",
+        "about": "The SEJ edited, its change shown before and after."
+      },
+      {
+        "id": "reverify",
+        "glyph": "refresh",
+        "label": "Reverify",
+        "about": "The obligation's methods run again on the repaired circuit."
+      },
+      {
+        "id": "retain",
+        "glyph": "archive",
+        "label": "Retain",
+        "about": "The fixture kept beside the capability's examples, run with them every time."
+      }
+    ],
+    "make": "Keep as a fixture",
+    "run": "Run it in the kernel",
+    "downstream": "Show downstream",
+    "retain": "Retain the fixture",
+    "fixture": "Fixture {id}",
+    "expects": "expects {outcome}"
+  },
+  "edit": "What the step changed in the SEJ",
+  "ledger": {
+    "title": "Every capability under verification",
+    "line": "{caps} capabilities · {obligations} obligations · never one score",
+    "altitude": "Altitude",
+    "capability": "Capability",
+    "tally": "{disposition} · {n}",
+    "open": "Open its verification",
+    "notRun": "not run"
+  },
+  "evidence": {
+    "aria": "The record behind what is pressed, and what produced it",
+    "close": "Close",
+    "obligation": "The obligation, as data",
+    "result": "What the method found",
+    "digest": "What it covers, by digest",
+    "sej": "Its SEJ",
+    "onRun": "On the lit run",
+    "record": "The record",
+    "process": "What produced it",
+    "facet": "The obligations it counts",
+    "state": "The state it stands at",
+    "kinds": {
+      "obligations": {
+        "glyph": "contract",
+        "label": "The obligations of {capability}",
+        "from": "data/obligations.json · derived by rule from its SEJ"
+      },
+      "result": {
+        "glyph": "measure",
+        "label": "What {method} found",
+        "from": "js/verify.js resultOf"
+      },
+      "edit": {
+        "glyph": "braces",
+        "label": "The SEJ edit",
+        "from": "{from}"
+      },
+      "assumption": {
+        "glyph": "hypothesis",
+        "label": "The assumption, and where it is discharged",
+        "from": "data/obligations.json assumptions · data/providers.json"
+      },
+      "receipt": {
+        "glyph": "verified",
+        "label": "The prover's receipt",
+        "from": "data/receipts.json"
+      },
+      "downstream": {
+        "glyph": "relations",
+        "label": "What binds it, with this answer",
+        "from": "data/subject.json binds"
+      },
+      "records": {
+        "glyph": "reconcile",
+        "label": "The records the store keeps",
+        "from": "data/evidence/fulfillment.json"
+      },
+      "delivery": {
+        "glyph": "digest",
+        "label": "What the estate recorded executing",
+        "from": "data/taken"
+      },
+      "pins": {
+        "glyph": "pin",
+        "label": "The revision each kernel has pinned",
+        "from": "the scene's pins"
+      }
+    }
+  },
+  "gain": {
+    "word": "Saves",
+    "tile": "{n} checks you don't do by hand",
+    "about": "What this scene saved you: every check its runs made, every obligation derived and fixture written for you, and every current run not repeated, beside the presses it took. Pressed, the records behind it.",
+    "before": "Before",
+    "here": "Here",
+    "by": "{n} by hand",
+    "presses": "{n} presses, simulated",
+    "from": "The records behind it",
+    "items": {
+      "bounded": "{n} inputs you don't try by hand",
+      "interleavings": "{n} schedules you don't stage by hand",
+      "fixtures": "{n} examples you don't run by hand",
+      "kernels": "{n} kernel runs you don't compare by hand",
+      "parity": "{n} cases you don't run twice by hand",
+      "trace": "{n} statements you don't compare by hand",
+      "invocations": "{n} readings you don't follow by hand",
+      "reconcile": "{n} record ties you don't reconcile by hand",
+      "decision": "{n} decisions you don't read by hand",
+      "proof": "{n} proofs you don't write by hand"
+    },
+    "derived": "{n} obligations you don't write",
+    "retained": "{n} fixtures you don't write",
+    "spared": "{n} current runs you don't repeat"
+  }
+}

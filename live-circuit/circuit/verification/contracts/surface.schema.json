@@ -1,0 +1,584 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/surface.json",
+  "title": "Formal verification's words, views and the one shell",
+  "description": "Every word the screens draw, the views, the facets with how each is counted, the altitudes, the methods, the obligations' words, and the one shell (the parity design's navigation, with the places sfx-platform has added).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "place",
+    "surface",
+    "address",
+    "views",
+    "camera",
+    "panels",
+    "dock",
+    "facets",
+    "facet",
+    "altitudes",
+    "methods",
+    "obligations",
+    "verify",
+    "ties",
+    "boards",
+    "loop",
+    "edit",
+    "ledger",
+    "evidence",
+    "gain"
+  ],
+  "$defs": {
+    "words": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "$ref": "#/$defs/words"
+          },
+          {
+            "type": "array"
+          }
+        ]
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "place": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "surface": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "address": {
+      "type": "string",
+      "pattern": "^/circuit/[a-z-]+$"
+    },
+    "views": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Verify first, then Ledger: the code reads them by their place.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "glyph",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      }
+    },
+    "panels": {
+      "$ref": "#/$defs/words"
+    },
+    "dock": {
+      "$ref": "#/$defs/words"
+    },
+    "facets": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "glyph",
+          "shows",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+          },
+          "shows": {
+            "enum": [
+              "outcomes",
+              "obligations",
+              "held",
+              "found",
+              "providers"
+            ]
+          },
+          "methods": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "decision",
+                "fixtures",
+                "bounded",
+                "proof",
+                "kernels",
+                "interleavings",
+                "trace",
+                "invocations",
+                "reconcile",
+                "parity"
+              ]
+            }
+          },
+          "altitudes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "maxLength": 80
+            }
+          },
+          "held": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "facet": {
+      "$ref": "#/$defs/words"
+    },
+    "altitudes": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "glyph",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "expression",
+              "scenario",
+              "circuit",
+              "provider",
+              "kernel",
+              "runtime",
+              "business"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "methods": {
+      "type": "object",
+      "required": [
+        "decision",
+        "fixtures",
+        "bounded",
+        "proof",
+        "kernels",
+        "interleavings",
+        "trace",
+        "invocations",
+        "reconcile",
+        "parity",
+        "option",
+        "run",
+        "ran",
+        "stale",
+        "none",
+        "pick"
+      ],
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "about"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "about": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              }
+            }
+          }
+        ]
+      }
+    },
+    "obligations": {
+      "type": "object",
+      "description": "Each obligation's words, by its id where declared and by its kind where derived; {field} is filled from the obligation.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "says"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "verify": {
+      "$ref": "#/$defs/words"
+    },
+    "ties": {
+      "$ref": "#/$defs/words"
+    },
+    "boards": {
+      "$ref": "#/$defs/words"
+    },
+    "loop": {
+      "type": "object",
+      "required": [
+        "title",
+        "steps",
+        "make",
+        "run",
+        "downstream",
+        "retain",
+        "fixture",
+        "expects"
+      ],
+      "properties": {
+        "steps": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "glyph",
+              "label",
+              "about"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "counterexample",
+                  "fixture",
+                  "kernel",
+                  "reveal",
+                  "downstream",
+                  "repair",
+                  "reverify",
+                  "retain"
+                ]
+              },
+              "glyph": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "about": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              }
+            }
+          }
+        }
+      }
+    },
+    "edit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "ledger": {
+      "$ref": "#/$defs/words"
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "aria",
+        "close",
+        "kinds"
+      ],
+      "properties": {
+        "kinds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "glyph",
+              "label",
+              "from"
+            ],
+            "properties": {
+              "glyph": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          }
+        }
+      }
+    },
+    "gain": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What a scene saves the person, worked out from its runs and what it derived, wrote and spared: the way before beside this way, its records one press away.",
+      "required": [
+        "word",
+        "tile",
+        "about",
+        "before",
+        "here",
+        "by",
+        "presses",
+        "from",
+        "items",
+        "derived",
+        "retained",
+        "spared"
+      ],
+      "properties": {
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "tile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "about": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "before": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "here": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "presses": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "derived": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "retained": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "spared": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "items": {
+          "type": "object",
+          "description": "For each method's engine, what each item its run went through saves.",
+          "required": [
+            "decision",
+            "fixtures",
+            "bounded",
+            "proof",
+            "kernels",
+            "interleavings",
+            "trace",
+            "invocations",
+            "reconcile",
+            "parity"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "decision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "fixtures": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "bounded": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "proof": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "kernels": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "interleavings": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "trace": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "invocations": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "reconcile": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "parity": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        }
+      }
+    }
+  }
+}

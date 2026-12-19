@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/uses.json",
+  "title": "What formal verification is for, each use played as a scene of its own",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "about",
+    "uses"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1500
+    },
+    "uses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "intent",
+          "altitudes",
+          "scene"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "intent": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "altitudes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "expression",
+                "scenario",
+                "circuit",
+                "provider",
+                "kernel",
+                "runtime",
+                "business"
+              ]
+            }
+          },
+          "scene": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          }
+        }
+      }
+    }
+  }
+}

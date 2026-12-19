@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/evidence.json",
+  "title": "Evidence the observed methods read",
+  "description": "What runs were seen to do, simulated or taken: each kernel's shape and the comparison that reads them, the readings and how a simulated invocation answers, or a run with the records a business keeps of it and the ties between them.",
+  "type": "object",
+  "required": [
+    "about"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "kernels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "runtime",
+          "shape"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "node",
+              "python",
+              "java",
+              "csharp"
+            ]
+          },
+          "runtime": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "shape": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "compare": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "label",
+        "answers",
+        "agree"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "answers": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 80
+        },
+        "agree": {
+          "type": "string"
+        }
+      }
+    },
+    "readings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 80
+      }
+    },
+    "simulated": {
+      "type": "object",
+      "required": [
+        "capabilityId",
+        "simulated"
+      ]
+    },
+    "contract": {
+      "type": "object",
+      "required": [
+        "prefix",
+        "suffix"
+      ]
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "label",
+        "given",
+        "answers",
+        "expect"
+      ]
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "system",
+          "kind",
+          "at",
+          "body"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "system": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+          },
+          "body": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "recorded": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 80
+      }
+    },
+    "ties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "record",
+          "expected",
+          "observed"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "record": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "expected": {
+            "$ref": "https://www.sidefx.io/contracts/sfx-platform/sej/sej-source.json#/$defs/sej"
+          },
+          "observed": {
+            "$ref": "https://www.sidefx.io/contracts/sfx-platform/sej/sej-source.json#/$defs/sej"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

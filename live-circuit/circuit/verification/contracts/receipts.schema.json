@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/receipts.json",
+  "title": "A prover's receipts",
+  "description": "Each receipt names the obligation and the state of the capability it was asked about, the solver, the theory, the result and how long it took. The method finds the receipt whose state covers the digest the circuit covers now.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "about",
+    "receipts"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "receipts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "obligation",
+          "capability",
+          "state",
+          "solver",
+          "theory",
+          "result",
+          "seconds"
+        ],
+        "properties": {
+          "obligation": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "capability": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "state": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "solver": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "theory": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "result": {
+            "enum": [
+              "unsat",
+              "sat",
+              "unknown"
+            ]
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

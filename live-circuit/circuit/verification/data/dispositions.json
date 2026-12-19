@@ -1,0 +1,131 @@
+{
+  "$schema": "contracts/dispositions.schema.json",
+  "about": "The eight dispositions an obligation can stand at, and the claim rules: what each method may claim when it holds and when it fails. A disposition is never collapsed into a score, and a method never claims more than it did: a fixture that passes is FIXTURE_PASSED, never PROVED; a bounded check is BOUNDED_VERIFIED unless its domain is the whole of what the contract admits; only a decision over the declaration or a prover's receipt for exactly what is covered is PROVED; what a run is seen to do is OBSERVED_CONFORMANT; a result whose covered parts have changed is STALE.",
+  "dispositions": [
+    {
+      "id": "PROVED",
+      "glyph": "verified",
+      "tone": "green",
+      "about": "Shown for every input: by a decision over the declaration, by trying every value a finite contract admits, or by a prover's receipt for exactly what the obligation covers."
+    },
+    {
+      "id": "BOUNDED_VERIFIED",
+      "glyph": "measure",
+      "tone": "green",
+      "about": "Holds on every point of a stated bounded domain, or every schedule of a stated number of instances. Nothing is claimed beyond the bound."
+    },
+    {
+      "id": "FIXTURE_PASSED",
+      "glyph": "fixture",
+      "tone": "green",
+      "about": "Every fixture reached the outcome it expects, resolved through a kernel with only the providers' answers mocked. Says nothing about inputs no fixture holds."
+    },
+    {
+      "id": "OBSERVED_CONFORMANT",
+      "glyph": "eye",
+      "tone": "green",
+      "about": "What runs were seen to do matches what the declaration says they do: the kernels' observations, the statements the estate executed, the records a business keeps."
+    },
+    {
+      "id": "COUNTEREXAMPLE",
+      "glyph": "difference",
+      "tone": "red",
+      "about": "An input, answer or schedule the obligation fails on, kept so it can be replayed as a fixture."
+    },
+    {
+      "id": "ASSUMPTION_REQUIRED",
+      "glyph": "hypothesis",
+      "tone": "amber",
+      "about": "Holds only if a dependency promises more than its contract says. The assumption is named, and discharged where it belongs: in the dependency's contract."
+    },
+    {
+      "id": "NOT_OBSERVABLE",
+      "glyph": "eye-off",
+      "tone": "amber",
+      "about": "Nothing has been seen yet that could show it: no run of that path, no record of that effect. Not a pass, and not a failure."
+    },
+    {
+      "id": "STALE",
+      "glyph": "stale",
+      "tone": "amber",
+      "about": "Its result covered parts of the circuit that have changed since. It is run again on what the circuit is now."
+    }
+  ],
+  "rank": [
+    "PROVED",
+    "BOUNDED_VERIFIED",
+    "OBSERVED_CONFORMANT",
+    "FIXTURE_PASSED"
+  ],
+  "failing": [
+    "COUNTEREXAMPLE",
+    "ASSUMPTION_REQUIRED",
+    "NOT_OBSERVABLE"
+  ],
+  "stale": "STALE",
+  "claims": {
+    "decision": {
+      "holds": "PROVED",
+      "fails": "COUNTEREXAMPLE",
+      "glyph": "contract"
+    },
+    "fixtures": {
+      "holds": "FIXTURE_PASSED",
+      "fails": "COUNTEREXAMPLE",
+      "glyph": "fixture"
+    },
+    "bounded": {
+      "holds": "BOUNDED_VERIFIED",
+      "fails": "COUNTEREXAMPLE",
+      "glyph": "measure"
+    },
+    "exhaustive": {
+      "holds": "PROVED"
+    },
+    "assumption": {
+      "fails": "ASSUMPTION_REQUIRED"
+    },
+    "proof": {
+      "holds": "PROVED",
+      "fails": "COUNTEREXAMPLE",
+      "unsat": "unsat",
+      "glyph": "verified"
+    },
+    "unproved": {
+      "fails": null
+    },
+    "kernels": {
+      "holds": "OBSERVED_CONFORMANT",
+      "fails": "COUNTEREXAMPLE",
+      "glyph": "cube"
+    },
+    "interleavings": {
+      "holds": "BOUNDED_VERIFIED",
+      "fails": "COUNTEREXAMPLE",
+      "glyph": "parallel"
+    },
+    "trace": {
+      "holds": "OBSERVED_CONFORMANT",
+      "fails": "COUNTEREXAMPLE",
+      "glyph": "digest"
+    },
+    "invocations": {
+      "holds": "OBSERVED_CONFORMANT",
+      "fails": "COUNTEREXAMPLE",
+      "glyph": "replay"
+    },
+    "unobserved": {
+      "fails": "NOT_OBSERVABLE"
+    },
+    "reconcile": {
+      "holds": "OBSERVED_CONFORMANT",
+      "fails": "COUNTEREXAMPLE",
+      "glyph": "reconcile"
+    },
+    "parity": {
+      "holds": "FIXTURE_PASSED",
+      "fails": "COUNTEREXAMPLE",
+      "glyph": "comparison"
+    }
+  }
+}

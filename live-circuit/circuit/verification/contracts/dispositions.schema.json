@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/dispositions.json",
+  "title": "Dispositions and claim rules",
+  "description": "The eight dispositions and, for each method, what it may claim when it holds and when it fails.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "about",
+    "dispositions",
+    "rank",
+    "failing",
+    "stale",
+    "claims"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1500
+    },
+    "dispositions": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "glyph",
+          "tone",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "PROVED",
+              "BOUNDED_VERIFIED",
+              "FIXTURE_PASSED",
+              "OBSERVED_CONFORMANT",
+              "COUNTEREXAMPLE",
+              "ASSUMPTION_REQUIRED",
+              "NOT_OBSERVABLE",
+              "STALE"
+            ]
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+          },
+          "tone": {
+            "enum": [
+              "green",
+              "red",
+              "amber",
+              "info"
+            ]
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "rank": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "PROVED",
+          "BOUNDED_VERIFIED",
+          "FIXTURE_PASSED",
+          "OBSERVED_CONFORMANT",
+          "COUNTEREXAMPLE",
+          "ASSUMPTION_REQUIRED",
+          "NOT_OBSERVABLE",
+          "STALE"
+        ]
+      }
+    },
+    "failing": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "PROVED",
+          "BOUNDED_VERIFIED",
+          "FIXTURE_PASSED",
+          "OBSERVED_CONFORMANT",
+          "COUNTEREXAMPLE",
+          "ASSUMPTION_REQUIRED",
+          "NOT_OBSERVABLE",
+          "STALE"
+        ]
+      }
+    },
+    "stale": {
+      "enum": [
+        "PROVED",
+        "BOUNDED_VERIFIED",
+        "FIXTURE_PASSED",
+        "OBSERVED_CONFORMANT",
+        "COUNTEREXAMPLE",
+        "ASSUMPTION_REQUIRED",
+        "NOT_OBSERVABLE",
+        "STALE"
+      ]
+    },
+    "claims": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "holds": {
+            "enum": [
+              "PROVED",
+              "BOUNDED_VERIFIED",
+              "FIXTURE_PASSED",
+              "OBSERVED_CONFORMANT",
+              "COUNTEREXAMPLE",
+              "ASSUMPTION_REQUIRED",
+              "NOT_OBSERVABLE",
+              "STALE"
+            ]
+          },
+          "fails": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PROVED",
+                  "BOUNDED_VERIFIED",
+                  "FIXTURE_PASSED",
+                  "OBSERVED_CONFORMANT",
+                  "COUNTEREXAMPLE",
+                  "ASSUMPTION_REQUIRED",
+                  "NOT_OBSERVABLE",
+                  "STALE"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unsat": {
+            "type": "string"
+          },
+          "glyph": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/scene.json",
+  "title": "A scene of formal verification, played on its screens",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "use",
+    "title",
+    "about",
+    "chapters",
+    "ends"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "use": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 900
+    },
+    "start": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "view": {
+          "enum": [
+            "verify",
+            "ledger"
+          ]
+        },
+        "cap": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 80
+        },
+        "st": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          }
+        },
+        "derived": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          }
+        },
+        "declared": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*\\|[a-z][a-z0-9-]*$"
+          }
+        },
+        "verified": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "description": "The capabilities the scene starts having verified: derived, and every method of every obligation run at the start state."
+        },
+        "pins": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "ob": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 80
+        },
+        "dock": {
+          "type": "boolean"
+        }
+      }
+    },
+    "chapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "beats"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "beats": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "say",
+                "do"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                },
+                "by": {
+                  "enum": [
+                    "agent"
+                  ]
+                },
+                "say": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "do": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "properties": {
+                      "click": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "hover": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "turn": {
+                        "const": "agent"
+                      },
+                      "wait": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "append": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "agent": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "glyph",
+                    "says"
+                  ],
+                  "properties": {
+                    "glyph": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$",
+                      "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                    },
+                    "says": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "press": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "description": "What the agent presses before it speaks, as a person would."
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "enum": [
+                              "obligations",
+                              "result",
+                              "edit",
+                              "assumption",
+                              "receipt",
+                              "downstream",
+                              "records",
+                              "delivery",
+                              "pins"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ends": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Where the scene ends: members of the state, each as it must be (st by capability, the dispositions of the obligations named).",
+      "properties": {
+        "st": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          }
+        },
+        "dispositions": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "PROVED",
+              "BOUNDED_VERIFIED",
+              "FIXTURE_PASSED",
+              "OBSERVED_CONFORMANT"
+            ]
+          }
+        },
+        "retained": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

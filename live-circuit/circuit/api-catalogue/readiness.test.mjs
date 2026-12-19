@@ -165,9 +165,9 @@ test('readiness in the page: a step it holds says what the person gets once it i
 
 // ------------------------------------------------------------------ the run, in the page
 
-/** The page once the catalogue serves what runs the scenes, and the design's files as run-objective-scenarios reads them. @param {string[]} [serves] @param {any[]} [receipts] @param {any[]} [rows] */
-function running(serves = [], receipts = [], rows = []) {
-  const D = page(receipts, rows), store = D.ready.readyStore;
+/** The page once the catalogue serves what runs the scenes, and the design's files as run-objective-scenarios reads them. @param {string[]} [serves] @param {any[]} [receipts] @param {any[]} [rows] @param {any[]} [drafts] */
+function running(serves = [], receipts = [], rows = [], drafts = []) {
+  const D = page(receipts, rows, drafts), store = D.ready.readyStore;
   return { ...D, ready: { ...D.ready, readyStore: { ...store, commands: [...store.commands, ...['run-objective-scenarios', ...serves].map((id) => ({ id }))] } } };
 }
 const SOURCE = ['list-source-repositories', 'read-source-repository', 'read-source-file', 'read-code-into-circuit', 'parse-frontend-syntax', 'name-source-reading'];
@@ -230,6 +230,50 @@ test('readiness in the page: what stops the scenes is known before anything is p
   S = act({ ...S, Y: { ...S.Y, scene: null } }, { click: 'gain:scenarios' }, D); html = view(S, D);
   assert(html.includes('data-t="gain-from:scenarios"') && !bad.test(html));
   assert(targetIn(html, 'ready:report') && !targetIn(html, 'ready:report').disabled, 'a run that fails cannot be reported');
+});
+
+/** The active generation's own activation, as a publisher that takes any number of changes at once answers it. */
+const taking = () => activation([{ capabilityId: active.manifest.capabilities[0].capabilityId, passed: true, outcome: null }], { publicationContracts: ['host-catalog-change.v1', 'host-catalog-change.v2'], pointerGenerationBefore: 1, pointerGenerationAfter: 2 });
+
+test('readiness in the page: Publish is offered once the publisher takes a set, every scene passed and the person staged all of it; until then it says which is missing', () => {
+  const passed = (/** @type {any} */ D) => { const S = ['ready:translate', 'ready:resolve', 'ready:add', 'ready:compose'].reduce((S, t) => (targetIn(view(S, D), t) ? act(S, { click: t }, D) : S), opened(D)), R = readyD(D); return act(step(S, { ready: { ran: { run: 'd'.repeat(36), ms: 1000, output: answered(M.runRequestOf(R, S.Y)) } } }, D), { click: 'ready:report' }, D); };
+  // The publisher takes it, but what the composition holds is not the person's: nothing is published for them.
+  let D = running(SOURCE, [taking()], [row('activate', '2026-12-19T11:01:00.000Z')]), S = passed(D), html = view(S, D);
+  const proposed = M.draftsOf(readyD(D), S.Y);
+  assert.deepEqual([M.reportOf(readyD(D), S.Y).passes, M.takesHere(readyD(D)), M.publishesHere(readyD(D), S.Y)], [11, true, false]);
+  assert(targetIn(html, 'ready:publish')?.disabled && html.includes('data-t="tile:unstaged"') && !html.includes('tile:waits-publish') && !bad.test(html));
+  assert(html.includes(`${proposed.length} of ${proposed.length}`));
+  assert.equal(step(S, { ready: 'publish' }, D).toast, L.held.replace('{need}', L.needs.stage));
+  // Staged, it is offered. Pressing it is the page's to admit (js/page.js): the view changes nothing by itself.
+  D = running(SOURCE, [taking()], [row('activate', '2026-12-19T11:01:00.000Z')], proposed); S = passed(D); html = view(S, D);
+  assert.deepEqual([M.reportOf(readyD(D), S.Y).passes, M.unstagedOf(readyD(D), S.Y), M.publishesHere(readyD(D), S.Y)], [11, [], true]);
+  assert(targetIn(html, 'ready:publish') && !targetIn(html, 'ready:publish').disabled && !html.includes('tile:unstaged') && !html.includes('tile:waits-publish') && !bad.test(html));
+  const T = act(S, { click: 'ready:publish' }, D);
+  assert.deepEqual([T.Y, T.changes, T.publishing], [S.Y, S.changes, S.publishing]);
+  // The same change set, with a publisher that takes one change at a time, waits on it.
+  D = running(SOURCE, [activation([{ capabilityId: active.manifest.capabilities[0].capabilityId, passed: true, outcome: null }])], [row('activate', '2026-12-19T11:01:00.000Z')], proposed); S = passed(D); html = view(S, D);
+  assert(targetIn(html, 'ready:publish')?.disabled && html.includes('tile:waits-publish') && !bad.test(html));
+});
+
+test('readiness in the page: what publishing once saves is read from the newest set’s own two runs, beside what one change at a time takes', () => {
+  const at = (/** @type {number} */ min) => new Date(Date.parse('2026-12-18T10:00:00.000Z') + min * 60000).toISOString(), digest = (/** @type {string} */ c) => 'sha256:' + c.repeat(64);
+  const run = (/** @type {string} */ runId, /** @type {string} */ operation, /** @type {number} */ from, /** @type {number} */ min, /** @type {any} */ o) => ({ row: { runId, startedAt: at(from), endedAt: at(from + min), captureStatus: 'captured' },
+    receipt: { runId, output: { ...taking().output, runId, operation, status: operation === 'publish' ? 'PUBLISHED' : 'ACTIVATED', ...o } } });
+  const set = { change: { contractId: 'host-catalog-change.v2', changes: Array.from({ length: 24 }, (_, i) => ({ action: 'add', capability: `new-${i}` })) }, generation: active.manifest.generation, candidateDigest: active.catalogDigest };
+  const one = [run('p1', 'publish', 0, 3, { generation: 8, candidateDigest: digest('1'), change: { contractId: 'host-catalog-change.v1' } }), run('a1', 'activate', 4, 5, { generation: 8, candidateDigest: digest('1') })];
+  const made = [...one, run('p2', 'publish', 20, 2, set), run('a2', 'activate', 23, 6, { generation: set.generation, candidateDigest: set.candidateDigest })];
+  const of = (/** @type {any[]} */ runs) => running([], runs.map((x) => x.receipt).reverse(), runs.map((x) => x.row));
+  let D = of(made), R = readyD(D), S = opened(D);
+  const g = M.gainOf(R, S.Y, 'publication');
+  assert.deepEqual([g.n, g.before, g.here, g.saved], [24, 24 * 8 * 60000, 8 * 60000, 23 * 8 * 60000]);
+  assert.deepEqual(g.from.here.map((/** @type {any} */ x) => x.run), ['p2', 'a2']);
+  assert.equal(M.recordedOf(R).generationMs, 8 * 60000, 'the set’s own runs are averaged into what one change takes');
+  S = act(S, { click: 'operation:publication' }, D);
+  const html = view(S, D);
+  assert(targetIn(html, 'gain:publication') && html.includes('3 h 4 min') && !bad.test(html) && !/simulated/.test(html));
+  // It tells of a set already made: not of what this change set has saved so far. Not activated, or one change at a time, it says nothing.
+  assert.equal(M.savedOf(R, S.Y), 0);
+  for (const runs of [one, made.slice(0, 3)]) { D = of(runs); R = readyD(D); assert.equal(M.gainOf(R, opened(D).Y, 'publication'), null); }
 });
 
 test('readiness in the page: an answer that is not this composition’s is never taken, and a change set that changes has not run', () => {

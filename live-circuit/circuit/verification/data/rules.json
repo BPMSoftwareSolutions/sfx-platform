@@ -1,0 +1,37 @@
+{
+  "$schema": "contracts/rules.schema.json",
+  "about": "How an estate declaration (sidefx-capability-authority.v1) is read into SEJ, by rule: each scenario becomes an SEJ source, its statement read by the first rule whose pattern it matches, each declared variant a step that runs the scenario that variant selects, and each outcome named by the reading its contract names. The reader (js/reader.js) holds no pattern of its own: every pattern is here, and every form it writes is credited to the rule that wrote it.",
+  "profile": "tsql",
+  "revision": 1,
+  "field": {
+    "says": "A request field the statement reads from its input, as COALESCE(NULLIF(JSON_VALUE(@input,'$.<field>'),N''),…) reads it: the field's name, under payload or not.",
+    "pattern": "DECLARE\\s+@(\\w+)\\s+nvarchar\\(\\d+\\)=COALESCE\\(NULLIF\\(JSON_VALUE\\(@input,'\\$\\.(?:payload\\.)?(\\w+)'\\)"
+  },
+  "statements": [
+    {
+      "id": "route-case",
+      "says": "A simple CASE over a request field, each WHEN a literal and its THEN a literal, ELSE NULL: a lookup in the table its arms give, null when the field names no arm.",
+      "pattern": "DECLARE\\s+@(\\w+)\\s+nvarchar\\(\\d+\\)=CASE\\s+@(\\w+)\\s+((?:WHEN\\s+N'[^']*'\\s+THEN\\s+N'[^']*'\\s*)+)ELSE\\s+NULL\\s+END",
+      "arm": "WHEN\\s+N'([^']*)'\\s+THEN\\s+N'([^']*)'",
+      "writes": "route"
+    },
+    {
+      "id": "kept-statement",
+      "says": "Any other statement is kept whole, as the estate's query runner runs it: in the design a fixture answers in its place.",
+      "pattern": "[\\s\\S]+",
+      "writes": "statement"
+    }
+  ],
+  "transition": {
+    "says": "A variant selects the scenario whose input names it: its input id is the capability's, then route and the variant, or the variant and request.",
+    "inputs": [
+      "{capability}-route-{variant}",
+      "{capability}-{variant}-request"
+    ],
+    "passes": "contractId"
+  },
+  "outcome": {
+    "says": "A scenario with variants ends at the variant its route selects; one without ends at the reading its outcome contract names (its reading's const), with each hyphen written as an underscore.",
+    "from": "/properties/reading/const"
+  }
+}

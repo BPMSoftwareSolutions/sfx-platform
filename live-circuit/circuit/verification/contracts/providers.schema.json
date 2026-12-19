@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/providers.json",
+  "title": "Providers and their models",
+  "description": "The providers the capabilities call: each one's request and answer contract at each revision, and its model, SEJ over { state, request } answering { answer, state }: the design's simulation of the store.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "about",
+    "store",
+    "providers"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "store": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "about",
+        "state"
+      ],
+      "properties": {
+        "about": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "state": {
+          "type": "object",
+          "required": [
+            "onHand",
+            "reserved",
+            "holds"
+          ],
+          "properties": {
+            "onHand": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reserved": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "holds": {
+              "type": "array"
+            }
+          }
+        }
+      }
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "revisions",
+          "model"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "model": {
+            "$ref": "https://www.sidefx.io/contracts/sfx-platform/sej/sej-source.json#/$defs/sej"
+          },
+          "revisions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "n",
+                "about"
+              ],
+              "properties": {
+                "n": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "about": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "request": {
+                  "type": "object"
+                },
+                "answer": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
