@@ -1,6 +1,6 @@
 {
  "$schema": "contracts/languages.schema.json",
- "about": "The languages the coding agent draws code in, the platform's own. Every block of code and every JSON value the conversation shows is drawn in colour by the app's one editor lexer (js/source-syntax.js) in the editor's palette (wb-ls-syn-<role>, agent.css), in the profile that names it: a file in the profile whose extensions list its own, a fenced block in the profile whose fences name it, and a value as JSON. Java, Gherkin, YAML, XML and SQL are the sfx-website app's own editor profiles; JSON, JavaScript (Node), Python, C# and the decision list (sej-decisions) are the coding agent design's drafts under the app's profile contract. Each was adopted value for value at the design revision `adopted` names, and is the platform's own from then on.",
+ "about": "The languages the coding agent draws code in, the platform's own. Every block of code and every JSON value the conversation shows is drawn in colour by the app's one editor lexer (js/source-syntax.js) in the editor's palette (wb-ls-syn-<role>, agent.css), in the profile that names it: a file in the profile whose extensions list its own, a fenced block in the profile whose fences name it, and a value as JSON. Java, Gherkin, YAML, XML and SQL are the sfx-website app's own editor profiles; JSON, JavaScript (Node), Python, C# and the decision list (sej-decisions) are the coding agent design's drafts under the app's profile contract. Each was adopted value for value at the design revision `adopted` names, and is the platform's own from then on. TypeScript is the Foundry design's draft beside them (docs/foundry/design/inputs.json.gz, profiles), adopted value for value. Every other profile is the platform's own, so that every code file a repository holds is drawn in colour, wherever the app shows it (Foundry's editor, the conversation, the Frontend kernel).",
  "adopted": {
   "revision": "5bc7d2841eaa3d2026a621f1d37f04477c186165"
  },
@@ -222,7 +222,14 @@
     ".xsd",
     ".xsl",
     ".xslt",
-    ".wsdl"
+    ".wsdl",
+    ".svg",
+    ".xaml",
+    ".csproj",
+    ".vbproj",
+    ".fsproj",
+    ".props",
+    ".targets"
    ],
    "fences": [
     "xml"
@@ -343,7 +350,8 @@
   "json": {
    "kind": "code",
    "extensions": [
-    ".json"
+    ".json",
+    ".jsonc"
    ],
    "fences": [
     "json"
@@ -387,7 +395,8 @@
    "extensions": [
     ".js",
     ".mjs",
-    ".cjs"
+    ".cjs",
+    ".jsx"
    ],
    "fences": [
     "javascript",
@@ -469,10 +478,99 @@
     ]
    }
   },
+  "typescript": {
+   "kind": "code",
+   "extensions": [
+    ".ts",
+    ".mts",
+    ".cts",
+    ".tsx"
+   ],
+   "fences": [
+    "typescript",
+    "ts",
+    "tsx"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "(?<=\\$\\{[^{}`\\n]*)\\}"
+     },
+     {
+      "role": "string",
+      "pattern": "(?<=\\$\\{[^{}`\\n]*\\})(?:\\\\[\\s\\S]|\\$(?!\\{)|[^`\\\\$])*(?:`|(?=\\$\\{))"
+     },
+     {
+      "role": "string",
+      "pattern": "`(?:\\\\[\\s\\S]|\\$(?!\\{)|[^`\\\\$])*(?:`|(?=\\$\\{))"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "\\$\\{"
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\.|[^'\\\\\\n])*'|\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "property",
+      "pattern": "(?<=[{,]\\s*)[A-Za-z_$][\\w$]*(?=\\s*:)"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)n?\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_$][\\w$]*"
+     },
+     {
+      "role": "operator",
+      "pattern": "=>|\\?\\?=?|\\?\\.(?!\\d)|\\.\\.\\.|[=!]==?|<=|>=|&&=?|\\|\\|=?|\\*\\*=?|\\+\\+|--|<<=?|>>>?=?|[-+*/%&|^!~?:<>=]=?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.]"
+     }
+    ],
+    "words": {
+     "branch": "if else switch case default for while do break continue return throw try catch finally yield",
+     "type": "JSON Math Object Array Promise Number String Boolean Error TypeError RangeError SyntaxError Date Map Set WeakMap RegExp Symbol BigInt URL Response Request Headers AbortController Record Partial Readonly Pick Omit string number boolean bigint symbol object unknown never any void",
+     "literal": "true false null undefined NaN Infinity",
+     "keyword": "as async await class const debugger delete export extends from function import in instanceof let new of static super this typeof var void with type interface enum namespace declare implements readonly keyof infer is asserts satisfies abstract private protected public override"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$"
+     },
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  },
   "python": {
    "kind": "code",
    "extensions": [
-    ".py"
+    ".py",
+    ".pyi",
+    ".pyw"
    ],
    "fences": [
     "python",
@@ -575,7 +673,8 @@
   "csharp": {
    "kind": "code",
    "extensions": [
-    ".cs"
+    ".cs",
+    ".csx"
    ],
    "fences": [
     "csharp",
@@ -734,6 +833,2479 @@
      {
       "role": "literal",
       "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  },
+  "go": {
+   "kind": "code",
+   "extensions": [
+    ".go"
+   ],
+   "fences": [
+    "go",
+    "golang"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\\x60[^\\x60]*\\x60"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\[^'\\n]{1,10}|[^'\\\\\\n])'"
+     },
+     {
+      "role": "type",
+      "pattern": "(?<=\\btype\\s+)[A-Za-z_]\\w*"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": ":=|<-|\\.\\.\\.|&\\^=?|&&|\\|\\||\\+\\+|--|<<=?|>>=?|[-+*/%&|^!<>=~]=?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.:]"
+     }
+    ],
+    "words": {
+     "branch": "if else switch case default for break continue return goto fallthrough select",
+     "type": "bool byte complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 uint32 uint64 uintptr any comparable",
+     "literal": "true false nil iota",
+     "keyword": "package import func var const type struct interface map chan go defer range"
+    },
+    "names": [
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     },
+     {
+      "role": "type",
+      "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$"
+     }
+    ]
+   }
+  },
+  "rust": {
+   "kind": "code",
+   "extensions": [
+    ".rs"
+   ],
+   "fences": [
+    "rust",
+    "rs"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "annotation",
+      "pattern": "#!?\\[[^\\]\\n]*\\]"
+     },
+     {
+      "role": "string",
+      "pattern": "b?r#+\"[\\s\\S]*?\"#+|b?r\"[^\"]*\""
+     },
+     {
+      "role": "string",
+      "pattern": "b?\"(?:\\\\[\\s\\S]|[^\"\\\\])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "b?'(?:\\\\(?:x[\\da-fA-F]{2}|u\\{[\\da-fA-F]{1,6}\\}|.)|[^'\\\\\\n])'"
+     },
+     {
+      "role": "type",
+      "pattern": "'[A-Za-z_]\\w*"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0x[\\da-fA-F_]+|0o[0-7_]+|0b[01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d[\\d_]*)?)(?:[iu](?:8|16|32|64|128|size)|f32|f64)?\\b"
+     },
+     {
+      "role": "function",
+      "pattern": "[A-Za-z_]\\w*!(?!=)"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "=>|->|::|\\.\\.=?|&&|\\|\\||<<=?|>>=?|[-+*/%&|^!<>=]=?|[?@]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.:]"
+     }
+    ],
+    "words": {
+     "branch": "if else match loop while for break continue return yield",
+     "type": "bool char str u8 u16 u32 u64 u128 usize i8 i16 i32 i64 i128 isize f32 f64",
+     "literal": "true false None Some Ok Err",
+     "keyword": "as async await const crate dyn enum extern fn impl in let mod move mut pub ref self Self static struct super trait type union unsafe use where"
+    },
+    "names": [
+     {
+      "role": "function",
+      "follows": "\\s*(?:::\\s*<[^>\\n]*>)?\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     },
+     {
+      "role": "type",
+      "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$"
+     }
+    ]
+   }
+  },
+  "kotlin": {
+   "kind": "code",
+   "extensions": [
+    ".kt",
+    ".kts"
+   ],
+   "fences": [
+    "kotlin",
+    "kt",
+    "kts"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"\"\"[\\s\\S]*?(?:\"\"\"|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\.|[^'\\\\\\n]){1,6}'"
+     },
+     {
+      "role": "annotation",
+      "pattern": "(?<![\\w@])@[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "plain",
+      "pattern": "\\x60[^\\x60\\n]+\\x60"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "\\?\\.|\\?:|!!|::|->|\\.\\.<?|===?|!==?|&&|\\|\\||\\+\\+|--|[-+*/%<>=!]=?|\\?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.:]"
+     }
+    ],
+    "words": {
+     "branch": "if else when for while do break continue return throw try catch finally",
+     "type": "Any Unit Nothing Int Long Short Byte Double Float Boolean Char String Array List Map Set MutableList MutableMap MutableSet Sequence",
+     "literal": "true false null",
+     "keyword": "package import class interface object fun val var typealias constructor init companion data sealed enum abstract open override private protected public internal inline suspend lateinit const by in is as out get set this super where crossinline noinline reified tailrec vararg operator infix external annotation inner value expect actual"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$"
+     },
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  },
+  "swift": {
+   "kind": "code",
+   "extensions": [
+    ".swift"
+   ],
+   "fences": [
+    "swift"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"\"\"[\\s\\S]*?(?:\"\"\"|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "annotation",
+      "pattern": "(?<![\\w@])@[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*"
+     },
+     {
+      "role": "annotation",
+      "pattern": "#[A-Za-z_]\\w*"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "plain",
+      "pattern": "\\x60[^\\x60\\n]+\\x60"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "->|\\.\\.\\.|\\.\\.<|===?|!==?|\\?\\?|&&|\\|\\||<<=?|>>=?|[-+*/%&|^!~?<>=]=?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.:]"
+     }
+    ],
+    "words": {
+     "branch": "if else guard switch case default for while repeat break continue fallthrough return throw do catch defer where in",
+     "type": "Int Int8 Int16 Int32 Int64 UInt UInt8 UInt16 UInt32 UInt64 Double Float Bool String Character Void Any AnyObject Array Dictionary Set Optional Error",
+     "literal": "true false nil",
+     "keyword": "associatedtype class deinit enum extension fileprivate func import init inout internal let open operator private precedencegroup protocol public rethrows static struct subscript typealias var as is try await async throws some any final lazy mutating nonmutating override required weak unowned convenience dynamic indirect self Self super get set willSet didSet actor nonisolated"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$"
+     },
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  },
+  "scala": {
+   "kind": "code",
+   "extensions": [
+    ".scala",
+    ".sc"
+   ],
+   "fences": [
+    "scala"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"\"\"[\\s\\S]*?(?:\"\"\"|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "[a-z]*\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\.|[^'\\\\\\n])'"
+     },
+     {
+      "role": "annotation",
+      "pattern": "(?<![\\w@])@[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "plain",
+      "pattern": "\\x60[^\\x60\\n]+\\x60"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "=>|<-|->|<:|>:|::|&&|\\|\\||[-+*/%&|^!~<>=]=?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.:]"
+     }
+    ],
+    "words": {
+     "branch": "if else match case for while do return throw try catch finally yield then",
+     "type": "Int Long Short Byte Double Float Boolean Char String Unit Any AnyRef AnyVal Nothing Option List Map Seq Vector Set",
+     "literal": "true false null None Some Nil",
+     "keyword": "abstract class def extends final implicit import lazy new object override package private protected sealed super this trait type val var with given using enum export extension"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$"
+     },
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  },
+  "dart": {
+   "kind": "code",
+   "extensions": [
+    ".dart"
+   ],
+   "fences": [
+    "dart"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "string",
+      "pattern": "r'[^'\\n]*'|r\"[^\"\\n]*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'''[\\s\\S]*?(?:'''|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"\"\"[\\s\\S]*?(?:\"\"\"|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\.|[^'\\\\\\n])*'"
+     },
+     {
+      "role": "annotation",
+      "pattern": "(?<![\\w@])@[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_$][\\w$]*"
+     },
+     {
+      "role": "operator",
+      "pattern": "=>|\\?\\?=?|\\?\\.|\\.\\.\\.\\??|\\?\\.\\.|\\.\\.|~/=?|&&|\\|\\||<<=?|>>>?=?|\\+\\+|--|[-+*/%&|^!~?:<>=]=?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.]"
+     }
+    ],
+    "words": {
+     "branch": "if else switch case default for while do break continue return throw try catch finally on rethrow yield assert",
+     "type": "int double num bool String List Map Set Future Stream void Object dynamic Never Iterable Function",
+     "literal": "true false null",
+     "keyword": "abstract as async await base class const covariant deferred enum export extends extension external factory final get hide implements import interface late library mixin new operator part required sealed set show static super sync this typedef var with is in"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$"
+     },
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  },
+  "groovy": {
+   "kind": "code",
+   "extensions": [
+    ".groovy",
+    ".gradle",
+    ".gvy"
+   ],
+   "fences": [
+    "groovy",
+    "gradle"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "string",
+      "pattern": "'''[\\s\\S]*?(?:'''|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"\"\"[\\s\\S]*?(?:\"\"\"|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\.|[^'\\\\\\n])*'"
+     },
+     {
+      "role": "annotation",
+      "pattern": "(?<![\\w@])@[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "\\?\\.|\\?:|\\*\\.|\\.&|<=>|==~|=~|->|\\.\\.<?|\\*\\*=?|===?|!==?|&&|\\|\\||\\+\\+|--|<<=?|>>>?=?|[-+*/%&|^!~?:<>=]=?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.]"
+     }
+    ],
+    "words": {
+     "branch": "if else switch case default for while do break continue return throw try catch finally in assert",
+     "type": "boolean byte char short int long float double void String Object List Map",
+     "literal": "true false null",
+     "keyword": "abstract as class def enum extends final implements import instanceof interface new package private protected public static super this throws trait var synchronized transient volatile native"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$"
+     },
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  },
+  "c": {
+   "kind": "code",
+   "extensions": [
+    ".c",
+    ".h"
+   ],
+   "fences": [
+    "c",
+    "h"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "annotation",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)#[ \\t]*[A-Za-z_]\\w*"
+     },
+     {
+      "role": "string",
+      "pattern": "(?<=#[ \\t]*(?:include|import)[ \\t]*)<[^>\\n]*>"
+     },
+     {
+      "role": "string",
+      "pattern": "(?:L|u8?|U)?\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "(?:L|u8?|U)?'(?:\\\\.|[^'\\\\\\n])+'"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F']+(?:\\.[\\da-fA-F']*)?(?:[pP][+-]?\\d+)?|0[bB][01']+|\\d[\\d']*(?:\\.[\\d']*)?(?:[eE][+-]?\\d+)?)[uUlLfFzZ]*\\b|\\B\\.\\d+(?:[eE][+-]?\\d+)?[fFlL]?\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "->\\*?|\\.\\*|::|\\+\\+|--|<=>|<<=?|>>=?|&&|\\|\\||[-+*/%&|^!~<>=]=?|[?:]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.]"
+     }
+    ],
+    "words": {
+     "branch": "if else switch case default for while do break continue return goto",
+     "type": "char double float int long short signed unsigned void bool size_t ssize_t ptrdiff_t intptr_t uintptr_t int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t wchar_t FILE",
+     "literal": "NULL true false",
+     "keyword": "auto const enum extern inline register restrict sizeof static struct typedef union volatile _Alignas _Alignof _Atomic _Bool _Complex _Generic _Noreturn _Static_assert _Thread_local"
+    },
+    "names": [
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     },
+     {
+      "role": "type",
+      "pattern": "^(?:[A-Z]\\w*|\\w+_t)$"
+     }
+    ]
+   }
+  },
+  "cpp": {
+   "kind": "code",
+   "extensions": [
+    ".cpp",
+    ".cc",
+    ".cxx",
+    ".hpp",
+    ".hh",
+    ".hxx",
+    ".ipp",
+    ".tpp",
+    ".inl",
+    ".ino",
+    ".cu",
+    ".cuh"
+   ],
+   "fences": [
+    "cpp",
+    "c++",
+    "cxx",
+    "cc",
+    "hpp",
+    "cuda"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "annotation",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)#[ \\t]*[A-Za-z_]\\w*"
+     },
+     {
+      "role": "string",
+      "pattern": "(?<=#[ \\t]*(?:include|import)[ \\t]*)<[^>\\n]*>"
+     },
+     {
+      "role": "string",
+      "pattern": "(?:u8|[uUL])?R\"[^()\\\\\\s\"]{0,16}\\([\\s\\S]*?\\)[^()\\\\\\s\"]{0,16}\""
+     },
+     {
+      "role": "string",
+      "pattern": "(?:L|u8?|U)?\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "(?:L|u8?|U)?'(?:\\\\.|[^'\\\\\\n])+'"
+     },
+     {
+      "role": "annotation",
+      "pattern": "\\[\\[[^\\]\\n]*\\]\\]"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F']+(?:\\.[\\da-fA-F']*)?(?:[pP][+-]?\\d+)?|0[bB][01']+|\\d[\\d']*(?:\\.[\\d']*)?(?:[eE][+-]?\\d+)?)[uUlLfFzZ]*\\b|\\B\\.\\d+(?:[eE][+-]?\\d+)?[fFlL]?\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "->\\*?|\\.\\*|::|\\+\\+|--|<=>|<<=?|>>=?|&&|\\|\\||[-+*/%&|^!~<>=]=?|[?:]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.]"
+     }
+    ],
+    "words": {
+     "branch": "if else switch case default for while do break continue return goto try catch throw co_return co_yield co_await",
+     "type": "char double float int long short signed unsigned void bool size_t ssize_t ptrdiff_t intptr_t uintptr_t int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t wchar_t FILE char8_t char16_t char32_t",
+     "literal": "NULL nullptr true false",
+     "keyword": "alignas alignof asm auto class concept const consteval constexpr constinit const_cast decltype delete dynamic_cast enum explicit export extern final friend import inline module mutable namespace new noexcept operator override private protected public register reinterpret_cast requires sizeof static static_assert static_cast struct template this thread_local typedef typeid typename union using virtual volatile and or not xor bitand bitor compl"
+    },
+    "names": [
+     {
+      "role": "function",
+      "follows": "\\s*(?:<[\\w\\s,:*&<>]*>)?\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     },
+     {
+      "role": "type",
+      "pattern": "^(?:[A-Z]\\w*|\\w+_t)$"
+     }
+    ]
+   }
+  },
+  "php": {
+   "kind": "code",
+   "extensions": [
+    ".php",
+    ".phtml"
+   ],
+   "fences": [
+    "php"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "keyword",
+      "pattern": "<\\?(?:php\\b|=)?|\\?>"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|(?://|#(?!\\[)).*"
+     },
+     {
+      "role": "annotation",
+      "pattern": "#\\[[^\\]\\n]*\\]"
+     },
+     {
+      "role": "property",
+      "pattern": "\\$+[A-Za-z_]\\w*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\[\\s\\S]|[^\"\\\\])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\[\\s\\S]|[^'\\\\])*'"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "===?|!==?|<=>|\\?\\?=?|\\?->|->|=>|::|\\.\\.\\.|\\*\\*=?|&&|\\|\\||\\+\\+|--|<<=?|>>=?|[-+*/%&|^!~?:<>=.]=?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),\\\\]"
+     }
+    ],
+    "words": {
+     "branch": "if else elseif switch case default for foreach while do break continue return throw try catch finally match yield endif endforeach endwhile endfor endswitch goto",
+     "type": "int float bool string void mixed never iterable callable object array",
+     "literal": "true false null TRUE FALSE NULL",
+     "keyword": "abstract and as class clone const declare echo enum extends final fn function global implements include include_once instanceof insteadof interface isset list namespace new or print private protected public readonly require require_once static trait unset use var xor empty die exit self parent"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$"
+     },
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  },
+  "ruby": {
+   "kind": "code",
+   "extensions": [
+    ".rb",
+    ".rake",
+    ".gemspec",
+    ".ru",
+    ".rbw"
+   ],
+   "fences": [
+    "ruby",
+    "rb"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "(?<=(?:^|\\n))=begin\\b[\\s\\S]*?(?:\\n=end\\b.*|$)"
+     },
+     {
+      "role": "comment",
+      "pattern": "#.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\[\\s\\S]|[^\"\\\\])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\[\\s\\S]|[^'\\\\])*'"
+     },
+     {
+      "role": "string",
+      "pattern": "%[qQwWiI]?(?:\\[[^\\]]*\\]|\\([^)]*\\)|\\{[^}]*\\}|<[^>]*>)"
+     },
+     {
+      "role": "property",
+      "pattern": "[A-Za-z_]\\w*[?!]?:(?!:)"
+     },
+     {
+      "role": "literal",
+      "pattern": "(?<![:\\w]):[A-Za-z_]\\w*[?!=]?"
+     },
+     {
+      "role": "property",
+      "pattern": "@@?[A-Za-z_]\\w*|\\$[A-Za-z_]\\w*|\\$[0-9!@&+~=/\\\\,;.<>_*$?:]"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*[?!]?"
+     },
+     {
+      "role": "operator",
+      "pattern": "<=>|===?|=~|!~|\\*\\*=?|&&=?|\\|\\|=?|<<=?|>>=?|\\.\\.\\.?|::|->|=>|[-+*/%&|^!~<>=?:]=?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.]"
+     }
+    ],
+    "words": {
+     "branch": "if elsif else unless case when while until for break next redo retry return yield begin rescue ensure raise then do end in",
+     "literal": "true false nil __FILE__ __LINE__ __dir__",
+     "keyword": "alias and class def defined module not or self super undef BEGIN END require require_relative include extend prepend attr_reader attr_writer attr_accessor private protected public module_function lambda proc loop"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z]\\w*$"
+     },
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     }
+    ]
+   }
+  },
+  "lua": {
+   "kind": "code",
+   "extensions": [
+    ".lua"
+   ],
+   "fences": [
+    "lua"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "--\\[=*\\[[\\s\\S]*?(?:\\]=*\\]|$)|--.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\\[=*\\[[\\s\\S]*?(?:\\]=*\\]|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\.|[^'\\\\\\n])*'"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "\\.\\.\\.?|==|~=|<=|>=|//|::|<<|>>|[-+*/%^#&|~<>=]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.:]"
+     }
+    ],
+    "words": {
+     "branch": "if then elseif else for while repeat until break return goto do end in",
+     "literal": "true false nil",
+     "keyword": "function local and or not self"
+    },
+    "names": [
+     {
+      "role": "function",
+      "follows": "\\s*[('\"{]"
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  },
+  "perl": {
+   "kind": "code",
+   "extensions": [
+    ".pl",
+    ".pm",
+    ".psgi"
+   ],
+   "fences": [
+    "perl",
+    "pl"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "(?<=(?:^|\\n))=[a-zA-Z]\\w*[\\s\\S]*?(?:\\n=cut\\b.*|$)"
+     },
+     {
+      "role": "property",
+      "pattern": "[$@%]\\{?\\^?[A-Za-z_][\\w:]*\\}?|\\$#\\{?[A-Za-z_]\\w*\\}?|\\$[0-9&\\x60'+!@/\\\\,;.<>_]|@_"
+     },
+     {
+      "role": "comment",
+      "pattern": "#.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\[\\s\\S]|[^\"\\\\])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\[\\s\\S]|[^'\\\\])*'"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "=>|->|::|\\+\\+|--|\\*\\*=?|=~|!~|<=>|&&=?|\\|\\|=?|//=?|\\.\\.\\.?|<<=?|>>=?|[-+*/%&|^!~?:<>=.]=?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.]"
+     }
+    ],
+    "words": {
+     "branch": "if elsif else unless while until for foreach last next redo return die given when default",
+     "literal": "__PACKAGE__ __FILE__ __LINE__ __END__ __DATA__",
+     "keyword": "my our local state sub package use require no BEGIN END eq ne lt gt le ge and or not cmp qw qq q bless ref defined undef print say wantarray scalar shift push pop"
+    },
+    "names": [
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     },
+     {
+      "role": "type",
+      "pattern": "^[A-Z]\\w*$"
+     }
+    ]
+   }
+  },
+  "r-lang": {
+   "kind": "code",
+   "extensions": [
+    ".r"
+   ],
+   "fences": [
+    "r"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "#.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\[\\s\\S]|[^\"\\\\])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\[\\s\\S]|[^'\\\\])*'"
+     },
+     {
+      "role": "plain",
+      "pattern": "\\x60[^\\x60\\n]+\\x60"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F]+|\\d+(?:\\.\\d*)?(?:[eE][+-]?\\d+)?)[iL]?\\b|\\B\\.\\d+(?:[eE][+-]?\\d+)?\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z.][\\w.]*"
+     },
+     {
+      "role": "operator",
+      "pattern": "<<-|->>|<-|->|%[^%\\n]*%|\\|>|==|!=|<=|>=|&&|\\|\\||[-+*/^~!&|<>=$@:?]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\](),;]"
+     }
+    ],
+    "words": {
+     "branch": "if else for while repeat break next return switch",
+     "literal": "TRUE FALSE NULL NA NA_integer_ NA_real_ NA_character_ NaN Inf",
+     "keyword": "function in library require source"
+    },
+    "names": [
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     }
+    ]
+   }
+  },
+  "elixir": {
+   "kind": "code",
+   "extensions": [
+    ".ex",
+    ".exs"
+   ],
+   "fences": [
+    "elixir",
+    "ex",
+    "exs"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "#.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"\"\"[\\s\\S]*?(?:\"\"\"|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "'''[\\s\\S]*?(?:'''|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\[\\s\\S]|[^\"\\\\])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\[\\s\\S]|[^'\\\\])*'"
+     },
+     {
+      "role": "string",
+      "pattern": "~[a-zA-Z](?:\\{[^}]*\\}|\\[[^\\]]*\\]|\\([^)]*\\)|\"[^\"]*\"|'[^']*'|/[^/\\n]*/|\\|[^|\\n]*\\||<[^>\\n]*>)[a-zA-Z]*"
+     },
+     {
+      "role": "literal",
+      "pattern": "(?<![:\\w]):[A-Za-z_]\\w*[?!]?|(?<![:\\w]):\"[^\"\\n]*\""
+     },
+     {
+      "role": "property",
+      "pattern": "[A-Za-z_]\\w*[?!]?:(?=\\s)"
+     },
+     {
+      "role": "annotation",
+      "pattern": "(?<![\\w@])@[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*[?!]?"
+     },
+     {
+      "role": "operator",
+      "pattern": "\\|>|<>|<-|->|=>|::|\\+\\+|--|\\.\\.|===?|!==?|=~|&&|\\|\\||<=|>=|[-+*/|&^!=<>.\\\\]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\](),%;]"
+     }
+    ],
+    "words": {
+     "branch": "if else unless case cond with for receive try catch rescue after raise do end fn when",
+     "literal": "true false nil",
+     "keyword": "def defp defmodule defmacro defmacrop defstruct defprotocol defimpl defdelegate defguard defexception defoverridable alias import require use quote unquote and or not in"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z]\\w*$"
+     },
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     }
+    ]
+   }
+  },
+  "haskell": {
+   "kind": "code",
+   "extensions": [
+    ".hs",
+    ".lhs"
+   ],
+   "fences": [
+    "haskell",
+    "hs"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "annotation",
+      "pattern": "\\{-#[\\s\\S]*?(?:#-\\}|$)"
+     },
+     {
+      "role": "comment",
+      "pattern": "\\{-[\\s\\S]*?(?:-\\}|$)|--(?![!#$%&*+./<=>?@\\\\^|~:]).*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "(?<![\\w'])'(?:\\\\[^'\\n]+|[^'\\\\\\n])'"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_][\\w']*"
+     },
+     {
+      "role": "operator",
+      "pattern": "[-!#$%&*+./<=>?@\\\\^|~:]+"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\](),;\\x60]"
+     }
+    ],
+    "words": {
+     "branch": "if then else case of let in where do",
+     "literal": "True False Nothing Just Left Right otherwise",
+     "keyword": "module import qualified as hiding data type newtype class instance deriving infixl infixr infix forall family default foreign"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z][\\w']*$"
+     }
+    ]
+   }
+  },
+  "clojure": {
+   "kind": "code",
+   "extensions": [
+    ".clj",
+    ".cljs",
+    ".cljc",
+    ".edn"
+   ],
+   "fences": [
+    "clojure",
+    "clj",
+    "cljs",
+    "edn"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "[\\s,]+"
+     },
+     {
+      "role": "comment",
+      "pattern": ";.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\[\\s\\S]|[^\"\\\\])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "\\\\(?:newline|space|tab|return|u[\\da-fA-F]{4}|\\S)"
+     },
+     {
+      "role": "property",
+      "pattern": "::?[\\w.\\-*+!?<>=/]+"
+     },
+     {
+      "role": "keyword",
+      "pattern": "(?<=\\()(?:def[\\w-]*|ns|fn\\*?|let\\*?|letfn|loop|recur|binding|quote|var|new|set!|import|require)(?=[\\s)\\]])"
+     },
+     {
+      "role": "branch",
+      "pattern": "(?<=\\()(?:if(?:-not|-let|-some)?|when(?:-not|-let|-some|-first)?|cond(?:->>?|p)?|case|do|doseq|dotimes|for|try|catch|finally|throw|and|or)(?=[\\s)\\]])"
+     },
+     {
+      "role": "literal",
+      "pattern": "(?<![\\w-])(?:true|false|nil)(?![\\w-])"
+     },
+     {
+      "role": "literal",
+      "pattern": "(?<![\\w-])-?\\d[\\d.]*(?:[eE][+-]?\\d+)?[MNr]?\\w*"
+     },
+     {
+      "role": "function",
+      "pattern": "(?<=\\()[^\\s()[\\]{}\"';,@~^\\x60#\\\\]+"
+     },
+     {
+      "role": "plain",
+      "pattern": "[^\\s()[\\]{}\"';,@~^\\x60#\\\\]+"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[()[\\]{}#'\\x60~@^]"
+     }
+    ]
+   }
+  },
+  "julia": {
+   "kind": "code",
+   "extensions": [
+    ".jl"
+   ],
+   "fences": [
+    "julia",
+    "jl"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "#=[\\s\\S]*?(?:=#|$)|#.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"\"\"[\\s\\S]*?(?:\"\"\"|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "(?<![\\w)\\]}'])'(?:\\\\[^'\\n]+|[^'\\\\\\n])'"
+     },
+     {
+      "role": "annotation",
+      "pattern": "@[A-Za-z_]\\w*"
+     },
+     {
+      "role": "literal",
+      "pattern": "(?<![\\w)\\]:]):[A-Za-z_]\\w*"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*!?"
+     },
+     {
+      "role": "operator",
+      "pattern": "->|=>|::|<:|>:|\\.\\.\\.|===?|!==?|&&|\\|\\||\\|>|<=|>=|\\.?[-+*/\\\\^%÷&|<>=!~]=?|[?:]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.]"
+     }
+    ],
+    "words": {
+     "branch": "if elseif else for while break continue return try catch finally do end begin let",
+     "type": "Int Int8 Int16 Int32 Int64 UInt8 UInt16 UInt32 UInt64 Float16 Float32 Float64 Bool Char String Any Nothing Vector Matrix Array Dict Tuple Symbol",
+     "literal": "true false nothing missing NaN Inf",
+     "keyword": "function macro module baremodule struct mutable abstract primitive type quote import using export const local global where in isa"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$"
+     },
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  },
+  "fsharp": {
+   "kind": "code",
+   "extensions": [
+    ".fs",
+    ".fsi",
+    ".fsx"
+   ],
+   "fences": [
+    "fsharp",
+    "fs",
+    "f#"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "\\(\\*[\\s\\S]*?(?:\\*\\)|$)|//.*"
+     },
+     {
+      "role": "annotation",
+      "pattern": "\\[<[^>\\n]*>\\]"
+     },
+     {
+      "role": "string",
+      "pattern": "\"\"\"[\\s\\S]*?(?:\"\"\"|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "@\"(?:\"\"|[^\"])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "\\$?\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\[^'\\n]{1,6}|[^'\\\\\\n])'"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_][\\w']*"
+     },
+     {
+      "role": "operator",
+      "pattern": "->|<-|:=|::|:>|:\\?>?|\\|>|<\\||>>|<<|&&|\\|\\||<>|[-+*/%=<>@^!?&|]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.:]"
+     }
+    ],
+    "words": {
+     "branch": "if then elif else match with for while do done to downto try finally raise return yield when",
+     "type": "int int32 int64 float float32 double decimal string bool char unit byte obj list option seq array",
+     "literal": "true false None Some null",
+     "keyword": "let rec mutable fun function type module namespace open of member static abstract override default interface inherit new and as begin end use val struct class inline private public internal not in lazy async task upcast downcast"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$"
+     },
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  },
+  "vb": {
+   "kind": "code",
+   "extensions": [
+    ".vb",
+    ".vbs",
+    ".bas"
+   ],
+   "fences": [
+    "vb",
+    "vbnet",
+    "vba",
+    "vbscript"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "ignoreCase": true,
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "'.*|\\brem\\b.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\"\"|[^\"\\n])*\"c?"
+     },
+     {
+      "role": "annotation",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)#[a-z]+\\b.*"
+     },
+     {
+      "role": "literal",
+      "pattern": "#[^#\\n]+#"
+     },
+     {
+      "role": "literal",
+      "pattern": "&[hob][\\da-f]+|\\b\\d+(?:\\.\\d+)?(?:e[+-]?\\d+)?[%&@!#dfrils]?\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": ":=|<>|<=|>=|<<=?|>>=?|[-+*/\\\\^&=<>]=?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}()[\\],.:]"
+     }
+    ],
+    "words": {
+     "branch": "if then else elseif end select case for each next while wend do loop until exit return goto try catch finally throw continue",
+     "type": "integer long short byte single double decimal string boolean char date object",
+     "literal": "true false nothing",
+     "keyword": "dim as new sub function class module namespace imports public private protected friend shared static readonly const byval byref optional property get set inherits implements interface structure enum with me mybase not and or andalso orelse is isnot typeof of handles withevents event raiseevent overrides overridable mustinherit mustoverride notinheritable notoverridable partial async await call let redim preserve option explicit strict on off"
+    },
+    "names": [
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     }
+    ]
+   }
+  },
+  "shell": {
+   "kind": "code",
+   "extensions": [
+    ".sh",
+    ".bash",
+    ".zsh",
+    ".ksh",
+    ".bats",
+    ".command"
+   ],
+   "fences": [
+    "sh",
+    "bash",
+    "shell",
+    "zsh",
+    "ksh",
+    "shellscript"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "(?:^|(?<=[\\s;|&()]))#.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\\$'(?:\\\\.|[^'\\\\])*'"
+     },
+     {
+      "role": "string",
+      "pattern": "'[^']*'"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\[\\s\\S]|[^\"\\\\])*\""
+     },
+     {
+      "role": "property",
+      "pattern": "\\$(?:\\{[^}\\n]*\\}|[A-Za-z_]\\w*|[0-9@*#?$!-])"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "\\$\\(\\(?|\\)\\)"
+     },
+     {
+      "role": "property",
+      "pattern": "[A-Za-z_]\\w*(?=\\+?=)"
+     },
+     {
+      "role": "plain",
+      "pattern": "(?<=\\s)--?[A-Za-z0-9][\\w-]*"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b\\d+\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_][\\w-]*"
+     },
+     {
+      "role": "operator",
+      "pattern": "&&|\\|\\||;;&?|\\|&|<<<|<<-?|>>|&>>?|[<>]&|[|&;<>!=]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}()[\\]]"
+     }
+    ],
+    "words": {
+     "branch": "if then else elif fi case esac for select while until do done in break continue return exit",
+     "literal": "true false",
+     "keyword": "function local export readonly declare typeset unset alias source eval exec set shift trap time let"
+    },
+    "names": [
+     {
+      "role": "function",
+      "follows": "\\s*\\(\\s*\\)"
+     }
+    ]
+   }
+  },
+  "powershell": {
+   "kind": "code",
+   "extensions": [
+    ".ps1",
+    ".psm1",
+    ".psd1"
+   ],
+   "fences": [
+    "powershell",
+    "ps1",
+    "pwsh",
+    "posh",
+    "ps"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "ignoreCase": true,
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "<#[\\s\\S]*?(?:#>|$)|#.*"
+     },
+     {
+      "role": "string",
+      "pattern": "@\"[\\s\\S]*?(?:\\n\"@|$)|@'[\\s\\S]*?(?:\\n'@|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\x60[\\s\\S]|\"\"|[^\"\\x60])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:''|[^'])*'"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\$(?:true|false|null)\\b"
+     },
+     {
+      "role": "property",
+      "pattern": "\\$(?:\\{[^}\\n]*\\}|(?:global|local|script|private|env|using):[A-Za-z_]\\w*|[A-Za-z_]\\w*|[$?^_])"
+     },
+     {
+      "role": "type",
+      "pattern": "\\[[A-Za-z_][\\w.]*(?:\\[[\\w.,[\\] ]*\\])?\\]"
+     },
+     {
+      "role": "operator",
+      "pattern": "-(?:[ci]?(?:eq|ne|gt|ge|lt|le|like|notlike|match|notmatch|contains|notcontains|in|notin|replace|split)|join|and|or|not|xor|band|bor|bxor|bnot|shl|shr|is|isnot|as|f)\\b"
+     },
+     {
+      "role": "property",
+      "pattern": "(?<=\\s)-[A-Za-z_]\\w*"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b0x[\\da-f]+\\b|\\b\\d+(?:\\.\\d+)?(?:e[+-]?\\d+)?(?:kb|mb|gb|tb|pb|[dl])?\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*(?:-[A-Za-z]\\w*)*"
+     },
+     {
+      "role": "operator",
+      "pattern": "\\+\\+|--|::|\\.\\.|[-+*/%]=?|[=!<>]=?|[|&;,]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\]()@.]"
+     }
+    ],
+    "words": {
+     "branch": "if elseif else switch for foreach while do until break continue return throw try catch finally trap exit",
+     "keyword": "function filter param begin process end class enum using namespace module data dynamicparam workflow parallel sequence hidden static in"
+    },
+    "names": [
+     {
+      "role": "function",
+      "pattern": "^[a-z]+-[a-z][\\w-]*$"
+     },
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     }
+    ]
+   }
+  },
+  "batch": {
+   "kind": "code",
+   "extensions": [
+    ".bat",
+    ".cmd"
+   ],
+   "fences": [
+    "bat",
+    "batch",
+    "cmd"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "ignoreCase": true,
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "(?<=(?:^|\\n)[ \\t@]*)(?:rem\\b.*|::.*)"
+     },
+     {
+      "role": "function",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*):[A-Za-z_][\\w.-]*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"[^\"\\n]*\""
+     },
+     {
+      "role": "property",
+      "pattern": "%%~?[a-z]|%~[a-z]*\\d|%\\d|%[^%\\s]+%|![^!\\s]+!"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b\\d+\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "==|&&|\\|\\||[|&<>@]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[()]"
+     }
+    ],
+    "words": {
+     "branch": "if else for goto call exit",
+     "literal": "off on nul",
+     "keyword": "echo set setlocal endlocal do in not exist defined errorlevel shift pause cd chdir pushd popd start title cls copy del move mkdir md rmdir rd type ren choice timeout equ neq lss leq gtr geq"
+    }
+   }
+  },
+  "css": {
+   "kind": "code",
+   "extensions": [
+    ".css",
+    ".scss",
+    ".sass",
+    ".less",
+    ".pcss",
+    ".styl"
+   ],
+   "fences": [
+    "css",
+    "scss",
+    "sass",
+    "less",
+    "postcss",
+    "stylus"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|(?<![:\\w])//.*"
+     },
+     {
+      "role": "string",
+      "pattern": "url\\([^)\\n]*\\)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\.|[^'\\\\\\n])*'"
+     },
+     {
+      "role": "keyword",
+      "pattern": "@[\\w-]+"
+     },
+     {
+      "role": "keyword",
+      "pattern": "!important\\b"
+     },
+     {
+      "role": "property",
+      "pattern": "-{0,2}[A-Za-z_][\\w-]*(?=\\s*:[^{};]*[;}])"
+     },
+     {
+      "role": "property",
+      "pattern": "[$@][\\w-]+|--[\\w-]+"
+     },
+     {
+      "role": "literal",
+      "pattern": "(?<=:[^;{}]*)#[\\da-fA-F]{3,8}\\b"
+     },
+     {
+      "role": "literal",
+      "pattern": "(?<![\\w-])-?(?:\\d+\\.?\\d*|\\.\\d+)(?:%|[a-zA-Z]+)?"
+     },
+     {
+      "role": "keyword",
+      "pattern": "::?[A-Za-z-]+(?=[^;{}]*\\{)"
+     },
+     {
+      "role": "type",
+      "pattern": "[.#][A-Za-z_-][\\w-]*(?=[^;{}]*\\{)"
+     },
+     {
+      "role": "function",
+      "pattern": "[A-Za-z_-][\\w-]*(?=\\()"
+     },
+     {
+      "role": "type",
+      "pattern": "[A-Za-z][\\w-]*(?=[^;{}()]*\\{)"
+     },
+     {
+      "role": "operator",
+      "pattern": "[>+~*=|^$]=?|&"
+     },
+     {
+      "role": "plain",
+      "pattern": "[\\w-]+"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}()[\\];:,.]"
+     }
+    ]
+   }
+  },
+  "html": {
+   "kind": "code",
+   "extensions": [
+    ".html",
+    ".htm",
+    ".xhtml",
+    ".vue",
+    ".svelte",
+    ".astro",
+    ".cshtml",
+    ".razor",
+    ".hbs",
+    ".ejs",
+    ".jinja",
+    ".j2"
+   ],
+   "fences": [
+    "html",
+    "htm",
+    "xhtml",
+    "vue",
+    "svelte",
+    "astro",
+    "razor",
+    "cshtml",
+    "handlebars",
+    "hbs",
+    "ejs",
+    "jinja"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "<!--[\\s\\S]*?(?:-->|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>|$)"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "<[/?!]?(?=[A-Za-z_:])"
+     },
+     {
+      "role": "keyword",
+      "pattern": "(?<=<[?!])[A-Za-z_:][\\w:.-]*"
+     },
+     {
+      "role": "type",
+      "pattern": "(?<=<\\/?)[A-Za-z_:][\\w:.-]*"
+     },
+     {
+      "role": "property",
+      "pattern": "[A-Za-z_:][\\w:.-]*(?=\\s*=)(?<=<[^<>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^<>\"']*)*)"
+     },
+     {
+      "role": "string",
+      "pattern": "(?:\"[^\"]*\"|'[^']*')(?<=<[^<>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^<>\"']*)*)"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "(?=[/?]?>|=)(?<=<[^<>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^<>\"']*)*)(?:[/?]?>|=)"
+     },
+     {
+      "role": "literal",
+      "pattern": "&(?:#\\d+|#x[\\da-fA-F]+|[A-Za-z_:][\\w:.-]*);"
+     },
+     {
+      "role": "plain",
+      "pattern": "[^<>&\\s]+"
+     }
+    ]
+   }
+  },
+  "toml": {
+   "kind": "code",
+   "extensions": [
+    ".toml"
+   ],
+   "fences": [
+    "toml"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "#.*"
+     },
+     {
+      "role": "type",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)\\[\\[?[^\\]\\n]*\\]\\]?"
+     },
+     {
+      "role": "property",
+      "pattern": "(?<=(?:^|\\n|[{,])[ \\t]*)(?:[A-Za-z0-9_-]+|\"(?:\\\\.|[^\"\\\\\\n])*\"|'[^'\\n]*')(?:[ \\t]*\\.[ \\t]*(?:[A-Za-z0-9_-]+|\"(?:\\\\.|[^\"\\\\\\n])*\"|'[^'\\n]*'))*(?=[ \\t]*=)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"\"\"[\\s\\S]*?(?:\"\"\"|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "'''[\\s\\S]*?(?:'''|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'[^'\\n]*'"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\d{4}-\\d{2}-\\d{2}(?:[Tt ]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-]\\d{2}:\\d{2})?)?|\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?"
+     },
+     {
+      "role": "literal",
+      "pattern": "[+-]?(?:0x[\\da-fA-F_]+|0o[0-7_]+|0b[01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?|inf|nan)\\b|\\b(?:true|false)\\b"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[[\\]{},=.]"
+     },
+     {
+      "role": "plain",
+      "pattern": "[^\\s#\"'[\\]{},=.]+"
+     }
+    ]
+   }
+  },
+  "ini": {
+   "kind": "code",
+   "extensions": [
+    ".ini",
+    ".cfg",
+    ".conf",
+    ".properties",
+    ".env",
+    ".cnf",
+    ".gitconfig",
+    ".npmrc"
+   ],
+   "fences": [
+    "ini",
+    "cfg",
+    "conf",
+    "properties",
+    "dotenv",
+    "env"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)[;#!].*"
+     },
+     {
+      "role": "type",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)\\[[^\\]\\n]*\\]"
+     },
+     {
+      "role": "property",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)[^\\s=:;#[][^=:\\n]*?(?=[ \\t]*[=:])"
+     },
+     {
+      "role": "operator",
+      "pattern": "[=:]"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\.|[^'\\\\\\n])*'"
+     },
+     {
+      "role": "property",
+      "pattern": "\\$\\{[^}\\n]*\\}|%\\([^)\\n]*\\)s"
+     },
+     {
+      "role": "literal",
+      "pattern": "(?<=[=:][ \\t]*)(?:true|false|yes|no|on|off|-?\\d+(?:\\.\\d+)?)(?=[ \\t]*(?:$|\\n|[;#]))"
+     },
+     {
+      "role": "plain",
+      "pattern": "(?<=[=:][ \\t]*)[^\\s\"'$%][^\\n$%]*"
+     },
+     {
+      "role": "plain",
+      "pattern": "[^\\s=:\"'$%]+"
+     }
+    ]
+   }
+  },
+  "dockerfile": {
+   "kind": "code",
+   "extensions": [
+    ".dockerfile"
+   ],
+   "fences": [
+    "dockerfile",
+    "docker"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "ignoreCase": true,
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)#.*"
+     },
+     {
+      "role": "keyword",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)(?:from|run|cmd|label|maintainer|expose|env|add|copy|entrypoint|volume|user|workdir|arg|onbuild|stopsignal|healthcheck|shell)\\b"
+     },
+     {
+      "role": "keyword",
+      "pattern": "(?<=\\s)as(?=\\s)"
+     },
+     {
+      "role": "property",
+      "pattern": "--[a-z-]+(?:=\\S*)?"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\.|[^'\\\\\\n])*'"
+     },
+     {
+      "role": "property",
+      "pattern": "\\$\\{?[A-Za-z_]\\w*(?::[-+?][^}\\n]*)?\\}?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[[\\],=\\\\]"
+     },
+     {
+      "role": "plain",
+      "pattern": "[^\\s\"'$#[\\],=\\\\]+"
+     }
+    ]
+   }
+  },
+  "makefile": {
+   "kind": "code",
+   "extensions": [
+    ".mk",
+    ".make"
+   ],
+   "fences": [
+    "makefile",
+    "make",
+    "mk"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "#.*"
+     },
+     {
+      "role": "function",
+      "pattern": "\\$\\((?:shell|wildcard|patsubst|subst|foreach|if|or|and|call|eval|filter|filter-out|dir|notdir|basename|suffix|addprefix|addsuffix|join|sort|strip|word|words|firstword|lastword|origin|value|info|warning|error|abspath|realpath)\\b"
+     },
+     {
+      "role": "property",
+      "pattern": "\\$\\(?[A-Za-z_][\\w.-]*\\)?|\\$\\{[A-Za-z_][\\w.-]*\\}|\\$[@<^?*%+|]"
+     },
+     {
+      "role": "keyword",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)(?:-?include|sinclude|ifeq|ifneq|ifdef|ifndef|else|endif|define|endef|export|unexport|override|private|vpath)\\b"
+     },
+     {
+      "role": "function",
+      "pattern": "(?<=(?:^|\\n))[^\\s:#=$][^:#=\\n]*(?=:(?!=))"
+     },
+     {
+      "role": "property",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)[A-Za-z_][\\w.-]*(?=\\s*(?:[:?+!]|::)?=)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\.|[^'\\\\\\n])*'"
+     },
+     {
+      "role": "operator",
+      "pattern": "[:?+!]?=|::?=?|[|;@]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[()]"
+     },
+     {
+      "role": "plain",
+      "pattern": "[^\\s$#:=()\"'|;@]+"
+     }
+    ]
+   }
+  },
+  "graphql": {
+   "kind": "code",
+   "extensions": [
+    ".graphql",
+    ".gql",
+    ".graphqls"
+   ],
+   "fences": [
+    "graphql",
+    "gql"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "#.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"\"\"[\\s\\S]*?(?:\"\"\"|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "property",
+      "pattern": "\\$[A-Za-z_]\\w*"
+     },
+     {
+      "role": "annotation",
+      "pattern": "@[A-Za-z_]\\w*"
+     },
+     {
+      "role": "property",
+      "pattern": "[A-Za-z_]\\w*(?=\\s*:)"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "\\.\\.\\.|[=!|&:]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\](),]"
+     }
+    ],
+    "words": {
+     "type": "Int Float String Boolean ID",
+     "literal": "true false null",
+     "keyword": "query mutation subscription fragment on type input enum interface union scalar schema extend implements directive repeatable"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z]\\w*$"
+     }
+    ]
+   }
+  },
+  "protobuf": {
+   "kind": "code",
+   "extensions": [
+    ".proto"
+   ],
+   "fences": [
+    "protobuf",
+    "proto"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\.|[^'\\\\\\n])*'"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "[=<>]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.]"
+     }
+    ],
+    "words": {
+     "type": "double float int32 int64 uint32 uint64 sint32 sint64 fixed32 fixed64 sfixed32 sfixed64 bool string bytes",
+     "literal": "true false",
+     "keyword": "syntax edition package import option message enum service rpc returns oneof map reserved extensions extend stream optional required repeated public weak to max"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z]\\w*$"
+     }
+    ]
+   }
+  },
+  "hcl": {
+   "kind": "code",
+   "extensions": [
+    ".tf",
+    ".tfvars",
+    ".hcl"
+   ],
+   "fences": [
+    "hcl",
+    "terraform",
+    "tf"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|(?://|#).*"
+     },
+     {
+      "role": "string",
+      "pattern": "<<-?[A-Z_]+\\n[\\s\\S]*?\\n[ \\t]*[A-Z_]+(?=\\n|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "property",
+      "pattern": "[A-Za-z_][\\w-]*(?=\\s*=(?!=))"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_][\\w-]*"
+     },
+     {
+      "role": "operator",
+      "pattern": "==|!=|<=|>=|&&|\\|\\||=>|\\.\\.\\.|[-+*/%!<>=?:]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\](),.]"
+     }
+    ],
+    "words": {
+     "branch": "for in if",
+     "type": "string number bool list map set object tuple any",
+     "literal": "true false null",
+     "keyword": "resource data variable output locals module provider terraform backend required_providers for_each count depends_on lifecycle dynamic content moved import check removed"
+    },
+    "names": [
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     }
+    ]
+   }
+  },
+  "bicep": {
+   "kind": "code",
+   "extensions": [
+    ".bicep",
+    ".bicepparam"
+   ],
+   "fences": [
+    "bicep"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "string",
+      "pattern": "'''[\\s\\S]*?(?:'''|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\.|[^'\\\\\\n])*'"
+     },
+     {
+      "role": "annotation",
+      "pattern": "@[A-Za-z_]\\w*"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)[A-Za-z\\d_]*\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[A-Za-z]*\\b"
+     },
+     {
+      "role": "property",
+      "pattern": "[A-Za-z_]\\w*(?=\\s*:)"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "\\?\\?|\\?\\.|==|!=|<=|>=|&&|\\|\\||=~|!~|=>|[-+*/%!<>=?:]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\](),.]"
+     }
+    ],
+    "words": {
+     "branch": "if for in",
+     "type": "string int bool object array",
+     "literal": "true false null",
+     "keyword": "targetScope metadata param var resource module output existing import using type func extension with as provider"
+    },
+    "names": [
+     {
+      "role": "function",
+      "follows": "\\s*\\("
      }
     ]
    }

@@ -42,7 +42,9 @@ and inspect the transformation of a selection before deciding on replacement.
   `read-source-file`, a published read at the commit the listing was read at, and is taken only when its digest
   holds. A file without text says why: listed only, reading, not published, or failed with Read again. It never
   shows another file's lines. A tab press selects its file in the explorer and the sidebar. Long files draw a page
-  at a time. `editor.test.mjs` drives these presses from the bundle and the explorer's document.
+  at a time. Every code file is in colour, in the profile of the app's languages (`agent/data/languages.json`) that
+  lists its extension; the editor paints only the lines it draws, so no file is drawn plain for its size.
+  `editor.test.mjs` drives these presses from the bundle and the explorer's document.
 * Opening Work reads the snapshot. Only a requested change or task creates a working copy, once, at that commit.
   Keep the command, folder, toolchain, lock, environment and revision with the result. Only a successful build
   for that revision can supply a launch. Changes invalidate it. A new launch uses an isolated consumer.

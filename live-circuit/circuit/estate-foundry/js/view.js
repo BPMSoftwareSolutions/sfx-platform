@@ -550,10 +550,14 @@ function inspectPage(D, s) {
   return `<div class="fy-page fy-inspect">${circuit}<div class="fy-below">${code}</div></div>`;
 }
 
-/** A file's lines drawn as the editor draws them: in colour where the app has its language and the text is small enough to paint whole. @param {any} D @param {string} p @param {string[]} lines */
+/**
+ * Lines of a file drawn as the editor draws them: in colour wherever a profile lists its extension. A caller passes only the lines it draws,
+ * from the file's first, so the colour costs what the lines drawn cost and every code file, however long, is in colour.
+ * @param {any} D @param {string} p @param {string[]} lines
+ */
 function paintedOf(D, p, lines) {
-  const language = languageOf(D, p), text = lines.join('\n');
-  return language && D.languages[language] && text.length <= D.look.editor.paint ? paintedLines(D.languages, language, text) : lines.map((l) => esc(l));
+  const language = languageOf(D, p);
+  return language && D.languages[language] ? paintedLines(D.languages, language, lines.join('\n')) : lines.map((l) => esc(l));
 }
 
 /**
@@ -579,7 +583,9 @@ function editorPane(D, s) {
     const acts = (st.startsWith('failed:') || st === 'unpublished' ? btn(`reread:${file}`, `${icon(GL.restart)}<span>${esc(E.again)}</span>`, 'act') : '') + (st === 'unpublished' && D.commands ? `<a href="${esc(D.commands.catalogue)}">${esc(D.surface.estate.source.open)}</a>` : '');
     return pane(`${icon(glyphOf(file))}<b>${esc(base(file))}</b><small>${esc(file)}</small>`, `${note(st === 'unpublished' || st.startsWith('failed:') ? GL.noProfile : GL.waiting, say)}${acts ? `<span class="opts fy-more">${acts}</span>` : ''}`);
   }
-  const shown = Math.min(lines.length, D.look.editor.most * (s.more?.[file] ?? 1)), painted = paintedOf(D, file, lines);
+  // Only the lines shown are painted, from the file's first line, so a comment or string open across a page keeps its colour and a
+  // long file is in colour on every page it draws.
+  const shown = Math.min(lines.length, D.look.editor.most * (s.more?.[file] ?? 1)), painted = paintedOf(D, file, lines.slice(0, shown));
   // The converted file: each line of its method marked by who wrote what it became (a rule, a plain read, the model), pressable, lit by the selection.
   /** @type {Record<number, string>} */ const by = {};
   let lit = new Set(), from = 0, to = -1, w = null;
@@ -699,7 +705,7 @@ function focusEvidence(D, s) {
     out.push(process(x.of, x.listing));
     // Its text, where the page holds it and the editor isn't already showing it; on Work, the working copy's content as the engine keeps it.
     const inEditor = (s.view === 'inspect' || (s.view === 'work' && !D.workspace.project)) && editedOf(D, s) === key;
-    if (x.content.length && !inEditor) { const painted = s.view === 'work' ? null : paintedOf(D, key, x.content); out.push(`<div class="fy-ev"><p class="fy-q">${esc(E.content)} <code>${esc(x.members.kept?.at ?? key)}</code></p><pre class="sej-out fy-orig">${x.content.slice(0, D.look.editor.most).map((/** @type {string} */ l, /** @type {number} */ j) => `<span class="fy-ln">${j + 1}</span> ${painted ? painted[j] : lineOf(D.languages, languageOf(D, key), l)}`).join('\n')}</pre></div>`); }
+    if (x.content.length && !inEditor) { const painted = s.view === 'work' ? null : paintedOf(D, key, x.content.slice(0, D.look.editor.most)); out.push(`<div class="fy-ev"><p class="fy-q">${esc(E.content)} <code>${esc(x.members.kept?.at ?? key)}</code></p><pre class="sej-out fy-orig">${x.content.slice(0, D.look.editor.most).map((/** @type {string} */ l, /** @type {number} */ j) => `<span class="fy-ln">${j + 1}</span> ${painted ? painted[j] : lineOf(D.languages, languageOf(D, key), l)}`).join('\n')}</pre></div>`); }
   } else if (kind === 'pin') {
     title = key; g = GL.pin; sub = D.replacement.pins.path;
     out.push(block(D, E.pin, D.replacement.pins.doc[key] ?? null, sub));

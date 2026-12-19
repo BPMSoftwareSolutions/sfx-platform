@@ -9,6 +9,7 @@ import { initial, apply, targets, shellHtml, dock } from './js/view.js';
 import { areasOf } from './js/sources.js';
 import { explorerViewOf, foldersOf, select } from '../sej/js/explorer.js';
 import { fill } from '../sej/js/model.js';
+import { linesOf as paintedLines } from '../agent/js/syntax.js';
 import roles from './data/glyphs.json' with { type: 'json' };
 
 const D = bundle(), X = D.explorer, W = D.surface.inspect.editor, most = D.look.editor.most;
@@ -141,4 +142,41 @@ test('Read live, the editor says why a file is not shown yet, never shows anothe
   s = open(R, s, q);
   assert.equal(editorOf(shellHtml(R, s)).file, q);
   assert.deepEqual(editorOf(shellHtml(R, s)).lines, []);
+});
+
+test('Read live, every code file opens in colour, in the profile its extension names, and stays in colour on every page however long', () => {
+  // The page as page.js makes it: the app's own languages (agent/data/languages.json), a live listing, the texts its reads hold.
+  const languages = json('../agent/data/languages').languages, commands = json('data/commands'), accounting = json('data/accounting');
+  const C = X.record.content, list = C.list[0], commit = 'a'.repeat(40);
+  const files = Object.entries(languages).flatMap(([id, P]) => /** @type {string[]} */ (/** @type {any} */ (P).extensions).map((x) => ({ id, p: `${id}${x}` })));
+  // Text every language colours some part of: a comment in one, a string, a number or markup in another.
+  const text = ['# x', '// x', '"x" 1', '<a b="x">'];
+  // A text far longer than a page, a comment opened on the first page and closed on the second, in a profile that reads one so.
+  const block = Object.entries(languages).find(([id]) => /wb-ls-syn-comment/.test(paintedLines(languages, id, '/*\nx\n*/')[1]) && languages[id].extensions.length);
+  assert.ok(block, 'no profile reads a block comment');
+  const [cid] = block, long = `${cid}-long${languages[cid].extensions[0]}`, filler = `"${'x'.repeat(120)}" 1`;
+  const longText = ['/*', ...Array.from({ length: most + 2 }, () => filler), '*/', ...Array.from({ length: most + 1 }, () => filler)];
+  assert.ok(longText.join('\n').length > 400000, 'the long file is longer than the most the editor once painted');
+  const paths = [...files.map((f) => f.p), long];
+  const repository = { id: D.repository.id, commit, by: 'read-source-repository', taken: D.repository.taken, paths, kept: [], operations: [], ways: [], sites: [], areas: areasOf(paths, accounting) };
+  const R = { surface: D.surface, look: D.look, commands, accounting, rules: D.rules, explorer: X, workspace: { doc: D.workspace.doc, explorer: D.workspace.explorer },
+    shell: D.shell, languages, org: { lanes: [] }, repository, [list]: [...files.map((f) => ({ [C.match]: f.p, [C.take]: text })), { [C.match]: long, [C.take]: longText }] };
+  /** Each line of the editor as drawn, its markup. @param {string} body */
+  const drawn = (body) => [...body.matchAll(/<li class="fy-line[^"]*"[^>]*>[\s\S]*?<code[^>]*>([\s\S]*?)<\/code><\/li>/g)].map((x) => x[1]);
+  let s = reading(R);
+  for (const { id, p } of files) {
+    s = open(R, s, p);
+    const E = editorOf(shellHtml(R, s));
+    assert.equal(E.file, p);
+    assert.deepEqual(drawn(E.body), paintedLines(languages, id, text.join('\n')), `${p} is not drawn in the ${id} profile`);
+    assert.match(E.body, /wb-ls-syn-/, `${p} is drawn without colour`);
+  }
+  s = open(R, s, long);
+  for (const page of [1, 2, 3]) {
+    const lines = drawn(editorOf(shellHtml(R, s)).body);
+    assert.equal(lines.length, Math.min(longText.length, most * page));
+    for (const [n, html] of lines.entries()) assert.match(html, /wb-ls-syn-/, `${long}: line ${n + 1} on page ${page} is drawn plain`);
+    if (page === 2) assert.match(lines[most], /wb-ls-syn-comment/, 'the comment opened on the first page lost its colour on the second');
+    if (lines.length < longText.length) s = press(R, s, `more:${long}`);
+  }
 });

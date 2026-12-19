@@ -186,6 +186,9 @@ The review asked for nothing hardcoded, live data from the codebase, and an edit
   A pressed tab moves the explorer's selection and the sidebar with it. Each file's text comes from
   `read-source-file` at the listing's commit and is taken only when its digest holds. A file without text says
   why. Long files draw a page at a time, and painting is limited to texts within `look.editor.paint`.
+  (Superseded 2026-12-19: the bound is retired and the editor paints the lines it draws. Every code file is in
+  colour, TypeScript and the other languages a repository holds among them; see the
+  [Foundry guide](../implementation-skills/foundry/README.md).)
 * The design's `vault://github/...` reference failed Security's reference pattern, so Seal would have refused it.
   It is now `vault:github-<organization>`. A read without a commit takes the head the source answers.
 * The editor counted a closing newline as a line, giving 180 for a 179-line file. Lines now end at their newline.

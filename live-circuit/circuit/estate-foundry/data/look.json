@@ -59,8 +59,7 @@
     }
   },
   "editor": {
-    "most": 2000,
-    "paint": 400000
+    "most": 2000
   },
   "panels": [
     {

@@ -17,13 +17,17 @@ const evidence = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/cod
 /** The design's four code scenes: each one's program, the run whose output it is, and its conversation as kept at the scene's end. */
 const design = { revision: evidence.revision, scenes: Object.fromEntries(Object.entries(evidence.code).map(([lang, /** @type {any} */ c]) => [lang,
   { program: evidence.programs[c.programRun], programRun: c.programRun, conversation: evidence.scenes[c.scene].final[c.conversationId], evidence }])) };
+/** The Foundry design's inputs: its language profiles, TypeScript's among them, read only by the tests. */
+const foundry = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/foundry/design/inputs.json.gz', import.meta.url))).toString('utf8'));
 const css = await readFile(new URL('../agent.css', import.meta.url), 'utf8');
 /** Every block a markup draws, with the language it names. @param {string} html */
 const blocks = (html) => [...html.matchAll(/<pre\b[^>]*>/g)].map((m) => /data-language="([^"]+)"/.exec(m[0])?.[1] ?? null);
 
-test("the languages are the app's Java, Gherkin, YAML, XML and SQL and the design's five drafts, adopted at the pin, each compiling with the app's lexer", () => {
-  assert.deepEqual(Object.keys(L), ['java', 'gherkin', 'yaml', 'xml', 'sql', 'json', 'javascript', 'python', 'csharp', 'sej-decisions']);
+test("the languages are the app's Java, Gherkin, YAML, XML and SQL, the design's drafts adopted at the pin, then the platform's own, each compiling with the app's lexer", () => {
+  const adopted = ['java', 'gherkin', 'yaml', 'xml', 'sql', 'json', 'javascript', 'typescript', 'python', 'csharp', 'sej-decisions'];
+  assert.deepEqual(Object.keys(L).slice(0, adopted.length), adopted);
   assert.equal(W.languages.adopted.revision, design.revision, 'the languages and the scenes the tests read come from one revision of the design');
+  assert.deepEqual(L.typescript, foundry.profiles.typescript, "TypeScript is the Foundry design's draft, value for value");
   const ext = new Map(), fence = new Map();
   for (const [id, p] of Object.entries(L)) {
     for (const e of p.extensions) { assert(!ext.has(e), `${e} is listed by ${ext.get(e)} and ${id}`); ext.set(e, id); }
@@ -42,6 +46,62 @@ test('each attached file reads in the profile that lists its extension, and its 
     assert(lines.flat().some((t) => t.role === 'keyword' || t.role === 'branch'), `${P.file.name} has coloured words`);
   }
   assert.equal(languageOf(L, 'notes.txt'), null, 'a file no profile lists is no language');
+});
+
+// Every code file a repository holds is drawn in colour: each file below reads in the profile its extension names, its tokens give its text
+// back exactly, and its words, strings and comments take their roles. (A file read from GitHub at .ts once drew without colour.)
+const FILES = /** @type {[string, string, string[]][]} */ ([
+  ['src/run.ts', 'export interface Run { id: string }\n// read\nconst text = await read(id, "utf8") as Run;', ['keyword', 'type', 'string', 'comment', 'function']],
+  ['src/App.tsx', 'export default function App(): JSX.Element { return null; } // c', ['keyword', 'branch', 'comment']],
+  ['src/view.jsx', 'export const View = () => "x"; // c', ['keyword', 'string', 'comment']],
+  ['cmd/main.go', 'package main\n// c\nfunc main() { if x := 1; x > 0 { fmt.Println("hi", nil) } }', ['keyword', 'branch', 'string', 'comment', 'literal']],
+  ['src/lib.rs', '#[derive(Debug)]\nfn main() { let v = vec![1u8]; println!("{}", v); } // c', ['annotation', 'keyword', 'function', 'string', 'comment']],
+  ['app/Main.kt', '@JvmStatic fun main() { val s: String = "hi" } // c', ['annotation', 'keyword', 'type', 'string', 'comment']],
+  ['App.swift', 'struct App { func run() -> String { return "hi" } } // c', ['keyword', 'branch', 'type', 'string', 'comment']],
+  ['Main.scala', 'object Main { def f(s: String): Unit = println("hi") } // c', ['keyword', 'type', 'string', 'comment']],
+  ['lib/a.dart', "import 'x.dart';\nclass A { final int x = 1; } // c", ['keyword', 'type', 'string', 'comment']],
+  ['build.gradle', "plugins { id 'java' }\ndef x = 1 // c", ['keyword', 'string', 'comment']],
+  ['src/main.c', '#include <stdio.h>\nint main(void) { return printf("hi"); } /* c */', ['annotation', 'type', 'branch', 'function', 'string', 'comment']],
+  ['src/box.hpp', 'namespace app { template <typename T> class Box { auto get() const -> T; }; } // c', ['keyword', 'comment']],
+  ['src/User.php', '<?php\nfinal class User { public function name(): string { return $this->first; } } // c', ['keyword', 'property', 'type', 'branch', 'comment']],
+  ['lib/user.rb', "# c\nclass User\n  def name = @name || 'x'\nend", ['comment', 'keyword', 'type', 'property', 'string', 'branch']],
+  ['init.lua', 'local function f(x) return "hi" end -- c', ['keyword', 'branch', 'string', 'comment']],
+  ['lib/A.pm', 'my $x = 42; sub f { return "hi" } # c', ['keyword', 'property', 'branch', 'string', 'comment']],
+  ['analysis.r', 'f <- function(x) { if (x) TRUE else "no" } # c', ['keyword', 'branch', 'literal', 'string', 'comment']],
+  ['lib/app.ex', 'defmodule App do\n  def f(x), do: :ok # c\nend', ['keyword', 'type', 'literal', 'comment']],
+  ['src/Main.hs', 'module Main where\n-- c\nmain = putStrLn "hi"', ['keyword', 'string', 'comment']],
+  ['src/core.clj', '(ns app.core)\n;; c\n(defn f [x] (if x "hi" nil))', ['keyword', 'branch', 'string', 'literal', 'comment']],
+  ['src/a.jl', 'function f(x::Int) return "hi" end # c', ['keyword', 'branch', 'type', 'string', 'comment']],
+  ['src/App.fs', 'let f (x: int) = if x > 1 then "hi" else "no" // c', ['keyword', 'branch', 'type', 'string', 'comment']],
+  ['Module1.vb', 'Public Function F() As String\n  Return "hi" \' c\nEnd Function', ['keyword', 'type', 'branch', 'string', 'comment']],
+  ['scripts/build.sh', 'set -e\n# c\nif [ -n "$X" ]; then echo "${X}"; fi', ['keyword', 'branch', 'string', 'comment']],
+  ['deploy.ps1', 'param([string]$Path)\n# c\nif ($Path -eq $null) { Get-ChildItem -Path $Path }', ['keyword', 'type', 'property', 'branch', 'operator', 'literal', 'function', 'comment']],
+  ['run.cmd', '@echo off\nrem c\nif "%X%"=="" goto :end', ['keyword', 'comment', 'string', 'branch']],
+  ['site.css', '/* c */\n.card:hover { color: #ff0; background: url(x.png); }', ['comment', 'type', 'keyword', 'property', 'literal', 'string']],
+  ['index.html', '<!-- c -->\n<a href="/x">hi</a>', ['comment', 'type', 'property', 'string']],
+  ['src/App.vue', '<template><div class="x"></div></template>', ['type', 'property', 'string']],
+  ['Cargo.toml', '# c\n[package]\nname = "app"\nedition = 2021', ['comment', 'type', 'property', 'string', 'literal']],
+  ['app.ini', '; c\n[db]\nport = 8080', ['comment', 'type', 'property', 'literal']],
+  ['build.dockerfile', '# c\nFROM node:22 AS build\nCMD ["node"]', ['comment', 'keyword', 'string']],
+  ['rules.mk', '# c\nCC ?= gcc\nall: $(CC)', ['comment', 'property', 'function']],
+  ['schema.graphql', '# c\ntype User @key { id: ID! }', ['comment', 'keyword', 'type', 'annotation', 'property']],
+  ['api.proto', 'syntax = "proto3";\nmessage User { string name = 1; } // c', ['keyword', 'string', 'type', 'literal', 'comment']],
+  ['main.tf', 'resource "x" "y" {\n  count = 2 # c\n}', ['keyword', 'string', 'property', 'literal', 'comment']],
+  ['main.bicep', "@description('x')\nparam name string = 'app' // c", ['annotation', 'keyword', 'type', 'string', 'comment']],
+  ['App.csproj', '<Project Sdk="Microsoft.NET.Sdk"><!-- c --></Project>', ['type', 'property', 'string', 'comment']],
+]);
+
+test('every code file a repository holds reads in the profile its extension names, and is drawn in its colours', () => {
+  for (const [file, text, roles] of FILES) {
+    const id = languageOf(L, file);
+    assert(id, `${file} reads in no profile`);
+    const lines = compileGrammar(L[id].grammar)(text), got = new Set(lines.flat().map((t) => t.role));
+    assert.equal(lines.map((l) => l.map((t) => t.text).join('')).join('\n'), text, `${file} back exactly`);
+    for (const role of roles) assert(got.has(/** @type {any} */ (role)), `${file} (${id}) draws no ${role}`);
+    assert.match(lineOf(L, id, text.split('\n').pop() ?? ''), /wb-ls-syn-/, `${file}: a line of it is drawn in colour`);
+  }
+  const listed = new Set(FILES.map(([file]) => languageOf(L, file)));
+  for (const id of Object.keys(L).filter((k) => !['java', 'gherkin', 'yaml', 'sql', 'json', 'python', 'csharp', 'sej-decisions'].includes(k))) assert(listed.has(id), `no file here reads in ${id}`);
 });
 
 test("a file is drawn numbered, in its language's colours, the lines read marked, its block naming its language", () => {

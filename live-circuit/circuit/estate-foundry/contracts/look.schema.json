@@ -166,18 +166,13 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "most",
-        "paint"
+        "most"
       ],
-      "description": "Inspect's editor (view.js editorPane): how many lines it draws at a time, More drawing the next as many; and the most characters of a file it paints in colour, a larger text drawn plain so the page never stalls.",
+      "description": "Inspect's editor (view.js editorPane): how many lines it draws at a time, More drawing the next as many. Every code file is drawn in colour: the editor paints only the lines it draws, from the file's first, so colour costs what the lines drawn cost and no file is drawn plain for its size.",
       "properties": {
         "most": {
           "type": "integer",
           "minimum": 100
-        },
-        "paint": {
-          "type": "integer",
-          "minimum": 1000
         }
       }
     },

@@ -94,7 +94,9 @@ stable. Do not substitute the legacy conversation capabilities or request a host
   - `js/source-syntax.js` is the app's editor lexer, adopted value for value.
   - `data/languages.json` holds the language profiles under the app's profile contract
     (`contracts/languages.schema.json`): Java, Gherkin, YAML, XML and SQL from the app; JSON, JavaScript, Python, C#
-    and sej-decisions as the design drafted them. `adopted` names the design revision they were taken at. The profile
+    and sej-decisions as the design drafted them; TypeScript as the Foundry design drafted it. `adopted` names the
+    design revision they were taken at. Every other profile is the platform's own, so that every code file a
+    repository holds is drawn in colour: a language without a profile is added there, as data, never in code. The profile
     every JSON value is drawn in says `values`, and the one a specification is written in says `specification`. Code
     finds them by that, never by name.
   - `js/syntax.js` draws with them:

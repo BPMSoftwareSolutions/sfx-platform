@@ -351,8 +351,8 @@ export function bundle() {
     retirement: [`${F} holds ${parity[F].held} of ${parity[F].cases}`, `pinned ${pin.digest.slice(0, 19)}…`],
   };
 
-  // Code in colour, the app's language profiles (rule 6).
-  const languages = { ...mine('../agent/data/languages.json').languages, typescript: inputs.profiles.typescript };
+  // Code in colour, the app's language profiles (rule 6): the live page's own, TypeScript among them, adopted from the design's draft.
+  const languages = mine('../agent/data/languages.json').languages;
   const shell = mine('../shell/data/navigation.json');
 
   // The facts a scene's words may name, each worked out above.
