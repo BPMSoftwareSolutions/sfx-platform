@@ -1,5 +1,5 @@
-// Publish, then separately activate, one of Foundry's source declarations (tools/foundry/source-commands.mjs) through the API catalogue's
-// own page on deployed staging, in a visible Chrome window signed in with the person's saved session. One capability per generation.
+// Publish, then separately activate, one of Foundry's source declarations (tools/foundry/source-commands.mjs) or one of the capabilities that run
+// a consumer's scenes (tools/readiness/commands.mjs) through the API catalogue's own page on deployed staging, in a visible Chrome window signed in with the person's saved session. One capability per generation.
 //
 //   node --import ./tools/frontend-kernel/register.mjs tools/foundry/publish-source.mjs publish <id>
 //   node --import ./tools/frontend-kernel/register.mjs tools/foundry/publish-source.mjs activate <id> <generation>@<digest8>
@@ -14,24 +14,27 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { sessionStore } from '../../clients/api/session-store.mjs';
 import { sourceCommands } from './source-commands.mjs';
+import { commandsOf } from '../readiness/commands.mjs';
 import { draftOf } from '../../live-circuit/circuit/api-catalogue/js/lens.js';
 import { A } from '../../live-circuit/circuit/api-catalogue/js/data.js';
 import { documentOf, storedText, checkedDocument } from '../../live-circuit/circuit/api-catalogue/js/declaration.js';
 import { sha256 } from '../../live-circuit/circuit/api-catalogue/js/sha256.js';
-import { INDEX } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
+import { INDEX, ACTIVE } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
 
 const WEB = 'https://sidefx-web-staging.azurewebsites.net', PUBLISHER = 'publish-host-capabilities', CHANGE = 'host-catalog-change.v1';
 const t0 = Date.now(), say = (what, v) => console.log(JSON.stringify({ at: ((Date.now() - t0) / 1000).toFixed(1) + ' s', what, ...(v === undefined ? {} : { v }) }));
 
-/** The six forms, each as the New command form takes it, and the stored document Publish composes from it. */
-export function formsOf() {
+/** The forms, each as the New command form takes it, and the stored document Publish composes from it. One that names the capabilities it
+ * invokes is composed from their published documents, as the page read them. @param {Map<string, any>} [published] */
+export function formsOf(published) {
   const dir = new URL('./recorded/', import.meta.url);
   const recorded = Object.fromEntries(readdirSync(dir).map(f => [f.replace(/\.json$/, ''), JSON.parse(readFileSync(new URL(f, dir), 'utf8'))]));
   const { commands, twins } = sourceCommands(recorded);
-  return [...commands, ...twins].map(c => {
+  return [...commands, ...twins, ...commandsOf()].map(c => {
     const form = { template: 'ports', id: c.id, method: c.method ?? 'GET', path: c.path ?? '', 'who:user': 'yes', output: c.output, meaning: c.meaning,
-      telemetry: c.telemetry, routeMeaning: c.routeMeaning ?? '', routeInput: c.routeInput ? JSON.stringify(c.routeInput) : '', ports: JSON.stringify(c.ports), invokes: '' };
-    const document = documentOf(draftOf({ ...A, liveCatalogue: true, active: null }, form).circuit);
+      telemetry: c.telemetry, routeMeaning: c.routeMeaning ?? '', routeInput: c.routeInput ? JSON.stringify(c.routeInput) : '', ports: JSON.stringify(c.ports), invokes: c.invokes?.length ? JSON.stringify(c.invokes) : '' };
+    if (c.invokes?.some(x => !published?.has(x))) return { ...c, form, document: null, digest: null, fixtures: c.fixtures ?? [] };
+    const document = documentOf(draftOf({ ...A, liveCatalogue: true, active: published ? { originals: published } : null }, form).circuit);
     const digest = 'sha256:' + sha256(storedText(document));
     checkedDocument(document, digest, c.id);
     return { ...c, form, document, digest, fixtures: c.fixtures ?? [] };
@@ -48,12 +51,16 @@ async function open(address) {
   const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, serviceWorkers: 'block' });
   await context.addCookies([{ name: '__Host-sfx-session', value: token, url: WEB + '/', secure: true, httpOnly: true, sameSite: 'Strict' }]);
   const page = await context.newPage();
-  const seen = { index: null, receipts: new Map(), refused: [], errors: [] };
+  const seen = { index: null, receipts: new Map(), refused: [], errors: [], published: null };
   page.on('pageerror', e => seen.errors.push(e.message));
   page.on('response', async r => {
     const p = new URL(r.url()).pathname;
     try {
       if (p === INDEX && r.ok()) seen.index = await r.json();
+      if (p === ACTIVE && r.ok()) {
+        const b = await r.json(), documents = (b?.output ?? b)?.documents;
+        if (Array.isArray(documents)) seen.published = new Map(documents.filter(d => d?.document).map(d => [d.document.capabilityId, { document: checkedDocument(d.document, d.digest, d.document.capabilityId) }]));
+      }
       const m = /^\/workspace\/runs\/([^/]+)\/output$/.exec(p);
       if (m && r.ok()) { const b = await r.json(); const out = b?.output ?? b; if (out?.contractId === 'host-catalog-receipt.v1') seen.receipts.set(m[1], out); }
     } catch { /* a body the page itself reads; nothing here depends on it */ }
@@ -97,9 +104,10 @@ async function waitToast(page, re, ms) {
 }
 
 async function publish(id) {
-  const f = formsOf().find(x => x.id === id);
-  assert.ok(f, 'Unknown source declaration ' + id);
-  say('declaration', { id, digest: f.digest, chars: storedText(f.document).length, fixtures: f.fixtures.length, route: f.path || null });
+  let f = formsOf().find(x => x.id === id);
+  assert.ok(f, 'Unknown declaration ' + id);
+  const told = () => say('declaration', { id, digest: f.digest, chars: f.document ? storedText(f.document).length : null, fixtures: f.fixtures.length, route: f.path || null, invokes: f.invokes ?? [] });
+  told();
   const { browser, page, seen } = await open('/circuit/api-catalogue');
   try {
     const sent = await guard(page, seen, input => input?.operation === 'publish' && input.contractId === CHANGE && input.action === 'add' &&
@@ -112,6 +120,12 @@ async function publish(id) {
     await page.click('[data-t="top:new"]');
     await page.waitForSelector('[data-form="id"]', { timeout: 300000 });
     say('form open');
+    if (!f.document) {
+      assert.ok(seen.published, 'The page has not read the published declarations');
+      f = formsOf(seen.published).find(x => x.id === id);
+      assert.ok(f.document, 'Publish and activate what it invokes first: ' + f.invokes.filter(x => !seen.published.has(x)).join(', '));
+      told();
+    }
     if (f.fixtures.length) {
       const basis = /^\d+@(sha256:[0-9a-f]{64})$/.exec(seen.index?.revision ?? '')?.[1];
       assert.ok(basis, 'The page has not read the selected catalogue');
@@ -120,7 +134,7 @@ async function publish(id) {
       say('declaration loaded', { basis, fixtures: f.fixtures.length });
     } else {
       await page.click('[data-t="opt:template:ports"]');
-      const fields = ['id', 'meaning', 'output', 'telemetry', 'ports', ...(f.path ? ['path', 'routeMeaning', 'routeInput'] : [])];
+      const fields = ['id', 'meaning', 'output', 'telemetry', 'ports', ...(f.form.invokes ? ['invokes'] : []), ...(f.path ? ['path', 'routeMeaning', 'routeInput'] : [])];
       if (f.path) await page.click(`[data-t="opt:method:${f.form.method}"]`);
       for (const name of fields) await page.fill(`[data-form="${name}"]`, f.form[name]);
       const user = await page.getAttribute('[data-t="opt:who:user"]', 'class');
@@ -187,6 +201,6 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   if (step === 'publish') await publish(id);
   else if (step === 'activate') await activate(id, gen);
   else if (step === 'check') await check(id);
-  else if (step === 'forms') for (const f of formsOf()) say('form', { id: f.id, digest: f.digest, fixtures: f.fixtures.length, route: f.path || null });
+  else if (step === 'forms') for (const f of formsOf()) say('form', { id: f.id, digest: f.digest, fixtures: f.fixtures.length, route: f.path || null, invokes: f.invokes ?? [] });
   else throw Error('Expected publish <id>, activate <id> <generation>@<digest8> or forms');
 }
