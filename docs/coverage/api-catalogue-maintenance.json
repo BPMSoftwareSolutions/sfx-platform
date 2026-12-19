@@ -11,8 +11,8 @@
   "designs": [
     {
       "id": "api-catalogue-maintenance",
-      "scenes": 35,
-      "digest": "sha256:276f11d3d596115041134b9544afcb7bb22098bccf11d0dfc83ddfd5963b17ab"
+      "scenes": 41,
+      "digest": "sha256:df42cfe7767c2c16071e6cd124e8888364c23550ba8d1f375ae8618df59ebe0d"
     },
     {
       "id": "frontend-kernel",
@@ -60,6 +60,15 @@
           "min": 96,
           "max": 760,
           "size": 340
+        },
+        {
+          "id": "lens-ready",
+          "selector": ".stage.v-ready > .below",
+          "edge": "top",
+          "variable": "--ac-lens-ready",
+          "min": 96,
+          "max": 900,
+          "size": 420
         },
         {
           "id": "lens-circuit",
@@ -170,7 +179,7 @@
           "size": 260
         }
       ],
-      "screens": 180
+      "screens": 192
     },
     {
       "id": "lifecycle",
@@ -5600,6 +5609,398 @@
               "hooks": [
                 "pub:activate",
                 "pub:receipt"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-compose",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step three: the proposed catalogue composed apart from the active one, and validated as declarations",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "after": "api-catalogue-maintenance/ready-graph",
+      "digest": "sha256:dca0b4e738d91245c1179c37b56b9942ab153677a384d590b146c453cf5cc609",
+      "chapters": [
+        {
+          "id": "compose",
+          "title": "Compose",
+          "screen": "api-catalogue-maintenance/ready-compose/compose",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/ready-compose/compose/compose",
+              "hooks": [
+                "ready:compose"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-compose/compose/finding",
+              "hooks": [
+                "tile:finding-make-working-copy-clone"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "title": "Repair",
+          "screen": "api-catalogue-maintenance/ready-compose/repair",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/ready-compose/repair/repair",
+              "hooks": [
+                "ready:repair"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-compose/repair/clean",
+              "hooks": [
+                "tile:c-digest"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-graph",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step two: the whole dependency graph, resolved against the store before anything is proposed",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "after": "api-catalogue-maintenance/ready-objective",
+      "digest": "sha256:42e731f82f107df8ec074b36763a66fc9a34204b60bf90dff93f9fba0c984801",
+      "chapters": [
+        {
+          "id": "resolve",
+          "title": "Resolve",
+          "screen": "api-catalogue-maintenance/ready-graph/resolve",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/ready-graph/resolve/resolve",
+              "hooks": [
+                "ready:resolve"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-graph/resolve/active",
+              "hooks": [
+                "tile:status-active"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "missing",
+          "title": "What is missing",
+          "screen": "api-catalogue-maintenance/ready-graph/missing",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/ready-graph/missing/node",
+              "hooks": [
+                "node:make-working-copy"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-graph/missing/add",
+              "hooks": [
+                "ready:add"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-objective",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step one: every scene of a consumer's design as acceptance it can run",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "digest": "sha256:132ac9c4bbb9d1c8ce283bf1005cdee8bbc2aa6fc9107ea5db537e66346e4373",
+      "chapters": [
+        {
+          "id": "objective",
+          "title": "The objective",
+          "screen": "api-catalogue-maintenance/ready-objective/objective",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/ready-objective/objective/overview",
+              "hooks": [
+                "tile:o-basis"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-objective/objective/open",
+              "hooks": [
+                "operation:objective"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-objective/objective/translate",
+              "hooks": [
+                "ready:translate"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "acceptance",
+          "title": "One scene's acceptance",
+          "screen": "api-catalogue-maintenance/ready-objective/acceptance",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/ready-objective/acceptance/connect",
+              "hooks": [
+                "tile:scene-connect"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-objective/acceptance/placed",
+              "hooks": [
+                "tie:2"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-objective/acceptance/listed",
+              "hooks": [
+                "tie:5"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-publish",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step six: the change set published as one generation, activated, and its real integrations exercised",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "after": "api-catalogue-maintenance/ready-report",
+      "digest": "sha256:7c413a9f2a950c953601adae1ad71b3bed84e244eedb187a1463d6651016f6f2",
+      "chapters": [
+        {
+          "id": "publish",
+          "title": "Publish",
+          "screen": "api-catalogue-maintenance/ready-publish/publish",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/ready-publish/publish/publish",
+              "hooks": [
+                "ready:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-publish/publish/again",
+              "hooks": [
+                "ready:again"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "activate",
+          "title": "Activate and exercise",
+          "screen": "api-catalogue-maintenance/ready-publish/activate",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/ready-publish/activate/activate",
+              "hooks": [
+                "ready:activate"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-publish/activate/findings",
+              "hooks": [
+                "tile:p-findings"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-publish/activate/exercise",
+              "hooks": [
+                "ready:exercise"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-report",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step five: which scenes pass, fail or stay unverified, by level, and what varied between attempts",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "after": "api-catalogue-maintenance/ready-scenarios",
+      "digest": "sha256:f7b1d4d3d15c308f91a1b611aba799a2673beafda1c04632a332f136c0a5d362",
+      "chapters": [
+        {
+          "id": "report",
+          "title": "The report",
+          "screen": "api-catalogue-maintenance/ready-report/report",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/ready-report/report/report",
+              "hooks": [
+                "ready:report"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-report/report/fixtures",
+              "hooks": [
+                "tile:r-basis"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-report/report/empty",
+              "hooks": [
+                "tile:r-empty"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "levels",
+          "title": "Levels and classes",
+          "screen": "api-catalogue-maintenance/ready-report/levels",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/ready-report/levels/levels",
+              "hooks": [
+                "tile:level-end-to-end"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-report/levels/classes",
+              "hooks": [
+                "tile:class-environment",
+                "tile:class-process"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-scenarios",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step four: every scene run on the composition, each tie expected beside observed",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "after": "api-catalogue-maintenance/ready-compose",
+      "digest": "sha256:1aa6b6cdae1e2f21d2b3035be403ec18f7768e640bb53368950005bb45425c37",
+      "chapters": [
+        {
+          "id": "run",
+          "title": "Run",
+          "screen": "api-catalogue-maintenance/ready-scenarios/run",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/ready-scenarios/run/run",
+              "hooks": [
+                "ready:run"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-scenarios/run/shared",
+              "hooks": [
+                "tie:4"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-scenarios/run/repair",
+              "hooks": [
+                "ready:repair"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "gap",
+          "title": "A gap in the verification",
+          "screen": "api-catalogue-maintenance/ready-scenarios/gap",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/ready-scenarios/gap/build",
+              "hooks": [
+                "tile:scene-build",
+                "tie:9"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-scenarios/gap/fill",
+              "hooks": [
+                "ready:fill",
+                "filled:artifact-from-itself"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-scenarios/gap/all",
+              "hooks": [
+                "tile:scene-reconstruct"
               ],
               "keys": [],
               "sej": 0
@@ -12714,6 +13115,174 @@
       ]
     },
     {
+      "id": "api-catalogue-maintenance/ready-compose/compose",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step three: the proposed catalogue composed apart from the active one, and validated as declarations: Compose",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/ready-compose",
+      "beat": "api-catalogue-maintenance/ready-compose/compose/finding",
+      "captures": [
+        "api-catalogue-maintenance/ready-compose/compose@web-dark-1600",
+        "api-catalogue-maintenance/ready-compose/compose@web-light-1600",
+        "api-catalogue-maintenance/ready-compose/compose@desktop-dark-1600",
+        "api-catalogue-maintenance/ready-compose/compose@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-compose/repair",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step three: the proposed catalogue composed apart from the active one, and validated as declarations: Repair",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/ready-compose",
+      "beat": "api-catalogue-maintenance/ready-compose/repair/clean",
+      "captures": [
+        "api-catalogue-maintenance/ready-compose/repair@web-dark-1600",
+        "api-catalogue-maintenance/ready-compose/repair@web-light-1600",
+        "api-catalogue-maintenance/ready-compose/repair@desktop-dark-1600",
+        "api-catalogue-maintenance/ready-compose/repair@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-graph/resolve",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step two: the whole dependency graph, resolved against the store before anything is proposed: Resolve",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/ready-graph",
+      "beat": "api-catalogue-maintenance/ready-graph/resolve/active",
+      "captures": [
+        "api-catalogue-maintenance/ready-graph/resolve@web-dark-1600",
+        "api-catalogue-maintenance/ready-graph/resolve@web-light-1600",
+        "api-catalogue-maintenance/ready-graph/resolve@desktop-dark-1600",
+        "api-catalogue-maintenance/ready-graph/resolve@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-graph/missing",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step two: the whole dependency graph, resolved against the store before anything is proposed: What is missing",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/ready-graph",
+      "beat": "api-catalogue-maintenance/ready-graph/missing/add",
+      "captures": [
+        "api-catalogue-maintenance/ready-graph/missing@web-dark-1600",
+        "api-catalogue-maintenance/ready-graph/missing@web-light-1600",
+        "api-catalogue-maintenance/ready-graph/missing@desktop-dark-1600",
+        "api-catalogue-maintenance/ready-graph/missing@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-objective/objective",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step one: every scene of a consumer's design as acceptance it can run: The objective",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/ready-objective",
+      "beat": "api-catalogue-maintenance/ready-objective/objective/translate",
+      "captures": [
+        "api-catalogue-maintenance/ready-objective/objective@web-dark-1600",
+        "api-catalogue-maintenance/ready-objective/objective@web-light-1600",
+        "api-catalogue-maintenance/ready-objective/objective@desktop-dark-1600",
+        "api-catalogue-maintenance/ready-objective/objective@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-objective/acceptance",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step one: every scene of a consumer's design as acceptance it can run: One scene's acceptance",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/ready-objective",
+      "beat": "api-catalogue-maintenance/ready-objective/acceptance/listed",
+      "captures": [
+        "api-catalogue-maintenance/ready-objective/acceptance@web-dark-1600",
+        "api-catalogue-maintenance/ready-objective/acceptance@web-light-1600",
+        "api-catalogue-maintenance/ready-objective/acceptance@desktop-dark-1600",
+        "api-catalogue-maintenance/ready-objective/acceptance@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-publish/publish",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step six: the change set published as one generation, activated, and its real integrations exercised: Publish",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/ready-publish",
+      "beat": "api-catalogue-maintenance/ready-publish/publish/again",
+      "captures": [
+        "api-catalogue-maintenance/ready-publish/publish@web-dark-1600",
+        "api-catalogue-maintenance/ready-publish/publish@web-light-1600",
+        "api-catalogue-maintenance/ready-publish/publish@desktop-dark-1600",
+        "api-catalogue-maintenance/ready-publish/publish@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-publish/activate",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step six: the change set published as one generation, activated, and its real integrations exercised: Activate and exercise",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/ready-publish",
+      "beat": "api-catalogue-maintenance/ready-publish/activate/exercise",
+      "captures": [
+        "api-catalogue-maintenance/ready-publish/activate@web-dark-1600",
+        "api-catalogue-maintenance/ready-publish/activate@web-light-1600",
+        "api-catalogue-maintenance/ready-publish/activate@desktop-dark-1600",
+        "api-catalogue-maintenance/ready-publish/activate@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-report/report",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step five: which scenes pass, fail or stay unverified, by level, and what varied between attempts: The report",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/ready-report",
+      "beat": "api-catalogue-maintenance/ready-report/report/empty",
+      "captures": [
+        "api-catalogue-maintenance/ready-report/report@web-dark-1600",
+        "api-catalogue-maintenance/ready-report/report@web-light-1600",
+        "api-catalogue-maintenance/ready-report/report@desktop-dark-1600",
+        "api-catalogue-maintenance/ready-report/report@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-report/levels",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step five: which scenes pass, fail or stay unverified, by level, and what varied between attempts: Levels and classes",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/ready-report",
+      "beat": "api-catalogue-maintenance/ready-report/levels/classes",
+      "captures": [
+        "api-catalogue-maintenance/ready-report/levels@web-dark-1600",
+        "api-catalogue-maintenance/ready-report/levels@web-light-1600",
+        "api-catalogue-maintenance/ready-report/levels@desktop-dark-1600",
+        "api-catalogue-maintenance/ready-report/levels@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-scenarios/run",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step four: every scene run on the composition, each tie expected beside observed: Run",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/ready-scenarios",
+      "beat": "api-catalogue-maintenance/ready-scenarios/run/repair",
+      "captures": [
+        "api-catalogue-maintenance/ready-scenarios/run@web-dark-1600",
+        "api-catalogue-maintenance/ready-scenarios/run@web-light-1600",
+        "api-catalogue-maintenance/ready-scenarios/run@desktop-dark-1600",
+        "api-catalogue-maintenance/ready-scenarios/run@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-scenarios/gap",
+      "design": "api-catalogue-maintenance",
+      "title": "Readiness, step four: every scene run on the composition, each tie expected beside observed: A gap in the verification",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/ready-scenarios",
+      "beat": "api-catalogue-maintenance/ready-scenarios/gap/all",
+      "captures": [
+        "api-catalogue-maintenance/ready-scenarios/gap@web-dark-1600",
+        "api-catalogue-maintenance/ready-scenarios/gap@web-light-1600",
+        "api-catalogue-maintenance/ready-scenarios/gap@desktop-dark-1600",
+        "api-catalogue-maintenance/ready-scenarios/gap@desktop-light-1600"
+      ]
+    },
+    {
       "id": "api-catalogue-maintenance/real-prices/assumed",
       "design": "api-catalogue-maintenance",
       "title": "Google’s real prices, read through the catalogue, and SQL Server on Azure today beside Cloud SQL tomorrow: What the estimate assumes",
@@ -17998,6 +18567,390 @@
       "height": 1000
     },
     {
+      "id": "api-catalogue-maintenance/ready-compose/compose@web-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-compose/compose",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-compose/compose@web-light-1600",
+      "screen": "api-catalogue-maintenance/ready-compose/compose",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-compose/compose@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-compose/compose",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-compose/compose@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/ready-compose/compose",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-compose/repair@web-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-compose/repair",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-compose/repair@web-light-1600",
+      "screen": "api-catalogue-maintenance/ready-compose/repair",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-compose/repair@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-compose/repair",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-compose/repair@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/ready-compose/repair",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-graph/resolve@web-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-graph/resolve",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-graph/resolve@web-light-1600",
+      "screen": "api-catalogue-maintenance/ready-graph/resolve",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-graph/resolve@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-graph/resolve",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-graph/resolve@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/ready-graph/resolve",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-graph/missing@web-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-graph/missing",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-graph/missing@web-light-1600",
+      "screen": "api-catalogue-maintenance/ready-graph/missing",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-graph/missing@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-graph/missing",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-graph/missing@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/ready-graph/missing",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-objective/objective@web-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-objective/objective",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-objective/objective@web-light-1600",
+      "screen": "api-catalogue-maintenance/ready-objective/objective",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-objective/objective@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-objective/objective",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-objective/objective@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/ready-objective/objective",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-objective/acceptance@web-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-objective/acceptance",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-objective/acceptance@web-light-1600",
+      "screen": "api-catalogue-maintenance/ready-objective/acceptance",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-objective/acceptance@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-objective/acceptance",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-objective/acceptance@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/ready-objective/acceptance",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-publish/publish@web-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-publish/publish",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-publish/publish@web-light-1600",
+      "screen": "api-catalogue-maintenance/ready-publish/publish",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-publish/publish@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-publish/publish",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-publish/publish@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/ready-publish/publish",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-publish/activate@web-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-publish/activate",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-publish/activate@web-light-1600",
+      "screen": "api-catalogue-maintenance/ready-publish/activate",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-publish/activate@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-publish/activate",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-publish/activate@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/ready-publish/activate",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-report/report@web-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-report/report",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-report/report@web-light-1600",
+      "screen": "api-catalogue-maintenance/ready-report/report",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-report/report@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-report/report",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-report/report@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/ready-report/report",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-report/levels@web-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-report/levels",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-report/levels@web-light-1600",
+      "screen": "api-catalogue-maintenance/ready-report/levels",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-report/levels@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-report/levels",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-report/levels@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/ready-report/levels",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-scenarios/run@web-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-scenarios/run",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-scenarios/run@web-light-1600",
+      "screen": "api-catalogue-maintenance/ready-scenarios/run",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-scenarios/run@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-scenarios/run",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-scenarios/run@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/ready-scenarios/run",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-scenarios/gap@web-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-scenarios/gap",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-scenarios/gap@web-light-1600",
+      "screen": "api-catalogue-maintenance/ready-scenarios/gap",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-scenarios/gap@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/ready-scenarios/gap",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/ready-scenarios/gap@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/ready-scenarios/gap",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
       "id": "api-catalogue-maintenance/real-prices/assumed@web-dark-1600",
       "screen": "api-catalogue-maintenance/real-prices/assumed",
       "client": "web",
@@ -21468,12 +22421,12 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "look",
-        "digest": "sha256:1503cd830adb3e14e44c9096955b3132489e8afc7c7ee80399aa29ff909f22ea"
+        "digest": "sha256:bf1f5745c76f663862d624f6e7f0b711cd11a65a5ad2b7417b24355d2134b0c6"
       },
       {
         "design": "api-catalogue-maintenance",
         "name": "surface",
-        "digest": "sha256:5981ba293e733931661b07aa1519f8861674c006f4856cee7993206dbe8a1ea5"
+        "digest": "sha256:ac2ca0f5cb42c64d801761d62533ce05bab83441682790589c9043a2a7bb6bd3"
       },
       {
         "design": "api-catalogue-maintenance",
@@ -21483,7 +22436,7 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "scene",
-        "digest": "sha256:d9870519b7a61a9b6278a59b3ba559324a7525a90f427ebabdea6f4e08606342"
+        "digest": "sha256:d9fd66cbec2e35ff1787e78c1b5100069d284a9ef9d5d269ce440d1640faf92d"
       },
       {
         "design": "api-catalogue-maintenance",
@@ -21580,7 +22533,7 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "styles/catalogue.css",
-        "digest": "sha256:00612f374de91b97513b8ce98c18e8ecfdf5c8c055250a20cbcc79db5b2fe852"
+        "digest": "sha256:7e6649a3c0dca51eaf75d56f3db967e7b4a17ae98ad098f5878ed771c0663d87"
       },
       {
         "design": "frontend-kernel",
@@ -21661,17 +22614,17 @@
     ]
   },
   "totals": {
-    "scenes": 58,
-    "chapters": 219,
-    "beats": 1014,
+    "scenes": 64,
+    "chapters": 231,
+    "beats": 1044,
     "sej": 102,
     "agent": 2,
-    "hooks": 569,
-    "screens": 219,
-    "captures": 914,
-    "panels": 23,
+    "hooks": 598,
+    "screens": 231,
+    "captures": 962,
+    "panels": 24,
     "contracts": 27,
     "styles": 3,
-    "kernels": 914
+    "kernels": 962
   }
 }

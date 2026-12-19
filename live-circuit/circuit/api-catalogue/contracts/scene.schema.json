@@ -89,6 +89,12 @@
           "release",
           "propagate",
           "reach",
+          "readiness",
+          "objective",
+          "graph",
+          "isolation",
+          "scenarios",
+          "report",
           "estimate",
           "scaling",
           "consumer",
@@ -116,7 +122,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [],
-      "description": "Where the scene starts: on the catalogue (empty), on a command's circuit (cap), in an engineering area (area), on a consumer (consumer), with a part selected (sel), on the catalogue's store at a generation (basis), on a release (release), where another scene ends (after), or framed in another page's shell.",
+      "description": "Where the scene starts: on the catalogue (empty), on a command's circuit (cap), in an engineering area (area), on a consumer (consumer), with a part selected (sel), on the catalogue's store at a generation (basis), on a release (release), where another scene ends (after), on the readiness view (ready), or framed in another page's shell.",
       "properties": {
         "area": {
           "enum": [
@@ -159,6 +165,10 @@
           "type": "integer",
           "minimum": 1,
           "description": "A publishing scene: the generation of the catalogue as its store keeps it (the store as its readers took it, kept in the tests) the scene starts on, the pointer as it stood then; the publishing view opens on it."
+        },
+        "ready": {
+          "type": "boolean",
+          "description": "A readiness scene: the readiness view opens on a consumer's design, its scenes not yet translated, the change set as it was drafted, against the catalogue's store at its basis (the store as its readers took it, kept in the tests)."
         },
         "release": {
           "type": "boolean",

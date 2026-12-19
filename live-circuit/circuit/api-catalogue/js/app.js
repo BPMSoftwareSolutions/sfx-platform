@@ -37,6 +37,9 @@ import { drawLifecycle, lcCrumbOf, lcPopupOf } from './lifecycle-draw.js';
 import { crumbOf as pubCrumbOf, drawPublishing, publishingLensOf, publishingPopupOf, publishingStep } from './publishing-draw.js';
 import { publishingOf } from './publishing.js';
 import { livePublishing, readsMoreHistory } from './publishing-of.js';
+import { drawReadiness, readinessCrumbOf, readinessLensOf, readinessPopupOf, readinessStep } from './readiness-draw.js';
+import { readinessOf } from './readiness.js';
+import { liveReadinessState } from './readiness-of.js';
 
 /**
  * What the publishing view reads (js/publishing.js, drawn by js/publishing-draw.js): D with the catalogue's store in place of D.active, D.runs
@@ -56,6 +59,15 @@ const livePeople = (D) => ({ ...D.publishing, people: D.publishing.people.slice(
 const liveWords = (W) => ({ ...W, rows: { ...W.rows, generations: { ...W.rows.generations, n: W.live.generations } }, heads: { ...W.heads, overview: { ...W.heads.overview, sub: W.live.overview } }, tiles: { ...W.tiles, reads: { ...W.tiles.reads, sub: W.live.reads }, image: { ...W.tiles.image, ...W.live.image } } });
 /** Whether the store is read, so the publishing view can stand on it. @param {any} D */
 const storeRead = (D) => !!D.store?.active?.generations?.length;
+/**
+ * What the readiness view reads (js/readiness.js, drawn by js/readiness-draw.js): publishingD's, with what is verified and against what. In the
+ * scene replays that is the design's, its records and its store as its readers took them (design-answers.mjs); in the page, the documents it
+ * ships projected onto the catalogue as read (js/readiness-of.js), which the page puts in D.ready once both are.
+ * @param {any} D
+ */
+export const readyD = (D) => (D.ready ? { ...publishingD(D), ...D.ready } : publishingD(D));
+/** Whether what the readiness view verifies is read. @param {any} D */
+const readyRead = (D) => storeRead(D) && !!(D.liveCatalogue ? D.ready : D.readiness);
 
 /** The state a scene (or the prototype) starts from. @param {any} D @param {any} [start] */
 export function initial(D, start = {}) {
@@ -71,6 +83,8 @@ export function initial(D, start = {}) {
   // A publishing scene starts on the catalogue as its store keeps it, at the generation it names.
   S.P = start.basis && storeRead(D) ? publishingOf(publishingD(D), start) : null;
   if (start.basis) S.view = 'publish';
+  // A readiness scene starts on the readiness process, nothing translated yet.
+  if (start.ready) { S.view = 'ready'; S.Y = readinessOf(readyD(D)); }
   if (start.sql) return sqlStep(S, { sql: start.sql }, D);
   return S;
 }
@@ -101,6 +115,12 @@ export function step(S, c, D) {
   // The page controller verifies the declarations before opening a document.
   if (S.view === 'publish' && D.liveCatalogue && c.doc && S.P) return { ...T, form: {}, P: { ...S.P, open: `cmd:${c.doc}` } };
   if (c.pub === 'view' && (!storeRead(D) || (D.liveCatalogue && !S.P))) return { ...T, view: 'publish', P: D.liveCatalogue && storeRead(D) ? livePublishing(publishingD(D)) : S.P, sel: null, editor: null, panel: null };
+  // Readiness before publication: until what it verifies is read, the view stands and says what it waits on.
+  if (c.ready === 'view' && !readyRead(D)) return { ...T, view: 'ready', sel: null, editor: null, panel: null };
+  if (c.ready === 'view' && D.liveCatalogue) return { ...T, view: 'ready', Y: liveReadinessState(readyD(D), S.Y), sel: null, editor: null, panel: null };
+  if (S.view === 'ready' && !S.Y && (c.ready || c.sel !== undefined || c.up)) return T;
+  const rd = readyRead(D) ? readinessStep(T, c, readyD(D)) : null;
+  if (rd) return rd;
   const pb = storeRead(D) ? publishingStep(T, c, publishingD(D)) : null;
   if (pb) return pb;
   const Tw = D.surface.toasts, refresh = D.catalogue.host?.store?.refreshSeconds ?? '—';
@@ -206,6 +226,7 @@ function popOf(S, D, t) {
   if (S.view === 'consumer') return consumerPopupOf(S, D, t);
   if (S.view === 'lifecycle') return lcPopupOf(S, D, lcViewOf(D, S), t);
   if (S.view === 'publish') return S.P ? publishingPopupOf(S, publishingD(D), t) : '';
+  if (S.view === 'ready') return S.Y ? readinessPopupOf(S, readyD(D), t) : '';
   if (S.view === 'circuit') return enginePopupOf({ view: 'circuit', E: { ...S.E, roles: [] }, cap: S.cap, last: S.run?.cap === S.cap ? { [S.cap]: S.run.result } : {}, history: { estate: null } }, D.engine, t);
   return catalogPopupOf(S, D, t);
 }
@@ -253,6 +274,12 @@ export function view(S, D, strip = '') {
     crumbs.push(btn('crumb:publish', { see: null }, `${icon('publish')}<span>${esc(Wp.crumb)}</span>`, `crumb${!S.P?.open ? ' here' : ''}`));
     if (S.P?.open) crumbs.push(`<span class="crumb here">${esc(pubCrumbOf(S, publishingD(D)))}</span>`);
   }
+  // Readiness's trail: the view, then the stage and the scene or declaration open on it.
+  if (S.view === 'ready') {
+    const Wr = D.surface.readiness, word = S.Y ? readinessCrumbOf(S, readyD(D)) : '';
+    crumbs.push(btn('crumb:ready', { ready: 'up' }, `${icon(Wr.glyph)}<span>${esc(Wr.crumb)}</span>`, `crumb${!word ? ' here' : ''}`));
+    if (word) crumbs.push(`<span class="crumb here">${esc(word)}</span>`);
+  }
   const refusing = found.some((f) => f.rule.refuses && S.changes.some((/** @type {any} */ ch) => ch.cap === f.key));
   // Who is publishing: the top bar's person opens the people and what each may do (publishing.json `people`). In the page the people are
   // the signed-in person and what the estate says they may do (js/publishing-of.js).
@@ -264,25 +291,30 @@ export function view(S, D, strip = '') {
   const gcp = S.view === 'area' && isGcp(D, S.area), vault = S.view === 'area' && isVault(D, S.area), plain = (/** @type {string} */ a) => D.kinds.areas[a].kind !== 'sql' && !isGcp(D, a) && !isVault(D, a);
   const safe = D.kinds.areas.order.find((/** @type {string} */ a) => isVault(D, a));
   const cloud = D.kinds.areas.order.find((/** @type {string} */ a) => D.kinds.areas[a].kind === 'gcp');
-  const segs = [['catalogue', { go: 'catalogue' }, 'catalog', false, S.view === 'catalogue'], ['circuit', cap ? { open: cap } : { go: 'circuit' }, 'route', !cap, S.view === 'circuit'], ['consumer', { consumer: S.consumer }, consumerOf(S, D)?.glyph ?? 'chat', !S.consumer, S.view === 'consumer'], ...(lw ? [['lifecycle', { go: 'lifecycle' }, lw.glyph, false, S.view === 'lifecycle']] : []), ['area', { area: S.area && plain(S.area) ? S.area : D.kinds.areas.order.find(plain) }, D.surface.catalogue.rows.engineering.glyph, false, S.view === 'area' && !gcp && !vault], ['vault', { area: safe }, D.kinds.areas[safe].glyph, false, vault], ['gcp', { area: cloud }, D.kinds.areas[cloud].glyph, false, gcp], ['sql', { sql: true }, 'database', false, S.view === 'sql'], ['publish', { pub: 'view' }, 'publish', false, S.view === 'publish']];
-  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g, off, here]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(id === 'publish' ? D.surface.publishing.seg : V[/** @type {string} */ (id === 'area' ? 'engineering' : id)])}</span>`, `seg-b${here ? ' on' : ''}`, /** @type {boolean} */ (off))).join('')}</div><p class="hint">${esc(S.view === 'publish' ? D.surface.publishing.hint : V.hints[gcp ? 'gcp' : vault ? 'vault' : S.view])}</p><div class="cam"${S.view === 'sql' || S.view === 'lifecycle' ? ' hidden' : ''}>${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
+  const segs = [['catalogue', { go: 'catalogue' }, 'catalog', false, S.view === 'catalogue'], ['circuit', cap ? { open: cap } : { go: 'circuit' }, 'route', !cap, S.view === 'circuit'], ['consumer', { consumer: S.consumer }, consumerOf(S, D)?.glyph ?? 'chat', !S.consumer, S.view === 'consumer'], ...(lw ? [['lifecycle', { go: 'lifecycle' }, lw.glyph, false, S.view === 'lifecycle']] : []), ['area', { area: S.area && plain(S.area) ? S.area : D.kinds.areas.order.find(plain) }, D.surface.catalogue.rows.engineering.glyph, false, S.view === 'area' && !gcp && !vault], ['vault', { area: safe }, D.kinds.areas[safe].glyph, false, vault], ['gcp', { area: cloud }, D.kinds.areas[cloud].glyph, false, gcp], ['sql', { sql: true }, 'database', false, S.view === 'sql'], ['publish', { pub: 'view' }, 'publish', false, S.view === 'publish'], ['ready', { ready: 'view' }, D.surface.readiness.glyph, false, S.view === 'ready']];
+  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g, off, here]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(id === 'publish' ? D.surface.publishing.seg : id === 'ready' ? D.surface.readiness.seg : V[/** @type {string} */ (id === 'area' ? 'engineering' : id)])}</span>`, `seg-b${here ? ' on' : ''}`, /** @type {boolean} */ (off))).join('')}</div><p class="hint">${esc(S.view === 'publish' ? D.surface.publishing.hint : S.view === 'ready' ? D.surface.readiness.hint : V.hints[gcp ? 'gcp' : vault ? 'vault' : S.view])}</p><div class="cam"${S.view === 'sql' || S.view === 'lifecycle' ? ' hidden' : ''}>${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
   if (S.view === 'sql') return `${S.Q.ui.full ? '' : `${top}${viewbar}`}<main class="stage v-sql${S.Q.ui.full ? ' is-full' : ''}"><div class="canvas" data-canvas="sql">${drawSql(S, D)}</div></main>${S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : ''}`;
   const cloudy = S.view === 'area' && areaOf(D, S.area).kind === 'gcp', costed = S.view === 'area' && areaOf(D, S.area).kind === 'estimate';
   const lcs = lv ? drawLifecycle(S, D, lv) : null;
   // Publishing stands on the store as read; until it is, the view draws its absence and why.
-  const PD = S.view === 'publish' ? publishingD(D) : null;
-  const canvas = lcs ? lcs.canvas : S.view === 'publish' ? (S.P ? drawPublishing(S, PD) : '') : S.view === 'consumer' ? drawConsumer(S, D) : S.view === 'circuit' ? circuitOf(S, D).svg : cloudy ? drawGcp(S, D) : S.view === 'area' && isVault(D, S.area) ? drawVault(S, D) : costed ? drawEstimate(S, D) : S.view === 'area' ? (({ svg, html }) => svg ?? html)(drawArea(S, D)) : drawCatalogue(S, D).svg;
+  const PD = S.view === 'publish' ? publishingD(D) : null, RD = S.view === 'ready' && S.Y ? readyD(D) : null;
+  const canvas = lcs ? lcs.canvas : S.view === 'ready' ? (RD ? drawReadiness(S, RD) : '') : S.view === 'publish' ? (S.P ? drawPublishing(S, PD) : '') : S.view === 'consumer' ? drawConsumer(S, D) : S.view === 'circuit' ? circuitOf(S, D).svg : cloudy ? drawGcp(S, D) : S.view === 'area' && isVault(D, S.area) ? drawVault(S, D) : costed ? drawEstimate(S, D) : S.view === 'area' ? (({ svg, html }) => svg ?? html)(drawArea(S, D)) : drawCatalogue(S, D).svg;
   const said = strip ? `<section class="lens panel sej-strip" aria-label="${esc(D.surface.strip.title)}" data-t="strip"><header class="lens-head tone-violet"><div class="lens-title"><h2>${esc(D.surface.strip.title)}</h2></div></header>${strip}</section>` : '';
-  const below = said + (S.panel === 'repairs' ? repairsPanelOf(S, D) : lcs && !S.panel ? lcs.below : S.view === 'publish' ? (S.P ? publishingLensOf(S, PD) : unreadLensOf(D)) : S.view === 'consumer' ? consumerLensOf(S, D) : S.view === 'area' && S.panel !== 'changes' ? (cloudy ? gcpLensOf(S, D) : isVault(D, S.area) ? vaultLensOf(S, D) : costed ? estimateLensOf(S, D) : areaLensOf(S, D)) : lensOf(S, D));
+  const below = said + (S.panel === 'repairs' ? repairsPanelOf(S, D) : lcs && !S.panel ? lcs.below : S.view === 'publish' ? (S.P ? publishingLensOf(S, PD) : unreadLensOf(D)) : S.view === 'ready' && S.panel !== 'changes' ? (RD ? readinessLensOf(S, RD) : unreadReadyOf(D)) : S.view === 'consumer' ? consumerLensOf(S, D) : S.view === 'area' && S.panel !== 'changes' ? (cloudy ? gcpLensOf(S, D) : isVault(D, S.area) ? vaultLensOf(S, D) : costed ? estimateLensOf(S, D) : areaLensOf(S, D)) : lensOf(S, D));
   const toast = S.toast ? `<div class="toast" role="status">${icon(D.liveCatalogue ? 'info' : 'check-circle')}<span>${esc(S.toast)}</span></div>` : '';
-  return `${top}${viewbar}<main class="stage v-${S.view} has-below"><div class="canvas" data-canvas="${esc(S.view === 'publish' ? 'publish' : S.view === 'consumer' ? `consumer:${S.consumer}` : S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : S.view === 'lifecycle' ? 'lifecycle' : 'catalogue')}">${canvas}</div><div class="below">${below}</div>${lcs?.over ?? ''}</main>${toast}`;
+  return `${top}${viewbar}<main class="stage v-${S.view} has-below"><div class="canvas" data-canvas="${esc(S.view === 'ready' ? 'ready' : S.view === 'publish' ? 'publish' : S.view === 'consumer' ? `consumer:${S.consumer}` : S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : S.view === 'lifecycle' ? 'lifecycle' : 'catalogue')}">${canvas}</div><div class="below">${below}</div>${lcs?.over ?? ''}</main>${toast}`;
 }
 
 /** Publishing before the store is read: what it waits on, or why it could not be read. @param {any} D */
 function unreadLensOf(D) {
-  const L = D.surface.publishing.live;
   const why = D.readFailure ?? (D.readingActive || D.readingLatest || readsMoreHistory(D.storeFailure, D.history) ? null : D.storeFailure ?? null);
-  return `<section class="lens pb-lens" aria-label="${esc(D.surface.publishing.title)}"><header class="lens-head tone-${why ? 'warn' : 'info'}"><span class="medal">${icon(why ? 'alert' : 'hourglass')}</span><div class="lens-title"><h2>${esc(D.surface.publishing.title)}</h2><p>${esc(why ? fill(L.unread, { why }) : L.reading)}</p></div>${why ? btn('act:read', { act: 'read' }, esc(D.surface.lens.actions.read.word), 'act', !!D.readingActive) : ''}</header></section>`;
+  return waitingLensOf(D, D.surface.publishing, 'pb-lens', why);
+}
+/** Readiness before the catalogue and what it verifies are read: what it waits on, or why either could not be. @param {any} D */
+const unreadReadyOf = (D) => waitingLensOf(D, D.surface.readiness, 'rd-lens', D.readyFailure ?? D.readFailure ?? null);
+/** A view whose reads have not answered. @param {any} D @param {any} W its words @param {string} cls @param {string | null} why */
+function waitingLensOf(D, W, cls, why) {
+  return `<section class="lens ${cls}" aria-label="${esc(W.title)}"><header class="lens-head tone-${why ? 'warn' : 'info'}"><span class="medal">${icon(why ? 'alert' : 'hourglass')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(why ? fill(W.live.unread, { why }) : W.live.reading)}</p></div>${why ? btn('act:read', { act: 'read' }, esc(D.surface.lens.actions.read.word), 'act', !!D.readingActive) : ''}</header></section>`;
 }
 
 export { activeOf };

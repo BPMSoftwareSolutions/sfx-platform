@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/readiness-sources.json",
+  "title": "The Readiness view’s SEJ (api-catalogue/data/readiness/sources.json)",
+  "description": "The SEJ the Readiness view draws and follows: the process, each scene’s acceptance and each capability the change set proposes or the graph finds missing, by its id. js/readiness-of.js holds each to the one SEJ engine’s source contract (sej/contracts/sej-source.schema.json) when it loads them. None carries an example: a recorded answer is the design’s evidence, kept in the tests.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "sources"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/readiness-sources.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sources": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "id",
+          "given",
+          "steps",
+          "outcomes"
+        ],
+        "properties": {
+          "examples": false
+        }
+      }
+    }
+  }
+}

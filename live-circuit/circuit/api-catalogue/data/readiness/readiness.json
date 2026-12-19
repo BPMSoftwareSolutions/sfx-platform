@@ -1,0 +1,1582 @@
+{
+ "$schema": "contracts/readiness.schema.json",
+ "about": "What the Readiness view verifies before anything is published: the capability the process is (its SEJ in data/readiness/sources.json, drawn as the view's spine), the consumer whose scenes are the objective, each scene as acceptance (its circuit's id, the records its expectations read by pointer, and its ties), where each of the consumer's needs lands and the capabilities that meet it, what the change set proposes beside the person's own, the kernel profiles it adds, the four classes of what varies between attempts, and what each step that can't run yet waits on. The catalogue it is checked against is the one the page reads. No record's value, no recorded answer and no fixture is here: read-consumer-objective reads the records where the design keeps them.",
+ "capability": "verify-feature-readiness",
+ "consumer": "foundry",
+ "layers": {"API capability catalogue": "catalogue", "kernels": "kernel", "sfx-api": "host", "sfx-platform": "consumer"},
+ "needs": {
+  "github-source": ["list-source-repositories", "read-source-repository", "read-source-file"],
+  "working-copy": ["make-working-copy"],
+  "dependency-lock": ["lock-dependencies"],
+  "task-run": ["run-project-task"],
+  "environment-file": ["attach-environment-file"],
+  "run-identity": ["keep-run-identity"],
+  "typescript-reading": ["read-code-into-circuit", "parse-frontend-syntax"],
+  "page-providers": ["page-find", "page-read-attribute", "page-write-attribute"],
+  "circuit-parity": ["compare-circuit-parity"],
+  "bound-capability": ["invoke-bound-capability"],
+  "file-accounting": ["account-repository-files"],
+  "java-syntax": ["parse-java-syntax"],
+  "java-rules": ["read-java-into-sej"],
+  "model-reading": ["name-source-reading"],
+  "collaborator-signatures": ["read-collaborator-signatures"],
+  "ways-in": ["find-ways-in"],
+  "java-kernel-profiles": ["java-provider-call"],
+  "pii-classification": ["classify-personal-data"],
+  "module-boundary": ["write-module-boundary"],
+  "proposal-ties": ["tie-module-proposals"],
+  "cases-from-tests": ["derive-cases-from-tests"],
+  "run-original": ["run-original-program"],
+  "parity": ["compare-original-and-circuit"],
+  "rule-ratchet": ["learn-reading-rule"],
+  "measures": ["measure-modernization"],
+  "replacement": ["commit-replacement"],
+  "foundry-place": [],
+  "consumer-launch": []
+ },
+ "proposed": [
+  "make-working-copy",
+  "run-project-task",
+  "attach-environment-file",
+  "keep-run-identity",
+  "compare-circuit-parity",
+  "invoke-bound-capability",
+  "account-repository-files",
+  "find-ways-in",
+  "measure-modernization",
+  "parse-java-syntax",
+  "read-java-into-sej",
+  "read-collaborator-signatures",
+  "classify-personal-data",
+  "write-module-boundary",
+  "tie-module-proposals",
+  "derive-cases-from-tests",
+  "compare-original-and-circuit",
+  "learn-reading-rule",
+  "commit-replacement"
+ ],
+ "kernels": {"page-find": "node", "page-read-attribute": "node", "page-write-attribute": "node", "java-provider-call": "java", "run-original-program": "java"},
+ "classes": ["declaration", "environment", "gap", "process"],
+ "waits": {"run": "run-objective-scenarios", "publish": "publish-host-capabilities"},
+ "consumerNeeds": [
+  {
+   "id": "foundry-place",
+   "title": "The SideFX Foundry place in the one shell, with its six views",
+   "for": "sfx-platform",
+   "beats": ["connect#empty/open", "open#snapshot/open"]
+  },
+  {
+   "id": "github-source",
+   "title": "GitHub as a provider of source: an organization's listing and each repository's files at a commit, read through an installation token kept in the vault, the agent and every model holding only its reference",
+   "for": "sfx-api",
+   "beats": ["connect#empty/connect", "connect#empty/grant", "connect#accounted/list"]
+  },
+  {
+   "id": "working-copy",
+   "title": "A workspace provider that owns the working tree: a repository's resolved commit made into a working tree once, the first time an edit, a save, a task or an attached file needs one, and reused after; never moved by its branch upstream; an existing checkout attached only once its HEAD and local edits are reconciled; the provider's snapshot still readable when a checkout fails",
+   "for": "API capability catalogue",
+   "beats": ["open#edit/type", "build#fails/build"]
+  },
+  {
+   "id": "dependency-lock",
+   "title": "Dependencies resolved before a project's first task, with install scripts off, to a lock recorded by digest when the repository keeps none of its own, so every later task runs on the same resolution",
+   "for": "API capability catalogue",
+   "beats": ["build#fails/build"]
+  },
+  {
+   "id": "task-run",
+   "title": "A process provider that owns a task's lifecycle: the project's own task run in the working tree with its exact command, folder, environment identity and lock, its output bounded and kept, its diagnostics placed by file and line, its exit and every file it emitted kept by digest, and only a run that held on the working revision supplying what runs; the repository's scripts kept apart from the engineer's credentials and production data, the source grant never a grant to execute",
+   "for": "API capability catalogue",
+   "beats": ["build#fails/build", "build#fails/exit", "build#fails/tests", "build#repaired/rebuild", "build#repaired/retest"]
+  },
+  {
+   "id": "environment-file",
+   "title": "A file a project names but doesn't hold (a parent configuration a build extends), supplied by the workspace outside the tracked source with its text and digest, attached as part of the effective configuration and of every later run's identity, the tracked source unchanged",
+   "for": "API capability catalogue",
+   "beats": ["build#diagnose/attach"]
+  },
+  {
+   "id": "run-identity",
+   "title": "A run's identity, kept with what it observed: repository, pinned commit, working-tree revision, effective configuration, dependency lock, tool versions, the artifact and its entry; earlier evidence reused only while those inputs still agree, a save or an attached file making it history",
+   "for": "API capability catalogue",
+   "beats": ["build#repaired/artifact", "open#edit/save"]
+  },
+  {
+   "id": "consumer-launch",
+   "title": "A library launched in its consumer page: the build that holds supplying the artifact by digest, a fresh page for every launch in an isolated browser host with Stop and Restart, the operation called with the arguments as typed, and what the page observes (what the call returned, each attribute changed in order, the element's attributes after, its console) kept with the launch's identity",
+   "for": "sfx-platform",
+   "beats": ["run#launch/move", "run#launch/observe", "run#change/offset", "run#change/restart"]
+  },
+  {
+   "id": "typescript-reading",
+   "title": "TypeScript read by rule: its types blanked in place so every line and column holds, parsed into its syntax tree, and written as SEJ by the TypeScript and page reading profiles as data with revisions, every form credited to its rule and the lines it read, a node no rule writes a hole listed for the model",
+   "for": "API capability catalogue",
+   "beats": ["transform#transform/select", "transform#transform/sej", "transform#inspect/compose"]
+  },
+  {
+   "id": "page-providers",
+   "title": "The page's providers on the frontend kernel (Node · page): find the element a selector finds, read an attribute, write one, each with its contract, so a library's page effects run as a circuit's providers",
+   "for": "kernels",
+   "beats": ["transform#inspect/write", "transform#compare/both"]
+  },
+  {
+   "id": "circuit-parity",
+   "title": "A transformed circuit run on the cases of the original's own launches through its kernels, each provider answering what the page held, and compared with the original on what it returns, each attribute it changes in order and the element after; a call no fixture answers is unverified, never a pass",
+   "for": "API capability catalogue",
+   "beats": ["transform#compare/both", "defect#plant/planted", "unverified#drop/drop"]
+  },
+  {
+   "id": "bound-capability",
+   "title": "A step of a circuit bound to a capability on another kernel (its own expression, run there) and called over HTTP, each call kept with its request, its answer and the receipt the kernel gives",
+   "for": "API capability catalogue",
+   "beats": ["boundary#bind/bind", "boundary#bind/request", "boundary#missing/missing"]
+  },
+  {
+   "id": "file-accounting",
+   "title": "Every file of a repository placed in one area by accounting rules kept as data, the counts on the repository's page",
+   "for": "API capability catalogue",
+   "beats": ["connect#start/read", "connect#start/open"]
+  },
+  {
+   "id": "java-syntax",
+   "title": "Java read into its syntax tree in the reading, as the frontend kernel reads JavaScript with acorn",
+   "for": "API capability catalogue",
+   "beats": ["reconstruct#read/three"]
+  },
+  {
+   "id": "java-rules",
+   "title": "Java, Spring Boot and Jackson reading rules as data with revisions; the SEJ written by rule and every form credited to its rule, a plain read or the model, with the lines it read",
+   "for": "API capability catalogue",
+   "beats": ["reconstruct#read/three", "reconstruct#read/plain", "reconstruct#selection/claim"]
+  },
+  {
+   "id": "model-reading",
+   "title": "The model's share kept by line: outcome names, input types, failures the code meets only by crashing, readings of what no rule writes, and each step's meaning",
+   "for": "API capability catalogue",
+   "beats": ["reconstruct#read/model", "reconstruct#read/status"]
+  },
+  {
+   "id": "collaborator-signatures",
+   "title": "Each collaborator's declaration read from the repository, so a call's request is named as the collaborator names what it takes",
+   "for": "API capability catalogue",
+   "beats": ["reconstruct#selection/admitted"]
+  },
+  {
+   "id": "ways-in",
+   "title": "A repository's ways in found by rule, each written as a circuit that binds the capability it reaches by reference",
+   "for": "API capability catalogue",
+   "beats": ["connect#start/group", "reconstruct#ways/desktop"]
+  },
+  {
+   "id": "java-kernel-profiles",
+   "title": "Every provider a Java repository calls profiled onto the Java kernel, a Host operation through the generic capability invocation",
+   "for": "kernels",
+   "beats": ["reconstruct#selection/admitted", "replace#run/all"]
+  },
+  {
+   "id": "pii-classification",
+   "title": "Classified values (an approver's identifier, a bearer token) marked in the spec, the SEJ and the contracts, and redacted before any model reads the circuit",
+   "for": "API capability catalogue",
+   "beats": ["reconstruct#selection/admitted"]
+  },
+  {
+   "id": "module-boundary",
+   "title": "A module boundary as data with revisions: each module written by the writer from its lines, given what it reads and handing back what is read after it; a merge written once and run at each site",
+   "for": "API capability catalogue",
+   "beats": ["reconstruct#modules/ask", "reconstruct#modules/six", "reconstruct#modules/merge"]
+  },
+  {
+   "id": "proposal-ties",
+   "title": "A proposal kept with its decision and the ties that decided it: a merge's sites the same call over the same values, a split's reordered effect",
+   "for": "API capability catalogue",
+   "beats": ["reconstruct#modules/back", "reconstruct#modules/split", "reconstruct#modules/decline"]
+  },
+  {
+   "id": "cases-from-tests",
+   "title": "Cases derived from a repository's own tests, each assertion a case, and a case generated for every branch no test reaches",
+   "for": "API capability catalogue",
+   "beats": ["replace#cases/open", "replace#cases/branch"]
+  },
+  {
+   "id": "run-original",
+   "title": "The original run as its own application in isolation, every provider answered from the case, observed on where it ends, the effects it sends and the rows it writes",
+   "for": "kernels",
+   "beats": ["replace#run/all"]
+  },
+  {
+   "id": "parity",
+   "title": "Original and circuit compared case by case, each difference tied on the part of the circuit it concerns",
+   "for": "API capability catalogue",
+   "beats": ["replace#run/ends", "replace#run/rows", "replace#run/second"]
+  },
+  {
+   "id": "rule-ratchet",
+   "title": "A rule learned from a difference, kept with the case that proved it, and every writing written again by it",
+   "for": "API capability catalogue",
+   "beats": ["replace#rule/why", "replace#rule/learn"]
+  },
+  {
+   "id": "measures",
+   "title": "The modernization measures, each worked out from the estate, the writings and the runs, at the organization's and the repository's scope",
+   "for": "API capability catalogue",
+   "beats": ["connect#accounted/source", "replace#replace/ready", "replace#replace/end"]
+  },
+  {
+   "id": "replacement",
+   "title": "A replacement written by the profile's templates, the capability runner and the pins committed to the repository on the person's word, and its tests run again on the replaced code",
+   "for": "sfx-api",
+   "beats": ["replace#replace/authorize", "replace#replace/tests"]
+  }
+ ],
+ "scenes": [
+  {
+   "scene": "connect",
+   "title": "Connect the organization, and account for every repository",
+   "acceptance": "accept-foundry-connect",
+   "chapters": [
+    {"id": "empty", "title": "An empty foundry", "beats": ["open", "connect", "grant"]},
+    {"id": "accounted", "title": "Every repository accounted for", "beats": ["list", "lanes", "source"]},
+    {"id": "start", "title": "Where to start", "beats": ["ask", "read", "depends", "open", "files", "group", "end"]}
+   ],
+   "records": {
+    "repositories": {"file": "designs/sidefx-foundry/data/org.json", "pointer": "/repositories"},
+    "commit": {"file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/commit"},
+    "files": {"file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/files"},
+    "sites": {"file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/sites"}
+   },
+   "ties": [
+    {
+     "id": "granted",
+     "level": "behavior",
+     "need": "github-source",
+     "at": ["operation:list"],
+     "expected": {"op": "path", "path": "credentialRef"},
+     "observed": {"op": "path", "path": "calls.list.request.credentialRef"}
+    },
+    {
+     "id": "placed",
+     "level": "behavior",
+     "need": "file-accounting",
+     "at": ["operation:accounting"],
+     "expected": {"op": "length", "value": {"op": "path", "path": "files"}},
+     "observed": {"op": "path", "path": "accounting.placed"}
+    },
+    {
+     "id": "ways",
+     "level": "behavior",
+     "need": "ways-in",
+     "at": ["operation:ways"],
+     "expected": {
+      "op": "length",
+      "value": {
+       "op": "filter",
+       "from": {"op": "path", "path": "sites"},
+       "as": "s",
+       "where": {"op": "equals", "left": {"op": "path", "from": "s", "path": "member"}, "right": {"op": "path", "path": "method"}}
+      }
+     },
+     "observed": {"op": "length", "value": {"op": "path", "path": "ways.ways"}}
+    },
+    {
+     "id": "shared",
+     "level": "behavior",
+     "need": "measures",
+     "at": ["operation:measures"],
+     "expected": {"op": "path", "path": "accounting.digest"},
+     "observed": {"op": "path", "path": "measures.of"}
+    },
+    {
+     "id": "listed",
+     "level": "end-to-end",
+     "need": "github-source",
+     "integration": "github",
+     "at": ["operation:list"],
+     "expected": {"op": "length", "value": {"op": "path", "path": "repositories"}},
+     "observed": {"op": "length", "value": {"op": "path", "path": "list.repositories"}}
+    }
+   ]
+  },
+  {
+   "scene": "open",
+   "title": "Open a repository, and work in it",
+   "acceptance": "accept-foundry-open",
+   "chapters": [
+    {"id": "snapshot", "title": "Open it, and read it", "beats": ["find", "open", "read"]},
+    {"id": "edit", "title": "Change it, and keep the change", "beats": ["type", "save", "reopen"]}
+   ],
+   "records": {
+    "pinnedCommit": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/commit"},
+    "trackedFiles": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/files"},
+    "trackedDigests": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/kept"},
+    "sourceFile": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/kept/3"},
+    "checkoutFolder": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/worktree/folder"},
+    "editedSource": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/2/on/0"},
+    "editedOn": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/2/on"}
+   },
+   "ties": [
+    {
+     "id": "made",
+     "level": "behavior",
+     "need": "working-copy",
+     "at": ["operation:copy"],
+     "expected": {"op": "path", "path": "pinnedCommit"},
+     "observed": {"op": "path", "path": "copy.commit"}
+    },
+    {
+     "id": "nothing-installed",
+     "level": "behavior",
+     "need": "working-copy",
+     "at": ["operation:copy"],
+     "expected": {"op": "literal", "value": null},
+     "observed": {"op": "path", "path": "copy.lock"}
+    },
+    {
+     "id": "one-change",
+     "level": "behavior",
+     "need": "run-identity",
+     "at": ["operation:identity"],
+     "expected": {"op": "map", "from": {"op": "path", "path": "editedOn"}, "as": "f", "value": {"op": "path", "from": "f", "path": "path"}},
+     "observed": {"op": "path", "path": "identity.changed"}
+    },
+    {
+     "id": "moved",
+     "level": "behavior",
+     "need": "run-identity",
+     "at": ["operation:identity"],
+     "expected": {"op": "literal", "value": true},
+     "observed": {"op": "path", "path": "identity.moved"}
+    },
+    {
+     "id": "checked-out",
+     "level": "end-to-end",
+     "need": "working-copy",
+     "integration": "git",
+     "at": ["operation:copy"],
+     "expected": {"op": "path", "path": "pinnedCommit"},
+     "observed": {"op": "path", "path": "copy.head"}
+    },
+    {
+     "id": "snapshot",
+     "level": "end-to-end",
+     "need": "github-source",
+     "integration": "github",
+     "at": ["operation:file"],
+     "expected": {"op": "path", "path": "sourceFile.digest"},
+     "observed": {"op": "path", "path": "file.digest"}
+    }
+   ]
+  },
+  {
+   "scene": "build",
+   "title": "Build it as it comes, and repair its environment",
+   "acceptance": "accept-foundry-build",
+   "chapters": [
+    {"id": "fails", "title": "Build it as it comes", "beats": ["build", "exit", "unrunnable", "tests"]},
+    {"id": "diagnose", "title": "Find out why", "beats": ["problem", "why", "attach"]},
+    {"id": "repaired", "title": "Build it again", "beats": ["rebuild", "artifact", "retest"]}
+   ],
+   "records": {
+    "pinnedCommit": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/commit"},
+    "trackedFiles": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/files"},
+    "trackedDigests": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/kept"},
+    "checkoutFolder": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/worktree/folder"},
+    "resolvedLock": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/dependencies/lock"},
+    "toolchain": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/toolchain"},
+    "workspaceFile": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/environment/0"},
+    "cleanRun": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/0"},
+    "configuredRun": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/1"},
+    "testRun": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/3"},
+    "pinnedArtifact": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/1/emitted/2/digest"}
+   },
+   "ties": [
+    {
+     "id": "made",
+     "level": "behavior",
+     "need": "working-copy",
+     "at": ["operation:copy"],
+     "expected": {"op": "path", "path": "pinnedCommit"},
+     "observed": {"op": "path", "path": "copy.commit"}
+    },
+    {
+     "id": "locked",
+     "level": "behavior",
+     "need": "dependency-lock",
+     "at": ["operation:copy"],
+     "expected": {"op": "path", "path": "resolvedLock.digest"},
+     "observed": {"op": "path", "path": "copy.lock.digest"}
+    },
+    {
+     "id": "exit",
+     "level": "behavior",
+     "need": "task-run",
+     "at": ["operation:clean"],
+     "expected": {"op": "path", "path": "cleanRun.exit"},
+     "observed": {"op": "path", "path": "clean.exit"}
+    },
+    {
+     "id": "problem",
+     "level": "behavior",
+     "need": "task-run",
+     "at": ["operation:clean"],
+     "expected": {
+      "op": "map",
+      "from": {"op": "path", "path": "cleanRun.diagnostics"},
+      "as": "d",
+      "value": {
+       "op": "object",
+       "fields": {
+        "code": {"op": "path", "from": "d", "path": "code"},
+        "file": {"op": "path", "from": "d", "path": "file"},
+        "line": {"op": "path", "from": "d", "path": "line"}
+       }
+      }
+     },
+     "observed": {"op": "path", "path": "clean.problems"}
+    },
+    {
+     "id": "unrunnable",
+     "level": "behavior",
+     "need": "task-run",
+     "at": ["operation:clean"],
+     "expected": {"op": "literal", "value": null},
+     "observed": {"op": "path", "path": "clean.artifact"}
+    },
+    {
+     "id": "tests",
+     "level": "behavior",
+     "need": "task-run",
+     "at": ["operation:tests"],
+     "expected": {
+      "op": "length",
+      "value": {"op": "filter", "from": {"op": "path", "path": "testRun.tests"}, "as": "t", "where": {"op": "path", "from": "t", "path": "passed"}}
+     },
+     "observed": {"op": "path", "path": "tests.passed"}
+    },
+    {
+     "id": "attached",
+     "level": "behavior",
+     "need": "environment-file",
+     "at": ["operation:attach"],
+     "expected": {"op": "path", "path": "workspaceFile.digest"},
+     "observed": {"op": "path", "path": "attach.digest"}
+    },
+    {
+     "id": "outside",
+     "level": "behavior",
+     "need": "environment-file",
+     "at": ["operation:attach"],
+     "expected": {"op": "literal", "value": false},
+     "observed": {"op": "path", "path": "attach.tracked"}
+    },
+    {
+     "id": "artifact",
+     "level": "behavior",
+     "need": "task-run",
+     "at": ["operation:rebuild"],
+     "expected": {"op": "path", "path": "pinnedArtifact"},
+     "observed": {"op": "path", "path": "rebuild.artifact.digest"}
+    },
+    {
+     "id": "retest",
+     "level": "behavior",
+     "need": "task-run",
+     "at": ["operation:retest"],
+     "expected": {"op": "path", "path": "tests.passed"},
+     "observed": {"op": "path", "path": "retest.passed"}
+    },
+    {
+     "id": "kept-artifact",
+     "level": "behavior",
+     "need": "run-identity",
+     "at": ["operation:identity"],
+     "expected": {"op": "path", "path": "rebuild.artifact.digest"},
+     "observed": {"op": "path", "path": "identity.artifact.digest"}
+    },
+    {
+     "id": "history",
+     "level": "behavior",
+     "need": "run-identity",
+     "at": ["operation:identity"],
+     "expected": {"op": "array", "items": [{"op": "path", "path": "cleanRun.id"}]},
+     "observed": {"op": "path", "path": "identity.history"}
+    },
+    {
+     "id": "source-unchanged",
+     "level": "behavior",
+     "need": "environment-file",
+     "at": ["operation:identity"],
+     "expected": {"op": "path", "path": "before.revision"},
+     "observed": {"op": "path", "path": "identity.revision"}
+    },
+    {
+     "id": "checked-out",
+     "level": "end-to-end",
+     "need": "working-copy",
+     "integration": "git",
+     "at": ["operation:copy"],
+     "expected": {"op": "path", "path": "pinnedCommit"},
+     "observed": {"op": "path", "path": "copy.head"}
+    },
+    {
+     "id": "built",
+     "level": "end-to-end",
+     "need": "task-run",
+     "integration": "kernel:node",
+     "at": ["operation:rebuild"],
+     "expected": {"op": "path", "path": "configuredRun.exit"},
+     "observed": {"op": "path", "path": "rebuild.exit"}
+    }
+   ]
+  },
+  {
+   "scene": "run",
+   "title": "Run the original, and see it change what renders",
+   "acceptance": "accept-foundry-run",
+   "chapters": [
+    {"id": "launch", "title": "Run what holds", "beats": ["page", "move", "observe"]},
+    {"id": "change", "title": "Change it, and run it again", "beats": ["offset", "restart"]}
+   ],
+   "records": {
+    "pinnedCommit": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/commit"},
+    "trackedFiles": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/files"},
+    "trackedDigests": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/kept"},
+    "checkoutFolder": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/worktree/folder"},
+    "resolvedLock": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/dependencies/lock"},
+    "toolchain": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/toolchain"},
+    "workspaceFile": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/environment/0"},
+    "configuredRun": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/1"},
+    "pinnedArtifact": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/1/emitted/2/digest"},
+    "firstLaunch": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/0"},
+    "secondLaunch": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/1"},
+    "firstObserved": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/0/observed"},
+    "secondObserved": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/1/observed"}
+   },
+   "ties": [
+    {
+     "id": "supplied",
+     "level": "behavior",
+     "need": "task-run",
+     "at": ["operation:built"],
+     "expected": {"op": "path", "path": "pinnedArtifact"},
+     "observed": {"op": "path", "path": "built.artifact.digest"}
+    },
+    {
+     "id": "configured",
+     "level": "behavior",
+     "need": "environment-file",
+     "at": ["operation:attach"],
+     "expected": {"op": "path", "path": "workspaceFile.digest"},
+     "observed": {"op": "path", "path": "attach.digest"}
+    },
+    {
+     "id": "identified",
+     "level": "behavior",
+     "need": "run-identity",
+     "at": ["operation:identity"],
+     "expected": {"op": "path", "path": "built.artifact.digest"},
+     "observed": {"op": "path", "path": "identity.artifact.digest"}
+    },
+    {
+     "id": "served",
+     "level": "behavior",
+     "need": "run-identity",
+     "at": ["operation:launch"],
+     "expected": {"op": "path", "path": "pinnedArtifact"},
+     "observed": {"op": "path", "path": "calls.launch.request.artifact.digest"}
+    },
+    {
+     "id": "as-typed",
+     "level": "behavior",
+     "need": "consumer-launch",
+     "at": ["operation:launch"],
+     "expected": {"op": "path", "path": "firstLaunch.args"},
+     "observed": {"op": "path", "path": "calls.launch.request.args"}
+    },
+    {
+     "id": "offset",
+     "level": "behavior",
+     "need": "consumer-launch",
+     "at": ["operation:again"],
+     "expected": {"op": "path", "path": "secondLaunch.args"},
+     "observed": {"op": "path", "path": "calls.again.request.args"}
+    },
+    {
+     "id": "same-artifact",
+     "level": "behavior",
+     "need": "run-identity",
+     "at": ["operation:again"],
+     "expected": {"op": "path", "path": "calls.launch.request.artifact.digest"},
+     "observed": {"op": "path", "path": "calls.again.request.artifact.digest"}
+    },
+    {
+     "id": "named",
+     "level": "behavior",
+     "need": "run-identity",
+     "at": ["operation:built"],
+     "expected": {"op": "path", "path": "firstLaunch.build"},
+     "observed": {"op": "path", "path": "built.run"}
+    },
+    {
+     "id": "built-here",
+     "level": "end-to-end",
+     "need": "task-run",
+     "integration": "kernel:node",
+     "at": ["operation:built"],
+     "expected": {"op": "path", "path": "configuredRun.exit"},
+     "observed": {"op": "path", "path": "built.exit"}
+    }
+   ]
+  },
+  {
+   "scene": "resume",
+   "title": "Change it, rebuild it, and come back to it",
+   "acceptance": "accept-foundry-resume",
+   "chapters": [
+    {"id": "change", "title": "Change it, and build it again", "beats": ["edit", "history", "rebuild", "rerun"]},
+    {"id": "reopen", "title": "Leave, and come back", "beats": ["leave"]}
+   ],
+   "records": {
+    "pinnedCommit": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/commit"},
+    "trackedFiles": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/files"},
+    "trackedDigests": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/kept"},
+    "checkoutFolder": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/worktree/folder"},
+    "resolvedLock": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/dependencies/lock"},
+    "toolchain": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/toolchain"},
+    "workspaceFile": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/environment/0"},
+    "configuredRun": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/1"},
+    "editedRun": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/2"},
+    "editedSource": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/2/on/0"},
+    "editedArtifact": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/runs/2/emitted/2/digest"},
+    "editedLaunch": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/2"},
+    "editedObserved": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/2/observed"}
+   },
+   "ties": [
+    {
+     "id": "changed",
+     "level": "behavior",
+     "need": "run-identity",
+     "at": ["operation:after"],
+     "expected": {"op": "array", "items": [{"op": "path", "path": "editedSource.path"}]},
+     "observed": {"op": "path", "path": "after.changed"}
+    },
+    {
+     "id": "history",
+     "level": "behavior",
+     "need": "run-identity",
+     "at": ["operation:after"],
+     "expected": {"op": "array", "items": [{"op": "path", "path": "configuredRun.id"}]},
+     "observed": {"op": "path", "path": "after.history"}
+    },
+    {
+     "id": "new-artifact",
+     "level": "behavior",
+     "need": "task-run",
+     "at": ["operation:rebuild"],
+     "expected": {"op": "path", "path": "editedArtifact"},
+     "observed": {"op": "path", "path": "rebuild.artifact.digest"}
+    },
+    {
+     "id": "identified",
+     "level": "behavior",
+     "need": "run-identity",
+     "at": ["operation:after"],
+     "expected": {"op": "path", "path": "rebuild.artifact.digest"},
+     "observed": {"op": "path", "path": "after.artifact.digest"}
+    },
+    {
+     "id": "served",
+     "level": "behavior",
+     "need": "run-identity",
+     "at": ["operation:launch"],
+     "expected": {"op": "path", "path": "editedArtifact"},
+     "observed": {"op": "path", "path": "calls.launch.request.artifact.digest"}
+    },
+    {
+     "id": "named",
+     "level": "behavior",
+     "need": "run-identity",
+     "at": ["operation:rebuild"],
+     "expected": {"op": "path", "path": "editedLaunch.build"},
+     "observed": {"op": "path", "path": "rebuild.run"}
+    },
+    {
+     "id": "as-typed",
+     "level": "behavior",
+     "need": "consumer-launch",
+     "at": ["operation:launch"],
+     "expected": {"op": "path", "path": "editedLaunch.args"},
+     "observed": {"op": "path", "path": "calls.launch.request.args"}
+    },
+    {
+     "id": "reused",
+     "level": "behavior",
+     "need": "working-copy",
+     "at": ["operation:reopen"],
+     "expected": {"op": "path", "path": "copy.folder"},
+     "observed": {"op": "path", "path": "reopen.folder"}
+    },
+    {
+     "id": "where-left",
+     "level": "behavior",
+     "need": "run-identity",
+     "at": ["operation:back"],
+     "expected": {"op": "array", "items": [{"op": "path", "path": "editedRun.id"}]},
+     "observed": {"op": "path", "path": "back.current"}
+    },
+    {
+     "id": "rebuilt-here",
+     "level": "end-to-end",
+     "need": "task-run",
+     "integration": "kernel:node",
+     "at": ["operation:rebuild"],
+     "expected": {"op": "path", "path": "editedRun.exit"},
+     "observed": {"op": "path", "path": "rebuild.exit"}
+    }
+   ]
+  },
+  {
+   "scene": "transform",
+   "title": "Transform translate to SEJ, inspect it, and compare it with the original",
+   "acceptance": "accept-foundry-transform",
+   "chapters": [
+    {"id": "transform", "title": "Write it as SEJ, by rule", "beats": ["select", "sej"]},
+    {"id": "inspect", "title": "Inspect it", "beats": ["compose", "write"]},
+    {"id": "compare", "title": "Run it beside the original", "beats": ["both"]}
+   ],
+   "records": {
+    "source": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/repository/kept/3/digest"},
+    "readWith": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/profiles"},
+    "rulesAt": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/revision"},
+    "found": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/0/answers/9"},
+    "held": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/0/answers/34"},
+    "wrote": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/0/answers/36"},
+    "movedArgs": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/0/args"},
+    "moved": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/0/observed"},
+    "element": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/consumer/page/element/attributes"}
+   },
+   "ties": [
+    {
+     "id": "parsed",
+     "level": "behavior",
+     "need": "typescript-reading",
+     "at": ["operation:read"],
+     "expected": {"op": "path", "path": "source"},
+     "observed": {"op": "path", "path": "calls.read.request.source"}
+    },
+    {
+     "id": "profiles",
+     "level": "behavior",
+     "need": "typescript-reading",
+     "at": ["operation:read"],
+     "expected": {"op": "path", "path": "readWith"},
+     "observed": {"op": "path", "path": "calls.read.request.profiles"}
+    },
+    {
+     "id": "reads",
+     "level": "behavior",
+     "need": "typescript-reading",
+     "at": ["operation:next"],
+     "expected": {
+      "op": "object",
+      "fields": {"prev": {"op": "literal", "value": ""}, "x": {"op": "path", "path": "movedArgs.x"}, "y": {"op": "path", "path": "movedArgs.y"}}
+     },
+     "observed": {"op": "object", "fields": {"prev": {"op": "path", "path": "prev"}, "x": {"op": "path", "path": "x"}, "y": {"op": "path", "path": "y"}}}
+    },
+    {
+     "id": "composed",
+     "level": "behavior",
+     "need": "typescript-reading",
+     "at": ["operation:next"],
+     "expected": {
+      "op": "let",
+      "bindings": {
+       "t": {
+        "op": "find",
+        "from": {"op": "path", "path": "moved.attributes"},
+        "as": "a",
+        "where": {"op": "equals", "left": {"op": "path", "from": "a", "path": "0"}, "right": {"op": "literal", "value": "transform"}}
+       }
+      },
+      "value": {"op": "path", "from": "t", "path": "1"}
+     },
+     "observed": {"op": "path", "path": "next"}
+    },
+    {
+     "id": "written",
+     "level": "behavior",
+     "need": "page-providers",
+     "at": ["operation:write"],
+     "expected": {
+      "op": "object",
+      "fields": {
+       "element": {"op": "path", "path": "found"},
+       "name": {"op": "literal", "value": "transform"},
+       "value": {
+        "op": "let",
+        "bindings": {
+         "t": {
+          "op": "find",
+          "from": {"op": "path", "path": "moved.attributes"},
+          "as": "a",
+          "where": {"op": "equals", "left": {"op": "path", "from": "a", "path": "0"}, "right": {"op": "literal", "value": "transform"}}
+         }
+        },
+        "value": {"op": "path", "from": "t", "path": "1"}
+       }
+      }
+     },
+     "observed": {"op": "path", "path": "calls.write.request"}
+    },
+    {
+     "id": "same",
+     "level": "behavior",
+     "need": "circuit-parity",
+     "at": ["operation:parity"],
+     "expected": {
+      "op": "object",
+      "fields": {
+       "result": {"op": "path", "path": "moved.result"},
+       "changes": {"op": "path", "path": "moved.changes"},
+       "attributes": {"op": "path", "path": "moved.attributes"}
+      }
+     },
+     "observed": {"op": "path", "path": "parity.circuit"}
+    },
+    {
+     "id": "page",
+     "level": "end-to-end",
+     "need": "page-providers",
+     "integration": "kernel:node",
+     "at": ["operation:find"],
+     "expected": {"op": "path", "path": "found"},
+     "observed": {"op": "path", "path": "find"}
+    },
+    {
+     "id": "no-hole",
+     "level": "end-to-end",
+     "need": "typescript-reading",
+     "integration": "kernel:node",
+     "at": ["operation:read"],
+     "expected": {"op": "literal", "value": []},
+     "observed": {"op": "path", "path": "read.holes"}
+    }
+   ]
+  },
+  {
+   "scene": "boundary",
+   "title": "Cross the boundary: the circuit's compose step on Node",
+   "acceptance": "accept-foundry-boundary",
+   "chapters": [
+    {"id": "bind", "title": "Send the compose step to Node", "beats": ["bind", "request"]},
+    {"id": "missing", "title": "A target the page doesn't hold", "beats": ["missing"]}
+   ],
+   "records": {
+    "nodeBinding": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/bindings/1"},
+    "nodeRuns": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/bindings/1/runs"},
+    "found": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/9"},
+    "held": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/34"},
+    "nodeAnswer": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/35"},
+    "wrote": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/36"},
+    "notFound": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/3/answers/9"},
+    "movedArgs": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/0/args"},
+    "moved": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/0/observed"},
+    "missed": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/3/observed"},
+    "element": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/consumer/page/element/attributes"}
+   },
+   "ties": [
+    {
+     "id": "bound",
+     "level": "behavior",
+     "need": "bound-capability",
+     "at": ["operation:compose"],
+     "expected": {
+      "op": "object",
+      "fields": {"capability": {"op": "path", "path": "nodeBinding.provider"}, "kernel": {"op": "path", "path": "nodeBinding.kernel"}}
+     },
+     "observed": {"op": "object", "fields": {"capability": {"op": "path", "path": "compose.capability"}, "kernel": {"op": "path", "path": "compose.kernel"}}}
+    },
+    {
+     "id": "request",
+     "level": "behavior",
+     "need": "bound-capability",
+     "at": ["operation:compose"],
+     "expected": {
+      "op": "object",
+      "fields": {"prev": {"op": "literal", "value": ""}, "x": {"op": "path", "path": "movedArgs.x"}, "y": {"op": "path", "path": "movedArgs.y"}}
+     },
+     "observed": {"op": "path", "path": "compose.request"}
+    },
+    {
+     "id": "answer-written",
+     "level": "behavior",
+     "need": "bound-capability",
+     "at": ["operation:write"],
+     "expected": {"op": "path", "path": "compose.answer"},
+     "observed": {"op": "path", "path": "calls.write.request.value"}
+    },
+    {
+     "id": "agree",
+     "level": "behavior",
+     "need": "circuit-parity",
+     "at": ["operation:parity"],
+     "expected": {
+      "op": "object",
+      "fields": {
+       "result": {"op": "path", "path": "moved.result"},
+       "changes": {"op": "path", "path": "moved.changes"},
+       "attributes": {"op": "path", "path": "moved.attributes"}
+      }
+     },
+     "observed": {"op": "path", "path": "parity.circuit"}
+    },
+    {
+     "id": "no-call",
+     "level": "behavior",
+     "need": "bound-capability",
+     "at": ["operation:ran-missing"],
+     "expected": {"op": "literal", "value": 0},
+     "observed": {"op": "path", "path": "ran-missing.sent"}
+    },
+    {
+     "id": "missing-agrees",
+     "level": "behavior",
+     "need": "circuit-parity",
+     "at": ["operation:parity-missing"],
+     "expected": {
+      "op": "object",
+      "fields": {
+       "result": {"op": "path", "path": "missed.result"},
+       "changes": {"op": "path", "path": "missed.changes"},
+       "attributes": {"op": "path", "path": "missed.attributes"}
+      }
+     },
+     "observed": {"op": "path", "path": "parity-missing.circuit"}
+    },
+    {
+     "id": "receipt",
+     "level": "end-to-end",
+     "need": "bound-capability",
+     "integration": "kernel:node",
+     "at": ["operation:compose"],
+     "expected": {"op": "path", "path": "nodeAnswer"},
+     "observed": {"op": "path", "path": "compose.answer"}
+    }
+   ]
+  },
+  {
+   "scene": "defect",
+   "title": "Find a defect: a wrong answer from Node",
+   "acceptance": "accept-foundry-defect",
+   "chapters": [
+    {"id": "plant", "title": "Plant a wrong answer", "beats": ["planted", "write"]},
+    {"id": "holds", "title": "Run it on the real answer", "beats": ["real"]}
+   ],
+   "records": {
+    "nodeRuns": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/bindings/1/runs"},
+    "plantedFound": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/4/answers/9"},
+    "plantedHeld": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/4/answers/34"},
+    "plantedAnswer": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/4/answers/35"},
+    "plantedWrote": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/4/answers/36"},
+    "found": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/9"},
+    "prior0": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/34"},
+    "nodeAnswer": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/35"},
+    "wrote": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/36"},
+    "moved": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/0/observed"},
+    "element": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/consumer/page/element/attributes"}
+   },
+   "ties": [
+    {
+     "id": "sent-as-answered",
+     "level": "behavior",
+     "need": "bound-capability",
+     "at": ["operation:write-planted"],
+     "expected": {"op": "path", "path": "compose-planted.answer"},
+     "observed": {"op": "path", "path": "calls.write-planted.request.value"}
+    },
+    {
+     "id": "both-true",
+     "level": "behavior",
+     "need": "circuit-parity",
+     "at": ["operation:parity-planted"],
+     "expected": {"op": "object", "fields": {"result": {"op": "path", "path": "moved.result"}, "changes": {"op": "path", "path": "moved.changes"}}},
+     "observed": {
+      "op": "object",
+      "fields": {"result": {"op": "path", "path": "parity-planted.circuit.result"}, "changes": {"op": "path", "path": "parity-planted.circuit.changes"}}
+     }
+    },
+    {
+     "id": "named",
+     "level": "behavior",
+     "need": "circuit-parity",
+     "at": ["operation:parity-planted"],
+     "expected": {"op": "literal", "value": ["attributes"]},
+     "observed": {"op": "path", "path": "parity-planted.differs"}
+    },
+    {
+     "id": "differs",
+     "level": "behavior",
+     "need": "circuit-parity",
+     "at": ["operation:parity-planted"],
+     "expected": {"op": "literal", "value": "DIFFERS"},
+     "observed": {"op": "path", "path": "parity-planted.verdict"}
+    },
+    {
+     "id": "holds-again",
+     "level": "behavior",
+     "need": "circuit-parity",
+     "at": ["operation:parity"],
+     "expected": {
+      "op": "object",
+      "fields": {
+       "result": {"op": "path", "path": "moved.result"},
+       "changes": {"op": "path", "path": "moved.changes"},
+       "attributes": {"op": "path", "path": "moved.attributes"}
+      }
+     },
+     "observed": {"op": "path", "path": "parity.circuit"}
+    },
+    {
+     "id": "real-answer",
+     "level": "end-to-end",
+     "need": "circuit-parity",
+     "integration": "kernel:node",
+     "at": ["operation:compose"],
+     "expected": {"op": "path", "path": "nodeAnswer"},
+     "observed": {"op": "path", "path": "compose.answer"}
+    }
+   ]
+  },
+  {
+   "scene": "unverified",
+   "title": "Lose the backend: unverified, never same",
+   "acceptance": "accept-foundry-unverified",
+   "chapters": [
+    {"id": "held", "title": "Verified on Node", "beats": ["held"]},
+    {"id": "drop", "title": "The connection drops", "beats": ["drop", "history"]},
+    {"id": "back", "title": "The connection back", "beats": ["back"]}
+   ],
+   "records": {
+    "nodeRuns": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/bindings/1/runs"},
+    "found": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/9"},
+    "prior0": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/34"},
+    "nodeAnswer": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/35"},
+    "wrote": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/2/answers/36"},
+    "droppedFound": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/5/answers/9"},
+    "droppedHeld": {"file": "designs/sidefx-foundry/data/transforms/tiny-svg-editor.json", "pointer": "/cases/5/answers/34"},
+    "moved": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/launches/0/observed"},
+    "element": {"file": "designs/sidefx-foundry/data/projects/tiny-svg-editor.json", "pointer": "/consumer/page/element/attributes"}
+   },
+   "ties": [
+    {
+     "id": "held",
+     "level": "behavior",
+     "need": "circuit-parity",
+     "at": ["operation:parity-held"],
+     "expected": {
+      "op": "object",
+      "fields": {
+       "result": {"op": "path", "path": "moved.result"},
+       "changes": {"op": "path", "path": "moved.changes"},
+       "attributes": {"op": "path", "path": "moved.attributes"}
+      }
+     },
+     "observed": {"op": "path", "path": "parity-held.circuit"}
+    },
+    {
+     "id": "unverified",
+     "level": "behavior",
+     "need": "circuit-parity",
+     "at": ["operation:parity-dropped"],
+     "expected": {"op": "literal", "value": "UNVERIFIED"},
+     "observed": {"op": "path", "path": "parity-dropped.verdict"}
+    },
+    {
+     "id": "stopped",
+     "level": "behavior",
+     "need": "circuit-parity",
+     "at": ["operation:parity-dropped"],
+     "expected": {"op": "literal", "value": ["compose"]},
+     "observed": {"op": "path", "path": "parity-dropped.unanswered"}
+    },
+    {
+     "id": "blank",
+     "level": "behavior",
+     "need": "circuit-parity",
+     "at": ["operation:parity-dropped"],
+     "expected": {"op": "path", "path": "element"},
+     "observed": {"op": "path", "path": "parity-dropped.circuit.attributes"}
+    },
+    {
+     "id": "claims-nothing",
+     "level": "behavior",
+     "need": "circuit-parity",
+     "at": ["operation:parity-dropped"],
+     "expected": {"op": "literal", "value": []},
+     "observed": {"op": "path", "path": "parity-dropped.differs"}
+    },
+    {
+     "id": "back",
+     "level": "behavior",
+     "need": "circuit-parity",
+     "at": ["operation:parity-back"],
+     "expected": {"op": "path", "path": "parity-held.circuit"},
+     "observed": {"op": "path", "path": "parity-back.circuit"}
+    },
+    {
+     "id": "node-answer",
+     "level": "end-to-end",
+     "need": "bound-capability",
+     "integration": "kernel:node",
+     "at": ["operation:compose-held"],
+     "expected": {"op": "path", "path": "nodeAnswer"},
+     "observed": {"op": "path", "path": "compose-held.answer"}
+    }
+   ]
+  },
+  {
+   "scene": "reconstruct",
+   "title": "Reconstruct the approval: from its ways in to its modules",
+   "acceptance": "accept-foundry-reconstruct",
+   "chapters": [
+    {"id": "ways", "title": "Four ways in, one capability", "beats": ["desktop", "open"]},
+    {"id": "read", "title": "Read by rule", "beats": ["three", "plain", "model", "status"]},
+    {"id": "selection", "title": "One selection", "beats": ["admitted", "claim", "conflict"]},
+    {"id": "modules", "title": "Its responsibilities, as modules", "beats": ["ask", "six", "claim", "back", "merge", "split", "decline"]}
+   ],
+   "records": {
+    "sites": {"file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/sites"},
+    "types": {"file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/types"},
+    "repoCommit": {"file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/commit"},
+    "kept": {"file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/copied/0"},
+    "keptDigest": {"file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/copied/0/digest"},
+    "subjectMethods": {"file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/types/WorkbenchService/methods"},
+    "hostMethods": {"file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/types/HostGateway/methods"},
+    "readingRules": {"file": "designs/sidefx-foundry/data/rules.json", "pointer": ""},
+    "approveModel": {"file": "designs/sidefx-foundry/data/model.json", "pointer": "/methods/approve"},
+    "modelHoles": {"file": "designs/sidefx-foundry/data/model.json", "pointer": "/methods/approve/holes"},
+    "classifiedPaths": {"file": "designs/sidefx-foundry/data/model.json", "pointer": "/methods/approve/classified"},
+    "boundaryDoc": {"file": "designs/sidefx-foundry/data/boundary.json", "pointer": ""},
+    "boundaryModules": {"file": "designs/sidefx-foundry/data/boundary.json", "pointer": "/revisions/1/modules"},
+    "mergeLines": {"file": "designs/sidefx-foundry/data/boundary.json", "pointer": "/revisions/2/merges/0/lines"},
+    "proposals": {"file": "designs/sidefx-foundry/data/boundary.json", "pointer": "/proposals"}
+   },
+   "ties": [
+    {
+     "id": "ways",
+     "level": "behavior",
+     "need": "ways-in",
+     "at": ["operation:ways"],
+     "expected": {
+      "op": "length",
+      "value": {
+       "op": "filter",
+       "from": {"op": "path", "path": "sites"},
+       "as": "s",
+       "where": {"op": "equals", "left": {"op": "path", "from": "s", "path": "member"}, "right": {"op": "path", "path": "method"}}
+      }
+     },
+     "observed": {"op": "length", "value": {"op": "path", "path": "ways.ways"}}
+    },
+    {
+     "id": "parsed",
+     "level": "behavior",
+     "need": "java-syntax",
+     "at": ["operation:syntax"],
+     "expected": {
+      "op": "let",
+      "bindings": {
+       "m": {
+        "op": "find",
+        "from": {"op": "path", "path": "subjectMethods"},
+        "as": "x",
+        "where": {"op": "equals", "left": {"op": "path", "from": "x", "path": "name"}, "right": {"op": "path", "path": "method"}}
+       }
+      },
+      "value": {"op": "path", "from": "m", "path": "line"}
+     },
+     "observed": {"op": "path", "path": "syntax.line"}
+    },
+    {
+     "id": "credited",
+     "level": "behavior",
+     "need": "java-rules",
+     "at": ["operation:reading"],
+     "expected": {"op": "length", "value": {"op": "path", "path": "syntax.forms"}},
+     "observed": {"op": "path", "path": "reading.credited"}
+    },
+    {
+     "id": "holes",
+     "level": "behavior",
+     "need": "java-rules",
+     "at": ["operation:reading"],
+     "expected": {
+      "op": "map",
+      "from": {"op": "object-entries", "value": {"op": "path", "path": "modelHoles"}},
+      "as": "e",
+      "value": {"op": "path", "from": "e", "path": "key"}
+     },
+     "observed": {"op": "path", "path": "reading.holes"}
+    },
+    {
+     "id": "request-named",
+     "level": "behavior",
+     "need": "collaborator-signatures",
+     "at": ["operation:signatures", "operation:admit"],
+     "expected": {
+      "op": "let",
+      "bindings": {
+       "c": {
+        "op": "find",
+        "from": {"op": "path", "path": "hostMethods"},
+        "as": "x",
+        "where": {"op": "equals", "left": {"op": "path", "from": "x", "path": "name"}, "right": {"op": "literal", "value": "call"}}
+       }
+      },
+      "value": {
+       "op": "map",
+       "from": {
+        "op": "object-entries",
+        "value": {
+         "op": "object-from-entries",
+         "value": {
+          "op": "map",
+          "from": {"op": "path", "from": "c", "path": "params"},
+          "as": "p",
+          "value": {"op": "object", "fields": {"key": {"op": "path", "from": "p", "path": "name"}, "value": {"op": "path", "from": "p", "path": "type"}}}
+         }
+        }
+       },
+       "as": "e",
+       "value": {"op": "path", "from": "e", "path": "key"}
+      }
+     },
+     "observed": {
+      "op": "map",
+      "from": {"op": "object-entries", "value": {"op": "path", "path": "calls.admit.request"}},
+      "as": "e",
+      "value": {"op": "path", "from": "e", "path": "key"}
+     }
+    },
+    {
+     "id": "classified",
+     "level": "behavior",
+     "need": "pii-classification",
+     "at": ["operation:classify"],
+     "expected": {"op": "map", "from": {"op": "path", "path": "classifiedPaths"}, "as": "c", "value": {"op": "path", "from": "c", "path": "path"}},
+     "observed": {"op": "path", "path": "classify.classified"}
+    },
+    {
+     "id": "bearer",
+     "level": "behavior",
+     "need": "pii-classification",
+     "at": ["operation:admit"],
+     "expected": {"op": "path", "path": "vault.0.reference"},
+     "observed": {"op": "path", "path": "calls.admit.request.bearer"}
+    },
+    {
+     "id": "modules",
+     "level": "behavior",
+     "need": "module-boundary",
+     "at": ["operation:modules"],
+     "expected": {"op": "map", "from": {"op": "path", "path": "boundaryModules"}, "as": "m", "value": {"op": "path", "from": "m", "path": "id"}},
+     "observed": {"op": "path", "path": "modules.composition"}
+    },
+    {
+     "id": "merged",
+     "level": "behavior",
+     "need": "module-boundary",
+     "at": ["operation:modules"],
+     "expected": {
+      "op": "map",
+      "from": {"op": "path", "path": "mergeLines"},
+      "as": "l",
+      "value": {
+       "op": "let",
+       "bindings": {
+        "x": {
+         "op": "find",
+         "from": {"op": "path", "path": "boundaryModules"},
+         "as": "m",
+         "where": {
+          "op": "if",
+          "when": {"op": "greater-than", "left": {"op": "path", "from": "m", "path": "lines.0"}, "right": {"op": "path", "from": "l"}},
+          "then": {"op": "literal", "value": false},
+          "else": {
+           "op": "if",
+           "when": {"op": "greater-than", "left": {"op": "path", "from": "l"}, "right": {"op": "path", "from": "m", "path": "lines.1"}},
+           "then": {"op": "literal", "value": false},
+           "else": {"op": "literal", "value": true}
+          }
+         }
+        }
+       },
+       "value": {"op": "path", "from": "x", "path": "id"}
+      }
+     },
+     "observed": {"op": "path", "path": "modules.merges.0.runs"}
+    },
+    {
+     "id": "decisions",
+     "level": "behavior",
+     "need": "proposal-ties",
+     "at": ["operation:tied"],
+     "expected": {
+      "op": "map",
+      "from": {"op": "path", "path": "proposals"},
+      "as": "p",
+      "value": {"op": "object", "fields": {"id": {"op": "path", "from": "p", "path": "id"}, "decision": {"op": "path", "from": "p", "path": "decision"}}}
+     },
+     "observed": {
+      "op": "map",
+      "from": {"op": "path", "path": "tied.decisions"},
+      "as": "d",
+      "value": {"op": "object", "fields": {"id": {"op": "path", "from": "d", "path": "id"}, "decision": {"op": "path", "from": "d", "path": "decision"}}}
+     }
+    },
+    {
+     "id": "reorders",
+     "level": "behavior",
+     "need": "proposal-ties",
+     "at": ["operation:tied"],
+     "expected": {
+      "op": "let",
+      "bindings": {
+       "p": {
+        "op": "find",
+        "from": {"op": "path", "path": "proposals"},
+        "as": "x",
+        "where": {"op": "equals", "left": {"op": "path", "from": "x", "path": "kind"}, "right": {"op": "literal", "value": "split"}}
+       }
+      },
+      "value": {
+       "op": "object",
+       "fields": {"effect": {"op": "path", "from": "p", "path": "reorders.effect"}, "before": {"op": "path", "from": "p", "path": "reorders.before"}}
+      }
+     },
+     "observed": {
+      "op": "let",
+      "bindings": {
+       "d": {
+        "op": "find",
+        "from": {"op": "path", "path": "tied.decisions"},
+        "as": "x",
+        "where": {"op": "equals", "left": {"op": "path", "from": "x", "path": "kind"}, "right": {"op": "literal", "value": "split"}}
+       }
+      },
+      "value": {"op": "path", "from": "d", "path": "reorders"}
+     }
+    },
+    {
+     "id": "model-holes",
+     "level": "end-to-end",
+     "need": "model-reading",
+     "integration": "model",
+     "at": ["operation:named"],
+     "expected": {"op": "path", "path": "reading.holes"},
+     "observed": {
+      "op": "map",
+      "from": {"op": "object-entries", "value": {"op": "path", "path": "named.holes"}},
+      "as": "e",
+      "value": {"op": "path", "from": "e", "path": "key"}
+     }
+    },
+    {
+     "id": "java-kernel",
+     "level": "end-to-end",
+     "need": "java-kernel-profiles",
+     "integration": "kernel:java",
+     "at": ["operation:admit"],
+     "expected": {"op": "path", "path": "hosts.java-provider-call.designated"},
+     "observed": {"op": "path", "path": "hosts.java-provider-call.resolved"}
+    }
+   ]
+  },
+  {
+   "scene": "replace",
+   "title": "Prove the modules against the original, and replace it",
+   "acceptance": "accept-foundry-replace",
+   "chapters": [
+    {"id": "cases", "title": "Cases from its tests and its branches", "beats": ["open", "branch"]},
+    {"id": "run", "title": "Original and circuit, in isolation", "beats": ["all", "ends", "rows", "second"]},
+    {"id": "rule", "title": "The rule, learned", "beats": ["why", "learn", "holds", "handed"]},
+    {"id": "replace", "title": "The replacement", "beats": ["ready", "authorize", "tests", "end"]}
+   ],
+   "records": {
+    "caseRecords": {"file": "designs/sidefx-foundry/data/cases.json", "pointer": "/cases"},
+    "learned": {"file": "designs/sidefx-foundry/data/rules.json", "pointer": "/revisions/1"},
+    "rule": {"file": "designs/sidefx-foundry/data/rules.json", "pointer": "/statements/9"},
+    "pins": {"file": "designs/sidefx-foundry/data/rules.json", "pointer": "/replace/pins"},
+    "commit": {"file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/commit"},
+    "files": {"file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/files"},
+    "sites": {"file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/sites"},
+    "tested": {"file": "designs/sidefx-foundry/data/repos/sfx-springboot.json", "pointer": "/copied/1"}
+   },
+   "ties": [
+    {
+     "id": "derived",
+     "level": "behavior",
+     "need": "cases-from-tests",
+     "at": ["operation:cases"],
+     "expected": {"op": "length", "value": {"op": "path", "path": "caseRecords"}},
+     "observed": {"op": "length", "value": {"op": "path", "path": "cases.cases"}}
+    },
+    {
+     "id": "tests",
+     "level": "behavior",
+     "need": "cases-from-tests",
+     "at": ["operation:cases"],
+     "expected": {
+      "op": "length",
+      "value": {
+       "op": "unique",
+       "value": {
+        "op": "map",
+        "from": {
+         "op": "filter",
+         "from": {"op": "path", "path": "caseRecords"},
+         "as": "k",
+         "where": {
+          "op": "equals",
+          "left": {"op": "type", "value": {"op": "path", "from": "k", "path": "from.test"}},
+          "right": {"op": "literal", "value": "string"}
+         }
+        },
+        "as": "k",
+        "value": {"op": "path", "from": "k", "path": "from.test"}
+       }
+      }
+     },
+     "observed": {"op": "path", "path": "cases.tests"}
+    },
+    {
+     "id": "differs",
+     "level": "behavior",
+     "need": "parity",
+     "at": ["operation:differs"],
+     "expected": {"op": "path", "path": "learned.case"},
+     "observed": {"op": "path", "path": "differs.differ.0"}
+    },
+    {
+     "id": "held",
+     "level": "behavior",
+     "need": "parity",
+     "at": ["operation:holds"],
+     "expected": {"op": "length", "value": {"op": "path", "path": "caseRecords"}},
+     "observed": {"op": "path", "path": "holds.held"}
+    },
+    {
+     "id": "revision",
+     "level": "behavior",
+     "need": "rule-ratchet",
+     "at": ["operation:learn"],
+     "expected": {"op": "path", "path": "learned.n"},
+     "observed": {"op": "path", "path": "learn.revision.n"}
+    },
+    {
+     "id": "learned",
+     "level": "behavior",
+     "need": "rule-ratchet",
+     "at": ["operation:learn"],
+     "expected": {"op": "path", "path": "learned.learned"},
+     "observed": {"op": "path", "path": "learn.revision.learned"}
+    },
+    {
+     "id": "proved",
+     "level": "behavior",
+     "need": "rule-ratchet",
+     "at": ["operation:learn"],
+     "expected": {"op": "path", "path": "learned.case"},
+     "observed": {"op": "path", "path": "learn.revision.case"}
+    },
+    {
+     "id": "shared",
+     "level": "behavior",
+     "need": "measures",
+     "at": ["operation:measures"],
+     "expected": {"op": "path", "path": "accounting.digest"},
+     "observed": {"op": "path", "path": "measures.of"}
+    },
+    {
+     "id": "pinned",
+     "level": "behavior",
+     "need": "replacement",
+     "at": ["operation:replacement"],
+     "expected": {"op": "path", "path": "rewritten.composition.digest"},
+     "observed": {"op": "path", "path": "replacement.pin.digest"}
+    },
+    {
+     "id": "pins",
+     "level": "behavior",
+     "need": "replacement",
+     "at": ["operation:replacement"],
+     "expected": {"op": "path", "path": "pins"},
+     "observed": {"op": "path", "path": "replacement.files.1.path"}
+    },
+    {
+     "id": "vault",
+     "level": "behavior",
+     "need": "replacement",
+     "at": ["operation:replacement"],
+     "expected": {"op": "path", "path": "credentialRef"},
+     "observed": {"op": "path", "path": "replacement.sent.credentialRef"}
+    },
+    {
+     "id": "original",
+     "level": "end-to-end",
+     "need": "run-original",
+     "integration": "kernel:java",
+     "at": ["operation:original"],
+     "expected": {"op": "length", "value": {"op": "path", "path": "caseRecords"}},
+     "observed": {"op": "length", "value": {"op": "path", "path": "original.cases"}}
+    },
+    {
+     "id": "kernel",
+     "level": "end-to-end",
+     "need": "java-kernel-profiles",
+     "integration": "kernel:java",
+     "at": ["operation:rewritten"],
+     "expected": {"op": "length", "value": {"op": "path", "path": "caseRecords"}},
+     "observed": {"op": "length", "value": {"op": "path", "path": "rewritten.cases"}}
+    },
+    {
+     "id": "committed",
+     "level": "end-to-end",
+     "need": "replacement",
+     "integration": "github",
+     "at": ["operation:replacement"],
+     "expected": {"op": "path", "path": "pins"},
+     "observed": {"op": "path", "path": "replacement.committed.1"}
+    },
+    {
+     "id": "retested",
+     "level": "end-to-end",
+     "need": "replacement",
+     "integration": "kernel:java",
+     "at": ["operation:retest"],
+     "expected": {
+      "op": "length",
+      "value": {
+       "op": "unique",
+       "value": {
+        "op": "map",
+        "from": {
+         "op": "filter",
+         "from": {"op": "path", "path": "caseRecords"},
+         "as": "k",
+         "where": {
+          "op": "equals",
+          "left": {"op": "type", "value": {"op": "path", "from": "k", "path": "from.test"}},
+          "right": {"op": "literal", "value": "string"}
+         }
+        },
+        "as": "k",
+        "value": {"op": "path", "from": "k", "path": "from.test"}
+       }
+      }
+     },
+     "observed": {"op": "length", "value": {"op": "path", "path": "retest.passed"}}
+    }
+   ]
+  }
+ ]
+}

@@ -238,6 +238,15 @@
    "size": 340
   },
   {
+   "id": "lens-ready",
+   "selector": ".stage.v-ready > .below",
+   "edge": "top",
+   "variable": "--ac-lens-ready",
+   "min": 96,
+   "max": 900,
+   "size": 420
+  },
+  {
    "id": "lens-circuit",
    "selector": ".stage.v-circuit > .below",
    "edge": "top",
@@ -431,5 +440,14 @@
   "reachH": 28,
   "reachDot": 7,
   "reachSpan": 1.15
+ },
+ "readiness": {
+  "pad": 16,
+  "colHead": 30,
+  "nodeW": 220,
+  "nodeH": 30,
+  "nodeGap": 8,
+  "colGap": 64,
+  "mark": 9
  }
 }

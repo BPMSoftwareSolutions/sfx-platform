@@ -43,7 +43,8 @@ import { sceneD } from './design-answers.mjs';
 import { contracts } from './js/data.js';
 import { problems } from '../contract-check.js';
 import * as PB from './js/publishing.js';
-import { publishingD } from './js/app.js';
+import { publishingD, readyD } from './js/app.js';
+import * as RD from './js/readiness.js';
 import { costOf, publishingLensOf } from './js/publishing-draw.js';
 import { commandRun, declsOf, declStatus } from './js/declare.js';
 import { beatIdsOf, hooksOf, recorder, viewDigest } from '../../../tools/coverage/evidence.mjs';
@@ -486,6 +487,35 @@ test('each publishing scene: every request, plan and receipt holds its contract,
   const ids = D.story.scenes.filter((/** @type {string} */ id) => basisOf(D.scenes[id]) != null);
   assert.equal(ids.length, 11, `the story has ${ids.length} publishing scenes, not the design's eleven`);
   for (const id of ids) assert.deepEqual(publishingHolds(id), [], id);
+});
+
+// Readiness before publication, as the design's scripts/check.mjs readinessHolds holds it: each scene ends complete at the stage it leaves open
+// (every scene of the consumer translated, nothing missing from the graph, nothing found in the composition, every scene passing, the report
+// made, every scene ready once published, activated and exercised), and every receipt it leaves holds its contract. The scenes chain, each from
+// where the one before ends. What the page ships and what it draws on the live catalogue: readiness.test.mjs.
+test('each readiness scene: every beat plays on a clean screen, every receipt holds its contract, and it ends complete at the stage it leaves open', () => {
+  const ids = D.story.scenes.filter((/** @type {string} */ id) => D.scenes[id].covers.includes('readiness'));
+  assert.deepEqual(ids, ['ready-objective', 'ready-graph', 'ready-compose', 'ready-scenarios', 'ready-report', 'ready-publish']);
+  const RX = readyD(D), objectives = RD.objectivesOf(RX), opened = [];
+  for (const [i, id] of ids.entries()) {
+    const { found, S } = played(id), Y = S.Y, R = RD.reportOf(RX, { ...Y, ran: true });
+    assert.deepEqual(found, [], id);
+    assert.equal(D.scenes[id].start.after ?? null, i ? ids[i - 1] : null, `${id} does not follow the scene before it`);
+    const unsure = () => R.rows.filter((/** @type {any} */ r) => ['fails', 'unverified'].includes(r.now.state)).map((/** @type {any} */ r) => `${r.o.scene} ${r.now.state}`);
+    /** @type {Record<string, () => string[]>} */
+    const ends = {
+      objective: () => objectives.filter((/** @type {any} */ o) => !Y.world[o.acceptance]).map((/** @type {any} */ o) => `${o.scene} is not translated`),
+      graph: () => RD.graphOf(RX, Y).missing,
+      composition: () => RD.compositionOf(RX, Y).findings.map((/** @type {any} */ x) => `${x.source}.${x.step}: ${x.rule}`),
+      scenarios: unsure,
+      report: () => [...(Y.reported ? [] : ['the report is not made']), ...unsure()],
+      publication: () => (Y.exercised && R.ready === objectives.length ? [] : [`${R.ready} of ${objectives.length} ready`]),
+    };
+    assert.deepEqual(ends[Y.open](), [], id);
+    opened.push(Y.open);
+    for (const r of Y.receipts.filter(Boolean)) assert.deepEqual(problems(contracts.get('contracts/receipt.schema.json'), r), [], `${id}: its receipt of ${r.operation}`);
+  }
+  assert.deepEqual(opened, RD.stagesOf(RX), 'the six scenes do not end on the six stages in order');
 });
 
 // CAT-SIGNALS, as the design's check holds it: every figure the cost strip judges is drawn in its state's tone at its objective's target and

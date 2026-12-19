@@ -1,0 +1,313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/readiness.json",
+  "title": "Prepublication verification of a consumer’s design (api-catalogue/data/readiness/readiness.json)",
+  "description": "What the Readiness view (api-catalogue/js/readiness.js, js/readiness-draw.js) verifies before anything is published, as the page ships it: the capability the process is, the consumer, its scenes as acceptance, where each of its needs lands, what the change set proposes and what each held step waits on. It is projected onto the catalogue the page reads by js/readiness-of.js. It holds no generation, no drafted defect or gap, no integration’s attempt, no record’s value, no recorded answer and no fixture: those are the design’s evidence, kept in the tests (docs/maintenance/design/api-catalogue.json.gz).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "capability",
+    "consumer",
+    "layers",
+    "needs",
+    "proposed",
+    "kernels",
+    "classes",
+    "waits",
+    "consumerNeeds",
+    "scenes"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "end": {
+      "type": "object",
+      "required": [
+        "op"
+      ],
+      "properties": {
+        "op": {
+          "type": "string"
+        }
+      },
+      "description": "An SEJ expression (sej/contracts/sej-source.schema.json holds its forms), read by agent/js/ties.js on the run."
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "pointer"
+      ],
+      "description": "A record an expectation reads: where the consumer’s design keeps it, and a JSON pointer into it. Its value is never here.",
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^designs/[a-z0-9-]+/data/.+\\.json$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(/[^/]*)*$"
+        }
+      }
+    },
+    "tie": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "level",
+        "need",
+        "at",
+        "expected",
+        "observed"
+      ],
+      "description": "An expected and an observed end. Its expected end is independent of what it checks when it reads only records, inputs, or the answer of a declaration other than the one its observed end reads; anything else is a verification gap (js/readiness.js gapOf). A behavior tie holds before publication; an end-to-end tie needs the integration it names, after activation.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "level": {
+          "enum": [
+            "behavior",
+            "end-to-end"
+          ]
+        },
+        "need": {
+          "$ref": "#/$defs/id"
+        },
+        "integration": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9:.-]*$"
+        },
+        "at": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(operation:[a-z][a-z0-9.-]*|outcome)$"
+          }
+        },
+        "expected": {
+          "$ref": "#/$defs/end"
+        },
+        "observed": {
+          "$ref": "#/$defs/end"
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scene",
+        "title",
+        "acceptance",
+        "chapters",
+        "records",
+        "ties"
+      ],
+      "description": "One scene of the consumer’s design, as acceptance the catalogue can observe: its circuit (an SEJ source of data/readiness/sources.json), the records its expectations read and its ties.",
+      "properties": {
+        "scene": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "acceptance": {
+          "type": "string",
+          "pattern": "^accept-[a-z0-9-]+$"
+        },
+        "chapters": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title",
+              "beats"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "beats": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          }
+        },
+        "records": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-zA-Z0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "ties": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/tie"
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "contracts/readiness.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "capability": {
+      "$ref": "#/$defs/id",
+      "description": "The process itself, as a capability: its steps are the view’s stages."
+    },
+    "consumer": {
+      "$ref": "#/$defs/id",
+      "description": "The consumer whose design is the objective, by its id in data/consumers."
+    },
+    "layers": {
+      "type": "object",
+      "description": "Each layer a need lands on, mapped to the graph’s column it stands in.",
+      "additionalProperties": {
+        "enum": [
+          "catalogue",
+          "kernel",
+          "host",
+          "consumer"
+        ]
+      }
+    },
+    "needs": {
+      "type": "object",
+      "description": "Each of the consumer’s needs, mapped to the capabilities that meet it (none for a need that is the consumer’s own).",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "proposed": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "description": "The capabilities the change set proposes beside the person’s own, each an SEJ source. One the catalogue already serves, or the person has staged, is no longer proposed. What the graph finds missing is not listed: it is added at its stage."
+    },
+    "kernels": {
+      "type": "object",
+      "description": "The kernel profiles the change set adds: each provider, the kernel that runs it.",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "enum": [
+          "node",
+          "python",
+          "java",
+          "csharp"
+        ]
+      }
+    },
+    "classes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "declaration",
+          "environment",
+          "gap",
+          "process"
+        ]
+      }
+    },
+    "waits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run",
+        "publish"
+      ],
+      "description": "The capability each held step waits on: the page admits neither until it serves what the step asks (surface.json readiness.live says what the person gets then).",
+      "properties": {
+        "run": {
+          "$ref": "#/$defs/id"
+        },
+        "publish": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "consumerNeeds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "for",
+          "beats"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "for": {
+            "type": "string",
+            "minLength": 1
+          },
+          "beats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*#[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$"
+            }
+          }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/scene"
+      }
+    }
+  }
+}

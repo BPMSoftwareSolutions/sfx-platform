@@ -264,6 +264,8 @@ export function requestOf(P, D) {
  * @param {any} D
  */
 export function ratesOf(D) {
+  // A store read apart from the measured one (the readiness view's generation) carries the rates fitted where they were measured.
+  if (D.rates) return D.rates;
   const X = D.publishing.measured, M = X.activation, Z = D.publishing.simulate;
   const n = D.runs.runs.find((/** @type {any} */ r) => r.run === M.run).receipt.generation;
   const bytes = indexAt(D, n).reduce((a, e) => a + e.fixtures.reduce((/** @type {number} */ b, /** @type {any} */ f) => b + f.bytes, 0), 0);

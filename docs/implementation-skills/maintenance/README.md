@@ -78,7 +78,7 @@ experience board in it. The repair agent's dock is the shell's panel, never the 
 | Page | Address query | Change set |
 | --- | --- | --- |
 | Maintenance | `open` (a circuit), `sel` (a part), `check` (a review check), `view`, `run` (the run it stands on) | `sessionStorage['sfx.maintenance.changes']` |
-| The API catalogue | `open`, `area` (an engineering area, `area=estimate` the estimate under Google Cloud), `consumer` (a consumer's view, with `sel=case:<id>` or `sel=need:<id>`), `sel`, `area=credentials` (Security, the vault) with `sel=cred:<reference>`, `sel=use:<capability>` or `sel=cls:<capability>`, `view=lifecycle` (the Lifecycle) with `sel` (the part open) and `run` (a run it names), `view=sql` (the SQL view) with `db=identity` when its tab is on that database, `view=publish` (Publishing) | `sessionStorage['sfx.api-catalogue.changes']` for command drafts, each added command's source with its spec; its staged engineering changes in `sessionStorage['sfx.api-catalogue.engineering']`; the repair dock's SEJ edits, the sources a scene creates, the examples it learned and its repairs in `sessionStorage['sfx.api-catalogue.repairs']` (`js/vault.js` `keptEditsOf`). None of them ever holds a secret's value. The SQL view's tabs are kept nowhere: F5 runs what is typed, with nothing to stage. Only its window layout is kept, in `localStorage['sfx.api-catalogue.sql-ui']` (never full screen) |
+| The API catalogue | `open`, `area` (an engineering area, `area=estimate` the estimate under Google Cloud), `consumer` (a consumer's view, with `sel=case:<id>` or `sel=need:<id>`), `sel`, `area=credentials` (Security, the vault) with `sel=cred:<reference>`, `sel=use:<capability>` or `sel=cls:<capability>`, `view=lifecycle` (the Lifecycle) with `sel` (the part open) and `run` (a run it names), `view=sql` (the SQL view) with `db=identity` when its tab is on that database, `view=publish` (Publishing), `view=ready` (Readiness) | `sessionStorage['sfx.api-catalogue.changes']` for command drafts, each added command's source with its spec; its staged engineering changes in `sessionStorage['sfx.api-catalogue.engineering']`; the repair dock's SEJ edits, the sources a scene creates, the examples it learned and its repairs in `sessionStorage['sfx.api-catalogue.repairs']` (`js/vault.js` `keptEditsOf`). None of them ever holds a secret's value. The SQL view's tabs are kept nowhere: F5 runs what is typed, with nothing to stage. Only its window layout is kept, in `localStorage['sfx.api-catalogue.sql-ui']` (never full screen) |
 
 ### Opening a capability without playback
 
@@ -203,6 +203,12 @@ set is staged.
      or the request admit nothing. Who is publishing is the signed-in person alone: the design's teammate and reader are
      its scenes' people. The store stands on the runs `publishing.json` `measured` names, each read by ID through its
      receipt; the page draws its own reads and its own opening time, never the design's simulated ones.
+   - **Readiness** (`view=ready`, `js/readiness.js`, drawn by `js/readiness-draw.js`, both the design's; what the page has read by
+     `js/readiness-of.js`): nothing on it admits a run. Translate, Resolve, Add and Compose are worked out in the page from the active
+     list. *Run* waits on `run-objective-scenarios` and *Publish* on the publisher taking a whole change set. Until then each is drawn
+     held, as not available yet with what the person gets then, and every scene is unverified, never passing. Its two documents
+     (`data/readiness/`) are the registry's `later`: read when the view is first opened, and never an example or a recorded answer.
+     What is worked out is not kept, and starts again when the pointer moves.
    - **The Lifecycle** (`view=lifecycle`, `js/lifecycle.js`, drawn by `js/lifecycle-draw.js`): *Run it* admits
      `capability-lifecycle` on the person's word, only where a published read serves it. Otherwise it says it is not
      available yet, with what it calls for.
@@ -305,8 +311,10 @@ caught, so a refusal is never a pass. An optional input is required neither by i
 `api-catalogue/publishing.test.mjs` holds Publishing in the page: the store projected from the active read and the receipts (each command
 by its document's digest and UTF-8 size, each fixture by its digest with what it proves, the pointer's version, the runs and the runs
 that ended with no receipt), the view drawn over it with the change set's command as a draft whose request holds its contract and
-weighs less than the whole form, and what each run-admitting button takes. `scenes.test.mjs` holds the nine publishing scenes' ends.
-`api-catalogue/spec.test.mjs` holds the spec audit: every beat of every scene of the story (35 at ef3ede04) reaches the spec of what it touches.
+weighs less than the whole form, and what each run-admitting button takes. `scenes.test.mjs` holds the nine publishing scenes' ends and the six readiness scenes'.
+`api-catalogue/readiness.test.mjs` holds Readiness: the design's checks on its evidence, and in the page what is served, what is held and
+that nothing unrun is a pass.
+`api-catalogue/spec.test.mjs` holds the spec audit: every beat of every scene of the story (41 at afde37dd) reaches the spec of what it touches.
 `api-catalogue/security.test.mjs` holds the vault and classified data:
 - a value typed is nowhere once sealed, whether the state, the change set kept, the SEJ world, a strip, the screen with its dock, or
   what a model sees;

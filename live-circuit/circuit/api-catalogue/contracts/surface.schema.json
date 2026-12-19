@@ -563,6 +563,10 @@
       "$ref": "#/$defs/words",
       "description": "The publishing view's words (api-catalogue/js/publishing-draw.js): every state, cost and refusal it draws; under live, what the page says of its own where it reads the store through published reads (js/publishing-of.js): reading, not read and why, a step not available yet with its need, and the words that say the page read the active catalogue whole."
     },
+    "readiness": {
+      "$ref": "#/$defs/words",
+      "description": "The readiness view's words (js/readiness-draw.js): its stages, the states an objective stands in, where each node is declared, each level and class of variation, the board, and every button and toast."
+    },
     "lifecycle": {
       "$ref": "#/$defs/words",
       "description": "What the Lifecycle view (js/lifecycle.js, js/lifecycle-draw.js) says of its own on this page: Run it and why it is not available yet, a standing not read yet, a state no run has lit, a beat that happened in another place, and a run read or admitted. Every other word it draws is the capability foundation design's (data/lifecycle/surface.json)."

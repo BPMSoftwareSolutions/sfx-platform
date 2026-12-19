@@ -17,6 +17,9 @@ const freshJSON = async url => {
   return r.json();
 };
 
+// One document a view reads when it is first opened: read as the registry's own are, and once more without the page's module map where that fails.
+export const registryJSON = url => moduleJSON(url).catch(error => { if (!globalThis.document) throw error; return freshJSON(url); });
+
 // The departures of one document from its contract: its $schema must be one of the registry's contracts.
 export function holds(contracts, file, doc) {
   const schema = contracts.get(doc?.$schema);

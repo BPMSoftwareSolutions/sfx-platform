@@ -720,6 +720,7 @@ a.act { text-decoration: none; }
 .stage.has-below > .below > * { flex: none; }
 .stage.v-catalogue > .below { height: var(--ac-lens-catalogue, auto); max-height: min(var(--ac-lens-catalogue, 44vh), calc(100vh - 320px)); }
 .stage.v-publish > .below { height: var(--ac-lens-publish, auto); max-height: min(var(--ac-lens-publish, 44vh), calc(100vh - 320px)); }
+.stage.v-ready > .below { height: var(--ac-lens-ready, auto); max-height: min(var(--ac-lens-ready, 44vh), calc(100vh - 320px)); }
 .stage.v-circuit > .below { height: var(--ac-lens-circuit, auto); max-height: min(var(--ac-lens-circuit, 44vh), calc(100vh - 320px)); }
 .stage.v-consumer > .below { height: var(--ac-lens-consumer, auto); max-height: min(var(--ac-lens-consumer, 44vh), calc(100vh - 320px)); }
 .stage.v-area > .below { height: var(--ac-lens-engineering, auto); max-height: min(var(--ac-lens-engineering, 44vh), calc(100vh - 320px)); }
@@ -1192,3 +1193,36 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .pb-reach .pb-dot { fill: var(--tone, var(--ink2)); stroke: var(--panel); stroke-width: 2; }
 .pb-reach .pb-legend { margin: 0; }
 @media (max-width: 900px) { .pb-board { grid-template-columns: minmax(0, 1fr); } }
+/* Readiness (js/readiness-draw.js): the dependency graph in columns, each node tinted by where it is declared; an acceptance circuit with each
+   tie's number on the part it reads; the report's rows, each scene on the basis beside the change set. */
+.rd-lens .pb-h { display: flex; gap: 8px; align-items: center; margin: 12px 0 6px; font-size: 14px; }
+.rd-graph-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: var(--panel2); }
+.rd-graph { display: block; max-width: 100%; height: auto; }
+.rd-graph .rd-col-t { fill: var(--ink2); font-size: 12px; font-weight: 600; }
+.rd-graph .rd-col .ic, .rd-graph .rd-col .chip-g { color: var(--ink2); }
+.rd-graph .rd-edge { fill: none; stroke: var(--line2); stroke-width: 1.2; opacity: .7; }
+.rd-graph .rd-edge.on { stroke: var(--gold); stroke-width: 2; opacity: 1; }
+.rd-node { cursor: pointer; }
+.rd-node rect { fill: color-mix(in srgb, var(--tone, var(--blue)) 14%, var(--panel)); stroke: var(--tone, var(--line2)); stroke-width: 1.4; }
+.rd-node .chip-g { color: var(--tone, var(--ink2)); }
+.rd-node .rd-node-t { fill: var(--ink); font-size: 12px; }
+.rd-node.is-on rect { stroke: var(--gold); stroke-width: 2.6; }
+.rd-node:hover rect, .rd-node:focus-visible rect { stroke: var(--gold); }
+.rd-node:focus-visible { outline: none; }
+.rd-circuit svg.bp { max-width: 100%; height: auto; }
+.rd-tie-mark { cursor: pointer; }
+.rd-tie-mark circle { fill: var(--blue); stroke: var(--panel); stroke-width: 2; }
+.rd-tie-mark text { fill: var(--bg); font-size: 11px; font-weight: 700; }
+.rd-tie-mark.on circle { fill: var(--gold); }
+.rd-tie-mark:hover circle, .rd-tie-mark:focus-visible circle { fill: var(--gold); }
+.rd-ends { margin-top: 10px; }
+.rd-verify { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; align-items: start; }
+.rd-verify-b { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.rd-verify-b .rd-board { grid-template-columns: minmax(0, 1fr); }
+.rd-table { display: grid; gap: 4px; margin: 8px 0 12px; }
+.rd-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, .8fr); gap: 10px; align-items: center; text-align: left; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); font: inherit; cursor: pointer; }
+.rd-row > * { overflow-wrap: anywhere; font-size: 12px; }
+.rd-row.rd-th { cursor: default; background: transparent; border-color: transparent; color: var(--ink2); text-transform: uppercase; letter-spacing: .05em; }
+.rd-row:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.rd-cell { display: inline-flex; gap: 6px; align-items: center; color: var(--tone, var(--ink)); }
+@media (max-width: 900px) { .rd-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .rd-verify { grid-template-columns: minmax(0, 1fr); } }

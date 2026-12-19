@@ -1,0 +1,5373 @@
+{
+ "$schema": "contracts/readiness-sources.schema.json",
+ "about": "The SEJ the Readiness view draws and follows: the process itself, each scene's acceptance, and each capability the change set proposes or the graph finds missing. Each holds the one SEJ engine's source contract and carries no example: a recorded answer is the design's evidence, kept in the tests.",
+ "sources": {
+  "verify-feature-readiness": {
+   "id": "verify-feature-readiness",
+   "revision": 1,
+   "intent": "Verify a consumer's design before publication: its scenes as acceptance, every capability they reach resolved, the change set composed apart from the active catalogue, each scene run on it, a report by level, then one generation published whose activation exercises the real integrations.",
+   "given": [
+    {"name": "design", "type": "string", "schema": {"type": "string", "pattern": "^designs/[a-z0-9-]+$"}},
+    {"name": "basis", "type": "integer", "schema": {"type": "integer", "minimum": 1}}
+   ],
+   "steps": [
+    {
+     "name": "objective",
+     "provider": "read-consumer-objective",
+     "expression": {"op": "object", "fields": {"design": {"op": "path", "path": "design"}}}
+    },
+    {
+     "name": "graph",
+     "provider": "resolve-dependency-graph",
+     "expression": {"op": "object", "fields": {"acceptance": {"op": "path", "path": "objective.acceptance"}, "basis": {"op": "path", "path": "basis"}}}
+    },
+    {
+     "name": "composition",
+     "provider": "compose-isolated-catalogue",
+     "expression": {"op": "object", "fields": {"basis": {"op": "path", "path": "basis"}, "changes": {"op": "path", "path": "graph.changes"}}}
+    },
+    {
+     "name": "scenarios",
+     "provider": "run-objective-scenarios",
+     "expression": {
+      "op": "object",
+      "fields": {"composition": {"op": "path", "path": "composition.digest"}, "acceptance": {"op": "path", "path": "objective.acceptance"}}
+     }
+    },
+    {
+     "name": "report",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "objectives": {"op": "length", "value": {"op": "path", "path": "objective.acceptance"}},
+       "passing": {
+        "op": "length",
+        "value": {
+         "op": "filter",
+         "from": {"op": "path", "path": "scenarios.results"},
+         "as": "r",
+         "where": {"op": "equals", "left": {"op": "path", "from": "r", "path": "state"}, "right": {"op": "literal", "value": "passes"}}
+        }
+       },
+       "failing": {
+        "op": "length",
+        "value": {
+         "op": "filter",
+         "from": {"op": "path", "path": "scenarios.results"},
+         "as": "r",
+         "where": {"op": "equals", "left": {"op": "path", "from": "r", "path": "state"}, "right": {"op": "literal", "value": "fails"}}
+        }
+       },
+       "unverified": {
+        "op": "length",
+        "value": {
+         "op": "filter",
+         "from": {"op": "path", "path": "scenarios.results"},
+         "as": "r",
+         "where": {"op": "equals", "left": {"op": "path", "from": "r", "path": "state"}, "right": {"op": "literal", "value": "unverified"}}
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "publication",
+     "provider": "publish-host-capabilities",
+     "when": {"op": "equals", "left": {"op": "path", "path": "report.passing"}, "right": {"op": "path", "path": "report.objectives"}},
+     "expression": {
+      "op": "object",
+      "fields": {
+       "basis": {"op": "path", "path": "basis"},
+       "composition": {"op": "path", "path": "composition.digest"},
+       "changes": {"op": "path", "path": "composition.changes"}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "READY",
+     "classification": "success",
+     "when": {"op": "equals", "left": {"op": "path", "path": "publication.status"}, "right": {"op": "literal", "value": "ACTIVATED"}}
+    },
+    {
+     "id": "NOT_READY",
+     "classification": "failure",
+     "when": {"op": "greater-than", "left": {"op": "path", "path": "report.objectives"}, "right": {"op": "path", "path": "report.passing"}}
+    }
+   ],
+   "providers": [
+    {
+     "id": "read-consumer-objective",
+     "request": {"type": "object", "required": ["design"], "properties": {"design": {"type": "string"}}},
+     "answer": {"type": "object", "required": ["acceptance"], "properties": {"acceptance": {"type": "array", "items": {"type": "string"}}}}
+    },
+    {
+     "id": "resolve-dependency-graph",
+     "request": {"type": "object", "required": ["acceptance", "basis"]},
+     "answer": {"type": "object", "required": ["changes", "missing"], "properties": {"changes": {"type": "array"}, "missing": {"type": "array"}}}
+    },
+    {
+     "id": "compose-isolated-catalogue",
+     "request": {"type": "object", "required": ["basis", "changes"]},
+     "answer": {
+      "type": "object",
+      "required": ["digest", "changes", "findings"],
+      "properties": {"digest": {"type": "string", "pattern": "^sha256:"}, "changes": {"type": "array"}, "findings": {"type": "array", "maxItems": 0}}
+     }
+    },
+    {
+     "id": "run-objective-scenarios",
+     "request": {"type": "object", "required": ["composition", "acceptance"]},
+     "answer": {
+      "type": "object",
+      "required": ["results"],
+      "properties": {
+       "results": {
+        "type": "array",
+        "items": {"type": "object", "required": ["scene", "state"], "properties": {"state": {"enum": ["passes", "fails", "unverified"]}}}
+       }
+      }
+     }
+    },
+    {
+     "id": "publish-host-capabilities",
+     "request": {"type": "object", "required": ["basis", "changes"]},
+     "answer": {"type": "object", "required": ["status"], "properties": {"status": {"type": "string"}, "generation": {"type": "integer"}}}
+    }
+   ],
+   "answer": {"type": "object"}
+  },
+  "accept-foundry-connect": {
+   "id": "accept-foundry-connect",
+   "revision": 1,
+   "intent": "The Foundry's connect scene, as a circuit its acceptance runs: an organization listed through the token the vault holds, one repository read at its commit, every file placed in one area, its ways in to the method found and its measures worked out from them.",
+   "given": [
+    {"name": "organization", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "credentialRef", "type": "string", "schema": {"type": "string", "pattern": "^vault:"}},
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "method", "type": "string", "schema": {"type": "string", "minLength": 1}}
+   ],
+   "steps": [
+    {
+     "name": "list",
+     "provider": "list-source-repositories",
+     "expression": {"op": "object", "fields": {"organization": {"op": "path", "path": "organization"}, "credentialRef": {"op": "path", "path": "credentialRef"}}}
+    },
+    {
+     "name": "read",
+     "provider": "read-source-repository",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "organization": {"op": "path", "path": "organization"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "repository": {"op": "path", "path": "repository"}
+      }
+     }
+    },
+    {
+     "name": "accounting",
+     "provider": "account-repository-files",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "read.commit"},
+       "files": {"op": "path", "path": "read.files"}
+      }
+     }
+    },
+    {
+     "name": "ways",
+     "provider": "find-ways-in",
+     "expression": {
+      "op": "object",
+      "fields": {"repository": {"op": "path", "path": "repository"}, "method": {"op": "path", "path": "method"}, "sites": {"op": "path", "path": "read.sites"}}
+     }
+    },
+    {
+     "name": "measures",
+     "provider": "measure-modernization",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "accounting": {"op": "path", "path": "accounting"},
+       "ways": {"op": "path", "path": "ways.ways"}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {"id": "ACCEPTED", "when": {"op": "equals", "left": {"op": "path", "path": "measures.of"}, "right": {"op": "path", "path": "accounting.digest"}}},
+    {
+     "id": "NOT_ACCEPTED",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {"op": "equals", "left": {"op": "path", "path": "measures.of"}, "right": {"op": "path", "path": "accounting.digest"}},
+      "then": {"op": "literal", "value": false},
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ]
+  },
+  "accept-foundry-open": {
+   "id": "accept-foundry-open",
+   "revision": 1,
+   "intent": "The Foundry's open scene, as a circuit its acceptance runs: a repository read from the provider's snapshot with nothing installed, its source file read, the working copy made once at the commit main resolved to, a change saved, and the run identity counting exactly that change.",
+   "given": [
+    {"name": "organization", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "credentialRef", "type": "string", "schema": {"type": "string", "pattern": "^vault:"}},
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "path", "type": "string", "schema": {"type": "string", "minLength": 1}}
+   ],
+   "providers": [
+    {
+     "id": "workspace-files",
+     "request": {
+      "type": "object",
+      "required": ["folder", "path"],
+      "properties": {"folder": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}}
+     },
+     "answer": {"type": "object", "required": ["path", "digest"]}
+    }
+   ],
+   "steps": [
+    {
+     "name": "read",
+     "provider": "read-source-repository",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "organization": {"op": "path", "path": "organization"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "repository": {"op": "path", "path": "repository"}
+      }
+     }
+    },
+    {
+     "name": "file",
+     "provider": "read-source-file",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "organization": {"op": "path", "path": "organization"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "read.commit"},
+       "path": {"op": "path", "path": "path"}
+      }
+     }
+    },
+    {
+     "name": "copy",
+     "provider": "make-working-copy",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "read.commit"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "install": {"op": "literal", "value": false},
+       "kept": {"op": "literal", "value": null}
+      }
+     }
+    },
+    {
+     "name": "save",
+     "provider": "workspace-files",
+     "expression": {"op": "object", "fields": {"folder": {"op": "path", "path": "copy.folder"}, "path": {"op": "path", "path": "path"}}}
+    },
+    {
+     "name": "identity",
+     "provider": "keep-run-identity",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "copy.commit"},
+       "tracked": {"op": "path", "path": "read.kept"},
+       "saved": {"op": "array", "items": [{"op": "path", "path": "save"}]},
+       "environment": {"op": "literal", "value": []},
+       "lock": {"op": "path", "path": "copy.lock"},
+       "artifact": {"op": "literal", "value": null},
+       "runs": {"op": "literal", "value": []}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {"id": "ACCEPTED", "when": {"op": "equals", "left": {"op": "path", "path": "identity.commit"}, "right": {"op": "path", "path": "read.commit"}}},
+    {
+     "id": "NOT_ACCEPTED",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {"op": "equals", "left": {"op": "path", "path": "identity.commit"}, "right": {"op": "path", "path": "read.commit"}},
+      "then": {"op": "literal", "value": false},
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ]
+  },
+  "accept-foundry-build": {
+   "id": "accept-foundry-build",
+   "revision": 1,
+   "intent": "The Foundry's build scene, as a circuit its acceptance runs: a working copy on a recorded lock, its build failing and supplying nothing while its tests pass, the workspace configuration attached outside the tracked source, and the build holding again with its artifact kept in the run's identity.",
+   "given": [
+    {"name": "organization", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "credentialRef", "type": "string", "schema": {"type": "string", "pattern": "^vault:"}},
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "build", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "test", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "entry", "type": "string", "schema": {"type": "string", "minLength": 1}}
+   ],
+   "providers": [
+    {
+     "id": "workspace-environment",
+     "request": {
+      "type": "object",
+      "required": ["repository", "named"],
+      "properties": {"repository": {"type": "string"}, "named": {"type": "string", "minLength": 1}}
+     },
+     "answer": {"type": "object", "required": ["id", "path", "text"]}
+    }
+   ],
+   "steps": [
+    {
+     "name": "read",
+     "provider": "read-source-repository",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "organization": {"op": "path", "path": "organization"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "repository": {"op": "path", "path": "repository"}
+      }
+     }
+    },
+    {
+     "name": "copy",
+     "provider": "make-working-copy",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "read.commit"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "install": {"op": "literal", "value": true},
+       "kept": {"op": "literal", "value": null}
+      }
+     }
+    },
+    {
+     "name": "clean",
+     "provider": "run-project-task",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "folder": {"op": "path", "path": "copy.folder"},
+       "task": {"op": "path", "path": "build"},
+       "lock": {"op": "path", "path": "copy.lock"},
+       "environment": {"op": "literal", "value": []},
+       "entry": {"op": "path", "path": "entry"}
+      }
+     }
+    },
+    {
+     "name": "tests",
+     "provider": "run-project-task",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "folder": {"op": "path", "path": "copy.folder"},
+       "task": {"op": "path", "path": "test"},
+       "lock": {"op": "path", "path": "copy.lock"},
+       "environment": {"op": "literal", "value": []},
+       "entry": {"op": "path", "path": "entry"}
+      }
+     }
+    },
+    {
+     "name": "offer",
+     "provider": "workspace-environment",
+     "expression": {"op": "object", "fields": {"repository": {"op": "path", "path": "repository"}, "named": {"op": "path", "path": "clean.problems.0.file"}}}
+    },
+    {
+     "name": "attach",
+     "provider": "attach-environment-file",
+     "expression": {
+      "op": "object",
+      "fields": {"repository": {"op": "path", "path": "repository"}, "tracked": {"op": "path", "path": "read.files"}, "file": {"op": "path", "path": "offer"}}
+     }
+    },
+    {
+     "name": "rebuild",
+     "provider": "run-project-task",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "folder": {"op": "path", "path": "copy.folder"},
+       "task": {"op": "path", "path": "build"},
+       "lock": {"op": "path", "path": "copy.lock"},
+       "environment": {"op": "array", "items": [{"op": "path", "path": "attach"}]},
+       "entry": {"op": "path", "path": "entry"}
+      }
+     }
+    },
+    {
+     "name": "retest",
+     "provider": "run-project-task",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "folder": {"op": "path", "path": "copy.folder"},
+       "task": {"op": "path", "path": "test"},
+       "lock": {"op": "path", "path": "copy.lock"},
+       "environment": {"op": "array", "items": [{"op": "path", "path": "attach"}]},
+       "entry": {"op": "path", "path": "entry"}
+      }
+     }
+    },
+    {
+     "name": "before",
+     "provider": "keep-run-identity",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "copy.commit"},
+       "tracked": {"op": "path", "path": "read.kept"},
+       "saved": {"op": "literal", "value": []},
+       "environment": {"op": "literal", "value": []},
+       "lock": {"op": "path", "path": "copy.lock"},
+       "artifact": {"op": "path", "path": "clean.artifact"},
+       "runs": {"op": "literal", "value": []}
+      }
+     }
+    },
+    {
+     "name": "identity",
+     "provider": "keep-run-identity",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "copy.commit"},
+       "tracked": {"op": "path", "path": "read.kept"},
+       "saved": {"op": "literal", "value": []},
+       "environment": {"op": "array", "items": [{"op": "path", "path": "attach"}]},
+       "lock": {"op": "path", "path": "copy.lock"},
+       "artifact": {"op": "path", "path": "rebuild.artifact"},
+       "runs": {
+        "op": "array",
+        "items": [{"op": "object", "fields": {"run": {"op": "path", "path": "clean.run"}, "inputs": {"op": "path", "path": "before.inputs"}}}]
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ACCEPTED",
+     "when": {
+      "op": "every",
+      "from": {
+       "op": "array",
+       "items": [
+        {"op": "equals", "left": {"op": "path", "path": "clean.artifact"}, "right": {"op": "literal", "value": null}},
+        {"op": "equals", "left": {"op": "path", "path": "identity.artifact.digest"}, "right": {"op": "path", "path": "rebuild.artifact.digest"}}
+       ]
+      },
+      "as": "b",
+      "where": {"op": "path", "from": "b"}
+     }
+    },
+    {
+     "id": "NOT_ACCEPTED",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {
+       "op": "every",
+       "from": {
+        "op": "array",
+        "items": [
+         {"op": "equals", "left": {"op": "path", "path": "clean.artifact"}, "right": {"op": "literal", "value": null}},
+         {"op": "equals", "left": {"op": "path", "path": "identity.artifact.digest"}, "right": {"op": "path", "path": "rebuild.artifact.digest"}}
+        ]
+       },
+       "as": "b",
+       "where": {"op": "path", "from": "b"}
+      },
+      "then": {"op": "literal", "value": false},
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ]
+  },
+  "accept-foundry-run": {
+   "id": "accept-foundry-run",
+   "revision": 1,
+   "intent": "The Foundry's run scene, as a circuit its acceptance runs: the configured build on the working copy held and kept in its run identity, and that identity's artifact, by digest, what each launch in a fresh consumer page is handed with the arguments as typed.",
+   "given": [
+    {"name": "organization", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "credentialRef", "type": "string", "schema": {"type": "string", "pattern": "^vault:"}},
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "build", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "entry", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "operation", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "target", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "x", "type": "number", "schema": {"type": "number"}},
+    {"name": "y", "type": "number", "schema": {"type": "number"}},
+    {"name": "offset", "type": "number", "schema": {"type": "number"}}
+   ],
+   "providers": [
+    {
+     "id": "workspace-environment",
+     "request": {"type": "object", "required": ["repository"], "properties": {"repository": {"type": "string"}}},
+     "answer": {"type": "object", "required": ["id", "path", "text"]}
+    },
+    {
+     "id": "consumer-page",
+     "request": {
+      "type": "object",
+      "required": ["artifact", "operation", "args"],
+      "properties": {
+       "artifact": {"type": "object", "required": ["path", "digest"], "properties": {"digest": {"type": "string", "pattern": "^sha256:"}}},
+       "operation": {"type": "string"},
+       "args": {"type": "object"}
+      }
+     },
+     "answer": {"type": "object", "required": ["result", "changes", "attributes"]}
+    }
+   ],
+   "steps": [
+    {
+     "name": "read",
+     "provider": "read-source-repository",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "organization": {"op": "path", "path": "organization"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "repository": {"op": "path", "path": "repository"}
+      }
+     }
+    },
+    {
+     "name": "copy",
+     "provider": "make-working-copy",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "read.commit"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "install": {"op": "literal", "value": true},
+       "kept": {"op": "literal", "value": null}
+      }
+     }
+    },
+    {
+     "name": "offer",
+     "provider": "workspace-environment",
+     "expression": {"op": "object", "fields": {"repository": {"op": "path", "path": "repository"}}}
+    },
+    {
+     "name": "attach",
+     "provider": "attach-environment-file",
+     "expression": {
+      "op": "object",
+      "fields": {"repository": {"op": "path", "path": "repository"}, "tracked": {"op": "path", "path": "read.files"}, "file": {"op": "path", "path": "offer"}}
+     }
+    },
+    {
+     "name": "built",
+     "provider": "run-project-task",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "folder": {"op": "path", "path": "copy.folder"},
+       "task": {"op": "path", "path": "build"},
+       "lock": {"op": "path", "path": "copy.lock"},
+       "environment": {"op": "array", "items": [{"op": "path", "path": "attach"}]},
+       "entry": {"op": "path", "path": "entry"}
+      }
+     }
+    },
+    {
+     "name": "identity",
+     "provider": "keep-run-identity",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "copy.commit"},
+       "tracked": {"op": "path", "path": "read.kept"},
+       "saved": {"op": "literal", "value": []},
+       "environment": {"op": "array", "items": [{"op": "path", "path": "attach"}]},
+       "lock": {"op": "path", "path": "copy.lock"},
+       "artifact": {"op": "path", "path": "built.artifact"},
+       "runs": {"op": "literal", "value": []}
+      }
+     }
+    },
+    {
+     "name": "launch",
+     "provider": "consumer-page",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "artifact": {"op": "path", "path": "identity.artifact"},
+       "operation": {"op": "path", "path": "operation"},
+       "args": {"op": "object", "fields": {"target": {"op": "path", "path": "target"}, "x": {"op": "path", "path": "x"}, "y": {"op": "path", "path": "y"}}}
+      }
+     }
+    },
+    {
+     "name": "again",
+     "provider": "consumer-page",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "artifact": {"op": "path", "path": "identity.artifact"},
+       "operation": {"op": "path", "path": "operation"},
+       "args": {
+        "op": "object",
+        "fields": {"target": {"op": "path", "path": "target"}, "x": {"op": "path", "path": "x"}, "y": {"op": "path", "path": "offset"}}
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ACCEPTED",
+     "when": {
+      "op": "every",
+      "from": {
+       "op": "array",
+       "items": [
+        {"op": "equals", "left": {"op": "path", "path": "identity.artifact.digest"}, "right": {"op": "path", "path": "built.artifact.digest"}},
+        {"op": "path", "path": "launch.result"},
+        {"op": "path", "path": "again.result"}
+       ]
+      },
+      "as": "b",
+      "where": {"op": "path", "from": "b"}
+     }
+    },
+    {
+     "id": "NOT_ACCEPTED",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {
+       "op": "every",
+       "from": {
+        "op": "array",
+        "items": [
+         {"op": "equals", "left": {"op": "path", "path": "identity.artifact.digest"}, "right": {"op": "path", "path": "built.artifact.digest"}},
+         {"op": "path", "path": "launch.result"},
+         {"op": "path", "path": "again.result"}
+        ]
+       },
+       "as": "b",
+       "where": {"op": "path", "from": "b"}
+      },
+      "then": {"op": "literal", "value": false},
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ]
+  },
+  "accept-foundry-resume": {
+   "id": "accept-foundry-resume",
+   "revision": 1,
+   "intent": "The Foundry's resume scene, as a circuit its acceptance runs: a saved change makes the configured build history, the build on the new revision supplies a new artifact the launch is handed, and opening the library again reuses the working copy with every run where it was left.",
+   "given": [
+    {"name": "organization", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "credentialRef", "type": "string", "schema": {"type": "string", "pattern": "^vault:"}},
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "build", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "entry", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "path", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "operation", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "target", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "x", "type": "number", "schema": {"type": "number"}},
+    {"name": "y", "type": "number", "schema": {"type": "number"}}
+   ],
+   "providers": [
+    {
+     "id": "workspace-environment",
+     "request": {"type": "object", "required": ["repository"], "properties": {"repository": {"type": "string"}}},
+     "answer": {"type": "object", "required": ["id", "path", "text"]}
+    },
+    {
+     "id": "workspace-files",
+     "request": {
+      "type": "object",
+      "required": ["folder", "path"],
+      "properties": {"folder": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}}
+     },
+     "answer": {"type": "object", "required": ["path", "digest"]}
+    },
+    {
+     "id": "consumer-page",
+     "request": {
+      "type": "object",
+      "required": ["artifact", "operation", "args"],
+      "properties": {
+       "artifact": {"type": "object", "required": ["path", "digest"], "properties": {"digest": {"type": "string", "pattern": "^sha256:"}}},
+       "operation": {"type": "string"},
+       "args": {"type": "object"}
+      }
+     },
+     "answer": {"type": "object", "required": ["result", "changes", "attributes"]}
+    }
+   ],
+   "steps": [
+    {
+     "name": "read",
+     "provider": "read-source-repository",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "organization": {"op": "path", "path": "organization"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "repository": {"op": "path", "path": "repository"}
+      }
+     }
+    },
+    {
+     "name": "copy",
+     "provider": "make-working-copy",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "read.commit"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "install": {"op": "literal", "value": true},
+       "kept": {"op": "literal", "value": null}
+      }
+     }
+    },
+    {
+     "name": "offer",
+     "provider": "workspace-environment",
+     "expression": {"op": "object", "fields": {"repository": {"op": "path", "path": "repository"}}}
+    },
+    {
+     "name": "attach",
+     "provider": "attach-environment-file",
+     "expression": {
+      "op": "object",
+      "fields": {"repository": {"op": "path", "path": "repository"}, "tracked": {"op": "path", "path": "read.files"}, "file": {"op": "path", "path": "offer"}}
+     }
+    },
+    {
+     "name": "first",
+     "provider": "run-project-task",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "folder": {"op": "path", "path": "copy.folder"},
+       "task": {"op": "path", "path": "build"},
+       "lock": {"op": "path", "path": "copy.lock"},
+       "environment": {"op": "array", "items": [{"op": "path", "path": "attach"}]},
+       "entry": {"op": "path", "path": "entry"}
+      }
+     }
+    },
+    {
+     "name": "before",
+     "provider": "keep-run-identity",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "copy.commit"},
+       "tracked": {"op": "path", "path": "read.kept"},
+       "saved": {"op": "literal", "value": []},
+       "environment": {"op": "array", "items": [{"op": "path", "path": "attach"}]},
+       "lock": {"op": "path", "path": "copy.lock"},
+       "artifact": {"op": "path", "path": "first.artifact"},
+       "runs": {"op": "literal", "value": []}
+      }
+     }
+    },
+    {
+     "name": "save",
+     "provider": "workspace-files",
+     "expression": {"op": "object", "fields": {"folder": {"op": "path", "path": "copy.folder"}, "path": {"op": "path", "path": "path"}}}
+    },
+    {
+     "name": "rebuild",
+     "provider": "run-project-task",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "folder": {"op": "path", "path": "copy.folder"},
+       "task": {"op": "path", "path": "build"},
+       "lock": {"op": "path", "path": "copy.lock"},
+       "environment": {"op": "array", "items": [{"op": "path", "path": "attach"}]},
+       "entry": {"op": "path", "path": "entry"}
+      }
+     }
+    },
+    {
+     "name": "after",
+     "provider": "keep-run-identity",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "copy.commit"},
+       "tracked": {"op": "path", "path": "read.kept"},
+       "saved": {"op": "array", "items": [{"op": "path", "path": "save"}]},
+       "environment": {"op": "array", "items": [{"op": "path", "path": "attach"}]},
+       "lock": {"op": "path", "path": "copy.lock"},
+       "artifact": {"op": "path", "path": "rebuild.artifact"},
+       "runs": {
+        "op": "array",
+        "items": [{"op": "object", "fields": {"run": {"op": "path", "path": "first.run"}, "inputs": {"op": "path", "path": "before.inputs"}}}]
+       }
+      }
+     }
+    },
+    {
+     "name": "launch",
+     "provider": "consumer-page",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "artifact": {"op": "path", "path": "after.artifact"},
+       "operation": {"op": "path", "path": "operation"},
+       "args": {"op": "object", "fields": {"target": {"op": "path", "path": "target"}, "x": {"op": "path", "path": "x"}, "y": {"op": "path", "path": "y"}}}
+      }
+     }
+    },
+    {
+     "name": "reopen",
+     "provider": "make-working-copy",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "read.commit"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "install": {"op": "literal", "value": false},
+       "kept": {"op": "path", "path": "copy"}
+      }
+     }
+    },
+    {
+     "name": "back",
+     "provider": "keep-run-identity",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "reopen.commit"},
+       "tracked": {"op": "path", "path": "read.kept"},
+       "saved": {"op": "array", "items": [{"op": "path", "path": "save"}]},
+       "environment": {"op": "array", "items": [{"op": "path", "path": "attach"}]},
+       "lock": {"op": "path", "path": "reopen.lock"},
+       "artifact": {"op": "path", "path": "rebuild.artifact"},
+       "runs": {
+        "op": "array",
+        "items": [
+         {"op": "object", "fields": {"run": {"op": "path", "path": "first.run"}, "inputs": {"op": "path", "path": "before.inputs"}}},
+         {"op": "object", "fields": {"run": {"op": "path", "path": "rebuild.run"}, "inputs": {"op": "path", "path": "after.inputs"}}}
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ACCEPTED",
+     "when": {
+      "op": "every",
+      "from": {
+       "op": "array",
+       "items": [
+        {"op": "equals", "left": {"op": "path", "path": "reopen.folder"}, "right": {"op": "path", "path": "copy.folder"}},
+        {"op": "equals", "left": {"op": "path", "path": "back.inputs"}, "right": {"op": "path", "path": "after.inputs"}}
+       ]
+      },
+      "as": "b",
+      "where": {"op": "path", "from": "b"}
+     }
+    },
+    {
+     "id": "NOT_ACCEPTED",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {
+       "op": "every",
+       "from": {
+        "op": "array",
+        "items": [
+         {"op": "equals", "left": {"op": "path", "path": "reopen.folder"}, "right": {"op": "path", "path": "copy.folder"}},
+         {"op": "equals", "left": {"op": "path", "path": "back.inputs"}, "right": {"op": "path", "path": "after.inputs"}}
+        ]
+       },
+       "as": "b",
+       "where": {"op": "path", "from": "b"}
+      },
+      "then": {"op": "literal", "value": false},
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ]
+  },
+  "accept-foundry-transform": {
+   "id": "accept-foundry-transform",
+   "revision": 1,
+   "intent": "The Foundry's transform scene, as a circuit its acceptance runs: translate() parsed and read into SEJ by the TypeScript and page profiles, its circuit run on the original's first launch with its page providers on the frontend kernel, and compared with that launch.",
+   "given": [
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "commit", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "file", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "function", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "profiles", "type": "array", "schema": {"type": "array", "items": {"type": "string"}}},
+    {"name": "launch", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "target", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "x", "type": "number", "schema": {"type": "number"}},
+    {"name": "y", "type": "number", "schema": {"type": "number"}}
+   ],
+   "steps": [
+    {
+     "name": "parsed",
+     "provider": "parse-frontend-syntax",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "commit"},
+       "file": {"op": "path", "path": "file"},
+       "blank": {"op": "literal", "value": "types"}
+      }
+     }
+    },
+    {
+     "name": "read",
+     "provider": "read-code-into-circuit",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "commit"},
+       "file": {"op": "path", "path": "file"},
+       "source": {"op": "path", "path": "parsed.source"},
+       "function": {"op": "path", "path": "function"},
+       "profiles": {"op": "path", "path": "profiles"}
+      }
+     }
+    },
+    {"name": "find", "provider": "page-find", "expression": {"op": "object", "fields": {"selector": {"op": "path", "path": "target"}}}},
+    {
+     "name": "prior",
+     "provider": "page-read-attribute",
+     "when": {"op": "if", "when": {"op": "path", "path": "find"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {"op": "object", "fields": {"element": {"op": "path", "path": "find"}, "name": {"op": "literal", "value": "transform"}}}
+    },
+    {
+     "name": "prev",
+     "expression": {"op": "if", "when": {"op": "path", "path": "prior"}, "then": {"op": "path", "path": "prior"}, "else": {"op": "literal", "value": ""}}
+    },
+    {
+     "name": "next",
+     "expression": {
+      "op": "if",
+      "when": {"op": "trim", "value": {"op": "path", "path": "prev"}},
+      "then": {
+       "op": "format",
+       "template": "{prev} translate({x}, {y})",
+       "values": {"prev": {"op": "path", "path": "prev"}, "x": {"op": "path", "path": "x"}, "y": {"op": "path", "path": "y"}}
+      },
+      "else": {"op": "format", "template": "translate({x}, {y})", "values": {"x": {"op": "path", "path": "x"}, "y": {"op": "path", "path": "y"}}}
+     }
+    },
+    {
+     "name": "writing",
+     "expression": {
+      "op": "object",
+      "fields": {"element": {"op": "path", "path": "find"}, "name": {"op": "literal", "value": "transform"}, "value": {"op": "path", "path": "next"}}
+     }
+    },
+    {
+     "name": "write",
+     "provider": "page-write-attribute",
+     "when": {"op": "if", "when": {"op": "path", "path": "find"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {"op": "path", "path": "writing"}
+    },
+    {
+     "name": "ran",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "result": {"op": "if", "when": {"op": "path", "path": "find"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+       "writes": {
+        "op": "if",
+        "when": {"op": "path", "path": "find"},
+        "then": {"op": "array", "items": [{"op": "path", "path": "writing"}]},
+        "else": {"op": "literal", "value": []}
+       },
+       "unanswered": {"op": "literal", "value": []}
+      }
+     }
+    },
+    {
+     "name": "parity",
+     "provider": "compare-circuit-parity",
+     "expression": {"op": "object", "fields": {"launch": {"op": "path", "path": "launch"}, "circuit": {"op": "path", "path": "ran"}}}
+    }
+   ],
+   "outcomes": [
+    {"id": "ACCEPTED", "when": {"op": "equals", "left": {"op": "path", "path": "parity.verdict"}, "right": {"op": "literal", "value": "SAME"}}},
+    {
+     "id": "NOT_ACCEPTED",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {"op": "equals", "left": {"op": "path", "path": "parity.verdict"}, "right": {"op": "literal", "value": "SAME"}},
+      "then": {"op": "literal", "value": false},
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ]
+  },
+  "accept-foundry-boundary": {
+   "id": "accept-foundry-boundary",
+   "revision": 1,
+   "intent": "The Foundry's boundary scene, as a circuit its acceptance runs: translate()'s compose step bound to compose-transform on the Node kernel, run on its first fixture and on a target the page doesn't hold, each compared with the original's launch.",
+   "given": [
+    {
+     "name": "binding",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["capability", "kernel", "via"],
+      "properties": {"capability": {"type": "string"}, "kernel": {"type": "string"}, "via": {"enum": ["http"]}}
+     }
+    },
+    {
+     "name": "first",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["launch", "target", "x", "y"],
+      "properties": {"launch": {"type": "string"}, "target": {"type": "string"}, "x": {"type": "number"}, "y": {"type": "number"}}
+     }
+    },
+    {
+     "name": "missing",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["launch", "target", "x", "y"],
+      "properties": {"launch": {"type": "string"}, "target": {"type": "string"}, "x": {"type": "number"}, "y": {"type": "number"}}
+     }
+    }
+   ],
+   "steps": [
+    {"name": "find", "provider": "page-find", "expression": {"op": "object", "fields": {"selector": {"op": "path", "path": "first.target"}}}},
+    {
+     "name": "prior",
+     "provider": "page-read-attribute",
+     "when": {"op": "if", "when": {"op": "path", "path": "find"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {"op": "object", "fields": {"element": {"op": "path", "path": "find"}, "name": {"op": "literal", "value": "transform"}}}
+    },
+    {
+     "name": "compose",
+     "provider": "invoke-bound-capability",
+     "when": {"op": "if", "when": {"op": "path", "path": "find"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {
+      "op": "object",
+      "fields": {
+       "capability": {"op": "path", "path": "binding.capability"},
+       "kernel": {"op": "path", "path": "binding.kernel"},
+       "via": {"op": "path", "path": "binding.via"},
+       "request": {
+        "op": "object",
+        "fields": {
+         "prev": {"op": "if", "when": {"op": "path", "path": "prior"}, "then": {"op": "path", "path": "prior"}, "else": {"op": "literal", "value": ""}},
+         "x": {"op": "path", "path": "first.x"},
+         "y": {"op": "path", "path": "first.y"}
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "writing",
+     "expression": {
+      "op": "object",
+      "fields": {"element": {"op": "path", "path": "find"}, "name": {"op": "literal", "value": "transform"}, "value": {"op": "path", "path": "compose.answer"}}
+     }
+    },
+    {
+     "name": "write",
+     "provider": "page-write-attribute",
+     "when": {
+      "op": "if",
+      "when": {"op": "path", "path": "compose.answered"},
+      "then": {"op": "literal", "value": true},
+      "else": {"op": "literal", "value": false}
+     },
+     "expression": {"op": "path", "path": "writing"}
+    },
+    {
+     "name": "ran",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "result": {
+        "op": "if",
+        "when": {"op": "path", "path": "find"},
+        "then": {
+         "op": "if",
+         "when": {"op": "path", "path": "compose.answered"},
+         "then": {"op": "literal", "value": true},
+         "else": {"op": "literal", "value": null}
+        },
+        "else": {"op": "literal", "value": false}
+       },
+       "writes": {
+        "op": "if",
+        "when": {"op": "path", "path": "compose.answered"},
+        "then": {"op": "array", "items": [{"op": "path", "path": "writing"}]},
+        "else": {"op": "literal", "value": []}
+       },
+       "unanswered": {
+        "op": "if",
+        "when": {"op": "path", "path": "find"},
+        "then": {
+         "op": "if",
+         "when": {"op": "path", "path": "compose.answered"},
+         "then": {"op": "literal", "value": []},
+         "else": {"op": "literal", "value": ["compose"]}
+        },
+        "else": {"op": "literal", "value": []}
+       },
+       "sent": {"op": "if", "when": {"op": "path", "path": "compose"}, "then": {"op": "literal", "value": 1}, "else": {"op": "literal", "value": 0}}
+      }
+     }
+    },
+    {
+     "name": "parity",
+     "provider": "compare-circuit-parity",
+     "expression": {"op": "object", "fields": {"launch": {"op": "path", "path": "first.launch"}, "circuit": {"op": "path", "path": "ran"}}}
+    },
+    {
+     "name": "find-missing",
+     "provider": "page-find",
+     "expression": {"op": "object", "fields": {"selector": {"op": "path", "path": "missing.target"}}}
+    },
+    {
+     "name": "prior-missing",
+     "provider": "page-read-attribute",
+     "when": {"op": "if", "when": {"op": "path", "path": "find-missing"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {"op": "object", "fields": {"element": {"op": "path", "path": "find-missing"}, "name": {"op": "literal", "value": "transform"}}}
+    },
+    {
+     "name": "compose-missing",
+     "provider": "invoke-bound-capability",
+     "when": {"op": "if", "when": {"op": "path", "path": "find-missing"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {
+      "op": "object",
+      "fields": {
+       "capability": {"op": "path", "path": "binding.capability"},
+       "kernel": {"op": "path", "path": "binding.kernel"},
+       "via": {"op": "path", "path": "binding.via"},
+       "request": {
+        "op": "object",
+        "fields": {
+         "prev": {
+          "op": "if",
+          "when": {"op": "path", "path": "prior-missing"},
+          "then": {"op": "path", "path": "prior-missing"},
+          "else": {"op": "literal", "value": ""}
+         },
+         "x": {"op": "path", "path": "missing.x"},
+         "y": {"op": "path", "path": "missing.y"}
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "writing-missing",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "element": {"op": "path", "path": "find-missing"},
+       "name": {"op": "literal", "value": "transform"},
+       "value": {"op": "path", "path": "compose-missing.answer"}
+      }
+     }
+    },
+    {
+     "name": "write-missing",
+     "provider": "page-write-attribute",
+     "when": {
+      "op": "if",
+      "when": {"op": "path", "path": "compose-missing.answered"},
+      "then": {"op": "literal", "value": true},
+      "else": {"op": "literal", "value": false}
+     },
+     "expression": {"op": "path", "path": "writing-missing"}
+    },
+    {
+     "name": "ran-missing",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "result": {
+        "op": "if",
+        "when": {"op": "path", "path": "find-missing"},
+        "then": {
+         "op": "if",
+         "when": {"op": "path", "path": "compose-missing.answered"},
+         "then": {"op": "literal", "value": true},
+         "else": {"op": "literal", "value": null}
+        },
+        "else": {"op": "literal", "value": false}
+       },
+       "writes": {
+        "op": "if",
+        "when": {"op": "path", "path": "compose-missing.answered"},
+        "then": {"op": "array", "items": [{"op": "path", "path": "writing-missing"}]},
+        "else": {"op": "literal", "value": []}
+       },
+       "unanswered": {
+        "op": "if",
+        "when": {"op": "path", "path": "find-missing"},
+        "then": {
+         "op": "if",
+         "when": {"op": "path", "path": "compose-missing.answered"},
+         "then": {"op": "literal", "value": []},
+         "else": {"op": "literal", "value": ["compose"]}
+        },
+        "else": {"op": "literal", "value": []}
+       },
+       "sent": {"op": "if", "when": {"op": "path", "path": "compose-missing"}, "then": {"op": "literal", "value": 1}, "else": {"op": "literal", "value": 0}}
+      }
+     }
+    },
+    {
+     "name": "parity-missing",
+     "provider": "compare-circuit-parity",
+     "expression": {"op": "object", "fields": {"launch": {"op": "path", "path": "missing.launch"}, "circuit": {"op": "path", "path": "ran-missing"}}}
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ACCEPTED",
+     "when": {
+      "op": "if",
+      "when": {"op": "equals", "left": {"op": "path", "path": "parity.verdict"}, "right": {"op": "literal", "value": "SAME"}},
+      "then": {"op": "equals", "left": {"op": "path", "path": "parity-missing.verdict"}, "right": {"op": "literal", "value": "SAME"}},
+      "else": {"op": "literal", "value": false}
+     }
+    },
+    {
+     "id": "NOT_ACCEPTED",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {"op": "equals", "left": {"op": "path", "path": "parity.verdict"}, "right": {"op": "literal", "value": "SAME"}},
+      "then": {
+       "op": "if",
+       "when": {"op": "equals", "left": {"op": "path", "path": "parity-missing.verdict"}, "right": {"op": "literal", "value": "SAME"}},
+       "then": {"op": "literal", "value": false},
+       "else": {"op": "literal", "value": true}
+      },
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ]
+  },
+  "accept-foundry-defect": {
+   "id": "accept-foundry-defect",
+   "revision": 1,
+   "intent": "The Foundry's defect scene, as a circuit its acceptance runs: translate()'s compose step on Node, run on a planted wrong answer that the comparison must name as differing, then on Node's real answer that holds.",
+   "given": [
+    {
+     "name": "binding",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["capability", "kernel", "via"],
+      "properties": {"capability": {"type": "string"}, "kernel": {"type": "string"}, "via": {"enum": ["http"]}}
+     }
+    },
+    {
+     "name": "planted",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["launch", "target", "x", "y"],
+      "properties": {"launch": {"type": "string"}, "target": {"type": "string"}, "x": {"type": "number"}, "y": {"type": "number"}}
+     }
+    },
+    {
+     "name": "first",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["launch", "target", "x", "y"],
+      "properties": {"launch": {"type": "string"}, "target": {"type": "string"}, "x": {"type": "number"}, "y": {"type": "number"}}
+     }
+    }
+   ],
+   "steps": [
+    {
+     "name": "find-planted",
+     "provider": "page-find",
+     "expression": {"op": "object", "fields": {"selector": {"op": "path", "path": "planted.target"}}}
+    },
+    {
+     "name": "prior-planted",
+     "provider": "page-read-attribute",
+     "when": {"op": "if", "when": {"op": "path", "path": "find-planted"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {"op": "object", "fields": {"element": {"op": "path", "path": "find-planted"}, "name": {"op": "literal", "value": "transform"}}}
+    },
+    {
+     "name": "compose-planted",
+     "provider": "invoke-bound-capability",
+     "when": {"op": "if", "when": {"op": "path", "path": "find-planted"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {
+      "op": "object",
+      "fields": {
+       "capability": {"op": "path", "path": "binding.capability"},
+       "kernel": {"op": "path", "path": "binding.kernel"},
+       "via": {"op": "path", "path": "binding.via"},
+       "request": {
+        "op": "object",
+        "fields": {
+         "prev": {
+          "op": "if",
+          "when": {"op": "path", "path": "prior-planted"},
+          "then": {"op": "path", "path": "prior-planted"},
+          "else": {"op": "literal", "value": ""}
+         },
+         "x": {"op": "path", "path": "planted.x"},
+         "y": {"op": "path", "path": "planted.y"}
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "writing-planted",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "element": {"op": "path", "path": "find-planted"},
+       "name": {"op": "literal", "value": "transform"},
+       "value": {"op": "path", "path": "compose-planted.answer"}
+      }
+     }
+    },
+    {
+     "name": "write-planted",
+     "provider": "page-write-attribute",
+     "when": {
+      "op": "if",
+      "when": {"op": "path", "path": "compose-planted.answered"},
+      "then": {"op": "literal", "value": true},
+      "else": {"op": "literal", "value": false}
+     },
+     "expression": {"op": "path", "path": "writing-planted"}
+    },
+    {
+     "name": "ran-planted",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "result": {
+        "op": "if",
+        "when": {"op": "path", "path": "find-planted"},
+        "then": {
+         "op": "if",
+         "when": {"op": "path", "path": "compose-planted.answered"},
+         "then": {"op": "literal", "value": true},
+         "else": {"op": "literal", "value": null}
+        },
+        "else": {"op": "literal", "value": false}
+       },
+       "writes": {
+        "op": "if",
+        "when": {"op": "path", "path": "compose-planted.answered"},
+        "then": {"op": "array", "items": [{"op": "path", "path": "writing-planted"}]},
+        "else": {"op": "literal", "value": []}
+       },
+       "unanswered": {
+        "op": "if",
+        "when": {"op": "path", "path": "find-planted"},
+        "then": {
+         "op": "if",
+         "when": {"op": "path", "path": "compose-planted.answered"},
+         "then": {"op": "literal", "value": []},
+         "else": {"op": "literal", "value": ["compose"]}
+        },
+        "else": {"op": "literal", "value": []}
+       },
+       "sent": {"op": "if", "when": {"op": "path", "path": "compose-planted"}, "then": {"op": "literal", "value": 1}, "else": {"op": "literal", "value": 0}}
+      }
+     }
+    },
+    {
+     "name": "parity-planted",
+     "provider": "compare-circuit-parity",
+     "expression": {"op": "object", "fields": {"launch": {"op": "path", "path": "planted.launch"}, "circuit": {"op": "path", "path": "ran-planted"}}}
+    },
+    {"name": "find", "provider": "page-find", "expression": {"op": "object", "fields": {"selector": {"op": "path", "path": "first.target"}}}},
+    {
+     "name": "prior",
+     "provider": "page-read-attribute",
+     "when": {"op": "if", "when": {"op": "path", "path": "find"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {"op": "object", "fields": {"element": {"op": "path", "path": "find"}, "name": {"op": "literal", "value": "transform"}}}
+    },
+    {
+     "name": "compose",
+     "provider": "invoke-bound-capability",
+     "when": {"op": "if", "when": {"op": "path", "path": "find"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {
+      "op": "object",
+      "fields": {
+       "capability": {"op": "path", "path": "binding.capability"},
+       "kernel": {"op": "path", "path": "binding.kernel"},
+       "via": {"op": "path", "path": "binding.via"},
+       "request": {
+        "op": "object",
+        "fields": {
+         "prev": {"op": "if", "when": {"op": "path", "path": "prior"}, "then": {"op": "path", "path": "prior"}, "else": {"op": "literal", "value": ""}},
+         "x": {"op": "path", "path": "first.x"},
+         "y": {"op": "path", "path": "first.y"}
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "writing",
+     "expression": {
+      "op": "object",
+      "fields": {"element": {"op": "path", "path": "find"}, "name": {"op": "literal", "value": "transform"}, "value": {"op": "path", "path": "compose.answer"}}
+     }
+    },
+    {
+     "name": "write",
+     "provider": "page-write-attribute",
+     "when": {
+      "op": "if",
+      "when": {"op": "path", "path": "compose.answered"},
+      "then": {"op": "literal", "value": true},
+      "else": {"op": "literal", "value": false}
+     },
+     "expression": {"op": "path", "path": "writing"}
+    },
+    {
+     "name": "ran",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "result": {
+        "op": "if",
+        "when": {"op": "path", "path": "find"},
+        "then": {
+         "op": "if",
+         "when": {"op": "path", "path": "compose.answered"},
+         "then": {"op": "literal", "value": true},
+         "else": {"op": "literal", "value": null}
+        },
+        "else": {"op": "literal", "value": false}
+       },
+       "writes": {
+        "op": "if",
+        "when": {"op": "path", "path": "compose.answered"},
+        "then": {"op": "array", "items": [{"op": "path", "path": "writing"}]},
+        "else": {"op": "literal", "value": []}
+       },
+       "unanswered": {
+        "op": "if",
+        "when": {"op": "path", "path": "find"},
+        "then": {
+         "op": "if",
+         "when": {"op": "path", "path": "compose.answered"},
+         "then": {"op": "literal", "value": []},
+         "else": {"op": "literal", "value": ["compose"]}
+        },
+        "else": {"op": "literal", "value": []}
+       },
+       "sent": {"op": "if", "when": {"op": "path", "path": "compose"}, "then": {"op": "literal", "value": 1}, "else": {"op": "literal", "value": 0}}
+      }
+     }
+    },
+    {
+     "name": "parity",
+     "provider": "compare-circuit-parity",
+     "expression": {"op": "object", "fields": {"launch": {"op": "path", "path": "first.launch"}, "circuit": {"op": "path", "path": "ran"}}}
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ACCEPTED",
+     "when": {
+      "op": "if",
+      "when": {"op": "equals", "left": {"op": "path", "path": "parity-planted.verdict"}, "right": {"op": "literal", "value": "DIFFERS"}},
+      "then": {"op": "equals", "left": {"op": "path", "path": "parity.verdict"}, "right": {"op": "literal", "value": "SAME"}},
+      "else": {"op": "literal", "value": false}
+     }
+    },
+    {
+     "id": "NOT_ACCEPTED",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {
+       "op": "if",
+       "when": {"op": "equals", "left": {"op": "path", "path": "parity-planted.verdict"}, "right": {"op": "literal", "value": "DIFFERS"}},
+       "then": {"op": "equals", "left": {"op": "path", "path": "parity.verdict"}, "right": {"op": "literal", "value": "SAME"}},
+       "else": {"op": "literal", "value": false}
+      },
+      "then": {"op": "literal", "value": false},
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ]
+  },
+  "accept-foundry-unverified": {
+   "id": "accept-foundry-unverified",
+   "revision": 1,
+   "intent": "The Foundry's unverified scene, as a circuit its acceptance runs: translate()'s compose step on Node, held on its first fixture, then a dropped connection the comparison must call unverified and never same, then the connection back and the fixture holding again.",
+   "given": [
+    {
+     "name": "binding",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["capability", "kernel", "via"],
+      "properties": {"capability": {"type": "string"}, "kernel": {"type": "string"}, "via": {"enum": ["http"]}}
+     }
+    },
+    {
+     "name": "held",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["launch", "target", "x", "y"],
+      "properties": {"launch": {"type": "string"}, "target": {"type": "string"}, "x": {"type": "number"}, "y": {"type": "number"}}
+     }
+    },
+    {
+     "name": "dropped",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["launch", "target", "x", "y"],
+      "properties": {"launch": {"type": "string"}, "target": {"type": "string"}, "x": {"type": "number"}, "y": {"type": "number"}}
+     }
+    },
+    {
+     "name": "back",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["launch", "target", "x", "y"],
+      "properties": {"launch": {"type": "string"}, "target": {"type": "string"}, "x": {"type": "number"}, "y": {"type": "number"}}
+     }
+    }
+   ],
+   "steps": [
+    {"name": "find-held", "provider": "page-find", "expression": {"op": "object", "fields": {"selector": {"op": "path", "path": "held.target"}}}},
+    {
+     "name": "prior-held",
+     "provider": "page-read-attribute",
+     "when": {"op": "if", "when": {"op": "path", "path": "find-held"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {"op": "object", "fields": {"element": {"op": "path", "path": "find-held"}, "name": {"op": "literal", "value": "transform"}}}
+    },
+    {
+     "name": "compose-held",
+     "provider": "invoke-bound-capability",
+     "when": {"op": "if", "when": {"op": "path", "path": "find-held"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {
+      "op": "object",
+      "fields": {
+       "capability": {"op": "path", "path": "binding.capability"},
+       "kernel": {"op": "path", "path": "binding.kernel"},
+       "via": {"op": "path", "path": "binding.via"},
+       "request": {
+        "op": "object",
+        "fields": {
+         "prev": {
+          "op": "if",
+          "when": {"op": "path", "path": "prior-held"},
+          "then": {"op": "path", "path": "prior-held"},
+          "else": {"op": "literal", "value": ""}
+         },
+         "x": {"op": "path", "path": "held.x"},
+         "y": {"op": "path", "path": "held.y"}
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "writing-held",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "element": {"op": "path", "path": "find-held"},
+       "name": {"op": "literal", "value": "transform"},
+       "value": {"op": "path", "path": "compose-held.answer"}
+      }
+     }
+    },
+    {
+     "name": "write-held",
+     "provider": "page-write-attribute",
+     "when": {
+      "op": "if",
+      "when": {"op": "path", "path": "compose-held.answered"},
+      "then": {"op": "literal", "value": true},
+      "else": {"op": "literal", "value": false}
+     },
+     "expression": {"op": "path", "path": "writing-held"}
+    },
+    {
+     "name": "ran-held",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "result": {
+        "op": "if",
+        "when": {"op": "path", "path": "find-held"},
+        "then": {
+         "op": "if",
+         "when": {"op": "path", "path": "compose-held.answered"},
+         "then": {"op": "literal", "value": true},
+         "else": {"op": "literal", "value": null}
+        },
+        "else": {"op": "literal", "value": false}
+       },
+       "writes": {
+        "op": "if",
+        "when": {"op": "path", "path": "compose-held.answered"},
+        "then": {"op": "array", "items": [{"op": "path", "path": "writing-held"}]},
+        "else": {"op": "literal", "value": []}
+       },
+       "unanswered": {
+        "op": "if",
+        "when": {"op": "path", "path": "find-held"},
+        "then": {
+         "op": "if",
+         "when": {"op": "path", "path": "compose-held.answered"},
+         "then": {"op": "literal", "value": []},
+         "else": {"op": "literal", "value": ["compose"]}
+        },
+        "else": {"op": "literal", "value": []}
+       },
+       "sent": {"op": "if", "when": {"op": "path", "path": "compose-held"}, "then": {"op": "literal", "value": 1}, "else": {"op": "literal", "value": 0}}
+      }
+     }
+    },
+    {
+     "name": "parity-held",
+     "provider": "compare-circuit-parity",
+     "expression": {"op": "object", "fields": {"launch": {"op": "path", "path": "held.launch"}, "circuit": {"op": "path", "path": "ran-held"}}}
+    },
+    {
+     "name": "find-dropped",
+     "provider": "page-find",
+     "expression": {"op": "object", "fields": {"selector": {"op": "path", "path": "dropped.target"}}}
+    },
+    {
+     "name": "prior-dropped",
+     "provider": "page-read-attribute",
+     "when": {"op": "if", "when": {"op": "path", "path": "find-dropped"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {"op": "object", "fields": {"element": {"op": "path", "path": "find-dropped"}, "name": {"op": "literal", "value": "transform"}}}
+    },
+    {
+     "name": "compose-dropped",
+     "provider": "invoke-bound-capability",
+     "when": {"op": "if", "when": {"op": "path", "path": "find-dropped"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {
+      "op": "object",
+      "fields": {
+       "capability": {"op": "path", "path": "binding.capability"},
+       "kernel": {"op": "path", "path": "binding.kernel"},
+       "via": {"op": "path", "path": "binding.via"},
+       "request": {
+        "op": "object",
+        "fields": {
+         "prev": {
+          "op": "if",
+          "when": {"op": "path", "path": "prior-dropped"},
+          "then": {"op": "path", "path": "prior-dropped"},
+          "else": {"op": "literal", "value": ""}
+         },
+         "x": {"op": "path", "path": "dropped.x"},
+         "y": {"op": "path", "path": "dropped.y"}
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "writing-dropped",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "element": {"op": "path", "path": "find-dropped"},
+       "name": {"op": "literal", "value": "transform"},
+       "value": {"op": "path", "path": "compose-dropped.answer"}
+      }
+     }
+    },
+    {
+     "name": "write-dropped",
+     "provider": "page-write-attribute",
+     "when": {
+      "op": "if",
+      "when": {"op": "path", "path": "compose-dropped.answered"},
+      "then": {"op": "literal", "value": true},
+      "else": {"op": "literal", "value": false}
+     },
+     "expression": {"op": "path", "path": "writing-dropped"}
+    },
+    {
+     "name": "ran-dropped",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "result": {
+        "op": "if",
+        "when": {"op": "path", "path": "find-dropped"},
+        "then": {
+         "op": "if",
+         "when": {"op": "path", "path": "compose-dropped.answered"},
+         "then": {"op": "literal", "value": true},
+         "else": {"op": "literal", "value": null}
+        },
+        "else": {"op": "literal", "value": false}
+       },
+       "writes": {
+        "op": "if",
+        "when": {"op": "path", "path": "compose-dropped.answered"},
+        "then": {"op": "array", "items": [{"op": "path", "path": "writing-dropped"}]},
+        "else": {"op": "literal", "value": []}
+       },
+       "unanswered": {
+        "op": "if",
+        "when": {"op": "path", "path": "find-dropped"},
+        "then": {
+         "op": "if",
+         "when": {"op": "path", "path": "compose-dropped.answered"},
+         "then": {"op": "literal", "value": []},
+         "else": {"op": "literal", "value": ["compose"]}
+        },
+        "else": {"op": "literal", "value": []}
+       },
+       "sent": {"op": "if", "when": {"op": "path", "path": "compose-dropped"}, "then": {"op": "literal", "value": 1}, "else": {"op": "literal", "value": 0}}
+      }
+     }
+    },
+    {
+     "name": "parity-dropped",
+     "provider": "compare-circuit-parity",
+     "expression": {"op": "object", "fields": {"launch": {"op": "path", "path": "dropped.launch"}, "circuit": {"op": "path", "path": "ran-dropped"}}}
+    },
+    {"name": "find-back", "provider": "page-find", "expression": {"op": "object", "fields": {"selector": {"op": "path", "path": "back.target"}}}},
+    {
+     "name": "prior-back",
+     "provider": "page-read-attribute",
+     "when": {"op": "if", "when": {"op": "path", "path": "find-back"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {"op": "object", "fields": {"element": {"op": "path", "path": "find-back"}, "name": {"op": "literal", "value": "transform"}}}
+    },
+    {
+     "name": "compose-back",
+     "provider": "invoke-bound-capability",
+     "when": {"op": "if", "when": {"op": "path", "path": "find-back"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+     "expression": {
+      "op": "object",
+      "fields": {
+       "capability": {"op": "path", "path": "binding.capability"},
+       "kernel": {"op": "path", "path": "binding.kernel"},
+       "via": {"op": "path", "path": "binding.via"},
+       "request": {
+        "op": "object",
+        "fields": {
+         "prev": {
+          "op": "if",
+          "when": {"op": "path", "path": "prior-back"},
+          "then": {"op": "path", "path": "prior-back"},
+          "else": {"op": "literal", "value": ""}
+         },
+         "x": {"op": "path", "path": "back.x"},
+         "y": {"op": "path", "path": "back.y"}
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "writing-back",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "element": {"op": "path", "path": "find-back"},
+       "name": {"op": "literal", "value": "transform"},
+       "value": {"op": "path", "path": "compose-back.answer"}
+      }
+     }
+    },
+    {
+     "name": "write-back",
+     "provider": "page-write-attribute",
+     "when": {
+      "op": "if",
+      "when": {"op": "path", "path": "compose-back.answered"},
+      "then": {"op": "literal", "value": true},
+      "else": {"op": "literal", "value": false}
+     },
+     "expression": {"op": "path", "path": "writing-back"}
+    },
+    {
+     "name": "ran-back",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "result": {
+        "op": "if",
+        "when": {"op": "path", "path": "find-back"},
+        "then": {
+         "op": "if",
+         "when": {"op": "path", "path": "compose-back.answered"},
+         "then": {"op": "literal", "value": true},
+         "else": {"op": "literal", "value": null}
+        },
+        "else": {"op": "literal", "value": false}
+       },
+       "writes": {
+        "op": "if",
+        "when": {"op": "path", "path": "compose-back.answered"},
+        "then": {"op": "array", "items": [{"op": "path", "path": "writing-back"}]},
+        "else": {"op": "literal", "value": []}
+       },
+       "unanswered": {
+        "op": "if",
+        "when": {"op": "path", "path": "find-back"},
+        "then": {
+         "op": "if",
+         "when": {"op": "path", "path": "compose-back.answered"},
+         "then": {"op": "literal", "value": []},
+         "else": {"op": "literal", "value": ["compose"]}
+        },
+        "else": {"op": "literal", "value": []}
+       },
+       "sent": {"op": "if", "when": {"op": "path", "path": "compose-back"}, "then": {"op": "literal", "value": 1}, "else": {"op": "literal", "value": 0}}
+      }
+     }
+    },
+    {
+     "name": "parity-back",
+     "provider": "compare-circuit-parity",
+     "expression": {"op": "object", "fields": {"launch": {"op": "path", "path": "back.launch"}, "circuit": {"op": "path", "path": "ran-back"}}}
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ACCEPTED",
+     "when": {
+      "op": "if",
+      "when": {"op": "equals", "left": {"op": "path", "path": "parity-held.verdict"}, "right": {"op": "literal", "value": "SAME"}},
+      "then": {
+       "op": "if",
+       "when": {"op": "equals", "left": {"op": "path", "path": "parity-dropped.verdict"}, "right": {"op": "literal", "value": "UNVERIFIED"}},
+       "then": {"op": "equals", "left": {"op": "path", "path": "parity-back.verdict"}, "right": {"op": "literal", "value": "SAME"}},
+       "else": {"op": "literal", "value": false}
+      },
+      "else": {"op": "literal", "value": false}
+     }
+    },
+    {
+     "id": "NOT_ACCEPTED",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {
+       "op": "if",
+       "when": {"op": "equals", "left": {"op": "path", "path": "parity-held.verdict"}, "right": {"op": "literal", "value": "SAME"}},
+       "then": {
+        "op": "if",
+        "when": {"op": "equals", "left": {"op": "path", "path": "parity-dropped.verdict"}, "right": {"op": "literal", "value": "UNVERIFIED"}},
+        "then": {"op": "equals", "left": {"op": "path", "path": "parity-back.verdict"}, "right": {"op": "literal", "value": "SAME"}},
+        "else": {"op": "literal", "value": false}
+       },
+       "else": {"op": "literal", "value": false}
+      },
+      "then": {"op": "literal", "value": false},
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ]
+  },
+  "accept-foundry-reconstruct": {
+   "id": "accept-foundry-reconstruct",
+   "revision": 1,
+   "intent": "The Foundry's reconstruct scene as its acceptance runs it: ways in found, the file parsed and read into SEJ by rule with the model reading the holes, the Host call named by its signature with secrets as vault references on the Java kernel, and modules written with each proposal tied.",
+   "given": [
+    {"name": "organization", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "credentialRef", "type": "string", "schema": {"type": "string", "pattern": "^vault:"}},
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "commit", "type": "string", "schema": {"type": "string", "minLength": 7}},
+    {"name": "method", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "path", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "profiles", "type": "array", "schema": {"type": "array", "items": {"type": "string"}}},
+    {"name": "revision", "type": "integer", "schema": {"type": "integer", "minimum": 1}},
+    {"name": "boundaryRevision", "type": "integer", "schema": {"type": "integer", "minimum": 1}},
+    {
+     "name": "vault",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": ["path", "reference"],
+       "properties": {"path": {"type": "string"}, "reference": {"type": "string", "pattern": "^vault:"}}
+      }
+     }
+    },
+    {"name": "effects", "type": "array", "schema": {"type": "array", "items": {"type": "string"}}}
+   ],
+   "steps": [
+    {
+     "name": "read",
+     "provider": "read-source-repository",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "organization": {"op": "path", "path": "organization"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "commit"}
+      }
+     }
+    },
+    {
+     "name": "ways",
+     "provider": "find-ways-in",
+     "expression": {
+      "op": "object",
+      "fields": {"repository": {"op": "path", "path": "repository"}, "method": {"op": "path", "path": "method"}, "sites": {"op": "path", "path": "read.sites"}}
+     }
+    },
+    {
+     "name": "source",
+     "provider": "read-source-file",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "organization": {"op": "path", "path": "organization"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "commit"},
+       "path": {"op": "path", "path": "path"}
+      }
+     }
+    },
+    {
+     "name": "syntax",
+     "provider": "parse-java-syntax",
+     "expression": {
+      "op": "object",
+      "fields": {"path": {"op": "path", "path": "source.path"}, "digest": {"op": "path", "path": "source.digest"}, "method": {"op": "path", "path": "method"}}
+     }
+    },
+    {
+     "name": "reading",
+     "provider": "read-java-into-sej",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "method": {"op": "path", "path": "method"},
+       "forms": {"op": "path", "path": "syntax.forms"},
+       "profiles": {"op": "path", "path": "profiles"},
+       "revision": {"op": "path", "path": "revision"}
+      }
+     }
+    },
+    {
+     "name": "named",
+     "provider": "name-source-reading",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "language": {"op": "literal", "value": "java"},
+       "method": {"op": "path", "path": "method"},
+       "revision": {"op": "path", "path": "reading.revision"},
+       "holes": {"op": "path", "path": "reading.holes"}
+      }
+     }
+    },
+    {
+     "name": "signatures",
+     "provider": "read-collaborator-signatures",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "subject": {
+        "op": "let",
+        "bindings": {
+         "t": {
+          "op": "find",
+          "from": {"op": "object-entries", "value": {"op": "path", "path": "read.types"}},
+          "as": "e",
+          "where": {"op": "equals", "left": {"op": "path", "from": "e", "path": "value.file"}, "right": {"op": "path", "path": "path"}}
+         }
+        },
+        "value": {"op": "path", "from": "t", "path": "key"}
+       },
+       "types": {"op": "path", "path": "read.types"},
+       "forms": {"op": "path", "path": "reading.forms"}
+      }
+     }
+    },
+    {
+     "name": "classify",
+     "provider": "classify-personal-data",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "values": {
+        "op": "flat-map",
+        "from": {"op": "filter", "from": {"op": "path", "path": "reading.forms"}, "as": "f", "where": {"op": "path", "from": "f", "path": "call"}},
+        "as": "f",
+        "value": {
+         "op": "map",
+         "from": {"op": "object-values", "value": {"op": "path", "from": "f", "path": "call.args"}},
+         "as": "a",
+         "value": {"op": "object", "fields": {"line": {"op": "path", "from": "f", "path": "line"}, "reads": {"op": "path", "from": "a", "path": "text"}}}
+        }
+       },
+       "classified": {"op": "path", "path": "named.classified"},
+       "references": {"op": "path", "path": "vault"}
+      }
+     }
+    },
+    {
+     "name": "admit",
+     "provider": "java-provider-call",
+     "expression": {
+      "op": "let",
+      "bindings": {
+       "sig": {
+        "op": "find",
+        "from": {"op": "path", "path": "signatures.admitted"},
+        "as": "s",
+        "where": {"op": "equals", "left": {"op": "path", "from": "s", "path": "provider"}, "right": {"op": "literal", "value": "host.admitRun"}}
+       },
+       "secret": {
+        "op": "find",
+        "from": {"op": "path", "path": "classify.secrets"},
+        "as": "x",
+        "where": {"op": "equals", "left": {"op": "path", "from": "x", "path": "line"}, "right": {"op": "path", "from": "sig", "path": "line"}}
+       }
+      },
+      "value": {
+       "op": "merge",
+       "values": [
+        {"op": "path", "from": "sig", "path": "request"},
+        {"op": "object", "fields": {"bearer": {"op": "path", "from": "secret", "path": "reference"}}}
+       ]
+      }
+     }
+    },
+    {
+     "name": "proposed",
+     "provider": "name-source-reading",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "language": {"op": "literal", "value": "java"},
+       "method": {"op": "path", "path": "method"},
+       "revision": {"op": "path", "path": "reading.revision"},
+       "ask": {"op": "literal", "value": "boundary"}
+      }
+     }
+    },
+    {
+     "name": "modules",
+     "provider": "write-module-boundary",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "method": {"op": "path", "path": "method"},
+       "forms": {"op": "path", "path": "reading.forms"},
+       "boundary": {"op": "path", "path": "proposed"},
+       "revision": {"op": "path", "path": "boundaryRevision"}
+      }
+     }
+    },
+    {
+     "name": "tied",
+     "provider": "tie-module-proposals",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "proposals": {"op": "path", "path": "proposed.proposals"},
+       "forms": {"op": "path", "path": "reading.forms"},
+       "fails": {"op": "path", "path": "named.fails"},
+       "effects": {"op": "path", "path": "effects"}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ACCEPTED",
+     "when": {
+      "op": "equals",
+      "left": {"op": "length", "value": {"op": "path", "path": "tied.decisions"}},
+      "right": {"op": "length", "value": {"op": "path", "path": "proposed.proposals"}}
+     }
+    },
+    {
+     "id": "NOT_ACCEPTED",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {
+       "op": "equals",
+       "left": {"op": "length", "value": {"op": "path", "path": "tied.decisions"}},
+       "right": {"op": "length", "value": {"op": "path", "path": "proposed.proposals"}}
+      },
+      "then": {"op": "literal", "value": false},
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ]
+  },
+  "accept-foundry-replace": {
+   "id": "accept-foundry-replace",
+   "revision": 1,
+   "intent": "The Foundry's replace scene as a circuit: cases derived from a method's tests and branches, original and circuit compared on each, a rule learned from the difference, measures over the accounting, and the replacement committed on the person's word and retested.",
+   "given": [
+    {"name": "organization", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "credentialRef", "type": "string", "schema": {"type": "string", "pattern": "^vault:"}},
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "method", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "file", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "tests", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "before", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "after", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "rules", "type": "integer", "schema": {"type": "integer", "minimum": 1}},
+    {"name": "boundary", "type": "integer", "schema": {"type": "integer", "minimum": 1}},
+    {"name": "catch", "type": "object", "schema": {"type": "object", "required": ["source", "step"]}},
+    {"name": "pinsPath", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "authorized", "type": "boolean", "schema": {"type": "boolean"}}
+   ],
+   "steps": [
+    {
+     "name": "read",
+     "provider": "read-source-repository",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "organization": {"op": "path", "path": "organization"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "repository": {"op": "path", "path": "repository"}
+      }
+     }
+    },
+    {
+     "name": "reading",
+     "provider": "read-source-file",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "organization": {"op": "path", "path": "organization"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "read.commit"},
+       "path": {"op": "path", "path": "tests"}
+      }
+     }
+    },
+    {
+     "name": "cases",
+     "provider": "derive-cases-from-tests",
+     "expression": {"op": "object", "fields": {"method": {"op": "path", "path": "method"}, "found": {"op": "path", "path": "reading.found"}}}
+    },
+    {
+     "name": "original",
+     "provider": "run-original-program",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "read.commit"},
+       "method": {"op": "path", "path": "method"},
+       "cases": {"op": "path", "path": "cases.cases"}
+      }
+     }
+    },
+    {
+     "name": "first",
+     "provider": "java-provider-call",
+     "expression": {
+      "op": "object",
+      "fields": {"writing": {"op": "path", "path": "before"}, "method": {"op": "path", "path": "method"}, "cases": {"op": "path", "path": "cases.cases"}}
+     }
+    },
+    {
+     "name": "differs",
+     "provider": "compare-original-and-circuit",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "writing": {"op": "path", "path": "before"},
+       "cases": {"op": "path", "path": "original.cases"},
+       "circuit": {"op": "path", "path": "first.cases"}
+      }
+     }
+    },
+    {
+     "name": "propose",
+     "provider": "name-source-reading",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "writing": {"op": "path", "path": "before"},
+       "case": {"op": "path", "path": "differs.differ.0"},
+       "source": {"op": "path", "path": "catch.source"},
+       "step": {"op": "path", "path": "catch.step"}
+      }
+     }
+    },
+    {
+     "name": "learn",
+     "provider": "learn-reading-rule",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "at": {"op": "path", "path": "rules"},
+       "rule": {"op": "path", "path": "propose.rule"},
+       "compared": {"op": "path", "path": "differs"},
+       "catch": {"op": "path", "path": "catch"}
+      }
+     }
+    },
+    {
+     "name": "rewritten",
+     "provider": "java-provider-call",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "writing": {"op": "path", "path": "after"},
+       "rules": {"op": "path", "path": "learn.revision.n"},
+       "method": {"op": "path", "path": "method"},
+       "cases": {"op": "path", "path": "cases.cases"}
+      }
+     }
+    },
+    {
+     "name": "holds",
+     "provider": "compare-original-and-circuit",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "writing": {"op": "path", "path": "after"},
+       "cases": {"op": "path", "path": "original.cases"},
+       "circuit": {"op": "path", "path": "rewritten.cases"}
+      }
+     }
+    },
+    {
+     "name": "accounting",
+     "provider": "account-repository-files",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "read.commit"},
+       "files": {"op": "path", "path": "read.files"}
+      }
+     }
+    },
+    {
+     "name": "ways",
+     "provider": "find-ways-in",
+     "expression": {
+      "op": "object",
+      "fields": {"repository": {"op": "path", "path": "repository"}, "method": {"op": "path", "path": "method"}, "sites": {"op": "path", "path": "read.sites"}}
+     }
+    },
+    {
+     "name": "measures",
+     "provider": "measure-modernization",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "accounting": {"op": "path", "path": "accounting"},
+       "ways": {"op": "path", "path": "ways.ways"}
+      }
+     }
+    },
+    {
+     "name": "replacement",
+     "provider": "commit-replacement",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "base": {"op": "path", "path": "read.commit"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "authorized": {"op": "path", "path": "authorized"},
+       "file": {"op": "path", "path": "file"},
+       "method": {"op": "path", "path": "method"},
+       "capability": {"op": "path", "path": "rewritten.composition.root"},
+       "pinsPath": {"op": "path", "path": "pinsPath"},
+       "pin": {
+        "op": "object",
+        "fields": {
+         "revision": {"op": "path", "path": "learn.revision.n"},
+         "boundary": {"op": "path", "path": "boundary"},
+         "digest": {"op": "path", "path": "rewritten.composition.digest"}
+        }
+       },
+       "modules": {"op": "path", "path": "rewritten.composition.modules"},
+       "verified": {"op": "object", "fields": {"held": {"op": "path", "path": "holds.held"}, "cases": {"op": "path", "path": "holds.cases"}}},
+       "tests": {
+        "op": "unique",
+        "value": {
+         "op": "map",
+         "from": {
+          "op": "filter",
+          "from": {"op": "path", "path": "cases.cases"},
+          "as": "k",
+          "where": {"op": "equals", "left": {"op": "path", "from": "k", "path": "by"}, "right": {"op": "literal", "value": "test"}}
+         },
+         "as": "k",
+         "value": {"op": "path", "from": "k", "path": "test"}
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "retest",
+     "provider": "run-original-program",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "replacement.commit"},
+       "tests": {"op": "path", "path": "replacement.tests"}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ACCEPTED",
+     "when": {
+      "op": "if",
+      "when": {"op": "equals", "left": {"op": "path", "path": "holds.held"}, "right": {"op": "path", "path": "holds.cases"}},
+      "then": {
+       "op": "if",
+       "when": {"op": "equals", "left": {"op": "path", "path": "measures.of"}, "right": {"op": "path", "path": "accounting.digest"}},
+       "then": {
+        "op": "equals",
+        "left": {"op": "length", "value": {"op": "path", "path": "retest.passed"}},
+        "right": {"op": "length", "value": {"op": "path", "path": "replacement.tests"}}
+       },
+       "else": {"op": "literal", "value": false}
+      },
+      "else": {"op": "literal", "value": false}
+     }
+    },
+    {"id": "NOT_ACCEPTED", "classification": "failure", "when": {"op": "literal", "value": true}}
+   ]
+  },
+  "make-working-copy": {
+   "id": "make-working-copy",
+   "revision": 1,
+   "intent": "Make a repository's resolved commit into a working tree once, checked out through the credential the vault holds by reference, its dependencies locked when a task will need them, and reuse a working copy already made at that commit.",
+   "given": [
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "commit", "type": "string", "schema": {"type": "string", "minLength": 7}},
+    {"name": "credentialRef", "type": "string", "schema": {"type": "string", "pattern": "^vault:"}},
+    {"name": "install", "type": "boolean", "schema": {"type": "boolean"}},
+    {
+     "name": "kept",
+     "type": "object",
+     "schema": {
+      "type": ["object", "null"],
+      "required": ["repository", "commit", "folder"],
+      "properties": {"repository": {"type": "string"}, "commit": {"type": "string"}, "folder": {"type": "string"}}
+     }
+    }
+   ],
+   "providers": [
+    {
+     "id": "git-checkout",
+     "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "commit", "credentialRef"],
+      "properties": {
+       "repository": {"type": "string", "minLength": 1},
+       "commit": {"type": "string", "minLength": 7},
+       "credentialRef": {"type": "string", "pattern": "^vault:"}
+      }
+     },
+     "answer": {"type": "object", "required": ["folder", "head"], "properties": {"folder": {"type": "string"}, "head": {"type": "string"}}}
+    }
+   ],
+   "steps": [
+    {
+     "name": "clone",
+     "provider": "git-checkout",
+     "when": {"op": "if", "when": {"op": "path", "path": "kept"}, "then": {"op": "literal", "value": false}, "else": {"op": "literal", "value": true}},
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "commit"},
+       "credentialRef": {"op": "path", "path": "credentialRef"}
+      }
+     }
+    },
+    {
+     "name": "lock",
+     "provider": "lock-dependencies",
+     "when": {"op": "if", "when": {"op": "path", "path": "kept"}, "then": {"op": "literal", "value": false}, "else": {"op": "path", "path": "install"}},
+     "expression": {"op": "object", "fields": {"repository": {"op": "path", "path": "repository"}, "folder": {"op": "path", "path": "clone.folder"}}}
+    },
+    {
+     "name": "copy",
+     "expression": {
+      "op": "if",
+      "when": {"op": "path", "path": "kept"},
+      "then": {"op": "merge", "values": [{"op": "path", "path": "kept"}, {"op": "object", "fields": {"reused": {"op": "literal", "value": true}}}]},
+      "else": {
+       "op": "object",
+       "fields": {
+        "repository": {"op": "path", "path": "repository"},
+        "commit": {"op": "path", "path": "commit"},
+        "folder": {"op": "path", "path": "clone.folder"},
+        "head": {"op": "path", "path": "clone.head"},
+        "lock": {"op": "path", "path": "lock"},
+        "reused": {"op": "literal", "value": false}
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {"id": "MADE", "when": {"op": "equals", "left": {"op": "path", "path": "clone.head"}, "right": {"op": "path", "path": "commit"}}},
+    {
+     "id": "REUSED",
+     "when": {
+      "op": "if",
+      "when": {"op": "path", "path": "kept"},
+      "then": {"op": "equals", "left": {"op": "path", "path": "kept.commit"}, "right": {"op": "path", "path": "commit"}},
+      "else": {"op": "literal", "value": false}
+     }
+    },
+    {
+     "id": "MOVED",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {"op": "path", "path": "kept"},
+      "then": {
+       "op": "if",
+       "when": {"op": "equals", "left": {"op": "path", "path": "kept.commit"}, "right": {"op": "path", "path": "commit"}},
+       "then": {"op": "literal", "value": false},
+       "else": {"op": "literal", "value": true}
+      },
+      "else": {
+       "op": "if",
+       "when": {"op": "equals", "left": {"op": "path", "path": "clone.head"}, "right": {"op": "path", "path": "commit"}},
+       "then": {"op": "literal", "value": false},
+       "else": {"op": "literal", "value": true}
+      }
+     }
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["repository", "commit", "folder", "reused"],
+    "properties": {
+     "repository": {"type": "string"},
+     "commit": {"type": "string"},
+     "folder": {"type": "string"},
+     "head": {"type": ["string", "null"]},
+     "lock": {"type": ["object", "null"]},
+     "reused": {"type": "boolean"}
+    }
+   }
+  },
+  "run-project-task": {
+   "id": "run-project-task",
+   "revision": 1,
+   "intent": "Run a project's own task in its working copy on its lock and effective configuration, apart from the engineer's credentials, keeping its exit, its diagnostics by file and line and every file it emitted by digest, and supply the artifact only when it held.",
+   "given": [
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "folder", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "task", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {
+     "name": "lock",
+     "type": "object",
+     "schema": {"type": "object", "required": ["digest"], "properties": {"digest": {"type": "string", "pattern": "^sha256:"}}}
+    },
+    {
+     "name": "environment",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {"type": "object", "required": ["id", "digest"], "properties": {"id": {"type": "string"}, "digest": {"type": "string", "pattern": "^sha256:"}}}
+     }
+    },
+    {"name": "entry", "type": "string", "schema": {"type": "string", "minLength": 1}}
+   ],
+   "providers": [
+    {
+     "id": "process",
+     "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["folder", "task", "lock", "environment"],
+      "properties": {
+       "folder": {"type": "string", "minLength": 1},
+       "task": {"type": "string", "minLength": 1},
+       "lock": {"type": "string", "pattern": "^sha256:"},
+       "environment": {"type": "array", "items": {"type": "string", "pattern": "^sha256:"}}
+      }
+     },
+     "answer": {
+      "type": "object",
+      "required": ["id", "exit", "diagnostics", "emitted"],
+      "properties": {
+       "id": {"type": "string"},
+       "exit": {"type": "integer"},
+       "diagnostics": {"type": "array"},
+       "emitted": {"type": "array", "items": {"type": "object", "required": ["path", "digest"]}},
+       "tests": {"type": "array"}
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "name": "process",
+     "provider": "process",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "folder": {"op": "path", "path": "folder"},
+       "task": {"op": "path", "path": "task"},
+       "lock": {"op": "path", "path": "lock.digest"},
+       "environment": {"op": "map", "from": {"op": "path", "path": "environment"}, "as": "e", "value": {"op": "path", "from": "e", "path": "digest"}}
+      }
+     }
+    },
+    {
+     "name": "artifact",
+     "expression": {
+      "op": "if",
+      "when": {"op": "equals", "left": {"op": "path", "path": "process.exit"}, "right": {"op": "literal", "value": 0}},
+      "then": {
+       "op": "find",
+       "from": {"op": "path", "path": "process.emitted"},
+       "as": "f",
+       "where": {"op": "equals", "left": {"op": "path", "from": "f", "path": "path"}, "right": {"op": "path", "path": "entry"}}
+      },
+      "else": {"op": "literal", "value": null}
+     }
+    },
+    {
+     "name": "ran",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "run": {"op": "path", "path": "process.id"},
+       "task": {"op": "path", "path": "task"},
+       "exit": {"op": "path", "path": "process.exit"},
+       "held": {"op": "equals", "left": {"op": "path", "path": "process.exit"}, "right": {"op": "literal", "value": 0}},
+       "problems": {
+        "op": "map",
+        "from": {"op": "path", "path": "process.diagnostics"},
+        "as": "d",
+        "value": {
+         "op": "object",
+         "fields": {
+          "code": {"op": "path", "from": "d", "path": "code"},
+          "file": {"op": "path", "from": "d", "path": "file"},
+          "line": {"op": "path", "from": "d", "path": "line"}
+         }
+        }
+       },
+       "emitted": {
+        "op": "map",
+        "from": {"op": "path", "path": "process.emitted"},
+        "as": "f",
+        "value": {"op": "object", "fields": {"path": {"op": "path", "from": "f", "path": "path"}, "digest": {"op": "path", "from": "f", "path": "digest"}}}
+       },
+       "passed": {
+        "op": "length",
+        "value": {
+         "op": "filter",
+         "from": {
+          "op": "if",
+          "when": {"op": "path", "path": "process.tests"},
+          "then": {"op": "path", "path": "process.tests"},
+          "else": {"op": "literal", "value": []}
+         },
+         "as": "t",
+         "where": {"op": "path", "from": "t", "path": "passed"}
+        }
+       },
+       "artifact": {
+        "op": "if",
+        "when": {"op": "path", "path": "artifact"},
+        "then": {"op": "object", "fields": {"path": {"op": "path", "path": "artifact.path"}, "digest": {"op": "path", "path": "artifact.digest"}}},
+        "else": {"op": "literal", "value": null}
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {"id": "HELD", "when": {"op": "equals", "left": {"op": "path", "path": "process.exit"}, "right": {"op": "literal", "value": 0}}},
+    {"id": "FAILED", "when": {"op": "greater-than", "left": {"op": "path", "path": "process.exit"}, "right": {"op": "literal", "value": 0}}}
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["run", "task", "exit", "held", "problems", "emitted", "passed", "artifact"],
+    "properties": {
+     "run": {"type": "string"},
+     "task": {"type": "string"},
+     "exit": {"type": "integer"},
+     "held": {"type": "boolean"},
+     "problems": {"type": "array"},
+     "emitted": {"type": "array"},
+     "passed": {"type": "integer"},
+     "artifact": {"type": ["object", "null"]}
+    }
+   }
+  },
+  "attach-environment-file": {
+   "id": "attach-environment-file",
+   "revision": 1,
+   "intent": "Attach a file a project names but doesn't hold, supplied by the workspace outside the tracked source, keeping its digest minted over its text so every later run's identity carries it.",
+   "given": [
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "tracked", "type": "array", "schema": {"type": "array", "items": {"type": "string"}}},
+    {
+     "name": "file",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["id", "path", "text"],
+      "properties": {"id": {"type": "string"}, "path": {"type": "string"}, "named": {"type": "object"}, "text": {"type": "string"}}
+     }
+    }
+   ],
+   "steps": [
+    {
+     "name": "digest",
+     "expression": {
+      "op": "format",
+      "template": "sha256:{h}",
+      "values": {"h": {"op": "sha256", "value": {"op": "format", "template": "{t}\n", "values": {"t": {"op": "path", "path": "file.text"}}}}}
+     }
+    },
+    {"name": "inside", "expression": {"op": "includes", "in": {"op": "path", "path": "tracked"}, "value": {"op": "path", "path": "file.path"}}},
+    {
+     "name": "attached",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "id": {"op": "path", "path": "file.id"},
+       "path": {"op": "path", "path": "file.path"},
+       "named": {"op": "path", "path": "file.named"},
+       "digest": {"op": "path", "path": "digest"},
+       "tracked": {"op": "path", "path": "inside"}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ATTACHED",
+     "when": {"op": "if", "when": {"op": "path", "path": "inside"}, "then": {"op": "literal", "value": false}, "else": {"op": "literal", "value": true}}
+    },
+    {"id": "INSIDE_TRACKED_SOURCE", "classification": "failure", "when": {"op": "path", "path": "inside"}}
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["id", "path", "digest", "tracked"],
+    "properties": {
+     "id": {"type": "string"},
+     "path": {"type": "string"},
+     "named": {"type": ["object", "null"]},
+     "digest": {"type": "string"},
+     "tracked": {"type": "boolean"}
+    }
+   }
+  },
+  "keep-run-identity": {
+   "id": "keep-run-identity",
+   "revision": 1,
+   "intent": "Keep a run's identity with what it produced: the working tree's revision minted from the tracked files with each saved change over them, the inputs it ran on minted with the configuration, lock and tools, and each earlier run current only while its inputs still agree, history once they don't.",
+   "given": [
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "commit", "type": "string", "schema": {"type": "string", "minLength": 7}},
+    {
+     "name": "tracked",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {"type": "object", "required": ["path", "digest"], "properties": {"path": {"type": "string"}, "digest": {"type": "string"}}}
+     }
+    },
+    {
+     "name": "saved",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {"type": "object", "required": ["path", "digest"], "properties": {"path": {"type": "string"}, "digest": {"type": "string"}}}
+     }
+    },
+    {"name": "environment", "type": "array", "schema": {"type": "array", "items": {"type": "object", "required": ["id", "digest"]}}},
+    {"name": "lock", "type": "object", "schema": {"type": ["object", "null"]}},
+    {"name": "artifact", "type": "object", "schema": {"type": ["object", "null"], "required": ["path", "digest"]}},
+    {
+     "name": "runs",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {"type": "object", "required": ["run", "inputs"], "properties": {"run": {"type": "string"}, "inputs": {"type": "string"}}}
+     }
+    }
+   ],
+   "steps": [
+    {
+     "name": "tree",
+     "expression": {
+      "op": "map",
+      "from": {"op": "path", "path": "tracked"},
+      "as": "t",
+      "value": {
+       "op": "let",
+       "bindings": {
+        "s": {
+         "op": "find",
+         "from": {"op": "path", "path": "saved"},
+         "as": "x",
+         "where": {"op": "equals", "left": {"op": "path", "from": "x", "path": "path"}, "right": {"op": "path", "from": "t", "path": "path"}}
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "path": {"op": "path", "from": "t", "path": "path"},
+         "digest": {
+          "op": "if",
+          "when": {"op": "path", "from": "s"},
+          "then": {"op": "path", "from": "s", "path": "digest"},
+          "else": {"op": "path", "from": "t", "path": "digest"}
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "changed",
+     "expression": {
+      "op": "map",
+      "from": {
+       "op": "filter",
+       "from": {"op": "path", "path": "saved"},
+       "as": "s",
+       "where": {
+        "op": "if",
+        "when": {
+         "op": "some",
+         "from": {"op": "path", "path": "tracked"},
+         "as": "t",
+         "where": {
+          "op": "equals",
+          "left": {
+           "op": "format",
+           "template": "{p} {d}",
+           "values": {"p": {"op": "path", "from": "t", "path": "path"}, "d": {"op": "path", "from": "t", "path": "digest"}}
+          },
+          "right": {
+           "op": "format",
+           "template": "{p} {d}",
+           "values": {"p": {"op": "path", "from": "s", "path": "path"}, "d": {"op": "path", "from": "s", "path": "digest"}}
+          }
+         }
+        },
+        "then": {"op": "literal", "value": false},
+        "else": {"op": "literal", "value": true}
+       }
+      },
+      "as": "s",
+      "value": {"op": "path", "from": "s", "path": "path"}
+     }
+    },
+    {
+     "name": "revision",
+     "expression": {
+      "op": "format",
+      "template": "sha256:{h}",
+      "values": {"h": {"op": "sha256", "value": {"op": "json-canonical", "value": {"op": "path", "path": "tree"}}}}
+     }
+    },
+    {
+     "name": "inputs",
+     "expression": {
+      "op": "format",
+      "template": "sha256:{h}",
+      "values": {
+       "h": {
+        "op": "sha256",
+        "value": {
+         "op": "json-canonical",
+         "value": {
+          "op": "object",
+          "fields": {
+           "repository": {"op": "path", "path": "repository"},
+           "commit": {"op": "path", "path": "commit"},
+           "revision": {"op": "path", "path": "revision"},
+           "environment": {"op": "path", "path": "environment"},
+           "lock": {"op": "path", "path": "lock"}
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "identity",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "commit"},
+       "revision": {"op": "path", "path": "revision"},
+       "inputs": {"op": "path", "path": "inputs"},
+       "changed": {"op": "path", "path": "changed"},
+       "moved": {"op": "greater-than", "left": {"op": "length", "value": {"op": "path", "path": "changed"}}, "right": {"op": "literal", "value": 0}},
+       "artifact": {"op": "path", "path": "artifact"},
+       "current": {
+        "op": "map",
+        "from": {
+         "op": "filter",
+         "from": {"op": "path", "path": "runs"},
+         "as": "r",
+         "where": {"op": "equals", "left": {"op": "path", "from": "r", "path": "inputs"}, "right": {"op": "path", "path": "inputs"}}
+        },
+        "as": "r",
+        "value": {"op": "path", "from": "r", "path": "run"}
+       },
+       "history": {
+        "op": "map",
+        "from": {
+         "op": "filter",
+         "from": {"op": "path", "path": "runs"},
+         "as": "r",
+         "where": {
+          "op": "if",
+          "when": {"op": "equals", "left": {"op": "path", "from": "r", "path": "inputs"}, "right": {"op": "path", "path": "inputs"}},
+          "then": {"op": "literal", "value": false},
+          "else": {"op": "literal", "value": true}
+         }
+        },
+        "as": "r",
+        "value": {"op": "path", "from": "r", "path": "run"}
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {"id": "KEPT", "when": {"op": "matches", "value": {"op": "path", "path": "inputs"}, "pattern": "sha256:[0-9a-f]{64}"}},
+    {
+     "id": "UNKEPT",
+     "classification": "failure",
+     "when": {"op": "equals", "left": {"op": "path", "path": "inputs"}, "right": {"op": "literal", "value": null}}
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["repository", "commit", "revision", "inputs", "changed", "moved", "artifact", "current", "history"],
+    "properties": {
+     "repository": {"type": "string"},
+     "commit": {"type": "string"},
+     "revision": {"type": "string"},
+     "inputs": {"type": "string"},
+     "changed": {"type": "array"},
+     "moved": {"type": "boolean"},
+     "artifact": {"type": ["object", "null"]},
+     "current": {"type": "array"},
+     "history": {"type": "array"}
+    }
+   }
+  },
+  "compare-circuit-parity": {
+   "id": "compare-circuit-parity",
+   "revision": 1,
+   "intent": "Compare a transformed circuit's run with the original's launch on the same case: what it returns, each attribute it changes and the element after, its writes applied to the element the launch's page held; a call no answer reached makes it unverified, never same.",
+   "given": [
+    {"name": "launch", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {
+     "name": "circuit",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["result", "writes", "unanswered"],
+      "properties": {
+       "result": {"type": ["boolean", "null"]},
+       "writes": {
+        "type": "array",
+        "items": {"type": "object", "required": ["name", "value"], "properties": {"name": {"type": "string"}, "value": {"type": "string"}}}
+       },
+       "unanswered": {"type": "array", "items": {"type": "string"}}
+      }
+     }
+    }
+   ],
+   "providers": [
+    {
+     "id": "read-launch",
+     "request": {"type": "object", "required": ["launch"], "properties": {"launch": {"type": "string", "minLength": 1}}},
+     "answer": {
+      "type": "object",
+      "required": ["observed", "element"],
+      "properties": {
+       "observed": {
+        "type": "object",
+        "required": ["result", "changes", "attributes"],
+        "properties": {"result": {"type": "boolean"}, "changes": {"type": "array", "items": {"type": "string"}}, "attributes": {"type": "array"}}
+       },
+       "element": {"type": "array"}
+      }
+     }
+    }
+   ],
+   "steps": [
+    {"name": "original", "provider": "read-launch", "expression": {"op": "object", "fields": {"launch": {"op": "path", "path": "launch"}}}},
+    {
+     "name": "after",
+     "expression": {
+      "op": "flat-map",
+      "from": {
+       "op": "array",
+       "items": [
+        {
+         "op": "map",
+         "from": {"op": "path", "path": "original.element"},
+         "as": "a",
+         "value": {
+          "op": "array",
+          "items": [
+           {"op": "path", "from": "a", "path": "0"},
+           {
+            "op": "let",
+            "bindings": {
+             "w": {
+              "op": "find",
+              "from": {"op": "path", "path": "circuit.writes"},
+              "as": "w",
+              "where": {"op": "equals", "left": {"op": "path", "from": "w", "path": "name"}, "right": {"op": "path", "from": "a", "path": "0"}}
+             }
+            },
+            "value": {
+             "op": "if",
+             "when": {"op": "path", "from": "w"},
+             "then": {"op": "path", "from": "w", "path": "value"},
+             "else": {"op": "path", "from": "a", "path": "1"}
+            }
+           }
+          ]
+         }
+        },
+        {
+         "op": "map",
+         "from": {
+          "op": "filter",
+          "from": {"op": "path", "path": "circuit.writes"},
+          "as": "w",
+          "where": {
+           "op": "if",
+           "when": {
+            "op": "some",
+            "from": {"op": "path", "path": "original.element"},
+            "as": "a",
+            "where": {"op": "equals", "left": {"op": "path", "from": "a", "path": "0"}, "right": {"op": "path", "from": "w", "path": "name"}}
+           },
+           "then": {"op": "literal", "value": false},
+           "else": {"op": "literal", "value": true}
+          }
+         },
+         "as": "w",
+         "value": {"op": "array", "items": [{"op": "path", "from": "w", "path": "name"}, {"op": "path", "from": "w", "path": "value"}]}
+        }
+       ]
+      },
+      "as": "part",
+      "value": {"op": "path", "from": "part"}
+     }
+    },
+    {
+     "name": "changes",
+     "expression": {
+      "op": "unique",
+      "value": {"op": "map", "from": {"op": "path", "path": "circuit.writes"}, "as": "w", "value": {"op": "path", "from": "w", "path": "name"}}
+     }
+    },
+    {
+     "name": "observed",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "result": {"op": "path", "path": "circuit.result"},
+       "changes": {"op": "path", "path": "changes"},
+       "attributes": {"op": "path", "path": "after"}
+      }
+     }
+    },
+    {
+     "name": "differs",
+     "expression": {
+      "op": "if",
+      "when": {"op": "greater-than", "left": {"op": "length", "value": {"op": "path", "path": "circuit.unanswered"}}, "right": {"op": "literal", "value": 0}},
+      "then": {"op": "literal", "value": []},
+      "else": {
+       "op": "filter",
+       "from": {"op": "literal", "value": ["result", "changes", "attributes"]},
+       "as": "f",
+       "where": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {"op": "lookup", "value": {"op": "path", "path": "original.observed"}, "path": {"op": "path", "from": "f"}},
+         "right": {"op": "lookup", "value": {"op": "path", "path": "observed"}, "path": {"op": "path", "from": "f"}}
+        },
+        "then": {"op": "literal", "value": false},
+        "else": {"op": "literal", "value": true}
+       }
+      }
+     }
+    },
+    {
+     "name": "verdict",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "launch": {"op": "path", "path": "launch"},
+       "verdict": {
+        "op": "if",
+        "when": {
+         "op": "greater-than",
+         "left": {"op": "length", "value": {"op": "path", "path": "circuit.unanswered"}},
+         "right": {"op": "literal", "value": 0}
+        },
+        "then": {"op": "literal", "value": "UNVERIFIED"},
+        "else": {
+         "op": "if",
+         "when": {"op": "greater-than", "left": {"op": "length", "value": {"op": "path", "path": "differs"}}, "right": {"op": "literal", "value": 0}},
+         "then": {"op": "literal", "value": "DIFFERS"},
+         "else": {"op": "literal", "value": "SAME"}
+        }
+       },
+       "original": {"op": "path", "path": "original.observed"},
+       "circuit": {"op": "path", "path": "observed"},
+       "differs": {"op": "path", "path": "differs"},
+       "unanswered": {"op": "path", "path": "circuit.unanswered"}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "SAME",
+     "classification": "success",
+     "when": {"op": "equals", "left": {"op": "path", "path": "verdict.verdict"}, "right": {"op": "literal", "value": "SAME"}}
+    },
+    {
+     "id": "DIFFERS",
+     "classification": "failure",
+     "when": {"op": "equals", "left": {"op": "path", "path": "verdict.verdict"}, "right": {"op": "literal", "value": "DIFFERS"}}
+    },
+    {
+     "id": "UNVERIFIED",
+     "classification": "failure",
+     "when": {"op": "equals", "left": {"op": "path", "path": "verdict.verdict"}, "right": {"op": "literal", "value": "UNVERIFIED"}}
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["launch", "verdict", "original", "circuit", "differs", "unanswered"],
+    "properties": {
+     "launch": {"type": "string"},
+     "verdict": {"enum": ["SAME", "DIFFERS", "UNVERIFIED"]},
+     "original": {"type": "object"},
+     "circuit": {"type": "object"},
+     "differs": {"type": "array", "items": {"type": "string"}},
+     "unanswered": {"type": "array", "items": {"type": "string"}}
+    }
+   }
+  },
+  "invoke-bound-capability": {
+   "id": "invoke-bound-capability",
+   "revision": 1,
+   "intent": "Call a capability bound to a step on another kernel over HTTP, its own expression run there, and keep the call with its request, its answer and the receipt the kernel gives; a call the kernel never answers is kept as unanswered.",
+   "given": [
+    {"name": "capability", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "kernel", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "via", "type": "string", "schema": {"enum": ["http"]}},
+    {"name": "request", "type": "object", "schema": {"type": "object"}}
+   ],
+   "providers": [
+    {
+     "id": "kernel-http-call",
+     "request": {
+      "type": "object",
+      "required": ["kernel", "capability", "via", "request"],
+      "properties": {
+       "kernel": {"type": "string", "minLength": 1},
+       "capability": {"type": "string", "minLength": 1},
+       "via": {"enum": ["http"]},
+       "request": {"type": "object"}
+      }
+     },
+     "answer": {
+      "type": "object",
+      "required": ["answered"],
+      "properties": {
+       "answered": {"type": "boolean"},
+       "answer": {},
+       "receipt": {
+        "type": "object",
+        "required": ["kernel", "runs", "status"],
+        "properties": {
+         "kernel": {"type": "string"},
+         "runs": {"type": "object", "required": ["module", "export"], "properties": {"module": {"type": "string"}, "export": {"type": "string"}}},
+         "status": {"type": "integer"}
+        }
+       }
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "name": "call",
+     "provider": "kernel-http-call",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "kernel": {"op": "path", "path": "kernel"},
+       "capability": {"op": "path", "path": "capability"},
+       "via": {"op": "path", "path": "via"},
+       "request": {"op": "path", "path": "request"}
+      }
+     }
+    },
+    {
+     "name": "kept",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "capability": {"op": "path", "path": "capability"},
+       "kernel": {"op": "path", "path": "kernel"},
+       "request": {"op": "path", "path": "request"},
+       "answered": {"op": "path", "path": "call.answered"},
+       "answer": {"op": "path", "path": "call.answer"},
+       "receipt": {"op": "path", "path": "call.receipt"}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ANSWERED",
+     "classification": "success",
+     "when": {
+      "op": "if",
+      "when": {"op": "path", "path": "call.answered"},
+      "then": {"op": "equals", "left": {"op": "path", "path": "call.receipt.runs.export"}, "right": {"op": "path", "path": "capability"}},
+      "else": {"op": "literal", "value": false}
+     }
+    },
+    {
+     "id": "WRONG_RECEIPT",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {"op": "path", "path": "call.answered"},
+      "then": {
+       "op": "if",
+       "when": {"op": "equals", "left": {"op": "path", "path": "call.receipt.runs.export"}, "right": {"op": "path", "path": "capability"}},
+       "then": {"op": "literal", "value": false},
+       "else": {"op": "literal", "value": true}
+      },
+      "else": {"op": "literal", "value": false}
+     }
+    },
+    {
+     "id": "UNANSWERED",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {"op": "path", "path": "call.answered"},
+      "then": {"op": "literal", "value": false},
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["capability", "kernel", "request", "answered"],
+    "properties": {
+     "capability": {"type": "string"},
+     "kernel": {"type": "string"},
+     "request": {"type": "object"},
+     "answered": {"type": "boolean"},
+     "answer": {},
+     "receipt": {"type": ["object", "null"]}
+    }
+   }
+  },
+  "account-repository-files": {
+   "id": "account-repository-files",
+   "revision": 2,
+   "intent": "Place every file of a repository read at a commit in exactly one area, by the first of the foundry's accounting rules its path matches, the last rule taking what no other does, and answer the count of each area with the digest of that accounting minted over its canonical JSON.",
+   "given": [
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "commit", "type": "string", "schema": {"type": "string", "minLength": 7}},
+    {"name": "files", "type": "array", "schema": {"type": "array", "items": {"type": "string"}}}
+   ],
+   "steps": [
+    {
+     "name": "placed",
+     "expression": {
+      "op": "map",
+      "from": {"op": "path", "path": "files"},
+      "as": "f",
+      "value": {
+       "op": "if",
+       "when": {"op": "matches", "value": {"op": "path", "from": "f"}, "pattern": "src/(test|desktop-test)/.*"},
+       "then": {"op": "literal", "value": "tests"},
+       "else": {
+        "op": "if",
+        "when": {"op": "matches", "value": {"op": "path", "from": "f"}, "pattern": "src/main/java/.*\\.java"},
+        "then": {"op": "literal", "value": "code"},
+        "else": {
+         "op": "if",
+         "when": {"op": "matches", "value": {"op": "path", "from": "f"}, "pattern": "src/desktop/java/.*\\.java"},
+         "then": {"op": "literal", "value": "desktop"},
+         "else": {
+          "op": "if",
+          "when": {"op": "matches", "value": {"op": "path", "from": "f"}, "pattern": ".*\\.sql"},
+          "then": {"op": "literal", "value": "database"},
+          "else": {
+           "op": "if",
+           "when": {"op": "matches", "value": {"op": "path", "from": "f"}, "pattern": "src/main/resources/contracts/.*"},
+           "then": {"op": "literal", "value": "contracts"},
+           "else": {
+            "op": "if",
+            "when": {"op": "matches", "value": {"op": "path", "from": "f"}, "pattern": "src/main/resources/(policy|authority)/.*|.*\\.(properties|ya?ml)"},
+            "then": {"op": "literal", "value": "configuration"},
+            "else": {
+             "op": "if",
+             "when": {"op": "matches", "value": {"op": "path", "from": "f"}, "pattern": "src/main/resources/(templates|static)/.*|src/desktop/resources/.*"},
+             "then": {"op": "literal", "value": "screens"},
+             "else": {
+              "op": "if",
+              "when": {"op": "matches", "value": {"op": "path", "from": "f"}, "pattern": "src/main/resources/content/.*"},
+              "then": {"op": "literal", "value": "content"},
+              "else": {
+               "op": "if",
+               "when": {"op": "matches", "value": {"op": "path", "from": "f"}, "pattern": "docs/.*|.*\\.md"},
+               "then": {"op": "literal", "value": "documents"},
+               "else": {
+                "op": "if",
+                "when": {"op": "matches", "value": {"op": "path", "from": "f"}, "pattern": "scripts/.*"},
+                "then": {"op": "literal", "value": "scripts"},
+                "else": {"op": "literal", "value": "build"}
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "areas",
+     "expression": {
+      "op": "object-from-entries",
+      "value": {
+       "op": "map",
+       "from": {
+        "op": "literal",
+        "value": ["tests", "code", "desktop", "database", "contracts", "configuration", "screens", "content", "documents", "scripts", "build"]
+       },
+       "as": "a",
+       "value": {
+        "op": "object",
+        "fields": {
+         "key": {"op": "path", "from": "a"},
+         "value": {
+          "op": "length",
+          "value": {
+           "op": "filter",
+           "from": {"op": "path", "path": "placed"},
+           "as": "p",
+           "where": {"op": "equals", "left": {"op": "path", "from": "p"}, "right": {"op": "path", "from": "a"}}
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "accounting",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "commit"},
+       "placed": {"op": "length", "value": {"op": "path", "path": "placed"}},
+       "areas": {"op": "path", "path": "areas"},
+       "digest": {"op": "sha256", "value": {"op": "json-canonical", "value": {"op": "path", "path": "areas"}}}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ACCOUNTED",
+     "when": {"op": "equals", "left": {"op": "path", "path": "accounting.placed"}, "right": {"op": "length", "value": {"op": "path", "path": "files"}}}
+    },
+    {
+     "id": "UNPLACED",
+     "when": {"op": "greater-than", "left": {"op": "length", "value": {"op": "path", "path": "files"}}, "right": {"op": "path", "path": "accounting.placed"}}
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["repository", "commit", "placed", "areas", "digest"],
+    "properties": {
+     "repository": {"type": "string"},
+     "commit": {"type": "string"},
+     "placed": {"type": "integer"},
+     "areas": {"type": "object"},
+     "digest": {"type": "string"}
+    }
+   }
+  },
+  "find-ways-in": {
+   "id": "find-ways-in",
+   "revision": 1,
+   "intent": "Find a repository's ways in to one method: every call site the reading found that calls it, each a way in that binds the capability the method becomes by reference.",
+   "given": [
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "method", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {
+     "name": "sites",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": ["file", "line", "member"],
+       "properties": {"file": {"type": "string"}, "line": {"type": "integer"}, "member": {"type": "string"}}
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "name": "ways",
+     "expression": {
+      "op": "map",
+      "from": {
+       "op": "filter",
+       "from": {"op": "path", "path": "sites"},
+       "as": "s",
+       "where": {"op": "equals", "left": {"op": "path", "from": "s", "path": "member"}, "right": {"op": "path", "path": "method"}}
+      },
+      "as": "s",
+      "value": {
+       "op": "object",
+       "fields": {
+        "file": {"op": "path", "from": "s", "path": "file"},
+        "line": {"op": "path", "from": "s", "path": "line"},
+        "binds": {"op": "path", "path": "method"}
+       }
+      }
+     }
+    },
+    {
+     "name": "found",
+     "expression": {
+      "op": "object",
+      "fields": {"repository": {"op": "path", "path": "repository"}, "capability": {"op": "path", "path": "method"}, "ways": {"op": "path", "path": "ways"}}
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "FOUND",
+     "when": {"op": "greater-than", "left": {"op": "length", "value": {"op": "path", "path": "ways"}}, "right": {"op": "literal", "value": 0}}
+    },
+    {
+     "id": "NO_WAY_IN",
+     "when": {"op": "equals", "left": {"op": "length", "value": {"op": "path", "path": "ways"}}, "right": {"op": "literal", "value": 0}}
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["repository", "capability", "ways"],
+    "properties": {"repository": {"type": "string"}, "capability": {"type": "string"}, "ways": {"type": "array"}}
+   }
+  },
+  "measure-modernization": {
+   "id": "measure-modernization",
+   "revision": 1,
+   "intent": "Work out the modernization measures of a repository from its accounting and its ways in, first checking the accounting is the one the reading made: its digest minted again over the canonical JSON of its areas.",
+   "given": [
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {
+     "name": "accounting",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["placed", "areas", "digest"],
+      "properties": {"placed": {"type": "integer"}, "areas": {"type": "object"}, "digest": {"type": "string"}}
+     }
+    },
+    {"name": "ways", "type": "array", "schema": {"type": "array"}}
+   ],
+   "steps": [
+    {"name": "of", "expression": {"op": "sha256", "value": {"op": "json-canonical", "value": {"op": "path", "path": "accounting.areas"}}}},
+    {
+     "name": "measures",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "of": {"op": "path", "path": "of"},
+       "source": {"op": "path", "path": "accounting.placed"},
+       "code": {"op": "path", "path": "accounting.areas.code"},
+       "tests": {"op": "path", "path": "accounting.areas.tests"},
+       "ways": {"op": "length", "value": {"op": "path", "path": "ways"}}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {"id": "MEASURED", "when": {"op": "equals", "left": {"op": "path", "path": "of"}, "right": {"op": "path", "path": "accounting.digest"}}},
+    {
+     "id": "STALE_ACCOUNTING",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {"op": "equals", "left": {"op": "path", "path": "of"}, "right": {"op": "path", "path": "accounting.digest"}},
+      "then": {"op": "literal", "value": false},
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["repository", "of", "source", "ways"],
+    "properties": {
+     "repository": {"type": "string"},
+     "of": {"type": "string"},
+     "source": {"type": "integer"},
+     "code": {"type": "integer"},
+     "tests": {"type": "integer"},
+     "ways": {"type": "integer"}
+    }
+   }
+  },
+  "parse-java-syntax": {
+   "id": "parse-java-syntax",
+   "revision": 1,
+   "intent": "Read a Java file, kept by digest, into its syntax tree through the Java parser, and answer one member's forms with the line each stands on, the file's digest checked against the one the reading kept.",
+   "given": [
+    {"name": "path", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "digest", "type": "string", "schema": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}},
+    {"name": "method", "type": "string", "schema": {"type": "string", "minLength": 1}}
+   ],
+   "providers": [
+    {
+     "id": "java-parser",
+     "request": {"type": "object", "required": ["path", "digest"], "properties": {"path": {"type": "string"}, "digest": {"type": "string"}}},
+     "answer": {
+      "type": "object",
+      "required": ["digest", "members"],
+      "properties": {
+       "digest": {"type": "string"},
+       "members": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": ["name", "line", "forms"],
+         "properties": {
+          "name": {"type": "string"},
+          "line": {"type": "integer"},
+          "forms": {"type": "array", "items": {"type": "object", "required": ["line", "node"]}}
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "name": "parsed",
+     "provider": "java-parser",
+     "expression": {"op": "object", "fields": {"path": {"op": "path", "path": "path"}, "digest": {"op": "path", "path": "digest"}}}
+    },
+    {
+     "name": "member",
+     "expression": {
+      "op": "find",
+      "from": {"op": "path", "path": "parsed.members"},
+      "as": "m",
+      "where": {"op": "equals", "left": {"op": "path", "from": "m", "path": "name"}, "right": {"op": "path", "path": "method"}}
+     }
+    },
+    {
+     "name": "tree",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "path": {"op": "path", "path": "path"},
+       "digest": {"op": "path", "path": "parsed.digest"},
+       "method": {"op": "path", "path": "method"},
+       "line": {"op": "path", "path": "member.line"},
+       "forms": {"op": "path", "path": "member.forms"}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "PARSED",
+     "when": {
+      "op": "if",
+      "when": {"op": "path", "path": "member"},
+      "then": {"op": "equals", "left": {"op": "path", "path": "parsed.digest"}, "right": {"op": "path", "path": "digest"}},
+      "else": {"op": "literal", "value": false}
+     }
+    },
+    {
+     "id": "UNREAD",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {"op": "path", "path": "member"},
+      "then": {
+       "op": "if",
+       "when": {"op": "equals", "left": {"op": "path", "path": "parsed.digest"}, "right": {"op": "path", "path": "digest"}},
+       "then": {"op": "literal", "value": false},
+       "else": {"op": "literal", "value": true}
+      },
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["path", "digest", "method", "line", "forms"],
+    "properties": {"path": {"type": "string"}, "digest": {"type": "string"}, "method": {"type": "string"}, "line": {"type": "integer"}, "forms": {"type": "array"}}
+   }
+  },
+  "read-java-into-sej": {
+   "id": "read-java-into-sej",
+   "revision": 1,
+   "intent": "Read a Java member's forms into SEJ by the reading rules in force at a revision: each form credited to the first rule whose match it meets (a rule, or a plain read), each call named for its provider by the call rule it meets, and every form no rule writes listed by line as a hole the model reads.",
+   "given": [
+    {"name": "method", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {
+     "name": "forms",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {"type": "object", "required": ["line", "node"], "properties": {"line": {"type": "integer"}, "node": {"type": "string"}}}
+     }
+    },
+    {"name": "profiles", "type": "array", "schema": {"type": "array", "items": {"type": "string"}, "minItems": 1}},
+    {"name": "revision", "type": "integer", "schema": {"type": "integer", "minimum": 1}}
+   ],
+   "providers": [
+    {
+     "id": "java-reading-rules",
+     "request": {
+      "type": "object",
+      "required": ["language", "profiles", "revision"],
+      "properties": {"language": {"type": "string"}, "profiles": {"type": "array"}, "revision": {"type": "integer"}}
+     },
+     "answer": {"type": "object", "required": ["statements", "calls"], "properties": {"statements": {"type": "array"}, "calls": {"type": "array"}}}
+    }
+   ],
+   "steps": [
+    {
+     "name": "rules",
+     "provider": "java-reading-rules",
+     "expression": {
+      "op": "object",
+      "fields": {"language": {"op": "literal", "value": "java"}, "profiles": {"op": "path", "path": "profiles"}, "revision": {"op": "path", "path": "revision"}}
+     }
+    },
+    {
+     "name": "in-force",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "statements": {
+        "op": "filter",
+        "from": {"op": "path", "path": "rules.statements"},
+        "as": "r",
+        "where": {
+         "op": "if",
+         "when": {"op": "includes", "in": {"op": "path", "path": "profiles"}, "value": {"op": "path", "from": "r", "path": "profile"}},
+         "then": {
+          "op": "if",
+          "when": {"op": "greater-than", "left": {"op": "path", "from": "r", "path": "since"}, "right": {"op": "path", "path": "revision"}},
+          "then": {"op": "literal", "value": false},
+          "else": {"op": "literal", "value": true}
+         },
+         "else": {"op": "literal", "value": false}
+        }
+       },
+       "calls": {
+        "op": "filter",
+        "from": {"op": "path", "path": "rules.calls"},
+        "as": "r",
+        "where": {
+         "op": "if",
+         "when": {"op": "includes", "in": {"op": "path", "path": "profiles"}, "value": {"op": "path", "from": "r", "path": "profile"}},
+         "then": {
+          "op": "if",
+          "when": {"op": "greater-than", "left": {"op": "path", "from": "r", "path": "since"}, "right": {"op": "path", "path": "revision"}},
+          "then": {"op": "literal", "value": false},
+          "else": {"op": "literal", "value": true}
+         },
+         "else": {"op": "literal", "value": false}
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "credits",
+     "expression": {
+      "op": "map",
+      "from": {"op": "path", "path": "forms"},
+      "as": "f",
+      "value": {
+       "op": "let",
+       "bindings": {
+        "rule": {
+         "op": "find",
+         "from": {"op": "path", "path": "in-force.statements"},
+         "as": "r",
+         "where": {
+          "op": "every",
+          "from": {"op": "object-entries", "value": {"op": "path", "from": "r", "path": "match"}},
+          "as": "e",
+          "where": {
+           "op": "let",
+           "bindings": {"v": {"op": "lookup", "value": {"op": "path", "from": "f"}, "path": {"op": "path", "from": "e", "path": "key"}}},
+           "value": {
+            "op": "if",
+            "when": {"op": "matches", "value": {"op": "path", "from": "e", "path": "value"}, "pattern": "\\^.*"},
+            "then": {
+             "op": "let",
+             "bindings": {
+              "s": {
+               "op": "format",
+               "template": "{v}\u0001{p}",
+               "values": {"v": {"op": "path", "from": "v"}, "p": {"op": "path", "from": "e", "path": "value"}}
+              }
+             },
+             "value": {
+              "op": "if",
+              "when": {
+               "op": "matches",
+               "value": {"op": "path", "from": "s"},
+               "pattern": "([^\\x01]*)\\x01\\^(?:\\1|\\((?:[^|)]*\\|)*\\1(?:\\|[^|)]*)*\\))\\$"
+              },
+              "then": {"op": "literal", "value": true},
+              "else": {"op": "matches", "value": {"op": "path", "from": "s"}, "pattern": "([^\\x01]*)\\x01\\^\\(\\?!(?!(?:[^|)]*\\|)*\\1\\$[|)])[^)]*\\)"}
+             }
+            },
+            "else": {"op": "equals", "left": {"op": "path", "from": "v"}, "right": {"op": "path", "from": "e", "path": "value"}}
+           }
+          }
+         }
+        },
+        "call": {
+         "op": "if",
+         "when": {"op": "path", "from": "f", "path": "call"},
+         "then": {
+          "op": "find",
+          "from": {"op": "path", "path": "in-force.calls"},
+          "as": "r",
+          "where": {
+           "op": "every",
+           "from": {"op": "object-entries", "value": {"op": "path", "from": "r", "path": "match"}},
+           "as": "e",
+           "where": {
+            "op": "let",
+            "bindings": {"v": {"op": "lookup", "value": {"op": "path", "from": "f", "path": "call"}, "path": {"op": "path", "from": "e", "path": "key"}}},
+            "value": {
+             "op": "if",
+             "when": {"op": "matches", "value": {"op": "path", "from": "e", "path": "value"}, "pattern": "\\^.*"},
+             "then": {
+              "op": "let",
+              "bindings": {
+               "s": {
+                "op": "format",
+                "template": "{v}\u0001{p}",
+                "values": {"v": {"op": "path", "from": "v"}, "p": {"op": "path", "from": "e", "path": "value"}}
+               }
+              },
+              "value": {
+               "op": "if",
+               "when": {
+                "op": "matches",
+                "value": {"op": "path", "from": "s"},
+                "pattern": "([^\\x01]*)\\x01\\^(?:\\1|\\((?:[^|)]*\\|)*\\1(?:\\|[^|)]*)*\\))\\$"
+               },
+               "then": {"op": "literal", "value": true},
+               "else": {"op": "matches", "value": {"op": "path", "from": "s"}, "pattern": "([^\\x01]*)\\x01\\^\\(\\?!(?!(?:[^|)]*\\|)*\\1\\$[|)])[^)]*\\)"}
+              }
+             },
+             "else": {"op": "equals", "left": {"op": "path", "from": "v"}, "right": {"op": "path", "from": "e", "path": "value"}}
+            }
+           }
+          }
+         },
+         "else": {"op": "literal", "value": null}
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "line": {"op": "path", "from": "f", "path": "line"},
+         "node": {"op": "path", "from": "f", "path": "node"},
+         "rule": {"op": "path", "from": "rule", "path": "id"},
+         "by": {
+          "op": "if",
+          "when": {"op": "path", "from": "rule"},
+          "then": {
+           "op": "if",
+           "when": {"op": "path", "from": "rule", "path": "plain"},
+           "then": {"op": "literal", "value": "plain"},
+           "else": {"op": "literal", "value": "rule"}
+          },
+          "else": {"op": "literal", "value": "model"}
+         },
+         "provider": {
+          "op": "if",
+          "when": {"op": "path", "from": "call"},
+          "then": {
+           "op": "if",
+           "when": {
+            "op": "equals",
+            "left": {"op": "type", "value": {"op": "path", "from": "call", "path": "provider"}},
+            "right": {"op": "literal", "value": "string"}
+           },
+           "then": {"op": "path", "from": "call", "path": "provider"},
+           "else": {
+            "op": "join",
+            "separator": ".",
+            "value": {
+             "op": "map",
+             "from": {"op": "path", "from": "call", "path": "provider.$join"},
+             "as": "part",
+             "value": {"op": "lookup", "value": {"op": "path", "from": "f", "path": "call"}, "path": {"op": "path", "from": "part"}}
+            }
+           }
+          },
+          "else": {"op": "literal", "value": null}
+         },
+         "call": {"op": "path", "from": "f", "path": "call"}
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "holes",
+     "expression": {
+      "op": "map",
+      "from": {
+       "op": "filter",
+       "from": {"op": "path", "path": "credits"},
+       "as": "c",
+       "where": {"op": "equals", "left": {"op": "path", "from": "c", "path": "by"}, "right": {"op": "literal", "value": "model"}}
+      },
+      "as": "c",
+      "value": {"op": "format", "template": "{l}", "values": {"l": {"op": "path", "from": "c", "path": "line"}}}
+     }
+    },
+    {
+     "name": "reading",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "method": {"op": "path", "path": "method"},
+       "revision": {"op": "path", "path": "revision"},
+       "credited": {"op": "length", "value": {"op": "path", "path": "credits"}},
+       "byRule": {
+        "op": "length",
+        "value": {
+         "op": "filter",
+         "from": {"op": "path", "path": "credits"},
+         "as": "c",
+         "where": {"op": "equals", "left": {"op": "path", "from": "c", "path": "by"}, "right": {"op": "literal", "value": "rule"}}
+        }
+       },
+       "plain": {
+        "op": "length",
+        "value": {
+         "op": "filter",
+         "from": {"op": "path", "path": "credits"},
+         "as": "c",
+         "where": {"op": "equals", "left": {"op": "path", "from": "c", "path": "by"}, "right": {"op": "literal", "value": "plain"}}
+        }
+       },
+       "model": {"op": "length", "value": {"op": "path", "path": "holes"}},
+       "holes": {"op": "path", "path": "holes"},
+       "forms": {"op": "path", "path": "credits"}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "READ",
+     "when": {
+      "op": "equals",
+      "left": {"op": "length", "value": {"op": "path", "path": "credits"}},
+      "right": {"op": "length", "value": {"op": "path", "path": "forms"}}
+     }
+    },
+    {
+     "id": "UNREAD",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {
+       "op": "equals",
+       "left": {"op": "length", "value": {"op": "path", "path": "credits"}},
+       "right": {"op": "length", "value": {"op": "path", "path": "forms"}}
+      },
+      "then": {"op": "literal", "value": false},
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["method", "revision", "credited", "holes", "forms"],
+    "properties": {
+     "method": {"type": "string"},
+     "revision": {"type": "integer"},
+     "credited": {"type": "integer"},
+     "byRule": {"type": "integer"},
+     "plain": {"type": "integer"},
+     "model": {"type": "integer"},
+     "holes": {"type": "array", "items": {"type": "string"}},
+     "forms": {"type": "array"}
+    }
+   }
+  },
+  "read-collaborator-signatures": {
+   "id": "read-collaborator-signatures",
+   "revision": 1,
+   "intent": "Name each collaborator call of a member's reading as its collaborator declares what it takes: the field's type from the class's constructor, the method's parameters from the repository's types, each argument under its parameter's name; an undeclared collaborator is a library call.",
+   "given": [
+    {"name": "subject", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "types", "type": "object", "schema": {"type": "object"}},
+    {
+     "name": "forms",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": ["line"],
+       "properties": {"line": {"type": "integer"}, "provider": {"type": ["string", "null"]}, "call": {"type": ["object", "null"]}}
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "name": "fields",
+     "expression": {
+      "op": "let",
+      "bindings": {
+       "cls": {"op": "lookup", "value": {"op": "path", "path": "types"}, "path": {"op": "path", "path": "subject"}},
+       "ctor": {
+        "op": "find",
+        "from": {"op": "path", "from": "cls", "path": "methods"},
+        "as": "m",
+        "where": {"op": "equals", "left": {"op": "path", "from": "m", "path": "name"}, "right": {"op": "path", "path": "subject"}}
+       }
+      },
+      "value": {"op": "path", "from": "ctor", "path": "params"}
+     }
+    },
+    {
+     "name": "signatures",
+     "expression": {
+      "op": "map",
+      "from": {
+       "op": "filter",
+       "from": {"op": "path", "path": "forms"},
+       "as": "f",
+       "where": {"op": "equals", "left": {"op": "path", "from": "f", "path": "call.object"}, "right": {"op": "literal", "value": "collaborator"}}
+      },
+      "as": "f",
+      "value": {
+       "op": "let",
+       "bindings": {
+        "field": {
+         "op": "find",
+         "from": {"op": "path", "path": "fields"},
+         "as": "p",
+         "where": {"op": "equals", "left": {"op": "path", "from": "p", "path": "name"}, "right": {"op": "path", "from": "f", "path": "call.field"}}
+        },
+        "decl": {
+         "op": "if",
+         "when": {"op": "path", "from": "field"},
+         "then": {"op": "lookup", "value": {"op": "path", "path": "types"}, "path": {"op": "path", "from": "field", "path": "type"}},
+         "else": {"op": "literal", "value": null}
+        },
+        "m": {
+         "op": "if",
+         "when": {"op": "path", "from": "decl"},
+         "then": {
+          "op": "find",
+          "from": {"op": "path", "from": "decl", "path": "methods"},
+          "as": "x",
+          "where": {"op": "equals", "left": {"op": "path", "from": "x", "path": "name"}, "right": {"op": "path", "from": "f", "path": "call.method"}}
+         },
+         "else": {"op": "literal", "value": null}
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "line": {"op": "path", "from": "f", "path": "line"},
+         "provider": {"op": "path", "from": "f", "path": "provider"},
+         "field": {"op": "path", "from": "f", "path": "call.field"},
+         "collaborator": {"op": "path", "from": "field", "path": "type"},
+         "method": {"op": "path", "from": "f", "path": "call.method"},
+         "declared": {"op": "if", "when": {"op": "path", "from": "m"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+         "params": {
+          "op": "if",
+          "when": {"op": "path", "from": "m"},
+          "then": {"op": "map", "from": {"op": "path", "from": "m", "path": "params"}, "as": "p", "value": {"op": "path", "from": "p", "path": "name"}},
+          "else": {"op": "literal", "value": []}
+         },
+         "request": {
+          "op": "if",
+          "when": {"op": "path", "from": "m"},
+          "then": {
+           "op": "object-from-entries",
+           "value": {
+            "op": "map",
+            "from": {"op": "path", "from": "m", "path": "params"},
+            "as": "p",
+            "value": {
+             "op": "let",
+             "bindings": {
+              "a": {
+               "op": "lookup",
+               "value": {"op": "path", "from": "f", "path": "call.args"},
+               "path": {"op": "format", "template": "{i}", "values": {"i": {"op": "path", "from": "pIndex"}}}
+              }
+             },
+             "value": {
+              "op": "object",
+              "fields": {
+               "key": {"op": "path", "from": "p", "path": "name"},
+               "value": {
+                "op": "if",
+                "when": {"op": "path", "from": "a", "path": "value"},
+                "then": {"op": "path", "from": "a", "path": "value"},
+                "else": {"op": "path", "from": "a", "path": "text"}
+               }
+              }
+             }
+            }
+           }
+          },
+          "else": {"op": "literal", "value": {}}
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "admitted",
+     "expression": {"op": "filter", "from": {"op": "path", "path": "signatures"}, "as": "s", "where": {"op": "path", "from": "s", "path": "declared"}}
+    },
+    {
+     "name": "signed",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "subject": {"op": "path", "path": "subject"},
+       "admitted": {"op": "path", "path": "admitted"},
+       "library": {
+        "op": "map",
+        "from": {
+         "op": "filter",
+         "from": {"op": "path", "path": "signatures"},
+         "as": "s",
+         "where": {
+          "op": "if",
+          "when": {"op": "path", "from": "s", "path": "declared"},
+          "then": {"op": "literal", "value": false},
+          "else": {"op": "literal", "value": true}
+         }
+        },
+        "as": "s",
+        "value": {"op": "path", "from": "s", "path": "provider"}
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "SIGNED",
+     "when": {"op": "greater-than", "left": {"op": "length", "value": {"op": "path", "path": "admitted"}}, "right": {"op": "literal", "value": 0}}
+    },
+    {
+     "id": "NONE_SIGNED",
+     "classification": "failure",
+     "when": {"op": "equals", "left": {"op": "length", "value": {"op": "path", "path": "admitted"}}, "right": {"op": "literal", "value": 0}}
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["subject", "admitted", "library"],
+    "properties": {"subject": {"type": "string"}, "admitted": {"type": "array"}, "library": {"type": "array"}}
+   }
+  },
+  "classify-personal-data": {
+   "id": "classify-personal-data",
+   "revision": 1,
+   "intent": "Mark every value a circuit reads with the class its spec gives the path it reads (personal data, a secret, or none), redact personal data, and stand each secret only as the vault reference kept for its path, so no classified value reaches a model.",
+   "given": [
+    {
+     "name": "values",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {"type": "object", "required": ["line", "reads"], "properties": {"line": {"type": "integer"}, "reads": {"type": "string"}}}
+     }
+    },
+    {
+     "name": "classified",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {"type": "object", "required": ["path", "as"], "properties": {"path": {"type": "string"}, "as": {"enum": ["pii", "phi", "secret"]}}}
+     }
+    },
+    {
+     "name": "references",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": ["path", "reference"],
+       "properties": {"path": {"type": "string"}, "reference": {"type": "string", "pattern": "^vault:"}}
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "name": "marks",
+     "expression": {
+      "op": "map",
+      "from": {"op": "path", "path": "values"},
+      "as": "v",
+      "value": {
+       "op": "let",
+       "bindings": {
+        "c": {
+         "op": "find",
+         "from": {"op": "path", "path": "classified"},
+         "as": "k",
+         "where": {
+          "op": "if",
+          "when": {
+           "op": "equals",
+           "left": {"op": "format", "template": "{p}()", "values": {"p": {"op": "path", "from": "k", "path": "path"}}},
+           "right": {"op": "path", "from": "v", "path": "reads"}
+          },
+          "then": {"op": "literal", "value": true},
+          "else": {"op": "equals", "left": {"op": "path", "from": "k", "path": "path"}, "right": {"op": "path", "from": "v", "path": "reads"}}
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "line": {"op": "path", "from": "v", "path": "line"},
+         "reads": {"op": "path", "from": "v", "path": "reads"},
+         "path": {"op": "path", "from": "c", "path": "path"},
+         "as": {
+          "op": "if",
+          "when": {"op": "path", "from": "c"},
+          "then": {"op": "path", "from": "c", "path": "as"},
+          "else": {"op": "literal", "value": "none"}
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "secrets",
+     "expression": {
+      "op": "map",
+      "from": {
+       "op": "filter",
+       "from": {"op": "path", "path": "marks"},
+       "as": "m",
+       "where": {"op": "equals", "left": {"op": "path", "from": "m", "path": "as"}, "right": {"op": "literal", "value": "secret"}}
+      },
+      "as": "m",
+      "value": {
+       "op": "let",
+       "bindings": {
+        "r": {
+         "op": "find",
+         "from": {"op": "path", "path": "references"},
+         "as": "x",
+         "where": {"op": "equals", "left": {"op": "path", "from": "x", "path": "path"}, "right": {"op": "path", "from": "m", "path": "path"}}
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "line": {"op": "path", "from": "m", "path": "line"},
+         "path": {"op": "path", "from": "m", "path": "path"},
+         "reference": {"op": "path", "from": "r", "path": "reference"}
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "classification",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "classified": {
+        "op": "unique",
+        "value": {
+         "op": "map",
+         "from": {
+          "op": "filter",
+          "from": {"op": "path", "path": "marks"},
+          "as": "m",
+          "where": {
+           "op": "if",
+           "when": {"op": "equals", "left": {"op": "path", "from": "m", "path": "as"}, "right": {"op": "literal", "value": "none"}},
+           "then": {"op": "literal", "value": false},
+           "else": {"op": "literal", "value": true}
+          }
+         },
+         "as": "m",
+         "value": {"op": "path", "from": "m", "path": "path"}
+        }
+       },
+       "redacted": {
+        "op": "unique",
+        "value": {
+         "op": "map",
+         "from": {
+          "op": "filter",
+          "from": {"op": "path", "path": "marks"},
+          "as": "m",
+          "where": {"op": "includes", "in": {"op": "literal", "value": ["pii", "phi"]}, "value": {"op": "path", "from": "m", "path": "as"}}
+         },
+         "as": "m",
+         "value": {"op": "path", "from": "m", "path": "path"}
+        }
+       },
+       "secrets": {"op": "path", "path": "secrets"}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "CLASSIFIED",
+     "when": {"op": "every", "from": {"op": "path", "path": "secrets"}, "as": "s", "where": {"op": "path", "from": "s", "path": "reference"}}
+    },
+    {
+     "id": "UNREFERENCED_SECRET",
+     "classification": "failure",
+     "when": {
+      "op": "some",
+      "from": {"op": "path", "path": "secrets"},
+      "as": "s",
+      "where": {
+       "op": "if",
+       "when": {"op": "path", "from": "s", "path": "reference"},
+       "then": {"op": "literal", "value": false},
+       "else": {"op": "literal", "value": true}
+      }
+     }
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["classified", "redacted", "secrets"],
+    "properties": {
+     "classified": {"type": "array", "items": {"type": "string"}},
+     "redacted": {"type": "array", "items": {"type": "string"}},
+     "secrets": {"type": "array"}
+    }
+   }
+  },
+  "write-module-boundary": {
+   "id": "write-module-boundary",
+   "revision": 1,
+   "intent": "Write a member's module boundary at one of its revisions: each module given the forms its lines hold, each merge run by the module that holds each of its sites, and the member as the composition that runs its modules in order, every form placed exactly once.",
+   "given": [
+    {"name": "method", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {
+     "name": "forms",
+     "type": "array",
+     "schema": {"type": "array", "items": {"type": "object", "required": ["line"], "properties": {"line": {"type": "integer"}}}}
+    },
+    {
+     "name": "boundary",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["revisions"],
+      "properties": {
+       "revisions": {
+        "type": "array",
+        "items": {"type": "object", "required": ["n"], "properties": {"n": {"type": "integer"}, "modules": {"type": "array"}, "merges": {"type": "array"}}}
+       }
+      }
+     }
+    },
+    {"name": "revision", "type": "integer", "schema": {"type": "integer", "minimum": 1}}
+   ],
+   "steps": [
+    {
+     "name": "kept",
+     "expression": {
+      "op": "filter",
+      "from": {"op": "path", "path": "boundary.revisions"},
+      "as": "r",
+      "where": {
+       "op": "if",
+       "when": {"op": "greater-than", "left": {"op": "path", "from": "r", "path": "n"}, "right": {"op": "path", "path": "revision"}},
+       "then": {"op": "literal", "value": false},
+       "else": {"op": "literal", "value": true}
+      }
+     }
+    },
+    {
+     "name": "modules",
+     "expression": {
+      "op": "flat-map",
+      "from": {"op": "path", "path": "kept"},
+      "as": "r",
+      "value": {
+       "op": "if",
+       "when": {"op": "path", "from": "r", "path": "modules"},
+       "then": {"op": "path", "from": "r", "path": "modules"},
+       "else": {"op": "literal", "value": []}
+      }
+     }
+    },
+    {
+     "name": "merges",
+     "expression": {
+      "op": "flat-map",
+      "from": {"op": "path", "path": "kept"},
+      "as": "r",
+      "value": {
+       "op": "if",
+       "when": {"op": "path", "from": "r", "path": "merges"},
+       "then": {"op": "path", "from": "r", "path": "merges"},
+       "else": {"op": "literal", "value": []}
+      }
+     }
+    },
+    {
+     "name": "written",
+     "expression": {
+      "op": "map",
+      "from": {"op": "path", "path": "modules"},
+      "as": "m",
+      "value": {
+       "op": "object",
+       "fields": {
+        "id": {"op": "path", "from": "m", "path": "id"},
+        "responsibility": {"op": "path", "from": "m", "path": "responsibility"},
+        "lines": {"op": "path", "from": "m", "path": "lines"},
+        "forms": {
+         "op": "map",
+         "from": {
+          "op": "filter",
+          "from": {"op": "path", "path": "forms"},
+          "as": "f",
+          "where": {
+           "op": "if",
+           "when": {"op": "greater-than", "left": {"op": "path", "from": "m", "path": "lines.0"}, "right": {"op": "path", "from": "f", "path": "line"}},
+           "then": {"op": "literal", "value": false},
+           "else": {
+            "op": "if",
+            "when": {"op": "greater-than", "left": {"op": "path", "from": "f", "path": "line"}, "right": {"op": "path", "from": "m", "path": "lines.1"}},
+            "then": {"op": "literal", "value": false},
+            "else": {"op": "literal", "value": true}
+           }
+          }
+         },
+         "as": "f",
+         "value": {"op": "path", "from": "f", "path": "line"}
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "merged",
+     "expression": {
+      "op": "map",
+      "from": {"op": "path", "path": "merges"},
+      "as": "g",
+      "value": {
+       "op": "object",
+       "fields": {
+        "id": {"op": "path", "from": "g", "path": "id"},
+        "sites": {"op": "path", "from": "g", "path": "lines"},
+        "runs": {
+         "op": "map",
+         "from": {"op": "path", "from": "g", "path": "lines"},
+         "as": "l",
+         "value": {
+          "op": "let",
+          "bindings": {
+           "w": {
+            "op": "find",
+            "from": {"op": "path", "path": "written"},
+            "as": "x",
+            "where": {"op": "includes", "in": {"op": "path", "from": "x", "path": "forms"}, "value": {"op": "path", "from": "l"}}
+           }
+          },
+          "value": {"op": "path", "from": "w", "path": "id"}
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "placed",
+     "expression": {"op": "flat-map", "from": {"op": "path", "path": "written"}, "as": "w", "value": {"op": "path", "from": "w", "path": "forms"}}
+    },
+    {
+     "name": "wrote",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "method": {"op": "path", "path": "method"},
+       "revision": {"op": "path", "path": "revision"},
+       "composition": {"op": "map", "from": {"op": "path", "path": "written"}, "as": "w", "value": {"op": "path", "from": "w", "path": "id"}},
+       "modules": {"op": "path", "path": "written"},
+       "merges": {"op": "path", "path": "merged"}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "WRITTEN",
+     "when": {
+      "op": "if",
+      "when": {
+       "op": "equals",
+       "left": {"op": "length", "value": {"op": "unique", "value": {"op": "path", "path": "placed"}}},
+       "right": {"op": "length", "value": {"op": "path", "path": "placed"}}
+      },
+      "then": {
+       "op": "equals",
+       "left": {"op": "length", "value": {"op": "path", "path": "placed"}},
+       "right": {"op": "length", "value": {"op": "path", "path": "forms"}}
+      },
+      "else": {"op": "literal", "value": false}
+     }
+    },
+    {
+     "id": "UNPLACED",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {
+       "op": "equals",
+       "left": {"op": "length", "value": {"op": "unique", "value": {"op": "path", "path": "placed"}}},
+       "right": {"op": "length", "value": {"op": "path", "path": "placed"}}
+      },
+      "then": {
+       "op": "if",
+       "when": {
+        "op": "equals",
+        "left": {"op": "length", "value": {"op": "path", "path": "placed"}},
+        "right": {"op": "length", "value": {"op": "path", "path": "forms"}}
+       },
+       "then": {"op": "literal", "value": false},
+       "else": {"op": "literal", "value": true}
+      },
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["method", "revision", "composition", "modules", "merges"],
+    "properties": {
+     "method": {"type": "string"},
+     "revision": {"type": "integer"},
+     "composition": {"type": "array", "items": {"type": "string"}},
+     "modules": {"type": "array"},
+     "merges": {"type": "array"}
+    }
+   }
+  },
+  "tie-module-proposals": {
+   "id": "tie-module-proposals",
+   "revision": 1,
+   "intent": "Decide each proposal on a member's modules by the ties that decide it: a merge accepted only where every site makes the same call over the same values and fails the same way, a split declined where it would move an effect after another it now comes before.",
+   "given": [
+    {
+     "name": "proposals",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {"type": "object", "required": ["id", "kind"], "properties": {"id": {"type": "string"}, "kind": {"enum": ["merge", "split"]}}}
+     }
+    },
+    {
+     "name": "forms",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": ["line"],
+       "properties": {"line": {"type": "integer"}, "provider": {"type": ["string", "null"]}, "call": {"type": ["object", "null"]}}
+      }
+     }
+    },
+    {"name": "fails", "type": "object", "schema": {"type": "object"}},
+    {"name": "effects", "type": "array", "schema": {"type": "array", "items": {"type": "string"}}}
+   ],
+   "steps": [
+    {
+     "name": "decided",
+     "expression": {
+      "op": "map",
+      "from": {"op": "path", "path": "proposals"},
+      "as": "p",
+      "value": {
+       "op": "if",
+       "when": {"op": "equals", "left": {"op": "path", "from": "p", "path": "kind"}, "right": {"op": "literal", "value": "merge"}},
+       "then": {
+        "op": "let",
+        "bindings": {
+         "sites": {
+          "op": "map",
+          "from": {"op": "path", "from": "p", "path": "sites"},
+          "as": "l",
+          "value": {
+           "op": "find",
+           "from": {"op": "path", "path": "forms"},
+           "as": "f",
+           "where": {"op": "equals", "left": {"op": "path", "from": "f", "path": "line"}, "right": {"op": "path", "from": "l"}}
+          }
+         },
+         "provider": {
+          "op": "equals",
+          "left": {
+           "op": "length",
+           "value": {
+            "op": "unique",
+            "value": {"op": "map", "from": {"op": "path", "from": "sites"}, "as": "s", "value": {"op": "path", "from": "s", "path": "provider"}}
+           }
+          },
+          "right": {"op": "literal", "value": 1}
+         },
+         "request": {
+          "op": "equals",
+          "left": {
+           "op": "length",
+           "value": {
+            "op": "unique",
+            "value": {
+             "op": "map",
+             "from": {"op": "path", "from": "sites"},
+             "as": "s",
+             "value": {"op": "json-canonical", "value": {"op": "path", "from": "s", "path": "call.args"}}
+            }
+           }
+          },
+          "right": {"op": "literal", "value": 1}
+         },
+         "failure": {
+          "op": "equals",
+          "left": {
+           "op": "length",
+           "value": {
+            "op": "unique",
+            "value": {
+             "op": "map",
+             "from": {"op": "path", "from": "p", "path": "sites"},
+             "as": "l",
+             "value": {
+              "op": "let",
+              "bindings": {
+               "x": {
+                "op": "lookup",
+                "value": {"op": "path", "path": "fails"},
+                "path": {"op": "format", "template": "{l}", "values": {"l": {"op": "path", "from": "l"}}}
+               }
+              },
+              "value": {"op": "path", "from": "x", "path": "outcome"}
+             }
+            }
+           }
+          },
+          "right": {"op": "literal", "value": 1}
+         }
+        },
+        "value": {
+         "op": "object",
+         "fields": {
+          "id": {"op": "path", "from": "p", "path": "id"},
+          "kind": {"op": "path", "from": "p", "path": "kind"},
+          "ties": {
+           "op": "object",
+           "fields": {
+            "same-provider": {"op": "path", "from": "provider"},
+            "same-request": {"op": "path", "from": "request"},
+            "same-failure": {"op": "path", "from": "failure"}
+           }
+          },
+          "reorders": {"op": "literal", "value": null},
+          "decision": {
+           "op": "if",
+           "when": {
+            "op": "every",
+            "from": {"op": "array", "items": [{"op": "path", "from": "provider"}, {"op": "path", "from": "request"}, {"op": "path", "from": "failure"}]},
+            "as": "t",
+            "where": {"op": "path", "from": "t"}
+           },
+           "then": {"op": "literal", "value": "accepted"},
+           "else": {"op": "literal", "value": "declined"}
+          }
+         }
+        }
+       },
+       "else": {
+        "op": "let",
+        "bindings": {
+         "moved": {
+          "op": "filter",
+          "from": {"op": "path", "path": "forms"},
+          "as": "f",
+          "where": {
+           "op": "if",
+           "when": {"op": "includes", "in": {"op": "path", "path": "effects"}, "value": {"op": "path", "from": "f", "path": "provider"}},
+           "then": {
+            "op": "if",
+            "when": {"op": "greater-than", "left": {"op": "path", "from": "p", "path": "moves.lines.0"}, "right": {"op": "path", "from": "f", "path": "line"}},
+            "then": {"op": "literal", "value": false},
+            "else": {
+             "op": "if",
+             "when": {
+              "op": "greater-than",
+              "left": {"op": "path", "from": "f", "path": "line"},
+              "right": {"op": "path", "from": "p", "path": "moves.lines.1"}
+             },
+             "then": {"op": "literal", "value": false},
+             "else": {"op": "literal", "value": true}
+            }
+           },
+           "else": {"op": "literal", "value": false}
+          }
+         },
+         "after": {
+          "op": "filter",
+          "from": {"op": "path", "path": "forms"},
+          "as": "f",
+          "where": {
+           "op": "if",
+           "when": {"op": "includes", "in": {"op": "path", "path": "effects"}, "value": {"op": "path", "from": "f", "path": "provider"}},
+           "then": {
+            "op": "if",
+            "when": {"op": "greater-than", "left": {"op": "path", "from": "p", "path": "moves.after.0"}, "right": {"op": "path", "from": "f", "path": "line"}},
+            "then": {"op": "literal", "value": false},
+            "else": {
+             "op": "if",
+             "when": {
+              "op": "greater-than",
+              "left": {"op": "path", "from": "f", "path": "line"},
+              "right": {"op": "path", "from": "p", "path": "moves.after.1"}
+             },
+             "then": {"op": "literal", "value": false},
+             "else": {"op": "literal", "value": true}
+            }
+           },
+           "else": {"op": "literal", "value": false}
+          }
+         }
+        },
+        "value": {
+         "op": "let",
+         "bindings": {
+          "reorders": {
+           "op": "if",
+           "when": {"op": "path", "from": "moved"},
+           "then": {"op": "if", "when": {"op": "path", "from": "after"}, "then": {"op": "literal", "value": true}, "else": {"op": "literal", "value": false}},
+           "else": {"op": "literal", "value": false}
+          }
+         },
+         "value": {
+          "op": "object",
+          "fields": {
+           "id": {"op": "path", "from": "p", "path": "id"},
+           "kind": {"op": "path", "from": "p", "path": "kind"},
+           "ties": {"op": "literal", "value": null},
+           "reorders": {
+            "op": "if",
+            "when": {"op": "path", "from": "reorders"},
+            "then": {
+             "op": "object",
+             "fields": {"effect": {"op": "path", "from": "after", "path": "0.provider"}, "before": {"op": "path", "from": "moved", "path": "0.provider"}}
+            },
+            "else": {"op": "literal", "value": null}
+           },
+           "decision": {
+            "op": "if",
+            "when": {"op": "path", "from": "reorders"},
+            "then": {"op": "literal", "value": "declined"},
+            "else": {"op": "literal", "value": "accepted"}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "tied",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "decisions": {"op": "path", "path": "decided"},
+       "accepted": {
+        "op": "length",
+        "value": {
+         "op": "filter",
+         "from": {"op": "path", "path": "decided"},
+         "as": "d",
+         "where": {"op": "equals", "left": {"op": "path", "from": "d", "path": "decision"}, "right": {"op": "literal", "value": "accepted"}}
+        }
+       },
+       "declined": {
+        "op": "length",
+        "value": {
+         "op": "filter",
+         "from": {"op": "path", "path": "decided"},
+         "as": "d",
+         "where": {"op": "equals", "left": {"op": "path", "from": "d", "path": "decision"}, "right": {"op": "literal", "value": "declined"}}
+        }
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "TIED",
+     "when": {
+      "op": "equals",
+      "left": {"op": "length", "value": {"op": "path", "path": "decided"}},
+      "right": {"op": "length", "value": {"op": "path", "path": "proposals"}}
+     }
+    },
+    {
+     "id": "UNTIED",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {
+       "op": "equals",
+       "left": {"op": "length", "value": {"op": "path", "path": "decided"}},
+       "right": {"op": "length", "value": {"op": "path", "path": "proposals"}}
+      },
+      "then": {"op": "literal", "value": false},
+      "else": {"op": "literal", "value": true}
+     }
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["decisions", "accepted", "declined"],
+    "properties": {"decisions": {"type": "array"}, "accepted": {"type": "integer"}, "declined": {"type": "integer"}}
+   }
+  },
+  "derive-cases-from-tests": {
+   "id": "derive-cases-from-tests",
+   "revision": 1,
+   "intent": "Derive the cases a method is verified on: a case for every assertion its own tests make about it, and a case for every branch the reading found that no test reaches, each kept with where it came from.",
+   "given": [
+    {"name": "method", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {
+     "name": "found",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": ["id", "from"],
+       "properties": {
+        "id": {"type": "string"},
+        "from": {
+         "type": "object",
+         "required": ["lines"],
+         "properties": {"test": {"type": "string"}, "lines": {"type": "array", "items": {"type": "integer"}}}
+        },
+        "given": {"type": "object"},
+        "answers": {"type": "object"}
+       }
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "name": "assertions",
+     "expression": {
+      "op": "filter",
+      "from": {"op": "path", "path": "found"},
+      "as": "f",
+      "where": {
+       "op": "equals",
+       "left": {"op": "type", "value": {"op": "path", "from": "f", "path": "from.test"}},
+       "right": {"op": "literal", "value": "string"}
+      }
+     }
+    },
+    {
+     "name": "branches",
+     "expression": {
+      "op": "filter",
+      "from": {"op": "path", "path": "found"},
+      "as": "f",
+      "where": {"op": "equals", "left": {"op": "type", "value": {"op": "path", "from": "f", "path": "from.test"}}, "right": {"op": "literal", "value": "null"}}
+     }
+    },
+    {
+     "name": "cases",
+     "expression": {
+      "op": "flat-map",
+      "from": {"op": "array", "items": [{"op": "path", "path": "assertions"}, {"op": "path", "path": "branches"}]},
+      "as": "l",
+      "value": {
+       "op": "map",
+       "from": {"op": "path", "from": "l"},
+       "as": "k",
+       "value": {
+        "op": "object",
+        "fields": {
+         "id": {"op": "path", "from": "k", "path": "id"},
+         "method": {"op": "path", "path": "method"},
+         "by": {
+          "op": "if",
+          "when": {
+           "op": "equals",
+           "left": {"op": "type", "value": {"op": "path", "from": "k", "path": "from.test"}},
+           "right": {"op": "literal", "value": "string"}
+          },
+          "then": {"op": "literal", "value": "test"},
+          "else": {"op": "literal", "value": "branch"}
+         },
+         "test": {"op": "path", "from": "k", "path": "from.test"},
+         "lines": {"op": "path", "from": "k", "path": "from.lines"},
+         "given": {"op": "path", "from": "k", "path": "given"},
+         "answers": {"op": "path", "from": "k", "path": "answers"}
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "derived",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "method": {"op": "path", "path": "method"},
+       "cases": {"op": "path", "path": "cases"},
+       "tests": {
+        "op": "length",
+        "value": {
+         "op": "unique",
+         "value": {"op": "map", "from": {"op": "path", "path": "assertions"}, "as": "a", "value": {"op": "path", "from": "a", "path": "from.test"}}
+        }
+       },
+       "fromTests": {"op": "length", "value": {"op": "path", "path": "assertions"}},
+       "generated": {"op": "length", "value": {"op": "path", "path": "branches"}}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "DERIVED",
+     "classification": "success",
+     "when": {"op": "greater-than", "left": {"op": "length", "value": {"op": "path", "path": "cases"}}, "right": {"op": "literal", "value": 0}}
+    },
+    {
+     "id": "NO_CASES",
+     "classification": "failure",
+     "when": {"op": "equals", "left": {"op": "length", "value": {"op": "path", "path": "cases"}}, "right": {"op": "literal", "value": 0}}
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["method", "cases", "tests", "fromTests", "generated"],
+    "properties": {
+     "method": {"type": "string"},
+     "cases": {"type": "array"},
+     "tests": {"type": "integer"},
+     "fromTests": {"type": "integer"},
+     "generated": {"type": "integer"}
+    }
+   }
+  },
+  "compare-original-and-circuit": {
+   "id": "compare-original-and-circuit",
+   "revision": 1,
+   "intent": "Compare the original and a writing of its circuit case by case, on where each ends, the admissions it sends and the rows it writes, and name every member that differs in each case.",
+   "given": [
+    {"name": "writing", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {
+     "name": "cases",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": ["id", "original"],
+       "properties": {"id": {"type": "string"}, "original": {"type": "object", "required": ["ends", "admissions", "rows"]}}
+      }
+     }
+    },
+    {
+     "name": "circuit",
+     "type": "array",
+     "schema": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": ["id", "ends", "admissions", "rows"],
+       "properties": {"id": {"type": "string"}, "ends": {"type": "string"}, "admissions": {"type": "integer"}, "rows": {"type": "array"}}
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "name": "differences",
+     "expression": {
+      "op": "map",
+      "from": {"op": "path", "path": "cases"},
+      "as": "k",
+      "value": {
+       "op": "let",
+       "bindings": {
+        "ran": {
+         "op": "find",
+         "from": {"op": "path", "path": "circuit"},
+         "as": "c",
+         "where": {"op": "equals", "left": {"op": "path", "from": "c", "path": "id"}, "right": {"op": "path", "from": "k", "path": "id"}}
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "case": {"op": "path", "from": "k", "path": "id"},
+         "members": {
+          "op": "filter",
+          "from": {"op": "literal", "value": ["ends", "admissions", "rows"]},
+          "as": "m",
+          "where": {
+           "op": "equals",
+           "left": {
+            "op": "structural-equals",
+            "left": {"op": "lookup", "value": {"op": "path", "from": "k", "path": "original"}, "path": {"op": "path", "from": "m"}},
+            "right": {"op": "lookup", "value": {"op": "path", "from": "ran"}, "path": {"op": "path", "from": "m"}}
+           },
+           "right": {"op": "literal", "value": false}
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "differ",
+     "expression": {
+      "op": "map",
+      "from": {
+       "op": "filter",
+       "from": {"op": "path", "path": "differences"},
+       "as": "d",
+       "where": {
+        "op": "greater-than",
+        "left": {"op": "length", "value": {"op": "path", "from": "d", "path": "members"}},
+        "right": {"op": "literal", "value": 0}
+       }
+      },
+      "as": "d",
+      "value": {"op": "path", "from": "d", "path": "case"}
+     }
+    },
+    {
+     "name": "compared",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "writing": {"op": "path", "path": "writing"},
+       "cases": {"op": "length", "value": {"op": "path", "path": "cases"}},
+       "held": {
+        "op": "subtract",
+        "left": {"op": "length", "value": {"op": "path", "path": "cases"}},
+        "right": {"op": "length", "value": {"op": "path", "path": "differ"}}
+       },
+       "differ": {"op": "path", "path": "differ"},
+       "differences": {
+        "op": "filter",
+        "from": {"op": "path", "path": "differences"},
+        "as": "d",
+        "where": {
+         "op": "greater-than",
+         "left": {"op": "length", "value": {"op": "path", "from": "d", "path": "members"}},
+         "right": {"op": "literal", "value": 0}
+        }
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "HOLDS",
+     "classification": "success",
+     "when": {"op": "equals", "left": {"op": "length", "value": {"op": "path", "path": "differ"}}, "right": {"op": "literal", "value": 0}}
+    },
+    {
+     "id": "DIFFERS",
+     "classification": "success",
+     "when": {"op": "greater-than", "left": {"op": "length", "value": {"op": "path", "path": "differ"}}, "right": {"op": "literal", "value": 0}}
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["writing", "cases", "held", "differ", "differences"],
+    "properties": {
+     "writing": {"type": "string"},
+     "cases": {"type": "integer"},
+     "held": {"type": "integer"},
+     "differ": {"type": "array", "items": {"type": "string"}},
+     "differences": {"type": "array"}
+    }
+   }
+  },
+  "learn-reading-rule": {
+   "id": "learn-reading-rule",
+   "revision": 1,
+   "intent": "Learn a reading rule from a difference between the original and a writing: the rule proposed for the catch behind it is kept at the next revision of the rules, with the case that proved it, and every writing is to be written again by it.",
+   "given": [
+    {"name": "at", "type": "integer", "schema": {"type": "integer", "minimum": 1}},
+    {
+     "name": "rule",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["id", "profile", "match"],
+      "properties": {"id": {"type": "string"}, "profile": {"type": "string"}, "match": {"type": "object"}}
+     }
+    },
+    {
+     "name": "compared",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["writing", "differ"],
+      "properties": {"writing": {"type": "string"}, "differ": {"type": "array", "items": {"type": "string"}}}
+     }
+    },
+    {
+     "name": "catch",
+     "type": "object",
+     "schema": {"type": "object", "required": ["source", "step"], "properties": {"source": {"type": "string"}, "step": {"type": "string"}}}
+    }
+   ],
+   "steps": [
+    {"name": "proving", "expression": {"op": "path", "path": "compared.differ.0"}},
+    {
+     "name": "revision",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "n": {"op": "add", "left": {"op": "path", "path": "at"}, "right": {"op": "literal", "value": 1}},
+       "learned": {"op": "path", "path": "rule.id"},
+       "case": {"op": "path", "path": "proving"}
+      }
+     }
+    },
+    {
+     "name": "learned",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "rule": {"op": "merge", "values": [{"op": "path", "path": "rule"}, {"op": "object", "fields": {"since": {"op": "path", "path": "revision.n"}}}]},
+       "revision": {"op": "path", "path": "revision"},
+       "catch": {"op": "path", "path": "catch"},
+       "from": {"op": "path", "path": "compared.writing"},
+       "rewrite": {"op": "literal", "value": true}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "LEARNED",
+     "classification": "success",
+     "when": {"op": "equals", "left": {"op": "type", "value": {"op": "path", "path": "proving"}}, "right": {"op": "literal", "value": "string"}}
+    },
+    {
+     "id": "NOTHING_TO_LEARN",
+     "classification": "failure",
+     "when": {"op": "equals", "left": {"op": "type", "value": {"op": "path", "path": "proving"}}, "right": {"op": "literal", "value": "null"}}
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["rule", "revision", "catch", "from", "rewrite"],
+    "properties": {
+     "rule": {"type": "object"},
+     "revision": {"type": "object", "required": ["n", "learned", "case"]},
+     "catch": {"type": "object"},
+     "from": {"type": "string"},
+     "rewrite": {"type": "boolean"}
+    }
+   }
+  },
+  "commit-replacement": {
+   "id": "commit-replacement",
+   "revision": 1,
+   "intent": "On the person's word, and only once every case holds, commit a method's replacement to its repository through GitHub: its body running the composed capability and the pins of that capability beside the code, the commit carrying the vault's credential reference and never a secret.",
+   "given": [
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "base", "type": "string", "schema": {"type": "string", "minLength": 7}},
+    {"name": "credentialRef", "type": "string", "schema": {"type": "string", "pattern": "^vault:"}},
+    {"name": "authorized", "type": "boolean", "schema": {"type": "boolean"}},
+    {"name": "file", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "method", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "capability", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "pinsPath", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {
+     "name": "pin",
+     "type": "object",
+     "schema": {
+      "type": "object",
+      "required": ["revision", "boundary", "digest"],
+      "properties": {"revision": {"type": "integer"}, "boundary": {"type": "integer"}, "digest": {"type": "string", "pattern": "^sha256:"}}
+     }
+    },
+    {"name": "modules", "type": "object", "schema": {"type": "object"}},
+    {
+     "name": "verified",
+     "type": "object",
+     "schema": {"type": "object", "required": ["held", "cases"], "properties": {"held": {"type": "integer"}, "cases": {"type": "integer"}}}
+    },
+    {"name": "tests", "type": "array", "schema": {"type": "array", "items": {"type": "string"}}}
+   ],
+   "providers": [
+    {
+     "id": "github.create-commit",
+     "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "credentialRef", "base", "message", "files"],
+      "properties": {
+       "repository": {"type": "string"},
+       "credentialRef": {"type": "string", "pattern": "^vault:"},
+       "base": {"type": "string"},
+       "message": {"type": "string"},
+       "files": {"type": "array", "items": {"type": "object", "required": ["path"], "properties": {"path": {"type": "string"}}}}
+      }
+     },
+     "answer": {
+      "type": "object",
+      "required": ["sha", "files"],
+      "properties": {"sha": {"type": "string"}, "files": {"type": "array", "items": {"type": "string"}}}
+     }
+    }
+   ],
+   "steps": [
+    {
+     "name": "ready",
+     "expression": {
+      "op": "if",
+      "when": {"op": "equals", "left": {"op": "path", "path": "verified.held"}, "right": {"op": "path", "path": "verified.cases"}},
+      "then": {"op": "path", "path": "authorized"},
+      "else": {"op": "literal", "value": false}
+     }
+    },
+    {
+     "name": "pins",
+     "expression": {
+      "op": "object-from-entries",
+      "value": {
+       "op": "array",
+       "items": [
+        {"op": "object", "fields": {"key": {"op": "path", "path": "capability"}, "value": {"op": "path", "path": "pin"}}},
+        {"op": "object", "fields": {"key": {"op": "literal", "value": "modules"}, "value": {"op": "path", "path": "modules"}}}
+       ]
+      }
+     }
+    },
+    {
+     "name": "sent",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "credentialRef": {"op": "path", "path": "credentialRef"},
+       "base": {"op": "path", "path": "base"},
+       "message": {
+        "op": "format",
+        "template": "Replace {method} with the capability {capability}, pinned {digest}",
+        "values": {
+         "method": {"op": "path", "path": "method"},
+         "capability": {"op": "path", "path": "capability"},
+         "digest": {"op": "path", "path": "pin.digest"}
+        }
+       },
+       "files": {
+        "op": "array",
+        "items": [
+         {
+          "op": "object",
+          "fields": {"path": {"op": "path", "path": "file"}, "member": {"op": "path", "path": "method"}, "runs": {"op": "path", "path": "capability"}}
+         },
+         {
+          "op": "object",
+          "fields": {"path": {"op": "path", "path": "pinsPath"}, "content": {"op": "json-canonical", "value": {"op": "path", "path": "pins"}}}
+         }
+        ]
+       }
+      }
+     }
+    },
+    {"name": "push", "provider": "github.create-commit", "when": {"op": "path", "path": "ready"}, "expression": {"op": "path", "path": "sent"}},
+    {
+     "name": "replaced",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "commit": {"op": "path", "path": "push.sha"},
+       "committed": {"op": "path", "path": "push.files"},
+       "pin": {"op": "path", "path": "pin"},
+       "pins": {"op": "path", "path": "pins"},
+       "files": {"op": "path", "path": "sent.files"},
+       "sent": {
+        "op": "object",
+        "fields": {
+         "repository": {"op": "path", "path": "sent.repository"},
+         "credentialRef": {"op": "path", "path": "sent.credentialRef"},
+         "base": {"op": "path", "path": "sent.base"}
+        }
+       },
+       "tests": {"op": "path", "path": "tests"}
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "REPLACED",
+     "classification": "success",
+     "when": {"op": "equals", "left": {"op": "type", "value": {"op": "path", "path": "push.sha"}}, "right": {"op": "literal", "value": "string"}}
+    },
+    {
+     "id": "NOT_AUTHORIZED",
+     "classification": "failure",
+     "when": {"op": "equals", "left": {"op": "path", "path": "ready"}, "right": {"op": "literal", "value": false}}
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["repository", "commit", "pin", "pins", "files", "sent", "tests"],
+    "properties": {
+     "repository": {"type": "string"},
+     "commit": {"type": ["string", "null"]},
+     "committed": {"type": ["array", "null"]},
+     "pin": {"type": "object"},
+     "pins": {"type": "object"},
+     "files": {"type": "array"},
+     "sent": {"type": "object"},
+     "tests": {"type": "array"}
+    }
+   }
+  },
+  "lock-dependencies": {
+   "id": "lock-dependencies",
+   "revision": 1,
+   "intent": "Resolve a working copy's dependencies before its first task with install scripts off, and keep the lock they resolved to by digest, with the tool versions it pins.",
+   "given": [
+    {"name": "repository", "type": "string", "schema": {"type": "string", "minLength": 1}},
+    {"name": "folder", "type": "string", "schema": {"type": "string", "minLength": 1}}
+   ],
+   "providers": [
+    {
+     "id": "package-manager",
+     "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["folder", "scripts"],
+      "properties": {"folder": {"type": "string", "minLength": 1}, "scripts": {"const": false}}
+     },
+     "answer": {
+      "type": "object",
+      "required": ["lock", "toolchain"],
+      "properties": {
+       "lock": {
+        "type": "object",
+        "required": ["path", "digest"],
+        "properties": {"path": {"type": "string"}, "digest": {"type": "string"}, "entries": {"type": "integer"}, "tracked": {"type": "boolean"}}
+       },
+       "toolchain": {"type": "array"}
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "name": "install",
+     "provider": "package-manager",
+     "expression": {"op": "object", "fields": {"folder": {"op": "path", "path": "folder"}, "scripts": {"op": "literal", "value": false}}}
+    },
+    {
+     "name": "lock",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "repository": {"op": "path", "path": "repository"},
+       "path": {"op": "path", "path": "install.lock.path"},
+       "digest": {"op": "path", "path": "install.lock.digest"},
+       "entries": {"op": "path", "path": "install.lock.entries"},
+       "tracked": {"op": "path", "path": "install.lock.tracked"},
+       "tools": {
+        "op": "map",
+        "from": {"op": "path", "path": "install.toolchain"},
+        "as": "t",
+        "value": {"op": "object", "fields": {"id": {"op": "path", "from": "t", "path": "id"}, "version": {"op": "path", "from": "t", "path": "version"}}}
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {"id": "LOCKED", "when": {"op": "matches", "value": {"op": "path", "path": "lock.digest"}, "pattern": "sha256:[0-9a-f]{64}"}},
+    {
+     "id": "UNLOCKED",
+     "classification": "failure",
+     "when": {"op": "equals", "left": {"op": "path", "path": "lock.digest"}, "right": {"op": "literal", "value": null}}
+    }
+   ],
+   "answer": {
+    "type": "object",
+    "required": ["repository", "path", "digest", "tools"],
+    "properties": {
+     "repository": {"type": "string"},
+     "path": {"type": "string"},
+     "digest": {"type": "string"},
+     "entries": {"type": "integer"},
+     "tracked": {"type": "boolean"},
+     "tools": {"type": "array"}
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,227 @@
+// The Readiness view (js/readiness.js, js/readiness-draw.js). On the design's evidence (docs/maintenance/design/api-catalogue.json.gz, the
+// tests' alone): its data held as the design's scripts/check.mjs holds it, each defect and gap caught at its own level. In the page
+// (js/readiness-of.js): what it ships, held against the design it was taken from and holding none of its records; the view over the five
+// declarations retained on 2026-12-09 (docs/maintenance/evidence/2026-12-09/api-catalogue/publication.json.gz), read as the active read answers
+// them; and every step it holds, admitting nothing. The six readiness scenes are replayed in scenes.test.mjs.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { A, contracts, registry } from './js/data.js';
+import { W } from '../workbench/js/data.js';
+import { initial, popupOf, publishingD, readyD, step, view } from './js/app.js';
+import { act, targetIn } from './js/scene.js';
+import { sceneD } from './design-answers.mjs';
+import { liveD, retainedActive } from './retained.mjs';
+import { storeOf } from './js/publishing-of.js';
+import { activationOf, activationUnread, liveReadiness, liveReadinessState, readinessData } from './js/readiness-of.js';
+import * as M from './js/readiness.js';
+import { problems } from '../contract-check.js';
+import { iconNames } from '../console-data.js';
+import { CIRCUIT_FILES } from '../web-assets.mjs';
+
+const design = JSON.parse(gunzipSync(readFileSync(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));
+const docs = await readinessData(registry, contracts);
+const L = A.surface.readiness.live, bad = /undefined|NaN|Infinity|\[object |\{\w+\|[^}]*\}|\{(n|of|need|why|ids|basis|run|runs|from|to|unanswered)\}/;
+
+// ------------------------------------------------------------------ on the design's evidence
+
+test('readiness: as drafted each defect and gap is caught at its own level; repaired every scene passes and none on the basis alone; published once by its key, activated and exercised, every one is ready', () => {
+  const D = readyD(sceneD(A, W, design)), R0 = D.readiness, objectives = M.objectivesOf(D), have = new Set(Object.keys(D.readySej)), basis = M.basisIds(D);
+  const known = (/** @type {string} */ c) => have.has(c) || basis.has(c) || R0.changeSet.drafts.includes(c) || R0.kernels[c];
+  assert.deepEqual([...R0.changeSet.proposed, ...Object.values(R0.needs).flat()].filter((/** @type {string} */ c) => !known(c)), [], 'a capability named is no source, served, staged or a kernel profile');
+  assert.equal(objectives.length, 11);
+  const at = (/** @type {string} */ l) => R0.defects.filter((/** @type {any} */ d) => d.level === l);
+  let Y = M.addMissingOf(M.translateOf(M.readinessOf(D), D), D);
+  assert.deepEqual(M.compositionOf(D, Y).findings.map((/** @type {any} */ x) => `${x.source}.${x.step}`), at('declaration').map((/** @type {any} */ d) => `${d.source}.${d.step}`));
+  for (const d of at('declaration')) Y = M.repairOf(Y, D, d.id);
+  Y = { ...Y, composed: true, ran: true };
+  for (const d of at('behavior')) assert(objectives.some((/** @type {any} */ o) => { const st = M.standingOf(D, Y, o); return st.state === 'fails' && st.run.steps.some((/** @type {any} */ s) => s.scenario === d.source); }), `${d.id} fails no scene that runs ${d.source}`);
+  for (const g of R0.gaps) assert(M.standingOf(D, Y, M.objectiveOf(D, g.objective)).ties.find((/** @type {any} */ t) => t.id === g.tie)?.gap, `${g.id} is not found a gap`);
+  for (const d of at('behavior')) Y = M.repairOf(Y, D, d.id);
+  for (const g of R0.gaps) Y = M.fillOf(Y, D, g.id);
+  const R = M.reportOf(D, Y);
+  assert.equal(M.compositionOf(D, Y).findings.length, 0);
+  assert.deepEqual(R.rows.map((/** @type {any} */ r) => r.now.state), objectives.map(() => 'passes'));
+  assert.deepEqual([R.e2e.held, R.basisReady, R.behavior.held === R.behavior.n], [0, 0, true]);
+  // A pass that observed nothing is never counted: the basis marks every fixture passed, and some of them answered nothing.
+  assert(R.basisFixtures.n > 0 && R.basisFixtures.passed === R.basisFixtures.n && R.basisFixtures.empty.length > 0);
+  Y = M.publishOf({ ...Y, reported: true }, D);
+  assert.equal(Y.receipts.at(-1), null, 'the first publication’s receipt is not lost');
+  Y = M.publishOf(Y, D);
+  assert.deepEqual([Y.receipts.at(-1).status, Y.receipts.at(-1).generation], ['ALREADY_PUBLISHED', M.candidateOf(Y)]);
+  Y = M.exerciseOf(M.activateOf(Y, D));
+  const Rx = M.reportOf(D, Y);
+  assert.deepEqual([Y.P.pointer.generation, Rx.ready, Rx.e2e.held], [M.candidateOf(Y), objectives.length, Rx.e2e.n]);
+});
+
+// ------------------------------------------------------------------ what the page ships
+
+test('readiness: what the page ships is the design’s scenes and sources, and none of its records, recorded answers, examples or defects', () => {
+  const R = docs.readiness, X = design.readiness;
+  assert.deepEqual(R.scenes, X.objectives.map((/** @type {any} */ o) => ({ scene: o.scene, title: o.title, acceptance: o.acceptance, chapters: o.chapters, records: o.records, ties: o.ties })));
+  for (const k of ['capability', 'layers', 'needs', 'kernels', 'consumerNeeds']) assert.deepEqual(R[k], X[k], k);
+  assert.deepEqual(R.proposed, X.changeSet.proposed);
+  assert(A.consumers[R.consumer], `${R.consumer} is no consumer the page keeps`);
+  for (const [id, s] of Object.entries(docs.sources)) { const { examples: _e, ...own } = design.readySej[id]; assert.deepEqual(s, own, id); }
+  for (const id of [R.capability, ...R.scenes.map((/** @type {any} */ s) => s.acceptance), ...R.proposed]) assert(docs.sources[id], `${id} has no source`);
+  assert.deepEqual(M.stagesOf({ readiness: R, readySej: docs.sources }), Object.keys(A.surface.readiness.stages));
+  // No value a record holds is in what is served: every digest and commit the design's records carry is looked for.
+  const scenes = readFileSync(new URL('data/readiness/readiness.json', import.meta.url), 'utf8'), served = scenes + readFileSync(new URL('data/readiness/sources.json', import.meta.url), 'utf8');
+  const values = new Set(JSON.stringify(X.objectives.map((/** @type {any} */ o) => o.values)).match(/\b[0-9a-f]{40,64}\b/g));
+  assert(values.size > 10, 'the design’s records carry digests to look for');
+  assert.deepEqual([...values].filter((v) => served.includes(v)), []);
+  for (const word of ['"fixture"', '"values"', '"answers"', '"drafted"', '"attempts"']) assert(!scenes.includes(word), `${word} is served`);
+  // A source's expressions may name a field `values` or `answers`; what a recorded answer would be kept in is its examples.
+  assert.deepEqual(Object.entries(docs.sources).filter(([, s]) => 'examples' in s).map(([id]) => id), []);
+});
+
+test('readiness: its documents are read when the view is first opened, never with the page', () => {
+  const start = JSON.parse(String(CIRCUIT_FILES.get('/circuit/api-catalogue/resources.json')[2]));
+  for (const { file } of registry.later) {
+    assert(CIRCUIT_FILES.has(`/circuit/api-catalogue/${file}`), `${file} is not served`);
+    assert(!(`/circuit/api-catalogue/${file}` in start), `${file} is in what the page starts on`);
+    assert(!registry.documents.some((/** @type {any} */ d) => d.file === file));
+  }
+  for (const m of ['readiness', 'readiness-draw', 'readiness-of']) assert(CIRCUIT_FILES.has(`/circuit/api-catalogue/js/${m}.js`), `${m}.js is not served`);
+});
+
+test('readiness: a document that departs from its contract is refused, and so is a source that carries a recorded answer', () => {
+  const c = contracts.get('contracts/readiness.schema.json'), s = contracts.get('contracts/readiness-sources.schema.json');
+  const scene = { ...docs.readiness.scenes[0], fixture: { given: {} } };
+  assert(problems(c, { ...docs.readiness, scenes: [scene] }).length);
+  const [id, src] = Object.entries(docs.sources)[0];
+  assert(problems(s, { $schema: 'contracts/readiness-sources.schema.json', about: 'x', sources: { [id]: { ...src, examples: [] } } }).length);
+});
+
+// ------------------------------------------------------------------ in the page
+
+const active = retainedActive(), AT = '2026-12-19T12:00:00.000Z';
+/** An activation's receipt of the active generation, of the retained shape, its fixtures each case's own. @param {any[]} fixtures @param {Record<string, any>} [o] */
+const activation = (fixtures, o = {}) => ({ runId: 'activate', output: { contractId: 'host-catalog-receipt.v1', runId: 'activate', operation: 'activate', status: 'ACTIVATED', generation: active.manifest.generation, candidateDigest: active.catalogDigest, previousCatalogDigest: active.manifest.previousCatalogDigest, pointerGenerationBefore: 6, pointerGenerationAfter: 7, failures: [], fixtures, ...o } });
+/** @param {string} runId @param {string | null} endedAt */
+const row = (runId, endedAt) => ({ runId, startedAt: '2026-12-19T11:00:00.000Z', endedAt, captureStatus: endedAt ? 'captured' : 'capturing' });
+/** The page over the retained catalogue, its readiness projected as page.js projects it. @param {any[]} [receipts] @param {any[]} [rows] @param {any[]} [drafts] */
+function page(receipts = [], rows = [], drafts = []) {
+  const D0 = liveD(active, [], {}, receipts), D = { ...D0, store: storeOf(D0.active, rows, receipts, { drafts, carried: [] }, AT).store };
+  return { ...D, ready: liveReadiness(publishingD(D), docs, receipts) };
+}
+/** The view opened, as page.js opens it. @param {any} D */
+const opened = (D) => { const S = step(initial(D, { framed: true }), { ready: 'view' }, D); return S.Y ? S : { ...S, Y: liveReadinessState(readyD(D)) }; };
+
+test('readiness in the page: the tab opens on the process over the active generation, and reading it through admits nothing and runs nothing', () => {
+  const D = page(), seen = [];
+  let S = initial(D, { framed: true });
+  assert(targetIn(view(S, D), 'view:ready'), 'the page has no Readiness tab');
+  S = act(S, { click: 'view:ready' }, D);
+  const go = (/** @type {string} */ t) => { S = act(S, { click: t }, D); const html = view(S, D), m = bad.exec(html); seen.push(t); if (m) assert.fail(`${t}: the screen draws “${html.slice(Math.max(0, m.index - 60), m.index + 30)}”`); return html; };
+  const n = active.manifest.generation, first = view(S, D);
+  assert.equal(S.view, 'ready');
+  assert(first.includes('data-canvas="ready"') && first.includes('verify-feature-readiness'));
+  assert(first.includes(`11 scenes against generation ${n}`) && first.includes('SideFX Foundry'));
+  // The scenes as acceptance: each drawn from its SEJ, its ties waiting, its records not read.
+  let html = go('ready:translate');
+  html = go('tile:scene-connect');
+  assert(html.includes(L.record), 'a record the page has not read is not said so');
+  assert(!/data-t="tie:1"[^>]*tone-(ok|danger)/.test(html), 'a tie is judged with no run');
+  html = go('ready:resolve');
+  const G = M.graphOf(readyD(D), S.Y);
+  assert.deepEqual(G.missing, ['lock-dependencies']);
+  // What the retained catalogue does not serve and no source here declares is not available yet, in grey, never an error.
+  assert.deepEqual([...G.unpublished].sort(), ['list-source-repositories', 'name-source-reading', 'parse-frontend-syntax', 'read-code-into-circuit', 'read-source-file', 'read-source-repository'].filter((id) => G.nodes.some((/** @type {any} */ x) => x.id === id)));
+  assert.match(html, /class="rd-node tone-plain"[^>]*data-t="node:read-source-repository"/);
+  html = go('ready:add');
+  assert.equal(M.graphOf(readyD(D), S.Y).missing.length, 0);
+  html = go('ready:compose');
+  assert.equal(M.compositionOf(readyD(D), S.Y).findings.length, 0, 'what the page ships does not hold declaration validation');
+  // Running the scenes waits on a capability: its button is held, what it waits on is said, and nothing says it failed.
+  assert(targetIn(html, 'ready:run')?.disabled, 'Run is offered with no capability to run the scenes');
+  assert(html.includes(L.notYet) && html.includes('run-objective-scenarios'));
+  for (const stage of M.stagesOf(readyD(D))) {
+    html = go(`operation:${stage}`);
+    assert(!/tone-(danger|warn)"><span class="medal"/.test(html), `${stage} is drawn as a failure`);
+  }
+  assert.equal(S.Y.open, 'publication');
+  assert(targetIn(html, 'ready:publish')?.disabled, 'Publish is offered before every scene passes');
+  assert.deepEqual([S.Y.ran, S.Y.receipts, S.Y.P, S.changes, S.publishing], [false, [], null, [], undefined]);
+  assert(seen.length > 8);
+});
+
+test('readiness in the page: a step it holds says what the person gets once it is served, and changes nothing', () => {
+  const D = page(), S = opened(D);
+  for (const c of ['run', 'report', 'publish', 'activate', 'exercise']) {
+    const T = step(S, { ready: c }, D);
+    assert.deepEqual(T.Y, S.Y, c);
+    assert.equal(T.toast, L.held.replace('{need}', L.needs[c === 'publish' ? 'publish' : 'run']), c);
+  }
+});
+
+test('readiness in the page: the report counts only what was read, every scene unverified and the basis’s own fixtures as its activation marked them', () => {
+  const [a, b] = active.manifest.capabilities.map((/** @type {any} */ c) => c.capabilityId);
+  const receipts = [activation([{ capabilityId: a, passed: true, outcome: { status: 'FOUND' } }, { capabilityId: b, passed: true, outcome: null }])];
+  const rows = [row('activate', '2026-12-19T11:01:00.000Z'), row('lost', null)], D = page(receipts, rows), R = M.reportOf(readyD(D), opened(D).Y);
+  assert.deepEqual([R.unverified, R.passes, R.fails, R.basisReady], [11, 0, 0, 11]);
+  assert.deepEqual(R.rows.map((/** @type {any} */ r) => r.basis.state), R.rows.map(() => 'unverified'));
+  assert.deepEqual([R.behavior, R.e2e], [{ n: 83, held: 0 }, { n: 18, held: 0 }]);
+  assert.deepEqual(R.basisFixtures, { run: 'activate', n: 2, passed: 2, empty: [b] });
+  const html = view(act(opened(D), { click: 'operation:report' }, D), D);
+  assert(!bad.test(html) && html.includes('1 of 2 publisher runs read have no receipt') && html.includes('0 of 101 ties'));
+  // With no activation read, the basis's fixtures are not drawn at all: none is claimed.
+  assert(!view(act(opened(page()), { click: 'operation:report' }, page()), page()).includes('tile:r-basis'));
+});
+
+test('readiness in the page: a capability the catalogue serves, or the person has staged, is no longer proposed', () => {
+  const D = page(), served = readyD({ ...D, ready: { ...D.ready, readyStore: { ...D.ready.readyStore, commands: [...D.ready.readyStore.commands, { id: 'make-working-copy' }] } } });
+  const Y = M.translateOf(M.readinessOf(served), served), G = M.graphOf(served, Y);
+  assert.equal(G.nodes.find((/** @type {any} */ x) => x.id === 'make-working-copy').status, 'active');
+  assert(!M.draftsOf(served, Y).some((/** @type {any} */ d) => d.id === 'make-working-copy'));
+  assert.deepEqual(G.missing, [], 'what only a served capability calls is still followed');
+  const draft = { id: 'read-source-repository', of: null, digest: `sha256:${'0'.repeat(64)}`, bytes: 10, route: null, fixtures: [], outline: null, document: {} };
+  const own = readyD(page([], [], [draft])), Yo = M.translateOf(M.readinessOf(own), own);
+  assert.equal(M.graphOf(own, Yo).nodes.find((/** @type {any} */ x) => x.id === draft.id).status, 'staged');
+  assert(M.compositionOf(own, Yo).drafts.some((/** @type {any} */ d) => d.id === draft.id));
+});
+
+test('readiness in the page: what the person had open is kept while the pointer stands, and starts again when it moves', () => {
+  const D = page(), S = act(opened(D), { click: 'ready:translate' }, D), same = liveReadinessState(readyD(page()), S.Y);
+  assert.equal(same, S.Y);
+  const moved = { ...readyD(D), readyStore: { ...D.ready.readyStore, pointer: { ...D.ready.readyStore.pointer, digest: 'sha256:other' } } };
+  const Y = liveReadinessState(moved, S.Y);
+  assert.deepEqual([Y.translated, Y.open, Y.basis], [false, null, 'sha256:other']);
+});
+
+test('readiness in the page: an activation is the active generation’s own, and history is read on only while it can still hold it', () => {
+  const { catalogDigest: digest, manifest: { generation: n } } = active, fx = [{ capabilityId: 'a', passed: true, outcome: { status: 'FOUND' } }];
+  assert.equal(activationOf([activation(fx)], digest, n)?.run, 'activate');
+  for (const o of [{ failures: [{ code: 'X' }] }, { candidateDigest: 'sha256:other' }, { status: 'REFUSED' }, { operation: 'publish' }, { fixtures: [] }, { runId: 'another' }]) assert.equal(activationOf([activation(fx, o)], digest, n), null, JSON.stringify(o));
+  assert.equal(activationUnread([], digest), true);
+  assert.equal(activationUnread([activation(fx, { candidateDigest: 'sha256:other' })], digest), true);
+  assert.equal(activationUnread([activation([], { operation: 'publish', status: 'PUBLISHED' })], digest), false, 'nothing older than its publication activated it');
+});
+
+test('readiness in the page: until the catalogue and its documents are read the view stands and says so, and a failure is said with Read again', () => {
+  const D = { ...liveD(null, null), store: null, ready: null }, S = step(initial(D, { framed: true }), { ready: 'view' }, D), html = view(S, D);
+  assert(S.view === 'ready' && !S.Y && html.includes(L.reading) && targetIn(html, 'view:ready'));
+  assert.equal(step(S, { ready: 'up' }, D).view, 'ready');
+  assert.equal(popupOf(S, D, 'operation:graph'), '');
+  const failed = view(S, { ...D, readFailure: 'HTTP_503' });
+  assert(failed.includes('HTTP_503') && targetIn(failed, 'act:read'));
+});
+
+test('readiness in the page: each step of the process says whether the catalogue serves it, every glyph is one the sprite draws, and the panel of changes opens over it', () => {
+  const D = page(), S = opened(D), n = active.manifest.generation;
+  assert(popupOf(S, D, 'operation:scenarios').includes(`Not in generation ${n}`));
+  // The publisher is the image's own and serves today: its step says what it takes, as its tile does, never that it is not served.
+  const publisher = popupOf(S, D, 'operation:publication');
+  assert(publisher.includes(L.today.publish) && !publisher.includes('Not in generation'));
+  // Nothing has run, so no level is judged: what waits on an activation is as plain as what waits on a run.
+  const report = view(act(S, { click: 'operation:report' }, D), D);
+  for (const l of ['behavior', 'end-to-end']) assert.match(/** @type {any} */ (report.match(new RegExp(`<[^>]*data-t="tile:level-${l}"[^>]*>`)))[0], /tone-plain/, l);
+  const sprite = new Set(iconNames), missing = new Set();
+  JSON.stringify(A.surface.readiness, (k, v) => { if (k === 'glyph' && !sprite.has(v)) missing.add(v); return v; });
+  assert.deepEqual([...missing], []);
+  const C = act(S, { click: 'top:changes' }, D);
+  assert.equal(C.view, 'ready');
+  assert.equal(step(C, { up: true }, D).panel, null);
+  assert.equal(act(C, { click: 'operation:graph' }, D).panel, null);
+});

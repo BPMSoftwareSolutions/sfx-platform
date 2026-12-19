@@ -68,15 +68,16 @@ import { morph } from '../../workbench/js/morph.js';
 import { paced, catalogueRead, circuitRead, eventsRead as everyEvent } from '../../workbench/js/reads.js';
 import { circuitOf } from '../../workbench/js/circuit-of.js';
 import { started } from '../../workbench/js/runs.js';
-import { A, SEJ } from './data.js';
+import { A, SEJ, contracts, registry } from './data.js';
 import { retainedReview, readerData, readerView, readerStart, readerStep } from './reader-review.js';
 import { W as readerWords } from '../../agent/js/data.js';
 import { catalogueOf, PUBLISHER, publisherAdmission, publisherHistory } from './catalogue-of.js';
 import { ACTIVE, INDEX, catalogueIndex, verifiedActiveRead, confirmedMove, withActive, publicationOf, publicationBasis, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
-import { initial, step, view, popupOf, publishingD } from './app.js';
+import { initial, step, view, popupOf, publishingD, readyD } from './app.js';
 import { draftsOfChanges, liveCommandOf, livePublishing, measuredRunsOf, readsMoreHistory, storeOf } from './publishing-of.js';
+import { activationUnread, liveReadiness, liveReadinessState, readinessData } from './readiness-of.js';
 import { activeOf, commandOf as capabilityOf, catalogueOf as catalogueState, generationsOf, genId, genOf, moveBlock, neededOf } from './model.js';
 import { authoredOf, authorRequestOf, consumerOf, makeFor, makeOf } from './consumer.js';
 import { priceReadOf } from './bill.js';
@@ -265,23 +266,46 @@ let historyRows = [];
 let activeAt = new Date().toISOString();
 /**
  * The catalogue's store as the Publishing view reads it (js/publishing-of.js): the active read, the publisher's receipts read so far and the
- * person's change set, or what is not read yet; the view's state kept over it.
+ * person's change set, or what is not read yet; the view's state kept over it. The Readiness view stands on the same store, with what it
+ * verifies projected onto it (js/readiness-of.js).
  */
 function storeNow() {
-  if (S?.view !== 'publish') { D.store = null; return; }
+  D.ready = null;
+  if (!['publish', 'ready'].includes(S?.view)) { D.store = null; return; }
   let staged = { drafts: /** @type {any[]} */ ([]), carried: /** @type {any[]} */ ([]) };
   if (D.active && S?.changes.length) try { staged = draftsOfChanges(publicationOf(S, D), D.active, S.E.circuits); } catch { /* a change set the catalogue refuses has no draft: the Catalogue view says why */ }
   const source = D.active ?? D.index;
   const r = source ? storeOf(source, historyRows, receipts, staged, activeAt, { ids: measuredRunsOf(D.publishing), receipts: measured }) : { need: D.readFailure ?? null };
   D.store = r.store ?? null;
   D.storeFailure = r.need ?? null;
+  if (S.view === 'ready') {
+    if (D.store && readyDocs) D.ready = liveReadiness(publishingD(D), readyDocs, receipts);
+    S = { ...S, Y: D.ready ? liveReadinessState(readyD(D), S.Y) : null };
+    return;
+  }
   S = { ...S, P: D.store ? livePublishing(publishingD(D), S.P ?? undefined, seen) : null };
 }
 
-/** Build the Publishing projection on entry, including any edits made since leaving it. */
+/** What the Readiness view verifies, read when it is first opened and kept; a failure is said, and Read again reads it again. @type {any} */
+let readyDocs = null;
+let readingReady = false;
+async function readReady() {
+  if (readyDocs || readingReady) return;
+  readingReady = true;
+  D.readyFailure = null;
+  try { readyDocs = await readinessData(registry, contracts); } catch (e) { D.readyFailure = /** @type {Error} */ (e).message.split('\n')[0]; console.error(e); }
+  readingReady = false;
+  if (S?.view !== 'ready') return;
+  storeNow();
+  render({ glide: false });
+  if (needsHistory()) void loadHistory();
+}
+
+/** Build the Publishing or Readiness projection on entry, including any edits made since leaving it. */
 function enterView() {
   storeNow();
   if (S.view === 'publish') void readMeasured(historyRows);
+  if (S.view === 'ready') void readReady();
 }
 
 /** Replace the command projection only when its source or the host changes. A null draft explicitly discards it.
@@ -336,6 +360,7 @@ function at(S0) {
   const open = q.get('open'), sel = q.get('sel'), area = q.get('area');
   if (q.get('view') === 'sql') return step(T, { sql: D.engineering.databases.some((/** @type {any} */ d) => d.id === q.get('db')) ? q.get('db') : true }, D);
   if (q.get('view') === 'publish') return step(T, { pub: 'view' }, D);
+  if (q.get('view') === 'ready') return step(T, { ready: 'view' }, D);
   const consumer = q.get('consumer');
   if (consumer && Object.hasOwn(D.consumers, consumer)) return step(T, { consumer, sel }, D);
   // The Lifecycle: the part open (sel), its run read once the page stands (run: js/lifecycle.js, lcReadRun).
@@ -355,6 +380,7 @@ function addressOf(S) {
     return `${ADDRESS}?${q}`;
   }
   if (S.view === 'publish') return `${ADDRESS}?view=publish`;
+  if (S.view === 'ready') return `${ADDRESS}?view=ready`;
   if (S.view === 'circuit' && S.cap) q.set('open', S.cap);
   if (S.view === 'area' && S.area) q.set('area', S.area);
   if (S.view === 'consumer' && S.consumer) q.set('consumer', S.consumer);
@@ -512,8 +538,8 @@ function render(o = {}) {
 function camera(glide) {
   const svg = svgOf(), cv = canvasOf();
   if (!svg || !cv) return;
-  const drawing = S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : S.view === 'consumer' ? `consumer:${S.consumer}` : 'catalogue';
-  const key = `${drawing}|${S.sel ?? ''}`;
+  const drawing = S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : S.view === 'consumer' ? `consumer:${S.consumer}` : S.view === 'ready' ? 'ready' : 'catalogue';
+  const key = `${drawing}|${S.view === 'ready' ? S.Y?.open ?? '' : S.sel ?? ''}`;
   const cw = cv.clientWidth, ch = cv.clientHeight;
   const same = drawing === cam.drawing && !!cam.box;
   cam.drawing = drawing;
@@ -1708,7 +1734,8 @@ function needsHistory() {
   const { kind, key } = partOf(S.sel);
   return (S.view === 'catalogue' && kind === 'gen' && !genOf(S, key))
     || (S.view === 'consumer' && D.active && !D.catalogue.activation)
-    || (S.view === 'publish' && !!(D.index || D.active) && readsMoreHistory(D.storeFailure, D.history));
+    || (S.view === 'publish' && !!(D.index || D.active) && readsMoreHistory(D.storeFailure, D.history))
+    || (S.view === 'ready' && !!D.ready && activationUnread(receipts, D.ready.readyStore.pointer.digest) && !!D.history && D.history.read < D.history.total);
 }
 async function loadHistory() {
   if (!lineage || lineage.state.busy) return;
@@ -1790,6 +1817,7 @@ async function readAgain() {
     D.readingLatest = true;
     void readHistory();
   }
+  if (S.view === 'ready') void readReady();
   render({ glide: false });
   await readCommands();
   toast(D.index || D.active ? D.surface.publishing.live.read : fill(P.unavailable, { why: D.readFailure }));
@@ -1909,6 +1937,7 @@ try {
   const active = readCommands(), history = readHistory(), estate = readEstate();
   const q = new URLSearchParams(location.search), open = q.get('open'), lcRun = q.get('run');
   if (S.view === 'lifecycle' && lcRun) void lcReadRun(lcRun);
+  if (S.view === 'ready') void readReady();
   if (open) {
     const ready = Object.hasOwn(OWN, open) ? Promise.all([history, estate]) : active.then(() => S.E.circuits[open] ? undefined : estate);
     void ready.then(openAddress);

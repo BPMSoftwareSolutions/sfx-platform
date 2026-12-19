@@ -2768,3 +2768,62 @@ verification of the local ledger both ended with
 api-catalogue-maintenance: 1014/1014 beats held, 219/219 screens captured, 0 findings
 api-catalogue-maintenance: complete
 ```
+
+## Readiness before publication, 2026-12-19
+
+The API catalogue maintenance design at sfx-website `afde37dd` adds a tenth tab, **Readiness** (`?view=ready`), with six chained scenes:
+`ready-objective`, `ready-graph`, `ready-compose`, `ready-scenarios`, `ready-report` and `ready-publish`. The tab asks whether every
+scene of a consumer's design runs on a change set before the change set is published. The platform last adopted at `ef3ede04`.
+
+### What was adopted
+
+- **Modules.** `js/readiness.js` (the model) and `js/readiness-draw.js` (its drawing) are the design's, with their imports moved.
+  `js/readiness-of.js` is the platform's: what the page has read, in the shape the model takes.
+- **Data.** `data/readiness/readiness.json` (the 11 Foundry scenes, their ties, the needs, the proposed declarations and the profiles)
+  and `data/readiness/sources.json` (32 SEJ sources). They hold no example, recorded answer or run. `readiness-sources.schema.json`
+  refuses `examples`. Each expected value names the record it comes from by pointer, and the page says *Not read yet* for it.
+- **Loaded when opened.** The registry's `later` lists both documents. They are served but not loaded with the page.
+- **Words, look and style.** `surface.json` gains the `readiness` words and the live ones. `look.json` gains the `lens-ready` panel and the
+  readiness sizes. `api-catalogue.css` gains the `.rd-*` rules.
+- **Evidence.** The design bundle, the coverage map and the kept `catalogue.css` are the pin's.
+
+### What the page does
+
+The process is a circuit, `verify-feature-readiness`. Each step opens its stage under it.
+
+| Stage | In the page today |
+| --- | --- |
+| Objective | *Translate* writes the 11 scenes as acceptance and shows the SEJ each one wrote. |
+| Dependency graph | *Resolve* walks what the scenes call against the active list. *Add* puts the missing `lock-dependencies` in the change set. |
+| Isolated composition | *Compose* validates the declarations and names the composition by its digest. |
+| Scenarios | *Run* is held: `run-objective-scenarios` is not served. Every scene reads *Unverified*. |
+| Report | It says *not run yet*. No level is judged, and nothing is counted as a pass. |
+| Publication | *Publish* is held: the publisher takes one change at a time. |
+
+- **Nothing here admits a run.** Opening, translating, resolving, adding and composing are worked out in the page from the active list
+  and the receipts already read. A held step says *Not available yet*, names its capability and says what the person gets then.
+- **A new status, `unpublished`.** The design's estate serves `read-source-repository` and `read-source-file`. Staging does not. A
+  capability the design counts as served, and the active list does not have, is drawn *Not available yet*, in neutral grey.
+- **What is worked out is not kept.** It lasts while the page is open, across its tabs. A reload starts again. It also starts again when
+  the active pointer moves, because the basis has changed.
+- **The change set here is the readiness process's own.** Adding to it stages nothing in **Changes**.
+
+### Verification
+
+- `api-catalogue/readiness.test.mjs` (12 tests) holds the design's checks on its evidence, and the page on the retained active catalogue:
+  what is served, what is held, what is refused a pass, and the restart when the pointer moves. `scenes.test.mjs` replays the six scenes
+  to the design's ends: 11 ready, 83 of 83 behavior ties and 18 of 18 end to end.
+- Coverage is complete: 1044/1044 beats, 231/231 screens, 27/27 contracts and every stylesheet declaration. The 48 readiness captures were
+  shot in visible windows, in both clients and both themes, with no errors and nothing admitted.
+- **This checkout's desktop app, signed in to staging, GET only.** The tab was opened by its button and drew generation 93 in 7 to 9 s.
+  Translate, Resolve, Add, Compose, the held Run and Publish, the report, both themes, the resized lens, and leaving and coming back all
+  held. It sent nothing but reads. Two details it showed wrongly were fixed first: the Publication step's popup said the publisher was
+  not in the generation, and *End to end* was amber before anything had run.
+- Of 693 tests that touch these files, 11 fail. The same 11 fail on a clean export of `538e4b88`: nine in the conversion
+  tool's `migration.test.mjs` and `repair-transitions.test.mjs`, the Consumers replay in `agent/scenes.test.mjs`, and CAT-PAGES, which is
+  left red on purpose.
+
+### What waits, and on whom
+
+[The readiness backends request](../request-readiness-backends-2026-12-19.md) lists the four process capabilities, the publisher's two steps, the
+declarations the scenes call, and six capabilities the design and the platform's Foundry consumer name differently.

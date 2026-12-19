@@ -3777,5 +3777,490 @@
     "following": "Following {command} · run {run}",
     "failed": "{command} did not finish: {code}. Nothing changed.",
     "notServed": "{command} is not available yet: no published read serves it. It calls for {fields}."
+  },
+  "readiness": {
+    "seg": "Readiness",
+    "glyph": "verified",
+    "title": "Readiness before publication",
+    "crumb": "Readiness",
+    "hint": "Each scene of a consumer's design run on the change set, composed apart from the active catalogue, before anything is published.",
+    "observed": "{ready} of {n} ready · {passes} passing · {fails} failing · {unverified} unverified",
+    "stages": {
+      "objective": {
+        "word": "Objective",
+        "glyph": "target"
+      },
+      "graph": {
+        "word": "Dependency graph",
+        "glyph": "relations"
+      },
+      "composition": {
+        "word": "Isolated composition",
+        "glyph": "shield"
+      },
+      "scenarios": {
+        "word": "Scenarios",
+        "glyph": "fixture"
+      },
+      "report": {
+        "word": "Readiness report",
+        "glyph": "ledger"
+      },
+      "publication": {
+        "word": "Publication",
+        "glyph": "publish"
+      }
+    },
+    "heads": {
+      "overview": {
+        "title": "{design}: {n} scenes against generation {basis}",
+        "sub": "Press a step of the circuit to open its stage."
+      },
+      "objective": "{n} scenes of {design} · {needs} needs",
+      "graph": "{n} nodes · {edges} calls · {contracts} contracts",
+      "composition": "Composition {digest} over generation {basis}",
+      "scenarios": "{passes} of {n} passing · {fails} failing · {unverified} unverified · on {digest}",
+      "notRun": "{n} scenes, not run yet",
+      "report": "{ready} of {n} ready · {passes} passing · generation {basis} alone: {basisReady}",
+      "publication": "Generation {n} · {ready} of {of} ready",
+      "notPublished": "{n} declarations to publish as one generation"
+    },
+    "states": {
+      "unverified": {
+        "word": "Unverified",
+        "glyph": "hourglass",
+        "tone": "plain"
+      },
+      "fails": {
+        "word": "Fails",
+        "glyph": "refused",
+        "tone": "danger"
+      },
+      "passes": {
+        "word": "Passes in isolation",
+        "glyph": "check-circle",
+        "tone": "info"
+      },
+      "ready": {
+        "word": "Ready",
+        "glyph": "verified",
+        "tone": "ok"
+      }
+    },
+    "statuses": {
+      "scene": {
+        "word": "Scene",
+        "glyph": "target",
+        "tone": "info"
+      },
+      "active": {
+        "word": "Active at the basis",
+        "glyph": "check-circle",
+        "tone": "ok"
+      },
+      "staged": {
+        "word": "Staged draft",
+        "glyph": "proposal",
+        "tone": "info"
+      },
+      "proposed": {
+        "word": "Change set",
+        "glyph": "braces",
+        "tone": "violet"
+      },
+      "kernel": {
+        "word": "Kernel profile",
+        "glyph": "cube",
+        "tone": "info"
+      },
+      "external": {
+        "word": "Provider",
+        "glyph": "plug",
+        "tone": "plain"
+      },
+      "consumer": {
+        "word": "sfx-platform's",
+        "glyph": "external",
+        "tone": "plain"
+      },
+      "missing": {
+        "word": "Missing",
+        "glyph": "alert",
+        "tone": "danger"
+      },
+      "unpublished": {
+        "word": "Not available yet",
+        "glyph": "hourglass",
+        "tone": "plain"
+      }
+    },
+    "graph": {
+      "aria": "The dependency graph: each scene's acceptance, what it calls and what that calls",
+      "columns": [
+        {
+          "word": "Scenes · {n}",
+          "glyph": "target",
+          "layers": [
+            "scene"
+          ]
+        },
+        {
+          "word": "Catalogue · {n}",
+          "glyph": "catalog",
+          "layers": [
+            "catalogue"
+          ]
+        },
+        {
+          "word": "Host · {n}",
+          "glyph": "connect",
+          "layers": [
+            "host"
+          ]
+        },
+        {
+          "word": "Kernels · {n}",
+          "glyph": "cube",
+          "layers": [
+            "kernel"
+          ]
+        },
+        {
+          "word": "Providers · {n}",
+          "glyph": "plug",
+          "layers": [
+            "external"
+          ]
+        },
+        {
+          "word": "sfx-platform · {n}",
+          "glyph": "external",
+          "layers": [
+            "consumer"
+          ]
+        }
+      ]
+    },
+    "rules": {
+      "unbound": {
+        "word": "Unbound name",
+        "glyph": "bind-fails",
+        "say": "{source}.{step} reads {name}, which no input, step or binding gives"
+      },
+      "undeclared": {
+        "word": "Undeclared provider",
+        "glyph": "provider-alert",
+        "say": "{source}.{step} calls {name}, which nothing in the composition declares"
+      }
+    },
+    "levels": {
+      "declaration": {
+        "word": "Declaration",
+        "glyph": "contract",
+        "tone": "info",
+        "when": "Before publication: contracts, expressions, bindings"
+      },
+      "behavior": {
+        "word": "Behavior",
+        "glyph": "fixture",
+        "tone": "info",
+        "when": "Before publication: recorded answers, independent expectations"
+      },
+      "end-to-end": {
+        "word": "End to end",
+        "glyph": "connect",
+        "tone": "warn",
+        "when": "After activation: the real integrations"
+      }
+    },
+    "marks": {
+      "same": {
+        "word": "Holds",
+        "glyph": "equal",
+        "tone": "ok"
+      },
+      "differs": {
+        "word": "Differs",
+        "glyph": "difference",
+        "tone": "danger"
+      },
+      "waiting": {
+        "word": "Not reached",
+        "glyph": "hourglass",
+        "tone": "plain"
+      },
+      "pending": {
+        "word": "Waits for the activation",
+        "glyph": "clock",
+        "tone": "warn"
+      },
+      "gap": {
+        "word": "Verification gap",
+        "glyph": "gap",
+        "tone": "danger"
+      }
+    },
+    "gaps": {
+      "same-step": "Expected reads the step it checks",
+      "recorded": "Observed reads only a recorded answer"
+    },
+    "board": {
+      "expected": "Expected",
+      "observed": "Observed",
+      "between": "against",
+      "notRun": "not run",
+      "pending": "after activation",
+      "input": "the input",
+      "items": "{n} items",
+      "none": "nothing",
+      "stopped": "Stopped"
+    },
+    "tiles": {
+      "objective": {
+        "word": "Objective",
+        "glyph": "target",
+        "value": "{n} scenes"
+      },
+      "basis": {
+        "word": "Basis",
+        "glyph": "basis",
+        "value": "Generation {n}"
+      },
+      "changes": {
+        "word": "Change set",
+        "glyph": "proposal",
+        "value": "{n} declarations"
+      },
+      "report": {
+        "word": "Report",
+        "glyph": "ledger",
+        "value": "{ready} ready · {passes} of {n} passing"
+      },
+      "store": {
+        "word": "The store",
+        "glyph": "database",
+        "value": "{n} capabilities",
+        "sub": "{n} changed at the basis"
+      },
+      "kernels": {
+        "word": "Kernel profiles",
+        "glyph": "cube",
+        "value": "{n} proposed"
+      },
+      "digest": {
+        "word": "Composition",
+        "glyph": "digest"
+      },
+      "record": {
+        "word": "Record",
+        "glyph": "ledger",
+        "taken": "Taken by {capability} on {taken}, {by}"
+      },
+      "records": "What the expectations read",
+      "ties": {
+        "value": "{n} ties"
+      },
+      "acceptance": {
+        "word": "{id} · {title}",
+        "glyph": "verified"
+      },
+      "added": {
+        "word": "Added from the graph",
+        "glyph": "plus",
+        "sub": "{n} missing, written as SEJ"
+      },
+      "held": {
+        "value": "{n} of {of} hold"
+      },
+      "caught": {
+        "value": "Stopped at {step}: {why}"
+      },
+      "filled": {
+        "word": "{tie}: expected read from its records",
+        "before": "Drafted",
+        "after": "Now"
+      },
+      "findings": {
+        "value": "{n} found"
+      },
+      "basisFixtures": {
+        "word": "Generation's own fixtures",
+        "glyph": "fixture",
+        "value": "{passed} of {n} marked passing",
+        "sub": "{ready} of {of} scenes ready on {basis} alone · run {run}"
+      },
+      "empty": {
+        "word": "Passed with no outcome",
+        "glyph": "hourglass",
+        "value": "{n} of the {of}",
+        "sub": "Each answered nothing, so it proves nothing"
+      },
+      "unproven": {
+        "value": "{n} fixtures with no outcome",
+        "sub": "Run fresh: none reaches an outcome, so none is counted"
+      },
+      "columns": {
+        "scene": "Scene",
+        "basis": "On {n} alone",
+        "now": "Change set",
+        "ties": "Ties"
+      },
+      "classes": {
+        "word": "What varied between attempts",
+        "glyph": "comparison"
+      },
+      "receipt": {
+        "glyph": "receipt",
+        "gen": "Generation {n}"
+      },
+      "lost": {
+        "word": "Publish",
+        "glyph": "hourglass",
+        "value": "No receipt",
+        "sub": "Asked again by the same key"
+      },
+      "fresh": {
+        "word": "Fresh",
+        "glyph": "fixture",
+        "value": "{n} fixtures",
+        "sub": "Across {m} capabilities"
+      },
+      "reused": {
+        "word": "Reused",
+        "glyph": "check-circle",
+        "value": "{n} fixtures",
+        "sub": "From run {run}"
+      },
+      "integration": {
+        "glyph": "connect",
+        "sub": "{n} ties · {kernel}"
+      }
+    },
+    "classes": {
+      "declaration": {
+        "word": "Declaration defects",
+        "glyph": "contract",
+        "value": "{n}: {at}",
+        "handled": "Same input, same result: caught before publication"
+      },
+      "environment": {
+        "word": "Environment",
+        "glyph": "cloud",
+        "value": "{attempts} · {unanswered} of {runs} runs with no receipt",
+        "handled": "Retried by the same key; receipts read again"
+      },
+      "gap": {
+        "word": "Verification gaps",
+        "glyph": "gap",
+        "value": "{n}: {at}",
+        "handled": "Expected read from records, never from the step"
+      },
+      "process": {
+        "word": "Engineering process",
+        "glyph": "stages",
+        "value": "{n} generations, {from} to {to}, {each} change each",
+        "handled": "Graph resolved first; one change set, one generation"
+      }
+    },
+    "buttons": {
+      "translate": {
+        "word": "Translate {n} scenes",
+        "glyph": "target"
+      },
+      "resolve": {
+        "word": "Resolve the graph",
+        "glyph": "relations"
+      },
+      "add": {
+        "word": "Add {ids}",
+        "glyph": "plus"
+      },
+      "compose": {
+        "word": "Compose in isolation",
+        "glyph": "shield"
+      },
+      "repair": {
+        "word": "Repair {id}.{step}",
+        "glyph": "wand"
+      },
+      "fill": {
+        "word": "Read {tie} from its records",
+        "glyph": "ledger"
+      },
+      "run": {
+        "word": "Run {n} scenes",
+        "glyph": "play"
+      },
+      "report": {
+        "word": "Report",
+        "glyph": "ledger"
+      },
+      "publish": {
+        "word": "Publish {n} as one generation",
+        "glyph": "publish"
+      },
+      "again": {
+        "word": "Ask again",
+        "glyph": "refresh"
+      },
+      "activate": {
+        "word": "Activate {n}",
+        "glyph": "check-circle"
+      },
+      "exercise": {
+        "word": "Exercise {n} integrations",
+        "glyph": "connect"
+      },
+      "close": {
+        "word": "Close",
+        "glyph": "x"
+      }
+    },
+    "popup": {
+      "provider": "Provider",
+      "value": "Computed here",
+      "stage": "Stage",
+      "part": "Part"
+    },
+    "toasts": {
+      "translated": "{n} scenes translated into acceptance.",
+      "resolved": "{n} nodes resolved, {missing} missing.",
+      "added": "Added {ids} to the change set.",
+      "composed": "Composed {digest}: {n} found.",
+      "repaired": "Repaired {id}.{step}.",
+      "filled": "{tie} now reads its records.",
+      "ran": "{passes} of {n} passing, {fails} failing.",
+      "reported": "{passes} of {n} passing; {basis} on the basis alone.",
+      "published": "Generation {n}: {status}.",
+      "lost": "No receipt yet.",
+      "activated": "Generation {n} active: {fresh} fresh, {reused} reused.",
+      "exercised": "{ready} of {n} ready."
+    },
+    "live": {
+      "reading": "Loading the scenes and the capability list…",
+      "unread": "Couldn’t load this view ({why}). Select Read again to retry.",
+      "notYet": "Not available yet",
+      "glyph": "hourglass",
+      "held": "Not available yet. {need}",
+      "needs": {
+        "run": "You can run each scene on this change set once the catalogue serves run-objective-scenarios.",
+        "publish": "You can publish the whole change set as one generation once the publisher takes more than one change at a time."
+      },
+      "catalogue": "Catalogue",
+      "serves": "Served in generation {n}",
+      "notIn": "Not in generation {n}",
+      "today": {
+        "publish": "Takes one change at a time"
+      },
+      "record": "Not read yet",
+      "recordPop": "read-consumer-objective reads it where the design keeps it.",
+      "basisFixtures": "From the activation of {basis} · run {run}",
+      "classes": {
+        "declaration": "{n} found in this change set",
+        "environment": "{unanswered} of {runs} publisher runs read have no receipt",
+        "gap": "{n} of {of} ties",
+        "process": "{n} generations published, {from} to {to}"
+      }
+    }
   }
 }
