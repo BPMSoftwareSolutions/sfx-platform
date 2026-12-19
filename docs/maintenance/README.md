@@ -2819,6 +2819,10 @@ The process is a circuit, `verify-feature-readiness`. Each step opens its stage 
   Translate, Resolve, Add, Compose, the held Run and Publish, the report, both themes, the resized lens, and leaving and coming back all
   held. It sent nothing but reads. Two details it showed wrongly were fixed first: the Publication step's popup said the publisher was
   not in the generation, and *End to end* was amber before anything had run.
+- **The web app on staging.** [Run 50448957529](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50448957529) deployed
+  `a203c813`. Signed in, with GET only, the tab opened by its button and drew generation 93 in 5.7 s from navigation. The same walk held,
+  with Run and Publish held, no page error and nothing sent but reads.
+- **Not done:** no desktop release was made, so an installed desktop does not have the tab yet.
 - Of 693 tests that touch these files, 11 fail. The same 11 fail on a clean export of `538e4b88`: nine in the conversion
   tool's `migration.test.mjs` and `repair-transitions.test.mjs`, the Consumers replay in `agent/scenes.test.mjs`, and CAT-PAGES, which is
   left red on purpose.
