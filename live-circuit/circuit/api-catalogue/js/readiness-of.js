@@ -20,6 +20,7 @@
  */
 import { holds, registryJSON } from '../../workbench/js/registry.js';
 import { problems } from '../../contract-check.js';
+import { publicationBasis, takesSets } from './publication.js';
 import { compositionOf, readinessOf } from './readiness.js';
 
 /** The documents the view reads when it is first opened (registry.json `later`), each held to its contract, each source to the engine's.
@@ -59,7 +60,7 @@ export function liveReadiness(D, docs, receipts) {
   const needs = Object.fromEntries(rest.consumerNeeds.map((/** @type {any} */ n) => [n.id, C.needs.find((/** @type {any} */ x) => x.id === n.id).by]));
   return {
     readiness: {
-      ...rest, needs, basis: at.generation, objective: { design: C.word }, changeSet: { drafts: D.staged.drafts.map((/** @type {any} */ d) => d.id), proposed },
+      ...rest, needs, basis: at.generation, publishes: takesSets(publicationBasis(receipts), { catalogDigest: at.digest, previousCatalogDigest: at.follows }), objective: { design: C.word }, changeSet: { drafts: D.staged.drafts.map((/** @type {any} */ d) => d.id), proposed },
       classes: classes.map((/** @type {string} */ id) => ({ id })), defects: [], gaps: [], integrations: {}, publication: { faults: [] },
       objectives: scenes.map((/** @type {any} */ s) => ({ ...s, fixture: null, taken: null, values: Object.fromEntries(Object.keys(s.records).map((k) => [k, null])) })),
     },

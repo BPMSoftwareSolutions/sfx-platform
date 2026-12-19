@@ -15,6 +15,7 @@ import { catalogueOf } from './js/catalogue-of.js';
 import { engineeringParts } from './js/engineering-of.js';
 import { activeRead, verifiedActiveRead, withActive, publicationOf } from './js/publication.js';
 import { storedText } from './js/declaration.js';
+import { canonical } from '../sej/js/declaration.js';
 import { sha256 } from './js/sha256.js';
 import { problems } from '../contract-check.js';
 import { draftsOfChanges, fixtureRefOf, liveCommandOf, livePublishing, readsMoreHistory, HISTORY_NEEDS, storeOf } from './js/publishing-of.js';
@@ -90,7 +91,7 @@ test('the browser verifies every digest before exposing a list and preserves str
   await assert.rejects(verifiedActiveRead(x, AT), /HOST_CATALOG_INCOMPLETE/);
 });
 
-test('a fixture is named by the digest of its JSON and its size, with the outcome it expects and what that proves, as its command\'s variants classify it', () => {
+test('a fixture is named by the digest of its canonical JSON, as the publisher works it out, and its size, with the outcome it expects and what that proves, as its command\'s variants classify it', () => {
   const variants = new Map([['OPEN', 'success'], ['DENIED', 'refusal']]);
   const cases = [
     [{ input: {}, expected: { status: 200 } }, 'HTTP 200', 'success'],
@@ -109,7 +110,7 @@ test('a fixture is named by the digest of its JSON and its size, with the outcom
   for (const [f, outcome, proves] of cases) {
     const r = fixtureRefOf(f, variants);
     assert.deepEqual([r.outcome, r.proves], [outcome, proves], JSON.stringify(f));
-    assert.equal(r.digest, 'sha256:' + sha256(JSON.stringify(f)));
+    assert.equal(r.digest, 'sha256:' + sha256(canonical(f)));
     assert.equal(r.bytes, bytes(JSON.stringify(f)));
     assert.equal(r.body, f);
   }
@@ -228,16 +229,25 @@ test('the Publishing view draws the store as read: the change set\'s new command
   assert.deepEqual(livePublishing(publishingD(D), { ...kept, pointer: { ...kept.pointer, generation: kept.pointer.generation - 1 } }).staged, []);
 });
 
-test('in the page, Read again reads as queries and admits no run, and Publish is the page\'s own publication of one command the change set holds whole, never the whole catalogue; anything more waits on the step it needs, never refused', () => {
+test('in the page, Read again reads as queries and admits no run, and Publish is the page\'s own publication of what is picked, never the whole catalogue; more than one change waits on the publisher that takes a set, never refused', () => {
   const P = { person: 'you', staged: [{ key: 'you:add:a', person: 'you', action: 'add', capability: 'a', picked: true }] };
   // The page's `read` is its queries (js/page.js readAgain): the active catalogue and the receipts read again. No publisher run.
   assert.deepEqual(liveCommandOf({ pub: 'read' }, P, []), { act: 'read' });
   assert.deepEqual(liveCommandOf({ pub: 'publish' }, P, [{ cap: 'a' }]), { act: 'publish' });
   assert.deepEqual(liveCommandOf({ pub: 'publish' }, P, [{ cap: 'a' }, { cap: 'b' }]), { need: 'change-v2' });
   // Never the whole catalogue from here: its delivery passes the kernel's limit.
-  assert.deepEqual(liveCommandOf({ pub: 'publish' }, P, [{ cap: 'a' }], true), { need: 'delivery' });
+  assert.deepEqual(liveCommandOf({ pub: 'publish' }, P, [{ cap: 'a' }], { whole: true }), { need: 'delivery' });
   assert.deepEqual(liveCommandOf({ pub: 'publish' }, { ...P, staged: [...P.staged, { key: 'you:add:b', person: 'you', action: 'add', capability: 'b', picked: true }] }, [{ cap: 'a' }, { cap: 'b' }]), { need: 'change-v2' });
   assert.deepEqual(liveCommandOf({ pub: 'publish' }, { ...P, staged: [{ ...P.staged[0], action: 'retire' }] }, [{ cap: 'a' }]), { need: 'change-v2' });
+  // Once the publisher says it takes a set: whatever is picked, and only that, as one generation.
+  const pick = (/** @type {string} */ action, /** @type {string} */ capability, picked = true) => ({ key: `you:${action}:${capability}`, person: 'you', action, capability, picked });
+  const many = { ...P, staged: [pick('add', 'a'), pick('revise', 'b'), pick('fixtures', 'c', false), pick('retire', 'd'), pick('route', 'e')] }, mine = [{ cap: 'a' }, { cap: 'b' }, { cap: 'c' }];
+  const chosen = many.staged.filter((/** @type {any} */ x) => x.picked);
+  assert.deepEqual(liveCommandOf({ pub: 'publish' }, many, mine, { sets: true }), { act: 'publish', picked: chosen });
+  assert.deepEqual(liveCommandOf({ pub: 'publish' }, many, mine), { need: 'change-v2' });
+  assert.deepEqual(liveCommandOf({ pub: 'publish' }, many, mine, { sets: true, whole: true }), { need: 'delivery' });
+  assert.deepEqual(liveCommandOf({ pub: 'publish' }, { ...P, staged: [pick('add', 'x')] }, mine, { sets: true }), { need: 'change-v2' }, 'a draft that is not the page\'s own edits is sent');
+  assert.deepEqual(liveCommandOf({ pub: 'publish' }, { ...P, staged: many.staged.map((/** @type {any} */ x) => ({ ...x, picked: false })) }, mine, { sets: true }), { need: 'change-v2' });
   assert.deepEqual(liveCommandOf({ pub: 'rebase' }, P, []), { need: 'pointer' });
   assert.deepEqual(liveCommandOf({ activate: 3 }, P, []), { need: 'plan' });
   assert.deepEqual(liveCommandOf({ rollback: 2 }, P, []), { need: 'rollback' });

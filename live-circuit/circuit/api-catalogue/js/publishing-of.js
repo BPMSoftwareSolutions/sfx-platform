@@ -25,18 +25,16 @@
  *   draftsOfChanges(full, source, circuits)  → the change set's drafts and the fixtures it carries, from publicationOf's projection
  *   livePublishing(D, before, seen)         → the publishing state over the store as read, its reads and opening those the page measured,
  *                                             keeping what the person staged and had open
- *   liveCommandOf(c, P, changes, whole)      → what a Publishing command takes in the page: Read again's queries, a run admitted on the
+ *   liveCommandOf(c, P, changes, sends)      → what a Publishing command takes in the page: Read again's queries, a run admitted on the
  *                                             person's word, or the need it waits on
  */
 import { sha256 } from './sha256.js';
 import { storedText } from './declaration.js';
-import { ACTIVE, INDEX, routeOfOperation } from './publication.js';
+import { ACTIVE, INDEX, PUBLISHED, fixtureDigest, routeOfOperation } from './publication.js';
 import { mineOf, pickedOf, publishingOf, sizeOf } from './publishing.js';
 
 /** @param {any} v */
 const object = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-/** A fixture's identity: the digest of its JSON, as the store's index names it. @param {any} f */
-const fixtureDigest = (f) => `sha256:${sha256(JSON.stringify(f))}`;
 
 /** A document's outcome variants, by id, with their classification. @param {any} doc @returns {Map<string, string>} */
 const variantsOf = (doc) => new Map((doc?.graphSource?.scenarioOutcomes ?? []).flatMap((/** @type {any} */ o) => o.variants ?? []).map((/** @type {any} */ v) => [v.variantId, v.classification]));
@@ -53,8 +51,7 @@ export function fixtureRefOf(f, variants) {
     : typeof x.status === 'number' ? (x.status >= 400 ? 'refusal' : x.status >= 200 && x.status < 300 ? 'success' : 'none')
       : typeof x.status === 'string' ? (/REFUS|NOT_FOUND|INVALID|FAILED|DENIED/.test(x.status) ? 'refusal' : variants.get(x.status) ?? (x.status === 'HELD' ? 'held' : 'none'))
         : x.code ? 'refusal' : x.contractId ? 'success' : 'none';
-  const text = JSON.stringify(f);
-  return { digest: `sha256:${sha256(text)}`, bytes: sizeOf(text), outcome, proves, body: f };
+  return { digest: fixtureDigest(f), bytes: sizeOf(JSON.stringify(f)), outcome, proves, body: f };
 }
 
 /** A circuit as an outline: its operations with every binding left to the document. @param {any} c */
@@ -72,7 +69,7 @@ function receiptOf(runId, r) {
   const fx = Array.isArray(r.fixtures) ? r.fixtures : [];
   const version = (/** @type {any} */ n) => (Number.isSafeInteger(n) ? String(n) : null);
   return {
-    ...r, contract: r.contractId, run: runId, status, generation: r.generation ?? null, candidate: r.candidateDigest ?? null, follows: r.previousCatalogDigest ?? null, key: null,
+    ...r, contract: r.contractId, run: runId, status, generation: r.generation ?? null, candidate: r.candidateDigest ?? null, follows: r.previousCatalogDigest ?? null, key: r.change?.key ?? null,
     pointer: { before: version(r.pointerGenerationBefore), after: version(r.pointerGenerationAfter) },
     fixtures: { ran: fx.length, passed: fx.filter((/** @type {any} */ f) => f?.passed === true).length, fresh: fx.length, reused: 0, apart: 0 },
     refusals: failures.map((/** @type {any} */ f) => ({ code: String(f?.code ?? 'FAILED'), capability: f?.capabilityId ?? null })),
@@ -155,7 +152,7 @@ export function storeOf(source, rows, receipts, staged, at, measured = { ids: []
   // Older receipts fill in comparisons and the version. None is required to list the verified generation.
   const done = runs.filter((r) => r.receipt && r.completed);
   const need = !named ? 'HOST_CATALOG_POINTER_UNREAD'
-    : !done.some((r) => r.receipt.operation === 'publish' && r.receipt.status === 'PUBLISHED' && !r.receipt.change) || !done.some((r) => r.receipt.operation === 'activate' && r.receipt.status === 'ACTIVATED') ? 'HOST_CATALOG_RECEIPTS_UNREAD'
+    : !done.some((r) => r.receipt.operation === 'publish' && PUBLISHED.includes(r.receipt.status) && !r.receipt.change) || !done.some((r) => r.receipt.operation === 'activate' && r.receipt.status === 'ACTIVATED') ? 'HOST_CATALOG_RECEIPTS_UNREAD'
       : !measured.ids.every((id) => done.some((r) => r.run === id)) ? 'HOST_CATALOG_MEASURED_UNREAD' : null;
   const active = {
     source: { file: source.listed ? INDEX : ACTIVE, read: at },
@@ -209,21 +206,22 @@ export function livePublishing(D, before, seen = { reads: [], pages: [] }) {
 
 /**
  * What a Publishing command takes in the page, on the person's word: Read again reads the active catalogue and the receipts again as
- * queries and admits no run (decision 19; the page's `read`); Publish is
- * the page's own publication when what is picked is the whole change set and one command added or revised (the one form the active publisher
- * takes, host-catalog-change.v1), and only when the request it makes is that form: the page never sends the whole catalogue from here, whose
- * delivery passes the kernel's limit (2026-12-17). Anything more, and Rebase, Activate and Roll back of a generation the design makes, wait on the step
- * data/publishing.json's exception names (its id), said so and never refused. Null when it is not one of these commands.
- * @param {any} c @param {any} P the publishing state @param {any[]} changes the page's change set
- * @param {boolean} [whole] whether the page's publication of the change set would be the whole catalogue, not host-catalog-change.v1
- * @returns {{ act: string } | { need: string } | null}
+ * queries and admits no run (decision 19; the page's `read`); Publish is the page's own publication of what is picked, as one generation:
+ * one capability added or revised (host-catalog-change.v1), or any number of changes once the publisher's newest receipt advertises
+ * host-catalog-change.v2. The page never sends the whole catalogue from here, whose delivery passes the kernel's limit (2026-12-17). Rebase,
+ * Activate and Roll back of a generation the design makes wait on the step of the publisher that does them.
+ * @param {any} c the command @param {any} P the publishing state @param {any[]} changes the page's own change set
+ * @param {{ whole?: boolean, sets?: boolean }} [sends] whether what is picked would go as the whole catalogue, and whether the publisher takes sets
+ * @returns {{ act: string, picked?: any[] } | { need: string } | null}
  */
-export function liveCommandOf(c, P, changes, whole = false) {
+export function liveCommandOf(c, P, changes, { whole = false, sets = false } = {}) {
   if (c.pub === 'read') return { act: 'read' };
   if (c.pub === 'publish') {
     const picked = P ? pickedOf(P) : [], caps = new Set(changes.map((/** @type {any} */ ch) => ch.cap));
     const one = picked.length === 1 && ['add', 'revise'].includes(picked[0].action) && mineOf(P).length === 1 && caps.size === 1 && caps.has(picked[0].capability);
-    return !one ? { need: 'change-v2' } : whole ? { need: 'delivery' } : { act: 'publish' };
+    // A draft is the page's own edits; a retirement or a route can be staged here of any capability that is served.
+    const any = sets && picked.length > 0 && picked.every((/** @type {any} */ x) => ['retire', 'route'].includes(x.action) || caps.has(x.capability));
+    return !one && !any ? { need: 'change-v2' } : whole ? { need: 'delivery' } : one ? { act: 'publish' } : { act: 'publish', picked };
   }
   if (c.pub === 'rebase') return { need: 'pointer' };
   if (c.activate != null) return { need: 'plan' };

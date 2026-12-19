@@ -4,7 +4,7 @@
 import { sha256 } from './sha256.js';
 import { canonical } from '../../sej/js/declaration.js';
 import { checkedDocument, documentOf, operationOf, domainOf, storedText, revisedOf, stepsOf, invokedOf } from './declaration.js';
-import { activeOf, findingsOf, genId } from './model.js';
+import { activeOf, edit, findingsOf, genId } from './model.js';
 
 export const ACTIVE = '/workspace/host-catalog/active';
 export const INDEX = '/workspace/host-catalog/index';
@@ -349,6 +349,12 @@ export function publicationOf(S, D) {
 }
 
 const CHANGE = 'host-catalog-change.v1';
+/** Any number of changes as one generation (contracts/change-request.schema.json). */
+const CHANGE_SET = 'host-catalog-change.v2';
+/** How a publication ends well: its candidate made, or found already made by the same request. */
+export const PUBLISHED = Object.freeze(['PUBLISHED', 'ALREADY_PUBLISHED']);
+/** A fixture's identity: the digest of its canonical JSON. @param {any} f */
+export const fixtureDigest = (f) => 'sha256:' + sha256(canonical(f));
 const different = (/** @type {any} */ a, /** @type {any} */ b) => JSON.stringify(a) !== JSON.stringify(b);
 
 /** The receipt a publication stands on: the newest one read. A run with no receipt is passed over (CAT-STATE): it advertises no
@@ -358,29 +364,40 @@ export function publicationBasis(receipts) {
   return receipts.find((r) => typeof r?.output?.contractId === 'string') ?? null;
 }
 
-/** The full projection stays local for independent receipt verification. Only a
- * successful publisher receipt for this basis can opt the page into the new wire form.
- * @param {any} full @param {any} active @param {any[]} changes @param {any} latest */
-export function publicationRequest(full, active, changes, latest) {
+/** The forms the publisher takes beside the whole catalogue, as its newest receipt advertises them for this basis: none unless it ended
+ * well on the catalogue that is active. @param {any} latest @param {{ catalogDigest: string, previousCatalogDigest: string | null }} basis @returns {string[]} */
+export function formsTaken(latest, basis) {
   const r = latest?.output;
-  if (full.operation !== 'publish' || !active || active.catalogDigest !== full.previousCatalogDigest)
-    throw Error('HOST_CATALOG_CHANGED');
   if (r?.contractId !== 'host-catalog-receipt.v1' || !r.runId || r.runId !== latest.runId ||
-      !Array.isArray(r.failures) || r.failures.length || !Array.isArray(r.publicationContracts) ||
-      !r.publicationContracts.includes(CHANGE)) return full;
+      !Array.isArray(r.failures) || r.failures.length || !Array.isArray(r.publicationContracts)) return [];
   const moved = ['activate', 'rollback'].includes(r.operation) && r.status === 'ACTIVATED';
   const read = r.operation === 'read' && r.status === 'READ';
-  const published = r.operation === 'publish' && r.status === 'PUBLISHED';
+  const published = r.operation === 'publish' && PUBLISHED.includes(r.status);
   // A lost activation receipt does not invalidate a verified, selected candidate.
-  const selected = published && r.candidateDigest === active.catalogDigest && r.previousCatalogDigest === active.manifest.previousCatalogDigest;
-  if (!selected && (!(moved || read || published) || (moved ? r.candidateDigest : r.previousCatalogDigest) !== active.catalogDigest)) return full;
+  const selected = published && r.candidateDigest === basis.catalogDigest && r.previousCatalogDigest === basis.previousCatalogDigest;
+  return selected || ((moved || read || published) && (moved ? r.candidateDigest : r.previousCatalogDigest) === basis.catalogDigest) ? r.publicationContracts : [];
+}
+/** Whether the publisher takes any number of changes at once. @param {any} latest @param {{ catalogDigest: string, previousCatalogDigest: string | null }} basis */
+export const takesSets = (latest, basis) => formsTaken(latest, basis).includes(CHANGE_SET);
+/** Whether a request carries the whole catalogue, whose delivery grows with it and not with the change. @param {any} request */
+export const isWhole = (request) => Array.isArray(request?.capabilities);
+/** The capabilities a request changes. @param {any} request @returns {string[]} */
+export const changedBy = (request) => request.changes?.map((/** @type {any} */ c) => c.capability) ?? (request.capabilityId ? [request.capabilityId] : []);
 
-  const ids = new Set(changes.map(c => c.cap));
-  if (ids.size !== 1) return full;
+/** The full projection stays local for independent receipt verification. Only a
+ * successful publisher receipt for this basis can opt the page into the new wire form: one addition or revision goes as
+ * host-catalog-change.v1, anything more as host-catalog-change.v2.
+ * @param {any} full @param {any} active @param {any[]} changes @param {any} latest */
+export function publicationRequest(full, active, changes, latest) {
+  if (full.operation !== 'publish' || !active || active.catalogDigest !== full.previousCatalogDigest)
+    throw Error('HOST_CATALOG_CHANGED');
+  const forms = formsTaken(latest, { catalogDigest: active.catalogDigest, previousCatalogDigest: active.manifest.previousCatalogDigest });
+  const ids = [...new Set(changes.map(c => c.cap))];
+  const single = ids.length === 1 && full.capabilities.some((/** @type {any} */ c) => c.document.capabilityId === ids[0]);
+  if (!single || !forms.includes(CHANGE)) return (ids.length && forms.includes(CHANGE_SET) && changeSetOf(full, active, ids, latest.output)) || full;
   const [id] = ids;
   const prior = active.originals.get(id);
   const next = full.capabilities.find((/** @type {any} */ c) => c.document.capabilityId === id);
-  if (!next) return full; // Explicit retirement uses the complete replacement contract.
   const oldRoutes = active.manifest.operations.filter((/** @type {any} */ o) => o.resolves.capabilityId === id);
   const byId = new Map(oldRoutes.map((/** @type {any} */ o) => [o.operationId, o]));
   const current = full.operations.filter((/** @type {any} */ o) => o.resolves.capabilityId === id);
@@ -410,8 +427,107 @@ export function publicationRequest(full, active, changes, latest) {
   return request;
 }
 
+/** The fixtures a change leaves: those kept in their order around the ones added, each in the place it names or after the rest.
+ * @param {any[]} held @param {{ add: any[], drop: string[] }} change */
+function placedFixtures(held, change) {
+  const kept = held.filter(f => !change.drop.includes(fixtureDigest(f))), all = Array(kept.length + change.add.length);
+  change.add.forEach((f, i) => { all[(f.ordinal ?? kept.length + i + 1) - 1] = f.body; });
+  for (let i = 0; i < all.length; ++i) all[i] ??= kept.shift();
+  return all;
+}
+
+/** What a capability's fixtures become, as the ones to add and to drop. One whose order moves is dropped and added where it goes.
+ * @param {any[]} held @param {any[]} next */
+function fixtureChange(held, next) {
+  const bytes = (/** @type {any} */ f) => new TextEncoder().encode(JSON.stringify(f)).length;
+  const was = held.map(fixtureDigest), now = next.map(fixtureDigest);
+  const times = (/** @type {string[]} */ list, /** @type {string} */ d) => list.filter(x => x === d).length;
+  let kept = was.filter(d => times(was, d) === 1 && times(now, d) === 1 && !different(held[was.indexOf(d)], next[now.indexOf(d)]));
+  // Those that stay must stand in the same order in both.
+  let at = -1;
+  kept = kept.filter(d => { const i = now.indexOf(d); if (i < at) return false; at = i; return true; });
+  const drop = [...new Set(was.filter(d => !kept.includes(d)))];
+  const add = next.map((body, i) => ({ digest: now[i], bytes: bytes(body), body, ordinal: i + 1 })).filter(f => !kept.includes(f.digest));
+  // At the end, in order, is where a fixture goes without being told.
+  const last = add.every((f, i) => f.ordinal === kept.length + i + 1);
+  return { add: last ? add.map(({ ordinal: _, ...f }) => f) : add, drop };
+}
+
+/** Every change of the set by its digests, never a body: what its key is the digest of, and what the receipt keeps. @param {any} c */
+const namedChange = (c) => ({ action: c.action, capability: c.capability,
+  ...(c.document ? { document: c.document.digest } : {}),
+  ...(c.fixtures ? { fixtures: { drop: c.fixtures.drop, add: c.fixtures.add.map((/** @type {any} */ f) => ({ digest: f.digest, ...(f.ordinal ? { ordinal: f.ordinal } : {}) })) } } : {}),
+  ...(Object.hasOwn(c, 'route') ? { route: c.route } : {}) });
+
+/** The idempotency key of a basis and its changes (contracts/change-request.schema.json `key`). @param {any} basis @param {any[]} changes */
+export const keyOfChanges = (basis, changes) => 'sha256:' + sha256(canonical({ basis, changes: changes.map(namedChange).sort((a, b) => (a.capability < b.capability ? -1 : 1)) }));
+
+/**
+ * The person's changes as one host-catalog-change.v2 request: each whole, and nothing of a capability none of them changes. Null when the
+ * set cannot say exactly what the reviewed candidate holds (a capability of several routes whose routes change), since what is published
+ * must be what was reviewed. @param {any} full @param {any} active @param {string[]} ids @param {any} receipt the one that names the pointer
+ */
+function changeSetOf(full, active, ids, receipt) {
+  if (!Number.isSafeInteger(receipt.pointerGenerationAfter)) return null;
+  const routesOf = (/** @type {any[]} */ list, /** @type {string} */ id) => list.filter((/** @type {any} */ o) => o.resolves.capabilityId === id);
+  const next = new Map(full.capabilities.map((/** @type {any} */ c) => [c.document.capabilityId, c]));
+  const changes = [];
+  for (const id of ids) {
+    const prior = active.originals.get(id), now = next.get(id);
+    if (!now) { changes.push({ action: 'retire', capability: id }); continue; }
+    const was = routesOf(active.manifest.operations, id), routes = routesOf(full.operations, id);
+    const rerouted = different(was, routes), refixed = !prior || different(prior.fixtures, now.fixtures);
+    if (rerouted && (was.length > 1 || routes.length > 1)) return null;
+    const text = storedText(now.document), redrawn = !prior || (prior.document !== now.document && storedText(prior.document) !== text);
+    if (!redrawn && !refixed && !rerouted) continue;
+    changes.push({ action: !prior ? 'add' : redrawn ? 'revise' : refixed ? 'fixtures' : 'route', capability: id,
+      ...(redrawn ? { document: { digest: 'sha256:' + sha256(text), bytes: text.length, body: now.document } } : {}),
+      ...(refixed ? { fixtures: fixtureChange(prior?.fixtures ?? [], now.fixtures) } : {}),
+      ...(rerouted ? { route: routes[0] ?? null } : {}) });
+  }
+  if (!changes.length) throw Error('HOST_CATALOG_UNCHANGED');
+  const basis = { generation: active.manifest.generation, catalog: active.catalogDigest, pointer: String(receipt.pointerGenerationAfter) };
+  const request = { contract: CHANGE_SET, basis, by: receipt.operatorPrincipalId, changes, key: keyOfChanges(basis, changes) };
+  const made = appliedSet(active, request);
+  return different(made.capabilities, full.capabilities) || different(made.operations, full.operations) ? null : request;
+}
+
+/** The candidate a change set makes of its basis, by the publisher's rules: what stays keeps its place, what is new goes last in the order
+ * sent. @param {any} active @param {any} request */
+function appliedSet(active, request) {
+  const by = new Map(request.changes.map((/** @type {any} */ c) => [c.capability, c]));
+  const made = (/** @type {any} */ c, /** @type {any} */ was) => ({ document: c.document?.body ?? was.document, fixtures: c.fixtures ? placedFixtures(was?.fixtures ?? [], c.fixtures) : was.fixtures });
+  const capabilities = [...active.originals].flatMap(([id, was]) => { const c = by.get(id); return !c ? [was] : c.action === 'retire' ? [] : [{ ...was, ...made(c, was) }]; });
+  for (const c of request.changes) if (c.action === 'add') capabilities.push(made(c, null));
+  const placed = new Set(), operations = active.manifest.operations.flatMap((/** @type {any} */ o) => {
+    const id = o.resolves.capabilityId, c = by.get(id);
+    if (!c || (c.action !== 'retire' && !Object.hasOwn(c, 'route'))) return [o];
+    if (c.action === 'retire' || !c.route || placed.has(id)) return [];
+    placed.add(id);
+    return [c.route];
+  });
+  for (const c of request.changes) if (c.route && !placed.has(c.capability)) operations.push(c.route);
+  return { capabilities, operations };
+}
+
+/**
+ * The page's change set as what is picked in Publishing makes it: only the picked capabilities' edits, with a retirement or a route staged
+ * there taken as the edit it is. Nothing the person left out is touched. @param {any} S @param {any} D @param {any[]} picked
+ */
+export function stateOfPicks(S, D, picked) {
+  const caps = new Set(picked.map(x => x.capability)), edited = (/** @type {string} */ cap, /** @type {(c: any) => boolean} */ is) => S.changes.some((/** @type {any} */ c) => c.cap === cap && is(c));
+  const edits = picked.flatMap(x => x.action === 'retire' && !edited(x.capability, c => c.verb === 'remove') ? [{ verb: 'remove', cap: x.capability, kind: 'command', key: x.capability }]
+    : x.action === 'route' && !edited(x.capability, c => c.field === 'route') ? [{ verb: 'set', cap: x.capability, kind: 'command', key: x.capability, field: 'route', value: x.route }] : []);
+  const T = edits.length ? edit(S, edits, D) : S;
+  return { ...T, changes: T.changes.filter((/** @type {any} */ c) => caps.has(c.cap)) };
+}
+
 /** @param {any} request */
 function changeDescriptor(request) {
+  if (request.contract === CHANGE_SET) {
+    const { basis, by, key, changes } = request;
+    return { contractId: CHANGE_SET, basis, by, key, changes: changes.map(namedChange) };
+  }
   return { contractId: CHANGE, action: request.action, capabilityId: request.capabilityId,
     document: !!request.document, fixtures: !!request.fixtures,
     edits: (request.edits ?? []).map((/** @type {any} */ e) => ({ ordinal: e.ordinal,
@@ -424,6 +540,7 @@ function changeDescriptor(request) {
  * only field membership. The digest check below covers all recovered values.
  * @param {any} active @param {any} d */
 function recoveredChange(active, d) {
+  if (d.contractId === CHANGE_SET) return recoveredSet(active, d);
   const entry = active.originals.get(d.capabilityId);
   if (!entry || d.contractId !== CHANGE || !['add', 'revise'].includes(d.action) ||
       !Array.isArray(d.routes) || !Array.isArray(d.edits) || (d.fixtures && d.edits.length)) return;
@@ -451,24 +568,45 @@ function recoveredChange(active, d) {
   return request;
 }
 
+/** A change set again from the child it made: every body from the verified declarations, each under the digest the receipt names.
+ * @param {any} active @param {any} d */
+function recoveredSet(active, d) {
+  if (!object(d.basis) || !Array.isArray(d.changes) || typeof d.by !== 'string') return;
+  const size = (/** @type {string} */ t) => new TextEncoder().encode(t).length, changes = [];
+  for (const c of d.changes) {
+    if (c.action === 'retire') { changes.push({ action: c.action, capability: c.capability }); continue; }
+    const entry = active.originals.get(c.capability);
+    if (!entry || (c.fixtures && (!Array.isArray(c.fixtures.add) || !Array.isArray(c.fixtures.drop)))) return;
+    const bodies = new Map((c.fixtures ? entry.fixtures : []).map((/** @type {any} */ f) => [fixtureDigest(f), f]));
+    if (c.fixtures?.add.some((/** @type {any} */ f) => !bodies.has(f.digest))) return;
+    const text = c.document ? storedText(entry.document) : '';
+    changes.push({ action: c.action, capability: c.capability,
+      ...(c.document ? { document: { digest: c.document, bytes: text.length, body: entry.document } } : {}),
+      ...(c.fixtures ? { fixtures: { add: c.fixtures.add.map((/** @type {any} */ f) => { const body = bodies.get(f.digest);
+        return { digest: f.digest, bytes: size(JSON.stringify(body)), body, ...(f.ordinal ? { ordinal: f.ordinal } : {}) }; }), drop: c.fixtures.drop } } : {}),
+      ...(Object.hasOwn(c, 'route') ? { route: c.route } : {}) });
+  }
+  return { contract: CHANGE_SET, basis: d.basis, by: d.by, changes, key: keyOfChanges(d.basis, changes) };
+}
+
 /** Match the submitted commands, routes, document writes and pointer.
  * @param {any} receipt @param {any} payload @param {string} runId @param {any} [wire]
  */
 export function published(receipt, payload, runId, wire = payload) {
   if (!Array.isArray(receipt?.writes) || !Array.isArray(payload?.capabilities)) return false;
-  const incremental = wire?.contractId === CHANGE;
-  if (incremental ? wire.previousCatalogDigest !== payload.previousCatalogDigest ||
+  const set = wire?.contract === CHANGE_SET, incremental = set || wire?.contractId === CHANGE;
+  if (incremental ? (set ? wire.basis.catalog : wire.previousCatalogDigest) !== payload.previousCatalogDigest ||
       !sameValue(receipt.change, changeDescriptor(wire)) : receipt.change != null) return false;
   const digest = (/** @type {any} */ value) => 'sha256:' + sha256(storedText(value));
   const capabilities = payload.capabilities.map((/** @type {any} */ item) => ({
     capabilityId: item.document.capabilityId, namespaceId: item.document.namespaceId, documentDigest: digest(item.document), fixtures: item.fixtures,
   }));
   const expected = digest({ contractId: 'host-catalog.v1', generation: receipt.generation, previousCatalogDigest: payload.previousCatalogDigest, capabilities, operations: payload.operations });
-  const writes = incremental ? (wire.document ? [digest(wire.document), expected] : [expected])
+  const writes = set ? [...wire.changes.flatMap((/** @type {any} */ c) => (c.document?.body ? [digest(c.document.body)] : [])), expected] : incremental ? (wire.document ? [digest(wire.document), expected] : [expected])
     : [...capabilities.map((/** @type {any} */ e) => e.documentDigest), expected];
   return receipt.candidateDigest === expected && receipt.writes.length === writes.length
     && receipt.writes.every((/** @type {any} */ w, /** @type {number} */ i) => w?.operation === 'write-document' && ['WRITTEN', 'EXISTING'].includes(w.status) && w.digest === writes[i])
-    && Number.isSafeInteger(receipt.pointerGenerationBefore) && receipt.pointerGenerationBefore === receipt.pointerGenerationAfter && receipt?.contractId === 'host-catalog-receipt.v1' && receipt.operation === 'publish' && receipt.status === 'PUBLISHED'
+    && Number.isSafeInteger(receipt.pointerGenerationBefore) && receipt.pointerGenerationBefore === receipt.pointerGenerationAfter && receipt?.contractId === 'host-catalog-receipt.v1' && receipt.operation === 'publish' && (set ? PUBLISHED.includes(receipt.status) : receipt.status === 'PUBLISHED')
     && receipt.runId === runId && Array.isArray(receipt.failures) && !receipt.failures.length && receipt.previousCatalogDigest === payload.previousCatalogDigest
     && Number.isSafeInteger(receipt.generation) && receipt.generation > 0 && /^sha256:[a-f0-9]{64}$/.test(receipt.candidateDigest);
 }
@@ -482,7 +620,7 @@ export async function publicationInput(receipt, runId, read) {
       !Array.isArray(receipt.failures) || receipt.failures.length) return;
   const { operation, candidateDigest, previousCatalogDigest } = receipt;
   if (operation === 'activate' || operation === 'rollback') return { operation, candidateDigest };
-  if (operation !== 'publish' || receipt.status !== 'PUBLISHED') return;
+  if (operation !== 'publish' || !PUBLISHED.includes(receipt.status)) return;
   const answer = await read(ACTIVE);
   if (answer?.catalogDigest !== candidateDigest) return;
   const active = activeRead(answer, new Date().toISOString());

@@ -436,7 +436,8 @@ export function publishingLensOf(S, D) {
     if (can) acts.push(act(D, 'stage', { stage: { draft: d.id } }, {}, { primary: !own }));
     if (can) acts.push(act(D, 'stageAll', { stageAll: true }, { n: D.staged.drafts.length }));
   } else if (kind === 'request') {
-    const req = M.requestOf(P, D), sent = M.sentOf(P, req), bytes = sent.bytes;
+    // In the page the request drawn is the one Publish would send, once the publisher takes it.
+    const req = D.staged.sending?.(picked) ?? M.requestOf(P, D), sent = M.sentOf(P, req), bytes = sent.bytes;
     const found = req.changes.reduce((/** @type {number} */ a, /** @type {any} */ c) => a + (c.document && !c.document.body && P.store.has(c.document.digest) ? c.document.bytes : 0) + (c.fixtures?.add ?? []).reduce((/** @type {number} */ b, /** @type {any} */ f) => b + (!f.body && P.store.has(f.digest) ? f.bytes : 0), 0), 0);
     head = headOf(W.buttons.request.glyph, H.request.title, fill(H.request.sub, { n: picked.length, m: mine.length }), 'info');
     tiles.push(tile('r-request', { ...T.request, value: sizeWord(D, bytes), sub: fill(T.request.sub, { n: req.changes.length, rest: index.length - req.changes.filter((/** @type {any} */ c) => index.some((/** @type {any} */ e) => e.id === c.capability)).length }), tone: 'ok' }));

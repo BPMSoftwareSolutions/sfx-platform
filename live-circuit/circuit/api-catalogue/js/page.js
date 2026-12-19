@@ -72,13 +72,14 @@ import { A, SEJ, contracts, registry } from './data.js';
 import { retainedReview, readerData, readerView, readerStart, readerStep } from './reader-review.js';
 import { W as readerWords } from '../../agent/js/data.js';
 import { catalogueOf, PUBLISHER, publisherAdmission, publisherHistory } from './catalogue-of.js';
-import { ACTIVE, INDEX, catalogueIndex, verifiedActiveRead, confirmedMove, withActive, publicationOf, publicationBasis, publicationRequest, published, savedChanges, restoreChanges } from './publication.js';
+import { ACTIVE, INDEX, catalogueIndex, verifiedActiveRead, confirmedMove, withActive, publicationOf, publicationBasis, publicationRequest, published, savedChanges, restoreChanges, changedBy, isWhole, stateOfPicks, takesSets } from './publication.js';
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf, publishingD, readyD } from './app.js';
 import { draftsOfChanges, liveCommandOf, livePublishing, measuredRunsOf, readsMoreHistory, storeOf } from './publishing-of.js';
 import { activationUnread, liveReadiness, liveReadinessState, readinessData } from './readiness-of.js';
-import { runRequestOf, runsHere, strayOf, takenOf } from './readiness.js';
+import { publishesHere, runRequestOf, runsHere, strayOf, takenOf } from './readiness.js';
+import { pickedOf } from './publishing.js';
 import { activeOf, commandOf as capabilityOf, catalogueOf as catalogueState, generationsOf, genId, genOf, moveBlock, neededOf } from './model.js';
 import { authoredOf, authorRequestOf, consumerOf, makeFor, makeOf } from './consumer.js';
 import { priceReadOf } from './bill.js';
@@ -275,6 +276,7 @@ function storeNow() {
   if (!['publish', 'ready'].includes(S?.view)) { D.store = null; return; }
   let staged = { drafts: /** @type {any[]} */ ([]), carried: /** @type {any[]} */ ([]) };
   if (D.active && S?.changes.length) try { staged = draftsOfChanges(publicationOf(S, D), D.active, S.E.circuits); } catch { /* a change set the catalogue refuses has no draft: the Catalogue view says why */ }
+  if (D.active && setsTaken()) staged = { ...staged, sending: sendingOf() };
   const source = D.active ?? D.index;
   const r = source ? storeOf(source, historyRows, receipts, staged, activeAt, { ids: measuredRunsOf(D.publishing), receipts: measured }) : { need: D.readFailure ?? null };
   D.store = r.store ?? null;
@@ -285,6 +287,26 @@ function storeNow() {
     return;
   }
   S = { ...S, P: D.store ? livePublishing(publishingD(D), S.P ?? undefined, seen) : null };
+}
+
+/** Whether the publisher takes any number of changes at once, by the newest receipt read for the active catalogue. */
+const setsTaken = () => !!D.active && takesSets(publicationBasis(receipts), { catalogDigest: D.active.catalogDigest, previousCatalogDigest: D.active.manifest.previousCatalogDigest });
+
+/** What Publish sends for a change set, or for what is picked of it in Publishing: the candidate whole, kept here to check the receipt
+ *  against, and the request. Throws what the catalogue refuses it for. @param {any[]} [picked] */
+function publicationFor(picked) {
+  const T = picked ? stateOfPicks(S, D, picked) : S, full = publicationOf(T, D);
+  return { full, wire: publicationRequest(full, D.active, T.changes, publicationBasis(receipts)) };
+}
+
+/** The request drawn in Publishing is the one that would be sent, worked out once for what is picked. */
+function sendingOf() {
+  let of = '', /** @type {any} */ request = null;
+  return (/** @type {any[]} */ picked) => {
+    const key = JSON.stringify(picked.map((x) => [x.key, x.document?.digest, x.route]));
+    if (key !== of) { of = key; try { const { wire } = publicationFor(picked); request = wire.contract ? wire : null; } catch { request = null; } }
+    return request;
+  };
 }
 
 /** What the Readiness view verifies, read when it is first opened and kept; a failure is said, and Read again reads it again. @type {any} */
@@ -689,8 +711,8 @@ async function dispatch(c) {
     if (S.editor) return;
     if (!D.active) return toast(fill(P.publishUnavailable, { code: D.readFailure }));
     try {
-      const full = publicationOf(S, D);
-      return publisher(full, publicationRequest(full, D.active, S.changes, publicationBasis(receipts)));
+      const { full, wire } = publicationFor(c.picked);
+      return publisher(full, wire);
     }
     catch (e) { return toast(fill(P.publishFailed, { code: /** @type {Error} */ (e).message })); }
   }
@@ -717,22 +739,22 @@ async function dispatch(c) {
   if (vaultRequestOf(S, D, c)) return vaultAdmit(c);
   // Run the scenes admits run-objective-scenarios on the person's word, where the catalogue serves it; unserved, the step says so.
   if (c.ready === 'run' && S.view === 'ready' && S.Y && runsHere(readyD(D))) return readyRunIt();
+  // Publish the change set whose scenes passed: the page's own publication of everything the person staged, as one generation.
+  if (c.ready === 'publish' && S.view === 'ready' && S.Y && publishesHere(readyD(D), S.Y)) return dispatch({ act: 'publish' });
   advance(c);
 }
 
-/** Whether the page's publication of its change set would send the whole catalogue: the newest receipt does not advertise the incremental
- *  form (a run with no receipt at the head does that). A change set the catalogue refuses is not: Publish says why, and sends nothing. */
-function wholeForm() {
-  try {
-    const full = publicationOf(S, D);
-    return publicationRequest(full, D.active, S.changes, publicationBasis(receipts)).contractId !== 'host-catalog-change.v1';
-  } catch { return false; }
+/** Whether what is picked would be sent as the whole catalogue: the newest receipt does not advertise a form that carries only changes.
+ *  A change set the catalogue refuses is not: Publish says why, and sends nothing. @param {any[] | undefined} picked */
+function wholeForm(picked) {
+  try { return isWhole(publicationFor(picked).wire); } catch { return false; }
 }
 
 /** A Publishing command that admits the publisher (js/publishing-of.js liveCommandOf): the command to take instead, false when the step it
  *  waits on is said, or null when it is not one of these. @param {any} c */
 function publishingHeld(c) {
-  const r = liveCommandOf(c, S.P, S.changes, c.pub === 'publish' && wholeForm());
+  const sets = setsTaken(), publishing = c.pub === 'publish';
+  const r = liveCommandOf(c, S.P, S.changes, { sets, whole: publishing && wholeForm(sets && S.P ? pickedOf(S.P) : undefined) });
   if (!r) return null;
   if ('act' in r) return r;
   toast(fill(D.surface.publishing.live.held, { need: D.publishing.exception.find((/** @type {any} */ x) => x.id === r.need)?.need ?? r.need }));
@@ -1157,7 +1179,10 @@ async function followPublisher(payload, wire, watch) {
   if (isPublish) {
     const id = genId(receipt.output.generation, receipt.output.candidateDigest);
     S = { ...S, view: 'catalogue', cap: null, sel: 'gen:' + id, panel: null, editor: null, form: {}, found: [], toast: fill(P.published, { id }) };
-    restate(null);
+    // What was sent leaves the change set. What the person did not pick stays in it, against the same basis: publishing moves no pointer.
+    const gone = isWhole(wire) ? null : new Set(changedBy(wire)), rest = gone ? S.changes.filter((/** @type {any} */ ch) => !gone.has(ch.cap)) : [];
+    if (S.P) S = { ...S, P: { ...S.P, staged: S.P.staged.filter((/** @type {any} */ x) => gone && !gone.has(x.capability)) } };
+    restate(rest.length ? savedChanges({ ...S, changes: rest }) : null);
     stand(true);
     return;
   }

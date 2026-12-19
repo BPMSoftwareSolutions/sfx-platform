@@ -9,7 +9,9 @@ import { initial, step, view } from './js/app.js';
 import { act, targetIn } from './js/scene.js';
 import { catalogueOf } from './js/catalogue-of.js';
 import { engineeringParts } from './js/engineering-of.js';
-import { activeRead, activationEvidence, confirmedMove, withActive, publicationOf, publicationBasis, publicationRequest, publicationInput, published, savedChanges, restoreChanges } from './js/publication.js';
+import { activeRead, activationEvidence, confirmedMove, withActive, publicationOf, publicationBasis, publicationRequest, publicationInput, published, savedChanges, restoreChanges, changedBy, fixtureDigest, formsTaken, isWhole, keyOfChanges, stateOfPicks, takesSets } from './js/publication.js';
+import { problems } from '../contract-check.js';
+import { contracts } from './js/data.js';
 import { moveBlock } from './js/model.js';
 import { revisedOf, stepsOf, storedText } from './js/declaration.js';
 import { sha256 } from './js/sha256.js';
@@ -232,6 +234,100 @@ test('an incremental receipt binds the edit, manifest and actual writes, and rec
     assert.equal(await publicationInput({ ...r, ...bad }, receipt.runId, async () => child), undefined);
   }
   assert.equal(published(r, { ...full, operations: [] }, receipt.runId, wire), false);
+});
+
+// A publisher that takes any number of changes, as its receipt for this basis says.
+function takingSets(active) {
+  const r = advertised(active);
+  return { ...r, output: { ...r.output, operatorPrincipalId: 'operator', pointerGenerationBefore: 1765, pointerGenerationAfter: 1765, publicationContracts: ['host-catalog-change.v1', 'host-catalog-change.v2'] } };
+}
+/** One change set of every kind over the five retained declarations: the fourth revised by a fixture, the third moved, the second retired, two added. */
+function severalChanges() {
+  const D = page(5);
+  let S = initial(D, {});
+  const commit = (i, edit, form) => { S = step(step(step(step(S, { sel: 'command:' + entries[i].capabilityId }, D), { edit }, D), { form }, D), { commit: true }, D); };
+  S = add(S, D, { id: 'read-sql-zebra', target: 'sql-database-reader', path: '/engineering/zebra/{id}' });
+  commit(3, 'fixture', { input: '{}', expected: '{"rows":[]}' });
+  commit(2, 'route', { path: '/revised' + operations[2].path });
+  commit(1, 'retire', {});
+  S = add(S, D, { id: 'read-sql-aardvark', target: 'sql-database-reader', path: '/engineering/aardvark/{id}' });
+  return { D, S };
+}
+const changeRequest = contracts.get('contracts/change-request.schema.json');
+
+test('any number of changes go as one request, each whole, only when the publisher says it takes them', () => {
+  const { D, S } = severalChanges(), full = publicationOf(S, D), basis = { catalogDigest: D.active.catalogDigest, previousCatalogDigest: D.active.manifest.previousCatalogDigest };
+  assert.equal(publicationRequest(full, D.active, S.changes, advertised(D.active)), full);
+  assert.equal(takesSets(advertised(D.active), basis), false);
+  assert.equal(takesSets(takingSets(D.active), basis), true);
+  assert.deepEqual(formsTaken(takingSets(D.active), { ...basis, catalogDigest: 'sha256:' + '0'.repeat(64) }), []);
+  const wire = publicationRequest(full, D.active, S.changes, takingSets(D.active));
+  assert.deepEqual(problems(changeRequest, wire), []);
+  assert.deepEqual(wire.basis, { generation: D.active.manifest.generation, catalog: D.active.catalogDigest, pointer: '1765' });
+  assert.equal(wire.by, 'operator');
+  assert.deepEqual(wire.changes.map(c => [c.action, c.capability]), [['add', 'read-sql-zebra'], ['fixtures', entries[3].capabilityId], ['route', entries[2].capabilityId],
+    ['retire', entries[1].capabilityId], ['add', 'read-sql-aardvark']]);
+  const [zebra, fixed, moved, gone] = wire.changes;
+  assert.deepEqual(zebra.document.body, full.capabilities.find(c => c.document.capabilityId === 'read-sql-zebra').document);
+  assert.equal(zebra.document.digest, digest(zebra.document.body));
+  assert.deepEqual(zebra.route, full.operations.find(o => o.resolves.capabilityId === 'read-sql-zebra'));
+  assert.deepEqual([fixed.document, fixed.route, fixed.fixtures.drop, fixed.fixtures.add.map(f => f.body)], [undefined, undefined, [], [{ input: {}, expected: { rows: [] } }]]);
+  assert.deepEqual([moved.document, moved.fixtures, moved.route.path], [undefined, undefined, '/revised' + operations[2].path]);
+  assert.deepEqual(Object.keys(gone), ['action', 'capability']);
+  // It carries only what changes, and its key is of that and the basis, whatever order it is sent in.
+  for (const i of [0, 4]) assert(!JSON.stringify(wire).includes(D.active.manifest.capabilities[i].documentDigest));
+  assert.equal(keyOfChanges(wire.basis, [...wire.changes].reverse()), wire.key);
+  assert.notEqual(keyOfChanges({ ...wire.basis, pointer: '1766' }, wire.changes), wire.key);
+  assert.equal(isWhole(wire), false);
+  assert.equal(isWhole(full), true);
+  assert.deepEqual(changedBy(wire), [...new Set(S.changes.map(c => c.cap))]);
+});
+
+test('one capability still goes the first way, and a retirement alone goes as a set, never as the whole catalogue', () => {
+  const D = page(5), one = add(initial(D, {}), D, { id: 'read-sql-selection', target: 'sql-database-reader', path: '/engineering/selection/{id}' });
+  const first = publicationRequest(publicationOf(one, D), D.active, one.changes, takingSets(D.active));
+  assert.deepEqual([first.contractId, changedBy(first)], ['host-catalog-change.v1', ['read-sql-selection']]);
+  const picked = [{ key: 'you:retire', action: 'retire', capability: entries[1].capabilityId }], T = stateOfPicks(one, D, picked);
+  const full = publicationOf(T, D), wire = publicationRequest(full, D.active, T.changes, takingSets(D.active));
+  assert.deepEqual(wire.changes, [{ action: 'retire', capability: entries[1].capabilityId }]);
+  assert.equal(full.capabilities.length, 4);
+  // What was not picked stays the person's, untouched.
+  assert.deepEqual(one.changes.map(c => c.cap), ['read-sql-selection']);
+});
+
+test('fixtures edited, dropped, added or put in another order are sent so the publisher places them as reviewed', () => {
+  const of = n => ({ input: { n }, expected: { n } }), id = entries[1].capabilityId;
+  for (const [before, after] of [[[1, 2, 3], [1, 9, 3]], [[1, 2, 3], [1, 3]], [[1, 2, 3], [0, 1, 2, 3]], [[1, 2, 3], [3, 2, 1]], [[1, 2, 3], [4, 5]], [[1, 1], [1]], [[1], [1, 1]], [[], [1, 2]]]) {
+    const raw = structuredClone(subset(5));
+    raw.manifest.capabilities[1].fixtures = before.map(of);
+    raw.catalogDigest = digest(raw.manifest);
+    const active = activeRead(raw, ''), full = { operation: 'publish', previousCatalogDigest: raw.catalogDigest, operations: raw.manifest.operations.filter((_, i) => i !== 4),
+      capabilities: [...active.originals.values()].slice(0, 4).map((c, i) => (i === 1 ? { ...c, fixtures: after.map(of) } : c)) };
+    const wire = publicationRequest(full, active, [{ cap: id }, { cap: entries[4].capabilityId }], takingSets(active));
+    assert.equal(wire.contract, 'host-catalog-change.v2', `${before} to ${after} goes as the whole catalogue`);
+    assert.deepEqual(problems(changeRequest, wire), []);
+    assert(wire.changes[0].fixtures.add.every(f => f.digest === fixtureDigest(f.body)));
+  }
+});
+
+test('a set\'s receipt binds every change, write and the candidate, is taken again for the same key, and gives the request back', async () => {
+  const { D, S } = severalChanges(), full = publicationOf(S, D), wire = publicationRequest(full, D.active, S.changes, takingSets(D.active));
+  const manifest = { contractId: 'host-catalog.v1', generation: D.active.manifest.generation + 1, previousCatalogDigest: D.active.catalogDigest,
+    capabilities: full.capabilities.map(c => ({ capabilityId: c.document.capabilityId, namespaceId: c.document.namespaceId, documentDigest: digest(c.document), fixtures: c.fixtures })), operations: full.operations };
+  const child = { contractId: 'active-host-catalog.v1', catalogDigest: digest(manifest), manifest, documents: full.capabilities.map(c => ({ digest: digest(c.document), document: c.document })) };
+  const named = c => ({ action: c.action, capability: c.capability, ...(c.document ? { document: c.document.digest } : {}),
+    ...(c.fixtures ? { fixtures: { drop: c.fixtures.drop, add: c.fixtures.add.map(f => ({ digest: f.digest })) } } : {}), ...('route' in c ? { route: c.route } : {}) });
+  const write = (d, status = 'WRITTEN') => ({ operation: 'write-document', status, digest: d }), bodies = wire.changes.filter(c => c.document).map(c => c.document.digest);
+  const r = { ...receipt, status: 'PUBLISHED', failures: [], generation: manifest.generation, previousCatalogDigest: D.active.catalogDigest, candidateDigest: child.catalogDigest,
+    change: { contractId: 'host-catalog-change.v2', basis: wire.basis, by: wire.by, key: wire.key, changes: wire.changes.map(named) }, writes: [...bodies, child.catalogDigest].map(d => write(d)) };
+  assert.ok(published(r, full, receipt.runId, wire));
+  assert.ok(published({ ...r, status: 'ALREADY_PUBLISHED', writes: r.writes.map(w => write(w.digest, 'EXISTING')) }, full, receipt.runId, wire));
+  assert.deepEqual(await publicationInput(r, receipt.runId, async () => child), wire);
+  for (const bad of [{ change: null }, { change: { ...r.change, key: D.active.catalogDigest } }, { change: { ...r.change, changes: r.change.changes.slice(1) } }, { status: 'REFUSED' },
+    { candidateDigest: D.active.catalogDigest }, { writes: r.writes.slice(1) }, { writes: r.writes.slice().reverse() }]) {
+    assert.equal(published({ ...r, ...bad }, full, receipt.runId, wire), false, JSON.stringify(Object.keys(bad)));
+    assert.equal(await publicationInput({ ...r, ...bad }, receipt.runId, async () => child), undefined);
+  }
 });
 
 test('the named capability form carries SQL request and answer expressions through the invocation', () => {

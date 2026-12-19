@@ -4306,13 +4306,20 @@
       "held": "Not available yet. {need}",
       "needs": {
         "run": "You can run each scene on this change set once the catalogue serves run-objective-scenarios.",
-        "publish": "You can publish the whole change set as one generation once the publisher takes more than one change at a time."
+        "publish": "You can publish the whole change set as one generation once the publisher takes more than one change at a time.",
+        "stage": "Publish sends only what is in your change set. Stage the others first."
       },
       "catalogue": "Catalogue",
       "serves": "Served in generation {n}",
       "notIn": "Not in generation {n}",
       "today": {
         "publish": "Takes one change at a time"
+      },
+      "unstaged": {
+        "word": "Not in your change set",
+        "glyph": "proposal",
+        "value": "{n} of {of}",
+        "sub": "Publish sends only what you staged"
       },
       "record": "Not read yet",
       "recordPop": "read-consumer-objective reads it where the design keeps it.",
@@ -4336,6 +4343,9 @@
         },
         "report": {
           "how": "The generation's own fixtures and every publisher run read so far, read for you."
+        },
+        "publication": {
+          "how": "The newest generation that took several changes at once, by its own two runs. One change at a time takes {generation} on average to publish and activate, over the {runs} finished runs read."
         }
       },
       "basisFixtures": "From the activation of {basis} · run {run}",

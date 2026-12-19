@@ -68,7 +68,7 @@ export function catalogueOf(base, receipts) {
   };
   let active = null;
   for (const r of oldest) {
-    if (r.operation === 'publish' && r.status === 'PUBLISHED' && ok(r) && r.candidateDigest) {
+    if (r.operation === 'publish' && ['PUBLISHED', 'ALREADY_PUBLISHED'].includes(r.status) && ok(r) && r.candidateDigest) {
       const g = genFor(r.generation, r.candidateDigest);
       if (g) { g.publish ??= r.runId; g.follows ??= r.previousCatalogDigest ?? null; }
     }

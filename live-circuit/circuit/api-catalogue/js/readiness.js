@@ -292,6 +292,12 @@ function standingNow(D, Y, o, opt) {
 
 /** Whether Run is offered: in the page, once the catalogue it reads serves the capability that runs the scenes. @param {any} D */
 export const runsHere = (D) => !D.liveCatalogue || basisIds(D).has(D.readiness.waits.run);
+/** Whether the publisher takes the change set whole: in the page, once its newest receipt says it takes any number of changes. @param {any} D */
+export const takesHere = (D) => !D.liveCatalogue || D.readiness.publishes === true;
+/** What the composition holds that the person has not staged: the SEJ kept for a need, which nothing publishes for them. @param {any} D @param {any} Y */
+export const unstagedOf = (D, Y) => { const staged = new Set(D.readiness.changeSet.drafts); return D.liveCatalogue ? draftsOf(D, Y).filter((/** @type {any} */ d) => !staged.has(d.id)) : []; };
+/** Whether Publish is offered: in the page, for a change set that is the person's own, whole. @param {any} D @param {any} Y */
+export const publishesHere = (D, Y) => !D.liveCatalogue || (takesHere(D) && D.readiness.changeSet.drafts.length > 0 && !unstagedOf(D, Y).length);
 
 /**
  * What run-objective-scenarios takes to run every scene on this composition: the design's files at its commit, each acceptance and each
@@ -426,13 +432,30 @@ const sumOf = (v) => v.reduce((a, b) => a + b, 0);
 /** What making one generation takes: it is published, then activated. */
 const GENERATION = ['publish', 'activate'];
 
+/** How many changes a publication made at once. @param {any} r */
+const changesIn = (r) => r.receipt?.change?.changes?.length ?? 1;
+
+/**
+ * The newest generation the publisher made of several changes at once, with its publication and its activation as their runs record them; null
+ * until both have finished and been read. @param {any} D
+ */
+export function setMadeOf(D) {
+  const done = D.readyRuns.runs.filter((/** @type {any} */ r) => r.receipt && r.completed);
+  for (const made of done.filter((/** @type {any} */ r) => r.receipt.operation === 'publish' && changesIn(r) > 1).reverse()) {
+    const moved = done.find((/** @type {any} */ r) => r.receipt.operation === 'activate' && r.receipt.status === 'ACTIVATED' && r.receipt.candidate === made.receipt.candidate);
+    if (moved) return { generation: made.receipt.generation, changes: changesIn(made), runs: [made, moved] };
+  }
+  return null;
+}
+
 /**
  * The way the generations before this were made, as the publisher's runs record it: each run that finished with how long it took, the ones that
- * left no receipt, the generations they made, and what one generation costs (its publication's and its activation's average, in all; nothing
- * while neither has been read). @param {any} D
+ * left no receipt, the generations they made, and what one generation of one change costs (its publication's and its activation's average, in
+ * all; nothing while neither has been read). @param {any} D
  */
 export function recordedOf(D) {
-  const runs = D.readyRuns.runs.filter((/** @type {any} */ r) => r.receipt && r.completed).map((/** @type {any} */ r) => ({ run: r.run, operation: r.receipt.operation, generation: r.receipt.generation, ms: tookOf(r) }));
+  const sets = new Set(D.readyRuns.runs.filter((/** @type {any} */ r) => changesIn(r) > 1).map((/** @type {any} */ r) => r.receipt.generation));
+  const runs = D.readyRuns.runs.filter((/** @type {any} */ r) => r.receipt && r.completed && !sets.has(r.receipt.generation)).map((/** @type {any} */ r) => ({ run: r.run, operation: r.receipt.operation, generation: r.receipt.generation, ms: tookOf(r) }));
   /** @type {Record<string, number[]>} */ const by = {};
   for (const r of runs) (by[r.operation] ??= []).push(r.ms);
   const averages = Object.fromEntries(Object.entries(by).map(([op, v]) => [op, Math.round(sumOf(v) / v.length)]));
@@ -464,8 +487,15 @@ const measures = {
   },
   /** The evidence the report read: the basis's own fixtures and every publisher run. */
   read: (D, Y) => { const B = reportOf(D, Y).basisFixtures, n = B.n + D.readyRuns.runs.length; return { before: n, here: 1, n, from: { evidence: B.run, fixtures: B.n, withNoOutcome: B.empty, runs: D.readyRuns.runs.map((/** @type {any} */ r) => r.run) } }; },
-  /** Every declaration of the change set as one generation, the runs it took as the publishing model made them, where each would be one of its own. */
-  published: (D, Y) => { const n = draftsOf(D, Y).length, R = recordedOf(D), here = Y.P.runs.filter((/** @type {any} */ r) => r.ms != null).map((/** @type {any} */ r) => ({ run: r.run, operation: r.receipt?.operation ?? r.lost?.op, status: r.receipt?.status ?? null, ms: r.ms })); return { before: n * R.generationMs, here: sumOf(here.map((/** @type {any} */ r) => r.ms)), n, from: { here, averages: R.averages, runs: R.runs } }; },
+  /** Every declaration of the change set as one generation, the runs it took, where each would be one of its own. In the page those are the
+   *  publisher's, for the newest set it made; on the design's evidence, the publishing model's. */
+  published: (D, Y) => {
+    const made = D.liveCatalogue ? setMadeOf(D) : null;
+    if (made) {
+      const R = recordedOf(D), here = made.runs.map((/** @type {any} */ r) => ({ run: r.run, operation: r.receipt.operation, status: r.receipt.status, ms: tookOf(r) }));
+      return { before: R.generationMs && made.changes * R.generationMs, here: sumOf(here.map((x) => x.ms)), n: made.changes, from: { generation: made.generation, here, averages: R.averages, runs: R.runs } };
+    }
+    const n = draftsOf(D, Y).length, R = recordedOf(D), here = Y.P.runs.filter((/** @type {any} */ r) => r.ms != null).map((/** @type {any} */ r) => ({ run: r.run, operation: r.receipt?.operation ?? r.lost?.op, status: r.receipt?.status ?? null, ms: r.ms })); return { before: n * R.generationMs, here: sumOf(here.map((/** @type {any} */ r) => r.ms)), n, from: { here, averages: R.averages, runs: R.runs } }; },
 };
 
 /**
@@ -475,12 +505,13 @@ const measures = {
  */
 export function gainOf(D, Y, stage) {
   const G = stage ? D.readiness.gains[stage] : null;
-  if (!G || !doneOf(Y)[/** @type {string} */ (stage)]) return null;
+  // In the page the change set is gone once it is active, so Publication is done when the publisher's own runs say so.
+  if (!G || !(D.liveCatalogue && stage === 'publication' ? setMadeOf(D) : doneOf(Y)[/** @type {string} */ (stage)])) return null;
   const v = measures[G.measure](D, Y, /** @type {string} */ (stage)), saved = G.unit === 'time' ? v.before - v.here : v.n;
   return saved > 0 ? { stage, unit: G.unit, ...v, saved } : null;
 }
-/** The time saved by every stage done so far. @param {any} D @param {any} Y */
-export const savedOf = (D, Y) => sumOf(stagesOf(D).map((s) => gainOf(D, Y, s)).filter((g) => g?.unit === 'time').map((g) => /** @type {any} */ (g).saved));
+/** The time saved by every stage done so far; in the page not Publication, which tells of a set already made. @param {any} D @param {any} Y */
+export const savedOf = (D, Y) => sumOf(stagesOf(D).filter((s) => !(D.liveCatalogue && s === 'publication')).map((s) => gainOf(D, Y, s)).filter((g) => g?.unit === 'time').map((g) => /** @type {any} */ (g).saved));
 
 /** The generations from the first the runs record up to the basis, each with what it changed: how the basis was reached. @param {any} D */
 export const generationsOf = (D) => D.readyStore.generations.filter((/** @type {any} */ g) => g.changed).map((/** @type {any} */ g) => ({ generation: g.generation, changed: (g.changed.detail ?? []).map((/** @type {any} */ x) => x.id) }));

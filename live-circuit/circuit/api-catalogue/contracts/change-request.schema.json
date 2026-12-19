@@ -121,6 +121,11 @@
           "body": {
            "type": "object",
            "description": "The fixture whole. One the store already keeps (a revision back to a generation it holds) is named by its digest alone."
+          },
+          "ordinal": {
+           "type": "integer",
+           "minimum": 1,
+           "description": "Its place among the capability's fixtures once the change is made. Without one it goes after those kept, in the order sent."
           }
          }
         }
@@ -162,8 +167,84 @@
           "maxLength": 200
          }
         }
+       },
+       {
+        "type": "object",
+        "description": "The operation whole, as the generation keeps it: what Publish sends, since a method and a path alone do not say who may call it or what it is given.",
+        "required": [
+         "operationId",
+         "resolves",
+         "meaning",
+         "telemetry",
+         "method",
+         "path",
+         "callers",
+         "input",
+         "segments"
+        ],
+        "properties": {
+         "operationId": {
+          "type": "string",
+          "minLength": 1
+         },
+         "resolves": {
+          "type": "object",
+          "required": [
+           "kind",
+           "capabilityId"
+          ],
+          "properties": {
+           "kind": {
+            "const": "capability"
+           },
+           "capabilityId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 120
+           }
+          }
+         },
+         "meaning": {
+          "type": "string"
+         },
+         "telemetry": {
+          "type": "string"
+         },
+         "method": {
+          "enum": [
+           "GET",
+           "POST",
+           "PUT",
+           "PATCH",
+           "DELETE"
+          ]
+         },
+         "path": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 200
+         },
+         "callers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+           "enum": [
+            "user",
+            "machine",
+            "anonymous"
+           ]
+          }
+         },
+         "input": {
+          "type": "object"
+         },
+         "segments": {
+          "type": "object"
+         }
+        }
        }
-      ]
+      ],
+      "description": "Its one route from here on: null takes away the one it has, and a change that says nothing of a route leaves it as it stands."
      }
     },
     "allOf": [
@@ -271,7 +352,7 @@
      "pattern": "^sha256:[0-9a-f]{64}$"
     }
    ],
-   "description": "The digest of the basis and the changes, sorted by capability: the idempotency key."
+   "description": "The digest of the basis and the changes, sorted by capability: the idempotency key. It is the SHA-256 of the canonical JSON of {basis, changes}, each change with its document and its fixtures named by their digests, never their bodies."
   }
  }
 }
