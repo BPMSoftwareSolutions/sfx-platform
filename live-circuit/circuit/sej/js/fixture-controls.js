@@ -160,6 +160,18 @@ export function declaredOn(context, declared) {
   const held = boardOf(context);
   return (held.declared = { ...declared, held });
 }
+/**
+ * The declaration of a circuit whose board holds its steps but not what each does, as a fixture asks for it: the one its board already
+ * found, else read now through its lookup (context.declare) and kept with the board. Null where none matches.
+ * @param {any} context @param {AbortSignal} signal
+ */
+export async function declaredContext(context, signal) {
+  const held = boardContext(context);
+  if (held !== context) return held;
+  if (!context.declare) return null;
+  const declared = await context.declare((/** @type {string} */ path) => read(path, signal), signal).catch(() => null);
+  return declared && !signal.aborted ? declaredOn(context, declared) : null;
+}
 /** @param {any} context */
 export function boardContext(context) {
   const held = boardOf(context);

@@ -9,7 +9,7 @@ import crypto from 'node:crypto';
 import test from 'node:test';
 import { hooksOf, recorder } from '../../../tools/coverage/evidence.mjs';
 import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, factsOf, gainOf } from './js/view.js';
-import * as VF from './js/verify.js';
+import * as VF from '../sej/js/verify.js';
 import { bundle } from './design.mjs';
 
 const D = bundle(), V = VF.contextOf(D);

@@ -3079,11 +3079,11 @@
   },
   "proof": {
     "file": "circuit/home.js",
-    "fingerprint": "sha256:d8cb2e5a0ed0b649dd6044f0eca9f12cad5aa52136dcedef5403b16c4ab5ba17",
+    "fingerprint": "sha256:e9a20256d00bf8b3b7af38358992ada472d7cde95dfd88450ab2772f17be40d8",
     "original": "sha256:8e6517255914193243d1d03a0e6a4a9ee07ab145951f26688278cbb4feaf580c",
     "writing": "sha256:9c975473701d441027dda505004231aa52a99bffedab3ff0d2985442f313b6f7",
-    "boundary": "sha256:11443364954494fbd49a1d3078762a8e999e950450039c91b22ab4c2a01d683e",
     "revision": 5,
+    "boundary": "sha256:11443364954494fbd49a1d3078762a8e999e950450039c91b22ab4c2a01d683e",
     "sources": 1,
     "fixtures": 1,
     "passed": [

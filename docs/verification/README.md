@@ -17,7 +17,7 @@ decisions below). Its ten scenes are the acceptance: `concurrency`, `counterexam
 | 2. The view and its data | Done on December 19: Verify and Ledger in Explorer's views, the page, its 16 contracts and 8 served documents. Tests 1 and 4 pass. The catalogue's consumer document moves to step 5, where each need is made |
 | 3. The methods | Done on December 19. Test 3 passes over 100 method results, every capability at every state |
 | 4. The two views and the replay | Tests 2 and 5 pass: 10 scenes, 94 beats, each ending on its saving. The local inspection runs in both apps. The design's stylesheet is carried, 568 of 568 declarations. Both apps' shell parity was recorded again (251 of 251 cells each). The captures are not yet shot |
-| 4a. Verification wherever a circuit is drawn | Decided on December 19. Not started |
+| 4a. Verification wherever a circuit is drawn | Built in the working tree: Verify beside every Fixtures control, the verifier in the engine ([below](#step-4a-verification-wherever-a-circuit-is-drawn)). The engine's tests pass. Not yet seen in each place in the apps |
 | 4b. The proof of the gain | Decided on December 19. The measurements below are designed, not yet run |
 | 5. The needs | None served |
 | 6. The live verification | Waits on `obligations-by-rule` and `bounded-exploration` |
@@ -67,6 +67,59 @@ It is measured twice:
 
 Each figure is counted from retained evidence. Each is reported only within groups qualified by source, environment and
 revision, as the platform SLA reports attainment. Each is kept beside the runs it was counted from.
+
+## Step 4a, verification wherever a circuit is drawn
+
+**What moved into the engine.** The verifier, its reader and its claim rules are now the shared engine's:
+`live-circuit/circuit/sej/js/verify.js`, `sej/js/verify-reader.js` and `sej/data/dispositions.json` (contract
+`sej/contracts/dispositions.schema.json`). Explorer's views import them from there and keep no copy.
+
+**What is added.**
+- `sej/data/verify.json` (contract `sej/contracts/verify.schema.json`) holds three things:
+  - the rules any drawn circuit's obligations are derived by: a face for each provider call; the outcomes exclusive, where they
+    select on one value; and its examples;
+  - the predicates the exclusive decision reads as ending at true or false;
+  - the strip's words.
+- `sej/js/verify-circuit.js` reads a circuit as its Fixtures reads it (`inspectionOf`). The circuit becomes one capability of the
+  one verifier (world `circuit`).
+  - On opening, the verifier derives the obligations, ties each on its parts and works out the decisions. No example runs.
+  - On Run, each example is checked as Fixtures checks it (`verifyFixture`).
+- `sej/js/inspect.js` draws Verify beside every Fixtures control (`fixtureSvg`, `fixtureButton`), and Verify opens in the same strip
+  over the circuit's pane. `verifyToggle` adds Verify beside the Fixtures rows that the console and Maintenance's deck keep mounted.
+  So Verify reaches every circuit a page lets a person inspect: Maintenance and its ontology review, the API catalogue's
+  lifecycle, run analysis, the coding agent's boards, the frontend kernel's IDE, the Foundry, the console and Explorer's own views.
+  The catalogue's read-by-rule review draws no Fixtures, so it draws no Verify either.
+
+**Where the verifier now claims less.** Read over real SEJ, the design's verifier claimed more than it read. Each rule below is
+held by `sej/verify.test.mjs` over the nine SEJ sources the API catalogue keeps, and the design's ten scenes replay unchanged:
+- A face claims nothing when:
+  - the circuit carries no request contract for its provider;
+  - its request is composed in some other way than by fields;
+  - it passes a field whose type the SEJ doesn't state.
+  An integer is admitted where a number is wanted.
+- The exclusive decision reads a predicate (`every`, `some`, `equals` and the others the evaluator answers only true or false) as
+  ending at either. Over any other value it can't read, it claims nothing, unless two outcomes share a guard. Before this,
+  `establish-fulfillment` stood at COUNTEREXAMPLE because its `met` is an `every`. That result was the verifier's own error. The
+  circuit now stands at PROVED.
+- The examples method holds only examples that end in the success they expect. An example that ends at a declared failure, or one
+  that can't run here, claims nothing. A refusal is never a pass (the [authoring SLA](../sla/authoring-sla.md#authoring-invariants)).
+
+**What it finds on the catalogue's kept SEJ** (decisions on opening; examples after Run):
+
+| Circuit | Faces | Exclusive | Examples |
+|---|---|---|---|
+| `compare-kernel-evidence` | 1, no contract carried | not derived | none claimed: 1 success, 1 declared failure |
+| `compose-declaration` | 1, no contract carried | not derived | none claimed: 1 success, 2 declared failures |
+| `derive-circuit-group` | 1, no contract carried | not derived | FIXTURE_PASSED, 2 of 2 |
+| `establish-fulfillment` | none | PROVED | FIXTURE_PASSED, 2 of 2 |
+| `run-in-sandbox` | 2, composed | not derived | none claimed: 3 successes, 3 declared failures |
+| `select-capability-for-objective` | 1 PROVED | not derived | none claimed: 2 successes, 2 declared failures |
+| `show-behavioral-parity` | 2, no contract carried | not derived | FIXTURE_PASSED, 2 of 2 |
+| `sql-database-writer` | 1, no contract carried | not derived | FIXTURE_PASSED, 1 of 1 |
+| `verify-application-behavior` | 2, no contract carried | not derived | none claimed: 1 success, 1 declared failure |
+
+**Not yet done.** Seeing Verify in each place in both apps. Proving the frontend kernel's 24 documents again, because the shared
+modules changed.
 
 ## Step 1, the governing documents
 

@@ -1,0 +1,173 @@
+// @ts-check
+/**
+ * Verification wherever a circuit is drawn. Verify, beside a circuit's Fixtures, opens this strip over the circuit's own pane. It reads the
+ * circuit as Fixtures reads it (inspection.js inspectionOf), as one capability of the one verifier (verify.js, world `circuit`):
+ *   - the obligations the rules derive from its SEJ (data/verify.json derive), each tied on the parts it concerns;
+ *   - the decisions that need no run, worked out on opening;
+ *   - each method that runs an example, waiting on the person's Run, then checked as Fixtures checks it;
+ *   - Explorer's Verify and Ledger, the whole views.
+ * Every disposition is what a method gave under the claim rules (data/dispositions.json). Opening admits no run, and nothing is stored.
+ */
+import rules from '../data/verify.json' with { type: 'json' };
+import dispositions from '../data/dispositions.json' with { type: 'json' };
+import navigation from '../../shell/data/navigation.json' with { type: 'json' };
+import { contextOf, obligationsOf, resultOf } from './verify.js';
+import { inspectionOf } from './inspection.js';
+import { esc } from './draw.js';
+import { fill } from './model.js';
+
+const W = rules.words, STATE = 'drawn';
+/** @param {string} id */
+const dispo = (id) => dispositions.dispositions.find((x) => x.id === id) ?? null;
+/** @param {string} id */
+const address = (id) => navigation.places.flatMap((/** @type {any} */ p) => p.views?.items ?? []).find((/** @type {any} */ v) => v.id === id)?.address ?? null;
+
+/**
+ * The verifier's reading of one circuit, as a page hands it to Fixtures: one capability whose world is the circuit's own SEJ, the
+ * scenarios on the screen beside it, and the examples it carries. Null when the circuit's SEJ wasn't read here.
+ * @param {any} view inspectionOf's view of the circuit
+ */
+export function verificationOf(view) {
+  const src = view?.source;
+  if (!src?.id || !Array.isArray(src.steps) || !Array.isArray(src.outcomes) || !Array.isArray(src.given)) return null;
+  const kernel = view.kernel ?? view.kernels?.kernels?.[0]?.id ?? null;
+  const cap = { id: src.id, reads: { kind: 'circuit', from: src.id }, states: [{ id: STATE }], kernel, example: 'example', binds: {} };
+  const D = {
+    capabilities: [cap], docs: { [src.id]: { source: src, world: view.world ?? {}, examples: view.examples ?? [], view } },
+    obligations: { derive: rules.derive, predicates: rules.predicates, declared: [], domains: {}, assumptions: {} }, dispositions,
+    // Only a contract the circuit declares is known: a provider without one is unread, and its face claims nothing.
+    providers: { providers: (src.providers ?? []).filter((/** @type {any} */ p) => p.request), store: { state: {} } },
+    receipts: { receipts: [] }, cm: { kernels: view.kernels },
+  };
+  const V = contextOf(D), s = { st: { [cap.id]: STATE } };
+  return { V, cap, s, obligations: obligationsOf(V, cap, s) };
+}
+
+/**
+ * Each obligation as it stands: a decision worked out, a method that runs examples waiting on Run until it has run.
+ * @param {any} v verificationOf's @param {Set<string>} ran the obligations whose methods the person has run
+ */
+export function obligationStandingOf(v, ran) {
+  return v.obligations.map((/** @type {any} */ ob) => {
+    const method = ob.methods[0], waits = method !== 'decision' && !ran.has(ob.id);
+    const r = waits ? null : resultOf(v.V, v.cap, ob, method, v.s);
+    return { ob, method, waits, result: r, disposition: r?.disposition ?? null };
+  });
+}
+
+/** The parts of the circuit an obligation is tied on. @param {any} ob */
+const tiedOn = (ob) => [...(ob.ends ?? []), ...(ob.provider ? [`provider:${ob.provider}`] : [])];
+
+/** What a result says, in words. @param {any} x a standing obligation @param {any} v */
+function detailOf(x, v) {
+  const { ob, result: r } = x;
+  if (x.waits) return fill(W.waits, { n: v.V.D.docs[v.cap.id].examples.length, kernel: v.cap.kernel ?? '' });
+  if (ob.kind === 'face') {
+    if (r.unknown || r.composed) return fill(W.unknown, ob);
+    if (r.missing.length) return fill(W.missing, { ...ob, fields: r.missing.join(', ') });
+    if (r.wrong.length) return r.wrong.map((/** @type {any} */ w) => fill(W.wrong, { ...ob, ...w })).join(' ');
+    if (r.unread?.length) return fill(W.unknown, ob);
+    return W.decided;
+  }
+  if (ob.kind === 'exclusive') return fill(r.disposition === dispositions.claims.decision.holds ? W.selects : W.noSelect, { on: r.on ?? '' });
+  if (ob.kind === 'examples') {
+    const lines = [fill(W.held, r)];
+    for (const c of r.checks) {
+      if (c.state === 'notRun' || c.state === 'incompleteFixture') lines.push(fill(W.notRun, { label: c.label, reason: c.reason ?? '' }));
+      else if (c.state === 'failure') lines.push(fill(W.declaredFailure, { label: c.label, outcome: c.run?.outcome ?? '' }));
+      else if (c.state === 'failed') lines.push(fill(W.counterexample, { label: c.label, observed: c.run?.caught ? c.run.caught.step : c.run?.outcome ?? '', expected: c.expected ?? '' }));
+    }
+    if (!r.disposition && r.of) lines.push(W.partial);
+    return lines.join(' ');
+  }
+  return '';
+}
+
+/** The strip's body for a circuit. @param {any} v @param {Set<string>} ran @param {string} name */
+export function verifyStripHtml(v, ran, name) {
+  if (!v) return `<p class="sv-note">${esc(W.unread)}</p>`;
+  const verify = address('verify'), ledger = address('ledger');
+  const links = [verify && `<a class="sv-link" href="${esc(verify)}?${esc(new URLSearchParams({ capability: v.cap.id }).toString())}">${esc(W.open)}</a>`,
+    ledger && `<a class="sv-link" href="${esc(ledger)}">${esc(W.ledger)}</a>`].filter(Boolean).join('');
+  const head = `<header class="sv-head"><strong>${esc(W.control)}</strong><span>${esc(v.obligations.length ? fill(W.count, { n: v.obligations.length }) : name)}</span>${links}</header>`;
+  if (!v.obligations.length) return `${head}<p class="sv-note">${esc(W.none)}</p>`;
+  const rows = obligationStandingOf(v, ran).map((x) => {
+    const T = /** @type {any} */ (rules.obligations)[x.ob.kind], d = x.disposition, X = d ? dispo(d) : null;
+    return `<li class="sv-ob" tabindex="0" data-tone="${esc(X?.tone ?? 'plain')}" data-sv-ob="${esc(x.ob.id)}" data-sv-tie="${esc(tiedOn(x.ob).join(' '))}">`
+      + `<span class="sv-disp" title="${esc(X?.about ?? '')}">${esc(d ?? (x.waits ? W.waiting : W.unclaimed))}</span>`
+      + `<span class="sv-text"><b>${esc(fill(T.title, x.ob))}</b><span class="sv-says">${esc(T.says)} ${esc(detailOf(x, v))}</span></span>`
+      + (x.waits ? `<button type="button" data-sv-run="${esc(x.ob.id)}">${esc(W.run)}</button>` : '') + '</li>';
+  }).join('');
+  return `${head}<ol class="sv-obs">${rows}</ol>`;
+}
+
+/**
+ * Verify on one circuit, mounted in the strip over its pane. The circuit is resolved as Fixtures resolves it; Run runs a method's examples
+ * in the page, through the circuit's kernel, as Fixtures runs them.
+ * @param {HTMLElement} host @param {{ id: string, name?: string, resolve: () => any }} target @param {Element} board @param {AbortSignal} signal
+ */
+export async function mountVerify(host, target, board, signal) {
+  host.classList.add('sv-strip');
+  host.setAttribute('role', 'group');
+  host.setAttribute('aria-label', fill(W.label, { name: target.name ?? target.id }));
+  host.textContent = W.reading;
+  const current = () => !signal.aborted && host.isConnected;
+  /** @type {any} */ let v = null, failed = '';
+  try {
+    // The circuit as its Fixtures reads it; a published estate circuit's SEJ is its declaration's, read now through its lookup.
+    const { contextFor } = await import('./inspect.js');
+    const context = await contextFor(target, signal, current);
+    if (!current() || !context) return;
+    let view = inspectionOf(context);
+    if (!view.source && context.declare) {
+      host.textContent = W.declaring;
+      const { declaredContext } = await import('./fixture-controls.js');
+      const declared = await declaredContext(context, signal);
+      if (!current()) return;
+      if (declared) view = inspectionOf(declared);
+    }
+    v = verificationOf(view);
+  } catch (error) {
+    // Said, never hidden: a reading that failed is not a circuit with nothing to verify.
+    v = null;
+    failed = String(/** @type {any} */ (error)?.message ?? error);
+  }
+  if (!current()) return;
+  /** @type {Set<string>} */ const ran = new Set();
+  const draw = () => {
+    try {
+      host.innerHTML = failed ? `<p class="sv-note">${esc(fill(W.failed, { reason: failed }))}</p>` : verifyStripHtml(v, ran, target.name ?? target.id);
+    } catch (error) {
+      host.innerHTML = `<p class="sv-note">${esc(fill(W.failed, { reason: String(/** @type {any} */ (error)?.message ?? error) }))}</p>`;
+    }
+  };
+  draw();
+  /** @param {string} keys @param {boolean} on */
+  const tie = (keys, on) => {
+    for (const k of keys.split(' ').filter(Boolean)) for (const p of board.querySelectorAll(`[data-sej-part="${CSS.escape(k)}"]`)) p.classList.toggle('sv-tied', on);
+  };
+  /** @param {Event} e */
+  const over = (e) => {
+    const li = e.target instanceof Element ? e.target.closest('[data-sv-tie]') : null;
+    for (const x of board.querySelectorAll('.sv-tied')) x.classList.remove('sv-tied');
+    if (li) tie(li.getAttribute('data-sv-tie') ?? '', true);
+  };
+  host.addEventListener('pointerover', over, { signal });
+  host.addEventListener('focusin', over, { signal });
+  host.addEventListener('pointerleave', () => { for (const x of board.querySelectorAll('.sv-tied')) x.classList.remove('sv-tied'); }, { signal });
+  signal.addEventListener('abort', () => { for (const x of board.querySelectorAll('.sv-tied')) x.classList.remove('sv-tied'); });
+  host.addEventListener('click', (e) => {
+    const b = e.target instanceof Element ? e.target.closest('[data-sv-run]') : null;
+    if (!b || !v) return;
+    const id = b.getAttribute('data-sv-run') ?? '';
+    b.textContent = fill(W.running, { n: v.V.D.docs[v.cap.id].examples.length });
+    b.setAttribute('disabled', '');
+    // Let the press show before the examples run in the page.
+    requestAnimationFrame(() => setTimeout(() => {
+      if (!current()) return;
+      ran.add(id);
+      draw();
+      host.querySelector(`[data-sv-ob="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+    }));
+  }, { signal });
+}

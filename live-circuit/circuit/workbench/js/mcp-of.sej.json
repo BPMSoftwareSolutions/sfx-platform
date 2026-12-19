@@ -10552,11 +10552,11 @@
   },
   "proof": {
     "file": "workbench/mcp-of.js",
-    "fingerprint": "sha256:6e537493c1474388c62839e3b7800820ff7b319f3f576468ca952d7e00c6ef6f",
+    "fingerprint": "sha256:a566e7078a31689207b7cb922b2af48ba523343ed6d7fc6aabb70e1be8d6db64",
     "original": "sha256:892f51700a75ecfc96978ed628aff4144de50e8e6068a2d9511f8659f0098342",
     "writing": "sha256:8d57d518aeac47392fb59cf54c8e1f920e11b7c0d3819dbeb6d2ef1b6c057f24",
-    "boundary": "sha256:ef0a469d7c5136e9db3b75eab47797243b3d5129e383f072a1971aac7e26ca57",
     "revision": 22,
+    "boundary": "sha256:ef0a469d7c5136e9db3b75eab47797243b3d5129e383f072a1971aac7e26ca57",
     "sources": 2,
     "fixtures": 2,
     "passed": [

@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/verify.json",
+  "title": "Verification wherever a circuit is drawn",
+  "description": "The obligations the shared engine derives by rule from any circuit drawn with its fixtures, and the words of the Verify strip. A rule names a kind the verifier (js/verify.js) derives and the methods that discharge it; every disposition comes from a method run under the claim rules in dispositions.json, so none is held here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "derive",
+    "predicates",
+    "obligations",
+    "words"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/verify.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "derive": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Each rule: an obligation the verifier derives from a circuit read as the engine draws it (`for` circuit). face: each step that calls a provider, decided against the provider's request contract. exclusive: the outcomes, when each selects on one value step equal to a literal. examples: the examples the circuit carries, run through its kernel.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "altitude",
+          "for",
+          "methods"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "face",
+              "exclusive",
+              "examples"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "face",
+              "exclusive",
+              "examples"
+            ]
+          },
+          "altitude": {
+            "enum": [
+              "circuit",
+              "scenario",
+              "expression"
+            ]
+          },
+          "for": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "const": "circuit"
+            }
+          },
+          "methods": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "decision",
+                "fixtures"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "predicates": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z-]*$"
+      },
+      "description": "The SEJ operators the evaluator (js/sej.js evaluate) answers only true or false, or refuses. The exclusive decision reads a value step ending at one as ending at either; every other expression it does not follow is unknown, and over an unknown it claims nothing. verify.test.mjs holds each against the evaluator."
+    },
+    "obligations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "face",
+        "exclusive",
+        "examples"
+      ],
+      "description": "What each derived kind says, by its title ({provider}, {step} filled from the obligation) and its statement.",
+      "properties": {
+        "face": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "says"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "says": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "exclusive": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "says"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "says": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "examples": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "says"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "says": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "words": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "control",
+        "label",
+        "reading",
+        "declaring",
+        "unread",
+        "failed",
+        "none",
+        "count",
+        "waiting",
+        "unclaimed",
+        "decided",
+        "unknown",
+        "missing",
+        "wrong",
+        "selects",
+        "noSelect",
+        "waits",
+        "run",
+        "running",
+        "held",
+        "notRun",
+        "declaredFailure",
+        "counterexample",
+        "partial",
+        "open",
+        "ledger",
+        "close"
+      ],
+      "properties": {
+        "control": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reading": {
+          "type": "string",
+          "minLength": 1
+        },
+        "declaring": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unread": {
+          "type": "string",
+          "minLength": 1
+        },
+        "failed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "none": {
+          "type": "string",
+          "minLength": 1
+        },
+        "count": {
+          "type": "string",
+          "minLength": 1
+        },
+        "waiting": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unclaimed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decided": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unknown": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing": {
+          "type": "string",
+          "minLength": 1
+        },
+        "wrong": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selects": {
+          "type": "string",
+          "minLength": 1
+        },
+        "noSelect": {
+          "type": "string",
+          "minLength": 1
+        },
+        "waits": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run": {
+          "type": "string",
+          "minLength": 1
+        },
+        "running": {
+          "type": "string",
+          "minLength": 1
+        },
+        "held": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notRun": {
+          "type": "string",
+          "minLength": 1
+        },
+        "declaredFailure": {
+          "type": "string",
+          "minLength": 1
+        },
+        "counterexample": {
+          "type": "string",
+          "minLength": 1
+        },
+        "partial": {
+          "type": "string",
+          "minLength": 1
+        },
+        "open": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ledger": {
+          "type": "string",
+          "minLength": 1
+        },
+        "close": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

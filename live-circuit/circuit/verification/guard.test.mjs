@@ -13,7 +13,8 @@ import { bundle } from './design.mjs';
 const D = bundle();
 const sprite = new Set(iconNames);
 const HERE = new URL('./', import.meta.url);
-const MODULES = [...fs.readdirSync(new URL('js/', HERE)).map((name) => 'js/' + name), 'design.mjs', ...(fs.existsSync(new URL('capture.js', HERE)) ? ['capture.js'] : [])];
+// The page's own modules, and the verifier and declaration reader it shares with every page through the engine.
+const MODULES = [...fs.readdirSync(new URL('js/', HERE)).map((name) => 'js/' + name), '../sej/js/verify.js', '../sej/js/verify-reader.js', 'design.mjs', ...(fs.existsSync(new URL('capture.js', HERE)) ? ['capture.js'] : [])];
 
 test('Every glyph the data names is in the app\'s sprite', () => {
   const glyphs = new Set();

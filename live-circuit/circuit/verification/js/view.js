@@ -2,7 +2,7 @@
 /**
  * Formal verification's screens, drawn in circuit maintenance's shell (its top bar, view bar, stage, lenses, tiles, chips and the agent's
  * dock, styles/circuit.css) from the bundle alone, and the state each beat leaves. Every circuit is circuit maintenance's drawing of an SEJ
- * source (layoutCircuit, drawCircuit), lit by a run of the shared engine (fixtureRunOf, through lightsOf). Every result is js/verify.js's,
+ * source (layoutCircuit, drawCircuit), lit by a run of the shared engine (fixtureRunOf, through lightsOf). Every result is the shared engine's verifier's (sej/js/verify.js),
  * worked out from the data: nothing here says what a method found. Every word is data/surface.json's; every glyph a role of data/glyphs.json.
  *
  * Two views, narrow and deep: Verify (one capability's circuit, each obligation it carries numbered on the parts its tie ends on, the method
@@ -11,7 +11,7 @@
  *
  *   initial(D, id) · begin(D, s, k) · apply(D, s, t) · seek(D, id, k) · targets(D, s) · viaOf(D, s, t) · shellHtml(D, s) · factsOf(D, s)
  */
-import * as VF from './verify.js';
+import * as VF from '../../sej/js/verify.js';
 import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
 import { layoutCircuit } from '../../workbench/js/layout.js';
@@ -34,9 +34,9 @@ const ctx = (D) => { if (!contexts.has(D)) contexts.set(D, VF.contextOf(D)); ret
 /** @param {any} D @param {string} id */
 const capOf = (D, id) => ctx(D).cap(id);
 /** @param {any} D @param {any} s @param {string} [id] */
-const stOf = (D, s, id = s.cap) => VF.stateOf(capOf(D, id), s.st[id]);
+const stOf = (D, s, id = s.cap) => VF.stateOfCapability(capOf(D, id), s.st[id]);
 /** @param {any} D @param {any} s @param {string} [id] */
-const worldOf = (D, s, id = s.cap) => VF.worldOf(ctx(D), capOf(D, id), stOf(D, s, id));
+const worldOf = (D, s, id = s.cap) => VF.capabilityWorldOf(ctx(D), capOf(D, id), stOf(D, s, id));
 /** The obligations a capability carries at the state, once derived. @param {any} D @param {any} s @param {string} [id] */
 const obsOf = (D, s, id = s.cap) => (s.derived.includes(id) ? VF.obligationsOf(ctx(D), capOf(D, id), s) : []);
 /** @param {any} D @param {any} s @param {string} [id] */
@@ -105,7 +105,7 @@ export function begin(D, s, k) {
 function lastRun(D, s, ob, m) {
   const mine = [...s.ran].reverse().filter((/** @type {any} */ r) => r.cap === s.cap && r.ob === ob.id && r.method === m);
   if (!mine.length) return null;
-  const now = VF.digestOf(ctx(D), capOf(D, s.cap), ob, s);
+  const now = VF.coveredDigestOf(ctx(D), capOf(D, s.cap), ob, s);
   return mine.find((/** @type {any} */ r) => r.digest === now) ?? mine[0];
 }
 /** What a method finds on an obligation now: its kept run where current, else nothing. @param {any} D @param {any} s @param {any} ob @param {string} m */
@@ -114,10 +114,10 @@ function resultNow(D, s, ob, m) {
   return r ? VF.resultAt(V, cap, ob, r) : null;
 }
 /** Whether a method's kept run covers what the obligation covers now. @param {any} D @param {any} s @param {any} ob @param {string} m */
-const isCurrent = (D, s, ob, m) => { const r = lastRun(D, s, ob, m); return !!r && r.digest === VF.digestOf(ctx(D), capOf(D, s.cap), ob, s); };
+const isCurrent = (D, s, ob, m) => { const r = lastRun(D, s, ob, m); return !!r && r.digest === VF.coveredDigestOf(ctx(D), capOf(D, s.cap), ob, s); };
 /** A method run on an obligation and kept, light: what ran, at which state, over which digest. @param {any} D @param {any} s @param {string} cap @param {any} ob @param {string} m */
 function runOne(D, s, cap, ob, m) {
-  const r = VF.ranOf(ctx(D), capOf(D, cap), ob, m, s);
+  const r = VF.keptRunOf(ctx(D), capOf(D, cap), ob, m, s);
   // One kept run for each method over each digest: a run on what the obligation covered before stays, and stands again when it does.
   return { ...s, ran: [...s.ran.filter((/** @type {any} */ x) => !(x.cap === cap && x.ob === ob.id && x.method === m && x.digest === r.digest)), r] };
 }
@@ -282,13 +282,13 @@ const laidOut = new WeakMap();
 /** @param {any} D @param {any} world @param {string} id */
 function laid(D, world, id) {
   const src = world.sources[id];
-  if (!laidOut.has(src)) { const doc = VF.circuitOf(ctx(D), world, id); laidOut.set(src, { doc, lay: layoutCircuit(doc, [], D.cm.look.layout, { edit: false, kernels: D.cm.kernels, kernel: world.kernel }) }); }
+  if (!laidOut.has(src)) { const doc = VF.circuitOfWorld(ctx(D), world, id); laidOut.set(src, { doc, lay: layoutCircuit(doc, [], D.cm.look.layout, { edit: false, kernels: D.cm.kernels, kernel: world.kernel }) }); }
   return laidOut.get(src);
 }
 /** A run's lights on its circuit. @param {any} D @param {any} world @param {string} id @param {any} run */
 function lightsFor(D, world, id, run) {
   if (!run) return new Map();
-  return lightsOf({ circuits: { [id]: laid(D, world, id).doc }, roles: [] }, D.cm, id, VF.litOf(run, world.sources[id], world.kernel), null, { kernel: world.kernel });
+  return lightsOf({ circuits: { [id]: laid(D, world, id).doc }, roles: [] }, D.cm, id, VF.lightsOfRun(run, world.sources[id], world.kernel), null, { kernel: world.kernel });
 }
 /** A circuit's SVG, its parts pressable as part:<id>, or bare where it stands inside a chip. @param {any} D @param {any} world @param {string} id @param {any} o */
 function circuitSvg(D, world, id, o = {}) {
@@ -488,7 +488,7 @@ function circuitLens(D, s) {
   }
   svg = svg.replace(/<\/svg>\s*$/, `${badges.join('')}${open}</svg>`);
 
-  const states = s.landed[s.cap].length > 1 ? `<div class="seg fv-states" aria-label="${esc(W.states)}">${s.landed[s.cap].map((/** @type {string} */ id) => btn(`state:${id}`, `${icon(GL.state)}<span>${esc(VF.stateOf(cap, id).label)}</span>`, `seg-b${id === s.st[s.cap] ? ' on' : ''}`)).join('')}</div>` : '';
+  const states = s.landed[s.cap].length > 1 ? `<div class="seg fv-states" aria-label="${esc(W.states)}">${s.landed[s.cap].map((/** @type {string} */ id) => btn(`state:${id}`, `${icon(GL.state)}<span>${esc(VF.stateOfCapability(cap, id).label)}</span>`, `seg-b${id === s.st[s.cap] ? ' on' : ''}`)).join('')}</div>` : '';
   const stale = obs.some((/** @type {any} */ o) => { const d = dispOf(D, s, o).id; return d === D.dispositions.stale || (d === null && s.ran.some((/** @type {any} */ r) => r.cap === s.cap)); });
   const acts = s.derived.includes(s.cap) ? (stale ? btn('verify:stale', `${icon(GL.stale)}<span>${esc(W.stale)}</span>`, 'act primary', W.staleAbout) : '') : btn('derive', `${icon(GL.derive)}<span>${esc(W.derive)}</span>`, 'act primary', W.deriveAbout);
   const strip = s.derived.includes(s.cap)
@@ -502,7 +502,7 @@ function circuitLens(D, s) {
 function editStrip(D, s) {
   const E = s.edit;
   if (!E || E.cap !== s.cap) return '';
-  const cap = capOf(D, E.cap), a = VF.worldOf(ctx(D), cap, VF.stateOf(cap, E.from)), b = VF.worldOf(ctx(D), cap, VF.stateOf(cap, E.to));
+  const cap = capOf(D, E.cap), a = VF.capabilityWorldOf(ctx(D), cap, VF.stateOfCapability(cap, E.from)), b = VF.capabilityWorldOf(ctx(D), cap, VF.stateOfCapability(cap, E.to));
   const ids = [...new Set([...Object.keys(a.sources), ...Object.keys(b.sources)])].filter((k) => JSON.stringify(a.sources[k] ?? null) !== JSON.stringify(b.sources[k] ?? null));
   const bare = (/** @type {any} */ x) => (x ? { ...x, providers: undefined } : null);
   const items = ids.map((k) => stripHtmlOf(stripOfSources(bare(a.sources[k]), bare(b.sources[k]), { D: D.cm }), { D: D.cm, W: D.cm.strip, paint: paint(D) })).join('');
@@ -510,7 +510,7 @@ function editStrip(D, s) {
   const pa = a.sources[a.root].providers ?? [], pb = b.sources[b.root].providers ?? [], moved = pb.filter((/** @type {any} */ p) => JSON.stringify(p) !== JSON.stringify(pa.find((/** @type {any} */ q) => q.id === p.id)));
   const contracts = moved.map((/** @type {any} */ p) => `<div class="fv-diff"><div><small>${esc(E.from)}</small>${json(D, pa.find((/** @type {any} */ q) => q.id === p.id) ?? null)}</div><div><small>${esc(E.to)}</small>${json(D, p)}</div></div>`).join('');
   if (!items && !contracts) return '';
-  return `<section class="sej-strip fv-strip" aria-label="${esc(D.surface.edit)}"><h3 class="fv-strip-h">${icon(GL.edit)}<span>${esc(D.surface.edit)} · ${esc(VF.stateOf(cap, E.from).label)} → ${esc(VF.stateOf(cap, E.to).label)}</span></h3>${items}${contracts}</section>`;
+  return `<section class="sej-strip fv-strip" aria-label="${esc(D.surface.edit)}"><h3 class="fv-strip-h">${icon(GL.edit)}<span>${esc(D.surface.edit)} · ${esc(VF.stateOfCapability(cap, E.from).label)} → ${esc(VF.stateOfCapability(cap, E.to).label)}</span></h3>${items}${contracts}</section>`;
 }
 
 /** The method lens: the obligation open, its methods as tabs, the board of what the method found, and what that calls for. @param {any} D @param {any} s */
@@ -531,7 +531,7 @@ function methodLens(D, s) {
   if (s.method === LOOP) body = loopBoard(D, s, ob);
   else if (s.method) {
     const kept = lastRun(D, s, ob, s.method), r = resultNow(D, s, ob, s.method), cur = isCurrent(D, s, ob, s.method);
-    if (r) body = `<div class="fv-runh">${guide(GL.state, fill(cur ? M.ran : M.stale, { state: VF.stateOf(capOf(D, s.cap), kept.st).label }), M[engineOf(s.method)].about, cur ? '' : 'tone-gold')}${summary(D, s, ob, s.method, r)}${camBar(D)}</div>${boardOf(D, s, ob, s.method, r)}`;
+    if (r) body = `<div class="fv-runh">${guide(GL.state, fill(cur ? M.ran : M.stale, { state: VF.stateOfCapability(capOf(D, s.cap), kept.st).label }), M[engineOf(s.method)].about, cur ? '' : 'tone-gold')}${summary(D, s, ob, s.method, r)}${camBar(D)}</div>${boardOf(D, s, ob, s.method, r)}`;
     else body = `<p class="ed-note">${icon(GL.run)}<span>${esc(M.none)}</span></p>`;
   } else body = `<p class="ed-note">${icon(GL.run)}<span>${esc(M.none)}</span></p>`;
   const loop = s.fixture && s.fixture.cap === s.cap ? loopStrip(D, s) : '';
@@ -560,7 +560,7 @@ function boardOf(D, s, ob, m, r) {
   }
   if (e === 'kernels') {
     const t = fill(B.kernels, { of: items.length, outcome: r.compare.outcome }), cmp = D.docs[D.evidence.kernels.compare.from], cw = { sources: { [cmp.id]: cmp }, root: cmp.id, kernel: world.kernel };
-    const chips = items.map((x, i) => ({ id: x.key, t: `item:${x.key}`, on: s.item === x.key, col: i, row: 0, title: x.key, sub: fill(B.revision, { n: x.revision }), glyph: GL.kernel, tone: x.tone, circuit: { world: VF.worldOf(ctx(D), capOf(D, s.cap), [...capOf(D, s.cap).states].reverse().find((/** @type {any} */ y) => y.revision === x.revision)), id: world.root, run: x.run } }));
+    const chips = items.map((x, i) => ({ id: x.key, t: `item:${x.key}`, on: s.item === x.key, col: i, row: 0, title: x.key, sub: fill(B.revision, { n: x.revision }), glyph: GL.kernel, tone: x.tone, circuit: { world: VF.capabilityWorldOf(ctx(D), capOf(D, s.cap), [...capOf(D, s.cap).states].reverse().find((/** @type {any} */ y) => y.revision === x.revision)), id: world.root, run: x.run } }));
     chips.push({ id: cmp.id, t: '', on: false, col: 1, row: 1, w: 2, title: cmp.id, sub: `${B.compare} · ${r.compare.outcome}`, glyph: GL.compare, tone: r.disposition === D.dispositions.claims.kernels.holds ? 'green' : 'red', circuit: { world: cw, id: cmp.id, run: r.compare.run } });
     return draw(board(D, chips, items.map((x) => ({ from: x.key, to: cmp.id, tone: x.tone === 'green' ? 'success' : 'failure' })), t), t);
   }
@@ -652,14 +652,14 @@ function turnEvidence(D, s, e) {
   /** @type {any} */ let v = null;
   if (e.kind === 'obligations') v = Object.fromEntries(obsOf(D, s).map((/** @type {any} */ o) => [o.id, { altitude: o.altitude, methods: o.methods, stands: dispOf(D, s, o).id }]));
   else if (e.kind === 'result') { const r = ob && s.method && s.method !== LOOP ? resultNow(D, s, ob, s.method) : null; v = r ? brief(r) : null; }
-  else if (e.kind === 'edit') v = s.edit ? { from: s.edit.from, to: s.edit.to, edits: VF.stateOf(cap, s.edit.to).edits ?? null, revision: VF.stateOf(cap, s.edit.to).revision ?? null, contracts: VF.stateOf(cap, s.edit.to).contracts ?? null, exchange: VF.stateOf(cap, s.edit.to).exchange ?? null, writing: VF.stateOf(cap, s.edit.to).writing ?? null } : null;
+  else if (e.kind === 'edit') v = s.edit ? { from: s.edit.from, to: s.edit.to, edits: VF.stateOfCapability(cap, s.edit.to).edits ?? null, revision: VF.stateOfCapability(cap, s.edit.to).revision ?? null, contracts: VF.stateOfCapability(cap, s.edit.to).contracts ?? null, exchange: VF.stateOfCapability(cap, s.edit.to).exchange ?? null, writing: VF.stateOfCapability(cap, s.edit.to).writing ?? null } : null;
   else if (e.kind === 'assumption') { const p = (world.sources[world.root].providers ?? [])[0]; v = { provider: p?.id, assume: D.obligations.assumptions[p?.id]?.assume ?? null, answer: p?.answer ?? null }; }
   else if (e.kind === 'receipt') { const r = ob ? resultNow(D, s, ob, 'proof') : null; v = r?.receipt ?? null; }
   else if (e.kind === 'downstream') v = s.fixture ? VF.downstreamOf(ctx(D), capOf(D, s.fixture.cap), s.fixture.fx, s).map((/** @type {any} */ d) => ({ capability: d.cap, given: d.given, upstream: d.upstream.outcome, outcome: d.run.outcome })) : null;
   else if (e.kind === 'records') v = { kept: s.records[s.cap] ?? D.evidence.fulfillment.recorded, records: D.evidence.fulfillment.records.map((/** @type {any} */ r) => r.id) };
   else if (e.kind === 'delivery') v = world.declaration ? { captured: world.declaration.delivery.captured.at, statements: world.declaration.delivery.rows.length, authority: world.declaration.delivery.authority } : null;
   else if (e.kind === 'pins') v = s.pins[s.cap] ?? null;
-  return { glyph: K.glyph, label: fill(K.label, { ...factsOf(D, s), ...e }), from: fill(K.from, { ...e, from: s.edit ? VF.stateOf(cap, s.edit.to).edits?.at(-1) ?? s.edit.to : '' }), value: v };
+  return { glyph: K.glyph, label: fill(K.label, { ...factsOf(D, s), ...e }), from: fill(K.from, { ...e, from: s.edit ? VF.stateOfCapability(cap, s.edit.to).edits?.at(-1) ?? s.edit.to : '' }), value: v };
 }
 /** A result, as the sidebar and a turn show it: its counts and first failure, without the runs it went through. @param {any} r */
 const brief = (r) => Object.fromEntries(Object.entries(r).filter(([k]) => !['points', 'schedules', 'runs', 'observations', 'rows', 'ties', 'run', 'store', 'compare', 'example'].includes(k)).map(([k, v]) => [k, k === 'first' && v ? { given: v.given, answers: v.answers, outcome: v.outcome, order: v.order?.map((/** @type {any} */ a) => `${a.instance} ${a.step}${a.lost ? ' (lost)' : ''}`) } : v]));
@@ -746,7 +746,7 @@ function evidenceHtml(D, s) {
   }
   if (ob) {
     const d = dispOf(D, s, ob), { capability: _, ...rec } = ob;
-    return wrap(`${head(dispo(D, d.id)?.glyph ?? GL.unknown, wordsOf(D, ob).title, `${d.id ?? D.surface.verify.notRun} · ${ob.altitude}`)}${block(E.obligation, rec, ob.capability ? 'data/obligations.json /declared' : 'data/obligations.json /derive')}${block(E.digest, { now: VF.digestOf(ctx(D), cap, ob, s), runs: d.results.map((/** @type {any} */ x) => ({ method: x.method, at: x.st, digest: x.digest, current: x.current, found: x.result.disposition })) })}`);
+    return wrap(`${head(dispo(D, d.id)?.glyph ?? GL.unknown, wordsOf(D, ob).title, `${d.id ?? D.surface.verify.notRun} · ${ob.altitude}`)}${block(E.obligation, rec, ob.capability ? 'data/obligations.json /declared' : 'data/obligations.json /derive')}${block(E.digest, { now: VF.coveredDigestOf(ctx(D), cap, ob, s), runs: d.results.map((/** @type {any} */ x) => ({ method: x.method, at: x.st, digest: x.digest, current: x.current, found: x.result.disposition })) })}`);
   }
   return '';
 }

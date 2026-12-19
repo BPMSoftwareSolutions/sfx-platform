@@ -509,7 +509,7 @@
       "result": {
         "glyph": "measure",
         "label": "What {method} found",
-        "from": "js/verify.js resultOf"
+        "from": "sej/js/verify.js resultOf"
       },
       "edit": {
         "glyph": "braces",

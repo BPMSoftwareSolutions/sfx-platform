@@ -303,10 +303,13 @@ html[data-theme="dark"] .pp-pc-orchid { --pp-pc: #d08bf0; } html[data-theme="lig
 .pp-fact dt { display: inline-flex; align-items: center; gap: .45rem; color: var(--pp-muted); }
 .pp-fact dd { margin: 0; overflow-wrap: anywhere; }
 
-/* below 1150 px the rail shows its icons alone, each named on hover and keyboard focus */
+/* below 1150 px the rail shows its icons alone, each named on hover and keyboard focus; so do a place's views but the one shown,
+   each named to a reader still and explained on hover and focus, so the trail keeps to one line */
 @media (max-width: 1150px) {
   .pp-shell-rail { width: 56px; }
   .pp-rail-label { display: none; }
+  .pp-view { white-space: nowrap; }
+  .pp-view:not([aria-current]) > span:not(.pp-pop) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 /* below 720 px the rail becomes a tab bar at the foot of the screen, the sections a list under the trail */
 @media (max-width: 720px) {

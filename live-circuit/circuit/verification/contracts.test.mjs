@@ -41,9 +41,10 @@ test('Each kept input, SEJ source and edit holds its governing contract', () => 
   const rec = process.env.SFX_COVERAGE === 'formal-verification' && recorder({ id: 'contracts', tool: 'live-circuit/circuit/verification/contracts.test.mjs', client: 'node' });
   for (const { design, name } of map.adopted.contracts) {
     const file = 'contracts/' + name + '.schema.json';
-    assert.ok(registry.contracts.includes(file), `${file} is not registered`);
+    assert.ok(registry.contracts.includes(file) || json('../sej/registry.json').contracts.includes(file), `${file} is not registered here or in the engine`);
     assert.ok(/** @type {number} */ (checked.get(name)) > 0, `no document held ${name}`);
-    if (rec) rec.contract(design + '/' + name, { file: 'live-circuit/circuit/verification/' + file, held: true, documents: checked.get(name) });
+    const at = registry.contracts.includes(file) ? 'verification/' : 'sej/';
+    if (rec) rec.contract(design + '/' + name, { file: 'live-circuit/circuit/' + at + file, held: true, documents: checked.get(name) });
   }
   assert.ok(/** @type {number} */ (checked.get('sej-source')) > 0 && /** @type {number} */ (checked.get('edits')) > 0);
   assert.ok(Object.keys(D.scenes).length > 0);

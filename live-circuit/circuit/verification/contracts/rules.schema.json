@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/rules.json",
   "title": "Reading rules for a declaration",
-  "description": "How js/reader.js reads an estate declaration's statements into SEJ: the field a statement reads, the statement rules in order (a route becomes a lookup; anything else is kept whole), how a variant selects the scenario it runs, and where an outcome's reading is named.",
+  "description": "How the shared engine's sej/js/verify-reader.js reads an estate declaration's statements into SEJ: the field a statement reads, the statement rules in order (a route becomes a lookup; anything else is kept whole), how a variant selects the scenario it runs, and where an outcome's reading is named.",
   "type": "object",
   "additionalProperties": false,
   "required": [

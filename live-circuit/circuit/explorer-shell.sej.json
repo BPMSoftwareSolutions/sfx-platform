@@ -6690,11 +6690,11 @@
   },
   "proof": {
     "file": "circuit/explorer-shell.js",
-    "fingerprint": "sha256:f93361c093c2e87114570fe5fb0431a1897e90e9dbcc17f919b7d77d392a91f0",
+    "fingerprint": "sha256:dbc0d1462f044ef60295d7f46dc7cdbc040c5077a8c7c6e15262804746bde870",
     "original": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
     "writing": "sha256:e5845b81b294655c2a2d26b0ed1b4a25442f544dc403ac004116bee2e963eba6",
-    "boundary": "sha256:9476038e6f8f3aedd43f51bf3095b20f38646dae568df34c529d1f89bbbe29bb",
     "revision": 7,
+    "boundary": "sha256:9476038e6f8f3aedd43f51bf3095b20f38646dae568df34c529d1f89bbbe29bb",
     "sources": 4,
     "fixtures": 7,
     "passed": [

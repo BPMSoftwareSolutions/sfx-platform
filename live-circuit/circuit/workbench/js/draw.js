@@ -4,7 +4,7 @@
  * person's click and a scene's), lit by what is open, what the checks found, what the change set changed and what the run did. Words, glyphs
  * and tones are the design's data. Returns a string, so the pages and scripts/check.mjs draw the same thing.
  */
-import { fixtureSvg } from '../../sej/js/inspect.js';
+import { fixtureSvg, controlsWidth } from '../../sej/js/inspect.js';
 import { shortPort } from './layout.js';
 import { fill, live, scenarioOf } from '../../sej/js/model.js';
 import { esc } from '../../sej/js/draw.js';
@@ -53,7 +53,7 @@ export function drawCircuit(lay, x) {
   out.push(`<rect class="bp-frame" x="2" y="2" width="${lay.w - 4}" height="${lay.h - 4}" rx="14"/>`);
   for (const f of lay.frames) out.push(`<rect class="col ${f.kind}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="10"/><text class="col-t ${f.kind}" x="${f.x + 10}" y="${f.y + 14}">${esc(W.columns[f.kind])}</text>`);
   // Legend, right of the head.
-  const L = D.look.layout, right = L.pad + L.boundary.w + 2 * L.boundary.gap + L.experience.w + 114;
+  const L = D.look.layout, right = L.pad + L.boundary.w + 2 * L.boundary.gap + L.experience.w + controlsWidth + 8;
   const width = W.legend.reduce((/** @type {number} */ n, /** @type {any} */ l) => n + l.word.length * 5.6 + 28, 0);
   const scale = Math.min(1, (lay.w - right - L.pad) / width);
   let lx = lay.w - L.pad;

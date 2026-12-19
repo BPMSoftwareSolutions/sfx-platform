@@ -34,7 +34,7 @@ const sqlModules = ['sql','sql-text','sql-grid','sql-draw','sql-studio','sql-age
 const sqlFiles = ['contracts/sql-draft.schema.json'];
 // The one SEJ engine (sej/), that creates every circuit the API catalogue draws from SEJ: its own files, exactly as its registry lists them, and its modules.
 const sejFiles = ['registry.json', ...sejRegistry.documents.map(d => d.file), ...sejRegistry.contracts];
-const sejModules = ['explorer','workspace','data','declaration','model','draw','schema','operators','sej','from-sej','feature','sej-strip','repair','dock','splitter','kernels','published','declared','from-run','from-structure','choose','ask-model','fixture-author','fixture-watch','inspect','inspection','fixture-drafts','fixture-controls','fixture-store','fixture-records','fixture-circuits','fixture-trace','estate-grid','fixture-estate','fixture-agent','estate-fixtures','provider-evidence','answer-chunks','circuit-fixture'];
+const sejModules = ['explorer','workspace','data','declaration','model','draw','schema','operators','sej','from-sej','feature','sej-strip','repair','dock','splitter','kernels','published','declared','from-run','from-structure','choose','ask-model','fixture-author','fixture-watch','inspect','inspection','fixture-drafts','fixture-controls','fixture-store','fixture-records','fixture-circuits','fixture-trace','estate-grid','fixture-estate','fixture-agent','estate-fixtures','provider-evidence','answer-chunks','circuit-fixture','verify','verify-reader','verify-circuit'];
 // Its pictures: each runtime kernel's language mark, the file data/art.json names.
 const sejArtFiles = Object.values(sejArt.pictures).map(p => p.file);
 // Its pictures, each the file data/art.json names (a logo's tile, an emblem or a crafted tile).
@@ -113,7 +113,7 @@ export const CIRCUIT_FILES = new Map([
   // Formal verification: Explorer's views Verify and Ledger, one page at each of their addresses, its look, its modules and its own data.
   ...navigation.places.find(p => p.id === 'explorer').views.items.filter(v => !['circuit', 'experience'].includes(v.id)).map(v => [v.address, ['verification.html', 'text/html; charset=utf-8']]),
   ['/circuit/verification/verification.css', ['verification/verification.css', 'text/css; charset=utf-8']],
-  ...['page', 'view', 'verify', 'reader', 'camera'].map(name => ['/circuit/verification/js/' + name + '.js', ['verification/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
+  ...['page', 'view', 'camera'].map(name => ['/circuit/verification/js/' + name + '.js', ['verification/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ...['registry.json', ...verificationRegistry.documents.map(d => d.file), ...verificationRegistry.contracts].map(file => ['/circuit/verification/' + file, ['verification/' + file, 'application/json; charset=utf-8']]),
   // Run analysis (/circuit/run-analysis): its page, its look and its own data.
   ['/circuit/run-analysis', ['run-analysis.html', 'text/html; charset=utf-8']],

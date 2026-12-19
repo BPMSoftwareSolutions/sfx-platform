@@ -1,0 +1,92 @@
+{
+  "$schema": "contracts/verify.schema.json",
+  "about": "Verification wherever a circuit is drawn: the obligations the engine derives by rule from any circuit's own SEJ, and the words of the strip that opens over the circuit's pane, beside its fixtures. No disposition is typed here: each is what a method's run gives under the claim rules (dispositions.json).",
+  "derive": [
+    {
+      "id": "face",
+      "kind": "face",
+      "altitude": "circuit",
+      "for": [
+        "circuit"
+      ],
+      "methods": [
+        "decision"
+      ]
+    },
+    {
+      "id": "exclusive",
+      "kind": "exclusive",
+      "altitude": "scenario",
+      "for": [
+        "circuit"
+      ],
+      "methods": [
+        "decision"
+      ]
+    },
+    {
+      "id": "examples",
+      "kind": "examples",
+      "altitude": "scenario",
+      "for": [
+        "circuit"
+      ],
+      "methods": [
+        "fixtures"
+      ]
+    }
+  ],
+  "predicates": [
+    "some",
+    "every",
+    "includes",
+    "intersects",
+    "equals",
+    "structural-equals",
+    "greater-than",
+    "matches"
+  ],
+  "obligations": {
+    "face": {
+      "title": "{provider} takes what {step} passes",
+      "says": "Every field the step passes is one the provider's request contract takes, of the type it takes, and nothing it requires is missing."
+    },
+    "exclusive": {
+      "title": "Exactly one outcome for every decision",
+      "says": "The outcomes select on one value, each on its own value, and every value it can end at selects one."
+    },
+    "examples": {
+      "title": "Every example ends where it expects",
+      "says": "Each example the circuit carries, run through its kernel with only the providers' answers mocked, ends at the outcome it expects."
+    }
+  },
+  "words": {
+    "control": "Verify",
+    "label": "Verify · {name}",
+    "reading": "Reading the circuit…",
+    "declaring": "Reading its declaration…",
+    "unread": "This circuit's SEJ wasn't read here, so no obligation is derived from it.",
+    "failed": "Verify couldn't read this circuit: {reason}",
+    "none": "No obligation derives from this circuit by rule: it calls no provider, its outcomes don't select on one value, and it carries no example.",
+    "count": "{n} obligations, derived by rule from this circuit's SEJ",
+    "waiting": "Not run yet",
+    "unclaimed": "Nothing claimed",
+    "decided": "Decided over the SEJ, with no run.",
+    "unknown": "{provider}'s request contract wasn't read with this circuit, so this face claims nothing.",
+    "missing": "{provider} requires {fields}, which {step} doesn't pass.",
+    "wrong": "{step} passes {field} as {type}; {provider} takes {wants}.",
+    "selects": "The outcomes select on {on}.",
+    "noSelect": "The outcomes select on {on}, but the guards repeat a value or miss one it can end at.",
+    "waits": "Waits on Run: {n} examples through the {kernel} kernel, with only the providers' answers mocked.",
+    "run": "Run",
+    "running": "Running {n} examples…",
+    "held": "{held} of {of} end where they expect.",
+    "notRun": "{label} can't run here: {reason}",
+    "declaredFailure": "{label} reached its declared failure, {outcome}. That is evidence, never a pass.",
+    "counterexample": "{label} ends at {observed}; it expects {expected}.",
+    "partial": "Nothing is claimed while an example can't run here or ends at a declared failure.",
+    "open": "Open in Verify",
+    "ledger": "Open the Ledger",
+    "close": "Close"
+  }
+}

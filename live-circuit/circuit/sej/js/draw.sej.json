@@ -1126,11 +1126,11 @@
   },
   "proof": {
     "file": "sej/draw.js",
-    "fingerprint": "sha256:e0108bde459e091af70a414a248e6e90c896146133ead7f386b6788ab92bf58f",
+    "fingerprint": "sha256:b816eef6dca7588c589178fcbe4ed2a8cdf955d47ec37a2af4c1a42d657f3831",
     "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
     "writing": "sha256:a548a565704dc628ce66252c478ed8dd2e3c8f0aaea4af4c6ddf1fca5a4b6552",
-    "boundary": "sha256:39ac23b667eaea2646039e44949bf38fe5b764d317aaf4037c97938a6002b88d",
     "revision": 22,
+    "boundary": "sha256:39ac23b667eaea2646039e44949bf38fe5b764d317aaf4037c97938a6002b88d",
     "sources": 1,
     "fixtures": 1,
     "passed": [

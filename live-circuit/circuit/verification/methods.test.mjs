@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fixtureRunOf } from '../sej/js/from-sej.js';
 import { canonical, sha256 } from '../sej/js/declaration.js';
-import { contextOf, stateOf, worldOf, obligationsOf, resultOf, ranOf, dispositionOf, digestOf } from './js/verify.js';
+import { contextOf, stateOfCapability as stateOf, capabilityWorldOf as worldOf, obligationsOf, resultOf, keptRunOf as ranOf, dispositionOf, coveredDigestOf as digestOf } from '../sej/js/verify.js';
 import { bundle } from './design.mjs';
 
 const D = bundle(), V = contextOf(D), Dp = D.dispositions, C = Dp.claims;
@@ -34,6 +34,8 @@ function mayClaim(method, r) {
   if (r.complete) may.add(C.exhaustive.holds);
   if (r.assumption) may.add(C.assumption.fails);
   if ('receipt' in r && !r.receipt) { may.clear(); may.add(C.unproved.fails); }
+  // A decision over a provider whose contract was never read claims nothing.
+  if (r.unknown) { may.clear(); may.add(null); }
   if ((r.rows ?? r.ties ?? []).some((/** @type {any} */ x) => x.observed === false || x.kept === false)) may.add(C.unobserved.fails);
   return may;
 }

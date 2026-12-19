@@ -8,7 +8,7 @@
  * credited to the rule that wrote it.
  *
  *   readDeclaration(doc, rules) → { sources: { [scenarioId]: source }, root, credits: { [scenarioId]: { [part]: rule } }, transitions }
- *   routeOf(sources, sourceId) → the table a route step looks its field up in (variant by request value)
+ *   routeTableOf(sources, sourceId) → the table a route step looks its field up in (variant by request value)
  */
 
 /** @param {string} t @param {Record<string, string>} v */
@@ -79,4 +79,4 @@ function pointer(doc, p) {
 }
 
 /** The table a source's route looks its field up in. @param {Record<string, any>} sources @param {string} id */
-export const routeOf = (sources, id) => sources[id]?.steps.find((/** @type {any} */ s) => s.expression?.op === 'lookup')?.expression.value.value ?? null;
+export const routeTableOf = (sources, id) => sources[id]?.steps.find((/** @type {any} */ s) => s.expression?.op === 'lookup')?.expression.value.value ?? null;

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/dispositions.json",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/dispositions.json",
   "title": "Dispositions and claim rules",
   "description": "The eight dispositions and, for each method, what it may claim when it holds and when it fails.",
   "type": "object",

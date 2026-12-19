@@ -890,11 +890,11 @@
   },
   "proof": {
     "file": "circuit/footer.js",
-    "fingerprint": "sha256:1aa2f18039692aedca2c0195d3473bc6b9f86a2ab41068453282ea63c086ba1c",
+    "fingerprint": "sha256:bdf3488035f65bc04fdc9ccfb0add725181ecd4396b853e10749d13a932586c9",
     "original": "sha256:8364bae8fd9d99fbba9f082a43fbb1a8d0f2826c3c9500eb7cd90ff5a8ebbf03",
     "writing": "sha256:0444145e340f547849cd5fbb0307f2288f0a6c4e6049478d98e7e05d38891d72",
-    "boundary": "sha256:0b8a26ae6b1eacbc5c9b9f34c817b50c9d4fd0336f18f6aaca02e14fd1ef96d8",
     "revision": 4,
+    "boundary": "sha256:0b8a26ae6b1eacbc5c9b9f34c817b50c9d4fd0336f18f6aaca02e14fd1ef96d8",
     "sources": 2,
     "fixtures": 2,
     "passed": [

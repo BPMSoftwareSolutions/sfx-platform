@@ -6,15 +6,15 @@
  * store's records, the solver's receipts, the pickup hold's SEJ and its edits, and the estate's declaration and delivery as the design
  * took them), and what this repository already keeps: the coding agent's pickup check, approve() as the Foundry's writer writes it, the
  * catalogue's compare-kernel-evidence, circuit maintenance's kernels and drawing, the language profiles and the one navigation.
- * Every document is held to its contract. Nothing is typed: js/verify.js works every disposition out of this.
+ * Every document is held to its contract. Nothing is typed: the shared engine's sej/js/verify.js works every disposition out of this.
  *
- *   import { bundle, checked } from './design.mjs'   bundle() → the page's data, as js/view.js and js/verify.js read it
+ *   import { bundle, checked } from './design.mjs'   bundle() → the page's data, as js/view.js and sej/js/verify.js read it
  */
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { problems, unknown } from '../contract-check.js';
-import { readDeclaration } from './js/reader.js';
+import { readDeclaration } from '../sej/js/verify-reader.js';
 import { bundle as foundryBundle } from '../estate-foundry/design.mjs';
 
 const HERE = new URL('./', import.meta.url);
@@ -26,12 +26,16 @@ const registry = own('registry.json');
 const served = new Map(registry.documents.map((/** @type {any} */ d) => [d.file, d.as]));
 /** What the catalogue keeps of the documents the design reads from another design, by the name it reads them under. */
 const KEPT = { 'api-catalogue-maintenance/data/sej/compare-kernel-evidence.json': '../api-catalogue/data/sej/compare-kernel-evidence.json' };
+/** What the shared engine now keeps of this page's own documents: the claim rules every page's verifier reads. */
+const ENGINE = { 'data/dispositions.json': '../sej/data/dispositions.json' };
 const MINE = 'formal-verification/';
 
 /** A document by the name the design's data gives it. @param {string} name */
 export function read(name) {
   const rel = name.startsWith(MINE) ? name.slice(MINE.length) : name;
   if (served.has(rel)) return own(rel);
+  const engine = /** @type {Record<string, string>} */ (ENGINE)[rel];
+  if (engine) return own(engine);
   if (Object.hasOwn(inputs, rel)) return JSON.parse(inputs[rel]);
   const kept = /** @type {Record<string, string>} */ (KEPT)[name];
   if (kept) { const d = own(kept); delete d.$schema; return d; }
@@ -109,7 +113,7 @@ export function hold(name, doc, where) {
 const utf16 = (t) => crypto.createHash('sha256').update(Buffer.from(t, 'utf16le')).digest('hex');
 
 /**
- * A declaration the estate keeps, read into SEJ by rule (js/reader.js over data/rules.json), with what its delivery evidence recorded of
+ * A declaration the estate keeps, read into SEJ by rule (sej/js/verify-reader.js over data/rules.json), with what its delivery evidence recorded of
  * it: each scenario's statement digest worked out here beside the one the estate's read recorded, the reader's authority, and the one real
  * invocation.
  * @param {any} cap

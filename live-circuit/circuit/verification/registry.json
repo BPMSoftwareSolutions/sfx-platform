@@ -26,10 +26,6 @@
       "as": "needs"
     },
     {
-      "file": "data/dispositions.json",
-      "as": "dispositions"
-    },
-    {
       "file": "data/rules.json",
       "as": "rules"
     }
@@ -37,7 +33,6 @@
   "contracts": [
     "contracts/subject.schema.json",
     "contracts/obligations.schema.json",
-    "contracts/dispositions.schema.json",
     "contracts/providers.schema.json",
     "contracts/receipts.schema.json",
     "contracts/evidence.schema.json",

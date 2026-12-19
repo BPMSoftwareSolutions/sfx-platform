@@ -26,7 +26,7 @@ import look from '../data/look.json' with { type: 'json' };
 import glyphs from '../data/glyphs.json' with { type: 'json' };
 import uses from '../data/uses.json' with { type: 'json' };
 import needs from '../data/needs.json' with { type: 'json' };
-import dispositions from '../data/dispositions.json' with { type: 'json' };
+import dispositions from '../../sej/data/dispositions.json' with { type: 'json' };
 import rules from '../data/rules.json' with { type: 'json' };
 
 const place = /** @type {any} */ (navigation.places.find((p) => p.id === surface.place));

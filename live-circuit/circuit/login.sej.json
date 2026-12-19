@@ -4554,11 +4554,11 @@
   },
   "proof": {
     "file": "circuit/login.js",
-    "fingerprint": "sha256:35b6dcb8681f81638c0a516b9a5d708de86ac0022b76c8af90e6b7574fd2a1ca",
+    "fingerprint": "sha256:e90eae927d4e9572ed76abd7cfb2424a02f9dfaf4288f91021efecf07247c462",
     "original": "sha256:400bf5387cc37234c36e375c98fccddd1e10486518d22d5c4d57c94817f086b0",
     "writing": "sha256:899822a77c7e3c5d3aa2ab7c862efad0f1002c8d4ace287163041724ca36aa35",
-    "boundary": "sha256:200563a6c38360daeb926ebef378fd5fa0d457f5daee5047bf0d167d265604e5",
     "revision": 7,
+    "boundary": "sha256:200563a6c38360daeb926ebef378fd5fa0d457f5daee5047bf0d167d265604e5",
     "sources": 2,
     "fixtures": 2,
     "passed": [

@@ -331,6 +331,12 @@
       "as": "block"
     },
     {
+      "box": ".sv-panel",
+      "holds": "frame",
+      "about": "Verify under a row of Fixtures a page keeps mounted (the console's, a deck's): its obligations scroll inside its height, clear of the circuit below.",
+      "as": "block"
+    },
+    {
       "box": ".cx-doc",
       "holds": "frame",
       "about": "A contract document: it scrolls inside its height.",

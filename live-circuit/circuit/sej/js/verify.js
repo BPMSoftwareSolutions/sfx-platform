@@ -7,14 +7,15 @@
  * bundle; each result is worked out once and kept.
  *
  *   const V = contextOf(D)
- *   worldOf(V, cap, state)             the capability at one of its states, as SEJ
+ *   capabilityWorldOf(V, cap, state)             the capability at one of its states, as SEJ
  *   obligationsOf(V, cap, s)           the obligations it carries there: derived by rule, then declared (those an act declares, once declared)
  *   resultOf(V, cap, ob, method, s)    a method's run on an obligation, at the scene's state (pins, records, invocations)
  *   dispositionOf(V, cap, ob, s)       what the obligation stands at: its methods' current results, never collapsed into a score
  */
-import { fixtureRunOf, applySejEdits, circuitDocOfSej } from '../../sej/js/from-sej.js';
-import { evaluate } from '../../sej/js/sej.js';
-import { canonical, sha256 } from '../../sej/js/declaration.js';
+import { fixtureRunOf, applySejEdits, circuitDocOfSej } from './from-sej.js';
+import { evaluate } from './sej.js';
+import { canonical, sha256 } from './declaration.js';
+import { verifyFixture } from './inspection.js';
 
 const lit = (/** @type {any} */ value) => ({ op: 'literal', value });
 const at = (/** @type {string} */ path) => ({ op: 'path', path });
@@ -31,7 +32,7 @@ export function contextOf(D) {
 // ------------------------------------------------------------------ worlds: a capability at one of its states, as SEJ
 
 /** The state a capability stands at, by id. @param {any} cap @param {string} id */
-export const stateOf = (cap, id) => cap.states.find((/** @type {any} */ x) => x.id === id) ?? cap.states[0];
+export const stateOfCapability = (cap, id) => cap.states.find((/** @type {any} */ x) => x.id === id) ?? cap.states[0];
 /** The state of a capability that holds a revision: the last that does. @param {any} cap @param {number} n */
 const stateAtRevision = (cap, n) => [...cap.states].reverse().find((/** @type {any} */ x) => x.revision === n) ?? cap.states[0];
 
@@ -39,10 +40,11 @@ const stateAtRevision = (cap, n) => [...cap.states].reverse().find((/** @type {a
  * The capability at a state. A subject (a design's simulated declaration, as the coding agent keeps one) is read into one source: its
  * input, its event (the provider it reuses), its selection at the revision as a value step binding the event's answer by the name the
  * selection reads it under, and an outcome for each it declares, selected by that value. A design's own SEJ has the state's edits applied.
- * A declaration is the one the bundle read by rule (js/reader.js), with a copy's exchange applied. A writing is the foundry's.
+ * A declaration is the one the bundle read by rule (verify-reader.js), with a copy's exchange applied. A writing is the foundry's. A circuit
+ * is one any page draws (verify-circuit.js): its SEJ as the page read it, the scenarios on the screen beside it, and the examples it carries.
  * @param {any} V @param {any} cap @param {any} state
  */
-export function worldOf(V, cap, state) {
+export function capabilityWorldOf(V, cap, state) {
   return V.once(`world|${cap.id}|${state.id}`, () => {
     const R = cap.reads, D = V.D;
     if (R.kind === 'subject') {
@@ -71,7 +73,7 @@ export function worldOf(V, cap, state) {
       src.providers = [...new Set(src.steps.filter((/** @type {any} */ s) => s.provider).map((/** @type {any} */ s) => s.provider))].map((p) => {
         const other = V.cap(p);
         if (!other) return providerAt(D, p, state.contracts?.[p] ?? 1, null);
-        const w = worldOf(V, other, stateOf(other, cap.binds[p])), o = w.sources[w.root];
+        const w = capabilityWorldOf(V, other, stateOfCapability(other, cap.binds[p])), o = w.sources[w.root];
         return { id: p, request: takes(o), answer: { enum: o.outcomes.map((/** @type {any} */ x) => x.id) } };
       });
       const examples = (src.examples ?? []).map((/** @type {any} */ x, /** @type {number} */ i) => ({ id: `${cap.example}-${i + 1}`, ...x }));
@@ -88,6 +90,10 @@ export function worldOf(V, cap, state) {
         }
       }
       return { sources, root: d.root, kernel: cap.kernel, examples: [], transitions: d.transitions, declaration: d, copy: !!state.exchange };
+    }
+    if (R.kind === 'circuit') {
+      const c = D.docs[R.from], src = c.source;
+      return { sources: { ...c.world, [src.id]: src }, root: src.id, kernel: cap.kernel, examples: c.examples, edits: [] };
     }
     if (R.kind === 'writing') {
       const F = D.foundry, wid = F.roles[state.writing], w = F.writings[wid];
@@ -117,11 +123,12 @@ function providerAt(D, id, n, declared) {
  * @param {any} V @param {any} cap @param {any} s the scene's state
  */
 export function obligationsOf(V, cap, s) {
-  const st = stateOf(cap, s.st[cap.id]), world = worldOf(V, cap, st), O = V.D.obligations, src = world.sources[world.root];
+  const st = stateOfCapability(cap, s.st[cap.id]), world = capabilityWorldOf(V, cap, st), O = V.D.obligations, src = world.sources[world.root];
   return V.once(`obs|${cap.id}|${st.id}|${(s.declared ?? []).filter((/** @type {string} */ x) => x.startsWith(`${cap.id}|`)).join(',')}`, () => {
     const out = [];
     for (const r of O.derive.filter((/** @type {any} */ x) => x.for.includes(cap.reads.kind))) {
-      if (r.kind === 'face') for (const x of src.steps.filter((/** @type {any} */ y) => y.provider && !V.cap(y.provider)))
+      // A provider that is a scenario on the screen runs through the same kernel: it has no face of its own to decide.
+      if (r.kind === 'face') for (const x of src.steps.filter((/** @type {any} */ y) => y.provider && !V.cap(y.provider) && !(y.provider !== world.root && world.sources[y.provider])))
         out.push({ ...r, id: `${r.id}-${x.name}`, step: x.name, provider: x.provider, ends: [`field:${firstPassed(x)}`, `operation:${x.name}`], covers: ['given', `operation:${x.name}`, `request:${x.provider}`] });
       if (r.kind === 'total') for (const x of src.steps.filter((/** @type {any} */ y) => !y.provider && !y.runs && !y.statement)) {
         for (const p of src.steps.filter((/** @type {any} */ y) => y.provider && JSON.stringify(x.expression).includes(`"path":"${y.name}"`)))
@@ -154,8 +161,8 @@ export const extrasOf = (s, id) => ({ pins: s.pins?.[id] ?? null, records: s.rec
  * request or answer, the whole world, the examples, the declaration) and the evidence it rests on (pins, records, invocations).
  * @param {any} V @param {any} cap @param {any} ob @param {any} s
  */
-export function digestOf(V, cap, ob, s) {
-  const world = worldOf(V, cap, stateOf(cap, s.st[cap.id])), src = world.sources[world.root], x = extrasOf(s, cap.id);
+export function coveredDigestOf(V, cap, ob, s) {
+  const world = capabilityWorldOf(V, cap, stateOfCapability(cap, s.st[cap.id])), src = world.sources[world.root], x = extrasOf(s, cap.id);
   /** @type {Record<string, (id: string) => any>} */
   const part = {
     given: () => src.given, operation: (id) => src.steps.find((/** @type {any} */ y) => y.name === id) ?? null, outcomes: () => src.outcomes,
@@ -173,8 +180,8 @@ export function digestOf(V, cap, ob, s) {
  * @param {any} V @param {any} cap @param {any} ob @param {string} method @param {any} s
  */
 export function resultOf(V, cap, ob, method, s) {
-  const st = stateOf(cap, s.st[cap.id]), x = extrasOf(s, cap.id);
-  return V.once(`result|${cap.id}|${st.id}|${ob.id}|${method}|${canonical(x)}`, () => ({ ...runMethod(V, cap, ob, method, worldOf(V, cap, st), x), method, digest: digestOf(V, cap, ob, s) }));
+  const st = stateOfCapability(cap, s.st[cap.id]), x = extrasOf(s, cap.id);
+  return V.once(`result|${cap.id}|${st.id}|${ob.id}|${method}|${canonical(x)}`, () => ({ ...runMethod(V, cap, ob, method, capabilityWorldOf(V, cap, st), x), method, digest: coveredDigestOf(V, cap, ob, s) }));
 }
 
 /**
@@ -185,7 +192,7 @@ export function resultOf(V, cap, ob, method, s) {
  * @param {any} V @param {any} cap @param {any} ob @param {any} s
  */
 export function dispositionOf(V, cap, ob, s) {
-  const Dp = V.D.dispositions, now = digestOf(V, cap, ob, s);
+  const Dp = V.D.dispositions, now = coveredDigestOf(V, cap, ob, s);
   const ran = (s.ran ?? []).filter((/** @type {any} */ r) => r.cap === cap.id && r.ob === ob.id);
   if (!ran.length) return { id: null, results: [] };
   const results = ran.map((/** @type {any} */ r) => ({ ...r, current: r.digest === now, result: resultAt(V, cap, ob, r) }));
@@ -199,14 +206,14 @@ export function dispositionOf(V, cap, ob, s) {
 }
 
 /** A run as the scene keeps it: the method, the state and evidence it ran at, and the digest it covered. @param {any} V @param {any} cap @param {any} ob @param {string} method @param {any} s */
-export const ranOf = (V, cap, ob, method, s) => ({ cap: cap.id, ob: ob.id, method, st: stateOf(cap, s.st[cap.id]).id, x: extrasOf(s, cap.id), digest: resultOf(V, cap, ob, method, s).digest });
+export const keptRunOf = (V, cap, ob, method, s) => ({ cap: cap.id, ob: ob.id, method, st: stateOfCapability(cap, s.st[cap.id]).id, x: extrasOf(s, cap.id), digest: resultOf(V, cap, ob, method, s).digest });
 /** The result a kept run gave, worked out again at the state it ran at. @param {any} V @param {any} cap @param {any} ob @param {any} r a kept run */
 export const resultAt = (V, cap, ob, r) => resultOf(V, cap, ob, r.method, { st: { [cap.id]: r.st }, pins: { [cap.id]: r.x.pins }, records: { [cap.id]: r.x.records }, invoked: { [cap.id]: r.x.invoked }, retained: { [cap.id]: r.x.retained } });
 
 // ------------------------------------------------------------------ lights: a run on its circuit
 
 /** A source's circuit, as circuit maintenance's engine reads an SEJ source into one. @param {any} V @param {any} world @param {string} id */
-export const circuitOf = (V, world, id) => { const src = world.sources[id]; if (!docs.has(src)) docs.set(src, circuitDocOfSej(src)); return docs.get(src); };
+export const circuitOfWorld = (V, world, id) => { const src = world.sources[id]; if (!docs.has(src)) docs.set(src, circuitDocOfSej(src)); return docs.get(src); };
 /** @type {WeakMap<any, any>} */
 const docs = new WeakMap();
 /**
@@ -214,7 +221,7 @@ const docs = new WeakMap();
  * where the run was caught (at its port, where a request broke its provider's contract), and the outcome it reached with its classification.
  * @param {any} r a fixtureRunOf result @param {any} src the source it ran @param {string} kernel
  */
-export function litOf(r, src, kernel) {
+export function lightsOfRun(r, src, kernel) {
   const o = src.outcomes.find((/** @type {any} */ x) => x.id === r.outcome);
   return {
     kernel, given: r.given,
@@ -239,9 +246,9 @@ export function fixtureOfPoint(ob, p, id) {
  * @param {any} V @param {any} cap @param {any} fx @param {any} s
  */
 export function downstreamOf(V, cap, fx, s) {
-  const D = V.D, world = worldOf(V, cap, stateOf(cap, s.st[cap.id])), mine = fixtureRunOf(world.sources[world.root], fx, { world: world.sources, kernels: D.cm.kernels, kernel: world.kernel });
+  const D = V.D, world = capabilityWorldOf(V, cap, stateOfCapability(cap, s.st[cap.id])), mine = fixtureRunOf(world.sources[world.root], fx, { world: world.sources, kernels: D.cm.kernels, kernel: world.kernel });
   return D.capabilities.filter((/** @type {any} */ c) => c.binds?.[cap.id]).map((/** @type {any} */ c) => {
-    const w = worldOf(V, c, stateOf(c, s.st[c.id])), src = w.sources[w.root], ex = w.examples[0] ?? { given: {} };
+    const w = capabilityWorldOf(V, c, stateOfCapability(c, s.st[c.id])), src = w.sources[w.root], ex = w.examples[0] ?? { given: {} };
     const given = Object.fromEntries(src.given.map((/** @type {any} */ g) => [g.name, fx.given[g.name] ?? ex.given[g.name]]));
     const store = { ...D.providers.store.state, ...Object.fromEntries(Object.entries(Object.values(fx.answers)[0] ?? {}).filter(([k]) => k in D.providers.store.state)) };
     /** @type {any} */ const answers = {};
@@ -268,17 +275,27 @@ function runMethod(V, cap, ob, method, world, x) {
 
   if (engine === 'decision') {
     if (ob.kind === 'face') {
-      const st = src.steps.find((/** @type {any} */ y) => y.name === ob.step), req = src.providers.find((/** @type {any} */ p) => p.id === ob.provider)?.request;
-      const types = Object.fromEntries(src.given.map((/** @type {any} */ g) => [g.name, g.type]));
-      const passed = Object.entries(st.expression.fields).map(([k, v]) => ({ field: k, from: /** @type {any} */ (v).path, type: types[/** @type {any} */ (v).path] ?? null, wants: req?.properties?.[k]?.type ?? null }));
+      const st = src.steps.find((/** @type {any} */ y) => y.name === ob.step), req = (src.providers ?? []).find((/** @type {any} */ p) => p.id === ob.provider)?.request;
+      const types = Object.fromEntries(src.given.map((/** @type {any} */ g) => [g.name, g.type ?? g.schema?.type ?? null]));
+      // A request composed as anything but its fields (a path, a merge, one per item) can't be decided field by field: it claims nothing.
+      if (!st?.expression?.fields) return { disposition: null, passed: [], missing: [], wrong: [], contract: req ?? null, composed: true };
+      const passed = Object.entries(st.expression.fields).map(([k, v]) => ({ field: k, from: /** @type {any} */ (v).path ?? null, type: typeOfPassed(types, /** @type {any} */ (v)), wants: req?.properties?.[k]?.type ?? null }));
+      // A provider the verifier knows, declared with no request contract, admits every request: its face holds for every input. One whose
+      // contract it never read is unknown, not empty: the decision claims nothing, never PROVED.
+      if (!req && !D.providers.providers.some((/** @type {any} */ p) => p.id === ob.provider)) return { disposition: null, passed, missing: [], wrong: [], contract: null, unknown: true };
       const missing = (req?.required ?? []).filter((/** @type {string} */ k) => !passed.some((p) => p.field === k));
-      const wrong = passed.filter((p) => p.wants && p.wants !== p.type);
-      return { disposition: pass(!missing.length && !wrong.length), passed, missing, wrong, contract: req ?? null };
+      const wrong = passed.filter((p) => p.wants && p.type && !admits(p.wants, p.type));
+      // A field whose type the SEJ doesn't say (a path into an answer, an expression) is unread: what is missing or wrong still fails, but it holds nothing.
+      const unread = passed.filter((p) => p.wants && !p.type);
+      return { disposition: missing.length || wrong.length ? C.fails : unread.length ? null : C.holds, passed, missing, wrong, unread, contract: req ?? null };
     }
     if (ob.kind === 'exclusive') {
       const on = selectedBy(src), guards = src.outcomes.map((/** @type {any} */ o) => o.when.right?.value ?? null);
-      const leaves = [...new Set(literalLeaves(src.steps.find((/** @type {any} */ y) => y.name === on)?.expression))];
+      const leaves = [...new Set(literalLeaves(src.steps.find((/** @type {any} */ y) => y.name === on)?.expression, D.obligations.predicates ?? []))];
       const distinct = new Set(guards).size === guards.length, covered = leaves.every((v) => guards.includes(v));
+      // A value the decision can't read (an expression it doesn't follow) is no counterexample: unless two outcomes share a guard, it claims nothing.
+      const unknown = leaves.includes(null) && !guards.includes(null);
+      if (on && distinct && unknown && leaves.every((v) => v === null || guards.includes(v))) return { disposition: null, on, guards, leaves, distinct, covered, unknown };
       return { disposition: pass(!!on && distinct && covered), on, guards, leaves, distinct, covered };
     }
     if (ob.kind === 'faces') {
@@ -294,6 +311,13 @@ function runMethod(V, cap, ob, method, world, x) {
   }
 
   if (engine === 'fixtures') {
+    // A circuit a page draws: each example checked as its Fixtures strip checks it (inspection.js verifyFixture). Only one that ends in
+    // the success it expects holds. One that fails is a counterexample. One that can't run here, or ends at a declared failure, claims nothing.
+    if (cap.reads.kind === 'circuit') {
+      const view = D.docs[cap.reads.from].view, checks = world.examples.map((/** @type {any} */ e) => ({ label: e.label, expected: e.expect?.outcome ?? null, ...verifyFixture(view, e) }));
+      const held = checks.filter((/** @type {any} */ c) => ['success', 'scenarioMatch'].includes(c.state)).length, failed = checks.filter((/** @type {any} */ c) => c.state === 'failed').length;
+      return { disposition: failed ? C.fails : checks.length && held === checks.length ? C.holds : null, checks, held, failed, of: checks.length };
+    }
     const runs = [...world.examples, ...(x.retained ?? [])].map((/** @type {any} */ e) => ({ id: e.id, label: e.label, retained: !world.examples.includes(e), run: run(e) }));
     const held = runs.filter((/** @type {any} */ r) => r.run.holds).length;
     return { disposition: pass(held === runs.length), runs, held, of: runs.length };
@@ -306,7 +330,7 @@ function runMethod(V, cap, ob, method, world, x) {
     const enter = (/** @type {any} */ fx) => {
       const t = world.transitions.find((/** @type {any} */ y) => y.from === world.root && y.variant === fx.given[ob.enter]), w = { ...world, root: t.to };
       const { [ob.enter]: _, ...given } = fx.given;
-      return { r: run({ ...fx, given, answers: answersFor(w, null) }, world.kernel, w), sent: pathOf(run({ ...fx, given, answers: answersFor(world, null) }))[0] === t.to };
+      return { r: run({ ...fx, given, answers: answersFor(w, null) }, world.kernel, w), sent: scenarioPathOf(run({ ...fx, given, answers: answersFor(world, null) }))[0] === t.to };
     };
     /** @type {any[]} */ const points = [];
     let outside = 0;
@@ -316,7 +340,7 @@ function runMethod(V, cap, ob, method, world, x) {
       const { r, sent } = ob.enter ? enter(fx) : { r: run(fx), sent: null };
       // What a contract refuses to admit (a request or an answer it doesn't hold) is outside the domain, never a counterexample.
       if (r.caught?.side === 'answer' || r.caught?.side === 'request') { outside++; continue; }
-      const refused = r.caught?.side === 'refused' ? r.caught.step : null, path = pathOf(r), verifier = path.at(-1) ?? null;
+      const refused = r.caught?.side === 'refused' ? r.caught.step : null, path = scenarioPathOf(r), verifier = path.at(-1) ?? null;
       const scope = { input: fx.given, answer: ob.reads ? p.answers[ob.reads] ?? null : null, outcome: r.outcome, reached: reachedOf(r), refused, verifier, reading: verifier ? R[verifier] ?? null : null, sent };
       const holds = ob.property ? evaluate(ob.property, scope) === true : !refused && r.outcome !== null;
       points.push({ n: points.length + 1, given: fx.given, answers: fx.answers, outcome: r.outcome, reached: scope.reached, path, verifier, sent, refused, error: r.caught?.errors?.[0]?.message ?? null, holds, x: evaluate(ob.axes?.x ?? lit(null), scope), y: evaluate(ob.axes?.y ?? lit(null), scope) });
@@ -331,14 +355,14 @@ function runMethod(V, cap, ob, method, world, x) {
   if (engine === 'proof') {
     // The prover's receipt for exactly what the obligation covers now: one asked about a state that covers the same digest. None, and nothing is claimed.
     const d = digestOfWorld(D, ob, world);
-    const receipt = D.receipts.receipts.find((/** @type {any} */ r) => r.obligation === ob.id && r.capability === cap.id && digestOfWorld(D, ob, worldOf(V, cap, stateOf(cap, r.state))) === d) ?? null;
+    const receipt = D.receipts.receipts.find((/** @type {any} */ r) => r.obligation === ob.id && r.capability === cap.id && digestOfWorld(D, ob, capabilityWorldOf(V, cap, stateOfCapability(cap, r.state))) === d) ?? null;
     return { disposition: receipt ? (receipt.result === D.dispositions.claims.proof.unsat ? C.holds : C.fails) : D.dispositions.claims.unproved.fails, receipt, covers: d, query: { assert: { op: 'equals', left: ob.property, right: lit(false) }, over: (ob.domain ?? D.obligations.domains[ob.kind])?.over ?? null } };
   }
 
   if (engine === 'kernels') {
     const K = D.evidence.kernels, fx = world.examples.find((/** @type {any} */ e) => e.id === ob.example);
     const observations = K.kernels.map((/** @type {any} */ k) => {
-      const rev = x.pins?.[k.id] ?? world.revision, w = worldOf(V, cap, stateAtRevision(cap, rev)), r = run(fx, k.id, w);
+      const rev = x.pins?.[k.id] ?? world.revision, w = capabilityWorldOf(V, cap, stateAtRevision(cap, rev)), r = run(fx, k.id, w);
       const value = evaluate(ob.value, { input: fx.given, answer: fx.answers[ob.reads], outcome: r.outcome });
       return { kernel: k.id, revision: rev, profile: digest(w.sources[w.root]), run: r, observed: shaped(k.shape, { kernel: k.id, outcome: r.outcome, ...fx.given, ...value, runtime: k.runtime }) };
     });
@@ -364,7 +388,7 @@ function runMethod(V, cap, ob, method, world, x) {
     const rows = I.readings.map((/** @type {string} */ reading) => {
       const ev = real.reading === reading ? real : invoked.includes(reading) ? { ...I.simulated, reading, contractId: `${I.contract.prefix}${reading}${I.contract.suffix}` } : null;
       const r = run({ label: reading, given: { reading, capabilityId: (ev ?? I.simulated).capabilityId }, answers: answersFor(world, ev) });
-      const path = pathOf(r), verifier = ev ? world.declaration.byContract[ev.contractId] : null;
+      const path = scenarioPathOf(r), verifier = ev ? world.declaration.byContract[ev.contractId] : null;
       return { reading, observed: !!ev, real: ev === real, reached: reachedOf(r), path, contract: ev?.contractId ?? null, verifier, same: !!ev && path.at(-1) === verifier };
     });
     const seen = rows.filter((r) => r.observed);
@@ -400,12 +424,25 @@ function digestOfWorld(D, ob, world) {
 /** What a receipt must cover for an obligation at a world: the bundle checks each receipt names one of these. */
 export const receiptDigestOf = digestOfWorld;
 
-/** The literal values an expression can end at: through if, let and literal (anything else: an unknown). @param {any} x @returns {any[]} */
-function literalLeaves(x) {
+/** The type a request field is passed as: an input's declared type, or a literal's own. Anything else is unread. @param {Record<string, any>} types @param {any} v */
+function typeOfPassed(types, v) {
+  if (v?.op === 'path') return types[v.path] ?? null;
+  if (v?.op === 'literal') return v.value === null ? 'null' : Array.isArray(v.value) ? 'array' : Number.isInteger(v.value) ? 'integer' : typeof v.value;
+  return null;
+}
+/** Whether a contract's type admits one passed: the same, an integer where a number is wanted, or one of a list. @param {any} wants @param {string} type */
+const admits = (wants, type) => (Array.isArray(wants) ? wants : [wants]).some((w) => w === type || (w === 'number' && type === 'integer'));
+
+/**
+ * The literal values an expression can end at: through if, let and literal; a predicate (one the evaluator answers only true or false)
+ * at either; anything else an unknown. @param {any} x @param {string[]} predicates @returns {any[]}
+ */
+function literalLeaves(x, predicates) {
   if (!x) return [];
   if (x.op === 'literal') return [x.value];
-  if (x.op === 'if') return [...literalLeaves(x.then), ...literalLeaves(x.else)];
-  if (x.op === 'let') return literalLeaves(x.value);
+  if (x.op === 'if') return [...literalLeaves(x.then, predicates), ...literalLeaves(x.else, predicates)];
+  if (x.op === 'let') return literalLeaves(x.value, predicates);
+  if (predicates.includes(x.op)) return [true, false];
   return [null];
 }
 
@@ -436,9 +473,9 @@ export function reachedOf(r) {
   return inner ? reachedOf(inner.run) ?? r.outcome : r?.outcome ?? null;
 }
 /** The scenarios a run passed through, in order. @param {any} r @returns {string[]} */
-export function pathOf(r) {
+export function scenarioPathOf(r) {
   const inner = (r?.steps ?? []).filter((/** @type {any} */ y) => y.kind === 'scenario' && !y.skipped && y.run).at(-1);
-  return inner ? [inner.scenario, ...pathOf(inner.run)] : [];
+  return inner ? [inner.scenario, ...scenarioPathOf(inner.run)] : [];
 }
 /** The answers a declaration's run needs at every scenario it can enter: each statement answered with the evidence's rows. @param {any} world @param {any} ev */
 function answersFor(world, ev) {
@@ -473,7 +510,7 @@ function explore(V, world, spec) {
   /** One provider applied to the store. @param {string} provider @param {any} request @param {any} state @returns {{ answer: any, state: any }} */
   const apply = (provider, request, state) => {
     if (model(provider)) return evaluate(model(provider), { state, request });
-    const cap = V.cap(provider), w = worldOf(V, cap, stateOf(cap, V.cap(world.root).binds[provider]));
+    const cap = V.cap(provider), w = capabilityWorldOf(V, cap, stateOfCapability(cap, V.cap(world.root).binds[provider]));
     /** @type {any} */ const answers = {};
     let st = state;
     for (let r = runOf(w, request, answers), p = pending(r); ; r = runOf(w, request, answers), p = pending(r)) {

@@ -11558,11 +11558,11 @@
   },
   "proof": {
     "file": "api-catalogue/host-of.js",
-    "fingerprint": "sha256:fa66403adaef57fdc2ac76d9022a1f79e181b757f712b853b5bb2ba5d3fcd3a1",
+    "fingerprint": "sha256:3286696d8af84672599f21b094bde85115c1f48bae8c63aad6d0df85977bd11e",
     "original": "sha256:4dd499c93f47de559f97a026edfcb2177421347e547d2c5aaf6769f0bae69b25",
     "writing": "sha256:00ff530fe04b4d335c292760d0a8fff6a8cfa67508f48745190a5608567e531c",
-    "boundary": "sha256:52cf80b3cdd56a5b0d112c92696512bef4a99509f2dabf103a361a9e2ba77628",
     "revision": 22,
+    "boundary": "sha256:52cf80b3cdd56a5b0d112c92696512bef4a99509f2dabf103a361a9e2ba77628",
     "sources": 1,
     "fixtures": 1,
     "passed": [
