@@ -77,7 +77,9 @@ async function experienceAt(page) {
 }
 
 async function recordWeb() {
-  const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
+  // SFX_SHOW_BROWSER=1 opens the window, so a person can watch the recording as it reads each page.
+  const headless = process.env.SFX_SHOW_BROWSER !== '1';
+  const browser = await chromium.launch({ headless }).catch(() => chromium.launch({ headless, channel: 'chrome' }));
   const writes = [];
   try {
     const signed = await browser.newContext({ viewport: { width: 1440, height: 900 }, ignoreHTTPSErrors: LOCAL });
