@@ -17,7 +17,7 @@ decisions below). Its ten scenes are the acceptance: `concurrency`, `counterexam
 | 2. The view and its data | Done on December 19: Verify and Ledger in Explorer's views, the page, its 16 contracts and 8 served documents. Tests 1 and 4 pass. The catalogue's consumer document moves to step 5, where each need is made |
 | 3. The methods | Done on December 19. Test 3 passes over 100 method results, every capability at every state |
 | 4. The two views and the replay | Tests 2 and 5 pass: 10 scenes, 94 beats, each ending on its saving. The local inspection runs in both apps. The design's stylesheet is carried, 568 of 568 declarations. Both apps' shell parity was recorded again (251 of 251 cells each). The captures are not yet shot |
-| 4a. Verification wherever a circuit is drawn | Deployed at e844af8c: Verify beside every Fixtures control, the verifier in the engine ([below](#step-4a-verification-wherever-a-circuit-is-drawn)). Seen live in the API catalogue, the console and Maintenance. Faces claim nothing until their providers' contracts are carried. 23 of the frontend kernel's 24 documents proved again |
+| 4a. Verification wherever a circuit is drawn | Deployed at e844af8c: Verify beside every Fixtures control, the verifier in the engine ([below](#step-4a-verification-wherever-a-circuit-is-drawn)). Seen live in both apps in the API catalogue, the console and Maintenance. Faces claim nothing until their providers' contracts are carried. 23 of the frontend kernel's 24 documents proved again |
 | 4b. The proof of the gain | Decided on December 19. The measurements below are designed, not yet run |
 | 5. The needs | None served |
 | 6. The live verification | Waits on `obligations-by-rule` and `bounded-exploration` |
@@ -132,12 +132,13 @@ its scenario recorded again. That is not done here.
 
 **Deployed.** e844af8c is served on sidefx-web-staging (`x-sfx-frontend-revision`), by a Frontend image run that passed.
 
-**Seen in the apps** (staging, the person's own session, only GET reads, nothing admitted):
+**Seen in the apps** (staging, the person's own session, only GET reads, nothing admitted). The first three rows were seen in both
+apps: on the desktop from this checkout, and in the web app at release e844af8. The others were seen on the desktop.
 
 | Place | What Verify shows |
 |---|---|
 | API catalogue, Lifecycle (`capability-lifecycle`, generation 49) | 12 obligations. Its faces claim nothing: the called capabilities' request contracts are not in its SEJ |
-| Explorer's console (run 4ff4d3c9, `list-public-source-repositories`) | 2 faces, nothing claimed |
+| Explorer's console (run 4ff4d3c9, `list-public-source-repositories`) | Verify is the Fixtures strip's last action. 2 faces, nothing claimed, because the `sda-embodiment-plan-port.v1` and `generic-capability-invocation.v1` contracts are not carried |
 | Maintenance, from run analysis's run 4ff4d3c9 | Verify on each chip. `http-exchange-public`: 3 faces, nothing claimed, because the `sda-embodiment-plan-port.v1` and `sfx-http-exchange-port.v1` contracts are not carried. The first chip's circuit is not read yet |
 | The coding agent's board (“Laid out describe-numbers r1”) | The SEJ isn't read. Fixtures has no view either: the program revision's source isn't in the page |
 | Run analysis | No circuit drawn: staging's `/workspace/circuits/<capability>` answers `CELL_EXECUTION_FAILED` |
