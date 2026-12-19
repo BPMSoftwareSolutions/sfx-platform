@@ -271,6 +271,22 @@ publisher still verifies every candidate capability and fixture on separate acti
 The pointer may move only from the version checked. See the
 [protocol and local verification](../run-circuit-performance/incremental-publication.md).
 
+On December 17, 2026 the owner decided that publication takes any number of capabilities:
+
+> We need to be able to publish one capability at a time. We also need the ability to publish two at a
+> time, three at a time, and so forth. The publishing process should not force the entire catalogue to
+> be published.
+
+So the exception also covers one request carrying any number of additions, revisions, fixture and route
+edits and retirements as one generation, and what that needs of the publisher: the items that the
+`exception` list in [publishing.json](../../live-circuit/circuit/api-catalogue/data/publishing.json) names. Those are a key
+that makes a retry safe, an index by digest, an activation plan that verifies everything the change
+touches and names the evidence it reuses, a rollback that checks kept evidence, and receipts with their
+cost. The [capability catalogue contract](capability-catalogue.md) says what each must hold. Until the
+active publisher takes a step, the pages hold it as not available. The operator check, separate
+activation and rollback, and the conditional pointer write stay. Changing the publisher where the image
+keeps it is proven locally first. Each delivery to staging needs the owner's word.
+
 The [capability catalogue design contract](capability-catalogue.md) states the catalogue's intended design and its service
 level objectives, bound end to end in [capability-catalogue.v1.json](capability-catalogue.v1.json). The protocol above is
 today's. Where it departs from that contract, the departure is a recorded defect, not part of the design. That contract

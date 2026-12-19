@@ -60,7 +60,10 @@ test('readiness: as drafted each defect and gap is caught at its own level; repa
 test('readiness: what the page ships is the design’s scenes and sources, and none of its records, recorded answers, examples or defects', () => {
   const R = docs.readiness, X = design.readiness;
   assert.deepEqual(R.scenes, X.objectives.map((/** @type {any} */ o) => ({ scene: o.scene, title: o.title, acceptance: o.acceptance, chapters: o.chapters, records: o.records, ties: o.ties })));
-  for (const k of ['capability', 'layers', 'needs', 'kernels', 'consumerNeeds']) assert.deepEqual(R[k], X[k], k);
+  for (const k of ['capability', 'layers', 'kernels', 'consumerNeeds']) assert.deepEqual(R[k], X[k], k);
+  // What meets a need is named once, in the consumer's document: the design's names, and no list of Readiness's own.
+  assert(!('needs' in R), 'Readiness keeps a list of its own');
+  assert.deepEqual(page().ready.readiness.needs, X.needs);
   assert.deepEqual(R.proposed, X.changeSet.proposed);
   assert(A.consumers[R.consumer], `${R.consumer} is no consumer the page keeps`);
   for (const [id, s] of Object.entries(docs.sources)) { const { examples: _e, ...own } = design.readySej[id]; assert.deepEqual(s, own, id); }

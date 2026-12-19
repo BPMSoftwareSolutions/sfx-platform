@@ -1,5 +1,5 @@
 // The catalogue's consumers, each held to itself and to the documents it names before anything is drawn: every consumer the registry lists
-// (data/consumers/<id>.json), whichever it is. Each need has one make, and each beat a need or a fixture comes from is a beat of the
+// (data/consumers/<id>.json), whichever it is. Each need has one make, or one for each capability the consumer names for it, and each beat a need or a fixture comes from is a beat of the
 // consumer's use cases; the needs every use case relies on and the needs it shares with Maintenance resolve; every lane is a way a need is
 // made. A command calls an estate capability, a catalogue command or a capability the consumer names, from one of the catalogue's templates,
 // and its fixtures end at that template's variants; a foundation adds to a contract the consumer names; a store's script parses and creates
@@ -19,7 +19,7 @@ import { statementsOf } from './js/engineering.js';
 import { neededOf } from './js/model.js';
 import { publicationOf, catalogueIndex, withActive } from './js/publication.js';
 import { batchesOf, parseOf } from '../sql/sql-text.js';
-import { caseFacts, makeFor, placeOf, reliesOf, statusOf, unreadOf, usedBy } from './js/consumer.js';
+import { caseFacts, makeFor, makeOf, makesFor, needStatus, placeOf, reliesOf, statusOf, unreadOf, usedBy } from './js/consumer.js';
 import { estateIds, evidence, liveD as live, retainedActive as published } from './retained.mjs';
 import { KEEP, READ } from '../../../tools/frontend-kernel/keeping/commands.mjs';
 
@@ -57,6 +57,10 @@ test('the console conversion routes have exact fixtures and are unavailable on a
 });
 
 const consumers = Object.values(A.consumers);
+/** What Readiness verifies and the SEJ it keeps, as it ships them. */
+const readiness = { of: JSON.parse(readFileSync(new URL('data/readiness/readiness.json', import.meta.url), 'utf8')), sources: JSON.parse(readFileSync(new URL('data/readiness/sources.json', import.meta.url), 'utf8')).sources };
+/** Every capability the active catalogue served when the design's reader took its store. */
+const servedIds = new Set(JSON.parse(gunzipSync(readFileSync(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8')).readyStore.commands.map((/** @type {any} */ c) => c.id));
 
 test('conversation and project retention open their catalogue commands without offering obsolete table scripts', () => {
   const C = A.consumers['coding-agent'];
@@ -83,16 +87,80 @@ test('the registry lists a consumer, and each one\'s place is one of the shell\'
   for (const C of consumers) assert(placeOf(C), `${C.id}'s place ${C.place} is not one of the shell's places`);
 });
 
-test('every need has one make, every make meets needs the consumer has, and every lane is a way a make is made', () => {
+test('every need has its make or, where the consumer names what meets it, one make for each name; every make meets needs the consumer has, and every lane is a way a make is made', () => {
   for (const C of consumers) {
     const needs = new Set(C.needs.map((/** @type {any} */ n) => n.id)), ids = C.makes.map((/** @type {any} */ m) => m.id);
     assert.equal(needs.size, C.needs.length, `${C.id}: a need is listed twice`);
     assert.equal(new Set(ids).size, ids.length, `${C.id}: a make is listed twice`);
-    for (const n of C.needs) assert.equal(C.makes.filter((/** @type {any} */ m) => m.meets.includes(n.id)).length, 1, `${C.id}: ${n.id} has no one make`);
+    for (const n of C.needs) {
+      const own = makesFor(C, n.id);
+      if (!n.by?.length) { assert.equal(own.length, 1, `${C.id}: ${n.id} has no one make`); if (n.by) assert.equal(own[0].kind, 'own', `${C.id}: ${n.id} names nothing that meets it`); continue; }
+      // What meets it is a capability made under that name, or what a behavior is checked against: the capabilities it names, or its profiles.
+      assert.deepEqual(own.flatMap((/** @type {any} */ m) => m.kind === 'foundation' ? m.addition.profiles ?? m.commands : [m.id]), n.by, `${C.id}: ${n.id} is made under other names`);
+    }
+    const named = C.needs.flatMap((/** @type {any} */ n) => n.by ?? []);
+    assert.equal(new Set(named).size, named.length, `${C.id}: one name meets two needs`);
+    assert([0, C.needs.length].includes(C.needs.filter((/** @type {any} */ n) => n.by).length), `${C.id}: some needs say what meets them and some do not`);
     for (const m of C.makes) assert.deepEqual(m.meets.filter((/** @type {string} */ id) => !needs.has(id)), [], `${C.id}: ${m.id} meets a need the consumer does not have`);
     const lanes = C.lanes.map((/** @type {any} */ l) => l.id), made = new Set(C.makes.map((/** @type {any} */ m) => m.kind));
     assert.deepEqual(lanes.filter((id) => !made.has(id)), [], `${C.id}: a lane with no make`);
     assert.deepEqual([...made].filter((k) => !lanes.includes(k)), [], `${C.id}: a make in no lane`);
+  }
+});
+
+test('a capability the Readiness view keeps as SEJ is made there under the same name, never from a template', () => {
+  const declared = makes.filter((x) => x.m.kind === 'declared');
+  assert(declared.length > 0, 'no make is declared in Readiness');
+  for (const { C, m } of declared) {
+    assert(readiness.sources[m.id], `${C.id}: ${m.id} has no SEJ in data/readiness/sources.json`);
+    assert(!('template' in m || 'target' in m || 'fixtures' in m), `${C.id}: ${m.id} carries a template's form`);
+  }
+  // Everything the change set proposes for this consumer is one of its makes, and nothing it declares there is left out of the change set.
+  const C = A.consumers[readiness.of.consumer], ids = C.makes.filter((/** @type {any} */ m) => m.kind === 'declared').map((/** @type {any} */ m) => m.id);
+  assert.deepEqual(readiness.of.proposed.filter((/** @type {string} */ id) => !ids.includes(id)), []);
+  const D = live(published(), [...estateIds], {}), S = initial(D, { consumer: C.id });
+  for (const id of ids) {
+    const need = makeOf(C, id).meets[0], T = step(S, { make: id }, D);
+    assert.deepEqual([T.sel, T.editor], ['need:' + need, null], `${id} opened an editor`);
+    const html = view(T, D);
+    assert.match(html, /data-t="act:ready"/, `${id} does not lead to Readiness`);
+    assert(!html.includes('data-t="act:make"'), `${id} offers a template`);
+    assert(html.includes(id), `${id} is not named`);
+  }
+});
+
+test('a need several capabilities meet is served once every one of them is, and each is named with where it stands', () => {
+  const several = consumers.flatMap((C) => C.needs.filter((/** @type {any} */ n) => makesFor(C, n.id).length > 1).map((/** @type {any} */ n) => ({ C, n })));
+  assert(several.length > 0, 'no need is met by several');
+  for (const { C, n } of several) {
+    const ids = makesFor(C, n.id).map((/** @type {any} */ m) => m.id);
+    for (let k = 0; k <= ids.length; k += 1) {
+      const index = catalogueIndex({ contractId: 'host-catalog-list.v1', revision: '89@sha256:' + 'a'.repeat(64), capabilities: ['read-active-host-catalog', ...ids.slice(0, k)], operations: [] });
+      const base = live(null, null, {}), D = { ...base, index, catalogue: withActive(base.catalogue, index) }, S = initial(D, { consumer: C.id });
+      assert.equal(needStatus(S, D, C, n.id), k === ids.length ? 'served' : 'open', `${n.id} with ${k} of ${ids.length}`);
+      const html = view(step(S, { sel: 'need:' + n.id }, D), D);
+      for (const [i, id] of ids.entries()) assert(html.includes(`${id} · ${A.surface.consumer.status[i < k ? 'served' : 'open'].word}`), `${n.id}: ${id} with ${k} served`);
+    }
+  }
+});
+
+test('a lane\'s name stays in its head, and a need met by several names the first and how many more, inside its chip', () => {
+  const D = live(published(), [...estateIds], {}), L = A.look.canvas, px = 0.55;
+  for (const C of consumers) {
+    const svg = view(initial(D, { consumer: C.id }), D);
+    for (const l of C.lanes) assert(L.pad + 34 + l.word.length * 16 * px <= L.pad + L.head, `${C.id}: ${l.word} runs into its lane`);
+    for (const n of C.needs.filter((/** @type {any} */ x) => makesFor(C, x.id).length > 1)) {
+      const chip = svg.slice(svg.indexOf(`data-t="need:${n.id}"`)), ids = makesFor(C, n.id).map((/** @type {any} */ m) => m.id);
+      assert.equal(chip.match(/<text class="chip-n mono"[^>]*>([^<]*)</)?.[1], `${ids[0]} +${ids.length - 1}`, n.id);
+    }
+  }
+});
+
+test('the words about a consumer name that consumer, never another', () => {
+  const D = live(published(), [...estateIds], {});
+  for (const C of consumers) for (const n of C.needs.filter((/** @type {any} */ x) => makeFor(C, x.id).kind === 'own')) {
+    const html = view(step(initial(D, { consumer: C.id }), { sel: 'need:' + n.id }, D), D), lens = html.slice(html.indexOf('<section class="lens"'));
+    for (const other of consumers.filter((x) => x.place !== C.place)) assert(!lens.toLowerCase().includes(other.word.toLowerCase()), `${C.id}: ${n.id} names ${other.word}`);
   }
 });
 
@@ -220,7 +288,7 @@ test('a consumer sharing commands opens the owning declaration and links back to
 /** What a make's status is, from what the reads answered: never from the page's own derivation. @param {any} m */
 function answered(/** @type {any} */ active, /** @type {Set<string>} */ estate, /** @type {Record<string, Set<string>>} */ inventories, m) {
   if (m.kind === 'own') return 'own';
-  if (m.kind === 'command') return active.manifest.capabilities.some((/** @type {any} */ c) => c.capabilityId === m.id) ? 'served' : 'open';
+  if (m.kind === 'command' || m.kind === 'declared') return active.manifest.capabilities.some((/** @type {any} */ c) => c.capabilityId === m.id) ? 'served' : 'open';
   if (m.kind === 'foundation') return 'open'; // This read has no activation observations.
   if (m.kind === 'sql') return m.objects.every((/** @type {string} */ o) => inventories[m.db]?.has(o)) ? 'served' : 'open';
   return estate.has(m.declaration.id) ? 'served' : 'open';
@@ -254,7 +322,8 @@ test('The selected index answers command coverage without claiming foundation ev
   assert.ok(open.includes('Open SideFX Foundry'));
   assert.equal(statusOf(S, D, m('github-public')), 'served');
   assert.equal(statusOf(S, D, m('public-file-text')), 'open');
-  assert.equal(statusOf(S, D, m('consumer-launch')), 'unread');
+  assert.equal(statusOf(S, D, m('page-providers')), 'unread');
+  assert.equal(statusOf(S, D, m('consumer-launch')), 'own'); // Foundry's own page launches it; the catalogue makes nothing.
   for (const x of C.cases) assert.equal(caseFacts(S, D, C, x.id).ready, false, x.id);
   const resume = reliesOf(C, 'resume').map(n => n.id);
   for (const need of ['working-copy','run-identity','environment-file','dependency-lock','task-run','consumer-launch'])
@@ -288,7 +357,8 @@ test('commands stage with their fixtures and behavior requirements lead to decla
         assert.equal(O.sel, 'need:' + m.meets[0]);
         assert.equal(O.editor, null);
         assert.deepEqual(O.found, []);
-        for (const id of m.commands) assert(declaredCommands(C.commandConsumer ? A.consumers[C.commandConsumer] : C).has(id), id);
+        const owner = C.commandConsumer ? A.consumers[C.commandConsumer] : C;
+        for (const id of m.commands) assert(declaredCommands(owner).has(id) || makeOf(owner, id)?.kind === 'declared' || servedIds.has(id), id);
         continue;
       }
       const T = step(step(O, { form: answerForm(m) }, D), { commit: true }, D);

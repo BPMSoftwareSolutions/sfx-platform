@@ -4,7 +4,8 @@
  * (the coding agent is the first): its use cases and needs were resolved whole into its document at adoption (data/consumers/<id>.json), which
  * also says how each need is made on these screens. The canvas stands its use cases on top, each with the needs it relies on served so far and
  * whether it can run, then every need in a lane by how it is made: a command added with its fixtures, an addition to a contract every kernel
- * holds, a store run in SQL, a capability authored through the catalogue, or the consumer's own screens. A use case opened lights the needs it
+ * holds, a store run in SQL, a capability authored through the catalogue, one the Readiness view keeps as SEJ and publishes with the rest of its
+ * change set, or the consumer's own screens. A need several capabilities meet names each of them, and stands as the least of them does. A use case opened lights the needs it
  * relies on; a need opened lights the use cases that rely on it, and its lens makes it: Make it opens the New command editor filled from the
  * data with its fixtures, the foundation editor with its addition and its fixtures in colour, or the SQL view with its whole script; Author it
  * opens the author editor, whose OK the page admits as the catalogue's authoring command on the person's word (page.js), its answer folded in
@@ -45,8 +46,12 @@ const cmd = (v) => esc(JSON.stringify(v));
 export const consumerOf = (S, D) => D.consumers[S.consumer] ?? Object.values(D.consumers)[0] ?? null;
 /** A make, by its ID. @param {any} C @param {string | null} id */
 export const makeOf = (C, id) => C.makes.find((/** @type {any} */ m) => m.id === id) ?? null;
-/** The make that meets a need. @param {any} C @param {string | null} need */
-export const makeFor = (C, need) => C.makes.find((/** @type {any} */ m) => m.meets.includes(need)) ?? null;
+/** Every make that meets a need. @param {any} C @param {string | null} need @returns {any[]} */
+export const makesFor = (C, need) => C.makes.filter((/** @type {any} */ m) => m.meets.includes(need));
+/** The make that meets a need, the first where several do. @param {any} C @param {string | null} need */
+export const makeFor = (C, need) => makesFor(C, need)[0] ?? null;
+/** A make the catalogue serves under its own name: from a template, or from the SEJ Readiness keeps. @param {any} m */
+const catalogued = (m) => m.kind === 'command' || m.kind === 'declared';
 /** @param {any} C @param {string | null} id */
 const needOf = (C, id) => C.needs.find((/** @type {any} */ n) => n.id === id) ?? null;
 /** @param {any} C @param {string | null} id */
@@ -68,7 +73,7 @@ export function unreadOf(D, m) {
   if (!D.liveCatalogue || !m || m.kind === 'own') return null;
   // The selected index supplies command identities and routes. A foundation still
   // needs the full read and the matching activation observations.
-  if (m.kind === 'command') return D.active || D.index?.listed ? null : R.active;
+  if (catalogued(m)) return D.active || D.index?.listed ? null : R.active;
   if (m.kind === 'foundation') return D.active ? null : R.active;
   if (m.kind === 'authored') return D.declarations == null ? R.circuits : null;
   if (m.kind === 'sql') {
@@ -199,7 +204,7 @@ function comparisonOf(S, D, m, evidence) {
 export function statusOf(S, D, m) {
   if (!m || m.kind === 'own') return 'own';
   if (unreadOf(D, m)) return 'unread';
-  if (m.kind === 'command') {
+  if (catalogued(m)) {
     // A generation whose receipt does not carry its commands (null, not read) names none of them.
     if ((activeOf(S)?.commands ?? []).includes(m.id)) return 'served';
     if (S.gens.some((/** @type {any} */ g) => (g.commands ?? []).includes(m.id))) return 'published';
@@ -216,8 +221,13 @@ export function statusOf(S, D, m) {
 }
 /** @param {string} st */
 const met = (st) => st === 'served' || st === 'own';
-/** Where a need stands: as its make does. @param {any} S @param {any} D @param {any} C @param {string} id */
-export const needStatus = (S, D, C, id) => statusOf(S, D, makeFor(C, id));
+/** The make a need waits on: the first that is not served, else the first. @param {any} S @param {any} D @param {any} C @param {string | null} id */
+const waitsOn = (S, D, C, id) => { const list = makesFor(C, id); return list.find((m) => !met(statusOf(S, D, m))) ?? list[0] ?? null; };
+/** Where a need stands: as its make does, or the least of them where several meet it. @param {any} S @param {any} D @param {any} C @param {string} id */
+export function needStatus(S, D, C, id) {
+  const all = makesFor(C, id).map((m) => statusOf(S, D, m)), least = ['unread', 'open', 'staged', 'published'].find((st) => all.includes(/** @type {any} */ (st)));
+  return /** @type {ReturnType<typeof statusOf>} */ (least ?? all[0] ?? 'own');
+}
 
 /** The needs a use case relies on: every use case's, and each shown at one of its beats. @param {any} C @param {string | null} id @returns {any[]} */
 export const reliesOf = (C, id) => C.needs.filter((/** @type {any} */ n) => C.every.needs.includes(n.id) || n.seen.some((/** @type {string} */ b) => b.split('#')[0] === id));
@@ -238,6 +248,8 @@ export function consumerFacts(S, D, C) {
   return { word: C.word, ready, cases: C.cases.length, served: served.size, needs: C.needs.length, active: activeOf(S)?.id ?? null };
 }
 
+/** A consumer's name inside a sentence. @param {any} C */
+const inner = (C) => C.word.replace(/^The /, 'the ');
 /** Where a need lands, in words. @param {any} D @param {string} where */
 const whereOf = (D, where) => D.surface.consumer.where[where] ?? where;
 /** The capability a command make calls: its target, or what its template calls. @param {any} D @param {any} m */
@@ -246,11 +258,12 @@ const targetOf = (D, m) => m.target ?? D.kinds.templates.find((/** @type {any} *
 function howOf(D, C, m) {
   const H = D.surface.consumer.how;
   if (m.kind === 'command') return fill(H.command, { id: m.id, route: m.path ? `${m.method} ${m.path}` : D.surface.consumer.runs, operation: operationWord(D, m.path ? { method: m.method, path: m.path, result: m.result } : null), target: targetOf(D, m) });
+  if (m.kind === 'declared') return fill(H.declared, m);
   if (m.kind === 'foundation' && D.liveCatalogue) return m.commands.join(', ');
   if (m.kind === 'foundation') return fill(H.foundation, { contract: C.contracts[m.contract].word });
   if (m.kind === 'sql') return fill(H.sql, { title: m.title, db: D.engineering.databases.find((/** @type {any} */ d) => d.id === m.db)?.name ?? m.db });
   if (m.kind === 'authored') return fill(H.authored, m);
-  return H.own;
+  return fill(H.own, { consumer: inner(C) });
 }
 /** The address of the consumer's place in the shell's navigation, or null where the navigation has no such place. @param {any} C */
 export const placeOf = (C) => {
@@ -327,7 +340,7 @@ export function consumerStep(T, c, D, S) {
   if (c.commit && S.editor?.declare) return declareCommit(T, D, S, makeOf(C, declOf(D, S.editor.declare)?.command ?? null)?.meets[0] ?? '');
   if (c.make) {
     const m = makeOf(C, c.make);
-    if (D.liveCatalogue && m?.kind === 'foundation') return { ...T, sel: 'need:' + m.meets[0], editor: null, panel: null };
+    if (m?.kind === 'declared' || D.liveCatalogue && m?.kind === 'foundation') return { ...T, sel: 'need:' + m.meets[0], editor: null, panel: null };
     if (!m || statusOf(S, D, m) !== 'open') return T;
     if (m.kind === 'command') {
       const who = Object.fromEntries(Object.keys(D.kinds.callers).map((k) => [`who:${k}`, m.callers.includes(k) ? 'yes' : 'no']));
@@ -426,7 +439,7 @@ export function drawConsumer(S, D) {
     list.forEach((/** @type {any} */ n, /** @type {number} */ k) => {
       const cx = x0 + (k % cols) * (w + Lc.gap), cy = y + Math.floor(k / cols) * (H + Lc.gap);
       const m = makeFor(C, n.id), st = needStatus(S, D, C, n.id), Sw = W.status[st];
-      const sub = m.kind === 'command' ? m.id : m.kind === 'foundation' ? C.contracts[m.contract].word : m.kind === 'sql' ? m.title : m.kind === 'authored' ? m.by : whereOf(D, n.where);
+      const all = makesFor(C, n.id), sub = catalogued(m) ? all[0].id + (all.length > 1 ? ` +${all.length - 1}` : '') : m.kind === 'foundation' ? C.contracts[m.contract].word : m.kind === 'sql' ? m.title : m.kind === 'authored' ? m.by : whereOf(D, n.where);
       body.push(link(`need:${n.id}`, { sel: `need:${n.id}` }, `chip ac cn-need st-${st}`, fill(W.needAria, { word: n.word, status: Sw.word }),
         `${chipBox(cx, cy, w, H)}${glyph(Sw.glyph, cx + 10, cy + 10, 15, `chip-g tone-${Sw.tone}`)}<text class="chip-name" x="${cx + 32}" y="${cy + 22}">${esc(cut(n.word, w - 44, 12))}</text>`
         + `<text class="chip-n mono" x="${cx + 12}" y="${cy + 44}">${esc(cut(sub, w - 24, 10.5))}</text><text class="chip-n cn-word tone-${Sw.tone}" x="${cx + 12}" y="${cy + 63}">${esc(Sw.word)}</text>`, row + Math.floor(k / cols)));
@@ -452,7 +465,7 @@ const act = (D, id, c, o = {}) => { const A = D.surface.consumer.actions[id]; re
 /** The link that opens the consumer's own place in the shell, or nothing where the navigation has no such place. @param {any} D @param {any} C */
 const visit = (D, C) => {
   const A = D.surface.consumer.actions.visit, href = placeOf(C);
-  const word = fill(A.word, { consumer: C.word.replace(/^The /, 'the ') });
+  const word = fill(A.word, { consumer: inner(C) });
   return href ? `<a class="act" href="${esc(href)}" data-t="act:visit">${icon(A.glyph)}<span>${esc(word)}</span></a>` : '';
 };
 
@@ -470,7 +483,7 @@ function needIcon(S, D, C, n) {
 function fixturesOf(D, C, m, S) {
   const W = D.surface.consumer.editor, F = D.surface.editors.fixture, asks = !!S && D.liveCatalogue;
   const expectations = D.liveCatalogue && m.kind === 'foundation';
-  return `<div class="fld cn-fx${expectations ? ' cn-expected' : ''}"><span>${esc(W.fixtures)}</span><ol class="cn-fixtures">${m.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => `<li><span class="cn-from" data-t="from:${esc(f.from)}">${icon('chat')}<span>${esc(fill(W.from, { at: f.from }))}</span></span>${inlineOf(D.languages, f.input)}<b class="cn-out">${icon('arrow-right')}<span>${expectations ? esc(W.foundation.expects) + ' ' : ''}${esc(f.outcome)}</span></b>${asks ? input(S, `expected:${i}`, F.expected, { ...jsonIn(D), area: true, hint: F.expectedHint }) : ''}</li>`).join('')}</ol></div>`;
+  return `<div class="fld cn-fx${expectations ? ' cn-expected' : ''}"><span>${esc(fill(W.fixtures, { consumer: inner(C) }))}</span><ol class="cn-fixtures">${m.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => `<li><span class="cn-from" data-t="from:${esc(f.from)}">${icon('chat')}<span>${esc(fill(W.from, { at: f.from }))}</span></span>${inlineOf(D.languages, f.input)}<b class="cn-out">${icon('arrow-right')}<span>${expectations ? esc(W.foundation.expects) + ' ' : ''}${esc(f.outcome)}</span></b>${asks ? input(S, `expected:${i}`, F.expected, { ...jsonIn(D), area: true, hint: F.expectedHint }) : ''}</li>`).join('')}</ol></div>`;
 }
 
 /**
@@ -506,14 +519,15 @@ export function consumerLensOf(S, D) {
     tiles.push(...laneRows('case', f.needs));
     acts.push(visit(D, C));
   } else if (n) {
-    const m = makeFor(C, n.id), st = statusOf(S, D, m), Sw = W.status[st], used = usedBy(C, n.id);
+    const all = makesFor(C, n.id), m = waitsOn(S, D, C, n.id), st = needStatus(S, D, C, n.id), Sw = W.status[st], used = usedBy(C, n.id);
     head = headOf({ glyph: Sw.glyph, title: n.word, sub: `${whereOf(D, n.where)} · ${Sw.word}`, tone: st === 'served' ? 'green' : st === 'open' ? 'amber' : 'blue' });
     tiles.push(tile('need-what', { ...T.what, value: n.what, pop: n.what }));
     tiles.push(tile('need-where', { ...T.where, value: whereOf(D, n.where), sub: n.via ?? undefined }));
+    if (n.by?.length) tiles.push(tile('need-by', { ...T.by, value: n.by.join(', '), sub: fill(T.by.sub, { n: n.by.length }), pop: n.by.join('\n') }));
     tiles.push(tile('need-how', { ...T.how, value: howOf(D, C, m), pop: m.about }));
-    tiles.push(tile('need-status', { ...T.status, glyph: Sw.glyph, value: Sw.word, sub: fill(Sw.about, { read: unreadOf(D, m) ?? '' }), tone: Sw.tone }));
+    tiles.push(tile('need-status', { ...T.status, glyph: Sw.glyph, value: Sw.word, sub: fill(Sw.about, { read: unreadOf(D, m) ?? '', consumer: C.word }), tone: Sw.tone }));
     if (used.length) tiles.push(rowTile('need-used', { ...T.used, sub: fill(T.used.sub, { n: used.length }), items: used.map((u) => { const f = caseFacts(S, D, C, u.id); return { id: u.id, pic: icon(f.ready ? W.ready.glyph : W.waiting.glyph, f.ready ? 'tone-ok' : 'tone-warn'), word: u.title, pop: fill(W.met, f), tone: f.ready ? 'ok' : 'warn', go: { sel: `case:${u.id}` } }; }) }));
-    if (m.kind === 'command' || m.kind === 'foundation') tiles.push(tile('need-fixtures', { ...T.fixtures, value: fill(T.fixtures.value, { n: m.fixtures.length }), pop: m.fixtures.map((/** @type {any} */ f) => `${f.from} → ${f.outcome}`).join('\n') }));
+    if (m.kind === 'command' || m.kind === 'foundation') tiles.push(tile('need-fixtures', { ...T.fixtures, value: fill(T.fixtures.value, { n: m.fixtures.length }), sub: fill(T.fixtures.sub, { consumer: inner(C) }), pop: m.fixtures.map((/** @type {any} */ f) => `${f.from} → ${f.outcome}`).join('\n') }));
     if (m.kind === 'command') {
       const t = targetOf(D, m), cap = C.capabilities.find((/** @type {any} */ c) => c.id === t);
       if (cap) tiles.push(tile('need-capability', { ...T.capability, value: t, sub: T.capability.sub, tone: 'warn', pop: `${cap.word}\n\n${cap.what}` }));
@@ -530,7 +544,7 @@ export function consumerLensOf(S, D) {
       tiles.push(tile('need-declaration', a ? { ...T.declaration, value: short(a.digest ?? ''), sub: a.outcome, tone: 'ok', pop: a.digest ?? '' } : st === 'served' ? { ...T.declaration, value: m.declaration.id, sub: Sw.about, tone: 'ok' } : { ...T.declaration, value: T.declaration.none, sub: fill(T.declaration.noneSub, { after: m.after.join(', '), n: m.after.length }) }));
       if (a) tiles.push(tile('need-stored', { ...T.stored, value: m.declaration.id, sub: fill(T.stored.sub, { outcome: a.outcome, run: a.run }), tone: 'ok' }));
     }
-    if (m.kind === 'own') tiles.push(tile('need-seen', { ...T.seen, value: fill(T.seen.value, { n: n.seen.length }), sub: T.seen.sub, pop: n.seen.join('\n') }));
+    if (m.kind === 'own') tiles.push(tile('need-seen', { ...T.seen, value: fill(T.seen.value, { n: n.seen.length }), sub: fill(T.seen.sub, { consumer: inner(C) }), pop: n.seen.join('\n') }));
     if (m.kind === 'command' || m.kind === 'foundation') extra = fixturesOf(D, C, m);
     if (m.kind === 'authored' && a0(S, m)) extra += declarationSejOf(D, m);
     // What it makes, with its feature spec: where the spec and its SEJ disagree.
@@ -575,9 +589,14 @@ export function consumerLensOf(S, D) {
         acts.push(btn('declare:' + id, go, '<span>' + esc(id + ' · ' + W.status[status].word) + '</span>', 'act'));
       }
     }
+    else if (all.length > 1) {
+      // Several capabilities meet it: each where it stands, opened where the catalogue has it and made where it doesn't.
+      for (const x of all) { const sx = statusOf(S, D, x); acts.push(btn(`declare:${x.id}`, sx === 'open' || sx === 'unread' ? { make: x.id } : { open: x.id }, `<span>${esc(`${x.id} · ${W.status[sx].word}`)}</span>`, `act${x === m && st === 'open' ? ' primary' : ''}`)); }
+    }
+    else if (m.kind === 'declared' && (st === 'open' || st === 'unread')) acts.push(act(D, 'ready', { ready: 'view' }, { primary: true }));
     else if (st === 'open' && m.kind === 'authored') acts.push(act(D, 'author', { make: m.id }, { primary: true, off: !m.after.every((/** @type {string} */ id) => statusOf(S, D, makeOf(C, id)) === 'served') }));
     else if (st === 'open') acts.push(act(D, 'make', { make: m.id }, { primary: true }));
-    else if (m.kind === 'command') acts.push(act(D, 'open', { open: m.id }));
+    else if (catalogued(m)) acts.push(act(D, 'open', { open: m.id }));
     else if (m.kind === 'foundation' && st !== 'staged') { const g = [...S.gens].reverse().find((/** @type {any} */ x) => (x.foundations ?? []).includes(m.id)); if (g) acts.push(act(D, 'gen', { show: `gen:${g.id}` })); }
     else if (m.kind === 'foundation') acts.push(act(D, 'open', { panel: 'changes' }));
     else if (m.kind === 'sql') acts.push(act(D, 'open', { sql: m.db }));

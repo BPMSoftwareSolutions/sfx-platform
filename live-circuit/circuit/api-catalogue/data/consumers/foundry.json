@@ -19,6 +19,12 @@
       "about": "Proposed catalogue capabilities invoked through POST /runs only on request. Each needs the estate capability it calls and complete fixture answers."
     },
     {
+      "id": "declared",
+      "word": "In Readiness",
+      "glyph": "compose",
+      "about": "Capabilities the Readiness view keeps as SEJ, each under the name the design gives it. They are published together as one change set once every scene passes on it."
+    },
+    {
       "id": "foundation",
       "word": "Foundations",
       "glyph": "basis",
@@ -51,43 +57,13 @@
     },
     {
       "id": "read-github-commit",
-      "word": "File accounting",
-      "what": "Every file of a repository placed in one area by accounting rules kept as data, the counts on the repository's page"
+      "word": "GitHub repository at a commit",
+      "what": "A repository's files at a commit, as its tree lists them, read from GitHub through the installation token kept in the vault, the agent and every model holding only its reference"
     },
     {
       "id": "read-github-file",
       "word": "GitHub file text",
       "what": "One file of a repository at a commit: its text and the SHA-256 of its bytes, read from GitHub through the installation token kept in the vault, the agent and every model holding only its reference"
-    },
-    {
-      "id": "materialize-source-worktree",
-      "word": "Working copy",
-      "what": "A workspace provider that owns the working tree: a repository's resolved commit made into a working tree once, the first time an edit, a save, a task or an attached file needs one, and reused after; never moved by its branch upstream; an existing checkout attached only once its HEAD and local edits are reconciled; the provider's snapshot still readable when a checkout fails"
-    },
-    {
-      "id": "execute-locked-project-task",
-      "word": "Task run",
-      "what": "A process provider that owns a task's lifecycle: the project's own task run in the working tree with its exact command, folder, environment identity and lock, its output bounded and kept, its diagnostics placed by file and line, its exit and every file it emitted kept by digest, and only a run that held on the working revision supplying what runs; the repository's scripts kept apart from the engineer's credentials and production data, the source grant never a grant to execute"
-    },
-    {
-      "id": "read-typescript-selection",
-      "word": "TypeScript reading",
-      "what": "TypeScript read by rule: its types blanked in place so every line and column holds, parsed into its syntax tree, and written as SEJ by the TypeScript and page reading profiles as data with revisions, every form credited to its rule and the lines it read, a node no rule writes a hole listed for the model"
-    },
-    {
-      "id": "read-java-selection",
-      "word": "Java syntax",
-      "what": "Java read into its syntax tree in the reading, as the frontend kernel reads JavaScript with acorn"
-    },
-    {
-      "id": "compare-isolated-methods",
-      "word": "Parity",
-      "what": "Original and circuit compared case by case, each difference tied on the part of the circuit it concerns"
-    },
-    {
-      "id": "prepare-pinned-composition",
-      "word": "Replacement",
-      "what": "Prepare the proposed change only. Writing it requires separate authorization and a successful comparison on the pinned revision."
     }
   ],
   "declarations": [],
@@ -121,6 +97,63 @@
           "input": {
             "organization": "BPMSoftwareSolutions",
             "credentialRef": "vault:github-bpmsoftwaresolutions"
+          },
+          "outcome": "RETURNED"
+        }
+      ]
+    },
+    {
+      "kind": "command",
+      "id": "read-source-repository",
+      "meets": [
+        "github-source"
+      ],
+      "template": "answer-from-capability",
+      "target": "read-github-commit",
+      "domain": "code",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user"
+      ],
+      "about": "A repository's files at the commit the person names, or at its current head, read through an installation token kept in the vault, the agent and every model holding only its reference",
+      "fixtures": [
+        {
+          "from": "connect#read",
+          "input": {
+            "organization": "BPMSoftwareSolutions",
+            "credentialRef": "vault:github-bpmsoftwaresolutions",
+            "repository": "tiny-svg-editor",
+            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c"
+          },
+          "outcome": "RETURNED"
+        }
+      ]
+    },
+    {
+      "kind": "command",
+      "id": "read-source-file",
+      "meets": [
+        "github-source"
+      ],
+      "template": "answer-from-capability",
+      "target": "read-github-file",
+      "domain": "code",
+      "method": "GET",
+      "path": "/source-files",
+      "callers": [
+        "user"
+      ],
+      "about": "One file's text at the commit its repository was read at, with the SHA-256 of its bytes, read through the installation token kept in the vault. The editor reads it when the person opens the file; nothing is written and no run is admitted by opening it.",
+      "fixtures": [
+        {
+          "from": "connect#files",
+          "input": {
+            "organization": "BPMSoftwareSolutions",
+            "credentialRef": "vault:github-bpmsoftwaresolutions",
+            "repository": "tiny-svg-editor",
+            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+            "path": "src/index.ts"
           },
           "outcome": "RETURNED"
         }
@@ -208,304 +241,77 @@
       ]
     },
     {
-      "kind": "foundation",
-      "id": "measures",
-      "meets": [
-        "measures"
-      ],
-      "commands": [
-        "list-source-repositories"
-      ],
-      "contract": "evidence",
-      "word": "Measures",
-      "about": "The modernization measures, each worked out from the estate, the writings and the runs, at the organization's and the repository's scope",
-      "addition": {
-        "requirement": "measures",
-        "beats": [
-          "connect#source",
-          "replace#ready",
-          "replace#end"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "connect#source",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "credentialRef": "vault:github-bpmsoftwaresolutions",
-            "requirement": "measures"
-          },
-          "outcome": "Evidence of measures"
-        }
-      ]
-    },
-    {
-      "kind": "command",
-      "id": "read-source-repository",
-      "meets": [
-        "file-accounting"
-      ],
-      "template": "answer-from-capability",
-      "target": "read-github-commit",
-      "domain": "code",
-      "method": "POST",
-      "path": "",
-      "callers": [
-        "user"
-      ],
-      "about": "Every file of a repository placed in one area by accounting rules kept as data, the counts on the repository's page",
-      "fixtures": [
-        {
-          "from": "connect#read",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "credentialRef": "vault:github-bpmsoftwaresolutions",
-            "repository": "tiny-svg-editor",
-            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c"
-          },
-          "outcome": "RETURNED"
-        }
-      ]
-    },
-    {
-      "kind": "command",
-      "id": "read-source-file",
-      "meets": [
-        "source-file-text"
-      ],
-      "template": "answer-from-capability",
-      "target": "read-github-file",
-      "domain": "code",
-      "method": "GET",
-      "path": "/source-files",
-      "callers": [
-        "user"
-      ],
-      "about": "One file's text at the commit its repository was read at, with the SHA-256 of its bytes, read through the installation token kept in the vault. The editor reads it when the person opens the file; nothing is written and no run is admitted by opening it.",
-      "fixtures": [
-        {
-          "from": "connect#files",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "credentialRef": "vault:github-bpmsoftwaresolutions",
-            "repository": "tiny-svg-editor",
-            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
-            "path": "src/index.ts"
-          },
-          "outcome": "RETURNED"
-        }
-      ]
-    },
-    {
-      "kind": "command",
-      "id": "open-working-copy",
+      "kind": "declared",
+      "id": "make-working-copy",
       "meets": [
         "working-copy"
       ],
-      "template": "answer-from-capability",
-      "target": "materialize-source-worktree",
-      "domain": "code",
-      "method": "POST",
-      "path": "",
-      "callers": [
-        "user"
-      ],
-      "about": "A workspace provider that owns the working tree: a repository's resolved commit made into a working tree once, the first time an edit, a save, a task or an attached file needs one, and reused after; never moved by its branch upstream; an existing checkout attached only once its HEAD and local edits are reconciled; the provider's snapshot still readable when a checkout fails",
-      "fixtures": [
-        {
-          "from": "open#type",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "tiny-svg-editor",
-            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c"
-          },
-          "outcome": "RETURNED"
-        }
-      ]
+      "about": "A workspace provider that owns the working tree: a repository's resolved commit made into a working tree once, the first time an edit, a save, a task or an attached file needs one, and reused after; never moved by its branch upstream; an existing checkout attached only once its HEAD and local edits are reconciled; the provider's snapshot still readable when a checkout fails"
     },
     {
-      "kind": "foundation",
-      "id": "environment-file",
-      "meets": [
-        "environment-file"
-      ],
-      "commands": [
-        "open-working-copy"
-      ],
-      "contract": "evidence",
-      "word": "Environment file",
-      "about": "A file a project names but doesn't hold (a parent configuration a build extends), supplied by the workspace outside the tracked source with its text and digest, attached as part of the effective configuration and of every later run's identity, the tracked source unchanged",
-      "addition": {
-        "requirement": "environment-file",
-        "beats": [
-          "build#attach",
-          "resume#rebuild"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "build#attach",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "tiny-svg-editor",
-            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
-            "requirement": "environment-file"
-          },
-          "outcome": "Evidence of environment file"
-        }
-      ]
-    },
-    {
-      "kind": "command",
-      "id": "run-workspace-task",
-      "meets": [
-        "task-run"
-      ],
-      "template": "answer-from-capability",
-      "target": "execute-locked-project-task",
-      "domain": "code",
-      "method": "POST",
-      "path": "",
-      "callers": [
-        "user"
-      ],
-      "about": "A process provider that owns a task's lifecycle: the project's own task run in the working tree with its exact command, folder, environment identity and lock, its output bounded and kept, its diagnostics placed by file and line, its exit and every file it emitted kept by digest, and only a run that held on the working revision supplying what runs; the repository's scripts kept apart from the engineer's credentials and production data, the source grant never a grant to execute",
-      "fixtures": [
-        {
-          "from": "build#build",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "tiny-svg-editor",
-            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
-            "task": "build"
-          },
-          "outcome": "RETURNED"
-        }
-      ]
-    },
-    {
-      "kind": "foundation",
-      "id": "dependency-lock",
+      "kind": "declared",
+      "id": "lock-dependencies",
       "meets": [
         "dependency-lock"
       ],
-      "commands": [
-        "run-workspace-task"
-      ],
-      "contract": "evidence",
-      "word": "Dependency lock",
-      "about": "Dependencies resolved before a project's first task, with install scripts off, to a lock recorded by digest when the repository keeps none of its own, so every later task runs on the same resolution",
-      "addition": {
-        "requirement": "dependency-lock",
-        "beats": [
-          "build#build",
-          "resume#rebuild"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "build#build",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "tiny-svg-editor",
-            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
-            "task": "build",
-            "requirement": "dependency-lock"
-          },
-          "outcome": "Evidence of dependency lock"
-        }
-      ]
+      "about": "Dependencies resolved before a project's first task, with install scripts off, to a lock recorded by digest when the repository keeps none of its own, so every later task runs on the same resolution"
     },
     {
-      "kind": "foundation",
-      "id": "run-identity",
+      "kind": "declared",
+      "id": "run-project-task",
+      "meets": [
+        "task-run"
+      ],
+      "about": "A process provider that owns a task's lifecycle: the project's own task run in the working tree with its exact command, folder, environment identity and lock, its output bounded and kept, its diagnostics placed by file and line, its exit and every file it emitted kept by digest, and only a run that held on the working revision supplying what runs; the repository's scripts kept apart from the engineer's credentials and production data, the source grant never a grant to execute"
+    },
+    {
+      "kind": "declared",
+      "id": "attach-environment-file",
+      "meets": [
+        "environment-file"
+      ],
+      "about": "A file a project names but doesn't hold (a parent configuration a build extends), supplied by the workspace outside the tracked source with its text and digest, attached as part of the effective configuration and of every later run's identity, the tracked source unchanged"
+    },
+    {
+      "kind": "declared",
+      "id": "keep-run-identity",
       "meets": [
         "run-identity"
       ],
-      "commands": [
-        "run-workspace-task"
-      ],
-      "contract": "evidence",
-      "word": "Run identity",
-      "about": "A run's identity, kept with what it observed: repository, pinned commit, working-tree revision, effective configuration, dependency lock, tool versions, the artifact and its entry; earlier evidence reused only while those inputs still agree, a save or an attached file making it history",
-      "addition": {
-        "requirement": "run-identity",
-        "beats": [
-          "build#artifact",
-          "open#save",
-          "resume#history",
-          "resume#rerun",
-          "run#page",
-          "transform#both",
-          "unverified#history"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "build#artifact",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "tiny-svg-editor",
-            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
-            "task": "build",
-            "requirement": "run-identity"
-          },
-          "outcome": "Evidence of run identity"
-        }
-      ]
+      "about": "A run's identity, kept with what it observed: repository, pinned commit, working-tree revision, effective configuration, dependency lock, tool versions, the artifact and its entry; earlier evidence reused only while those inputs still agree, a save or an attached file making it history"
     },
     {
-      "kind": "foundation",
       "id": "consumer-launch",
+      "kind": "own",
       "meets": [
         "consumer-launch"
       ],
-      "commands": [
-        "run-workspace-task"
-      ],
-      "contract": "evidence",
-      "word": "Consumer launch",
-      "about": "A library launched in its consumer page: the build that holds supplying the artifact by digest, a fresh page for every launch in an isolated browser host with Stop and Restart, the operation called with the arguments as typed, and what the page observes (what the call returned, each attribute changed in order, the element's attributes after, its console) kept with the launch's identity",
-      "addition": {
-        "requirement": "consumer-launch",
-        "beats": [
-          "run#move",
-          "run#observe",
-          "run#offset",
-          "run#restart",
-          "resume#rerun",
-          "transform#both"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "run#move",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "tiny-svg-editor",
-            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
-            "task": "build",
-            "requirement": "consumer-launch"
-          },
-          "outcome": "Evidence of consumer launch"
-        }
-      ]
+      "about": "A library launched in its consumer page: the build that holds supplying the artifact by digest, a fresh page for every launch in an isolated browser host with Stop and Restart, the operation called with the arguments as typed, and what the page observes (what the call returned, each attribute changed in order, the element's attributes after, its console) kept with the launch's identity"
     },
     {
-      "kind": "command",
-      "id": "transform-workspace-source",
+      "kind": "foundation",
+      "id": "typescript-reading",
       "meets": [
         "typescript-reading"
       ],
-      "template": "answer-from-capability",
-      "target": "read-typescript-selection",
-      "domain": "code",
-      "method": "POST",
-      "path": "",
-      "callers": [
-        "user"
+      "commands": [
+        "read-code-into-circuit",
+        "parse-frontend-syntax"
       ],
+      "contract": "evidence",
+      "word": "TypeScript reading",
       "about": "TypeScript read by rule: its types blanked in place so every line and column holds, parsed into its syntax tree, and written as SEJ by the TypeScript and page reading profiles as data with revisions, every form credited to its rule and the lines it read, a node no rule writes a hole listed for the model",
+      "addition": {
+        "requirement": "typescript-reading",
+        "beats": [
+          "transform#select",
+          "transform#sej",
+          "transform#compose",
+          "boundary#bind",
+          "defect#write",
+          "unverified#held"
+        ]
+      },
       "fixtures": [
         {
           "from": "transform#select",
@@ -514,9 +320,10 @@
             "repository": "tiny-svg-editor",
             "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
             "file": "src/index.ts",
-            "method": "translate"
+            "method": "translate",
+            "requirement": "typescript-reading"
           },
-          "outcome": "RETURNED"
+          "outcome": "Evidence of typescript reading"
         }
       ]
     },
@@ -527,7 +334,7 @@
         "page-providers"
       ],
       "commands": [
-        "transform-workspace-source"
+        "compare-circuit-parity"
       ],
       "contract": "evidence",
       "word": "Page providers",
@@ -537,6 +344,11 @@
         "beats": [
           "transform#write",
           "transform#both"
+        ],
+        "profiles": [
+          "page-find",
+          "page-read-attribute",
+          "page-write-attribute"
         ]
       },
       "fixtures": [
@@ -555,140 +367,44 @@
       ]
     },
     {
-      "kind": "foundation",
-      "id": "circuit-parity",
+      "kind": "declared",
+      "id": "compare-circuit-parity",
       "meets": [
         "circuit-parity"
       ],
-      "commands": [
-        "transform-workspace-source"
-      ],
-      "contract": "evidence",
-      "word": "Circuit parity",
-      "about": "A transformed circuit run on the cases of the original's own launches through its kernels, each provider answering what the page held, and compared with the original on what it returns, each attribute it changes in order and the element after; a call no fixture answers is unverified, never a pass",
-      "addition": {
-        "requirement": "circuit-parity",
-        "beats": [
-          "transform#both",
-          "defect#planted",
-          "unverified#drop",
-          "boundary#request"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "transform#both",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "tiny-svg-editor",
-            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
-            "file": "src/index.ts",
-            "method": "translate",
-            "requirement": "circuit-parity"
-          },
-          "outcome": "Evidence of circuit parity"
-        }
-      ]
+      "about": "A transformed circuit run on the cases of the original's own launches through its kernels, each provider answering what the page held, and compared with the original on what it returns, each attribute it changes in order and the element after; a call no fixture answers is unverified, never a pass"
     },
     {
-      "kind": "foundation",
-      "id": "bound-capability",
+      "kind": "declared",
+      "id": "invoke-bound-capability",
       "meets": [
         "bound-capability"
       ],
-      "commands": [
-        "transform-workspace-source"
-      ],
-      "contract": "evidence",
-      "word": "Bound capability",
-      "about": "A step of a circuit bound to a capability on another kernel (its own expression, run there) and called over HTTP, each call kept with its request, its answer and the receipt the kernel gives",
-      "addition": {
-        "requirement": "bound-capability",
-        "beats": [
-          "boundary#bind",
-          "boundary#request",
-          "boundary#missing",
-          "defect#planted",
-          "unverified#drop"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "boundary#bind",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "tiny-svg-editor",
-            "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
-            "file": "src/index.ts",
-            "method": "translate",
-            "requirement": "bound-capability"
-          },
-          "outcome": "Evidence of bound capability"
-        }
-      ]
+      "about": "A step of a circuit bound to a capability on another kernel (its own expression, run there) and called over HTTP, each call kept with its request, its answer and the receipt the kernel gives"
     },
     {
-      "kind": "command",
-      "id": "read-java-method",
+      "kind": "declared",
+      "id": "account-repository-files",
+      "meets": [
+        "file-accounting"
+      ],
+      "about": "Every file of a repository placed in one area by accounting rules kept as data, the counts on the repository's page"
+    },
+    {
+      "kind": "declared",
+      "id": "parse-java-syntax",
       "meets": [
         "java-syntax"
       ],
-      "template": "answer-from-capability",
-      "target": "read-java-selection",
-      "domain": "code",
-      "method": "POST",
-      "path": "",
-      "callers": [
-        "user"
-      ],
-      "about": "Java read into its syntax tree in the reading, as the frontend kernel reads JavaScript with acorn",
-      "fixtures": [
-        {
-          "from": "reconstruct#three",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "sfx-springboot",
-            "revision": "8f0f340",
-            "method": "approve"
-          },
-          "outcome": "RETURNED"
-        }
-      ]
+      "about": "Java read into its syntax tree in the reading, as the frontend kernel reads JavaScript with acorn"
     },
     {
-      "kind": "foundation",
-      "id": "java-rules",
+      "kind": "declared",
+      "id": "read-java-into-sej",
       "meets": [
         "java-rules"
       ],
-      "commands": [
-        "read-java-method"
-      ],
-      "contract": "evidence",
-      "word": "Java rules",
-      "about": "Java, Spring Boot and Jackson reading rules as data with revisions; the SEJ written by rule and every form credited to its rule, a plain read or the model, with the lines it read",
-      "addition": {
-        "requirement": "java-rules",
-        "beats": [
-          "reconstruct#three",
-          "reconstruct#plain",
-          "reconstruct#selection-claim",
-          "replace#learn"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "reconstruct#three",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "sfx-springboot",
-            "revision": "8f0f340",
-            "method": "approve",
-            "requirement": "java-rules"
-          },
-          "outcome": "Evidence of java rules"
-        }
-      ]
+      "about": "Java, Spring Boot and Jackson reading rules as data with revisions; the SEJ written by rule and every form credited to its rule, a plain read or the model, with the lines it read"
     },
     {
       "kind": "foundation",
@@ -697,7 +413,7 @@
         "model-reading"
       ],
       "commands": [
-        "read-java-method"
+        "name-source-reading"
       ],
       "contract": "evidence",
       "word": "Model reading",
@@ -724,69 +440,20 @@
       ]
     },
     {
-      "kind": "foundation",
-      "id": "collaborator-signatures",
+      "kind": "declared",
+      "id": "read-collaborator-signatures",
       "meets": [
         "collaborator-signatures"
       ],
-      "commands": [
-        "read-java-method"
-      ],
-      "contract": "evidence",
-      "word": "Collaborator signatures",
-      "about": "Each collaborator's declaration read from the repository, so a call's request is named as the collaborator names what it takes",
-      "addition": {
-        "requirement": "collaborator-signatures",
-        "beats": [
-          "reconstruct#admitted"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "reconstruct#admitted",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "sfx-springboot",
-            "revision": "8f0f340",
-            "method": "approve",
-            "requirement": "collaborator-signatures"
-          },
-          "outcome": "Evidence of collaborator signatures"
-        }
-      ]
+      "about": "Each collaborator's declaration read from the repository, so a call's request is named as the collaborator names what it takes"
     },
     {
-      "kind": "foundation",
-      "id": "ways-in",
+      "kind": "declared",
+      "id": "find-ways-in",
       "meets": [
         "ways-in"
       ],
-      "commands": [
-        "read-java-method"
-      ],
-      "contract": "evidence",
-      "word": "Ways in",
-      "about": "A repository's ways in found by rule, each written as a circuit that binds the capability it reaches by reference",
-      "addition": {
-        "requirement": "ways-in",
-        "beats": [
-          "connect#group",
-          "reconstruct#desktop"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "connect#group",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "sfx-springboot",
-            "revision": "8f0f340",
-            "method": "approve",
-            "requirement": "ways-in"
-          },
-          "outcome": "Evidence of ways in"
-        }
-      ]
+      "about": "A repository's ways in found by rule, each written as a circuit that binds the capability it reaches by reference"
     },
     {
       "kind": "foundation",
@@ -795,7 +462,7 @@
         "java-kernel-profiles"
       ],
       "commands": [
-        "read-java-method"
+        "read-java-into-sej"
       ],
       "contract": "evidence",
       "word": "Profiles for Java source",
@@ -805,6 +472,9 @@
         "beats": [
           "reconstruct#admitted",
           "replace#all"
+        ],
+        "profiles": [
+          "java-provider-call"
         ]
       },
       "fixtures": [
@@ -822,167 +492,36 @@
       ]
     },
     {
-      "kind": "foundation",
-      "id": "pii-classification",
+      "kind": "declared",
+      "id": "classify-personal-data",
       "meets": [
         "pii-classification"
       ],
-      "commands": [
-        "read-java-method"
-      ],
-      "contract": "evidence",
-      "word": "PII classification",
-      "about": "Classified values (an approver's identifier, a bearer token) marked in the spec, the SEJ and the contracts, and redacted before any model reads the circuit",
-      "addition": {
-        "requirement": "pii-classification",
-        "beats": [
-          "reconstruct#admitted"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "reconstruct#admitted",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "sfx-springboot",
-            "revision": "8f0f340",
-            "method": "approve",
-            "requirement": "pii-classification"
-          },
-          "outcome": "Evidence of pii classification"
-        }
-      ]
+      "about": "Classified values (an approver's identifier, a bearer token) marked in the spec, the SEJ and the contracts, and redacted before any model reads the circuit"
     },
     {
-      "kind": "foundation",
-      "id": "module-boundary",
+      "kind": "declared",
+      "id": "write-module-boundary",
       "meets": [
         "module-boundary"
       ],
-      "commands": [
-        "read-java-method"
-      ],
-      "contract": "evidence",
-      "word": "Module boundary",
-      "about": "A module boundary as data with revisions: each module written by the writer from its lines, given what it reads and handing back what is read after it; a merge written once and run at each site",
-      "addition": {
-        "requirement": "module-boundary",
-        "beats": [
-          "reconstruct#ask",
-          "reconstruct#six",
-          "reconstruct#merge",
-          "replace#all",
-          "reconstruct#modules-claim"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "reconstruct#ask",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "sfx-springboot",
-            "revision": "8f0f340",
-            "method": "approve",
-            "requirement": "module-boundary"
-          },
-          "outcome": "Evidence of module boundary"
-        }
-      ]
+      "about": "A module boundary as data with revisions: each module written by the writer from its lines, given what it reads and handing back what is read after it; a merge written once and run at each site"
     },
     {
-      "kind": "foundation",
-      "id": "proposal-ties",
+      "kind": "declared",
+      "id": "tie-module-proposals",
       "meets": [
         "proposal-ties"
       ],
-      "commands": [
-        "read-java-method"
-      ],
-      "contract": "evidence",
-      "word": "Proposal ties",
-      "about": "A proposal kept with its decision and the ties that decided it: a merge's sites the same call over the same values, a split's reordered effect",
-      "addition": {
-        "requirement": "proposal-ties",
-        "beats": [
-          "reconstruct#back",
-          "reconstruct#split",
-          "reconstruct#decline"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "reconstruct#back",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "sfx-springboot",
-            "revision": "8f0f340",
-            "method": "approve",
-            "requirement": "proposal-ties"
-          },
-          "outcome": "Evidence of proposal ties"
-        }
-      ]
+      "about": "A proposal kept with its decision and the ties that decided it: a merge's sites the same call over the same values, a split's reordered effect"
     },
     {
-      "kind": "command",
-      "id": "compare-method-behavior",
-      "meets": [
-        "parity"
-      ],
-      "template": "answer-from-capability",
-      "target": "compare-isolated-methods",
-      "domain": "code",
-      "method": "POST",
-      "path": "",
-      "callers": [
-        "user"
-      ],
-      "about": "Original and circuit compared case by case, each difference tied on the part of the circuit it concerns",
-      "fixtures": [
-        {
-          "from": "replace#ends",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "sfx-springboot",
-            "revision": "8f0f340",
-            "method": "approve"
-          },
-          "outcome": "RETURNED"
-        }
-      ]
-    },
-    {
-      "kind": "foundation",
-      "id": "cases-from-tests",
+      "kind": "declared",
+      "id": "derive-cases-from-tests",
       "meets": [
         "cases-from-tests"
       ],
-      "commands": [
-        "compare-method-behavior"
-      ],
-      "contract": "evidence",
-      "word": "Cases from tests",
-      "about": "Cases derived from a repository's own tests, each assertion a case, and a case generated for every branch no test reaches",
-      "addition": {
-        "requirement": "cases-from-tests",
-        "beats": [
-          "replace#open",
-          "replace#branch"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "replace#open",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "sfx-springboot",
-            "revision": "8f0f340",
-            "method": "approve",
-            "requirement": "cases-from-tests"
-          },
-          "outcome": "Evidence of cases from tests"
-        }
-      ]
+      "about": "Cases derived from a repository's own tests, each assertion a case, and a case generated for every branch no test reaches"
     },
     {
       "kind": "foundation",
@@ -991,7 +530,7 @@
         "run-original"
       ],
       "commands": [
-        "compare-method-behavior"
+        "compare-original-and-circuit"
       ],
       "contract": "evidence",
       "word": "Run original",
@@ -1000,6 +539,9 @@
         "requirement": "run-original",
         "beats": [
           "replace#all"
+        ],
+        "profiles": [
+          "run-original-program"
         ]
       },
       "fixtures": [
@@ -1017,66 +559,36 @@
       ]
     },
     {
-      "kind": "foundation",
-      "id": "rule-ratchet",
+      "kind": "declared",
+      "id": "compare-original-and-circuit",
+      "meets": [
+        "parity"
+      ],
+      "about": "Original and circuit compared case by case, each difference tied on the part of the circuit it concerns"
+    },
+    {
+      "kind": "declared",
+      "id": "learn-reading-rule",
       "meets": [
         "rule-ratchet"
       ],
-      "commands": [
-        "compare-method-behavior"
-      ],
-      "contract": "evidence",
-      "word": "Rule ratchet",
-      "about": "A rule learned from a difference, kept with the case that proved it, and every writing written again by it",
-      "addition": {
-        "requirement": "rule-ratchet",
-        "beats": [
-          "replace#why",
-          "replace#learn"
-        ]
-      },
-      "fixtures": [
-        {
-          "from": "replace#why",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "sfx-springboot",
-            "revision": "8f0f340",
-            "method": "approve",
-            "requirement": "rule-ratchet"
-          },
-          "outcome": "Evidence of rule ratchet"
-        }
-      ]
+      "about": "A rule learned from a difference, kept with the case that proved it, and every writing written again by it"
     },
     {
-      "kind": "command",
-      "id": "prepare-repository-replacement",
+      "kind": "declared",
+      "id": "measure-modernization",
+      "meets": [
+        "measures"
+      ],
+      "about": "The modernization measures, each worked out from the estate, the writings and the runs, at the organization's and the repository's scope"
+    },
+    {
+      "kind": "declared",
+      "id": "commit-replacement",
       "meets": [
         "replacement"
       ],
-      "template": "answer-from-capability",
-      "target": "prepare-pinned-composition",
-      "domain": "code",
-      "method": "POST",
-      "path": "",
-      "callers": [
-        "user"
-      ],
-      "about": "Prepare the proposed change only. Writing it requires separate authorization and a successful comparison on the pinned revision.",
-      "fixtures": [
-        {
-          "from": "replace#authorize",
-          "input": {
-            "organization": "BPMSoftwareSolutions",
-            "repository": "sfx-springboot",
-            "revision": "8f0f340",
-            "method": "approve",
-            "preview": true
-          },
-          "outcome": "RETURNED"
-        }
-      ]
+      "about": "A replacement written by the profile's templates, the capability runner and the pins committed to the repository on the person's word, and its tests run again on the replaced code"
     }
   ],
   "cases": [
@@ -1302,6 +814,7 @@
       "where": "app",
       "via": null,
       "shares": null,
+      "by": [],
       "seen": [
         "connect#empty-open",
         "open#open"
@@ -1313,12 +826,20 @@
       "word": "GitHub source",
       "what": "GitHub as a provider of source: an organization's listing and each repository's files at a commit, read through an installation token kept in the vault, the agent and every model holding only its reference",
       "where": "catalogue",
-      "via": "list-source-repositories",
+      "via": null,
       "shares": null,
+      "by": [
+        "list-source-repositories",
+        "read-source-repository",
+        "read-source-file"
+      ],
       "seen": [
         "connect#connect",
         "connect#grant",
-        "connect#list"
+        "connect#list",
+        "connect#files",
+        "open#read",
+        "reconstruct#three"
       ],
       "shared": false
     },
@@ -1327,8 +848,11 @@
       "word": "Public repositories",
       "what": "List public repositories owned by a GitHub user or organization without a credential",
       "where": "catalogue",
-      "via": "list-public-source-repositories",
+      "via": null,
       "shares": null,
+      "by": [
+        "list-public-source-repositories"
+      ],
       "seen": [
         "connect#list",
         "open#find"
@@ -1340,8 +864,11 @@
       "word": "Public inventory",
       "what": "Resolve the public repository and account for each file at its immutable commit without a credential",
       "where": "catalogue",
-      "via": "read-public-source-repository",
+      "via": null,
       "shares": null,
+      "by": [
+        "read-public-source-repository"
+      ],
       "seen": [
         "connect#read",
         "open#open"
@@ -1353,25 +880,14 @@
       "word": "Public file text",
       "what": "Read a listed public file at the inventory commit and verify its SHA-256 before opening it without a credential",
       "where": "catalogue",
-      "via": "read-public-source-file",
+      "via": null,
       "shares": null,
+      "by": [
+        "read-public-source-file"
+      ],
       "seen": [
         "connect#files",
         "open#read"
-      ],
-      "shared": false
-    },
-    {
-      "id": "source-file-text",
-      "word": "GitHub file text",
-      "what": "One file of a repository at the commit its listing was read at: its text and the SHA-256 of its bytes, read through the installation token kept in the vault when the person opens the file, the agent and every model holding only its reference",
-      "where": "catalogue",
-      "via": "read-source-file",
-      "shares": null,
-      "seen": [
-        "connect#files",
-        "open#read",
-        "reconstruct#three"
       ],
       "shared": false
     },
@@ -1380,8 +896,11 @@
       "word": "Working copy",
       "what": "A workspace provider that owns the working tree: a repository's resolved commit made into a working tree once, the first time an edit, a save, a task or an attached file needs one, and reused after; never moved by its branch upstream; an existing checkout attached only once its HEAD and local edits are reconciled; the provider's snapshot still readable when a checkout fails",
       "where": "catalogue",
-      "via": "open-working-copy",
+      "via": null,
       "shares": null,
+      "by": [
+        "make-working-copy"
+      ],
       "seen": [
         "open#type",
         "build#build",
@@ -1397,6 +916,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "lock-dependencies"
+      ],
       "seen": [
         "build#build",
         "resume#rebuild"
@@ -1408,8 +930,11 @@
       "word": "Task run",
       "what": "A process provider that owns a task's lifecycle: the project's own task run in the working tree with its exact command, folder, environment identity and lock, its output bounded and kept, its diagnostics placed by file and line, its exit and every file it emitted kept by digest, and only a run that held on the working revision supplying what runs; the repository's scripts kept apart from the engineer's credentials and production data, the source grant never a grant to execute",
       "where": "catalogue",
-      "via": "run-workspace-task",
+      "via": null,
       "shares": null,
+      "by": [
+        "run-project-task"
+      ],
       "seen": [
         "build#build",
         "build#exit",
@@ -1429,6 +954,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "attach-environment-file"
+      ],
       "seen": [
         "build#attach",
         "resume#rebuild"
@@ -1442,6 +970,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "keep-run-identity"
+      ],
       "seen": [
         "build#artifact",
         "open#save",
@@ -1457,9 +988,10 @@
       "id": "consumer-launch",
       "word": "Consumer launch",
       "what": "A library launched in its consumer page: the build that holds supplying the artifact by digest, a fresh page for every launch in an isolated browser host with Stop and Restart, the operation called with the arguments as typed, and what the page observes (what the call returned, each attribute changed in order, the element's attributes after, its console) kept with the launch's identity",
-      "where": "catalogue",
+      "where": "app",
       "via": null,
       "shares": null,
+      "by": [],
       "seen": [
         "run#move",
         "run#observe",
@@ -1475,8 +1007,12 @@
       "word": "TypeScript reading",
       "what": "TypeScript read by rule: its types blanked in place so every line and column holds, parsed into its syntax tree, and written as SEJ by the TypeScript and page reading profiles as data with revisions, every form credited to its rule and the lines it read, a node no rule writes a hole listed for the model",
       "where": "catalogue",
-      "via": "transform-workspace-source",
+      "via": null,
       "shares": null,
+      "by": [
+        "read-code-into-circuit",
+        "parse-frontend-syntax"
+      ],
       "seen": [
         "transform#select",
         "transform#sej",
@@ -1494,6 +1030,11 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "page-find",
+        "page-read-attribute",
+        "page-write-attribute"
+      ],
       "seen": [
         "transform#write",
         "transform#both"
@@ -1507,6 +1048,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "compare-circuit-parity"
+      ],
       "seen": [
         "transform#both",
         "defect#planted",
@@ -1522,6 +1066,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "invoke-bound-capability"
+      ],
       "seen": [
         "boundary#bind",
         "boundary#request",
@@ -1536,8 +1083,11 @@
       "word": "File accounting",
       "what": "Every file of a repository placed in one area by accounting rules kept as data, the counts on the repository's page",
       "where": "catalogue",
-      "via": "read-source-repository",
+      "via": null,
       "shares": null,
+      "by": [
+        "account-repository-files"
+      ],
       "seen": [
         "connect#read",
         "connect#start-open",
@@ -1550,8 +1100,11 @@
       "word": "Java syntax",
       "what": "Java read into its syntax tree in the reading, as the frontend kernel reads JavaScript with acorn",
       "where": "catalogue",
-      "via": "read-java-method",
+      "via": null,
       "shares": null,
+      "by": [
+        "parse-java-syntax"
+      ],
       "seen": [
         "reconstruct#three",
         "replace#learn"
@@ -1565,6 +1118,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "read-java-into-sej"
+      ],
       "seen": [
         "reconstruct#three",
         "reconstruct#plain",
@@ -1580,6 +1136,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "name-source-reading"
+      ],
       "seen": [
         "reconstruct#model",
         "reconstruct#status"
@@ -1593,6 +1152,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "read-collaborator-signatures"
+      ],
       "seen": [
         "reconstruct#admitted"
       ],
@@ -1605,6 +1167,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "find-ways-in"
+      ],
       "seen": [
         "connect#group",
         "reconstruct#desktop"
@@ -1618,6 +1183,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "java-provider-call"
+      ],
       "seen": [
         "reconstruct#admitted",
         "replace#all"
@@ -1631,6 +1199,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "classify-personal-data"
+      ],
       "seen": [
         "reconstruct#admitted"
       ],
@@ -1643,6 +1214,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "write-module-boundary"
+      ],
       "seen": [
         "reconstruct#ask",
         "reconstruct#six",
@@ -1659,6 +1233,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "tie-module-proposals"
+      ],
       "seen": [
         "reconstruct#back",
         "reconstruct#split",
@@ -1673,6 +1250,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "derive-cases-from-tests"
+      ],
       "seen": [
         "replace#open",
         "replace#branch"
@@ -1686,6 +1266,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "run-original-program"
+      ],
       "seen": [
         "replace#all"
       ],
@@ -1696,8 +1279,11 @@
       "word": "Parity",
       "what": "Original and circuit compared case by case, each difference tied on the part of the circuit it concerns",
       "where": "catalogue",
-      "via": "compare-method-behavior",
+      "via": null,
       "shares": null,
+      "by": [
+        "compare-original-and-circuit"
+      ],
       "seen": [
         "replace#ends",
         "replace#rows",
@@ -1712,6 +1298,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "learn-reading-rule"
+      ],
       "seen": [
         "replace#why",
         "replace#learn"
@@ -1725,6 +1314,9 @@
       "where": "catalogue",
       "via": null,
       "shares": null,
+      "by": [
+        "measure-modernization"
+      ],
       "seen": [
         "connect#source",
         "replace#ready",
@@ -1737,8 +1329,11 @@
       "word": "Replacement",
       "what": "A replacement written by the profile's templates, the capability runner and the pins committed to the repository on the person's word, and its tests run again on the replaced code",
       "where": "catalogue",
-      "via": "prepare-repository-replacement",
+      "via": null,
       "shares": null,
+      "by": [
+        "commit-replacement"
+      ],
       "seen": [
         "replace#authorize",
         "replace#tests"

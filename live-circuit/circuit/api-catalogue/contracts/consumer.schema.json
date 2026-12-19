@@ -88,6 +88,7 @@
           "id": {
             "enum": [
               "command",
+              "declared",
               "foundation",
               "sql",
               "authored",
@@ -319,6 +320,14 @@
                 "type": "null"
               }
             ]
+          },
+          "by": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "description": "What meets it, by the id each capability or kernel profile is declared, published, bound and asked for under, as the consumer's design names it. This is the one list of those names. Empty where the consumer's own page meets it. A consumer names what meets every need, or none."
           },
           "seen": {
             "type": "array",
@@ -574,6 +583,33 @@
             "id",
             "kind",
             "meets",
+            "about"
+          ],
+          "description": "A capability the Readiness view keeps as SEJ under the same id (data/readiness/sources.json). It is made there with the rest of its change set, never from a template.",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "declared"
+            },
+            "meets": {
+              "$ref": "#/$defs/meets"
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "meets",
             "contract",
             "word",
             "about",
@@ -600,11 +636,24 @@
             "inspection": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["namespace", "id", "port"],
+              "required": [
+                "namespace",
+                "id",
+                "port"
+              ],
               "properties": {
-                "namespace": { "type": "string", "minLength": 1 },
-                "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,127}$" },
-                "port": { "type": "string", "minLength": 1 }
+                "namespace": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,127}$"
+                },
+                "port": {
+                  "type": "string",
+                  "minLength": 1
+                }
               }
             },
             "meets": {

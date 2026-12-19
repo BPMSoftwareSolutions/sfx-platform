@@ -6,7 +6,8 @@ governs until the owner adopts the design. Targets below are proposals for the d
 
 **Answered, 2026-12-17.** sfx-website designed it at `de630e6d` (decision 18 of its integration plan). The platform adopted it,
 as [Publishing any number of capabilities](maintenance/README.md#publishing-any-number-of-capabilities-2026-12-17) records, with each step
-the publisher does not take yet held as not available. Widening the publisher's exception remains the owner's decision.
+the publisher does not take yet held as not available. The owner's direction below decided
+that publication takes any number, so the [product contract](sla/product-contract.md#api-catalogue-change-granularity) covers it. Building it is left.
 
 ## The owner's direction
 

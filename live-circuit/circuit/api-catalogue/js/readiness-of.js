@@ -53,10 +53,12 @@ export const activationUnread = (receipts, digest) => !receipts.some(({ output }
 /** @param {any} D publishingD's: the store as read over the page's data @param {{ readiness: any, sources: Record<string, any> }} docs @param {{ runId: string, output: any }[]} receipts */
 export function liveReadiness(D, docs, receipts) {
   const { scenes, proposed, classes, consumer, $schema: _s, about: _a, ...rest } = docs.readiness, at = D.active.generations.at(-1);
-  const ev = activationOf(receipts, at.digest, at.generation);
+  const ev = activationOf(receipts, at.digest, at.generation), C = D.consumers[consumer];
+  // What meets a need is named once, in the consumer's document: its names are the ones resolved, composed and published here.
+  const needs = Object.fromEntries(rest.consumerNeeds.map((/** @type {any} */ n) => [n.id, C.needs.find((/** @type {any} */ x) => x.id === n.id).by]));
   return {
     readiness: {
-      ...rest, basis: at.generation, objective: { design: D.consumers[consumer].word }, changeSet: { drafts: D.staged.drafts.map((/** @type {any} */ d) => d.id), proposed },
+      ...rest, needs, basis: at.generation, objective: { design: C.word }, changeSet: { drafts: D.staged.drafts.map((/** @type {any} */ d) => d.id), proposed },
       classes: classes.map((/** @type {string} */ id) => ({ id })), defects: [], gaps: [], integrations: {}, publication: { faults: [] },
       objectives: scenes.map((/** @type {any} */ s) => ({ ...s, fixture: null, taken: null, values: Object.fromEntries(Object.keys(s.records).map((k) => [k, null])) })),
     },

@@ -11,7 +11,6 @@
     "capability",
     "consumer",
     "layers",
-    "needs",
     "proposed",
     "kernels",
     "classes",
@@ -200,20 +199,6 @@
           "host",
           "consumer"
         ]
-      }
-    },
-    "needs": {
-      "type": "object",
-      "description": "Each of the consumer’s needs, mapped to the capabilities that meet it (none for a need that is the consumer’s own).",
-      "propertyNames": {
-        "$ref": "#/$defs/id"
-      },
-      "additionalProperties": {
-        "type": "array",
-        "uniqueItems": true,
-        "items": {
-          "$ref": "#/$defs/id"
-        }
       }
     },
     "proposed": {

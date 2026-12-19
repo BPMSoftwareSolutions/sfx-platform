@@ -2537,8 +2537,8 @@ through `6b6cae97`; this adds only Publishing.
 - **The publisher's exception.** `publish-host-capabilities` stays in the image. The [product contract](../sla/product-contract.md#api-catalogue-change-granularity)
   covers `host-catalog-change.v1`, one addition or revision. What decision 18 needs is `publishing.json` `exception`, made where
   the publisher is kept: any number of changes, an idempotent key, the index by digest, the activation plan, deliveries bounded by
-  the change, the conditional pointer, roll back's checks, Read again's index and lost runs, and the v2 receipt. Widening the
-  exception is the owner's decision. Until it is made, the page holds each step as above.
+  the change, the conditional pointer, roll back's checks, Read again's index and lost runs, and the v2 receipt. The owner
+  decided that on December 17 and the contract covers it. Until the publisher is built, the page holds each step as above.
 - **Runs that ended with no receipt.** The tab draws each with the design's evidence: past the delivery limit, no output, no
   generation, the pointer unmoved. The page's `publisherGuard` still blocks pointer moves on them, as it did on 2026-12-17 for
   `799cb6b9` and `9fda3e5c`. The design closes such a run by evidence that includes the time past the kernel's limit. The guard
@@ -2829,5 +2829,22 @@ The process is a circuit, `verify-feature-readiness`. Each step opens its stage 
 
 ### What waits, and on whom
 
-[The readiness backends request](../request-readiness-backends-2026-12-19.md) lists the four process capabilities, the publisher's two steps, the
-declarations the scenes call, and six capabilities the design and the platform's Foundry consumer name differently.
+[The readiness backends request](../request-readiness-backends-2026-12-19.md) lists the four process capabilities, the publisher's two steps and
+the declarations the scenes call. Nothing in it waits on a choice of the owner's.
+
+### The design's names, December 19
+
+sfx-website answered the two open questions. Its Foundry design now names what meets each need (`by` in its `data/needs.json`), and those names
+stand. Publishing any number had been the owner's decision since December 17.
+
+- **One list.** The Foundry consumer (`data/consumers/foundry.json`) gives each need's names in `by`. Readiness reads them there, and
+  `readiness.json` lost its own list. `readiness.test.mjs` holds them to the design's.
+- **A new kind of make, `declared`.** Twenty capabilities whose SEJ Readiness keeps are made there under the same id. In **Consumers** each
+  says so and offers *Open Readiness*, where it once offered a template that called an estate capability the platform had made up.
+- **A need can be met by several.** `github-source` is met by three capabilities. It is served once all three are, and each stands there
+  with its own status.
+- **What is already served is bound.** TypeScript reading is checked against `read-code-into-circuit` and `parse-frontend-syntax`, and the model's
+  reading against `name-source-reading`. Each stays *Open* until the active generation's activation observes the answer it needs.
+- **Consumer launch is Foundry's own page.** The catalogue makes nothing for it, so Consumers counts it with Foundry's own screens.
+  Foundry's page doesn't launch anything yet. `tools/foundry/check-live.mjs` lists it under `ownScreens`, which only a walk of the page can prove.
+- **Words.** Consumers said *the coding agent* in Foundry's view. It now names the consumer it shows.

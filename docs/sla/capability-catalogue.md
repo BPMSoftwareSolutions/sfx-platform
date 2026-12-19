@@ -265,8 +265,8 @@ What each departure touches decides who may remove it:
 | Departure | Where it lives | Authority to remove it |
 | --- | --- | --- |
 | 1. Partial discovery | Catalogue reads and their pages | Declare the missing reads through the API catalogue page. The provider offers the pointer and individual documents by digest. The SFX platform owns the pages. |
-| 2. Publication carries the catalogue | The publisher declaration kept in the image | Beyond the [product contract's exception](product-contract.md#api-catalogue-change-granularity), which covers only the incremental form for one capability. Widening it is the owner's decision. |
-| 3. Whole verification | The publisher declaration kept in the image | The same exception. It covers bounded parallel verification, not a plan. The owner's decision. |
+| 2. Publication carries the catalogue | The publisher declaration kept in the image | Within the [product contract's exception](product-contract.md#api-catalogue-change-granularity), which the owner widened to any number of capabilities on 2026-12-17. The build is left, and its delivery to staging needs the owner's word. |
+| 3. Whole verification | The publisher declaration kept in the image | The same exception, which covers the activation plan. The build is left. |
 | 4. A lost run leaves no receipt | The publisher's receipts. The page's guard, which made it block activation, was removed on 2026-12-18 (SFX platform) | Writing evidence objects into the store, so the store says what a lost run did, is the publisher's, under the same exception. |
 | 5. Eager load | The image's reader code | Host implementation. The standing rule ([AGENTS.md](../../AGENTS.md)) forbids changing it to meet a need. Whether this contract overrides that rule for the reader is the owner's decision. |
 | 6. Signals by other rules | The Publishing view's cost strip (SFX platform) | The platform's, within today's authority. |
@@ -309,8 +309,8 @@ that it has.
 | --- | --- | --- | --- |
 | CAT-SLO-DISCOVER, CAT-SLO-OPEN | The 5.9 MB answer. The index holds no body (CAT-INDEX), and a document is read alone by its digest (CAT-DISCOVER). | Declare and publish `read-pointer`, `read-index`, `read-document`, `read-fixture` and `read-evidence` from the API catalogue page. Write the index without fixture bodies. | The reads: within today's authority. The index form: the publisher. |
 | CAT-SLO-PAGE | Pages drawn from the whole catalogue (CAT-PAGES). | Both pages read the index, and a document only when it is opened. | SFX platform |
-| CAT-SLO-PUBLISH | The whole catalogue in the request (CAT-CHANGE, CAT-PROPORTIONAL). | The publisher accepts `host-catalog-change.v2`: any number of changes, under a key (CAT-IDEMPOTENT). | The publisher declaration: the owner's decision |
-| CAT-SLO-ACTIVATE, CAT-SLO-ROLLBACK | Running every fixture (CAT-PLAN, CAT-ROLLBACK). | The publisher runs `host-catalog-activation-plan.v1` and writes evidence naming its image, kernel and authority. Unchanged evidence is then reused, and a rollback checks instead of running again. | The publisher declaration: the owner's decision |
+| CAT-SLO-PUBLISH | The whole catalogue in the request (CAT-CHANGE, CAT-PROPORTIONAL). | The publisher accepts `host-catalog-change.v2`: any number of changes, under a key (CAT-IDEMPOTENT). | The publisher declaration: decided 2026-12-17, not built |
+| CAT-SLO-ACTIVATE, CAT-SLO-ROLLBACK | Running every fixture (CAT-PLAN, CAT-ROLLBACK). | The publisher runs `host-catalog-activation-plan.v1` and writes evidence naming its image, kernel and authority. Unchanged evidence is then reused, and a rollback checks instead of running again. | The publisher declaration: decided 2026-12-17, not built |
 | CAT-SLO-PROPAGATE, CAT-SLO-COLD | Every document loaded on a pointer move (CAT-LOAD). | The readers load the index, then each document by digest on its first use. | The image's readers: the owner's decision |
 | CAT-SLO-HEADROOM | Deliveries that carry the catalogue (CAT-BOUNDED). | The publication and activation rows above. Receipts carry their cost (`host-catalog-receipt.v2`). | The publisher declaration |
 | CAT-SLO-UNBLOCKED | Blocking on run history (CAT-STATE). | The pages stop withholding actions for runs with no receipt. The store and the conditional pointer write keep the catalogue safe. | SFX platform |

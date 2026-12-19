@@ -85,16 +85,20 @@ from successful execution. No complete scene passed live acceptance.
 | Scene | Steps | Limit on the live walk |
 | --- | ---: | --- |
 | Connect | 13 | The public list and language lanes work. The grant and the design's `sfx-springboot` repository are outside the public walk. |
-| Open | 6 | The pinned repository opens. Editing, saving and reopening changes require `open-working-copy`. |
-| Build | 10 | No isolated `run-workspace-task` for the project's build, failing tests, environment repair and retest. |
+| Open | 6 | The pinned repository opens. Editing, saving and reopening changes require `make-working-copy`. |
+| Build | 10 | No isolated `run-project-task` for the project's build, failing tests, environment repair and retest. |
 | Run | 5 | No current successful build or isolated consumer launch to inspect and restart. |
-| Transform | 5 | No `transform-workspace-source` result for the selection or original launch to compare. |
+| Transform | 5 | No `read-code-into-circuit` result for the selection or original launch to compare. |
 | Boundary | 3 | No generated composition to bind to the Node step and run. |
 | Defect | 3 | No executed comparison to identify the wrong answer and its operation. |
 | Unverified | 4 | No bound request, dropped answer or comparison history. |
 | Resume | 5 | Snapshot reload cannot establish saved edits, build history or relaunch. |
-| Reconstruct | 16 | No authorized design repository or `read-java-method` result. Modules had no retained reconstruction. |
-| Replace | 14 | No `compare-method-behavior` or `prepare-repository-replacement` evidence. Replacement was excluded. |
+| Reconstruct | 16 | No authorized design repository or `parse-java-syntax` and `read-java-into-sej` result. Modules had no retained reconstruction. |
+| Replace | 14 | No `compare-original-and-circuit` or `commit-replacement` evidence. Replacement was excluded. |
+
+The names in this table are the design's, taken on December 19
+([the names](../request-readiness-backends-2026-12-19.md#the-names)). The walk looked for the six the platform had
+proposed before them, and neither set was published.
 
 Estate search returned no exact matches for `materialize-source-worktree`,
 `execute-locked-project-task`, `read-typescript-selection`, `read-java-selection`,
@@ -227,6 +231,7 @@ unchanged since `2a42d1be`, the commit it was adopted at.
 * **One make per need.** `consumer.test.mjs` failed because `read-source-file` met `github-source`, which
   `list-source-repositories` already meets. The file read is now its own need, `source-file-text`. It is seen at
   `connect#files` and `open#read`, in the consumer and in `data/needs.json`. That makes 29 needs, the design's 28 and this one.
+  On December 19 the design made it part of `github-source`, which three capabilities now meet, each made once.
 * **The Publishing tab on staging.** At `2e601ba2` it never drew, saying `HOST_CATALOG_RECEIPTS_UNREAD`, because the page
   stopped reading receipts before reaching a whole publication and an activation. The fix was checked in this checkout's
   desktop app against staging, then deployed at `edf30a64` and checked on the web page
@@ -237,10 +242,9 @@ unchanged since `2a42d1be`, the commit it was adopted at.
   evidence", including time past the delivery limit. The page's `publisherGuard` never uses elapsed time. After that,
   the six declarations go one per generation, each activated before the next: the three commands and their twins.
   Then the person seals and grants the GitHub token. Security's Seal is not published at generation 83.
-* **The other six commands are not declared.** `open-working-copy`, `run-workspace-task`, `transform-workspace-source`,
-  `read-java-method`, `compare-method-behavior` and `prepare-repository-replacement` have no declaration yet. Each is
-  written from its make in the consumer, staged, published and activated through the API catalogue's page. None needs
-  a change to the API host or the SDA kernel.
+* **The rest are declared in Readiness.** The platform's six proposed commands gave way to the design's names on December 19
+  ([the names](../request-readiness-backends-2026-12-19.md#the-names)). Twenty capabilities stand as SEJ in the API catalogue's Readiness
+  tab and are published from there as one change set. None needs a change to the API host or the SDA kernel.
 * **The coverage map's kernels.** The map lists four kernels, from circuit maintenance's kernel document. The transform's
   page providers stand under `node-page`, the frontend kernel the plan depends on, and the gate counts each as no kernel
   of the document. The map is generated from the designs' data. Its kernel document must name `node-page`, as the

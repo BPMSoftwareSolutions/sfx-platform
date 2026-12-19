@@ -2015,7 +2015,7 @@
         "word": "Its own screens",
         "glyph": "desktop",
         "tone": "plain",
-        "about": "The coding agent draws it on its own screens: nothing the catalogue makes."
+        "about": "{consumer} draws it on its own screens: nothing the catalogue makes."
       },
       "unread": {
         "word": "Not read yet",
@@ -2093,6 +2093,11 @@
         "glyph": "walkthrough",
         "sub": "{n} {n|use case|use cases}"
       },
+      "by": {
+        "word": "Met by",
+        "glyph": "catalog",
+        "sub": "{n|the name|the names} its design gives"
+      },
       "how": {
         "word": "How it is made here",
         "glyph": "wand"
@@ -2101,7 +2106,7 @@
         "word": "Its fixtures",
         "glyph": "fixture",
         "value": "{n} {n|fixture|fixtures}",
-        "sub": "from the coding agent's own examples"
+        "sub": "from {consumer}'s own examples"
       },
       "status": {
         "word": "Where it stands",
@@ -2145,7 +2150,7 @@
         "word": "Where it shows",
         "glyph": "walkthrough",
         "value": "{n} {n|beat|beats}",
-        "sub": "of the coding agent's scenes"
+        "sub": "of {consumer}'s scenes"
       }
     },
     "where": {
@@ -2162,7 +2167,8 @@
       "foundation": "An addition to {contract}",
       "sql": "{title}, run whole in {db}",
       "authored": "Authored through {by}, stored by the estate",
-      "own": "Drawn on the coding agent's own screens"
+      "declared": "Declared as SEJ in Readiness under {id}, and published there with the rest of its change set",
+      "own": "Drawn on {consumer}'s own screens"
     },
     "runs": "POST /runs",
     "actions": {
@@ -2177,6 +2183,10 @@
       "open": {
         "word": "Open it",
         "glyph": "arrow-right"
+      },
+      "ready": {
+        "word": "Open Readiness",
+        "glyph": "verified"
       },
       "visit": {
         "word": "Open {consumer}",
@@ -2200,7 +2210,7 @@
       }
     },
     "editor": {
-      "fixtures": "Its fixtures, from the coding agent's own examples",
+      "fixtures": "Its fixtures, from {consumer}'s own examples",
       "from": "from {at}",
       "made": "Adding it stages the capability with its {n} {n|fixture|fixtures}. Publishing the changes and activating them serves it.",
       "foundation": {

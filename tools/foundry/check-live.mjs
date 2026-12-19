@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { sessionStore } from '../../clients/api/session-store.mjs';
 import { declaredWorkspaceResponse } from '../../clients/api/workspace.mjs';
 import { catalogueIndex, INDEX } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
-import { makeFor, reliesOf } from '../../live-circuit/circuit/api-catalogue/js/consumer.js';
+import { makesFor, reliesOf } from '../../live-circuit/circuit/api-catalogue/js/consumer.js';
 import { retainedSnapshot, fileRequestOf, fileOf } from '../../live-circuit/circuit/estate-foundry/js/sources.js';
 import consumer from '../../live-circuit/circuit/api-catalogue/data/consumers/foundry.json' with { type:'json' };
 import rules from '../../live-circuit/circuit/estate-foundry/data/rules.json' with { type:'json' };
@@ -31,13 +31,15 @@ async function read(path) {
 const { commands, catalogDigest, manifest } = catalogueIndex((await read(INDEX)).body);
 const selected = new Set(commands.map(c => c.id));
 const scenes = consumer.cases.map(entry => {
-  const needs = reliesOf(consumer, entry.id).map(n => makeFor(consumer, n.id));
-  const required = new Set(needs.flatMap(m => m.kind === 'command' ? [m.id] : m.commands ?? []));
+  const needs = reliesOf(consumer, entry.id).flatMap(n => makesFor(consumer, n.id));
+  const required = new Set(needs.flatMap(m => ['command', 'declared'].includes(m.kind) ? [m.id] : m.commands ?? []));
   const link = new URL('/circuit/api-catalogue', client);
   link.searchParams.set('consumer', consumer.id);
   link.searchParams.set('sel', 'case:' + entry.id);
   return { scene:entry.id, steps:entry.beats.length, missing:[...required].filter(id => !selected.has(id)),
-    needsObservedResults:needs.filter(m => m.kind === 'foundation').map(m => m.id), catalogue:link.href };
+    needsObservedResults:needs.filter(m => m.kind === 'foundation').map(m => m.id),
+    // What Foundry's own page does: the index says nothing about it, so only a walk of the page can.
+    ownScreens:needs.filter(m => m.kind === 'own').map(m => m.id), catalogue:link.href };
 });
 
 const [address, path] = process.argv.slice(2);

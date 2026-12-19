@@ -18,7 +18,10 @@
       "beats": [
         "connect#empty/connect",
         "connect#empty/grant",
-        "connect#accounted/list"
+        "connect#accounted/list",
+        "connect#start/files",
+        "open#snapshot/read",
+        "reconstruct#read/three"
       ]
     },
     {
@@ -46,16 +49,6 @@
       "beats": [
         "connect#start/files",
         "open#snapshot/read"
-      ]
-    },
-    {
-      "id": "source-file-text",
-      "title": "One file of a repository at the commit its listing was read at: its text and the SHA-256 of its bytes, read through the installation token kept in the vault when the person opens the file, the agent and every model holding only its reference",
-      "for": "API capability catalogue",
-      "beats": [
-        "connect#start/files",
-        "open#snapshot/read",
-        "reconstruct#read/three"
       ]
     },
     {

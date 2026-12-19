@@ -30,8 +30,13 @@ no report can pass.
 
 `publish-host-capabilities` takes one addition or revision at a time (`host-catalog-change.v1`). The tab publishes 20 declarations as
 one generation and activates it by its plan. Those are the two steps Publishing already waits on, `change-v2` and `plan` in
-[publishing.json](../live-circuit/circuit/api-catalogue/data/publishing.json). Widening the publisher's exception is the owner's
-decision.
+[publishing.json](../live-circuit/circuit/api-catalogue/data/publishing.json). That it takes any number was decided on December 17, 2026
+([product contract](sla/product-contract.md#api-catalogue-change-granularity)). Building it is left.
+
+**One part of the request's contract to settle with the design first.** A change's `route` in
+[change-request.schema.json](../live-circuit/circuit/api-catalogue/contracts/change-request.schema.json) carries a method and a path. A
+published route also names its operation, its callers, how its input is read, its meaning and its telemetry. The publisher can't work those
+out, so a route sent in this form would lose them. The change should carry the route whole, as `host-catalog-change.v1` does.
 
 ## What the 11 scenes call that is not served
 
@@ -50,22 +55,24 @@ Read on staging at generation 93 on 2026-12-19.
   `java-provider-call` and `run-original-program` (Java). Each is a declaration's language step with its dependency declared, never a
   change to the kernel.
 
-## Names to settle
+## The names
 
-The design's readiness and the platform's Foundry consumer name the same work differently. The platform kept both as written, so a
-command published under one name does not meet the other. Choose one name for each before either is published.
+The design names what meets each need, once, and those are the names everywhere (sfx-website's Foundry plan, decision 8, 2026-12-19). The
+platform's Foundry consumer had proposed six others. None of them was ever published, so nothing served is renamed.
 
-| What it does | Readiness (the design) | Foundry consumer (the platform) |
-|---|---|---|
-| Make the working tree | `make-working-copy` | `open-working-copy` |
-| Run a project's task | `run-project-task` | `run-workspace-task` |
-| Read TypeScript by rule | `read-code-into-circuit` | `transform-workspace-source` |
-| Read Java by rule | `parse-java-syntax` | `read-java-method` |
-| Compare the original with the circuit | `compare-original-and-circuit` | `compare-method-behavior` |
-| Replace the code | `commit-replacement` | `prepare-repository-replacement` |
+| The platform had proposed | The name |
+|---|---|
+| `open-working-copy` | `make-working-copy` |
+| `run-workspace-task` | `run-project-task` |
+| `transform-workspace-source` | `read-code-into-circuit`, with `parse-frontend-syntax`. Both are served, so nothing is declared |
+| `read-java-method` | `parse-java-syntax` answers the syntax tree, then `read-java-into-sej` writes the SEJ from it |
+| `compare-method-behavior` | `compare-original-and-circuit` |
+| `prepare-repository-replacement` | `commit-replacement` |
 
-The platform's consumer also has four needs the design's does not: `github-public`, `public-file-accounting`, `public-file-text` and
-`source-file-text`.
+- **One list.** [foundry.json](../live-circuit/circuit/api-catalogue/data/consumers/foundry.json) gives each need's names in `by`.
+  Readiness reads them there and keeps no list of its own. A test holds them to the design's.
+- **Three needs of the platform's own.** `github-public`, `public-file-accounting` and `public-file-text` read a public repository without a
+  grant. `source-file-text` is now part of `github-source`, which `read-source-file` meets.
 
 ## The shared SEJ engine
 

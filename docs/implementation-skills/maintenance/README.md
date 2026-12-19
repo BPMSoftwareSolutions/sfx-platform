@@ -297,7 +297,9 @@ Each scene of both designs replays against the page's own step:
   sized by its variable alone, every screen but SQL's full screen has Agent, and the dock's repairs and proofs are the engine's.
 
 Each consumer document is held by `api-catalogue/consumer.test.mjs`: every need made one way, every step it is seen at, every store's
-objects, and every command the coding agent calls (`agent/data/commands.json`) one of its makes.
+objects, and every command the coding agent calls (`agent/data/commands.json`) one of its makes. Where a consumer's
+design names what meets each need, the document's `by` holds those names and is the only list of them: Readiness reads them there. Such a
+need is made once for each name and is served once all of them are. Never choose another name for one.
 
 The engine itself is held by `sej/sej.test.mjs`, over every kept source and every world a scene passes through: the API catalogue's,
 and the engine design's own scenes and scenario graphs (`docs/maintenance/design/engine.json.gz`). It holds the vectors, the contracts,
