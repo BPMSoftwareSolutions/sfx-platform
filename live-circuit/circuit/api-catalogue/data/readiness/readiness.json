@@ -1,8 +1,14 @@
 {
  "$schema": "contracts/readiness.schema.json",
- "about": "What the Readiness view verifies before anything is published: the capability the process is (its SEJ in data/readiness/sources.json, drawn as the view's spine), the consumer whose scenes are the objective, each scene as acceptance (its circuit's id, the records its expectations read by pointer, and its ties), the layer each of the consumer's needs lands on (what meets a need is named in the consumer's own document, data/consumers), what the change set proposes beside the person's own, the kernel profiles it adds, the four classes of what varies between attempts, and what each step that can't run yet waits on. The catalogue it is checked against is the one the page reads. No record's value, no recorded answer and no fixture is here: read-consumer-objective reads the records where the design keeps them.",
+ "about": "What the Readiness view verifies before anything is published: the capability the process is (its SEJ in data/readiness/sources.json, drawn as the view's spine), the consumer whose scenes are the objective, each scene as acceptance (its circuit's id, the records its expectations read by pointer, and its ties), the layer each of the consumer's needs lands on (what meets a need is named in the consumer's own document, data/consumers), what the change set proposes beside the person's own, the kernel profiles it adds, where the design keeps its scenes, how each stage’s saving is measured, the four classes of what varies between attempts, and what each step that can't run yet waits on. The catalogue it is checked against is the one the page reads. No record's value, no recorded answer and no fixture is here: read-consumer-objective reads the records where the design keeps them.",
  "capability": "verify-feature-readiness",
  "consumer": "foundry",
+ "design": {
+  "organization": "BPMSoftwareSolutions",
+  "repository": "sfx-website",
+  "commit": "16186705ce1d3a86cf135acd1092ff5226e14fcd",
+  "scenes": "designs/api-catalogue-maintenance/data/readiness"
+ },
  "layers": {"API capability catalogue": "catalogue", "kernels": "kernel", "sfx-api": "host", "sfx-platform": "consumer"},
  "proposed": [
   "make-working-copy",
@@ -26,6 +32,46 @@
   "commit-replacement"
  ],
  "kernels": {"page-find": "node", "page-read-attribute": "node", "page-write-attribute": "node", "java-provider-call": "java", "run-original-program": "java"},
+ "gains": {
+  "objective": {
+   "measure": "written",
+   "unit": "count"
+  },
+  "graph": {
+   "measure": "resolved",
+   "unit": "count",
+   "statuses": [
+    "staged",
+    "proposed",
+    "kernel",
+    "missing",
+    "unpublished"
+   ]
+  },
+  "composition": {
+   "measure": "caught",
+   "unit": "time",
+   "levels": [
+    "declaration"
+   ]
+  },
+  "scenarios": {
+   "measure": "caught",
+   "unit": "time",
+   "levels": [
+    "behavior"
+   ],
+   "gaps": true
+  },
+  "report": {
+   "measure": "read",
+   "unit": "count"
+  },
+  "publication": {
+   "measure": "published",
+   "unit": "time"
+  }
+ },
  "classes": ["declaration", "environment", "gap", "process"],
  "waits": {"run": "run-objective-scenarios", "publish": "publish-host-capabilities"},
  "consumerNeeds": [

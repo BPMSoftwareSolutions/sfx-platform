@@ -18,7 +18,14 @@
  *   publication  the change set as one request and one generation through the publishing model (js/publishing.js), its activation planned by
  *                dependency and reusing the basis's evidence, then the end-to-end ties exercised on the real integrations.
  *
- * An objective with no fixture (the page ships no recorded answer) runs nothing here: it stands unverified, its ties not reached.
+ * An objective with no fixture (the page ships no recorded answer) runs nothing here: until its run is read it stands unverified, its ties not reached.
+ *
+ *   the gain     what each stage saves once it is done, beside the way the last generations were made: worked out from the publisher's recorded
+ *                runs and what the stage itself found (data/readiness.json `gains`), never typed. A stage that found nothing, or is held, saves
+ *                nothing and says nothing.
+ *
+ * In the page the scenes run on the kernel: runRequestOf is what run-objective-scenarios takes for the composition, takenOf folds what it
+ * answered in, and from then on each objective stands as that run left it. The page executes no scene itself.
  *
  * Pure: the view (js/readiness-draw.js) draws from it, scenes.test.mjs and readiness.test.mjs hold it.
  */
@@ -56,7 +63,7 @@ export function readinessOf(D) {
   /** @type {Record<string, any>} */
   const world = {};
   for (const id of D.readiness.changeSet.proposed) if (D.readySej[id]) world[id] = D.readySej[id];
-  return { open: null, scene: null, tie: null, world: applySejEdits(world, draftedEdits(D)), translated: false, resolved: false, added: [], composed: false, ran: false, repaired: [], filled: [], reported: false, P: null, receipts: [], exercised: false, last: null };
+  return { open: null, scene: null, tie: null, world: applySejEdits(world, draftedEdits(D)), translated: false, resolved: false, added: [], composed: false, ran: false, repaired: [], filled: [], reported: false, P: null, receipts: [], exercised: false, gain: false, running: false, seen: null, last: null };
 }
 
 // ------------------------------------------------------------------ objective
@@ -262,6 +269,7 @@ export function tiesOn(D, Y, o, run, opt = {}) {
 /** @type {WeakMap<object, Map<string, any>>} */
 const standings = new WeakMap();
 export function standingOf(D, Y, o, opt = {}) {
+  if (Y.seen && !opt.basisOnly) return standingSeen(D, Y, o);
   if (!o.fixture) return { state: 'unverified', run: null, ties: o.ties.map((/** @type {any} */ t, /** @type {number} */ i) => ({ ...t, n: i + 1, reached: false, pending: t.level === 'end-to-end', gap: gapOf(D, Y.world[o.acceptance] ?? D.readySej[o.acceptance], t) })) };
   if (!Y.ran && !opt.basisOnly) return { state: 'unverified', run: null, ties: [] };
   // A run depends only on the SEJ the composition holds, the gaps filled and whether it is the activation's: kept by those.
@@ -278,6 +286,70 @@ function standingNow(D, Y, o, opt) {
   const failing = run.caught || !run.holds || behavior.some((t) => !t.reached || !t.same || t.gap);
   const state = failing ? 'fails' : e2e.every((t) => !t.pending && t.reached && t.same) ? 'ready' : 'passes';
   return { state, run, ties, caught: run.caught };
+}
+
+// ------------------------------------------------------------------ the run, in the page
+
+/** Whether Run is offered: in the page, once the catalogue it reads serves the capability that runs the scenes. @param {any} D */
+export const runsHere = (D) => !D.liveCatalogue || basisIds(D).has(D.readiness.waits.run);
+
+/**
+ * What run-objective-scenarios takes to run every scene on this composition: the design's files at its commit, each acceptance and each
+ * declaration the change set holds as SEJ with its digest, the composition they come to, and what the catalogue, the person's own drafts and
+ * the proposed kernel profiles answer. A draft the person staged is theirs, not the SEJ kept for it: it is named, never sent as that SEJ.
+ * @param {any} D @param {any} Y
+ */
+export function runRequestOf(D, Y) {
+  const C = compositionOf(D, Y), { scenes, ...design } = D.readiness.design, staged = new Set(D.readiness.changeSet.drafts);
+  const on = objectivesOf(D).filter((/** @type {any} */ o) => Y.world[o.acceptance]), acc = acceptanceIds(D);
+  const sources = [...on.map((/** @type {any} */ o) => Y.world[o.acceptance]), ...Object.values(Y.world).filter((/** @type {any} */ s) => !acc.has(s.id) && !staged.has(s.id))];
+  return {
+    design: { ...design, files: [...new Set([...on.map((/** @type {any} */ o) => `${scenes}/${o.scene}.json`), ...on.flatMap((/** @type {any} */ o) => Object.values(o.records).map((/** @type {any} */ r) => r.file))])] },
+    composition: C.digest, acceptance: on.map((/** @type {any} */ o) => o.acceptance), basis: { generation: C.basis, catalog: C.catalog }, kernels: D.readiness.kernels,
+    changes: C.drafts.map((d) => [d.id, d.digest]).sort(), declarations: sources.map((/** @type {any} */ source) => ({ id: source.id, digest: dig(source), source })),
+    served: [...new Set([...basisIds(D), ...staged, ...Object.keys(D.readiness.kernels)])],
+  };
+}
+
+/**
+ * Why an answer is not this composition's run, or null when it is: the design's commit, the composition and every acceptance asked for, each
+ * answered once. @param {any} request @param {any} output held to contracts/objective-scenarios.schema.json first
+ */
+export function strayOf(request, output) {
+  if (output.refused) return output.refused;
+  if (output.composition !== request.composition) return 'OBJECTIVE_COMPOSITION_DIFFERS';
+  if (output.design.commit !== request.design.commit) return 'OBJECTIVE_DESIGN_DIFFERS';
+  return canonical(output.results.map((/** @type {any} */ r) => r.acceptance).sort()) === canonical([...request.acceptance].sort()) ? null : 'OBJECTIVE_SCENES_DIFFER';
+}
+
+/** A run of every scene, read: each objective stands as it left it. @param {any} Y @param {{ run: string, ms: number, output: any }} seen */
+export const takenOf = (Y, { run, ms, output }) => ({ ...Y, ran: true, running: false, seen: { run, ms, composition: output.composition, results: output.results }, reported: false, last: null });
+
+/** Where an objective stands by the run read: its ties as the kernel observed them, an end that reads the same step still a gap. @param {any} D @param {any} Y @param {any} o */
+function standingSeen(D, Y, o) {
+  const r = Y.seen.results.find((/** @type {any} */ x) => x.acceptance === o.acceptance), acc = Y.world[o.acceptance];
+  const ends = new Map((r?.ties ?? []).map((/** @type {any} */ t) => [t.id, t]));
+  const ties = o.ties.map((/** @type {any} */ t, /** @type {number} */ i) => {
+    const e = ends.get(t.id), on = e?.reached ? { reached: true, expected: e.expected, observed: e.observed, same: e.same } : { reached: false, same: false };
+    return { ...t, n: i + 1, ...on, gap: gapOf(D, acc, t), pending: t.level === 'end-to-end' };
+  });
+  if (!r || r.state === 'unverified') return { state: 'unverified', run: null, ties, why: r?.why ?? null };
+  const run = { steps: r.steps, outcome: r.outcome, holds: r.outcome !== null && r.outcome === r.expect, caught: r.caught };
+  const failing = r.state !== 'passes' || run.caught || !run.holds || ties.some((/** @type {any} */ t) => t.level === 'behavior' && (!t.reached || !t.same || t.gap));
+  return { state: failing ? 'fails' : 'passes', run, ties, caught: r.caught };
+}
+
+/** What stopped the scenes, each thing once however many scenes it stops: a capability nothing declares, a step, or a tie whose ends differ. @param {any} D @param {any} Y */
+export function stopsOf(D, Y) {
+  /** @type {Map<string, { id: string, at: string[] }>} */ const out = new Map();
+  for (const o of objectivesOf(D)) {
+    const st = standingOf(D, Y, o);
+    if (st.state !== 'fails') continue;
+    const c = st.caught, step = c && Y.world[o.acceptance].steps.find((/** @type {any} */ s) => s.name === c.step), by = step?.provider ?? step?.runs;
+    const ids = c ? [by ?? `${o.acceptance}.${c.step}`] : st.ties.filter((/** @type {any} */ t) => t.level === 'behavior' && (!t.reached || !t.same || t.gap)).map((/** @type {any} */ t) => `${o.scene}.${t.id}`);
+    for (const id of ids) { if (!out.has(id)) out.set(id, { id, at: [] }); /** @type {any} */ (out.get(id)).at.push(o.scene); }
+  }
+  return [...out.values()];
 }
 
 // ------------------------------------------------------------------ report
@@ -341,6 +413,74 @@ export const exerciseOf = (Y) => ({ ...Y, exercised: true });
 
 /** Every integration an end-to-end tie names, with the objectives that reach it and the attempts it took. @param {any} D */
 export const integrationsOf = (D) => Object.entries(D.readiness.integrations).map(([id, x]) => ({ id, ...x, ties: objectivesOf(D).flatMap((/** @type {any} */ o) => o.ties.filter((/** @type {any} */ t) => t.integration === id).map((/** @type {any} */ t) => ({ scene: o.scene, tie: t.id }))) }));
+
+/** What each stage leaves done. @param {any} Y @returns {Record<string, boolean>} */
+export const doneOf = (Y) => ({ objective: Y.translated, graph: Y.resolved, composition: Y.composed, scenarios: Y.ran, report: Y.reported, publication: Y.exercised });
+
+// ------------------------------------------------------------------ what it saves
+
+/** How long a recorded run took, from its admission to its receipt. @param {any} r */
+const tookOf = (r) => Date.parse(r.completed) - Date.parse(r.admitted);
+/** @param {number[]} v */
+const sumOf = (v) => v.reduce((a, b) => a + b, 0);
+/** What making one generation takes: it is published, then activated. */
+const GENERATION = ['publish', 'activate'];
+
+/**
+ * The way the generations before this were made, as the publisher's runs record it: each run that finished with how long it took, the ones that
+ * left no receipt, the generations they made, and what one generation costs (its publication's and its activation's average, in all; nothing
+ * while neither has been read). @param {any} D
+ */
+export function recordedOf(D) {
+  const runs = D.readyRuns.runs.filter((/** @type {any} */ r) => r.receipt && r.completed).map((/** @type {any} */ r) => ({ run: r.run, operation: r.receipt.operation, generation: r.receipt.generation, ms: tookOf(r) }));
+  /** @type {Record<string, number[]>} */ const by = {};
+  for (const r of runs) (by[r.operation] ??= []).push(r.ms);
+  const averages = Object.fromEntries(Object.entries(by).map(([op, v]) => [op, Math.round(sumOf(v) / v.length)]));
+  return { runs, ms: sumOf(runs.map((/** @type {any} */ r) => r.ms)), averages, generationMs: GENERATION.every((op) => averages[op]) ? sumOf(GENERATION.map((op) => averages[op])) : 0, lost: unansweredOf(D).map((/** @type {any} */ r) => r.run),
+    generations: D.liveCatalogue ? [...new Set(runs.filter((/** @type {any} */ r) => r.operation === 'publish').map((/** @type {any} */ r) => r.generation))] : generationsOf(D).map((/** @type {any} */ g) => g.generation) };
+}
+
+/** What a stage caught: in the page what validation and the run found; on the design's evidence, the defects and gaps it was drafted with. @param {any} D @param {any} Y @param {string} stage */
+function caughtBy(D, Y, stage) {
+  if (D.liveCatalogue) return stage === 'composition' ? compositionOf(D, Y).findings.map((f) => ({ id: f.name, at: `${f.source}.${f.step}` })) : stopsOf(D, Y);
+  const G = D.readiness.gains[stage];
+  return [...D.readiness.defects.filter((/** @type {any} */ d) => G.levels.includes(d.level)).map((/** @type {any} */ d) => ({ id: d.id, at: `${d.source}.${d.step}` })), ...(G.gaps ? D.readiness.gaps.map((/** @type {any} */ g) => ({ id: g.id, at: `${g.objective}.${g.tie}` })) : [])];
+}
+
+/**
+ * How each measure (data/readiness.json `gains`) is worked out: what the way before takes, what this way takes, and the records both are read
+ * from. A measure in time is in milliseconds, one in things is a count.
+ * @type {Record<string, (D: any, Y: any, stage: string) => { before: number, here: number, n: number, from: any }>}
+ */
+const measures = {
+  /** The ties written as acceptance, each otherwise written by hand. */
+  written: (D, Y) => { const on = objectivesOf(D).filter((/** @type {any} */ o) => Y.world[o.acceptance]).map((/** @type {any} */ o) => ({ scene: o.scene, acceptance: o.acceptance, ties: o.ties.length })), n = sumOf(on.map((/** @type {any} */ x) => x.ties)); return { before: n, here: 1, n, from: on }; },
+  /** Everything the scenes call that the basis does not serve, found in one pass, where each generation before brought one. */
+  resolved: (D, Y) => { const on = graphOf(D, Y).nodes.filter((x) => D.readiness.gains.graph.statuses.includes(x.status)).map((x) => ({ id: x.id, status: x.status, need: x.need })); return { before: on.length, here: 1, n: on.length, from: { generations: recordedOf(D).generations, found: on } }; },
+  /** What the stage caught before anything was published: each would take another generation to mend. In the page, this way is the run that caught it. */
+  caught: (D, Y, stage) => {
+    const on = caughtBy(D, Y, stage), R = recordedOf(D), run = stage === 'scenarios' ? Y.seen : null;
+    return { before: on.length * R.generationMs, here: run?.ms ?? 0, n: on.length, from: { caught: on, ...(run ? { run: run.run } : {}), averages: R.averages, runs: R.runs } };
+  },
+  /** The evidence the report read: the basis's own fixtures and every publisher run. */
+  read: (D, Y) => { const B = reportOf(D, Y).basisFixtures, n = B.n + D.readyRuns.runs.length; return { before: n, here: 1, n, from: { evidence: B.run, fixtures: B.n, withNoOutcome: B.empty, runs: D.readyRuns.runs.map((/** @type {any} */ r) => r.run) } }; },
+  /** Every declaration of the change set as one generation, the runs it took as the publishing model made them, where each would be one of its own. */
+  published: (D, Y) => { const n = draftsOf(D, Y).length, R = recordedOf(D), here = Y.P.runs.filter((/** @type {any} */ r) => r.ms != null).map((/** @type {any} */ r) => ({ run: r.run, operation: r.receipt?.operation ?? r.lost?.op, status: r.receipt?.status ?? null, ms: r.ms })); return { before: n * R.generationMs, here: sumOf(here.map((/** @type {any} */ r) => r.ms)), n, from: { here, averages: R.averages, runs: R.runs } }; },
+};
+
+/**
+ * What a stage saved, once it is done: the way before beside this one, in its measure's unit (the time between them, or every thing the person
+ * no longer does), with the records both are read from. Null while it is not done, and where this way saves nothing.
+ * @param {any} D @param {any} Y @param {string | null} stage
+ */
+export function gainOf(D, Y, stage) {
+  const G = stage ? D.readiness.gains[stage] : null;
+  if (!G || !doneOf(Y)[/** @type {string} */ (stage)]) return null;
+  const v = measures[G.measure](D, Y, /** @type {string} */ (stage)), saved = G.unit === 'time' ? v.before - v.here : v.n;
+  return saved > 0 ? { stage, unit: G.unit, ...v, saved } : null;
+}
+/** The time saved by every stage done so far. @param {any} D @param {any} Y */
+export const savedOf = (D, Y) => sumOf(stagesOf(D).map((s) => gainOf(D, Y, s)).filter((g) => g?.unit === 'time').map((g) => /** @type {any} */ (g).saved));
 
 /** The generations from the first the runs record up to the basis, each with what it changed: how the basis was reached. @param {any} D */
 export const generationsOf = (D) => D.readyStore.generations.filter((/** @type {any} */ g) => g.changed).map((/** @type {any} */ g) => ({ generation: g.generation, changed: (g.changed.detail ?? []).map((/** @type {any} */ x) => x.id) }));

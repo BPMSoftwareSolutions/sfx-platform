@@ -26,7 +26,7 @@ export function filesOf(objectives) {
       at.forEach((k, i) => { const last = i === at.length - 1, next = /^\d+$/.test(at[i + 1] ?? '') ? [] : {}; v[k] = last ? (v[k] && typeof v[k] === 'object' && !Array.isArray(v[k]) ? { ...o.values[name], ...v[k] } : o.values[name]) : v[k] ?? next; v = v[k]; });
     }
     const { values: _v, taken: _t, title: _n, chapters: _c, ...own } = o;
-    files[sceneFile(o.scene)] = own;
+    files[sceneFile(o.scene)] = { $schema: '../../contracts/readiness-objective.draft.schema.json', ...own };
   }
   return Object.entries(files).map(([path, v]) => ({ path, text: JSON.stringify(v) }));
 }

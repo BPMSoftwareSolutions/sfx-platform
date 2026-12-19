@@ -204,9 +204,11 @@ set is staged.
      its scenes' people. The store stands on the runs `publishing.json` `measured` names, each read by ID through its
      receipt; the page draws its own reads and its own opening time, never the design's simulated ones.
    - **Readiness** (`view=ready`, `js/readiness.js`, drawn by `js/readiness-draw.js`, both the design's; what the page has read by
-     `js/readiness-of.js`): nothing on it admits a run. Translate, Resolve, Add and Compose are worked out in the page from the active
-     list. *Run* waits on `run-objective-scenarios` and *Publish* on the publisher taking a whole change set. Until then each is drawn
-     held, as not available yet with what the person gets then, and every scene is unverified, never passing. Its two documents
+     `js/readiness-of.js`): *Run* is the one thing on it that admits a run. Translate, Resolve, Add and Compose are worked out in the
+     page from the active list. *Run* admits `run-objective-scenarios` (`tools/readiness/`) on the person's press, where the catalogue serves
+     it, and the scenes then stand as that run left them, for that composition only. *Publish* waits on the publisher taking a whole change
+     set. Until then each is drawn held, as not available yet with what the person gets then, and every scene is unverified, never passing.
+     Under a stage's head, what it saves is worked out by `gainOf` from the runs read and the stage's own work; a stage that saves nothing says nothing. Its two documents
      (`data/readiness/`) are the registry's `later`: read when the view is first opened, and never an example or a recorded answer.
      What is worked out is not kept, and starts again when the pointer moves.
    - **The Lifecycle** (`view=lifecycle`, `js/lifecycle.js`, drawn by `js/lifecycle-draw.js`): *Run it* admits
@@ -314,9 +316,10 @@ caught, so a refusal is never a pass. An optional input is required neither by i
 by its document's digest and UTF-8 size, each fixture by its digest with what it proves, the pointer's version, the runs and the runs
 that ended with no receipt), the view drawn over it with the change set's command as a draft whose request holds its contract and
 weighs less than the whole form, and what each run-admitting button takes. `scenes.test.mjs` holds the nine publishing scenes' ends and the six readiness scenes'.
-`api-catalogue/readiness.test.mjs` holds Readiness: the design's checks on its evidence, and in the page what is served, what is held and
-that nothing unrun is a pass.
-`api-catalogue/spec.test.mjs` holds the spec audit: every beat of every scene of the story (41 at afde37dd) reaches the spec of what it touches.
+`api-catalogue/readiness.test.mjs` holds Readiness: the design's checks on its evidence, and in the page what is served, what is held,
+that nothing unrun is a pass, what *Run* sends, how its answer is taken, and that a stage saves only what it did.
+`tools/readiness/scene-rules.test.mjs` holds the runner's own rules to the page's engine, tie by tie.
+`api-catalogue/spec.test.mjs` holds the spec audit: every beat of every scene of the story (41 at 16186705) reaches the spec of what it touches.
 `api-catalogue/security.test.mjs` holds the vault and classified data:
 - a value typed is nowhere once sealed, whether the state, the change set kept, the SEJ world, a strip, the screen with its dock, or
   what a model sees;

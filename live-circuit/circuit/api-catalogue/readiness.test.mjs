@@ -16,6 +16,7 @@ import { liveD, retainedActive } from './retained.mjs';
 import { storeOf } from './js/publishing-of.js';
 import { activationOf, activationUnread, liveReadiness, liveReadinessState, readinessData } from './js/readiness-of.js';
 import * as M from './js/readiness.js';
+import { filesOf, ranOf } from '../../../tools/readiness/design-scenes.mjs';
 import { problems } from '../contract-check.js';
 import { iconNames } from '../console-data.js';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
@@ -60,7 +61,10 @@ test('readiness: as drafted each defect and gap is caught at its own level; repa
 test('readiness: what the page ships is the design’s scenes and sources, and none of its records, recorded answers, examples or defects', () => {
   const R = docs.readiness, X = design.readiness;
   assert.deepEqual(R.scenes, X.objectives.map((/** @type {any} */ o) => ({ scene: o.scene, title: o.title, acceptance: o.acceptance, chapters: o.chapters, records: o.records, ties: o.ties })));
-  for (const k of ['capability', 'layers', 'kernels', 'consumerNeeds']) assert.deepEqual(R[k], X[k], k);
+  for (const k of ['capability', 'layers', 'kernels']) assert.deepEqual(R[k], X[k], k);
+  assert.deepEqual(R.consumerNeeds, X.consumerNeeds.map((/** @type {any} */ { by: _by, ...n }) => n), 'a need departs from the design’s');
+  // Each stage's saving is measured as the design measures it; here a need the catalogue does not serve yet is one more found at once.
+  assert.deepEqual(R.gains, { ...X.gains, graph: { ...X.gains.graph, statuses: [...X.gains.graph.statuses, 'unpublished'] } });
   // What meets a need is named once, in the consumer's document: the design's names, and no list of Readiness's own.
   assert(!('needs' in R), 'Readiness keeps a list of its own');
   assert.deepEqual(page().ready.readiness.needs, X.needs);
@@ -126,7 +130,7 @@ test('readiness in the page: the tab opens on the process over the active genera
   let html = go('ready:translate');
   html = go('tile:scene-connect');
   assert(html.includes(L.record), 'a record the page has not read is not said so');
-  assert(!/data-t="tie:1"[^>]*tone-(ok|danger)/.test(html), 'a tie is judged with no run');
+  assert(/class="pb-tie [^"]*"[^>]*data-t="tie:1"/.test(html) && !/class="pb-tie tone-(ok|danger)[^"]*"[^>]*data-t="tie:1"/.test(html), 'a tie is judged with no run');
   html = go('ready:resolve');
   const G = M.graphOf(readyD(D), S.Y);
   assert.deepEqual(G.missing, ['lock-dependencies']);
@@ -157,6 +161,97 @@ test('readiness in the page: a step it holds says what the person gets once it i
     assert.deepEqual(T.Y, S.Y, c);
     assert.equal(T.toast, L.held.replace('{need}', L.needs[c === 'publish' ? 'publish' : 'run']), c);
   }
+});
+
+// ------------------------------------------------------------------ the run, in the page
+
+/** The page once the catalogue serves what runs the scenes, and the design's files as run-objective-scenarios reads them. @param {string[]} [serves] @param {any[]} [receipts] @param {any[]} [rows] */
+function running(serves = [], receipts = [], rows = []) {
+  const D = page(receipts, rows), store = D.ready.readyStore;
+  return { ...D, ready: { ...D.ready, readyStore: { ...store, commands: [...store.commands, ...['run-objective-scenarios', ...serves].map((id) => ({ id }))] } } };
+}
+const SOURCE = ['list-source-repositories', 'read-source-repository', 'read-source-file', 'read-code-into-circuit', 'parse-frontend-syntax', 'name-source-reading'];
+const composed = (/** @type {any} */ D) => ['ready:translate', 'ready:resolve', 'ready:add', 'ready:compose'].reduce((S, t) => act(S, { click: t }, D), opened(D));
+/** What the capability answers for a request the page made, by its own rules (tools/readiness/scene-rules.mjs) on the design's files. @param {any} request */
+const answered = (request) => { const { design: address, ...asked } = request, ran = ranOf({ ...asked, files: filesOf(design.readiness.objectives) }); return { contractId: 'objective-scenarios.v1', composition: request.composition, basis: request.basis, design: { ...address, files: ran.files }, refused: null, results: ran.results }; };
+const answerContract = contracts.get('contracts/objective-scenarios.schema.json');
+
+test('readiness in the page: once the catalogue serves it, Run sends the composition as drawn, and every scene stands as its run left it', () => {
+  const D = running(SOURCE), R = readyD(D);
+  let S = composed(D), html = view(S, D);
+  assert(!targetIn(html, 'ready:run')?.disabled, 'Run is held though the catalogue serves it');
+  assert(!html.includes('data-t="tile:waits-run"'));
+  const request = M.runRequestOf(R, S.Y), files = new Set(filesOf(design.readiness.objectives).map((f) => f.path));
+  assert.deepEqual([request.composition, request.acceptance.length], [M.compositionOf(R, S.Y).digest, 11]);
+  assert.deepEqual(request.design.files.filter((f) => !files.has(f)), [], 'a file asked for is not the design’s');
+  assert.equal(request.design.files.length, files.size);
+  assert.match(request.design.commit, /^[0-9a-f]{40}$/);
+  // Pressing it changes nothing by itself: the page admits the run. While it runs the button is held.
+  assert.equal(act(S, { click: 'ready:run' }, D).Y, S.Y);
+  assert(targetIn(view(step(S, { ready: { running: true } }, D), D), 'ready:run')?.disabled);
+  const output = answered(request);
+  assert.deepEqual([problems(answerContract, output), M.strayOf(request, output)], [[], null]);
+  S = step(S, { ready: { ran: { run: 'a'.repeat(36), ms: 61000, output } } }, D);
+  assert.deepEqual([S.Y.ran, S.Y.running, S.Y.open], [true, false, 'scenarios']);
+  const rows = M.objectivesOf(R).map((/** @type {any} */ o) => M.standingOf(R, S.Y, o));
+  assert.deepEqual(rows.map((/** @type {any} */ r) => r.state), Array(11).fill('passes'));
+  // Every tie as the engine has it on the design's own evidence, its kernel's still the activation's to say.
+  const X = readyD(sceneD(A, W, design)), Yx = { ...M.readinessOf(X), world: { ...X.readySej }, ran: true, filled: X.readiness.gaps.map((/** @type {any} */ g) => g.id) };
+  for (const [i, o] of M.objectivesOf(X).entries()) for (const [j, t] of M.standingOf(X, Yx, o).ties.entries()) if (rows[i].ties[j].reached) assert.deepEqual([rows[i].ties[j].expected, rows[i].ties[j].observed, rows[i].ties[j].same], [t.expected, t.observed, t.same], `${o.scene}.${t.id}`);
+  html = view(act(S, { click: 'tile:scene-open' }, D), D);
+  assert.match(html, /class="pb-tie tone-ok[^"]*"[^>]*data-t="tie:1"/);
+  assert(html.includes('1 min 1 s'), 'how long the run took is not said');
+  assert.equal(bad.exec(html), null);
+  assert.equal(M.gainOf(R, S.Y, 'scenarios'), null, 'a run that found nothing is said to save something');
+  // The report stands on the run; publishing the change set still waits on the publisher.
+  S = act(S, { click: 'ready:report' }, D); html = view(S, D);
+  assert.equal(S.Y.open, 'report');
+  assert(targetIn(html, 'ready:publish')?.disabled && html.includes('data-t="tile:waits-publish"') && !bad.test(html));
+  assert.deepEqual([S.changes, S.publishing, S.Y.receipts], [[], undefined, []]);
+});
+
+test('readiness in the page: what stops the scenes is known before anything is published, each thing once, with what that saves', () => {
+  const times = (/** @type {string} */ runId, /** @type {string} */ operation, /** @type {number} */ min) => ({ receipt: { runId, output: { ...activation([]).output, runId, operation, status: operation === 'publish' ? 'PUBLISHED' : 'ACTIVATED', fixtures: [{ capabilityId: 'a', passed: true, outcome: {} }] } }, row: row(runId, `2026-12-19T11:0${min}:00.000Z`) });
+  const past = [times('p', 'publish', 3), times('v', 'activate', 5)], D = running([], past.map((x) => x.receipt), past.map((x) => x.row)), R = readyD(D);
+  let S = composed(D);
+  const request = M.runRequestOf(R, S.Y), missing = M.graphOf(R, S.Y).unpublished;
+  S = step(S, { ready: { ran: { run: 'b'.repeat(36), ms: 60000, output: answered(request) } } }, D);
+  const stops = M.stopsOf(R, S.Y);
+  assert(stops.length && stops.every((s) => missing.includes(s.id)), JSON.stringify(stops));
+  assert(stops.reduce((n, s) => n + s.at.length, 0) > stops.length, 'a thing that stops two scenes is counted twice');
+  const st = M.standingOf(R, S.Y, M.objectiveOf(R, 'open'));
+  assert.deepEqual([st.state, st.caught.step, st.caught.side], ['fails', 'read', 'undeclared']);
+  // One generation took eight minutes by the runs read: each thing caught is one not made, less the minute the run took.
+  const g = M.gainOf(R, S.Y, 'scenarios');
+  assert.deepEqual([g.n, g.before, g.here, g.saved], [stops.length, stops.length * 480000, 60000, stops.length * 480000 - 60000]);
+  S = act(S, { click: 'operation:scenarios' }, D);
+  let html = view({ ...S, Y: { ...S.Y, scene: null } }, D);
+  assert(targetIn(html, 'gain:scenarios') && !bad.test(html));
+  S = act({ ...S, Y: { ...S.Y, scene: null } }, { click: 'gain:scenarios' }, D); html = view(S, D);
+  assert(html.includes('data-t="gain-from:scenarios"') && !bad.test(html));
+  assert(targetIn(html, 'ready:report') && !targetIn(html, 'ready:report').disabled, 'a run that fails cannot be reported');
+});
+
+test('readiness in the page: an answer that is not this composition’s is never taken, and a change set that changes has not run', () => {
+  const D = running(SOURCE), R = readyD(D), S = composed(D), request = M.runRequestOf(R, S.Y), output = answered(request);
+  for (const [o, why] of /** @type {[any, string][]} */ ([[{ refused: 'DESIGN_REQUEST_INVALID' }, 'DESIGN_REQUEST_INVALID'], [{ composition: 'sha256:' + '1'.repeat(64) }, 'OBJECTIVE_COMPOSITION_DIFFERS'],
+    [{ design: { ...output.design, commit: '0'.repeat(40) } }, 'OBJECTIVE_DESIGN_DIFFERS'], [{ results: output.results.slice(1) }, 'OBJECTIVE_SCENES_DIFFER'], [{ results: [...output.results.slice(1), output.results[1]] }, 'OBJECTIVE_SCENES_DIFFER']])) assert.equal(M.strayOf(request, { ...output, ...o }), why);
+  assert(problems(answerContract, { ...output, results: [{ ...output.results[0], state: 'ready' }] }).length);
+  const ran = step(S, { ready: { ran: { run: 'c'.repeat(36), ms: 1, output } } }, D).Y;
+  assert.equal(liveReadinessState(R, ran), ran);
+  const other = { ...R, readiness: { ...R.readiness, kernels: {} } }, Y = liveReadinessState(other, ran);
+  assert.deepEqual([Y.ran, Y.seen, Y.composed], [false, null, true]);
+});
+
+test('readiness in the page: a stage saves only what it did: nothing before it is done, and no time before a generation’s is read', () => {
+  const D = page(), R = readyD(D), S = opened(D);
+  for (const s of M.stagesOf(R)) assert.equal(M.gainOf(R, S.Y, s), null, s);
+  const T = act(S, { click: 'ready:translate' }, D), g = M.gainOf(R, T.Y, 'objective');
+  assert.deepEqual([g.before, g.here, g.saved], [101, 1, 101]);
+  assert(view(T, D).includes('101 checks you don'));
+  assert.equal(M.recordedOf(R).generationMs, 0);
+  assert.equal(M.savedOf(R, composed(D).Y), 0);
+  assert(!view(S, D).includes('tile:o-recorded'), 'a way before is drawn with no run read');
 });
 
 test('readiness in the page: the report counts only what was read, every scene unverified and the basis’s own fixtures as its activation marked them', () => {

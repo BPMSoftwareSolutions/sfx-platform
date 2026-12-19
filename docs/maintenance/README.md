@@ -2848,3 +2848,35 @@ stand. Publishing any number had been the owner's decision since December 17.
 - **Consumer launch is Foundry's own page.** The catalogue makes nothing for it, so Consumers counts it with Foundry's own screens.
   Foundry's page doesn't launch anything yet. `tools/foundry/check-live.mjs` lists it under `ownScreens`, which only a walk of the page can prove.
 - **Words.** Consumers said *the coding agent* in Foundry's view. It now names the consumer it shows.
+- **On staging.** [Run 50499134315](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50499134315) deployed `5305246e`. Signed in,
+  GET only, the walk showed each need under the design's name, *Open Readiness* leading to the declared ones, and 5 of 31 needs served.
+
+### Running the scenes, and what each stage saves, December 19
+
+sfx-website `16186705` ends every readiness scene on what it saves. The platform adopts that, and builds the run the tab was waiting for.
+
+- **The run.** `run-objective-scenarios` ([tools/readiness](../../tools/readiness/commands.mjs)) reads the design's scene files at one commit of a
+  public repository and runs every acceptance on the declarations sent. Each declaration the change set holds is executed. A call to
+  anything else is answered by what the scene recorded, and a call to something nothing serves stops the scene there.
+- **How it runs.** Its rules are SEJ. They write each scene as a list of steps, and the Python kernel's own value-graph provider evaluates
+  them in order. There is no second engine, and no host, kernel or image change. The rules are 425 KB of SEJ, held packed (about 13 KB) in the
+  one step that runs them, so no other run reads them.
+- **Never a pass by default.** A scene passes only if it ends where it should and every behavior tie is reached and agrees. It is *Unverified* when its
+  file, its recorded answers or its acceptance isn't there, or when a declaration isn't the one its digest names.
+- **In the page.** *Run* sends the composition as drawn, on the person's press, once the catalogue serves the capability. Until then it is held as
+  before. The answer is held to `contracts/objective-scenarios.schema.json`, and to the composition, commit and scenes that were asked for. If the
+  change set has changed since, the answer is not shown on it.
+- **What each stage saves.** The band under a stage's head compares the way before with this way. Both come from what the page read: the
+  publisher's finished runs, and the stage's own work. A stage that is held, or that found nothing, shows no saving. Nothing in it is typed.
+
+Verified locally, not on staging:
+
+- `tools/readiness/scene-rules.test.mjs`: all 11 scenes come out as the page's engine has them, tie by tie, and so do four broken
+  declarations. A call with no recorded answer, a missing declaration and a wrong digest never pass.
+- `tools/readiness/kernel-check.py`: the declared program on the SDA Python kernel's own code answers the same for all 11 scenes, in 1.35 s.
+- With `read-source-repository` and `list-source-repositories` served by nothing, 4 of the 11 scenes pass and 7 stop at one of those two. That is known
+  before anything is published.
+- Coverage is complete at the new revision: 1050/1050 beats, 231/231 screens and 29/29 contracts. The web's 24 readiness screens were shot
+  again in a visible window, with no errors.
+
+**Not done:** nothing is declared or published on staging, so *Run* is still held there. The change-set publisher is not built.

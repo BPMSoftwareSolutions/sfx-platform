@@ -264,7 +264,7 @@ const scenes = MAP(LIST(P('acceptance')), 'a', LET({ h: FIND(V('docs'), 'd', SAM
   O({ scene: P('scene', 'o'), acceptance: V('a'), why: V('trouble'), values: V('values'), ties: P('ties', 'o'),
     fixture: IF(IS(P('fixture', 'o'), 'object'), MERGE(P('fixture', 'o'), O({ given: placed(P('fixture.given', 'o'), RECORD_DEPTH), answers: placed(P('fixture.answers', 'o'), RECORD_DEPTH) })), L(null)) }))))));
 
-/** The request, as the steps that run its scenes: { rows: [[id, authority, run, null, null]], results: [] }. */
-export const WRITE = LET({ wrong }, LET({ trouble }, LET({ docs, sources }, LET({ scenes, contracts }, O({ rows: scenesOf(), results: L([]) })))));
-/** The results, once every step has run. */
-export const READ = O({ results: P('outcomeValue.results') });
+/** The request, as the steps that run its scenes: { files, rows: [[id, authority, run, null, null]], results: [] }. */
+export const WRITE = LET({ wrong }, LET({ trouble }, LET({ docs, sources }, LET({ scenes, contracts }, O({ files: MAP(LIST(P('files')), 'f', O({ path: P('path', 'f'), digest: P('digest', 'f') })), rows: scenesOf(), results: L([]) })))));
+/** The design's files the run read, each by its digest, and the results, once every step has run. */
+export const READ = O({ files: P('outcomeValue.files'), results: P('outcomeValue.results') });

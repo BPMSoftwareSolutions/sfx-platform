@@ -13,9 +13,18 @@ depend on and compose the change set. **They cannot run a scene or publish the c
 `run-objective-scenarios` makes the tab useful on its own. Until it is served, every scene reads *Unverified*, *Run* is held and
 no report can pass.
 
+**It is written and not yet published.** [tools/readiness](../tools/readiness/commands.mjs) holds three declarations and the estate provider they
+run on: the capability, the in-memory run it crosses to, and its fixture twin. Its request and answer are the ones below, with the
+declarations themselves sent whole, since nothing has published them. It needs no host, kernel or image change. The order:
+
+1. Declare the estate provider `cpython-written-steps-v1` (`tools/readiness/provider.mjs`).
+2. Publish and activate `run-objective-scenarios-in-memory`, then `run-objective-scenarios-fixture`, then `run-objective-scenarios`, each its
+   own generation.
+3. Press *Run* in Readiness.
+
 | Capability | Takes | Answers | What the person gets |
 |---|---|---|---|
-| `run-objective-scenarios` | The composition's digest and the acceptance to run | Each scene's result, with both ends of each tie: what was expected, what was observed and where each was read | *Run 11 scenes*, the board and the report |
+| `run-objective-scenarios` | The composition's digest, its declarations, the acceptance to run and where the design keeps its scenes | Each scene's result, with both ends of each tie: what was expected, what was observed and where each was read | *Run 11 scenes*, the board and the report |
 | `read-consumer-objective` | The consumer's design | Its scenes as acceptance, each tie's record by pointer | Expected values read where the design keeps them. The page says *Not read yet* until then |
 | `resolve-dependency-graph` | The acceptance and the basis generation | The changes needed, and anything missing | The graph the page works out today, kept as a run |
 | `compose-isolated-catalogue` | The basis and the changes | The composition's digest, its changes and its findings | A composition that can be run apart from the active catalogue |

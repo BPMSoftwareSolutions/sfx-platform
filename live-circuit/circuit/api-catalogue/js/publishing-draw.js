@@ -47,7 +47,8 @@ export function timeWord(D, ms) {
   const U = D.surface.publishing.units;
   if (ms < 1000) return fill(U.ms, { n: Math.round(ms) });
   if (ms < 60000) return fill(U.s, { n: (ms / 1000).toFixed(1) });
-  return fill(U.min, { m: Math.floor(ms / 60000), s: Math.round((ms % 60000) / 1000) });
+  const s = Math.round(ms / 1000);
+  return s < 3600 ? fill(U.min, { m: Math.floor(s / 60), s: s % 60 }) : fill(U.h, { h: Math.floor(Math.round(s / 60) / 60), m: Math.round(s / 60) % 60 });
 }
 /** A share, in the words' percent. @param {any} D @param {number} a @param {number} b */
 const pct = (D, a, b) => fill(D.surface.publishing.units.pct, { n: b ? (a / b < 0.001 ? (a / b * 100).toFixed(3) : (a / b * 100).toFixed(1)) : 0 });

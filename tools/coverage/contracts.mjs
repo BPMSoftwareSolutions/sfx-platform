@@ -59,7 +59,7 @@ export function registries() {
   for (const page of readdirSync(CIRCUIT).filter((d) => existsSync(path.join(CIRCUIT, d, 'registry.json')))) {
     const home = path.join(CIRCUIT, page), r = json(path.join(home, 'registry.json'));
     for (const c of r.contracts ?? []) { const k = rel(path.join(home, c)); registered.set(k, [...(registered.get(k) ?? []), page]); }
-    for (const file of ['registry.json', ...(r.documents ?? []).map((/** @type {any} */ d) => d.file)]) {
+    for (const file of ['registry.json', ...[...(r.documents ?? []), ...(r.later ?? [])].map((/** @type {any} */ d) => d.file)]) {
       const doc = json(path.join(home, file));
       if (typeof doc?.$schema !== 'string') continue;
       // A document names its contract from its page (contracts/x.schema.json), or from its own folder (../contracts/x.schema.json).

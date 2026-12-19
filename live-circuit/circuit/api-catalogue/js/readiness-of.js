@@ -5,7 +5,8 @@
  * page has only published reads, so it projects:
  *
  *   readiness    the consumer's scenes as acceptance, each with its records by pointer and none of their values (read-consumer-objective
- *                reads them), no recorded answer, no drafted defect and no simulated fault: no scene runs here, so each stands unverified.
+ *                reads them), no recorded answer, no drafted defect and no simulated fault: each stands unverified until run-objective-scenarios
+ *                runs it on the person's word.
  *   basis        the active generation, by its digest, with every command of its index.
  *   change set   the person's staged drafts, and beside them each capability the Foundry's acceptances need that the catalogue does not
  *                serve, as the SEJ kept for it. Nothing is staged, published or admitted by it.
@@ -19,7 +20,7 @@
  */
 import { holds, registryJSON } from '../../workbench/js/registry.js';
 import { problems } from '../../contract-check.js';
-import { readinessOf } from './readiness.js';
+import { compositionOf, readinessOf } from './readiness.js';
 
 /** The documents the view reads when it is first opened (registry.json `later`), each held to its contract, each source to the engine's.
  * @param {any} registry @param {Map<string, any>} contracts */
@@ -70,4 +71,8 @@ export function liveReadiness(D, docs, receipts) {
  * The view's state over the catalogue as read. A moved pointer starts it again: what was resolved and composed was against another catalogue.
  * @param {any} D readyD's @param {any} [before]
  */
-export const liveReadinessState = (D, before) => (before?.basis === D.readyStore.pointer.digest ? before : { ...readinessOf(D), basis: D.readyStore.pointer.digest });
+export function liveReadinessState(D, before) {
+  if (before?.basis !== D.readyStore.pointer.digest) return { ...readinessOf(D), basis: D.readyStore.pointer.digest };
+  // A run stands only for the composition it ran: once the person's change set is another, its scenes have not run on it.
+  return before.seen && compositionOf(D, before).digest !== before.seen.composition ? { ...before, ran: false, reported: false, seen: null, gain: false } : before;
+}

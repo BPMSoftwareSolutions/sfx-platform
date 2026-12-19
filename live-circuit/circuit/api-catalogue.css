@@ -1196,6 +1196,20 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 /* Readiness (js/readiness-draw.js): the dependency graph in columns, each node tinted by where it is declared; an acceptance circuit with each
    tie's number on the part it reads; the report's rows, each scene on the basis beside the change set. */
 .rd-lens .pb-h { display: flex; gap: 8px; align-items: center; margin: 12px 0 6px; font-size: 14px; }
+.rd-gain { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 2fr); gap: 6px 14px; align-items: center; width: 100%; margin: 10px 0; padding: 10px 14px; text-align: left; color: var(--ink); border: 1px solid color-mix(in srgb, var(--green) 45%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--green) 9%, var(--panel2)); cursor: pointer; }
+.rd-gain:hover, .rd-gain:focus-visible, .rd-gain.on { border-color: var(--gold); }
+.rd-gain > .ic { width: 24px; height: 24px; }
+.rd-gain-saved { display: grid; min-width: 0; }
+.rd-gain-saved small, .rd-gain-row small { color: var(--ink2); font-size: 12px; }
+.rd-gain-saved strong { font-size: 20px; line-height: 1.25; color: var(--green); overflow-wrap: anywhere; }
+.rd-gain-bars { display: grid; gap: 6px; min-width: 0; }
+.rd-gain-row { display: grid; grid-template-columns: 48px minmax(40px, 1fr) minmax(0, 1.4fr); gap: 10px; align-items: center; }
+.rd-gain-row b { font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.rd-gain-bar { display: block; width: 100%; height: 10px; border-radius: 5px; }
+.rd-gain-track { fill: color-mix(in srgb, var(--ink2) 16%, transparent); }
+.rd-gain-bar.is-before .rd-gain-fill { fill: var(--amber); }
+.rd-gain-bar.is-here .rd-gain-fill { fill: var(--green); }
+@media (max-width: 900px) { .rd-gain { grid-template-columns: 28px minmax(0, 1fr); } .rd-gain-bars { grid-column: 1 / -1; } }
 .rd-graph-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: var(--panel2); }
 .rd-graph { display: block; max-width: 100%; height: auto; }
 .rd-graph .rd-col-t { fill: var(--ink2); font-size: 12px; font-weight: 600; }

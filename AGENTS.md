@@ -95,7 +95,7 @@ through the declarations that provide it and their results. Never require a sepa
   published reads and draw what none carries as its absence. Only the person's word admits runs:
   - in Maintenance, Run it and Run checks;
   - in the API catalogue, Publish, Activate, Roll back, Author it, the Lifecycle's Run it,
-    and Security's Seal, Rotate, Grant, Revoke and Run it.
+    Readiness's Run, and Security's Seal, Rotate, Grant, Revoke and Run it.
 
   A secret's value is the person's: only its reference is held by anything a model or an agent reads.
 

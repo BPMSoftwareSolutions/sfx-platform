@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/objective-scenarios.json",
+  "title": "A run of a consumer’s scenes on a composition (objective-scenarios.v1)",
+  "description": "What run-objective-scenarios answers (tools/readiness/commands.mjs): each scene run on the declarations sent, with its recorded answers standing in only for what the composition does not hold. js/page.js holds the answer to this before js/readiness.js takes it in.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "composition",
+    "basis",
+    "design",
+    "refused",
+    "results"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "caught": {
+      "type": "object",
+      "required": [
+        "step",
+        "side",
+        "errors"
+      ],
+      "description": "The step that stopped the scene, and why: refused, its value gave none; request or answer, it broke its contract; unmocked, no answer was recorded; undeclared, nothing in the composition declares it; declaration, the declaration it ran stopped; depth, it calls deeper than is run.",
+      "properties": {
+        "step": {
+          "type": "string"
+        },
+        "side": {
+          "enum": [
+            "refused",
+            "request",
+            "answer",
+            "unmocked",
+            "undeclared",
+            "declaration",
+            "depth"
+          ]
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "tie": {
+      "type": "object",
+      "required": [
+        "id",
+        "level",
+        "reached"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "level": {
+          "enum": [
+            "behavior",
+            "end-to-end"
+          ]
+        },
+        "reached": {
+          "type": "boolean"
+        },
+        "same": {
+          "type": "boolean"
+        },
+        "expected": true,
+        "observed": true
+      },
+      "description": "A tie as the run left it. One the run never reached has no ends to give."
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "scene",
+        "acceptance",
+        "state",
+        "outcome",
+        "expect",
+        "caught",
+        "steps",
+        "ties"
+      ],
+      "properties": {
+        "scene": {
+          "$ref": "#/$defs/id"
+        },
+        "acceptance": {
+          "type": "string",
+          "pattern": "^accept-[a-z0-9-]+$"
+        },
+        "state": {
+          "enum": [
+            "passes",
+            "fails",
+            "unverified"
+          ]
+        },
+        "why": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why an unverified scene could not run."
+        },
+        "outcome": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expect": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "caught": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/caught"
+            }
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "ties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tie"
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "contractId": {
+      "const": "objective-scenarios.v1"
+    },
+    "composition": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "basis": {
+      "type": "object",
+      "required": [
+        "generation",
+        "catalog"
+      ],
+      "properties": {
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "catalog": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "required": [
+        "organization",
+        "repository",
+        "commit",
+        "files"
+      ],
+      "properties": {
+        "organization": {
+          "type": "string"
+        },
+        "repository": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "files": {
+          "type": "array",
+          "description": "Each design file the run read, by its digest.",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "digest"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "digest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "refused": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/result"
+      }
+    }
+  }
+}

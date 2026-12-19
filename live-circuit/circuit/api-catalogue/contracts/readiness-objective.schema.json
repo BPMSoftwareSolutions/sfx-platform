@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/readiness-objective.json",
+  "title": "One design scene of a consumer, as acceptance the catalogue can observe",
+  "description": "A scene file as the consumer’s design keeps it, and as run-objective-scenarios reads it there (tools/readiness/commands.mjs). The page ships none: data/readiness/readiness.json holds each scene without its recorded answers. A scene of the consumer's design (data/readiness.json `objective`), translated into what the catalogue can observe of it: the acceptance circuit that plays the scene through the catalogue (its SEJ kept once, in data/sej), the records its expectations read (each a pointer into a file its own design keeps, read where it is kept, never copied), the controlled fixture it runs on in isolation (each recorded provider answer either written here or a record named by `$record`, and each capability the composition holds as SEJ executed, never mocked: only its own providers answer, from `answers`), and its ties, each an expected and an observed SEJ expression read by frontend kernel's tiesOfRun on the run. A tie's expected end is independent of what it checks when it reads only records, or the answer of a declaration other than the one its observed end reads; anything else is a verification gap (js/readiness.js gapOf). A behavior tie holds in isolation, before publication; an end-to-end tie needs the real integration it names, and holds only on the run the activation exercises.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "scene",
+    "acceptance",
+    "records",
+    "fixture",
+    "ties"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/readiness-objective.draft.schema.json"
+    },
+    "scene": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The consumer's scene, by its id in its story."
+    },
+    "acceptance": {
+      "type": "string",
+      "pattern": "^accept-[a-z0-9-]+$",
+      "description": "The acceptance circuit's SEJ source, data/sej/<id>.json."
+    },
+    "records": {
+      "type": "object",
+      "description": "What the expectations read, by the name a tie reads it under: a file the consumer's design keeps (from the repository root) and a JSON pointer into it.",
+      "propertyNames": {
+        "pattern": "^[a-z][a-zA-Z0-9]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "pointer"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^designs/[a-z0-9-]+/data/.+\\.json$"
+          },
+          "pointer": {
+            "type": "string",
+            "pattern": "^(/[^/]*)*$"
+          }
+        }
+      }
+    },
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "given",
+        "answers",
+        "expect"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "given": {
+          "type": "object"
+        },
+        "answers": {
+          "type": "object",
+          "description": "By step: a recorded provider answer (any `{ \"$record\": name }` in it is the record's value), or for a step whose provider the composition holds as SEJ, { answers, expect }: what that declaration's own providers answer and the outcome it must reach."
+        },
+        "expect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outcome"
+          ],
+          "properties": {
+            "outcome": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            }
+          }
+        }
+      }
+    },
+    "ties": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "level",
+          "need",
+          "at",
+          "expected",
+          "observed"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "level": {
+            "enum": [
+              "behavior",
+              "end-to-end"
+            ]
+          },
+          "need": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "The consumer's need the tie proves served (its needs.json)."
+          },
+          "integration": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9:.-]*$",
+            "description": "For an end-to-end tie: the real integration the activation exercises (data/readiness.json `integrations`)."
+          },
+          "at": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^(operation:[a-z][a-z0-9.-]*|outcome)$"
+            }
+          },
+          "expected": {
+            "type": "object",
+            "required": [
+              "op"
+            ]
+          },
+          "observed": {
+            "type": "object",
+            "required": [
+              "op"
+            ]
+          }
+        },
+        "if": {
+          "properties": {
+            "level": {
+              "const": "end-to-end"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "integration"
+          ]
+        }
+      }
+    }
+  }
+}

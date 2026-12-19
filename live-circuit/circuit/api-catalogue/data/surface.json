@@ -3490,6 +3490,7 @@
       "ms": "{n} ms",
       "s": "{n} s",
       "min": "{m} min {s} s",
+      "h": "{h} h {m} min",
       "pct": "{n}%"
     },
     "board": {
@@ -4226,6 +4227,57 @@
         "glyph": "x"
       }
     },
+    "gain": {
+      "word": "Saves",
+      "glyph": "stopwatch",
+      "before": "Before",
+      "here": "Here",
+      "from": "The records behind it",
+      "sofar": "By the stages done so far",
+      "recorded": {
+        "word": "The way before",
+        "glyph": "clock",
+        "sub": "{generations} generations, {runs} runs finished, {lost} with no receipt"
+      },
+      "stages": {
+        "objective": {
+          "saved": "{n} checks you don't write",
+          "before": "{n} written by hand",
+          "here": "1 press",
+          "how": "Every tie of every scene, written as acceptance with its expected value read from the consumer's own records."
+        },
+        "graph": {
+          "saved": "{n} needs known at once",
+          "before": "{n} found one generation at a time",
+          "here": "1 pass",
+          "how": "Everything the scenes call that isn't active, found at once. The {generations} generations before this brought one thing each."
+        },
+        "composition": {
+          "saved": "{t}",
+          "before": "{t}, {n} more generation to mend it",
+          "here": "Nothing published",
+          "how": "What validation caught would take another generation to mend. One took {generation} on average to publish and activate, over {runs} recorded runs."
+        },
+        "scenarios": {
+          "saved": "{t}",
+          "before": "{t}, {n} more generations to mend them",
+          "here": "Nothing published",
+          "how": "Each thing the scenes caught would take another generation to mend. One took {generation} on average to publish and activate, over {runs} recorded runs."
+        },
+        "report": {
+          "saved": "{n} records you don't read",
+          "before": "{n} fixtures and runs to read",
+          "here": "1 report",
+          "how": "The generation's own fixtures and every publisher run, read for you, each pass with no outcome picked out."
+        },
+        "publication": {
+          "saved": "{t}",
+          "before": "{t}, {n} generations",
+          "here": "{t}, 1 generation",
+          "how": "One generation took {generation} on average to publish and activate, over {runs} recorded runs. Here the runs are simulated at the publisher's measured rates, the lost receipt counted."
+        }
+      }
+    },
     "popup": {
       "provider": "Provider",
       "value": "Computed here",
@@ -4264,6 +4316,28 @@
       },
       "record": "Not read yet",
       "recordPop": "read-consumer-objective reads it where the design keeps it.",
+      "run": {
+        "word": "Run",
+        "glyph": "play",
+        "running": "Running the scenes…"
+      },
+      "moved": "The change set is different now. Run the scenes again.",
+      "stray": "Run {run} answered something else ({why}). Nothing was changed.",
+      "gain": {
+        "graph": {
+          "how": "Everything the scenes call that isn't active, found at once instead of one generation at a time."
+        },
+        "composition": {
+          "how": "Each thing validation found would take another generation to mend. One takes {generation} on average to publish and activate, over the {runs} finished runs read."
+        },
+        "scenarios": {
+          "here": "{t} to run them, nothing published",
+          "how": "Each thing that stopped a scene would take another generation to mend. One takes {generation} on average to publish and activate, over the {runs} finished runs read."
+        },
+        "report": {
+          "how": "The generation's own fixtures and every publisher run read so far, read for you."
+        }
+      },
       "basisFixtures": "From the activation of {basis} · run {run}",
       "classes": {
         "declaration": "{n} found in this change set",

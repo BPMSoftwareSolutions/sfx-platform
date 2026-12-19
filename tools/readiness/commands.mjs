@@ -72,7 +72,8 @@ const evaluated = (/** @type {any} */ s, /** @type {any} */ input, /** @type {an
 
 /** The scene the fixtures run: the design's own, on the declarations its change set holds. */
 export const FIXTURE_SCENE = 'open';
-const PIN = { organization: 'BPMSoftwareSolutions', repository: 'sfx-website', commit: 'afde37dd8db25f04cc25f3036a1a527e7ece9ec7' };
+/** Where the design keeps its scenes and their records: the address the Readiness view runs them from. */
+const { scenes: _folder, ...PIN } = JSON.parse(readFileSync(new URL('../../live-circuit/circuit/api-catalogue/data/readiness/readiness.json', import.meta.url), 'utf8')).design;
 
 /** The three capabilities, each as New capability takes it: its own facts, its steps, what it invokes and its fixtures. */
 export function commandsOf() {

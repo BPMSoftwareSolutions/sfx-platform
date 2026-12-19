@@ -3,6 +3,8 @@
 // fold here does too. tools/readiness/kernel-check.py runs the same rules on the SDA Python kernel's own code.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { problems } from '../../live-circuit/circuit/contract-check.js';
 import { requestOf, engineOf, designOf, digestOf, compositionOf, ranOf, sceneFile } from './design-scenes.mjs';
 
 const run = (/** @type {any} */ request) => ranOf(request).results;
@@ -24,6 +26,12 @@ test('every scene of the design comes out of the rules as the page’s engine ha
   for (const r of results) held(r, engineOf(design, r.scene));
   assert.deepEqual(results.map((r) => r.state), Array(11).fill('passes'));
   assert.equal(results.flatMap((r) => r.ties).length, design.readiness.objectives.flatMap((o) => o.ties).length);
+});
+
+test('each scene file the rules read holds the contract the design keeps it to', () => {
+  const contract = JSON.parse(readFileSync(new URL('../../live-circuit/circuit/api-catalogue/contracts/readiness-objective.schema.json', import.meta.url), 'utf8')), files = requestOf(design).files.filter((f) => f.path.startsWith(sceneFile('x').replace(/x\.json$/, '')));
+  assert.equal(files.length, 11);
+  for (const f of files) assert.deepEqual(problems(contract, JSON.parse(f.text)), [], f.path);
 });
 
 const broken = (id, change) => { const s = structuredClone(design.readySej[id]); change(s); return { [id]: s }; };

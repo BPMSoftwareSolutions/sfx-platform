@@ -12,7 +12,7 @@
     {
       "id": "api-catalogue-maintenance",
       "scenes": 41,
-      "digest": "sha256:df42cfe7767c2c16071e6cd124e8888364c23550ba8d1f375ae8618df59ebe0d"
+      "digest": "sha256:fe2970b389a40107419c8c2940bd28b591637d7842f62fbb2b17c0409ced8cb3"
     },
     {
       "id": "frontend-kernel",
@@ -5624,7 +5624,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/ready-graph",
-      "digest": "sha256:dca0b4e738d91245c1179c37b56b9942ab153677a384d590b146c453cf5cc609",
+      "digest": "sha256:9b18eb4c09ee1fc9f95c6e6ff5bcbc859b3cc9bd922baf18739c78e2835ad801",
       "chapters": [
         {
           "id": "compose",
@@ -5669,6 +5669,14 @@
               ],
               "keys": [],
               "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-compose/repair/saves",
+              "hooks": [
+                "gain:composition"
+              ],
+              "keys": [],
+              "sej": 0
             }
           ]
         }
@@ -5681,7 +5689,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/ready-objective",
-      "digest": "sha256:42e731f82f107df8ec074b36763a66fc9a34204b60bf90dff93f9fba0c984801",
+      "digest": "sha256:8d8e8635b72778ee63230aa5a93de3980591a56571cc6d66ab6a8a72c4f8a878",
       "chapters": [
         {
           "id": "resolve",
@@ -5726,6 +5734,14 @@
               ],
               "keys": [],
               "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-graph/missing/saves",
+              "hooks": [
+                "gain:graph"
+              ],
+              "keys": [],
+              "sej": 0
             }
           ]
         }
@@ -5737,7 +5753,7 @@
       "title": "Readiness, step one: every scene of a consumer's design as acceptance it can run",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "digest": "sha256:132ac9c4bbb9d1c8ce283bf1005cdee8bbc2aa6fc9107ea5db537e66346e4373",
+      "digest": "sha256:d5eca345d84f40d4d1fe1ab391e1585fadddd489fb0663a358ae6d0095a2b06d",
       "chapters": [
         {
           "id": "objective",
@@ -5798,6 +5814,14 @@
               ],
               "keys": [],
               "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-objective/acceptance/saves",
+              "hooks": [
+                "gain:objective"
+              ],
+              "keys": [],
+              "sej": 0
             }
           ]
         }
@@ -5810,7 +5834,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/ready-report",
-      "digest": "sha256:7c413a9f2a950c953601adae1ad71b3bed84e244eedb187a1463d6651016f6f2",
+      "digest": "sha256:1fde5c189247a41ac23085f7e578bb8223f7eea1b5f92d44699a3b4cd9584adc",
       "chapters": [
         {
           "id": "publish",
@@ -5863,6 +5887,14 @@
               ],
               "keys": [],
               "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-publish/activate/saves",
+              "hooks": [
+                "gain:publication"
+              ],
+              "keys": [],
+              "sej": 0
             }
           ]
         }
@@ -5875,7 +5907,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/ready-scenarios",
-      "digest": "sha256:f7b1d4d3d15c308f91a1b611aba799a2673beafda1c04632a332f136c0a5d362",
+      "digest": "sha256:5416feba305c2dba72f3a29c6ab40f2205edbc75d9b9b5dc09e0448ddfb878e0",
       "chapters": [
         {
           "id": "report",
@@ -5929,6 +5961,14 @@
               ],
               "keys": [],
               "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-report/levels/saves",
+              "hooks": [
+                "gain:report"
+              ],
+              "keys": [],
+              "sej": 0
             }
           ]
         }
@@ -5941,7 +5981,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/ready-compose",
-      "digest": "sha256:1aa6b6cdae1e2f21d2b3035be403ec18f7768e640bb53368950005bb45425c37",
+      "digest": "sha256:b739547a4e830f5421d2ff219cda2f53039848458bad7b024d5697c49736a593",
       "chapters": [
         {
           "id": "run",
@@ -6001,6 +6041,14 @@
               "id": "api-catalogue-maintenance/ready-scenarios/gap/all",
               "hooks": [
                 "tile:scene-reconstruct"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/ready-scenarios/gap/saves",
+              "hooks": [
+                "gain:scenarios"
               ],
               "keys": [],
               "sej": 0
@@ -13134,7 +13182,7 @@
       "title": "Readiness, step three: the proposed catalogue composed apart from the active one, and validated as declarations: Repair",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/ready-compose",
-      "beat": "api-catalogue-maintenance/ready-compose/repair/clean",
+      "beat": "api-catalogue-maintenance/ready-compose/repair/saves",
       "captures": [
         "api-catalogue-maintenance/ready-compose/repair@web-dark-1600",
         "api-catalogue-maintenance/ready-compose/repair@web-light-1600",
@@ -13162,7 +13210,7 @@
       "title": "Readiness, step two: the whole dependency graph, resolved against the store before anything is proposed: What is missing",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/ready-graph",
-      "beat": "api-catalogue-maintenance/ready-graph/missing/add",
+      "beat": "api-catalogue-maintenance/ready-graph/missing/saves",
       "captures": [
         "api-catalogue-maintenance/ready-graph/missing@web-dark-1600",
         "api-catalogue-maintenance/ready-graph/missing@web-light-1600",
@@ -13190,7 +13238,7 @@
       "title": "Readiness, step one: every scene of a consumer's design as acceptance it can run: One scene's acceptance",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/ready-objective",
-      "beat": "api-catalogue-maintenance/ready-objective/acceptance/listed",
+      "beat": "api-catalogue-maintenance/ready-objective/acceptance/saves",
       "captures": [
         "api-catalogue-maintenance/ready-objective/acceptance@web-dark-1600",
         "api-catalogue-maintenance/ready-objective/acceptance@web-light-1600",
@@ -13218,7 +13266,7 @@
       "title": "Readiness, step six: the change set published as one generation, activated, and its real integrations exercised: Activate and exercise",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/ready-publish",
-      "beat": "api-catalogue-maintenance/ready-publish/activate/exercise",
+      "beat": "api-catalogue-maintenance/ready-publish/activate/saves",
       "captures": [
         "api-catalogue-maintenance/ready-publish/activate@web-dark-1600",
         "api-catalogue-maintenance/ready-publish/activate@web-light-1600",
@@ -13246,7 +13294,7 @@
       "title": "Readiness, step five: which scenes pass, fail or stay unverified, by level, and what varied between attempts: Levels and classes",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/ready-report",
-      "beat": "api-catalogue-maintenance/ready-report/levels/classes",
+      "beat": "api-catalogue-maintenance/ready-report/levels/saves",
       "captures": [
         "api-catalogue-maintenance/ready-report/levels@web-dark-1600",
         "api-catalogue-maintenance/ready-report/levels@web-light-1600",
@@ -13274,7 +13322,7 @@
       "title": "Readiness, step four: every scene run on the composition, each tie expected beside observed: A gap in the verification",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/ready-scenarios",
-      "beat": "api-catalogue-maintenance/ready-scenarios/gap/all",
+      "beat": "api-catalogue-maintenance/ready-scenarios/gap/saves",
       "captures": [
         "api-catalogue-maintenance/ready-scenarios/gap@web-dark-1600",
         "api-catalogue-maintenance/ready-scenarios/gap@web-light-1600",
@@ -22464,6 +22512,16 @@
         "digest": "sha256:d07ed4406a18e3c77c128a14cc655fcd72d1427baf8f9af44d4ed2cd6873ff0d"
       },
       {
+        "design": "api-catalogue-maintenance",
+        "name": "readiness",
+        "digest": "sha256:77b97f161f6e600379474ee1a53dac64475ff4875e55371d1698a79fb5b91f5a"
+      },
+      {
+        "design": "api-catalogue-maintenance",
+        "name": "readiness-objective",
+        "digest": "sha256:da6b0f722bf9784ac331d4002649c91b2fcbb6dadb371125738b8be919a8fe20"
+      },
+      {
         "design": "frontend-kernel",
         "name": "catalogue",
         "digest": "sha256:4650eb8858a589ab04165ba52ed151fcaa39aa89a0c9d135bd252175a0341118"
@@ -22533,7 +22591,7 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "styles/catalogue.css",
-        "digest": "sha256:7e6649a3c0dca51eaf75d56f3db967e7b4a17ae98ad098f5878ed771c0663d87"
+        "digest": "sha256:a4873e2052e7705ee70c691b2dbe7dc60ea5671863cdecbe6d4c6ff4ba6cd03e"
       },
       {
         "design": "frontend-kernel",
@@ -22616,14 +22674,14 @@
   "totals": {
     "scenes": 64,
     "chapters": 231,
-    "beats": 1044,
+    "beats": 1050,
     "sej": 102,
     "agent": 2,
-    "hooks": 598,
+    "hooks": 604,
     "screens": 231,
     "captures": 962,
     "panels": 24,
-    "contracts": 27,
+    "contracts": 29,
     "styles": 3,
     "kernels": 962
   }

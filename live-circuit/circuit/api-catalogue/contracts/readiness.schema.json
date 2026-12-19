@@ -10,9 +10,11 @@
     "about",
     "capability",
     "consumer",
+    "design",
     "layers",
     "proposed",
     "kernels",
+    "gains",
     "classes",
     "waits",
     "consumerNeeds",
@@ -170,6 +172,61 @@
           }
         }
       }
+    },
+    "gain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measure",
+        "unit"
+      ],
+      "properties": {
+        "measure": {
+          "enum": [
+            "written",
+            "resolved",
+            "caught",
+            "read",
+            "published"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "time",
+            "count"
+          ],
+          "description": "time: milliseconds. count: things the person doesn't do."
+        },
+        "statuses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "staged",
+              "proposed",
+              "kernel",
+              "missing",
+              "unpublished"
+            ]
+          },
+          "description": "resolved: the standings that are not served at the basis."
+        },
+        "levels": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "declaration",
+              "behavior"
+            ]
+          },
+          "description": "caught: the level the stage catches defects at."
+        },
+        "gaps": {
+          "type": "boolean",
+          "description": "caught: whether the stage also catches the verification gaps."
+        }
+      }
     }
   },
   "properties": {
@@ -188,6 +245,36 @@
     "consumer": {
       "$ref": "#/$defs/id",
       "description": "The consumer whose design is the objective, by its id in data/consumers."
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization",
+        "repository",
+        "commit",
+        "scenes"
+      ],
+      "description": "Where the design keeps its scenes and their records: a public repository at one full commit. run-objective-scenarios reads them there; the page never does.",
+      "properties": {
+        "organization": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$"
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "scenes": {
+          "type": "string",
+          "pattern": "^designs/[a-z0-9-]+/data/[a-z0-9/-]+$",
+          "description": "The folder that holds each scene as <scene>.json."
+        }
+      }
     },
     "layers": {
       "type": "object",
@@ -222,6 +309,39 @@
           "java",
           "csharp"
         ]
+      }
+    },
+    "gains": {
+      "type": "object",
+      "description": "How what each stage saves is worked out (js/readiness.js gainOf), by the stage’s step: its measure, and its unit. No figure is kept here.",
+      "additionalProperties": false,
+      "required": [
+        "objective",
+        "graph",
+        "composition",
+        "scenarios",
+        "report",
+        "publication"
+      ],
+      "properties": {
+        "objective": {
+          "$ref": "#/$defs/gain"
+        },
+        "graph": {
+          "$ref": "#/$defs/gain"
+        },
+        "composition": {
+          "$ref": "#/$defs/gain"
+        },
+        "scenarios": {
+          "$ref": "#/$defs/gain"
+        },
+        "report": {
+          "$ref": "#/$defs/gain"
+        },
+        "publication": {
+          "$ref": "#/$defs/gain"
+        }
       }
     },
     "classes": {

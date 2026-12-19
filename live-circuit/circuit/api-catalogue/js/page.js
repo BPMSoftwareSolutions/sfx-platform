@@ -78,6 +78,7 @@ import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf, publishingD, readyD } from './app.js';
 import { draftsOfChanges, liveCommandOf, livePublishing, measuredRunsOf, readsMoreHistory, storeOf } from './publishing-of.js';
 import { activationUnread, liveReadiness, liveReadinessState, readinessData } from './readiness-of.js';
+import { runRequestOf, runsHere, strayOf, takenOf } from './readiness.js';
 import { activeOf, commandOf as capabilityOf, catalogueOf as catalogueState, generationsOf, genId, genOf, moveBlock, neededOf } from './model.js';
 import { authoredOf, authorRequestOf, consumerOf, makeFor, makeOf } from './consumer.js';
 import { priceReadOf } from './bill.js';
@@ -714,6 +715,8 @@ async function dispatch(c) {
   if (c.lcRun) return lcRunIt(c.lcRun);
   if (c.lc === 'save') return lcSave();
   if (vaultRequestOf(S, D, c)) return vaultAdmit(c);
+  // Run the scenes admits run-objective-scenarios on the person's word, where the catalogue serves it; unserved, the step says so.
+  if (c.ready === 'run' && S.view === 'ready' && S.Y && runsHere(readyD(D))) return readyRunIt();
   advance(c);
 }
 
@@ -828,6 +831,28 @@ async function authorIt(id) {
   } finally {
     S = { ...S, authoring: false };
   }
+}
+
+/**
+ * Run the scenes: the capability that runs them admitted on the person's word with the composition as it stands, followed to its answer, which
+ * is held to its contract and to what was asked, then folded in. Nothing is published, staged or written by it. An answer to a composition the
+ * person has since changed is said so, and changes nothing.
+ */
+async function readyRunIt() {
+  if (S.Y.running) return;
+  const R0 = readyD(D), Wl = A.surface.readiness.live, command = R0.readiness.waits.run, request = runRequestOf(R0, S.Y);
+  advance({ ready: { running: true } });
+  toast(fill(R.admitting, { command }));
+  const t0 = performance.now();
+  const r = await started(call, stream, engAdmissionOf(D, { command, request }), (/** @type {string} */ runId) => toast(fill(R.following, { command, run: runId.slice(0, 8) })));
+  const ms = Math.round(performance.now() - t0), run = r.runId ?? '', off = r.output ? problems(contracts.get('contracts/objective-scenarios.schema.json'), r.output) : [];
+  const why = !r.runId || !r.output ? fill(R.failed, { command, code: r.code ?? 'RUN_UNFINISHED' }) : off.length ? fill(Wl.stray, { run: run.slice(0, 8), why: off[0] })
+    : strayOf(request, r.output) ? fill(Wl.stray, { run: run.slice(0, 8), why: /** @type {string} */ (strayOf(request, r.output)) }) : null;
+  // The person may have gone elsewhere while it ran: the view's state is kept, and the answer waits in it.
+  if (S.view !== 'ready' || !S.Y) { if (S.Y) S = { ...S, Y: { ...S.Y, running: false, ...(why ? {} : takenOf(S.Y, { run, ms, output: r.output })) } }; return why ? toast(why) : undefined; }
+  if (why) { advance({ ready: { running: false } }); return toast(why); }
+  if (runRequestOf(readyD(D), S.Y).composition !== request.composition) { advance({ ready: { running: false } }); return toast(Wl.moved); }
+  advance({ ready: { ran: { run, ms, output: r.output } } });
 }
 
 // ------------------------------------------------------------------ the Lifecycle: its runs read, and Run it

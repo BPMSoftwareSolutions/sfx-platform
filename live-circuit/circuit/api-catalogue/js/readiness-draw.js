@@ -10,8 +10,8 @@
  * (js/sej-view.js stripsOf). Words are surface.json `readiness`, sizes look.json `readiness`. Pure.
  *
  * In the page (D.liveCatalogue) it stands on what js/readiness-of.js projects: the catalogue as read and the person's change set. The page
- * ships no recorded answer, so no scene runs here: a step that waits on a capability is drawn as not available yet, its button held, with
- * what the person gets once it is served; a record is drawn as not read yet; and each class of variation is counted from what was read.
+ * ships no recorded answer, so it runs no scene itself: Run admits run-objective-scenarios on the person's word and the scenes are drawn as that
+ * run left them. A step that waits on a capability is drawn as not available yet, its button held, with what the person gets once it is served; a record is drawn as not read yet; and each class of variation is counted from what was read.
  */
 import { esc } from '../../sej/js/draw.js';
 import { cut, drawCircuit, glyph } from '../../workbench/js/draw.js';
@@ -23,7 +23,7 @@ import { tile } from './lens.js';
 import { fill } from '../../sql/sql.js';
 import { stripsOf } from './sej-view.js';
 import { revealHtmlOf } from './declare-draw.js';
-import { sizeWord } from './publishing-draw.js';
+import { sizeWord, timeWord } from './publishing-draw.js';
 import * as M from './readiness.js';
 
 /** @param {any} v */
@@ -41,7 +41,7 @@ const act = (D, id, c, v = {}, o = {}) => { const B = D.surface.readiness.button
 /** In the page, what the catalogue says of a step's capability: what the one that waits takes today, or whether the generation serves it. @param {any} D @param {string} id */
 const servedOf = (D, id) => { const L = D.surface.readiness.live, w = Object.keys(D.readiness.waits).find((k) => D.readiness.waits[k] === id); return (w && L.today[w]) ?? fill(M.basisIds(D).has(id) ? L.serves : L.notIn, { n: D.readiness.basis }); };
 /** In the page, what a step waits on: a tile saying it is not available yet and what the person gets then. @param {any} D @param {string} id */
-const waitsOf = (D, id) => { const L = D.surface.readiness.live, w = D.liveCatalogue ? D.readiness.waits[id] : null; return w ? tile(`waits-${id}`, { word: L.notYet, glyph: L.glyph, value: w, sub: servedOf(D, w), pop: L.needs[id] }) : ''; };
+const waitsOf = (D, id) => { const L = D.surface.readiness.live, w = D.liveCatalogue && !(id === 'run' && M.runsHere(D)) ? D.readiness.waits[id] : null; return w ? tile(`waits-${id}`, { word: L.notYet, glyph: L.glyph, value: w, sub: servedOf(D, w), pop: L.needs[id] }) : ''; };
 /** The lens head. @param {string} g @param {string} title @param {string} sub @param {string} tone */
 const headOf = (g, title, sub, tone) => `<header class="lens-head tone-${tone}"><span class="medal">${icon(g)}</span><div class="lens-title"><h2>${esc(title)}</h2><p>${esc(sub)}</p></div></header>`;
 /** JSON in colour, under its words. @param {any} D @param {string} word @param {any} v @param {string} t */
@@ -54,8 +54,7 @@ const stateW = (D, s) => D.surface.readiness.states[s];
 /** The spine's lights: each stage done lit (failed when it found what fails), the open one current, the input once read, the end once ready. @param {any} S @param {any} D @param {any} c */
 function spineLights(S, D, c) {
   const Y = S.Y, src = M.spineOf(D), R = Y.ran ? M.reportOf(D, Y) : null;
-  /** @type {Record<string, boolean>} */
-  const done = { objective: Y.translated, graph: Y.resolved, composition: Y.composed, scenarios: Y.ran, report: Y.reported, publication: Y.exercised };
+  const done = M.doneOf(Y);
   /** @type {Record<string, boolean>} */
   const failed = { composition: Y.composed && M.compositionOf(D, Y).findings.length > 0, scenarios: !!R && R.fails > 0 };
   /** @type {Map<string, string>} */ const lights = new Map();
@@ -178,6 +177,27 @@ function unrunOf(D, Y, o) {
   return `<h3 class="pb-h">${icon(T.acceptance.glyph)}${esc(fill(T.acceptance.word, { id: o.acceptance, title: o.title }))}</h3>${beside(circuitIn(D, src, null, ties, Y.tie, Y.part, `acceptance:${o.scene}`), `${Y.part ? revealOf(D, src, Y.part) : ''}${boardOf(D, Y, o, ties)}`)}`;
 }
 
+/** Run, offered once something runs the scenes, and held while they run. @param {any} D @param {any} Y @param {number} n */
+const runAct = (D, Y, n) => act(D, 'run', 'run', { n }, { primary: M.runsHere(D), off: !M.runsHere(D) || Y.running });
+/** The run the scenes stand on, and how long it took. @param {any} D @param {any} Y */
+const runTile = (D, Y) => { const T = D.surface.readiness.live.run; return Y.seen ? tile('s-run', { word: T.word, glyph: T.glyph, value: timeWord(D, Y.seen.ms), sub: short(Y.seen.run), pop: Y.seen.run, tone: 'info' }) : Y.running ? tile('s-run', { word: T.word, glyph: T.glyph, value: T.running, tone: 'info' }) : ''; };
+
+/** What a stage saves, in its unit's words. @param {any} D @param {any} g @param {string} word @param {number} v */
+const gainWord = (D, g, word, v) => fill(word, { n: g.unit === 'time' ? g.n : v, t: g.unit === 'time' ? timeWord(D, v) : v });
+/**
+ * What the open stage saves, under its head: the saving, then the way before and this way, each a bar of its own length against the longer.
+ * Pressed, it shows the records both are read from. @param {any} S @param {any} D
+ */
+function gainBand(S, D) {
+  const g = M.gainOf(D, S.Y, S.Y.open);
+  if (!g) return '';
+  const G = D.surface.readiness.gain, stage = /** @type {string} */ (g.stage), Gs = { ...G.stages[stage], ...(D.liveCatalogue ? D.surface.readiness.live.gain[stage] : {}) }, R = M.recordedOf(D), most = Math.max(g.before, g.here);
+  const bar = (/** @type {'before' | 'here'} */ k) => `<span class="rd-gain-row"><small>${esc(G[k])}</small><svg class="rd-gain-bar is-${k}" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="rd-gain-track" width="100" height="10"/><rect class="rd-gain-fill" width="${((g[k] / most) * 100).toFixed(2)}" height="10"/></svg><b>${esc(gainWord(D, g, Gs[k], g[k]))}</b></span>`;
+  const how = fill(Gs.how, { runs: R.runs.length, generation: timeWord(D, R.generationMs), generations: R.generations.length, lost: R.lost.length });
+  const band = btn(`gain:${stage}`, { ready: 'gain' }, `${icon(G.glyph, 'tone-ok')}<span class="rd-gain-saved"><small>${esc(G.word)}</small><strong>${esc(gainWord(D, g, Gs.saved, g.saved))}</strong></span><span class="rd-gain-bars">${bar('before')}${bar('here')}</span><span class="pop" role="tooltip"><b>${esc(G.word)}</b><span>${esc(how)}</span></span>`, `rd-gain${S.Y.gain ? ' on' : ''}`);
+  return `${band}${S.Y.gain ? `<div class="rd-ends" data-t="gain-from:${stage}"><p class="pb-ends">${icon(G.glyph)}${esc(how)}</p>${json(D, G.from, g.from, `gain-records:${stage}`)}</div>` : ''}`;
+}
+
 /** The lens on the open stage. @param {any} S @param {any} D */
 export function readinessLensOf(S, D) {
   const W = D.surface.readiness, T = W.tiles, H = W.heads, Y = S.Y, Lw = W.stages;
@@ -225,10 +245,10 @@ export function readinessLensOf(S, D) {
       extra = `<h3 class="pb-h">${icon(W.statuses.proposed.glyph)}${esc(node.id)}</h3>${beside(circuitIn(D, node, null, [], null, Y.part, `node:${node.id}`), Y.part ? revealOf(D, node, Y.part) : '')}`;
       if (d && Cn.findings.some((f) => f.source === node.id)) acts.push(act(D, 'repair', { repair: d.id }, { id: node.id, step: d.step }, { primary: true }));
     }
-    if (!Cn.findings.length && !Y.ran) { tiles.push(waitsOf(D, 'run')); acts.push(act(D, 'run', 'run', { n: objectives.length }, { primary: !D.liveCatalogue, off: !!D.liveCatalogue })); }
+    if (!Cn.findings.length && !Y.ran) { tiles.push(waitsOf(D, 'run'), runTile(D, Y)); acts.push(runAct(D, Y, objectives.length)); }
   } else if (Y.open === 'scenarios') {
     head = stageHead('scenarios', R ? fill(H.scenarios, { passes: R.passes, fails: R.fails, unverified: R.unverified, n: R.rows.length, digest: short(M.compositionOf(D, Y).digest) }) : fill(H.notRun, { n: objectives.length }), R && R.fails ? 'danger' : 'info');
-    tiles.push(sceneTiles((x) => { const st = M.standingOf(D, Y, x, { live: Y.exercised }), s = stateW(D, st.state), held = st.ties.filter((/** @type {any} */ t) => t.level === 'behavior' && t.reached && t.same && !t.gap).length; return { glyph: s.glyph, value: s.word, sub: fill(T.held.value, { n: held, of: st.ties.filter((/** @type {any} */ t) => t.level === 'behavior').length }), tone: s.tone, pop: st.caught ? fill(T.caught.value, { step: st.caught.step, why: st.caught.errors.map((/** @type {any} */ e) => e.message).join('; ') }) : '' }; }));
+    tiles.push(sceneTiles((x) => { const st = M.standingOf(D, Y, x, { live: Y.exercised }), s = stateW(D, st.state), held = st.ties.filter((/** @type {any} */ t) => t.level === 'behavior' && t.reached && t.same && !t.gap).length; return { glyph: s.glyph, value: s.word, sub: fill(T.held.value, { n: held, of: st.ties.filter((/** @type {any} */ t) => t.level === 'behavior').length }), tone: s.tone, pop: st.caught ? fill(T.caught.value, { step: st.caught.step, why: st.caught.errors.map((/** @type {any} */ e) => e.message).join('; ') }) : st.why ?? '' }; }));
     if (o && Y.ran) {
       const st = M.standingOf(D, Y, o, { live: Y.exercised }), src = Y.world[o.acceptance];
       const gap = D.readiness.gaps.find((/** @type {any} */ x) => x.objective === o.scene && Y.filled.includes(x.id));
@@ -242,8 +262,9 @@ export function readinessLensOf(S, D) {
       for (const g of D.readiness.gaps.filter((/** @type {any} */ x) => x.objective === o.scene && !Y.filled.includes(x.id))) acts.push(act(D, 'fill', { fill: g.id }, { tie: g.tie }, { primary: true }));
     }
     if (o && !Y.ran && Y.world[o.acceptance]) extra = unrunOf(D, Y, o);
-    if (!Y.ran) { tiles.push(waitsOf(D, 'run')); acts.push(act(D, 'run', 'run', { n: objectives.length }, { primary: !D.liveCatalogue, off: !!D.liveCatalogue })); }
-    else if (R && !R.fails && !Y.reported) acts.push(act(D, 'report', 'report', {}, { primary: true }));
+    tiles.push(runTile(D, Y));
+    if (!Y.ran) { tiles.push(waitsOf(D, 'run')); acts.push(runAct(D, Y, objectives.length)); }
+    else if (R && (D.liveCatalogue || !R.fails) && !Y.reported) acts.push(act(D, 'report', 'report', {}, { primary: true }));
   } else if (Y.open === 'report') {
     const Rr = R ?? M.reportOf(D, Y);
     head = stageHead('report', fill(Rr.unverified === Rr.rows.length ? H.notRun : H.report, { ready: Rr.ready, passes: Rr.passes, n: Rr.rows.length, basis: D.readiness.basis, basisReady: Rr.basisReady }), Rr.fails ? 'danger' : Rr.unverified ? 'info' : 'ok');
@@ -257,7 +278,7 @@ export function readinessLensOf(S, D) {
     const rows = Rr.rows.map((/** @type {any} */ r) => { const a = stateW(D, r.basis.state), b = stateW(D, r.now.state); return btn(`row:${r.o.scene}`, { ready: { scene: r.o.scene, open: 'scenarios' } }, `<b>${esc(r.o.scene)}</b><span class="rd-cell tone-${a.tone}">${icon(a.glyph)}${esc(a.word)}${r.basis.caught ? ` · ${esc(r.basis.caught.step)}` : ''}</span><span class="rd-cell tone-${b.tone}">${icon(b.glyph)}${esc(b.word)}</span><small>${esc(fill(T.held.value, { n: r.now.ties.filter((/** @type {any} */ t) => t.reached && t.same && !t.gap && !t.pending).length, of: r.now.ties.length }))}</small>`, 'rd-row'); }).join('');
     const classes = D.readiness.classes.map((/** @type {any} */ c) => { const Cw = W.classes[c.id]; return tile(`class-${c.id}`, { word: Cw.word, glyph: Cw.glyph, value: classValue(D, c.id, Y), sub: Cw.handled, tone: 'info' }); }).join('');
     extra = `<div class="rd-table" data-t="report"><p class="rd-row rd-th"><b>${esc(T.columns.scene)}</b><span>${esc(fill(T.columns.basis, { n: D.readiness.basis }))}</span><span>${esc(T.columns.now)}</span><small>${esc(T.columns.ties)}</small></p>${rows}</div><h3 class="pb-h">${icon(T.classes.glyph)}${esc(T.classes.word)}</h3><div class="tiles" data-t="classes">${classes}</div>`;
-    if (Rr.passes === Rr.rows.length && !M.candidateOf(Y)) acts.push(act(D, 'publish', 'publish', { n: M.compositionOf(D, Y).drafts.length }, { primary: true }));
+    if (Rr.passes === Rr.rows.length && !M.candidateOf(Y)) { tiles.push(waitsOf(D, 'publish')); acts.push(act(D, 'publish', 'publish', { n: M.compositionOf(D, Y).drafts.length }, { primary: !D.liveCatalogue, off: !!D.liveCatalogue })); }
     else if (Rr.unverified) tiles.push(waitsOf(D, 'run'));
   } else if (Y.open === 'publication') {
     const n = M.candidateOf(Y), plan = M.planOfChange(Y, D), Rr = R ?? M.reportOf(D, Y);
@@ -273,8 +294,9 @@ export function readinessLensOf(S, D) {
     if (Y.exercised) for (const x of M.integrationsOf(D).filter((x) => x.ties.length)) tiles.push(tile(`int-${x.id}`, { word: x.id, glyph: T.integration.glyph, value: x.attempts.map((/** @type {any} */ a) => String(a.status)).join(' → '), sub: fill(T.integration.sub, { n: x.ties.length, kernel: x.kernel }), tone: x.attempts.at(-1).status < 300 ? 'ok' : 'danger', pop: x.ties.map((/** @type {any} */ t) => `${t.scene} · ${t.tie}`).join('\n') }));
     if (Y.exercised) extra = `<h3 class="pb-h">${icon(W.levels['end-to-end'].glyph)}${esc(W.levels['end-to-end'].word)}</h3><div class="tiles">${sceneTiles((x) => { const st = M.standingOf(D, Y, x, { live: true }), s = stateW(D, st.state), e2e = st.ties.filter((/** @type {any} */ t) => t.level === 'end-to-end'); return { glyph: s.glyph, value: s.word, sub: fill(T.held.value, { n: e2e.filter((/** @type {any} */ t) => t.reached && t.same).length, of: e2e.length }), tone: s.tone, pop: e2e.map((/** @type {any} */ t) => `${t.id} · ${t.integration}`).join('\n') }; })}</div>`;
     const sure = Rr.passes === Rr.rows.length;
-    if (!n && !sure) tiles.push(waitsOf(D, 'run'), waitsOf(D, 'publish'));
-    if (!n || Y.receipts.at(-1) === null) acts.push(act(D, n ? 'again' : 'publish', 'publish', { n: M.compositionOf(D, Y).drafts.length }, { primary: sure, off: !sure }));
+    if (!n && !sure) tiles.push(waitsOf(D, 'run'));
+    if (!n) tiles.push(waitsOf(D, 'publish'));
+    if (!n || Y.receipts.at(-1) === null) acts.push(act(D, n ? 'again' : 'publish', 'publish', { n: M.compositionOf(D, Y).drafts.length }, { primary: sure && !D.liveCatalogue, off: !sure || !!D.liveCatalogue }));
     else if (Y.P.pointer.generation !== n) acts.push(act(D, 'activate', 'activate', { n }, { primary: true }));
     else if (!Y.exercised) acts.push(act(D, 'exercise', 'exercise', { n: M.integrationsOf(D).filter((x) => x.ties.length).length }, { primary: true }));
   } else {
@@ -283,11 +305,15 @@ export function readinessLensOf(S, D) {
     tiles.push(tile('o-objective', { ...T.objective, glyph: T.objective.glyph, value: fill(T.objective.value, { n: objectives.length }), sub: D.readiness.objective.design, go: { ready: { open: 'objective' } } }));
     tiles.push(tile('o-basis', { ...T.basis, glyph: T.basis.glyph, value: fill(T.basis.value, { n: D.readiness.basis }), sub: short(D.readyStore.pointer.digest), pop: D.readyStore.pointer.digest }));
     tiles.push(tile('o-changes', { ...T.changes, glyph: T.changes.glyph, value: fill(T.changes.value, { n: M.draftsOf(D, Y).length }), sub: D.readiness.changeSet.drafts.join(' · ') }));
+    // What the way before cost, and what this one has saved so far.
+    const Rc = M.recordedOf(D), saved = M.savedOf(D, Y), G = W.gain;
+    if (Rc.runs.length) tiles.push(tile('o-recorded', { ...G.recorded, value: timeWord(D, Rc.ms), sub: fill(G.recorded.sub, { runs: Rc.runs.length, generations: Rc.generations.length, lost: Rc.lost.length }), tone: 'warn', pop: Rc.runs.map((/** @type {any} */ r) => `${r.generation} · ${r.operation} · ${timeWord(D, r.ms)} · ${short(r.run)}`).join('\n') }));
+    if (saved > 0) tiles.push(tile('o-saved', { word: G.word, glyph: G.glyph, value: timeWord(D, saved), sub: G.sofar, tone: 'ok' }));
     if (R) tiles.push(tile('o-report', { ...T.report, glyph: T.report.glyph, value: fill(T.report.value, { ready: R.ready, passes: R.passes, n: R.rows.length }), go: { ready: { open: 'report' } }, tone: R.fails ? 'danger' : 'ok' }));
     if (!Y.translated) acts.push(act(D, 'translate', 'translate', { n: objectives.length }, { primary: true }));
   }
   if (Y.open) acts.push(act(D, 'close', 'up'));
-  return `${strip}<section class="lens rd-lens" aria-label="${esc(W.title)}">${head}<div class="tiles">${tiles.join('')}</div>${extra}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}</section>`;
+  return `${strip}<section class="lens rd-lens" aria-label="${esc(W.title)}">${head}${gainBand(S, D)}<div class="tiles">${tiles.join('')}</div>${extra}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}</section>`;
 }
 
 /** What a class of variation holds here, from the data it names. @param {any} D @param {string} id */
@@ -332,7 +358,7 @@ export function readinessStep(T, c, D) {
   const Tw = D.surface.readiness.toasts;
   if (c.ready === 'view') return { ...T, view: 'ready', Y: T.Y ?? M.readinessOf(D), sel: null, editor: null, panel: null };
   if (T.view !== 'ready') return null;
-  const Y = T.Y, go = (/** @type {any} */ y, /** @type {any} */ more = {}) => ({ ...T, panel: null, Y: { ...y, ...more }, ...(more.toast ? { toast: more.toast } : {}) });
+  const Y = T.Y, go = (/** @type {any} */ y, /** @type {any} */ more = {}) => ({ ...T, panel: null, Y: { ...y, gain: false, ...more }, ...(more.toast ? { toast: more.toast } : {}) });
   const clean = (/** @type {any} */ y) => { const { toast: _t, ...rest } = y; return rest; };
   if (c.sel !== undefined) {
     const stage = stageOfPart(D, c.sel);
@@ -340,11 +366,17 @@ export function readinessStep(T, c, D) {
     if (stage && !(Y.scene || Y.node)) return go(Y, { open: stage, part: null, scene: null, node: null, tie: null });
     return go(Y, { part: c.sel === Y.part ? null : c.sel });
   }
-  if (c.up) return T.panel ? { ...T, panel: null } : go(Y, Y.tie != null ? { tie: null } : Y.part ? { part: null } : Y.scene || Y.node ? { scene: null, node: null } : { open: null });
+  if (c.up) return T.panel ? { ...T, panel: null } : go(Y, Y.gain ? {} : Y.tie != null ? { tie: null } : Y.part ? { part: null } : Y.scene || Y.node ? { scene: null, node: null } : { open: null });
   const r = c.ready;
   if (!r) return null;
   // In the page a step that waits on a capability admits nothing and changes nothing: it says what it waits for.
-  if (D.liveCatalogue && ['run', 'report', 'publish', 'activate', 'exercise'].includes(r)) return { ...T, toast: fill(D.surface.readiness.live.held, { need: D.surface.readiness.live.needs[r === 'publish' ? 'publish' : 'run'] }) };
+  // The one that runs the scenes is admitted by the page (page.js), which says here that it runs, what it answered, or that it did not.
+  if (r.running !== undefined) return go(Y, { running: r.running, gain: Y.gain });
+  if (r.ran) {
+    const y = M.takenOf(Y, r.ran), R = M.reportOf(D, y), first = R.rows.find((x) => x.now.state === 'fails');
+    return { ...go(y, { open: 'scenarios', scene: first?.o.scene ?? null, node: null, part: null, tie: null }), toast: fill(Tw.ran, { passes: R.passes, fails: R.fails, n: R.rows.length }) };
+  }
+  if (D.liveCatalogue && (['publish', 'activate', 'exercise'].includes(r) || (r === 'run' && !M.runsHere(D)) || (r === 'report' && !Y.ran))) return { ...T, toast: fill(D.surface.readiness.live.held, { need: D.surface.readiness.live.needs[r === 'publish' ? 'publish' : 'run'] }) };
   if (typeof r === 'object') {
     if (r.open !== undefined || r.scene !== undefined) return go(Y, { ...(r.open !== undefined ? { open: r.open } : {}), ...(r.scene !== undefined ? { scene: r.scene === Y.scene && r.open === undefined ? null : r.scene, node: null } : { scene: null }), tie: null, part: null });
     if (r.tie != null) return go(Y, { tie: r.tie === Y.tie ? null : r.tie });
@@ -353,11 +385,14 @@ export function readinessStep(T, c, D) {
     if (r.fill) { const g = D.readiness.gaps.find((/** @type {any} */ x) => x.id === r.fill); return { ...go(M.fillOf(Y, D, r.fill), { tie: null, last: null }), toast: fill(Tw.filled, { tie: g?.tie ?? '' }) }; }
     return null;
   }
+  // What the stage saves is read on its own, at the head of the stage: what was open inside it closes.
+  if (r === 'gain') return go(Y, Y.gain ? {} : { gain: true, scene: null, node: null, part: null, tie: null, last: null });
   if (r === 'up') return go(Y, { open: null, scene: null, node: null, tie: null, part: null });
   if (r === 'translate') return { ...go(M.translateOf(Y, D), { open: 'objective' }), toast: fill(Tw.translated, { n: M.objectivesOf(D).length }) };
   if (r === 'resolve') { const G = M.graphOf(D, Y); return { ...go(Y, { resolved: !G.missing.length, open: 'graph', scene: null, node: null, part: null, tie: null, last: null }), toast: fill(Tw.resolved, { n: G.nodes.length, missing: G.missing.length }) }; }
   if (r === 'add') { const before = M.graphOf(D, Y).missing; return { ...go(M.addMissingOf(Y, D), { open: 'graph', node: before[0] ?? null, part: null }), toast: fill(Tw.added, { ids: before.join(', ') }) }; }
   if (r === 'compose') { const y = { ...Y, composed: true, last: null }, Cn = M.compositionOf(D, y); return { ...go(y, { open: 'composition', node: Cn.findings[0]?.source ?? null, part: Cn.findings[0] ? `operation:${Cn.findings[0].step}` : null, scene: null }), toast: fill(Tw.composed, { digest: short(Cn.digest), n: Cn.findings.length }) }; }
+  if (r === 'run' && D.liveCatalogue) return T;
   if (r === 'run') { const y = { ...Y, ran: true, last: null }, R = M.reportOf(D, y), first = R.rows.find((x) => x.now.state === 'fails'); return { ...go(y, { open: 'scenarios', scene: first?.o.scene ?? null, node: null, part: null, tie: null }), toast: fill(Tw.ran, { passes: R.passes, fails: R.fails, n: R.rows.length }) }; }
   if (r === 'report') { const R = M.reportOf(D, Y); return { ...go(Y, { reported: true, open: 'report', scene: null, node: null, part: null, tie: null, last: null }), toast: fill(Tw.reported, { passes: R.passes, n: R.rows.length, basis: R.basisReady }) }; }
   if (r === 'publish') { const y = M.publishOf(Y, D), x = y.receipts.at(-1); return { ...go(y, { open: 'publication', scene: null, node: null }), toast: x ? fill(Tw.published, { n: x.generation, status: D.surface.publishing.status[x.status]?.word ?? x.status }) : Tw.lost }; }
