@@ -18,7 +18,7 @@ decisions below). Its ten scenes are the acceptance: `concurrency`, `counterexam
 | 3. The methods | Done on December 19. Test 3 passes over 100 method results, every capability at every state |
 | 4. The two views and the replay | Tests 2 and 5 pass: 10 scenes, 94 beats, each ending on its saving. The local inspection runs in both apps. The design's stylesheet is carried, 568 of 568 declarations. Both apps' shell parity was recorded again (251 of 251 cells each). The captures are not yet shot |
 | 4a. Verification wherever a circuit is drawn | Deployed at e844af8c: Verify beside every Fixtures control, the verifier in the engine ([below](#step-4a-verification-wherever-a-circuit-is-drawn)). Seen live in both apps in the API catalogue, the console and Maintenance. Faces claim nothing until their providers' contracts are carried. 23 of the frontend kernel's 24 documents proved again |
-| 4b. The proof of the gain | Decided on December 19. The measurements below are designed, not yet run |
+| 4b. The proof of the gain | Looking back at the frontend kernel's installed conversions, measured on December 19 ([below](#step-4b-the-proof-of-the-gain)). With no run admitted, it reached 4,165 points around their kept fixtures and found what parity's examples had missed: 6 differences in 4 documents, and 20 refusals in 1. Today's rules write 3 of the 4 correctly. Not yet measured: the estate's repairs, the forward measure and the targets, which wait on the owner's word |
 | 5. The needs | None served |
 | 6. The live verification | Waits on `obligations-by-rule` and `bounded-exploration` |
 | 7. The owner's local proof and one push | Waits on steps 2 to 6 |
@@ -151,6 +151,80 @@ apps: on the desktop from this checkout, and in the web app at release e844af8. 
 - The coding agent's board, run analysis, the frontend kernel and the Foundry draw no circuit Verify can read live yet, for the
   reasons above.
 - `circuit/place.js`'s document, above.
+
+## Step 4b, the proof of the gain
+
+**What is measured so far.** We looked back at code already turned into SEJ. `tools/verification/gain.mjs` checks every installed
+library document of the frontend kernel, in memory. It admits no run and asks no host. Each document is loaded as both clients load
+it, through the shared loader, and set beside its retired original. Both are then asked at every point one step from each kept
+fixture. The steps follow `tools/verification/gain/rules.json`:
+- an input is given another value of its kind, or a value derived from it;
+- within a list or a record, to two levels, its first item is varied, or one field is left out or varied.
+
+Each point where the two part is put in one class:
+- **differs:** both answered, and the answers differ by more than an undefined held as null;
+- **refused:** the original answered and the SEJ refused;
+- **lenient:** the original failed and the SEJ answered (not a finding);
+- **convention:** they differ only where the original held undefined, which a port's JSON holds as null (not a finding).
+
+The report is kept at `docs/verification/gain/installed-conversions.json` under its contract. It names each document by its digest,
+its original's digest and the rules' digest. `tools/verification/gain.test.mjs` fails when any of them changes. It also measures six
+documents again and checks that they give back their kept entries.
+
+**What it found.** The measure ran at checkout bb8567ab, on Node 20.19.0 on Windows, in 83 s in all. Each of the 16 documents passed
+parity when it was installed, on 37 kept fixtures, one for each export. At the 4,165 points one step from those fixtures, five
+documents part from their originals.
+
+| Document | Export | The point | The original | The SEJ |
+|---|---|---|---|---|
+| `experience-document.js` | `select` | `sel.rows` an empty record | no rows: the record names no column | every row |
+| `experience-document.js` | `select` | `sel.columns` an empty list | no columns | every column |
+| `workbench/js/evidence-of.js` | `evidenceOf` | `output` an empty record | reads the kept run | “No kept run was read.” |
+| `workbench/js/graph-of.js` | `graphOfReads` | `details.estateModelPk` missing | `read.model` null (`Number(undefined)` is NaN) | `read.model` 0 |
+| `workbench/js/graph-of.js` | `graphOfReads` | `details.capabilityVersionPk` missing | `read.version` null | `read.version` 0 |
+| `workbench/js/sweep-of.js` | `sweepOf` | `active.manifest` an empty record | `read.from` names `/workspace/host-catalog/active` | leaves it out |
+
+- In four of the six, an empty list or record counts as false in the SEJ, but not in JavaScript. Rules revision 23 corrected that
+  fault ([frontend kernel record](../frontend-kernel/README.md)), after these documents were written at revision 22.
+- In `graph-of.js`, `Number()` of a missing value gives 0 instead of NaN.
+- `run-analysis/js/when.js` refuses at 20 points where its original answers:
+  - At 16 of them, `typedPart` and `steppedPart` are given a `part` that is not one of the `'h' | 'm' | 's'` their own JSDoc
+    declares. The original changes nothing there.
+  - At the other 4, `addDays`, `addMonths`, `weeksOf` and `steppedPart` are given 0.5 where a whole number is meant. Given 0.5 for
+    `by`, the original `steppedPart` writes `… 0.5:00:00`.
+- 21 points are lenient and 26 are convention. In one of the convention points, `agent/js/links.js` writes `open=null` where its
+  original wrote `open=undefined`, so a person can see the difference in a link.
+
+**What a writing at today's rules would bring.** `gain.mjs --newest` writes each document again with the newest rules, revision 39,
+as the migration tools write it. It runs that SEJ on a kernel in this process, without the boot's checks, and measures it at the same
+points. Nothing is installed. The report is kept at `docs/verification/gain/newest-rules.json` (63 s in all).
+- `experience-document.js`, `evidence-of.js` and `sweep-of.js` agree with their originals at every point. Writing them again is
+  their repair.
+- `graph-of.js` still gives 0 for `Number()` of a missing value. The repair is a rules revision.
+- `when.js` still refuses at the same 20 points.
+- `run-of.js` would leave `resultOf` as code: the callback at line 59 sets `failedAt` and `code`, which are declared outside it.
+  Revision 22 wrote it whole. By hand we checked 681 points where a step of a kept fixture fails, and the installed document agrees
+  at all of them. That check is not kept, so we claim nothing from it. `explorer-shell.js` would leave code in 23 places.
+
+**What these figures do not show.**
+- They don't show whether any caller passes these values. Every difference above is reached only through a read's answer or a
+  declaration, and no kept read shows such a value.
+- The measure goes no deeper than two levels into an input. A run's `disposition` in `run-of.js` lies four levels down, so the
+  measure does not reach it.
+- They are not yet the productivity figure the owner asked for. The design's measures are writings and parity rounds, kernel
+  executions, presses, time, and runs admitted. The kept history can't give rounds to parity, because a failed parity round isn't
+  kept. Nor can it say whether verification would have found revision 23's faults first, because the December 13 recording of
+  3,549 calls isn't kept.
+- The estate's repairs, the second kind, are not yet looked back on. That needs the catalogue's generation history, read through
+  published reads in the app.
+
+**Looking forward, proposed for the owner.** The first piece of work with verification in the loop could repair the five findings:
+1. write `experience-document.js`, `evidence-of.js` and `sweep-of.js` again at today's rules;
+2. write a rules revision for `Number()` of a missing value, and write `graph-of.js` again at it;
+3. settle whether `when.js` should refuse what its own types don't admit.
+
+Each would be measured before parity runs and counted as the design counts it. The proposed targets compare rounds to parity with a
+baseline that isn't kept. They need either a baseline counted from now on or another measure. That is the owner's to settle.
 
 ## Step 1, the governing documents
 

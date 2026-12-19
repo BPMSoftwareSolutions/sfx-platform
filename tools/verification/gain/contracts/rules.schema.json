@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/gain-rules.json",
+  "title": "The rules of the gain measure",
+  "description": "How the measure that looks back at code already turned into SEJ varies a kept fixture, and which of its classes is a finding. The tool (tools/verification/gain.mjs) implements each derived variation by its name; a name it doesn't know is refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "depth", "kinds", "omitted", "classes"],
+  "properties": {
+    "$schema": { "const": "contracts/rules.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "depth": { "type": "integer", "minimum": 0, "maximum": 4, "description": "How deep inside a list or record a field or item is varied." },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["string", "number", "boolean", "array", "object"],
+      "properties": {
+        "string": { "$ref": "#/$defs/kind" },
+        "number": { "$ref": "#/$defs/kind" },
+        "boolean": { "$ref": "#/$defs/kind" },
+        "array": { "$ref": "#/$defs/kind" },
+        "object": { "$ref": "#/$defs/kind" }
+      }
+    },
+    "omitted": { "type": "string", "minLength": 1 },
+    "classes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["differs", "refused", "lenient", "convention"],
+      "properties": {
+        "differs": { "$ref": "#/$defs/class" },
+        "refused": { "$ref": "#/$defs/class" },
+        "lenient": { "$ref": "#/$defs/class" },
+        "convention": { "$ref": "#/$defs/class" }
+      }
+    }
+  },
+  "$defs": {
+    "kind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["values", "derived"],
+      "properties": {
+        "values": { "type": "array", "description": "Values of the kind put in the fixture's place." },
+        "derived": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["append-x", "first-character", "upper-case", "plus-one", "minus-one", "negated", "empty", "first-only", "reversed", "twice", "first-item-varied", "field-missing", "field-varied"] }
+        }
+      }
+    },
+    "class": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["finding", "says"],
+      "properties": {
+        "finding": { "type": "boolean", "description": "Whether a point of this class is counted as a finding." },
+        "says": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

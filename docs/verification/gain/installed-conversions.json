@@ -1,0 +1,800 @@
+{
+ "$schema": "../../../tools/verification/gain/contracts/report.schema.json",
+ "measure": "installed-conversions",
+ "says": "Every installed library document, its retired original beside its SEJ, at every point one step from each kept fixture (tools/verification/gain/rules.json). Reported only for this checkout and environment.",
+ "at": "2026-12-19T18:57Z",
+ "checkout": "bb8567ab",
+ "environment": {
+  "node": "v20.19.0",
+  "platform": "win32 x64"
+ },
+ "rules": "sha256:90ddfaa31a5e136be05c6f8a60ecef78f5f78f2d740547ee96db29b544f2dfbb",
+ "documents": [
+  {
+   "file": "agent/js/links.js",
+   "digest": "sha256:ac5dfa06ef430c3160fa0938ad26a88ebbf233f5404f023822c7e7fd5d743766",
+   "original": "sha256:cfb453c612f48fce47d54749c6e7685fb63dc78618411bd16ad5acced3d46874",
+   "revision": 22,
+   "exports": 2,
+   "fixtures": 2,
+   "points": 532,
+   "ms": 1282,
+   "points-not-agreeing": [
+    {
+     "export": "destination",
+     "fixture": "agent-links-destination#DESTINATION_DONE",
+     "step": "fact: it empty",
+     "class": "convention",
+     "original": "\"/circuit/maintenance?run=f7ff47d4-fb1e-e7da-e3b2-d0c73fe39259&back=%2Fcircuit%2Fagent%3Fconversation%3Dc-0262dcd1cd6a&open=undefined\"",
+     "sej": "\"/circuit/maintenance?run=f7ff47d4-fb1e-e7da-e3b2-d0c73fe39259&back=%2Fcircuit%2Fagent%3Fconversation%3Dc-0262dcd1cd6a&open=null\""
+    },
+    {
+     "export": "destination",
+     "fixture": "agent-links-destination#DESTINATION_DONE",
+     "step": "fact: .claim missing",
+     "class": "convention",
+     "original": "\"/circuit/maintenance?run=f7ff47d4-fb1e-e7da-e3b2-d0c73fe39259&back=%2Fcircuit%2Fagent%3Fconversation%3Dc-0262dcd1cd6a&open=undefined\"",
+     "sej": "\"/circuit/maintenance?run=f7ff47d4-fb1e-e7da-e3b2-d0c73fe39259&back=%2Fcircuit%2Fagent%3Fconversation%3Dc-0262dcd1cd6a&open=null\""
+    },
+    {
+     "export": "destination",
+     "fixture": "agent-links-destination#DESTINATION_DONE",
+     "step": "fact: .claim → \"\"",
+     "class": "convention",
+     "original": "\"/circuit/maintenance?run=f7ff47d4-fb1e-e7da-e3b2-d0c73fe39259&back=%2Fcircuit%2Fagent%3Fconversation%3Dc-0262dcd1cd6a&open=undefined\"",
+     "sej": "\"/circuit/maintenance?run=f7ff47d4-fb1e-e7da-e3b2-d0c73fe39259&back=%2Fcircuit%2Fagent%3Fconversation%3Dc-0262dcd1cd6a&open=null\""
+    }
+   ]
+  },
+  {
+   "file": "agent/js/parts.js",
+   "digest": "sha256:48ae4ec0090d96e0beff6ff50490c839ed38ae3b2d8935823f7c096b6d2cee0f",
+   "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+   "revision": 22,
+   "exports": 9,
+   "fixtures": 9,
+   "points": 139,
+   "ms": 50,
+   "points-not-agreeing": [
+    {
+     "export": "kv",
+     "fixture": "agent-parts-kv#KV_DONE",
+     "step": "rows: [0] empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of undefined (reading 'html')",
+     "sej": "\"<dl class=\\\"ca-kv\\\"><dt></dt><dd>null</dd><dt>Read</dt><dd>126 of 127 constructs by rule, 1 by the model</dd></dl>\""
+    },
+    {
+     "export": "kv",
+     "fixture": "agent-parts-kv#KV_DONE",
+     "step": "rows: [0] first-only",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of undefined (reading 'html')",
+     "sej": "\"<dl class=\\\"ca-kv\\\"><dt>Profiles</dt><dd>null</dd><dt>Read</dt><dd>126 of 127 constructs by rule, 1 by the model</dd></dl>\""
+    }
+   ]
+  },
+  {
+   "file": "api-catalogue/js/host-of.js",
+   "digest": "sha256:15148aa0ccd81355627e0d57bacf886461cd715b52a851519b31c937f04f5550",
+   "original": "sha256:4dd499c93f47de559f97a026edfcb2177421347e547d2c5aaf6769f0bae69b25",
+   "revision": 22,
+   "exports": 1,
+   "fixtures": 1,
+   "points": 200,
+   "ms": 98,
+   "points-not-agreeing": []
+  },
+  {
+   "file": "api-catalogue/js/sha256.js",
+   "digest": "sha256:2f31d1d0ac8b417f58d408affc6b2b7fa64970be07e7f5bd31794d1274cc2ad8",
+   "original": "sha256:28541b4667a00cc605c65a693ffe883675642edd9d9650cf4e099c3095814ea1",
+   "revision": 22,
+   "exports": 1,
+   "fixtures": 1,
+   "points": 10,
+   "ms": 21,
+   "points-not-agreeing": []
+  },
+  {
+   "file": "experience-document.js",
+   "digest": "sha256:8fd7fd97ef524a6bc0c0f86dc24fdd7da7b3326e0e5c1e6b55da1a3513b85929",
+   "original": "sha256:53e7217041fea377d5b6742f327891a09013a90880e2b555528f480cdc8f78c3",
+   "revision": 22,
+   "exports": 3,
+   "fixtures": 3,
+   "points": 81,
+   "ms": 1066,
+   "points-not-agreeing": [
+    {
+     "export": "select",
+     "fixture": "circuit-experience-document-select#SELECT_DONE",
+     "step": "sel: .rows empty",
+     "class": "differs",
+     "where": "$.blocks.0.table.rows.0",
+     "original": "{\"blocks\":[{\"table\":{\"head\":[{\"runs\":[{\"t\":\"Input\"}]},{\"runs\":[{\"t\":\"Value\"}]},{\"runs\":[{\"t\":\"Source\"}]}],\"rows\":[]}}]}",
+     "sej": "{\"blocks\":[{\"table\":{\"head\":[{\"runs\":[{\"t\":\"Input\"}]},{\"runs\":[{\"t\":\"Value\"}]},{\"runs\":[{\"t\":\"Source\"}]}],\"rows\":[{\"cells\":[{\"runs\":[{\"t\":\"beta\"}]},{\"runs\":[{\"t\":\"1.5080\"}]},{\"runs\":[{\"t\":\"rapidapi:st"
+    },
+    {
+     "export": "select",
+     "fixture": "circuit-experience-document-select#SELECT_DONE",
+     "step": "sel: .columns empty",
+     "class": "differs",
+     "where": "$.blocks.0.table.head.0",
+     "original": "{\"blocks\":[{\"table\":{\"head\":[],\"rows\":[{\"cells\":[]},{\"cells\":[]},{\"cells\":[]},{\"cells\":[]},{\"cells\":[]},{\"cells\":[]},{\"cells\":[]},{\"cells\":[]},{\"cells\":[]},{\"cells\":[]}]}}]}",
+     "sej": "{\"blocks\":[{\"table\":{\"head\":[{\"runs\":[{\"t\":\"Input\"}]},{\"runs\":[{\"t\":\"Value\"}]},{\"runs\":[{\"t\":\"Source\"}]}],\"rows\":[{\"cells\":[{\"runs\":[{\"t\":\"currentRatio\"}]},{\"runs\":[{\"t\":\"2.5040\"}]},{\"runs\":[{\"t\":\"rap"
+    }
+   ]
+  },
+  {
+   "file": "experience-fill.js",
+   "digest": "sha256:a7c96f1cfd0fbd123c78757eabd18b84cf9cb7258f15c39e6c44a1584d223818",
+   "original": "sha256:9d307ecac8b0ebe70baca24aff2ff7de641dce4e0c3e4f95cd58e0aca6ef62fc",
+   "revision": 22,
+   "exports": 1,
+   "fixtures": 1,
+   "points": 41,
+   "ms": 23,
+   "points-not-agreeing": []
+  },
+  {
+   "file": "explorer-shell.js",
+   "digest": "sha256:13a7826f1613bc29bdaf2d11ffabc304c32dbb72cb4b380ec34bc13e84dc7151",
+   "original": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
+   "revision": 7,
+   "exports": 0,
+   "fixtures": 0,
+   "points": 0,
+   "ms": 20,
+   "points-not-agreeing": []
+  },
+  {
+   "file": "run-analysis/js/views/absence.js",
+   "digest": "sha256:799c1aad4b8fb3f422aa018f246dc671e8be01a43456084a93ad0415ddf8e711",
+   "original": "sha256:1e2c0a79b5e6e1dd405b08d2e96149b137f5952d26dd79c3fc4137e49fb200a7",
+   "revision": 22,
+   "exports": 1,
+   "fixtures": 1,
+   "points": 379,
+   "ms": 3037,
+   "points-not-agreeing": []
+  },
+  {
+   "file": "run-analysis/js/when.js",
+   "digest": "sha256:ad816e452f2312066dad5ed0fb366f72e38632a6647a98fdb2e7b48fe646137b",
+   "original": "sha256:3026536f097c863400b6a1b7f9660feeded9dcb842a73a361fe8a7147b089241",
+   "revision": 22,
+   "exports": 9,
+   "fixtures": 9,
+   "points": 180,
+   "ms": 102,
+   "points-not-agreeing": [
+    {
+     "export": "textOf",
+     "fixture": "run-analysis-when-text-of#TEXT_OF_DONE",
+     "step": "p: it empty",
+     "class": "convention",
+     "original": "\"undefined undefined:undefined:undefinedundefined\"",
+     "sej": "\"null null:null:nullnull\""
+    },
+    {
+     "export": "textOf",
+     "fixture": "run-analysis-when-text-of#TEXT_OF_DONE",
+     "step": "p: .date missing",
+     "class": "convention",
+     "original": "\"undefined 00:00:00\"",
+     "sej": "\"null 00:00:00\""
+    },
+    {
+     "export": "textOf",
+     "fixture": "run-analysis-when-text-of#TEXT_OF_DONE",
+     "step": "p: .h missing",
+     "class": "convention",
+     "original": "\"2026-03-14 undefined:00:00\"",
+     "sej": "\"2026-03-14 null:00:00\""
+    },
+    {
+     "export": "textOf",
+     "fixture": "run-analysis-when-text-of#TEXT_OF_DONE",
+     "step": "p: .m missing",
+     "class": "convention",
+     "original": "\"2026-03-14 00:undefined:00\"",
+     "sej": "\"2026-03-14 00:null:00\""
+    },
+    {
+     "export": "textOf",
+     "fixture": "run-analysis-when-text-of#TEXT_OF_DONE",
+     "step": "p: .s missing",
+     "class": "convention",
+     "original": "\"2026-03-14 00:00:undefined\"",
+     "sej": "\"2026-03-14 00:00:null\""
+    },
+    {
+     "export": "textOf",
+     "fixture": "run-analysis-when-text-of#TEXT_OF_DONE",
+     "step": "p: .suffix missing",
+     "class": "convention",
+     "original": "\"2026-03-14 00:00:00undefined\"",
+     "sej": "\"2026-03-14 00:00:00null\""
+    },
+    {
+     "export": "addDays",
+     "fixture": "run-analysis-when-add-days#ADD_DAYS_DONE",
+     "step": "n: it → 0.5",
+     "class": "refused",
+     "original": "\"2026-03-13\"",
+     "sej": "failed: addDays"
+    },
+    {
+     "export": "addMonths",
+     "fixture": "run-analysis-when-add-months#ADD_MONTHS_DONE",
+     "step": "n: it → 0.5",
+     "class": "refused",
+     "original": "\"2026-12\"",
+     "sej": "failed: addMonths"
+    },
+    {
+     "export": "weeksOf",
+     "fixture": "run-analysis-when-weeks-of#WEEKS_OF_DONE",
+     "step": "weekStart: it → 0.5",
+     "class": "refused",
+     "original": "[[\"2026-11-30\",\"2026-12-01\",\"2026-12-02\",\"2026-12-03\",\"2026-12-04\",\"2026-12-05\",\"2026-12-06\"],[\"2026-12-07\",\"2026-12-08\",\"2026-12-09\",\"2026-12-10\",\"2026-12-11\",\"2026-12-12\",\"2026-12-13\"],[\"2026-12-14\"",
+     "sej": "failed: weeksOf"
+    },
+    {
+     "export": "typedPart",
+     "fixture": "run-analysis-when-typed-part#TYPED_PART_DONE",
+     "step": "part: it → \"\"",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: typedPart"
+    },
+    {
+     "export": "typedPart",
+     "fixture": "run-analysis-when-typed-part#TYPED_PART_DONE",
+     "step": "part: it → \"x\"",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: typedPart"
+    },
+    {
+     "export": "typedPart",
+     "fixture": "run-analysis-when-typed-part#TYPED_PART_DONE",
+     "step": "part: it → \" \"",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: typedPart"
+    },
+    {
+     "export": "typedPart",
+     "fixture": "run-analysis-when-typed-part#TYPED_PART_DONE",
+     "step": "part: it → \"A b\"",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: typedPart"
+    },
+    {
+     "export": "typedPart",
+     "fixture": "run-analysis-when-typed-part#TYPED_PART_DONE",
+     "step": "part: it → \"0\"",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: typedPart"
+    },
+    {
+     "export": "typedPart",
+     "fixture": "run-analysis-when-typed-part#TYPED_PART_DONE",
+     "step": "part: it → \"-1\"",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: typedPart"
+    },
+    {
+     "export": "typedPart",
+     "fixture": "run-analysis-when-typed-part#TYPED_PART_DONE",
+     "step": "part: it append-x",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: typedPart"
+    },
+    {
+     "export": "typedPart",
+     "fixture": "run-analysis-when-typed-part#TYPED_PART_DONE",
+     "step": "part: it upper-case",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: typedPart"
+    },
+    {
+     "export": "steppedPart",
+     "fixture": "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+     "step": "part: it → \"\"",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: steppedPart"
+    },
+    {
+     "export": "steppedPart",
+     "fixture": "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+     "step": "part: it → \"x\"",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: steppedPart"
+    },
+    {
+     "export": "steppedPart",
+     "fixture": "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+     "step": "part: it → \" \"",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: steppedPart"
+    },
+    {
+     "export": "steppedPart",
+     "fixture": "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+     "step": "part: it → \"A b\"",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: steppedPart"
+    },
+    {
+     "export": "steppedPart",
+     "fixture": "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+     "step": "part: it → \"0\"",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: steppedPart"
+    },
+    {
+     "export": "steppedPart",
+     "fixture": "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+     "step": "part: it → \"-1\"",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: steppedPart"
+    },
+    {
+     "export": "steppedPart",
+     "fixture": "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+     "step": "part: it append-x",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: steppedPart"
+    },
+    {
+     "export": "steppedPart",
+     "fixture": "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+     "step": "part: it upper-case",
+     "class": "refused",
+     "original": "\"2026-03-14 00:00:00\"",
+     "sej": "failed: steppedPart"
+    },
+    {
+     "export": "steppedPart",
+     "fixture": "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+     "step": "by: it → 0.5",
+     "class": "refused",
+     "original": "\"2026-03-14 0.5:00:00\"",
+     "sej": "failed: steppedPart"
+    }
+   ]
+  },
+  {
+   "file": "sej/js/draw.js",
+   "digest": "sha256:5d393a5227a1a373ced36ebf3af22300977d420020fb98fc3b71ffc7605ff4bc",
+   "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
+   "revision": 22,
+   "exports": 1,
+   "fixtures": 1,
+   "points": 6,
+   "ms": 2,
+   "points-not-agreeing": []
+  },
+  {
+   "file": "workbench/js/evidence-of.js",
+   "digest": "sha256:3f7a693b0908cde04fea1be7720db085c086badc7344f166a0e5a285e0de66ee",
+   "original": "sha256:9ebf5985c535b5c9125fed899ffc96811830221194ec48f2df03d768a050548b",
+   "revision": 22,
+   "exports": 2,
+   "fixtures": 2,
+   "points": 287,
+   "ms": 31558,
+   "points-not-agreeing": [
+    {
+     "export": "evidenceOf",
+     "fixture": "workbench-evidence-of-evidence-of#EVIDENCE_OF_DONE",
+     "step": "preview: .label missing",
+     "class": "convention",
+     "original": "{\"read\":{\"run\":\"2fc04e79-1147-4c43-87fc-5545d825e875\",\"at\":\"2026-12-07T20:00:00.000Z\",\"through\":\"the published reads\"},\"because\":null,\"values\":{\"/invocationResult/result/companyName\":\"McDonald's Corpo",
+     "sej": "{\"read\":{\"run\":\"2fc04e79-1147-4c43-87fc-5545d825e875\",\"label\":null,\"at\":\"2026-12-07T20:00:00.000Z\",\"through\":\"the published reads\"},\"because\":null,\"values\":{\"/invocationResult/result/companyName\":\"McD"
+    },
+    {
+     "export": "evidenceOf",
+     "fixture": "workbench-evidence-of-evidence-of#EVIDENCE_OF_DONE",
+     "step": "preview: .binds[0] empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of undefined (reading 'split')",
+     "sej": "{\"read\":{\"run\":\"2fc04e79-1147-4c43-87fc-5545d825e875\",\"label\":\"McDonald's, run 2fc04e79\",\"at\":\"2026-12-07T20:00:00.000Z\",\"through\":\"the published reads\"},\"because\":null,\"values\":{\"null\":{\"contractId\":"
+    },
+    {
+     "export": "evidenceOf",
+     "fixture": "workbench-evidence-of-evidence-of#EVIDENCE_OF_DONE",
+     "step": "arg1: .at missing",
+     "class": "convention",
+     "original": "{\"read\":{\"run\":\"2fc04e79-1147-4c43-87fc-5545d825e875\",\"label\":\"McDonald's, run 2fc04e79\",\"through\":\"the published reads\"},\"because\":null,\"values\":{\"/invocationResult/result/companyName\":\"McDonald's Co",
+     "sej": "{\"read\":{\"run\":\"2fc04e79-1147-4c43-87fc-5545d825e875\",\"label\":\"McDonald's, run 2fc04e79\",\"at\":null,\"through\":\"the published reads\"},\"because\":null,\"values\":{\"/invocationResult/result/companyName\":\"McD"
+    },
+    {
+     "export": "evidenceOf",
+     "fixture": "workbench-evidence-of-evidence-of#EVIDENCE_OF_DONE",
+     "step": "arg1: .through missing",
+     "class": "convention",
+     "original": "{\"read\":{\"run\":\"2fc04e79-1147-4c43-87fc-5545d825e875\",\"label\":\"McDonald's, run 2fc04e79\",\"at\":\"2026-12-07T20:00:00.000Z\"},\"because\":null,\"values\":{\"/invocationResult/result/companyName\":\"McDonald's Co",
+     "sej": "{\"read\":{\"run\":\"2fc04e79-1147-4c43-87fc-5545d825e875\",\"label\":\"McDonald's, run 2fc04e79\",\"at\":\"2026-12-07T20:00:00.000Z\",\"through\":null},\"because\":null,\"values\":{\"/invocationResult/result/companyName\""
+    },
+    {
+     "export": "evidenceOf",
+     "fixture": "workbench-evidence-of-evidence-of#EVIDENCE_OF_DONE",
+     "step": "arg1: .output empty",
+     "class": "differs",
+     "where": "$.read",
+     "original": "{\"read\":{\"run\":\"2fc04e79-1147-4c43-87fc-5545d825e875\",\"label\":\"McDonald's, run 2fc04e79\",\"at\":\"2026-12-07T20:00:00.000Z\",\"through\":\"the published reads\"},\"because\":null,\"values\":{},\"calls\":[{\"capabili",
+     "sej": "{\"read\":null,\"because\":\"No kept run was read.\",\"values\":{},\"calls\":[],\"kept\":[]}"
+    }
+   ]
+  },
+  {
+   "file": "workbench/js/graph-of.js",
+   "digest": "sha256:38a148775190d0a5aa26706c602bedf353cbe6411a1bb722ccab7639869ab30b",
+   "original": "sha256:ff6211f9d5b26d30443d2edc7fb3bc927221eacdf150b6aae39089a62be4ce3e",
+   "revision": 22,
+   "exports": 2,
+   "fixtures": 2,
+   "points": 584,
+   "ms": 4395,
+   "points-not-agreeing": [
+    {
+     "export": "graphOfReads",
+     "fixture": "workbench-graph-of-graph-of-reads#GRAPH_OF_READS_DONE",
+     "step": "arg0: .details.estateModelPk missing",
+     "class": "differs",
+     "where": "$.read.model",
+     "original": "{\"capability\":{\"id\":\"analyze-provider-bindings\",\"digest\":\"sha256:8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\"},\"read\":{\"at\":\"2026-12-12T14:43:03.3982760Z\",\"model\":null,\"version\":4",
+     "sej": "{\"capability\":{\"id\":\"analyze-provider-bindings\",\"digest\":\"sha256:8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\"},\"read\":{\"at\":\"2026-12-12T14:43:03.3982760Z\",\"model\":0,\"version\":4962"
+    },
+    {
+     "export": "graphOfReads",
+     "fixture": "workbench-graph-of-graph-of-reads#GRAPH_OF_READS_DONE",
+     "step": "arg0: .details.capabilityVersionPk missing",
+     "class": "differs",
+     "where": "$.read.version",
+     "original": "{\"capability\":{\"id\":\"analyze-provider-bindings\",\"digest\":\"sha256:8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\"},\"read\":{\"at\":\"2026-12-12T14:43:03.3982760Z\",\"model\":34,\"version\":nul",
+     "sej": "{\"capability\":{\"id\":\"analyze-provider-bindings\",\"digest\":\"sha256:8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\"},\"read\":{\"at\":\"2026-12-12T14:43:03.3982760Z\",\"model\":34,\"version\":0,\""
+    },
+    {
+     "export": "graphOfReads",
+     "fixture": "workbench-graph-of-graph-of-reads#GRAPH_OF_READS_DONE",
+     "step": "arg0: .details.readAt missing",
+     "class": "convention",
+     "original": "{\"capability\":{\"id\":\"analyze-provider-bindings\",\"digest\":\"sha256:8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\"},\"read\":{\"model\":34,\"version\":4962726,\"operations\":true},\"root\":\"anal",
+     "sej": "{\"capability\":{\"id\":\"analyze-provider-bindings\",\"digest\":\"sha256:8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\"},\"read\":{\"at\":null,\"model\":34,\"version\":4962726,\"operations\":true},\"r"
+    }
+   ]
+  },
+  {
+   "file": "workbench/js/mcp-of.js",
+   "digest": "sha256:437f32920d292ba219cda2fca6e6204de431dd38f38a50c031c3c0054118fc9f",
+   "original": "sha256:892f51700a75ecfc96978ed628aff4144de50e8e6068a2d9511f8659f0098342",
+   "revision": 22,
+   "exports": 1,
+   "fixtures": 1,
+   "points": 284,
+   "ms": 74,
+   "points-not-agreeing": []
+  },
+  {
+   "file": "workbench/js/models-of.js",
+   "digest": "sha256:a12dea31f54fbc3f97f6fa62e914cc0d0dc825aa0ed7d898bf6b78e99da4c05e",
+   "original": "sha256:c8a16bfbc566ba67a23c56f0095789ac31c12ed0fa3a6d38ee46ea5449ca78b6",
+   "revision": 22,
+   "exports": 1,
+   "fixtures": 1,
+   "points": 34,
+   "ms": 102,
+   "points-not-agreeing": []
+  },
+  {
+   "file": "workbench/js/run-of.js",
+   "digest": "sha256:0eedbcca549431fe8f7a95261ac2d4a62ba2a84205ec9975a03d152f1947ba68",
+   "original": "sha256:c052636a76a535f4e1a044c88b57b04a058bc118eb815736e9eca4a8654a15b3",
+   "revision": 22,
+   "exports": 2,
+   "fixtures": 2,
+   "points": 1327,
+   "ms": 33128,
+   "points-not-agreeing": [
+    {
+     "export": "runOf",
+     "fixture": "workbench-run-of-run-of#RUN_OF_DONE",
+     "step": "T: .run missing",
+     "class": "convention",
+     "original": "{\"$schema\":\"contracts/run.schema.json\",\"short\":\"321bffd5\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba69bf3b1/events\",\"read\":\"2026-12-13T06:36:43.7",
+     "sej": "{\"$schema\":\"contracts/run.schema.json\",\"id\":null,\"short\":\"321bffd5\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba69bf3b1/events\",\"read\":\"2026-12-13T"
+    },
+    {
+     "export": "runOf",
+     "fixture": "workbench-run-of-run-of#RUN_OF_DONE",
+     "step": "T: .short missing",
+     "class": "convention",
+     "original": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba69bf3b1/events\",\"rea",
+     "sej": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":null,\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba69bf3b1"
+    },
+    {
+     "export": "runOf",
+     "fixture": "workbench-run-of-run-of#RUN_OF_DONE",
+     "step": "T: .read missing",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of undefined (reading 'at')",
+     "sej": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba6"
+    },
+    {
+     "export": "runOf",
+     "fixture": "workbench-run-of-run-of#RUN_OF_DONE",
+     "step": "T: .read empty",
+     "class": "convention",
+     "original": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba6",
+     "sej": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba6"
+    },
+    {
+     "export": "runOf",
+     "fixture": "workbench-run-of-run-of#RUN_OF_DONE",
+     "step": "T: .read.at missing",
+     "class": "convention",
+     "original": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba6",
+     "sej": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba6"
+    },
+    {
+     "export": "runOf",
+     "fixture": "workbench-run-of-run-of#RUN_OF_DONE",
+     "step": "T: .read.events missing",
+     "class": "convention",
+     "original": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba6",
+     "sej": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba6"
+    },
+    {
+     "export": "runOf",
+     "fixture": "workbench-run-of-run-of#RUN_OF_DONE",
+     "step": "T: .executions empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of undefined (reading 'capability')",
+     "sej": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba6"
+    },
+    {
+     "export": "runOf",
+     "fixture": "workbench-run-of-run-of#RUN_OF_DONE",
+     "step": "arg1: it empty",
+     "class": "convention",
+     "original": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"seconds\":63,\"source\":{\"read\":\"2026-12-13T06:36:43.772Z\",\"events\":1918},\"root\":\"request-capability",
+     "sej": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"state\":null,\"seconds\":63,\"source\":{\"file\":null,\"read\":\"2026-12-13T06:36:43.772Z\",\"through\":null,\""
+    },
+    {
+     "export": "runOf",
+     "fixture": "workbench-run-of-run-of#RUN_OF_DONE",
+     "step": "arg1: .file missing",
+     "class": "convention",
+     "original": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"read\":\"2026-12-13T06:36:43.772Z\",\"through\":\"live-circu",
+     "sej": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":null,\"read\":\"2026-12-13T06:36:43.772Z\",\"through\""
+    },
+    {
+     "export": "runOf",
+     "fixture": "workbench-run-of-run-of#RUN_OF_DONE",
+     "step": "arg1: .through missing",
+     "class": "convention",
+     "original": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba6",
+     "sej": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"state\":\"completed\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba6"
+    },
+    {
+     "export": "runOf",
+     "fixture": "workbench-run-of-run-of#RUN_OF_DONE",
+     "step": "arg1: .state missing",
+     "class": "convention",
+     "original": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba69bf3b1/events\",\"read",
+     "sej": "{\"$schema\":\"contracts/run.schema.json\",\"id\":\"321bffd5-2dc3-7ed3-c468-1eaba69bf3b1\",\"short\":\"321bffd5\",\"state\":null,\"seconds\":63,\"source\":{\"file\":\"GET /sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba69bf3b1/"
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .request-capability-from-objective-v3 empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .ask-system-one empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .http-exchange empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .ask-model empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .generate-executive-financial-report empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .analyze-financial-position empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .score-financial-performance empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .normalize-financial-position empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .fetch-finance15-module empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .read-yahoo-financial-statements empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .scrape-web-page empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .apply-declared-change empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .download-artifact empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .deliver-estate-artifact empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    },
+    {
+     "export": "resultOf",
+     "fixture": "workbench-run-of-result-of#RESULT_OF_DONE",
+     "step": "circuits: .read-dsl-authoring-fingerprint empty",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of null (reading 'working')",
+     "sej": "{\"cap\":\"request-capability-from-objective-v3\",\"key\":\"root\",\"steps\":[{\"op\":\"prepare-catalogue\",\"result\":\"ok\",\"code\":null,\"children\":[],\"ms\":93},{\"op\":\"compose\",\"result\":\"ok\",\"code\":null,\"children\":[],\""
+    }
+   ]
+  },
+  {
+   "file": "workbench/js/sweep-of.js",
+   "digest": "sha256:ab71092decb4a1cdb47a5b67a6ab65644e41becfaec022d8d4c8e32ef9279a19",
+   "original": "sha256:ec0ea951a23b9bd1cb8c9fb0d3c07a3d1d124af64bdeb3f0a2239303a26c40c2",
+   "revision": 22,
+   "exports": 1,
+   "fixtures": 1,
+   "points": 81,
+   "ms": 8507,
+   "points-not-agreeing": [
+    {
+     "export": "sweepOf",
+     "fixture": "workbench-sweep-of-sweep-of#SWEEP_OF_DONE",
+     "step": "arg0: .words missing",
+     "class": "lenient",
+     "original": "failed: Cannot read properties of undefined (reading 'about')",
+     "sej": "{\"about\":\"null\",\"read\":{\"tool\":null,\"at\":\"2026-12-12\",\"from\":[\"/workspace/circuits\",\"/workspace/host-catalog/active\",\"/workspace/circuits/request-capability-from-objective-v3/details\"]},\"designations\""
+    },
+    {
+     "export": "sweepOf",
+     "fixture": "workbench-sweep-of-sweep-of#SWEEP_OF_DONE",
+     "step": "arg0: .active.manifest empty",
+     "class": "differs",
+     "where": "$.read.from.1",
+     "original": "{\"about\":\"The repair agent’s sweep across both designations, from this page’s reads: the catalogue of circuits (867 capabilities) gives each estate designation and its boundary and scenario findings, ",
+     "sej": "{\"about\":\"The repair agent’s sweep across both designations, from this page’s reads: the catalogue of circuits (867 capabilities) gives each estate designation and its boundary and scenario findings, "
+    },
+    {
+     "export": "sweepOf",
+     "fixture": "workbench-sweep-of-sweep-of#SWEEP_OF_DONE",
+     "step": "arg0: .words empty",
+     "class": "convention",
+     "original": "{\"about\":\"undefined\",\"read\":{\"at\":\"2026-12-12\",\"from\":[\"/workspace/circuits\",\"/workspace/host-catalog/active\",\"/workspace/circuits/request-capability-from-objective-v3/details\"]},\"designations\":[{\"id\"",
+     "sej": "{\"about\":\"null\",\"read\":{\"tool\":null,\"at\":\"2026-12-12\",\"from\":[\"/workspace/circuits\",\"/workspace/host-catalog/active\",\"/workspace/circuits/request-capability-from-objective-v3/details\"]},\"designations\""
+    },
+    {
+     "export": "sweepOf",
+     "fixture": "workbench-sweep-of-sweep-of#SWEEP_OF_DONE",
+     "step": "arg0: .words.about missing",
+     "class": "convention",
+     "original": "{\"about\":\"undefined\",\"read\":{\"tool\":\"live-circuit/circuit/workbench/js/sweep-of.js\",\"at\":\"2026-12-12\",\"from\":[\"/workspace/circuits\",\"/workspace/host-catalog/active\",\"/workspace/circuits/request-capabi",
+     "sej": "{\"about\":\"null\",\"read\":{\"tool\":\"live-circuit/circuit/workbench/js/sweep-of.js\",\"at\":\"2026-12-12\",\"from\":[\"/workspace/circuits\",\"/workspace/host-catalog/active\",\"/workspace/circuits/request-capability-"
+    },
+    {
+     "export": "sweepOf",
+     "fixture": "workbench-sweep-of-sweep-of#SWEEP_OF_DONE",
+     "step": "arg0: .words.tool missing",
+     "class": "convention",
+     "original": "{\"about\":\"The repair agent’s sweep across both designations, from this page’s reads: the catalogue of circuits (867 capabilities) gives each estate designation and its boundary and scenario findings, ",
+     "sej": "{\"about\":\"The repair agent’s sweep across both designations, from this page’s reads: the catalogue of circuits (867 capabilities) gives each estate designation and its boundary and scenario findings, "
+    },
+    {
+     "export": "sweepOf",
+     "fixture": "workbench-sweep-of-sweep-of#SWEEP_OF_DONE",
+     "step": "arg0: .words.catalogue missing",
+     "class": "convention",
+     "original": "{\"about\":\"The repair agent’s sweep across both designations, from this page’s reads: the catalogue of circuits (867 capabilities) gives each estate designation and its boundary and scenario findings, ",
+     "sej": "{\"about\":\"The repair agent’s sweep across both designations, from this page’s reads: the catalogue of circuits (867 capabilities) gives each estate designation and its boundary and scenario findings, "
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "documents": 16,
+  "exports": 37,
+  "fixtures": 37,
+  "points": 4165,
+  "findings": 5,
+  "differs": 6,
+  "refused": 20,
+  "lenient": 21,
+  "convention": 26,
+  "ms": 83465
+ }
+}
