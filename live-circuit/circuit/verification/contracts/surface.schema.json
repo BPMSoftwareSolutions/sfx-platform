@@ -26,7 +26,8 @@
     "edit",
     "ledger",
     "evidence",
-    "gain"
+    "gain",
+    "live"
   ],
   "$defs": {
     "words": {
@@ -579,6 +580,10 @@
           }
         }
       }
+    },
+    "live": {
+      "$ref": "#/$defs/words",
+      "description": "sfx-platform’s own: the live page until the catalogue serves what verification stands on. The capability opened in Explorer, and every need the views rely on with what meets it, each capability the selected catalogue’s list publishes said so and every other drawn as not available yet."
     }
   }
 }

@@ -1,0 +1,238 @@
+@scope (.fv-surface) {
+/*
+ * Formal verification. The shell, the lenses, the tiles, the chips with their popups, the buttons, the circuit and the agent's dock are
+ * circuit maintenance's (styles/circuit.css: .app, .top, .viewbar, .stage, .lens, .tile, .chips .chip .pop, .act, .tb, .ag-dock, .rp-list,
+ * .estate .chip-box …), read where that design keeps them. This sheet lays out only what verification adds: the circuit with its obligations
+ * numbered on their ends and a pressed tie opened over them, the method's board beneath it (cells, chips holding circuits, the decision),
+ * the loop from a counterexample to a retained fixture, the ledger by altitude, and the dock's record of what is pressed.
+ * Every panel is resized by the shared splitter (look.json panels), and every drawing is fitted by the camera (js/camera.js).
+ */
+:scope { overflow: hidden; }
+
+/* An icon that guides: the shared chip, its words its name, its popup what it indicates. */
+.fv-g { display: inline-flex; flex-wrap: nowrap; max-width: 100%; }
+.fv-g .chip { cursor: default; max-width: 100%; }
+.fv-g .chip[data-t] { cursor: pointer; }
+.fv-g .chip-w { min-width: 0; overflow-wrap: anywhere; }
+.fv-g .chip .pop { left: 0; right: auto; bottom: auto; top: calc(100% + 6px); width: 340px; z-index: 30; }
+.ag-dock .fv-g .chip .pop, .top-acts .fv-g .chip .pop { left: auto; right: 0; }
+.fv-g .chip:focus-visible .pop, .fv-g .chip.is-hover .pop { display: grid; }
+.fv-g .chip.on { outline: 2px solid var(--blue); outline-offset: -1px; }
+.fv-g .chip.tone-green { color: var(--green); border-color: color-mix(in srgb, var(--green) 45%, var(--line2)); }
+.fv-g .chip.tone-red { color: var(--red); border-color: color-mix(in srgb, var(--red) 55%, var(--line2)); }
+.fv-g .chip.tone-gold, .fv-g .chip.tone-amber { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, var(--line2)); }
+.fv-g .chip .pop b, .fv-g .chip .pop span { color: var(--ink); }
+.fv-alt { display: flex; align-items: center; gap: 6px; color: var(--ink2); font-size: 12px; }
+.fv-alt .ic { width: 14px; height: 14px; }
+.tile.is-hover .pop, .tile:focus-visible .pop { display: grid; }
+.tile.on { outline: 2px solid var(--blue); outline-offset: -1px; }
+.tile.tone-green { border-color: color-mix(in srgb, var(--green) 40%, var(--line)); }
+.tile.tone-green .tile-v { color: var(--green); }
+.tile.tone-amber { border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); }
+.tile.tone-amber .tile-v { color: var(--amber); }
+
+/* The stage: the page, and the dock beside it at the width its splitter keeps. The shell's column may shrink to the window. */
+.app.fv-app { grid-template-rows: 54px 46px minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+.fv-app > * { min-width: 0; }
+.fv-app .crumb { min-width: 0; flex: 0 1 auto; }
+.fv-app .top-acts { flex: none; }
+.fv-app .viewbar .seg { flex: none; }
+.fv-app .viewbar .hint { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viewbar .seg-b { white-space: nowrap; }
+.viewbar .seg-b .ic { width: 16px; height: 16px; }
+.viewbar span.seg-b { cursor: default; }
+@media (max-width: 1280px) { .fv-app .viewbar span.seg-b.on > span:not(.sr) { display: none; } }
+@media (max-width: 1100px) { .fv-app .viewbar .seg-b[data-t^="view:"] > span { display: none; } }
+.stage.fv-stage.has-dock { grid-template-columns: minmax(0, 1fr) var(--fv-dock, 380px); }
+/* In the platform the one shell draws the bar, the trail and Explorer’s views: the page is its stage alone, the whole of the shell’s page. */
+:scope > .app.fv-app { grid-template-rows: minmax(0, 1fr); }
+/* The live page: each need the views stand on, and what meets it. */
+.fv-needs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.fv-needs li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--ink2); }
+.fv-needs .fv-by { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: none; max-width: 50%; }
+.fv-page { grid-column: 1; position: relative; display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; overflow: auto; padding: 12px 16px 16px; }
+#fv .lens { grid-template-columns: minmax(0, 1fr); }
+.fv-page > .lens, .fv-page > .tiles, .fv-page > .sej-strip { flex: none; }
+
+/* The facets: compact tiles in one row, the icon, its name and its value on one line each; what it says in full is its popup's. */
+.fv-facets { display: flex; flex-wrap: wrap; gap: 6px; }
+.fv-facets .tile { flex: 1 1 140px; min-width: 140px; max-width: 260px; }
+.fv-compact .tile { min-height: 0; padding: 6px 8px; grid-template-columns: 22px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 7px; border-radius: 10px; }
+.fv-compact .tile > .ic { grid-row: 1 / span 2; width: 22px; height: 22px; padding: 3px; border-radius: 7px; }
+.fv-compact .tile-l { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fv-compact .tile-v { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.fv-compact .tile .pop { width: 300px; }
+
+/* A drawing on its canvas: the camera fits the whole of it, again whenever its box changes size; it never scrolls. */
+.fv-run { display: flex; flex-direction: column; min-height: 0; }
+.fv-runh { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 0 4px 8px; }
+.fv-runh .fv-cam { margin-left: auto; }
+.fv-canvas { position: relative; width: 100%; aspect-ratio: var(--fv-aspect); min-height: 220px; max-height: 70vh; overflow: hidden; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); cursor: grab; touch-action: none; overscroll-behavior: contain; }
+.fv-canvas:active { cursor: grabbing; }
+.fv-canvas > svg { display: block; width: 100%; height: 100%; }
+.fv-canvas [data-t] { cursor: pointer; }
+body.fv-expanded .fv-over { position: fixed; z-index: 6; margin: 0; display: flex; flex-direction: column; gap: 10px; overflow: auto; border-radius: 0; background: var(--bg); box-shadow: 0 0 0 1px var(--line2); padding: 10px; }
+body.fv-expanded .fv-over .fv-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; }
+
+/* The circuit's lens: its height its splitter's, the circuit taking what is left of it once the obligations are read. */
+.lens.fv-circuit { flex: 0 0 var(--fv-circ, 420px); overflow: hidden; }
+.fv-circuit .fv-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; min-height: 160px; }
+.fv-obs { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 4px 8px; }
+.fv-obs .chip { font-size: 12px; padding-top: 2px; padding-bottom: 2px; }
+.fv-obs .chip-w { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 34ch; }
+.fv-states { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; height: auto; }
+.fv-states .seg-b { height: auto; min-height: 28px; font-size: 12px; white-space: normal; text-align: left; }
+
+/* The method's lens under it: its height its splitter's, its board taking what is left once the tabs and the loop are read. */
+.lens.fv-method { flex: 0 0 var(--fv-method, 360px); overflow: auto; }
+.fv-method .fv-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; min-height: 180px; }
+.fv-methods { flex-wrap: wrap; height: auto; margin: 0 4px 8px; }
+.fv-methods .seg-b { height: auto; min-height: 28px; font-size: 12.5px; }
+.fv-methods .seg-b.fv-torun { color: var(--ink2); border-style: dashed; }
+.fv-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 4px 0; }
+.fv-acts .act { height: auto; min-height: 32px; }
+.fv-ledgerl .fv-canvas { min-height: 200px; }
+
+/* The obligations, numbered on the parts their ties end on (circuit maintenance's drawing), lit by what each stands at. */
+.fv-tie { cursor: pointer; }
+.fv-tie circle { fill: var(--panel); stroke-width: 2; stroke: var(--line2); }
+.fv-tie text { font: 700 12px var(--sans, system-ui); fill: var(--ink); pointer-events: none; }
+.fv-tie.tone-green circle { stroke: var(--green); }
+.fv-tie.tone-red circle { stroke: var(--red); fill: color-mix(in srgb, var(--red) 20%, var(--panel)); }
+.fv-tie.tone-amber circle { stroke: var(--amber); fill: color-mix(in srgb, var(--amber) 16%, var(--panel)); }
+.fv-tie.on circle { stroke-width: 4; }
+.fv-tie:hover circle, .fv-tie.is-hover circle { stroke: var(--blue); }
+
+/* A tie pressed, opened on the drawing over its ends (view.js tieOver): each end outlined, its values in a callout in the drawing's units
+   (its font the look's tie, as --fv-call), a line between two ends, the verdict at the foot of the last. */
+.fv-call-end { fill: none; stroke-width: 3; stroke: var(--green); }
+.fv-tieon.tone-red .fv-call-end { stroke: var(--red); }
+.fv-tieon.tone-amber .fv-call-end, .fv-tieon.tone-info .fv-call-end { stroke: var(--amber); }
+.fv-call-tie { stroke: var(--amber); stroke-width: 4; stroke-dasharray: 10 6; }
+.fv-call { box-sizing: border-box; height: 100%; overflow: auto; display: flex; flex-direction: column; gap: .45em; padding: .6em .75em; border: 2px solid var(--green); border-radius: 12px; background: var(--panel); color: var(--ink); font: var(--fv-call)/1.35 var(--sans, system-ui); box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 16%, transparent); }
+.fv-call.tone-red { border-color: var(--red); box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 16%, transparent); }
+.fv-call.tone-amber, .fv-call.tone-info { border-color: var(--amber); box-shadow: 0 0 0 4px color-mix(in srgb, var(--amber) 16%, transparent); }
+.fv-call-h { display: flex; align-items: center; gap: .5em; font-weight: 700; overflow-wrap: anywhere; }
+.fv-calln { flex: none; display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 .3em; white-space: nowrap; border-radius: .75em; background: var(--amber); color: #1d1500; font: 800 .8em var(--sans, system-ui); font-style: normal; }
+.fv-call-rows { display: grid; gap: .2em .7em; margin: 0; }
+.fv-call-rows.beside { grid-template-columns: max-content minmax(0, 1fr); }
+.fv-call-rows dt { color: var(--ink3); font-size: .85em; overflow-wrap: anywhere; }
+.fv-call-rows dd { margin: 0; min-width: 0; font: .95em/1.35 var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+.fv-call-rows.under dd { margin-bottom: .25em; }
+.fv-call-rows dd .ca-json { font: inherit; }
+.fv-call-v { display: flex; align-items: center; gap: .45em; margin: auto 0 0; font-weight: 700; color: var(--green); }
+.fv-call.tone-red .fv-call-v { color: var(--red); }
+.fv-call.tone-amber .fv-call-v, .fv-call.tone-info .fv-call-v { color: var(--amber); }
+.fv-call-v .ic { width: 1.1em; height: 1.1em; flex: none; }
+
+/* The boards: chips holding circuits (circuit maintenance's estate chip), and cells, each lit by what it holds. */
+.fv-board .fv-chip.on .chip-box { stroke: var(--blue); stroke-width: 2.5; }
+.fv-board .fv-chip.tone-green .chip-box { stroke: color-mix(in srgb, var(--green) 60%, var(--line2)); }
+.fv-board .fv-chip.tone-red .chip-box { stroke: color-mix(in srgb, var(--red) 70%, var(--line2)); stroke-width: 2; }
+.fv-board .fv-chip.tone-gold .chip-box { stroke: color-mix(in srgb, var(--amber) 55%, var(--line2)); stroke-dasharray: 4 3; }
+.fv-board .fv-chip.tone-gold .chip-g, .fv-board .fv-chip.tone-amber .chip-g { color: var(--amber); }
+.fv-board .fv-chip.tone-green .chip-g { color: var(--green); }
+.fv-board .fv-chip.tone-red .chip-g { color: var(--red); }
+.fv-board .fv-chip[data-t] { cursor: pointer; }
+.fv-board .fv-chip[data-t]:hover .chip-box, .fv-board .fv-chip.is-hover .chip-box { stroke: var(--blue); }
+.fv-chipv { box-sizing: border-box; height: 100%; overflow: hidden; padding: 4px 2px; color: var(--ink2); font: 12px/1.45 var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+.fv-cells .est-t, .fv-board .est-t { font-size: 15px; }
+.fv-cell { cursor: pointer; }
+.fv-cell rect { fill: var(--panel); stroke: var(--line2); stroke-width: 1.5; }
+.fv-cell text { font: 600 11px var(--mono, ui-monospace, monospace); fill: var(--ink2); pointer-events: none; }
+.fv-cell.tone-green rect { fill: color-mix(in srgb, var(--green) 16%, var(--panel)); stroke: color-mix(in srgb, var(--green) 55%, var(--line2)); }
+.fv-cell.tone-red rect { fill: color-mix(in srgb, var(--red) 26%, var(--panel)); stroke: var(--red); }
+.fv-cell.tone-red text { fill: var(--ink); }
+.fv-cell.tone-amber rect { fill: color-mix(in srgb, var(--amber) 18%, var(--panel)); stroke: var(--amber); stroke-dasharray: 4 3; }
+.fv-cell.on rect { stroke: var(--blue); stroke-width: 3.5; }
+.fv-cell:hover rect, .fv-cell.is-hover rect { stroke: var(--blue); }
+.fv-axis { font: 11px var(--mono, ui-monospace, monospace); fill: var(--ink3); }
+.fv-axis-n { font: 600 11px var(--sans, system-ui); fill: var(--ink2); }
+
+/* A decision or a proof: what was decided, in colour, each item pressable. */
+.fv-card { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; padding: 0 4px; }
+.fv-card-i { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--line2); border-radius: 10px; background: var(--bg2); cursor: pointer; min-width: 0; font: 12px/1.45 var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+.fv-card-i b { display: flex; align-items: center; gap: 6px; font: 600 13px var(--sans, system-ui); }
+.fv-card-i b .ic { width: 16px; height: 16px; flex: none; }
+.fv-card-i.tone-green b .ic { color: var(--green); }
+.fv-card-i.tone-red { border-color: var(--red); }
+.fv-card-i.tone-red b .ic { color: var(--red); }
+.fv-card-i.on { outline: 2px solid var(--blue); outline-offset: -1px; }
+.fv-card-x { grid-column: 1 / -1; min-width: 0; }
+.fv-card-x small { display: block; color: var(--ink3); margin-bottom: 4px; }
+.fv-card-x .sej-out { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* The loop, from a counterexample to a retained fixture: each step a guide, lit as it is done. */
+.fv-loop { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 0 4px 8px; }
+.fv-loop .chip { font-size: 12px; }
+.fv-loop-s { display: inline-block; width: 14px; height: 2px; background: var(--line2); }
+
+/* What an act changed in the SEJ, before and after: circuit maintenance's strip. */
+.sej-strip.fv-strip { margin: 0; }
+.fv-strip-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-size: 14px; }
+.fv-strip-h .ic { width: 16px; height: 16px; color: var(--violet); }
+.fv-diff { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.fv-diff small { display: block; color: var(--ink3); margin-bottom: 4px; }
+.fv-diff .sej-out { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* The ledger: every capability by altitude, each obligation a guide at its own disposition, and its tally beside it. */
+.fv-ledger { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+.fv-ledger th, .fv-ledger td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.fv-ledger td .fv-g { display: flex; margin: 0 0 4px; }
+.fv-ledger .chip { font-size: 12px; padding-top: 2px; padding-bottom: 2px; }
+.fv-ledger .fv-g, .fv-ledger .chip { min-width: 0; max-width: 100%; }
+.fv-ledger .chip-w { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.fv-ledger td { min-width: 0; }
+.fv-ledger th:first-child { width: 190px; }
+
+.fv-capb { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); color: var(--ink); font: 600 13px var(--sans, system-ui); cursor: pointer; text-align: left; }
+.fv-capb:hover { border-color: var(--blue); }
+.fv-capb .ic { width: 16px; height: 16px; flex: none; }
+.fv-tally { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.fv-tally .chip { font-size: 11.5px; }
+
+/* The dock: the record behind what is pressed, above the agent's turns; each scrolls in its own part. */
+.fv-dock .rp-list { overflow: visible; }
+.fv-dock.has-evidence { display: flex; flex-direction: column; }
+.fv-evidence { flex: 0 0 var(--fv-ev, 420px); min-height: 0; overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: 8px; padding: 4px 2px 10px; border-bottom: 1px solid var(--line); }
+.fv-evidence > *, .fv-ev { min-width: 0; }
+.fv-evidence .sej-out { white-space: pre-wrap; overflow-wrap: anywhere; max-height: none; }
+.fv-talk { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 8px; }
+.fv-talk .sej-out { max-height: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fv-ev-h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.fv-ev-h .ic { width: 16px; height: 16px; color: var(--violet); }
+.fv-ev-h small { color: var(--ink3); overflow-wrap: anywhere; min-width: 0; flex: 1 1 100%; font-size: 11.5px; line-height: 1.4; }
+.fv-ev-h .tb { margin-left: auto; }
+.fv-q { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; font-size: 12px; color: var(--ink3); }
+.fv-q .ic { width: 14px; height: 14px; }
+.fv-q code { font: 11px var(--mono, ui-monospace, monospace); color: var(--ink3); overflow-wrap: anywhere; }
+.fv-you { display: grid; gap: 2px; background: var(--raise); }
+.fv-you small { color: var(--ink3); }
+.fv-turn { display: grid; gap: 6px; }
+.fv-row { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.fv-row .ic { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--violet); }
+.fv-row b { font-weight: 600; }
+.fv-ask { width: 100%; resize: vertical; border-radius: 9px; border: 1px solid var(--line2); background: var(--panel); color: var(--ink); font: inherit; padding: 8px 10px; }
+
+/* What a scene saves: the way before beside this way, each a bar as long as its count, and what each check was. */
+.fv-gain { display: grid; gap: 8px; padding: 4px 2px; }
+.fv-bar { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 4px 10px; font-size: 12.5px; }
+.fv-bar > span { color: var(--ink3); }
+.fv-bar > i { display: block; width: var(--fv-w); height: 12px; border-radius: 6px; background: var(--tone); }
+.fv-bar > b { grid-column: 2; font-weight: 600; overflow-wrap: anywhere; }
+.fv-gainl { list-style: none; margin: 0; padding: 0 2px; display: grid; gap: 4px; font-size: 12.5px; }
+.fv-gainl li { display: flex; align-items: flex-start; gap: 8px; }
+.fv-gainl .ic { width: 14px; height: 14px; flex: none; margin-top: 2px; color: var(--green); }
+
+/* The review page. */
+#review { max-width: 1180px; margin: 0 auto; padding: 24px 24px 80px; overflow: auto; height: 100vh; box-sizing: border-box; }
+#review h1 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+#review h1 .ic { width: 28px; height: 28px; color: var(--blue); }
+#review h2 { margin: 28px 0 8px; }
+#review .lede { color: var(--ink2); max-width: 880px; }
+#review table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#review td, #review th { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+#review td .ic { width: 16px; height: 16px; vertical-align: -3px; }
+#review .fv-scenes a { font-weight: 600; }
+#review code { font: 12px var(--mono, ui-monospace, monospace); }
+}

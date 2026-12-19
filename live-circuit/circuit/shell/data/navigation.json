@@ -50,7 +50,7 @@
       "id": "ledger",
       "label": "Ledger",
       "glyph": "ledger",
-      "address": "/circuit/verification/ledger",
+      "address": "/circuit/ledger",
       "title": "The verification ledger",
       "about": "Every capability under verification, each its own circuit, and every obligation it carries by altitude, each at its own disposition: never one score."
      }

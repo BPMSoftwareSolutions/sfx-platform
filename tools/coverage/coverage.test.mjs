@@ -22,6 +22,8 @@ const NAMED = {
   'run-analysis': 'sha256:ecf957f6',
   'capability-experience': 'sha256:5812e152',
   'frontend-kernel': 'sha256:4729a9ae0d901ccaa70ecd78620c4ee389872942f157a81ed8184b8a230ddd1b',
+  // Formal verification's map is the one its plan names, at the design commit its adoption commit names.
+  'formal-verification': 'sha256:2566d18220e7820f899574ab83b6023dbb7e8bae6274138b4f47a1f16c70705e',
 };
 const C = contracts();
 const zero = '0'.repeat(64), at = '2026-12-12T00:00:00Z';

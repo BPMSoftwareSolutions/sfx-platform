@@ -1,0 +1,2473 @@
+{
+  "$schema": "../contracts/coverage.draft.schema.json",
+  "plan": {
+    "id": "formal-verification",
+    "title": "Formal verification",
+    "dependsOn": [
+      "sej-engine",
+      "coding-agent",
+      "foundry"
+    ],
+    "about": "Formal verification, two views of Explorer in the one shell: Verify, a capability's circuit with every obligation it carries tied on the parts it concerns, each discharged by a method run through the kernels and standing at what that method may claim, a counterexample made a fixture and kept; and Ledger, every capability by altitude, never one score. The design's scenes are its acceptance, replayed against the view's own step and captured in both clients and themes."
+  },
+  "designs": [
+    {
+      "id": "formal-verification",
+      "scenes": 10,
+      "digest": "sha256:2cffbc7e85a83b10cc5cfd9724c238f1de537018ef002f704f947570881b7b51"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "explorer-verification",
+      "title": "Verification, a view of Explorer",
+      "address": "/circuit/verification",
+      "page": "live-circuit/circuit/verification.html",
+      "stylesheet": "live-circuit/circuit/verification/verification.css",
+      "reach": "Explorer in the rail, a capability opened, then Verify in the view bar; Ledger beside it. Each scene opens on the view and the capability its start names.",
+      "circuits": true,
+      "panels": [
+        {
+          "id": "dock",
+          "selector": "#fv .fv-dock",
+          "edge": "left",
+          "variable": "--fv-dock",
+          "min": 300,
+          "max": 900,
+          "size": 380
+        },
+        {
+          "id": "evidence",
+          "selector": "#fv .fv-evidence",
+          "edge": "bottom",
+          "variable": "--fv-ev",
+          "min": 120,
+          "max": 1400,
+          "size": 420
+        },
+        {
+          "id": "circuit",
+          "selector": "#fv .fv-circuit",
+          "edge": "bottom",
+          "variable": "--fv-circ",
+          "min": 240,
+          "max": 1100,
+          "size": 520
+        },
+        {
+          "id": "method",
+          "selector": "#fv .fv-method",
+          "edge": "top",
+          "variable": "--fv-method",
+          "min": 200,
+          "max": 1100,
+          "size": 480
+        }
+      ],
+      "screens": 22
+    }
+  ],
+  "scenes": [
+    {
+      "id": "formal-verification/concurrency",
+      "design": "formal-verification",
+      "title": "Explore every interleaving of overlapping holds",
+      "surface": "explorer-verification",
+      "replay": "live-circuit/circuit/verification/scenes.test.mjs",
+      "digest": "sha256:a9ea5492dc9a421ad1badcffda5f1024fc1847e7a71e159b4c21d3d2f5deb1d3",
+      "chapters": [
+        {
+          "id": "one",
+          "title": "One register at a time",
+          "screen": "formal-verification/concurrency/one",
+          "beats": [
+            {
+              "id": "formal-verification/concurrency/one/open",
+              "hooks": [
+                "facet:intent"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/concurrency/one/derive",
+              "by": "agent",
+              "hooks": [
+                "tie:safety"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/concurrency/one/example",
+              "hooks": [
+                "ob:examples",
+                "run:fixtures"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "two",
+          "title": "Two registers, one free unit",
+          "screen": "formal-verification/concurrency/two",
+          "beats": [
+            {
+              "id": "formal-verification/concurrency/two/safety",
+              "hooks": [
+                "ob:safety",
+                "run:interleavings:two"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/concurrency/two/schedule",
+              "by": "agent",
+              "hooks": [
+                "item:2"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/concurrency/two/repair",
+              "hooks": [
+                "act:hold-conditional"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/concurrency/two/rerun",
+              "hooks": [
+                "run:interleavings:two"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/concurrency/two/three",
+              "hooks": [
+                "run:interleavings:three"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/concurrency/two/rest",
+              "by": "agent",
+              "hooks": [
+                "facet:observed"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/concurrency/two/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formal-verification/counterexample",
+      "design": "formal-verification",
+      "title": "Keep a counterexample as a fixture, and see it through",
+      "surface": "explorer-verification",
+      "replay": "live-circuit/circuit/verification/scenes.test.mjs",
+      "digest": "sha256:ac9c2553ee05e87780fe020feddedbbea79bc8ad2b7e075d5e2c0d8ab06ed0e8",
+      "chapters": [
+        {
+          "id": "find",
+          "title": "The counterexample",
+          "screen": "formal-verification/counterexample/find",
+          "beats": [
+            {
+              "id": "formal-verification/counterexample/find/open",
+              "hooks": [
+                "ob:covers"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/counterexample/find/run",
+              "hooks": [
+                "run:bounded"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/counterexample/find/found",
+              "by": "agent",
+              "hooks": [
+                "item:5"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "loop",
+          "title": "From the point to a fixture",
+          "screen": "formal-verification/counterexample/loop",
+          "beats": [
+            {
+              "id": "formal-verification/counterexample/loop/fixture",
+              "hooks": [
+                "fixture:make"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/counterexample/loop/kernel",
+              "hooks": [
+                "fixture:run"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/counterexample/loop/reveal",
+              "hooks": [
+                "part:operation:decide"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/counterexample/loop/downstream",
+              "hooks": [
+                "downstream"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "title": "Repaired, verified again, and kept",
+          "screen": "formal-verification/counterexample/repair",
+          "beats": [
+            {
+              "id": "formal-verification/counterexample/repair/repair",
+              "hooks": [
+                "act:exact-fit"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/counterexample/repair/reverify",
+              "hooks": [
+                "run:bounded"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/counterexample/repair/prove",
+              "hooks": [
+                "run:proof"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/counterexample/repair/retain",
+              "hooks": [
+                "method:loop",
+                "retain"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/counterexample/repair/rest",
+              "by": "agent",
+              "hooks": [
+                "facet:counterexamples"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/counterexample/repair/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formal-verification/coverage",
+      "design": "formal-verification",
+      "title": "See every obligation, and verify only what changed",
+      "surface": "explorer-verification",
+      "replay": "live-circuit/circuit/verification/scenes.test.mjs",
+      "digest": "sha256:df45c0395ef31a77b15e66781fa5d839f61fcedb0167af4cdd29f00ec3ddaa93",
+      "chapters": [
+        {
+          "id": "ledger",
+          "title": "Every capability, every altitude",
+          "screen": "formal-verification/coverage/ledger",
+          "beats": [
+            {
+              "id": "formal-verification/coverage/ledger/open",
+              "hooks": [
+                "alt:business"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/coverage/ledger/side",
+              "hooks": [
+                "pick:assess-pickup-availability/covers"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "revision",
+          "title": "A revision lands",
+          "screen": "formal-verification/coverage/revision",
+          "beats": [
+            {
+              "id": "formal-verification/coverage/revision/land",
+              "hooks": [
+                "act:land-shelf"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/coverage/revision/stale",
+              "by": "agent",
+              "hooks": [
+                "verify:stale"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/coverage/revision/verify",
+              "hooks": [
+                "verify:stale"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/coverage/revision/shelf",
+              "hooks": [
+                "pick:assess-pickup-availability/shelf"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/coverage/revision/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formal-verification/equivalence",
+      "design": "formal-verification",
+      "title": "Show the circuit does what the code did",
+      "surface": "explorer-verification",
+      "replay": "live-circuit/circuit/verification/scenes.test.mjs",
+      "digest": "sha256:39115994981a0dcf082c2f1c8625a15124a248bddc01c3ccf6269fc7e4383e52",
+      "chapters": [
+        {
+          "id": "cases",
+          "title": "Every case, original against circuit",
+          "screen": "formal-verification/equivalence/cases",
+          "beats": [
+            {
+              "id": "formal-verification/equivalence/cases/open",
+              "hooks": [
+                "facet:intent"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/equivalence/cases/derive",
+              "by": "agent",
+              "hooks": [
+                "tie:equivalence"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/equivalence/cases/run",
+              "hooks": [
+                "ob:equivalence",
+                "run:parity"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/equivalence/cases/differs",
+              "hooks": [
+                "item:answer-breaks-contract"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "rule",
+          "title": "The rule, learned",
+          "screen": "formal-verification/equivalence/rule",
+          "beats": [
+            {
+              "id": "formal-verification/equivalence/rule/learn",
+              "hooks": [
+                "act:learn-rule"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/equivalence/rule/rerun",
+              "hooks": [
+                "run:parity"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/equivalence/rule/scoped",
+              "by": "agent",
+              "hooks": [
+                "tie:equivalence"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/equivalence/rule/reached",
+              "hooks": [
+                "ob:reached",
+                "run:parity"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/equivalence/rule/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formal-verification/fulfillment",
+      "design": "formal-verification",
+      "title": "Tie a hold out against the store's records",
+      "surface": "explorer-verification",
+      "replay": "live-circuit/circuit/verification/scenes.test.mjs",
+      "digest": "sha256:db769f25bf95cf738a39c209597400e2980a30e7628b478bb5b819313f26609f",
+      "chapters": [
+        {
+          "id": "records",
+          "title": "The run against the records",
+          "screen": "formal-verification/fulfillment/records",
+          "beats": [
+            {
+              "id": "formal-verification/fulfillment/records/open",
+              "hooks": [
+                "facet:fulfillment"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/fulfillment/records/declare",
+              "hooks": [
+                "act:read-records"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/fulfillment/records/run",
+              "hooks": [
+                "run:reconcile"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/fulfillment/records/unseen",
+              "by": "agent",
+              "hooks": [
+                "item:collected"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "scan",
+          "title": "The order collected",
+          "screen": "formal-verification/fulfillment/scan",
+          "beats": [
+            {
+              "id": "formal-verification/fulfillment/scan/scan",
+              "hooks": [
+                "act:scan-arrives"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/fulfillment/scan/rerun",
+              "hooks": [
+                "run:reconcile"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/fulfillment/scan/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formal-verification/idempotency",
+      "design": "formal-verification",
+      "title": "Hold the provider to what it promises when called again",
+      "surface": "explorer-verification",
+      "replay": "live-circuit/circuit/verification/scenes.test.mjs",
+      "digest": "sha256:de6e04180ab3100fa42edb1a1a017c4990823e372fa75cf1a8a6df09d894c0e3",
+      "chapters": [
+        {
+          "id": "retry",
+          "title": "A hold sent twice",
+          "screen": "formal-verification/idempotency/retry",
+          "beats": [
+            {
+              "id": "formal-verification/idempotency/retry/open",
+              "hooks": [
+                "facet:dependencies"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/idempotency/retry/declare",
+              "hooks": [
+                "act:declare-idempotency"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/idempotency/retry/run",
+              "hooks": [
+                "run:interleavings:retry"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/idempotency/retry/twice",
+              "by": "agent",
+              "hooks": [
+                "item:1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "key",
+          "title": "The order as its key",
+          "screen": "formal-verification/idempotency/key",
+          "beats": [
+            {
+              "id": "formal-verification/idempotency/key/repair",
+              "hooks": [
+                "act:hold-idempotent"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/idempotency/key/rerun",
+              "hooks": [
+                "run:interleavings:retry"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/idempotency/key/two",
+              "hooks": [
+                "run:interleavings:retry-two"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/idempotency/key/rest",
+              "by": "agent",
+              "hooks": [
+                "facet:dependencies"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/idempotency/key/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formal-verification/kernels",
+      "design": "formal-verification",
+      "title": "Show every kernel decides the same",
+      "surface": "explorer-verification",
+      "replay": "live-circuit/circuit/verification/scenes.test.mjs",
+      "digest": "sha256:6a33527819dd5ce9203e1998f7bd44cfe098c90dc42f4fc8352ca8438691f0a2",
+      "chapters": [
+        {
+          "id": "observe",
+          "title": "Every kernel, one fixture",
+          "screen": "formal-verification/kernels/observe",
+          "beats": [
+            {
+              "id": "formal-verification/kernels/observe/open",
+              "hooks": [
+                "facet:observed"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/kernels/observe/declare",
+              "hooks": [
+                "act:read-kernels"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/kernels/observe/run",
+              "hooks": [
+                "run:kernels"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/kernels/observe/java",
+              "by": "agent",
+              "hooks": [
+                "item:java"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/kernels/observe/tie",
+              "hooks": [
+                "tie:kernels"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "pin",
+          "title": "The pin moved, and observed again",
+          "screen": "formal-verification/kernels/pin",
+          "beats": [
+            {
+              "id": "formal-verification/kernels/pin/repin",
+              "hooks": [
+                "act:repin-java"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/kernels/pin/rerun",
+              "hooks": [
+                "run:kernels"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/kernels/pin/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formal-verification/obligations",
+      "design": "formal-verification",
+      "title": "Derive what the pickup check must be shown to do, and discharge it",
+      "surface": "explorer-verification",
+      "replay": "live-circuit/circuit/verification/scenes.test.mjs",
+      "digest": "sha256:b5d8f443a0660cfff78e22cf75a2e88a6db29edd1ee6cbc43a271f8f7b95dc6c",
+      "chapters": [
+        {
+          "id": "derive",
+          "title": "Obligations, derived from the circuit",
+          "screen": "formal-verification/obligations/derive",
+          "beats": [
+            {
+              "id": "formal-verification/obligations/derive/open",
+              "hooks": [
+                "facet:intent"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/obligations/derive/derive",
+              "by": "agent",
+              "hooks": [
+                "tie:total-decide"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "decide",
+          "title": "Decided, and run on its examples",
+          "screen": "formal-verification/obligations/decide",
+          "beats": [
+            {
+              "id": "formal-verification/obligations/decide/face",
+              "hooks": [
+                "ob:face-read-inventory",
+                "run:decision"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/obligations/decide/exclusive",
+              "hooks": [
+                "ob:exclusive",
+                "run:decision"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/obligations/decide/examples",
+              "hooks": [
+                "ob:examples",
+                "run:fixtures"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "total",
+          "title": "Total over what the provider may answer",
+          "screen": "formal-verification/obligations/total",
+          "beats": [
+            {
+              "id": "formal-verification/obligations/total/bounded",
+              "hooks": [
+                "ob:total-decide",
+                "run:bounded"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/obligations/total/assumption",
+              "by": "agent",
+              "hooks": [
+                "act:tighten-answer"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/obligations/total/tighten",
+              "hooks": [
+                "act:tighten-answer"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/obligations/total/stale",
+              "hooks": [
+                "verify:stale"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/obligations/total/close",
+              "by": "agent",
+              "hooks": [
+                "facet:proofs"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/obligations/total/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formal-verification/routing",
+      "design": "formal-verification",
+      "title": "Prove a declaration's routes, and catch what faces can't",
+      "surface": "explorer-verification",
+      "replay": "live-circuit/circuit/verification/scenes.test.mjs",
+      "digest": "sha256:37ab27d31f02ef71301fc7e32c2935a6df1703f59a68b0aedd5e78ba3162a18b",
+      "chapters": [
+        {
+          "id": "declared",
+          "title": "The declaration, proved",
+          "screen": "formal-verification/routing/declared",
+          "beats": [
+            {
+              "id": "formal-verification/routing/declared/open",
+              "hooks": [
+                "facet:intent"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/routing/declared/derive",
+              "by": "agent",
+              "hooks": [
+                "tie:faces"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/routing/declared/faces",
+              "hooks": [
+                "ob:faces",
+                "run:decision"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/routing/declared/routes",
+              "hooks": [
+                "ob:routes",
+                "run:bounded"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/routing/declared/reachable",
+              "hooks": [
+                "ob:reachable",
+                "run:bounded"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/routing/declared/cycles",
+              "hooks": [
+                "ob:cycles",
+                "run:decision"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "experiment",
+          "title": "Two destinations exchanged",
+          "screen": "formal-verification/routing/experiment",
+          "beats": [
+            {
+              "id": "formal-verification/routing/experiment/exchange",
+              "hooks": [
+                "ob:routes",
+                "act:exchange-copy"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/routing/experiment/faces",
+              "by": "agent",
+              "hooks": [
+                "tie:faces"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/routing/experiment/routes",
+              "hooks": [
+                "ob:routes",
+                "run:bounded"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/routing/experiment/point",
+              "hooks": [
+                "item:5"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/routing/experiment/discard",
+              "hooks": [
+                "act:discard-copy"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/routing/experiment/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formal-verification/trace",
+      "design": "formal-verification",
+      "title": "Tie out what the estate executed against what it declares",
+      "surface": "explorer-verification",
+      "replay": "live-circuit/circuit/verification/scenes.test.mjs",
+      "digest": "sha256:df0f75df4c27ea7b66f7d83bce1c90834ed7207b8beb01edb9dce10c54481fed",
+      "chapters": [
+        {
+          "id": "statements",
+          "title": "What the estate ran",
+          "screen": "formal-verification/trace/statements",
+          "beats": [
+            {
+              "id": "formal-verification/trace/statements/open",
+              "hooks": [
+                "facet:observed"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/trace/statements/declare",
+              "hooks": [
+                "act:read-delivery"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/trace/statements/trace",
+              "hooks": [
+                "run:trace"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/trace/statements/authority",
+              "by": "agent",
+              "hooks": [
+                "item:governed-formal-verification"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "readings",
+          "title": "Every reading, invoked",
+          "screen": "formal-verification/trace/readings",
+          "beats": [
+            {
+              "id": "formal-verification/trace/readings/invocations",
+              "hooks": [
+                "ob:invocations",
+                "run:invocations"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/trace/readings/invoke",
+              "hooks": [
+                "act:invoke-readings"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/trace/readings/rerun",
+              "hooks": [
+                "run:invocations"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "formal-verification/trace/readings/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "id": "formal-verification/concurrency/one",
+      "design": "formal-verification",
+      "title": "Explore every interleaving of overlapping holds: One register at a time",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/concurrency",
+      "beat": "formal-verification/concurrency/one/example",
+      "captures": [
+        "formal-verification/concurrency/one@web-dark-1600",
+        "formal-verification/concurrency/one@web-light-1600",
+        "formal-verification/concurrency/one@desktop-dark-1600",
+        "formal-verification/concurrency/one@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "formal-verification/concurrency/two",
+      "design": "formal-verification",
+      "title": "Explore every interleaving of overlapping holds: Two registers, one free unit",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/concurrency",
+      "beat": "formal-verification/concurrency/two/saves",
+      "captures": [
+        "formal-verification/concurrency/two@web-dark-1600",
+        "formal-verification/concurrency/two@web-light-1600",
+        "formal-verification/concurrency/two@desktop-dark-1600",
+        "formal-verification/concurrency/two@desktop-light-1600",
+        "formal-verification/concurrency/two@web-dark-390",
+        "formal-verification/concurrency/two@web-light-390"
+      ]
+    },
+    {
+      "id": "formal-verification/counterexample/find",
+      "design": "formal-verification",
+      "title": "Keep a counterexample as a fixture, and see it through: The counterexample",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/counterexample",
+      "beat": "formal-verification/counterexample/find/found",
+      "captures": [
+        "formal-verification/counterexample/find@web-dark-1600",
+        "formal-verification/counterexample/find@web-light-1600",
+        "formal-verification/counterexample/find@desktop-dark-1600",
+        "formal-verification/counterexample/find@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "formal-verification/counterexample/loop",
+      "design": "formal-verification",
+      "title": "Keep a counterexample as a fixture, and see it through: From the point to a fixture",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/counterexample",
+      "beat": "formal-verification/counterexample/loop/downstream",
+      "captures": [
+        "formal-verification/counterexample/loop@web-dark-1600",
+        "formal-verification/counterexample/loop@web-light-1600",
+        "formal-verification/counterexample/loop@desktop-dark-1600",
+        "formal-verification/counterexample/loop@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "formal-verification/counterexample/repair",
+      "design": "formal-verification",
+      "title": "Keep a counterexample as a fixture, and see it through: Repaired, verified again, and kept",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/counterexample",
+      "beat": "formal-verification/counterexample/repair/saves",
+      "captures": [
+        "formal-verification/counterexample/repair@web-dark-1600",
+        "formal-verification/counterexample/repair@web-light-1600",
+        "formal-verification/counterexample/repair@desktop-dark-1600",
+        "formal-verification/counterexample/repair@desktop-light-1600",
+        "formal-verification/counterexample/repair@web-dark-390",
+        "formal-verification/counterexample/repair@web-light-390"
+      ]
+    },
+    {
+      "id": "formal-verification/coverage/ledger",
+      "design": "formal-verification",
+      "title": "See every obligation, and verify only what changed: Every capability, every altitude",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/coverage",
+      "beat": "formal-verification/coverage/ledger/side",
+      "captures": [
+        "formal-verification/coverage/ledger@web-dark-1600",
+        "formal-verification/coverage/ledger@web-light-1600",
+        "formal-verification/coverage/ledger@desktop-dark-1600",
+        "formal-verification/coverage/ledger@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "formal-verification/coverage/revision",
+      "design": "formal-verification",
+      "title": "See every obligation, and verify only what changed: A revision lands",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/coverage",
+      "beat": "formal-verification/coverage/revision/saves",
+      "captures": [
+        "formal-verification/coverage/revision@web-dark-1600",
+        "formal-verification/coverage/revision@web-light-1600",
+        "formal-verification/coverage/revision@desktop-dark-1600",
+        "formal-verification/coverage/revision@desktop-light-1600",
+        "formal-verification/coverage/revision@web-dark-390",
+        "formal-verification/coverage/revision@web-light-390"
+      ]
+    },
+    {
+      "id": "formal-verification/equivalence/cases",
+      "design": "formal-verification",
+      "title": "Show the circuit does what the code did: Every case, original against circuit",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/equivalence",
+      "beat": "formal-verification/equivalence/cases/differs",
+      "captures": [
+        "formal-verification/equivalence/cases@web-dark-1600",
+        "formal-verification/equivalence/cases@web-light-1600",
+        "formal-verification/equivalence/cases@desktop-dark-1600",
+        "formal-verification/equivalence/cases@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "formal-verification/equivalence/rule",
+      "design": "formal-verification",
+      "title": "Show the circuit does what the code did: The rule, learned",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/equivalence",
+      "beat": "formal-verification/equivalence/rule/saves",
+      "captures": [
+        "formal-verification/equivalence/rule@web-dark-1600",
+        "formal-verification/equivalence/rule@web-light-1600",
+        "formal-verification/equivalence/rule@desktop-dark-1600",
+        "formal-verification/equivalence/rule@desktop-light-1600",
+        "formal-verification/equivalence/rule@web-dark-390",
+        "formal-verification/equivalence/rule@web-light-390"
+      ]
+    },
+    {
+      "id": "formal-verification/fulfillment/records",
+      "design": "formal-verification",
+      "title": "Tie a hold out against the store's records: The run against the records",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/fulfillment",
+      "beat": "formal-verification/fulfillment/records/unseen",
+      "captures": [
+        "formal-verification/fulfillment/records@web-dark-1600",
+        "formal-verification/fulfillment/records@web-light-1600",
+        "formal-verification/fulfillment/records@desktop-dark-1600",
+        "formal-verification/fulfillment/records@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "formal-verification/fulfillment/scan",
+      "design": "formal-verification",
+      "title": "Tie a hold out against the store's records: The order collected",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/fulfillment",
+      "beat": "formal-verification/fulfillment/scan/saves",
+      "captures": [
+        "formal-verification/fulfillment/scan@web-dark-1600",
+        "formal-verification/fulfillment/scan@web-light-1600",
+        "formal-verification/fulfillment/scan@desktop-dark-1600",
+        "formal-verification/fulfillment/scan@desktop-light-1600",
+        "formal-verification/fulfillment/scan@web-dark-390",
+        "formal-verification/fulfillment/scan@web-light-390"
+      ]
+    },
+    {
+      "id": "formal-verification/idempotency/retry",
+      "design": "formal-verification",
+      "title": "Hold the provider to what it promises when called again: A hold sent twice",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/idempotency",
+      "beat": "formal-verification/idempotency/retry/twice",
+      "captures": [
+        "formal-verification/idempotency/retry@web-dark-1600",
+        "formal-verification/idempotency/retry@web-light-1600",
+        "formal-verification/idempotency/retry@desktop-dark-1600",
+        "formal-verification/idempotency/retry@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "formal-verification/idempotency/key",
+      "design": "formal-verification",
+      "title": "Hold the provider to what it promises when called again: The order as its key",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/idempotency",
+      "beat": "formal-verification/idempotency/key/saves",
+      "captures": [
+        "formal-verification/idempotency/key@web-dark-1600",
+        "formal-verification/idempotency/key@web-light-1600",
+        "formal-verification/idempotency/key@desktop-dark-1600",
+        "formal-verification/idempotency/key@desktop-light-1600",
+        "formal-verification/idempotency/key@web-dark-390",
+        "formal-verification/idempotency/key@web-light-390"
+      ]
+    },
+    {
+      "id": "formal-verification/kernels/observe",
+      "design": "formal-verification",
+      "title": "Show every kernel decides the same: Every kernel, one fixture",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/kernels",
+      "beat": "formal-verification/kernels/observe/tie",
+      "captures": [
+        "formal-verification/kernels/observe@web-dark-1600",
+        "formal-verification/kernels/observe@web-light-1600",
+        "formal-verification/kernels/observe@desktop-dark-1600",
+        "formal-verification/kernels/observe@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "formal-verification/kernels/pin",
+      "design": "formal-verification",
+      "title": "Show every kernel decides the same: The pin moved, and observed again",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/kernels",
+      "beat": "formal-verification/kernels/pin/saves",
+      "captures": [
+        "formal-verification/kernels/pin@web-dark-1600",
+        "formal-verification/kernels/pin@web-light-1600",
+        "formal-verification/kernels/pin@desktop-dark-1600",
+        "formal-verification/kernels/pin@desktop-light-1600",
+        "formal-verification/kernels/pin@web-dark-390",
+        "formal-verification/kernels/pin@web-light-390"
+      ]
+    },
+    {
+      "id": "formal-verification/obligations/derive",
+      "design": "formal-verification",
+      "title": "Derive what the pickup check must be shown to do, and discharge it: Obligations, derived from the circuit",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/obligations",
+      "beat": "formal-verification/obligations/derive/derive",
+      "captures": [
+        "formal-verification/obligations/derive@web-dark-1600",
+        "formal-verification/obligations/derive@web-light-1600",
+        "formal-verification/obligations/derive@desktop-dark-1600",
+        "formal-verification/obligations/derive@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "formal-verification/obligations/decide",
+      "design": "formal-verification",
+      "title": "Derive what the pickup check must be shown to do, and discharge it: Decided, and run on its examples",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/obligations",
+      "beat": "formal-verification/obligations/decide/examples",
+      "captures": [
+        "formal-verification/obligations/decide@web-dark-1600",
+        "formal-verification/obligations/decide@web-light-1600",
+        "formal-verification/obligations/decide@desktop-dark-1600",
+        "formal-verification/obligations/decide@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "formal-verification/obligations/total",
+      "design": "formal-verification",
+      "title": "Derive what the pickup check must be shown to do, and discharge it: Total over what the provider may answer",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/obligations",
+      "beat": "formal-verification/obligations/total/saves",
+      "captures": [
+        "formal-verification/obligations/total@web-dark-1600",
+        "formal-verification/obligations/total@web-light-1600",
+        "formal-verification/obligations/total@desktop-dark-1600",
+        "formal-verification/obligations/total@desktop-light-1600",
+        "formal-verification/obligations/total@web-dark-390",
+        "formal-verification/obligations/total@web-light-390"
+      ]
+    },
+    {
+      "id": "formal-verification/routing/declared",
+      "design": "formal-verification",
+      "title": "Prove a declaration's routes, and catch what faces can't: The declaration, proved",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/routing",
+      "beat": "formal-verification/routing/declared/cycles",
+      "captures": [
+        "formal-verification/routing/declared@web-dark-1600",
+        "formal-verification/routing/declared@web-light-1600",
+        "formal-verification/routing/declared@desktop-dark-1600",
+        "formal-verification/routing/declared@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "formal-verification/routing/experiment",
+      "design": "formal-verification",
+      "title": "Prove a declaration's routes, and catch what faces can't: Two destinations exchanged",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/routing",
+      "beat": "formal-verification/routing/experiment/saves",
+      "captures": [
+        "formal-verification/routing/experiment@web-dark-1600",
+        "formal-verification/routing/experiment@web-light-1600",
+        "formal-verification/routing/experiment@desktop-dark-1600",
+        "formal-verification/routing/experiment@desktop-light-1600",
+        "formal-verification/routing/experiment@web-dark-390",
+        "formal-verification/routing/experiment@web-light-390"
+      ]
+    },
+    {
+      "id": "formal-verification/trace/statements",
+      "design": "formal-verification",
+      "title": "Tie out what the estate executed against what it declares: What the estate ran",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/trace",
+      "beat": "formal-verification/trace/statements/authority",
+      "captures": [
+        "formal-verification/trace/statements@web-dark-1600",
+        "formal-verification/trace/statements@web-light-1600",
+        "formal-verification/trace/statements@desktop-dark-1600",
+        "formal-verification/trace/statements@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "formal-verification/trace/readings",
+      "design": "formal-verification",
+      "title": "Tie out what the estate executed against what it declares: Every reading, invoked",
+      "surface": "explorer-verification",
+      "scene": "formal-verification/trace",
+      "beat": "formal-verification/trace/readings/saves",
+      "captures": [
+        "formal-verification/trace/readings@web-dark-1600",
+        "formal-verification/trace/readings@web-light-1600",
+        "formal-verification/trace/readings@desktop-dark-1600",
+        "formal-verification/trace/readings@desktop-light-1600",
+        "formal-verification/trace/readings@web-dark-390",
+        "formal-verification/trace/readings@web-light-390"
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "id": "formal-verification/concurrency/one@web-dark-1600",
+      "screen": "formal-verification/concurrency/one",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/concurrency/one@web-light-1600",
+      "screen": "formal-verification/concurrency/one",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/concurrency/one@desktop-dark-1600",
+      "screen": "formal-verification/concurrency/one",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/concurrency/one@desktop-light-1600",
+      "screen": "formal-verification/concurrency/one",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/concurrency/two@web-dark-1600",
+      "screen": "formal-verification/concurrency/two",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/concurrency/two@web-light-1600",
+      "screen": "formal-verification/concurrency/two",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/concurrency/two@desktop-dark-1600",
+      "screen": "formal-verification/concurrency/two",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/concurrency/two@desktop-light-1600",
+      "screen": "formal-verification/concurrency/two",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/counterexample/find@web-dark-1600",
+      "screen": "formal-verification/counterexample/find",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/counterexample/find@web-light-1600",
+      "screen": "formal-verification/counterexample/find",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/counterexample/find@desktop-dark-1600",
+      "screen": "formal-verification/counterexample/find",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/counterexample/find@desktop-light-1600",
+      "screen": "formal-verification/counterexample/find",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/counterexample/loop@web-dark-1600",
+      "screen": "formal-verification/counterexample/loop",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/counterexample/loop@web-light-1600",
+      "screen": "formal-verification/counterexample/loop",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/counterexample/loop@desktop-dark-1600",
+      "screen": "formal-verification/counterexample/loop",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/counterexample/loop@desktop-light-1600",
+      "screen": "formal-verification/counterexample/loop",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/counterexample/repair@web-dark-1600",
+      "screen": "formal-verification/counterexample/repair",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/counterexample/repair@web-light-1600",
+      "screen": "formal-verification/counterexample/repair",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/counterexample/repair@desktop-dark-1600",
+      "screen": "formal-verification/counterexample/repair",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/counterexample/repair@desktop-light-1600",
+      "screen": "formal-verification/counterexample/repair",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/coverage/ledger@web-dark-1600",
+      "screen": "formal-verification/coverage/ledger",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/coverage/ledger@web-light-1600",
+      "screen": "formal-verification/coverage/ledger",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/coverage/ledger@desktop-dark-1600",
+      "screen": "formal-verification/coverage/ledger",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/coverage/ledger@desktop-light-1600",
+      "screen": "formal-verification/coverage/ledger",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/coverage/revision@web-dark-1600",
+      "screen": "formal-verification/coverage/revision",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/coverage/revision@web-light-1600",
+      "screen": "formal-verification/coverage/revision",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/coverage/revision@desktop-dark-1600",
+      "screen": "formal-verification/coverage/revision",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/coverage/revision@desktop-light-1600",
+      "screen": "formal-verification/coverage/revision",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/equivalence/cases@web-dark-1600",
+      "screen": "formal-verification/equivalence/cases",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/equivalence/cases@web-light-1600",
+      "screen": "formal-verification/equivalence/cases",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/equivalence/cases@desktop-dark-1600",
+      "screen": "formal-verification/equivalence/cases",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/equivalence/cases@desktop-light-1600",
+      "screen": "formal-verification/equivalence/cases",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/equivalence/rule@web-dark-1600",
+      "screen": "formal-verification/equivalence/rule",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/equivalence/rule@web-light-1600",
+      "screen": "formal-verification/equivalence/rule",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/equivalence/rule@desktop-dark-1600",
+      "screen": "formal-verification/equivalence/rule",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/equivalence/rule@desktop-light-1600",
+      "screen": "formal-verification/equivalence/rule",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/fulfillment/records@web-dark-1600",
+      "screen": "formal-verification/fulfillment/records",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/fulfillment/records@web-light-1600",
+      "screen": "formal-verification/fulfillment/records",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/fulfillment/records@desktop-dark-1600",
+      "screen": "formal-verification/fulfillment/records",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/fulfillment/records@desktop-light-1600",
+      "screen": "formal-verification/fulfillment/records",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/fulfillment/scan@web-dark-1600",
+      "screen": "formal-verification/fulfillment/scan",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/fulfillment/scan@web-light-1600",
+      "screen": "formal-verification/fulfillment/scan",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/fulfillment/scan@desktop-dark-1600",
+      "screen": "formal-verification/fulfillment/scan",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/fulfillment/scan@desktop-light-1600",
+      "screen": "formal-verification/fulfillment/scan",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/idempotency/retry@web-dark-1600",
+      "screen": "formal-verification/idempotency/retry",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/idempotency/retry@web-light-1600",
+      "screen": "formal-verification/idempotency/retry",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/idempotency/retry@desktop-dark-1600",
+      "screen": "formal-verification/idempotency/retry",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/idempotency/retry@desktop-light-1600",
+      "screen": "formal-verification/idempotency/retry",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/idempotency/key@web-dark-1600",
+      "screen": "formal-verification/idempotency/key",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/idempotency/key@web-light-1600",
+      "screen": "formal-verification/idempotency/key",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/idempotency/key@desktop-dark-1600",
+      "screen": "formal-verification/idempotency/key",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/idempotency/key@desktop-light-1600",
+      "screen": "formal-verification/idempotency/key",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/kernels/observe@web-dark-1600",
+      "screen": "formal-verification/kernels/observe",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/kernels/observe@web-light-1600",
+      "screen": "formal-verification/kernels/observe",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/kernels/observe@desktop-dark-1600",
+      "screen": "formal-verification/kernels/observe",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/kernels/observe@desktop-light-1600",
+      "screen": "formal-verification/kernels/observe",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/kernels/pin@web-dark-1600",
+      "screen": "formal-verification/kernels/pin",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/kernels/pin@web-light-1600",
+      "screen": "formal-verification/kernels/pin",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/kernels/pin@desktop-dark-1600",
+      "screen": "formal-verification/kernels/pin",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/kernels/pin@desktop-light-1600",
+      "screen": "formal-verification/kernels/pin",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/obligations/derive@web-dark-1600",
+      "screen": "formal-verification/obligations/derive",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/obligations/derive@web-light-1600",
+      "screen": "formal-verification/obligations/derive",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/obligations/derive@desktop-dark-1600",
+      "screen": "formal-verification/obligations/derive",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/obligations/derive@desktop-light-1600",
+      "screen": "formal-verification/obligations/derive",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/obligations/decide@web-dark-1600",
+      "screen": "formal-verification/obligations/decide",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/obligations/decide@web-light-1600",
+      "screen": "formal-verification/obligations/decide",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/obligations/decide@desktop-dark-1600",
+      "screen": "formal-verification/obligations/decide",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/obligations/decide@desktop-light-1600",
+      "screen": "formal-verification/obligations/decide",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/obligations/total@web-dark-1600",
+      "screen": "formal-verification/obligations/total",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/obligations/total@web-light-1600",
+      "screen": "formal-verification/obligations/total",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/obligations/total@desktop-dark-1600",
+      "screen": "formal-verification/obligations/total",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/obligations/total@desktop-light-1600",
+      "screen": "formal-verification/obligations/total",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/routing/declared@web-dark-1600",
+      "screen": "formal-verification/routing/declared",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/routing/declared@web-light-1600",
+      "screen": "formal-verification/routing/declared",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/routing/declared@desktop-dark-1600",
+      "screen": "formal-verification/routing/declared",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/routing/declared@desktop-light-1600",
+      "screen": "formal-verification/routing/declared",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/routing/experiment@web-dark-1600",
+      "screen": "formal-verification/routing/experiment",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/routing/experiment@web-light-1600",
+      "screen": "formal-verification/routing/experiment",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/routing/experiment@desktop-dark-1600",
+      "screen": "formal-verification/routing/experiment",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/routing/experiment@desktop-light-1600",
+      "screen": "formal-verification/routing/experiment",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/trace/statements@web-dark-1600",
+      "screen": "formal-verification/trace/statements",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/trace/statements@web-light-1600",
+      "screen": "formal-verification/trace/statements",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/trace/statements@desktop-dark-1600",
+      "screen": "formal-verification/trace/statements",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/trace/statements@desktop-light-1600",
+      "screen": "formal-verification/trace/statements",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/trace/readings@web-dark-1600",
+      "screen": "formal-verification/trace/readings",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/trace/readings@web-light-1600",
+      "screen": "formal-verification/trace/readings",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/trace/readings@desktop-dark-1600",
+      "screen": "formal-verification/trace/readings",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/trace/readings@desktop-light-1600",
+      "screen": "formal-verification/trace/readings",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "formal-verification/concurrency/two@web-dark-390",
+      "screen": "formal-verification/concurrency/two",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/concurrency/two@web-light-390",
+      "screen": "formal-verification/concurrency/two",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/counterexample/repair@web-dark-390",
+      "screen": "formal-verification/counterexample/repair",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/counterexample/repair@web-light-390",
+      "screen": "formal-verification/counterexample/repair",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/coverage/revision@web-dark-390",
+      "screen": "formal-verification/coverage/revision",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/coverage/revision@web-light-390",
+      "screen": "formal-verification/coverage/revision",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/equivalence/rule@web-dark-390",
+      "screen": "formal-verification/equivalence/rule",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/equivalence/rule@web-light-390",
+      "screen": "formal-verification/equivalence/rule",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/fulfillment/scan@web-dark-390",
+      "screen": "formal-verification/fulfillment/scan",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/fulfillment/scan@web-light-390",
+      "screen": "formal-verification/fulfillment/scan",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/idempotency/key@web-dark-390",
+      "screen": "formal-verification/idempotency/key",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/idempotency/key@web-light-390",
+      "screen": "formal-verification/idempotency/key",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/kernels/pin@web-dark-390",
+      "screen": "formal-verification/kernels/pin",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/kernels/pin@web-light-390",
+      "screen": "formal-verification/kernels/pin",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/obligations/total@web-dark-390",
+      "screen": "formal-verification/obligations/total",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/obligations/total@web-light-390",
+      "screen": "formal-verification/obligations/total",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/routing/experiment@web-dark-390",
+      "screen": "formal-verification/routing/experiment",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/routing/experiment@web-light-390",
+      "screen": "formal-verification/routing/experiment",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/trace/readings@web-dark-390",
+      "screen": "formal-verification/trace/readings",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "formal-verification/trace/readings@web-light-390",
+      "screen": "formal-verification/trace/readings",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "adopted": {
+    "contracts": [
+      {
+        "design": "formal-verification",
+        "name": "subject",
+        "digest": "sha256:518c33f1d3ec96e0b330a3c1b8500f0e3fbaedfec107f5179719589a4ab3b1f5"
+      },
+      {
+        "design": "formal-verification",
+        "name": "obligations",
+        "digest": "sha256:d7af4d2768314af070b487be1cb52e9690c92c9230d2033165e34afcfdb5d40f"
+      },
+      {
+        "design": "formal-verification",
+        "name": "dispositions",
+        "digest": "sha256:04ed2ed08e11eec027f795ba189d084d7e87c96f4432b36776db20283f4a02b5"
+      },
+      {
+        "design": "formal-verification",
+        "name": "providers",
+        "digest": "sha256:815a18170189e9290a8633c45f22c2a61ce63af395d4507705e837ff283f4afc"
+      },
+      {
+        "design": "formal-verification",
+        "name": "receipts",
+        "digest": "sha256:539a998b0b86f83e6b4431a88c266a0c6d4984ed64b79a365349874ec064f182"
+      },
+      {
+        "design": "formal-verification",
+        "name": "evidence",
+        "digest": "sha256:d861a3a704600a3fb86841ec99d5b659c2633b09f5adc9c45ab0bae9264d016b"
+      },
+      {
+        "design": "formal-verification",
+        "name": "edits",
+        "digest": "sha256:a1c897cc434a8e90b859c19828d5476cbb0990e4d3c068ba4a55d8c35fc74a78"
+      },
+      {
+        "design": "formal-verification",
+        "name": "rules",
+        "digest": "sha256:eadff46557f3ee1ac325134b133ab3723d5422b2447b3ba6ca873b7c7e33e2a8"
+      },
+      {
+        "design": "formal-verification",
+        "name": "acts",
+        "digest": "sha256:516a5adcfd5f8aff681e3d0b70542900d76e6d62aa41da6295c3ffd95951c6ab"
+      },
+      {
+        "design": "formal-verification",
+        "name": "scene",
+        "digest": "sha256:8a46d31904c52d0d51785b1f716483081f08064a775f4ffc515b79a7fe2a3f55"
+      },
+      {
+        "design": "formal-verification",
+        "name": "surface",
+        "digest": "sha256:e52b45c3643a390ff770dda8ad258f93de1f757cfc7b02e07f5cf31dfb160f8c"
+      },
+      {
+        "design": "formal-verification",
+        "name": "look",
+        "digest": "sha256:a92aba3d2c83f747abe681ef8d9cfc80d31de86a56dbb8bbb7885f50079db86f"
+      },
+      {
+        "design": "formal-verification",
+        "name": "uses",
+        "digest": "sha256:8d42c62f7d136218fc25cf08813dc728d89bf8541f0aae9250ded5f96e57e440"
+      },
+      {
+        "design": "formal-verification",
+        "name": "needs",
+        "digest": "sha256:fa49f72d778e9b5fa8aca2c7d81e2813e94e8286c8b8e2fa7878dfcfe014104a"
+      },
+      {
+        "design": "formal-verification",
+        "name": "fit",
+        "digest": "sha256:7f438899a25daad95642a4a8749800a179285196a5fb5b13e5ad14d71d5a3101"
+      }
+    ],
+    "styles": [
+      {
+        "design": "formal-verification",
+        "name": "styles/formal-verification.css",
+        "digest": "sha256:27cf29d9c35fd3291b5c31a19383555d56f484064f5aa17846683287844b359d"
+      }
+    ]
+  },
+  "kernels": {
+    "design": "circuit-maintenance",
+    "file": "data/kernels.json",
+    "digest": "sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7",
+    "rule": "Every provider a circuit draws on a surface that draws circuits stands under exactly one runtime kernel, wired to it once: the kernel its profile names (a profile of the kernels document, or the one its port's declared language gives it), else the run's own kernel through the generic capability invocation, which is the document's first when the run names none.",
+    "kernels": [
+      {
+        "id": "node",
+        "word": "Node",
+        "runtime": "Node 20.19.0"
+      },
+      {
+        "id": "csharp",
+        "word": ".NET",
+        "runtime": ".NET 10.0.6"
+      },
+      {
+        "id": "java",
+        "word": "Java",
+        "runtime": "Java 21.0.12"
+      },
+      {
+        "id": "python",
+        "word": "Python",
+        "runtime": "Python 3.12.10"
+      }
+    ],
+    "profiles": {
+      "triage-ticket": "node",
+      "invoice-late-fee": "csharp",
+      "stock-reorder": "java",
+      "earnings-quality": "python"
+    },
+    "run": "node",
+    "surfaces": [
+      "explorer-verification"
+    ]
+  },
+  "evidence": {
+    "beat": [
+      "replay",
+      "hooks"
+    ],
+    "capture": [
+      "screenshot",
+      "console",
+      "nothing-admitted"
+    ],
+    "panel": [
+      "handle",
+      "variable"
+    ],
+    "contract": [
+      "held"
+    ],
+    "style": [
+      "carried"
+    ],
+    "kernels": [
+      "recorded",
+      "wired",
+      "rule",
+      "seen"
+    ]
+  },
+  "totals": {
+    "scenes": 10,
+    "chapters": 22,
+    "beats": 94,
+    "sej": 0,
+    "agent": 18,
+    "hooks": 70,
+    "screens": 22,
+    "captures": 108,
+    "panels": 4,
+    "contracts": 15,
+    "styles": 1,
+    "kernels": 108
+  }
+}

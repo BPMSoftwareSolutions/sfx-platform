@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/verification/registry.json",
-  "title": "Foundry registry",
+  "title": "Formal verification registry",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -26,26 +26,23 @@
         "properties": {
           "file": {
             "type": "string",
-            "pattern": "^data/[a-z0-9-]+.json$"
+            "pattern": "^data/[a-z0-9-]+\\.json$"
           },
           "as": {
             "enum": [
               "surface",
               "look",
-              "needs",
-              "uses",
-              "rules",
-              "accounting",
               "fit",
               "glyphs",
-              "explorer",
-              "explorer-work",
-              "workspace",
-              "commands"
+              "uses",
+              "needs",
+              "dispositions",
+              "rules"
             ]
           }
         }
-      }
+      },
+      "uniqueItems": true
     },
     "contracts": {
       "type": "array",
@@ -53,7 +50,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "pattern": "^contracts/[a-z][a-z-]*.schema.json$"
+        "pattern": "^contracts/[a-z][a-z-]*\\.schema\\.json$"
       }
     }
   }

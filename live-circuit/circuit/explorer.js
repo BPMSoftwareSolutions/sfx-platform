@@ -17,6 +17,7 @@ import { fileCircuit, observedCircuit, readRecordedCircuit, resolveCircuit } fro
 import { mountShell } from './shell.js';
 import { keptRead } from './workspace-reads.js';
 import kinds from './experience/data/kinds.json' with { type: 'json' };
+import navigation from './shell/data/navigation.json' with { type: 'json' };
 import { createLiveWatch } from './live-watch.js';
 import { ended, retainedCapability } from './estate-runs.mjs';
 
@@ -384,12 +385,15 @@ $('region-console').addEventListener('sej-fixture-request', event => {
 // level opened beneath it) and the capability as the subject; on Experience the experience's steps and the run. The
 // switch between the views links the same run, or the same capability, either way.
 let shellKey = '', shellAt = 0;
+// Explorer's views this page does not draw (Verify and Ledger, the verification page's), each opening the capability that is open here.
+const elsewhere = navigation.places.find(p => p.id === 'explorer').views.items.filter(v => !['circuit', 'experience'].includes(v.id));
+const elsewhereOf = capability => Object.fromEntries(elsewhere.map(v => [v.id, capability ? `${v.address}?${new URLSearchParams({ capability })}` : v.address]));
 // From the run's frames, at most twice a second: the run the switch links may change as the live channel delivers.
 function shellSoon() { const now = performance.now(); if (now - shellAt > 500) { shellAt = now; renderShell(); } }
 function renderShell() {
   if (!watch) return;
   const experience = watch.active, circuit = watch.circuitUrl(), run = heldRun();
-  const views = { circuit: circuit.pathname + circuit.search, experience: watch.experienceHref(run, state.capability) };
+  const views = { circuit: circuit.pathname + circuit.search, experience: watch.experienceHref(run, state.capability), ...elsewhereOf(state.capability) };
   const next = experience ? { view: 'experience', subject: experienceSubject, steps: experienceSteps, views }
     : { view: 'circuit', subject: state.capability || null, steps: consoleSteps, views };
   const key = JSON.stringify(next);

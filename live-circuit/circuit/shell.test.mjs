@@ -134,9 +134,11 @@ test('the web serves every place and section the rail and sections name, at its 
     assert(pages.has(CIRCUIT_FILES.get(address)?.[0]), address);
     assert.equal(safeReturn(address), address, 'signing in returns to ' + address);
   }
+  // Explorer's Verify and Ledger are the verification page's, at its addresses; its other views and Maintenance's are their place's page.
+  const own = { verify: 'verification.html', ledger: 'verification.html' };
   for (const [place, page] of [['explorer', 'explorer.html'], ['maintenance', 'workbench.html']])
     for (const view of nav.places.find(p => p.id === place).views.items) {
-      assert.equal(CIRCUIT_FILES.get(view.address)?.[0], page, view.address);
+      assert.equal(CIRCUIT_FILES.get(view.address)?.[0], own[view.id] ?? page, view.address);
       assert.equal(safeReturn(view.address), view.address, 'signing in returns to ' + view.address);
     }
 });

@@ -572,5 +572,16 @@
     "derived": "{n} obligations you don't write",
     "retained": "{n} fixtures you don't write",
     "spared": "{n} current runs you don't repeat"
+  },
+  "live": {
+    "open": "Open a capability in Explorer, then Verify.",
+    "reading": "Reading what the selected catalogue publishes…",
+    "unread": "The selected catalogue’s list was not read: {why}. Reload reads it again.",
+    "line": "{published} of {of} capabilities verification stands on are published. Each need is met by what its row names.",
+    "published": "Published",
+    "waiting": "Not available yet",
+    "own": "This page",
+    "need": "Need",
+    "by": "Met by"
   }
 }

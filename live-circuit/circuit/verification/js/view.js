@@ -768,5 +768,26 @@ export function pageHtml(D, s) {
 /** The dock's body, drawn into the shell's one dock: the evidence of what is pressed above the agent's turns. */
 export const dockHtml = dock;
 
+/**
+ * The live page until the catalogue serves what verification stands on: the view, the capability opened in Explorer, and every need the
+ * views rely on (data/needs.json) with what meets it, each capability the selected catalogue's list publishes said so and every other
+ * drawn as not available yet. Nothing here is pressed: opening the page admits no run.
+ * @param {any} D @param {any} s { view, capability, published: string[] | null, unread }
+ */
+export function liveHtml(D, s) {
+  const L = D.surface.live, v = D.surface.views.find((/** @type {any} */ x) => x.id === s.view) ?? D.surface.views[0];
+  const at = (/** @type {string} */ id) => (s.published ? s.published.includes(id) : null);
+  const all = [...new Set(D.needs.flatMap((/** @type {any} */ n) => n.by))];
+  const rows = D.needs.map((/** @type {any} */ n) => {
+    const by = n.by.length
+      ? n.by.map((/** @type {string} */ id) => { const p = at(id); return guide(p ? GL.ok : GL.unknown, id, p === null ? L.reading : p ? L.published : L.waiting, `tone-${p ? 'green' : p === null ? 'info' : 'gold'}`); }).join('')
+      : guide(GL.capability, L.own, n.for, 'tone-info');
+    return `<li><span>${esc(n.title)}</span><span class="fv-by" role="group" aria-label="${esc(L.by)}">${by}</span></li>`;
+  }).join('');
+  const line = s.unread ? fill(L.unread, { why: s.unread }) : s.published ? fill(L.line, { published: all.filter((id) => at(id)).length, of: all.length }) : L.reading;
+  const table = `<ul class="fv-needs" aria-label="${esc(L.need)}">${rows}</ul>`;
+  return `<div id="fv" class="app fv-app"><main class="stage fv-stage"><div class="fv-page">${lens(s.unread ? 'amber' : 'info', v.glyph, v.label, s.capability || L.open, `<p class="ed-note">${icon(GL.note)}<span>${esc(line)}</span></p>${table}`, 'fv-run')}</div></main></div>`;
+}
+
 /** Everything the page draws, the dock's body with it while the dock is open. @param {any} D @param {any} s */
 export const shellHtml = (D, s) => pageHtml(D, s) + (s.dock ? dock(D, s) : '');
