@@ -17,7 +17,7 @@ decisions below). Its ten scenes are the acceptance: `concurrency`, `counterexam
 | 2. The view and its data | Done on December 19: Verify and Ledger in Explorer's views, the page, its 16 contracts and 8 served documents. Tests 1 and 4 pass. The catalogue's consumer document moves to step 5, where each need is made |
 | 3. The methods | Done on December 19. Test 3 passes over 100 method results, every capability at every state |
 | 4. The two views and the replay | Tests 2 and 5 pass: 10 scenes, 94 beats, each ending on its saving. The local inspection runs in both apps. The design's stylesheet is carried, 568 of 568 declarations. Both apps' shell parity was recorded again (251 of 251 cells each). The captures are not yet shot |
-| 4a. Verification wherever a circuit is drawn | Built in the working tree: Verify beside every Fixtures control, the verifier in the engine ([below](#step-4a-verification-wherever-a-circuit-is-drawn)). The engine's tests pass. Not yet seen in each place in the apps |
+| 4a. Verification wherever a circuit is drawn | Deployed at e844af8c: Verify beside every Fixtures control, the verifier in the engine ([below](#step-4a-verification-wherever-a-circuit-is-drawn)). Seen live in the API catalogue, the console and Maintenance. Faces claim nothing until their providers' contracts are carried. 23 of the frontend kernel's 24 documents proved again |
 | 4b. The proof of the gain | Decided on December 19. The measurements below are designed, not yet run |
 | 5. The needs | None served |
 | 6. The live verification | Waits on `obligations-by-rule` and `bounded-exploration` |
@@ -85,10 +85,16 @@ revision, as the platform SLA reports attainment. Each is kept beside the runs i
   - On opening, the verifier derives the obligations, ties each on its parts and works out the decisions. No example runs.
   - On Run, each example is checked as Fixtures checks it (`verifyFixture`).
 - `sej/js/inspect.js` draws Verify beside every Fixtures control (`fixtureSvg`, `fixtureButton`), and Verify opens in the same strip
-  over the circuit's pane. `verifyToggle` adds Verify beside the Fixtures rows that the console and Maintenance's deck keep mounted.
-  So Verify reaches every circuit a page lets a person inspect: Maintenance and its ontology review, the API catalogue's
-  lifecycle, run analysis, the coding agent's boards, the frontend kernel's IDE, the Foundry, the console and Explorer's own views.
-  The catalogue's read-by-rule review draws no Fixtures, so it draws no Verify either.
+  over the circuit's pane. The Fixtures strips that the console and Maintenance's deck keep mounted carry Verify as their last
+  action (`keepVerify`). It stays there as the strip draws its actions again, so it takes no row of its own, and it opens under the
+  strip's row. So Verify reaches every circuit a page lets a person inspect: Maintenance and its ontology review, the API
+  catalogue's lifecycle, run analysis, the coding agent's boards, the frontend kernel's IDE, the Foundry, the console and
+  Explorer's own views. The catalogue's read-by-rule review draws no Fixtures, so it draws no Verify either.
+- Below 1150 px, a place's views show their glyphs alone, except the one shown, as the rail shows its icons there. Each keeps its
+  name for a reader and its explanation on hover and focus. With four views, Explorer's trail took two lines in an
+  1100 × 800 window. That pushed the console's camera under its status line, and the desktop console check
+  (`desktop/test/maintenance-desktop.mjs`) failed, as it did again when Verify took a row of its own. The parity recordings are
+  taken at 1440 px, so no recorded cell changes.
 
 **Where the verifier now claims less.** Read over real SEJ, the design's verifier claimed more than it read. Each rule below is
 held by `sej/verify.test.mjs` over the nine SEJ sources the API catalogue keeps, and the design's ten scenes replay unchanged:
@@ -118,8 +124,32 @@ held by `sej/verify.test.mjs` over the nine SEJ sources the API catalogue keeps,
 | `sql-database-writer` | 1, no contract carried | not derived | FIXTURE_PASSED, 1 of 1 |
 | `verify-application-behavior` | 2, no contract carried | not derived | none claimed: 1 success, 1 declared failure |
 
-**Not yet done.** Seeing Verify in each place in both apps. Proving the frontend kernel's 24 documents again, because the shared
-modules changed.
+**The frontend kernel's documents.** The engine's modules are shared, so all 24 migration documents went back to be proved.
+`migrate.mjs prove` passed for 23 of them, with their client checks, and each receipt is sealed into its document's `proof`. Those
+23 stand retired again. `circuit/place.js` stays at prove. Its scenario expects the Providers note and the “Get the desktop app”
+link, and commit 66c7ac71 (December 18, drawing Providers in the web app as the desktop draws it) took both away. Its document needs
+its scenario recorded again. That is not done here.
+
+**Deployed.** e844af8c is served on sidefx-web-staging (`x-sfx-frontend-revision`), by a Frontend image run that passed.
+
+**Seen in the apps** (staging, the person's own session, only GET reads, nothing admitted):
+
+| Place | What Verify shows |
+|---|---|
+| API catalogue, Lifecycle (`capability-lifecycle`, generation 49) | 12 obligations. Its faces claim nothing: the called capabilities' request contracts are not in its SEJ |
+| Explorer's console (run 4ff4d3c9, `list-public-source-repositories`) | 2 faces, nothing claimed |
+| Maintenance, from run analysis's run 4ff4d3c9 | Verify on each chip. `http-exchange-public`: 3 faces, nothing claimed, because the `sda-embodiment-plan-port.v1` and `sfx-http-exchange-port.v1` contracts are not carried. The first chip's circuit is not read yet |
+| The coding agent's board (“Laid out describe-numbers r1”) | The SEJ isn't read. Fixtures has no view either: the program revision's source isn't in the page |
+| Run analysis | No circuit drawn: staging's `/workspace/circuits/<capability>` answers `CELL_EXECUTION_FAILED` |
+| Frontend kernel | `run-surfaces.js` is “Interpretation pending”, so no circuit. Project's code view draws no circuit |
+| Foundry | Not seen: it needs Connect GitHub, which runs capabilities |
+
+**Not yet done.**
+- Verify claims nothing on a face until the circuit carries its provider's request contract. On estate and catalogue circuits,
+  those are the published contracts of ports and of the capabilities called. That need goes to step 5.
+- The coding agent's board, run analysis, the frontend kernel and the Foundry draw no circuit Verify can read live yet, for the
+  reasons above.
+- `circuit/place.js`'s document, above.
 
 ## Step 1, the governing documents
 
