@@ -13,6 +13,19 @@ and what remains unknown, without collapsing any of it into one score.
 * Explorer's view bar has Verify and Ledger after its own views. With a capability open, the bar switches to the verification page
   and back. The trail reads Explorer, the capability and the view. The agent's dock is the shell's one dock, beside both views.
   Nothing of Explorer's own views changes to fit them.
+* Verification is the shared engine's wherever a circuit is drawn. Every circuit a page lets a person inspect (in the coding agent,
+  Maintenance, the frontend kernel, the Foundry, the API catalogue, Run analysis and the console) carries Verify beside its
+  Fixtures control, drawn by `drawCircuit`. Pressed, Verify opens in place over the circuit's pane:
+  - the obligations derived by rule from that circuit's own SEJ, tied on its parts;
+  - the decisions that need no run;
+  - the methods that run, each on the person's Run;
+  - the link to Explorer's Verify and Ledger.
+
+  The pure verifier and its rules live in the shared engine, and no page keeps a copy.
+* Its gain is proved on real work. Turning code into SEJ and repairing the estate's circuits are measured from retained evidence
+  in two ways. Looking back: what verification would have caught earlier in the work already done. Looking forward: the next work,
+  done with verification in the loop. Never a simulated saving. The [record](../../verification/README.md#the-owners-decisions-december-19)
+  holds the measures and the proposed targets.
 * A capability's obligations come two ways. Four rules derive them from its SEJ with nothing run: every provider call is a contract
   face, every value step that reads an answer is total over what the answer's contract admits, the outcomes are exclusive, and every
   declared example ends where it expects. Others are declared as properties over a run, a schedule or the records a business keeps,
