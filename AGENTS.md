@@ -117,6 +117,7 @@ through the declarations that provide it and their results. Never require a sepa
   `js/writer.js`, pure. Keep the rules, the model’s share, the accounting, the boundary and the cases
   under contracts. No SEJ is written by hand. The page’s state is `js/view.js`, replayed by `scenes.test.mjs`.
   Read the [Foundry guide](docs/implementation-skills/foundry/README.md) first.
+- Formal verification is two views of Explorer (`verification/`). Its obligations and dispositions are worked out by `js/verify.js`, pure, run by the page and by the catalogue's verifier alike, under the claim rules in `data/dispositions.json`; no verdict is typed. The page's state is `js/view.js`, replayed by `scenes.test.mjs`.
 - The frontend kernel (`kernel/`) runs the console's converted files as SEJ: `node-page`, the Node kernel's law in the
   page over `sej/js/sej.js`, with host providers for what only a browser can do. It is part of the SFX platform, not
   the SDA kernel: it follows the SDA kernel's Node law by design, and never runs on, asks anything of or changes the
