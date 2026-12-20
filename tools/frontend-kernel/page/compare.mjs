@@ -23,6 +23,9 @@ const routes = new Map([
   ['/compare.js', ['text/javascript', `
     import { runCases } from './checks.js';
     import * as original from './index.js';
+    import { fixtureRunOf } from '/circuit/sej/js/from-sej.js';
+    import { fixtureRun } from '/circuit/kernel/js/kernel.js';
+    import { canonical } from '/circuit/sej/js/declaration.js';
     import { controllerFactory } from '/circuit/kernel/js/controller.js';
     import { pagePolicy } from '/circuit/kernel/js/page-policy.js';
     const output = document.querySelector('output');
@@ -33,13 +36,49 @@ const routes = new Map([
     try {
       const page = await (await fetch('/page.json')).json();
       const policy = pagePolicy(window);
-      const converted = controllerFactory(page.modules[0].written, { modules:new Map(), registry:policy.registry,
-        contracts:page.contracts, profiles:page.profiles, window, policy, url:import.meta.url })();
+      const observations = [];
+      const modules = new Map();
+      const open = ({ path, written }) => {
+        const observe = (port, run, given) => {
+          const src = written.sources[written.app.ports[port].source];
+          const answers = Object.fromEntries(run.steps.filter(s => s.calls?.length).map(s => [
+            s.name, src.steps.find(x => x.name === s.name).each ? s.calls.map(c => c.answer) : s.calls[0].answer
+          ]));
+          observations.push({ src, world:written.sources, fixture:structuredClone({given, answers}),
+            outcome:run.outcome, result:structuredClone(run.result) });
+        };
+        const api = controllerFactory(written, { modules, registry:policy.registry, observe,
+          contracts:page.contracts, profiles:page.profiles, window, policy, url:import.meta.url })();
+        modules.set(path, api);
+        return api;
+      };
+      const converted = open(page.modules[0]);
       const reference = runCases(original), readings = runCases(converted);
       for (const [i, r] of reference.entries()) {
         const actual = readings[i], same = JSON.stringify(r) === JSON.stringify(actual);
         report(r.title + ' — ' + (r.ok && actual.ok && same ? 'match' : JSON.stringify([r,actual])));
       }
+      // Exercise both event callbacks before loading the independent reference
+      // page. Replays use actual provider answers from the observed calls.
+      const before = new Set(document.body.children);
+      open(page.modules[1]);
+      const nodes = [...document.body.children].filter(el => !before.has(el));
+      const buttons = nodes.filter(el => el.localName === 'button');
+      for (const b of [buttons[0], buttons[1], buttons[1]]) b.click();
+      for (const node of nodes) node.remove();
+      const kernels = await (await fetch('/circuit/sej/data/kernels.json')).json();
+      const covered = new Set();
+      let matched = 0;
+      for (const { src, world, fixture, outcome, result } of observations) {
+        const replay = await fixtureRun(src, fixture, { world, contractsOf: p => page.contracts[p],
+          resolutionOf: p => page.profiles[p] });
+        const shared = fixtureRunOf(src, fixture, { world, kernels, kernel:'node-page' });
+        if ([replay, shared].every(x => !x.caught && x.outcome === outcome && canonical(x.result) === canonical(result))) {
+          matched++;
+          if (src.outcomes.some(o => o.id === outcome && o.classification === 'success')) covered.add(src.id);
+        } else report('Replay differs for ' + src.id);
+      }
+      report('Matching replays on both runners ' + matched + '/' + observations.length + ', circuits with a successful replay ' + covered.size);
       await import('./main.js');
       const frame = document.querySelector('iframe'), channel = new MessageChannel();
       channel.port1.onmessage = ({data}) => report(JSON.stringify(data));
@@ -47,6 +86,10 @@ const routes = new Map([
       frame.src = '/circuit/kernel/project.html';
     } catch (error) { report(error.stack); }`]],
 ]);
+for (const file of ['js/from-sej.js','js/published.js','js/feature.js','js/operators.js','data/kernels.json']) {
+  routes.set('/circuit/sej/' + file, [file.endsWith('.js') ? 'text/javascript' : 'application/json',
+    await readFile(resolve(CIRCUIT, 'sej', file))]);
+}
 const server = http.createServer(async (req,res) => {
   if (req.headers.host !== '127.0.0.1:' + server.address().port || req.method !== 'GET') return res.writeHead(403).end();
   const path = req.url;

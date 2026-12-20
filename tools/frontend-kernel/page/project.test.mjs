@@ -52,3 +52,19 @@ test('missing, untrusted and unrepresentable modules stop before launch', async 
     } }));
   }
 });
+
+test('the TypeScript grammar keeps source lines, refuses runtime syntax and respects older pinned readers', async () => {
+  const file = source => options.attach('src/methods.ts', source);
+  const read = async (source, revision) => (await options.invoke({ file:file(source), links:[],
+    frontend:{ includeSource:false, model:{names:{},types:{},failures:[]}, revision } })).output;
+  const typed = 'interface Box { x: number }\nexport function get(box: Box): number { return box.x!; }';
+  const result = await read(typed, 40);
+  assert.equal(result.status, 'WRITTEN');
+  assert.deepEqual(result.written.holes, []);
+  assert.ok(Object.values(result.written.trace).flat().some(record => record.line === 2));
+  for (const example of ['export enum Color { Red }', 'export namespace Space { export const n=1 }',
+    'export class Box { constructor(public x:number) {} }']) {
+    assert.equal((await read(example,40)).code, 'INVALID_SYNTAX');
+  }
+  assert.equal((await read(typed,39)).code, 'INVALID_SYNTAX');
+});

@@ -11,6 +11,13 @@
   button { margin: 0 6px 6px 0; padding: 6px 10px; color: inherit; background: #f5f7fb;
     border: 1px solid #c5cfda; border-radius: 5px; font: inherit; cursor: pointer }
   button:hover { background: #e7edf5 }
+  /* Keep controls in reach above a scrollable drawing in the small IDE pane. */
+  @media (max-height: 236px) {
+    body:has(> svg:first-child + button):not(:has(> :not(svg, button))) {
+      display: flex; flex-wrap: wrap; align-items: start; gap: 4px; margin: 4px;
+      & > button { order: -1; padding: 4px 8px; margin: 0; font-size: 13px }
+    }
+  }
 </style>
 <script type="module" src="./js/project-page.js"></script>
 </head>
