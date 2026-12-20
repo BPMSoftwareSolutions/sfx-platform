@@ -20,6 +20,8 @@
  *   started(call, admission)                                → { runId, output } or { runId?, code }
  */
 
+import { trackAdmission } from '../../verification/js/attempts.js';
+
 export const RUNS = Object.freeze({
   namespace: 'sidefx:capabilities',
   declarations: Object.freeze({ capability: 'read-ontology-declaration-set', page: 8 }),
@@ -105,6 +107,28 @@ const ENDED = ['completed', 'failed'];
  * @param {(runId: string) => void} [completed] Start an independent read alongside the output. Completion alone cannot confirm a receipt.
  */
 export async function started(call, stream, admission, admitted = () => {}, pause = (ms) => new Promise((r) => setTimeout(r, ms)), completed = () => {}) {
+  const record = trackAdmission(admission);
+  let run;
+  try {
+    const result = await follow(call, stream, admission, id => {
+      run = id;
+      record('admitted', { run });
+      admitted(id);
+    }, pause, completed);
+    // A returned payload can still be a refusal. Only the caller can check its domain result.
+    record('output' in result ? 'returned' : !run ? 'refused' : result.code === 'RUN_FAILED' ? 'failed' : 'unconfirmed', { run });
+    return result;
+  } catch (error) {
+    record('unconfirmed', { run });
+    throw error;
+  }
+}
+
+/** @param {(path:string, init?:any)=>Promise<{status:number,body:any,code?:string|null}>} call
+ * @param {(path:string, on:(kind:string,event:any)=>void, signal:AbortSignal)=>Promise<void>} stream
+ * @param {any} admission @param {(run:string)=>void} admitted @param {(ms:number)=>Promise<void>} pause
+ * @param {(run:string)=>void} completed */
+async function follow(call, stream, admission, admitted, pause, completed) {
   const key = globalThis.crypto?.randomUUID?.() ?? String(Date.now());
   const a = await call('/workspace/runs', { method: 'POST', headers: { 'content-type': 'application/json', 'idempotency-key': key }, body: JSON.stringify(admission) });
   const runId = a.body?.runId;

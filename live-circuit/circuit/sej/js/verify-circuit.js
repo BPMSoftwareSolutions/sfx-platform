@@ -17,6 +17,7 @@ import { inspectionOf } from './inspection.js';
 import { esc } from './draw.js';
 import { fill } from './model.js';
 import { canonical, sha256 } from './declaration.js';
+import { beginAttempt } from '../../verification/js/attempts.js';
 
 const W = rules.words, STATE = 'drawn';
 /** @param {string} id */
@@ -183,13 +184,20 @@ export async function mountVerify(host, target, board, signal) {
     const b = e.target instanceof Element ? e.target.closest('[data-sv-run]') : null;
     if (!b || !v) return;
     const id = b.getAttribute('data-sv-run') ?? '';
+    const record = beginAttempt('verification', v.cap.id, {revision:inspectionDigest(v.view)});
     b.textContent = fill(W.running, { n: v.V.D.docs[v.cap.id].examples.length });
     b.setAttribute('disabled', '');
     // Let the press show before the examples run in the page.
     requestAnimationFrame(() => setTimeout(() => {
-      if (!current()) return;
+      if (!current()) { record('cancelled'); return; }
       ran.add(id);
       draw();
+      try {
+        const result = obligationStandingOf(v, ran).find(x => x.ob.id === id)?.result;
+        const checked = result?.checks?.filter((/** @type {any} */ c) => c.run?.kernel && !c.run.caught &&
+          !['incompleteFixture','notRun'].includes(c.state)).length ?? 0;
+        record(result?.failed ? 'different' : checked ? 'checked' : 'unconfirmed', {checked, digest:result?.digest});
+      } catch { record('failed'); }
       host.querySelector(`[data-sv-ob="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
     }));
   }, { signal });

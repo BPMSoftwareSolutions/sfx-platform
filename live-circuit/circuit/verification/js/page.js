@@ -11,6 +11,7 @@
  * The local inspection hands the page the design's scenes (display), and the page draws each state with js/view.js, as the replay does.
  */
 import { mountShell, theme } from '../../shell.js';
+import { beginAttempt, bindAttempts, attemptIndex } from './attempts.js';
 import { morph } from '../../workbench/js/morph.js';
 import { resizable } from '../../sej/js/splitter.js';
 import { W } from '../../workbench/js/data.js';
@@ -72,6 +73,7 @@ const app = document.createElement('div'), panel = document.createElement('div')
 app.className = panel.className = 'wb-surface ca-surface fv-surface';
 panel.classList.add('fv-sidebar');
 shell.page.append(app);
+bindAttempts(shell);
 theme.follow((/** @type {string} */ t) => { app.dataset.theme = panel.dataset.theme = t; });
 const cam = camera(app, D.look.camera);
 new ResizeObserver(() => cam.frame()).observe(app);
@@ -97,7 +99,27 @@ function dispatch(t, from = null) {
   if (t.startsWith('cam:')) { cam.command(t.slice(4), from); return; }
   if (t === 'agent') { shell.command('agent'); return; }
   const previous = S.view;
-  S = apply(D, S, t);
+  if (D.inspected && t === 'attempts') {
+    S = { ...S, index: S.index ? null : attemptIndex() };
+    render();
+    return;
+  }
+  const work = D.inspected && /^(derive$|verify:|run:)/.test(t);
+  const record = work ? beginAttempt('verification', S.cap, {revision:D.inspected.digest}) : null;
+  const count = S.inspections?.length ?? 0;
+  try {
+    S = apply(D, S, t);
+    if (record) {
+      const ran = (S.inspections ?? []).slice(count);
+      const checked = ran.reduce((/** @type {number} */ n, /** @type {any} */ r) => n + r.items, 0);
+      record(ran.some((/** @type {any} */ r) => r.disposition === D.dispositions.claims.fixtures?.fails) ? 'different' :
+        checked || t === 'derive' ? 'checked' : 'unconfirmed', { checked });
+      if (S.index) S.index = attemptIndex();
+    }
+  } catch (error) {
+    record?.('failed');
+    throw error;
+  }
   if (D.inspected) {
     if (S.dock !== shell.docked()) shell.command('agent');
     if (previous !== S.view) {

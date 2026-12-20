@@ -68,6 +68,16 @@ and what remains unknown, without collapsing any of it into one score.
   from the data's facts, with the evidence they rest on as blocks of data, never prose.
 * Every scene ends on the Saves tile: every check the scene's runs made beside the presses it took, each count worked out from the
   runs it kept, the records one press away. On the live page each count is read from the real runs.
+  In Verify and Ledger, use the same inspection digest and the same actions. Count each derived obligation once, each distinct
+  completed check once and the current checks explicitly spared by a selective pass. A failed comparison is work done and
+  remains a failure. An unread or incomplete check contributes nothing. A repeat press remains visible even when a current
+  result is reused. Reading, refreshing and changing views do no work. Show the count beside actual work presses with the
+  underlying digests, ordinals and states. Never put fixture inputs, provider answers or credentials in these records.
+* Keep a separate history for the path from source to parity and from finding to verified repair. Every attempt needs a
+  stable identity and start, even if refused, interrupted or superseded. Preserve the run references and terminal evidence
+  separately from the latest usable document. Reload must not turn an unfinished attempt into success. Distinguish missing
+  history from zero work. Qualify comparisons by source, environment, revision and scope. Report later regressions and
+  reopened repairs. The tile's units are checks and presses. Only independently observed elapsed times support a speed claim.
 * Opening a view, pressing a part, a tie or a cell admits no run, starts no job and polls nothing. Only a method run, an invocation
   or a repair admits one, through the existing admission. What the catalogue does not yet publish is drawn as not available yet.
 

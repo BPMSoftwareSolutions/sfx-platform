@@ -574,7 +574,20 @@
     "spared": "{n} current runs you don't repeat"
   },
   "live": {
+    "gain": {
+      "about": "Checks automated during this inspection and the actions you took. Open the records to see what ran, failed or was skipped. Elapsed time is measured separately.",
+      "tile": "{n} automated",
+      "before": "By hand",
+      "by": "{n} checks",
+      "here": "In Verify",
+      "presses": "{n} presses",
+      "from": "Records for this inspection"
+    },
     "open": "Open a capability in Explorer, then Verify.",
+    "attempts": "Attempt history on this device",
+    "indexScope": "Local references for this signed-in workspace. Run analysis holds the published run records. A returned answer can still be a refusal.",
+    "indexGap": "The device index is incomplete or storage is unavailable. Check Run analysis before drawing conclusions.",
+    "indexCount": "{count} attempts, {open} without a final observation",
     "reading": "Reading what the selected catalogue publishes…",
     "unread": "The selected catalogue’s list was not read: {why}. Reload reads it again.",
     "line": "The selected API catalogue lists {published} of {of} capability names. Listing alone does not establish readiness.",

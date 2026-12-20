@@ -24,6 +24,7 @@
  * and coming back, or a reload, lands where it was.
  */
 import { mountShell, theme } from '../../shell.js';
+import { beginAttempt, bindAttempts } from '../../verification/js/attempts.js';
 import { readEventStream } from '../../observe-panel.js';
 import { morph, paintOnce } from '../../workbench/js/morph.js';
 import { resizable } from '../../sej/js/splitter.js';
@@ -79,6 +80,7 @@ const surface = document.createElement('div');
 surface.className = 'ca-surface';
 surface.innerHTML = '<div class="ca-root" aria-busy="true"></div>';
 shell.page.append(surface);
+bindAttempts(shell);
 theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; themed(); });
 /** A run's circuits are drawn in Maintenance's styles, which take the shell's theme on their own surface. */
 function themed() { for (const el of surface.querySelectorAll('.ca-circuit, .ca-bp')) /** @type {HTMLElement} */ (el).dataset.theme = surface.dataset.theme ?? 'dark'; }
@@ -1454,6 +1456,8 @@ async function convertCode(id, batch = null, source = servedCode) {
   const f = fk && frontend.fileOf(fk.D, id);
   if (!f || converted[id]?.running) return;
   const page = fk, conversation = page?.S.conversation, previous = converted[id];
+  const record = beginAttempt('conversion', f.path, { previous:previous?.run, revision:previous?.digest });
+  let lastRun;
   const current = batch ?? (() => !!fk && fk === page && fk.S.screen === 'file' && fk.S.file === id && fk.S.conversation === conversation);
   const say = (/** @type {any} */ v) => { converted[id] = v; if (current() && (!batch || v.step !== 'linked')) drawFrontend(); };
   say({ running: true, step: 'reading' });
@@ -1477,7 +1481,11 @@ async function convertCode(id, batch = null, source = servedCode) {
       preview: doc => { preview = doc; },
       invoke: (request, step, files) => {
         say({ ...preview, running: true, step, files });
-        return started(call, keptStream, request, run => say({ ...preview, running: true, step, files, run }));
+        return started(call, keptStream, request, run => {
+          lastRun = run;
+          record('admitted', {run, digest:file.digest});
+          say({ ...preview, running: true, step, files, run });
+        });
       } });
     // A complete reading can teach a retry even when the former attempt
     // had no usable source. Qualification failure must not lose the reading.
@@ -1485,6 +1493,8 @@ async function convertCode(id, batch = null, source = servedCode) {
     if (lesson) doc.lesson = lesson;
     else if (doc?.lesson) delete doc.lesson;
     if (doc?.sources && !doc.failed) {
+      record(doc.order?.length && !doc.holes?.length && !doc.unresolved?.length ? 'written' : 'partial',
+        {run:doc.run ?? lastRun, digest:doc.digest});
       if (doc.order?.length && !doc.holes?.length && !doc.unresolved?.length) {
         // This is inside the explicit conversion, never a file read or link.
         // Keep a valid writing even if the conversation cannot name it.
@@ -1497,9 +1507,13 @@ async function convertCode(id, batch = null, source = servedCode) {
       // Show the pending save immediately. Only its receipt decides the final state.
       converted[id] = doc;
       await keepConversion(id, f.path, doc);
-    } else say(doc);
+    } else {
+      record('failed', {run:lastRun, digest:file.digest});
+      say(doc);
+    }
   } catch (err) {
     const diagnostic = /** @type {any} */ (err)?.diagnostic;
+    record(current() ? 'failed' : 'cancelled', {run:lastRun, digest:diagnostic?.digest});
     if (diagnostic && current()) {
       say(diagnostic);
       await keepConversion(id, f.path, diagnostic);
@@ -1537,6 +1551,7 @@ async function convertFile(page) {
   if (!frontend.canConvert(D, state) || state.conversion?.running) return;
   const module = frontend.moduleOf(D, state);
   const current = state.conversion = /** @type {any} */ ({ running: true, records: [] });
+  const record = beginAttempt('conversion', module.file);
   const here = () => fk === page && page.D === D && page.S.conversion === current && page.S.screen === 'file' &&
     page.S.file === module.file && page.S.conversation === state.conversation;
   const finishRound = (/** @type {string | null} */ failed) => {
@@ -1548,6 +1563,7 @@ async function convertFile(page) {
     const result = await completeReading(module, D.mechanics, state.conversation, async admission => {
       if (!here() || current.stopped) return;
       return started(call, keptStream, admission, run => {
+        record('admitted', {run});
         current.records.push({ run });
         if (here()) drawFrontend();
       });
@@ -1561,6 +1577,8 @@ async function convertFile(page) {
     current.failed = 'unavailable';
     finishRound(current.failed);
   } finally {
+    record(!here() || current.stopped ? 'cancelled' : current.failed ? 'failed' : current.sources ? 'written' : 'unconfirmed',
+      {run:current.records.at(-1)?.run});
     current.running = false;
     if (here()) drawFrontend();
   }

@@ -15,6 +15,7 @@
  * before the shell's; Ctrl+K stays the shell's palette.
  */
 import { mountShell, theme } from '../../shell.js';
+import { bindAttempts } from '../../verification/js/attempts.js';
 import { navigation } from '../../shell-data.js';
 import { conversationSteps } from '../../agent/js/links.js';
 import { morph } from '../../workbench/js/morph.js';
@@ -79,6 +80,7 @@ const surface = document.createElement('div');
 surface.className = 'wb-surface ra-surface';
 surface.innerHTML = '<div class="ra-root" aria-busy="true"></div>';
 shell.page.append(surface);
+bindAttempts(shell);
 theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; });
 const root = /** @type {HTMLElement} */ (surface.querySelector('.ra-root'));
 

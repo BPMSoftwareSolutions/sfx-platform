@@ -19,6 +19,7 @@
  * (sfx.maintenance.changes) until the estate commits it.
  */
 import { mountShell, theme } from '../../shell.js';
+import { bindAttempts } from '../../verification/js/attempts.js';
 import { navigation } from '../../shell-data.js';
 import { conversationSteps } from '../../agent/js/links.js';
 import { readEventStream } from '../../observe-panel.js';
@@ -78,6 +79,7 @@ const surface = document.createElement('div');
 surface.className = 'wb-surface';
 surface.innerHTML = '<div class="app" aria-busy="true"></div><div class="pop-float" role="tooltip" hidden></div>';
 shell.page.append(surface);
+bindAttempts(shell);
 const dockSurface = document.createElement('div');
 dockSurface.className = 'wb-surface wb-dock';
 theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; dockSurface.dataset.theme = t; });

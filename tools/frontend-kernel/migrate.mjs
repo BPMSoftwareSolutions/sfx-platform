@@ -6,6 +6,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { ROOT, CIRCUIT } from './compose.mjs';
 import { retire, checkDelta } from './retire.mjs';
 import { inspect, inventoryOf, proofFile, documentFile } from './migration.mjs';
+import { beginLocal } from '../verification/attempt-log.mjs';
 
 // Exercise an approved use case as a whole. Only the qualified patterns have checks.
 const required = {
@@ -37,6 +38,16 @@ function requireChecks(row) {
 
 function prove(batch) {
   for (const row of batch) requireChecks(row);
+  const pending = new Map(batch.map(row => [row, beginLocal('proof', row.file, { original:row.digest, revision:row.writing })]));
+  try {
+    checkClients(batch, pending);
+  } finally {
+    // A failed common prerequisite or an earlier failure leaves the other files unverified.
+    for (const finish of pending.values()) finish('incomplete');
+  }
+}
+
+function checkClients(batch, pending) {
   run('--test', 'live-circuit/circuit/kernel/contracts.test.mjs', 'live-circuit/circuit/kernel/parity.test.mjs',
     'live-circuit/circuit/kernel/fixtures.test.mjs', 'deploy/frontend/prepare.test.mjs');
   const needed = new Set(batch.flatMap(row => row.checks));
@@ -45,9 +56,17 @@ function prove(batch) {
     run(...checks[name]);
   }
   for (const row of batch) {
-    if (['script', 'panes', 'values'].includes(row.pattern)) run('tools/frontend-kernel/script.mjs', row.file);
-    if (row.pattern === 'mounted-view') run('tools/frontend-kernel/mounted-view.mjs', row.file);
-    record(row);
+    const finish = pending.get(row);
+    pending.delete(row);
+    try {
+      if (['script', 'panes', 'values'].includes(row.pattern)) run('tools/frontend-kernel/script.mjs', row.file);
+      if (row.pattern === 'mounted-view') run('tools/frontend-kernel/mounted-view.mjs', row.file);
+      record(row);
+    } catch (error) {
+      finish('failed', {inputs:row.fingerprint});
+      throw error;
+    }
+    finish('checked', {inputs:row.fingerprint});
   }
 }
 

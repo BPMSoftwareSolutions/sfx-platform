@@ -7,6 +7,7 @@
 // what a rewrite would bring. It fetches the parser's pinned archive and installs nothing. --keep writes the report to
 // docs/verification/gain/<measure>.json; files limit it to those documents.
 import fs from 'node:fs';
+import { observed } from './attempt-log.mjs';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
@@ -141,8 +142,9 @@ export async function newestRules(files) {
  * One document measured: its SEJ as installed, or a candidate writing of it (newestRules), at the points its kept fixtures give.
  * @param {string} file a module relative to live-circuit/circuit/ @param {{ revision: number, holes: any[], module: any, digest?: string }} [candidate]
  * @param {Set<string>} [only] Specific retained witnesses to recheck, never used for the full report.
+ * @param {boolean} [firstFinding] Stop after the first difference or refusal in either diagnostic arm.
  */
-export async function measureDocument(file, candidate, only) {
+export async function measureDocument(file, candidate, only, firstFinding = false) {
   const at = path.join(CIRCUIT, file.replace(/\.js$/, '.sej.json')), raw = lf(fs.readFileSync(at, 'utf8')), doc = JSON.parse(raw);
   const t0 = performance.now();
   /** @type {any} */ const row = { file, digest: sha256(raw), original: doc.parity.copy.digest, revision: candidate?.revision ?? doc.written.revision?.n ?? 0, exports: 0, fixtures: 0, points: 0, ms: 0, 'points-not-agreeing': [] };
@@ -153,7 +155,7 @@ export async function measureDocument(file, candidate, only) {
   const original = await import(pathToFileURL(path.join(CIRCUIT, doc.parity.copy.path)).href);
   const fixtures = resolveInputs(doc.evidence ?? { fixtures: [] }).fixtures ?? [];
   const { construct, out } = doc.written.original;
-  for (const [i, c] of construct.entries()) {
+  exportsLoop: for (const [i, c] of construct.entries()) {
     const id = doc.written.sources[i], name = Object.keys(out).find((n) => out[n] === c.port);
     if (!id?.endsWith('-' + c.port)) throw Error(`${file}: source ${id} is not port ${c.port}`);
     if (c.type !== 'function' || !name || typeof original[name] !== 'function' || typeof sej[name] !== 'function') continue;
@@ -185,6 +187,7 @@ export async function measureDocument(file, candidate, only) {
         else { p.class = 'differs'; p.where = partingOf(JSON.parse(/** @type {string} */ (o.value)), JSON.parse(/** @type {string} */ (w.value))); }
         p.original = shown(o); p.sej = shown(w);
         row['points-not-agreeing'].push(p);
+        if (firstFinding && RULES.classes[p.class].finding) break exportsLoop;
       }
     }
   }
@@ -228,7 +231,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const writer = newest ? await newestRules(files.length ? files : all) : null;
   const rows = [];
   for (const file of files.length ? files : all) {
-    const r = await measureDocument(file, writer?.writingOf(file));
+    const r = await observed('comparison', file, () => measureDocument(file, writer?.writingOf(file)),
+      row => !row.points || row.holes ? 'incomplete' : row['points-not-agreeing'].length ? 'different' : 'matched');
     rows.push(r);
     if (r.holes) { console.log(`${file} r${r.revision}: leaves code at ${r.holes.map((/** @type {any} */ h) => `${h.source}:${h.line} ${h.node}`).join(', ')}; not run`); continue; }
     const by = Object.fromEntries(Object.keys(RULES.classes).map((c) => [c, r['points-not-agreeing'].filter((/** @type {any} */ p) => p.class === c).length]));

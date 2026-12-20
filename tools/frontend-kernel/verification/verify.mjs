@@ -11,6 +11,7 @@ import { CIRCUIT } from '../compose.mjs';
 import { hash } from '../mapping.mjs';
 import { candidateFor } from './candidate.mjs';
 import { casesFor } from './run-analysis.mjs';
+import { beginLocal } from '../../verification/attempt-log.mjs';
 
 const read = name => readFileSync(new URL(name,import.meta.url),'utf8');
 const contract = JSON.parse(read('run-analysis.json'));
@@ -23,7 +24,8 @@ if (contract.version !== 1 || !contract.bounds.length || !contract.selections.le
     !contract.tabKinds.length || !contract.interactions.length || contract.sequences.some(s=>!s.commands.length) ||
     new Set(ids).size !== ids.length || !isDeepStrictEqual([...contract.scenarios].sort(),Object.keys(kept.scenes).sort()))
   throw Error('Incomplete comparison contract');
-const data = await candidateFor(file,run);
+const finish = beginLocal('comparison',file);
+const data = await candidateFor(file,run).catch(error=>{ finish('failed'); throw error; });
 data.identity.contract = hash(contract);
 data.identity.scenarios = hash(kept);
 const {root} = data.identity;
@@ -82,6 +84,8 @@ const server = http.createServer((req,res)=>{
   if (req.method === 'POST' && req.headers.origin === origin && req.url.startsWith('/finish/')) {
     const status = req.url.slice('/finish/'.length);
     if (statuses.has(status)) {
+      finish(status.toLowerCase(),{inputs:hash([data.identity.inputs,data.identity.contract,data.identity.scenarios]),
+        candidate:data.identity.writing,points:status==='MATCHED' ? ids.length : null});
       process.exitCode = statuses.get(status);
       console.log(status);
       res.writeHead(204).end();

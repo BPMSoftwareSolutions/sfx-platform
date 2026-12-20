@@ -16,6 +16,7 @@
  *                                                          bench's address for each example, for a person to open; runs nothing
  */
 import fs from 'node:fs';
+import { beginLocal } from '../verification/attempt-log.mjs';
 import http from 'node:http';
 import path from 'node:path';
 import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
@@ -66,7 +67,9 @@ try {
     const kind = m.original.kind ?? 'view';
     const revisions = [];
     for (const rev of revisionsOf(id)) {
+      const finish = beginLocal('parity', m.file, { original:sha256(copy), revision:rev.digest });
       const examples = [];
+      try {
       for (const [e, ex] of m.examples.entries()) {
         const input = exampleOf(id, e);
         const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
@@ -110,6 +113,12 @@ try {
         await page.close();
       }
       revisions.push({ n: rev.n, ...(rev.again ? { again: true } : {}), beat: rev.beat, digest: rev.digest, holds: examples.every((x) => x.holds), examples });
+      } catch (error) {
+        finish('failed', { points:examples.length });
+        throw error;
+      }
+      finish(!examples.length ? 'incomplete' : revisions.at(-1).holds ? 'matched' : 'different', {
+        points:examples.length, inputs:sha256(JSON.stringify(examples.map(x => x.input))), candidate:rev.digest });
       console.log(`${id} revision ${rev.n} (${rev.beat}): ${examples.map((x) => `${x.label}: ${x.holds ? 'same' : `differs at step ${x.steps.findIndex((s) => !s.same) + 1} of ${x.steps.length}`}`).join('; ')}`);
     }
     if (!revisions.filter((x) => !x.again).at(-1)?.holds || revisions.some((x) => x.again && !x.holds)) process.exitCode = 1;

@@ -1,0 +1,296 @@
+{
+  "scope": "Known conversion defects, first finding plus complete identical-input recheck. No parity or total engineering time claim.",
+  "start": "2026-12-20T14:14:05.557Z",
+  "end": "2026-12-20T14:18:43.911Z",
+  "base": "4d79182898f2941a12c419ef1771757ca8556d00",
+  "implementation": "working tree",
+  "rules": "sha256:c03dc317f352b6f955afaf8f3148151f50af07281bb04fba938770f495370cff",
+  "rows": [
+    {
+      "file": "experience-document.js",
+      "witness": "[\"select\",\"circuit-experience-document-select#SELECT_DONE\",\"sel: .rows empty\"]",
+      "results": [
+        {
+          "order": "ordinary",
+          "diagnose": {
+            "id": "67ddd95a-0a40-47f6-8ac1-e08f9d51dceb",
+            "kind": "comparison",
+            "start": "2026-12-20T14:14:12.335Z",
+            "subject": "sha256:130e7a0e86840742093b35dde26b9507b18466134e8ea21aa4041b412488289b",
+            "original": "sha256:53e7217041fea377d5b6742f327891a09013a90880e2b555528f480cdc8f78c3",
+            "revision": "sha256:8fd7fd97ef524a6bc0c0f86dc24fdd7da7b3326e0e5c1e6b55da1a3513b85929",
+            "node": "v20.19.0",
+            "platform": "win32",
+            "arch": "x64",
+            "end": "2026-12-20T14:14:14.386Z",
+            "state": "different",
+            "inputs": "sha256:ccf713595ce356bf9216e18a9e5e6922cb1d2dc45261bfef813ad4820ee53002",
+            "candidate": null,
+            "points": 48,
+            "ms": 2046.905,
+            "revisionNumber": 22,
+            "findings": 1,
+            "otherDifferences": 0
+          },
+          "recheck": {
+            "id": "c9f355fb-6166-4f21-b545-0a38644e81b2",
+            "kind": "comparison",
+            "start": "2026-12-20T14:14:14.387Z",
+            "subject": "sha256:130e7a0e86840742093b35dde26b9507b18466134e8ea21aa4041b412488289b",
+            "original": "sha256:53e7217041fea377d5b6742f327891a09013a90880e2b555528f480cdc8f78c3",
+            "revision": "sha256:408c05b7a66bb0620365cd9207af6fa3884201ae475d2321d5f1268d5a9994dc",
+            "node": "v20.19.0",
+            "platform": "win32",
+            "arch": "x64",
+            "end": "2026-12-20T14:14:18.021Z",
+            "state": "checked",
+            "inputs": "sha256:2fb44fa682cd374cca3384c22079aa75884f18006a34002091fa84923c1c82ae",
+            "candidate": "sha256:408c05b7a66bb0620365cd9207af6fa3884201ae475d2321d5f1268d5a9994dc",
+            "points": 81,
+            "ms": 3632.709,
+            "revisionNumber": 39,
+            "findings": 0,
+            "otherDifferences": 0
+          }
+        },
+        {
+          "order": "prior",
+          "diagnose": {
+            "id": "8fcca3e1-abf1-4ca8-a704-b1a58e2d9af4",
+            "kind": "comparison",
+            "start": "2026-12-20T14:14:18.023Z",
+            "subject": "sha256:130e7a0e86840742093b35dde26b9507b18466134e8ea21aa4041b412488289b",
+            "original": "sha256:53e7217041fea377d5b6742f327891a09013a90880e2b555528f480cdc8f78c3",
+            "revision": "sha256:8fd7fd97ef524a6bc0c0f86dc24fdd7da7b3326e0e5c1e6b55da1a3513b85929",
+            "node": "v20.19.0",
+            "platform": "win32",
+            "arch": "x64",
+            "end": "2026-12-20T14:14:18.152Z",
+            "state": "different",
+            "inputs": "sha256:a4162ab68c8fcbadeda61a12de6bfecdc41bfe4c16674f4c6a7f1600ff9193b7",
+            "candidate": null,
+            "points": 1,
+            "ms": 127.118,
+            "revisionNumber": 22,
+            "findings": 1,
+            "otherDifferences": 0
+          },
+          "recheck": {
+            "id": "7f744973-b4f4-447b-816d-9cbccbd502bd",
+            "kind": "comparison",
+            "start": "2026-12-20T14:14:18.153Z",
+            "subject": "sha256:130e7a0e86840742093b35dde26b9507b18466134e8ea21aa4041b412488289b",
+            "original": "sha256:53e7217041fea377d5b6742f327891a09013a90880e2b555528f480cdc8f78c3",
+            "revision": "sha256:408c05b7a66bb0620365cd9207af6fa3884201ae475d2321d5f1268d5a9994dc",
+            "node": "v20.19.0",
+            "platform": "win32",
+            "arch": "x64",
+            "end": "2026-12-20T14:14:21.387Z",
+            "state": "checked",
+            "inputs": "sha256:2fb44fa682cd374cca3384c22079aa75884f18006a34002091fa84923c1c82ae",
+            "candidate": "sha256:408c05b7a66bb0620365cd9207af6fa3884201ae475d2321d5f1268d5a9994dc",
+            "points": 81,
+            "ms": 3233.899,
+            "revisionNumber": 39,
+            "findings": 0,
+            "otherDifferences": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "workbench/js/evidence-of.js",
+      "witness": "[\"evidenceOf\",\"workbench-evidence-of-evidence-of#EVIDENCE_OF_DONE\",\"arg1: .output empty\"]",
+      "results": [
+        {
+          "order": "prior",
+          "diagnose": {
+            "id": "81f33032-68ca-432b-8684-5604a38e9874",
+            "kind": "comparison",
+            "start": "2026-12-20T14:14:21.388Z",
+            "subject": "sha256:7207d23bf0bc4c8277fcbcc17185f628fae6edb0549e0682e49ae2cb1ba7a544",
+            "original": "sha256:9ebf5985c535b5c9125fed899ffc96811830221194ec48f2df03d768a050548b",
+            "revision": "sha256:3f7a693b0908cde04fea1be7720db085c086badc7344f166a0e5a285e0de66ee",
+            "node": "v20.19.0",
+            "platform": "win32",
+            "arch": "x64",
+            "end": "2026-12-20T14:14:21.793Z",
+            "state": "different",
+            "inputs": "sha256:dd0b8f36589f722d130b5dcf39bed21929ebe2032a77c4f60427249dfdba8365",
+            "candidate": null,
+            "points": 1,
+            "ms": 403.754,
+            "revisionNumber": 22,
+            "findings": 1,
+            "otherDifferences": 0
+          },
+          "recheck": {
+            "id": "08107941-03b3-434c-a2e4-0baf7c00b89b",
+            "kind": "comparison",
+            "start": "2026-12-20T14:14:21.794Z",
+            "subject": "sha256:7207d23bf0bc4c8277fcbcc17185f628fae6edb0549e0682e49ae2cb1ba7a544",
+            "original": "sha256:9ebf5985c535b5c9125fed899ffc96811830221194ec48f2df03d768a050548b",
+            "revision": "sha256:b9216a2361974caa91151cb9cf72f8203b5c01b2fd3e98c6020ec067d8eb2b55",
+            "node": "v20.19.0",
+            "platform": "win32",
+            "arch": "x64",
+            "end": "2026-12-20T14:15:53.667Z",
+            "state": "checked",
+            "inputs": "sha256:36f11e3d0c9abce55b7e8c123401b4142b5b62f9adda1655c24bc232b3a1f457",
+            "candidate": "sha256:b9216a2361974caa91151cb9cf72f8203b5c01b2fd3e98c6020ec067d8eb2b55",
+            "points": 287,
+            "ms": 91870.892,
+            "revisionNumber": 39,
+            "findings": 0,
+            "otherDifferences": 4
+          }
+        },
+        {
+          "order": "ordinary",
+          "diagnose": {
+            "id": "67ccbae4-848d-4445-a60a-0dde1276ebb0",
+            "kind": "comparison",
+            "start": "2026-12-20T14:15:53.670Z",
+            "subject": "sha256:7207d23bf0bc4c8277fcbcc17185f628fae6edb0549e0682e49ae2cb1ba7a544",
+            "original": "sha256:9ebf5985c535b5c9125fed899ffc96811830221194ec48f2df03d768a050548b",
+            "revision": "sha256:3f7a693b0908cde04fea1be7720db085c086badc7344f166a0e5a285e0de66ee",
+            "node": "v20.19.0",
+            "platform": "win32",
+            "arch": "x64",
+            "end": "2026-12-20T14:16:23.174Z",
+            "state": "different",
+            "inputs": "sha256:73423886a1345e9d719bb86ae88b1c4fb36c19460d10954fcd49731b45c2b02c",
+            "candidate": null,
+            "points": 105,
+            "ms": 29502.702,
+            "revisionNumber": 22,
+            "findings": 1,
+            "otherDifferences": 4
+          },
+          "recheck": {
+            "id": "f899243c-d5e1-474f-ad97-5c7bd2fc083c",
+            "kind": "comparison",
+            "start": "2026-12-20T14:16:23.175Z",
+            "subject": "sha256:7207d23bf0bc4c8277fcbcc17185f628fae6edb0549e0682e49ae2cb1ba7a544",
+            "original": "sha256:9ebf5985c535b5c9125fed899ffc96811830221194ec48f2df03d768a050548b",
+            "revision": "sha256:b9216a2361974caa91151cb9cf72f8203b5c01b2fd3e98c6020ec067d8eb2b55",
+            "node": "v20.19.0",
+            "platform": "win32",
+            "arch": "x64",
+            "end": "2026-12-20T14:17:35.946Z",
+            "state": "checked",
+            "inputs": "sha256:36f11e3d0c9abce55b7e8c123401b4142b5b62f9adda1655c24bc232b3a1f457",
+            "candidate": "sha256:b9216a2361974caa91151cb9cf72f8203b5c01b2fd3e98c6020ec067d8eb2b55",
+            "points": 287,
+            "ms": 72769.716,
+            "revisionNumber": 39,
+            "findings": 0,
+            "otherDifferences": 4
+          }
+        }
+      ]
+    },
+    {
+      "file": "workbench/js/sweep-of.js",
+      "witness": "[\"sweepOf\",\"workbench-sweep-of-sweep-of#SWEEP_OF_DONE\",\"arg0: .active.manifest empty\"]",
+      "results": [
+        {
+          "order": "ordinary",
+          "diagnose": {
+            "id": "f42c4c6d-d35a-451d-98bc-69af68a874c3",
+            "kind": "comparison",
+            "start": "2026-12-20T14:17:35.951Z",
+            "subject": "sha256:7aa9ddfc0d42b16369d97b57d9b16220264ebf717ba13adfc041bd4dbda8580f",
+            "original": "sha256:ec0ea951a23b9bd1cb8c9fb0d3c07a3d1d124af64bdeb3f0a2239303a26c40c2",
+            "revision": "sha256:ab71092decb4a1cdb47a5b67a6ab65644e41becfaec022d8d4c8e32ef9279a19",
+            "node": "v20.19.0",
+            "platform": "win32",
+            "arch": "x64",
+            "end": "2026-12-20T14:17:54.617Z",
+            "state": "different",
+            "inputs": "sha256:a84c21415508b7b71cb72891abc454f61018d62f12502b2e8632358a9e2804ed",
+            "candidate": null,
+            "points": 36,
+            "ms": 18664.451,
+            "revisionNumber": 22,
+            "findings": 1,
+            "otherDifferences": 2
+          },
+          "recheck": {
+            "id": "2c25e6c8-4c3d-44d4-9ee2-18e161a61e3e",
+            "kind": "comparison",
+            "start": "2026-12-20T14:17:54.618Z",
+            "subject": "sha256:7aa9ddfc0d42b16369d97b57d9b16220264ebf717ba13adfc041bd4dbda8580f",
+            "original": "sha256:ec0ea951a23b9bd1cb8c9fb0d3c07a3d1d124af64bdeb3f0a2239303a26c40c2",
+            "revision": "sha256:6716d756f730b44d5f4691ba1e399ef0e81ecdeee2570726c597219092620d4c",
+            "node": "v20.19.0",
+            "platform": "win32",
+            "arch": "x64",
+            "end": "2026-12-20T14:18:21.423Z",
+            "state": "checked",
+            "inputs": "sha256:ec20b5e20ef262e85d11cb5d4fd619e9850a3d1037b116bdd5eae667c60ff385",
+            "candidate": "sha256:6716d756f730b44d5f4691ba1e399ef0e81ecdeee2570726c597219092620d4c",
+            "points": 81,
+            "ms": 26801.934,
+            "revisionNumber": 39,
+            "findings": 0,
+            "otherDifferences": 6
+          }
+        },
+        {
+          "order": "prior",
+          "diagnose": {
+            "id": "72b5b23c-0027-4c18-97a7-bedb293802c1",
+            "kind": "comparison",
+            "start": "2026-12-20T14:18:21.424Z",
+            "subject": "sha256:7aa9ddfc0d42b16369d97b57d9b16220264ebf717ba13adfc041bd4dbda8580f",
+            "original": "sha256:ec0ea951a23b9bd1cb8c9fb0d3c07a3d1d124af64bdeb3f0a2239303a26c40c2",
+            "revision": "sha256:ab71092decb4a1cdb47a5b67a6ab65644e41becfaec022d8d4c8e32ef9279a19",
+            "node": "v20.19.0",
+            "platform": "win32",
+            "arch": "x64",
+            "end": "2026-12-20T14:18:21.607Z",
+            "state": "different",
+            "inputs": "sha256:23485e6499df5bdf79b5fb66e5eca3de63e68bc4362f4c7e0832b56ed2acc6e0",
+            "candidate": null,
+            "points": 1,
+            "ms": 181.88,
+            "revisionNumber": 22,
+            "findings": 1,
+            "otherDifferences": 0
+          },
+          "recheck": {
+            "id": "ea12505e-5219-4db8-ac67-a3a4d5752774",
+            "kind": "comparison",
+            "start": "2026-12-20T14:18:21.608Z",
+            "subject": "sha256:7aa9ddfc0d42b16369d97b57d9b16220264ebf717ba13adfc041bd4dbda8580f",
+            "original": "sha256:ec0ea951a23b9bd1cb8c9fb0d3c07a3d1d124af64bdeb3f0a2239303a26c40c2",
+            "revision": "sha256:6716d756f730b44d5f4691ba1e399ef0e81ecdeee2570726c597219092620d4c",
+            "node": "v20.19.0",
+            "platform": "win32",
+            "arch": "x64",
+            "end": "2026-12-20T14:18:43.907Z",
+            "state": "checked",
+            "inputs": "sha256:ec20b5e20ef262e85d11cb5d4fd619e9850a3d1037b116bdd5eae667c60ff385",
+            "candidate": "sha256:6716d756f730b44d5f4691ba1e399ef0e81ecdeee2570726c597219092620d4c",
+            "points": 81,
+            "ms": 22298.267,
+            "revisionNumber": 39,
+            "findings": 0,
+            "otherDifferences": 6
+          }
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "ordinary": {
+      "diagnose": 50214.058000000005,
+      "recheck": 103204.359
+    },
+    "prior": {
+      "diagnose": 712.7520000000001,
+      "recheck": 117403.05800000002
+    }
+  }
+}

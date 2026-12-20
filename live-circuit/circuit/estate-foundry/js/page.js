@@ -1,4 +1,5 @@
 import { mountShell, theme } from '../../shell.js';
+import { beginAttempt, bindAttempts } from '../../verification/js/attempts.js';
 import { morph } from '../../workbench/js/morph.js';
 import { resizable } from '../../sej/js/splitter.js';
 import { chordOf, keyOf, explorerViewOf as viewOf } from '../../sej/js/explorer.js';
@@ -34,6 +35,7 @@ const app = document.createElement('div'), panel = document.createElement('div')
 app.className = panel.className = 'wb-surface ca-surface fy-surface';
 panel.classList.add('fy-sidebar');
 shell.page.append(app);
+bindAttempts(shell);
 linkCommands(app);
 theme.follow(t => { app.dataset.theme = panel.dataset.theme = t; });
 
@@ -290,7 +292,16 @@ function dispatch(t) {
     if (t === 'ask:go') { S = { ...S, askNotice: D.surface.estate.source.ask }; return render(); }
     if (t === 'connect' || t.startsWith('repo:')) S = { ...S, notice: null, failedRun: null, ...(t === 'connect' && {listing: null}), form: { ...S.form, commit:'' } };
   }
-  S = apply(D, S, t);
+  // A workbench transformation is local. Reading a repository and inspecting a writing do not count.
+  const transform = D.commands && D.workspace.project && t.startsWith(D.workspace.doc.targets.transform + ':');
+  const record = transform ? beginAttempt('conversion', t, { previous:D.repository.runId }) : null;
+  try {
+    S = apply(D, S, t);
+    record?.(D.workspace.transform?.sources ? 'written' : 'unconfirmed');
+  } catch (error) {
+    record?.('failed');
+    throw error;
+  }
   render();
 }
 document.addEventListener('click', (ev) => {

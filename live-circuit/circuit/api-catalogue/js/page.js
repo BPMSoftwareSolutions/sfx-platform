@@ -58,6 +58,7 @@
  * undo, a selection, a focus) is done here, and the layout a person leaves is kept in the browser (sfx.api-catalogue.sql-ui).
  */
 import { mountShell, theme } from '../../shell.js';
+import { bindAttempts } from '../../verification/js/attempts.js';
 import { readEventStream } from '../../observe-panel.js';
 import { commandEngine, commandObserver, linkCommands } from '../../workbench/js/live-command.js';
 import { retainedRows } from '../../estate-runs.mjs';
@@ -121,6 +122,7 @@ const surface = document.createElement('div');
 surface.className = 'wb-surface';
 surface.innerHTML = '<div class="app" aria-busy="true"></div><div class="pop-float" role="tooltip" hidden></div>';
 shell.page.append(surface);
+bindAttempts(shell);
 document.getElementById('catalogue-start')?.remove();
 const dockSurface = document.createElement('div');
 dockSurface.className = 'wb-surface wb-dock';

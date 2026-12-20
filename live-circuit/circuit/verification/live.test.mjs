@@ -6,7 +6,7 @@ import { ACTIVE } from '../api-catalogue/js/publication.js';
 import { inspectionOf } from '../sej/js/inspection.js';
 import { inspectionQuery } from '../sej/js/verify-circuit.js';
 import { inspectedPage, readInspection } from './js/live.js';
-import { apply, dockHtml, pageHtml } from './js/view.js';
+import { apply, dockHtml, gainOf, pageHtml } from './js/view.js';
 import { bundle } from './design.mjs';
 
 const { surface, cm, glyphs, look, shell, languages, rules } = bundle();
@@ -24,6 +24,9 @@ test('Both live views bind the exact selection, start idle and keep fixture payl
   assert.equal(link.get('capability'), capability);
   const digest = link.get('digest');
   const { D, state } = inspectedPage(data, context, 'verify', digest);
+  assert.equal(gainOf(D, state), null);
+  const direct = inspectedPage(data, context, 'ledger', digest);
+  assert.equal(gainOf(direct.D, direct.state), null);
   assert.equal(state.cap, capability);
   assert.equal(state.scene, null);
   assert.deepEqual(state.ran, []);
@@ -38,7 +41,23 @@ test('Both live views bind the exact selection, start idle and keep fixture payl
   assert.doesNotMatch(evidence, /"(given|answers|response)"|data-form="ask"/);
   const ledger = pageHtml(D, apply(D, done, 'view:ledger'));
   assert.match(ledger, /COUNTEREXAMPLE/);
-  assert.doesNotMatch(ledger, /data-t="gain"|data-t="act:/);
+  assert.doesNotMatch(ledger, /data-t="act:/);
+  assert.match(ledger, /data-t="gain"/);
+  const g = gainOf(D, done);
+  assert.equal(g.before, 6);
+  assert.equal(g.here, 2);
+  assert.equal(g.records.inspection, digest);
+  assert.deepEqual(g.records.runs[0].checks.map(x => x.state), ['success','success','failed','failed','success']);
+  assert.equal(g.records.runs[0].disposition, 'COUNTEREXAMPLE');
+  const panel = dockHtml(D, apply(D, done, 'gain'));
+  assert.match(panel, /2 presses/);
+  assert.match(panel, /COUNTEREXAMPLE/);
+  assert.doesNotMatch(panel, /simulated|"(given|answers|response)"/);
+  const repeated = gainOf(D, apply(D, done, 'run:fixtures'));
+  assert.equal(repeated.before, 6);
+  assert.equal(repeated.here, 3);
+  assert.deepEqual(repeated.records.runs.map(r => r.counted), [5, 0]);
+  assert.deepEqual(gainOf(D, apply(D, done, 'view:ledger')), g);
 });
 
 test('No unqualified catalogue substitution on a failed, ambiguous or mismatched estate read', async () => {

@@ -15,6 +15,7 @@ import { mountSprite } from './console-blocks.js';
 import { C } from './console-data.js';
 import { fileCircuit, observedCircuit, readRecordedCircuit, resolveCircuit } from './console-sources.js';
 import { mountShell } from './shell.js';
+import { bindAttempts } from './verification/js/attempts.js';
 import { keptRead } from './workspace-reads.js';
 import kinds from './experience/data/kinds.json' with { type: 'json' };
 import navigation from './shell/data/navigation.json' with { type: 'json' };
@@ -52,6 +53,7 @@ const shell = mountShell({ place: 'explorer', view: initialExperience ? 'experie
   dock: body => watch ? watch.dock(body) : circuitDock(body) });
 mountPane($('region-console'), 'main', consoleSlots());
 shell.page.append($('region-console'), $('experience-body'));
+bindAttempts(shell);
 
 // Declarations requested by either drawing share the same in-flight promise, including a refused read.
 const declarations = new Map(), queued = [];

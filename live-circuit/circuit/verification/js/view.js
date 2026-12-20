@@ -118,6 +118,18 @@ const isCurrent = (D, s, ob, m) => { const r = lastRun(D, s, ob, m); return !!r 
 /** A method run on an obligation and kept, light: what ran, at which state, over which digest. @param {any} D @param {any} s @param {string} cap @param {any} ob @param {string} m */
 function runOne(D, s, cap, ob, m) {
   const r = VF.keptRunOf(ctx(D), capOf(D, cap), ob, m, s);
+  if (D.inspected) {
+    // resultAt reads the verifier's memoized result. Keep only ordinal and state, never example data.
+    const v = VF.resultAt(ctx(D), capOf(D, cap), ob, r);
+    const checks = v.checks?.map((/** @type {any} */ x, /** @type {number} */ i) => ({
+      ordinal: i + 1, state: x.state,
+      checked: !!x.run?.kernel && !x.run?.caught && !['incompleteFixture', 'notRun'].includes(x.state),
+    }));
+    const items = checks ? checks.filter((/** @type {any} */ x) => x.checked).length : Number(m === 'decision' && !!v.disposition);
+    const entry = { press: s.presses, capability: cap, obligation: ob.id, method: m, digest: r.digest,
+      disposition: v.disposition ?? null, items, ...(checks ? { checks } : {}) };
+    s = { ...s, inspections: [...(s.inspections ?? []), entry] };
+  }
   // One kept run for each method over each digest: a run on what the obligation covered before stays, and stands again when it does.
   return { ...s, ran: [...s.ran.filter((/** @type {any} */ x) => !(x.cap === cap && x.ob === ob.id && x.method === m && x.digest === r.digest)), r] };
 }
@@ -176,7 +188,7 @@ export function apply(D, s, t) {
     case 'cap': return { ...s, view: D.surface.views[0].id, cap: id, ob: null, tie: null, method: null, item: null, sel: null, focus: null, edit: null };
     case 'pick': { const [c, o] = id.split('/'); const x = { ...s, view: D.surface.views[0].id, cap: c, sel: null, focus: null, item: null, edit: null }; const ob = obOf(D, x, o); return { ...x, ob: o, tie: o, method: lastMethod(x, c, o) ?? ob?.methods[0] ?? null }; }
     case 'state': return { ...s, st: { ...s.st, [s.cap]: id }, item: null, sel: null };
-    case 'derive': return { ...s, derived: [...s.derived, s.cap] };
+    case 'derive': return { ...s, derived: [...s.derived, s.cap], ...(D.inspected ? { derivedOn: s.presses } : {}) };
     case 'ob': return s.ob === id ? { ...s, ob: null, tie: null, method: null, item: null } : { ...s, ob: id, tie: id, method: lastMethod(s, s.cap, id) ?? obOf(D, s, id)?.methods[0] ?? null, item: null, focus: null };
     case 'tie': return s.tie === id ? { ...s, tie: null } : { ...s, tie: id, ob: id, method: s.ob === id ? s.method : lastMethod(s, s.cap, id) ?? obOf(D, s, id)?.methods[0] ?? null };
     case 'method': return { ...s, method: id, item: null };
@@ -191,7 +203,15 @@ export function apply(D, s, t) {
         (d === null && (!D.inspected || !ob.methods.every((/** @type {string} */ m) => isCurrent(D, s, ob, m))));
       // Every current run it leaves as it is, each one not repeated.
       const spared = caps.flatMap((c) => obsOf(D, s, c).filter((/** @type {any} */ o) => !stale(o, dispOf(D, s, o, c).id)).flatMap((/** @type {any} */ o) => [...new Set(s.ran.filter((/** @type {any} */ r) => r.cap === c && r.ob === o.id).map((/** @type {any} */ r) => r.method))].map((m) => `${c}/${o.id}/${m}`)));
-      return { ...verifyWhere(D, s, caps, stale), spared: [...s.spared, ...spared] };
+      const next = verifyWhere(D, s, caps, stale);
+      if (D.inspected) {
+        const skipped = s.ran.filter((/** @type {any} */ r) =>
+          spared.includes(`${r.cap}/${r.ob}/${r.method}`) && s.inspections?.some((/** @type {any} */ a) =>
+            a.items && a.capability === r.cap && a.obligation === r.ob && a.method === r.method && a.digest === r.digest));
+        return { ...next, spared: [...new Set([...s.spared, ...skipped.map((/** @type {any} */ r) =>
+          `${r.cap}/${r.ob}/${r.method}/${r.digest}`)])] };
+      }
+      return { ...next, spared: [...s.spared, ...spared] };
     }
     case 'gain': return s.focus === 'gain' ? { ...s, focus: null } : open({ ...s, focus: 'gain' });
     case 'act': return act(D, s, D.acts.find((/** @type {any} */ a) => a.id === id));
@@ -655,7 +675,19 @@ function dock(D, s) {
   const turns = s.said.map((/** @type {any} */ t) => (t.you ? `<li class="rp-item fv-you"><small>${esc(W.you)}</small><span>${esc(t.says)}</span></li>` : `<li class="rp-item fv-turn"><div class="fv-row">${icon(t.glyph)}<b>${esc(t.says)}</b></div>${(t.evidence ?? []).map((/** @type {any} */ e) => `<div class="fv-ev"><p class="fv-q">${icon(e.glyph)} ${esc(e.label)} <code>${esc(e.from)}</code></p>${json(D, e.value)}</div>`).join('')}</li>`)).join('');
   const ask = `<textarea class="fv-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon(GL.send)}<span>${esc(W.send)}</span>`, 'act primary')}</span>`;
   const ev = s.quiet ? '' : evidenceHtml(D, s);
-  if (D.inspected) return `<aside class="ag-dock fv-dock${ev ? ' has-evidence' : ''}" aria-label="${esc(D.surface.evidence.aria)}"><header>${icon(GL.record)}<b>${esc(D.surface.evidence.aria)}</b></header>${ev}<div class="fv-talk"><p class="ed-note">${esc(D.surface.live.scope)}</p><code>${esc(D.inspected.digest)}</code></div></aside>`;
+  if (D.inspected) {
+    const words = D.surface.live, show = btn('attempts', esc(words.attempts), 'act');
+    let history = '';
+    if (s.index) {
+      const last = new Map();
+      for (const row of s.index.rows) last.set(row.id, row);
+      const open = [...last.values()].filter(x => ['started','admitted'].includes(x.state)).length;
+      history = `<p class="ed-note">${esc(s.index.incomplete ? words.indexGap : words.indexScope)}</p>
+        <p>${esc(fill(words.indexCount, { count:last.size, open }))}</p>
+        ${json(D, s.index.rows.slice().reverse())}`;
+    }
+    return `<aside class="ag-dock fv-dock${ev ? ' has-evidence' : ''}" aria-label="${esc(D.surface.evidence.aria)}"><header>${icon(GL.record)}<b>${esc(D.surface.evidence.aria)}</b></header>${ev}<div class="fv-talk"><p class="ed-note">${esc(words.scope)}</p><code>${esc(D.inspected.digest)}</code>${show}${history}</div></aside>`;
+  }
   return `<aside class="ag-dock fv-dock${ev ? ' has-evidence' : ''}" aria-label="${esc(D.shell.dock.label)}">${head}${ev}<div class="fv-talk">${s.said.length || ev ? '' : `<p class="ed-note">${icon(GL.note)}<span>${esc(W.about)}</span></p>`}<ol class="rp-list">${turns}</ol>${ask}</div></aside>`;
 }
 
@@ -699,8 +731,25 @@ function itemsIn(D, s, r) {
  * that did the work here. Worked out from the runs it kept, never typed. @param {any} D @param {any} s
  */
 export function gainOf(D, s) {
-  // A count of local decisions is not a measured saving.
-  if (D.inspected) return null;
+  if (D.inspected) {
+    // The Ledger can open with obligations already visible. Navigation earns no credit.
+    const derived = s.derivedOn ? obsOf(D, s).filter((/** @type {any} */ o) => !o.capability)
+      .map((/** @type {any} */ o) => ({ capability: s.cap, obligation: o.id, press: s.derivedOn })) : [];
+    const seen = new Set(), by = /** @type {Record<string, number>} */ ({});
+    const runs = (s.inspections ?? []).map((/** @type {any} */ r) => {
+      const key = JSON.stringify([r.capability, r.obligation, r.method, r.digest]);
+      const counted = seen.has(key) ? 0 : r.items;
+      seen.add(key);
+      const engine = engineOf(r.method);
+      if (counted) by[engine] = (by[engine] ?? 0) + counted;
+      return { ...r, counted };
+    });
+    const spared = s.spared, retained = [...new Set((s.retained[s.cap] ?? []).map((/** @type {any} */ x) => x.id))];
+    const before = Object.values(by).reduce((n, x) => n + x, 0) + derived.length + spared.length + retained.length;
+    if (!before) return null;
+    return { by, derived, retained, spared, before, here: s.presses, saved: before,
+      records: { inspection: D.inspected.digest, derived, runs, retained, spared, presses: s.presses } };
+  }
   const base = startOf(D, s.scene), same = (/** @type {any} */ a, /** @type {any} */ b) => a.cap === b.cap && a.ob === b.ob && a.method === b.method && a.digest === b.digest;
   const runs = s.ran.filter((/** @type {any} */ r) => !base.ran.some((/** @type {any} */ b) => same(b, r))).map((/** @type {any} */ r) => ({ r, n: itemsIn(D, s, r) }));
   /** @type {Record<string, number>} */ const by = {};
@@ -714,9 +763,11 @@ export function gainOf(D, s) {
     records: { runs: runs.map(({ r, n }) => ({ capability: r.cap, obligation: r.ob, method: r.method, at: r.st, digest: r.digest, items: n })), derived, retained, spared, presses: here } };
 }
 
+/** @param {any} D */
+const gainWords = D => D.inspected ? { ...D.surface.gain, ...D.surface.live.gain } : D.surface.gain;
 /** The saving, as a tile beside the facets: what it saves, its records one press away. @param {any} D @param {any} s */
 function gainTile(D, s) {
-  const g = gainOf(D, s), G = D.surface.gain;
+  const g = gainOf(D, s), G = gainWords(D);
   return g ? tile('green', GL.gain, G.word, fill(G.tile, { n: g.saved }), G.about, 'gain', s.focus === 'gain') : '';
 }
 
@@ -734,7 +785,7 @@ function evidenceHtml(D, s) {
     return wrap(`${head(f.glyph, f.label, f.about)}${block(E.facet, v, `${cap.reads.from}`)}`);
   }
   if (s.focus === 'gain') {
-    const g = gainOf(D, s), G = D.surface.gain;
+    const g = gainOf(D, s), G = gainWords(D);
     if (g) {
       const bar = (/** @type {string} */ label, /** @type {number} */ n, /** @type {string} */ words, /** @type {string} */ tone) => `<div class="fv-bar tone-${tone}"><span>${esc(label)}</span><i style="--fv-w: ${Math.max(2, Math.round((100 * n) / g.before))}%"></i><b>${esc(words)}</b></div>`;
       const lines = [...Object.entries(g.by).map(([e, n]) => [GL.run, fill(G.items[e], { n })]), ...[['derived', GL.derive], ['retained', GL.retained], ['spared', GL.stale]].filter(([k]) => /** @type {any} */ (g)[k].length).map(([k, gl]) => [gl, fill(G[k], { n: /** @type {any} */ (g)[k].length })])];

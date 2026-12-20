@@ -131,7 +131,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     throw Error('Use generate.mjs question folder/file.js or rehearse folder/file.js [--json]');
   if (action === 'question') console.log(JSON.stringify(await question(file), null, 2));
   else {
-    const { doc, fixtures, examples } = await rehearse(file);
+    const { observed } = await import('../../verification/attempt-log.mjs');
+    const { doc, fixtures, examples } = await observed('writing', file, () => rehearse(file), () => 'written');
     if (flag) console.log(JSON.stringify(doc, null, 2));
     else console.log(file, { revision: doc.written.revision.n, sources: doc.written.sources.length,
       fixtures, retainedExamples: examples, matches: true });
