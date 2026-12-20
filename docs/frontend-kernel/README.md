@@ -5,6 +5,9 @@
 See the [integration register](../integration-status.md) for current results, remaining
 files and live acceptance. The dated sections below describe their own revisions.
 
+For the Project IDE's source files, browser sandbox, reader release procedure
+and SVG checks, see [Running a page project](page-project.md).
+
 The console uses SEJ for navigation and replay in both the browser and desktop.
 The owner approved the switch to SEJ for replay. The original JavaScript files are in
 [retirement](../../live-circuit/circuit/retirement/) so the team can still compare the
