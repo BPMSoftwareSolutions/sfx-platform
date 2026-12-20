@@ -10,6 +10,8 @@ import { readPageProject } from '../../../live-circuit/circuit/agent/js/page-pro
 import { parameters, library, entry } from './project.mjs';
 
 const options = await parameters();
+const editor = process.argv.includes('--editor');
+if (editor) options.files[entry] = await readFile(new URL('editor/main.js', import.meta.url), 'utf8');
 const { page } = await readPageProject(options);
 const standalone = await readPageProject({ ...options, entry: library, files: { [library]: options.files[library] } });
 const routes = new Map([
@@ -92,6 +94,31 @@ const routes = new Map([
       }
     } catch (error) { report(error.stack); }`]],
 ]);
+if (editor) {
+  const html = await readFile(resolve(CIRCUIT, 'kernel/project.html'), 'utf8');
+  routes.set('/', ['text/html', `<!doctype html><style>
+    body {font:14px system-ui} main {display:grid; grid-template-columns: 1fr 1fr; gap: 12px}
+    iframe {width:100%;height:545px;border:1px solid #abbaca}
+    output {display:block;white-space: pre-wrap}
+    </style><main><section><h3>Converted SEJ</h3><iframe title="SEJ" sandbox="allow-scripts"></iframe></section>
+    <section><h3>Original</h3><iframe title="Original" src="/original.html"></iframe></section></main>
+    <output></output><a href="/checks.html">Run gesture comparisons</a>
+    <script type="module">
+      const frame = document.querySelector('iframe'), channel = new MessageChannel();
+      channel.port1.onmessage = e => document.querySelector('output').textContent = JSON.stringify(e.data);
+      const page = await (await fetch('/page.json')).json();
+      frame.onload = () => frame.contentWindow.postMessage(page,'*',[channel.port2]);
+      frame.src = '/circuit/kernel/project.html';
+    </script>`]);
+  routes.set('/original.html', ['text/html', html.replace('./js/project-page.js', '/main.js')]);
+  routes.set('/converted.html', ['text/html', html.replace('./js/project-page.js', '/open.js')]);
+  routes.set('/open.js', ['text/javascript', `import { openPage } from '/circuit/kernel/js/project-page.js';
+    await openPage(JSON.parse(${JSON.stringify(JSON.stringify(page))}), window, () => {});`]);
+  routes.set('/checks.html', ['text/html', `<!doctype html><output></output>
+    <iframe title="Checks" width="636" height="520"></iframe>
+    <script type="module" src="/gestures.js"></script>`]);
+  routes.set('/gestures.js', ['text/javascript', await readFile(new URL('editor/gestures.js', import.meta.url))]);
+}
 for (const file of ['js/from-sej.js','js/published.js','js/feature.js','js/operators.js','data/kernels.json']) {
   routes.set('/circuit/sej/' + file, [file.endsWith('.js') ? 'text/javascript' : 'application/json',
     await readFile(resolve(CIRCUIT, 'sej', file))]);

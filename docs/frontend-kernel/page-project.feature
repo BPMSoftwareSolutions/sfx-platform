@@ -1,4 +1,18 @@
 Feature: Operate a browser project by revision in the Project IDE
+  Scenario: Edit an SVG drawing on the live page
+    Given the imported tiny-svg-editor library and its editable page in Project
+    When I add rectangles, circles, triangles, diamonds or containers
+    Then each press creates a distinct SVG object and selects it
+    And Paint it red and Move right act on the selection
+    When I drag a shape from any point on it across a scaled canvas
+    Then the shape follows the pointer without snapping its center to the pointer
+    And dropping inside a container parents the shape to that SVG group
+    And dragging the container moves its contents by the same distance
+    And dragging a shape out returns it to the canvas independently
+    And cancelling a drag restores its placement and membership
+    And the original JavaScript and the page's SEJ agree on the same gestures
+    And reopening the saved source and running it again starts a fresh drawing
+
   Scenario: Paste a public GitHub URL and run it
     Given the signed-in Project IDE and a public GitHub repository URL
     When I choose Import and run

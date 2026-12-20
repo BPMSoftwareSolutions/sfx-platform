@@ -8,9 +8,54 @@ import * as F from '../../../live-circuit/circuit/agent/js/frontend.js';
 import { previewRun } from '../../../live-circuit/circuit/agent/js/ide.js';
 import { projectFrom, draftKey } from '../../../live-circuit/circuit/agent/js/project.js';
 import { readPageProject } from '../../../live-circuit/circuit/agent/js/page-project.js';
+import { pagePolicy } from '../../../live-circuit/circuit/kernel/js/page-policy.js';
 import { entry, library, parameters } from './project.mjs';
 
 const options = await parameters(), answer = await readPageProject(options);
+test('the drawing entry becomes a closed graph with all gesture handlers on node-page', async () => {
+  const text = await readFile(new URL('editor/main.js', import.meta.url), 'utf8');
+  const revision = await readPageProject({ ...options, files: { ...options.files, [entry]: text } });
+  assert.deepEqual(revision.readings.map(r => r.path), [library, entry]);
+  assert.deepEqual(revision.written.holes, []);
+  for (const handler of ['start','drag','finish','container','shape','select','nudge']) {
+    assert.ok(revision.written.sources['src-main-' + handler],handler);
+  }
+  assert.deepEqual(revision.page.modules.at(-1).written.controller.bindings.map(x => x.name), ['setAttrs','translate']);
+  assert.equal(JSON.stringify(revision.page).includes(text), false);
+});
+
+test('pointer and matrix reads apply only to their native objects and capture is tied to the current press', () => {
+  class Element {}
+  class SVGGraphicsElement extends Element {}
+  class PointerEvent {}
+  class DOMMatrixReadOnly {}
+  const document = {body: new Element()};
+  const policy = pagePolicy({ Element, SVGGraphicsElement, PointerEvent, DOMMatrixReadOnly, document });
+  const svg = Object.assign(new SVGGraphicsElement(), {namespaceURI:'http://www.w3.org/2000/svg',localName:'svg'});
+  const pointer = Object.assign(new PointerEvent(), {type:'pointerdown', target:svg, pointerId:42});
+  const cb = () => {}, listeners = new WeakSet([cb]);
+  const check = q => policy.check(q, x=>x, x=>x, listeners);
+  const call = (name,...args) => check({action:'method',receiver:svg,name,args});
+  const read = (receiver,name) => check({action:'read',receiver,name});
+  call('addEventListener','pointerdown',cb);
+  assert.throws(()=>call('setPointerCapture',42),/PAGE_METHOD/);
+  policy.reset(pointer);
+  call('setPointerCapture',42);
+  call('getScreenCTM');
+  read(pointer,'clientX');
+  read(new DOMMatrixReadOnly(),'a');
+  assert.throws(()=>call('setPointerCapture',41),/PAGE_METHOD/);
+  policy.reset({type:'pointerup'});
+  assert.throws(()=>call('setPointerCapture',42),/PAGE_METHOD/);
+  assert.throws(()=>read({clientX:0},'clientX'),/PAGE_READ/);
+  assert.throws(()=>read({a:0},'a'),/PAGE_READ/);
+  assert.throws(()=>read(document.body,'parentElement'),/PAGE_READ/);
+  assert.throws(()=>call('addEventListener','pointermove',()=>{}),/PAGE_METHOD/);
+  assert.throws(()=>call('addEventListener','message',cb),/PAGE_METHOD/);
+  assert.throws(()=>call('setAttribute','cursor','url(remote)'),/PAGE_METHOD/);
+  for (const name of ['style','onpointerdown','href']) assert.throws(()=>call('setAttribute',name,'x'),/PAGE_METHOD/);
+});
+
 test('the original TypeScript and its JS consumer run as a closed page revision in the IDE', () => {
   assert.deepEqual(answer.readings.map(r => r.path), [library, entry]);
   assert.equal(Object.keys(answer.written.sources).length, 8);

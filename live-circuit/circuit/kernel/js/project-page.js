@@ -1,9 +1,9 @@
 import { controllerFactory } from './controller.js';
-import { pagePolicy } from './page-policy.js';
+import { pageEvents, pagePolicy } from './page-policy.js';
 
 export async function openPage(page, win, observe) {
   const policy = pagePolicy(win), modules = new Map();
-  win.addEventListener('click', policy.reset, true);
+  for (const name of pageEvents) win.addEventListener(name, policy.reset, true);
   for (const { path, written } of page.modules) {
     const open = controllerFactory(written, {
       registry: policy.registry, policy, modules, window: win, url: import.meta.url,
@@ -84,10 +84,18 @@ if (typeof window !== 'undefined' && window.parent !== window && window.origin =
     window.addEventListener('unhandledrejection', fail);
     try {
       // Only report the outermost completed circuit. Live objects and arguments stay here.
-      let report, queued = false;
+      let report, queued = false, moving = false, previous;
+      for (const name of pageEvents) window.addEventListener(name, () => { moving = name === 'pointermove'; }, true);
       await openPage(event.data, window, (source, run) => {
         report = { source, outcome: run.outcome };
-        if (!queued) queueMicrotask(() => { queued = false; channel.postMessage(report); });
+        if (!queued) queueMicrotask(() => {
+          queued = false;
+          // Each pointer event still runs its circuit. Repainting the same
+          // board for each sample can interrupt the gesture in the frame.
+          if (moving && previous?.source === report.source && previous.outcome === report.outcome) return;
+          previous = report;
+          channel.postMessage(report);
+        });
         queued = true;
       });
     } catch { fail(); }

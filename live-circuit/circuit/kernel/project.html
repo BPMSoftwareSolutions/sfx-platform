@@ -8,6 +8,7 @@
 <style>
   body { margin: 12px; font: 14px system-ui; color: #243346; background: white }
   svg { display: block; max-width: 100%; height: auto; margin-bottom: 8px }
+  svg:has([cursor="grab"], [cursor="grabbing"]) { touch-action: none; user-select: none; margin-top: 4px }
   button { margin: 0 6px 6px 0; padding: 6px 10px; color: inherit; background: #f5f7fb;
     border: 1px solid #c5cfda; border-radius: 5px; font: inherit; cursor: pointer }
   button:hover { background: #e7edf5 }
