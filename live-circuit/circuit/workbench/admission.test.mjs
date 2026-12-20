@@ -7,9 +7,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { RUNS, SETS, declarationsAdmission, reviewAdmission } from './js/runs.js';
+import { RUNS, SETS, admissionOf, declarationsAdmission, reviewAdmission } from './js/runs.js';
 import { submitAdmission } from './js/submission.js';
 import { publisherAdmission } from '../api-catalogue/js/catalogue-of.js';
+
+test('Maintenance submits one envelope for a declared change and still wraps ordinary inputs', () => {
+  const contractId = 'declared-change.v1', changeKind = 'model-declare-semantic-object';
+  const form = { changeKind, contractId, payload: { contractId: changeKind + '-change.v1' } };
+  const admission = admissionOf('apply-declared-change', RUNS.namespace, contractId, form);
+  assert.deepEqual(admission.input, form);
+  assert.deepEqual(admissionOf('other', RUNS.namespace, 'ordinary.v1', form).input,
+    { contractId:'ordinary.v1', payload:form });
+});
 
 const kept = JSON.parse(await readFile(new URL('../../../docs/maintenance/evidence/2026-12-07/host-capability-inputs/inputs.json', import.meta.url), 'utf8')).runs;
 const accepted = (/** @type {string} */ cap) => kept.filter((/** @type {any} */ k) => k.capability === cap && k.as === 'accepted');

@@ -28,6 +28,9 @@ test('the IDE opens silently, runs only on request, pins edits and restarts on a
   const S = F.initial(D, { screen: 'ide', project: P.id });
   assert.equal(previewRun(D,S), null);
   assert.match(F.viewHtml(D,S), /src\/index.ts/);
+  const changed = { ...P.texts, [entry]: 'import "./missing.js";' };
+  D.drafts = { [draftKey(P, changed)]: { unserved: true, code: 'INCOMPLETE_PAGE_MODULE' } };
+  assert.match(F.viewHtml(D, { ...S, ide: { ...S.ide, files: changed } }), /INCOMPLETE_PAGE_MODULE/);
   D.drafts = { [draftKey(P, P.texts)]: answer };
   const running = F.apply(D, { ...S, ide: {...S.ide} }, 'run:go');
   const run = previewRun(D, running);

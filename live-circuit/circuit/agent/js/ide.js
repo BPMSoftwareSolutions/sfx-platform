@@ -110,7 +110,7 @@ export function here(D, S) {
   const P = D.projects[I.project], R = readProject(D, P, I.typing ? I.good : I.files), G = R.ok ? R : readProject(D, P, I.good);
   // A draft no reading has answered yet (none kept for it, or the catalogue reads no project yet): its files and why, nothing run.
   if (!G.ok) {
-    const none = { ...G, sources: {}, places: [], effects: [], imports: [], holes: [], trace: {} }, nothing = { runs: [], properties: [], findings: [] };
+    const none = { ...R, sources: {}, places: [], effects: [], imports: [], holes: [], trace: {} }, nothing = { runs: [], properties: [], findings: [] };
     const out = { P, R: R.ok ? R : none, G: none, B: none, files: I.files, rev: null, RR: null, same: false, side: 'draft', fx: null, app: null, act: null, run: null, proven: nothing, draft: nothing, source: null, changed: false, unread: true };
     ctxs.set(I, out);
     return out;

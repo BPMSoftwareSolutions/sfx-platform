@@ -19,8 +19,9 @@ export async function readPageProject({ entry, files, attach, invoke, contract, 
     const frontend = { includeSource: false, model: { names: {}, types: {}, failures: [] } };
     const { output: a, runId, code } = await invoke({ file, links, frontend });
     const w = a?.written;
+    if (w?.holes?.length) throw Error('INCOMPLETE_PAGE_MODULE ' + path + ' (' + w.holes.length + ')');
     if (!runId || a?.status !== 'WRITTEN' || a.code !== null || !w || a.file !== path ||
-        a.reading?.digest !== file.digest || !w.controller?.module || w.holes?.length ||
+        a.reading?.digest !== file.digest || !w.controller?.module || !Array.isArray(w.holes) ||
         a.links?.length || w.controller.loads?.length || w.original.async)
       throw Error((a?.code || code || 'INCOMPLETE_PAGE_MODULE') + ' ' + path);
     const check = contract.forRevision(w.n);

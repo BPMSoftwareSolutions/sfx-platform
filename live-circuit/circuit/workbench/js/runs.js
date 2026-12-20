@@ -36,7 +36,13 @@ export const SETS = Object.freeze(['capability_intent', 'capability_semantic_lev
   'provider_conformance', 'providers', 'request_named_dispatch', 'scenario_events', 'scenario_inputs', 'scenario_outputs', 'scenarios']);
 
 /** @param {string} subject @param {string | null} namespace @param {string | null} contractId @param {any} payload */
-export const admissionOf = (subject, namespace, contractId, payload) => ({ object: 'capability', operation: 'observe', subject, namespace, input: { contractId, payload } });
+export const admissionOf = (subject, namespace, contractId, payload) => {
+  // The declared change form already contains the envelope's three fields.
+  // A second envelope hides changeKind from the operation that checks it.
+  const input = contractId === 'declared-change.v1' && payload?.contractId === contractId
+    && Object.hasOwn(payload, 'changeKind') && Object.hasOwn(payload, 'payload') ? payload : { contractId, payload };
+  return { object: 'capability', operation: 'observe', subject, namespace, input };
+};
 
 /** @param {string} subject @param {string} namespace @param {Record<string, any>} request */
 export const hostAdmissionOf = (subject, namespace, request) => ({ object: 'capability', operation: 'observe', subject, namespace, input: request });
