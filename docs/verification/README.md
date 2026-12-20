@@ -22,6 +22,83 @@ decisions below). Its ten scenes are the acceptance: `concurrency`, `counterexam
 | 5. The needs | The catalogue consumer traces 15 needs across 10 cases. Readiness requires evidence for each method |
 | 6. The live verification | Both clients opened the same published scenario. The owner's walkthrough still needs `obligations-by-rule` and `bounded-exploration` |
 | 7. The owner's local proof and one push | Staging served `5bcf5bd4` with Saves. The catalogue link correction was checked in the signed-in desktop from source. The owner's walkthrough remains open |
+| 8. The audit of December 20 | Unsound live claims fixed at `26c1f26b` ([below](#the-audit-of-december-20)). Bounded completeness, computed coverage, the T-SQL reading and the interleavings budget are still open. The catalogue methods wait on the owner |
+
+## The audit of December 20
+
+A read-only audit compared the verifier, its tests and its claims against three things: industry terms, mathematical soundness
+and the engineering workflow. Nothing that runs live is a proof in the solver sense. The live methods are:
+- a static check of each provider face;
+- a static check of the outcome guards;
+- example tests in the page's model of the kernel.
+
+Two of these claimed more than they showed. The [implementation guide](../implementation-skills/verification/README.md#what-a-result-means)
+now maps each term to the industry's and names the assumptions every claim rests on. The fixes landed at `26c1f26b`.
+
+| # | Found | Now |
+|---|---|---|
+| D1 | A face stood at `PROVED` although an input the circuit admits breaks a nested requirement of the request. `select-capability-for-objective` was safe only because of a step guard that the decision never read | The face is decided by schema subsumption. Its search finds `objective = {}`, which the guard skips. Nothing claimed, `GUARDED` |
+| D2 | A field passed under `additionalProperties: false` was `PROVED` | `COUNTEREXAMPLE`. The witness replays to `/extra is not a member it admits` |
+| D3 | An `enum` with no `type` was `PROVED` for a literal outside it | `COUNTEREXAMPLE`, with a witness that replays |
+| D4 | An optional input passed into a required field was `PROVED` | `COUNTEREXAMPLE`. The witness leaves the input out |
+| D5 | Exclusivity gave a `COUNTEREXAMPLE` for a value no input reaches | A counterexample needs an input that reaches the value within the stated bound. Otherwise `UNREACHED_IN_BOUND` |
+| D6 | `arrange-agent-conversation`'s examples 3 and 4 reached `RETURNED`, the outcome they expect, with a refusal as the answer. Both counted as failed, so the obligation stood at `COUNTEREXAMPLE`. The handbook, the recording and the sections below show that verdict | Nothing claimed, `EXPECTED_REFUSAL`. The attempt is recorded as checked, not different |
+| D7 | A mocked answer that breaks its own contract made a `COUNTEREXAMPLE` | Nothing claimed, `INVALID_FIXTURE` |
+| D8 | An incomplete fixture or an error in the check made a `COUNTEREXAMPLE` and recorded a different attempt | Nothing claimed, `NOT_RUN` or `ERROR` |
+| D9 | A bounded domain's `complete` flag is set by hand. With the domain cut from eight readings to one, the result was still `PROVED` | Open. It affects the design only |
+
+**What the tests now hold.**
+- `sej/verify.test.mjs` keeps each probe above as a regression.
+- Every `COUNTEREXAMPLE` from a decision or from examples carries a witness, and the test replays it through `fixtureRunOf`.
+- A soundness oracle generates inputs at the edges of each input contract, independently of the verifier. For every `PROVED` face
+  over the nine kept SEJ sources and four positive cases, no such input breaks the request.
+- `verification/methods.test.mjs` requires a reason for every result that claims nothing, across every design capability at every
+  state.
+- `NOT_OBSERVABLE` is now inconclusive, not failing.
+
+**The kept SEJ.** Only one result changed. `select-capability-for-objective`'s face moved from `PROVED` to Nothing claimed
+(`GUARDED`). Every other row of the [step 4a table](#step-4a-verification-wherever-a-circuit-is-drawn) is unchanged.
+
+**Checked before the push.**
+- 34 verification tests and 94 tests in `sej/` and `tools/verification/` pass.
+- Across the coding agent, the console, the Foundry, the API catalogue and Run analysis, 314 of 315 pass. The failure is test 9 of
+  `api-catalogue/readiness.test.mjs`, which also fails on the untouched `9cea5405`.
+- `tools/verification/clients.mjs` passes in visible web and desktop windows.
+- The frontend build gate's tests, shell parity and prepare all pass.
+- `migrate.mjs status` is unchanged: 23 documents retired, and `sej/draw.js` is still proven.
+
+**Deployed and seen live.**
+- Frontend image run 50654304175 passed. sidefx-web-staging serves `26c1f26b` (`x-sfx-frontend-revision`).
+- `tools/verification/live.mjs` ran in a visible window in both clients: the web app at release 26c1f26, and the desktop from this
+  checkout. Each was signed in with the person's own session and saw active generation 93. Both reached each screen by the
+  person's path, and both gave the same results.
+- No request other than a GET was sent, and no page error occurred.
+
+| Seen | Web and desktop |
+|---|---|
+| API catalogue › `arrange-agent-conversation` › Open its circuit › Verify | 1 obligation, the examples. It claims nothing, for `EXPECTED_REFUSAL`: “3 of 5 end where they expect”, and fixtures 3 and 4 are named as `REFUSED · AGENT_REQUEST_INVALID` evidence. No COUNTEREXAMPLE |
+| Open in Verify › Derive obligations › the examples › Run | The same digest, `sha256:620575af…`. 5 example chips: 3 green, 0 red |
+| Ledger | It claims nothing, for `EXPECTED_REFUSAL`, in the inconclusive tone. No COUNTEREXAMPLE |
+| API catalogue › Lifecycle › discover › `select-capability-for-objective` › Verify | 1 obligation, the examples. It claims nothing, for `DECLARED_FAILURE` (2 of 4 end where they expect). No face is derived here: its one provider, `establish-fulfillment`, is a scenario on the same screen, so it has no face of its own. The `GUARDED` face appears where the kept SEJ is read alone, as in the step 4a table |
+
+In the catalogue strip, the reason's sentence is repeated: once in each check's line, and again as the closing line. The
+result is right. The repetition is still open.
+
+**Still open.**
+- Platform work:
+  - bounded completeness computed from the contract, with vacuity reported (D9);
+  - covers derived from the data flow, with a verifier version in every digest;
+  - the T-SQL reading's collation, trailing spaces, `nvarchar(n)` and NULL;
+  - a budget for interleavings.
+- Catalogue declarations, each on the owner's word:
+  - kernel conformance from real kernel runs (`compare-kernel-evidence`);
+  - a solver capability with receipts that can be checked (`prove-with-solver`);
+  - a retained ledger (`evaluate-verification-coverage`).
+- The owner's decisions:
+  - the productivity targets;
+  - whether the design's `kernels` scene should stand at `OBSERVED_CONFORMANT` while every design kernel runs the same page
+    evaluator;
+  - whether to record the handbook and the video again.
 
 ## Measured work in Verify, December 20
 
@@ -31,7 +108,8 @@ defines them. The second bar counts presses that did work. A check can identify 
 verified success contributes to a pass. A repeat press on an unchanged check stays in the records without
 adding to the number automated. Visiting Ledger, opening evidence and reloading earn nothing. The
 independent packaged-client check on generation 55 derived one obligation and checked five examples in two
-presses. Three succeeded and two failed. It inspected the six items and their evidence in each client,
+presses. Three succeeded. The other two reached the outcome they expect with a refusal, which claims nothing, and were
+counted as failed until the [audit](#the-audit-of-december-20) corrected it. It inspected the six items and their evidence in each client,
 reloaded, checked that the earlier verdict had cleared, then read the two attempt references back.
 
 **Live acceptance.** [Frontend image 50637208071](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50637208071)
@@ -320,7 +398,7 @@ held by `sej/verify.test.mjs` over the nine SEJ sources the API catalogue keeps,
 | `derive-circuit-group` | 1, no contract carried | not derived | FIXTURE_PASSED, 2 of 2 |
 | `establish-fulfillment` | none | PROVED | FIXTURE_PASSED, 2 of 2 |
 | `run-in-sandbox` | 2, composed | not derived | none claimed: 3 successes, 3 declared failures |
-| `select-capability-for-objective` | 1 PROVED | not derived | none claimed: 2 successes, 2 declared failures |
+| `select-capability-for-objective` | 1 PROVED until December 20. It now claims nothing (`GUARDED`, see [the audit](#the-audit-of-december-20)) | not derived | none claimed: 2 successes, 2 declared failures |
 | `show-behavioral-parity` | 2, no contract carried | not derived | FIXTURE_PASSED, 2 of 2 |
 | `sql-database-writer` | 1, no contract carried | not derived | FIXTURE_PASSED, 1 of 1 |
 | `verify-application-behavior` | 2, no contract carried | not derived | none claimed: 1 success, 1 declared failure |

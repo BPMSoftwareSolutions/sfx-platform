@@ -14,13 +14,18 @@ to follow the controls, so use the run's own clock for event timing.
 | --- | --- | --- |
 | 00:00 | Switch from Experience to Live circuit. Replay the turn scenario, pause, zoom, drag and step through the highlighted paths. | Explorer playing [retained run `321bffd5`](../../capability-experience/evidence/321bffd5/) in an isolated web client. |
 | 00:59 | In Verify, expand the drawing, derive an obligation and select its numbered chip. | The recording switches to `arrange-agent-conversation` in signed-in staging on web release `2eb1ecc`. |
-| 01:30 | Open the dock, select Run Fixtures and inspect individual results. | Local check with mocked provider answers at inspection digest prefix `620575afef8d`. Cases 3 and 4 failed. Cases 1, 2 and 5 passed. |
-| 02:03 | Open Saves, switch to Ledger and select the capability card to return to Verify. | The same staging inspection retains the failed obligation. |
+| 01:30 | Open the dock, select Run Fixtures and inspect individual results. | Local check with mocked provider answers at inspection digest prefix `620575afef8d`. Cases 1, 2 and 5 passed. The recording shows cases 3 and 4 as failed, which is corrected below. |
+| 02:03 | Open Saves, switch to Ledger and select the capability card to return to Verify. | The same staging inspection. The recording shows the obligation at COUNTEREXAMPLE, which is corrected below. |
 | 02:24 | Replay Experience and follow the child capability as its sources and results appear. | Explorer playing the same retained run as the opening chapter. |
 | 03:13 | Work through ten design scenarios, including a counterexample, conversion parity, concurrent orders and trace review. | These interactions use the isolated design workspace. Its simulated results and counts cannot establish live behavior or savings. |
 
 For the repair procedure and review worksheet, see handbook pages 18 and 20. The recording ends
 without applying a repair or starting a fresh Maintenance trace.
+
+**Correction, December 20.** The handbook and the recording predate the [audit](../../verification/README.md#the-audit-of-december-20).
+Cases 3 and 4 did not fail on their own terms. Both reached `RETURNED`, the outcome they expect, with a refusal as the answer.
+Under the claim rules, that claims nothing. The COUNTEREXAMPLE both show was an error in the verifier. Since `26c1f26b`
+the obligation stands at Nothing claimed, with the reason `EXPECTED_REFUSAL`, and the attempt is recorded as checked.
 
 Read the [contract-driven workflow](../contract-driven/README.md) and the [product contract](../../sla/product-contract.md).
 Verification is two views of Explorer, Verify and Ledger, drawn by `live-circuit/circuit/verification.html` at
@@ -54,9 +59,10 @@ and what remains unknown, without collapsing any of it into one score.
   holds the measures and the proposed targets. `tools/verification/gain.mjs` measures the look back over the frontend kernel's
   installed conversions, and with `--newest`, what a writing at today's rules would bring. Its reports are kept in
   `docs/verification/gain/` and held by `tools/verification/gain.test.mjs` ([what they found](../../verification/README.md#repeat-diagnostics-and-productivity-december-20)).
-* A capability's obligations come two ways. Four rules derive them from its SEJ with nothing run: every provider call is a contract
-  face, every value step that reads an answer is total over what the answer's contract admits, the outcomes are exclusive, and every
-  declared example ends where it expects. Others are declared as properties over a run, a schedule or the records a business keeps,
+* A capability's obligations come two ways. Rules derive them from its SEJ with nothing run. The design has four rules: every provider
+  call is a contract face, every value step that reads an answer is total over what the answer's contract admits, the outcomes are
+  exclusive, and every declared example ends where it expects. A drawn circuit uses three of them: faces, exclusive outcomes and
+  examples (`sej/data/verify.json`). Totality runs only in the design. Others are declared as properties over a run, a schedule or the records a business keeps,
   each with its altitude and the methods that discharge it. Each obligation carries the parts its tie ends on. Derive obligations is
   the first press on Verify.
 * A method discharges an obligation: decide over the declaration, run every fixture, run every point of a bounded domain, ask a
@@ -87,8 +93,10 @@ and what remains unknown, without collapsing any of it into one score.
   tiles counted from the obligations and their dispositions, never typed. Ledger draws every capability under verification as its
   own circuit, every obligation by altitude (`expression`, `scenario`, `circuit`, `provider`, `kernel`, `runtime` and `business`),
   each a chip at its disposition, with a tally per disposition. Pressing a capability opens its verification.
-* Every circuit stands its runtime kernels over its providers, wired once, from circuit maintenance's kernels. The kernels' board
-  shows one example in Node, Python, Java and C#, each at the revision it has pinned.
+* Every circuit stands its runtime kernels over its providers, wired once, from circuit maintenance's kernels. The design's kernels
+  board shows one example per kernel, each at the revision it has pinned. Its Java column is simulated design data: the conformant
+  SDA kernel languages are Node, Python and C#. Every design kernel runs the same page evaluator, so the board can show revision
+  skew, not conformance between kernels.
 * Pressing any part, cell, tie, tile, chip, act or loop step shows in the sidebar the record it is drawn from, at its exact pointer,
   with the process that produced it and where it is read from. Pressed again, it lets go. The agent's turns are a headline filled
   from the data's facts, with the evidence they rest on as blocks of data, never prose.
@@ -106,6 +114,56 @@ and what remains unknown, without collapsing any of it into one score.
   reopened repairs. The tile's units are checks and presses. Only independently observed elapsed times support a speed claim.
 * Opening a view, pressing a part, a tie or a cell admits no run, starts no job and polls nothing. Only a method run, an invocation
   or a repair admits one, through the existing admission. What the catalogue does not yet publish is drawn as not available yet.
+
+## What a result means
+
+Nothing that runs live today is a mathematical proof in the solver sense. On a drawn circuit, Verify runs a static check of each
+provider face, a static check of the outcome guards, and tests of the examples in the page's model of the kernel. Every other
+method runs only over the design's simulated inputs. Read each result in the industry's terms:
+
+| SideFX term | What it is here | Industry term |
+|---|---|---|
+| obligation | a property a method discharges | proof obligation, verification condition |
+| decision | a static check over the SEJ, with no run. Sound but incomplete: it says PROVED only where it can show it | static check. Not a decision procedure, which is also complete |
+| `PROVED` | holds for every input, under the assumptions it names. Only a sound method gives it, with its scope beside it | proved |
+| `BOUNDED_VERIFIED` | holds on every point of a stated domain, or every schedule of stated instances | bounded verification, small-scope exhaustive checking |
+| `FIXTURE_PASSED` | every example ended in the success it expects | tests passed |
+| `OBSERVED_CONFORMANT` | what runs were seen to do matches the declaration | runtime verification, conformance checking |
+| `COUNTEREXAMPLE` | a concrete input, answer or schedule that breaks it, kept as a witness that replays | counterexample |
+| `ASSUMPTION_REQUIRED` | holds only if a dependency promises more than its contract says | conditionally proved (assume-guarantee) |
+| `NOT_OBSERVABLE` | nothing seen yet could show it. Inconclusive, never failing | inconclusive, unknown |
+| Nothing claimed | no claim, with one of the reasons in `sej/data/dispositions.json` | unknown, not run, error, vacuous |
+| parity | the converted circuit and the original compared on the same inputs | differential (back-to-back) testing. Equivalence checking only when proved |
+| Saves | the checks automated and the presses taken | a proxy for automation, not an outcome |
+
+**Soundness rules.** Each is held by `sej/verify.test.mjs` and `verification/methods.test.mjs`.
+- A face is `PROVED` only when it shows that the request is admitted for every input the circuit's input contract admits.
+  The face is checked by schema subsumption, keyword by keyword, as the runtime validator judges them, and a keyword the validator
+  does not enforce is never taken as proved. Where it cannot show this, the face searches inputs from the input contract's edges
+  toward the request contract's and replays each one.
+- A `COUNTEREXAMPLE` from a decision or from examples carries its witness, which replays through `fixtureRunOf` to the same
+  failure.
+- Only an example that fails on its own terms is a counterexample: a request its provider refuses, an expression the circuit refuses,
+  or an outcome or response it does not expect. These claim nothing, each with its reason:
+  - an answer its contract refuses: `INVALID_FIXTURE`;
+  - an incomplete fixture or an operation the page cannot run: `NOT_RUN`;
+  - an error of the check: `ERROR`;
+  - a refusal at the expected outcome: `EXPECTED_REFUSAL`;
+  - a declared failure: `DECLARED_FAILURE`;
+  - an intermediate scenario: `INTERMEDIATE`.
+- Every result that claims nothing says why. Every `PROVED` shows its scope and the assumptions it rests on.
+
+**Assumptions.** A claim rests on these. Each is named in `sej/data/dispositions.json` and shown beside the claims that rest on it.
+
+| Id | Assumption | Evidence today |
+|---|---|---|
+| A1 `evaluator` | The page evaluator (`sej/js/sej.js`) answers as each SDA kernel does | 64 vectors against the Node kernel at `d7727c36`. Python and C# are not compared |
+| A2 `inputs` | Every input conforms to the circuit's input contract, as kernel admission checks it | Not checked against kernel admission |
+| A3 `providers` | Every provider answers within its declared answer contract | Named only on totality |
+| A4 `validator` | `sej/js/schema.js` judges a contract as kernel admission does | It does not enforce `format`, `multipleOf`, `exclusiveMinimum`, `exclusiveMaximum`, `patternProperties`, `propertyNames`, `prefixItems` or `unevaluated*`, and it passes a pattern it cannot compile |
+| A5 `sql` | The T-SQL reading takes a `CASE` as an exact, case-sensitive lookup | Collation, trailing spaces, `nvarchar(n)` truncation and NULL are not modelled |
+| A6 `domain` | A bounded domain holds the values that matter | Domains are chosen by hand |
+| A7 `interleavings` | Each provider call is atomic and each provider model is faithful. The only fault injected is one lost receipt | Design only |
 
 ## Implementation
 
@@ -169,6 +227,18 @@ node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/v
 node --import ./tools/frontend-kernel/register.mjs tools/verification/retrospective.mjs
 ```
 
+After a deployment, check the live path in both clients. The live check opens a visible window signed in with the person's saved
+session: deployed staging in Chrome, or the desktop from this checkout. It follows the person's path: the rail's API catalogue,
+`arrange-agent-conversation`, Open its circuit, Verify, then Explorer's Verify and Ledger from the strip's links. After that it
+opens the Lifecycle's discover foundation for `select-capability-for-objective`. It refuses every request that is not a GET and
+reports those requests. Screenshots and the strips it read go to the ignored `.tmp/verification-live/`.
+
+```powershell
+$env:SFX_SHOW_BROWSER = '1'
+node --import ./tools/frontend-kernel/register.mjs tools/verification/live.mjs web
+node --import ./tools/frontend-kernel/register.mjs tools/verification/live.mjs desktop
+```
+
 When refreshing the measurements, run the two complete comparisons first with the same checkout and environment.
 The rewrite reads the pinned parser archive. It installs no candidate.
 
@@ -230,6 +300,9 @@ None types an expected word, value, selector or count. Run them with the SEJ res
    holds after it; a result whose covered digest moves is `STALE`; the declaration read by rule leaves no hole.
 4. `guard.test.mjs`: no module names as a literal anything the data holds, and every glyph the data names is in the console's sprite.
 5. The shared panel and fit checks hold the page's panels and fitted boxes with the shell's.
+6. `sej/verify.test.mjs` holds the soundness rules above. The audit's probes are kept as regressions, every witness is
+   replayed, and a soundness oracle checks every `PROVED` face. The oracle generates inputs at the edges of the circuit's
+   input contract, independently of the verifier, and none may break the request of a face that is `PROVED`.
 
 With `SFX_COVERAGE=formal-verification`, the replay, the contracts test, the capture tool and the stylesheet check write their
 evidence. `node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs formal-verification` exits 0 only when
