@@ -4,17 +4,23 @@ The [illustrated user manual and engineering handbook](../../../output/pdf/sidef
 walks through Verify and Ledger on web release `2eb1ecc`. It includes worked conversion and repair cases
 and a fillable review sheet on page 20.
 
-The [companion walkthrough (MP4)](../../../output/video/sidefx-formal-verification.mp4) has 18 chapters,
-synthetic narration, on-screen captions and a [separate caption file (SRT)](../../../output/video/sidefx-formal-verification.srt).
-The label above each screen identifies the source.
+The [7-minute, 29-second screen recording (MP4)](../../../output/video/sidefx-formal-verification.mp4)
+has 15 chapters, synthetic narration, selectable English captions and a
+[separate caption file (SRT)](../../../output/video/sidefx-formal-verification.srt).
+The footer identifies the source throughout. The recording trims pauses and adjusts playback speed
+to follow the controls, so use the run's own clock for event timing.
 
 | Start | Follow the workflow | Evidence and scope |
 | --- | --- | --- |
-| 00:10 | Open Verify, derive an obligation and follow its tie into Ledger. | Signed-in staging web inspection on `2eb1ecc`. |
-| 01:58 | Run Fixtures on `arrange-agent-conversation` and review the failed examples. | Local check at inspection digest prefix `620575afef8d`. Cases 3 and 4 failed. Cases 1, 2 and 5 passed. Provider answers were mocked. |
-| 03:04 | Compare web and desktop results, reload and check a revision mismatch. | The [isolated client check](../../../tools/verification/clients.mjs) uses a retained catalogue. |
-| 03:26 | Explore ten design scenarios, including a counterexample, conversion parity, concurrent orders and trace review. | Isolated design replays illustrate intended methods. Their results and simulated work counts carry no live evidence. |
-| 09:58 | Review the repair procedure and complete the worksheet. | Handbook pages 18 and 20. The walkthrough stops short of applying a repair or running a fresh Maintenance trace. |
+| 00:00 | Switch from Experience to Live circuit. Replay the turn scenario, pause, zoom, drag and step through the highlighted paths. | Explorer playing [retained run `321bffd5`](../../capability-experience/evidence/321bffd5/) in an isolated web client. |
+| 00:59 | In Verify, expand the drawing, derive an obligation and select its numbered chip. | The recording switches to `arrange-agent-conversation` in signed-in staging on web release `2eb1ecc`. |
+| 01:30 | Open the dock, select Run Fixtures and inspect individual results. | Local check with mocked provider answers at inspection digest prefix `620575afef8d`. Cases 3 and 4 failed. Cases 1, 2 and 5 passed. |
+| 02:03 | Open Saves, switch to Ledger and select the capability card to return to Verify. | The same staging inspection retains the failed obligation. |
+| 02:24 | Replay Experience and follow the child capability as its sources and results appear. | Explorer playing the same retained run as the opening chapter. |
+| 03:13 | Work through ten design scenarios, including a counterexample, conversion parity, concurrent orders and trace review. | These interactions use the isolated design workspace. Its simulated results and counts cannot establish live behavior or savings. |
+
+For the repair procedure and review worksheet, see handbook pages 18 and 20. The recording ends
+without applying a repair or starting a fresh Maintenance trace.
 
 Read the [contract-driven workflow](../contract-driven/README.md) and the [product contract](../../sla/product-contract.md).
 Verification is two views of Explorer, Verify and Ledger, drawn by `live-circuit/circuit/verification.html` at

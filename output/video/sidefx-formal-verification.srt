@@ -1,859 +1,483 @@
 1
-00:00:00,560 --> 00:00:04,161
-In SideFX, how do you know a circuit
-does what its caller needs?
+00:00:00,280 --> 00:00:03,480
+In SideFX, switch from
+Experience to Live circuit.
 
 2
-00:00:04,632 --> 00:00:08,089
-We'll follow one obligation
-from the circuit to its evidence,
+00:00:03,480 --> 00:00:06,040
+Select the turn scenario from the list.
 
 3
-00:00:08,090 --> 00:00:10,110
-then see how to verify a repair.
+00:00:07,200 --> 00:00:08,680
+Replay the recorded run.
 
 4
-00:00:10,935 --> 00:00:15,496
-In Explorer, open your capability and check
-its name in the Live circuit trail.
+00:00:08,680 --> 00:00:12,680
+Follow the highlighted connection
+as the first operation starts.
 
 5
-00:00:15,965 --> 00:00:17,956
-Choose Scenario circuit blueprint.
+00:00:13,200 --> 00:00:17,720
+Pause, zoom in and drag the blueprint
+to keep the current operation in view.
 
 6
-00:00:17,957 --> 00:00:21,081
-Find the Fixtures controls
-just above the drawing.
+00:00:19,600 --> 00:00:22,120
+Each press of Step advances the replay.
 
 7
-00:00:21,548 --> 00:00:24,311
-Select Verify to inspect the circuit in place.
+00:00:22,120 --> 00:00:25,640
+Watch the connections change
+as the responses arrive.
 
 8
-00:00:24,312 --> 00:00:26,920
-This opens a strip beneath the controls.
+00:00:26,720 --> 00:00:31,200
+On this circuit the colored paths mark
+which operations the replay has reached.
 
 9
-00:00:27,382 --> 00:00:29,952
-Read the first row. It says “Nothing claimed.”
+00:00:32,320 --> 00:00:37,280
+Fit brings the entire path back into view.
+Follow it across the row of operations.
 
 10
-00:00:29,953 --> 00:00:33,820
-The provider's request contract
-wasn't available with this circuit.
+00:00:37,760 --> 00:00:43,320
+The replay clock controls both views. Pause
+to read a result, or advance by one event.
 
 11
-00:00:34,298 --> 00:00:36,937
-To investigate, choose Open in Verify.
+00:00:43,720 --> 00:00:47,400
+Switch to Circuit in rows to read
+the same scenario vertically.
 
 12
-00:00:36,938 --> 00:00:40,331
-The link takes the selected
-circuit into its own view.
+00:00:48,400 --> 00:00:50,960
+Capability node shows
+the surrounding calls.
 
 13
-00:00:41,143 --> 00:00:44,216
-Check the capability
-and revision before you begin.
+00:00:50,960 --> 00:00:53,840
+Return to the blueprint
+for the individual steps.
 
 14
-00:00:44,217 --> 00:00:46,536
-The tiles still say “Derive first.”
+00:00:54,320 --> 00:00:58,720
+Open Verify in the trail. We'll use a
+published command for the fixture check.
 
 15
-00:00:47,007 --> 00:00:48,822
-Choose Derive obligations.
+00:00:59,200 --> 00:01:02,400
+Here in Verify, we're
+inspecting a different circuit.
 
 16
-00:00:48,823 --> 00:00:53,274
-Verify reads the declaration
-and identifies what needs checking.
+00:01:02,400 --> 00:01:04,680
+This is the signed-in staging client.
 
 17
-00:00:53,757 --> 00:00:54,877
-One obligation appears.
+00:01:05,160 --> 00:01:09,960
+Expand the drawing. Use Zoom in, then
+drag the circuit to follow the answer.
 
 18
-00:00:54,878 --> 00:00:59,192
-Choose its numbered chip to see which
-parts of the circuit it connects.
+00:01:10,440 --> 00:01:14,840
+The request enters on the left. The
+provider supplies the answer in the middle.
 
 19
-00:00:59,673 --> 00:01:02,404
-Here the question is
-whether the provider accepts
+00:01:15,320 --> 00:01:19,720
+The outcome appears on the right. Fit
+brings the whole circuit back into view.
 
 20
-00:01:02,405 --> 00:01:05,664
-everything the step sends
-and gets every required field.
+00:01:20,200 --> 00:01:24,800
+Select Derive obligations. One numbered
+chip appears under the command name.
 
 21
-00:01:06,132 --> 00:01:10,863
-Follow the dashed line to Observed.
-“Not run yet” leaves the question open.
+00:01:25,320 --> 00:01:30,120
+Select that chip. The dashed tie connects
+the expectation to the observed result.
 
 22
-00:01:11,340 --> 00:01:16,434
-Open Agent to inspect the record.
-The method is a decision over the declaration.
+00:01:30,600 --> 00:01:34,680
+Open the agent dock. The scenario
+is still marked “Not run yet.”
 
 23
-00:01:16,923 --> 00:01:19,759
-Read the scope note.
-Results stay in this window.
+00:01:35,200 --> 00:01:40,240
+With permission, select Run Fixtures.
+The kernel uses mocked provider answers.
 
 24
-00:01:19,760 --> 00:01:22,274
-The retained ledger is unavailable here.
+00:01:40,760 --> 00:01:45,680
+Five cases appear. Three reached their
+expected result. Two have red outlines.
 
 25
-00:01:23,102 --> 00:01:24,914
-Switch to Ledger in the trail.
+00:01:46,160 --> 00:01:48,840
+Open case one. The dock shows success.
 
 26
-00:01:24,915 --> 00:01:28,324
-Find the same capability
-under its inspection digest.
+00:01:49,360 --> 00:01:54,360
+Now select cases three and four. Both
+returned an answer, but both checks failed.
 
 27
-00:01:28,798 --> 00:01:33,475
-Scroll below the drawing. The columns
-group obligations by what they describe,
+00:01:54,840 --> 00:01:58,800
+Zoom the method board and drag it
+to compare the two bottom cases.
 
 28
-00:01:33,476 --> 00:01:35,834
-from expressions to business records.
+00:01:59,320 --> 00:02:02,600
+Fit restores all five.
+Scroll back up to the tiles.
 
 29
-00:01:36,298 --> 00:01:39,989
-Choose Saves. One check and one
-press record the derivation.
+00:02:03,120 --> 00:02:07,280
+Saves counts six checks across two
+presses, including the derivation.
 
 30
-00:01:39,990 --> 00:01:42,971
-These counters say nothing about elapsed time.
+00:02:07,760 --> 00:02:12,400
+Switch to Ledger. The red outline follows
+the same inspection into this view.
 
 31
-00:01:43,423 --> 00:01:45,337
-Reload clears the local result.
+00:02:12,920 --> 00:02:15,880
+Select the capability
+card to return to Verify.
 
 32
-00:01:45,338 --> 00:01:49,499
-Open Attempt history on this device
-to find the earlier attempt.
+00:02:15,880 --> 00:02:18,240
+The failed obligation is still here.
 
 33
-00:01:49,965 --> 00:01:54,602
-One attempt has a final observation.
-For the outcome of an admitted run,
+00:02:18,720 --> 00:02:20,520
+Click its number on the drawing.
 
 34
-00:01:54,603 --> 00:01:57,321
-follow its reference into Run analysis.
+00:02:20,520 --> 00:02:23,920
+The labels match, but the
+evidence still records a failure.
 
 35
-00:01:58,143 --> 00:02:03,588
-Here on staging, open the catalogue command
-arrange-agent-conversation in Verify.
+00:02:24,440 --> 00:02:28,280
+Now compare that local check with
+playback of an existing run.
 
 36
-00:02:03,589 --> 00:02:05,947
-Check the digest under its name.
+00:02:28,280 --> 00:02:30,120
+In Experience, choose Replay.
 
 37
-00:02:06,423 --> 00:02:11,347
-Derive the obligations again. Select
-“Every example ends where it expects.”
+00:02:30,760 --> 00:02:32,160
+This is an existing run.
 
 38
-00:02:11,798 --> 00:02:15,183
-Before running anything,
-identify the required success,
+00:02:32,160 --> 00:02:36,320
+Follow the highlighted step as the
+objective moves through the circuit.
 
 39
-00:02:15,184 --> 00:02:18,407
-response and child results
-from the feature spec.
+00:02:36,800 --> 00:02:39,600
+The request hands work
+to a child capability.
 
 40
-00:02:18,882 --> 00:02:21,156
-With permission, choose Run Fixtures.
+00:02:39,600 --> 00:02:41,680
+Its card opens below the parent.
 
 41
-00:02:21,157 --> 00:02:25,427
-The kernel executes the circuit
-using controlled provider answers.
+00:02:42,200 --> 00:02:44,800
+Watch the sources arrive along the bottom.
 
 42
-00:02:25,882 --> 00:02:28,871
-Scroll to the method board.
-Three fixtures pass.
+00:02:44,800 --> 00:02:47,960
+The active step changes as
+each answer comes back.
 
 43
-00:02:28,872 --> 00:02:32,512
-The red outlines mark failures
-in cases three and four.
+00:02:49,080 --> 00:02:51,520
+The panels fill as information arrives.
 
 44
-00:02:32,965 --> 00:02:37,625
-Open fixture three. The expected
-and observed outcomes both say RETURNED,
+00:02:51,520 --> 00:02:54,920
+A red result in the child
+deserves a separate review.
 
 45
-00:02:37,626 --> 00:02:39,489
-yet the record says failed.
+00:02:56,160 --> 00:02:59,440
+Keep the child in view.
+Its result matters to the parent,
 
 46
-00:02:39,965 --> 00:02:43,652
-Keep the counterexample open.
-Check the classification,
+00:02:59,440 --> 00:03:02,400
+even when the parent has
+already chosen an outcome.
 
 47
-00:02:43,653 --> 00:02:48,601
-response fields and required child
-outcomes before deciding why it failed.
+00:03:06,160 --> 00:03:10,280
+When the child finishes, follow the
+result back to the original request.
 
 48
-00:02:49,090 --> 00:02:52,997
-Saves counts one derivation
-and five checks across two presses.
+00:03:13,040 --> 00:03:16,640
+These next ten scenes use the
+interactive design workspace.
 
 49
-00:02:52,998 --> 00:02:55,742
-A failed comparison still counts as work.
+00:03:16,640 --> 00:03:19,080
+They show proposed checks in isolation.
 
 50
-00:02:56,215 --> 00:02:58,412
-Switch to Ledger and scroll down.
+00:03:19,560 --> 00:03:21,360
+Derive the pickup obligations.
 
 51
-00:02:58,413 --> 00:03:04,019
-The scenario column holds the examples
-obligation. The counterexample follows it.
+00:03:21,360 --> 00:03:24,680
+Check whether the request
+fits the inventory provider.
 
 52
-00:03:04,852 --> 00:03:07,362
-Isolated web and desktop checks reproduce
+00:03:25,160 --> 00:03:30,000
+Select the outcome rule, then the examples.
+Each question gets its own result.
 
 53
-00:03:07,363 --> 00:03:10,501
-those failures using a retained catalogue.
+00:03:32,160 --> 00:03:34,920
+The examples pass.
+A broader check finds ten
 
 54
-00:03:11,173 --> 00:03:13,123
-After reload, the verdict clears.
+00:03:34,920 --> 00:03:37,560
+answers that require a stronger contract.
 
 55
-00:03:13,124 --> 00:03:17,420
-The desktop keeps its own attempt
-history, separate from the browser.
+00:03:38,240 --> 00:03:41,720
+Review the revised contract.
+Recheck the stale results.
 
 56
-00:03:17,882 --> 00:03:22,364
-If Verify reports a revision mismatch,
-reopen the original source.
+00:03:41,720 --> 00:03:44,280
+The bound now covers twenty-six inputs.
 
 57
-00:03:22,365 --> 00:03:26,112
-Confirm the selected revision
-before deriving again.
+00:03:45,040 --> 00:03:48,680
+Now test the rule that enough stock
+means the order is available.
 
 58
-00:03:26,935 --> 00:03:30,219
-The next ten scenarios are
-isolated design replays.
+00:03:49,240 --> 00:03:54,280
+The failed inputs form a diagonal. Each
+one asks for exactly the remaining stock.
 
 59
-00:03:30,220 --> 00:03:35,016
-They illustrate engineering methods
-beyond the current inspection controls.
+00:03:54,760 --> 00:03:59,360
+Choose a failing point on the diagonal.
+Keep that exact input as a fixture.
 
 60
-00:03:35,507 --> 00:03:37,246
-Start with pickup availability.
+00:03:59,840 --> 00:04:04,880
+Run it. One unit is available and one is
+requested, yet the decision says short.
 
 61
-00:03:37,247 --> 00:03:40,983
-Derive the obligations and look
-at the chips above the drawing.
+00:04:05,400 --> 00:04:09,000
+Reveal the decision, then follow
+its effect into the pickup hold.
 
 62
-00:03:41,465 --> 00:03:42,888
-Open the provider check.
+00:04:09,520 --> 00:04:13,520
+The revised comparison accepts equality.
+Repeat the bounded check.
 
 63
-00:03:42,889 --> 00:03:47,818
-The request supplies the store and product
-fields the inventory reader requires.
+00:04:14,600 --> 00:04:16,400
+Inspect the proof separately.
 
 64
-00:03:48,298 --> 00:03:51,644
-Check that each decision
-selects exactly one outcome.
+00:04:16,400 --> 00:04:20,360
+Retain the exact-fit fixture and
+verify the remaining changes.
 
 65
-00:03:51,645 --> 00:03:55,334
-Then review the five example
-fixtures. They all pass.
+00:04:23,440 --> 00:04:28,080
+In Ledger, compare the obligations across
+capabilities. Land the shelf rule.
 
 66
-00:03:55,798 --> 00:03:58,405
-Can a valid answer still break the decision?
+00:04:28,880 --> 00:04:32,880
+Recheck the affected results,
+then open the new shelf obligation.
 
 67
-00:03:58,406 --> 00:04:03,581
-Every point tests thirty-six combinations.
-Ten expose a missing assumption.
+00:04:33,640 --> 00:04:35,400
+A conversion has two questions.
 
 68
-00:04:04,048 --> 00:04:07,261
-The reader can report a match
-without supplying counts.
+00:04:35,400 --> 00:04:39,000
+Does the circuit agree with the code?
+Does every outcome occur?
 
 69
-00:04:07,262 --> 00:04:11,212
-The decision needs both quantities
-to calculate available stock.
+00:04:39,480 --> 00:04:43,720
+Run both versions on the same inputs.
+Two of seventeen results differ.
 
 70
-00:04:11,673 --> 00:04:16,262
-Compare the contracts. The revised
-answer requires both counts for a match.
+00:04:45,080 --> 00:04:49,040
+Update the conversion rule and repeat
+the comparison on the new circuit.
 
 71
-00:04:16,263 --> 00:04:19,456
-Only the provider owner
-can confirm that promise.
+00:04:51,360 --> 00:04:53,480
+Check outcome coverage separately.
 
 72
-00:04:19,923 --> 00:04:23,336
-The earlier check is stale.
-Rechecking the narrower contract
+00:04:53,480 --> 00:04:56,480
+Agreement here extends
+only to the cases tried.
 
 73
-00:04:23,337 --> 00:04:26,639
-leaves twenty-six valid points,
-and all of them hold.
+00:04:58,560 --> 00:05:03,680
+Two registers can both see the last unit.
+Start by running the ordinary examples.
 
 74
-00:04:27,090 --> 00:04:31,899
-Keep each result at its own scope.
-The Saves panel here shows simulated work.
+00:05:05,880 --> 00:05:10,840
+Now interleave their calls. Four schedules
+oversell. Select a failure to see why.
 
 75
-00:04:31,900 --> 00:04:34,680
-It cannot establish a productivity gain.
+00:05:13,040 --> 00:05:17,360
+A conditional reservation checks the
+remaining stock when the hold is made.
 
 76
-00:04:35,477 --> 00:04:39,422
-Go back to revision one.
-If the shelf has exactly enough stock,
+00:05:17,840 --> 00:05:22,400
+Try two registers again, then three.
+Keep the schedule limits with the result.
 
 77
-00:04:39,423 --> 00:04:42,022
-should the customer be
-able to collect the order?
+00:05:24,800 --> 00:05:29,240
+What happens if the register loses the
+answer and retries the same order?
 
 78
-00:04:42,507 --> 00:04:46,338
-Run Every point. Eighteen
-of a hundred and twelve inputs fail.
+00:05:31,320 --> 00:05:35,720
+The retry creates a second hold.
+Use the order as an idempotency key.
 
 79
-00:04:46,339 --> 00:04:48,646
-Select a red cell on the diagonal.
+00:05:36,680 --> 00:05:39,560
+Repeat the check with
+another register competing.
 
 80
-00:04:49,132 --> 00:04:52,829
-Choose Keep as a fixture.
-This example requests one unit.
+00:05:39,560 --> 00:05:41,920
+A retry should reuse the existing hold.
 
 81
-00:04:52,830 --> 00:04:55,442
-One is on hand and none are reserved.
+00:05:44,680 --> 00:05:47,800
+Compare the same example
+at each pinned revision.
 
 82
-00:04:55,923 --> 00:04:57,891
-The requirement predicts available.
-
-83
-00:04:57,892 --> 00:05:01,380
-Run the fixture in the kernel.
-The circuit returns short.
-
-84
-00:05:01,840 --> 00:05:06,048
-Reveal the deciding expression.
-It requires more stock than requested.
-
-85
-00:05:06,049 --> 00:05:08,897
-Equality falls through to the wrong outcome.
-
-86
-00:05:09,382 --> 00:05:13,348
-Show downstream callers.
-The pickup hold consumes that answer,
-
-87
-00:05:13,349 --> 00:05:15,927
-so this error can turn away a valid order.
-
-88
-00:05:16,382 --> 00:05:19,618
-Compare the generated revision
-with the previous one.
-
-89
-00:05:19,619 --> 00:05:23,311
-The new test rejects a shortage
-and accepts an exact fit.
-
-90
-00:05:23,798 --> 00:05:27,432
-First, repeat the bounded check.
-A separate prover receipt
-
-91
-00:05:27,433 --> 00:05:31,325
-supports the stronger claim only
-for the exact property submitted.
-
-92
-00:05:31,798 --> 00:05:34,785
-Retain the failing case
-as a regression fixture.
-
-93
-00:05:34,786 --> 00:05:39,047
-Recheck the examples and any other
-obligations the edit affected.
-
-94
-00:05:39,852 --> 00:05:43,319
-Across capabilities, Ledger
-puts results side by side.
-
-95
-00:05:43,320 --> 00:05:48,466
-Read each column separately. A fixture
-and a proof answer different questions.
-
-96
-00:05:48,923 --> 00:05:51,305
-A new rule keeps one unit on the shelf.
-
-97
-00:05:51,306 --> 00:05:55,660
-Look for stale checks and the new
-obligation that has no result yet.
-
-98
-00:05:56,132 --> 00:05:57,740
-Verify what's stale or new.
-
-99
-00:05:57,741 --> 00:06:02,463
-Look up the shelf rule again and confirm
-which checks still apply unchanged.
-
-100
-00:06:03,268 --> 00:06:06,662
-For a conversion, start with
-the original Java method.
-
-101
-00:06:06,663 --> 00:06:11,968
-Compare it with the generated circuit
-using the same inputs and provider answers.
-
-102
-00:06:12,423 --> 00:06:15,928
-Fifteen of seventeen cases
-agree. Select a difference.
-
-103
-00:06:15,929 --> 00:06:20,547
-When a provider violates its contract,
-only the circuit stops early.
-
-104
-00:06:21,007 --> 00:06:24,970
-The conversion rule interpreted
-an exception handler too narrowly.
-
-105
-00:06:24,971 --> 00:06:29,216
-Revise the rule, regenerate
-the circuit and inspect the changes.
-
-106
-00:06:29,673 --> 00:06:32,922
-Run both versions again.
-All seventeen now agree.
-
-107
-00:06:32,923 --> 00:06:36,154
-This establishes parity for those cases alone.
-
-108
-00:06:36,632 --> 00:06:40,422
-Check outcome coverage independently.
-Record every mismatch
-
-109
-00:06:40,423 --> 00:06:44,969
-and list untested paths separately,
-even when all comparisons pass.
-
-110
-00:06:45,768 --> 00:06:49,297
-Now consider two registers
-trying to reserve the last unit.
-
-111
-00:06:49,298 --> 00:06:52,079
-Derive the obligations for the pickup hold.
-
-112
-00:06:52,548 --> 00:06:56,347
-The ordinary examples pass.
-They don't exercise two registers
-
-113
-00:06:56,348 --> 00:06:59,712
-reading the same stock before
-either one reserves it.
-
-114
-00:07:00,173 --> 00:07:02,956
-Explore the six schedules. Four oversell.
-
-115
-00:07:02,957 --> 00:07:07,934
-Select schedule two and follow the two
-checks that precede both reservations.
-
-116
-00:07:08,423 --> 00:07:11,906
-Move the availability condition
-into the reservation itself.
-
-117
-00:07:11,907 --> 00:07:16,120
-The provider must check remaining
-stock when the change takes effect.
-
-118
-00:07:16,590 --> 00:07:19,013
-Check two registers again, then three.
-
-119
-00:07:19,014 --> 00:07:23,946
-All sixty-six schedules shown for three
-registers satisfy the stock limit.
-
-120
-00:07:24,423 --> 00:07:27,452
-Check uniqueness, atomicity
-and progress separately.
-
-121
-00:07:27,453 --> 00:07:30,051
-Keep the schedule bound with each result.
-
-122
-00:07:30,852 --> 00:07:33,101
-What if the register loses the reply?
-
-123
-00:07:33,102 --> 00:07:36,885
-Declare that retrying an order
-must leave exactly one hold.
-
-124
-00:07:37,340 --> 00:07:38,777
-Replay a lost answer.
-
-125
-00:07:38,778 --> 00:07:42,904
-A second request reserves another
-unit for the very same order.
-
-126
-00:07:43,382 --> 00:07:46,704
-Use the order as an idempotency
-key. On a repeat request,
-
-127
-00:07:46,705 --> 00:07:49,777
-the provider returns the hold it already made.
-
-128
-00:07:50,257 --> 00:07:51,719
-Repeat the single retry.
-
-129
-00:07:51,720 --> 00:07:56,418
-Then interleave it with a second register
-and verify the number of holds again.
-
-130
-00:07:57,227 --> 00:08:00,784
-Use one exact-fit example
-across the pinned revisions.
-
-131
-00:08:00,785 --> 00:08:05,542
-The conformant languages
-in SideFX are Node, Python and C#.
-
-132
-00:08:06,007 --> 00:08:08,793
+00:05:47,800 --> 00:05:50,560
 Java appears only in this design exercise.
 
-133
-00:08:08,794 --> 00:08:13,448
-Its result disagrees because
-the comparison uses an older revision.
+83
+00:05:51,240 --> 00:05:56,560
+One observation used an older revision.
+Align the pins and repeat the comparison.
 
-134
-00:08:13,923 --> 00:08:17,684
-Follow the tie from the expected
-outcome to the observation.
+84
+00:05:57,320 --> 00:06:02,160
+Matching one example establishes only
+what these revisions did on that input.
 
-135
-00:08:17,685 --> 00:08:21,215
-Align the revision references
-before comparing again.
+85
+00:06:02,640 --> 00:06:07,720
+Now inspect the routing circuit. Each
+request must reach its intended verifier.
 
-136
-00:08:21,673 --> 00:08:23,350
-The observations now agree.
+86
+00:06:08,200 --> 00:06:12,800
+Check the connections, then test the
+routes, reachability and cycles separately.
 
-137
-00:08:23,351 --> 00:08:27,237
-This supports conformance
-for this example at these revisions.
+87
+00:06:15,920 --> 00:06:20,440
+Look at the method board after each check.
+It shows which requests the check covered.
 
-138
-00:08:28,060 --> 00:08:30,031
-Return to governed verification.
+88
+00:06:24,560 --> 00:06:29,360
+In a temporary copy, exchange two
+destinations. Their contracts still match.
 
-139
-00:08:30,032 --> 00:08:33,965
-Each request should reach
-the verifier named by its contract.
+89
+00:06:32,480 --> 00:06:37,320
+The route check finds two failures. Select
+one to inspect the wrong destination.
 
-140
-00:08:34,423 --> 00:08:39,283
-Check the connections first. Then follow
-each admitted reading to its destination.
+90
+00:06:38,840 --> 00:06:42,920
+Discard the copy and confirm that
+the original results return.
 
-141
-00:08:39,757 --> 00:08:42,311
-Check that every admitted route can finish.
+91
+00:06:43,440 --> 00:06:47,360
+The Saves tile in the design
+workspace shows simulated counts.
 
-142
-00:08:42,312 --> 00:08:46,728
-Inspect cycles separately to rule
-out a path back to the same scenario.
+92
+00:06:47,360 --> 00:06:49,360
+It cannot establish time saved.
 
-143
-00:08:47,215 --> 00:08:51,752
-In a disposable copy, exchange
-the coverage and cycle destinations.
+93
+00:06:49,840 --> 00:06:52,840
+Compare the recorded statements
+with the declaration,
 
-144
-00:08:51,753 --> 00:08:54,741
-Both still accept the same request shape.
+94
+00:06:52,840 --> 00:06:54,680
+using their digests and lengths.
 
-145
-00:08:55,215 --> 00:08:58,384
-Run the route check again.
-Two requests go astray.
+95
+00:06:57,960 --> 00:07:02,520
+Only one reading has been observed. The
+remaining seven need their own evidence.
 
-146
-00:08:58,385 --> 00:09:01,888
-The coverage request now
-reaches the cycle verifier.
+96
+00:07:03,480 --> 00:07:05,680
+In this simulation, invoke the missing
 
-147
-00:09:02,340 --> 00:09:05,165
-Discard the copy.
-Confirm that you're looking at
+97
+00:07:05,680 --> 00:07:08,280
+readings and compare
+the destinations again.
 
-148
-00:09:05,166 --> 00:09:08,522
-the original declaration
-and its own current results.
+98
+00:07:10,040 --> 00:07:13,080
+For the store, compare the
+run with independent records.
 
-149
-00:09:09,352 --> 00:09:11,980
-A correct declaration still leaves a question.
+99
+00:07:13,080 --> 00:07:15,320
+Look for the receipt and stock movement.
 
-150
-00:09:11,981 --> 00:09:15,043
-Did the estate execute
-the statements it declared?
+100
+00:07:16,160 --> 00:07:21,040
+The collection scan is missing. The result
+stays open until that record arrives.
 
-151
-00:09:15,507 --> 00:09:18,861
-Compare each statement's digest
-and length with the trace.
+101
+00:07:21,520 --> 00:07:23,160
+Reconcile the records again.
 
-152
-00:09:18,862 --> 00:09:22,713
-The reader can observe this evidence
-without authority to repair.
-
-153
-00:09:23,173 --> 00:09:27,067
-Now inspect invocations.
-Only one of eight readings appears.
-
-154
-00:09:27,068 --> 00:09:29,206
-The other seven are unobserved.
-
-155
-00:09:29,673 --> 00:09:33,299
-The replay exercises the missing
-readings in simulation.
-
-156
-00:09:33,300 --> 00:09:37,712
-All eight reach their intended
-destinations within that exercise.
-
-157
-00:09:38,518 --> 00:09:42,984
-For the store, the final question is
-whether the customer received the order.
-
-158
-00:09:42,985 --> 00:09:45,277
-Link the run to independent records.
-
-159
-00:09:45,757 --> 00:09:47,863
-The receipt and stock movement match,
-
-160
-00:09:47,864 --> 00:09:52,003
-but the collection scan is missing.
-The result stays unobservable.
-
-161
-00:09:52,465 --> 00:09:55,299
-When the scan arrives,
-reconcile the fields again.
-
-162
-00:09:55,300 --> 00:09:57,773
-All the records now agree with this run.
-
-163
-00:09:58,602 --> 00:10:02,511
-Back in the current workflow,
-use the handbook's repair procedure.
-
-164
-00:10:02,512 --> 00:10:05,680
-The inspection window alone
-cannot close a repair.
-
-165
-00:10:06,132 --> 00:10:09,367
-Recover the original failure
-and every affected child.
-
-166
-00:10:09,368 --> 00:10:14,127
-Keep the smallest failing case and set
-its expectation from the requirement.
-
-167
-00:10:14,590 --> 00:10:18,545
-For an authorized catalogue change,
-review the generated edit.
-
-168
-00:10:18,546 --> 00:10:23,290
-Publish and activate separately,
-then read back the selected revisions.
-
-169
-00:10:23,757 --> 00:10:27,120
-In Explorer, choose Use run
-evidence, then Review run.
-
-170
-00:10:27,121 --> 00:10:31,070
-Check repeated visits, skipped
-steps and incomplete entries.
-
-171
-00:10:31,548 --> 00:10:35,929
-With approval, apply the run data.
-Wait for “Fixture changes saved.”
-
-172
-00:10:35,930 --> 00:10:38,968
-Reload and verify the parent and each child.
-
-173
-00:10:39,423 --> 00:10:43,172
-Choose Open in Maintenance.
-Reload and confirm the selected
-
-174
-00:10:43,173 --> 00:10:47,120
-fixture before starting an
-authorized replay on a fresh trace.
-
-175
-00:10:47,590 --> 00:10:51,918
-Follow each invocation in One circuit
-and the graph in In the estate.
-
-176
-00:10:51,919 --> 00:10:55,202
-Confirm the required
-children and parent succeed.
-
-177
-00:10:55,673 --> 00:10:59,143
-Retest the exact field or
-effect that originally failed.
-
-178
-00:10:59,144 --> 00:11:03,477
-Keep any remaining mismatches separate
-from paths you haven't checked.
-
-179
-00:11:04,310 --> 00:11:08,213
-On page twenty, record the revision,
-obligation and method.
-
-180
-00:11:08,214 --> 00:11:12,498
-Add evidence references and explain
-any remaining uncertainty.
-
-181
-00:11:12,965 --> 00:11:18,038
-Keep sensitive data out of the sheet.
-Leave the authoritative evidence in SideFX.
-
-182
-00:11:18,507 --> 00:11:20,412
-Finish with a precise claim. What held,
-
-183
-00:11:20,413 --> 00:11:23,452
-for which revision,
-and what still needs checking?
+102
+00:07:23,160 --> 00:07:27,640
+Report exactly what matched, at which
+revision, and what remains unchecked.
