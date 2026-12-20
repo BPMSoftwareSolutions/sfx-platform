@@ -4,6 +4,18 @@ The [illustrated user manual and engineering handbook](../../../output/pdf/sidef
 walks through Verify and Ledger on web release `2eb1ecc`. It includes worked conversion and repair cases
 and a fillable review sheet on page 20.
 
+The [companion walkthrough (MP4)](../../../output/video/sidefx-formal-verification.mp4) has 18 chapters,
+synthetic narration, on-screen captions and a [separate caption file (SRT)](../../../output/video/sidefx-formal-verification.srt).
+The label above each screen identifies the source.
+
+| Start | Follow the workflow | Evidence and scope |
+| --- | --- | --- |
+| 00:10 | Open Verify, derive an obligation and follow its tie into Ledger. | Signed-in staging web inspection on `2eb1ecc`. |
+| 01:58 | Run Fixtures on `arrange-agent-conversation` and review the failed examples. | Local check at inspection digest prefix `620575afef8d`. Cases 3 and 4 failed. Cases 1, 2 and 5 passed. Provider answers were mocked. |
+| 03:04 | Compare web and desktop results, reload and check a revision mismatch. | The [isolated client check](../../../tools/verification/clients.mjs) uses a retained catalogue. |
+| 03:26 | Explore ten design scenarios, including a counterexample, conversion parity, concurrent orders and trace review. | Isolated design replays illustrate intended methods. Their results and simulated work counts carry no live evidence. |
+| 09:58 | Review the repair procedure and complete the worksheet. | Handbook pages 18 and 20. The walkthrough stops short of applying a repair or running a fresh Maintenance trace. |
+
 Read the [contract-driven workflow](../contract-driven/README.md) and the [product contract](../../sla/product-contract.md).
 Verification is two views of Explorer, Verify and Ledger, drawn by `live-circuit/circuit/verification.html` at
 `/circuit/verification` and `/circuit/ledger` in both clients. The [record](../../verification/README.md) says what has landed and what has been
