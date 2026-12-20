@@ -17,6 +17,7 @@ test('the drawing entry becomes a closed graph with all gesture handlers on node
   const revision = await readPageProject({ ...options, files: { ...options.files, [entry]: text } });
   assert.deepEqual(revision.readings.map(r => r.path), [library, entry]);
   assert.deepEqual(revision.written.holes, []);
+  assert.deepEqual(Object.keys(revision.page.modules.at(-1).written.original.out), ['saveDrawing','openDrawing']);
   for (const handler of ['start','drag','finish','container','shape','select','nudge']) {
     assert.ok(revision.written.sources['src-main-' + handler],handler);
   }
@@ -81,6 +82,17 @@ test('the IDE opens silently, runs only on request, pins edits and restarts on a
   const run = previewRun(D, running);
   assert.equal(run.page, answer.page);
   assert.match(F.viewHtml(D,running), /Running revision 1/);
+  const d = {name:'Copy',choice:'One',dirty:true};
+  const withDrawing = { ...running, ide:{...running.ide,run:{...running.ide.run,drawing:d}} };
+  D.drawingFiles.set('One','unexposed drawing data');
+  assert.doesNotMatch(F.viewHtml(D,running), /Save drawing/);
+  const html = F.viewHtml(D,withDrawing);
+  assert.match(html,/Save drawing/);
+  assert.match(html,/Open drawing/);
+  assert.match(html,/<option selected>One<\/option>/);
+  assert.doesNotMatch(html,/unexposed drawing data/);
+  assert.ok(F.targets(D,withDrawing).has('drawing:open'));
+  assert.equal(previewRun(D,withDrawing).key,run.key);
   const edited = { ...running, ide: { ...running.ide, files: { ...P.texts, [entry]: '' } } };
   assert.equal(previewRun(D, edited).key, run.key);
   assert.notEqual(previewRun(D,F.apply(D,running,'run:go')).key,run.key);

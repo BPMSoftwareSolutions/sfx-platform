@@ -12,7 +12,20 @@ export async function openPage(page, win, observe) {
     });
     modules.set(path, await open());
   }
-  if (!win.document.body.childElementCount && !win.document.body.textContent.trim()) libraryControls(win.document, modules.get(page.entry));
+  const api = modules.get(page.entry);
+  if (!win.document.body.childElementCount && !win.document.body.textContent.trim()) libraryControls(win.document, api);
+  // The project has no access to the port or project files. Only the enclosing
+  // IDE may request a snapshot or pass a checked drawing to the converted entry.
+  if (typeof api?.saveDrawing === 'function' && typeof api?.openDrawing === 'function') {
+    return (action, rows) => {
+      const restore = action === 'open' && Array.isArray(rows) && rows.length > 0 && rows.length <= 64;
+      policy.reset(null, restore ? rows.length : 0);
+      try {
+        if (action === 'save') return api.saveDrawing();
+        return restore && api.openDrawing(rows) === true;
+      } finally { policy.reset(); }
+    };
+  }
 }
 
 // A library can expose a callable interface without drawing a page. The only
@@ -84,10 +97,10 @@ if (typeof window !== 'undefined' && window.parent !== window && window.origin =
     window.addEventListener('unhandledrejection', fail);
     try {
       // Only report the outermost completed circuit. Live objects and arguments stay here.
-      let report, queued = false, moving = false, previous;
+      let report, queued = false, moving = false, previous, requested = false;
       for (const name of pageEvents) window.addEventListener(name, () => { moving = name === 'pointermove'; }, true);
-      await openPage(event.data, window, (source, run) => {
-        report = { source, outcome: run.outcome };
+      const drawing = await openPage(event.data, window, (source, run) => {
+        report = { source, outcome: run.outcome, requested };
         if (!queued) queueMicrotask(() => {
           queued = false;
           // Each pointer event still runs its circuit. Repainting the same
@@ -98,6 +111,18 @@ if (typeof window !== 'undefined' && window.parent !== window && window.origin =
         });
         queued = true;
       });
+      if (drawing) {
+        channel.onmessage = ({ data }) => {
+          const { id, action, rows } = data;
+          try {
+            requested = true;
+            const result = drawing(action, rows);
+            channel.postMessage({ drawing: id, result });
+          } catch { channel.postMessage({ drawing: id, result: false }); }
+          finally { requested = false; }
+        };
+        channel.postMessage({ drawings: true });
+      }
     } catch { fail(); }
   };
   window.addEventListener('message', receive);

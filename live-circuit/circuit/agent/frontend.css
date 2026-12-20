@@ -584,6 +584,12 @@
   .fk-idlow.is-one { grid-template-columns: minmax(0, 1fr); } .fk-idlow.is-one > .fk-idprev { width: auto; }
   /* New project, and the steps to a project's first run, each done or offered. */
   .fk-newproj { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; } .fk-newproj label { display: flex; align-items: center; gap: 8px; font-weight: 600; } .fk-newproj input { font: 13px Inter, system-ui, sans-serif; padding: 6px 10px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); color: var(--ink); min-width: 220px; }
+  .fk-drawings { display: flex; align-items: center; flex-wrap: wrap; flex: none; gap: 6px 10px; padding: 6px 10px; font-size: 12px; border-bottom: 1px solid var(--line); }
+  .fk-drawings > div { display: flex; flex: 1 1 235px; align-items: center; gap: 5px; min-width: 0; max-width: 370px; }
+  .fk-drawings :is(input,select) { min-width: 0; width: 0; flex: 1; color: var(--ink); border: 1px solid var(--line); background: var(--bg); border-radius: 6px; height: 27px; padding: 0 6px; font: inherit; }
+  .fk-drawings .act { height: 27px; padding: 0 9px; font: inherit; white-space: nowrap; }
+  .fk-drawings small { flex: 1 1 125px; min-width: 0; min-height: 16px; font: inherit; color: var(--ink2); overflow-wrap: anywhere; }
+  .fk-drawings [role=alert] { color: var(--red); }
   .fk-github { flex: none; display: grid; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink2); }
   .fk-github p { margin: 0; overflow-wrap: anywhere; }
   .fk-github > div { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }

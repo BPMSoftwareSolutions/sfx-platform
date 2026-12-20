@@ -9,6 +9,7 @@
   "$schema",
   "about",
   "view",
+  "drawing",
   "github",
   "bar",
   "tree",
@@ -55,6 +56,98 @@
      "$ref": "#/$defs/glyph"
     },
     "about": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "drawing": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "save",
+    "saved",
+    "open",
+    "empty",
+    "choose",
+    "saving",
+    "opening",
+    "kept",
+    "opened",
+    "dirty",
+    "replace",
+    "discard",
+    "invalidName",
+    "invalidData",
+    "changed",
+    "unverified",
+    "failed",
+    "frameFailed",
+    "unavailable",
+    "stale"
+   ],
+   "properties": {
+    "name": {
+     "$ref": "#/$defs/words"
+    },
+    "save": {
+     "$ref": "#/$defs/words"
+    },
+    "saved": {
+     "$ref": "#/$defs/words"
+    },
+    "open": {
+     "$ref": "#/$defs/words"
+    },
+    "empty": {
+     "$ref": "#/$defs/words"
+    },
+    "choose": {
+     "$ref": "#/$defs/words"
+    },
+    "saving": {
+     "$ref": "#/$defs/words"
+    },
+    "opening": {
+     "$ref": "#/$defs/words"
+    },
+    "kept": {
+     "$ref": "#/$defs/words"
+    },
+    "opened": {
+     "$ref": "#/$defs/words"
+    },
+    "dirty": {
+     "$ref": "#/$defs/words"
+    },
+    "replace": {
+     "$ref": "#/$defs/words"
+    },
+    "discard": {
+     "$ref": "#/$defs/words"
+    },
+    "invalidName": {
+     "$ref": "#/$defs/words"
+    },
+    "invalidData": {
+     "$ref": "#/$defs/words"
+    },
+    "changed": {
+     "$ref": "#/$defs/words"
+    },
+    "unverified": {
+     "$ref": "#/$defs/words"
+    },
+    "failed": {
+     "$ref": "#/$defs/words"
+    },
+    "frameFailed": {
+     "$ref": "#/$defs/words"
+    },
+    "unavailable": {
+     "$ref": "#/$defs/words"
+    },
+    "stale": {
      "$ref": "#/$defs/words"
     }
    }

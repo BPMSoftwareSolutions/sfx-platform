@@ -1,4 +1,24 @@
 Feature: Operate a browser project by revision in the Project IDE
+  Scenario: Save and reopen a named drawing
+    Given a running page with saveDrawing and openDrawing exports
+    When I enter a name and press Save drawing
+    Then the IDE asks the running SEJ for the drawing and checks the returned data
+    And keeps a drawing file in this project through an edit without changing the source or restarting the frame
+    And reports success only after the saved file reads back with those contents
+    When I reopen the project, run its circuit and open that drawing
+    Then the names, positions, colors, selection, paint order and nested groups return
+    And I can edit the drawing and save it again or keep a copy under another name
+    And opening a drawing admits no conversion or edit
+    And a stale frame, invalid name, malformed drawing or refused edit cannot report a successful save
+
+  Scenario: Nest containers
+    When I drag a container into another container
+    Then it fits below the parent's label and retains its shapes and groups
+    And dragging the parent moves all descendants together
+    And dragging a nested object back onto the canvas restores its normal size
+    And cancellation restores the original parent and placement
+    And no container can become its own ancestor
+
   Scenario: Edit an SVG drawing on the live page
     Given the imported tiny-svg-editor library and its editable page in Project
     When I add rectangles, circles, triangles, diamonds or containers

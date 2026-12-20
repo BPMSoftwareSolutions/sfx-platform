@@ -3,11 +3,11 @@ const pointerFields = ['button', 'pointerId', 'clientX', 'clientY', 'target', 't
 const matrixFields = ['a', 'd', 'e', 'f'];
 export const pageEvents = ['click', 'pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture'];
 const allowed = {
-  bind: null, raise: null, take: null, keep: null, record: null, each: null, import: null,
-  global: ['document'], read: ['body', 0, 1, 'parentElement', ...pointerFields, ...matrixFields],
+  bind: null, raise: null, take: null, keep: null, list: null, record: null, each: null, import: null,
+  global: ['document'], read: ['body', 0, 1, 2, 3, 4, 5, 6, 'parentElement', ...pointerFields, ...matrixFields],
   write: ['textContent'], operate: ['typeof', '+', '-', '*', '/', '%', '<'],
-  static: ['Object.entries', 'String', 'Math.min', 'Math.max', 'Math.floor'],
-  method: ['createElement', 'createElementNS', 'append', 'querySelector', 'getAttribute', 'setAttribute', 'trim',
+  static: ['Object.entries', 'String', 'Math.min', 'Math.max', 'Math.floor', 'Math.round'],
+  method: ['createElement', 'createElementNS', 'push', 'querySelectorAll', 'replaceChildren', 'append', 'querySelector', 'getAttribute', 'setAttribute', 'trim',
     'addEventListener', 'removeEventListener', 'closest', 'getScreenCTM', 'setPointerCapture', 'elementFromPoint', 'contains'],
 };
 export const projectRequest = {
@@ -37,7 +37,7 @@ export function pagePolicy(win) {
   const graphic = node => element(node) && node.namespaceURI === svg;
   function readable(node, name) {
     if (name === 'body') return node === doc;
-    if (name === 0 || name === 1) return Array.isArray(node);
+    if (Number.isInteger(name)) return Array.isArray(node);
     if (name === 'parentElement') return graphic(node) && element(node.parentElement);
     if (pointerFields.includes(name)) return node instanceof win.PointerEvent && graphic(node.target);
     if (matrixFields.includes(name)) return node instanceof win.DOMMatrixReadOnly ||
@@ -59,12 +59,15 @@ export function pagePolicy(win) {
       if (q.name === 'querySelector' && args.length === 1 && typeof a === 'string') return;
       if (q.name === 'elementFromPoint' && args.length === 2 && args.every(Number.isFinite)) return;
     }
+    if (Array.isArray(node) && q.name === 'push' && args.length === 1 && Array.isArray(a) && a.every(plain)) return;
     if (typeof node === 'string' && q.name === 'trim' && !args.length) return;
     if (element(node)) {
       if (q.name === 'append' && args.every(element)) return;
       if (['addEventListener','removeEventListener'].includes(q.name) && args.length === 2 &&
           pageEvents.includes(a) && (a === 'click' || graphic(node)) && listeners.has(b)) return;
       if (graphic(node)) {
+        if (q.name === 'replaceChildren' && node.localName === 'g' && !args.length) return;
+        if (q.name === 'querySelectorAll' && args.length === 1 && typeof a === 'string') return;
         if (q.name === 'setPointerCapture' && args.length === 1 && Number.isInteger(a) && pressed === a) return;
         if (q.name === 'getScreenCTM' && !args.length && node instanceof win.SVGGraphicsElement) return;
         if (q.name === 'contains' && args.length === 1 && a instanceof win.Element) return;
@@ -77,8 +80,9 @@ export function pagePolicy(win) {
     }
     throw Error('PAGE_METHOD');
   }
-  function reset(event) {
-    remaining = 4096;
+  function reset(event, items = 0) {
+    // Only the IDE's explicit restore can supply additional, checked records.
+    remaining = 4096 + 256 * Math.min(items, 64);
     pressed = event?.type === 'pointerdown' && graphic(event.target) ? event.pointerId : null;
   }
   return { check, reset, registry: { globals: allowed.global, statics: allowed.static } };

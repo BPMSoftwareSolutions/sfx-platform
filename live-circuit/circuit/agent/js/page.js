@@ -47,6 +47,7 @@ import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
 import { projectFrom, draftKey, openedFixture } from './project.js';
 import { readPageProject } from './page-project.js';
+import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
 import { foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo } from './ide.js';
 
 const C = W.commands, LOOK = W.look;
@@ -849,6 +850,8 @@ async function projectRead(data, id, kernels, code) {
   try { draft = foldEdits(files, edits); } catch (err) { unfolded = String(/** @type {any} */ (err)?.message ?? err); }
   // What the conversation keeps is the draft on every device, with what this device has written since and not kept over it (all it has,
   // where nothing is kept yet).
+  // Drawings are data, kept separately from the executable draft and its digest.
+  data.drawingFiles = drawingFiles(draft);
   if (!edits.length && !Object.keys(unkeptOf(id)).length) setUnkept(id, keptDraft(id) ?? {});
   for (const [f, text] of Object.entries(unkeptOf(id))) { draft = { ...draft }; if (text === null) delete draft[f]; else draft[f] = text; }
   if (Object.keys(unkeptOf(id)).length) data.keeping = keepingOf(id);
@@ -1021,7 +1024,10 @@ async function importGithub() {
     const r = await call('/workspace/agent-projects/' + encodeURIComponent(id));
     if (r.status !== 200 || !held('contracts/project-code.schema.json', r.body).ok || r.body.projectId !== id)
       throw Error('SAVED_PAGE_UNAVAILABLE');
-    return { id, files: foldEdits({}, r.body.changes) };
+    const files = foldEdits({}, r.body.changes);
+    // A reused caller never imports the person's drawings.
+    for (const name of drawingFiles(files).keys()) delete files[drawingPath(name)];
+    return { id, files };
   };
   page.D.github = { open: true };
   stage(labels.start);
@@ -1369,6 +1375,72 @@ function removePreview() {
   previewFrame = null;
   previewSrc = previewPosted = '';
 }
+/** Only an explicit IDE toolbar press may admit a drawing edit. The frame
+ * supplies data and never chooses a name, project or admission.
+ * @param {string} action */
+async function drawingPress(action) {
+  const page = fk, port = pageChannel, I = page?.S.ide, d = I?.run?.drawing;
+  if (!page || !port || !d || d.busy || I.run.error) return;
+  const id = I.project, W = page.D.ide.drawing, files = page.D.drawingFiles;
+  const current = () => fk === page && pageChannel === port && page.S.ide?.project === id &&
+    page.S.ide.run?.drawing === d && !page.S.ide.run.error;
+  const saving = action === 'save', name = (saving ? d.name : d.choice).trim();
+  const confirmation = saving ? (files.has(name) && d.opened !== name ? 'replace' : '') : (d.dirty ? 'discard' : '');
+  d.error = false;
+  if (confirmation && d.confirm !== confirmation) {
+    d.confirm = confirmation;
+    d.message = fill(W[confirmation], { name });
+    return drawFrontend();
+  }
+  d.confirm = '';
+  d.busy = true;
+  d.message = fill(saving ? W.saving : W.opening, { name });
+  drawFrontend();
+  const read = async (/** @type {string} */ file) => {
+    const r = await call('/workspace/agent-projects/' + encodeURIComponent(id));
+    if (r.status !== 200 || !held('contracts/project-code.schema.json', r.body).ok || r.body.projectId !== id)
+      throw Error('unavailable');
+    if (current()) page.D.editsIn = r.body.conversationId;
+    return foldEdits({}, r.body.changes.filter((/** @type {any} */ change) => change.file === file))[file];
+  };
+  const write = async (/** @type {any} */ edit) => {
+    const into = page.D.editsIn ?? null;
+    const request = { conversationId: into, messageId: crypto.randomUUID(), text: fill(page.D.ide.tree.kept.wrote, { file: edit.file }),
+      attach: null, as: 'edit', about: null, ...(into ? {} : { project: id }), edit };
+    const r = await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request));
+    if (!r.runId || r.output?.command !== 'send-agent-message' || (r.output.projectId && r.output.projectId !== id)) throw Error('failed');
+    if (current() && r.output.status === 'KEPT') page.D.editsIn ??= r.output.conversationId;
+    return r.output;
+  };
+  try {
+    const path = drawingPath(name), timeout = page.D.look.live.frameLoad;
+    if (saving) {
+      const rows = await askDrawing(port, action, undefined, timeout);
+      if (!current()) return;
+      d.afterSnapshot = false;
+      const kept = await saveDrawing({ name, rows, known: files.get(name), read, write, current });
+      files.set(name, kept);
+    } else {
+      const text = await read(path);
+      if (!current()) return;
+      const rows = readDrawing(text);
+      if (await askDrawing(port, action, rows, timeout) !== true) throw Error('frameFailed');
+      files.set(name, text);
+    }
+    if (current()) {
+      d.opened = d.name = d.choice = name;
+      d.dirty = saving && d.afterSnapshot;
+      d.message = d.dirty ? W.dirty : fill(saving ? W.kept : W.opened, { name });
+    }
+  } catch (err) {
+    const code = err instanceof Error ? err.message : '';
+    d.message = Object.hasOwn(W, code) ? W[code] : saving ? W.failed : W.unavailable;
+    d.error = true;
+  } finally {
+    d.busy = false;
+    if (current()) drawFrontend();
+  }
+}
 /** @param {HTMLIFrameElement} frame @param {any} run */
 function startPage(frame, run) {
   previewPosted = run.key;
@@ -1386,7 +1458,17 @@ function startPage(frame, run) {
     clearTimeout(timeout);
     if (data?.failed) return fail();
     const I = fk.S.ide, R = ideHere(fk.D, fk.S).RR;
+    if (data?.drawings === true && !I.run.drawing && !I.run.error) {
+      const drawing = { name: '', choice: '', opened: '', dirty: false };
+      fk.S = { ...fk.S, ide: { ...I, run: { ...I.run, drawing } } };
+      return drawFrontend();
+    }
     if (!Object.hasOwn(R.sources, data?.source) || typeof data.outcome !== 'string' || I.run.error) return;
+    const d = I.run.drawing;
+    if (d && !data.requested) {
+      d.dirty = d.afterSnapshot = true;
+      if (!d.busy) { d.message = d.confirm = ''; d.error = false; }
+    }
     const source = data.source, form = R.trace[source]?.find((/** @type {any} */ f) => f.line);
     const hit = form ? { file: form.file, line: form.line } : null;
     const selection = I.typing || !hit ? {} : { source, hit, side: 'run', part: null, pane: 'sej',
@@ -1789,6 +1871,7 @@ function frontendAction(t, onBoard) {
   // Anything else pressed while the run stands at a step takes it from where the person is looking: it stops there, or, on another circuit, at its end.
   if (fk.S.playing) { playing++; fk.S = { ...fk.S, playing: false }; }
   if (fk.S.frame != null && /^(src|side|fx|run|code|undo|tree|drop|new):/.test(t)) fk.S = playTo(fk.D, fk.S, null);
+  if (t === 'drawing:save' || t === 'drawing:open') return void drawingPress(t.slice(8));
   if (t === 'github:run') return void importGithub();
   if (t === 'github:toggle') {
     if (fk.D.github?.busy) return;
@@ -1873,12 +1956,25 @@ if (FRONTEND) {
       fk.S = frontend.typeInto(fk.D, fk.S, 'input:' + el.dataset.form, el.value);
       return drawFrontend();
     }
+    if (fk && el instanceof HTMLInputElement && el.dataset.drawing === 'name' && fk.S.ide?.run?.drawing) {
+      const d = fk.S.ide.run.drawing;
+      d.name = el.value;
+      d.confirm = '';
+      return;
+    }
     if (el instanceof HTMLInputElement && el.dataset.play !== undefined) return transport(el.value);
     if (fk && el instanceof HTMLInputElement && el.dataset.form && ['file','projectName','repoUrl','repoEntry','repoReuse'].includes(el.dataset.form)) {
       fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.type === 'checkbox' ? el.checked : el.value } };
     }
   });
   root.addEventListener('change', (e) => {
+    if (fk && e.target instanceof HTMLSelectElement && e.target.dataset.drawing === 'choice' && fk.S.ide?.run?.drawing) {
+      const d = fk.S.ide.run.drawing;
+      d.choice = e.target.value;
+      d.confirm = d.message = '';
+      d.error = false;
+      return drawFrontend();
+    }
     if (e.target instanceof HTMLSelectElement && e.target.hasAttribute('data-step-picker')) frontendAction('spot:' + e.target.value, true);
   });
   root.addEventListener('change', (e) => { if (e.target instanceof HTMLTextAreaElement && e.target.dataset.form === 'code') typed(e.target); });

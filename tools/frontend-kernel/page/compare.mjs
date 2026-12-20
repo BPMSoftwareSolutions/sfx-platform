@@ -110,10 +110,12 @@ if (editor) {
       frame.onload = () => frame.contentWindow.postMessage(page,'*',[channel.port2]);
       frame.src = '/circuit/kernel/project.html';
     </script>`]);
-  routes.set('/original.html', ['text/html', html.replace('./js/project-page.js', '/main.js')]);
+  routes.set('/original.html', ['text/html', html.replace('./js/project-page.js', '/reference.js')]);
+  routes.set('/reference.js', ['text/javascript', `import { saveDrawing, openDrawing } from '/main.js';
+    window.drawing = (action, rows) => action === 'save' ? saveDrawing() : openDrawing(rows);`]);
   routes.set('/converted.html', ['text/html', html.replace('./js/project-page.js', '/open.js')]);
   routes.set('/open.js', ['text/javascript', `import { openPage } from '/circuit/kernel/js/project-page.js';
-    await openPage(JSON.parse(${JSON.stringify(JSON.stringify(page))}), window, () => {});`]);
+    window.drawing = await openPage(JSON.parse(${JSON.stringify(JSON.stringify(page))}), window, () => {});`]);
   routes.set('/checks.html', ['text/html', `<!doctype html><output></output>
     <iframe title="Checks" width="636" height="520"></iframe>
     <script type="module" src="/gestures.js"></script>`]);

@@ -338,6 +338,10 @@ export function ideTargets(D, S, out) {
     out.add('github:toggle');
     if (D.github?.open) out.add('github:run');
   }
+  if (I.run?.drawing && !I.run.error && !I.run.drawing.busy) {
+    out.add('drawing:save');
+    if (I.run.drawing.choice) out.add('drawing:open');
+  }
   const c = here(D, S);
   for (const f of Object.keys(I.files)) { out.add(`tree:${f}`); if (f !== c.P.entry && D.edits !== false) out.add(`drop:${f}`); }
   if (c.unread) return unreadTargets(D, S, out);
@@ -614,6 +618,23 @@ export function previewRun(D, S) {
 }
 /** The presses a page stands after, by their number and what was entered in them, never said as it was entered. @param {string[]} presses */
 const pressedAs = (presses) => `${presses.length}-${sha256(presses.join('|')).slice(7, 19)}`;
+/** @param {any} D @param {any} run */
+function drawingHtml(D, run) {
+  const d = run.drawing;
+  if (!d || run.error) return '';
+  const W = D.ide.drawing, names = [...D.drawingFiles.keys()].sort();
+  const off = d.busy ? ' disabled' : '';
+  const choices = names.map(name => `<option${name === d.choice ? ' selected' : ''}>${esc(name)}</option>`).join('');
+  const message = d.message || (d.dirty ? W.dirty : '');
+  return `<div class="fk-drawings">
+    <div><input data-drawing="name" aria-label="${esc(W.name)}" placeholder="${esc(W.name)}" spellcheck="false" autocomplete="off" value="${esc(d.name)}"${off}>
+      ${btn('drawing:save', esc(W.save), 'act primary', W.save, d.busy)}</div>
+    <div><select data-drawing="choice" aria-label="${esc(W.saved)}"${!names.length || d.busy ? ' disabled' : ''}>
+      <option value="">${esc(names.length ? W.choose : W.empty)}</option>${choices}</select>
+      ${btn('drawing:open', esc(W.open), 'act', W.open, d.busy || !d.choice)}</div>
+    <small role="${d.error ? 'alert' : 'status'}">${esc(message)}</small>
+  </div>`;
+}
 /** @param {any} D @param {any} S */
 function previewHtml(D, S) {
   const W = D.ide.preview, c = here(D, S), I = S.ide;
@@ -623,7 +644,7 @@ function previewHtml(D, S) {
   const pin = c.rev ? `<span class="fk-pin${c.changed ? ' is-old' : ''}">${icon(c.changed ? 'stale' : 'pin')}${esc(fill(c.changed ? W.changed : W.running, { n: c.rev.n }))}</span>` : '';
   if (c.RR?.page && I.run?.page) {
     const status = I.run.error ? W.failed : I.run.outcome ?? W.starting;
-    return `<section class="fk-idp fk-idprev" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(W.head)}</b><small role="status">${esc(status)}</small>${wideBtn(D, S, 'prev')}</header>${pin}<div class="fk-uibox" data-shown="${esc(c.RR.digest)}"></div></section>`;
+    return `<section class="fk-idp fk-idprev" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(W.head)}</b><small role="status">${esc(status)}</small>${wideBtn(D, S, 'prev')}</header>${pin}${drawingHtml(D, I.run)}<div class="fk-uibox" data-shown="${esc(c.RR.digest)}"></div></section>`;
   }
   // Stopped or playing at a step, it is the page as far as that step has worked it out, and nothing in it is pressed.
   // While something is typed, its board plays beside a page that stays the person's: what it shows is where the run ends.

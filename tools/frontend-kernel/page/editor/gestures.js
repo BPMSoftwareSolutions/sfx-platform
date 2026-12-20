@@ -78,6 +78,48 @@ async function exercise(path) {
   point('pointermove', 512, 203);
   point('pointerup', 512, 203);
   check('transfer between containers', item('Diamond 3').parentElement === item('Container 1'));
+  const snapshot = () => win.drawing('save');
+  // Stack three containers and move a whole branch into a new parent.
+  button('+ Container');
+  point('pointerdown', 480, 130);
+  point('pointermove', 106, 111);
+  point('pointerup', 106, 111);
+  check('container within a container', item('Container 3').parentElement === item('Container 2'));
+  const drag = (name, dx, dy, stop = 'pointerup') => {
+    const node = item(name), a = board.getScreenCTM(), b = node.getScreenCTM();
+    const label = node.hasAttribute('data-container');
+    const x = (b.e - a.e - (label ? 80 * b.a : 0)) / a.a;
+    const y = (b.f - a.f - (label ? 88 * b.d : 0)) / a.d;
+    point('pointerdown', x, y);
+    point('pointermove', dx, dy);
+    point(stop, dx, dy);
+  };
+  drag('Container 2', 441, 129);
+  check('three levels', item('Container 2').parentElement === item('Container 1') &&
+    item('Container 2').contains(item('Container 3')));
+  const [cx,cy] = position('Container 3');
+  drag('Triangle 6', cx, cy);
+  check('deepest drop target', item('Triangle 6').parentElement === item('Container 3'));
+  const start = position('Triangle 6');
+  drag('Container 1', 416, 125);
+  check('descendants move together', position('Triangle 6').join() === [start[0] - 28, start[1] + 11].join());
+  drag('Container 3', 80, 120, 'pointercancel');
+  check('cancel restores nested branch', item('Container 3').parentElement === item('Container 2'));
+  const saved = snapshot();
+  check('save ordered drawing', saved.length === 10 && saved.some(r => r[1] === 'Triangle 6' && r[2] === 'Container 3'));
+  drag('Container 3', 110, 120);
+  check('lift whole group to canvas', item('Container 3').parentElement.id === 'containers' &&
+    item('Container 3').contains(item('Triangle 6')) && item('Container 3').getScreenCTM().a === board.getScreenCTM().a);
+  button('+ Rectangle');
+  check('restore nested drawing', win.drawing('open', saved) === true &&
+    JSON.stringify(snapshot()) === JSON.stringify(saved) && item('Container 2').firstElementChild.getAttribute('fill') === 'red');
+  button('+ Diamond');
+  button('+ Container');
+  check('continue after opening', !!item('Diamond 8') && !!item('Container 4'));
+  const full = Array.from({ length:64 }, (_,i) => ['Container', 'Container ' + (i+1), '', 200, 160, '#deebfb', i === 0]);
+  check('restore a full drawing', win.drawing('open', full) && JSON.stringify(snapshot()) === JSON.stringify(full));
+  button('+ Diamond');
+  check('refuse creation beyond capacity', !item('Diamond 1'));
   return outputs;
 }
 
@@ -89,4 +131,4 @@ try {
     report(result.name + ' — match');
   }
   report(original.length + ' matching observations');
-} catch (error) { report(String(error)); }
+} catch (error) { report(String(error) + ' in ' + frame.src); }

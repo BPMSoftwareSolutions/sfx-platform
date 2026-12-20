@@ -138,6 +138,7 @@ export function dataOf(o) {
     mechanics: o.mechanics ?? null, readFailed: !!o.readFailed,
     // Each file the reading read: how many nodes, read plainly and left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readings).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: countsOf(r.found) }])),
+    drawingFiles: o.drawingFiles ?? new Map(),
     needs: o.needs ?? [], scenes: o.scenes ?? {}, manifest: o.manifest ?? null,
     batch: /** @type {any} */ ({}), documents, loaded: o.loaded ?? {}, codes: o.codes ?? {}, converted: o.converted ?? {}, ide: o.W.frontendIde, projects: o.projects ?? {}, drafts: o.drafts ?? {}, ...(o.readDraft ? { readDraft: o.readDraft } : {}), places: o.places ?? null, offersProjects: !!o.offersProjects, editsIn: o.editsIn ?? null, keeping: o.keeping ?? null, adds: !!o.adds, added: null, plays: !!o.plays, edits: o.edits ?? true, reads: o.reads ?? false, reading: false, release: o.release ?? null, ties: o.W.frontendTies.rules,
   };
