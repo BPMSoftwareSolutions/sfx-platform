@@ -6,6 +6,8 @@ A browser library needs a caller. For the tiny-svg-editor qualification the two
 files are the [unchanged TypeScript source](https://github.com/BPMSoftwareSolutions/tiny-svg-editor/blob/fe49bb40c12d551e304fd48560f25be55365f81c/src/index.ts)
 and a [page entry](../../tools/frontend-kernel/page/main.js) that draws a shape and calls the exports.
 The entry is local to the project. Nothing is written to the library repository.
+The [editable drawing project](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=f6180f81-a232-3d96-fcf1-87a678e95529)
+uses a [larger entry](../../tools/frontend-kernel/page/editor/main.js) with the same library.
 
 ## Open and run
 
@@ -45,6 +47,24 @@ argument. For tiny-svg-editor, call `setAttrs` with `[{"fill":"red"}]`,
 then `translate` with `[20,0]`. Both should return true. The same rectangle
 stays in the preview between calls.
 
+## Change the drawing in the IDE
+
+Open the editable drawing project and choose **Run circuit**. Expand Preview
+for more room. Choose a shape button to add and select a rectangle, circle,
+triangle or diamond. Drag from any point on a shape. A highlighted container
+will accept it when released. The caption shows the selection and its parent.
+Drag the container by its label or background to move its contents together.
+Drop a shape onto another container to transfer it, or onto the canvas to
+remove it from the group. Containers are one level deep. **Paint it red** and
+**Move right** act on the selection.
+
+Change `src/main.js` in Project code to edit the controls or drawing logic.
+For instance, change the radius in the Circle branch of `shape`. Once the
+edit is kept, **Run circuit** reads the new draft and starts a fresh drawing.
+The project saves source edits. Shapes and positions live only in the preview.
+The drawing buttons come from the page entry. Importing the original TypeScript
+alone exposes the library exports.
+
 ## Import from a folder
 
 In Frontend kernel › Project, add the source folder and a project.json file
@@ -78,11 +98,14 @@ outside this page profile.
 The frame receives the ordered module writings, provider contracts and profiles.
 It uses node-page to run the SEJ. Its only browser provider is the restricted
 [page policy](../../live-circuit/circuit/kernel/js/page-policy.js).
-It allows simple SVG geometry, paint, selectors, text and button clicks. It
-rejects event attributes, navigation, HTML injection, network calls and
-storage. An opaque sandbox and a private message port separate it from the
-signed-in application. The IDE follows the outermost returned circuit to its
-source. This trace identifies the callback. It does not establish parity.
+It allows SVG geometry, paint, selectors, text, button clicks and pointer
+gestures on SVG elements. The page can inspect pointer coordinates and the
+scale and translation of an SVG screen matrix, hit test within the frame and
+capture the pointer on press. The provider rejects event attributes, navigation,
+HTML injection, network calls and storage. An opaque sandbox and a private
+message port separate it from the signed-in application. The IDE follows the
+outermost returned circuit to its source. This trace identifies the callback.
+It does not establish parity.
 
 ## Reproduce the comparison
 
@@ -105,6 +128,21 @@ operations and a 40-pixel displacement. The deliberate exception is an
 empty onclick attribute. The original installs it and the page policy refuses it.
 The comparison covers the cases shown, without asserting equivalence for every
 selector, attribute or browser.
+
+For the drawing entry use the same verified library and start the comparison
+in editor mode.
+
+```sh
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/page/compare.mjs --editor
+```
+
+Open the printed address and choose **Run gesture comparisons**. The
+[gesture checks](../../tools/frontend-kernel/page/editor/gestures.js) give the
+original and the SEJ the same pointer coordinates and button presses. They
+check expected positions and membership, then compare SVG markup and capture
+requests at each step. Synthetic events exercise cancellation and a second
+pointer. The check supplies the events after capture. Exercise native dragging
+separately in the signed-in preview.
 
 ## Prepare a reader revision from the signed-in frontend
 
@@ -251,3 +289,27 @@ true, turned the rectangle red and moved it 40 pixels. The 11 matching
 behavior cases, the refused event attribute and 55 matching replays remained
 unchanged. Neither the separate desktop app nor private GitHub access was
 part of this browser acceptance.
+
+## Drawing editor acceptance on staging, December 20, 2026
+
+The [frontend deployment](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50664164470)
+succeeded. The staging health read returned
+`0880a626d40dce267c6f8009a9bb4b28f027a9c9`. The release added pointer
+support to the browser provider. The editor itself was a separate
+[project edit](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=2e46922f-35a5-974b-860a-8cb5a30e3348)
+made through **Add files** with `src/main.js` selected. The result was KEPT.
+The saved entry matched the checked drawing source at
+`4f017297e39d716feeaca12f25087df58520d5317d5466d04e727efb423d6520`.
+The project read returned unchanged digests for `src/index.ts` and `project.json`.
+
+| Check | Result |
+| --- | --- |
+| [Entry](https://sidefx-web-staging.azurewebsites.net/workspace/runs/49e4b10a-37e0-c109-fe88-371f2f4447f2/output) and [library](https://sidefx-web-staging.azurewebsites.net/workspace/runs/65f4224c-3ff7-bd34-80dd-796976df0fee/output) | Reader revision 40 wrote 18 and five sources respectively with zero gaps. Both imports bound to the saved library digest. |
+| Native dragging in signed-in Chrome | Rectangle 1 became a child of Container 1. Its local transform stayed fixed when the container moved. Dropping it outside restored canvas membership. Paint turned it red and Move right advanced it by 20. |
+| Add and transfer | All four shape controls and a second container worked. Diamond 3 moved from Container 2 to Container 1. It kept its position relative to Triangle 6 when their group moved. |
+| Smaller preview | A circle dropped into the container below the label. The board followed the release to `src-main-finish` and showed RETURNED. |
+| Reopen and run again | Reopening restored the source with no preview. The next [entry](https://sidefx-web-staging.azurewebsites.net/workspace/runs/f725c2be-930d-eeaf-4032-c57ae719f5e9/output) and [library](https://sidefx-web-staging.azurewebsites.net/workspace/runs/cc961b5d-9971-bc84-2f4c-3aa84f9dc0db/output) had the same digests, circuit names, bindings and zero gaps. The default three shapes and empty container returned. |
+
+All 17 local observations matched between the original drawing entry and its
+SEJ in Chrome. No mismatch remained in those cases. Physical touch input,
+native capture loss and the desktop client were outside this browser check.
