@@ -103,6 +103,13 @@ result was right. The repetition is fixed below.
 - The visible client check passes in both clients. The frontend build gate's tests, shell parity and prepare pass.
 - `migrate.mjs status` shows no row that differs from HEAD without this change. On HEAD, all 24 documents already stand at
   `prove`, because `53339018` changed shared inputs. Proving them again belongs to that work.
+- `bfe696e6` was deployed by Frontend image run 50659592629, which passed. Staging then served `49955cd9`, the next commit,
+  which contains it.
+- `tools/verification/live.mjs` passed again in both clients, with active generation 94, the same results as above and no write sent.
+  - The strip now gives each reason once.
+  - The catalogue now reads and verifies itself before it offers Open its circuit, and the check waits for that offer.
+  - One web run met a single HTTP 502 on Explorer's read of the active catalogue. The page said so (“Could not verify the selected
+    circuit (HTTP 502)”), and the next run passed.
 
 **Still open.**
 - Catalogue declarations, each on the owner's word:
