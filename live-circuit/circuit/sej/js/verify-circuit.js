@@ -125,8 +125,9 @@ function detailOf(x, v) {
     }
     if (!r.disposition && r.of) lines.push(W.partial);
   }
-  // Nothing claimed says why; a PROVED says what it covers and what it rests on.
-  if (!r.disposition && r.reason && !(ob.kind === 'face' && r.unknown)) lines.push(fill(W.reason, { about: reasonAbout(r.reason) }));
+  // Nothing claimed says why, once: not again where an example already said it. A PROVED says what it covers and what it rests on.
+  const told = ob.kind === 'examples' && (r.checks ?? []).some((/** @type {any} */ c) => c.because === r.reason);
+  if (!r.disposition && r.reason && !told && !(ob.kind === 'face' && r.unknown)) lines.push(fill(W.reason, { about: reasonAbout(r.reason) }));
   if (r.disposition && r.disposition === C?.holds && C.holds === 'PROVED') lines.push(scopeOf(x.method));
   return lines.join(' ');
 }

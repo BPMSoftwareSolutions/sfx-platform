@@ -396,8 +396,8 @@
     "first": "First that fails"
   },
   "boards": {
-    "points": "{of} points · {failed} fail · {outside} outside the contract",
-    "schedules": "{of} schedules of {instances} · {violating} violate",
+    "points": "{of} points · {failed} fail · {outside} outside the contract · {engaged} engage the property",
+    "schedules": "{of} schedules of {instances} · {violating} violate · {states} states",
     "fixtures": "{of} fixtures · {held} reach what they expect",
     "kernels": "{of} kernels · {outcome}",
     "scenarios": "{of} scenarios · {transitions} transitions",

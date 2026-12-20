@@ -152,6 +152,26 @@ method runs only over the design's simulated inputs. Read each result in the ind
   - a declared failure: `DECLARED_FAILURE`;
   - an intermediate scenario: `INTERMEDIATE`.
 - Every result that claims nothing says why. Every `PROVED` shows its scope and the assumptions it rests on.
+- A bounded domain is complete only when the verifier works out that it is. The domain must have no `where`, and each field must
+  hold every value its contract admits: the source's input, the answer contract of the step it fills, or each variant the root can
+  enter. Its absence counts too, where the contract allows it. Every other input must be fixed by the domain; those fixed inputs
+  are the claim's scope (`fixed`). A domain's own `complete` is never taken. Only a complete domain can give `PROVED`;
+  anything else gives `BOUNDED_VERIFIED`.
+- A property that no point engages claims nothing, for `VACUOUS`. A point engages it when the property holds there by more than a
+  branch that is the literal `true` (`engaged`). The design's boards show the count.
+- What a declared property covers is worked out from what it reads (`coversOf`):
+  - the steps it names, the answer it reads and the outcomes, closed over every step those read;
+  - every step before the last of them;
+  - each of those steps' provider request and answer contracts.
+
+  A provider contract revision therefore makes the result `STALE`. The receipt digest covers the same contracts.
+- Every result names its verifier: the pinned text of `verify.js` (`VERIFIER_MODULE`) and the claim and derivation rules. A change
+  to either moves every covered digest, so every result goes `STALE`. After an edit to `verify.js`, run
+  `node --import ./tools/frontend-kernel/register.mjs tools/verification/pin-verifier.mjs`. `verification/methods.test.mjs` fails
+  until you do. The evaluator, the validator and the fixtures' classification are assumptions (A1, A4), not part of the pin.
+- Interleavings stop at a budget of schedules (5,000 unless a spec says otherwise) and count each distinct state once (`states`).
+  Past the budget, a property that held on every schedule seen claims nothing, for `BUDGET_EXCEEDED`. A schedule that breaks it
+  within the budget is still a counterexample.
 
 **Assumptions.** A claim rests on these. Each is named in `sej/data/dispositions.json` and shown beside the claims that rest on it.
 
@@ -161,8 +181,8 @@ method runs only over the design's simulated inputs. Read each result in the ind
 | A2 `inputs` | Every input conforms to the circuit's input contract, as kernel admission checks it | Not checked against kernel admission |
 | A3 `providers` | Every provider answers within its declared answer contract | Named only on totality |
 | A4 `validator` | `sej/js/schema.js` judges a contract as kernel admission does | It does not enforce `format`, `multipleOf`, `exclusiveMinimum`, `exclusiveMaximum`, `patternProperties`, `propertyNames`, `prefixItems` or `unevaluated*`, and it passes a pattern it cannot compile |
-| A5 `sql` | The T-SQL reading takes a `CASE` as an exact, case-sensitive lookup | Collation, trailing spaces, `nvarchar(n)` truncation and NULL are not modelled |
-| A6 `domain` | A bounded domain holds the values that matter | Domains are chosen by hand |
+| A5 `sql` | The T-SQL reading's exact lookup answers as SQL Server's `CASE` does | Checked by the reader. For every value that reaches a route, `tsqlRouteOf` works out SQL Server's answer, with a case-insensitive collation (staging is CI_AS), trailing spaces ignored, the declared `nvarchar(n)`, and NULL or empty. A route is `exact` when they never differ. A route that differs claims nothing (`MODEL_DIFFERS`), and one over a free string is never `PROVED`. Accent sensitivity follows JavaScript's case folding |
+| A6 `domain` | A bounded domain holds the values that matter | Chosen by hand. A domain is complete only when it is computed to be (above) |
 | A7 `interleavings` | Each provider call is atomic and each provider model is faithful. The only fault injected is one lost receipt | Design only |
 
 ## Implementation

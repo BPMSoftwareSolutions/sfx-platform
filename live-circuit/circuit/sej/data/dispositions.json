@@ -129,6 +129,14 @@
     {
       "id": "NO_RECEIPT",
       "about": "No prover receipt covers exactly what the obligation covers now."
+    },
+    {
+      "id": "BUDGET_EXCEEDED",
+      "about": "The search stopped at its budget before it saw every schedule, and none it saw breaks the property: nothing is claimed for the rest."
+    },
+    {
+      "id": "MODEL_DIFFERS",
+      "about": "The reading of a statement differs from what SQL Server answers on a value its contract admits (collation, trailing spaces, length or an empty field): every point ran the wrong reading."
     }
   ],
   "assumptions": [

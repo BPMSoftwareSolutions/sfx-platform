@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fixtureRunOf } from '../sej/js/from-sej.js';
 import { canonical, sha256 } from '../sej/js/declaration.js';
-import { contextOf, stateOfCapability as stateOf, capabilityWorldOf as worldOf, obligationsOf, resultOf, keptRunOf as ranOf, dispositionOf, coveredDigestOf as digestOf } from '../sej/js/verify.js';
+import { readFileSync } from 'node:fs';
+import { contextOf, stateOfCapability as stateOf, capabilityWorldOf as worldOf, obligationsOf, resultOf, keptRunOf as ranOf, dispositionOf, coveredDigestOf as digestOf, verifierOf } from '../sej/js/verify.js';
 import { bundle } from './design.mjs';
 
 const D = bundle(), V = contextOf(D), Dp = D.dispositions, C = Dp.claims;
@@ -21,6 +22,117 @@ test('An empty declared domain cannot establish a bounded or exhaustive result',
   assert.equal(result.disposition, null);
   assert.equal(result.reason, 'EMPTY_DOMAIN');
 });
+/** A capability at a state with every obligation declared, and the one obligation named. @param {string} capId @param {string} obId */
+const onOf = (capId, obId) => { const x = every.find(y => y.cap.id === capId && y.obs.some(o => o.id === obId)); return { cap: x.cap, s: x.s, ob: x.obs.find(o => o.id === obId) }; };
+
+test('A bounded domain is complete only when it holds every value its contract admits, never by a flag (the audit of December 20, D9)', () => {
+  const { cap, s, ob } = onOf('governed-formal-verification', 'routes');
+  const dom = ob.domain ?? D.obligations.domains[ob.kind];
+  // Every reading the request contract's enum admits: PROVED, and it says what it held fixed.
+  const full = resultOf(contextOf(D), cap, ob, 'bounded', s);
+  assert.equal(full.complete, true);
+  assert.equal(full.disposition, C.exhaustive.holds);
+  assert.deepEqual(full.fixed, dom.given);
+  // One reading of eight, still marked complete: bounded, never PROVED.
+  const cut = { ...ob, domain: { ...dom, complete: true, fields: { reading: { ...dom.fields.reading, values: dom.fields.reading.values.slice(0, 1) } } } };
+  const one = resultOf(contextOf(D), cap, cut, 'bounded', s);
+  assert.equal(one.complete, false);
+  assert.equal(one.disposition, C.bounded.holds);
+  // A ninth reading the contract admits leaves the same eight values incomplete, and moves what the result covers: STALE.
+  const decl = structuredClone(D.declarations[cap.id]), wider = { ...D, declarations: { ...D.declarations, [cap.id]: decl } };
+  decl.sources[decl.root].given.find((/** @type {any} */ g) => g.name === 'reading').schema.enum.push('ninth-reading');
+  assert.equal(D.declarations[cap.id].sources[decl.root].given.find((/** @type {any} */ g) => g.name === 'reading').schema.enum.length, 8);
+  const W = contextOf(wider), ninth = resultOf(W, W.cap(cap.id), ob, 'bounded', s);
+  assert.equal(ninth.complete, false);
+  assert.notEqual(ninth.disposition, C.exhaustive.holds);
+  assert.notEqual(digestOf(W, W.cap(cap.id), ob, s), digestOf(V, cap, ob, s));
+  // A domain filtered by `where` is never the whole admitted set.
+  const where = resultOf(contextOf(D), cap, { ...ob, domain: { ...dom, where: { op: 'literal', value: true } } }, 'bounded', s);
+  assert.equal(where.complete, false);
+});
+
+test('Over a declaration, PROVED needs the T-SQL reading exact on every value admitted; one that differs claims nothing (item 11)', () => {
+  const { cap, s, ob } = onOf('governed-formal-verification', 'routes');
+  const sql = D.declarations[cap.id].sql;
+  assert.ok(Object.values(sql).length && Object.values(sql).every((/** @type {any} */ x) => x.exact === true), 'the design\'s routes read exactly');
+  const as = (/** @type {any} */ exact, /** @type {any[]} */ differs) => {
+    const decl = { ...D.declarations[cap.id], sql: Object.fromEntries(Object.entries(sql).map(([k, x]) => [k, { ...x, exact, differs }])) };
+    return resultOf(contextOf({ ...D, declarations: { ...D.declarations, [cap.id]: decl } }), cap, ob, 'bounded', s);
+  };
+  const unknown = as(null, []);
+  assert.equal(unknown.complete, false);
+  assert.equal(unknown.disposition, C.bounded.holds);
+  const differs = as(false, [{ value: 'Witnesses', sql: 'behaviour', read: null }]);
+  assert.equal(differs.disposition, null);
+  assert.equal(differs.reason, 'MODEL_DIFFERS');
+  assert.equal(differs.sql[0].differs[0].value, 'Witnesses');
+  assert.ok(Dp.reasons.some((/** @type {any} */ x) => x.id === 'MODEL_DIFFERS'));
+});
+
+test('A property no point engages claims nothing: VACUOUS, never a pass', () => {
+  const { cap, s, ob } = onOf('assess-pickup-availability', 'no-oversell');
+  const never = { ...ob, property: { op: 'if', when: { op: 'literal', value: false }, then: { op: 'literal', value: false }, else: { op: 'literal', value: true } } };
+  const r = resultOf(contextOf(D), cap, never, 'bounded', s);
+  assert.equal(r.failed, 0);
+  assert.equal(r.engaged, 0);
+  assert.equal(r.disposition, null);
+  assert.equal(r.reason, 'VACUOUS');
+  // The declared property is engaged at some point, and says how many.
+  const held = resultOf(contextOf(D), cap, ob, 'bounded', s);
+  assert.ok(held.engaged > 0 && held.engaged <= held.of);
+});
+
+test('What a declared property covers is worked out from what it reads: a provider contract it reads moves it to STALE (the audit, item 8)', () => {
+  const cap = V.cap('assess-pickup-availability');
+  let pairs = 0;
+  for (const st of cap.states.filter((/** @type {any} */ x) => cap.states.some((/** @type {any} */ y) => y.id === x.id + 't'))) {
+    const a = at(cap, st.id), b = at(cap, st.id + 't');
+    for (const ob of obligationsOf(V, cap, a).filter((/** @type {any} */ o) => o.property)) {
+      const w = worldOf(V, cap, stateOf(cap, st.id)), reads = w.sources[w.root].steps.find((/** @type {any} */ y) => y.provider).provider;
+      for (const part of ['given', 'outcomes', `answer:${reads}`, `request:${reads}`]) assert.ok(ob.covers.includes(part), `${ob.id} covers ${part}`);
+      // The tightened answer contract is all that differs between the two states: what the property covers moved.
+      assert.notEqual(digestOf(V, cap, ob, a), digestOf(V, cap, ob, b), `${ob.id} at ${st.id} and ${st.id}t`);
+      pairs++;
+    }
+  }
+  assert.ok(pairs >= 4);
+});
+
+test('Every result names the verifier that worked it out; a change to the verifier or its claim rules moves what it covers', () => {
+  // verify.js pins its own text, so a result can say which verifier it came from. An edit to verify.js pins it again.
+  const text = readFileSync(new URL('../sej/js/verify.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const pin = text.match(/^export const VERIFIER_MODULE = '(sha256:[0-9a-f]{64})';$/m);
+  assert.ok(pin, 'verify.js pins itself in VERIFIER_MODULE');
+  assert.equal(pin[1], sha256(text.replace(pin[0], "export const VERIFIER_MODULE = '';")), 'verify.js changed: pin it again (tools/verification/pin-verifier.mjs)');
+  const { cap, s, ob } = onOf('assess-pickup-availability', 'no-oversell');
+  const r = resultOf(contextOf(D), cap, ob, 'bounded', s);
+  assert.equal(r.verifier, verifierOf(D));
+  const rules = { ...D, dispositions: { ...D.dispositions, reasons: [...D.dispositions.reasons, { id: 'ANOTHER', about: 'Another reason.' }] } };
+  assert.notEqual(verifierOf(rules), verifierOf(D));
+  assert.notEqual(digestOf(contextOf(rules), cap, ob, s), digestOf(contextOf(D), cap, ob, s));
+});
+
+test('Interleavings stop at their budget: past it a property claims nothing, a schedule that breaks it within it still stands', () => {
+  const cap = V.cap('hold-pickup-order'), budget = (/** @type {any} */ ob) => ({ ...ob, explore: ob.explore.map((/** @type {any} */ e) => ({ ...e, budget: 10 })) });
+  const on = (/** @type {string} */ st) => { const s = at(cap, st); return { s, ob: obligationsOf(V, cap, s).find((/** @type {any} */ o) => o.id === 'safety') }; };
+  // Every schedule explored, each distinct state counted once.
+  const h2 = on('h2'), whole = resultOf(contextOf(D), cap, h2.ob, 'interleavings:three', h2.s);
+  assert.equal(whole.of, 66);
+  assert.equal(whole.exceeded, false);
+  assert.ok(whole.states > 0 && whole.states < whole.of * 12, `${whole.states} states`);
+  const cut = resultOf(contextOf(D), cap, budget(h2.ob), 'interleavings:three', h2.s);
+  assert.equal(cut.exceeded, true);
+  assert.equal(cut.of, 10);
+  assert.equal(cut.disposition, null);
+  assert.equal(cut.reason, 'BUDGET_EXCEEDED');
+  // A broken schedule found inside the budget is a counterexample with its order.
+  const h1 = on('h1'), found = resultOf(contextOf(D), cap, budget(h1.ob), 'interleavings:three', h1.s);
+  assert.equal(found.exceeded, true);
+  assert.equal(found.disposition, C.interleavings.fails);
+  assert.ok(found.first?.order?.length > 0);
+  assert.ok(Dp.reasons.some((/** @type {any} */ x) => x.id === 'BUDGET_EXCEEDED'));
+});
+
 /** Every obligation an act could declare for a capability, declared. @param {any} cap */
 const declaredAll = (cap) => D.obligations.declared.filter((/** @type {any} */ o) => o.capability === cap.id && o.declare).map((/** @type {any} */ o) => `${cap.id}|${o.id}`);
 /** A scene's state with only this capability at a state, every obligation declared, and no evidence beyond the revision. @param {any} cap @param {string} st */

@@ -2,10 +2,10 @@
   "$schema": "contracts/rules.schema.json",
   "about": "How an estate declaration (sidefx-capability-authority.v1) is read into SEJ, by rule: each scenario becomes an SEJ source, its statement read by the first rule whose pattern it matches, each declared variant a step that runs the scenario that variant selects, and each outcome named by the reading its contract names. The reader (js/reader.js) holds no pattern of its own: every pattern is here, and every form it writes is credited to the rule that wrote it.",
   "profile": "tsql",
-  "revision": 1,
+  "revision": 2,
   "field": {
-    "says": "A request field the statement reads from its input, as COALESCE(NULLIF(JSON_VALUE(@input,'$.<field>'),N''),…) reads it: the field's name, under payload or not.",
-    "pattern": "DECLARE\\s+@(\\w+)\\s+nvarchar\\(\\d+\\)=COALESCE\\(NULLIF\\(JSON_VALUE\\(@input,'\\$\\.(?:payload\\.)?(\\w+)'\\)"
+    "says": "A request field the statement reads from its input, as DECLARE @<name> nvarchar(<n>)=COALESCE(NULLIF(JSON_VALUE(@input,'$.<field>'),N''),…) reads it: the variable, its declared length (a number or max), and the field's name, under payload or not.",
+    "pattern": "DECLARE\\s+@(\\w+)\\s+nvarchar\\((\\d+|max)\\)=COALESCE\\(NULLIF\\(JSON_VALUE\\(@input,'\\$\\.(?:payload\\.)?(\\w+)'\\)"
   },
   "statements": [
     {

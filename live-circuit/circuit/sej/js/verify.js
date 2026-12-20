@@ -30,6 +30,19 @@ export function inspectionInputs(view) {
     view.kernels?.kernels?.find((/** @type {any} */ k) => k.id === kernel) ?? kernel ?? null];
 }
 
+/**
+ * This module's own text, pinned (sha256 of verify.js with this line's value empty, line ends as \n). verification/methods.test.mjs fails
+ * when the text moves until it is pinned again, so a result says which verifier worked it out. The evaluator, the validator and the
+ * fixtures' classification it calls are assumptions it names (dispositions.json assumptions), not part of the pin.
+ */
+export const VERIFIER_MODULE = 'sha256:febbfef50642420828d37dccdb0e30ac2f14cebbacec21aa316dab422dea4f96';
+const verifiers = new WeakMap();
+/** The verifier a result comes from: this module's pin and the claim and derivation rules it reads. @param {any} D @returns {string} */
+export function verifierOf(D) {
+  if (!verifiers.has(D)) verifiers.set(D, digest({ module: VERIFIER_MODULE, dispositions: D.dispositions ?? null, derive: D.obligations?.derive ?? null }));
+  return verifiers.get(D);
+}
+
 /** @param {any} D the bundle */
 export function contextOf(D) {
   /** @type {Map<string, any>} */ const memo = new Map();
@@ -149,10 +162,37 @@ export function obligationsOf(V, cap, s) {
     for (const d of O.declared.filter((/** @type {any} */ x) => x.capability === cap.id)) {
       if (d.requirement && d.requirement !== world.requirement) continue;
       if (d.declare && !(s.declared ?? []).includes(`${cap.id}|${d.id}`)) continue;
-      out.push(d);
+      out.push(d.property && src?.steps ? { ...d, covers: coversOf(src, d) } : d);
     }
     return out;
   });
+}
+
+/** The steps a part of SEJ reads by name: each path's first segment that no `from` qualifies. @param {any} x @param {Set<string>} [out] */
+function namesRead(x, out = new Set()) {
+  if (Array.isArray(x)) for (const y of x) namesRead(y, out);
+  else if (x && typeof x === 'object') {
+    if (x.op === 'path' && !x.from && typeof x.path === 'string') out.add(x.path.split('.')[0]);
+    for (const y of Object.values(x)) namesRead(y, out);
+  }
+  return out;
+}
+
+/**
+ * What a declared property, run over the circuit, rests on, worked out rather than written: what it reads (the steps its obligation
+ * names, the answer it reads, the outcomes) closed over every step those read; every step before the last of them, since any can end
+ * the run first; each such step's provider, its request and its answer contract; the input and the outcomes. Its declared parts stay.
+ * @param {any} src @param {any} ob
+ */
+function coversOf(src, ob) {
+  const names = src.steps.map((/** @type {any} */ y) => y.name), by = new Map(src.steps.map((/** @type {any} */ y) => [y.name, y]));
+  const want = new Set((ob.covers ?? []).filter((/** @type {string} */ c) => c.startsWith('operation:')).map((/** @type {string} */ c) => c.slice(10)));
+  if (ob.reads) want.add(ob.reads);
+  for (const n of namesRead([ob.property, src.outcomes.map((/** @type {any} */ o) => o.when)])) if (by.has(n)) want.add(n);
+  for (const queue = [...want]; queue.length;) for (const m of namesRead(by.get(queue.pop()))) if (by.has(m) && !want.has(m)) { want.add(m); queue.push(m); }
+  const steps = names.slice(0, Math.max(-1, ...[...want].map((n) => names.indexOf(n))) + 1);
+  const providers = [...new Set(steps.map((/** @type {string} */ n) => by.get(n).provider).filter(Boolean))];
+  return [...new Set([...(ob.covers ?? []), 'given', ...steps.map((/** @type {string} */ n) => `operation:${n}`), ...providers.flatMap((p) => [`request:${p}`, `answer:${p}`]), 'outcomes'])];
 }
 /** The input field a step passes first, where its tie starts. @param {any} st */
 const firstPassed = (st) => Object.values(st.expression?.fields ?? {}).map((/** @type {any} */ x) => x.path).find(Boolean) ?? '';
@@ -180,7 +220,8 @@ export function coveredDigestOf(V, cap, ob, s) {
     pins: () => x.pins, records: () => x.records, invoked: () => x.invoked,
     inspection: () => inspectionInputs(V.D.docs[cap.reads.from].view),
   };
-  return digest((ob.covers ?? ['source']).map((/** @type {string} */ c) => [c, part[c.split(':')[0]](c.split(':').slice(1).join(':'))]));
+  // The verifier that works the result out is part of what it rests on: a change to it, or to its rules, leaves every result STALE.
+  return digest([...(ob.covers ?? ['source']).map((/** @type {string} */ c) => [c, part[c.split(':')[0]](c.split(':').slice(1).join(':'))]), ['verifier', verifierOf(V.D)]]);
 }
 
 // ------------------------------------------------------------------ results and dispositions
@@ -191,7 +232,7 @@ export function coveredDigestOf(V, cap, ob, s) {
  */
 export function resultOf(V, cap, ob, method, s) {
   const st = stateOfCapability(cap, s.st[cap.id]), x = extrasOf(s, cap.id);
-  return V.once(`result|${cap.id}|${st.id}|${ob.id}|${method}|${canonical(x)}`, () => ({ ...runMethod(V, cap, ob, method, capabilityWorldOf(V, cap, st), x), method, digest: coveredDigestOf(V, cap, ob, s) }));
+  return V.once(`result|${cap.id}|${st.id}|${ob.id}|${method}|${canonical(x)}`, () => ({ ...runMethod(V, cap, ob, method, capabilityWorldOf(V, cap, st), x), method, digest: coveredDigestOf(V, cap, ob, s), verifier: verifierOf(V.D) }));
 }
 
 /**
@@ -330,7 +371,10 @@ function runMethod(V, cap, ob, method, world, x) {
     // A domain whose obligation enters a scenario by a field (`enter`): the scenario the root's transition for that value selects, run
     // on its own, and whether the root itself would send that combination there.
     const enter = (/** @type {any} */ fx) => {
-      const t = world.transitions.find((/** @type {any} */ y) => y.from === world.root && y.variant === fx.given[ob.enter]), w = { ...world, root: t.to };
+      const t = (world.transitions ?? []).find((/** @type {any} */ y) => y.from === world.root && y.variant === fx.given[ob.enter]);
+      // A value the root sends nowhere is outside the domain, never a run.
+      if (!t) return { r: null, sent: null };
+      const w = { ...world, root: t.to };
       const { [ob.enter]: _, ...given } = fx.given;
       return { r: run({ ...fx, given, answers: answersFor(w, null) }, world.kernel, w), sent: scenarioPathOf(run({ ...fx, given, answers: answersFor(world, null) }))[0] === t.to };
     };
@@ -340,18 +384,27 @@ function runMethod(V, cap, ob, method, world, x) {
       // A declaration's statements are answered as the routing model answers them: rows the reading found, none here.
       const fx = { label: `point ${points.length + 1}`, given: p.given, answers: world.declaration ? answersFor(world, null) : p.answers };
       const { r, sent } = ob.enter ? enter(fx) : { r: run(fx), sent: null };
+      if (!r) { outside++; continue; }
       // What a contract refuses to admit (a request or an answer it doesn't hold) is outside the domain, never a counterexample.
       if (r.caught?.side === 'answer' || r.caught?.side === 'request') { outside++; continue; }
       const refused = r.caught?.side === 'refused' ? r.caught.step : null, path = scenarioPathOf(r), verifier = path.at(-1) ?? null;
       const scope = { input: fx.given, answer: ob.reads ? p.answers[ob.reads] ?? null : null, outcome: r.outcome, reached: reachedOf(r), refused, verifier, reading: verifier ? R[verifier] ?? null : null, sent };
       const holds = ob.property ? evaluate(ob.property, scope) === true : !refused && r.outcome !== null;
-      points.push({ n: points.length + 1, given: fx.given, answers: fx.answers, outcome: r.outcome, reached: scope.reached, path, verifier, sent, refused, error: r.caught?.errors?.[0]?.message ?? null, holds, x: evaluate(ob.axes?.x ?? lit(null), scope), y: evaluate(ob.axes?.y ?? lit(null), scope) });
+      // Engaged: the property held by more than a branch that is `true` whatever the point is.
+      const engaged = ob.property ? !holds || !vacuousAt(ob.property, scope) : true;
+      points.push({ n: points.length + 1, given: fx.given, answers: fx.answers, outcome: r.outcome, reached: scope.reached, path, verifier, sent, refused, error: r.caught?.errors?.[0]?.message ?? null, holds, engaged, x: evaluate(ob.axes?.x ?? lit(null), scope), y: evaluate(ob.axes?.y ?? lit(null), scope) });
     }
-    const bad = points.filter((p) => !p.holds);
+    const bad = points.filter((p) => !p.holds), engaged = points.filter((p) => p.engaged).length;
     // A counterexample that only an answer its provider's contract admits can reach is an assumption about that provider.
     const assumption = bad.length && ob.kind === 'total' ? { provider: ob.provider, ...(D.obligations.assumptions[ob.provider] ?? {}) } : null;
-    const disposition = !points.length ? null : !bad.length ? (dom.complete ? D.dispositions.claims.exhaustive.holds : C.holds) : assumption ? D.dispositions.claims.assumption.fails : C.fails;
-    return { disposition, ...(points.length ? {} : { reason: 'EMPTY_DOMAIN' }), points, failed: bad.length, of: points.length, outside, first: bad[0] ?? null, assumption, complete: !!dom.complete, sent: ob.enter ? points.filter((p) => p.sent).length : null, behaving: ob.enter ? points.filter((p) => p.outcome !== null).length : null };
+    // Exhaustive only over every value each field's contract admits, worked out here; a domain's own word for it is never taken.
+    const complete = completeOf(dom, ob, world);
+    // A declaration's routes read as SQL Server answers them only where the reader found them exact: one that differs on a value its
+    // contract admits makes every point a run of the wrong reading.
+    const sql = world.declaration ? Object.entries(world.declaration.sql ?? {}).map(([scenario, x]) => ({ scenario, .../** @type {any} */ (x) })) : null;
+    const reason = !points.length ? 'EMPTY_DOMAIN' : sql?.some((x) => x.exact === false) ? 'MODEL_DIFFERS' : !bad.length && !engaged ? 'VACUOUS' : null;
+    const disposition = reason ? null : !bad.length ? (complete ? D.dispositions.claims.exhaustive.holds : C.holds) : assumption ? D.dispositions.claims.assumption.fails : C.fails;
+    return { disposition, ...(reason ? { reason } : {}), ...(sql ? { sql: sql.filter((x) => x.exact !== true) } : {}), points, failed: bad.length, of: points.length, outside, engaged, first: bad[0] ?? null, assumption, complete, fixed: dom.given ?? null, sent: ob.enter ? points.filter((p) => p.sent).length : null, behaving: ob.enter ? points.filter((p) => p.outcome !== null).length : null };
   }
 
   if (engine === 'proof') {
@@ -374,10 +427,12 @@ function runMethod(V, cap, ob, method, world, x) {
 
   if (engine === 'interleavings') {
     const spec = (ob.explore ?? []).find((/** @type {any} */ e) => e.id === option) ?? ob.explore[0];
-    const ex = V.once(`explore|${cap.id}|${canonical(world.edits ?? [])}|${spec.id}`, () => explore(V, world, spec));
+    const ex = V.once(`explore|${cap.id}|${canonical(world.edits ?? [])}|${spec.id}|${spec.budget ?? BOUND.schedules}`, () => explore(V, world, spec));
     const judged = ex.schedules.map((/** @type {any} */ sc) => ({ ...sc, holds: evaluate(ob.property, { initial: ex.store, state: sc.state, runs: sc.runs, serial: ex.serialStates }) === true }));
     const violating = judged.filter((/** @type {any} */ sc) => !sc.holds).length;
-    return { disposition: pass(violating === 0), schedules: judged, of: judged.length, violating, serial: ex.serialStates.length, instances: spec.instances.length, spec: spec.id, store: ex.store, first: judged.find((/** @type {any} */ sc) => !sc.holds) ?? null };
+    // Past its budget, a property that held on every schedule seen claims nothing; a schedule that breaks it is a counterexample still.
+    const over = ex.exceeded && !violating;
+    return { disposition: over ? null : pass(violating === 0), ...(over ? { reason: 'BUDGET_EXCEEDED' } : {}), exceeded: ex.exceeded, budget: ex.budget, states: ex.states, schedules: judged, of: judged.length, violating, serial: ex.serialStates.length, instances: spec.instances.length, spec: spec.id, store: ex.store, first: judged.find((/** @type {any} */ sc) => !sc.holds) ?? null };
   }
 
   if (engine === 'trace') {
@@ -420,8 +475,10 @@ function runMethod(V, cap, ob, method, world, x) {
 }
 /** What an obligation covers in a world, for a receipt: the obligation's covered parts as the world holds them. @param {any} D @param {any} ob @param {any} world */
 function digestOfWorld(D, ob, world) {
-  const src = world.sources[world.root];
-  return digest({ property: ob.property, steps: (ob.covers ?? []).filter((/** @type {string} */ c) => c.startsWith('operation:')).map((/** @type {string} */ c) => src.steps.find((/** @type {any} */ y) => y.name === c.slice(10)) ?? null), outcomes: src.outcomes });
+  const src = world.sources[world.root], named = (/** @type {string} */ k) => (ob.covers ?? []).filter((/** @type {string} */ c) => c.startsWith(k + ':')).map((/** @type {string} */ c) => c.slice(k.length + 1));
+  // The provider contracts it covers too: a proof that rests on what an answer may be is a proof about that contract.
+  const contracts = ['request', 'answer'].flatMap((k) => named(k).map((p) => [k, p, src.providers?.find((/** @type {any} */ x) => x.id === p)?.[k] ?? null]));
+  return digest({ property: ob.property, steps: named('operation').map((n) => src.steps.find((/** @type {any} */ y) => y.name === n) ?? null), outcomes: src.outcomes, ...(contracts.length ? { contracts } : {}) });
 }
 /** What a receipt must cover for an obligation at a world: the bundle checks each receipt names one of these. */
 export const receiptDigestOf = digestOfWorld;
@@ -470,7 +527,7 @@ const READ = [...ENFORCED, ...ANNOTATIONS];
 /** Every JSON type a schema with no type admits; number holds the integers. */
 const ALL = ['null', 'boolean', 'object', 'array', 'number', 'string'];
 /** The bound each search states: the runs a face's witness search may make, the inputs a decision's may try. */
-export const BOUND = { face: 400, decision: 256 };
+export const BOUND = { face: 400, decision: 256, schedules: 5000 };
 /** A field the input leaves out: the request carries null in its place. */
 const ABSENT = Symbol('absent');
 
@@ -808,6 +865,77 @@ function pointsOf(d, ob, world) {
   });
 }
 
+/** Whether a property holds at a point only by a branch that is the literal `true`: its `if`s followed as the point takes them. @param {any} x @param {any} scope @returns {boolean} */
+function vacuousAt(x, scope) {
+  if (x?.op === 'if') return vacuousAt(evaluate({ op: 'if', when: x.when, then: lit(true), else: lit(false) }, scope) === true ? x.then : x.else, scope);
+  return x?.op === 'literal' && x.value === true;
+}
+
+/**
+ * Every value a contract admits, where that is finite: a const, an enum, a boolean, null, a bounded integer, or a union of them, each kept
+ * only if the whole schema admits it. Anything else: null, and nothing over it is complete. @param {any} s @param {any} root @param {number} [n] @returns {any[] | null}
+ */
+function admittedOf(s, root, n = 0) {
+  const r = resolvedIn(s, root);
+  if (r === false) return [];
+  if (!r || typeof r !== 'object' || n > 8) return null;
+  /** @type {any[] | null} */ let vs = null;
+  if ('const' in r) vs = [r.const];
+  else if (Array.isArray(r.enum)) vs = r.enum;
+  else if (r.anyOf || r.oneOf) {
+    const parts = (r.anyOf ?? r.oneOf).map((/** @type {any} */ x) => admittedOf(x, root, n + 1));
+    if (parts.some((/** @type {any} */ p) => !p)) return null;
+    vs = parts.flat();
+  } else {
+    const types = Array.isArray(r.type) ? r.type : r.type ? [r.type] : [];
+    if (!types.length) return null;
+    vs = [];
+    for (const t of types) {
+      if (t === 'boolean') vs.push(true, false);
+      else if (t === 'null') vs.push(null);
+      else if (t === 'integer' && Number.isFinite(r.minimum) && Number.isFinite(r.maximum) && r.maximum - r.minimum <= BOUND.decision) for (let i = Math.ceil(r.minimum); i <= r.maximum; i++) vs.push(i);
+      else return null;
+    }
+  }
+  const whole = withDefs(r, root), seen = new Set();
+  return vs.filter((v) => !validate(whole, v).length && !seen.has(canonical(v)) && seen.add(canonical(v)));
+}
+
+/**
+ * Whether a bounded domain is every point its contracts admit, so that holding at each is holding for all: no `where` narrows it; each
+ * field holds every value its contract admits (the source's input, the answer contract of the step it is read into, or each variant
+ * the root can enter), and the field's absence where the contract lets it be absent; every other input is fixed by the domain, and
+ * every other member of an answer it fills is a field too. Inputs the domain fixes are its scope (`fixed`), said with the result.
+ * @param {any} dom @param {any} ob @param {any} world @returns {boolean}
+ */
+function completeOf(dom, ob, world) {
+  if (dom.where) return false;
+  // Exhaustive over a declaration only where its reading of every route is exact on what the contract admits.
+  if (world.declaration && Object.values(world.declaration.sql ?? {}).some((/** @type {any} */ x) => x.exact !== true)) return false;
+  const src = world.sources[world.root], takes = takesOf(src), fields = dom.fields ?? {};
+  if (Object.keys(takes.properties ?? {}).some((k) => !(k in fields) && !(k in (dom.given ?? {})))) return false;
+  const answerOf = () => src.providers?.find((/** @type {any} */ p) => p.id === src.steps.find((/** @type {any} */ y) => y.name === ob.reads)?.provider)?.answer ?? null;
+  for (const [k, f] of Object.entries(fields)) {
+    const F = /** @type {any} */ (f);
+    const values = (F.values ?? Array.from({ length: F.to - F.from + 1 }, (_, i) => F.from + i)).map((/** @type {any} */ v) => ('absent' in dom && v === dom.absent ? ABSENT : v));
+    /** @type {any[] | null} */ let admitted = null;
+    if (ob.enter === k) admitted = (world.transitions ?? []).filter((/** @type {any} */ t) => t.from === world.root).map((/** @type {any} */ t) => t.variant);
+    else if (F.into === 'input') {
+      admitted = takes.properties?.[k] ? admittedOf(takes.properties[k], takes.properties[k]) : null;
+      if (admitted && !(takes.required ?? []).includes(k)) admitted.push(ABSENT);
+    } else if (F.into === 'answer') {
+      const A = answerOf(), S = A ? resolvedIn(A, A) : null;
+      if (!S || S.additionalProperties !== false || Object.keys(S.properties ?? {}).some((p) => !(p in fields))) return false;
+      admitted = S.properties?.[k] ? admittedOf(S.properties[k], A) : null;
+      if (admitted && !(S.required ?? []).includes(k)) admitted.push(ABSENT);
+    }
+    if (!admitted?.length) return false;
+    const has = new Set(values.map((/** @type {any} */ v) => (v === ABSENT ? 'absent' : canonical(v))));
+    if (!admitted.every((v) => has.has(v === ABSENT ? 'absent' : canonical(v)))) return false;
+  }
+  return Object.keys(fields).length > 0;
+}
+
 /** The outcome a run ends at, deepest first: through every scenario it entered. @param {any} r @returns {string | null} */
 export function reachedOf(r) {
   const inner = (r?.steps ?? []).filter((/** @type {any} */ y) => y.kind === 'scenario' && !y.skipped && y.run).at(-1);
@@ -861,8 +989,13 @@ function explore(V, world, spec) {
     }
   };
   /** @type {any[]} */ const schedules = [];
+  // A budget on the schedules walked; every distinct state of the store and the instances, counted once.
+  const budget = spec.budget ?? BOUND.schedules, seen = new Set();
+  let exceeded = false;
   /** @param {any[]} insts @param {any} state @param {any[]} order */
   const walk = (insts, state, order) => {
+    if (schedules.length >= budget) { exceeded = true; return; }
+    seen.add(canonical([state, insts.map((i) => [i.id, i.answers, i.sent, !!i.done])]));
     // An instance with no call left to make has ended: that is no action of its own, so it never adds a schedule.
     const now = insts.map((i) => { if (i.done) return i; const r = runOf(world, i.given, i.answers), p = pending(r); return p ? { ...i, next: p } : { ...i, done: r }; });
     const open = now.filter((i) => !i.done);
@@ -880,5 +1013,5 @@ function explore(V, world, spec) {
   walk(spec.instances.map((/** @type {any} */ y, /** @type {number} */ i) => ({ id: y.id ?? `${i + 1}`, given: y.given, retry: y.retry ?? null, answers: {}, sent: {}, done: null })), init, []);
   // Serial: each instance's actions together. The stores the serial orders leave are what an atomic hold may leave.
   const serial = schedules.filter((sc) => sc.order.every((/** @type {any} */ a, /** @type {number} */ i) => i === 0 || a.instance === sc.order[i - 1].instance || !sc.order.slice(i).some((/** @type {any} */ b) => b.instance === sc.order[i - 1].instance)));
-  return { schedules: schedules.map((sc) => ({ ...sc, serial: serial.includes(sc) })), serialStates: serial.map((sc) => sc.state), store: init };
+  return { schedules: schedules.map((sc) => ({ ...sc, serial: serial.includes(sc) })), serialStates: serial.map((sc) => sc.state), store: init, exceeded, budget, states: seen.size };
 }

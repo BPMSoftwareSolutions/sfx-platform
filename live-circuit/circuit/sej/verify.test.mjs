@@ -327,3 +327,58 @@ test('The claim rules keep an inconclusive result apart from a failing one, and 
     assert.ok(reasons.has(id), id);
   for (const [m, c] of Object.entries(C)) if (/** @type {any} */ (c).holds === 'PROVED') assert.ok(/** @type {any} */ (c).scope, `${m}: a PROVED claim names its scope`);
 });
+
+// The T-SQL reading (js/verify-reader.js, verification/data/rules.json): SQL Server answers a simple CASE under the database's collation
+// (staging: CI_AS), with trailing spaces ignored, after the declared nvarchar(n) truncates the value, and with NULL or an empty field
+// matching no arm. The reader says, for every value the input contract admits, where its exact lookup differs from that answer.
+const route = (/** @type {any} */ reading) => ({
+  capabilityId: 'route-check',
+  contracts: [{ id: 'route-check-request', schema: { type: 'object', properties: { reading } } }, { id: 'route-check-out', schema: {} },
+    { id: 'route-check-a', schema: { properties: { reading: { const: 'a' } } } }, { id: 'route-check-b', schema: { properties: { reading: { const: 'b' } } } }],
+  scenarios: [
+    { scenarioId: 'route', root: true, inputId: 'route-check-request', inputContract: 'route-check-request', outcomeContract: 'route-check-out', variants: ['A', 'B'],
+      portBindings: [{ configuration: { statement: "DECLARE @reading nvarchar(3)=COALESCE(NULLIF(JSON_VALUE(@input,'$.reading'),N''),N'');\nDECLARE @route nvarchar(64)=CASE @reading WHEN N'abc' THEN N'A' WHEN N'x.y' THEN N'B' ELSE NULL END;\nSELECT @route AS route;" } }] },
+    { scenarioId: 'a', inputId: 'route-check-route-A', inputContract: 'route-check-out', outcomeContract: 'route-check-a', portBindings: [{ configuration: { statement: 'SELECT 1' } }] },
+    { scenarioId: 'b', inputId: 'route-check-route-B', inputContract: 'route-check-out', outcomeContract: 'route-check-b', portBindings: [{ configuration: { statement: 'SELECT 1' } }] },
+  ],
+});
+
+test('The T-SQL reading answers a CASE as SQL Server does: case, trailing spaces, nvarchar(n), NULL and empty (the audit, item 11)', async () => {
+  const { tsqlRouteOf } = await import('./js/verify-reader.js');
+  const arms = [['abc', 'A'], ['x.y', 'B']];
+  for (const [v, want] of /** @type {[any, any][]} */ ([['abc', 'A'], ['ABC', 'A'], ['aBc', 'A'], ['abc  ', 'A'], [' abc', null], ['abcdef', 'A'], ['abd', null],
+    ['x.y', 'B'], ['X.Y ', 'B'], [null, null], ['', null], ['   ', null], [5, null]]))
+    assert.equal(tsqlRouteOf(arms, 3, v), want, JSON.stringify(v));
+});
+
+test('The reader says where its lookup differs from SQL Server on a value the contract admits, and an empty statement is refused by name', async () => {
+  const { readDeclaration } = await import('./js/verify-reader.js');
+  const rules = JSON.parse(readFileSync(new URL('../verification/data/rules.json', import.meta.url), 'utf8'));
+  const exact = readDeclaration(route({ enum: ['abc', 'zzz'] }), rules);
+  assert.deepEqual(exact.sql.route, { field: 'reading', length: 3, exact: true, differs: [] });
+  const loose = readDeclaration(route({ enum: ['abc', 'ABC', 'abc ', 'x.y', 'abcdef', ''] }), rules);
+  assert.equal(loose.sql.route.exact, false);
+  assert.deepEqual(loose.sql.route.differs.map((/** @type {any} */ d) => d.value), ['ABC', 'abc ', 'x.y', 'abcdef', '']);
+  assert.deepEqual(loose.sql.route.differs.find((/** @type {any} */ d) => d.value === 'x.y'), { value: 'x.y', sql: 'B', read: null });
+  // A free string admits values no table can list: whether the reading is exact is not known.
+  assert.equal(readDeclaration(route({ type: 'string' }), rules).sql.route.exact, null);
+  const empty = route({ enum: ['abc'] });
+  empty.scenarios[1].portBindings[0].configuration.statement = '';
+  assert.throws(() => readDeclaration(empty, rules), /route-check\/a: its statement matches no rule/);
+});
+
+test('The strip says once why the examples claim nothing: no closing line repeats a reason an example already gave', () => {
+  let seen = 0;
+  for (const { source, view } of views) {
+    const v = verificationOf(view);
+    if (!v) continue;
+    const ran = new Set(['examples']), x = obligationStandingOf(v, ran).find((y) => y.ob.kind === 'examples');
+    const r = /** @type {any} */ (x)?.result;
+    if (!r || x?.disposition || !r.reason || !r.checks?.some((/** @type {any} */ c) => c.because === r.reason)) continue;
+    const about = /** @type {any} */ (dispositions.reasons.find((/** @type {any} */ y) => y.id === r.reason)).about;
+    const said = verifyStripHtml(v, ran, source.id).replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    assert.ok(!said.includes(rules.words.reason.replace('{about}', about)), `${source.id}: ${r.reason} said again`);
+    seen++;
+  }
+  assert.ok(seen > 0, 'a kept circuit whose examples claim nothing for a reason an example gives');
+});

@@ -81,15 +81,30 @@ now maps each term to the industry's and names the assumptions every claim rests
 | Ledger | It claims nothing, for `EXPECTED_REFUSAL`, in the inconclusive tone. No COUNTEREXAMPLE |
 | API catalogue › Lifecycle › discover › `select-capability-for-objective` › Verify | 1 obligation, the examples. It claims nothing, for `DECLARED_FAILURE` (2 of 4 end where they expect). No face is derived here: its one provider, `establish-fulfillment`, is a scenario on the same screen, so it has no face of its own. The `GUARDED` face appears where the kept SEJ is read alone, as in the step 4a table |
 
-In the catalogue strip, the reason's sentence is repeated: once in each check's line, and again as the closing line. The
-result is right. The repetition is still open.
+In the catalogue strip, the reason's sentence was repeated: once in each check's line, and again as the closing line. The
+result was right. The repetition is fixed below.
+
+**The platform work that followed.** Each item was test-first: red before the change, then green.
+
+| Item | Before | Now | Held by |
+|---|---|---|---|
+| D9, completeness | A domain's own `complete: true` gave `PROVED`, even with `routes` cut to 1 reading of 8 | Completeness is worked out from the contract of each field. The cut domain gives `BOUNDED_VERIFIED`, and so does a ninth enum value. `routes` and `reachable` stay `PROVED`, with `capabilityId` named as `fixed` | `methods.test.mjs` |
+| Vacuity | Not checked | A property no point engages claims nothing (`VACUOUS`). The points board shows how many engage | `methods.test.mjs` |
+| Covers | `covers`, `no-oversell` and `shelf` covered only `decide` and the outcomes | Their covers are worked out from what they read and include `read-store-inventory`'s request and answer. The tightened contract (r1 to r1t, r2 to r2t) now moves each to `STALE`. The receipt digest covers the same contracts | `methods.test.mjs` |
+| Verifier version | Not in any digest | `verify.js` pins its own text. With the claim and derivation rules, that pin is in every result and every covered digest | `methods.test.mjs`, `tools/verification/pin-verifier.mjs` |
+| T-SQL reading | An exact, case-sensitive lookup. An empty statement raised a TypeError | The reader works out SQL Server's answer for every value that reaches each route and reports where they differ. A route that differs claims nothing (`MODEL_DIFFERS`). An empty statement is refused by its scenario's name. The design's three routes read exactly | `sej/verify.test.mjs`, `methods.test.mjs` |
+| Interleavings | No budget | 5,000 schedules unless a spec says otherwise, with distinct states counted. Past the budget, a property claims nothing (`BUDGET_EXCEEDED`); a violation found within it stands | `methods.test.mjs` |
+| The strip's repeated reason | The closing line repeated what each example had said | The reason is said once | `sej/verify.test.mjs` |
+
+**Checked.**
+- 43 verification tests and 97 tests in `sej/` and `tools/verification/` pass.
+- 343 of 344 pass across the agent inspection, console, Foundry scenes, API catalogue, Run analysis and Maintenance suites. The
+  failure is readiness test 9, the same as before.
+- The visible client check passes in both clients. The frontend build gate's tests, shell parity and prepare pass.
+- `migrate.mjs status` shows no row that differs from HEAD without this change. On HEAD, all 24 documents already stand at
+  `prove`, because `53339018` changed shared inputs. Proving them again belongs to that work.
 
 **Still open.**
-- Platform work:
-  - bounded completeness computed from the contract, with vacuity reported (D9);
-  - covers derived from the data flow, with a verifier version in every digest;
-  - the T-SQL reading's collation, trailing spaces, `nvarchar(n)` and NULL;
-  - a budget for interleavings.
 - Catalogue declarations, each on the owner's word:
   - kernel conformance from real kernel runs (`compare-kernel-evidence`);
   - a solver capability with receipts that can be checked (`prove-with-solver`);
