@@ -140,6 +140,7 @@ test("the built line draws the circuit as Maintenance's engine lays it out and d
     const lay = layoutCircuit(c, R.roles, MW.look.layout, { edit: false, kernels: J.kernels, kernel });
     if (c.providers.length) assert(lay.parts.some((/** @type {any} */ x) => x.t === `kernel:${kernel}`), `${lang}: its providers stand under ${kernel}`);
     const want = drawCircuit(lay, { D: cm.D, c, cap: P.built.cap, lights: new Map(), lit: false }).replace(/ data-cmd="[^"]*"/g, '');
+    assert(html.includes(`data-sej-target="${P.built.cap}" data-sej-mode="verify"`), `${lang} verifies the built capability`);
     assert(html.replace(/ data-cmd="[^"]*"/g, '').includes(want), `${lang}: the circuit is Maintenance's drawing of revision ${l.object.revision}`);
     assert(!html.includes(KEY), `${lang}: every part's command names the line it is drawn in`);
     for (const part of lay.parts.filter((/** @type {any} */ x) => x.kind !== 'add')) {

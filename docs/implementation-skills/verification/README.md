@@ -2,7 +2,7 @@
 
 Read the [contract-driven workflow](../contract-driven/README.md) and the [product contract](../../sla/product-contract.md).
 Verification is two views of Explorer, Verify and Ledger, drawn by `live-circuit/circuit/verification.html` at
-`/circuit/verification` in both clients. The [record](../../verification/README.md) says what has landed and what has been
+`/circuit/verification` and `/circuit/ledger` in both clients. The [record](../../verification/README.md) says what has landed and what has been
 verified. The [needs](../../request-verification-backends-2026-12-19.md) say what each beat waits on.
 
 ## Feature
@@ -27,7 +27,7 @@ and what remains unknown, without collapsing any of it into one score.
   done with verification in the loop. Never a simulated saving. The [record](../../verification/README.md#the-owners-decisions-december-19)
   holds the measures and the proposed targets. `tools/verification/gain.mjs` measures the look back over the frontend kernel's
   installed conversions, and with `--newest`, what a writing at today's rules would bring. Its reports are kept in
-  `docs/verification/gain/` and held by `tools/verification/gain.test.mjs` ([what they found](../../verification/README.md#step-4b-the-proof-of-the-gain)).
+  `docs/verification/gain/` and held by `tools/verification/gain.test.mjs` ([what they found](../../verification/README.md#repeat-diagnostics-and-productivity-december-20)).
 * A capability's obligations come two ways. Four rules derive them from its SEJ with nothing run: every provider call is a contract
   face, every value step that reads an answer is total over what the answer's contract admits, the outcomes are exclusive, and every
   declared example ends where it expects. Others are declared as properties over a run, a schedule or the records a business keeps,
@@ -110,6 +110,37 @@ shared engine's (`live-circuit/circuit/sej/` and `live-circuit/circuit/workbench
 draws none of them itself. Its four panels are declared in `data/look.json`: the dock (`--fv-dock`), the sidebar's evidence
 (`--fv-ev`), the circuit (`--fv-circ`) and the method's board (`--fv-method`). Each is resized by the one splitter, hidden and
 brought back, and keeps its size. Every box `verification.css` gives a fixed size is declared in `data/fit.json`.
+
+## Checking the shipped routes and the retained measures
+
+The shared strip opens on the source, world and kernel the board displays. Keep these together when adapting
+a new board. Pass only the subject and digest in a link. The two Explorer views must check the pinned reading
+before drawing results. An intermediate scenario, unread contract, empty domain or unexecuted example supplies
+no success. A new window or reload has no local results.
+
+The commands below use the repository loader. The client check runs the actual web and desktop routes in isolation,
+with a retained catalogue read. It blocks writes. The comparison checks use the original and the actual SEJ.
+
+```powershell
+node --import ./tools/frontend-kernel/register.mjs tools/verification/clients.mjs
+node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/verification/live.test.mjs live-circuit/circuit/sej/verify.test.mjs tools/verification/gain.test.mjs tools/verification/retrospective.test.mjs
+node --import ./tools/frontend-kernel/register.mjs tools/verification/retrospective.mjs
+```
+
+When refreshing the measurements, run the two complete comparisons first with the same checkout and environment.
+The rewrite reads the pinned parser archive. It installs no candidate.
+
+```powershell
+node --import ./tools/frontend-kernel/register.mjs tools/verification/gain.mjs --keep
+node --import ./tools/frontend-kernel/register.mjs tools/verification/gain.mjs --newest --keep
+node --import ./tools/frontend-kernel/register.mjs tools/verification/retrospective.mjs --keep
+node --import ./tools/frontend-kernel/register.mjs tools/verification/recheck.mjs --keep
+```
+
+Report missing inputs, incomplete writings, failures and differing values separately. The focused comparison
+times known cases only. A repaired circuit requires the original failure and a successful verification of the
+repair at its revision. For circuit replay this includes saved parent and child fixtures, reloaded in Maintenance
+and replayed on a fresh trace under the person's authority.
 
 ## Tests
 

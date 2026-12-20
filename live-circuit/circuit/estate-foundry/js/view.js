@@ -345,7 +345,13 @@ export function laid(D, wid, id) {
     // Every step drawn by the name its interpretation gives it (the frontend kernel's namedLayout), its SEJ identifier kept for tracing.
     const lay = layoutCircuit(c.doc, [], D.cm.look.layout, { edit: false, kernels: D.cm.kernels, kernel: wid === WORKSPACE ? D.workspace.transform.doc.kernel : D.subject.kernel });
     const named = c.names ? namedLayout({ X: { D: D.cm }, meaning: { words: D.surface.inspect.meaning } }, src, lay, { labels: c.names }) : lay;
-    cache.set(k, { doc: c.doc, names: c.names ?? {}, feature: c.feature ?? null, lay: named });
+    // The selected writing and its callees belong together, including on the small before and after drawings.
+    const inspect = () => ({
+      source: src,
+      world: wid === WORKSPACE ? D.workspace.transform.sources : wid === 'entry' ? { [id]: src } : D.writings[wid].sources,
+      kernel: wid === WORKSPACE ? D.workspace.transform.doc.kernel : D.subject.kernel,
+    });
+    cache.set(k, { doc: c.doc, names: c.names ?? {}, feature: c.feature ?? null, lay: named, inspect });
   }
   return cache.get(k);
 }
@@ -354,7 +360,7 @@ const lightsFor = (D, c, cap, lit) => (lit ? lightsOf({ circuits: { [cap]: c.doc
 /** A circuit as an SVG, its parts pressable as part:<id> (or named by a prefix). @param {any} D @param {string} wid @param {string} id @param {any} o */
 function circuitSvg(D, wid, id, o = {}) {
   const c = laid(D, wid, id);
-  const svg = drawCircuit(c.lay, { D: D.cm, c: c.doc, cap: id, sel: o.sel ?? null, related: o.related ?? new Set(), lights: o.lights ?? new Map(), lit: false, mini: !!o.mini });
+  const svg = drawCircuit(c.lay, { D: D.cm, c: c.doc, cap: id, inspect: c.inspect, sel: o.sel ?? null, related: o.related ?? new Set(), lights: o.lights ?? new Map(), lit: false, mini: !!o.mini });
   return { c, svg: o.mini ? svg.replace(/ data-t="[^"]*"/g, '') : svg.replace(/data-t="([^"]+)"/g, (_, t) => `data-t="${o.prefix ?? 'part'}:${t}"`) };
 }
 
@@ -396,7 +402,7 @@ function board(D, items, arrows, o = {}) {
     if (c.circuit) {
       const [wid, id] = c.circuit, lc = laid(D, wid, id);
       const lights = c.lit ? lightsFor(D, lc, id, c.lit) : new Map();
-      const svg = drawCircuit(lc.lay, { D: D.cm, c: lc.doc, cap: id, mini: true, lights }).replace(/ data-t="[^"]*"/g, '');
+      const svg = drawCircuit(lc.lay, { D: D.cm, c: lc.doc, cap: id, inspect: lc.inspect, mini: true, lights }).replace(/ data-t="[^"]*"/g, '');
       out.push(`<svg x="${c.x + C.inset}" y="${c.y + C.head}" width="${c.w - C.inset * 2}" height="${c.h - C.head - C.foot}" viewBox="0 0 ${lc.lay.w} ${lc.lay.h}" preserveAspectRatio="xMidYMid meet">${svg.replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>')}</svg>`);
     }
     if (c.sub) out.push(`<text class="chip-end" x="${c.x + 14}" y="${c.y + c.h - 12}">${esc(cut(c.sub, c.w - 28, 12))}</text>`);

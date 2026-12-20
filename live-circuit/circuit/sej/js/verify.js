@@ -357,7 +357,7 @@ function runMethod(V, cap, ob, method, world, x) {
     const bad = points.filter((p) => !p.holds);
     // A counterexample that only an answer its provider's contract admits can reach is an assumption about that provider.
     const assumption = bad.length && ob.kind === 'total' ? { provider: ob.provider, ...(D.obligations.assumptions[ob.provider] ?? {}) } : null;
-    const disposition = !bad.length ? (dom.complete ? D.dispositions.claims.exhaustive.holds : C.holds) : assumption ? D.dispositions.claims.assumption.fails : C.fails;
+    const disposition = !points.length ? null : !bad.length ? (dom.complete ? D.dispositions.claims.exhaustive.holds : C.holds) : assumption ? D.dispositions.claims.assumption.fails : C.fails;
     return { disposition, points, failed: bad.length, of: points.length, outside, first: bad[0] ?? null, assumption, complete: !!dom.complete, sent: ob.enter ? points.filter((p) => p.sent).length : null, behaving: ob.enter ? points.filter((p) => p.outcome !== null).length : null };
   }
 

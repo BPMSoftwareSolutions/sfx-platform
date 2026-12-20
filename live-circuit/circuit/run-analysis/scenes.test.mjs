@@ -38,6 +38,8 @@ function standing(html) {
   const at = html.indexOf('class="cx-canvas"');
   if (at < 0) return [];
   const svg = html.slice(at, html.indexOf('</svg>', at));
+  const target = /class="sej-fixtures"[^>]+data-sej-target="([^"]+)"/.exec(svg)?.[1];
+  assert.ok(target && svg.includes(`data-sej-target="${target}" data-sej-mode="verify"`), 'the run circuit offers Verify for the same capability as Fixtures');
   return [...svg.matchAll(/<g class="part k-provider([^"]*)" data-t="provider:([^"]+)"/g)].map(([, cls, p]) => {
     const kernel = kernelOfProvider(J.kernels, unesc(p), null)?.kernel;
     const k = kernel ? new RegExp(`<g class="part k-kernel([^"]*)" data-t="kernel:${reEsc(kernel)}"`).exec(svg) : null;

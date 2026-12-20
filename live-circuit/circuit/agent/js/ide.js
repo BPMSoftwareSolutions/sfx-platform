@@ -68,7 +68,15 @@ function summaryOf(M) {
 }
 /** What the shared board (js/board.js) draws a project's board with: its words, the engine's drawing and the view's parts. @param {any} D @param {any} S @param {any} M */
 const drawnWith = (D, S, M) => ({ W: M.W, words: D.surface, width: D.look.board.width, tie: S.tie, at: S.fxAt, idle: '', summary: summaryOf(M), ui: { esc, icon, guide, fill },
-  draw: (/** @type {any} */ b, /** @type {Map<string, string>} */ lights) => { const sel = b.sel && b.lay.parts.some((/** @type {any} */ p) => p.t === b.sel) ? b.sel : null; return D.E.drawCircuit(b.lay, { D: D.E.D, c: b.doc, cap: b.id, inspect: false, sel, related: sel ? new Set([sel, ...b.lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set(), lights }); } });
+  draw: (/** @type {any} */ b, /** @type {Map<string, string>} */ lights) => {
+    const sel = b.sel && b.lay.parts.some((/** @type {any} */ p) => p.t === b.sel) ? b.sel : null;
+    // The board may be showing a retained run while the draft has moved. Use the sources chosen for this drawing.
+    const inspect = () => {
+      const { B, P } = here(D, S);
+      return { source: b.src, world: B.sources, kernels: P.kernels, kernel: D.kernel.kernel.id };
+    };
+    return D.E.drawCircuit(b.lay, { D: D.E.D, c: b.doc, cap: b.id, inspect, sel, related: sel ? new Set([sel, ...b.lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set(), lights });
+  } });
 /** @param {any} D @param {any} S @param {any} M @param {Map<string, string>} _lights */
 const tiedCircuit = (D, S, M, _lights) => tiedOf(M, drawnWith(D, S, M));
 /** @param {any} D @param {any} S @param {any} M */

@@ -31,6 +31,7 @@ for (const [name,sc] of Object.entries(bundle.scenes)) test('reader review / ' +
         html = catalogueScreen(D,S);
         if (a.click.startsWith('fx:')) {
           const board = catalogueBoard(D,S,S.q);
+          assert.ok(html.includes(`data-sej-target="${board.id}" data-sej-mode="verify"`), key + ' verifies the command under review');
           assert.equal(board.run.outcome,board.r.expect);
           assert.ok(!board.run.caught && !S.tie);
         }

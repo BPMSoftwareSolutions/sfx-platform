@@ -16,12 +16,115 @@ decisions below). Its ten scenes are the acceptance: `concurrency`, `counterexam
 | 1. The governing documents | Done on December 19. The owner's two decisions below are added to them |
 | 2. The view and its data | Done on December 19: Verify and Ledger in Explorer's views, the page, its 16 contracts and 8 served documents. Tests 1 and 4 pass. The catalogue's consumer document moves to step 5, where each need is made |
 | 3. The methods | Done on December 19. Test 3 passes over 100 method results, every capability at every state |
-| 4. The two views and the replay | Tests 2 and 5 pass: 10 scenes, 94 beats, each ending on its saving. The local inspection runs in both apps. The design's stylesheet is carried, 568 of 568 declarations. Both apps' shell parity was recorded again (251 of 251 cells each). The captures are not yet shot |
+| 4. The two views and the replay | 10 scenes, 94 beats, 22 screens and 108 captures in both clients. All 568 stylesheet declarations carried. Shell parity previously recorded at 251 of 251 cells per client |
 | 4a. Verification wherever a circuit is drawn | Deployed at e844af8c: Verify beside every Fixtures control, the verifier in the engine ([below](#step-4a-verification-wherever-a-circuit-is-drawn)). Seen live in both apps in the API catalogue, the console and Maintenance. Faces claim nothing until their providers' contracts are carried. 23 of the frontend kernel's 24 documents proved again |
-| 4b. The proof of the gain | Looking back at the frontend kernel's installed conversions, measured on December 19 ([below](#step-4b-the-proof-of-the-gain)). With no run admitted, it reached 4,165 points around their kept fixtures and found what parity's examples had missed: 6 differences in 4 documents, and 20 refusals in 1. Today's rules write 3 of the 4 correctly. Not yet measured: the estate's repairs, the forward measure and the targets, which wait on the owner's word |
-| 5. The needs | None served |
-| 6. The live verification | Waits on `obligations-by-rule` and `bounded-exploration` |
-| 7. The owner's local proof and one push | Waits on steps 2 to 6 |
+| 4b. The proof of the gain | [Identical-input rerun and timed rechecks](#repeat-diagnostics-and-productivity-december-20). The end-to-end comparison remains open for both conversions and repairs |
+| 5. The needs | The catalogue consumer traces 15 needs across 10 cases. Readiness requires evidence for each method |
+| 6. The live verification | Both clients opened the same published scenario. The owner's walkthrough still needs `obligations-by-rule` and `bounded-exploration` |
+| 7. The owner's local proof and one push | Staging served interim revision `393d9f27`. The owner's walkthrough and final release remain open |
+
+## Published inspection, December 20
+
+The signed-in web client at `e844af8` left Verify blank when the shell restored the dock before the page existed.
+[Frontend image 50630354981](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50630354981)
+succeeded for `393d9f27702b89c2e5528239f95583fdf5ac4dec`. The staging revision header matched. The original
+[Verify address](https://sidefx-web-staging.azurewebsites.net/circuit/verification?capability=governed-formal-verification)
+then opened with the dock already open. In the signed-in desktop from source, the circuit's Verify strip opened
+the same scenario in Explorer. Both clients derived one obligation for `sda-embodiment-plan-port.v1` and showed
+it in Ledger at inspection digest `sha256:95ef5271dc531ac8f4b3ceb11e5992a556c9b7f7c29163e29c8c6d267e96698e`.
+Its request contract was unread. The strip claimed nothing. No live run was admitted.
+
+The full views share the in-place verifier. They can read an owned estate scenario, a verified catalogue command
+or a registered frontend document. A pinned link checks the source, callees, examples, selected kernel and outcome
+context. A missing revision or a mismatch leaves the subject unavailable. A historical run's step names alone
+cannot establish which declaration ran. Drafts that exist only on the original board can be verified there.
+Results are in memory for one inspection. The estate-wide retained ledger, verification agent, solver,
+counterexample authoring and downstream repair remain open. No simulated savings are shown in these views.
+
+`tools/verification/clients.mjs` exercised the actual packaged routes in both clients against generation 55,
+with upstream reads isolated. It checked startup with an open dock, explicit fixture execution, a counterexample
+in Ledger, clearing results on reload, refusal of a stale digest, and the installed playback clock.
+The design replay is a separate check. Its coverage gate reported
+
+```text
+formal-verification: 94/94 beats held, 22/22 screens captured, 0 findings
+formal-verification: complete
+```
+
+The local changes after `393d9f27` enable inspection on the frontend kernel's Project board and bind
+Foundry's large and miniature circuits to the selected writing, its callees and its kernel. The verifier
+leaves an empty exploration domain unclaimed. These changes have not been verified on staging.
+
+The Project and Foundry suites passed all 64 tests. A further 95 tests passed across Coding agent
+programs, Maintenance, API catalogue reader review and Run analysis. The checks include Verify's
+target on a Maintenance draft before any estate capability is selected. The 17 measurement tests passed.
+These replays do not establish live acceptance on each page.
+
+The broader local suite returned 1,289 passes, one skip and two failures. Both failures reproduced
+on the untouched starting revision `9712f56f`. The Coding agent's consumer replay lacks a
+`convert-files` scene. API catalogue Readiness expected 11 passes on staged drafts and observed zero.
+
+Of the 24 installed frontend documents, 23 passed their client checks again. The readback from
+`tools/frontend-kernel/migrate.mjs status --json` left only `circuit/place.js` at `prove`. Its
+“Draw Providers and the desktop link” step again timed out waiting for the removed controls.
+These checks exercise the clients. The comparisons below assess behavior on identical inputs.
+
+## Repeat diagnostics and productivity, December 20
+
+The [installed comparison](gain/installed-conversions.json) supersedes the December 19 figures below.
+The earlier tool retried explicit nulls as omitted arguments for the original alone. Both sides now receive
+independent copies of the same argument vector, with missing arguments distinct from null. Each report binds
+the ordered inputs by digest. The comparison is of returned JSON. It does not prove equivalence, effects or
+performance outside the tested points.
+
+| Comparison on Windows x64, Node 20.19.0 | Points | Different returned JSON beyond conventions | SEJ refused | Only original failed | Both failed | Convention differences |
+|---|---:|---:|---:|---:|---:|---:|
+| 16 installed library documents | 4,165 | 44 | 20 | 1,194 | 47 | 26 |
+| [Revision 39 written in memory](gain/newest-rules.json), 14 complete writings | 2,838 | 40 | 20 | 4 | 25 | 17 |
+
+Of the 64 differences and refusals, 62 were reached by varying a fixture, and two by the fixture itself.
+The [paired comparison](gain/retrospective.json) accounts for four differences that disappeared on the same
+inputs in `experience-document.js`, `evidence-of.js` and `sweep-of.js`. The remaining 40 include 38 in
+`agent/js/parts.js` involving explicit nulls, including the kept `icon` and `guide` examples, and two missing
+numeric fields in `graph-of.js`. The 20 refusals remain in `when.js`. The declared argument domain still
+matters when deciding which findings warrant a rules change. Revision 39 left code in `explorer-shell.js`
+(no measured points) and `run-of.js` (1,327 points, including 1,190 original failures). Those points are
+untested on that revision. No decline in failures can be inferred from excluding them.
+
+**Timed rechecks.** [The timing record](gain/recheck.json) covers all six files with differences or refusals.
+For each, the old findings selected inputs before the new results were examined. A focused pass, two full
+passes and a second focused pass ran the same candidate against the same original. Each focused pass rechecked
+64 inputs and each full pass checked 1,352. Both located the same 60 remaining differences and refusals.
+Total comparison time across two passes was 2.043 s focused and 230.886 s full. This is a local measure of
+feedback on known issues. It excludes writing, discovery, human time, parity acceptance and deployment.
+Keep the full pass to detect regressions outside the prior findings.
+
+| File | Prior cases per pass | Full cases per pass | Focused ms, two passes | Full ms, two passes | Remaining findings per pass, both methods |
+|---|---:|---:|---:|---:|---:|
+| `agent/js/parts.js` | 38 | 139 | 25 | 30 | 38 |
+| `experience-document.js` | 2 | 81 | 181 | 2,288 | 0 |
+| `run-analysis/js/when.js` | 20 | 180 | 63 | 140 | 20 |
+| `workbench/js/evidence-of.js` | 1 | 287 | 966 | 141,430 | 0 |
+| `workbench/js/graph-of.js` | 2 | 584 | 219 | 34,463 | 2 |
+| `workbench/js/sweep-of.js` | 1 | 81 | 589 | 52,535 | 0 |
+
+The aggregate ratio of about 113 to 1 depends on this mix of files. `evidence-of.js` alone accounts for
+61% of the full comparison time. The two passes measure repeatability on the same six files.
+
+**Catalogue history.** The same generation 55 examples were put to generations 39 and 55 on the 13 changed
+commands present in both. Twelve additions and one removal had no pair. Of 20 examples, nine already existed
+with the same input and expectation. All 20 matched the retained activation receipt by command, ordinal,
+input and outcome. Local verification gave 2 successes, 5 failures and 13 unrun before, then 3 successes,
+2 failures and 15 unrun. Ordinal 37 added project creation. It was absent from the earlier fixtures.
+Ordinals 44 and 45 could no longer run locally. No previously failing retained fixture was shown repaired.
+A receipt matching an expected refusal still supplies no success.
+
+**Productivity remains unproved.** Neither the reports nor the activation receipt retains matched work histories
+for the proposed medians below. Keep the complete sequence of writings and parity attempts, or the original
+finding and all admissions through a verified repair, with timestamps, case identity, source, environment,
+revision and follow-up evidence. Compare against work of the same kind without verification. Keep reopened
+repairs and later parity regressions visible. No elapsed engineering time, saved admissions or percentage gain
+can be attributed to verification from these records.
 
 ## The owner's decisions, December 19
 
@@ -153,6 +256,9 @@ apps: on the desktop from this checkout, and in the web app at release e844af8. 
 - `circuit/place.js`'s document, above.
 
 ## Step 4b, the proof of the gain
+
+Historical measurement, December 19. The [December 20 rerun](#repeat-diagnostics-and-productivity-december-20)
+corrects its treatment of missing arguments. The original reports are in commit `9712f56f`.
 
 **What is measured so far.** We looked back at code already turned into SEJ. `tools/verification/gain.mjs` checks every installed
 library document of the frontend kernel, in memory. It admits no run and asks no host. Each document is loaded as both clients load

@@ -1,0 +1,223 @@
+{
+  "scope": "Local diagnostic time on prior differences and refusals only. No parity, end-to-end savings or repair claim.",
+  "checkout": "9712f56f (uncommitted)",
+  "environment": {
+    "node": "v20.19.0",
+    "platform": "win32 x64"
+  },
+  "rules": "sha256:c03dc317f352b6f955afaf8f3148151f50af07281bb04fba938770f495370cff",
+  "order": [
+    "focused",
+    "full",
+    "full",
+    "focused"
+  ],
+  "rows": [
+    {
+      "file": "agent/js/parts.js",
+      "candidate": "sha256:c46fe8c1af2aab6b973b3255601212bfb17d85d829d46fcb65b7f159745064b0",
+      "revision": 39,
+      "focused": [
+        {
+          "points": 38,
+          "inputs": "sha256:c8a7c3b6db6cdd78bbe891e0bf23334353f0b0f3561df995c035fff3a8dfb4e4",
+          "ms": 15,
+          "findings": 38
+        },
+        {
+          "points": 38,
+          "inputs": "sha256:c8a7c3b6db6cdd78bbe891e0bf23334353f0b0f3561df995c035fff3a8dfb4e4",
+          "ms": 10,
+          "findings": 38
+        }
+      ],
+      "full": [
+        {
+          "points": 139,
+          "inputs": "sha256:00c767146b753fa33cfd3ea228e8ab1397b0a2fe8e3777d8dd93d1316a720cdd",
+          "ms": 17,
+          "findings": 38
+        },
+        {
+          "points": 139,
+          "inputs": "sha256:00c767146b753fa33cfd3ea228e8ab1397b0a2fe8e3777d8dd93d1316a720cdd",
+          "ms": 13,
+          "findings": 38
+        }
+      ],
+      "additionalFindings": 0
+    },
+    {
+      "file": "experience-document.js",
+      "candidate": "sha256:408c05b7a66bb0620365cd9207af6fa3884201ae475d2321d5f1268d5a9994dc",
+      "revision": 39,
+      "focused": [
+        {
+          "points": 2,
+          "inputs": "sha256:d8bc8e340f753a976ec4ed416bc850f1e1b08eaccf61f0ee2f723b766cb29953",
+          "ms": 97,
+          "findings": 0
+        },
+        {
+          "points": 2,
+          "inputs": "sha256:d8bc8e340f753a976ec4ed416bc850f1e1b08eaccf61f0ee2f723b766cb29953",
+          "ms": 84,
+          "findings": 0
+        }
+      ],
+      "full": [
+        {
+          "points": 81,
+          "inputs": "sha256:2fb44fa682cd374cca3384c22079aa75884f18006a34002091fa84923c1c82ae",
+          "ms": 1148,
+          "findings": 0
+        },
+        {
+          "points": 81,
+          "inputs": "sha256:2fb44fa682cd374cca3384c22079aa75884f18006a34002091fa84923c1c82ae",
+          "ms": 1140,
+          "findings": 0
+        }
+      ],
+      "additionalFindings": 0
+    },
+    {
+      "file": "run-analysis/js/when.js",
+      "candidate": "sha256:8ac4e177dc7c2afa57bfbc6b7cd38b284a41bda40a059195f74f27df267fd633",
+      "revision": 39,
+      "focused": [
+        {
+          "points": 20,
+          "inputs": "sha256:070006de688cfcd55c66bf29433f4716162413541617110eeeaa0b7ecf4531ba",
+          "ms": 33,
+          "findings": 20
+        },
+        {
+          "points": 20,
+          "inputs": "sha256:070006de688cfcd55c66bf29433f4716162413541617110eeeaa0b7ecf4531ba",
+          "ms": 30,
+          "findings": 20
+        }
+      ],
+      "full": [
+        {
+          "points": 180,
+          "inputs": "sha256:4af52f8586b116764f0f461e656d5bb73cced0077325e475c708affc3f7e282f",
+          "ms": 80,
+          "findings": 20
+        },
+        {
+          "points": 180,
+          "inputs": "sha256:4af52f8586b116764f0f461e656d5bb73cced0077325e475c708affc3f7e282f",
+          "ms": 60,
+          "findings": 20
+        }
+      ],
+      "additionalFindings": 0
+    },
+    {
+      "file": "workbench/js/evidence-of.js",
+      "candidate": "sha256:b9216a2361974caa91151cb9cf72f8203b5c01b2fd3e98c6020ec067d8eb2b55",
+      "revision": 39,
+      "focused": [
+        {
+          "points": 1,
+          "inputs": "sha256:dd0b8f36589f722d130b5dcf39bed21929ebe2032a77c4f60427249dfdba8365",
+          "ms": 234,
+          "findings": 0
+        },
+        {
+          "points": 1,
+          "inputs": "sha256:dd0b8f36589f722d130b5dcf39bed21929ebe2032a77c4f60427249dfdba8365",
+          "ms": 732,
+          "findings": 0
+        }
+      ],
+      "full": [
+        {
+          "points": 287,
+          "inputs": "sha256:36f11e3d0c9abce55b7e8c123401b4142b5b62f9adda1655c24bc232b3a1f457",
+          "ms": 49663,
+          "findings": 0
+        },
+        {
+          "points": 287,
+          "inputs": "sha256:36f11e3d0c9abce55b7e8c123401b4142b5b62f9adda1655c24bc232b3a1f457",
+          "ms": 91767,
+          "findings": 0
+        }
+      ],
+      "additionalFindings": 0
+    },
+    {
+      "file": "workbench/js/graph-of.js",
+      "candidate": "sha256:f9181882c04962f3ebad43817cfaf2446bb65ad840fc2b468a1ed4f2addfb6b7",
+      "revision": 39,
+      "focused": [
+        {
+          "points": 2,
+          "inputs": "sha256:8e91aaf904dae9973a61812d31a67ce402a195074a753a77fbfb79c95b151f38",
+          "ms": 115,
+          "findings": 2
+        },
+        {
+          "points": 2,
+          "inputs": "sha256:8e91aaf904dae9973a61812d31a67ce402a195074a753a77fbfb79c95b151f38",
+          "ms": 104,
+          "findings": 2
+        }
+      ],
+      "full": [
+        {
+          "points": 584,
+          "inputs": "sha256:e2996a184ec09ee334ae4bc2657d7861d94fde03ac87ee559e34f006c8398046",
+          "ms": 17919,
+          "findings": 2
+        },
+        {
+          "points": 584,
+          "inputs": "sha256:e2996a184ec09ee334ae4bc2657d7861d94fde03ac87ee559e34f006c8398046",
+          "ms": 16544,
+          "findings": 2
+        }
+      ],
+      "additionalFindings": 0
+    },
+    {
+      "file": "workbench/js/sweep-of.js",
+      "candidate": "sha256:6716d756f730b44d5f4691ba1e399ef0e81ecdeee2570726c597219092620d4c",
+      "revision": 39,
+      "focused": [
+        {
+          "points": 1,
+          "inputs": "sha256:23485e6499df5bdf79b5fb66e5eca3de63e68bc4362f4c7e0832b56ed2acc6e0",
+          "ms": 322,
+          "findings": 0
+        },
+        {
+          "points": 1,
+          "inputs": "sha256:23485e6499df5bdf79b5fb66e5eca3de63e68bc4362f4c7e0832b56ed2acc6e0",
+          "ms": 267,
+          "findings": 0
+        }
+      ],
+      "full": [
+        {
+          "points": 81,
+          "inputs": "sha256:ec20b5e20ef262e85d11cb5d4fd619e9850a3d1037b116bdd5eae667c60ff385",
+          "ms": 25830,
+          "findings": 0
+        },
+        {
+          "points": 81,
+          "inputs": "sha256:ec20b5e20ef262e85d11cb5d4fd619e9850a3d1037b116bdd5eae667c60ff385",
+          "ms": 26705,
+          "findings": 0
+        }
+      ],
+      "additionalFindings": 0
+    }
+  ],
+  "focusedMs": 2043,
+  "fullMs": 230886
+}

@@ -1,4 +1,6 @@
-import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml } from './js/view.js';
+import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, laid } from './js/view.js';
+import { verificationOf } from '../sej/js/verify-circuit.js';
+import { inspectionOf } from '../sej/js/inspection.js';
 import { hooksOf, recorder } from '../../../tools/coverage/evidence.mjs';
 import { sha } from './design.mjs';
 import assert from 'node:assert/strict';
@@ -7,6 +9,20 @@ import { bundle } from './design.mjs';
 import catalogue from '../api-catalogue/data/consumers/foundry.json' with {type:'json'};
 const D = bundle();
 const ok = assert.ok;
+
+test('Each Foundry drawing inspects its own writing, with its own callees and kernel', () => {
+  let checks = 0;
+  for (const [wid, writing] of Object.entries(D.writings)) for (const [id, source] of Object.entries(writing.sources)) {
+    const board = laid(D, wid, id);
+    const view = inspectionOf({ doc: board.doc, kernels: D.cm.kernels, ...board.inspect() });
+    assert.equal(view.source, source);
+    assert.equal(view.world, writing.sources);
+    assert.equal(view.kernel, D.subject.kernel);
+    assert.equal(verificationOf(view)?.cap.id, id);
+    checks++;
+  }
+  assert.ok(checks > 1);
+});
 
 test('The live catalogue accounts for every scene step, including repeated names across chapters', () => {
   const refs = new Map();

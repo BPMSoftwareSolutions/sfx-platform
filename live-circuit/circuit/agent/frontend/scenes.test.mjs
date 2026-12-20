@@ -282,6 +282,8 @@ async function kernelRun(c, fx) {
 function project(id) {
   test(`${id}: it ends on a draft that reads whole and is the revision last run, nothing found, every fixture added and holding, every property holding, no tie open`, () => {
     const p = whole(id), S = p.S, c = IDE.here(D, S), M = IDE.boardOf(D, S), out = [];
+    const board = F.viewHtml(D, S);
+    assert.ok(board.includes(`data-sej-target="${M.src.id}" data-sej-mode="verify"`), `${id}: the displayed project source carries Verify`);
     if (!c.R.ok || c.R.holes.length) out.push('the draft does not read whole');
     if (!c.same) out.push('the draft is not the revision last run');
     for (const f of c.draft.findings) out.push(`found ${f.id}`);

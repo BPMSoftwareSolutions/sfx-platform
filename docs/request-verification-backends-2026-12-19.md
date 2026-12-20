@@ -5,9 +5,22 @@ published and activated from the API catalogue page, by a declaration the estate
 page. Nothing here asks for a change to the API host, the SDA runtime kernel or their images. The
 [record](verification/README.md) tracks what is served and what has been verified.
 
-Verification is two views of Explorer, Verify and Ledger, at `/circuit/verification`. Every obligation a capability carries
-stands at the disposition a method's run gives it under the claim rules. Until a need is served, the beats that rely on it
-are drawn working in the local inspection only. The live page draws the capability as not available yet.
+Explorer hosts Verify at `/circuit/verification` and Ledger at `/circuit/ledger`. The shared engine can inspect a
+selected declaration and run its admitted local example checks. The method's claim rules govern each disposition.
+The remaining design beats are available in the isolated inspection. The full walkthrough requires the declarations below.
+
+## Staging readback, December 20
+
+The signed-in API catalogue and its published index reported generation 93,
+`sha256:528cbb0c90720ff4fcd246ff9bf84b92e7b1be0280779147703b3919d676fe50`. None of the 86 command IDs
+matched this request's catalogue operation names. Explorer separately resolved the estate's
+`governed-formal-verification` scenario in both clients. No run was admitted. Its presence does not establish that
+any particular decision or exploration completed.
+
+The [consumer](../live-circuit/circuit/api-catalogue/data/consumers/verification.json) links each need to its
+use cases and beats. A requirement stays open until independently evidenced. It cannot publish or activate a
+declaration. The [implementation record](verification/README.md#published-inspection-december-20) describes
+the available client checks and the remaining live acceptance.
 
 ## The names
 

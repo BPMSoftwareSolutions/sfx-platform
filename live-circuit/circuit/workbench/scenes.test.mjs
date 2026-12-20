@@ -55,7 +55,18 @@ function played(id) {
     design: 'circuit-maintenance',
     scene,
     start: () => initial(D, scene.start),
-    screen: (S) => { const html = screenOf(S, D); screens += 1; seePanels(html); return html; },
+    screen: (S) => {
+      const html = screenOf(S, D);
+      // A draft can be drawn before the person has selected an estate capability.
+      for (const [svg, label] of html.matchAll(/<svg class="bp"[^>]*aria-label="([^"]+)"[^>]*>[\s\S]*?<\/svg>/g)) {
+        const target = /data-sej-target="([^"]+)" data-sej-mode="verify"/.exec(svg)?.[1];
+        assert.ok(target, `${id} offers Verify for ${label}`);
+        assert.equal(label, W.surface.circuit.aria.replace('{id}', target), id);
+      }
+      screens += 1;
+      seePanels(html);
+      return html;
+    },
     act: (S, a, html) => act(S, a, D, html),
     found: (html, h) => !!targetIn(html, h),
     clean: (html) => { const m = bad.exec(typed(html)); return m ? `“${html.slice(Math.max(0, m.index - 60), m.index + 20).replace(/\s+/g, ' ')}”` : null; },

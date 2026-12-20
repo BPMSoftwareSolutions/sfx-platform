@@ -12,6 +12,14 @@ import { bundle } from './design.mjs';
 
 const D = bundle(), V = contextOf(D), Dp = D.dispositions, C = Dp.claims;
 const known = new Set(Dp.dispositions.map((/** @type {any} */ x) => x.id));
+test('An empty declared domain cannot establish a bounded or exhaustive result', () => {
+  const { cap, s, obs } = every.find(x => x.obs.some(o => o.methods.includes('bounded')));
+  const ob = obs.find(o => o.methods.includes('bounded'));
+  const domain = { fields: { empty: { values: [] } }, complete: true };
+  const result = resultOf(contextOf(D), cap, { ...ob, domain }, 'bounded', s);
+  assert.equal(result.of, 0);
+  assert.equal(result.disposition, null);
+});
 /** Every obligation an act could declare for a capability, declared. @param {any} cap */
 const declaredAll = (cap) => D.obligations.declared.filter((/** @type {any} */ o) => o.capability === cap.id && o.declare).map((/** @type {any} */ o) => `${cap.id}|${o.id}`);
 /** A scene's state with only this capability at a state, every obligation declared, and no evidence beyond the revision. @param {any} cap @param {string} st */
