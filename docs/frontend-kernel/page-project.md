@@ -55,13 +55,51 @@ triangle or diamond. Drag from any point on a shape. A highlighted container
 will accept it when released. The caption shows the selection and its parent.
 Drag the container by its label or background to move its contents together.
 Drop a shape onto another container to transfer it, or onto the canvas to
-remove it from the group. Containers are one level deep. **Paint it red** and
-**Move right** act on the selection.
+remove it from the group. **Paint it red** and **Move right** act on the
+selection.
+
+To nest groups, drag a container by its header into another container. Aim
+at the background of the intended parent and release when it highlights.
+The child shrinks to fit and its contents move with it. Drag its header
+back onto the canvas to restore its original scale. A drawing supports up
+to four container levels and 64 items in total. A parent cannot be dropped
+inside its own descendants.
+
+### Save a drawing and open it again
+
+1. Enter a **Drawing name** in Preview and press **Save drawing**. Use up to
+   48 letters, digits, spaces, underscores or hyphens starting with a letter or
+   digit. Wait for **Saved** and the name. Change the name to save a copy.
+2. Return to the same project and press **Run circuit**. Select the name
+   under **Saved drawings** and press **Open drawing**. If the current canvas
+   has unsaved changes, the IDE asks for a second press before replacing it.
+3. Continue editing and save under the same name to update the drawing.
+   If another tab has changed the stored file, reload the project or save
+   the current drawing under a different name. The IDE checks before writing
+   and verifies afterward. Avoid simultaneous saves to the same drawing.
+
+The IDE stores each drawing in a separate `drawings/*.drawing.json` project
+edit through the project's conversation. It reads the file back before
+showing **Saved**. The list belongs to this project. It stays outside the
+source tree, the revision digest and GitHub page reuse. The original library
+repository never receives these files.
+
+A page opts in by exporting `saveDrawing()` and `openDrawing(rows)`. The IDE
+invokes those exports on the running SEJ through the frame's private port.
+The [version 1 checks](../../live-circuit/circuit/agent/js/drawings.js)
+accept an ordered list of shape kind, name, parent, local x and y, paint
+and selection. Parents precede children. Only the IDE chooses the file path
+and admits a save on a button press. The frame receives no file access.
+The restore allowance scales with the number of checked items and ends
+when the operation returns.
+
+### Change the source
 
 Change `src/main.js` in Project code to edit the controls or drawing logic.
-For instance, change the radius in the Circle branch of `shape`. Once the
+For instance, change the radius in the Circle branch of `makeShape`. Once the
 edit is kept, **Run circuit** reads the new draft and starts a fresh drawing.
-The project saves source edits. Shapes and positions live only in the preview.
+Source edits and drawing saves are independent. Save the drawing first to
+keep the current layout across runs.
 The drawing buttons come from the page entry. Importing the original TypeScript
 alone exposes the library exports.
 
@@ -313,3 +351,25 @@ The project read returned unchanged digests for `src/index.ts` and `project.json
 All 17 local observations matched between the original drawing entry and its
 SEJ in Chrome. No mismatch remained in those cases. Physical touch input,
 native capture loss and the desktop client were outside this browser check.
+
+## Drawing storage and nesting on staging, December 20, 2026
+
+The [frontend deployment](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50685197813)
+served `31314a5dd053e84bf9a88c6053186150ab3e301c` on staging. The IDE
+[kept the editor change](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=d201a580-eab9-47c9-ef9b-2d533595ff69)
+in the imported project. The library and project declaration stayed unchanged.
+
+| Check in signed-in Chrome | Result |
+| --- | --- |
+| [Page](https://sidefx-web-staging.azurewebsites.net/workspace/runs/5da4b51f-1b3d-e725-e34e-07633c27a4de/output) and [library](https://sidefx-web-staging.azurewebsites.net/workspace/runs/c46fc9ec-454c-08e2-961b-03568ba8d3f2/output) | Reader 40 wrote 26 and five sources respectively with zero gaps. The entry exported saveDrawing and openDrawing. |
+| [Save Nested shapes](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=be6a3170-8540-ea77-30dd-b47c912091c8) | KEPT. The triangle moved with three nested parents. All seven rows were retained in the project. |
+| [Rerun the entry](https://sidefx-web-staging.azurewebsites.net/workspace/runs/caf198cf-8aba-4e87-fe1f-1081eb4a38e2/output) and [library](https://sidefx-web-staging.azurewebsites.net/workspace/runs/821afd26-5be7-7c75-1f55-db095ff9e298/output) | Reload restored the source without running it. Run circuit produced the same digests and exports and a fresh canvas. Open drawing in the smaller pane restored every row in order. The board showed src-main-open-drawing and RETURNED. The latest reader and edit run IDs stayed unchanged across Open drawing. |
+| [Save Four levels](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=bbf58432-fc7d-5025-f9d1-290ef810d741) | KEPT. A red triangle in Container 4 inside Container 3, Container 2 and Container 1. The first file stayed unchanged. |
+| [Update Nested shapes](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=a298dba6-dcd4-c152-1031-9850afb4df52) | KEPT. A circle, diamond and triangle occupied successive levels. Both drawings reopened with every field matching. Lifting Container 4 kept the red triangle inside. Switching drawings with unsaved changes required a second press. The source files, project declaration and four-level copy stayed unchanged. |
+
+The local comparison exposed a restore that exhausted the normal per-event
+allowance at 32 containers. With the bounded restore allowance, all 28
+observations matched between JavaScript and SEJ, including 64 containers.
+The [storage checks](../../tools/frontend-kernel/page/drawings.test.mjs)
+also cover refused edits, mismatched readback and stale requests. The live
+check did not exercise concurrent clients, physical touch or native desktop.
