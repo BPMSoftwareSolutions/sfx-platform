@@ -683,7 +683,7 @@ function dock(D, s) {
       for (const row of s.index.rows) last.set(row.id, row);
       const open = [...last.values()].filter(x => ['started','admitted'].includes(x.state)).length;
       history = `<p class="ed-note">${esc(s.index.incomplete ? words.indexGap : words.indexScope)}</p>
-        <p>${esc(fill(words.indexCount, { count:last.size, open }))}</p>
+        <p>${esc(fill(last.size === 1 ? words.indexOne : words.indexCount, { count:last.size, open }))}</p>
         ${json(D, s.index.rows.slice().reverse())}`;
     }
     return `<aside class="ag-dock fv-dock${ev ? ' has-evidence' : ''}" aria-label="${esc(D.surface.evidence.aria)}"><header>${icon(GL.record)}<b>${esc(D.surface.evidence.aria)}</b></header>${ev}<div class="fv-talk"><p class="ed-note">${esc(words.scope)}</p><code>${esc(D.inspected.digest)}</code>${show}${history}</div></aside>`;
@@ -787,9 +787,12 @@ function evidenceHtml(D, s) {
   if (s.focus === 'gain') {
     const g = gainOf(D, s), G = gainWords(D);
     if (g) {
-      const bar = (/** @type {string} */ label, /** @type {number} */ n, /** @type {string} */ words, /** @type {string} */ tone) => `<div class="fv-bar tone-${tone}"><span>${esc(label)}</span><i style="--fv-w: ${Math.max(2, Math.round((100 * n) / g.before))}%"></i><b>${esc(words)}</b></div>`;
+      const scale = Math.max(1, g.before, g.here);
+      const bar = (/** @type {string} */ label, /** @type {number} */ n, /** @type {string} */ words, /** @type {string} */ tone) => `<div class="fv-bar tone-${tone}"><span>${esc(label)}</span><i style="--fv-w: ${n && Math.max(2, Math.round((100 * n) / scale))}%"></i><b>${esc(words)}</b></div>`;
+      const by = D.inspected && g.before === 1 ? G.oneCheck : fill(G.by, { n: g.before });
+      const here = D.inspected && g.here === 1 ? G.onePress : fill(G.presses, { n: g.here });
       const lines = [...Object.entries(g.by).map(([e, n]) => [GL.run, fill(G.items[e], { n })]), ...[['derived', GL.derive], ['retained', GL.retained], ['spared', GL.stale]].filter(([k]) => /** @type {any} */ (g)[k].length).map(([k, gl]) => [gl, fill(G[k], { n: /** @type {any} */ (g)[k].length })])];
-      return wrap(`${head(GL.gain, G.word, G.about)}<div class="fv-gain">${bar(G.before, g.before, fill(G.by, { n: g.before }), 'amber')}${bar(G.here, g.here, fill(G.presses, { n: g.here }), 'green')}</div><ul class="fv-gainl">${lines.map(([gl, w]) => `<li>${icon(gl)}<span>${esc(w)}</span></li>`).join('')}</ul>${block(G.from, g.records)}`);
+      return wrap(`${head(GL.gain, G.word, G.about)}<div class="fv-gain">${bar(G.before, g.before, by, 'amber')}${bar(G.here, g.here, here, 'green')}</div><ul class="fv-gainl">${lines.map(([gl, w]) => `<li>${icon(gl)}<span>${esc(w)}</span></li>`).join('')}</ul>${block(G.from, g.records)}`);
     }
   }
   if (s.focus?.startsWith('alt:')) {

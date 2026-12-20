@@ -18,10 +18,108 @@ decisions below). Its ten scenes are the acceptance: `concurrency`, `counterexam
 | 3. The methods | Done on December 19. Test 3 passes over 100 method results, every capability at every state |
 | 4. The two views and the replay | 10 scenes, 94 beats, 22 screens and 108 captures in both clients. All 568 stylesheet declarations carried. Shell parity previously recorded at 251 of 251 cells per client |
 | 4a. Verification wherever a circuit is drawn | Deployed at e844af8c: Verify beside every Fixtures control, the verifier in the engine ([below](#step-4a-verification-wherever-a-circuit-is-drawn)). Seen live in both apps in the API catalogue, the console and Maintenance. Faces claim nothing until their providers' contracts are carried. 23 of the frontend kernel's 24 documents proved again |
-| 4b. The proof of the gain | [Identical-input rerun and timed rechecks](#repeat-diagnostics-and-productivity-december-20). The end-to-end comparison remains open for both conversions and repairs |
+| 4b. The proof of the gain | [Paired local comparisons](#measured-work-in-verify-december-20) cover three refactorings and one catalogue repair. End-to-end engineering time and admissions are still unmeasured |
 | 5. The needs | The catalogue consumer traces 15 needs across 10 cases. Readiness requires evidence for each method |
 | 6. The live verification | Both clients opened the same published scenario. The owner's walkthrough still needs `obligations-by-rule` and `bounded-exploration` |
-| 7. The owner's local proof and one push | Staging served interim revision `393d9f27`. The owner's walkthrough and final release remain open |
+| 7. The owner's local proof and one push | Staging served `5bcf5bd4` with Saves. The catalogue link correction was checked in the signed-in desktop from source. The owner's walkthrough remains open |
+
+## Measured work in Verify, December 20
+
+**What the person sees.** Verify and Ledger share the Saves tile for a single inspection. The first bar
+counts the checks a person would have to perform individually, as [decision 14](../implementation-skills/verification/README.md#feature)
+defines them. The second bar counts presses that did work. A check can identify a counterexample. Only a
+verified success contributes to a pass. A repeat press on an unchanged check stays in the records without
+adding to the number automated. Visiting Ledger, opening evidence and reloading earn nothing. The
+independent packaged-client check on generation 55 derived one obligation and checked five examples in two
+presses. Three succeeded and two failed. It inspected the six items and their evidence in each client,
+reloaded, checked that the earlier verdict had cleared, then read the two attempt references back.
+
+**Live acceptance.** [Frontend image 50637208071](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50637208071)
+succeeded. The staging header matched `5bcf5bd4348d5507d7ab4a48ae3c3b2e4dbeb0d9`. Chrome required a new
+sign-in. The signed-in desktop from source opened generation 93 of the staging API catalogue. The first
+link from `author-capability` failed with `CIRCUIT_REVISION_MISMATCH`. The strip included unrelated dock
+sources that the selected declaration did not carry. The correction limits a published command to its own
+graph, keeping the document and fixtures on the board. A changed fixture set still fails the check.
+The same link then opened in Verify. One press derived two obligations. Saves showed two checks and
+one press. After reload the earlier count cleared and Attempt history still showed one checked attempt
+with no open entry. No capability run, publication or activation was admitted.
+
+**How much history exists.** [The signed-in staging snapshot](gain/history/2026-12-20T14-08-24.043Z.json.gz)
+contains every run returned to this principal for the following five commands at its frozen cutoff.
+These are individual runs. A single piece of work can have several runs. A completed run alone establishes
+neither parity nor a repair.
+
+| Command | Completed | Failed | Incomplete | Never executed |
+|---|---:|---:|---:|---:|
+| `parse-frontend-syntax` | 907 | 0 | 3 | 3 |
+| `read-code-into-circuit` | 29 | 0 | 0 | 0 |
+| `read-repository-into-circuits` | 0 | 0 | 0 | 0 |
+| `author-capability` | 1 | 1 | 0 | 0 |
+| `publish-host-capabilities` | 230 | 0 | 2 | 7 |
+
+The published requests and attempts reads each answered `RUN_GRAIN_NOT_HELD` for these filters.
+The 1,183 runs cannot recover rejected requests, worker retries, or unrecorded local parity failures.
+The new device index supplements those reads with references to starts, admissions, interruptions and
+terminal observations. It cannot issue a verdict. The identity database retains the actual admitted runs.
+Device storage can be cleared or refused. There is no cross-device guarantee for pre-admission work.
+
+The [local audit](../../tools/verification/attempt-log.mjs) for December found 12 comparison attempts,
+228 checks across the two trials of one catalogue repair and 24 client proofs. All 264 starts had matching
+ends. The 24 proofs include 23 checked documents and the
+failed `circuit/place.js` proof. The retirement test uses the receipt qualified by the latest client check
+when the embedded receipt predates it. It still rejects a different fingerprint. No installed SEJ changed.
+The combined verification, conversion, admission and catalogue suite passed 123 tests. The design replay
+passed all 94 beats with 64 clean web captures and 44 clean desktop captures.
+
+### Paired comparison on real conversions
+
+[The measured pairs](gain/paired.json) use the three files where the earlier comparison found a difference
+that revision 39 closed. Each ordinary diagnosis followed the existing fixture order. Each verification-assisted
+diagnosis tried the earlier witnesses first. Both stopped at the same first difference. Both then compared
+the retired original to the replacement SEJ on **all 449 inputs**, including the earlier failures. Both
+checked the exact ordered inputs and all differences against the separately retained full report.
+
+| File | Inputs to first difference, ordinary / prior first | Full inputs per arm | Ordinary total | Prior first total |
+|---|---:|---:|---:|---:|
+| `experience-document.js` | 48 / 1 | 81 | 5.680 s | 3.361 s |
+| `workbench/js/evidence-of.js` | 105 / 1 | 287 | 102.272 s | 92.275 s |
+| `workbench/js/sweep-of.js` | 36 / 1 | 81 | 45.466 s | 22.480 s |
+| Total | 189 / 3 | 449 | 153.418 s | 118.116 s |
+
+Diagnosis plus the full comparison took **23.0% less time** across these pairs. Diagnosis went from
+50.214 s to 0.713 s. The full checks actually took longer in the assisted arm, 117.403 s against
+103.204 s. Ten other differences, including original failures and representation conventions, remain
+visible. There was one pair per file with alternating order. Other checks ran on this machine during
+part of the trial. These timings describe known issues on this checkout, with the writing authority
+already loaded. They exclude discovering a new fault, changing the rules, human review and rollout.
+
+### A repaired catalogue operation
+
+The [original run](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=0c3b0ea7-cf38-56fa-a16d-e83a3b531570)
+of `author-capability` failed at `AUTHORED_READBACK_DIFFERS` after storing the writer. The
+[later run](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=5a68e763-a1d0-5474-9bc2-c56779694dac)
+answered `UNCHANGED` at the exact digest reconstructed from the archived declaration. The repaired
+operation is the catalogue's read-back check. The evidence says nothing about whether the SQL writer
+can run in the estate. The historical runs contain no observed verification-assisted alternative.
+
+The [comparison](gain/repair-comparison.json) evaluates the actual SEJ expressions from `b3e4af1c` and
+`b95b0e56`. The store's reply is reconstructed locally from the writer text and published result.
+The same reply reproduces the original refusal and then the entire recorded answer. The fixture also
+rejects altered text. Each pair starts cold. The selective check can reuse only four unchanged pure
+transformations on identical input. It always tests the changed answer again. It neither calls the
+store nor reuses a provider verdict.
+
+| Method, 30 repetitions per method with rotating order | Median pair | Median changed revision |
+|---|---:|---:|
+| Full | 2.208 ms | 1.161 ms |
+| Canonical digest for reuse | 3.702 ms | 1.254 ms |
+| Exact serialized inputs and expressions for reuse in memory | 1.979 ms | 0.483 ms |
+
+[The initial trial](gain/repair.json) also showed the canonical digest overhead. Comparing the exact
+serialized inputs and expressions reduced the median pair by **10.4%** and the median changed check by
+**58.4%** against full replay. It was faster on 22 of 30 pairs. This is one repair repeated, with a local
+provider fixture. No engineering time, live admissions, successful fresh estate replay or general
+productivity improvement can be inferred from that sample. The proposed targets below remain open.
 
 ## Published inspection, December 20
 
@@ -119,7 +217,7 @@ input and outcome. Local verification gave 2 successes, 5 failures and 13 unrun 
 Ordinals 44 and 45 could no longer run locally. No previously failing retained fixture was shown repaired.
 A receipt matching an expected refusal still supplies no success.
 
-**Productivity remains unproved.** Neither the reports nor the activation receipt retains matched work histories
+**End-to-end productivity remains unproved.** Neither the reports nor the activation receipt retains matched work histories
 for the proposed medians below. Keep the complete sequence of writings and parity attempts, or the original
 finding and all admissions through a verified repair, with timestamps, case identity, source, environment,
 revision and follow-up evidence. Compare against work of the same kind without verification. Keep reopened

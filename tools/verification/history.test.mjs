@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { population, keyOf } from './history.mjs';
-import { beginLocal, observed } from './attempt-log.mjs';
+import { auditAttempts, beginLocal, observed } from './attempt-log.mjs';
 import { ids, inspectRepair, revisions } from './repair.mjs';
 const dir=new URL('../../docs/verification/gain/',import.meta.url);
 const repair=JSON.parse(readFileSync(new URL('repair.json',dir)));
@@ -62,6 +62,7 @@ test('A new revision cannot borrow a check on a different input. Changed store d
 test('Interrupted local checks leave a start. A failed check and the later retry both survive.',async()=>{
   const directory=mkdtempSync(join(tmpdir(),'sfx-verification-'));
   try {
+    assert.equal(auditAttempts(directory).available,false);
     beginLocal('parity','private-name',{directory});
     await assert.rejects(observed('parity','private-name',()=>{throw Error('private')},()=>'',{directory}));
     const stop=beginLocal('parity','private-name',{directory});
@@ -71,6 +72,14 @@ test('Interrupted local checks leave a start. A failed check and the later retry
     assert.equal(rows.length,5);
     assert.equal(new Set(rows.map(r=>r.id)).size,3);
     assert.doesNotMatch(JSON.stringify(rows),/private/);
+    assert.deepEqual(auditAttempts(directory),{available:true,invalid:0,
+      counts:{parity:{started:3,open:1,failed:1,matched:1}}});
+    const matched=rows.find(r=>r.state==='matched');
+    writeFileSync(join(directory,matched.id+'.end.json'),JSON.stringify({...matched,subject:keyOf('other')}));
+    const report=auditAttempts(directory);
+    assert.equal(report.invalid,1);
+    assert.equal(report.counts.parity.matched,undefined);
+    assert.equal(report.counts.parity.open,1);
   } finally { rmSync(directory,{recursive:true}); }
 });
 

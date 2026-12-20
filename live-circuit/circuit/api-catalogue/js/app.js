@@ -201,6 +201,17 @@ function relatedOf(c, sel) {
   return rel;
 }
 
+/** An active command carries its own graph. The dock's unrelated drafts cannot be part of its revision.
+ * Keep the board's document and fixtures so an edited command still fails a published digest check.
+ * @param {any} S @param {any} D */
+export function commandInspection(S, D) {
+  const entry = D.active?.originals.get(S.cap);
+  const wire = D.liveCatalogue === true;
+  return { doc: S.E.circuits[S.cap], wire, cases: commandOf(S.E, S.cap)?.fixtures,
+    world: wire && entry ? {} : worldOf(S, D),
+    ...(entry ? declaredWith(entry.document.graphSource) : {}) };
+}
+
 /** A command's circuit as drawn now, lit by its last try, by the circuit maintenance design's engine. @param {any} S @param {any} D */
 export function circuitOf(S, D) {
   const c = S.E.circuits[S.cap];
@@ -212,7 +223,7 @@ export function circuitOf(S, D) {
   const E = { ...S.E, roles: [] };
   const lights = r ? lightsOf(E, D.engine, S.cap, r, null, K) : new Map();
   const observed = r ? fill(D.engine.surface.circuit.observed, { id: r.outcome.id, n: r.steps.filter((/** @type {any} */ s) => s.result !== 'skip').length, of: r.steps.length }) : null;
-  const svg = drawCircuit(lay, { D: D.engine, c, cap: S.cap, inspect: () => ({ world: worldOf(S, D), wire: D.liveCatalogue === true, cases: commandOf(S.E, S.cap)?.fixtures, ...(D.active?.originals.has(S.cap) ? declaredWith(D.active.originals.get(S.cap).document.graphSource) : {}), ...K }), sel: S.sel, related: S.sel ? relatedOf(c, S.sel) : new Set(), findings: new Map(), lights, observed });
+  const svg = drawCircuit(lay, { D: D.engine, c, cap: S.cap, inspect: () => ({ ...commandInspection(S, D), ...K }), sel: S.sel, related: S.sel ? relatedOf(c, S.sel) : new Set(), findings: new Map(), lights, observed });
   return { lay, svg, lights };
 }
 

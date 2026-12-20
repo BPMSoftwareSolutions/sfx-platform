@@ -90,6 +90,7 @@ live-circuit/circuit/
     js/verify.js                     obligations, methods, results and dispositions, pure
     js/reader.js                     an estate declaration read into SEJ by rule, every form credited
     js/view.js                       the state and the two views: initial, begin, apply, seek, targets, gainOf
+    js/attempts.js                   per-device references to starts, admissions and outcomes
     js/camera.js                     the camera over the circuit, the board and the ledger
     verification.css                 the page's styles, under the page's scope
     contracts/                       subject, obligations, dispositions, providers, receipts, evidence, edits,
@@ -151,6 +152,37 @@ Report missing inputs, incomplete writings, failures and differing values separa
 times known cases only. A repaired circuit requires the original failure and a successful verification of the
 repair at its revision. For circuit replay this includes saved parent and child fixtures, reloaded in Maintenance
 and replayed on a fresh trace under the person's authority.
+
+### Attempt history and paired measurements
+
+In Verify, open **Attempt history on this device**. The web and desktop clients keep separate indexes for
+the verified workspace and signed-in identity. The index holds references only. Follow an admitted run in
+Run analysis for its actual outcome. Signing out, working before session verification, or losing device
+storage can leave gaps. Only the current inspection contributes to Saves. A reload clears the verdict.
+
+Local writing, comparison, proof and repair tools record metadata under
+`~/.sfx/verification/YYYY-MM/`. Match each `.start.json` with the `.end.json` of the same ID. Preserve
+starts without an end as unresolved. Never infer success from a missing record or a newer writing.
+Run `node tools/verification/attempt-log.mjs 2026-12` to check a UTC month. Omitting the month selects
+the current one. The report counts starts, open attempts and terminal states without printing subject
+names. Missing history and inconsistent pairs produce a nonzero exit.
+
+Use the signed-in staging workspace for the history and repair reads. The history command takes a fixed
+cutoff, reads all pages for the five selected commands in the user's scope and reports the availability of
+requests and worker attempts separately. Add `--keep` to retain a new compressed metadata snapshot under
+`docs/verification/gain/history/`. The comparison commands below leave the original reports intact.
+
+```powershell
+node --import ./tools/frontend-kernel/register.mjs --test tools/verification/history.test.mjs live-circuit/circuit/verification/attempts.test.mjs
+node --import ./tools/frontend-kernel/register.mjs tools/verification/history.mjs
+node --import ./tools/frontend-kernel/register.mjs tools/verification/paired.mjs
+node --import ./tools/frontend-kernel/register.mjs tools/verification/repair.mjs
+```
+
+For the conversion comparison, require the same first difference and the full ordered recheck in both arms.
+For the catalogue comparison, reproduce the earlier refusal, the corrected answer and the rejection of a
+changed answer. Treat repetitions of that operation as one repair. Keep local timings separate from
+elapsed engineering time and the number of admitted runs. See the [measured scope](../../verification/README.md#measured-work-in-verify-december-20).
 
 ## Tests
 

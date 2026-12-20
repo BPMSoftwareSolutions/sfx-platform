@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { CIRCUIT, mine, moduleOf } from './compose.mjs';
-import { inventoryOf, inspect, nextStep, verifyOutcomes } from './migration.mjs';
+import { inventoryOf, inspect, nextStep, proofFile, verifyOutcomes } from './migration.mjs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { retire, checkDelta } from './retire.mjs';
@@ -70,6 +70,11 @@ function beforeMove(t, subject = clock) {
   const caller = path.join(root, 'circuit-runtime.js');
   const output = active.slice(0, -3) + '.sej.json';
   const doc = JSON.parse(fs.readFileSync(path.join(CIRCUIT, name.slice(0, -3) + '.sej.json')));
+  // Exercise the receipt that inspect qualified. A client recheck leaves the installed document unchanged.
+  if (doc.proof.fingerprint !== subject.fingerprint) {
+    assert.ok(subject.proven, subject.next);
+    doc.proof = JSON.parse(fs.readFileSync(proofFile(subject.module), 'utf8'));
+  }
   fs.copyFileSync(path.join(CIRCUIT, 'retirement', name), active);
   fs.copyFileSync(path.join(CIRCUIT, 'circuit-runtime.js'), caller);
   const row = { ...subject, stage: 'retire', retired: false };
@@ -117,6 +122,8 @@ test('unqualified, changed and occupied files cannot replace a live module', t =
   assert.throws(() => retire(root, { ...row, approved: false }, doc, assert.fail), /not qualified/);
   assert.throws(() => retire(root, { ...row, digest: null }, doc, assert.fail), /Original changed/);
   assert.throws(() => retire(root, row, { ...doc, sources: {} }, assert.fail), /Unproved document/);
+  const stale = { ...doc, proof: { ...doc.proof, fingerprint: nav.fingerprint } };
+  assert.throws(() => retire(root, row, stale, assert.fail), /Unproved document/);
   fs.writeFileSync(output, 'existing SEJ');
   assert.throws(() => retire(root, row, doc, assert.fail), { code: 'EEXIST' });
   assert.ok(!fs.existsSync(target));

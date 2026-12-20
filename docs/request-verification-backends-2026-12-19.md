@@ -17,6 +17,20 @@ matched this request's catalogue operation names. Explorer separately resolved t
 `governed-formal-verification` scenario in both clients. No run was admitted. Its presence does not establish that
 any particular decision or exploration completed.
 
+The [history read](verification/README.md#measured-work-in-verify-december-20) found 1,183 runs for
+five commands. For each command, the published request and worker attempt reads returned
+`RUN_GRAIN_NOT_HELD`. The device index cannot fill those gaps for other clients. For the productivity
+comparison, the declarations need to retain and expose the following through the existing admission
+and published reads, with the same access scope as the underlying work.
+
+* Carry one work ID from the source or original finding through every attempt and the final comparison
+  or verified repair. Retain distinct request, admission, run and retry identities, including refusals,
+  interruptions and superseded revisions. Never require an extra run merely to open an inspection.
+* Bind each attempt to the source and candidate digests, input set, environment, method, timestamps
+  and result references. Identify which verification evidence was available before the decision.
+* Keep the original failure, parent and child fixtures, subsequent trace, outcome and later regressions
+  together. Return explicit coverage and gaps so an incomplete history cannot become a zero count.
+
 The [consumer](../live-circuit/circuit/api-catalogue/data/consumers/verification.json) links each need to its
 use cases and beats. A requirement stays open until independently evidenced. It cannot publish or activate a
 declaration. The [implementation record](verification/README.md#published-inspection-december-20) describes
