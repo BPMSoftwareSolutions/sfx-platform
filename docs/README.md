@@ -46,7 +46,7 @@ product acceptance or change the governing boundary and lifecycle contracts.
 | Installer publication | [Desktop web downloads](desktop-web-downloads.md) |
 | Installed CLI | [API clients](../clients/api/README.md), [CLI sign-in](cli-login-client.md) |
 | SideFX Foundry | [Implementation guide](implementation-skills/foundry/README.md), [inspection record](foundry/README.md) and [catalogue needs](request-foundry-backends-2026-12-16.md) |
-| Formal verification | [Implementation guide](implementation-skills/verification/README.md), [adoption record](verification/README.md) and [needs](request-verification-backends-2026-12-19.md) |
+| Formal verification | [Illustrated user manual and engineering handbook (PDF)](../output/pdf/sidefx-formal-verification.pdf), [implementation guide](implementation-skills/verification/README.md), [adoption record](verification/README.md) and [needs](request-verification-backends-2026-12-19.md) |
 | Explorer | [Implementation skills](implementation-skills/README.md), [semantic agent IDE direction](semantic-agent-ide-direction.md), [live circuit](../live-circuit/circuit/README.md), [observation altitudes](observation-altitudes.md), [naming vocabulary](canonical-scenario-blueprint.md) |
 | Tools | [Live circuit tools](../tools/live-circuit/README.md), [retained requests](../tools/requests/README.md), [Git reconciliation](../tools/reconcile/README.md), [scene and screen coverage](coverage/README.md) |
 | API catalogue | [Incremental publication protocol and local verification](run-circuit-performance/incremental-publication.md), [design request for publishing in any number](request-catalogue-publishing-design-2026-12-17.md), [what Readiness waits on](request-readiness-backends-2026-12-19.md) |

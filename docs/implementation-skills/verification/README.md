@@ -1,11 +1,19 @@
 # Formal verification
 
+The [illustrated user manual and engineering handbook](../../../output/pdf/sidefx-formal-verification.pdf)
+walks through Verify and Ledger on web release `2eb1ecc`. It includes worked conversion and repair cases
+and a fillable review sheet on page 20.
+
 Read the [contract-driven workflow](../contract-driven/README.md) and the [product contract](../../sla/product-contract.md).
 Verification is two views of Explorer, Verify and Ledger, drawn by `live-circuit/circuit/verification.html` at
 `/circuit/verification` and `/circuit/ledger` in both clients. The [record](../../verification/README.md) says what has landed and what has been
 verified. The [needs](../../request-verification-backends-2026-12-19.md) say what each beat waits on.
 
 ## Feature
+
+This section describes the intended design. For a drawn circuit, the [current rules](../../../live-circuit/circuit/sej/data/verify.json)
+derive provider faces, exclusive outcomes and examples. The full views share the current inspection in memory.
+See the [adoption record](../../verification/README.md#published-inspection-december-20) for the limits of live inspection.
 
 As an engineer I can open any capability in Explorer and see exactly what has been established about it, how it was established
 and what remains unknown, without collapsing any of it into one score.
@@ -86,16 +94,21 @@ and what remains unknown, without collapsing any of it into one score.
 ```
 live-circuit/circuit/
   verification.html                  the page Explorer's view bar switches to
-  verification/
+  sej/
     js/verify.js                     obligations, methods, results and dispositions, pure
-    js/reader.js                     an estate declaration read into SEJ by rule, every form credited
+    js/verify-reader.js              reads an estate declaration into SEJ by rule
+    js/verify-circuit.js             in-place strip and pinned inspection links
+    data/verify.json                 rules for a drawn circuit
+    data/dispositions.json           claim rules and ranking
+  verification/
+    js/live.js                       reads and checks the selected inspection
     js/view.js                       the state and the two views: initial, begin, apply, seek, targets, gainOf
     js/attempts.js                   per-device references to starts, admissions and outcomes
     js/camera.js                     the camera over the circuit, the board and the ledger
     verification.css                 the page's styles, under the page's scope
-    contracts/                       subject, obligations, dispositions, providers, receipts, evidence, edits,
+    contracts/                       subject, obligations, providers, receipts, evidence, edits,
                                      rules, acts, scene, surface, look, uses, needs and fit
-    data/                            surface, look, fit, glyphs, uses, needs, dispositions and rules
+    data/                            surface, look, fit, glyphs, uses, needs and rules
     scenes.test.mjs  contracts.test.mjs  methods.test.mjs  guard.test.mjs
   shell/data/navigation.json         Verify and Ledger in Explorer's view bar
   web-assets.mjs                     every module and file the page serves
@@ -105,8 +118,8 @@ docs/coverage/formal-verification.json   the coverage map
 ```
 
 `verify.js` is run by the page and by the catalogue's verifier alike. It holds no verdict: a disposition is what a method's run
-gives under the claim rules in `data/dispositions.json`. `reader.js` holds no pattern of its own. Every pattern is in
-`data/rules.json`, and every form it writes is credited to the rule that wrote it.
+gives under the claim rules in `sej/data/dispositions.json`. `verify-reader.js` reads its patterns from
+`verification/data/rules.json`, and every form it writes is credited to the rule that wrote it.
 
 The served data is the surface's own: its words, look, fitted boxes, glyph roles, use cases, needs, claim rules and reading
 rules. The design's scenes, its subject and its declared obligations, acts, provider models, kernel observations, invocations,
