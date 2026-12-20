@@ -45,6 +45,12 @@ const obOf = (D, s, id = s.ob) => obsOf(D, s).find((/** @type {any} */ o) => o.i
 const dispOf = (D, s, ob, cap = s.cap) => VF.dispositionOf(ctx(D), capOf(D, cap), ob, s);
 /** @param {any} D @param {string | null} id */
 const dispo = (D, id) => D.dispositions.dispositions.find((/** @type {any} */ x) => x.id === id) ?? null;
+/** A reason a result claims nothing for, in its words (sej/data/dispositions.json reasons). @param {any} D @param {string | null | undefined} id */
+const reasonAbout = (D, id) => (D.dispositions.reasons ?? []).find((/** @type {any} */ x) => x.id === id)?.about ?? '';
+/** Nothing claimed, and why. @param {any} D @param {any} d dispOf's */
+const unclaimedOf = (D, d) => (d.reason ? `${D.surface.live.unclaimed} · ${d.reason}: ${reasonAbout(D, d.reason)}` : D.surface.live.unclaimed);
+/** A disposition that is neither a pass nor a failure: nothing seen yet. @param {any} D @param {string | null} d */
+const inconclusive = (D, d) => (D.dispositions.inconclusive ?? []).includes(d);
 /** The method a run names, and its engine. @param {string} m */
 const engineOf = (m) => String(m).split(':')[0];
 
@@ -119,15 +125,15 @@ const isCurrent = (D, s, ob, m) => { const r = lastRun(D, s, ob, m); return !!r 
 function runOne(D, s, cap, ob, m) {
   const r = VF.keptRunOf(ctx(D), capOf(D, cap), ob, m, s);
   if (D.inspected) {
-    // resultAt reads the verifier's memoized result. Keep only ordinal and state, never example data.
+    // resultAt reads the verifier's memoized result. Keep only ordinal, state and the reason it claims nothing, never example data.
     const v = VF.resultAt(ctx(D), capOf(D, cap), ob, r);
     const checks = v.checks?.map((/** @type {any} */ x, /** @type {number} */ i) => ({
-      ordinal: i + 1, state: x.state,
+      ordinal: i + 1, state: x.state, reason: x.because ?? null,
       checked: !!x.run?.kernel && !x.run?.caught && !['incompleteFixture', 'notRun'].includes(x.state),
     }));
     const items = checks ? checks.filter((/** @type {any} */ x) => x.checked).length : Number(m === 'decision' && !!v.disposition);
     const entry = { press: s.presses, capability: cap, obligation: ob.id, method: m, digest: r.digest,
-      disposition: v.disposition ?? null, items, ...(checks ? { checks } : {}) };
+      disposition: v.disposition ?? null, reason: v.reason ?? null, items, ...(checks ? { checks } : {}) };
     s = { ...s, inspections: [...(s.inspections ?? []), entry] };
   }
   // One kept run for each method over each digest: a run on what the obligation covered before stays, and stands again when it does.
@@ -172,7 +178,7 @@ function loopOf(D, s) {
   if (!F) return {};
   const ob = obOf(D, s, F.ob), d = ob ? dispOf(D, s, ob, F.cap).id : null;
   const moved = s.st[F.cap] !== F.from;
-  return { counterexample: true, fixture: true, kernel: !!F.ran, reveal: !!F.revealed, downstream: !!F.downstream, repair: moved, reverify: moved && !!d && !D.dispositions.failing.includes(d) && d !== D.dispositions.stale, retain: !!F.retained };
+  return { counterexample: true, fixture: true, kernel: !!F.ran, reveal: !!F.revealed, downstream: !!F.downstream, repair: moved, reverify: moved && !!d && !D.dispositions.failing.includes(d) && !inconclusive(D, d) && d !== D.dispositions.stale, retain: !!F.retained };
 }
 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
@@ -441,9 +447,10 @@ function itemsOf(D, s, ob, m, r) {
   const runOn = (/** @type {any} */ given, /** @type {any} */ answers) => fixtureRunOf(src, { label: 'point', given, answers }, { world: world.sources, kernels: D.cm.kernels, kernel: world.kernel });
   // Published examples may be private. Only the label, outcome and check state belong on this board.
   if (e === 'fixtures' && r.checks) return r.checks.map((/** @type {any} */ x, /** @type {number} */ i) => ({
-    key: String(i + 1), label: x.label, tone: x.state === 'success' ? 'green' : x.state === 'failed' ? 'red' : 'amber',
+    // Red only for a counterexample: an example the fixture or the tool can't settle is amber, with its reason.
+    key: String(i + 1), label: x.label, tone: x.state === 'success' ? 'green' : x.claim === 'fails' ? 'red' : 'amber',
     run: x.run?.steps ? x.run : null, expected: x.expected, observed: x.run?.outcome ?? x.state,
-    record: { state: x.state, outcome: x.run?.outcome ?? null, expected: x.expected },
+    record: { state: x.state, outcome: x.run?.outcome ?? null, expected: x.expected, ...(x.because ? { reason: x.because } : {}) },
   }));
   if (e === 'fixtures') return r.runs.map((/** @type {any} */ x) => ({ key: x.id, label: x.label, tone: tone(x.run.holds), run: x.run, record: { given: x.run.given, outcome: x.run.outcome, expect: x.run.expect ?? null, holds: x.run.holds, retained: x.retained }, expected: x.run.expect ?? null, observed: x.run.outcome }));
   if (e === 'bounded') return r.points.map((/** @type {any} */ p) => ({ key: String(p.n), label: fill(B.point, { n: p.n }), tone: tone(p.holds), x: p.x, y: p.y, point: p, run: world.declaration ? null : runOn(p.given, p.answers), record: p, expected: ob.property, observed: { given: p.given, ...(ob.reads ? { answer: p.answers[ob.reads] ?? null } : {}), outcome: p.outcome, ...(p.verifier ? { verifier: p.verifier, reading: p.given.reading } : {}) } }));
@@ -476,7 +483,7 @@ function facets(D, s) {
     if (f.shows === 'outcomes') { v = fill(F.outcomes, { n: src.outcomes.length }); tone = 'green'; }
     else if (!s.derived.includes(s.cap)) v = F.none;
     else if (f.shows === 'obligations') { v = fill(F.obligations, { derived: obs.filter((/** @type {any} */ o) => !o.capability).length, declared: obs.filter((/** @type {any} */ o) => o.capability).length }); tone = 'green'; }
-    else if (f.shows === 'held') { const held = mine.filter(({ d }) => f.held.includes(d)).length; v = fill(F.held, { held, of: mine.length }); tone = !mine.length ? 'info' : held === mine.length ? 'green' : mine.some(({ d }) => D.dispositions.failing.includes(d) || d === D.dispositions.stale) ? 'amber' : 'info'; }
+    else if (f.shows === 'held') { const held = mine.filter(({ d }) => f.held.includes(d)).length; v = fill(F.held, { held, of: mine.length }); tone = !mine.length ? 'info' : held === mine.length ? 'green' : mine.some(({ d }) => D.dispositions.failing.includes(d) || inconclusive(D, d) || d === D.dispositions.stale) ? 'amber' : 'info'; }
     else if (f.shows === 'found') { const n = mine.filter(({ d }) => f.held.includes(d)).length; v = fill(F.found, { n, kept: (s.retained[s.cap] ?? []).length }); tone = n ? 'red' : 'green'; }
     else if (f.shows === 'providers') { const ps = (src.providers ?? []).length, as = at.filter(({ d }) => d === D.dispositions.claims.assumption.fails).length; v = fill(F.providers, { providers: ps, assumptions: as }); tone = as ? 'amber' : 'green'; }
     return tile(tone, f.glyph, f.label, v, f.about, `facet:${f.id}`, s.focus === `facet:${f.id}`);
@@ -524,7 +531,7 @@ function circuitLens(D, s) {
   const stale = obs.some((/** @type {any} */ o) => { const d = dispOf(D, s, o).id; return d === D.dispositions.stale || (d === null && (D.inspected ? !dispOf(D,s,o).results.length : s.ran.some((/** @type {any} */ r) => r.cap === s.cap))); });
   const acts = s.derived.includes(s.cap) ? (stale ? btn('verify:stale', `${icon(GL.stale)}<span>${esc(W.stale)}</span>`, 'act primary', W.staleAbout) : '') : btn('derive', `${icon(GL.derive)}<span>${esc(W.derive)}</span>`, 'act primary', W.deriveAbout);
   const strip = D.inspected && s.derived.includes(s.cap) && !obs.length ? `<p class="ed-note">${esc(D.surface.live.empty)}</p>` : s.derived.includes(s.cap)
-    ? `<div class="fv-obs">${obs.map((/** @type {any} */ o, /** @type {number} */ i) => { const d = dispOf(D, s, o).id, w = wordsOf(D, o), A = D.surface.altitudes.find((/** @type {any} */ x) => x.id === o.altitude); return guide(dispo(D, d)?.glyph ?? A.glyph, `${i + 1} · ${w.title}`, `${w.says} ${d ? `${d}: ${dispo(D, d).about}` : D.inspected && dispOf(D, s, o).results.length ? D.surface.live.unclaimed : W.notRun}`, `tone-${toneOf(D, d)}${s.ob === o.id ? ' on' : ''}`, `ob:${o.id}`, `<span class="fv-alt">${icon(A.glyph)} ${esc(A.label)} · ${esc(o.capability ? W.declared : W.derived)}</span>`); }).join('')}</div>`
+    ? `<div class="fv-obs">${obs.map((/** @type {any} */ o, /** @type {number} */ i) => { const d = dispOf(D, s, o).id, w = wordsOf(D, o), A = D.surface.altitudes.find((/** @type {any} */ x) => x.id === o.altitude); return guide(dispo(D, d)?.glyph ?? A.glyph, `${i + 1} · ${w.title}`, `${w.says} ${d ? `${d}: ${dispo(D, d).about}` : D.inspected && dispOf(D, s, o).results.length ? unclaimedOf(D, dispOf(D, s, o)) : W.notRun}`, `tone-${toneOf(D, d)}${s.ob === o.id ? ' on' : ''}`, `ob:${o.id}`, `<span class="fv-alt">${icon(A.glyph)} ${esc(A.label)} · ${esc(o.capability ? W.declared : W.derived)}</span>`); }).join('')}</div>`
     : `<p class="ed-note">${icon(GL.derive)}<span>${esc(W.underived)}</span></p>`;
   const line = fill(W.line, { state: stOf(D, s).label, n: obs.length, kernel: cap.kernel });
   return lens(stale ? 'amber' : 'info', cap.glyph, cap.title, line, `${strip}<div class="fv-runh">${states}${camBar(D)}</div>${canvas(`circuit-${s.cap}-${s.st[s.cap]}`, c.lay.w, c.lay.h, svg, cap.title, `${s.tie ?? ''}/${s.sel ?? ''}/${s.item ?? ''}`)}`, 'fv-run fv-circuit', acts);
@@ -575,7 +582,7 @@ function methodLens(D, s) {
 function summary(D, s, ob, m, r) {
   const d = r.disposition, X = dispo(D, d);
   const extra = r.assumption ? guide(GL.assumption, r.assumption.provider, JSON.stringify(r.assumption.assume), 'tone-gold') : '';
-  return `${guide(X?.glyph ?? GL.unknown, d ?? D.surface.live.unclaimed, X?.about ?? '', `tone-${toneOf(D, d) === 'amber' ? 'gold' : toneOf(D, d)}`)}${extra}`;
+  return `${guide(X?.glyph ?? GL.unknown, d ?? D.surface.live.unclaimed, X?.about ?? reasonAbout(D, r.reason), `tone-${toneOf(D, d) === 'amber' ? 'gold' : toneOf(D, d)}`)}${extra}`;
 }
 
 /** The board of what a method found: cells, chips holding circuits, or the decision itself. @param {any} D @param {any} s @param {any} ob @param {string} m @param {any} r */
@@ -655,10 +662,10 @@ function verifyPage(D, s) {
 function ledgerPage(D, s) {
   const W = D.surface.ledger, A = D.surface.altitudes;
   const per = D.capabilities.map((/** @type {any} */ c) => ({ c, obs: obsOf(D, s, c.id).map((/** @type {any} */ o) => ({ o, d: dispOf(D, s, o, c.id).id })) }));
-  const worst = (/** @type {any[]} */ xs) => (xs.some((x) => D.dispositions.failing.includes(x.d) && toneOf(D, x.d) === 'red') ? 'red' : xs.some((x) => x.d === D.dispositions.stale || D.dispositions.failing.includes(x.d) || x.d === null) ? 'gold' : xs.length ? 'green' : 'info');
+  const worst = (/** @type {any[]} */ xs) => (xs.some((x) => D.dispositions.failing.includes(x.d) && toneOf(D, x.d) === 'red') ? 'red' : xs.some((x) => x.d === D.dispositions.stale || D.dispositions.failing.includes(x.d) || inconclusive(D, x.d) || x.d === null) ? 'gold' : xs.length ? 'green' : 'info');
   const b = board(D, per.map(({ c, obs }, i) => ({ id: c.id, t: `cap:${c.id}`, on: s.cap === c.id, col: i, row: 0, title: c.title, sub: stOf(D, s, c.id).label, glyph: c.glyph, tone: worst(obs), circuit: { world: worldOf(D, s, c.id), id: worldOf(D, s, c.id).root } })), [], W.title);
   const head = `<tr><th>${esc(W.capability)}</th>${A.map((/** @type {any} */ a) => `<th>${guide(a.glyph, a.label, a.about, s.focus === `alt:${a.id}` ? 'on' : '', `alt:${a.id}`)}</th>`).join('')}</tr>`;
-  const rows = per.map(({ c, obs }) => `<tr><th>${btn(`cap:${c.id}`, `${icon(c.glyph)}<span>${esc(c.title)}</span>`, 'fv-capb', W.open)}<div class="fv-tally">${D.dispositions.dispositions.map((/** @type {any} */ x) => { const n = obs.filter((o) => o.d === x.id).length; return n ? guide(x.glyph, fill(W.tally, { disposition: x.id, n }), x.about, `tone-${x.tone === 'amber' ? 'gold' : x.tone}`) : ''; }).join('')}</div></th>${A.map((/** @type {any} */ a) => `<td>${obs.filter(({ o }) => o.altitude === a.id).map(({ o, d }) => guide(dispo(D, d)?.glyph ?? a.glyph, wordsOf(D, o).title, `${d ?? (D.inspected && dispOf(D, s, o, c.id).results.length ? D.surface.live.unclaimed : W.notRun)}. ${wordsOf(D, o).says}`, `tone-${toneOf(D, d) === 'amber' ? 'gold' : toneOf(D, d)}`, `pick:${c.id}/${o.id}`)).join('')}</td>`).join('')}</tr>`).join('');
+  const rows = per.map(({ c, obs }) => `<tr><th>${btn(`cap:${c.id}`, `${icon(c.glyph)}<span>${esc(c.title)}</span>`, 'fv-capb', W.open)}<div class="fv-tally">${D.dispositions.dispositions.map((/** @type {any} */ x) => { const n = obs.filter((o) => o.d === x.id).length; return n ? guide(x.glyph, fill(W.tally, { disposition: x.id, n }), x.about, `tone-${x.tone === 'amber' ? 'gold' : x.tone}`) : ''; }).join('')}</div></th>${A.map((/** @type {any} */ a) => `<td>${obs.filter(({ o }) => o.altitude === a.id).map(({ o, d }) => guide(dispo(D, d)?.glyph ?? a.glyph, wordsOf(D, o).title, `${d ?? (D.inspected && dispOf(D, s, o, c.id).results.length ? unclaimedOf(D, dispOf(D, s, o, c.id)) : W.notRun)}. ${wordsOf(D, o).says}`, `tone-${toneOf(D, d) === 'amber' ? 'gold' : toneOf(D, d)}`, `pick:${c.id}/${o.id}`)).join('')}</td>`).join('')}</tr>`).join('');
   const stale = per.some(({ obs, c }) => obs.some((/** @type {any} */ x) => x.d === D.dispositions.stale || (x.d === null && (!D.inspected || !dispOf(D,s,x.o,c.id).results.length))));
   const acts = [stale ? btn('verify:stale', `${icon(GL.stale)}<span>${esc(D.surface.verify.stale)}</span>`, 'act primary', D.surface.verify.staleAbout) : '', ...actsNow(D, s).map((/** @type {any} */ a) => btn(`act:${a.id}`, `${icon(a.glyph)}<span>${esc(a.label)}</span>`, 'act primary', a.about))].join('');
   const n = per.reduce((k, x) => k + x.obs.length, 0);
@@ -815,7 +822,7 @@ function evidenceHtml(D, s) {
   }
   if (ob) {
     const d = dispOf(D, s, ob), { capability: _, ...rec } = ob;
-    return wrap(`${head(dispo(D, d.id)?.glyph ?? GL.unknown, wordsOf(D, ob).title, `${d.id ?? (D.inspected && d.results.length ? D.surface.live.unclaimed : D.surface.verify.notRun)} · ${ob.altitude}`)}${block(E.obligation, rec, D.inspected ? 'sej/data/verify.json /derive' : ob.capability ? 'data/obligations.json /declared' : 'data/obligations.json /derive')}${block(E.digest, { now: VF.coveredDigestOf(ctx(D), cap, ob, s), runs: d.results.map((/** @type {any} */ x) => ({ method: x.method, at: x.st, digest: x.digest, current: x.current, found: x.result.disposition })) })}`);
+    return wrap(`${head(dispo(D, d.id)?.glyph ?? GL.unknown, wordsOf(D, ob).title, `${d.id ?? (D.inspected && d.results.length ? unclaimedOf(D, d) : D.surface.verify.notRun)} · ${ob.altitude}`)}${block(E.obligation, rec, D.inspected ? 'sej/data/verify.json /derive' : ob.capability ? 'data/obligations.json /declared' : 'data/obligations.json /derive')}${block(E.digest, { now: VF.coveredDigestOf(ctx(D), cap, ob, s), runs: d.results.map((/** @type {any} */ x) => ({ method: x.method, at: x.st, digest: x.digest, current: x.current, found: x.result.disposition, ...(x.result.reason ? { reason: x.result.reason } : {}) })) })}`);
   }
   return '';
 }

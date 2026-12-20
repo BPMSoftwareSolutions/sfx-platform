@@ -79,30 +79,56 @@ export function obligationStandingOf(v, ran) {
 /** The parts of the circuit an obligation is tied on. @param {any} ob */
 const tiedOn = (ob) => [...(ob.ends ?? []), ...(ob.provider ? [`provider:${ob.provider}`] : [])];
 
+/** A reason's words (data/dispositions.json reasons). @param {string | null | undefined} id */
+const reasonAbout = (id) => dispositions.reasons.find((x) => x.id === id)?.about ?? '';
+/** A value, short enough for a line. @param {any} value */
+const brief = (value) => { const t = JSON.stringify(value) ?? 'null'; return t.length > 160 ? `${t.slice(0, 157)}…` : t; };
+/** What a PROVED claim covers and rests on, beside it. @param {string} method */
+function scopeOf(method) {
+  const C = /** @type {any} */ (dispositions.claims)[method];
+  if (!C?.scope) return '';
+  return fill(W.scope, { scope: C.scope, assumes: (C.assumes ?? []).map((/** @type {string} */ id) => dispositions.assumptions.find((a) => a.id === id)?.about ?? id).join(' ') });
+}
+/** A face's witness, in words: the edit made to an input the circuit admits, or the example it starts from, and what the request refused. @param {any} w */
+function witnessOf(w) {
+  if (w.example) return fill(W.witnessExample, { label: w.example, error: w.error });
+  const input = w.edit ? (w.edit.absent ? fill(W.absent, { path: w.edit.path }) : `${w.edit.path} = ${brief(w.edit.value)}`) : brief(w.given);
+  return fill(W.witness, { input, error: w.error });
+}
+
 /** What a result says, in words. @param {any} x a standing obligation @param {any} v */
 function detailOf(x, v) {
   const { ob, result: r } = x;
   if (x.waits) return fill(W.waits, { n: v.V.D.docs[v.cap.id].examples.length, kernel: v.cap.kernel ?? '' });
+  const C = /** @type {any} */ (dispositions.claims)[x.method], lines = [];
   if (ob.kind === 'face') {
-    if (r.unknown || r.composed) return fill(W.unknown, ob);
-    if (r.missing.length) return fill(W.missing, { ...ob, fields: r.missing.join(', ') });
-    if (r.wrong.length) return r.wrong.map((/** @type {any} */ w) => fill(W.wrong, { ...ob, ...w })).join(' ');
-    if (r.unread?.length) return fill(W.unknown, ob);
-    return W.decided;
+    if (r.unknown) lines.push(fill(W.unknown, ob));
+    if (r.missing.length) lines.push(fill(W.missing, { ...ob, fields: r.missing.join(', ') }));
+    if (r.extra?.length) lines.push(fill(W.extra, { ...ob, fields: r.extra.join(', ') }));
+    for (const w of r.wrong) lines.push(fill(W.wrong, { ...ob, ...w }));
+    if (r.witness) lines.push(witnessOf(r.witness));
+    if (r.disposition === C.holds) lines.push(W.decided);
   }
-  if (ob.kind === 'exclusive') return !r.disposition ? W.unclaimed : fill(r.disposition === dispositions.claims.decision.holds ? W.selects : W.noSelect, { on: r.on ?? '' });
+  if (ob.kind === 'exclusive') {
+    if (r.disposition === C.holds) lines.push(fill(W.selects, { on: r.on ?? '' }));
+    else if (r.witness) lines.push(fill(r.guards.includes(r.witness.value) ? W.overlap : W.uncovered, { on: r.on ?? '', value: brief(r.witness.value), input: brief(r.witness.given) }));
+    if (!r.disposition && r.bound) lines.push(fill(W.bound, r.bound));
+  }
   if (ob.kind === 'examples') {
-    const lines = [fill(W.held, r)];
+    lines.push(fill(W.held, r));
     for (const c of r.checks) {
       if (c.state === 'notRun' || c.state === 'incompleteFixture') lines.push(fill(W.notRun, { label: c.label, reason: c.reason ?? '' }));
       else if (c.state === 'failure') lines.push(fill(W.declaredFailure, { label: c.label, outcome: c.run?.outcome ?? '' }));
       else if (c.state === 'scenarioMatch') lines.push(c.label + ' · ' + inspectionWords.scenarioMatch);
-      else if (c.state === 'failed') lines.push(fill(W.counterexample, { label: c.label, observed: c.run?.caught ? c.run.caught.step : c.run?.outcome ?? '', expected: c.expected ?? '' }));
+      else if (c.claim === 'fails') lines.push(fill(W.counterexample, { label: c.label, observed: c.run?.caught ? c.run.caught.step : c.run?.outcome ?? '', expected: c.expected ?? '' }));
+      else if (c.state === 'failed') lines.push(fill(W.because, { label: c.label, about: reasonAbout(c.because) }));
     }
     if (!r.disposition && r.of) lines.push(W.partial);
-    return lines.join(' ');
   }
-  return '';
+  // Nothing claimed says why; a PROVED says what it covers and what it rests on.
+  if (!r.disposition && r.reason && !(ob.kind === 'face' && r.unknown)) lines.push(fill(W.reason, { about: reasonAbout(r.reason) }));
+  if (r.disposition && r.disposition === C?.holds && C.holds === 'PROVED') lines.push(scopeOf(x.method));
+  return lines.join(' ');
 }
 
 /** The strip's body for a circuit. @param {any} v @param {Set<string>} ran @param {string} name */
@@ -117,7 +143,7 @@ export function verifyStripHtml(v, ran, name) {
   const rows = obligationStandingOf(v, ran).map((x) => {
     const T = /** @type {any} */ (rules.obligations)[x.ob.kind], d = x.disposition, X = d ? dispo(d) : null;
     return `<li class="sv-ob" tabindex="0" data-tone="${esc(X?.tone ?? 'plain')}" data-sv-ob="${esc(x.ob.id)}" data-sv-tie="${esc(tiedOn(x.ob).join(' '))}">`
-      + `<span class="sv-disp" title="${esc(X?.about ?? '')}">${esc(d ?? (x.waits ? W.waiting : W.unclaimed))}</span>`
+      + `<span class="sv-disp" title="${esc(X?.about ?? reasonAbout(x.result?.reason))}"${!d && x.result?.reason ? ` data-sv-reason="${esc(x.result.reason)}"` : ''}>${esc(d ?? (x.waits ? W.waiting : W.unclaimed))}</span>`
       + `<span class="sv-text"><b>${esc(fill(T.title, x.ob))}</b><span class="sv-says">${esc(T.says)} ${esc(detailOf(x, v))}</span></span>`
       + (x.waits ? `<button type="button" data-sv-run="${esc(x.ob.id)}">${esc(W.run)}</button>` : '') + '</li>';
   }).join('');
@@ -196,7 +222,9 @@ export async function mountVerify(host, target, board, signal) {
         const result = obligationStandingOf(v, ran).find(x => x.ob.id === id)?.result;
         const checked = result?.checks?.filter((/** @type {any} */ c) => c.run?.kernel && !c.run.caught &&
           !['incompleteFixture','notRun'].includes(c.state)).length ?? 0;
-        record(result?.failed ? 'different' : checked ? 'checked' : 'unconfirmed', {checked, digest:result?.digest});
+        // Only a counterexample with its witness is a different result; an example the fixture or the tool can't run is unconfirmed.
+        const different = !!result?.witness && result.disposition === dispositions.claims.fixtures.fails;
+        record(different ? 'different' : checked ? 'checked' : 'unconfirmed', {checked, digest:result?.digest});
       } catch { record('failed'); }
       host.querySelector(`[data-sv-ob="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
     }));

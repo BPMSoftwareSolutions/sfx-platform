@@ -12,10 +12,11 @@
  *   resultOf(V, cap, ob, method, s)    a method's run on an obligation, at the scene's state (pins, records, invocations)
  *   dispositionOf(V, cap, ob, s)       what the obligation stands at: its methods' current results, never collapsed into a score
  */
-import { fixtureRunOf, applySejEdits, circuitDocOfSej } from './from-sej.js';
+import { fixtureRunOf, applySejEdits, circuitDocOfSej, takesOf } from './from-sej.js';
 import { evaluate } from './sej.js';
 import { canonical, sha256 } from './declaration.js';
-import { verifyFixture } from './inspection.js';
+import { verifyFixture, causeOfCaught } from './inspection.js';
+import { validate, keywordsOutside } from './schema.js';
 
 const lit = (/** @type {any} */ value) => ({ op: 'literal', value });
 const at = (/** @type {string} */ path) => ({ op: 'path', path });
@@ -207,11 +208,15 @@ export function dispositionOf(V, cap, ob, s) {
   const results = ran.map((/** @type {any} */ r) => ({ ...r, current: r.digest === now, result: resultAt(V, cap, ob, r) }));
   const current = results.filter((r) => r.current).map((r) => r.result).filter((r) => r.disposition);
   if (!results.some((r) => r.current)) return { id: Dp.stale, results };
-  if (!current.length) return { id: null, results };
+  // Nothing claimed: why, from the first current result that says.
+  const why = results.filter((r) => r.current).map((r) => r.result.reason).find(Boolean) ?? null;
+  if (!current.length) return { id: null, results, reason: why };
   const fail = current.find((/** @type {any} */ r) => Dp.failing.includes(r.disposition));
   if (fail) return { id: fail.disposition, results };
-  const best = [...current].sort((a, b) => Dp.rank.indexOf(a.disposition) - Dp.rank.indexOf(b.disposition))[0];
-  return { id: best.disposition, results };
+  // An inconclusive result (nothing seen yet) never outranks a claim a method holds, and never counts as failing.
+  const held = current.filter((/** @type {any} */ r) => Dp.rank.includes(r.disposition));
+  if (held.length) return { id: [...held].sort((a, b) => Dp.rank.indexOf(a.disposition) - Dp.rank.indexOf(b.disposition))[0].disposition, results };
+  return { id: current[0].disposition, results };
 }
 
 /** A run as the scene keeps it: the method, the state and evidence it ran at, and the digest it covered. @param {any} V @param {any} cap @param {any} ob @param {string} method @param {any} s */
@@ -283,30 +288,8 @@ function runMethod(V, cap, ob, method, world, x) {
   const pass = (/** @type {boolean} */ ok) => (ok ? C.holds : C.fails);
 
   if (engine === 'decision') {
-    if (ob.kind === 'face') {
-      const st = src.steps.find((/** @type {any} */ y) => y.name === ob.step), req = (src.providers ?? []).find((/** @type {any} */ p) => p.id === ob.provider)?.request;
-      const types = Object.fromEntries(src.given.map((/** @type {any} */ g) => [g.name, g.type ?? g.schema?.type ?? null]));
-      // A request composed as anything but its fields (a path, a merge, one per item) can't be decided field by field: it claims nothing.
-      if (!st?.expression?.fields) return { disposition: null, passed: [], missing: [], wrong: [], contract: req ?? null, composed: true };
-      const passed = Object.entries(st.expression.fields).map(([k, v]) => ({ field: k, from: /** @type {any} */ (v).path ?? null, type: typeOfPassed(types, /** @type {any} */ (v)), wants: req?.properties?.[k]?.type ?? null }));
-      // A provider the verifier knows, declared with no request contract, admits every request: its face holds for every input. One whose
-      // contract it never read is unknown, not empty: the decision claims nothing, never PROVED.
-      if (!req && !D.providers.providers.some((/** @type {any} */ p) => p.id === ob.provider)) return { disposition: null, passed, missing: [], wrong: [], contract: null, unknown: true };
-      const missing = (req?.required ?? []).filter((/** @type {string} */ k) => !passed.some((p) => p.field === k));
-      const wrong = passed.filter((p) => p.wants && p.type && !admits(p.wants, p.type));
-      // A field whose type the SEJ doesn't say (a path into an answer, an expression) is unread: what is missing or wrong still fails, but it holds nothing.
-      const unread = passed.filter((p) => p.wants && !p.type);
-      return { disposition: missing.length || wrong.length ? C.fails : unread.length ? null : C.holds, passed, missing, wrong, unread, contract: req ?? null };
-    }
-    if (ob.kind === 'exclusive') {
-      const on = selectedBy(src), guards = src.outcomes.map((/** @type {any} */ o) => o.when.right?.value ?? null);
-      const leaves = [...new Set(literalLeaves(src.steps.find((/** @type {any} */ y) => y.name === on)?.expression, D.obligations.predicates ?? []))];
-      const distinct = new Set(guards).size === guards.length, covered = leaves.every((v) => guards.includes(v));
-      // A value the decision can't read (an expression it doesn't follow) is no counterexample: unless two outcomes share a guard, it claims nothing.
-      const unknown = !leaves.length || leaves.includes(undefined);
-      if (on && distinct && unknown && leaves.every((v) => v === undefined || guards.includes(v))) return { disposition: null, on, guards, leaves, distinct, covered, unknown };
-      return { disposition: pass(!!on && distinct && covered), on, guards, leaves, distinct, covered };
-    }
+    if (ob.kind === 'face') return faceOf(D, world, src, ob, C);
+    if (ob.kind === 'exclusive') return exclusiveOf(D, world, src, C);
     if (ob.kind === 'faces') {
       const rows = world.transitions.map((/** @type {any} */ t) => ({ ...t, same: t.upstream === t.downstream }));
       return { disposition: pass(rows.every((/** @type {any} */ r) => r.same)), rows, held: rows.filter((/** @type {any} */ r) => r.same).length, of: rows.length };
@@ -323,13 +306,23 @@ function runMethod(V, cap, ob, method, world, x) {
     // A circuit a page draws: each example checked as its Fixtures strip checks it (inspection.js verifyFixture). Only one that ends in
     // the success it expects holds. One that fails is a counterexample. One that can't run here, or ends at a declared failure, claims nothing.
     if (cap.reads.kind === 'circuit') {
-      const view = D.docs[cap.reads.from].view, checks = world.examples.map((/** @type {any} */ e) => ({ label: e.label, expected: e.expect?.outcome ?? null, ...verifyFixture(view, e) }));
-      const held = checks.filter((/** @type {any} */ c) => c.state === 'success').length, failed = checks.filter((/** @type {any} */ c) => c.state === 'failed').length;
-      return { disposition: failed ? C.fails : checks.length && held === checks.length ? C.holds : null, checks, held, failed, of: checks.length };
+      const view = D.docs[cap.reads.from].view;
+      const checks = world.examples.map((/** @type {any} */ e, /** @type {number} */ i) => {
+        const c = { label: e.label, ordinal: i + 1, expected: e.expect?.outcome ?? null, ...verifyFixture(view, e) }, k = checkClaimOf(c);
+        return { ...c, claim: k.claim, because: k.reason };
+      });
+      return claimOfChecks(C, checks, world.examples);
     }
     const runs = [...world.examples, ...(x.retained ?? [])].map((/** @type {any} */ e) => ({ id: e.id, label: e.label, retained: !world.examples.includes(e), run: run(e) }));
-    const held = runs.filter((/** @type {any} */ r) => r.run.holds).length;
-    return { disposition: pass(held === runs.length), runs, held, of: runs.length };
+    // A run caught where only the fixture is at fault (an answer its contract refuses, one left out) claims nothing, as a circuit's example does.
+    const checks = runs.map((/** @type {any} */ r, /** @type {number} */ i) => {
+      const c = { label: r.label ?? r.id, ordinal: i + 1, expected: r.run.expect?.outcome ?? null, state: r.run.holds ? 'success' : 'failed', run: r.run,
+        ...(r.run.holds ? {} : { cause: !r.run.kernel ? 'unsupported' : r.run.caught ? causeOfCaught(r.run.caught, r.run) : 'outcome' }) };
+      const k = checkClaimOf(c);
+      return { claim: k.claim, because: k.reason, label: c.label, ordinal: c.ordinal };
+    });
+    const { checks: _, ...claimed } = claimOfChecks(C, checks, runs.map((/** @type {any} */ r) => ({ given: r.run.given, answers: [...world.examples, ...(x.retained ?? [])].find((/** @type {any} */ e) => e.id === r.id)?.answers ?? {} })));
+    return { ...claimed, runs, held: runs.filter((/** @type {any} */ r) => r.run.holds).length, of: runs.length };
   }
 
   if (engine === 'bounded') {
@@ -358,14 +351,14 @@ function runMethod(V, cap, ob, method, world, x) {
     // A counterexample that only an answer its provider's contract admits can reach is an assumption about that provider.
     const assumption = bad.length && ob.kind === 'total' ? { provider: ob.provider, ...(D.obligations.assumptions[ob.provider] ?? {}) } : null;
     const disposition = !points.length ? null : !bad.length ? (dom.complete ? D.dispositions.claims.exhaustive.holds : C.holds) : assumption ? D.dispositions.claims.assumption.fails : C.fails;
-    return { disposition, points, failed: bad.length, of: points.length, outside, first: bad[0] ?? null, assumption, complete: !!dom.complete, sent: ob.enter ? points.filter((p) => p.sent).length : null, behaving: ob.enter ? points.filter((p) => p.outcome !== null).length : null };
+    return { disposition, ...(points.length ? {} : { reason: 'EMPTY_DOMAIN' }), points, failed: bad.length, of: points.length, outside, first: bad[0] ?? null, assumption, complete: !!dom.complete, sent: ob.enter ? points.filter((p) => p.sent).length : null, behaving: ob.enter ? points.filter((p) => p.outcome !== null).length : null };
   }
 
   if (engine === 'proof') {
     // The prover's receipt for exactly what the obligation covers now: one asked about a state that covers the same digest. None, and nothing is claimed.
     const d = digestOfWorld(D, ob, world);
     const receipt = D.receipts.receipts.find((/** @type {any} */ r) => r.obligation === ob.id && r.capability === cap.id && digestOfWorld(D, ob, capabilityWorldOf(V, cap, stateOfCapability(cap, r.state))) === d) ?? null;
-    return { disposition: receipt ? (receipt.result === D.dispositions.claims.proof.unsat ? C.holds : C.fails) : D.dispositions.claims.unproved.fails, receipt, covers: d, query: { assert: { op: 'equals', left: ob.property, right: lit(false) }, over: (ob.domain ?? D.obligations.domains[ob.kind])?.over ?? null } };
+    return { disposition: receipt ? (receipt.result === D.dispositions.claims.proof.unsat ? C.holds : C.fails) : D.dispositions.claims.unproved.fails, ...(receipt ? {} : { reason: 'NO_RECEIPT' }), receipt, covers: d, query: { assert: { op: 'equals', left: ob.property, right: lit(false) }, over: (ob.domain ?? D.obligations.domains[ob.kind])?.over ?? null } };
   }
 
   if (engine === 'kernels') {
@@ -433,14 +426,353 @@ function digestOfWorld(D, ob, world) {
 /** What a receipt must cover for an obligation at a world: the bundle checks each receipt names one of these. */
 export const receiptDigestOf = digestOfWorld;
 
-/** The type a request field is passed as: an input's declared type, or a literal's own. Anything else is unread. @param {Record<string, any>} types @param {any} v */
-function typeOfPassed(types, v) {
-  if (v?.op === 'path') return types[v.path] ?? null;
-  if (v?.op === 'literal') return v.value === null ? 'null' : Array.isArray(v.value) ? 'array' : Number.isInteger(v.value) ? 'integer' : typeof v.value;
-  return null;
+// ------------------------------------------------------------------ examples: only a check that fails on its own terms is a counterexample
+
+/** A failed check's cause that faults the fixture or the tool, not the circuit, and the reason it claims nothing for (data/dispositions.json reasons). */
+const NOT_CLAIMED = /** @type {Record<string, string>} */ ({ invalidAnswer: 'INVALID_FIXTURE', incomplete: 'NOT_RUN', unsupported: 'NOT_RUN', refusal: 'EXPECTED_REFUSAL', error: 'ERROR' });
+/** Which reason a method that claims nothing gives, when its checks give several: the one that most needs the person first. */
+const FIRST = ['ERROR', 'INVALID_FIXTURE', 'NOT_RUN', 'EXPECTED_REFUSAL', 'DECLARED_FAILURE', 'INTERMEDIATE'];
+
+/**
+ * What one example's check claims: holds when it ends in the success it expects; fails when the circuit fails on the example's own terms
+ * (a request its provider refuses, an expression the circuit refuses, an outcome or a response it doesn't expect); otherwise nothing, with
+ * the reason (an invalid or incomplete fixture, an operation the page can't run, an error of the check, a refusal at the expected outcome,
+ * a declared failure, an intermediate scenario). @param {any} c a check, as inspection.js verifyFixture gives it @returns {{ claim: 'holds' | 'fails' | null, reason: string | null }}
+ */
+export function checkClaimOf(c) {
+  if (c.state === 'success') return { claim: 'holds', reason: null };
+  if (c.state === 'failure') return { claim: null, reason: 'DECLARED_FAILURE' };
+  if (c.state === 'scenarioMatch') return { claim: null, reason: 'INTERMEDIATE' };
+  if (c.state !== 'failed') return { claim: null, reason: 'NOT_RUN' };
+  if (!c.cause) return { claim: null, reason: 'ERROR' };
+  return NOT_CLAIMED[c.cause] ? { claim: null, reason: NOT_CLAIMED[c.cause] } : { claim: 'fails', reason: null };
 }
-/** Whether a contract's type admits one passed: the same, an integer where a number is wanted, or one of a list. @param {any} wants @param {string} type */
-const admits = (wants, type) => (Array.isArray(wants) ? wants : [wants]).some((w) => w === type || (w === 'number' && type === 'integer'));
+/** The examples method's result over its checks: a counterexample names the example that replays it. @param {any} C @param {any[]} checks @param {any[]} examples */
+function claimOfChecks(C, checks, examples) {
+  const held = checks.filter((c) => c.claim === 'holds').length, failing = checks.filter((c) => c.claim === 'fails');
+  const base = { checks, held, failed: failing.length, of: checks.length };
+  if (failing.length) {
+    const f = failing[0], e = examples[f.ordinal - 1] ?? {};
+    return { disposition: C.fails, ...base, witness: { label: f.label, ordinal: f.ordinal, given: e.given ?? null, answers: e.answers ?? {} } };
+  }
+  if (checks.length && held === checks.length) return { disposition: C.holds, ...base };
+  const because = checks.map((c) => c.because).filter(Boolean);
+  return { disposition: null, ...base, reason: FIRST.find((r) => because.includes(r)) ?? 'PARTIAL' };
+}
+
+// ------------------------------------------------------------------ the face: a sound static check, and a witness that replays
+
+/** The keywords the runtime validator (schema.js validate) enforces, and those it reads as annotations. It lets any other pass, so none is ever taken as proved. */
+const ENFORCED = ['type', 'const', 'enum', 'minLength', 'maxLength', 'pattern', 'minimum', 'maximum', 'minItems', 'maxItems', 'uniqueItems', 'items', 'contains',
+  'required', 'properties', 'additionalProperties', 'minProperties', 'maxProperties', 'allOf', 'anyOf', 'oneOf', 'not', 'if', 'then', 'else', '$ref', '$defs', 'definitions'];
+const ANNOTATIONS = ['$schema', '$id', '$comment', '$anchor', 'title', 'description', 'examples', 'default', 'deprecated', 'readOnly', 'writeOnly'];
+const READ = [...ENFORCED, ...ANNOTATIONS];
+/** Every JSON type a schema with no type admits; number holds the integers. */
+const ALL = ['null', 'boolean', 'object', 'array', 'number', 'string'];
+/** The bound each search states: the runs a face's witness search may make, the inputs a decision's may try. */
+export const BOUND = { face: 400, decision: 256 };
+/** A field the input leaves out: the request carries null in its place. */
+const ABSENT = Symbol('absent');
+
+/** A schema with its local $ref resolved against its root; the keywords beside a $ref kept, as allOf. Unresolvable: undefined. @param {any} s @param {any} root @param {number} [n] @returns {any} */
+function resolvedIn(s, root, n = 0) {
+  if (s === true || s == null) return {};
+  if (s === false || typeof s !== 'object' || !s.$ref) return s;
+  const [file, frag] = String(s.$ref).split('#');
+  if (file || n > 16) return undefined;
+  const t = String(frag ?? '').replace(/^\//, '').split('/').filter(Boolean).reduce((/** @type {any} */ a, k) => (a == null ? a : a[k.replace(/~1/g, '/').replace(/~0/g, '~')]), root);
+  const inner = t === undefined ? undefined : resolvedIn(t, root, n + 1);
+  if (inner === undefined) return undefined;
+  const { $ref: _, ...rest } = s;
+  return Object.keys(rest).length ? { ...rest, allOf: [...(rest.allOf ?? []), inner] } : inner;
+}
+/** A schema with its root's definitions beside it, so a local $ref resolves when it is validated on its own. @param {any} s @param {any} root */
+const withDefs = (s, root) => (s && typeof s === 'object' && root && typeof root === 'object' ? { ...s, ...(root.$defs ? { $defs: root.$defs } : {}), ...(root.definitions ? { definitions: root.definitions } : {}) } : s);
+/** A schema that constrains nothing. @param {any} s */
+const trivial = (s) => s === true || s == null || (typeof s === 'object' && Object.keys(s).every((k) => ANNOTATIONS.includes(k)));
+
+/**
+ * Whether every value S admits is one T admits: shown structurally, keyword by keyword, as the validator judges them. It answers true
+ * only when it can show it; a keyword it doesn't follow, or a part it can't show, answers false, never true.
+ * @param {any} S @param {any} T @param {any} rs S's root @param {any} rt T's root @param {number} [depth] @returns {boolean}
+ */
+export function implies(S, T, rs, rt, depth = 0) {
+  if (depth > 12) return false;
+  const s = resolvedIn(S, rs), t = resolvedIn(T, rt);
+  if (s === undefined || t === undefined) return false;
+  if (s === false) return true;
+  if (t === false) return false;
+  if (Object.keys(t).some((k) => !READ.includes(k))) return false;
+  if (['oneOf', 'not', 'if', 'then', 'else', 'contains'].some((k) => k in t)) return false;
+  if (t.allOf && !t.allOf.every((/** @type {any} */ x) => implies(s, x, rs, rt, depth + 1))) return false;
+  if (t.anyOf && !t.anyOf.some((/** @type {any} */ x) => implies(s, x, rs, rt, depth + 1))) return false;
+  const { allOf: _a, anyOf: _b, $defs: _c, definitions: _d, ...core } = t;
+  return within(s, core, rs, rt, depth);
+}
+/** @param {any} s @param {any} t T with no combinator @param {any} rs @param {any} rt @param {number} depth @returns {boolean} */
+function within(s, t, rs, rt, depth) {
+  // S lies within each of its parts, and within the union of its alternatives.
+  const part = (/** @type {any} */ x) => { const r = resolvedIn(x, rs); return r === false ? true : r === undefined ? false : within(r, t, rs, rt, depth + 1); };
+  if (s.allOf?.some(part)) return true;
+  if ((s.anyOf ?? s.oneOf)?.every(part)) return true;
+  // A finite S: each of its values, judged by the validator itself, where it judges every keyword T holds.
+  const finite = s.const !== undefined ? [s.const] : Array.isArray(s.enum) ? s.enum : null;
+  if (finite) return !keywordsOutside(t, READ).length && !JSON.stringify(t).includes('"$ref"') && finite.every((v) => !validate(t, v).length);
+  const types = s.type ? [].concat(s.type) : ALL;
+  return types.every((ty) => typeWithin(ty, s, t, rs, rt, depth));
+}
+/** @param {string} ty @param {any} s @param {any} t @param {any} rs @param {any} rt @param {number} depth @returns {boolean} */
+function typeWithin(ty, s, t, rs, rt, depth) {
+  if (t.type) { const tt = /** @type {string[]} */ ([].concat(t.type)); if (!tt.includes(ty) && !(ty === 'integer' && tt.includes('number'))) return false; }
+  if (t.const !== undefined || t.enum) {
+    const vs = ty === 'null' ? [null] : ty === 'boolean' ? [true, false] : null;
+    return !!vs && vs.every((v) => !validate(t, v).length);
+  }
+  if (ty === 'string') return (t.minLength == null || (s.minLength ?? 0) >= t.minLength) && (t.maxLength == null || (s.maxLength != null && s.maxLength <= t.maxLength)) && (t.pattern == null || s.pattern === t.pattern);
+  if (ty === 'number' || ty === 'integer') return (t.minimum == null || (s.minimum != null && s.minimum >= t.minimum)) && (t.maximum == null || (s.maximum != null && s.maximum <= t.maximum));
+  if (ty === 'array') {
+    if (t.minItems != null && (s.minItems ?? 0) < t.minItems) return false;
+    if (t.maxItems != null && !(s.maxItems != null && s.maxItems <= t.maxItems)) return false;
+    if (t.uniqueItems && !(s.uniqueItems || (s.maxItems != null && s.maxItems <= 1))) return false;
+    return !(t.items && typeof t.items === 'object') || implies(s.items && typeof s.items === 'object' ? s.items : true, t.items, rs, rt, depth + 1);
+  }
+  if (ty === 'object') {
+    const sp = s.properties ?? {}, tp = t.properties ?? {}, req = s.required ?? [], sap = s.additionalProperties, tap = t.additionalProperties;
+    const member = (/** @type {string} */ k) => (Object.hasOwn(sp, k) ? sp[k] : sap === false ? false : sap && typeof sap === 'object' ? sap : true);
+    if ((t.required ?? []).some((/** @type {string} */ k) => !req.includes(k))) return false;
+    if (Object.keys(tp).some((k) => !implies(member(k), tp[k], rs, rt, depth + 1))) return false;
+    if (tap === false && (sap !== false || Object.keys(sp).some((k) => !Object.hasOwn(tp, k)))) return false;
+    if (tap && typeof tap === 'object' && (Object.keys(sp).some((k) => !Object.hasOwn(tp, k) && !implies(sp[k], tap, rs, rt, depth + 1))
+      || (sap !== false && !implies(sap && typeof sap === 'object' ? sap : true, tap, rs, rt, depth + 1)))) return false;
+    if (t.minProperties != null && new Set(req).size < t.minProperties) return false;
+    if (t.maxProperties != null && !(sap === false && Object.keys(sp).length <= t.maxProperties)) return false;
+  }
+  return true;
+}
+
+/**
+ * What a request field can hold, as the input contract says: a literal its own value; a path to an input (no step before it writing the
+ * same name) the input's schema there, and null where the input may leave it out. Anything else is unread: null.
+ * @param {any} src @param {any} st @param {any} v @returns {{ segs: string[], alts: any[] } | null}
+ */
+function sourceOfField(src, st, v) {
+  if (v?.op === 'literal') return { segs: [], alts: [{ schema: { const: v.value ?? null }, root: {} }] };
+  if (v?.op !== 'path' || v.from || src.carries || st.each) return null;
+  const segs = String(v.path ?? '').split('.').filter(Boolean), g = src.given.find((/** @type {any} */ x) => x.name === segs[0]);
+  if (!g || src.steps.slice(0, src.steps.indexOf(st)).some((/** @type {any} */ y) => String(y.name).split('.')[0] === segs[0])) return null;
+  const root = takesOf({ given: [g] }).properties[g.name];
+  let s = root, absent = g.required === false;
+  for (const seg of segs.slice(1)) {
+    const r = resolvedIn(s, root);
+    // Only a member of what is surely an object is read by its name: anything else might answer for it (a string's length).
+    const ts = r && r.type ? /** @type {string[]} */ ([].concat(r.type)) : [];
+    if (!r || r.allOf || r.anyOf || r.oneOf || !ts.length || ts.some((t) => t !== 'object' && t !== 'null')) return null;
+    if (ts.includes('null')) absent = true;
+    if (r.properties && Object.hasOwn(r.properties, seg)) { absent ||= !(r.required ?? []).includes(seg); s = r.properties[seg]; }
+    else { absent = true; s = r.additionalProperties === false ? false : r.additionalProperties && typeof r.additionalProperties === 'object' ? r.additionalProperties : true; }
+  }
+  return { segs, alts: [...(s === false ? [] : [{ schema: s, root }]), ...(absent ? [ABSENT] : [])] };
+}
+
+/**
+ * Values to try for a schema, toward where another refuses them: its edges, and the target's (one under a minimum, one over a maximum,
+ * one beside an enum). Whether each lies within the source is the validator's to say, after.
+ * @param {any} S @param {any} T @param {any} root S's root @param {number} [depth] @returns {any[]}
+ */
+function samplesOf(S, T, root, depth = 0) {
+  const s = resolvedIn(S, root) ?? {}, t = T && typeof T === 'object' ? T : {};
+  if (s === false) return [];
+  if (s.const !== undefined) return [s.const];
+  if (Array.isArray(s.enum)) return [...s.enum];
+  /** @type {any[]} */ const out = [];
+  for (const x of [...(s.anyOf ?? []), ...(s.oneOf ?? []), ...(s.allOf ?? [])]) out.push(...samplesOf(x, T, root, depth + 1));
+  const near = (/** @type {any} */ n, /** @type {number} */ d) => (n == null ? [] : [n + d]);
+  for (const ty of s.type ? /** @type {string[]} */ ([].concat(s.type)) : [...ALL, 'integer']) {
+    if (ty === 'null') out.push(null);
+    else if (ty === 'boolean') out.push(true, false);
+    else if (ty === 'string') {
+      const lo = s.minLength ?? 0, hi = s.maxLength ?? lo + 8;
+      for (const n of new Set([lo, lo + 1, hi, ...near(t.minLength, -1), ...near(t.maxLength, 1)])) if (n >= lo && n <= hi) out.push('a'.repeat(n), 'Z'.repeat(n), '0'.repeat(n));
+      out.push('', ' ', 'a', 'A', '0', 'abc', 'a b');
+      if (typeof t.const === 'string') out.push(`${t.const}x`);
+      if (Array.isArray(t.enum)) out.push(...t.enum.filter((/** @type {any} */ x) => typeof x === 'string').map((/** @type {string} */ x) => `${x}x`), 'x');
+    } else if (ty === 'integer' || ty === 'number') {
+      out.push(0, 1, -1, 2, ...near(s.minimum, 0), ...near(s.maximum, 0), ...near(t.minimum, -1), ...near(t.maximum, 1));
+      if (ty === 'number') out.push(0.5, -0.5, 1.5, ...near(t.minimum, -0.5), ...near(t.maximum, 0.5), ...near(s.minimum, 0.5));
+      if (Array.isArray(t.enum)) out.push(...t.enum.filter((/** @type {any} */ x) => typeof x === 'number').map((/** @type {number} */ x) => x + 1));
+    } else if (ty === 'array') {
+      if (depth > 2) { out.push([]); continue; }
+      const items = samplesOf(s.items && typeof s.items === 'object' ? s.items : true, t.items && typeof t.items === 'object' ? t.items : true, root, depth + 1).slice(0, 12);
+      const good = items.filter((x) => !validate(withDefs(s.items && typeof s.items === 'object' ? s.items : true, root), x).length);
+      const lo = s.minItems ?? 0, hi = s.maxItems ?? lo + 3, first = good[0];
+      out.push([]);
+      for (const x of items) out.push(Array.from({ length: Math.max(1, lo) }, (_, i) => (i === 0 ? x : good[i % Math.max(1, good.length)] ?? x)));
+      if (first !== undefined) for (const n of new Set([lo, hi, ...near(t.minItems, -1), ...near(t.maxItems, 1)])) if (n >= lo && n <= hi) out.push(Array.from({ length: n }, (_, i) => good[i % good.length]));
+      if (first !== undefined && hi >= 2) out.push([first, first]);
+    } else if (ty === 'object') {
+      if (depth > 2) { out.push({}); continue; }
+      const props = s.properties ?? {}, req = /** @type {string[]} */ (s.required ?? []), tp = t.properties ?? {};
+      const one = (/** @type {string} */ k) => samplesOf(props[k] ?? true, tp[k] ?? true, root, depth + 1).find((x) => !validate(withDefs(props[k] ?? true, root), x).length);
+      const base = Object.fromEntries(req.map((k) => [k, one(k)]).filter(([, x]) => x !== undefined));
+      out.push(base, {});
+      for (const k of Object.keys(props)) for (const x of samplesOf(props[k], tp[k] ?? true, root, depth + 1).slice(0, 10)) out.push({ ...base, [k]: x });
+      for (const k of Object.keys(tp)) { const { [k]: _, ...rest } = base; out.push(rest); if (!Object.hasOwn(props, k)) for (const x of samplesOf(true, tp[k], {}, depth + 1).slice(0, 6)) out.push({ ...base, [k]: x }); }
+      if (s.additionalProperties !== false) out.push({ ...base, extra: 'x' });
+    }
+  }
+  const seen = new Set();
+  return out.filter((x) => { const k = JSON.stringify(x); if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+/** The input with one value put at a path, or left out there. @param {any} given @param {string[]} segs @param {any} value */
+function edited(given, segs, value) {
+  const out = structuredClone(given ?? {});
+  let at = out;
+  for (const k of segs.slice(0, -1)) { if (!at[k] || typeof at[k] !== 'object' || Array.isArray(at[k])) at[k] = {}; at = at[k]; }
+  if (value === ABSENT) delete at[segs[segs.length - 1]]; else at[segs[segs.length - 1]] = structuredClone(value);
+  return out;
+}
+/** One input the circuit's contract admits, made from it: each input it requires, at the first value its schema admits. @param {any} src */
+function madeInput(src) {
+  const takes = takesOf(src), given = /** @type {any} */ ({});
+  for (const g of src.given) {
+    if (g.required === false) continue;
+    const schema = takes.properties[g.name], v = samplesOf(schema, true, schema).find((x) => !validate(withDefs(schema, schema), x).length);
+    if (v === undefined) return null;
+    given[g.name] = v;
+  }
+  return validate(takes, given).length ? null : given;
+}
+/** The inputs a witness starts from: each example's the circuit's contract admits, with its answers; one made from the contract, with each example's answers and none. @param {any} src @param {any} world */
+function basesOf(src, world) {
+  const takes = takesOf(src), examples = (world.examples ?? []).filter((/** @type {any} */ e) => !e.circuit && !e.reason && e.given && typeof e.given === 'object' && !validate(takes, e.given).length);
+  const made = keywordsOutside(takes, READ).length ? null : madeInput(src);
+  return [...examples.map((/** @type {any} */ e) => ({ given: e.given, answers: e.answers ?? {}, label: e.label ?? null })),
+    ...(made ? [{ given: made, answers: {}, label: null }, ...examples.map((/** @type {any} */ e) => ({ given: made, answers: e.answers ?? {}, label: null }))] : [])];
+}
+/** A run of a circuit on an input, as Fixtures runs one. @param {any} D @param {any} world @param {any} src @param {any} given @param {any} answers */
+const runIn = (D, world, src, given, answers) => fixtureRunOf(src, { label: 'witness', given, answers }, { world: world.sources, kernels: D.cm.kernels, kernel: world.kernel });
+/** What a caught run says, in a line. @param {any} caught */
+const errorOf = (caught) => (caught?.errors ?? []).map((/** @type {any} */ e) => `${e.at || '/'} ${e.message}`).join('; ');
+
+/**
+ * The face of one call: the request it composes, decided against its provider's request contract for every input the circuit admits.
+ * PROVED only when every field is shown within what the contract takes, nothing it requires is left out, and nothing it forbids is
+ * passed. Otherwise an input the circuit admits is searched for (edges of the input's schema toward the contract's), each run as Fixtures
+ * runs it: a COUNTEREXAMPLE only when one is caught at this request, kept as its witness. None found: nothing is claimed, and the reason says
+ * whether the step's own guard skipped the call, no run reached it, or the check can't decide it.
+ * @param {any} D @param {any} world @param {any} src @param {any} ob @param {any} C
+ */
+function faceOf(D, world, src, ob, C) {
+  const st = src.steps.find((/** @type {any} */ y) => y.name === ob.step), req = (src.providers ?? []).find((/** @type {any} */ p) => p.id === ob.provider)?.request;
+  const none = { passed: [], missing: [], wrong: [], extra: [], unread: [], contract: req ?? null };
+  // A request composed as anything but its fields (a path, a merge, one per item) can't be decided field by field.
+  if (!st?.expression?.fields) return { disposition: null, ...none, composed: true, reason: 'COMPOSED' };
+  const fields = st.expression.fields, top = req ? resolvedIn(req, req) : null, tp = top?.properties ?? {}, tap = top?.additionalProperties;
+  const wants = (/** @type {string} */ k) => (Object.hasOwn(tp, k) ? tp[k] : tap === false ? false : tap && typeof tap === 'object' ? tap : true);
+  /** @type {Map<any, any>} */ const reading = new Map();
+  const passed = Object.entries(fields).map(([k, v]) => {
+    const r = sourceOfField(src, st, v), w = wants(k);
+    const p = { field: k, from: /** @type {any} */ (v)?.path ?? null, type: r ? r.alts.map((a) => (a === ABSENT ? 'null' : a.schema?.const !== undefined ? JSON.stringify(a.schema.const) : [].concat(resolvedIn(a.schema, a.root)?.type ?? 'any').join('|'))).join('|') : null, wants: w && typeof w === 'object' ? [].concat(resolvedIn(w, req)?.type ?? (w.enum ? 'enum' : 'any')).join('|') : null };
+    reading.set(p, r);
+    return p;
+  });
+  // A provider the verifier knows, declared with no request contract, admits every request: its face holds vacuously. One whose contract
+  // it never read is unknown, not empty: nothing is claimed.
+  if (!req) return D.providers.providers.some((/** @type {any} */ p) => p.id === ob.provider) ? { disposition: C.holds, ...none, passed, vacuous: true } : { disposition: null, ...none, passed, unknown: true, reason: 'CONTRACT_UNREAD' };
+  const missing = (top?.required ?? []).filter((/** @type {string} */ k) => !Object.hasOwn(fields, k));
+  const extra = tap === false ? Object.keys(fields).filter((k) => !Object.hasOwn(tp, k)) : [];
+  const unread = passed.filter((p) => !reading.get(p) && !extra.includes(p.field) && !trivial(wants(p.field)));
+  const shown = (/** @type {any} */ p) => reading.get(p).alts.every((/** @type {any} */ a) => (a === ABSENT ? implies({ type: 'null' }, wants(p.field), {}, req) : implies(a.schema, wants(p.field), a.root, req)));
+  const open = passed.filter((p) => reading.get(p) && !extra.includes(p.field) && !shown(p));
+  const n = Object.keys(fields).length;
+  const whole = !!top && Object.keys(top).every((k) => READ.includes(k)) && (!top.type || [].concat(top.type).includes(/** @type {never} */ ('object')))
+    && !['allOf', 'anyOf', 'oneOf', 'not', 'if', 'then', 'else', 'const', 'enum'].some((k) => k in top) && (top.minProperties == null || n >= top.minProperties) && (top.maxProperties == null || n <= top.maxProperties);
+  const facts = { passed, missing, extra, unread, contract: req };
+  if (!missing.length && !extra.length && !open.length && !unread.length && whole) return { disposition: C.holds, ...facts, wrong: [] };
+  // The edits to try: for each field not shown, the source's values toward the contract's edge, those the contract refuses first.
+  /** @type {{ field: string, segs: string[], value: any }[]} */ const edits = [];
+  // Every input that reaches the call breaks it: a field it requires left out, one it forbids passed, a literal it refuses.
+  let always = missing.length > 0 || extra.length > 0;
+  for (const p of open) {
+    const r = reading.get(p), w = withDefs(wants(p.field), req);
+    for (const a of r.alts) {
+      if (a === ABSENT) { if (validate(w, null).length) edits.push({ field: p.field, segs: r.segs, value: ABSENT }); continue; }
+      const bad = samplesOf(a.schema, wants(p.field), a.root).filter((x) => validate(w, x).length);
+      if (!r.segs.length) always ||= bad.length > 0;
+      else for (const x of bad) edits.push({ field: p.field, segs: r.segs, value: x });
+    }
+  }
+  const refuses = always || edits.length > 0;
+  const takes = takesOf(src), decidable = !keywordsOutside(takes, READ).length, bases = basesOf(src, world);
+  let tried = 0, guarded = false;
+  for (const e of [null, ...edits]) for (const b of bases) {
+    if (tried >= BOUND.face) break;
+    const given = e ? edited(b.given, e.segs, e.value) : b.given;
+    // An input the circuit's own contract refuses is never a witness.
+    if (e && (!decidable || validate(takes, given).length)) continue;
+    tried++;
+    const r = runIn(D, world, src, given, b.answers), y = r.steps.find((/** @type {any} */ z) => z.name === st.name);
+    // The step's guard skipped the call for an input that would break it.
+    if (y?.skipped && (e || always)) guarded = true;
+    if (r.caught?.side === 'request' && r.caught.step === st.name) {
+      const at = new Set(r.caught.errors.map((/** @type {any} */ x) => String(x.at).split('/')[1]).filter(Boolean));
+      const witness = { given, answers: b.answers, step: st.name, error: errorOf(r.caught), example: e ? null : b.label, ...(e ? { edit: { field: e.field, path: e.segs.join('.'), ...(e.value === ABSENT ? { absent: true } : { value: e.value }) } } : {}) };
+      return { disposition: C.fails, ...facts, wrong: passed.filter((p) => at.has(p.field) && !extra.includes(p.field)), witness, tried };
+    }
+  }
+  const reason = !refuses ? 'UNDECIDED' : guarded ? 'GUARDED' : 'WITNESS_NOT_REPLAYED';
+  return { disposition: null, ...facts, wrong: [], reason, tried, bound: BOUND.face };
+}
+
+// ------------------------------------------------------------------ exclusive outcomes: a counterexample only with an input that reaches it
+
+/** Every literal a source compares or selects with: the values an input is most likely to take a branch on. @param {any} src @returns {any[]} */
+function literalsOf(src) {
+  /** @type {any[]} */ const out = [];
+  const walk = (/** @type {any} */ x) => {
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (!x || typeof x !== 'object') return;
+    if (x.op === 'literal' && x.value !== null && typeof x.value !== 'object') out.push(x.value, ...(typeof x.value === 'number' ? [x.value + 1, x.value - 1] : []));
+    Object.values(x).forEach(walk);
+  };
+  walk([src.steps, src.outcomes]);
+  return [...new Set(out)];
+}
+/**
+ * The outcomes, decided: they select on one value step, each on its own literal. PROVED when the guards are distinct and cover every literal
+ * the decision can end at. Otherwise inputs are tried within a stated bound (each input at its examples' values, the source's literals and
+ * its schema's edges, with the examples' answers): a COUNTEREXAMPLE only when a run ends the decision at a value no outcome selects, or two
+ * do. None reaches one: nothing is claimed, unreached within the bound, or undecided where the decision reads what it can't follow.
+ * @param {any} D @param {any} world @param {any} src @param {any} C
+ */
+function exclusiveOf(D, world, src, C) {
+  const on = selectedBy(src), guards = src.outcomes.map((/** @type {any} */ o) => o.when.right?.value ?? null);
+  const decide = src.steps.find((/** @type {any} */ y) => y.name === on && !y.provider && !y.runs && !y.statement);
+  const leaves = [...new Set(literalLeaves(decide?.expression, D.obligations.predicates ?? []))];
+  const distinct = new Set(guards).size === guards.length, covered = leaves.every((v) => guards.includes(v)), unknown = !leaves.length || leaves.includes(undefined);
+  const facts = { on, guards, leaves, distinct, covered, unknown };
+  if (on && distinct && covered && !unknown) return { disposition: C.holds, ...facts };
+  const twice = guards.filter((/** @type {any} */ g, /** @type {number} */ i) => guards.indexOf(g) !== i);
+  const takes = takesOf(src), decidable = !keywordsOutside(takes, READ).length, lits = literalsOf(src), examples = (world.examples ?? []).filter((/** @type {any} */ e) => !e.circuit && !e.reason);
+  const answers = [...new Map([...examples.map((/** @type {any} */ e) => e.answers ?? {}), {}].map((a) => [canonical(a), a])).values()];
+  const each = src.given.map((/** @type {any} */ g) => {
+    const schema = takes.properties[g.name], ok = (/** @type {any} */ v) => !validate(withDefs(schema, schema), v).length;
+    const vs = [...examples.map((/** @type {any} */ e) => e.given?.[g.name]).filter((/** @type {any} */ v) => v !== undefined), ...lits.filter(ok), ...(decidable ? samplesOf(schema, true, schema).filter(ok) : [])];
+    return { name: g.name, values: [...new Map(vs.map((v) => [canonical(v), v])).values(), ...(g.required === false ? [ABSENT] : [])] };
+  }).filter((/** @type {any} */ x) => x.values.length);
+  const k = Math.max(1, Math.floor(BOUND.decision ** (1 / Math.max(1, each.length))));
+  /** @type {any[]} */ let inputs = [{}];
+  for (const g of each) inputs = inputs.flatMap((p) => g.values.slice(0, k).map((/** @type {any} */ v) => (v === ABSENT ? p : { ...p, [g.name]: v })));
+  inputs = inputs.slice(0, BOUND.decision);
+  const bound = { inputs: inputs.length, answers: answers.length };
+  if (on) for (const given of inputs) for (const a of answers) {
+    const r = runIn(D, world, src, given, a), y = r.steps.find((/** @type {any} */ z) => z.name === on);
+    if (r.caught || !y || y.skipped || !('value' in y)) continue;
+    if (!guards.includes(y.value) || twice.includes(y.value)) return { disposition: C.fails, ...facts, witness: { given, answers: a, value: y.value, outcome: r.outcome }, bound };
+  }
+  return { disposition: null, ...facts, reason: unknown ? 'UNDECIDED' : 'UNREACHED_IN_BOUND', bound };
+}
 
 /**
  * The literal values an expression can end at: through if, let and literal; a predicate (one the evaluator answers only true or false)

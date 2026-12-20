@@ -57,8 +57,11 @@ test('Both live views bind the exact selection, start idle and keep fixture payl
   const evidence = dockHtml(D, apply(D, done, 'item:1'));
   assert.match(evidence, /success/);
   assert.doesNotMatch(evidence, /"(given|answers|response)"|data-form="ask"/);
+  // Examples 3 and 4 reach RETURNED, the outcome they expect, with a refusal as the answer (the audit of December 20, D6). That is
+  // evidence, never a pass and never a counterexample: the obligation claims nothing, and says why.
   const ledger = pageHtml(D, apply(D, done, 'view:ledger'));
-  assert.match(ledger, /COUNTEREXAMPLE/);
+  assert.doesNotMatch(ledger, /COUNTEREXAMPLE/);
+  assert.match(ledger, /Nothing claimed · EXPECTED_REFUSAL/);
   assert.doesNotMatch(ledger, /data-t="act:/);
   assert.match(ledger, /data-t="gain"/);
   const g = gainOf(D, done);
@@ -66,10 +69,12 @@ test('Both live views bind the exact selection, start idle and keep fixture payl
   assert.equal(g.here, 2);
   assert.equal(g.records.inspection, digest);
   assert.deepEqual(g.records.runs[0].checks.map(x => x.state), ['success','success','failed','failed','success']);
-  assert.equal(g.records.runs[0].disposition, 'COUNTEREXAMPLE');
+  assert.deepEqual(g.records.runs[0].checks.map(x => x.reason), [null, null, 'EXPECTED_REFUSAL', 'EXPECTED_REFUSAL', null]);
+  assert.equal(g.records.runs[0].disposition, null);
+  assert.equal(g.records.runs[0].reason, 'EXPECTED_REFUSAL');
   const panel = dockHtml(D, apply(D, done, 'gain'));
   assert.match(panel, /2 presses/);
-  assert.match(panel, /COUNTEREXAMPLE/);
+  assert.doesNotMatch(panel, /COUNTEREXAMPLE/);
   assert.doesNotMatch(panel, /simulated|"(given|answers|response)"/);
   const repeated = gainOf(D, apply(D, done, 'run:fixtures'));
   assert.equal(repeated.before, 6);

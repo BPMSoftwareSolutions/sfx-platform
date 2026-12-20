@@ -16,7 +16,8 @@ const D = bundle(), V = VF.contextOf(D);
 const map = (await import('../../../docs/coverage/formal-verification.json', { with: { type: 'json' } })).default;
 const design = map.designs[0].id;
 const sha = (/** @type {string} */ t) => `sha256:${crypto.createHash('sha256').update(t).digest('hex')}`;
-const open = new Set([...D.dispositions.failing, D.dispositions.stale]);
+// A scene ends with nothing failing, stale or inconclusive (nothing seen yet that could show it).
+const open = new Set([...D.dispositions.failing, ...D.dispositions.inconclusive, D.dispositions.stale]);
 
 test('The map\'s scenes are the bundle\'s, beat for beat', () => {
   const ids = (/** @type {any} */ sc) => sc.chapters.flatMap((/** @type {any} */ c) => c.beats.map((/** @type {any} */ b) => b.id));

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/dispositions.json",
   "title": "Dispositions and claim rules",
-  "description": "The eight dispositions and, for each method, what it may claim when it holds and when it fails.",
+  "description": "The eight dispositions; for each method, what it may claim when it holds and when it fails, its scope and the assumptions it rests on; and the reasons a result claims nothing.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,7 +10,10 @@
     "dispositions",
     "rank",
     "failing",
+    "inconclusive",
     "stale",
+    "reasons",
+    "assumptions",
     "claims"
   ],
   "properties": {
@@ -99,6 +102,22 @@
         ]
       }
     },
+    "inconclusive": {
+      "type": "array",
+      "description": "Dispositions that are neither a pass nor a failure: they never outrank a claim a method holds, and never count as failing.",
+      "items": {
+        "enum": [
+          "PROVED",
+          "BOUNDED_VERIFIED",
+          "FIXTURE_PASSED",
+          "OBSERVED_CONFORMANT",
+          "COUNTEREXAMPLE",
+          "ASSUMPTION_REQUIRED",
+          "NOT_OBSERVABLE",
+          "STALE"
+        ]
+      }
+    },
     "stale": {
       "enum": [
         "PROVED",
@@ -110,6 +129,56 @@
         "NOT_OBSERVABLE",
         "STALE"
       ]
+    },
+    "reasons": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Why a result claims nothing (its disposition null), each with its words. A result that claims nothing carries one of these as its reason.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z_]*$"
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "What a claim rests on that the method does not check itself, each named where the claim is shown.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z-]*$"
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
     },
     "claims": {
       "type": "object",
@@ -153,6 +222,21 @@
           },
           "glyph": {
             "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "description": "What the claim covers, shown beside it."
+          },
+          "assumes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*$"
+            },
+            "description": "The assumptions (by id) the claim rests on, shown beside it."
           }
         }
       }

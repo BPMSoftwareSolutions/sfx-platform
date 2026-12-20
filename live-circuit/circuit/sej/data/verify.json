@@ -49,7 +49,7 @@
   "obligations": {
     "face": {
       "title": "{provider} takes what {step} passes",
-      "says": "Every field the step passes is one the provider's request contract takes, of the type it takes, and nothing it requires is missing."
+      "says": "For every input the circuit admits, the request the step composes is one the provider request contract admits: every field it requires is passed, none it forbids, and each within what it takes."
     },
     "exclusive": {
       "title": "Exactly one outcome for every decision",
@@ -77,6 +77,16 @@
     "wrong": "{step} passes {field} as {type}; {provider} takes {wants}.",
     "selects": "The outcomes select on {on}.",
     "noSelect": "The outcomes select on {on}, but the guards repeat a value or miss one it can end at.",
+    "extra": "{step} passes {fields}, which {provider} does not admit.",
+    "witness": "A witness replays it: {input}. {error}",
+    "witnessExample": "Example {label} replays it: {error}",
+    "uncovered": "An input reaches {on} = {value}, which no outcome selects: {input}.",
+    "overlap": "An input reaches {on} = {value}, which two outcomes select: {input}.",
+    "bound": "Tried {inputs} inputs, each with {answers} sets of answers from the examples.",
+    "reason": "Nothing claimed: {about}",
+    "because": "{label}: {about}",
+    "scope": "Scope: {scope} Assumes: {assumes}",
+    "absent": "{path} left out",
     "waits": "Waits on Run: {n} examples through the {kernel} kernel, with only the providers' answers mocked.",
     "run": "Run",
     "running": "Running {n} examples…",

@@ -38,16 +38,19 @@ for (const name of process.argv[2] ? [process.argv[2]] : ['web', 'desktop']) {
     await page.waitForSelector('.fv-chip[data-t^="item:"]');
     assert.equal(await page.locator('.fv-chip[data-t^="item:"]').count(), 5);
     assert.equal(await page.locator('.fv-chip[data-t^="item:"].tone-green').count(), 3);
+    // Examples 3 and 4 reach RETURNED with a refusal as the answer: evidence, never a counterexample (the audit of December 20, D6).
+    assert.equal(await page.locator('.fv-chip[data-t^="item:"].tone-red').count(), 0);
     await press('gain');
     const evidence = page.locator('.fv-evidence');
     await evidence.waitFor();
     assert.match(await evidence.innerText(), /6 checks/);
     assert.match(await evidence.innerText(), /2 presses/);
-    assert.match(await evidence.innerText(), /COUNTEREXAMPLE/);
+    assert.doesNotMatch(await evidence.innerText(), /COUNTEREXAMPLE/);
     assert.doesNotMatch(await evidence.innerText(), /simulated|"(given|answers|response)"/);
     await page.locator('a[href^="/circuit/ledger"]').first().click();
     await page.waitForSelector('.fv-ledger');
-    assert.match(await page.locator('.fv-ledger').innerText(), /COUNTEREXAMPLE/);
+    assert.doesNotMatch(await page.locator('.fv-ledger').innerText(), /COUNTEREXAMPLE/);
+    assert.match(await page.locator('.fv-ledger').textContent(), /Nothing claimed · EXPECTED_REFUSAL/);
     await press('gain');
     assert.match(await evidence.innerText(), /6 checks/);
     await page.reload();
@@ -58,7 +61,8 @@ for (const name of process.argv[2] ? [process.argv[2]] : ['web', 'desktop']) {
     await press('attempts');
     const history = await page.locator('.fv-dock').innerText();
     assert.match(history, /2 attempts, 0 without a final observation/);
-    assert.match(history, /different/);
+    assert.match(history, /checked/);
+    assert.doesNotMatch(history, /different/);
     assert.doesNotMatch(history, /"(given|answers|response|principalId)"|simulated/);
     await page.goto(url + '&digest=stale');
     await page.getByText(/CIRCUIT_REVISION_MISMATCH/).first().waitFor();

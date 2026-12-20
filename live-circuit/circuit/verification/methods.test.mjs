@@ -19,6 +19,7 @@ test('An empty declared domain cannot establish a bounded or exhaustive result',
   const result = resultOf(contextOf(D), cap, { ...ob, domain }, 'bounded', s);
   assert.equal(result.of, 0);
   assert.equal(result.disposition, null);
+  assert.equal(result.reason, 'EMPTY_DOMAIN');
 });
 /** Every obligation an act could declare for a capability, declared. @param {any} cap */
 const declaredAll = (cap) => D.obligations.declared.filter((/** @type {any} */ o) => o.capability === cap.id && o.declare).map((/** @type {any} */ o) => `${cap.id}|${o.id}`);
@@ -42,11 +43,14 @@ function mayClaim(method, r) {
   if (r.complete) may.add(C.exhaustive.holds);
   if (r.assumption) may.add(C.assumption.fails);
   if ('receipt' in r && !r.receipt) { may.clear(); may.add(C.unproved.fails); }
-  // A decision over a provider whose contract was never read claims nothing.
-  if (r.unknown) { may.clear(); may.add(null); }
+  // A decision over a contract never read, or a value it can't follow, claims nothing, unless a witness it found replays.
+  if (r.unknown) { may.clear(); if (r.witness) may.add(own.fails); }
   if ((r.rows ?? r.ties ?? []).some((/** @type {any} */ x) => x.observed === false || x.kept === false)) may.add(C.unobserved.fails);
+  // Nothing claimed is always allowed, and only with its reason.
+  if (r.reason) may.add(null);
   return may;
 }
+const reasons = new Set(Dp.reasons.map((/** @type {any} */ x) => x.id));
 
 test('Every obligation of every capability at every state stands at a disposition its methods may claim', () => {
   let n = 0;
@@ -58,6 +62,9 @@ test('Every obligation of every capability at every state stands at a dispositio
         const r = resultOf(V, cap, ob, m, s);
         assert.ok(r.disposition === null || known.has(r.disposition), `${cap.id}/${ob.id} by ${m} at ${st.id}: ${r.disposition} is no disposition`);
         assert.ok(mayClaim(m, r).has(r.disposition), `${cap.id}/${ob.id} by ${m} at ${st.id} claims ${r.disposition}, more than ${m} may claim (${[...mayClaim(m, r)].join(', ')})`);
+        if (r.disposition === null) assert.ok(reasons.has(r.reason), `${cap.id}/${ob.id} by ${m} at ${st.id} claims nothing, and must say why (${r.reason})`);
+        // A decision's or an example's counterexample carries the witness that replays it.
+        if (r.disposition === C.decision.fails && ['decision', 'fixtures'].includes(m.split(':')[0])) assert.ok(r.witness, `${cap.id}/${ob.id} by ${m} at ${st.id}: a counterexample with no witness`);
         n++;
       }
       const d = dispositionOf(V, cap, ob, s);

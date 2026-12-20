@@ -1,6 +1,6 @@
 {
   "$schema": "contracts/dispositions.schema.json",
-  "about": "The eight dispositions an obligation can stand at, and the claim rules: what each method may claim when it holds and when it fails. A disposition is never collapsed into a score, and a method never claims more than it did: a fixture that passes is FIXTURE_PASSED, never PROVED; a bounded check is BOUNDED_VERIFIED unless its domain is the whole of what the contract admits; only a decision over the declaration or a prover's receipt for exactly what is covered is PROVED; what a run is seen to do is OBSERVED_CONFORMANT; a result whose covered parts have changed is STALE.",
+  "about": "The eight dispositions an obligation can stand at, and the claim rules: what each method may claim when it holds and when it fails, what it rests on, and why a result claims nothing. A disposition is never collapsed into a score, and a method never claims more than it did: a fixture that passes is FIXTURE_PASSED, never PROVED; a bounded check is BOUNDED_VERIFIED unless its domain is the whole of what the contract admits; only a sound static check over the declaration or a prover's receipt for exactly what is covered is PROVED, and each PROVED names its scope and the assumptions it rests on; what a run is seen to do is OBSERVED_CONFORMANT; a COUNTEREXAMPLE carries a witness that replays; a result whose covered parts have changed is STALE. A result that claims nothing says why, by one of the reasons.",
   "dispositions": [
     {
       "id": "PROVED",
@@ -30,7 +30,7 @@
       "id": "COUNTEREXAMPLE",
       "glyph": "difference",
       "tone": "red",
-      "about": "An input, answer or schedule the obligation fails on, kept so it can be replayed as a fixture."
+      "about": "An input, answer or schedule the obligation fails on, with its witness: replayed through the kernel model, it fails the same way, and it can be kept as a fixture."
     },
     {
       "id": "ASSUMPTION_REQUIRED",
@@ -42,7 +42,7 @@
       "id": "NOT_OBSERVABLE",
       "glyph": "eye-off",
       "tone": "amber",
-      "about": "Nothing has been seen yet that could show it: no run of that path, no record of that effect. Not a pass, and not a failure."
+      "about": "Inconclusive: nothing has been seen yet that could show it, no run of that path and no record of that effect. Not a pass, and not a failure."
     },
     {
       "id": "STALE",
@@ -59,28 +59,148 @@
   ],
   "failing": [
     "COUNTEREXAMPLE",
-    "ASSUMPTION_REQUIRED",
+    "ASSUMPTION_REQUIRED"
+  ],
+  "inconclusive": [
     "NOT_OBSERVABLE"
   ],
   "stale": "STALE",
+  "reasons": [
+    {
+      "id": "CONTRACT_UNREAD",
+      "about": "The provider request contract was not read with this circuit, so nothing is decided about it."
+    },
+    {
+      "id": "COMPOSED",
+      "about": "The request is composed as a whole (a path, a merge, one per item), not field by field, so the static check cannot follow it."
+    },
+    {
+      "id": "UNDECIDED",
+      "about": "The static check cannot decide it: a type the SEJ does not state, a schema keyword the check does not follow, or an expression it cannot read. No input tried breaks it either."
+    },
+    {
+      "id": "GUARDED",
+      "about": "An input the contract admits would break the request, but the step guard skipped the call for every such input tried. The guard is not proved to protect every input."
+    },
+    {
+      "id": "WITNESS_NOT_REPLAYED",
+      "about": "The contracts differ, but no admitted input tried breaks the request when it runs, so no counterexample is claimed."
+    },
+    {
+      "id": "UNREACHED_IN_BOUND",
+      "about": "The decision can end at a value no outcome selects, or two outcomes share, but no input tried within the stated bound reaches it."
+    },
+    {
+      "id": "NOT_RUN",
+      "about": "The example could not run here: an answer is missing, a scenario is not on the screen, or the page evaluator does not support an operation it needs."
+    },
+    {
+      "id": "INVALID_FIXTURE",
+      "about": "A mocked answer breaks its provider answer contract. The example is invalid, not the circuit."
+    },
+    {
+      "id": "ERROR",
+      "about": "The check failed while it ran. That is an error of the tool, not evidence about the circuit."
+    },
+    {
+      "id": "EXPECTED_REFUSAL",
+      "about": "The example reached the outcome it expects, but the answer it ends with is a refusal. That is evidence, never a pass and never a counterexample."
+    },
+    {
+      "id": "DECLARED_FAILURE",
+      "about": "The example ends at a declared failure. That is evidence, never a pass."
+    },
+    {
+      "id": "INTERMEDIATE",
+      "about": "The scenario continues to another one, so a match here cannot verify the capability."
+    },
+    {
+      "id": "PARTIAL",
+      "about": "Not every example reached the capability success."
+    },
+    {
+      "id": "EMPTY_DOMAIN",
+      "about": "No point of the domain lies within what the contracts admit, so nothing was checked."
+    },
+    {
+      "id": "VACUOUS",
+      "about": "The condition of the property never held on any point checked, so the check shows nothing."
+    },
+    {
+      "id": "NO_RECEIPT",
+      "about": "No prover receipt covers exactly what the obligation covers now."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "evaluator",
+      "about": "The page evaluator (sej.js) answers as each SDA kernel does. 64 vectors hold it against the Node kernel at d7727c36; Python and C# are not compared yet."
+    },
+    {
+      "id": "inputs",
+      "about": "Every input conforms to the input contract of the circuit, as kernel admission checks it."
+    },
+    {
+      "id": "providers",
+      "about": "Every provider answers within its declared answer contract."
+    },
+    {
+      "id": "validator",
+      "about": "The runtime validator (schema.js) judges a contract as kernel admission does. A keyword outside the set it enforces is never taken as proved."
+    },
+    {
+      "id": "domain",
+      "about": "The bounded domain holds the values that matter (the small-scope hypothesis). Nothing is claimed beyond it."
+    },
+    {
+      "id": "sql",
+      "about": "The T-SQL reading takes a CASE as an exact, case-sensitive lookup: collation, trailing spaces, nvarchar(n) truncation and NULL are not modelled."
+    },
+    {
+      "id": "interleavings",
+      "about": "Each provider call is atomic, each provider model is faithful, and the only fault injected is one lost receipt."
+    }
+  ],
   "claims": {
     "decision": {
       "holds": "PROVED",
       "fails": "COUNTEREXAMPLE",
-      "glyph": "contract"
+      "glyph": "contract",
+      "scope": "A static check over the SEJ, with no run: the request each call composes is admitted for every input the circuit admits, and every value the decision can end at selects exactly one outcome.",
+      "assumes": [
+        "inputs",
+        "validator",
+        "evaluator"
+      ]
     },
     "fixtures": {
       "holds": "FIXTURE_PASSED",
       "fails": "COUNTEREXAMPLE",
-      "glyph": "fixture"
+      "glyph": "fixture",
+      "scope": "Each example the circuit carries, run with only the provider answers mocked. Nothing about inputs no example holds.",
+      "assumes": [
+        "evaluator"
+      ]
     },
     "bounded": {
       "holds": "BOUNDED_VERIFIED",
       "fails": "COUNTEREXAMPLE",
-      "glyph": "measure"
+      "glyph": "measure",
+      "scope": "Every point of the stated domain that the contracts admit, run through the page evaluator. Nothing beyond the bound.",
+      "assumes": [
+        "domain",
+        "evaluator",
+        "providers"
+      ]
     },
     "exhaustive": {
-      "holds": "PROVED"
+      "holds": "PROVED",
+      "scope": "Every value the contract admits was tried, each run through the page evaluator.",
+      "assumes": [
+        "evaluator",
+        "providers",
+        "inputs"
+      ]
     },
     "assumption": {
       "fails": "ASSUMPTION_REQUIRED"
@@ -89,7 +209,12 @@
       "holds": "PROVED",
       "fails": "COUNTEREXAMPLE",
       "unsat": "unsat",
-      "glyph": "verified"
+      "glyph": "verified",
+      "scope": "A prover receipt for exactly what the obligation covers.",
+      "assumes": [
+        "evaluator",
+        "providers"
+      ]
     },
     "unproved": {
       "fails": null
@@ -102,7 +227,12 @@
     "interleavings": {
       "holds": "BOUNDED_VERIFIED",
       "fails": "COUNTEREXAMPLE",
-      "glyph": "parallel"
+      "glyph": "parallel",
+      "scope": "Every schedule of the stated instances over one store.",
+      "assumes": [
+        "interleavings",
+        "evaluator"
+      ]
     },
     "trace": {
       "holds": "OBSERVED_CONFORMANT",

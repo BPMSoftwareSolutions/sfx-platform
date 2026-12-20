@@ -265,6 +265,35 @@ export function verifyFixture(view, fixture) {
   return next.value;
 }
 
+/**
+ * Why a run was caught, as verification reads it. Only a request its provider refuses, an expression the circuit itself refuses, a limit
+ * it passes or a scenario that ends elsewhere is the circuit's failure. An answer its contract refuses is an invalid fixture, one left out
+ * or a scenario not on the screen is an incomplete one, and an operation the page's evaluator doesn't hold is unsupported here.
+ * @param {any} caught @param {any} run @returns {string}
+ */
+export function causeOfCaught(caught, run) {
+  const side = caught?.side;
+  if (side === 'answer') return 'invalidAnswer';
+  if (side === 'unmocked' || side === 'unread') return 'incomplete';
+  if (side === 'refused') return /^(MISSING_SDA_PLATFORM_CAPABILITY|SEJ_PROGRAM_REQUIRED)/.test(String(caught.errors?.[0]?.message ?? '')) ? 'unsupported' : 'refused';
+  if (side === 'scenario') {
+    const inner = run?.steps?.find((/** @type {any} */ y) => y.name === caught.step)?.run;
+    return inner?.caught ? causeOfCaught(inner.caught, inner) : 'outcome';
+  }
+  if (side === 'limit') return 'limit';
+  return 'request';
+}
+/** Why a recorded invocation's replay stopped (circuit-fixture.js), as verification reads it. @param {any} run */
+function causeOfCircuit(run) {
+  if (!run.kernel) return 'unsupported';
+  if ([W.retained, W.childMissing, W.noResponse, W.statusDigest].includes(run.reason)) return 'incomplete';
+  if (run.reason === W.corruptEvidence) return 'invalidAnswer';
+  if (run.reason === W.noSuccess) return 'refusal';
+  const part = run.steps?.at(-1)?.run;
+  if (run.reason === W.mismatch && part?.caught) return causeOfCaught(part.caught, part);
+  return 'response';
+}
+
 /** @param {any} view @param {any} fixture @returns {Generator<any,any,void>} */
 export function* verificationSteps(view, fixture) {
   const reason = unavailable(view, fixture);
@@ -273,30 +302,32 @@ export function* verificationSteps(view, fixture) {
     const { source, world, kernel, kernels } = view;
     if (fixture.circuit) {
       const run = yield* circuitSteps(fixture.circuit, fixture.given, { kernel, kernels, opening: fixture.answers });
-      if (!run.holds || !run.kernel || run.caught) return { state: run.incomplete ? 'incompleteFixture' : 'failed', reason: run.reason, run };
+      if (!run.holds || !run.kernel || run.caught) return run.incomplete ? { state: 'incompleteFixture', reason: run.reason, run } : { state: 'failed', reason: run.reason, cause: causeOfCircuit(run), run };
       if (run.outcome !== fixture.expect.outcome || canonical(run.result) !== canonical(fixture.expect.response))
-        return { state: 'failed', reason: W.responseMismatch, run };
+        return { state: 'failed', reason: W.responseMismatch, cause: 'response', run };
       return { state: 'success', run };
     }
     const run = yield* fixtureSteps(source, structuredClone(fixture), { world, kernel, kernels });
     const end = source.outcomes?.find((/** @type {any} */ o) => o.id === run.outcome);
-    if (!run.kernel || run.caught || !run.holds || !end) return { state: 'failed', run };
+    if (!run.kernel || run.caught || !run.holds || !end)
+      return { state: 'failed', cause: !run.kernel ? 'unsupported' : run.caught ? causeOfCaught(run.caught, run) : 'outcome', run };
     const shown = view.doc?.then?.variants;
     if (shown && !shown.some((/** @type {any} */ o) => o.id === end.id && o.classification === end.classification))
-      return { state: 'failed', reason: W.disagrees, run };
+      return { state: 'failed', reason: W.disagrees, cause: 'disagrees', run };
     if (Object.hasOwn(fixture.expect, 'response') && canonical(run.result) !== canonical(fixture.expect.response))
-      return { state: 'failed', reason: W.responseMismatch, run };
+      return { state: 'failed', reason: W.responseMismatch, cause: 'response', run };
     for (const assertion of fixture.expect.assertions ?? []) {
       const observed = assertion.path.split('.').reduce((/** @type {any} */ value, /** @type {string} */ key) =>
         value != null && Object.hasOwn(value, key) ? value[key] : undefined, run.result);
-      if (observed === undefined || canonical(observed) !== canonical(assertion.value)) return { state: 'failed', reason: W.responseMismatch, run };
+      if (observed === undefined || canonical(observed) !== canonical(assertion.value)) return { state: 'failed', reason: W.responseMismatch, cause: 'response', run };
     }
     if (end.classification === 'failure') return { state: 'failure', run };
+    // It reached the outcome it expects, and that outcome is no declared failure: an answer that is a refusal there is evidence, not a pass.
     if (end.classification !== 'success' || unsuccessful(run.result) || unsuccessful(run.outcome))
-      return { state: 'failed', reason: W.noResult, run };
+      return { state: 'failed', reason: W.noResult, cause: 'refusal', run };
     return { state: view.continues || fixture.intermediate ? 'scenarioMatch' : 'success', run };
   } catch {
-    return { state: 'failed', reason: W.unresolved, run: null };
+    return { state: 'failed', reason: W.unresolved, cause: 'error', run: null };
   }
 }
 

@@ -176,6 +176,16 @@
         "wrong",
         "selects",
         "noSelect",
+        "extra",
+        "witness",
+        "witnessExample",
+        "uncovered",
+        "overlap",
+        "bound",
+        "reason",
+        "because",
+        "scope",
+        "absent",
         "waits",
         "run",
         "running",
@@ -250,6 +260,46 @@
           "minLength": 1
         },
         "noSelect": {
+          "type": "string",
+          "minLength": 1
+        },
+        "extra": {
+          "type": "string",
+          "minLength": 1
+        },
+        "witness": {
+          "type": "string",
+          "minLength": 1
+        },
+        "witnessExample": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uncovered": {
+          "type": "string",
+          "minLength": 1
+        },
+        "overlap": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bound": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "because": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "absent": {
           "type": "string",
           "minLength": 1
         },
