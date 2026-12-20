@@ -54,7 +54,7 @@ const shot = name => page.screenshot({ path: path.join(out, `${which}-${name}.pn
 /** The strip a Verify control opened, each obligation run in place, read as the person reads it. */
 async function verifyOf(target) {
   const control = page.locator(`[data-sej-mode="verify"][data-sej-target="${target}"]`).first();
-  await control.waitFor({ timeout: 60000 });
+  await control.waitFor({ timeout: 180000 });
   await control.click();
   const strip = page.locator('.sv-strip').first();
   await strip.locator('.sv-head').waitFor({ timeout: 60000 });
@@ -85,7 +85,9 @@ try {
   say('catalogue', { commands: await page.locator('[data-t^="command:"]').count() });
   await page.locator(`[data-t="command:${CAP}"]`).first().click();
   // Its panel's Open its circuit, where its Verify stands beside its Fixtures.
-  await page.getByText('Open its circuit', { exact: true }).first().click();
+  // The page reads and verifies the whole catalogue first; the press waits until it is offered, as a person does.
+  await page.waitForFunction(() => { const b = document.querySelector('[data-t="act:open-circuit"]'); return !!b && !(/** @type {any} */ (b).disabled) && b.getAttribute('aria-disabled') !== 'true'; }, null, { timeout: 300000 });
+  await page.locator('[data-t="act:open-circuit"]').first().click();
   const a = await verifyOf(CAP);
   seen.strips[CAP] = a;
   await shot('arrange-agent-conversation');
