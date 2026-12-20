@@ -6,7 +6,7 @@ import { dataOfKept } from '../../../live-circuit/circuit/agent/frontend/replay.
 import { initial, targets, viewHtml } from '../../../live-circuit/circuit/agent/js/frontend.js';
 import { foldEdits } from '../../../live-circuit/circuit/agent/js/ide.js';
 import { projectFrom } from '../../../live-circuit/circuit/agent/js/project.js';
-import { githubRequest, githubSnapshot, matchingPage, saveSnapshot, checkSnapshot } from '../../../live-circuit/circuit/agent/js/github-project.js';
+import { githubRequest, githubSnapshot, matchingPage, entryOf, saveSnapshot, checkSnapshot } from '../../../live-circuit/circuit/agent/js/github-project.js';
 
 const contract = JSON.parse(await readFile(new URL('../../../live-circuit/circuit/agent/frontend/contracts/project.schema.json',import.meta.url)));
 const owner = 'Source-Owner', name = 'Drawing', url = 'https://github.com/' + owner + '/' + name;
@@ -55,10 +55,21 @@ test('only verified source is imported and a compatible saved caller is separate
   assert.equal(page.entry,caller);
   assert.equal(page.github.pageFrom,'my-page');
   assert.equal(page.files[caller],saved[caller]);
-  assert.equal(matchingPage({...saved,[path]:text+' '},base.files,repo.files),null);
-  assert.equal(matchingPage({...saved,'other.ts':''},base.files,repo.files),null);
-  assert.equal(matchingPage(saved,base.files,[...repo.files,caller]),null);
+  const sources = { [path]: text };
+  assert.equal(matchingPage(saved,sources,repo.files),caller);
+  assert.equal(matchingPage({...saved,[path]:text+' '},sources,repo.files),null);
+  assert.equal(matchingPage({...saved,'other.ts':''},sources,repo.files),null);
+  assert.equal(matchingPage(saved,sources,[...repo.files,caller]),null);
   assert.equal((await read({entry:path,savedPage:()=>assert.fail()})).entry,path);
+});
+
+test('explicit entries take precedence and ambiguous source roots stop', () => {
+  const files = { 'src/main.ts':'', 'src/index.ts':'', 'other.mjs':'' };
+  assert.equal(entryOf(files),'src/main.ts');
+  assert.equal(entryOf(files,'other.mjs'),'other.mjs');
+  assert.throws(()=>entryOf({...files,'src/main.js':''}),/GITHUB_ENTRY/);
+  assert.throws(()=>entryOf({'a.ts':'','b.js':''}),/GITHUB_ENTRY/);
+  assert.throws(()=>entryOf(files,'../other.mjs'),/GITHUB_ENTRY/);
 });
 
 test('inventory, publication, paths, entry and exact bytes are fail-closed',async()=>{

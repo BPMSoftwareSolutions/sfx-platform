@@ -11,15 +11,18 @@ import { parameters, library, entry } from './project.mjs';
 
 const options = await parameters();
 const { page } = await readPageProject(options);
+const standalone = await readPageProject({ ...options, entry: library, files: { [library]: options.files[library] } });
 const routes = new Map([
   ['/', ['text/html', `<!doctype html><html><body>
-    <h2>Project preview</h2><iframe sandbox="allow-scripts" width="360" height="260"></iframe>
+    <h2>Project preview</h2><iframe title="Page" sandbox="allow-scripts" width="360" height="260"></iframe>
+    <iframe title="Library exports" sandbox="allow-scripts" width="360" height="260"></iframe>
     <output></output><h2>Original</h2>
     <script type="module" src="/compare.js"></script></body></html>`]],
   ['/index.js', ['text/javascript', stripTypeScriptTypes(options.files[library])]],
   ['/main.js', ['text/javascript', options.files[entry]]],
   ['/checks.js', ['text/javascript', await readFile(new URL('checks.js', import.meta.url))]],
   ['/page.json', ['application/json', JSON.stringify(page)]],
+  ['/library.json', ['application/json', JSON.stringify(standalone.page)]],
   ['/compare.js', ['text/javascript', `
     import { runCases } from './checks.js';
     import * as original from './index.js';
@@ -80,10 +83,13 @@ const routes = new Map([
       }
       report('Matching replays on both runners ' + matched + '/' + observations.length + ', circuits with a successful replay ' + covered.size);
       await import('./main.js');
-      const frame = document.querySelector('iframe'), channel = new MessageChannel();
-      channel.port1.onmessage = ({data}) => report(JSON.stringify(data));
-      frame.onload = () => frame.contentWindow.postMessage(page,'*',[channel.port2]);
-      frame.src = '/circuit/kernel/project.html';
+      const library = await (await fetch('/library.json')).json();
+      for (const frame of document.querySelectorAll('iframe')) {
+        const channel = new MessageChannel(), revision = frame.title === 'Page' ? page : library;
+        channel.port1.onmessage = ({data}) => report(frame.title + ' ' + JSON.stringify(data));
+        frame.onload = () => frame.contentWindow.postMessage(revision,'*',[channel.port2]);
+        frame.src = '/circuit/kernel/project.html';
+      }
     } catch (error) { report(error.stack); }`]],
 ]);
 for (const file of ['js/from-sej.js','js/published.js','js/feature.js','js/operators.js','data/kernels.json']) {

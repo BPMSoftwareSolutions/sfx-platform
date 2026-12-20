@@ -9,6 +9,44 @@ The entry is local to the project. Nothing is written to the library repository.
 
 ## Open and run
 
+In [Project code](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project)
+paste a public GitHub URL into **GitHub repository URL** and press **Import
+and run**. From an open project, choose **GitHub** in Files to show the same
+controls. Import creates a new project. A plain repository URL selects the
+head once. To select an exact revision, paste its GitHub commit link or a
+tree link with a full 40-character commit SHA. The importer accepts HTTPS
+URLs without credentials, query parameters or fragments. Private sources
+and branch links are outside this flow.
+
+The IDE asks the published public inventory and file reads used by Foundry.
+It verifies the commit, path and SHA-256 of each file. It keeps the import
+origin, run ID and original source digests in project.json. The Files
+pane links to the inventory in Run analysis. Reopening reads the saved
+edits. Press **Run circuit** to run that draft again. A later import at
+another commit creates a separate project.
+
+The browser profile accepts small source trees with up to 98 JavaScript
+or TypeScript files and a 1 MB draft. It skips test files, type declaration
+files, configuration scripts, hidden directories, dependencies and generated
+build folders. The entry can be given explicitly as a repository-relative
+path. Otherwise the IDE looks for the entry in project.json, then for
+main, app or index in src or the root, or a sole source file. An ambiguous
+choice requires an entry. Only the entry field is taken from a remote
+project.json. No package scripts are used.
+
+For a library with no page, **Reuse my saved page if the library matches
+exactly** lets the IDE copy a separate caller from a single same-named
+project if all the imported sources match. The Files pane identifies the
+caller. Clear this option to run just the repository. When the entry draws
+nothing, choose a function from its exports and enter arguments as a JSON
+array. **Call** invokes the converted export. With **Pass an SVG rectangle
+first** selected the frame creates a rectangle and passes it as the first
+argument. For tiny-svg-editor, call `setAttrs` with `[{"fill":"red"}]`,
+then `translate` with `[20,0]`. Both should return true. The same rectangle
+stays in the preview between calls.
+
+## Import from a folder
+
 In Frontend kernel › Project, add the source folder and a project.json file
 with the following settings. The entry imports the library as `./index.js`.
 
@@ -183,3 +221,33 @@ RETURNED. Pressing Run circuit again on unchanged files reset the shape to
 steelblue with no transform. The latest two reader runs stayed the same.
 These are browser observations. The desktop frame transport passed
 its automated check. The native desktop client was not exercised interactively.
+
+## GitHub URL acceptance on staging, December 20, 2026
+
+The [frontend deployment](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/50662129516)
+succeeded and the staging health read returned
+`ba65c123989db1b98146a9b2d34117e64f3d9a79`. Generation 94 already provided
+both public reads. The preceding release offered Add files and Add folder
+only. The new release showed the URL field on Project code and under GitHub
+in an open project's Files pane.
+
+In signed-in Chrome a branch link ending in /tree/main showed the URL
+guidance. Pasting the [repository URL](https://github.com/BPMSoftwareSolutions/tiny-svg-editor)
+and pressing Import and run once produced the following evidence.
+
+| Step | Result |
+| --- | --- |
+| [Public inventory](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=bc698183-f737-244d-09a9-94d53e35e398) | Seven paths at `fe49bb40c12d551e304fd48560f25be55365f81c`. Only src/index.ts was application source. |
+| [Project edit](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=c24cc208-5ce9-4bbe-10ee-5c3261549fb4) | KEPT. The [new project](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=f6180f81-a232-3d96-fcf1-87a678e95529) kept the original digest, commit, inventory ID and separate caller from the matching saved project. |
+| [Entry](https://sidefx-web-staging.azurewebsites.net/workspace/runs/535a12e9-d537-7e53-07d1-745268f06f31/output) and [library](https://sidefx-web-staging.azurewebsites.net/workspace/runs/df27cc01-9797-b8e8-d78b-449caf65cf34/output) | Revision 40, three and five sources respectively, zero gaps. Both imports resolved to the verified library digest. |
+| Browser interaction | Paint changed steelblue to red. Each Move right advanced x by 20, from 32 to 52 to 72. The board followed the callbacks on lines 13 and 17. |
+| Reload | The source, entry and provenance reopened without a preview. The latest repository and reader run IDs stayed the same. |
+| Run circuit after reload | The [entry](https://sidefx-web-staging.azurewebsites.net/workspace/runs/2f546ea3-5d71-d102-0ad0-c31cc026e847/output) and [library](https://sidefx-web-staging.azurewebsites.net/workspace/runs/511cb299-2110-959a-4705-4687ad99169d/output) had the same source digests, bindings and circuit names, with zero gaps. The initial blue shape returned. |
+
+The standalone export controls were also exercised in the local Chrome
+comparison with the original TypeScript as the sole imported module. With
+the rectangle option enabled, setAttrs and two calls to translate returned
+true, turned the rectangle red and moved it 40 pixels. The 11 matching
+behavior cases, the refused event attribute and 55 matching replays remained
+unchanged. Neither the separate desktop app nor private GitHub access was
+part of this browser acceptance.
