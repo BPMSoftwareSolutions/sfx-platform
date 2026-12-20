@@ -323,6 +323,13 @@ None types an expected word, value, selector or count. Run them with the SEJ res
 6. `sej/verify.test.mjs` holds the soundness rules above. The audit's probes are kept as regressions, every witness is
    replayed, and a soundness oracle checks every `PROVED` face. The oracle generates inputs at the edges of the circuit's
    input contract, independently of the verifier, and none may break the request of a face that is `PROVED`.
+7. `sej/verify-self.test.mjs` tests the verifier against itself over the kept SEJ:
+   - Metamorphic: renaming every step changes no result. A read names a step only after that step has run; before it, the same
+     name is the input's.
+   - Mutation: every seeded fault that some obligation catches is caught with a witness.
+
+   `node --import ./tools/frontend-kernel/register.mjs tools/verification/mutants.mjs` prints the catch rate per operator. It is a
+   baseline, and the owner sets the target.
 
 With `SFX_COVERAGE=formal-verification`, the replay, the contracts test, the capture tool and the stylesheet check write their
 evidence. `node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs formal-verification` exits 0 only when

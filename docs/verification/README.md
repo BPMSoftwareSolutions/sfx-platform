@@ -95,6 +95,22 @@ result was right. The repetition is fixed below.
 | T-SQL reading | An exact, case-sensitive lookup. An empty statement raised a TypeError | The reader works out SQL Server's answer for every value that reaches each route and reports where they differ. A route that differs claims nothing (`MODEL_DIFFERS`). An empty statement is refused by its scenario's name. The design's three routes read exactly | `sej/verify.test.mjs`, `methods.test.mjs` |
 | Interleavings | No budget | 5,000 schedules unless a spec says otherwise, with distinct states counted. Past the budget, a property claims nothing (`BUDGET_EXCEEDED`); a violation found within it stands | `methods.test.mjs` |
 | The strip's repeated reason | The closing line repeated what each example had said | The reason is said once | `sej/verify.test.mjs` |
+| Verifier self-tests (item 15) | None | Renaming every step of the 9 kept circuits changes no result. Every seeded fault caught carries a witness. The catch rates are below | `sej/verify-self.test.mjs`, `tools/verification/mutants.mjs` |
+
+**The mutation baseline**, over the 9 kept circuits, before any target is set. A fault is caught when some obligation fails where
+the original's did not.
+
+| Seeded fault | Caught | By |
+|---|---|---|
+| two outcomes' guards exchanged | 14 of 15 | examples. Missed: `sql-database-writer`'s REFUSED and ROLLED_BACK, which no example tells apart |
+| a literal in an outcome's guard changed | 3 of 3 | examples |
+| a step's guard removed | 3 of 3 | examples. The face also caught 1 |
+| a comparison's sides exchanged | 1 of 1 | examples |
+| a field a provider's request passes renamed | 1 of 9 | examples and the face, once. The other 8 pass unseen because those circuits do not carry their provider's request contract, which is the step 5 need |
+
+Finding the metamorphic relation took one correction to the renaming. In `run-in-sandbox`, the step `tests` has the same name as
+an input. Its own guard reads the input, and the later step `ran` reads the step. The renaming now follows that scope. The circuit
+is correct as it stands, but the shared name is easy to misread.
 
 **Checked.**
 - 43 verification tests and 97 tests in `sej/` and `tools/verification/` pass.
