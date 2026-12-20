@@ -203,6 +203,7 @@ body.fv-expanded .fv-over .fv-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fv-evidence .sej-out { white-space: pre-wrap; overflow-wrap: anywhere; max-height: none; }
 .fv-talk { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 8px; }
 .fv-talk .sej-out { max-height: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fv-talk > code { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .fv-ev-h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .fv-ev-h .ic { width: 16px; height: 16px; color: var(--violet); }
 .fv-ev-h small { color: var(--ink3); overflow-wrap: anywhere; min-width: 0; flex: 1 1 100%; font-size: 11.5px; line-height: 1.4; }

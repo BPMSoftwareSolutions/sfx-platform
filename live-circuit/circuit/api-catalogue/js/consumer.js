@@ -74,6 +74,8 @@ export function unreadOf(D, m) {
   // The selected index supplies command identities and routes. A foundation still
   // needs the full read and the matching activation observations.
   if (catalogued(m)) return D.active || D.index?.listed ? null : R.active;
+  if (m.kind === 'requirement') return m.where === 'estate' ? (D.declarations == null ? R.circuits : null)
+    : D.active || D.index?.listed ? null : R.active;
   if (m.kind === 'foundation') return D.active ? null : R.active;
   if (m.kind === 'authored') return D.declarations == null ? R.circuits : null;
   if (m.kind === 'sql') {
@@ -204,6 +206,8 @@ function comparisonOf(S, D, m, evidence) {
 export function statusOf(S, D, m) {
   if (!m || m.kind === 'own') return 'own';
   if (unreadOf(D, m)) return 'unread';
+  // Until a requirement is bound to actual fixture observations it cannot be served by a name alone.
+  if (m.kind === 'requirement') return 'open';
   if (catalogued(m)) {
     // A generation whose receipt does not carry its commands (null, not read) names none of them.
     if ((activeOf(S)?.commands ?? []).includes(m.id)) return 'served';
@@ -259,6 +263,7 @@ function howOf(D, C, m) {
   const H = D.surface.consumer.how;
   if (m.kind === 'command') return fill(H.command, { id: m.id, route: m.path ? `${m.method} ${m.path}` : D.surface.consumer.runs, operation: operationWord(D, m.path ? { method: m.method, path: m.path, result: m.result } : null), target: targetOf(D, m) });
   if (m.kind === 'declared') return fill(H.declared, m);
+  if (m.kind === 'requirement') return m.about;
   if (m.kind === 'foundation' && D.liveCatalogue) return m.commands.join(', ');
   if (m.kind === 'foundation') return fill(H.foundation, { contract: C.contracts[m.contract].word });
   if (m.kind === 'sql') return fill(H.sql, { title: m.title, db: D.engineering.databases.find((/** @type {any} */ d) => d.id === m.db)?.name ?? m.db });
@@ -340,7 +345,7 @@ export function consumerStep(T, c, D, S) {
   if (c.commit && S.editor?.declare) return declareCommit(T, D, S, makeOf(C, declOf(D, S.editor.declare)?.command ?? null)?.meets[0] ?? '');
   if (c.make) {
     const m = makeOf(C, c.make);
-    if (m?.kind === 'declared' || D.liveCatalogue && m?.kind === 'foundation') return { ...T, sel: 'need:' + m.meets[0], editor: null, panel: null };
+    if (m?.kind === 'declared' || m?.kind === 'requirement' || D.liveCatalogue && m?.kind === 'foundation') return { ...T, sel: 'need:' + m.meets[0], editor: null, panel: null };
     if (!m || statusOf(S, D, m) !== 'open') return T;
     if (m.kind === 'command') {
       const who = Object.fromEntries(Object.keys(D.kinds.callers).map((k) => [`who:${k}`, m.callers.includes(k) ? 'yes' : 'no']));
@@ -566,7 +571,14 @@ export function consumerLensOf(S, D) {
     }
     if (m.kind === 'foundation' || m.kind === 'authored') extra += `<div class="fld cn-fx"><span>${esc(m.kind === 'foundation' ? (D.liveCatalogue ? W.editor.foundation.behavior : W.editor.foundation.addition) : W.editor.author.declaration)}</span>${codeOf(D.languages, m.kind === 'foundation' ? m.addition : wholeOf(m))}</div>`;
     // What it can do from here: make it, or open what makes it; and see it where the consumer shows it.
-    if (D.liveCatalogue && m.kind === 'foundation') {
+    if (m.kind === 'requirement') {
+      const ids = m.where === 'estate' ? D.estate : activeOf(S)?.commands;
+      for (const id of m.commands) {
+        if (st !== 'unread' && ids?.includes(id) && m.where === 'catalogue') acts.push(btn('open:' + id, { open: id }, esc(id), 'act'));
+      }
+      extra += `<p class="ed-note">${esc(m.about)}</p>`;
+    }
+    else if (D.liveCatalogue && m.kind === 'foundation') {
       const F = W.editor.foundation, evidence = foundationEvidence(D, m);
       extra = comparisonOf(S, D, m, evidence) + inspectionOf(D, m) + '<p class="ed-note">' + esc(F.declare) + '</p>' + extra;
       if (loadable(m) && !evidence.served && D.active?.originals.has(m.commands[0]) && !S.publishing) {

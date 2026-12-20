@@ -5,9 +5,8 @@
  * (navigation.json); this page draws its own body in the shell's page and the evidence of what is pressed with the agent's turns in the
  * shell's dock. Every panel is resized by the shared splitter, and every drawing is fitted by the camera.
  *
- * On the live page the capabilities under verification, their obligations and every method's run come from the catalogue's capabilities
- * the needs name (data/needs.json `by`). Opening the page reads only the selected catalogue's list, to say which of them it publishes; it
- * admits no run, starts no job and polls nothing. A capability the catalogue does not yet publish is drawn as not available yet.
+ * A selected subject uses Explorer's published reads and the engine's inspection. Until it is read the page shows the catalogue
+ * needs. Opening admits no run, starts no job and polls nothing.
  *
  * The local inspection hands the page the design's scenes (display), and the page draws each state with js/view.js, as the replay does.
  */
@@ -17,6 +16,7 @@ import { resizable } from '../../sej/js/splitter.js';
 import { W } from '../../workbench/js/data.js';
 import { INDEX, catalogueIndex } from '../../api-catalogue/js/publication.js';
 import { camera } from './camera.js';
+import { inspectedPage, readInspection } from './live.js';
 import { apply, dockHtml, liveHtml, pageHtml, targets, typeIn } from './view.js';
 import navigation from '../../shell/data/navigation.json' with { type: 'json' };
 import languages from '../../agent/data/languages.json' with { type: 'json' };
@@ -36,7 +36,13 @@ const here = mine.find((/** @type {any} */ v) => v.address === location.pathname
 const query = new URLSearchParams(location.search);
 const capability = query.get('capability') ?? '';
 /** Each of Explorer's views at its address, with the capability open. @param {any} v */
-const hrefOf = (v) => (capability ? `${v.address}?${new URLSearchParams({ capability })}` : v.address);
+const hrefOf = (v) => {
+  const selection = new URLSearchParams();
+  for (const key of ['capability', 'namespace', 'scenario', 'doc', 'run', 'child', 'source', 'digest']) {
+    if (query.has(key) && (mine.includes(v) || !['source', 'digest'].includes(key))) selection.set(key, query.get(key) ?? '');
+  }
+  return selection.size ? `${v.address}?${selection}` : v.address;
+};
 
 /** The page's data: the surface's own, and what this repository keeps that its drawing reads. @type {any} */
 let D = {
@@ -53,7 +59,12 @@ const shell = mountShell({
   place: surface.place, view: here.id, subject: capability || null,
   views: Object.fromEntries(place.views.items.map((/** @type {any} */ v) => [v.id, hrefOf(v)])),
   reload: () => location.reload(),
-  dock(/** @type {HTMLElement | null} */ el) { body = el; if (S.dock !== !!el) { S = { ...S, dock: !!el }; render(); } },
+  dock(/** @type {HTMLElement | null} */ el) {
+    // mountShell restores an open dock synchronously, before the page and camera exist.
+    if (S.live) return false;
+    body = el;
+    if (S.dock !== !!el) { S = { ...S, dock: !!el }; render(); }
+  },
 });
 // The page's body in the shell's page, and one sidebar kept in the shell's dock while it is open: the evidence of what is pressed above
 // the agent's turns, each in its own pane that scrolls, the dock's width the shell's.
@@ -68,7 +79,7 @@ new ResizeObserver(() => cam.frame()).observe(app);
 let shownSaid = 0;
 function render() {
   morph(app, S.live ? liveHtml(D, S) : pageHtml(D, S));
-  // The live page has no sidebar of its own yet: the shell's dock says so itself.
+  // The shell owns the empty dock while a selection is being read.
   if (body && !S.live) {
     if (panel.parentNode !== body) body.append(panel);
     morph(panel, dockHtml(D, S));
@@ -85,9 +96,35 @@ function render() {
 function dispatch(t, from = null) {
   if (t.startsWith('cam:')) { cam.command(t.slice(4), from); return; }
   if (t === 'agent') { shell.command('agent'); return; }
+  const previous = S.view;
   S = apply(D, S, t);
+  if (D.inspected) {
+    if (S.dock !== shell.docked()) shell.command('agent');
+    if (previous !== S.view) {
+      const to = mine.find((/** @type {any} */ v) => v.id === S.view);
+      history.pushState(null, '', hrefOf(to));
+      shell.update({ view: S.view });
+    }
+  }
   render();
 }
+// Switching between the two views of this inspection preserves the methods already run in memory.
+shell.root.addEventListener('click', (ev) => {
+  if (!D.inspected || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  const href = /** @type {Element} */ (ev.target).closest('a')?.getAttribute('href');
+  const to = mine.find((/** @type {any} */ v) => hrefOf(v) === href);
+  if (!to) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  dispatch('view:' + to.id);
+}, true);
+window.addEventListener('popstate', () => {
+  const to = mine.find((/** @type {any} */ v) => v.address === location.pathname);
+  if (!D.inspected || !to) return;
+  S = apply(D, S, 'view:' + to.id);
+  shell.update({ view: S.view });
+  render();
+});
 /** A press on the page or in the dock: only what the page draws for pressing now. @param {MouseEvent} ev */
 function pressed(ev) {
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-t]'));
@@ -118,13 +155,60 @@ export function display(data, state) {
   const cap = S.cap ?? capability;
   shell.update({ view: S.view, subject: cap || null, views: Object.fromEntries(place.views.items.map((/** @type {any} */ v) => [v.id, cap ? `${v.address}?${new URLSearchParams({ capability: cap })}` : v.address])) });
   if (shell.docked() !== !!S.dock) shell.command('agent');
+  else if (S.dock && !body) shell.redock();
   render();
 }
 
-// The live page: which of the capabilities the needs name the selected catalogue publishes, read once from its list.
+/** @param {string} path */
+async function read(path) {
+  const r = await fetch(path, { credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
+  const b = await r.json().catch(() => null);
+  if (!r.ok || !b) {
+    const code = b?.error?.code ?? b?.code;
+    throw Object.assign(Error(typeof code === 'string' && /^[A-Z_0-9]+$/.test(code) ? code : `HTTP ${r.status}`), { status: r.status });
+  }
+  return b;
+}
+/** @param {string} path */
+async function text(path) {
+  const r = await fetch(path, { credentials: 'same-origin', redirect: 'error' });
+  if (!r.ok) throw Error(`HTTP ${r.status}`);
+  return r.text();
+}
+
+async function openSelection() {
+  try {
+    const context = await readInspection(query, { read, text, signal: new AbortController().signal });
+    if (!S.live) return;
+    const page = inspectedPage(D, context, here.id, query.get('digest'));
+    const next = { ...page.state, dock: shell.docked() };
+    // Check that the projection can actually be drawn before replacing the availability view.
+    pageHtml(page.D, next);
+    D = page.D;
+    S = next;
+    if (shell.docked()) shell.redock();
+    render();
+    return;
+  } catch (error) {
+    if (!S.live) return;
+    const reason = String(/** @type {Error} */ (error).message);
+    S = { ...S, failed: /^[A-Z_0-9 ]+$/.test(reason) ? reason : 'CIRCUIT_SOURCE_UNREAD' };
+    render();
+  }
+  await availability();
+}
+
+async function availability() {
+  try {
+    const ix = catalogueIndex(await read(INDEX));
+    if (S.live) S = { ...S, published: ix.commands.map((/** @type {any} */ c) => c.id) };
+  } catch (error) {
+    if (S.live) S = { ...S, unread: String(/** @type {Error} */ (error).message) };
+  }
+  if (S.live) render();
+}
+
 S = { ...S, dock: shell.docked() };
 render();
-fetch(INDEX, { credentials: 'same-origin', cache: 'no-store', redirect: 'error' })
-  .then(async (r) => { const b = await r.json().catch(() => null); if (r.status !== 200) throw new Error(b?.error?.code ?? b?.code ?? `HTTP ${r.status}`); return catalogueIndex(b); })
-  .then((ix) => { if (S.live) { S = { ...S, published: ix.commands.map((/** @type {any} */ c) => c.id) }; render(); } })
-  .catch((/** @type {any} */ e) => { if (S.live) { S = { ...S, unread: String(e?.message ?? e) }; render(); } });
+if (capability || query.has('doc')) void openSelection();
+else void availability();

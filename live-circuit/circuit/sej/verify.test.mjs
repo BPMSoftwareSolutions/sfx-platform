@@ -108,11 +108,33 @@ test('Run checks each example as Fixtures checks it, and claims no more than the
     assert.equal(r.checks.length, view.examples.length);
     r.checks.forEach((/** @type {any} */ c, /** @type {number} */ i) => assert.equal(c.state, verifyFixture(view, view.examples[i]).state, `${source.id}: ${c.label}`));
     const states = r.checks.map((/** @type {any} */ c) => c.state);
-    const expected = states.includes('failed') ? C.fixtures.fails : states.every((/** @type {string} */ s) => ['success', 'scenarioMatch'].includes(s)) ? C.fixtures.holds : null;
+    const expected = states.includes('failed') ? C.fixtures.fails : states.every((/** @type {string} */ s) => s === 'success') ? C.fixtures.holds : null;
     assert.equal(r.disposition, expected, `${source.id}: ${states.join(', ')}`);
     ran += r.checks.length;
   }
   assert.ok(ran > 0);
+});
+
+test('An intermediate scenario cannot prove a capability and cannot reuse its final result', () => {
+  const view = views.find(x => x.source.id === 'derive-circuit-group')?.view;
+  const check = (/** @type {any} */ input) => obligationStandingOf(verificationOf(input), new Set(['examples'])).find(x => x.method === 'fixtures')?.result;
+  const complete = check(view), midway = check({ ...view, continues: true });
+  assert.equal(complete.disposition, C.fixtures.holds);
+  assert.ok(midway.checks.length && midway.checks.every((/** @type {any} */ x) => x.state === 'scenarioMatch'));
+  assert.equal(midway.held, 0);
+  assert.equal(midway.disposition, null);
+  assert.notEqual(complete.digest, midway.digest);
+  assert.notEqual(complete.digest, check({ ...view, kernel: 'unread' }).digest);
+});
+
+test('A missing deciding expression leaves exclusivity unclaimed', () => {
+  const source = structuredClone(kept.find(x => x.id === 'establish-fulfillment'));
+  const on = source.outcomes[0].when.left.path;
+  source.steps = source.steps.filter((/** @type {any} */ x) => x.name !== on);
+  const rows = obligationStandingOf(verificationOf(inspectionOf({ source })), new Set());
+  const decision = rows.find(x => x.ob.kind === 'exclusive')?.result;
+  assert.equal(decision.unknown, true);
+  assert.equal(decision.disposition, null);
 });
 
 test('The strip draws only the claim rules\' dispositions and links Explorer\'s Verify and Ledger at their addresses', () => {
@@ -125,7 +147,7 @@ test('The strip draws only the claim rules\' dispositions and links Explorer\'s 
       for (const [, d] of html.matchAll(/class="sv-disp"[^>]*>([^<]*)</g)) assert.ok(ids.has(d) || [rules.words.waiting, rules.words.unclaimed].includes(d), `${source.id}: ${d}`);
       if (v.obligations.length) {
         assert.ok(html.includes(`href="${at('verify')}?capability=${encodeURIComponent(source.id)}"`), source.id);
-        assert.ok(html.includes(`href="${at('ledger')}"`), source.id);
+        assert.ok(html.includes(`href="${at('ledger')}?capability=${encodeURIComponent(source.id)}"`), source.id);
       }
     }
   }

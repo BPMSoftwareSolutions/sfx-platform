@@ -26,10 +26,11 @@
     "classes": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["differs", "refused", "lenient", "convention"],
+      "required": ["differs", "refused", "bothFailed", "lenient", "convention"],
       "properties": {
         "differs": { "$ref": "#/$defs/class" },
         "refused": { "$ref": "#/$defs/class" },
+        "bothFailed": { "$ref": "#/$defs/class" },
         "lenient": { "$ref": "#/$defs/class" },
         "convention": { "$ref": "#/$defs/class" }
       }

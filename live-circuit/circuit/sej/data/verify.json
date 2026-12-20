@@ -68,7 +68,7 @@
     "unread": "This circuit's SEJ wasn't read here, so no obligation is derived from it.",
     "failed": "Verify couldn't read this circuit: {reason}",
     "none": "No obligation derives from this circuit by rule: it calls no provider, its outcomes don't select on one value, and it carries no example.",
-    "count": "{n} obligations, derived by rule from this circuit's SEJ",
+    "count": "Obligations derived from this circuit’s SEJ · {n}",
     "waiting": "Not run yet",
     "unclaimed": "Nothing claimed",
     "decided": "Decided over the SEJ, with no run.",
@@ -84,7 +84,7 @@
     "notRun": "{label} can't run here: {reason}",
     "declaredFailure": "{label} reached its declared failure, {outcome}. That is evidence, never a pass.",
     "counterexample": "{label} ends at {observed}; it expects {expected}.",
-    "partial": "Nothing is claimed while an example can't run here or ends at a declared failure.",
+    "partial": "Every example must reach the capability’s success before this check can pass.",
     "open": "Open in Verify",
     "ledger": "Open the Ledger",
     "close": "Close"

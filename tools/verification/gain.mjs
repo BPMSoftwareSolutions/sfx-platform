@@ -7,6 +7,7 @@
 // what a rewrite would bring. It fetches the parser's pinned archive and installs nothing. --keep writes the report to
 // docs/verification/gain/<measure>.json; files limit it to those documents.
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -124,27 +125,30 @@ export async function newestRules(files) {
   const graph = await graphOf(await qualifyModules(), files.map((f) => idOf.get(f)));
   return {
     revision: latest,
-    /** @param {string} file @returns {{ revision: number, holes: { source: string, line: number, node: string }[], module: any }} */
+    /** @param {string} file */
     writingOf(file) {
       const { written: w, code } = graph.read(idOf.get(file));
       if (!w) throw Error(`${file}: not written (${code})`);
       const holes = w.holes.map((/** @type {any} */ h) => ({ source: h.source, line: h.line, node: h.node }));
       if (holes.length) return { revision: w.n, holes, module: null };
       const kernel = createKernel({ app: w.app, sources: w.sources, profiles: {}, hosts: {}, synchronous: true });
-      return { revision: w.n, holes, module: standIn(w, () => kernel) };
+      return { revision: w.n, holes, module: standIn(w, () => kernel), digest: sha256(canonical([w.app, w.sources])) };
     },
   };
 }
 
 /**
  * One document measured: its SEJ as installed, or a candidate writing of it (newestRules), at the points its kept fixtures give.
- * @param {string} file a module relative to live-circuit/circuit/ @param {{ revision: number, holes: any[], module: any }} [candidate]
+ * @param {string} file a module relative to live-circuit/circuit/ @param {{ revision: number, holes: any[], module: any, digest?: string }} [candidate]
+ * @param {Set<string>} [only] Specific retained witnesses to recheck, never used for the full report.
  */
-export async function measureDocument(file, candidate) {
+export async function measureDocument(file, candidate, only) {
   const at = path.join(CIRCUIT, file.replace(/\.js$/, '.sej.json')), raw = lf(fs.readFileSync(at, 'utf8')), doc = JSON.parse(raw);
   const t0 = performance.now();
   /** @type {any} */ const row = { file, digest: sha256(raw), original: doc.parity.copy.digest, revision: candidate?.revision ?? doc.written.revision?.n ?? 0, exports: 0, fixtures: 0, points: 0, ms: 0, 'points-not-agreeing': [] };
   if (candidate?.holes.length) return { ...row, holes: candidate.holes };
+  if (candidate?.digest) row.candidate = candidate.digest;
+  const inputs = createHash('sha256');
   const sej = candidate?.module ?? await import(pathToFileURL(path.join(CIRCUIT, file)).href);
   const original = await import(pathToFileURL(path.join(CIRCUIT, doc.parity.copy.path)).href);
   const fixtures = resolveInputs(doc.evidence ?? { fixtures: [] }).fixtures ?? [];
@@ -163,19 +167,19 @@ export async function measureDocument(file, candidate) {
         for (const x of stepsFrom(v)) points.push({ args: base.map((/** @type {any} */ b, /** @type {number} */ n) => (n === j ? x.value : b)), step: `${c.params[j].name}: ${x.how}` });
       });
       for (const { args, step } of points) {
-        const key = text(args);
-        if (seen.has(key)) continue;
-        seen.add(key); row.points++;
-        let o = await answerOf(original[name], args);
+        if (only && !only.has(JSON.stringify([name, fx.label, step]))) continue;
+        // A missing parameter and an explicit null are distinct. Both functions receive identical, independent copies.
+        const key = JSON.stringify(args.map((/** @type {any} */ a) => a === undefined ? [] : [a]));
+        const point = createHash('sha256').update(key).digest('hex');
+        if (seen.has(point)) continue;
+        seen.add(point); row.points++;
+        inputs.update(name).update('\0').update(key).update('\n');
+        const o = await answerOf(original[name], args);
         const w = await answerOf(sej[name], args);
-        const agree = (/** @type {any} */ a) => (a.failed !== undefined ? w.failed !== undefined : w.failed === undefined && a.value === w.value);
-        if (!agree(o) && args.includes(null)) {
-          const asOmitted = await answerOf(original[name], args.map((/** @type {any} */ a) => (a === null ? undefined : a)));
-          if (agree(asOmitted)) o = asOmitted;
-        }
-        if (agree(o)) continue;
+        if (o.failed === undefined && w.failed === undefined && o.value === w.value) continue;
         /** @type {any} */ const p = { export: name, fixture: fx.label, step };
-        if (o.failed !== undefined) p.class = 'lenient';
+        if (o.failed !== undefined && w.failed !== undefined) p.class = 'bothFailed';
+        else if (o.failed !== undefined) p.class = 'lenient';
         else if (w.failed !== undefined) p.class = 'refused';
         else if (conventionOnly(/** @type {string} */ (o.value), /** @type {string} */ (w.value))) p.class = 'convention';
         else { p.class = 'differs'; p.where = partingOf(JSON.parse(/** @type {string} */ (o.value)), JSON.parse(/** @type {string} */ (w.value))); }
@@ -184,6 +188,7 @@ export async function measureDocument(file, candidate) {
       }
     }
   }
+  row.inputs = 'sha256:' + inputs.digest('hex');
   row.ms = Math.round(performance.now() - t0);
   return row;
 }
@@ -209,6 +214,7 @@ export function reportOf(rows, measure = 'installed-conversions') {
       points: rows.reduce((n, r) => n + r.points, 0),
       findings: rows.filter((r) => r['points-not-agreeing'].some((/** @type {any} */ p) => findings.includes(p.class))).length,
       differs: count(rows, 'differs'), refused: count(rows, 'refused'), lenient: count(rows, 'lenient'), convention: count(rows, 'convention'),
+      bothFailed: count(rows, 'bothFailed'),
       ms: rows.reduce((n, r) => n + r.ms, 0),
     },
   };

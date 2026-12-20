@@ -272,6 +272,10 @@
   {
    "file": "data/consumers/foundry.json",
    "as": "consumer"
+  },
+  {
+   "file": "data/consumers/verification.json",
+   "as": "consumer"
   }
  ],
  "later": [

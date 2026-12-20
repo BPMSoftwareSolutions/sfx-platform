@@ -7,6 +7,7 @@ import { drawCircuit } from '../../workbench/js/draw.js';
 import { revealOfDoc, linkedRevealHtmlOf } from '../../sej/js/sej-strip.js';
 import { specOfPart } from '../../sej/js/feature.js';
 import { fill } from '../../sej/js/model.js';
+import { fixtureButton } from '../../sej/js/inspect.js';
 import { icon } from '../../workbench/js/lens.js';
 import { esc, btn, guide, lens, paneHead, paint, mechOf } from '../../agent/js/frontend.js';
 import { tiedCircuit as drawTies, tieStyle as tieCSS, tieout, fixtureStrip as strip } from '../../agent/js/board.js';
@@ -202,7 +203,7 @@ export function catalogueScreen(D, S) {
   const tabs = C.order.map((/** @type {string} */ id) => btn(`cmd:${id}`, `${icon('route')}<span>${esc(id)}</span>`, `seg-b${cur === id ? ' on' : ''}`)).join('');
   const sel = S.sel && lay.parts.some((/** @type {any} */ x) => x.t === S.sel) ? S.sel : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
-  const svg = String(drawCircuit(lay, { D: D.cm, c: doc, cap: src.id, sel, related, inspect: false, lights: new Map() })).replace(/ data-cmd="[^"]*"/g,'').replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`);
+  const svg = String(drawCircuit(lay, { D: D.cm, c: doc, cap: src.id, sel, related, inspect: () => ({ source: src, world: D.catalogue.commands, kernels: D.catalogue.kernels, kernel: D.catalogue.bound.kernel }), lights: new Map() })).replace(/ data-cmd="[^"]*"/g,'').replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`);
   const circuit = `<section class="fk-circuitrow${sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', W.circuit.head, W.circuit.about, `<span class="seg fk-tabs">${tabs}</span>`)}<div class="fk-svg" role="figure" aria-label="${esc(src.id)}">${svg}</div></div>${sel ? revealHtml(D, src, doc, sel) : ''}</section>`;
 
   // The questions, each a tile that opens its evidence.
@@ -337,6 +338,8 @@ function traceHtml(D, S) {
 export function fixtureBoard(D, S, board, tone, g, acts = '', idle = '', beside = '', grid = '') {
   const M = typeof board === 'string' ? catalogueBoard(D, S, board) : board, { src, doc, id, r, run } = M;
   const o = options(D,S,M,idle);
+  if (src && doc) acts = fixtureButton({ id, board: el => el.closest('.fk-cpane')?.querySelector('.fk-csvg svg') ?? null,
+    resolve: () => ({ doc, source: src, world: D.catalogue?.commands ?? {}, kernels: D.catalogue?.kernels ?? D.cm?.kernels, kernel: M.kernel }) }) + acts;
   const pane = `<div class="fk-bp fk-cpane" style="grid-area:circuit"><h4>${icon('route')}<span>${esc(M.W.circuit)}</span><small>${esc(id)}${r ? ` · ${esc(r.label)}` : ''}</small>${acts ? `<span class="fk-hacts">${acts}</span>` : ''}</h4>${strip(M,o)}<div class="fk-svg fk-csvg" role="figure" aria-label="${esc(id)}">${drawTies(M,o)}</div></div>`;
   return boardLens(D, S, M, tone, g, `${beside}${pane}`, grid || M.q);
 }

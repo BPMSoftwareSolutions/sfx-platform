@@ -387,7 +387,21 @@ $('region-console').addEventListener('sej-fixture-request', event => {
 let shellKey = '', shellAt = 0;
 // Explorer's views this page does not draw (Verify and Ledger, the verification page's), each opening the capability that is open here.
 const elsewhere = navigation.places.find(p => p.id === 'explorer').views.items.filter(v => !['circuit', 'experience'].includes(v.id));
-const elsewhereOf = capability => Object.fromEntries(elsewhere.map(v => [v.id, capability ? `${v.address}?${new URLSearchParams({ capability })}` : v.address]));
+const elsewhereOf = capability => {
+  const q = new URLSearchParams();
+  if (capability) {
+    q.set('capability', capability);
+    if (state.namespace) q.set('namespace', state.namespace);
+    if (state.scenario) q.set('scenario', state.scenario);
+    if (state.doc) q.set('doc', state.doc);
+    if (state.command?.generation) q.set('source', 'catalogue');
+    if (state.command?.recorded) {
+      q.set('run', state.command.recorded.runId);
+      if (runtime.state.childRoot) q.set('child', runtime.state.childRoot);
+    }
+  }
+  return Object.fromEntries(elsewhere.map(v => [v.id, q.size ? `${v.address}?${q}` : v.address]));
+};
 // From the run's frames, at most twice a second: the run the switch links may change as the live channel delivers.
 function shellSoon() { const now = performance.now(); if (now - shellAt > 500) { shellAt = now; renderShell(); } }
 function renderShell() {

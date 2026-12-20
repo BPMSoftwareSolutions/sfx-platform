@@ -1,0 +1,945 @@
+{
+  "scope": "Retained conversion comparisons and changed catalogue entries. No inference of working time or runs saved.",
+  "conversions": {
+    "checkout": "9712f56f (uncommitted)",
+    "environment": {
+      "node": "v20.19.0",
+      "platform": "win32 x64"
+    },
+    "rules": "sha256:c03dc317f352b6f955afaf8f3148151f50af07281bb04fba938770f495370cff",
+    "compared": 2838,
+    "untested": [
+      {
+        "file": "explorer-shell.js",
+        "holes": 23,
+        "points": 0
+      },
+      {
+        "file": "workbench/js/run-of.js",
+        "holes": 1,
+        "points": 1327
+      }
+    ],
+    "transitions": {
+      "differs -> differs": 40,
+      "differs -> sameJSON": 4,
+      "refused -> refused": 20
+    },
+    "changes": [
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "icon",
+          "agent-parts-icon#ICON_DONE",
+          "the fixture itself"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "icon",
+          "agent-parts-icon#ICON_DONE",
+          "n: it → \"\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "icon",
+          "agent-parts-icon#ICON_DONE",
+          "n: it → \"x\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "icon",
+          "agent-parts-icon#ICON_DONE",
+          "n: it → \" \""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "icon",
+          "agent-parts-icon#ICON_DONE",
+          "n: it → \"A b\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "icon",
+          "agent-parts-icon#ICON_DONE",
+          "n: it → \"0\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "icon",
+          "agent-parts-icon#ICON_DONE",
+          "n: it → \"-1\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "icon",
+          "agent-parts-icon#ICON_DONE",
+          "n: it append-x"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "icon",
+          "agent-parts-icon#ICON_DONE",
+          "n: it first-character"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "icon",
+          "agent-parts-icon#ICON_DONE",
+          "n: it upper-case"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "the fixture itself"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "glyph: it → \"\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "glyph: it → \"x\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "glyph: it → \" \""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "glyph: it → \"A b\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "glyph: it → \"0\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "glyph: it → \"-1\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "glyph: it append-x"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "glyph: it first-character"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "glyph: it upper-case"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "title: it → \"\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "title: it → \"x\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "title: it → \" \""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "title: it → \"A b\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "title: it → \"0\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "title: it → \"-1\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "title: it append-x"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "title: it first-character"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "title: it upper-case"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "says: it → \"\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "says: it → \"x\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "says: it → \" \""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "says: it → \"A b\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "says: it → \"0\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "says: it → \"-1\""
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "says: it append-x"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "says: it first-character"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "agent/js/parts.js",
+        "point": [
+          "guide",
+          "agent-parts-guide#GUIDE_DONE",
+          "says: it upper-case"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "experience-document.js",
+        "point": [
+          "select",
+          "circuit-experience-document-select#SELECT_DONE",
+          "sel: .rows empty"
+        ],
+        "from": "differs",
+        "to": "sameJSON"
+      },
+      {
+        "file": "experience-document.js",
+        "point": [
+          "select",
+          "circuit-experience-document-select#SELECT_DONE",
+          "sel: .columns empty"
+        ],
+        "from": "differs",
+        "to": "sameJSON"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "addDays",
+          "run-analysis-when-add-days#ADD_DAYS_DONE",
+          "n: it → 0.5"
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "addMonths",
+          "run-analysis-when-add-months#ADD_MONTHS_DONE",
+          "n: it → 0.5"
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "weeksOf",
+          "run-analysis-when-weeks-of#WEEKS_OF_DONE",
+          "weekStart: it → 0.5"
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "typedPart",
+          "run-analysis-when-typed-part#TYPED_PART_DONE",
+          "part: it → \"\""
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "typedPart",
+          "run-analysis-when-typed-part#TYPED_PART_DONE",
+          "part: it → \"x\""
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "typedPart",
+          "run-analysis-when-typed-part#TYPED_PART_DONE",
+          "part: it → \" \""
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "typedPart",
+          "run-analysis-when-typed-part#TYPED_PART_DONE",
+          "part: it → \"A b\""
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "typedPart",
+          "run-analysis-when-typed-part#TYPED_PART_DONE",
+          "part: it → \"0\""
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "typedPart",
+          "run-analysis-when-typed-part#TYPED_PART_DONE",
+          "part: it → \"-1\""
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "typedPart",
+          "run-analysis-when-typed-part#TYPED_PART_DONE",
+          "part: it append-x"
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "typedPart",
+          "run-analysis-when-typed-part#TYPED_PART_DONE",
+          "part: it upper-case"
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "steppedPart",
+          "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+          "part: it → \"\""
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "steppedPart",
+          "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+          "part: it → \"x\""
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "steppedPart",
+          "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+          "part: it → \" \""
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "steppedPart",
+          "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+          "part: it → \"A b\""
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "steppedPart",
+          "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+          "part: it → \"0\""
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "steppedPart",
+          "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+          "part: it → \"-1\""
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "steppedPart",
+          "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+          "part: it append-x"
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "steppedPart",
+          "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+          "part: it upper-case"
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "run-analysis/js/when.js",
+        "point": [
+          "steppedPart",
+          "run-analysis-when-stepped-part#STEPPED_PART_DONE",
+          "by: it → 0.5"
+        ],
+        "from": "refused",
+        "to": "refused"
+      },
+      {
+        "file": "workbench/js/evidence-of.js",
+        "point": [
+          "evidenceOf",
+          "workbench-evidence-of-evidence-of#EVIDENCE_OF_DONE",
+          "arg1: .output empty"
+        ],
+        "from": "differs",
+        "to": "sameJSON"
+      },
+      {
+        "file": "workbench/js/graph-of.js",
+        "point": [
+          "graphOfReads",
+          "workbench-graph-of-graph-of-reads#GRAPH_OF_READS_DONE",
+          "arg0: .details.estateModelPk missing"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "workbench/js/graph-of.js",
+        "point": [
+          "graphOfReads",
+          "workbench-graph-of-graph-of-reads#GRAPH_OF_READS_DONE",
+          "arg0: .details.capabilityVersionPk missing"
+        ],
+        "from": "differs",
+        "to": "differs"
+      },
+      {
+        "file": "workbench/js/sweep-of.js",
+        "point": [
+          "sweepOf",
+          "workbench-sweep-of-sweep-of#SWEEP_OF_DONE",
+          "arg0: .active.manifest empty"
+        ],
+        "from": "differs",
+        "to": "sameJSON"
+      }
+    ]
+  },
+  "catalogue": {
+    "source": "staging",
+    "paths": [
+      "2026-12-10/api-catalogue-fixtures/active-39.json.gz",
+      "2026-12-11/fixture-twins/active-55.json.gz"
+    ],
+    "receipt": "2026-12-11/fixture-twins/activate-receipt-f761c6aa.json.gz",
+    "activation": "f761c6aa-f8ba-65ce-026b-8ffb40ccbdee",
+    "revisions": [
+      "sha256:831be5867b02db2e54e7bbd2bd69df5e55756ef87b0be18245505c254ff6da6a",
+      "sha256:7aadbfa08ebcb43d0972f31f8e9a2a9b23368999e77b1bf13ba12c8e076335ab"
+    ],
+    "activationMatched": 20,
+    "before": {
+      "failed": 5,
+      "notRun": 13,
+      "success": 2
+    },
+    "after": {
+      "failed": 2,
+      "notRun": 15,
+      "success": 3
+    },
+    "added": [
+      "read-declaration",
+      "read-run-grain",
+      "search-catalogue",
+      "keep-run-claim",
+      "keep-run-claim-finding",
+      "read-run-claim",
+      "read-circuit-drawing-version",
+      "read-circuit-drawing",
+      "read-kept-circuit-details",
+      "author-capability",
+      "describe-numbers-numpy-in-memory",
+      "read-estate-sql-object-fixture"
+    ],
+    "removed": [
+      "deliver-numpy-package"
+    ],
+    "changed": [
+      {
+        "id": "read-api-estate-scopes",
+        "documentChanged": false,
+        "fixturesChanged": true,
+        "points": [
+          {
+            "ordinal": 11,
+            "existed": false,
+            "before": "notRun",
+            "after": "notRun",
+            "activationMatched": true
+          }
+        ]
+      },
+      {
+        "id": "list-ontology-declarations",
+        "documentChanged": true,
+        "fixturesChanged": true,
+        "points": [
+          {
+            "ordinal": 19,
+            "existed": false,
+            "before": "notRun",
+            "after": "notRun",
+            "activationMatched": true
+          }
+        ]
+      },
+      {
+        "id": "read-ontology-declaration",
+        "documentChanged": true,
+        "fixturesChanged": true,
+        "points": [
+          {
+            "ordinal": 20,
+            "existed": false,
+            "before": "notRun",
+            "after": "notRun",
+            "activationMatched": true
+          },
+          {
+            "ordinal": 21,
+            "existed": false,
+            "before": "notRun",
+            "after": "notRun",
+            "activationMatched": true
+          }
+        ]
+      },
+      {
+        "id": "read-ontology-topology",
+        "documentChanged": true,
+        "fixturesChanged": true,
+        "points": [
+          {
+            "ordinal": 22,
+            "existed": false,
+            "before": "notRun",
+            "after": "notRun",
+            "activationMatched": true
+          },
+          {
+            "ordinal": 23,
+            "existed": false,
+            "before": "notRun",
+            "after": "notRun",
+            "activationMatched": true
+          }
+        ]
+      },
+      {
+        "id": "arrange-agent-conversation",
+        "documentChanged": true,
+        "fixturesChanged": true,
+        "points": [
+          {
+            "ordinal": 33,
+            "existed": true,
+            "before": "success",
+            "after": "success",
+            "activationMatched": true
+          },
+          {
+            "ordinal": 34,
+            "existed": true,
+            "before": "success",
+            "after": "success",
+            "activationMatched": true
+          },
+          {
+            "ordinal": 35,
+            "existed": true,
+            "before": "failed",
+            "after": "failed",
+            "activationMatched": true
+          },
+          {
+            "ordinal": 36,
+            "existed": true,
+            "before": "failed",
+            "after": "failed",
+            "activationMatched": true
+          },
+          {
+            "ordinal": 37,
+            "existed": false,
+            "before": "failed",
+            "after": "success",
+            "activationMatched": true
+          }
+        ]
+      },
+      {
+        "id": "list-agent-conversations",
+        "documentChanged": true,
+        "fixturesChanged": false,
+        "points": [
+          {
+            "ordinal": 40,
+            "existed": true,
+            "before": "notRun",
+            "after": "notRun",
+            "activationMatched": true
+          }
+        ]
+      },
+      {
+        "id": "send-agent-message",
+        "documentChanged": true,
+        "fixturesChanged": false,
+        "points": [
+          {
+            "ordinal": 44,
+            "existed": true,
+            "before": "failed",
+            "after": "notRun",
+            "activationMatched": true
+          },
+          {
+            "ordinal": 45,
+            "existed": true,
+            "before": "failed",
+            "after": "notRun",
+            "activationMatched": true
+          }
+        ]
+      },
+      {
+        "id": "execute-estate-sql",
+        "documentChanged": true,
+        "fixturesChanged": true,
+        "points": [
+          {
+            "ordinal": 55,
+            "existed": false,
+            "before": "notRun",
+            "after": "notRun",
+            "activationMatched": true
+          }
+        ]
+      },
+      {
+        "id": "follow-agent-conversations",
+        "documentChanged": true,
+        "fixturesChanged": false,
+        "points": [
+          {
+            "ordinal": 56,
+            "existed": true,
+            "before": "notRun",
+            "after": "notRun",
+            "activationMatched": true
+          }
+        ]
+      },
+      {
+        "id": "read-code-into-circuit",
+        "documentChanged": true,
+        "fixturesChanged": false,
+        "points": [
+          {
+            "ordinal": 57,
+            "existed": true,
+            "before": "notRun",
+            "after": "notRun",
+            "activationMatched": true
+          }
+        ]
+      },
+      {
+        "id": "describe-numbers-numpy",
+        "documentChanged": true,
+        "fixturesChanged": true,
+        "points": [
+          {
+            "ordinal": 59,
+            "existed": false,
+            "before": "notRun",
+            "after": "notRun",
+            "activationMatched": true
+          }
+        ]
+      },
+      {
+        "id": "parse-node-syntax",
+        "documentChanged": true,
+        "fixturesChanged": true,
+        "points": [
+          {
+            "ordinal": 60,
+            "existed": false,
+            "before": "notRun",
+            "after": "notRun",
+            "activationMatched": true
+          }
+        ]
+      },
+      {
+        "id": "parse-python-syntax",
+        "documentChanged": true,
+        "fixturesChanged": true,
+        "points": [
+          {
+            "ordinal": 61,
+            "existed": false,
+            "before": "notRun",
+            "after": "notRun",
+            "activationMatched": true
+          }
+        ]
+      }
+    ]
+  }
+}

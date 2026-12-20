@@ -73,6 +73,23 @@ test('conversation and project retention open their catalogue commands without o
   }
 });
 const kinds = A.kinds.areas;
+test('Verify and Ledger trace each catalogue requirement back to the design and its exact beats', () => {
+  const C = A.consumers.verification;
+  const design = (name) => JSON.parse(readFileSync(new URL('../verification/data/' + name + '.json', import.meta.url), 'utf8'))[name];
+  assert.deepEqual(C.cases.map(x => x.id), design('uses').map(x => x.id));
+  const needs = design('needs');
+  assert.deepEqual(C.needs.map(n => n.id), needs.map(n => n.id));
+  for (const n of needs) {
+    const current = C.needs.find(x => x.id === n.id);
+    assert.deepEqual(current.seen, n.beats.map(b => b.replace('/', '-')));
+    assert.deepEqual(current.by, n.by);
+    if (n.by.length) {
+      const [m] = makesFor(C, n.id);
+      assert.equal(m.kind, 'requirement');
+      assert.equal(statusOf({ gens: [{ commands: n.by }] }, { ...A, liveCatalogue: true, declarations: n.by, index: { listed: true } }, m), 'open');
+    }
+  }
+});
 /** The templates' IDs, and each one's variants. */
 const templates = new Map(A.kinds.templates.map((/** @type {any} */ t) => [t.id, t]));
 /** Each make of a consumer, with the consumer it is of. */
@@ -96,7 +113,7 @@ test('every need has its make or, where the consumer names what meets it, one ma
       const own = makesFor(C, n.id);
       if (!n.by?.length) { assert.equal(own.length, 1, `${C.id}: ${n.id} has no one make`); if (n.by) assert.equal(own[0].kind, 'own', `${C.id}: ${n.id} names nothing that meets it`); continue; }
       // What meets it is a capability made under that name, or what a behavior is checked against: the capabilities it names, or its profiles.
-      assert.deepEqual(own.flatMap((/** @type {any} */ m) => m.kind === 'foundation' ? m.addition.profiles ?? m.commands : [m.id]), n.by, `${C.id}: ${n.id} is made under other names`);
+      assert.deepEqual(own.flatMap((/** @type {any} */ m) => m.kind === 'requirement' ? m.commands : m.kind === 'foundation' ? m.addition.profiles ?? m.commands : [m.id]), n.by, `${C.id}: ${n.id} is made under other names`);
     }
     const named = C.needs.flatMap((/** @type {any} */ n) => n.by ?? []);
     assert.equal(new Set(named).size, named.length, `${C.id}: one name meets two needs`);
@@ -288,6 +305,7 @@ test('a consumer sharing commands opens the owning declaration and links back to
 /** What a make's status is, from what the reads answered: never from the page's own derivation. @param {any} m */
 function answered(/** @type {any} */ active, /** @type {Set<string>} */ estate, /** @type {Record<string, Set<string>>} */ inventories, m) {
   if (m.kind === 'own') return 'own';
+  if (m.kind === 'requirement') return 'open';
   if (m.kind === 'command' || m.kind === 'declared') return active.manifest.capabilities.some((/** @type {any} */ c) => c.capabilityId === m.id) ? 'served' : 'open';
   if (m.kind === 'foundation') return 'open'; // This read has no activation observations.
   if (m.kind === 'sql') return m.objects.every((/** @type {string} */ o) => inventories[m.db]?.has(o)) ? 'served' : 'open';

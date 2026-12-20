@@ -11,10 +11,12 @@
 import rules from '../data/verify.json' with { type: 'json' };
 import dispositions from '../data/dispositions.json' with { type: 'json' };
 import navigation from '../../shell/data/navigation.json' with { type: 'json' };
-import { contextOf, obligationsOf, resultOf } from './verify.js';
+import { contextOf, inspectionInputs, obligationsOf, resultOf } from './verify.js';
+import inspectionWords from '../data/inspect.json' with { type: 'json' };
 import { inspectionOf } from './inspection.js';
 import { esc } from './draw.js';
 import { fill } from './model.js';
+import { canonical, sha256 } from './declaration.js';
 
 const W = rules.words, STATE = 'drawn';
 /** @param {string} id */
@@ -40,7 +42,25 @@ export function verificationOf(view) {
     receipts: { receipts: [] }, cm: { kernels: view.kernels },
   };
   const V = contextOf(D), s = { st: { [cap.id]: STATE } };
-  return { V, cap, s, obligations: obligationsOf(V, cap, s) };
+  return { V, cap, s, obligations: obligationsOf(V, cap, s), view };
+}
+
+/** Bind a link to this reading, including its examples and callees. No source, input or answer in the address.
+ * @param {any} view */
+export function inspectionDigest(view) {
+  return sha256(canonical([view.source, view.world, view.examples, inspectionInputs(view)]));
+}
+
+/** @param {any} view @param {any} context */
+export function inspectionQuery(view, context) {
+  const identity = context.pin?.identity, version = context.pin?.version;
+  const file = context.doc?.source?.file;
+  const q = new URLSearchParams({ capability: identity?.capabilityId ?? view.source.id, digest: inspectionDigest(view) });
+  if (identity?.namespaceId) q.set('namespace', identity.namespaceId);
+  if (version?.id) q.set('scenario', version.id);
+  if (context.wire) q.set('source', 'catalogue');
+  if (typeof file === 'string' && file.endsWith('.sej.json')) q.set('doc', file.replace(/^\/?circuit\//, '').slice(0, -9));
+  return q;
 }
 
 /**
@@ -69,12 +89,13 @@ function detailOf(x, v) {
     if (r.unread?.length) return fill(W.unknown, ob);
     return W.decided;
   }
-  if (ob.kind === 'exclusive') return fill(r.disposition === dispositions.claims.decision.holds ? W.selects : W.noSelect, { on: r.on ?? '' });
+  if (ob.kind === 'exclusive') return !r.disposition ? W.unclaimed : fill(r.disposition === dispositions.claims.decision.holds ? W.selects : W.noSelect, { on: r.on ?? '' });
   if (ob.kind === 'examples') {
     const lines = [fill(W.held, r)];
     for (const c of r.checks) {
       if (c.state === 'notRun' || c.state === 'incompleteFixture') lines.push(fill(W.notRun, { label: c.label, reason: c.reason ?? '' }));
       else if (c.state === 'failure') lines.push(fill(W.declaredFailure, { label: c.label, outcome: c.run?.outcome ?? '' }));
+      else if (c.state === 'scenarioMatch') lines.push(c.label + ' · ' + inspectionWords.scenarioMatch);
       else if (c.state === 'failed') lines.push(fill(W.counterexample, { label: c.label, observed: c.run?.caught ? c.run.caught.step : c.run?.outcome ?? '', expected: c.expected ?? '' }));
     }
     if (!r.disposition && r.of) lines.push(W.partial);
@@ -87,8 +108,9 @@ function detailOf(x, v) {
 export function verifyStripHtml(v, ran, name) {
   if (!v) return `<p class="sv-note">${esc(W.unread)}</p>`;
   const verify = address('verify'), ledger = address('ledger');
-  const links = [verify && `<a class="sv-link" href="${esc(verify)}?${esc(new URLSearchParams({ capability: v.cap.id }).toString())}">${esc(W.open)}</a>`,
-    ledger && `<a class="sv-link" href="${esc(ledger)}">${esc(W.ledger)}</a>`].filter(Boolean).join('');
+  const selection = v.query ?? new URLSearchParams({ capability: v.cap.id });
+  const links = [verify && `<a class="sv-link" href="${esc(verify)}?${esc(selection.toString())}">${esc(W.open)}</a>`,
+    ledger && `<a class="sv-link" href="${esc(ledger)}?${esc(selection.toString())}">${esc(W.ledger)}</a>`].filter(Boolean).join('');
   const head = `<header class="sv-head"><strong>${esc(W.control)}</strong><span>${esc(v.obligations.length ? fill(W.count, { n: v.obligations.length }) : name)}</span>${links}</header>`;
   if (!v.obligations.length) return `${head}<p class="sv-note">${esc(W.none)}</p>`;
   const rows = obligationStandingOf(v, ran).map((x) => {
@@ -116,7 +138,7 @@ export async function mountVerify(host, target, board, signal) {
   try {
     // The circuit as its Fixtures reads it; a published estate circuit's SEJ is its declaration's, read now through its lookup.
     const { contextFor } = await import('./inspect.js');
-    const context = await contextFor(target, signal, current);
+    let context = await contextFor(target, signal, current);
     if (!current() || !context) return;
     let view = inspectionOf(context);
     if (!view.source && context.declare) {
@@ -124,9 +146,10 @@ export async function mountVerify(host, target, board, signal) {
       const { declaredContext } = await import('./fixture-controls.js');
       const declared = await declaredContext(context, signal);
       if (!current()) return;
-      if (declared) view = inspectionOf(declared);
+      if (declared) { context = declared; view = inspectionOf(declared); }
     }
     v = verificationOf(view);
+    if (v) v.query = inspectionQuery(view, context);
   } catch (error) {
     // Said, never hidden: a reading that failed is not a circuit with nothing to verify.
     v = null;

@@ -2,13 +2,13 @@
  "$schema": "../../../tools/verification/gain/contracts/report.schema.json",
  "measure": "newest-rules",
  "says": "Every installed library document written again by the newest rules in memory, its SEJ on a kernel in this process without the boot's verification, beside its retired original at every point one step from each kept fixture (tools/verification/gain/rules.json). A writing that leaves code is listed by its holes and not run. Nothing is installed. Reported only for this checkout and environment.",
- "at": "2026-12-19T19:05Z",
- "checkout": "bb8567ab",
+ "at": "2026-12-20T13:14Z",
+ "checkout": "9712f56f (uncommitted)",
  "environment": {
   "node": "v20.19.0",
   "platform": "win32 x64"
  },
- "rules": "sha256:90ddfaa31a5e136be05c6f8a60ecef78f5f78f2d740547ee96db29b544f2dfbb",
+ "rules": "sha256:c03dc317f352b6f955afaf8f3148151f50af07281bb04fba938770f495370cff",
  "documents": [
   {
    "file": "agent/js/links.js",
@@ -18,8 +18,24 @@
    "exports": 2,
    "fixtures": 2,
    "points": 532,
-   "ms": 229,
+   "ms": 375,
    "points-not-agreeing": [
+    {
+     "export": "conversationSteps",
+     "fixture": "agent-links-conversation-steps#CONVERSATION_STEPS_DONE",
+     "step": "nav: it empty",
+     "class": "bothFailed",
+     "original": "failed: Cannot read properties of undefined (reading 'find')",
+     "sej": "failed: conversationSteps"
+    },
+    {
+     "export": "conversationSteps",
+     "fixture": "agent-links-conversation-steps#CONVERSATION_STEPS_DONE",
+     "step": "nav: .places missing",
+     "class": "bothFailed",
+     "original": "failed: Cannot read properties of undefined (reading 'find')",
+     "sej": "failed: conversationSteps"
+    },
     {
      "export": "destination",
      "fixture": "agent-links-destination#DESTINATION_DONE",
@@ -44,7 +60,9 @@
      "original": "\"/circuit/maintenance?run=f7ff47d4-fb1e-e7da-e3b2-d0c73fe39259&back=%2Fcircuit%2Fagent%3Fconversation%3Dc-0262dcd1cd6a&open=undefined\"",
      "sej": "\"/circuit/maintenance?run=f7ff47d4-fb1e-e7da-e3b2-d0c73fe39259&back=%2Fcircuit%2Fagent%3Fconversation%3Dc-0262dcd1cd6a&open=null\""
     }
-   ]
+   ],
+   "candidate": "sha256:b28e29b721a9938a447426ff113359af2658290c4afe3692561e301ebdf8b9d5",
+   "inputs": "sha256:b4ac180a0c27ed5e8d34e7198566953d5824381b91464aae67e7b459a4a7210e"
   },
   {
    "file": "agent/js/parts.js",
@@ -54,8 +72,98 @@
    "exports": 9,
    "fixtures": 9,
    "points": 139,
-   "ms": 17,
+   "ms": 21,
    "points-not-agreeing": [
+    {
+     "export": "icon",
+     "fixture": "agent-parts-icon#ICON_DONE",
+     "step": "the fixture itself",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<svg class=\\\"wb-i\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-wand\\\"/></svg>\"",
+     "sej": "\"<svg class=\\\"wb-i wb-i-xs\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-wand\\\"/></svg>\""
+    },
+    {
+     "export": "icon",
+     "fixture": "agent-parts-icon#ICON_DONE",
+     "step": "n: it → \"\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<svg class=\\\"wb-i\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-\\\"/></svg>\"",
+     "sej": "\"<svg class=\\\"wb-i wb-i-xs\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-\\\"/></svg>\""
+    },
+    {
+     "export": "icon",
+     "fixture": "agent-parts-icon#ICON_DONE",
+     "step": "n: it → \"x\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<svg class=\\\"wb-i\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-x\\\"/></svg>\"",
+     "sej": "\"<svg class=\\\"wb-i wb-i-xs\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-x\\\"/></svg>\""
+    },
+    {
+     "export": "icon",
+     "fixture": "agent-parts-icon#ICON_DONE",
+     "step": "n: it → \" \"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<svg class=\\\"wb-i\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i- \\\"/></svg>\"",
+     "sej": "\"<svg class=\\\"wb-i wb-i-xs\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i- \\\"/></svg>\""
+    },
+    {
+     "export": "icon",
+     "fixture": "agent-parts-icon#ICON_DONE",
+     "step": "n: it → \"A b\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<svg class=\\\"wb-i\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-A b\\\"/></svg>\"",
+     "sej": "\"<svg class=\\\"wb-i wb-i-xs\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-A b\\\"/></svg>\""
+    },
+    {
+     "export": "icon",
+     "fixture": "agent-parts-icon#ICON_DONE",
+     "step": "n: it → \"0\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<svg class=\\\"wb-i\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-0\\\"/></svg>\"",
+     "sej": "\"<svg class=\\\"wb-i wb-i-xs\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-0\\\"/></svg>\""
+    },
+    {
+     "export": "icon",
+     "fixture": "agent-parts-icon#ICON_DONE",
+     "step": "n: it → \"-1\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<svg class=\\\"wb-i\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i--1\\\"/></svg>\"",
+     "sej": "\"<svg class=\\\"wb-i wb-i-xs\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i--1\\\"/></svg>\""
+    },
+    {
+     "export": "icon",
+     "fixture": "agent-parts-icon#ICON_DONE",
+     "step": "n: it append-x",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<svg class=\\\"wb-i\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-wandx\\\"/></svg>\"",
+     "sej": "\"<svg class=\\\"wb-i wb-i-xs\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-wandx\\\"/></svg>\""
+    },
+    {
+     "export": "icon",
+     "fixture": "agent-parts-icon#ICON_DONE",
+     "step": "n: it first-character",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<svg class=\\\"wb-i\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-w\\\"/></svg>\"",
+     "sej": "\"<svg class=\\\"wb-i wb-i-xs\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-w\\\"/></svg>\""
+    },
+    {
+     "export": "icon",
+     "fixture": "agent-parts-icon#ICON_DONE",
+     "step": "n: it upper-case",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<svg class=\\\"wb-i\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-WAND\\\"/></svg>\"",
+     "sej": "\"<svg class=\\\"wb-i wb-i-xs\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-WAND\\\"/></svg>\""
+    },
     {
      "export": "kv",
      "fixture": "agent-parts-kv#KV_DONE",
@@ -71,8 +179,262 @@
      "class": "lenient",
      "original": "failed: Cannot read properties of undefined (reading 'html')",
      "sej": "\"<dl class=\\\"ca-kv\\\"><dt>Profiles</dt><dd>null</dd><dt>Read</dt><dd>126 of 127 constructs by rule, 1 by the model</dd></dl>\""
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "the fixture itself",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "glyph: it → \"\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b>·",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b>· 27 "
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "glyph: it → \"x\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-x\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b>",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-x\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b>· 27"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "glyph: it → \" \"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i- \\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b>",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i- \\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b>· 27"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "glyph: it → \"A b\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-A b\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-A b\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b>· "
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "glyph: it → \"0\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-0\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b>",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-0\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b>· 27"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "glyph: it → \"-1\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i--1\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i--1\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b>· 2"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "glyph: it append-x",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-bracesx\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java ",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-bracesx\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "glyph: it first-character",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-b\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b>",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-b\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b>· 27"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "glyph: it upper-case",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-BRACES\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-BRACES\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "title: it → \"\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b></b>· ",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b></b>· 27 r"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "title: it → \"x\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>x</b>·",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>x</b>· 27 "
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "title: it → \" \"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b> </b>·",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b> </b>· 27 "
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "title: it → \"A b\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>A b</b",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>A b</b>· 2"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "title: it → \"0\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>0</b>·",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>0</b>· 27 "
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "title: it → \"-1\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>-1</b>",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>-1</b>· 27"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "title: it append-x",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2x</"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "title: it first-character",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>J</b>·",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>J</b>· 27 "
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "title: it upper-case",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>JAVA R",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>JAVA R2</b"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "says: it → \"\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "says: it → \"x\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "says: it → \" \"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "says: it → \"A b\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "says: it → \"0\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "says: it → \"-1\"",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "says: it append-x",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "says: it first-character",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b"
+    },
+    {
+     "export": "guide",
+     "fixture": "agent-parts-guide#GUIDE_DONE",
+     "step": "says: it upper-case",
+     "class": "differs",
+     "where": "$",
+     "original": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg>null<span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r",
+     "sej": "\"<span class=\\\"ca-guide\\\" tabindex=\\\"0\\\"><svg class=\\\"wb-i wb-i-sm\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\"><use href=\\\"#i-braces\\\"/></svg><span class=\\\"ca-guide-pop\\\" role=\\\"tooltip\\\"><b>Java r2</b"
     }
-   ]
+   ],
+   "candidate": "sha256:c46fe8c1af2aab6b973b3255601212bfb17d85d829d46fcb65b7f159745064b0",
+   "inputs": "sha256:00c767146b753fa33cfd3ea228e8ab1397b0a2fe8e3777d8dd93d1316a720cdd"
   },
   {
    "file": "api-catalogue/js/host-of.js",
@@ -82,8 +444,10 @@
    "exports": 1,
    "fixtures": 1,
    "points": 200,
-   "ms": 89,
-   "points-not-agreeing": []
+   "ms": 120,
+   "points-not-agreeing": [],
+   "candidate": "sha256:31ac301b551ad52f862772017a56eb2985bf7dd3a91b487af37ff03f23340e18",
+   "inputs": "sha256:38b0a42058ea6246b612cbcfccf0b04d74dd8f9bcb2391aa3db0de9be3c56471"
   },
   {
    "file": "api-catalogue/js/sha256.js",
@@ -93,8 +457,10 @@
    "exports": 1,
    "fixtures": 1,
    "points": 10,
-   "ms": 15,
-   "points-not-agreeing": []
+   "ms": 23,
+   "points-not-agreeing": [],
+   "candidate": "sha256:bf84f0cb15e1fa71c5139707bb15f650ae6183f61579bc76396d4212ffd2899a",
+   "inputs": "sha256:d6a7f32ea293b35d63eb34af7c65e6c77318de64918ae5e05f11072594a358cc"
   },
   {
    "file": "experience-document.js",
@@ -104,8 +470,10 @@
    "exports": 3,
    "fixtures": 3,
    "points": 81,
-   "ms": 1201,
-   "points-not-agreeing": []
+   "ms": 2671,
+   "points-not-agreeing": [],
+   "candidate": "sha256:408c05b7a66bb0620365cd9207af6fa3884201ae475d2321d5f1268d5a9994dc",
+   "inputs": "sha256:2fb44fa682cd374cca3384c22079aa75884f18006a34002091fa84923c1c82ae"
   },
   {
    "file": "experience-fill.js",
@@ -115,8 +483,10 @@
    "exports": 1,
    "fixtures": 1,
    "points": 41,
-   "ms": 7,
-   "points-not-agreeing": []
+   "ms": 23,
+   "points-not-agreeing": [],
+   "candidate": "sha256:9076c17ba0ba779064d3ad0a616a7bb354d2196d32d5e00283e11fd493d580b5",
+   "inputs": "sha256:ecfbd52d30ce504f1ee890b8a880372ef41c388d2650da199939a7793b981f5a"
   },
   {
    "file": "explorer-shell.js",
@@ -254,8 +624,10 @@
    "exports": 1,
    "fixtures": 1,
    "points": 379,
-   "ms": 3129,
-   "points-not-agreeing": []
+   "ms": 4496,
+   "points-not-agreeing": [],
+   "candidate": "sha256:74bb142df703f1bd1074bc8699634d8c1cfa0736b3c1879db3806db45c8947c6",
+   "inputs": "sha256:48478cf54bf7fec8ac71de07ac591482039dc1e710c84f96feac5bf3169ed1e1"
   },
   {
    "file": "run-analysis/js/when.js",
@@ -265,7 +637,7 @@
    "exports": 9,
    "fixtures": 9,
    "points": 180,
-   "ms": 72,
+   "ms": 87,
    "points-not-agreeing": [
     {
      "export": "textOf",
@@ -318,6 +690,70 @@
     {
      "export": "addDays",
      "fixture": "run-analysis-when-add-days#ADD_DAYS_DONE",
+     "step": "date: it → \"\"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addDays"
+    },
+    {
+     "export": "addDays",
+     "fixture": "run-analysis-when-add-days#ADD_DAYS_DONE",
+     "step": "date: it → \"x\"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addDays"
+    },
+    {
+     "export": "addDays",
+     "fixture": "run-analysis-when-add-days#ADD_DAYS_DONE",
+     "step": "date: it → \" \"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addDays"
+    },
+    {
+     "export": "addDays",
+     "fixture": "run-analysis-when-add-days#ADD_DAYS_DONE",
+     "step": "date: it → \"A b\"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addDays"
+    },
+    {
+     "export": "addDays",
+     "fixture": "run-analysis-when-add-days#ADD_DAYS_DONE",
+     "step": "date: it → \"0\"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addDays"
+    },
+    {
+     "export": "addDays",
+     "fixture": "run-analysis-when-add-days#ADD_DAYS_DONE",
+     "step": "date: it → \"-1\"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addDays"
+    },
+    {
+     "export": "addDays",
+     "fixture": "run-analysis-when-add-days#ADD_DAYS_DONE",
+     "step": "date: it append-x",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addDays"
+    },
+    {
+     "export": "addDays",
+     "fixture": "run-analysis-when-add-days#ADD_DAYS_DONE",
+     "step": "date: it first-character",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addDays"
+    },
+    {
+     "export": "addDays",
+     "fixture": "run-analysis-when-add-days#ADD_DAYS_DONE",
      "step": "n: it → 0.5",
      "class": "refused",
      "original": "\"2026-03-13\"",
@@ -326,10 +762,122 @@
     {
      "export": "addMonths",
      "fixture": "run-analysis-when-add-months#ADD_MONTHS_DONE",
+     "step": "month: it → \"\"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addMonths"
+    },
+    {
+     "export": "addMonths",
+     "fixture": "run-analysis-when-add-months#ADD_MONTHS_DONE",
+     "step": "month: it → \"x\"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addMonths"
+    },
+    {
+     "export": "addMonths",
+     "fixture": "run-analysis-when-add-months#ADD_MONTHS_DONE",
+     "step": "month: it → \" \"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addMonths"
+    },
+    {
+     "export": "addMonths",
+     "fixture": "run-analysis-when-add-months#ADD_MONTHS_DONE",
+     "step": "month: it → \"A b\"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addMonths"
+    },
+    {
+     "export": "addMonths",
+     "fixture": "run-analysis-when-add-months#ADD_MONTHS_DONE",
+     "step": "month: it → \"0\"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addMonths"
+    },
+    {
+     "export": "addMonths",
+     "fixture": "run-analysis-when-add-months#ADD_MONTHS_DONE",
+     "step": "month: it append-x",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addMonths"
+    },
+    {
+     "export": "addMonths",
+     "fixture": "run-analysis-when-add-months#ADD_MONTHS_DONE",
+     "step": "month: it first-character",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: addMonths"
+    },
+    {
+     "export": "addMonths",
+     "fixture": "run-analysis-when-add-months#ADD_MONTHS_DONE",
      "step": "n: it → 0.5",
      "class": "refused",
      "original": "\"2026-12\"",
      "sej": "failed: addMonths"
+    },
+    {
+     "export": "weeksOf",
+     "fixture": "run-analysis-when-weeks-of#WEEKS_OF_DONE",
+     "step": "month: it → \"\"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: weeksOf"
+    },
+    {
+     "export": "weeksOf",
+     "fixture": "run-analysis-when-weeks-of#WEEKS_OF_DONE",
+     "step": "month: it → \"x\"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: weeksOf"
+    },
+    {
+     "export": "weeksOf",
+     "fixture": "run-analysis-when-weeks-of#WEEKS_OF_DONE",
+     "step": "month: it → \" \"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: weeksOf"
+    },
+    {
+     "export": "weeksOf",
+     "fixture": "run-analysis-when-weeks-of#WEEKS_OF_DONE",
+     "step": "month: it → \"A b\"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: weeksOf"
+    },
+    {
+     "export": "weeksOf",
+     "fixture": "run-analysis-when-weeks-of#WEEKS_OF_DONE",
+     "step": "month: it → \"0\"",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: weeksOf"
+    },
+    {
+     "export": "weeksOf",
+     "fixture": "run-analysis-when-weeks-of#WEEKS_OF_DONE",
+     "step": "month: it append-x",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: weeksOf"
+    },
+    {
+     "export": "weeksOf",
+     "fixture": "run-analysis-when-weeks-of#WEEKS_OF_DONE",
+     "step": "month: it first-character",
+     "class": "bothFailed",
+     "original": "failed: Invalid time value",
+     "sej": "failed: weeksOf"
     },
     {
      "export": "weeksOf",
@@ -475,7 +1023,9 @@
      "original": "\"2026-03-14 0.5:00:00\"",
      "sej": "failed: steppedPart"
     }
-   ]
+   ],
+   "candidate": "sha256:8ac4e177dc7c2afa57bfbc6b7cd38b284a41bda40a059195f74f27df267fd633",
+   "inputs": "sha256:4af52f8586b116764f0f461e656d5bb73cced0077325e475c708affc3f7e282f"
   },
   {
    "file": "sej/js/draw.js",
@@ -485,8 +1035,10 @@
    "exports": 1,
    "fixtures": 1,
    "points": 6,
-   "ms": 1,
-   "points-not-agreeing": []
+   "ms": 3,
+   "points-not-agreeing": [],
+   "candidate": "sha256:3ab7c2303df3ac44d578e9d114dc7ddb6c72eb661b6cd7386bd54f5f3a45a844",
+   "inputs": "sha256:9160750afd52e1e4f770721f6e54b0411d08b7bb1aa2f54e56c3d4cc5ffa2c4e"
   },
   {
    "file": "workbench/js/evidence-of.js",
@@ -496,7 +1048,7 @@
    "exports": 2,
    "fixtures": 2,
    "points": 287,
-   "ms": 43455,
+   "ms": 56636,
    "points-not-agreeing": [
     {
      "export": "evidenceOf",
@@ -530,7 +1082,9 @@
      "original": "{\"read\":{\"run\":\"2fc04e79-1147-4c43-87fc-5545d825e875\",\"label\":\"McDonald's, run 2fc04e79\",\"at\":\"2026-12-07T20:00:00.000Z\"},\"because\":null,\"values\":{\"/invocationResult/result/companyName\":\"McDonald's Co",
      "sej": "{\"read\":{\"run\":\"2fc04e79-1147-4c43-87fc-5545d825e875\",\"label\":\"McDonald's, run 2fc04e79\",\"at\":\"2026-12-07T20:00:00.000Z\",\"through\":null},\"because\":null,\"values\":{\"/invocationResult/result/companyName\""
     }
-   ]
+   ],
+   "candidate": "sha256:b9216a2361974caa91151cb9cf72f8203b5c01b2fd3e98c6020ec067d8eb2b55",
+   "inputs": "sha256:36f11e3d0c9abce55b7e8c123401b4142b5b62f9adda1655c24bc232b3a1f457"
   },
   {
    "file": "workbench/js/graph-of.js",
@@ -540,7 +1094,7 @@
    "exports": 2,
    "fixtures": 2,
    "points": 584,
-   "ms": 5664,
+   "ms": 5992,
    "points-not-agreeing": [
     {
      "export": "graphOfReads",
@@ -568,7 +1122,9 @@
      "original": "{\"capability\":{\"id\":\"analyze-provider-bindings\",\"digest\":\"sha256:8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\"},\"read\":{\"model\":34,\"version\":4962726,\"operations\":true},\"root\":\"anal",
      "sej": "{\"capability\":{\"id\":\"analyze-provider-bindings\",\"digest\":\"sha256:8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\"},\"read\":{\"at\":null,\"model\":34,\"version\":4962726,\"operations\":true},\"r"
     }
-   ]
+   ],
+   "candidate": "sha256:f9181882c04962f3ebad43817cfaf2446bb65ad840fc2b468a1ed4f2addfb6b7",
+   "inputs": "sha256:e2996a184ec09ee334ae4bc2657d7861d94fde03ac87ee559e34f006c8398046"
   },
   {
    "file": "workbench/js/mcp-of.js",
@@ -578,8 +1134,10 @@
    "exports": 1,
    "fixtures": 1,
    "points": 284,
-   "ms": 63,
-   "points-not-agreeing": []
+   "ms": 67,
+   "points-not-agreeing": [],
+   "candidate": "sha256:56c754e40849891d7a28f35a1c74ceba660bc4c6310459b64b0bf92e3a047560",
+   "inputs": "sha256:880c70d57af66e356708dd1b10f286af107ac1a5c545ca0dc5696d85892d6151"
   },
   {
    "file": "workbench/js/models-of.js",
@@ -589,8 +1147,10 @@
    "exports": 1,
    "fixtures": 1,
    "points": 34,
-   "ms": 45,
-   "points-not-agreeing": []
+   "ms": 47,
+   "points-not-agreeing": [],
+   "candidate": "sha256:1261d0f73b23ab77b43607cf9f6775c25a0c0c2db5259047b5d78a5d028a3e94",
+   "inputs": "sha256:ffa5f12658fd47a66292f514011ee82b1f28d8c01dca1e7ec805d4dc2bdefeac"
   },
   {
    "file": "workbench/js/run-of.js",
@@ -618,8 +1178,16 @@
    "exports": 1,
    "fixtures": 1,
    "points": 81,
-   "ms": 8757,
+   "ms": 10301,
    "points-not-agreeing": [
+    {
+     "export": "sweepOf",
+     "fixture": "workbench-sweep-of-sweep-of#SWEEP_OF_DONE",
+     "step": "arg0: .at missing",
+     "class": "bothFailed",
+     "original": "failed: Cannot read properties of undefined (reading 'slice')",
+     "sej": "failed: sweepOf"
+    },
     {
      "export": "sweepOf",
      "fixture": "workbench-sweep-of-sweep-of#SWEEP_OF_DONE",
@@ -660,7 +1228,9 @@
      "original": "{\"about\":\"The repair agent’s sweep across both designations, from this page’s reads: the catalogue of circuits (867 capabilities) gives each estate designation and its boundary and scenario findings, ",
      "sej": "{\"about\":\"The repair agent’s sweep across both designations, from this page’s reads: the catalogue of circuits (867 capabilities) gives each estate designation and its boundary and scenario findings, "
     }
-   ]
+   ],
+   "candidate": "sha256:6716d756f730b44d5f4691ba1e399ef0e81ecdeee2570726c597219092620d4c",
+   "inputs": "sha256:ec20b5e20ef262e85d11cb5d4fd619e9850a3d1037b116bdd5eae667c60ff385"
   }
  ],
  "totals": {
@@ -668,11 +1238,12 @@
   "exports": 35,
   "fixtures": 35,
   "points": 2838,
-  "findings": 2,
-  "differs": 2,
+  "findings": 3,
+  "differs": 40,
   "refused": 20,
   "lenient": 4,
   "convention": 17,
-  "ms": 62744
+  "bothFailed": 25,
+  "ms": 80862
  }
 }

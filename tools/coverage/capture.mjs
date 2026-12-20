@@ -73,8 +73,21 @@ const maintenanceAddress = (S) => {
  * that screen which draws it (beat), or where none does, one press a person makes on the screen (press, through the page's own step).
  * @type {Record<string, { scene?: (screen: any, press?: string) => Promise<{ address: string, host: string, show: any, payload?: Record<string, any>, answer?: Record<string, any> }>, at?: (screen: any) => Promise<{ address: string, after?: (page: any) => Promise<void>, ready?: string, kept?: boolean }>, ready: string, look?: any, prefix?: string, kept?: boolean, reveal?: Record<string, { screen: string, beat?: string, press?: string }> }>}
  */
-let foundry;
+let foundry, verification;
 const SURFACES = {
+  'explorer-verification': {
+    ready: '#fv .fv-stage',
+    look: lookOf('verification/data/look.json'),
+    scene: async screen => {
+      verification ??= (await import('../../live-circuit/circuit/verification/design.mjs')).bundle();
+      const scene = screen.scene.slice(screen.design.length + 1);
+      const view = verification.scenes[scene].start?.view ?? verification.surface.views[0].id;
+      const address = nav.places.find(p => p.id === verification.surface.place).views.items.find(v => v.id === view).address;
+      return { address, host: '/circuit/verification/capture.js',
+        show: { bundle: '/circuit/__design__/verification.json', scene, beat: screen.beat.slice(screen.scene.length + 1) },
+        payload: { verification } };
+    },
+  },
   'estate-foundry': {
     ready: '#fy .fy-stage',
     look: lookOf('estate-foundry/data/look.json'),

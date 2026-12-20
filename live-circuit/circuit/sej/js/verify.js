@@ -22,6 +22,13 @@ const at = (/** @type {string} */ path) => ({ op: 'path', path });
 /** @param {any} v */
 const digest = (v) => sha256(canonical(v));
 
+/** Inputs outside the SEJ that can change how verifyFixture classifies an outcome. @param {any} view */
+export function inspectionInputs(view) {
+  const kernel = view.kernel ?? view.kernels?.kernels?.[0]?.id;
+  return [view.continues ?? false, view.doc?.then?.variants ?? null,
+    view.kernels?.kernels?.find((/** @type {any} */ k) => k.id === kernel) ?? kernel ?? null];
+}
+
 /** @param {any} D the bundle */
 export function contextOf(D) {
   /** @type {Map<string, any>} */ const memo = new Map();
@@ -135,7 +142,8 @@ export function obligationsOf(V, cap, s) {
           out.push({ ...r, id: `${r.id}-${x.name}`, step: x.name, reads: p.name, provider: p.provider, ends: [`operation:${p.name}`, `operation:${x.name}`], covers: [`operation:${x.name}`, `answer:${p.provider}`] });
       }
       if (r.kind === 'exclusive' && selectedBy(src)) out.push({ ...r, ends: [`operation:${selectedBy(src)}`, 'then'], covers: [`operation:${selectedBy(src)}`, 'outcomes'] });
-      if (r.kind === 'examples' && world.examples.length) out.push({ ...r, ends: ['given', 'then'], covers: ['source', 'examples'] });
+      if (r.kind === 'examples' && world.examples.length) out.push({ ...r, ends: ['given', 'then'],
+        covers: cap.reads.kind === 'circuit' ? ['source', 'examples', 'inspection'] : ['source', 'examples'] });
     }
     for (const d of O.declared.filter((/** @type {any} */ x) => x.capability === cap.id)) {
       if (d.requirement && d.requirement !== world.requirement) continue;
@@ -169,6 +177,7 @@ export function coveredDigestOf(V, cap, ob, s) {
     request: (id) => src.providers?.find((/** @type {any} */ p) => p.id === id)?.request ?? null, answer: (id) => src.providers?.find((/** @type {any} */ p) => p.id === id)?.answer ?? null,
     source: () => world.sources, examples: () => [...world.examples, ...(x.retained ?? [])], writing: () => world.writing, declaration: () => world.declaration?.digest ?? world.sources,
     pins: () => x.pins, records: () => x.records, invoked: () => x.invoked,
+    inspection: () => inspectionInputs(V.D.docs[cap.reads.from].view),
   };
   return digest((ob.covers ?? ['source']).map((/** @type {string} */ c) => [c, part[c.split(':')[0]](c.split(':').slice(1).join(':'))]));
 }
@@ -294,8 +303,8 @@ function runMethod(V, cap, ob, method, world, x) {
       const leaves = [...new Set(literalLeaves(src.steps.find((/** @type {any} */ y) => y.name === on)?.expression, D.obligations.predicates ?? []))];
       const distinct = new Set(guards).size === guards.length, covered = leaves.every((v) => guards.includes(v));
       // A value the decision can't read (an expression it doesn't follow) is no counterexample: unless two outcomes share a guard, it claims nothing.
-      const unknown = leaves.includes(null) && !guards.includes(null);
-      if (on && distinct && unknown && leaves.every((v) => v === null || guards.includes(v))) return { disposition: null, on, guards, leaves, distinct, covered, unknown };
+      const unknown = !leaves.length || leaves.includes(undefined);
+      if (on && distinct && unknown && leaves.every((v) => v === undefined || guards.includes(v))) return { disposition: null, on, guards, leaves, distinct, covered, unknown };
       return { disposition: pass(!!on && distinct && covered), on, guards, leaves, distinct, covered };
     }
     if (ob.kind === 'faces') {
@@ -315,7 +324,7 @@ function runMethod(V, cap, ob, method, world, x) {
     // the success it expects holds. One that fails is a counterexample. One that can't run here, or ends at a declared failure, claims nothing.
     if (cap.reads.kind === 'circuit') {
       const view = D.docs[cap.reads.from].view, checks = world.examples.map((/** @type {any} */ e) => ({ label: e.label, expected: e.expect?.outcome ?? null, ...verifyFixture(view, e) }));
-      const held = checks.filter((/** @type {any} */ c) => ['success', 'scenarioMatch'].includes(c.state)).length, failed = checks.filter((/** @type {any} */ c) => c.state === 'failed').length;
+      const held = checks.filter((/** @type {any} */ c) => c.state === 'success').length, failed = checks.filter((/** @type {any} */ c) => c.state === 'failed').length;
       return { disposition: failed ? C.fails : checks.length && held === checks.length ? C.holds : null, checks, held, failed, of: checks.length };
     }
     const runs = [...world.examples, ...(x.retained ?? [])].map((/** @type {any} */ e) => ({ id: e.id, label: e.label, retained: !world.examples.includes(e), run: run(e) }));
@@ -438,12 +447,12 @@ const admits = (wants, type) => (Array.isArray(wants) ? wants : [wants]).some((w
  * at either; anything else an unknown. @param {any} x @param {string[]} predicates @returns {any[]}
  */
 function literalLeaves(x, predicates) {
-  if (!x) return [];
+  if (!x) return [undefined];
   if (x.op === 'literal') return [x.value];
   if (x.op === 'if') return [...literalLeaves(x.then, predicates), ...literalLeaves(x.else, predicates)];
   if (x.op === 'let') return literalLeaves(x.value, predicates);
   if (predicates.includes(x.op)) return [true, false];
-  return [null];
+  return [undefined];
 }
 
 /**

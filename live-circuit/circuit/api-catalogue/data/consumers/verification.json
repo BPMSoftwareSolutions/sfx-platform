@@ -1,0 +1,685 @@
+{
+  "$schema": "contracts/consumer.schema.json",
+  "id": "verification",
+  "word": "Formal verification",
+  "place": "explorer",
+  "glyph": "verified",
+  "about": "Verify and Ledger use the shared circuit engine. Each requirement identifies the declarations and evidence needed for the method. Inspection admits no run.",
+  "every": {
+    "about": "Both views belong to Explorer.",
+    "needs": [
+      "verification-place"
+    ]
+  },
+  "lanes": [
+    {
+      "id": "requirement",
+      "word": "Requirements",
+      "glyph": "receipt",
+      "about": "These requirements remain open until their methods have independent evidence."
+    },
+    {
+      "id": "own",
+      "word": "In Explorer",
+      "glyph": "ledger",
+      "about": "Views and actions owned by the client."
+    }
+  ],
+  "domains": [
+    "code"
+  ],
+  "contracts": {},
+  "shared": {},
+  "capabilities": [],
+  "declarations": [],
+  "makes": [
+    {
+      "id": "verification-place",
+      "kind": "own",
+      "meets": [
+        "verification-place"
+      ],
+      "about": "Verification, a view of Explorer: a capability opened there has two views, Verify, one capability's circuit with every obligation tied on its ends and the method that discharges it beneath, and Ledger, every capability by altitude, each obligation at its own disposition"
+    },
+    {
+      "id": "obligations-by-rule",
+      "kind": "requirement",
+      "meets": [
+        "obligations-by-rule"
+      ],
+      "commands": [
+        "derive-verification-obligations"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for derive-verification-obligations. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "decision-methods",
+      "kind": "requirement",
+      "meets": [
+        "decision-methods"
+      ],
+      "commands": [
+        "governed-formal-verification"
+      ],
+      "where": "estate",
+      "about": "Awaiting revision-bound evidence for governed-formal-verification. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "bounded-exploration",
+      "kind": "requirement",
+      "meets": [
+        "bounded-exploration"
+      ],
+      "commands": [
+        "explore-bounded-domain"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for explore-bounded-domain. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "solver-proof",
+      "kind": "requirement",
+      "meets": [
+        "solver-proof"
+      ],
+      "commands": [
+        "prove-with-solver"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for prove-with-solver. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "counterexample-fixture",
+      "kind": "requirement",
+      "meets": [
+        "counterexample-fixture"
+      ],
+      "commands": [
+        "materialize-counterexample-fixture"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for materialize-counterexample-fixture. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "interleavings",
+      "kind": "requirement",
+      "meets": [
+        "interleavings"
+      ],
+      "commands": [
+        "explore-interleavings"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for explore-interleavings. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "repairs-authored",
+      "kind": "requirement",
+      "meets": [
+        "repairs-authored"
+      ],
+      "commands": [
+        "compose-declaration"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for compose-declaration. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "kernel-conformance",
+      "kind": "requirement",
+      "meets": [
+        "kernel-conformance"
+      ],
+      "commands": [
+        "compare-kernel-evidence",
+        "pin-kernel-revision"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for compare-kernel-evidence and pin-kernel-revision. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "execution-trace",
+      "kind": "requirement",
+      "meets": [
+        "execution-trace"
+      ],
+      "commands": [
+        "read-run-evidence",
+        "assess-verification-evidence"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for read-run-evidence and assess-verification-evidence. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "unseen-readings",
+      "kind": "own",
+      "meets": [
+        "unseen-readings"
+      ],
+      "about": "Each reading no run has shown invoked once, as a governed run admitted through the existing admission and read back from its evidence"
+    },
+    {
+      "id": "business-fulfillment",
+      "kind": "requirement",
+      "meets": [
+        "business-fulfillment"
+      ],
+      "commands": [
+        "establish-fulfillment",
+        "reconcile-effect"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for establish-fulfillment and reconcile-effect. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "parity",
+      "kind": "requirement",
+      "meets": [
+        "parity"
+      ],
+      "commands": [
+        "compare-original-and-circuit",
+        "learn-reading-rule"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for compare-original-and-circuit and learn-reading-rule. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "verification-coverage",
+      "kind": "requirement",
+      "meets": [
+        "verification-coverage"
+      ],
+      "commands": [
+        "evaluate-verification-coverage"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for evaluate-verification-coverage. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "scene-saving",
+      "kind": "own",
+      "meets": [
+        "scene-saving"
+      ],
+      "about": "What each verification saves the person, worked out from the runs it kept: every input, schedule, case, statement and record checked, every obligation derived and fixture written for them, and every current run left alone, beside the presses it took, the records behind it one press away"
+    }
+  ],
+  "cases": [
+    {
+      "id": "obligations",
+      "short": "Obligations",
+      "title": "Derive what a capability must be shown to do, and discharge it",
+      "chapters": [
+        "Obligations, derived from the circuit",
+        "Decided, and run on its examples",
+        "Total over what the provider may answer"
+      ],
+      "beats": [
+        "derive-open",
+        "derive-derive",
+        "decide-face",
+        "decide-exclusive",
+        "decide-examples",
+        "total-bounded",
+        "total-assumption",
+        "total-tighten",
+        "total-stale",
+        "total-close",
+        "total-saves"
+      ]
+    },
+    {
+      "id": "counterexample",
+      "short": "Counterexample",
+      "title": "Keep a counterexample as a fixture and see it through",
+      "chapters": [
+        "The counterexample",
+        "From the point to a fixture",
+        "Repaired, verified again, and kept"
+      ],
+      "beats": [
+        "find-open",
+        "find-run",
+        "find-found",
+        "loop-fixture",
+        "loop-kernel",
+        "loop-reveal",
+        "loop-downstream",
+        "repair-repair",
+        "repair-reverify",
+        "repair-prove",
+        "repair-retain",
+        "repair-rest",
+        "repair-saves"
+      ]
+    },
+    {
+      "id": "routing",
+      "short": "Routing",
+      "title": "Prove a declaration's routes, and catch what faces can't",
+      "chapters": [
+        "The declaration, proved",
+        "Two destinations exchanged"
+      ],
+      "beats": [
+        "declared-open",
+        "declared-derive",
+        "declared-faces",
+        "declared-routes",
+        "declared-reachable",
+        "declared-cycles",
+        "experiment-exchange",
+        "experiment-faces",
+        "experiment-routes",
+        "experiment-point",
+        "experiment-discard",
+        "experiment-saves"
+      ]
+    },
+    {
+      "id": "kernels",
+      "short": "Kernels",
+      "title": "Show every kernel decides the same",
+      "chapters": [
+        "Every kernel, one fixture",
+        "The pin moved, and observed again"
+      ],
+      "beats": [
+        "observe-open",
+        "observe-declare",
+        "observe-run",
+        "observe-java",
+        "observe-tie",
+        "pin-repin",
+        "pin-rerun",
+        "pin-saves"
+      ]
+    },
+    {
+      "id": "equivalence",
+      "short": "Equivalence",
+      "title": "Show a circuit does what its code did",
+      "chapters": [
+        "Every case, original against circuit",
+        "The rule, learned"
+      ],
+      "beats": [
+        "cases-open",
+        "cases-derive",
+        "cases-run",
+        "cases-differs",
+        "rule-learn",
+        "rule-rerun",
+        "rule-scoped",
+        "rule-reached",
+        "rule-saves"
+      ]
+    },
+    {
+      "id": "concurrency",
+      "short": "Concurrency",
+      "title": "Explore every interleaving of overlapping runs",
+      "chapters": [
+        "One register at a time",
+        "Two registers, one free unit"
+      ],
+      "beats": [
+        "one-open",
+        "one-derive",
+        "one-example",
+        "two-safety",
+        "two-schedule",
+        "two-repair",
+        "two-rerun",
+        "two-three",
+        "two-rest",
+        "two-saves"
+      ]
+    },
+    {
+      "id": "idempotency",
+      "short": "Idempotency",
+      "title": "Hold a provider to what it promises when called again",
+      "chapters": [
+        "A hold sent twice",
+        "The order as its key"
+      ],
+      "beats": [
+        "retry-open",
+        "retry-declare",
+        "retry-run",
+        "retry-twice",
+        "key-repair",
+        "key-rerun",
+        "key-two",
+        "key-rest",
+        "key-saves"
+      ]
+    },
+    {
+      "id": "trace",
+      "short": "Trace",
+      "title": "Tie out what the estate executed against what it declares",
+      "chapters": [
+        "What the estate ran",
+        "Every reading, invoked"
+      ],
+      "beats": [
+        "statements-open",
+        "statements-declare",
+        "statements-trace",
+        "statements-authority",
+        "readings-invocations",
+        "readings-invoke",
+        "readings-rerun",
+        "readings-saves"
+      ]
+    },
+    {
+      "id": "fulfillment",
+      "short": "Fulfillment",
+      "title": "Tie a run out against the business's records",
+      "chapters": [
+        "The run against the records",
+        "The order collected"
+      ],
+      "beats": [
+        "records-open",
+        "records-declare",
+        "records-run",
+        "records-unseen",
+        "scan-scan",
+        "scan-rerun",
+        "scan-saves"
+      ]
+    },
+    {
+      "id": "coverage",
+      "short": "Coverage",
+      "title": "See every obligation of the estate, and verify only what changed",
+      "chapters": [
+        "Every capability, every altitude",
+        "A revision lands"
+      ],
+      "beats": [
+        "ledger-open",
+        "ledger-side",
+        "revision-land",
+        "revision-stale",
+        "revision-verify",
+        "revision-shelf",
+        "revision-saves"
+      ]
+    }
+  ],
+  "needs": [
+    {
+      "id": "verification-place",
+      "word": "Verify and Ledger",
+      "what": "Verification, a view of Explorer: a capability opened there has two views, Verify, one capability's circuit with every obligation tied on its ends and the method that discharges it beneath, and Ledger, every capability by altitude, each obligation at its own disposition",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [],
+      "seen": [
+        "obligations#derive-open",
+        "coverage#ledger-open"
+      ],
+      "shared": false
+    },
+    {
+      "id": "obligations-by-rule",
+      "word": "Derive obligations",
+      "what": "A capability's obligations derived by rule from its SEJ and its declaration: a contract face for each provider step, each decision total over the answer it reads, exclusive outcomes, its examples, and every property it declares over a run or a schedule, each at the altitude it concerns",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "derive-verification-obligations"
+      ],
+      "seen": [
+        "obligations#derive-derive",
+        "routing#declared-derive",
+        "equivalence#cases-derive",
+        "concurrency#one-derive"
+      ],
+      "shared": false
+    },
+    {
+      "id": "decision-methods",
+      "word": "Decide over a declaration",
+      "what": "The decision method: contract faces, exclusive outcomes, routes, reachability and cycles decided over a declaration by the estate's own governed formal verification, its scenarios each a verifier",
+      "where": "estate",
+      "via": null,
+      "shares": null,
+      "by": [
+        "governed-formal-verification"
+      ],
+      "seen": [
+        "obligations#decide-face",
+        "obligations#decide-exclusive",
+        "routing#declared-faces",
+        "routing#declared-cycles"
+      ],
+      "shared": false
+    },
+    {
+      "id": "bounded-exploration",
+      "word": "Explore a bounded domain",
+      "what": "Bounded checking: every point of an obligation's declared domains run through the capability's kernel with each provider answered from the point, every point that breaks the property kept with its input, its answers and where it ended",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "explore-bounded-domain"
+      ],
+      "seen": [
+        "obligations#total-bounded",
+        "counterexample#find-run",
+        "routing#declared-routes",
+        "routing#experiment-routes"
+      ],
+      "shared": false
+    },
+    {
+      "id": "solver-proof",
+      "word": "Solver receipt",
+      "what": "A proof over every input: the obligation written as a solver query from its SEJ, and the solver's receipt (unsatisfiable, or a model that breaks it) kept by digest beside the query",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "prove-with-solver"
+      ],
+      "seen": [
+        "counterexample#repair-prove",
+        "coverage#revision-shelf"
+      ],
+      "shared": false
+    },
+    {
+      "id": "counterexample-fixture",
+      "word": "Counterexample fixture",
+      "what": "A counterexample made a fixture: its input and answers as a fixture that expects what the obligation requires, run through the kernel, run downstream through every capability that binds this one, and kept with the capability's examples once the repair holds",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "materialize-counterexample-fixture"
+      ],
+      "seen": [
+        "counterexample#loop-fixture",
+        "counterexample#loop-kernel",
+        "counterexample#loop-downstream",
+        "counterexample#repair-retain"
+      ],
+      "shared": false
+    },
+    {
+      "id": "interleavings",
+      "word": "Interleavings",
+      "what": "Every schedule of two or three instances of a capability over one store, their provider calls interleaved and each retry run again, the store's state after each kept and held to the properties declared over it",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "explore-interleavings"
+      ],
+      "seen": [
+        "concurrency#two-safety",
+        "concurrency#two-three",
+        "idempotency#retry-run",
+        "idempotency#key-two"
+      ],
+      "shared": false
+    },
+    {
+      "id": "repairs-authored",
+      "word": "Author a repair",
+      "what": "Each repair an act makes (an SEJ edit, a provider's contract revised, a revision landed) authored through the catalogue and stored by the estate by digest, its SEJ before and after on the screen",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "compose-declaration"
+      ],
+      "seen": [
+        "obligations#total-tighten",
+        "counterexample#repair-repair",
+        "concurrency#two-repair",
+        "idempotency#key-repair",
+        "coverage#revision-land"
+      ],
+      "shared": false
+    },
+    {
+      "id": "kernel-conformance",
+      "word": "Kernel conformance",
+      "what": "One example run in every kernel at the revision each has pinned and compared by the catalogue, and a kernel's pin moved to the revision in force",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "compare-kernel-evidence",
+        "pin-kernel-revision"
+      ],
+      "seen": [
+        "kernels#observe-declare",
+        "kernels#observe-run",
+        "kernels#pin-repin",
+        "kernels#pin-rerun"
+      ],
+      "shared": false
+    },
+    {
+      "id": "execution-trace",
+      "word": "Trace evidence",
+      "what": "What the estate recorded executing, read by statement and digest and tied out against the declaration, and each reading's path to the verifier it reached, read from its runs",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "read-run-evidence",
+        "assess-verification-evidence"
+      ],
+      "seen": [
+        "trace#statements-declare",
+        "trace#statements-trace",
+        "trace#readings-invocations"
+      ],
+      "shared": false
+    },
+    {
+      "id": "unseen-readings",
+      "word": "Invoke unseen readings",
+      "what": "Each reading no run has shown invoked once, as a governed run admitted through the existing admission and read back from its evidence",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [],
+      "seen": [
+        "trace#readings-invoke",
+        "trace#readings-rerun"
+      ],
+      "shared": false
+    },
+    {
+      "id": "business-fulfillment",
+      "word": "Business fulfillment",
+      "what": "What a run says reconciled with the records the business keeps (the reservation's receipt, the stock movement, the pickup scan), each tie expected beside observed, a record not yet kept left unobserved and never passed",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "establish-fulfillment",
+        "reconcile-effect"
+      ],
+      "seen": [
+        "fulfillment#records-declare",
+        "fulfillment#records-run",
+        "fulfillment#scan-scan",
+        "fulfillment#scan-rerun"
+      ],
+      "shared": false
+    },
+    {
+      "id": "parity",
+      "word": "Original and circuit",
+      "what": "Every case run on the original code and on the circuit written from it, each in isolation with only its providers mocked, and the reading rule a difference teaches learned and written again",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "compare-original-and-circuit",
+        "learn-reading-rule"
+      ],
+      "seen": [
+        "equivalence#cases-run",
+        "equivalence#rule-learn",
+        "equivalence#rule-reached"
+      ],
+      "shared": false
+    },
+    {
+      "id": "verification-coverage",
+      "word": "Coverage by digest",
+      "what": "Coverage by altitude: every obligation of every capability at its own disposition, each result kept with the digest of what it covers, gone stale when that changes, and only what is stale or new run again",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "evaluate-verification-coverage"
+      ],
+      "seen": [
+        "coverage#ledger-side",
+        "coverage#revision-stale",
+        "coverage#revision-verify"
+      ],
+      "shared": false
+    },
+    {
+      "id": "scene-saving",
+      "word": "Measured savings",
+      "what": "What each verification saves the person, worked out from the runs it kept: every input, schedule, case, statement and record checked, every obligation derived and fixture written for them, and every current run left alone, beside the presses it took, the records behind it one press away",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [],
+      "seen": [
+        "obligations#total-saves",
+        "counterexample#repair-saves",
+        "routing#experiment-saves",
+        "kernels#pin-saves",
+        "equivalence#rule-saves",
+        "concurrency#two-saves",
+        "idempotency#key-saves",
+        "trace#readings-saves",
+        "fulfillment#scan-saves",
+        "coverage#revision-saves"
+      ],
+      "shared": false
+    }
+  ]
+}

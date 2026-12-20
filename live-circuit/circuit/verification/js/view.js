@@ -56,9 +56,9 @@ function wordsOf(D, ob) {
 
 // ------------------------------------------------------------------ the state
 
-/** @param {any} D @param {string} id */
-export function initial(D, id) {
-  const st0 = D.scenes[id].start ?? {};
+/** @param {any} D @param {string | null} id @param {any} [start] */
+export function initial(D, id, start) {
+  const st0 = start ?? (id && D.scenes[id].start) ?? {};
   const st = Object.fromEntries(D.capabilities.map((/** @type {any} */ c) => [c.id, st0.st?.[c.id] ?? c.states[0].id]));
   let s = {
     scene: id, at: 0, view: st0.view ?? D.surface.views[0].id, cap: st0.cap ?? D.capabilities[0].id, st,
@@ -186,7 +186,9 @@ export function apply(D, s, t) {
     case 'facet': case 'alt': return s.focus === t ? { ...s, focus: null } : open({ ...s, focus: t });
     case 'close': return s.focus ? { ...s, focus: null } : s.sel ? { ...s, sel: null } : s.item ? { ...s, item: null } : { ...s, quiet: true };
     case 'verify': {
-      const caps = s.view === D.surface.views[1].id ? D.capabilities.map((/** @type {any} */ c) => c.id) : [s.cap], stale = (/** @type {any} */ _, /** @type {string | null} */ d) => d === null || d === D.dispositions.stale;
+      const caps = s.view === D.surface.views[1].id ? D.capabilities.map((/** @type {any} */ c) => c.id) : [s.cap];
+      const stale = (/** @type {any} */ ob, /** @type {string | null} */ d) => d === D.dispositions.stale ||
+        (d === null && (!D.inspected || !ob.methods.every((/** @type {string} */ m) => isCurrent(D, s, ob, m))));
       // Every current run it leaves as it is, each one not repeated.
       const spared = caps.flatMap((c) => obsOf(D, s, c).filter((/** @type {any} */ o) => !stale(o, dispOf(D, s, o, c).id)).flatMap((/** @type {any} */ o) => [...new Set(s.ran.filter((/** @type {any} */ r) => r.cap === c && r.ob === o.id).map((/** @type {any} */ r) => r.method))].map((m) => `${c}/${o.id}/${m}`)));
       return { ...verifyWhere(D, s, caps, stale), spared: [...s.spared, ...spared] };
@@ -282,7 +284,10 @@ const laidOut = new WeakMap();
 /** @param {any} D @param {any} world @param {string} id */
 function laid(D, world, id) {
   const src = world.sources[id];
-  if (!laidOut.has(src)) { const doc = VF.circuitOfWorld(ctx(D), world, id); laidOut.set(src, { doc, lay: layoutCircuit(doc, [], D.cm.look.layout, { edit: false, kernels: D.cm.kernels, kernel: world.kernel }) }); }
+  if (!laidOut.has(src)) {
+    const doc = src.carries && D.inspected ? D.inspected.context.doc : VF.circuitOfWorld(ctx(D), world, id);
+    laidOut.set(src, { doc, lay: layoutCircuit(doc, [], D.cm.look.layout, { edit: false, kernels: D.cm.kernels, kernel: world.kernel }) });
+  }
   return laidOut.get(src);
 }
 /** A run's lights on its circuit. @param {any} D @param {any} world @param {string} id @param {any} run */
@@ -293,7 +298,8 @@ function lightsFor(D, world, id, run) {
 /** A circuit's SVG, its parts pressable as part:<id>, or bare where it stands inside a chip. @param {any} D @param {any} world @param {string} id @param {any} o */
 function circuitSvg(D, world, id, o = {}) {
   const c = laid(D, world, id);
-  const svg = drawCircuit(c.lay, { D: D.cm, c: c.doc, cap: id, sel: o.sel ?? null, related: o.related ?? new Set(), lights: o.lights ?? new Map(), lit: false, mini: !!o.mini });
+  const svg = drawCircuit(c.lay, { D: D.cm, c: c.doc, cap: id, sel: o.sel ?? null, related: o.related ?? new Set(), lights: o.lights ?? new Map(), lit: false, mini: !!o.mini,
+    inspect: () => D.inspected?.context ?? { source: world.sources[id], world: world.sources, kernel: world.kernel, examples: world.examples } });
   return o.mini ? svg.replace(/ data-t="[^"]*"/g, '') : svg.replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`);
 }
 /** The part an obligation's end names, as the layout has it: the part itself, else the first of its kind. @param {any} lay @param {string} end */
@@ -413,6 +419,12 @@ function itemsOf(D, s, ob, m, r) {
   const e = engineOf(m), B = D.surface.boards, world = worldOf(D, s), src = world.sources[world.root];
   const tone = (/** @type {boolean} */ ok) => (ok ? 'green' : 'red');
   const runOn = (/** @type {any} */ given, /** @type {any} */ answers) => fixtureRunOf(src, { label: 'point', given, answers }, { world: world.sources, kernels: D.cm.kernels, kernel: world.kernel });
+  // Published examples may be private. Only the label, outcome and check state belong on this board.
+  if (e === 'fixtures' && r.checks) return r.checks.map((/** @type {any} */ x, /** @type {number} */ i) => ({
+    key: String(i + 1), label: x.label, tone: x.state === 'success' ? 'green' : x.state === 'failed' ? 'red' : 'amber',
+    run: x.run?.steps ? x.run : null, expected: x.expected, observed: x.run?.outcome ?? x.state,
+    record: { state: x.state, outcome: x.run?.outcome ?? null, expected: x.expected },
+  }));
   if (e === 'fixtures') return r.runs.map((/** @type {any} */ x) => ({ key: x.id, label: x.label, tone: tone(x.run.holds), run: x.run, record: { given: x.run.given, outcome: x.run.outcome, expect: x.run.expect ?? null, holds: x.run.holds, retained: x.retained }, expected: x.run.expect ?? null, observed: x.run.outcome }));
   if (e === 'bounded') return r.points.map((/** @type {any} */ p) => ({ key: String(p.n), label: fill(B.point, { n: p.n }), tone: tone(p.holds), x: p.x, y: p.y, point: p, run: world.declaration ? null : runOn(p.given, p.answers), record: p, expected: ob.property, observed: { given: p.given, ...(ob.reads ? { answer: p.answers[ob.reads] ?? null } : {}), outcome: p.outcome, ...(p.verifier ? { verifier: p.verifier, reading: p.given.reading } : {}) } }));
   if (e === 'interleavings') return r.schedules.map((/** @type {any} */ x) => ({ key: String(x.n), label: fill(B.schedule, { n: x.n }), tone: tone(x.holds), record: { order: x.order.map((/** @type {any} */ a) => ({ register: a.instance, step: a.step, lost: a.lost || undefined, answer: a.answer })), runs: x.runs.map((/** @type {any} */ y) => ({ [y.id]: y.outcome })), leaves: x.state, serial: x.serial }, expected: { from: r.store, property: ob.property }, observed: x.state }));
@@ -425,8 +437,8 @@ function itemsOf(D, s, ob, m, r) {
   if (e === 'reconcile') return r.ties.map((/** @type {any} */ x, /** @type {number} */ i) => ({ key: x.id ?? String(i + 1), label: x.id ?? String(i + 1), tone: x.kept ? tone(x.same) : 'amber', run: r.run, record: x, expected: x.expected, observed: x.kept ? x.observed : B.unseen }));
   if (e === 'parity') return r.rows.map((/** @type {any} */ x) => ({ key: x.id, label: x.id, tone: tone(x.same), record: { case: x.id, from: x.from, differences: x.differences }, expected: D.foundry.cases.find((/** @type {any} */ k) => k.id === x.id)?.original ?? null, observed: D.foundry.runs[world.writing][x.id].observed }));
   if (e === 'decision' && ob.kind === 'faces') return r.rows.map((/** @type {any} */ x, /** @type {number} */ i) => ({ key: String(i + 1), label: `${x.from} → ${x.to}`, tone: tone(x.same), record: x, expected: x.upstream, observed: x.downstream }));
-  if (e === 'decision' && ob.kind === 'face') return r.passed.map((/** @type {any} */ x) => ({ key: x.field, label: x.field, tone: tone(!x.wants || x.wants === x.type), record: x, expected: r.contract?.properties?.[x.field] ?? null, observed: { from: x.from, type: x.type } }));
-  if (e === 'decision' && ob.kind === 'exclusive') return r.leaves.map((/** @type {any} */ x) => ({ key: String(x), label: String(x), tone: tone(r.guards.includes(x)), record: { value: x, selects: r.guards.includes(x) }, expected: r.guards, observed: x }));
+  if (e === 'decision' && ob.kind === 'face') return r.passed.map((/** @type {any} */ x) => ({ key: x.field, label: x.field, tone: r.unknown || r.unread?.includes(x) ? 'amber' : tone(!r.wrong.includes(x)), record: x, expected: r.contract?.properties?.[x.field] ?? null, observed: { from: x.from, type: x.type } }));
+  if (e === 'decision' && ob.kind === 'exclusive') return r.leaves.map((/** @type {any} */ x) => ({ key: String(x), label: x === undefined ? B.unseen : String(x), tone: x === undefined ? 'amber' : tone(r.guards.includes(x)), record: { value: x, selects: x === undefined ? null : r.guards.includes(x) }, expected: r.guards, observed: x }));
   if (e === 'decision' && ob.kind === 'cycles') return Object.keys(world.sources).map((id) => ({ key: id, label: id, tone: tone(!r.cycles.includes(id)), record: { scenario: id, reachesItself: r.cycles.includes(id) }, expected: world.transitions.filter((/** @type {any} */ t) => t.from === id).map((/** @type {any} */ t) => t.to), observed: r.cycles.includes(id) }));
   if (e === 'proof') return [{ key: 'receipt', label: B.receipt, tone: r.receipt ? tone(r.disposition === D.dispositions.claims.proof.holds) : 'amber', record: r.receipt, expected: r.query, observed: r.receipt ?? B.unseen }];
   return [];
@@ -483,16 +495,16 @@ function circuitLens(D, s) {
     const observed = lt ? lt.observed : tr ? held ?? itemsOf(D, s, to, /** @type {string} */ (tm), tr)[0]?.observed ?? null : W.notRun;
     const [a, b] = (to.ends ?? ['given', 'then']).map((/** @type {string} */ e) => partAt(c.lay, e));
     const head = esc(fill(W.tieTitle, { n, title: wordsOf(D, to).title }));
-    const verdict = { glyph: dispo(D, d)?.glyph ?? GL.unknown, word: d ?? W.notRun };
+    const verdict = { glyph: dispo(D, d)?.glyph ?? GL.unknown, word: d ?? (tr ? D.surface.live.unclaimed : W.notRun) };
     open = tieOver(D, 'part', { title: head, tone: toneOf(D, d), n, verdict, ends: [{ box: a, head, rows: [[words.expected, inline(D, expected)]] }, { box: b ?? a, head: esc(lt ? lt.label : held ?? W.observed), rows: [[words.observed, inline(D, observed)]] }] }, { w: c.lay.w, h: c.lay.h });
   }
   svg = svg.replace(/<\/svg>\s*$/, `${badges.join('')}${open}</svg>`);
 
   const states = s.landed[s.cap].length > 1 ? `<div class="seg fv-states" aria-label="${esc(W.states)}">${s.landed[s.cap].map((/** @type {string} */ id) => btn(`state:${id}`, `${icon(GL.state)}<span>${esc(VF.stateOfCapability(cap, id).label)}</span>`, `seg-b${id === s.st[s.cap] ? ' on' : ''}`)).join('')}</div>` : '';
-  const stale = obs.some((/** @type {any} */ o) => { const d = dispOf(D, s, o).id; return d === D.dispositions.stale || (d === null && s.ran.some((/** @type {any} */ r) => r.cap === s.cap)); });
+  const stale = obs.some((/** @type {any} */ o) => { const d = dispOf(D, s, o).id; return d === D.dispositions.stale || (d === null && (D.inspected ? !dispOf(D,s,o).results.length : s.ran.some((/** @type {any} */ r) => r.cap === s.cap))); });
   const acts = s.derived.includes(s.cap) ? (stale ? btn('verify:stale', `${icon(GL.stale)}<span>${esc(W.stale)}</span>`, 'act primary', W.staleAbout) : '') : btn('derive', `${icon(GL.derive)}<span>${esc(W.derive)}</span>`, 'act primary', W.deriveAbout);
-  const strip = s.derived.includes(s.cap)
-    ? `<div class="fv-obs">${obs.map((/** @type {any} */ o, /** @type {number} */ i) => { const d = dispOf(D, s, o).id, w = wordsOf(D, o), A = D.surface.altitudes.find((/** @type {any} */ x) => x.id === o.altitude); return guide(dispo(D, d)?.glyph ?? A.glyph, `${i + 1} · ${w.title}`, `${w.says} ${d ? `${d}: ${dispo(D, d).about}` : W.notRun}`, `tone-${toneOf(D, d)}${s.ob === o.id ? ' on' : ''}`, `ob:${o.id}`, `<span class="fv-alt">${icon(A.glyph)} ${esc(A.label)} · ${esc(o.capability ? W.declared : W.derived)}</span>`); }).join('')}</div>`
+  const strip = D.inspected && s.derived.includes(s.cap) && !obs.length ? `<p class="ed-note">${esc(D.surface.live.empty)}</p>` : s.derived.includes(s.cap)
+    ? `<div class="fv-obs">${obs.map((/** @type {any} */ o, /** @type {number} */ i) => { const d = dispOf(D, s, o).id, w = wordsOf(D, o), A = D.surface.altitudes.find((/** @type {any} */ x) => x.id === o.altitude); return guide(dispo(D, d)?.glyph ?? A.glyph, `${i + 1} · ${w.title}`, `${w.says} ${d ? `${d}: ${dispo(D, d).about}` : D.inspected && dispOf(D, s, o).results.length ? D.surface.live.unclaimed : W.notRun}`, `tone-${toneOf(D, d)}${s.ob === o.id ? ' on' : ''}`, `ob:${o.id}`, `<span class="fv-alt">${icon(A.glyph)} ${esc(A.label)} · ${esc(o.capability ? W.declared : W.derived)}</span>`); }).join('')}</div>`
     : `<p class="ed-note">${icon(GL.derive)}<span>${esc(W.underived)}</span></p>`;
   const line = fill(W.line, { state: stOf(D, s).label, n: obs.length, kernel: cap.kernel });
   return lens(stale ? 'amber' : 'info', cap.glyph, cap.title, line, `${strip}<div class="fv-runh">${states}${camBar(D)}</div>${canvas(`circuit-${s.cap}-${s.st[s.cap]}`, c.lay.w, c.lay.h, svg, cap.title, `${s.tie ?? ''}/${s.sel ?? ''}/${s.item ?? ''}`)}`, 'fv-run fv-circuit', acts);
@@ -543,7 +555,7 @@ function methodLens(D, s) {
 function summary(D, s, ob, m, r) {
   const d = r.disposition, X = dispo(D, d);
   const extra = r.assumption ? guide(GL.assumption, r.assumption.provider, JSON.stringify(r.assumption.assume), 'tone-gold') : '';
-  return `${guide(X?.glyph ?? GL.unknown, d ?? D.surface.verify.notRun, X?.about ?? '', `tone-${toneOf(D, d) === 'amber' ? 'gold' : toneOf(D, d)}`)}${extra}`;
+  return `${guide(X?.glyph ?? GL.unknown, d ?? D.surface.live.unclaimed, X?.about ?? '', `tone-${toneOf(D, d) === 'amber' ? 'gold' : toneOf(D, d)}`)}${extra}`;
 }
 
 /** The board of what a method found: cells, chips holding circuits, or the decision itself. @param {any} D @param {any} s @param {any} ob @param {string} m @param {any} r */
@@ -626,8 +638,8 @@ function ledgerPage(D, s) {
   const worst = (/** @type {any[]} */ xs) => (xs.some((x) => D.dispositions.failing.includes(x.d) && toneOf(D, x.d) === 'red') ? 'red' : xs.some((x) => x.d === D.dispositions.stale || D.dispositions.failing.includes(x.d) || x.d === null) ? 'gold' : xs.length ? 'green' : 'info');
   const b = board(D, per.map(({ c, obs }, i) => ({ id: c.id, t: `cap:${c.id}`, on: s.cap === c.id, col: i, row: 0, title: c.title, sub: stOf(D, s, c.id).label, glyph: c.glyph, tone: worst(obs), circuit: { world: worldOf(D, s, c.id), id: worldOf(D, s, c.id).root } })), [], W.title);
   const head = `<tr><th>${esc(W.capability)}</th>${A.map((/** @type {any} */ a) => `<th>${guide(a.glyph, a.label, a.about, s.focus === `alt:${a.id}` ? 'on' : '', `alt:${a.id}`)}</th>`).join('')}</tr>`;
-  const rows = per.map(({ c, obs }) => `<tr><th>${btn(`cap:${c.id}`, `${icon(c.glyph)}<span>${esc(c.title)}</span>`, 'fv-capb', W.open)}<div class="fv-tally">${D.dispositions.dispositions.map((/** @type {any} */ x) => { const n = obs.filter((o) => o.d === x.id).length; return n ? guide(x.glyph, fill(W.tally, { disposition: x.id, n }), x.about, `tone-${x.tone === 'amber' ? 'gold' : x.tone}`) : ''; }).join('')}</div></th>${A.map((/** @type {any} */ a) => `<td>${obs.filter(({ o }) => o.altitude === a.id).map(({ o, d }) => guide(dispo(D, d)?.glyph ?? a.glyph, wordsOf(D, o).title, `${d ?? W.notRun}. ${wordsOf(D, o).says}`, `tone-${toneOf(D, d) === 'amber' ? 'gold' : toneOf(D, d)}`, `pick:${c.id}/${o.id}`)).join('')}</td>`).join('')}</tr>`).join('');
-  const stale = per.some(({ obs }) => obs.some((/** @type {any} */ x) => x.d === D.dispositions.stale || x.d === null));
+  const rows = per.map(({ c, obs }) => `<tr><th>${btn(`cap:${c.id}`, `${icon(c.glyph)}<span>${esc(c.title)}</span>`, 'fv-capb', W.open)}<div class="fv-tally">${D.dispositions.dispositions.map((/** @type {any} */ x) => { const n = obs.filter((o) => o.d === x.id).length; return n ? guide(x.glyph, fill(W.tally, { disposition: x.id, n }), x.about, `tone-${x.tone === 'amber' ? 'gold' : x.tone}`) : ''; }).join('')}</div></th>${A.map((/** @type {any} */ a) => `<td>${obs.filter(({ o }) => o.altitude === a.id).map(({ o, d }) => guide(dispo(D, d)?.glyph ?? a.glyph, wordsOf(D, o).title, `${d ?? (D.inspected && dispOf(D, s, o, c.id).results.length ? D.surface.live.unclaimed : W.notRun)}. ${wordsOf(D, o).says}`, `tone-${toneOf(D, d) === 'amber' ? 'gold' : toneOf(D, d)}`, `pick:${c.id}/${o.id}`)).join('')}</td>`).join('')}</tr>`).join('');
+  const stale = per.some(({ obs, c }) => obs.some((/** @type {any} */ x) => x.d === D.dispositions.stale || (x.d === null && (!D.inspected || !dispOf(D,s,x.o,c.id).results.length))));
   const acts = [stale ? btn('verify:stale', `${icon(GL.stale)}<span>${esc(D.surface.verify.stale)}</span>`, 'act primary', D.surface.verify.staleAbout) : '', ...actsNow(D, s).map((/** @type {any} */ a) => btn(`act:${a.id}`, `${icon(a.glyph)}<span>${esc(a.label)}</span>`, 'act primary', a.about))].join('');
   const n = per.reduce((k, x) => k + x.obs.length, 0);
   const gain = gainTile(D, s);
@@ -643,6 +655,7 @@ function dock(D, s) {
   const turns = s.said.map((/** @type {any} */ t) => (t.you ? `<li class="rp-item fv-you"><small>${esc(W.you)}</small><span>${esc(t.says)}</span></li>` : `<li class="rp-item fv-turn"><div class="fv-row">${icon(t.glyph)}<b>${esc(t.says)}</b></div>${(t.evidence ?? []).map((/** @type {any} */ e) => `<div class="fv-ev"><p class="fv-q">${icon(e.glyph)} ${esc(e.label)} <code>${esc(e.from)}</code></p>${json(D, e.value)}</div>`).join('')}</li>`)).join('');
   const ask = `<textarea class="fv-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon(GL.send)}<span>${esc(W.send)}</span>`, 'act primary')}</span>`;
   const ev = s.quiet ? '' : evidenceHtml(D, s);
+  if (D.inspected) return `<aside class="ag-dock fv-dock${ev ? ' has-evidence' : ''}" aria-label="${esc(D.surface.evidence.aria)}"><header>${icon(GL.record)}<b>${esc(D.surface.evidence.aria)}</b></header>${ev}<div class="fv-talk"><p class="ed-note">${esc(D.surface.live.scope)}</p><code>${esc(D.inspected.digest)}</code></div></aside>`;
   return `<aside class="ag-dock fv-dock${ev ? ' has-evidence' : ''}" aria-label="${esc(D.shell.dock.label)}">${head}${ev}<div class="fv-talk">${s.said.length || ev ? '' : `<p class="ed-note">${icon(GL.note)}<span>${esc(W.about)}</span></p>`}<ol class="rp-list">${turns}</ol>${ask}</div></aside>`;
 }
 
@@ -686,6 +699,8 @@ function itemsIn(D, s, r) {
  * that did the work here. Worked out from the runs it kept, never typed. @param {any} D @param {any} s
  */
 export function gainOf(D, s) {
+  // A count of local decisions is not a measured saving.
+  if (D.inspected) return null;
   const base = startOf(D, s.scene), same = (/** @type {any} */ a, /** @type {any} */ b) => a.cap === b.cap && a.ob === b.ob && a.method === b.method && a.digest === b.digest;
   const runs = s.ran.filter((/** @type {any} */ r) => !base.ran.some((/** @type {any} */ b) => same(b, r))).map((/** @type {any} */ r) => ({ r, n: itemsIn(D, s, r) }));
   /** @type {Record<string, number>} */ const by = {};
@@ -746,7 +761,7 @@ function evidenceHtml(D, s) {
   }
   if (ob) {
     const d = dispOf(D, s, ob), { capability: _, ...rec } = ob;
-    return wrap(`${head(dispo(D, d.id)?.glyph ?? GL.unknown, wordsOf(D, ob).title, `${d.id ?? D.surface.verify.notRun} · ${ob.altitude}`)}${block(E.obligation, rec, ob.capability ? 'data/obligations.json /declared' : 'data/obligations.json /derive')}${block(E.digest, { now: VF.coveredDigestOf(ctx(D), cap, ob, s), runs: d.results.map((/** @type {any} */ x) => ({ method: x.method, at: x.st, digest: x.digest, current: x.current, found: x.result.disposition })) })}`);
+    return wrap(`${head(dispo(D, d.id)?.glyph ?? GL.unknown, wordsOf(D, ob).title, `${d.id ?? (D.inspected && d.results.length ? D.surface.live.unclaimed : D.surface.verify.notRun)} · ${ob.altitude}`)}${block(E.obligation, rec, D.inspected ? 'sej/data/verify.json /derive' : ob.capability ? 'data/obligations.json /declared' : 'data/obligations.json /derive')}${block(E.digest, { now: VF.coveredDigestOf(ctx(D), cap, ob, s), runs: d.results.map((/** @type {any} */ x) => ({ method: x.method, at: x.st, digest: x.digest, current: x.current, found: x.result.disposition })) })}`);
   }
   return '';
 }
@@ -777,14 +792,16 @@ export const dockHtml = dock;
 export function liveHtml(D, s) {
   const L = D.surface.live, v = D.surface.views.find((/** @type {any} */ x) => x.id === s.view) ?? D.surface.views[0];
   const at = (/** @type {string} */ id) => (s.published ? s.published.includes(id) : null);
-  const all = [...new Set(D.needs.flatMap((/** @type {any} */ n) => n.by))];
+  const all = [...new Set(D.needs.filter((/** @type {any} */ n) => n.for === 'API capability catalogue').flatMap((/** @type {any} */ n) => n.by))];
   const rows = D.needs.map((/** @type {any} */ n) => {
-    const by = n.by.length
+    const by = n.by.length && n.for !== 'API capability catalogue'
+      ? n.by.map((/** @type {string} */ id) => guide(GL.capability, id, L.estate, 'tone-info')).join('')
+      : n.by.length
       ? n.by.map((/** @type {string} */ id) => { const p = at(id); return guide(p ? GL.ok : GL.unknown, id, p === null ? L.reading : p ? L.published : L.waiting, `tone-${p ? 'green' : p === null ? 'info' : 'gold'}`); }).join('')
       : guide(GL.capability, L.own, n.for, 'tone-info');
     return `<li><span>${esc(n.title)}</span><span class="fv-by" role="group" aria-label="${esc(L.by)}">${by}</span></li>`;
   }).join('');
-  const line = s.unread ? fill(L.unread, { why: s.unread }) : s.published ? fill(L.line, { published: all.filter((id) => at(id)).length, of: all.length }) : L.reading;
+  const line = s.failed ? fill(L.failed, { why: s.failed }) : s.unread ? fill(L.unread, { why: s.unread }) : s.published ? fill(L.line, { published: all.filter((id) => at(id)).length, of: all.length }) : L.reading;
   const table = `<ul class="fv-needs" aria-label="${esc(L.need)}">${rows}</ul>`;
   return `<div id="fv" class="app fv-app"><main class="stage fv-stage"><div class="fv-page">${lens(s.unread ? 'amber' : 'info', v.glyph, v.label, s.capability || L.open, `<p class="ed-note">${icon(GL.note)}<span>${esc(line)}</span></p>${table}`, 'fv-run')}</div></main></div>`;
 }

@@ -23,7 +23,7 @@
     "totals": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["documents", "exports", "fixtures", "points", "findings", "differs", "refused", "lenient", "convention", "ms"],
+      "required": ["documents", "exports", "fixtures", "points", "findings", "differs", "refused", "bothFailed", "lenient", "convention", "ms"],
       "properties": {
         "documents": { "type": "integer", "minimum": 0 },
         "exports": { "type": "integer", "minimum": 0 },
@@ -32,6 +32,7 @@
         "findings": { "type": "integer", "minimum": 0, "description": "Documents with at least one point of a class counted as a finding." },
         "differs": { "type": "integer", "minimum": 0 },
         "refused": { "type": "integer", "minimum": 0 },
+        "bothFailed": { "type": "integer", "minimum": 0 },
         "lenient": { "type": "integer", "minimum": 0 },
         "convention": { "type": "integer", "minimum": 0 },
         "ms": { "type": "integer", "minimum": 0 }
@@ -48,6 +49,8 @@
         "file": { "type": "string", "pattern": "^[a-z0-9/_-]+\\.js$", "description": "The document's module, relative to live-circuit/circuit/." },
         "digest": { "$ref": "#/$defs/digest", "description": "The document (.sej.json) as measured, its line ends as LF." },
         "original": { "$ref": "#/$defs/digest", "description": "Its retired original, as its parity names it." },
+        "inputs": { "$ref": "#/$defs/digest", "description": "Ordered exports and argument vectors actually compared, with null distinct from omitted." },
+        "candidate": { "$ref": "#/$defs/digest", "description": "The candidate app and sources run in memory." },
         "revision": { "type": "integer", "minimum": 0, "description": "The writing rules' revision the SEJ measured was written at." },
         "holes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/hole" }, "description": "newest-rules only: where the writing left code. Such a writing is not run, and its points are 0." },
         "exports": { "type": "integer", "minimum": 0 },
@@ -71,7 +74,7 @@
         "export": { "type": "string", "minLength": 1 },
         "fixture": { "type": "string", "minLength": 1, "description": "The kept fixture's label." },
         "step": { "type": "string", "minLength": 1, "description": "The one step from the fixture: its input, the place in it, and what was put there or taken away." },
-        "class": { "enum": ["differs", "refused", "lenient", "convention"] },
+        "class": { "enum": ["differs", "refused", "bothFailed", "lenient", "convention"] },
         "where": { "type": "string", "description": "For differs: the first place in the answers where they part." },
         "original": { "type": "string", "description": "What the original answered there, or why it failed." },
         "sej": { "type": "string", "description": "What the SEJ answered there, or why it failed." }

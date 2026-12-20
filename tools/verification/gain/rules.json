@@ -9,10 +9,11 @@
     "array": { "values": [], "derived": ["empty", "first-only", "reversed", "twice", "first-item-varied"] },
     "object": { "values": [], "derived": ["empty", "field-missing", "field-varied"] }
   },
-  "omitted": "A kept input holds an omitted argument as null, because JSON keeps no undefined. The original is asked with that argument omitted too, and the SEJ is held to either answer.",
+  "omitted": "Both sides receive independent copies of identical arguments. Explicit null stays null. A missing parameter is undefined on both sides. Returned values are compared as JSON.",
   "classes": {
     "differs": { "finding": true, "says": "Both answered, and the answers differ beyond an undefined held as null." },
     "refused": { "finding": true, "says": "The original answered and the SEJ refused." },
+    "bothFailed": { "finding": false, "says": "Neither side answered. No success or equivalence is claimed." },
     "lenient": { "finding": false, "says": "The original failed and the SEJ answered." },
     "convention": { "finding": false, "says": "The answers differ only where the original held undefined: a key it left out that the SEJ holds as null, or the word undefined in a text where the SEJ wrote null. A port's JSON carries undefined as null." }
   }

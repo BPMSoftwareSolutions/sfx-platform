@@ -113,7 +113,7 @@ export const CIRCUIT_FILES = new Map([
   // Formal verification: Explorer's views Verify and Ledger, one page at each of their addresses, its look, its modules and its own data.
   ...navigation.places.find(p => p.id === 'explorer').views.items.filter(v => !['circuit', 'experience'].includes(v.id)).map(v => [v.address, ['verification.html', 'text/html; charset=utf-8']]),
   ['/circuit/verification/verification.css', ['verification/verification.css', 'text/css; charset=utf-8']],
-  ...['page', 'view', 'camera'].map(name => ['/circuit/verification/js/' + name + '.js', ['verification/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
+  ...['page', 'view', 'camera', 'live'].map(name => ['/circuit/verification/js/' + name + '.js', ['verification/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ...['registry.json', ...verificationRegistry.documents.map(d => d.file), ...verificationRegistry.contracts].map(file => ['/circuit/verification/' + file, ['verification/' + file, 'application/json; charset=utf-8']]),
   // Run analysis (/circuit/run-analysis): its page, its look and its own data.
   ['/circuit/run-analysis', ['run-analysis.html', 'text/html; charset=utf-8']],
