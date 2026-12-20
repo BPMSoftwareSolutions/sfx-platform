@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const OUT = path.join(ROOT, 'artifacts/frontend-kernel');
 const [archive] = parser.semantics.artifacts;
+const types = JSON.parse(await readFile(path.join(ROOT, 'docs/frontend-kernel/design/acorn-typescript.json'), 'utf8'));
 const { url: ACORN_URL, member: { path: ACORN_MEMBER, bytes: ACORN_BYTES, digest: ACORN_DIGEST } } = archive;
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -43,17 +44,23 @@ function noDynamicSyntax(label, source) {
     throw new Error(`${label} must be a classic script for the admitted vm.Script profile`);
 }
 
-export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings = 0, links = false } = {}) {
-  const acornResponse = await fetchImpl(ACORN_URL, { redirect: 'error' });
+async function verifiedMember(pin, fetchImpl) {
+  const acornResponse = await fetchImpl(pin.url, { redirect: 'error' });
   if (!acornResponse.ok) throw new Error(`Acorn artifact fetch failed: ${acornResponse.status}`);
   const compressed = Buffer.from(await acornResponse.arrayBuffer());
-  assert.equal(compressed.length, archive.bytes);
-  assert.equal('sha256:' + sha256(compressed), archive.digest);
-  assert.equal('sha512-' + sha512(compressed), archive.integrity);
+  assert.equal(compressed.length, pin.bytes);
+  assert.equal('sha256:' + sha256(compressed), pin.digest);
+  assert.equal('sha512-' + sha512(compressed), pin.integrity);
   const tar = gunzipSync(compressed, { maxOutputLength: 2_000_000 });
-  const acorn = tarMember(tar, ACORN_MEMBER);
-  assert.equal(acorn.byteLength, ACORN_BYTES, 'Pinned Acorn UMD byte length differs');
-  assert.equal('sha256:' + sha256(acorn), ACORN_DIGEST, 'Pinned Acorn UMD digest differs');
+  const member = tarMember(tar, pin.member.path);
+  assert.equal(member.byteLength, pin.member.bytes, 'Pinned parser byte length differs');
+  assert.equal('sha256:' + sha256(member), pin.member.digest, 'Pinned parser digest differs');
+  return {compressed, member};
+}
+
+export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings = 0, links = false } = {}) {
+  const { compressed, member: acorn } = await verifiedMember(archive, fetchImpl);
+  const typed = moduleBindings >= 40 ? await verifiedMember(types, fetchImpl) : null;
 
   const files = { detect: 'reading/detect.js', lower: 'writing/lower.js', answer: 'parser/answer.js' };
   const modules = {};
@@ -549,6 +556,31 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         + '\n}\n' + returned(located, 'answer') + '\n};\n' + follow;
     }
   }
+  if (typed) {
+    // The pinned ESM plugin shares this sandbox's already verified Acorn.
+    const plugin = typed.member.toString('utf8').replaceAll('\r\n','\n');
+    const start = 'import * as acornNamespace from "acorn";', end = 'export {\n  tsPlugin\n};';
+    assert.equal(plugin.split(start).length, 2);
+    assert.equal(plugin.split(end).length, 2);
+    const classic = plugin.replace(start, 'const acornNamespace = globalThis.acorn;').replace(end, '')
+      .replace('"Cannot use new with import()"','"Invalid dynamic import"')
+      .replace('"Trailing comma is not allowed in import()"','"Invalid import argument"');
+    const erase = (await readFile(path.join(ROOT,'docs/frontend-kernel/reading/types.js'),'utf8')).replaceAll('\r\n','\n');
+    noDynamicSyntax('TypeScript plugin', classic);
+    noDynamicSyntax('reading/types.js', erase);
+    const answer = modules.answer;
+    delete modules.answer;
+    modules.types = classic + '\n' + erase;
+    modules.lower = modules.lower.replaceAll('/\\.m?js$/', '/\\.m?[jt]s$/');
+    modules.answer = answer
+      .replace('globalThis.acorn.parse(source, mapping.parser.options)', 'parseFile(request.file, source, mapping.parser.options, mapping.writes.revisions.at(-1).n)')
+      .replace('globalThis.acorn.parse(source, request.project', 'parseFile(file, source, request.project')
+      .replace('sourceFile: request.path } : options)', 'sourceFile: request.path } : options, revision ?? mapping.writes.revisions.at(-1).n)')
+      .replace('globalThis.acorn.parse(files.get(to).source, { ...parser.options, sourceFile: to })', 'parseFile(to, files.get(to).source, { ...parser.options, sourceFile: to }, revision)')
+      .replace("return out.join('/');", "return typedLink(out.join('/'), files);");
+    assert.equal(modules.answer.split('parseFile(').length, 4);
+    assert.ok(modules.answer.includes("typedLink(out.join('/'), files)"));
+  }
   const guard = [
     "if (request.status !== 'READY' || request.memberDigest !== " + JSON.stringify(ACORN_DIGEST),
     " || request.archiveDigest !== " + JSON.stringify(archive.digest) + ") {",
@@ -577,6 +609,7 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
     source: { url: ACORN_URL, documentationVersion: '8.19.2' },
     artifacts: [
       archive,
+      ...(typed ? [types] : []),
       { id: 'frontend-parser-v1-trusted-bundle', bytes: Buffer.byteLength(bundle), digest: bundleDigest },
       ...Object.entries(modules).map(([key, value]) => ({
         id: 'frontend-parser-v1-' + key, bytes: Buffer.byteLength(value), digest: modulePins[key],

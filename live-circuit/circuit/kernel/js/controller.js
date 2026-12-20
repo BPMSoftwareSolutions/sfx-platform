@@ -77,7 +77,7 @@ function markup(win,target,html) {
 // accepted from a draft. A caller supplies the actual verified imports.
 // A whole module (controller.module) is opened at its own address: url is
 // where its relative loads resolve, and modules are the files it imports.
-export function controllerFactory(written, { registry, modules, profiles, contracts, window: win, observe, url, exchangeBindings, binary, registerRead }) {
+export function controllerFactory(written, { registry, modules, profiles, contracts, window: win, observe, url, exchangeBindings, binary, registerRead, policy }) {
   const { controller, sources, app, original } = written;
   const { entries, bindings } = controller;
   const whole = controller.module === true;
@@ -253,7 +253,7 @@ export function controllerFactory(written, { registry, modules, profiles, contra
         const params = unpack(q.args);
         if (!whole && (q.action === 'construct') !== registry.construct.includes(name)) throw Error('Wrong binding mode');
         const result = q.action === 'construct' ? new fn(...params) : fn(...params);
-        if (measured && target.path===registry.scope.frame.path && name===registry.scope.frame.verify)
+        if (measured && !policy && target.path===registry.scope.frame.path && name===registry.scope.frame.verify)
           return Promise.resolve(result).then(receipt=>{
             if (typeof receipt?.html!=='string') throw Error('Unverified page');
             verified.set(receipt,receipt.html);
@@ -356,6 +356,7 @@ export function controllerFactory(written, { registry, modules, profiles, contra
         throw Error('Unbound page effect '+name);
       }
       function binding(q) {
+        policy?.check(q, decode, unpack, listeners);
         const { name } = q;
         switch (q.action) {
           case 'effect': return effect(name,unpack(q.args));

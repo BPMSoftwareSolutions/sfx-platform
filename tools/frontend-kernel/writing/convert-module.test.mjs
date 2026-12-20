@@ -17,10 +17,10 @@ import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
 import { packOf } from '../../../live-circuit/circuit/agent/js/kept.js';
 import { patternKeys, readConversion, statusOf } from '../../../live-circuit/circuit/agent/js/remaining.js';
 
-let archive;
+const archives = new Map();
 async function fetchImpl(url, options) {
-  archive ??= await (await fetch(url, options)).arrayBuffer();
-  return new Response(archive.slice(0));
+  if (!archives.has(url)) archives.set(url, await (await fetch(url, options)).arrayBuffer());
+  return new Response(archives.get(url).slice(0));
 }
 const reader = await linkedReader({ fetchImpl });
 const schema = sha256(readFileSync(new URL('../../../.sej.schema.json', import.meta.url), 'utf8'));

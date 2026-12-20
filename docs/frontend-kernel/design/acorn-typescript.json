@@ -1,0 +1,11 @@
+{
+  "url": "https://registry.npmjs.org/@sveltejs/acorn-typescript/-/acorn-typescript-1.0.13.tgz",
+  "bytes": 45155,
+  "digest": "sha256:46fee4ac973bd1b8ea7b520ef7e1f1af93eee80eed593adeaaee021ab33a8018",
+  "integrity": "sha512-wgKggnhZVL9Bfx1OaKKTrYY9BFRk6C8UAkQNUcIv1+llzYrIqy+RZm5HPKzn0NpEBvTVhTqB4kQyllZywsRBRQ==",
+  "member": {
+    "path": "package/index.js",
+    "bytes": 215278,
+    "digest": "sha256:e27fb4b6946cc74cc6f32d6c43f8d082ebc198cd8a2ef3ccc40101fded57044e"
+  }
+}

@@ -18,10 +18,10 @@ import { attachmentOf, linkedReader } from './linked.mjs';
 import { inventory, latest, moduleProposal, qualifyModules } from './modules.mjs';
 
 // One download for the whole file. Every reader still checks the archive's bytes itself.
-let bytes;
+const archives = new Map();
 async function archive(url, options) {
-  bytes ??= await (await fetch(url, options)).arrayBuffer();
-  return new Response(bytes.slice(0));
+  if (!archives.has(url)) archives.set(url, await (await fetch(url, options)).arrayBuffer());
+  return new Response(archives.get(url).slice(0));
 }
 const program = await linkedReader({ fetchImpl: archive });
 const frontend = { includeSource: false, model: { names: {}, types: {}, failures: [] } };

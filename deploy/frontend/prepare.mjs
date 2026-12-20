@@ -16,7 +16,8 @@ export async function prepare(destination) {
     const original = file.replace(/^retirement\/(?=.+\.js$)/, '');
     if (!/^\/[a-zA-Z0-9./_-]*$/.test(route) || !/^(assets\/|(console|experience|shell|workbench|api-catalogue|agent|estate-foundry|verification|run-analysis|sql|sej|kernel|places)\/([a-z]+\/){0,3})?[a-zA-Z0-9_-]+(\.[a-z0-9]+){1,2}$/.test(original))
       throw new Error('Invalid frontend asset: ' + route);
-    const guard = type.startsWith('text/html') && !publicPages.has(route);
+    // The gateway authenticates the frame navigation. Its opaque document cannot read sessions.
+    const guard = type.startsWith('text/html') && !publicPages.has(route) && file !== 'kernel/project.html';
     if (files.has(file) && files.get(file) !== guard) throw new Error('Inconsistent page access: ' + file);
     files.set(file, guard);
   }

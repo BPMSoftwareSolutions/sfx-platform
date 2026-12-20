@@ -402,7 +402,7 @@ export function editorOf(S, D, more = { html: '', off: false }) {
     }
     // Tokenising a multi-megabyte declaration on every edit can lock up the tab.
     const jsonField = (/** @type {string} */ name) => (f[name]?.length > 64000 ? { mono: true } : jsonIn(D));
-    if (D.liveCatalogue) body.push(`<label class="fld"><span>${esc(W.steps.load)}</span><input type="file" data-steps-file accept=".json,application/json"></label>`);
+    if (D.liveCatalogue) body.push(`<button type="button" class="act" data-export-basis>${esc(W.steps.exportBasis)}</button><label class="fld"><span>${esc(W.steps.load)}</span><input type="file" data-steps-file accept=".json,application/json"></label>`);
     body.push(h(fill(W.steps.title, { id: ed.key }), 'assembly'), `<p class="ed-note">${esc(W.steps.note)}</p>`, input(S, 'ports', W.steps.ports, { ...jsonField('ports'), area: true, hint: W.steps.portsHint }));
     body.push(input(S, 'invokes', W.steps.invokes, { ...jsonIn(D), hint: W.steps.invokesHint }));
     body.push(input(S, 'cases', W.steps.cases, { ...jsonField('cases'), area: true, hint: W.steps.casesHint }));

@@ -545,6 +545,8 @@
       "title": "The steps of {id}",
       "note": "List each step’s name, platform and configuration in order as JSON. For a step without a port, give its kind in place of the platform. If the capability has several scenarios, name each step’s scenario. Publish replaces only the steps and keeps the route, callers, scenarios, contracts and fixtures. Activate serves the verified revision.",
       "load": "Load steps and fixtures from a revision file",
+      "exportBasis": "Download active declaration, fixtures and provider references",
+      "exportFailed": "Could not verify the selected provider. Refresh the active catalogue and try again.",
       "rejected": "Check the revision file. It must match the open capability and active catalogue, with valid steps and fixtures.",
       "loaded": "Loaded {steps} steps and {cases} fixtures for review. Stage the steps to include them in the next publication.",
       "ports": "Ordered steps (JSON array)",

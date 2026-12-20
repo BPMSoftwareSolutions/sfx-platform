@@ -928,7 +928,7 @@
     },
     {
       "revision":{"n":39,"says":"Resolve guarded bindings and lexical blocks, resume synchronous generators and measure browser effects inside the declared scope."},
-      "profile":"conversion",
+      "profile":"conversion39",
       "extendController":{"globals":["Request","HTMLSelectElement","HTMLInputElement","HTMLTextAreaElement","FinalizationRegistry","Uint8Array","self","global","URL"],"constructors":["CompressionStream","FileReader","XMLSerializer","MessageChannel","FinalizationRegistry","Uint8Array","DataView","Array"],"statics":["Math.random"]},
       "scope":{
         "cache":"sfx-workspace-reads",
@@ -938,6 +938,11 @@
         "frame":{"path":"generated-page-session.mjs","verify":"verifyPage","sandbox":"allow-scripts",
           "prefix":"<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'\">"}
       }
+    },
+    {
+      "revision":{"n":40,"says":"Read erasable TypeScript from its original spans and bind local JavaScript specifiers to measured TypeScript sources."},
+      "profile":"conversion",
+      "extendController":{"globals":["MouseEvent","HTMLButtonElement"]}
     }
   ]
 }

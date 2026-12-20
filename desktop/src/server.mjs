@@ -17,8 +17,11 @@ export function routeAllowed(method, pathname) {
 export async function startDesktopHost({ platform, getConnection, ready = async () => {}, request = fetch, diagnostic = value => console.error(JSON.stringify(value)) }) {
   const projects = await createProjectService({getConnection,request});
   // Every page and file at the address the web serves it: the web's own asset map (web-assets.mjs).
-  const { CIRCUIT_FILES } = await import(pathToFileURL(path.join(platform, 'live-circuit/circuit/web-assets.mjs')).href);
+  const { CIRCUIT_FILES, previewScripts } = await import(pathToFileURL(path.join(platform, 'live-circuit/circuit/web-assets.mjs')).href);
   const secret = randomBytes(32).toString('hex');
+  // The sandbox has no cookie. Its authenticated HTML gets an independent
+  // per-launch path limited to the fixed, non-credentialed preview imports.
+  const prefix = '/preview/' + randomBytes(32).toString('hex');
   let origin;
   const send = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
   const server = http.createServer(async (req, res) => {
@@ -32,9 +35,14 @@ export async function startDesktopHost({ platform, getConnection, ready = async 
     const report = fields => { try { diagnostic({ event: 'desktop.transport', requestId, method: req.method, route, phase, elapsedMs: Date.now() - began, ...fields }); } catch { /* Diagnostics cannot alter delivery. */ } };
     try {
       const cookie = /(?:^|;\s*)sidefx-desktop=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1] || '';
-      if (req.headers.host !== new URL(origin).host || req.headers['sec-fetch-site'] === 'cross-site' || cookie.length !== secret.length
-        || !timingSafeEqual(Buffer.from(cookie), Buffer.from(secret))) return send(res, 403, { error: 'DESKTOP_SESSION_REQUIRED' });
       const url = new URL(req.url, origin);
+      const asset = req.method === 'GET' && url.pathname.startsWith(prefix + '/') && previewScripts.has(url.pathname.slice(prefix.length));
+      if (req.headers.host !== new URL(origin).host || (!asset && (req.headers['sec-fetch-site'] === 'cross-site' || cookie.length !== secret.length
+        || !timingSafeEqual(Buffer.from(cookie), Buffer.from(secret))))) return send(res, 403, { error: 'DESKTOP_SESSION_REQUIRED' });
+      if (asset) {
+        url.pathname = url.pathname.slice(prefix.length);
+        res.setHeader('access-control-allow-origin', '*');
+      }
       route = url.pathname;
       // Every file is one the web serves (web-assets.mjs), typed as the web types it: the desktop serves none of its own.
       let root, file, type, generated;
@@ -53,6 +61,7 @@ export async function startDesktopHost({ platform, getConnection, ready = async 
           const actual = await realpath(absolute), inside = path.relative(await realpath(root), actual);
           if (inside.startsWith('..') || path.isAbsolute(inside)) throw new Error();
           body = generated ?? await readFile(actual);
+          if (file === 'kernel/project.html') body = body.toString().replace('./js/project-page.js', prefix + '/circuit/kernel/js/project-page.js');
         } catch { return send(res, 404, { error: 'NOT_FOUND' }); }
         res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); return;
       }

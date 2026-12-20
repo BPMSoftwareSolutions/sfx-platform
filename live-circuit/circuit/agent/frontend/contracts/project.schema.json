@@ -41,6 +41,7 @@
   "scene": {
    "$ref": "#/$defs/id"
   },
+  "page": { "type": "boolean", "description": "Run the entry and local modules in an isolated browser page." },
   "entry": {
    "$ref": "#/$defs/file"
   },
@@ -422,7 +423,7 @@
   },
   "file": {
    "type": "string",
-   "pattern": "^([a-z0-9-]+/)*[a-z0-9.-]+\\.js$"
+   "pattern": "^([a-z0-9-]+/)*[a-z0-9.-]+\\.m?[jt]s$"
   },
   "glyph": {
    "type": "string",

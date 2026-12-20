@@ -46,6 +46,7 @@ import { readConversion, repairGroups, runBatch, statusOf } from './remaining.js
 import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
 import { projectFrom, draftKey, openedFixture } from './project.js';
+import { readPageProject } from './page-project.js';
 import { foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo } from './ide.js';
 
 const C = W.commands, LOOK = W.look;
@@ -889,7 +890,7 @@ function edits() {
     if (record && P) fk.D.projects[id] = projectFrom(record, files, contracts.get('frontend/contracts/project.schema.json'), fk.D.X.kernels).P;
     // The fixtures it runs on are the ones it declares now; one no longer declared is not the run's.
     const ids = fk.D.projects[id].fixtures.map((/** @type {any} */ x) => x.id), run = fk.S.ide.run;
-    fk.S = { ...fk.S, ide: { ...fk.S.ide, fixtures: ids, run: run && !run.live && !ids.includes(run.fixture) ? null : run } };
+    fk.S = { ...fk.S, ide: { ...fk.S.ide, fixtures: ids, run: run && !run.page && !run.live && !ids.includes(run.fixture) ? null : run } };
   }
 }
 /** The projects made on this page: each one's record, the projects beside it, whether it is made, why not, and the answer it waits for. @type {Map<string, { record: any, beside: any[], made: boolean, code: string | null, answered: Promise<any> }>} */
@@ -998,7 +999,7 @@ function keepAgain() {
   void keepWritten(id);
 }
 /** The names the project's conversation keeps, and the files a project is made of. */
-const NAMED = /^([A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+$/, TAKEN = /(\.m?js|(^|\/)project\.json)$/;
+const NAMED = /^([A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+$/, TAKEN = /(\.m?[jt]s|(^|\/)project\.json)$/;
 /**
  * The person's own files added to the project together: picked or dropped alone, each goes beside the file open (src to begin with), and
  * project.json at the root; from a folder, each keeps its place in it. What a project doesn't take is named, and nothing of it is read.
@@ -1028,7 +1029,7 @@ async function addFiles(found) {
 function pickFiles(folder) {
   const el = document.createElement('input');
   el.type = 'file'; el.multiple = true;
-  if (folder) el.webkitdirectory = true; else el.accept = '.js,.mjs,.json';
+  if (folder) el.webkitdirectory = true; else el.accept = '.js,.mjs,.ts,.mts,.json';
   el.addEventListener('change', () => void addFiles([...(el.files ?? [])].map((file) => ({ path: file.webkitRelativePath || file.name, file }))));
   el.click();
 }
@@ -1055,12 +1056,20 @@ async function readProjectDraft() {
   const page = fk;
   if (!page?.S.ide) return;
   const P = page.D.projects[page.S.ide.project], files = page.S.ide.files, key = draftKey(P, files);
-  if (typeof files[P.entry] !== 'string') return;
+  if (page.D.reading || typeof files[P.entry] !== 'string') return;
   page.D.reading = true;
   drawFrontend();
   const B = W.frontendIde.board;
   try {
     const attached = async (/** @type {string} */ path, /** @type {string} */ text) => { const bytes = new TextEncoder().encode(text).buffer; return { name: path, path, digest: await digestOf(bytes), content: base64(bytes) }; };
+    if (P.page) {
+      if (P.operations.length) throw Error('PAGE_OPERATION');
+      const [{ contract }, code] = await Promise.all([readSchema(), servedText('/circuit/kernel/js/controller.js')]);
+      const answer = await readPageProject({ entry: P.entry, files, attach: attached, contract, kernel: page.D.kernel,
+        controllerDigest: await shaOf(code), invoke: (/** @type {any} */ request) =>
+          started(call, keptStream, hostAdmissionOf('parse-frontend-syntax', C.namespace, request), () => {}) });
+      projectReads.set(key, answer);
+    } else {
     // Its code is read: the entry, and every other script beside it. Its declaration goes as what the request declares.
     const file = await attached(P.entry, files[P.entry]), links = await Promise.all(Object.keys(files).filter((f) => f !== P.entry && /\.(m?js)$/.test(f)).sort().map((f) => attached(f, files[f])));
     const request = { file, links, frontend: { includeSource: false, model: { names: P.names ?? {}, types: {}, failures: [] } },
@@ -1071,13 +1080,19 @@ async function readProjectDraft() {
     // A project read as one answers what each file imports; a reading of one file alone doesn't.
     projectReads.set(key, a?.written && Array.isArray(a.written.original?.imports) ? { written: a.written, linked: a.linked, links: a.links }
       : a?.written ? { unserved: true, code: B.unserved } : { code: a?.code ?? r.code ?? 'NOT_WRITTEN', at: a?.at ?? null });
+    }
   } catch (err) {
     projectReads.set(key, { unserved: true, code: String(/** @type {any} */ (err)?.message ?? err) });
   }
   page.D.reading = false;
   if (fk !== page) return;
+  if (!page.S.ide || page.S.ide.project !== P.id || draftKey(P, page.S.ide.files) !== key) return drawFrontend();
   // A fresh screen, so the draft is worked out again from what was read.
   page.S = { ...page.S, ide: { ...page.S.ide } };
+  if (P.page) {
+    if (ideHere(page.D, page.S).R.page) page.S = frontend.apply(page.D, page.S, 'run:go');
+    return drawFrontend();
+  }
   // Read, it runs on its fixtures; with none declared, on its own examples, where it declares each it takes; otherwise its circuits are
   // drawn and the bar says what to declare.
   const opened = openedFixture(page.D, P, ideHere(page.D, page.S).R, W.frontendIde.start.opened);
@@ -1274,17 +1289,61 @@ function placeLive() {
 let previewFrame = null;
 let previewSrc = '';
 let previewPosted = '';
+/** @type {MessagePort | null} */
+let pageChannel = null;
+function removePreview() {
+  ++previewing;
+  pageChannel?.close();
+  pageChannel = null;
+  previewFrame?.remove();
+  previewFrame = null;
+  previewSrc = previewPosted = '';
+}
+/** @param {HTMLIFrameElement} frame @param {any} run */
+function startPage(frame, run) {
+  previewPosted = run.key;
+  const channel = new MessageChannel();
+  pageChannel = channel.port1;
+  const fail = () => {
+    if (!fk || frame !== previewFrame || fk.S.ide?.run?.error) return;
+    const I = fk.S.ide;
+    fk.S = { ...fk.S, ide: { ...I, run: { ...I.run, error: true } } };
+    drawFrontend();
+  };
+  const timeout = setTimeout(fail, W.frontendLook.live.frameLoad);
+  channel.port1.onmessage = ({ data }) => {
+    if (!fk || frame !== previewFrame || !fk.S.ide || previewRun(fk.D, fk.S)?.key !== run.key) return;
+    clearTimeout(timeout);
+    if (data?.failed) return fail();
+    const I = fk.S.ide, R = ideHere(fk.D, fk.S).RR;
+    if (!Object.hasOwn(R.sources, data?.source) || typeof data.outcome !== 'string' || I.run.error) return;
+    const source = data.source, form = R.trace[source]?.find((/** @type {any} */ f) => f.line);
+    const hit = form ? { file: form.file, line: form.line } : null;
+    const selection = I.typing || !hit ? {} : { source, hit, side: 'run', part: null, pane: 'sej',
+      tab: hit.file, open: [...new Set([...I.open, hit.file])] };
+    fk.S = { ...fk.S, ide: { ...I, ...selection, run: { ...I.run, outcome: data.outcome } } };
+    drawFrontend();
+  };
+  // This frame has an opaque origin. Transfer a private port only to the new platform frame.
+  frame.addEventListener('load', () => {
+    if (frame === previewFrame) frame.contentWindow?.postMessage(run.page, '*', [channel.port2]);
+  }, { once: true });
+  frame.src = '/circuit/kernel/project.html';
+}
 function placePreview() {
   const box = /** @type {HTMLElement | null} */ (fk?.S.ide && fk.S.screen === 'ide' ? root.querySelector('.fk-idprev .fk-uibox[data-shown]') : null);
   const run = box && fk ? previewRun(fk.D, fk.S) : null;
-  if (!box || !run) { if (previewFrame) { previewFrame.hidden = true; previewFrame.removeAttribute('src'); previewSrc = ''; previewPosted = ''; } return; }
+  if (!box || !run) return removePreview();
+  const page = 'page' in run;
+  if (!!pageChannel !== page || (page && previewPosted !== run.key)) removePreview();
   if (previewFrame && !previewFrame.isConnected) root.querySelector('.fk-framehost')?.append(previewFrame);
   if (!previewFrame) {
     previewFrame = document.createElement('iframe');
     previewFrame.className = 'fk-frame fk-prevframe';
     previewFrame.title = W.frontendIde.preview.head;
     // Its own scripts only, on this origin: no form, no popup, no navigation of the page.
-    previewFrame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    previewFrame.setAttribute('sandbox', page ? 'allow-scripts' : 'allow-scripts allow-same-origin');
+    if (page) startPage(previewFrame, run);
     root.querySelector('.fk-framehost')?.append(previewFrame);
   }
   const r = box.getBoundingClientRect();
@@ -1295,6 +1354,7 @@ function placePreview() {
   }
   Object.assign(previewFrame.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, clipPath: `inset(${Math.max(0, top - r.top)}px ${Math.max(0, r.right - right)}px ${Math.max(0, r.bottom - bottom)}px ${Math.max(0, left - r.left)}px)` });
   previewFrame.hidden = bottom <= top || right <= left || !!box.closest('[inert]');
+  if (page) return;
   // What the page draws in the box beneath stands in for the frame until it says it's drawn.
   box.style.visibility = previewFrame.contentDocument?.body?.dataset.shown ? 'hidden' : '';
   const src = `/circuit/kernel/preview.html?theme=${surface.dataset.theme ?? 'dark'}`;

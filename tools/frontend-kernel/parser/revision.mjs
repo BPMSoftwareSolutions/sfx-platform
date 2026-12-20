@@ -47,6 +47,25 @@ export function ticks() { return count; }`;
     frontend:{includeSource:false,model:{names:{},types:{},failures:[]}}};
 }
 
+// Both sides of a project link have to qualify. Source spans stay in the
+// TypeScript file and the import names its JS output without producing it.
+export function pageInputs() {
+  const file = (path, source) => attachmentOf({ name: path, path, source });
+  const library = file('src/shape.ts', `export type Target = string | SVGElement;
+export function paint(target: Target, fill: string) {
+  const node = typeof target === 'string' ? document.querySelector(target) as SVGElement | null : target;
+  if (!node) return false;
+  node.setAttribute('fill', fill);
+  return true;
+}`);
+  const entry = file('src/main.js', `import { paint } from './shape.js';
+const button = document.createElement('button');
+button.addEventListener('click', () => paint('#shape', 'red'));
+document.body.append(button);`);
+  const frontend = { includeSource:false, model:{names:{},types:{},failures:[]} };
+  return [{ file: library, links: [], frontend }, { file: entry, links: [library], frontend }];
+}
+
 export function repairInputs() {
   const make=(path,source)=>attachmentOf({name:'client/'+path,path,source});
   const example=(source,links=[])=>({file:make('main.js',source),links,
@@ -109,7 +128,7 @@ export async function revisionOf(active, selection) {
   if (!inputs.some(x => hash(x) === hash(mount))) inputs.push(mount);
   const interval = intervalInput();
   if (!inputs.some(x => hash(x) === hash(interval))) inputs.push(interval);
-  for (const candidate of repairInputs()) {
+  for (const candidate of [...repairInputs(), ...pageInputs()]) {
     const result=reader.read(candidate);
     assert.deepEqual(result.written.holes,[]);
     assert.deepEqual(result.links,[]);

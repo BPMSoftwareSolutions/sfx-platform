@@ -106,9 +106,9 @@
   "add": {
    "files": "Add files",
    "folder": "Add folder",
-   "drop": "Drop JavaScript files or a folder anywhere here.",
+   "drop": "Drop JavaScript or TypeScript files or a folder anywhere here.",
    "added": "{n} added.",
-   "left": "Left out {n}: {list}. Project takes JavaScript (.js, .mjs) and project.json.",
+   "left": "Left out {n}: {list}. Project takes JavaScript (.js, .mjs), TypeScript (.ts, .mts) and project.json.",
    "brought": "{file} added from the conversation.",
    "waiting": "Choose a project for {file}, or make a new one."
   }
@@ -224,6 +224,8 @@
  "preview": {
   "head": "Preview",
   "about": "The UI this revision draws, running. Press anything in it, and its circuits run again and show you the way it went.",
+  "starting": "Opening the page…",
+  "failed": "The page stopped. Check its declared DOM operations.",
   "running": "Running revision {n}",
   "changed": "Draft changed · Preview running revision {n}",
   "waits": "Run the circuit, and its UI opens here.",

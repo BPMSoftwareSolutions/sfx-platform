@@ -47,15 +47,16 @@ export function moduleProposal(revision = latest, profile) {
       controller.intervals=structuredClone(policy.intervals);
       controller.statics=[...new Set([...controller.statics,policy.intervals.set,policy.intervals.clear])];
       if (policy.repairs) {
-        controller.pageRequest.properties.action.enum.push('effect');
+        if (!controller.pageRequest.properties.action.enum.includes('effect')) controller.pageRequest.properties.action.enum.push('effect');
         controller.probes=structuredClone(policy.learning.probes);
         controller.effects=Object.values(policy.repairs).flat();
         controller.grammar=structuredClone(policy.grammar);
-        controller.scope=structuredClone(update.scope);
+        if (update.scope) controller.scope=structuredClone(update.scope);
       }
       const {shell,factory,destination}=pageMount;
       sej.$module.pageMount = {...structuredClone(policy.mount),shell,factory,destination};
       sej.$module.conversion = {digest:hash(policy),rules:policy.rules};
+      if (policy.typescript) sej.$module.typescript = structuredClone(policy.typescript);
     }
     for (const [key, additions] of Object.entries(update.extendController ?? {})) {
       assert(['globals', 'constructors', 'statics', 'preferences', 'recognition'].includes(key));

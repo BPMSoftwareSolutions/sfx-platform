@@ -138,11 +138,11 @@ function independentSources(answer, names) {
 }
 
 /** @param {{file:any,links:any[],code:string,previous?:any,attach:(text:string)=>Promise<any>,current:()=>boolean,
- * contract:((source:any,profile:string)=>string[]) & {conversion:any},schema:string,
+ * contract:((source:any,profile:string)=>string[]) & {conversion:any,forRevision?:(revision:number)=>any},schema:string,
  * preview?:(doc:any)=>void, invoke:(request:any,step:string,count:number)=>Promise<any>}} o */
 export async function convertModule({ file, links, code, previous, attach, current, invoke, preview, contract, schema }) {
   if (!contract || !schema) throw Error('SEJ_SCHEMA_UNAVAILABLE');
-  const profile = contract.conversion;
+  let profile = contract.conversion;
   if (!profile) throw Error('CONVERSION_PROFILE');
   if (file.digest !== sha256(code)) throw Error('READING_MISMATCH');
   /** @type {Record<string,string>} */
@@ -157,13 +157,19 @@ export async function convertModule({ file, links, code, previous, attach, curre
   };
   /** @param {string} step @param {any} input @param {any[]} linked @param {any} [types] @param {number} [revision] */
   const write = async (step, input, linked, types = {}, revision) => {
-    const frontend = { includeSource: false, model: { names: {}, types, failures: [] }, revision: revision ?? profile.revision };
+    const frontend = { includeSource: false, model: { names: {}, types, failures: [] }, ...(step === 'rules' && profile.typescript ? {} : { revision: revision ?? profile.revision }) };
     const request = hostAdmissionOf(policy.reader, W.commands.namespace, { file: input, links: linked, frontend });
     const result = await ask(step, request, linked.length + 1);
     if (result.contractId !== policy.readContract || result.command !== policy.command || result.status !== policy.written ||
         result.code !== null || !result.authority?.canonical || !result.written || result.file !== file.name || result.reading?.digest !== input.digest ||
         result.authority.revision !== result.written.n || Object.hasOwn(result, 'source') ||
         (revision && result.written.n !== revision)) throw Error(result.code ?? 'NOT_WRITTEN');
+    // A client release may precede reader activation. Follow the selected
+    // authority for the first conversion, then pin every continuation to it.
+    if (step === 'rules' && profile.typescript && result.written.n === 39 && contract.forRevision) {
+      contract = contract.forRevision(39);
+      profile = contract.conversion;
+    }
     // Only a bound, canonical initial answer can supply this diagnostic.
     // Never keep its rejected forms or replace an earlier usable writing.
     const invalid = () => {

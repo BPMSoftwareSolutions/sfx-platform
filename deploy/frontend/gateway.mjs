@@ -7,7 +7,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { CIRCUIT_FILES, reservedCircuitSlugs } from '../../live-circuit/circuit/web-assets.mjs';
+import { CIRCUIT_FILES, reservedCircuitSlugs, previewScripts } from '../../live-circuit/circuit/web-assets.mjs';
 import { loginLocation, openAddresses } from '../../live-circuit/circuit/access-policy.mjs';
 import navigation from '../../live-circuit/circuit/shell/data/navigation.json' with { type: 'json' };
 import { declaredWorkspaceResponse } from '../../clients/api/workspace.mjs';
@@ -183,6 +183,7 @@ export function gateway({ origin, assets, request = fetch }) {
       const asset = CIRCUIT_FILES.get(path) ?? (slug && !reservedCircuitSlugs.has(slug) ? CIRCUIT_FILES.get('/circuit/page.html') : null);
       if (!asset) return json(res, 404, { error: 'NOT_FOUND' });
       const [file, type] = asset;
+      if (previewScripts.has(path)) res.setHeader('access-control-allow-origin', '*');
       if (type.startsWith('text/html') && !publicPages.has(file) && !openPlaces.has(path)) {
         const { status } = await sessionRead();
         if (status === 401) return res.writeHead(303, { location: loginLocation(req.url) }).end();

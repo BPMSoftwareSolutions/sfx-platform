@@ -1233,7 +1233,37 @@ app.addEventListener('wheel', (ev) => {
   cam.box = { x: px - (px - b.x) * f, y: py - (py - b.y) * f, w: b.w * f, h: b.h * f };
   setBox(svg, cam.box);
 }, { passive: false });
+// Prepare a revision from the exact selection displayed in the signed-in
+// editor. No draft, authentication data or executable client script is exported.
+async function exportBasis() {
+  const editor = S.editor, active = D.active;
+  if (editor?.id !== 'steps' || !active) return;
+  const command = editor.key, entry = active.originals.get(command);
+  const providers = [];
+  try {
+    const { stepsOf } = await import('./declaration.js');
+    for (const step of stepsOf(entry.document) ?? []) {
+      const { dependency, providerId } = step.configuration ?? {};
+      if (!providerId || dependency?.objectKind !== 'DEPENDENCY') continue;
+      const inspection = await read('/workspace/providers/' + encodeURIComponent(providerId) + '/inspection');
+      const row = inspection.resultSets?.find((/** @type {any} */ x) => x.name === inspection.identityResultSet)?.rows?.[0];
+      const digest = inspection.definitionDigest ?? (row?.definition_digest && 'sha256:' + row.definition_digest.replace(/^sha256:/, '').toLowerCase());
+      if (inspection.status !== 'READ' || inspection.providerId !== providerId || !/^sha256:[a-f0-9]{64}$/.test(digest)) throw Error();
+      const provider = await read('/workspace/declarations/' + digest);
+      const semantics = provider.declaration?.semantics, ref = (semantics?.catalog ?? semantics)?.dependency?.definitionDigest;
+      if (!provider.current || provider.id !== providerId || provider.digest !== digest || !/^sha256:[a-f0-9]{64}$/.test(ref)) throw Error();
+      const selected = await read('/workspace/declarations/' + ref);
+      if (!selected.current || selected.digest !== ref || selected.id !== dependency.id) throw Error();
+      providers.push({ provider, selected });
+    }
+    if (editor !== S.editor || active !== D.active) return;
+    const generation = active.manifest.generation;
+    download({ name: command + '-' + generation + '.json', type: 'application/json',
+      text: JSON.stringify({ command, generation, catalogDigest: active.catalogDigest, entry, providers }) });
+  } catch { toast(D.surface.editors.steps.exportFailed); }
+}
 app.addEventListener('click', (ev) => {
+  if (/** @type {HTMLElement} */ (ev.target).closest('[data-export-basis]')) return void exportBasis();
   if (swallowClick) { ev.preventDefault(); return; }
   const target = /** @type {HTMLElement} */ (ev.target);
   if (target.closest('[data-open-reader]') && D.readerReview) {
@@ -1818,7 +1848,9 @@ async function readHistory() {
   // A receipt read again replaces the one held; the receipts stay newest first, in the history's order (a run this page admitted
   // since is newer than every row).
   const order = new Map((rows ?? []).map((r, i) => [r.runId, i]));
-  const current = publisherHistory(rows, receiptRead, batch => {
+  /** @type {ReturnType<typeof publisherHistory>} */
+  let current;
+  current = publisherHistory(rows, receiptRead, batch => {
     if (lineage !== current) return;
     const byId = new Map(receipts.map((r) => [r.runId, r]));
     for (const b of batch) byId.set(b.runId, b);

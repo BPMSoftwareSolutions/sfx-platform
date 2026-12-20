@@ -118,9 +118,9 @@ export function here(D, S) {
   const rev = I.run ? I.revs[I.run.rev] : null, RR = rev ? readProject(D, P, rev.files) : null;
   const same = !!RR && R.ok && RR.digest === R.digest, side = RR && I.side === 'run' ? 'run' : 'draft';
   const B = side === 'run' ? /** @type {any} */ (RR) : G, files = side === 'run' ? rev.files : R.ok && !I.typing ? I.files : I.good;
-  const fx = !I.run ? null : I.run.live ? { id: 'live', label: D.ide.board.live, given: P.live.given, answers: P.live.answers, do: P.live.do, expect: { source: P.live.source, outcome: null } } : P.fixtures.find((/** @type {any} */ f) => f.id === I.run.fixture);
+  const fx = !I.run || I.run.page ? null : I.run.live ? { id: 'live', label: D.ide.board.live, given: P.live.given, answers: P.live.answers, do: P.live.do, expect: { source: P.live.source, outcome: null } } : P.fixtures.find((/** @type {any} */ f) => f.id === I.run.fixture);
   const app = fx ? runApp(D, P, RR, fx, I.run.presses) : null;
-  const proven = provenOf(D, P, B, I.fixtures), draft = B === G ? proven : provenOf(D, P, G, I.fixtures);
+  const proven = B.page ? { runs: [], properties: [], findings: [] } : provenOf(D, P, B, I.fixtures), draft = B === G || G.page ? proven : provenOf(D, P, G, I.fixtures);
   const first = P.fixtures[0]?.expect.source ?? null, source = I.source && B.sources[I.source] ? I.source : first && B.sources[first] ? first : B.places.at(-1)?.source ?? null;
   // The board is lit by the run only where it shows the circuit that ran: the revision's, or a draft that reads as the same one.
   const lit = !!app && (side === 'run' || same), act = lit ? (I.act != null ? app.acts[I.act] : actOf(app, source)) : null;
@@ -147,7 +147,7 @@ function edit(files, e) {
 }
 /** Files added together, the person's own from this device: one change, so Undo takes them all back. The one that reads as a start (main, index or app) opens, else the first. @param {any} D @param {any} S @param {Record<string, string>} added */
 export function ideAdd(D, S, added) {
-  const names = Object.keys(added), I = S.ide, tab = names.find((f) => /(^|\/)(main|index|app)\.m?js$/i.test(f)) ?? names.find(code) ?? names[0];
+  const names = Object.keys(added), I = S.ide, tab = names.find((f) => /(^|\/)(main|index|app)\.m?[jt]s$/i.test(f)) ?? names.find(code) ?? names[0];
   return names.length ? { ...S, ide: edited(D, I, { ...I.files, ...added }, tab) } : S;
 }
 /** Whether what was written is kept in the project; what isn't is a press that keeps it. @param {any} D */
@@ -247,6 +247,15 @@ export function ideApply(D, s, k, id, t) {
   if (k === 'side') { s.tie = null; s.ide = { ...I, side: id, part: null, hit: null, hop: null }; return true; }
   if (k === 'pane') { s.ide = { ...I, pane: id }; return true; }
   if (t === 'run:go' || (k === 'fx' && id.startsWith('ide:') && !I.run)) {
+    if (P.page) {
+      const R = readProject(D, P, I.files);
+      if (!R.page) return false;
+      const entry = R.page.modules.at(-1).written;
+      s.ide = { ...ranAs(D, I, { page: true, instance: (I.run?.instance ?? 0) + 1, presses: [] }),
+        good: I.files, source: entry.app.ports[entry.original.call].source, pane: 'sej' };
+      s.play = null;
+      return true;
+    }
     const f = k === 'fx' ? P.fixtures.filter((/** @type {any} */ x) => I.fixtures.includes(x.id))[Number(id.slice(4))] : P.fixtures.find((/** @type {any} */ x) => x.id === I.run?.fixture) ?? P.fixtures[0];
     return press(s, { ...ranAs(D, I, { fixture: f.id, presses: f.do }), source: f.expect.source, pane: 'checks' });
   }
@@ -310,7 +319,7 @@ export function ideTargets(D, S, out) {
   if (D.keeping?.state === 'failed') out.add('keep:again');
   out.add('diff');
   // A project runs on what a fixture gives it: with none declared there is nothing to run.
-  if (c.P.fixtures.length) out.add('run:go');
+  if (c.P.page || c.P.fixtures.length) out.add('run:go');
   // The editor takes what is typed into the file open, unless the diff stands in its place.
   if (!I.diff && D.edits !== false) out.add(`code:${I.tab}`);
   if (I.history.length) out.add('undo');
@@ -560,6 +569,7 @@ function sourceHtml(D, S) {
  */
 export function previewRun(D, S) {
   const c = here(D, S), I = S.ide;
+  if (I.run?.page && c.RR?.page) return { key: [I.project, c.RR.digest, I.run.instance].join('|'), page: c.RR.page };
   if (!c.app || !c.RR || !c.fx) return null;
   const at = S.still ? null : playedAt(D, S);
   if (at) return { key: [c.RR.digest, c.fx.id, pressedAs(I.run.presses), I.wide === 'prev' ? 'wide' : '', `at${S.frame}`].join('|'), tree: at.page.tree, fresh: [...at.page.fresh], open: [...c.app.open], wide: I.wide === 'prev', caught: null };
@@ -581,6 +591,10 @@ function previewHtml(D, S) {
   const busy = !S.still && S.fxAt != null && c.app && S.fxAt < ideSteps(D, S) - 1, app = busy ? runApp(D, c.P, c.RR, c.fx, I.run.presses.slice(0, -1)) : c.app;
   const names = new Map(app ? [...uiOf(app.tree, app.open)].map(([k, v]) => [v.node, k]) : []), act = actsSincePress(app)[0], drawn = act?.ui ? app.acts.at(-1).fresh : null, fresh = new Set(!busy && drawn ? [...drawn.added, ...drawn.changed.map((/** @type {any} */ x) => x.node)] : []);
   const pin = c.rev ? `<span class="fk-pin${c.changed ? ' is-old' : ''}">${icon(c.changed ? 'stale' : 'pin')}${esc(fill(c.changed ? W.changed : W.running, { n: c.rev.n }))}</span>` : '';
+  if (c.RR?.page && I.run?.page) {
+    const status = I.run.error ? W.failed : I.run.outcome ?? W.starting;
+    return `<section class="fk-idp fk-idprev" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(W.head)}</b><small role="status">${esc(status)}</small>${wideBtn(D, S, 'prev')}</header>${pin}<div class="fk-uibox" data-shown="${esc(c.RR.digest)}"></div></section>`;
+  }
   // Stopped or playing at a step, it is the page as far as that step has worked it out, and nothing in it is pressed.
   // While something is typed, its board plays beside a page that stays the person's: what it shows is where the run ends.
   const said = playedAt(D, S), at = S.still ? null : said;
@@ -707,7 +721,7 @@ export function ideBar(D, S) {
   const rev = I.revs.find((/** @type {any} */ r) => r.digest === c.R.digest), state = !c.R.ok && c.R.error?.file !== null ? guideWord('alert', W.unread, '', 'tone-red') : !c.R.ok ? guideWord('pencil', W.draft, W.draftSays, 'tone-amber') : rev ? guideWord('revision', fill(W.revision, { n: rev.n }), fill(W.revisionSays, { digest: short(c.R.digest) }), 'tone-green') : guideWord('pencil', c.rev ? W.changed : W.draft, W.draftSays, 'tone-amber');
   const props = c.draft.properties.map((/** @type {any} */ p) => guideWord(p.breaks.length ? 'alert' : p.glyph, p.word, `${p.says}\n${p.breaks.length ? fill(W.breaks, { list: p.breaks.map((/** @type {any} */ b) => b.provider).join(', ') }) : W.holds}`, p.breaks.length ? 'tone-red' : 'tone-green')).join('');
   const admit = c.P.live ? (waits === null ? btn('admit:go', `${icon('bolt')}<span>${esc(W.admit)}</span>`, 'act', fill(W.admitSays, { grant: c.P.live.grant.says })) : `<button type="button" class="act" disabled title="${esc(waits)}">${icon('bolt')}<span>${esc(W.admit)}</span></button>`) : '';
-  return `<span class="fk-idbar">${state}${props}<span class="fk-idacts">${I.history.length ? btn('undo', `${icon('undo')}<span class="sr">${esc(W.undo)}</span>`, 'tb icon-only', W.undo) : ''}${c.unread && !readable(D, S) ? `<button type="button" class="act primary" disabled title="${esc(D.reading ? D.ide.board.reading : D.ide.board.unread)}">${icon('play')}<span>${esc(W.run)}</span></button>` : c.unread ? btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary is-due', W.runSays) : !c.P.fixtures.length ? `<button type="button" class="act primary" disabled title="${esc(W.noFixture)}">${icon('play')}<span>${esc(W.run)}</span></button>` : btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, `act primary${c.changed || !c.rev ? ' is-due' : ''}`, W.runSays)}${admit}</span></span>`;
+  return `<span class="fk-idbar">${state}${props}<span class="fk-idacts">${I.history.length ? btn('undo', `${icon('undo')}<span class="sr">${esc(W.undo)}</span>`, 'tb icon-only', W.undo) : ''}${c.unread && !readable(D, S) ? `<button type="button" class="act primary" disabled title="${esc(D.reading ? D.ide.board.reading : D.ide.board.unread)}">${icon('play')}<span>${esc(W.run)}</span></button>` : c.unread ? btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary is-due', W.runSays) : !c.P.page && !c.P.fixtures.length ? `<button type="button" class="act primary" disabled title="${esc(W.noFixture)}">${icon('play')}<span>${esc(W.run)}</span></button>` : btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, `act primary${c.changed || !c.rev ? ' is-due' : ''}`, W.runSays)}${admit}</span></span>`;
 }
 /** A guide that shows its word beside its icon. @param {string} g @param {string} word @param {string} about @param {string} cls */
 const guideWord = (g, word, about, cls) => guide(g, word, about, `fk-gw ${cls}`);
@@ -746,7 +760,7 @@ export function ideChoose(D, S) {
 }
 
 /** A file of the project's code. @param {string} f */
-const code = (f) => f !== DECLARED && /\.(m?js)$/.test(f);
+const code = (f) => f !== DECLARED && /\.m?[jt]s$/.test(f);
 /**
  * The steps to a project's first run, each said done or offered: its first file (named and made here), its declaration (one press adds
  * it, from the first file), and Run circuit, with what it waits for. @param {any} D @param {any} S @param {string} why the reading's word

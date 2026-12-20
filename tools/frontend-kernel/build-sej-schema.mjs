@@ -340,10 +340,12 @@ function conversionProfile() {
       edits:['copy','cut','insertText','delete','undo','redo','selectAll'],
       synchronous:['every','some','reduce','find','filter','map','forEach'],
       deferred:['IfStatement','SwitchCase','ConditionalExpression','LogicalExpression']}};
-  const revision={enum:[profile.revision,next.revision]};
+  const typed = {...next,revision:40,typescript:{extensions:['.ts','.mts'],syntax:'erasable',locations:'original'}};
+  const revision={enum:[profile.revision,next.revision,typed.revision]};
   return {
     conversion38:{description:'Prior contract for replay of measured findings.',const:profile},
-    conversion:{description:'Compile this profile into the catalogue mapping. Bind every decision and repair to its canonical digest.',const:next},
+    conversion39:{description:'Prior JavaScript controller profile.',const:next},
+    conversion:{description:'Compile this profile into the catalogue mapping. Bind every decision and repair to its canonical digest.',const:typed},
     transition:record({rule:named(...Object.keys(repairs)),beforeRun:word,afterRun:word,from:digest,to:digest,prior:digest,proof:digest}),
     decision:record({revision,digest,finding:{anyOf:[{type:'null'},
       record({rule:named(...rules.map(r=>r.id)),node:word,line:positive},['rule','node'])]}}),
