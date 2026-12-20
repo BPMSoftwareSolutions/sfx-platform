@@ -145,6 +145,32 @@ function edit(files, e) {
   if (text.split(find).length !== 2) throw new Error(`${e.file}: the edit's place is there ${text.split(find).length - 1} times: ${find.slice(0, 80)}`);
   return { ...files, [e.file]: text.replace(find, () => e.put.join('\n')) };
 }
+/** @param {any} D @param {any} S */
+function githubHtml(D, S) {
+  const W = D.ide.github, state = D.github ?? {};
+  if (!D.places || (S.ide && !state.open)) return '';
+  const busy = state.busy || D.making === true, off = busy ? ' disabled' : '';
+  const field = (/** @type {string} */ key, /** @type {string} */ label) =>
+    `<input type="${key === 'repoUrl' ? 'url' : 'text'}" autocomplete="off" spellcheck="false" data-form="${key}" value="${esc(S.form[key] ?? '')}" placeholder="${esc(label)}" aria-label="${esc(label)}"${off}>`;
+  const message = state.error ? W[state.error] ?? fill(W.failed, { code: state.error }) : state.message;
+  const run = state.run ? `<a href="/circuit/run-analysis?run=${encodeURIComponent(state.run)}">${esc(W.run)}</a>` : '';
+  return `<section class="fk-github" aria-label="${esc(W.label)}">
+    <p>${esc(W.hint)}</p>
+    <div>${field('repoUrl', W.label)}${field('repoEntry', W.entry)}${btn('github:run', icon('play') + esc(W.go), 'act primary', W.go, busy)}</div>
+    <label><input type="checkbox" data-form="repoReuse"${S.form.repoReuse === false ? '' : ' checked'}${off}>${esc(W.reuse)}</label>
+    ${message ? `<p class="${state.error ? 'is-error' : ''}" role="${state.error ? 'alert' : 'status'}">${esc(message)} ${run}</p>` : ''}
+  </section>`;
+}
+
+/** @param {any} D @param {any} P */
+function originHtml(D, P) {
+  const g = P.github, W = D.ide.github;
+  if (!g) return '';
+  const label = fill(W.origin, { owner: g.organization, repo: g.repository, commit: g.commit.slice(0, 8) });
+  const caller = g.pageFrom ? ' · ' + fill(W.caller, { entry: P.entry }) : '';
+  return `<p class="fk-added fk-origin"><a href="/circuit/run-analysis?run=${encodeURIComponent(g.inventory)}" title="${esc(g.commit)}">${esc(label)}</a>${esc(caller)}</p>`;
+}
+
 /** Files added together, the person's own from this device: one change, so Undo takes them all back. The one that reads as a start (main, index or app) opens, else the first. @param {any} D @param {any} S @param {Record<string, string>} added */
 export function ideAdd(D, S, added) {
   const names = Object.keys(added), I = S.ide, tab = names.find((f) => /(^|\/)(main|index|app)\.m?[jt]s$/i.test(f)) ?? names.find(code) ?? names[0];
@@ -308,6 +334,10 @@ export function ideTargets(D, S, out) {
   out.add('view:ide');
   if (S.dock) { out.add('input:ask'); out.add('ask:go'); }
   if (S.screen !== 'ide') return;
+  if (D.places && !I.wide) {
+    out.add('github:toggle');
+    if (D.github?.open) out.add('github:run');
+  }
   const c = here(D, S);
   for (const f of Object.keys(I.files)) { out.add(`tree:${f}`); if (f !== c.P.entry && D.edits !== false) out.add(`drop:${f}`); }
   if (c.unread) return unreadTargets(D, S, out);
@@ -517,7 +547,7 @@ function treeHtml(D, S) {
     const calls = [...new Map(i.calls.map((/** @type {any} */ x) => [x.call, x])).values()].map((/** @type {any} */ x) => { const op = x.provider ? operationOf(c.P, x.provider) : null; return op ? `<span class="fk-dep tone-${op.effect === 'read' ? 'green' : 'red'}">${guide(op.glyph, op.word, fill(W.bound, { call: x.call, provider: op.provider, effect: effect(op.effect) }), 'icon-only', `dep:${op.provider}`)}</span>` : guide('question', x.call, W.unbound, 'icon-only tone-amber'); }).join('');
     return `<li class="fk-tf is-mod"><span class="fk-tfb">${icon('cube')}<span>${esc(i.from)}</span></span><span class="fk-marks">${calls}</span></li>`;
   }).join('');
-  return `<section class="fk-idp fk-idtree" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${keptHtml(D)}${D.edits === false ? '' : `${addsHtml(D, 'tb icon-only', false)}<input class="fk-newf" data-t="input:file" data-form="file" value="${esc(S.form.file ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.new)}">${btn('new:go', icon('plus'), 'tb icon-only', W.new)}`}${guide('info', W.head, W.about, 'icon-only')}</header>${D.added ? `<p class="fk-added" role="status">${esc(D.added)}</p>` : ''}<ul class="fk-tree">${rows}${missing}${mods}</ul></section>`;
+  return `<section class="fk-idp fk-idtree" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${keptHtml(D)}${D.places ? btn('github:toggle', esc(D.ide.github.toggle), 'act', D.ide.github.toggle, D.github?.busy) : ''}${D.edits === false ? '' : `${addsHtml(D, 'tb icon-only', false)}<input class="fk-newf" data-t="input:file" data-form="file" value="${esc(S.form.file ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.new)}">${btn('new:go', icon('plus'), 'tb icon-only', W.new)}`}${guide('info', W.head, W.about, 'icon-only')}</header>${originHtml(D, c.P)}${D.added ? `<p class="fk-added" role="status">${esc(D.added)}</p>` : ''}<ul class="fk-tree">${rows}${missing}${mods}</ul></section>`;
 }
 
 /** A file's lines in colour, each on its own. @param {any} D @param {string} file @param {string} text */
@@ -741,7 +771,7 @@ export function ideScreen(D, S) {
   const M = boardOf(D, S), pinned = M.ties.some((/** @type {any} */ t) => t.id === S.tie && t.reached);
   // A view given the screen is laid over the others, which keep their place and their scroll beneath it, and can't be reached while it is.
   const on = wideOf(S), lay = (/** @type {string} */ id, /** @type {string} */ html) => (on.length ? html.replace('<section class="', on[0] === id ? '<section class="is-wide ' : on.includes(id) ? '<section class="is-beside ' : '<section inert class="') : html);
-  return `<div class="fk-page fk-idpage"><div class="fk-ide fk-board fk-b-ide${pinned ? ` pin-${S.tie}` : ''}${on.length ? ' has-wide' : ''}${on.length > 1 ? ' has-side' : ''}">${tieStyle('ide', M.ties)}<div class="fk-idleft">${lay('tree', treeHtml(D, S))}${lay('src', sourceHtml(D, S))}</div><div class="fk-idright">${lay('board', hide(boardHtml(D, S, M)))}<div class="fk-idlow">${lay('prev', previewHtml(D, S))}${lay('pane', hide(paneHtml(D, S, M)))}</div></div></div></div>`;
+  return `<div class="fk-page fk-idpage">${S.ide.wide ? '' : githubHtml(D, S)}<div class="fk-ide fk-board fk-b-ide${pinned ? ` pin-${S.tie}` : ''}${on.length ? ' has-wide' : ''}${on.length > 1 ? ' has-side' : ''}">${tieStyle('ide', M.ties)}<div class="fk-idleft">${lay('tree', treeHtml(D, S))}${lay('src', sourceHtml(D, S))}</div><div class="fk-idright">${lay('board', hide(boardHtml(D, S, M)))}<div class="fk-idlow">${lay('prev', previewHtml(D, S))}${lay('pane', hide(paneHtml(D, S, M)))}</div></div></div></div>`;
 }
 
 /**
@@ -754,9 +784,9 @@ export function ideChoose(D, S) {
     : !L.projects.length ? `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`
     : `<ul class="fk-tree">${L.projects.map((/** @type {any} */ p) => `<li class="fk-tf"><button type="button" class="fk-tfb" data-t="project:${esc(p.projectId)}" title="${esc(fill(W.open, { name: p.name }))}">${icon('cube')}<span>${esc(p.name)}</span></button></li>`).join('')}</ul>`;
   const making = D.making === true ? `<p class="ed-note">${icon('stopwatch')}<span>${esc(W.creating)}</span></p>` : D.making ? `<p class="ed-note is-red">${icon('alert')}<span>${esc(fill(W.refused, { code: D.making }))}</span></p>` : '';
-  const make = `<div class="fk-newproj"><label><span>${esc(W.new)}</span><input data-t="input:project-name" data-form="projectName" value="${esc(S.form.projectName ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.name)}"${D.making === true ? ' disabled' : ''}></label>${btn('project:new', `${icon('plus')}<span>${esc(W.create)}</span>`, 'act primary', W.made)}</div>${making}`;
+  const make = `<div class="fk-newproj"><label><span>${esc(W.new)}</span><input data-t="input:project-name" data-form="projectName" value="${esc(S.form.projectName ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.name)}"${D.making === true ? ' disabled' : ''}></label>${btn('project:new', `${icon('plus')}<span>${esc(W.create)}</span>`, 'act primary', W.made, D.github?.busy || D.making === true)}</div>${making}`;
   const waits = D.added ? `<p class="fk-added" role="status">${esc(D.added)}</p>` : '';
-  return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${waits}${make}${body}</section></div>`;
+  return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${waits}${githubHtml(D, S)}${make}${body}</section></div>`;
 }
 
 /** A file of the project's code. @param {string} f */
@@ -786,7 +816,7 @@ function unreadScreen(D, S) {
   const board = `<section class="fk-idp fk-idboard" aria-label="${esc(W.circuit)}"><header class="fk-idh">${icon('route')}<b>${esc(W.circuit)}</b></header><div class="fk-idbody">${startHtml(D, S, why)}</div></section>`;
   const prev = `<section class="fk-idp fk-idprev" aria-label="${esc(D.ide.preview.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(D.ide.preview.head)}</b></header><div class="fk-uibox"><p class="ed-note">${icon('info')}<span>${esc(D.ide.preview.waits)}</span></p></div></section>`;
   const source = S.ide.tab in S.ide.files ? sourceHtml(D, S) : `<section class="fk-idp fk-idsrc" aria-label="${esc(D.ide.tree.head)}"><div class="fk-idbody"><p class="ed-note">${icon('info')}<span>${esc(D.ide.source.none)}</span></p></div></section>`;
-  return `<div class="fk-page fk-idpage"><div class="fk-ide fk-board fk-b-ide${on ? ' has-wide' : ''}"><div class="fk-idleft">${lay('tree', treeHtml(D, S))}${lay('src', source)}</div><div class="fk-idright">${lay('board', board)}<div class="fk-idlow is-one">${lay('prev', prev)}</div></div></div></div>`;
+  return `<div class="fk-page fk-idpage">${S.ide.wide ? '' : githubHtml(D, S)}<div class="fk-ide fk-board fk-b-ide${on ? ' has-wide' : ''}"><div class="fk-idleft">${lay('tree', treeHtml(D, S))}${lay('src', source)}</div><div class="fk-idright">${lay('board', board)}<div class="fk-idlow is-one">${lay('prev', prev)}</div></div></div></div>`;
 }
 
 /** The agent beside the project: what was asked, what it wrote, and what it found on the same board the person reads, every piece of it one revision's. @param {any} D @param {any} S */

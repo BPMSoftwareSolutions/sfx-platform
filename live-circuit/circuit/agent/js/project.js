@@ -48,7 +48,7 @@ export const operationOf = (P, provider) => P.operations.find((/** @type {any} *
 /** A name as an id. @param {string} name */
 export const slugOf = (name) => `${/^[^a-z]/i.test(name) ? 'p-' : ''}${name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project';
 /** What a project declares about itself, each held to its own member of the project contract. */
-const DECLARES = ['id', 'entry', 'intent', 'operations', 'examples', 'fixtures', 'live', 'page'];
+const DECLARES = ['id', 'entry', 'intent', 'operations', 'examples', 'fixtures', 'live', 'page', 'github'];
 /**
  * A coding agent project as the IDE opens it: the place's record of it (list-agent-conversations), and its draft, the files it holds with
  * every edit line folded over them. What it declares about itself (its entry, intent, operations, examples, fixtures and live grant) is its
@@ -68,10 +68,17 @@ export function projectFrom(record, files, contract, kernels) {
   for (const k of DECLARES) if (k in own && problems({ $defs: contract.$defs, ...contract.properties[k] }, own[k]).length) { refused.push(k); delete own[k]; }
   // The files the IDE opens: its code, and its declaration, which the person edits like any other.
   const code = Object.fromEntries(Object.entries(files).filter(([f]) => f === DECLARED || /\.m?[jt]s$/.test(f)));
+  // An edit line ends with LF. Restore a missing final newline only when
+  // removing that added LF reproduces the original verified bytes.
+  for (const { path, digest } of own.github?.sources ?? []) {
+    const text = code[path];
+    if (text?.endsWith('\n') && sha256(text.slice(0, -1)) === digest) code[path] = text.slice(0, -1);
+  }
   const first = Object.keys(code).filter((f) => f !== DECLARED).sort()[0] ?? null, operations = own.operations ?? [];
   const P = {
     // What its circuits are named by (sales-dashboard-draw): its own id where it declares one, which renaming it leaves alone, else its name.
     ...(own.page === true ? { page: true } : {}),
+    ...(own.github ? { github: own.github } : {}),
     slug: own.id ?? slugOf(record.name),
     // A project's revisions are counted from its first: the IDE numbers each the last plus one.
     id: record.projectId, name: record.name, glyph: 'cube', about: '', revision: 1, entry: own.entry ?? first, open: own.entry && own.entry in code ? own.entry : first ?? (DECLARED in code ? DECLARED : null),

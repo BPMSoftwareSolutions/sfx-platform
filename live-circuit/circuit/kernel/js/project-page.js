@@ -12,6 +12,63 @@ export async function openPage(page, win, observe) {
     });
     modules.set(path, await open());
   }
+  if (!win.document.body.childElementCount && !win.document.body.textContent.trim()) libraryControls(win.document, modules.get(page.entry));
+}
+
+// A library can expose a callable interface without drawing a page. The only
+// callable values here are exports of the entry module opened by node-page.
+export function libraryControls(doc, api) {
+  const names = Object.keys(api).filter(name => typeof api[name] === 'function');
+  const element = tag => doc.createElement(tag);
+  const result = element('output');
+  if (!names.length) {
+    result.textContent = 'The entry drew no page and exports no functions.';
+    doc.body.append(result);
+    return;
+  }
+  const controls = element('section'), select = element('select'), input = element('input');
+  controls.className = 'exports';
+  select.setAttribute('aria-label', 'Export');
+  for (const name of names) {
+    const opt = element('option');
+    opt.textContent = name;
+    opt.value = name;
+    select.append(opt);
+  }
+  input.placeholder = 'Arguments as a JSON array';
+  input.setAttribute('aria-label', input.placeholder);
+  const call = element('button');
+  call.textContent = 'Call';
+  const label = element('label'), box = element('input');
+  box.type = 'checkbox';
+  label.append(box, 'Pass an SVG rectangle first');
+  // Only create a target on request. It persists across calls inside this frame.
+  let rect, canvas;
+  box.addEventListener('change', () => {
+    if (!box.checked) { canvas?.remove(); return; }
+    if (!rect) {
+      const svg = name => doc.createElementNS('http://www.w3.org/2000/svg', name);
+      canvas = svg('svg');
+      canvas.setAttribute('height', '80');
+      rect = svg('rect');
+      for (const [key, value] of Object.entries({ width: '48', height: '32', x: '8', y: '8' })) rect.setAttribute(key, value);
+      canvas.append(rect);
+    }
+    doc.body.append(canvas);
+  });
+  const invoke = () => {
+    try {
+      const args = input.value.trim() ? JSON.parse(input.value) : [];
+      if (!Array.isArray(args)) throw Error('Enter arguments as a JSON array.');
+      if (box.checked) args.unshift(rect);
+      const value = api[select.value](...args);
+      result.textContent = JSON.stringify(value) ?? 'undefined';
+    } catch (error) { result.textContent = error.message; }
+  };
+  call.addEventListener('click', invoke);
+  input.addEventListener('keydown', event => { if (event.key === 'Enter') invoke(); });
+  controls.append(select, input, call, label, result);
+  doc.body.append(controls);
 }
 
 if (typeof window !== 'undefined' && window.parent !== window && window.origin === 'null') {

@@ -764,6 +764,7 @@ async function frontendRead() {
     if (turn !== frontendTurn) return;
     const inspecting = selection.screen === 'inspect';
     fk = { D, S: { ...frontend.initial(D, inspecting ? { ...selection, screen:'file' } : selection), dock: !!dockBody } };
+    keptFiles = fk.S.ide ? JSON.stringify(fk.S.ide.files) : '';
     if (inspecting) {
       D.opening = true;
       if (selection.file) await readKept(selection.file);
@@ -998,6 +999,75 @@ function keepAgain() {
   if (born.get(id)?.code) return void makeProject(id);
   void keepWritten(id);
 }
+// Import is a single explicit action. On navigation, stop before admitting
+// further work. Opening a saved project never replays the GitHub requests.
+async function importGithub() {
+  const page = fk;
+  if (!page || page.D.github?.busy || page.D.making === true || page.D.reading) return;
+  const form = page.S.form, labels = page.D.ide.github, turn = frontendTurn;
+  const current = () => {
+    if (fk !== page || page.S.screen !== 'ide' || turn !== frontendTurn) throw Error('IMPORT_LEFT');
+  };
+  const stage = (/** @type {string} */ message, /** @type {string | undefined} */ run = undefined) => {
+    current();
+    page.D.github = { open: true, busy: true, message, run: run ?? page.D.github?.run };
+    drawFrontend();
+  };
+  const savedPage = async (/** @type {string} */ name) => {
+    const matches = page.D.places.projects.filter((/** @type {any} */ p) => p.name.toLowerCase() === name.toLowerCase());
+    if (matches.length !== 1) return null;
+    const id = matches[0].projectId;
+    if (Object.keys(unkeptOf(id)).length) return null;
+    const r = await call('/workspace/agent-projects/' + encodeURIComponent(id));
+    if (r.status !== 200 || !held('contracts/project-code.schema.json', r.body).ok || r.body.projectId !== id)
+      throw Error('SAVED_PAGE_UNAVAILABLE');
+    return { id, files: foldEdits({}, r.body.changes) };
+  };
+  page.D.github = { open: true };
+  stage(labels.start);
+  let opened = false;
+  try {
+    const { githubSnapshot, saveSnapshot, checkSnapshot } = await import('./github-project.js');
+    current();
+    const snapshot = await githubSnapshot({
+      url: String(form.repoUrl ?? ''), entry: String(form.repoEntry ?? '').trim(), call, current,
+      savedPage: form.repoReuse === false ? null : savedPage,
+      run: (/** @type {any} */ request) => started(call, keptStream, request, run => stage(labels.start, run)),
+      progress: (/** @type {any} */ file) => stage(fill(labels.file, { ...file, commit: file.commit.slice(0,8) })),
+    });
+    stage(fill(labels.create, { name: snapshot.name }));
+    const colors = W.look.projects.colors;
+    const id = await saveSnapshot(snapshot, {
+      current, color: colors[page.D.places.projects.length % colors.length],
+      run: (/** @type {any} */ request) => started(call, keptStream, request),
+      progress: () => stage(labels.save),
+    });
+    stage(labels.open);
+    await readList();
+    current();
+    if (S.list.state !== 'read' || !S.list.projects.some((/** @type {any} */ p) => p.projectId === id))
+      throw Error('PROJECT_NOT_LISTED');
+    history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: id } }));
+    opened = true;
+    fk = null;
+    await frontendRead();
+    const fresh = frontendPage();
+    if (!fresh || frontendTurn !== turn + 1) return;
+    if (fresh.S.ide?.project !== id) throw Error('GITHUB_CHANGED');
+    checkSnapshot(snapshot, fresh.D.projects[id], fresh.S.ide.files);
+    await readProjectDraft();
+  } catch (err) {
+    const target = frontendPage();
+    if (!target || (opened ? frontendTurn !== turn + 1 : target !== page)) return;
+    const message = String(/** @type {any} */ (err)?.message ?? err);
+    if (message === 'IMPORT_LEFT') { page.D.github = null; return; }
+    target.D.github = { open: true, error: message, run: page.D.github?.run };
+    drawFrontend();
+  }
+}
+// Read the current page again after an asynchronous navigation.
+const frontendPage = () => fk;
+
 /** The names the project's conversation keeps, and the files a project is made of. */
 const NAMED = /^([A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+$/, TAKEN = /(\.m?[jt]s|(^|\/)project\.json)$/;
 /**
@@ -1719,7 +1789,15 @@ function frontendAction(t, onBoard) {
   // Anything else pressed while the run stands at a step takes it from where the person is looking: it stops there, or, on another circuit, at its end.
   if (fk.S.playing) { playing++; fk.S = { ...fk.S, playing: false }; }
   if (fk.S.frame != null && /^(src|side|fx|run|code|undo|tree|drop|new):/.test(t)) fk.S = playTo(fk.D, fk.S, null);
-  if (t === 'project:new') return void makeProject();
+  if (t === 'github:run') return void importGithub();
+  if (t === 'github:toggle') {
+    if (fk.D.github?.busy) return;
+    fk.D.github = { open: !fk.D.github?.open };
+    drawFrontend();
+    if (fk.D.github.open) root.querySelector('input[data-form="repoUrl"]')?.focus();
+    return;
+  }
+  if (t === 'project:new') { if (!fk.D.github?.busy) void makeProject(); return; }
   if (t === 'add:files' || t === 'add:folder') return pickFiles(t === 'add:folder');
   if (t === 'keep:again') return keepAgain();
   if (fk.D.added) fk.D.added = null;
@@ -1796,7 +1874,9 @@ if (FRONTEND) {
       return drawFrontend();
     }
     if (el instanceof HTMLInputElement && el.dataset.play !== undefined) return transport(el.value);
-    if (fk && el instanceof HTMLInputElement && (el.dataset.form === 'file' || el.dataset.form === 'projectName')) fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.value } };
+    if (fk && el instanceof HTMLInputElement && el.dataset.form && ['file','projectName','repoUrl','repoEntry','repoReuse'].includes(el.dataset.form)) {
+      fk.S = { ...fk.S, form: { ...fk.S.form, [el.dataset.form]: el.type === 'checkbox' ? el.checked : el.value } };
+    }
   });
   root.addEventListener('change', (e) => {
     if (e.target instanceof HTMLSelectElement && e.target.hasAttribute('data-step-picker')) frontendAction('spot:' + e.target.value, true);
@@ -1827,6 +1907,7 @@ if (FRONTEND) {
     const el = e.target;
     if (el instanceof HTMLTextAreaElement && el.dataset.form === 'code' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); typed(el); }
     if (el instanceof HTMLInputElement && el.dataset.form === 'file' && e.key === 'Enter') { e.preventDefault(); frontendAction('new:go', false); }
+    if (el instanceof HTMLInputElement && (el.dataset.form === 'repoUrl' || el.dataset.form === 'repoEntry') && e.key === 'Enter') { e.preventDefault(); frontendAction('github:run', false); }
     if (el instanceof HTMLInputElement && el.dataset.form === 'projectName' && e.key === 'Enter') { e.preventDefault(); frontendAction('project:new', false); }
   });
   root.addEventListener('change', e => {

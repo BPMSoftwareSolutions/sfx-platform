@@ -9,6 +9,7 @@
   "$schema",
   "about",
   "view",
+  "github",
   "bar",
   "tree",
   "source",
@@ -54,6 +55,94 @@
      "$ref": "#/$defs/glyph"
     },
     "about": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "github": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "toggle",
+    "go",
+    "entry",
+    "hint",
+    "reuse",
+    "start",
+    "file",
+    "create",
+    "save",
+    "open",
+    "origin",
+    "caller",
+    "run",
+    "failed",
+    "GITHUB_URL",
+    "GITHUB_ENTRY",
+    "GITHUB_EMPTY",
+    "GITHUB_LIMIT",
+    "GITHUB_CHANGED"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/words"
+    },
+    "toggle": {
+     "$ref": "#/$defs/words"
+    },
+    "go": {
+     "$ref": "#/$defs/words"
+    },
+    "entry": {
+     "$ref": "#/$defs/words"
+    },
+    "hint": {
+     "$ref": "#/$defs/words"
+    },
+    "reuse": {
+     "$ref": "#/$defs/words"
+    },
+    "start": {
+     "$ref": "#/$defs/words"
+    },
+    "file": {
+     "$ref": "#/$defs/words"
+    },
+    "create": {
+     "$ref": "#/$defs/words"
+    },
+    "save": {
+     "$ref": "#/$defs/words"
+    },
+    "open": {
+     "$ref": "#/$defs/words"
+    },
+    "origin": {
+     "$ref": "#/$defs/words"
+    },
+    "caller": {
+     "$ref": "#/$defs/words"
+    },
+    "run": {
+     "$ref": "#/$defs/words"
+    },
+    "failed": {
+     "$ref": "#/$defs/words"
+    },
+    "GITHUB_URL": {
+     "$ref": "#/$defs/words"
+    },
+    "GITHUB_ENTRY": {
+     "$ref": "#/$defs/words"
+    },
+    "GITHUB_EMPTY": {
+     "$ref": "#/$defs/words"
+    },
+    "GITHUB_LIMIT": {
+     "$ref": "#/$defs/words"
+    },
+    "GITHUB_CHANGED": {
      "$ref": "#/$defs/words"
     }
    }

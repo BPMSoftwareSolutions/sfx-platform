@@ -11,6 +11,12 @@
   button { margin: 0 6px 6px 0; padding: 6px 10px; color: inherit; background: #f5f7fb;
     border: 1px solid #c5cfda; border-radius: 5px; font: inherit; cursor: pointer }
   button:hover { background: #e7edf5 }
+  .exports { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12px }
+  .exports > :is(input, select, button) { min-width: 0; margin: 0; border: 1px solid #bac8d8; border-radius: 5px; padding: 5px; font: inherit; color: inherit }
+  .exports > input { flex: 1 1 125px }
+  .exports select { max-width: 45% }
+  .exports label { display: flex; align-items: center; gap: 3px }
+  output { overflow-wrap: anywhere; font: 12px monospace }
   /* Keep controls in reach above a scrollable drawing in the small IDE pane. */
   @media (max-height: 236px) {
     body:has(> svg:first-child + button):not(:has(> :not(svg, button))) {

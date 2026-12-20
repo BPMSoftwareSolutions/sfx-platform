@@ -1,4 +1,27 @@
 Feature: Operate a browser project by revision in the Project IDE
+  Scenario: Paste a public GitHub URL and run it
+    Given the signed-in Project IDE and a public GitHub repository URL
+    When I choose Import and run
+    Then read-public-source-repository resolves one full commit
+    And read-public-source-file returns the verified text of each selected source at that commit
+    And a new project keeps those sources, the entry, commit and inventory run as edit lines
+    And the saved draft is read back before parse-frontend-syntax converts its linked modules
+    And the preview runs the resulting SEJ on node-page without installing packages or building the repository
+    And reloading restores the files and import origin without admitting another run
+
+  Scenario: Operate a library
+    Given a library with no page of its own
+    When I allow reuse of a saved page from a same-named project
+    Then only a separate page whose entire library matches the verified snapshot can accompany it
+    And the IDE identifies that page separately from the repository files
+    And without a matching page the preview offers the module's exported functions with user-supplied arguments
+
+  Scenario: Stop an unsafe or incomplete import
+    Given a malformed or credential-bearing URL, a partial inventory, substituted file, unsupported entry or failed save
+    When I choose Import and run
+    Then the IDE identifies the failure and never starts an unverified preview
+    And the previously open project remains unchanged
+
   Scenario: Run an imported library without a package build
     Given an edit history with a TypeScript library and a JavaScript page entry
     And the project declares the page and its entry

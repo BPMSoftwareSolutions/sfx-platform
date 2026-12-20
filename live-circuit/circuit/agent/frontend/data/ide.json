@@ -7,6 +7,28 @@
   "glyph": "cube",
   "about": "A project's code: its files, its circuits and its running UI, side by side."
  },
+ "github": {
+  "label": "GitHub repository URL",
+  "toggle": "GitHub",
+  "go": "Import and run",
+  "entry": "Entry file (optional)",
+  "hint": "Create a new project from a public GitHub repository. Import JavaScript or TypeScript and run its SEJ in the preview.",
+  "reuse": "Reuse my saved page if the library matches exactly",
+  "start": "Reading the public repository…",
+  "file": "Reading {index} of {total} at {commit} · {path}",
+  "create": "Creating {name}…",
+  "save": "Saving the verified files…",
+  "open": "Opening the saved revision…",
+  "origin": "{owner}/{repo} · {commit}",
+  "caller": "Page from a saved project · {entry}",
+  "run": "Inspect the repository read",
+  "failed": "Import stopped · {code}",
+  "GITHUB_URL": "Enter a public https://github.com/owner/repository URL. You can include a full commit SHA.",
+  "GITHUB_ENTRY": "Enter a source path in the Entry file field to choose what runs.",
+  "GITHUB_EMPTY": "No supported JavaScript or TypeScript source files were found.",
+  "GITHUB_LIMIT": "This project exceeds the import limit of 98 sources and 1 MB.",
+  "GITHUB_CHANGED": "The saved draft differs from the files just imported. Check the files before running."
+ },
  "projects": {
   "head": "Project code",
   "about": "Choose a project to open its code. Its conversations are on the project's own page.",

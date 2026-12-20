@@ -584,6 +584,17 @@
   .fk-idlow.is-one { grid-template-columns: minmax(0, 1fr); } .fk-idlow.is-one > .fk-idprev { width: auto; }
   /* New project, and the steps to a project's first run, each done or offered. */
   .fk-newproj { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; } .fk-newproj label { display: flex; align-items: center; gap: 8px; font-weight: 600; } .fk-newproj input { font: 13px Inter, system-ui, sans-serif; padding: 6px 10px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); color: var(--ink); min-width: 220px; }
+  .fk-github { flex: none; display: grid; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink2); }
+  .fk-github p { margin: 0; overflow-wrap: anywhere; }
+  .fk-github > div { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .fk-github input:not([type=checkbox]) { flex: 1 1 142px; min-width: 0; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 7px 8px; font: 13px system-ui; }
+  .fk-github input[type=url] { flex-grow: 3; flex-basis: 214px; }
+  .fk-github label { display: flex; gap: 6px; align-items: center; width: fit-content; }
+  .fk-github input:focus-visible { outline: 2px solid var(--blue); }
+  .fk-github .is-error { color: var(--red); }
+  .fk-github a, .fk-origin a { color: var(--blue); }
+  .fk-idtree:has(.fk-origin) { min-height: 160px; }
+  .fk-origin { overflow-wrap: anywhere; }
   .fk-idchoose > .fk-newproj { padding: 10px 12px; border-bottom: 1px solid var(--line); margin: 0; } .fk-idchoose > .ed-note { margin: 8px 12px; }
   .fk-start { padding: 16px 18px; max-width: 720px; } .fk-start h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 16px; } .fk-start > p { margin: 0 0 12px; color: var(--ink2); }
   .fk-start ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .fk-startstep { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
