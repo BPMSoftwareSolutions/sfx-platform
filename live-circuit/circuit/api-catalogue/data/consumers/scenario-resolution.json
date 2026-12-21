@@ -3,6 +3,8 @@
   "id": "scenario-resolution",
   "word": "Scenario resolution",
   "place": "agent",
+  "query": "frontend=project",
+  "commandConsumer": "coding-agent",
   "glyph": "assembly",
   "about": "Project code opens a converted project on its circuit assembly. Each public action is answered by the resolver's rules through the kernel, and a model words labels only. Each need names what meets it. Inspection admits no run.",
   "every": {
@@ -107,7 +109,7 @@
       "about": "Awaiting revision-bound evidence for read-code-into-circuit. A published name alone does not verify this behavior."
     },
     {
-      "id": "observe",
+      "id": "node-page",
       "kind": "own",
       "meets": [
         "observe"
@@ -115,7 +117,7 @@
       "about": "Each declared case pressed on each action through the page kernel, the setup, the probe before, the event and the probe after recorded apart, and what the action did kept by the revision's digest, so evidence is reused for a revision whose SEJ has the same digest and never relabelled for another"
     },
     {
-      "id": "binding-content",
+      "id": "scenarios-js",
       "kind": "own",
       "meets": [
         "binding-content"
@@ -123,7 +125,7 @@
       "about": "The scenario reader checks each bound range by its content, follows a range whose content moved, and assigns every step of the revision either to an operation or to a reason by rule"
     },
     {
-      "id": "digests",
+      "id": "project-scenarios-schema",
       "kind": "own",
       "meets": [
         "digests"
@@ -131,7 +133,7 @@
       "about": "The scenarios document carries two digests: its meaning (identities, operations, variants, with labels and locations left out) and its binding (every range's content), and the resolution's coverage beside discovery's"
     },
     {
-      "id": "verify",
+      "id": "verify-scenario",
       "kind": "own",
       "meets": [
         "verify"
@@ -139,7 +141,7 @@
       "about": "Each case on a scenario's circuit run through the page kernel, its operations answered by what the case observed, reaching the variant the obligation expects or standing as a counterexample"
     },
     {
-      "id": "assembly",
+      "id": "console-layout-js",
       "kind": "own",
       "meets": [
         "assembly"
@@ -147,7 +149,7 @@
       "about": "Project code opens a converted project on its circuit assembly: the scenarios document's chips with the declared members beside them, the declared calls as typed connections from a pin over the calling operation, and what is unresolved as a boundary with no invented edge. Chip arrangement is separate from trace discovery and shared with the estate view."
     },
     {
-      "id": "canonical-chip",
+      "id": "ide-js",
       "kind": "own",
       "meets": [
         "canonical-chip"
@@ -155,7 +157,7 @@
       "about": "Every scenario in Project code is the ontology's canonical chip: boundary, Given, the Event with its operations inline, providers with a kernel over each, Then with its variants and the observation band. Every level beneath is reached by pressing a part of it, down to the step a kernel realizes; the six facets light the parts they govern."
     },
     {
-      "id": "declared-calls",
+      "id": "scenarios-sej-js",
       "kind": "own",
       "meets": [
         "declared-calls"
@@ -163,7 +165,7 @@
       "about": "A binding declares each operation's execution relationship: the ranges it is bound to by content, the capability it invokes, or the adapter that discharges it, and the guard it runs under. The scenario's SEJ is written from those, never from the order of the operations."
     },
     {
-      "id": "trace-overlay",
+      "id": "invocation-join",
       "kind": "own",
       "meets": [
         "trace-overlay"
