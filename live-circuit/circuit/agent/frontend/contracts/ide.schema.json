@@ -26,7 +26,8 @@
   "dock",
   "ties",
   "start",
-  "play"
+  "play",
+  "scenarios"
  ],
  "properties": {
   "$schema": {
@@ -852,6 +853,283 @@
      "$ref": "#/$defs/words"
     }
    }
+  },
+  "scenarios": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "head",
+    "about",
+    "pick",
+    "identity",
+    "identitySays",
+    "basis",
+    "accept",
+    "acceptSays",
+    "reject",
+    "rejectSays",
+    "input",
+    "event",
+    "eventSays",
+    "outcome",
+    "classification",
+    "operations",
+    "operationSays",
+    "crumbs",
+    "all",
+    "allSays",
+    "back",
+    "backSays",
+    "range",
+    "whole",
+    "coverage",
+    "unassigned",
+    "unassignedSays",
+    "openRange",
+    "stale",
+    "staleOne",
+    "refused",
+    "none",
+    "propose",
+    "proposeSays",
+    "proposeWaits",
+    "unavailable",
+    "proposing",
+    "proposeFailed",
+    "fixtures",
+    "fixturesSays",
+    "run",
+    "runSays",
+    "runWaits",
+    "running",
+    "proves",
+    "unproved",
+    "notRun",
+    "saw",
+    "wanted",
+    "completed",
+    "frameFailed",
+    "keeping",
+    "keepFailed"
+   ],
+   "properties": {
+    "head": {
+     "$ref": "#/$defs/words"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "pick": {
+     "$ref": "#/$defs/words"
+    },
+    "identity": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "proposed",
+      "declared"
+     ],
+     "properties": {
+      "proposed": {
+       "$ref": "#/$defs/words"
+      },
+      "declared": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "identitySays": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "proposed",
+      "declared"
+     ],
+     "properties": {
+      "proposed": {
+       "$ref": "#/$defs/words"
+      },
+      "declared": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "basis": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "derived",
+      "inferred"
+     ],
+     "properties": {
+      "derived": {
+       "$ref": "#/$defs/words"
+      },
+      "inferred": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "accept": {
+     "$ref": "#/$defs/words"
+    },
+    "acceptSays": {
+     "$ref": "#/$defs/words"
+    },
+    "reject": {
+     "$ref": "#/$defs/words"
+    },
+    "rejectSays": {
+     "$ref": "#/$defs/words"
+    },
+    "input": {
+     "$ref": "#/$defs/words"
+    },
+    "event": {
+     "$ref": "#/$defs/words"
+    },
+    "eventSays": {
+     "$ref": "#/$defs/words"
+    },
+    "outcome": {
+     "$ref": "#/$defs/words"
+    },
+    "classification": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "success",
+      "refusal",
+      "failure"
+     ],
+     "properties": {
+      "success": {
+       "$ref": "#/$defs/words"
+      },
+      "refusal": {
+       "$ref": "#/$defs/words"
+      },
+      "failure": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "operations": {
+     "$ref": "#/$defs/words"
+    },
+    "operationSays": {
+     "$ref": "#/$defs/words"
+    },
+    "crumbs": {
+     "$ref": "#/$defs/words"
+    },
+    "all": {
+     "$ref": "#/$defs/words"
+    },
+    "allSays": {
+     "$ref": "#/$defs/words"
+    },
+    "back": {
+     "$ref": "#/$defs/words"
+    },
+    "backSays": {
+     "$ref": "#/$defs/words"
+    },
+    "range": {
+     "$ref": "#/$defs/words"
+    },
+    "whole": {
+     "$ref": "#/$defs/words"
+    },
+    "coverage": {
+     "$ref": "#/$defs/words"
+    },
+    "unassigned": {
+     "$ref": "#/$defs/words"
+    },
+    "unassignedSays": {
+     "$ref": "#/$defs/words"
+    },
+    "openRange": {
+     "$ref": "#/$defs/words"
+    },
+    "stale": {
+     "$ref": "#/$defs/words"
+    },
+    "staleOne": {
+     "$ref": "#/$defs/words"
+    },
+    "refused": {
+     "$ref": "#/$defs/words"
+    },
+    "none": {
+     "$ref": "#/$defs/words"
+    },
+    "propose": {
+     "$ref": "#/$defs/words"
+    },
+    "proposeSays": {
+     "$ref": "#/$defs/words"
+    },
+    "proposeWaits": {
+     "$ref": "#/$defs/words"
+    },
+    "unavailable": {
+     "$ref": "#/$defs/words"
+    },
+    "proposing": {
+     "$ref": "#/$defs/words"
+    },
+    "proposeFailed": {
+     "$ref": "#/$defs/words"
+    },
+    "fixtures": {
+     "$ref": "#/$defs/words"
+    },
+    "fixturesSays": {
+     "$ref": "#/$defs/words"
+    },
+    "run": {
+     "$ref": "#/$defs/words"
+    },
+    "runSays": {
+     "$ref": "#/$defs/words"
+    },
+    "runWaits": {
+     "$ref": "#/$defs/words"
+    },
+    "running": {
+     "$ref": "#/$defs/words"
+    },
+    "proves": {
+     "$ref": "#/$defs/words"
+    },
+    "unproved": {
+     "$ref": "#/$defs/words"
+    },
+    "notRun": {
+     "$ref": "#/$defs/words"
+    },
+    "saw": {
+     "$ref": "#/$defs/words"
+    },
+    "wanted": {
+     "$ref": "#/$defs/words"
+    },
+    "completed": {
+     "$ref": "#/$defs/words"
+    },
+    "frameFailed": {
+     "$ref": "#/$defs/words"
+    },
+    "keeping": {
+     "$ref": "#/$defs/words"
+    },
+    "keepFailed": {
+     "$ref": "#/$defs/words"
+    }
+   },
+   "description": "Project code's scenarios on the board (docs/frontend-kernel/project-scenarios.md): the scenario cell, the Event's operations, the circuit an operation is bound to, the proposal, Accept and Reject, and the fixtures that prove each outcome variant."
   }
  },
  "$defs": {

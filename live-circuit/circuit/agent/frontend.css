@@ -590,6 +590,41 @@
   .fk-drawings .act { height: 27px; padding: 0 9px; font: inherit; white-space: nowrap; }
   .fk-drawings small { flex: 1 1 125px; min-width: 0; min-height: 16px; font: inherit; color: var(--ink2); overflow-wrap: anywhere; }
   .fk-drawings [role=alert] { color: var(--red); }
+  /* Project code's scenarios (docs/frontend-kernel/project-scenarios.md): a scenario's cell, its Event's operations and the crumbs back up. */
+  .fk-idscn .fk-idbody { padding: 8px 10px; }
+  .fk-sc-cell { display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+  .fk-sc-id { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; } .fk-sc-basis { color: var(--ink3); }
+  .fk-sc-acts { margin-left: auto; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; } .fk-sc-acts .act { height: 27px; }
+  .fk-sc-ob { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .fk-sc-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1.3fr); gap: 8px; align-items: stretch; }
+  @container (max-width: 560px) { .fk-sc-row { grid-template-columns: minmax(0, 1fr); } }
+  .fk-sc-row > section, .fk-sc-ev { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--panel); min-width: 0; }
+  .fk-sc-row h4 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink2); }
+  .fk-sc-row ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .fk-sc-in li { display: flex; flex-direction: column; } .fk-sc-in li b { font-family: ui-monospace, monospace; font-size: 11px; }
+  .fk-sc-ev { display: flex; flex-direction: column; gap: 4px; text-align: left; cursor: pointer; color: var(--ink); font: inherit; border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); }
+  .fk-sc-ev:hover, .fk-sc-ev:focus-visible { background: color-mix(in srgb, var(--blue) 10%, var(--panel)); }
+  .fk-sc-ev > b { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink2); }
+  .fk-sc-ev small { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; color: var(--blue); }
+  .fk-sc-v { display: flex; flex-direction: column; gap: 2px; padding-left: 7px; border-left: 3px solid var(--line2); }
+  .fk-sc-v.is-success { border-left-color: var(--green); } .fk-sc-v.is-refusal { border-left-color: var(--amber); } .fk-sc-v.is-failure { border-left-color: var(--red); }
+  .fk-sc-vh { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; } .fk-sc-vh small { color: var(--ink3); } .fk-sc-vh .fk-gw { height: 24px; }
+  .fk-sc-fx h4, .fk-sc-left h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 12px; } .fk-sc-fx h4 .act { margin-left: auto; height: 27px; }
+  .fk-sc-fx ol, .fk-sc-left ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .fk-sc-fh { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; } .fk-sc-fh small { color: var(--ink3); }
+  .fk-sc-rows { list-style: none; margin: 2px 0 0 18px; padding: 0; } .fk-sc-rows li { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+  .fk-sc-rows .is-held .ic { color: var(--green); } .fk-sc-rows .is-broken .ic { color: var(--red); } .fk-sc-rows small { color: var(--ink2); font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+  .fk-sc-busy { display: inline-flex; align-items: center; gap: 4px; color: var(--blue); } .fk-sc-fail { color: var(--red); } .fk-sc-none { color: var(--ink3); }
+  .fk-sc-cov { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ink2); }
+  .fk-sc-un { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--blue); cursor: pointer; padding: 0; font: inherit; text-align: left; }
+  .fk-sc-crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 4px 8px; border-bottom: 1px solid var(--line); font-size: 12px; flex: none; }
+  .fk-crumbs { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+  .fk-crumb { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--blue); cursor: pointer; padding: 0 2px; font: inherit; }
+  .fk-sc-sep { color: var(--ink3); font-style: normal; } .fk-sc-range { color: var(--ink2); font-family: ui-monospace, monospace; }
+  .fk-sc-ops { display: flex; gap: 6px; overflow-x: auto; padding: 6px 8px; flex: none; border-top: 1px solid var(--line); }
+  .fk-sc-op { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 6px; align-items: baseline; text-align: left; flex: 0 0 auto; min-width: 160px; max-width: 260px; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; background: var(--panel); color: var(--ink); cursor: pointer; font: inherit; font-size: 12px; }
+  .fk-sc-op i { font-style: normal; color: var(--ink3); grid-row: span 3; } .fk-sc-op span, .fk-sc-op small { grid-column: 2; } .fk-sc-op small { color: var(--ink3); }
+  .fk-sc-op.is-stale { border-color: var(--amber); } .fk-sc-op:hover, .fk-sc-op:focus-visible { border-color: var(--blue); }
   .fk-github { flex: none; display: grid; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink2); }
   .fk-github p { margin: 0; overflow-wrap: anywhere; }
   .fk-github > div { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }

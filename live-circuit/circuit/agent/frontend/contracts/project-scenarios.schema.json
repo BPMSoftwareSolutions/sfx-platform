@@ -1,0 +1,508 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "A page project's scenarios, by revision",
+ "description": "scenarios/scenarios.json in a page project (docs/frontend-kernel/project-scenarios.md): the obligations the page fulfils, each one Input, one Event and one Outcome with its variants, in the scenario vocabulary of a file's decomposition (decomposition.schema.json). The Event's operations are bound to step ranges of the revision's circuits, by source and step name, and the fixtures prove each variant by what the page shows. Kept as a project edit, like a drawing: data beside the executable draft, never part of its reading or digest. A scenario the agent proposes stays proposed until the person accepts it (declared). Nothing here creates, names or changes a step, and a binding is drawn only once it resolves against the revision.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "revision",
+  "proposed",
+  "scenarios",
+  "unassigned"
+ ],
+ "$defs": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 80
+  },
+  "text": {
+   "type": "string",
+   "pattern": "\\S",
+   "maxLength": 400
+  },
+  "name": {
+   "type": "string",
+   "pattern": "\\S",
+   "maxLength": 120
+  },
+  "basis": {
+   "enum": [
+    "derived",
+    "inferred"
+   ],
+   "description": "derived: worked out by rule from the revision's SEJ and its controls; inferred: a model's answer to a typed question."
+  },
+  "at": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "circuit"
+   ],
+   "dependentRequired": {
+    "from": [
+     "to"
+    ],
+    "to": [
+     "from"
+    ]
+   },
+   "properties": {
+    "circuit": {
+     "$ref": "#/$defs/id",
+     "description": "A source of the revision, by its id."
+    },
+    "from": {
+     "$ref": "#/$defs/name",
+     "description": "The first step of the range, by name."
+    },
+    "to": {
+     "$ref": "#/$defs/name",
+     "description": "The last step of the range, by name, at or after the first in the source's steps."
+    }
+   },
+   "description": "What an operation is responsible for in the writing: a whole source, or a range of its steps, inclusive, in the order the source lists them. It says nothing about the order steps run in."
+  },
+  "target": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "text"
+     ],
+     "properties": {
+      "text": {
+       "$ref": "#/$defs/name",
+       "description": "The innermost element whose text, trimmed, is exactly this."
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "selector"
+     ],
+     "properties": {
+      "selector": {
+       "$ref": "#/$defs/name",
+       "description": "The first element the CSS selector matches."
+      }
+     }
+    }
+   ]
+  },
+  "json": {
+   "description": "Any JSON value."
+  },
+  "step": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "press"
+     ],
+     "properties": {
+      "press": {
+       "$ref": "#/$defs/target",
+       "description": "A click on the element, as a person's press."
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "pointer",
+      "on"
+     ],
+     "properties": {
+      "pointer": {
+       "enum": [
+        "down",
+        "move",
+        "up",
+        "cancel"
+       ]
+      },
+      "on": {
+       "$ref": "#/$defs/target"
+      },
+      "dx": {
+       "type": "number",
+       "description": "CSS pixels right of the element's centre."
+      },
+      "dy": {
+       "type": "number",
+       "description": "CSS pixels below the element's centre."
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "call",
+      "args"
+     ],
+     "properties": {
+      "call": {
+       "$ref": "#/$defs/name",
+       "description": "An export of the entry module."
+      },
+      "args": {
+       "type": "array",
+       "maxItems": 8
+      }
+     }
+    }
+   ]
+  },
+  "probe": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "selector"
+     ],
+     "properties": {
+      "selector": {
+       "$ref": "#/$defs/name",
+       "description": "Every element it matches, in document order, each as its trimmed text and its attributes: [{ text, attributes }]."
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "call"
+     ],
+     "properties": {
+      "call": {
+       "$ref": "#/$defs/name",
+       "description": "An export of the entry module, whose answer is read."
+      },
+      "args": {
+       "type": "array",
+       "maxItems": 8
+      }
+     }
+    }
+   ]
+  },
+  "expectation": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "of",
+    "says"
+   ],
+   "oneOf": [
+    {
+     "required": [
+      "equals"
+     ]
+    },
+    {
+     "required": [
+      "unchanged"
+     ]
+    }
+   ],
+   "properties": {
+    "of": {
+     "$ref": "#/$defs/probe"
+    },
+    "find": {
+     "type": "object",
+     "minProperties": 1,
+     "description": "Picks the first item of an array whose members, by key or index, equal these values."
+    },
+    "at": {
+     "type": "array",
+     "items": {
+      "type": [
+       "string",
+       "integer"
+      ]
+     },
+     "description": "A path into the value, key by key; \"length\" reads an array's length."
+    },
+    "equals": {
+     "$ref": "#/$defs/json"
+    },
+    "unchanged": {
+     "const": true,
+     "description": "The value is the one it was after given and before do."
+    },
+    "says": {
+     "$ref": "#/$defs/text",
+     "description": "What the expectation checks, in the person's terms."
+    }
+   }
+  },
+  "fixture": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "label",
+    "outcome",
+    "given",
+    "do",
+    "expect"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "label": {
+     "$ref": "#/$defs/text"
+    },
+    "outcome": {
+     "$ref": "#/$defs/id",
+     "description": "The outcome variant it proves, by id."
+    },
+    "given": {
+     "type": "array",
+     "maxItems": 40,
+     "items": {
+      "$ref": "#/$defs/step"
+     },
+     "description": "What puts the page in the state the input names."
+    },
+    "do": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 40,
+     "items": {
+      "$ref": "#/$defs/step"
+     },
+     "description": "The Event, as a person makes it."
+    },
+    "expect": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 20,
+     "items": {
+      "$ref": "#/$defs/expectation"
+     }
+    }
+   }
+  },
+  "outcome": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "label",
+    "says",
+    "classification"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "label": {
+     "$ref": "#/$defs/name"
+    },
+    "says": {
+     "$ref": "#/$defs/text"
+    },
+    "classification": {
+     "enum": [
+      "success",
+      "refusal",
+      "failure"
+     ],
+     "description": "success: the obligation is kept; refusal: the page declines as it declares (evidence, never a pass); failure: a declared failure."
+    }
+   }
+  },
+  "operation": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "label",
+    "does",
+    "basis",
+    "at"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "label": {
+     "$ref": "#/$defs/name"
+    },
+    "does": {
+     "$ref": "#/$defs/text",
+     "description": "Its responsibility within the Event."
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "at": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/at"
+     }
+    }
+   }
+  },
+  "scenario": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "label",
+    "identity",
+    "basis",
+    "obligation",
+    "input",
+    "event",
+    "outcomes",
+    "operations",
+    "fixtures"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "label": {
+     "$ref": "#/$defs/name"
+    },
+    "identity": {
+     "enum": [
+      "proposed",
+      "declared"
+     ],
+     "description": "proposed until the person accepts it; declared once they have."
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "obligation": {
+     "$ref": "#/$defs/text",
+     "description": "The one obligation the Event takes on."
+    },
+    "input": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "name",
+       "says"
+      ],
+      "properties": {
+       "name": {
+        "type": "string",
+        "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+        "maxLength": 64,
+        "description": "The input's name, as the Event's circuit takes it."
+       },
+       "says": {
+        "$ref": "#/$defs/text"
+       }
+      }
+     }
+    },
+    "event": {
+     "$ref": "#/$defs/text",
+     "description": "What happens, in the person's terms."
+    },
+    "outcomes": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/outcome"
+     }
+    },
+    "operations": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/operation"
+     }
+    },
+    "fixtures": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/fixture"
+     }
+    }
+   }
+  }
+ },
+ "properties": {
+  "contractId": {
+   "const": "project-scenarios.v1"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[a-f0-9]{64}$",
+   "description": "The revision whose circuits the bindings name, by digest."
+  },
+  "proposed": {
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "command",
+      "run"
+     ],
+     "properties": {
+      "command": {
+       "const": "propose-project-scenarios"
+      },
+      "run": {
+       "$ref": "#/$defs/name",
+       "description": "The run that proposed it."
+      }
+     }
+    }
+   ],
+   "description": "The run whose answer this document was kept from; null for one the person wrote."
+  },
+  "scenarios": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "#/$defs/scenario"
+   }
+  },
+  "unassigned": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "at",
+     "says"
+    ],
+    "properties": {
+     "at": {
+      "$ref": "#/$defs/at"
+     },
+     "says": {
+      "$ref": "#/$defs/text",
+      "description": "Why no operation claims it."
+     }
+    }
+   }
+  }
+ }
+}

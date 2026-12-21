@@ -635,5 +635,73 @@
   "speed": "{x}×",
   "speedSays": "How fast it plays",
   "parts": "{n} parts of the page"
+ },
+ "scenarios": {
+  "head": "Scenario",
+  "about": "What the page does for a person: one Input, one Event and one Outcome with its variants. Press the Event to see the operations that do it, and an operation to see its circuit.",
+  "pick": "Show the scenario {label}",
+  "identity": {
+   "proposed": "Proposed",
+   "declared": "Accepted"
+  },
+  "identitySays": {
+   "proposed": "The agent proposed this scenario. It stays proposed until you accept it.",
+   "declared": "You accepted this scenario. It is kept in the project."
+  },
+  "basis": {
+   "derived": "Derived by rule",
+   "inferred": "Inferred"
+  },
+  "accept": "Accept",
+  "acceptSays": "Accept this scenario. It is kept as an edit of the project.",
+  "reject": "Reject",
+  "rejectSays": "Remove this scenario. It is kept as an edit of the project.",
+  "input": "Input",
+  "event": "Event",
+  "eventSays": "Show the {n} operations that do this",
+  "outcome": "Outcome",
+  "classification": {
+   "success": "Success",
+   "refusal": "Refusal",
+   "failure": "Failure"
+  },
+  "operations": "Operations",
+  "operationSays": "Show the circuit {label} is bound to",
+  "crumbs": "Where the board is",
+  "all": "All circuits",
+  "allSays": "Every circuit of the revision, as the code reads it.",
+  "back": "Scenarios",
+  "backSays": "Back to the project's scenarios.",
+  "range": "{circuit} · {from} to {to}",
+  "whole": "{circuit} · whole",
+  "coverage": "{claimed} of {steps} steps are claimed by an operation",
+  "unassigned": "Unassigned · {n} steps",
+  "unassignedSays": "Steps no operation claims. They are never made into a scenario to raise the count.",
+  "openRange": "Open its circuit",
+  "stale": "Kept for another revision. Its bindings were checked against this one, and what no longer resolves is stale, so its results don't stand.",
+  "staleOne": "Stale: no longer resolves on this revision",
+  "refused": "The scenarios file can't be used: {why}",
+  "none": "No scenarios yet. The board shows the circuits as the code reads them.",
+  "propose": "Propose scenarios",
+  "proposeSays": "Ask the coding agent to propose this revision's scenarios. Each stays proposed until you accept it.",
+  "proposeWaits": "Run the circuit first: the agent proposes scenarios for a revision.",
+  "unavailable": "Not available yet: the active catalogue doesn't serve propose-project-scenarios.",
+  "proposing": "Proposing scenarios…",
+  "proposeFailed": "The proposal wasn't kept: {code}",
+  "fixtures": "Fixtures",
+  "fixturesSays": "Each fixture sets the page up, does what the Event does as a person would, then checks what the page shows.",
+  "run": "Run fixtures",
+  "runSays": "Run each fixture of this scenario on revision {n}, each in a fresh frame in the preview.",
+  "runWaits": "Run the circuit first: fixtures run on a revision.",
+  "running": "Running {label}…",
+  "proves": "Proves {variant}",
+  "unproved": "No fixture proves this yet",
+  "notRun": "Not run yet",
+  "saw": "Saw {saw}",
+  "wanted": "Wanted {wanted}",
+  "completed": "{source} ended {outcome}",
+  "frameFailed": "The frame couldn't run it: {why}",
+  "keeping": "Keeping it in the project…",
+  "keepFailed": "It wasn't kept: {code}"
  }
 }

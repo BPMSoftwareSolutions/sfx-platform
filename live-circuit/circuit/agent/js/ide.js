@@ -17,6 +17,8 @@
  *   ideInitial(D, scene) · ideApply(D, s, k, id, t) · ideBegin(D, s, beat) · ideType(D, s, t, text, append) · ideTargets(D, S, out)
  *   ideVia(D, S, t) · ideSteps(D, S) · ideBar(D, S) · ideScreen(D, S) · ideDock(D, S) · here(D, S) · boardOf(D, S) · circuitFor(D, P, src)
  *   ideSej(D, S, 'one'|'all')   the SEJ the board shows, as a file to download
+ *   scenarioBoardHtml(D, S) · scenariosOf(D, S) · scenarioShown(D, S) · altOf(D, S) · scenarioDecision(D, S, accept) · scenarioProposal(D, S, doc) · ideChecking(S, run) · ideSeen(D, S, fixture, report)
+ *                               the project's scenarios on the board (docs/frontend-kernel/project-scenarios.md)
  */
 import { circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { stripOfSources, stripHtmlOf } from '../../sej/js/sej-strip.js';
@@ -28,6 +30,10 @@ import { tiedCircuit as tiedOf, tieout, fixtureStrip as stripOf, tieStyle as sty
 import { ruled, tiesOfRun, stillOf } from './ties.js';
 import { uiHtml } from '../../kernel/js/embodied.js';
 import { framesOf, segmentsOf, pageAt, partsOf } from './playback.js';
+import { SCENARIOS, readScenarios, eventSourceOf } from './scenarios.js';
+import { scenarioVerificationOf, variantStandingOf } from '../../sej/js/verify-scenario.js';
+import dispositions from '../../sej/data/dispositions.json' with { type: 'json' };
+import { contracts as held } from './data.js';
 import { readProject, runApp, provenOf, says, drewOf, uiOf, hopsOf, actsSincePress, answeredBy, partsAt, formsOf, diffLines, admissionOf, operationOf, actOf, sourceRun, composed, opensAt, DECLARED } from './project.js';
 
 /** @param {any} v */
@@ -96,7 +102,7 @@ const last = (/** @type {string} */ p) => p.split('/').at(-1) ?? p;
 export function ideInitial(D, scene) {
   if (!scene.project) return null;
   const P = D.projects[scene.project];
-  return { project: P.id, files: P.texts, opened: P.texts, good: P.texts, was: null, history: [], open: [P.open], tab: P.open, diff: false, source: null, part: null, hit: null, hop: null, act: null, side: 'draft', pane: 'checks', wide: null, revs: [], run: null, fixtures: P.fixtures.filter((/** @type {any} */ f) => !f.added).map((/** @type {any} */ f) => f.id), receipt: null, turns: [], found: null };
+  return { project: P.id, files: P.texts, opened: P.texts, good: P.texts, was: null, history: [], open: [P.open], tab: P.open, diff: false, source: null, part: null, hit: null, hop: null, act: null, side: 'draft', pane: 'checks', wide: null, revs: [], run: null, fixtures: P.fixtures.filter((/** @type {any} */ f) => !f.added).map((/** @type {any} */ f) => f.id), receipt: null, turns: [], found: null, alt: null, scenario: null, op: null, bind: 0, seen: {}, checking: null };
 }
 
 /** @type {WeakMap<any, any>} */
@@ -285,6 +291,16 @@ export function ideApply(D, s, k, id, t) {
     s.ide = { ...I, side, tab: file, open: [...new Set([...I.open, file])], hit: { file, line: Number(line) }, source: found?.source ?? I.source, part: found?.imp ? null : found?.main ?? null, hop: null, act: null, also: found?.parts ?? [], pane: found?.main ? 'sej' : I.pane };
     return true;
   }
+  // The scenarios' altitudes: each press moves only where the board stands and what it is on. It admits no run and keeps nothing.
+  if (k === 'scn') { s.tie = null; s.ide = { ...I, alt: 'cell', scenario: id, op: null, bind: 0, part: null, hop: null, also: null }; return true; }
+  if (k === 'alt') { s.tie = null; s.ide = { ...I, alt: id, ...(id === 'circuits' ? {} : { op: id === 'op' ? I.op : null, bind: 0 }), part: null, hop: null, also: null }; return true; }
+  if (k === 'op') return descend(D, s, id, 0);
+  if (k === 'bind') return descend(D, s, I.op, Number(id));
+  if (k === 'unas') { const u = scenariosOf(D, s).unassigned?.[Number(id)]; s.tie = null; if (u?.at.resolved) s.ide = { ...I, alt: 'circuits', source: u.at.circuit, part: null, hit: null, hop: null, act: null, also: null }; return true; }
+  // Accept, Reject, Propose and Run fixtures are kept or admitted on the person's press by the page (page.js): the view changes nothing for them.
+  if (/^(sca:(accept|reject|propose)|scfx:run)$/.test(t)) return true;
+  // On the Event's circuit an operation's part descends to the circuit it is bound to.
+  if (k === 'part' && altOf(D, s) === 'event') return id.startsWith('operation:') ? descend(D, s, id.slice(10), 0) : true;
   if (k === 'part') { s.tie = null; s.ide = { ...openPart(D, s, here(D, s).source, id), hop: null, also: null, pane: 'sej' }; return true; }
   if (k === 'dep') { const c = here(D, s), e = c.B.effects.find((/** @type {any} */ x) => x.provider === id); s.tie = null; if (e) s.ide = { ...openPart(D, s, e.source, `provider:${id}`), hop: null, also: null, pane: 'sej' }; return true; }
   if (t === 'close') { s.tie = null; s.ide = { ...I, part: null, hit: null, hop: null, also: null, found: null }; return true; }
@@ -357,7 +373,7 @@ export function ideTargets(D, S, out) {
     out.add('github:toggle');
     if (D.github?.open) out.add('github:run');
   }
-  if (I.run?.drawing && !I.run.error && !I.run.drawing.busy) {
+  if (I.run?.drawing && !I.run.error && !I.run.drawing.busy && !I.checking) {
     out.add('drawing:save');
     if (I.run.drawing.choice) out.add('drawing:open');
   }
@@ -365,7 +381,7 @@ export function ideTargets(D, S, out) {
   for (const f of Object.keys(I.files)) { out.add(`tree:${f}`); if (f !== c.P.entry && D.edits !== false) out.add(`drop:${f}`); }
   if (c.unread) return unreadTargets(D, S, out);
   const frames = framesNow(D, S);
-  if (frames.length) { for (const x of ['start', 'back', 'toggle', 'next', 'speed']) out.add(`play:${x}`); for (const g of segmentsOf(frames)) out.add(`play:from:${g.from}`); }
+  if (frames.length && altOf(D, S) !== 'cell' && altOf(D, S) !== 'event') { for (const x of ['start', 'back', 'toggle', 'next', 'speed']) out.add(`play:${x}`); for (const g of segmentsOf(frames)) out.add(`play:from:${g.from}`); }
   for (const f of I.open) { out.add(`tab:${f}`); if (I.open.length > 1) out.add(`shut:${f}`); }
   if (D.edits !== false) { out.add('new:go'); out.add('input:file'); }
   if (D.adds) { out.add('add:files'); out.add('add:folder'); }
@@ -377,18 +393,21 @@ export function ideTargets(D, S, out) {
   if (!I.diff && D.edits !== false) out.add(`code:${I.tab}`);
   if (I.history.length) out.add('undo');
   for (let n = 1; n <= I.files[I.tab].split('\n').length; n++) out.add(`at:${I.tab}:${n}`);
-  for (const p of c.B.places) out.add(`src:${p.source}`);
-  for (const p of circuitFor(D, c.P, c.B.sources[c.source]).lay.parts) out.add(`part:${p.t}`);
+  // The board stands at a scenario's cell, its Event, an operation's circuit or every circuit, and offers what it draws there.
+  const alt = altOf(D, S), bound = opShown(D, S).at, circuits = alt === 'circuits' || (alt === 'op' && !!bound?.resolved && bound.circuit === c.source);
+  scenarioTargets(D, S, alt, out);
+  if (alt === 'circuits') for (const p of c.B.places) out.add(`src:${p.source}`);
+  if (circuits) for (const p of circuitFor(D, c.P, c.B.sources[c.source]).lay.parts) out.add(`part:${p.t}`);
   for (const e of c.B.effects) if (e.own) out.add(`dep:${e.provider}`);
   if (I.part || S.tie) out.add('close');
   // The draft and the revision are offered while they differ, as the board draws them.
-  if (c.rev && c.changed) { out.add('side:draft'); out.add('side:run'); }
-  for (const z of Object.keys(D.ide.board.zoom)) out.add(`zoom:${z}`);
+  if (circuits && c.rev && c.changed) { out.add('side:draft'); out.add('side:run'); }
+  if (alt === 'event' || circuits) for (const z of Object.keys(D.ide.board.zoom)) out.add(`zoom:${z}`);
   // The SEJ read is downloaded: the circuit the board shows, from the board, and every circuit, from the bar.
-  if (c.source && c.B.sources[c.source]) out.add('sej:one');
+  if (circuits && c.source && c.B.sources[c.source]) out.add('sej:one');
   out.add('sej:all');
   for (const p of D.ide.panes) if (p.id !== 'receipt' || c.P.live) out.add(`pane:${p.id}`);
-  I.fixtures.forEach((/** @type {string} */ _, /** @type {number} */ i) => out.add(`fx:ide:${i}`));
+  if (circuits) I.fixtures.forEach((/** @type {string} */ _, /** @type {number} */ i) => out.add(`fx:ide:${i}`));
   if (c.app) for (const name of uiOf(c.app.tree, c.app.open).keys()) out.add(`ui:${name}`);
   for (const p of Object.keys(D.ide.wide.what)) out.add(`wide:${p}`);
   if (I.pane === 'path' || I.wide === 'prev') for (const h of hopsNow(D, S)) out.add(`hop:${h.id}`);
@@ -404,6 +423,26 @@ export function ideTargets(D, S, out) {
   if (admitWaits(D, S) === null) out.add('admit:go');
   const under = covered(D, S);
   for (const t of [...out]) if (under(t)) out.delete(t);
+}
+/** What the board offers at a scenario's altitudes (docs/frontend-kernel/project-scenarios.md). @param {any} D @param {any} S @param {string} alt @param {Set<string>} out */
+function scenarioTargets(D, S, alt, out) {
+  const x = scenariosOf(D, S), sc = scenarioShown(D, S);
+  if (proposable(D, S) && (alt !== 'op')) out.add('sca:propose');
+  if (!sc) return;
+  if (alt === 'circuits') return void out.add('alt:cell');
+  out.add('alt:circuits');
+  if (alt === 'op') { const { op } = opShown(D, S); out.add('alt:cell'); out.add('alt:event'); if (op.at.length > 1) op.at.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`bind:${i}`)); return; }
+  for (const y of x.scenarios) out.add(`scn:${y.id}`);
+  if (alt === 'cell') {
+    out.add('alt:event');
+    if (sc.identity === 'proposed' && !D.scenarioKeeping?.busy) { out.add('sca:accept'); out.add('sca:reject'); }
+    x.unassigned.forEach((/** @type {any} */ u, /** @type {number} */ i) => { if (u.at.resolved) out.add(`unas:${i}`); });
+    if (checkable(D, S, sc)) out.add('scfx:run');
+    return;
+  }
+  out.add('alt:cell');
+  for (const op of sc.operations) out.add(`op:${op.id}`);
+  for (const p of circuitFor(D, here(D, S).P, eventSourceOf(sc)).lay.parts) out.add(`part:${p.t}`);
 }
 /** What a draft no reading has answered offers: its files, typed and compared, each view given the screen; nothing that needs its circuits. @param {any} D @param {any} S @param {Set<string>} out */
 function unreadTargets(D, S, out) {
@@ -440,6 +479,11 @@ export function ideVia(D, S, t) {
   if (!S.dock && /^(input:ask|ask:go)$/.test(t)) return 'agent';
   if (S.screen !== 'ide') return 'view:ide';
   if (covered(D, S)(t)) return `wide:${I.wide}`;
+  const alt = altOf(D, S);
+  if ((k === 'src' || k === 'fx') && alt !== 'circuits') return 'alt:circuits';
+  if (k === 'op' && alt !== 'event') return 'alt:event';
+  if (k === 'bind' && alt !== 'op') return `op:${I.op}`;
+  if (/^(sca:accept|sca:reject|scfx:run|alt:event)$/.test(t) && alt !== 'cell') return 'alt:cell';
   if (k === 'at' && I.tab !== a) return I.open.includes(a) ? `tab:${a}` : `tree:${a}`;
   if (k === 'at' && I.diff) return 'diff';
   if (k === 'hop' && I.pane !== 'path' && I.wide !== 'prev') return 'pane:path';
@@ -507,17 +551,224 @@ function frameOfBoard(S, M) {
   return { key: M.sel, parts: [...new Set([M.sel, ...M.lay.wires.filter((/** @type {any} */ w) => w.from === M.sel || w.to === M.sel).flatMap((/** @type {any} */ w) => [w.from, w.to])])], band: false };
 }
 
-/** The board's pane: its sources, its camera's tools, its fixtures and the circuit. @param {any} D @param {any} S @param {any} M */
-function boardHtml(D, S, M) {
-  const W = D.ide.board, c = here(D, S), I = S.ide, f = frameOfBoard(S, M);
+/**
+ * The board's pane: its sources, its camera's tools, its fixtures and the circuit. At an operation's altitude (over) its crumbs and the
+ * circuits the operation is bound to stand in place of the sources, and the camera frames the steps it claims.
+ * @param {any} D @param {any} S @param {any} M @param {{ tabs: string, crumbs: string, frame: any } | null} [over]
+ */
+function boardHtml(D, S, M, over = null) {
+  const W = D.ide.board, c = here(D, S), I = S.ide, f = over && !S.tie && !M.sel ? over.frame : frameOfBoard(S, M);
   const tabs = c.B.places.map((/** @type {any} */ p) => { const says = p.port ? fill(W.port, { port: p.port, says: c.B.app.ports[p.port].says }) : W.draws; return btn(`src:${p.source}`, `${icon(p.port ? 'signal' : 'canvas')}<span>${esc(shortOf(c.P, p.source))}</span>`, `seg-b${p.source === c.source ? ' on' : ''}`, says); }).join('');
   const side = c.rev && c.changed ? `<span class="seg fk-sides">${['draft', 'run'].map((x) => btn(`side:${x}`, `<span>${esc(fill(W.side[x], { n: c.rev.n }))}</span>`, `seg-b${c.side === x ? ' on' : ''}`, W.sideSays[x])).join('')}</span>` : '';
   const tool = (/** @type {string} */ id, /** @type {string} */ g, /** @type {string} */ word) => btn(`zoom:${id}`, icon(g), 'tb icon-only', word);
   const lights = M.run ? runLights(M.src, M.doc, M.run, S.fxAt ?? M.src.steps.length - 1) : new Map();
-  return `<section class="fk-idp fk-idboard" aria-label="${esc(W.circuit)}"><header class="fk-idh">${icon('route')}<b>${esc(W.circuit)}</b><span class="seg fk-srcs">${tabs}</span>${side}<span class="fk-tools">${btn('sej:one', icon('download'), 'tb icon-only', fill(W.download.one, { source: shortOf(c.P, M.id) }))}${tool('out', 'zoom-out', W.zoom.out)}${tool('in', 'zoom-in', W.zoom.in)}${tool('fit', 'fit', W.zoom.fit)}${wideBtn(D, S, 'board')}</span></header>`
+  return `<section class="fk-idp fk-idboard" aria-label="${esc(W.circuit)}"><header class="fk-idh">${icon('route')}<b>${esc(W.circuit)}</b><span class="seg fk-srcs">${over ? over.tabs : tabs}</span>${side}<span class="fk-tools">${over ? '' : scenarioCtl(D, S)}${btn('sej:one', icon('download'), 'tb icon-only', fill(W.download.one, { source: shortOf(c.P, M.id) }))}${tool('out', 'zoom-out', W.zoom.out)}${tool('in', 'zoom-in', W.zoom.in)}${tool('fit', 'fit', W.zoom.fit)}${wideBtn(D, S, 'board')}</span></header>`
+    + (over ? over.crumbs : '')
     + fixtureStrip(D, S, M)
     + transportHtml(D, S)
     + `<div class="fk-svg fk-csvg fk-cam" data-cam="${esc(`${c.side}|${M.id}`)}" data-frame="${esc(f.key)}" data-parts="${esc(f.parts.join(' '))}" data-band="${f.band ? '1' : ''}" data-follow="1" role="figure" aria-label="${esc(M.id)}">${tiedCircuit(D, S, M, lights)}</div></section>`;
+}
+
+// ------------------------------------------------------------------ the scenarios, on the board
+
+const SCHEMA = 'frontend/contracts/project-scenarios.schema.json';
+/** @type {Map<string, any>} */
+const scenarioReads = new Map();
+/**
+ * The project's scenarios (js/scenarios.js), read against the revision the board shows. They are kept in the project as data beside its
+ * code, as a drawing is (D.scenariosText, the page's): never part of its reading or its digest. Worked out once for each document and
+ * revision. @param {any} D @param {any} S
+ */
+export function scenariosOf(D, S) {
+  const c = here(D, S), text = D.scenariosText;
+  if (c.unread || typeof text !== 'string') return { absent: true };
+  const key = `${c.B.digest}|${sha256(text)}`;
+  if (!scenarioReads.has(key)) {
+    scenarioReads.set(key, readScenarios({ [SCENARIOS]: text }, { digest: c.B.digest, sources: c.B.sources }, held.get(SCHEMA)));
+    if (scenarioReads.size > 50) scenarioReads.delete(/** @type {string} */ (scenarioReads.keys().next().value));
+  }
+  return scenarioReads.get(key);
+}
+/** The scenario the board is on: the one picked, else the first. @param {any} D @param {any} S */
+export function scenarioShown(D, S) {
+  const xs = scenariosOf(D, S).scenarios ?? [];
+  return xs.find((/** @type {any} */ x) => x.id === S.ide.scenario) ?? xs[0] ?? null;
+}
+/**
+ * The altitude the board stands at (docs/observation-altitudes.md): a scenario's cell (OA5), its Event's operations (OA6), the circuit an
+ * operation is bound to (OA7), or every circuit. A project with scenarios opens on its first one's cell; one with none on its circuits.
+ * Zoom, Fit and resizing never change it. @param {any} D @param {any} S @returns {'cell' | 'event' | 'op' | 'circuits'}
+ */
+export function altOf(D, S) {
+  const I = S.ide, sc = scenarioShown(D, S);
+  if (!sc || I.alt === 'circuits') return 'circuits';
+  if (I.alt === 'op' && sc.operations.some((/** @type {any} */ o) => o.id === I.op)) return 'op';
+  return I.alt === 'event' || I.alt === 'op' ? 'event' : 'cell';
+}
+/** The operation the board is on, and the binding shown. @param {any} D @param {any} S */
+const opShown = (D, S) => { const op = scenarioShown(D, S)?.operations.find((/** @type {any} */ o) => o.id === S.ide.op) ?? null; return { op, at: op?.at[S.ide.bind] ?? op?.at[0] ?? null }; };
+
+/** What a fixture's observation is held to: the revision it ran on and the fixture as it was. @param {any} D @param {any} S @param {any} fx */
+const fixtureKey = (D, S, fx) => `${here(D, S).B.digest}|${sha256(canonical(fx))}`;
+/** @type {Map<string, any[]>} */
+const standings = new Map();
+/**
+ * What each outcome variant of a scenario stands at, worked out by the shared verifier (sej/js/verify-scenario.js) from what its fixtures
+ * saw on the revision shown. An observation made on another revision, or of a fixture since changed, is never taken for a current one: its
+ * variant is STALE, as is every variant of a scenario whose bindings no longer resolve. @param {any} D @param {any} S @param {any} sc
+ */
+function standingOf(D, S, sc) {
+  const c = here(D, S), seen = S.ide.seen ?? {}, /** @type {Record<string, any>} */ now = {}, old = new Set();
+  for (const f of sc.fixtures) { const v = seen[f.id]; if (v?.at === fixtureKey(D, S, f)) now[f.id] = v.report; else if (v) old.add(f.outcome); }
+  const key = sha256(canonical([c.B.digest, sc, now]));
+  if (!standings.has(key)) {
+    standings.set(key, variantStandingOf(scenarioVerificationOf({ scenario: sc, source: eventSourceOf(sc), world: c.B.sources, kernel: D.kernel.kernel.id, observed: now })));
+    if (standings.size > 50) standings.delete(/** @type {string} */ (standings.keys().next().value));
+  }
+  const stale = scenariosOf(D, S).stale.some((/** @type {any} */ y) => y.scenario === sc.id);
+  return /** @type {any[]} */ (standings.get(key)).map((r) => (stale || (old.has(r.variant) && !sc.fixtures.some((/** @type {any} */ f) => f.outcome === r.variant && now[f.id])) ? { ...r, disposition: dispositions.stale, reason: null } : r));
+}
+/** Whether a scenario's fixtures can be run: the revision runs in the preview, and the board shows it. @param {any} D @param {any} S @param {any} sc */
+const checkable = (D, S, sc) => { const c = here(D, S); return !!sc?.fixtures.length && !!S.ide.run?.page && !!c.RR?.page && !S.ide.run.error && (c.side === 'run' || c.same) && !S.ide.checking && !scenariosOf(D, S).stale.some((/** @type {any} */ y) => y.scenario === sc.id); };
+/** Whether the agent can be asked to propose this revision's scenarios: the active catalogue serves its command, and a revision runs. @param {any} D @param {any} S */
+const proposable = (D, S) => { const c = here(D, S); return D.proposes === true && !D.proposing?.busy && !!c.rev && (c.side === 'run' || c.same); };
+
+/** A scenarios document as the project keeps it: none left, the file dropped (null). @param {any} doc @returns {string | null} */
+const textOf = (doc) => (doc?.scenarios.length ? `${JSON.stringify(doc, null, 1)}\n` : null);
+/**
+ * The person's word on the scenario shown, as the document the project keeps then: Accept turns its identity to declared (accepted for
+ * this revision, where every binding the document claims resolves on it), Reject removes it. The page keeps it as an edit of the project
+ * (page.js), only on the press. Undefined where there is nothing to decide. @param {any} D @param {any} S @param {boolean} accept
+ * @returns {string | null | undefined}
+ */
+export function scenarioDecision(D, S, accept) {
+  const x = scenariosOf(D, S), sc = scenarioShown(D, S);
+  if (!x.doc || !sc) return undefined;
+  const doc = structuredClone(x.doc);
+  if (accept) {
+    doc.scenarios = doc.scenarios.map((/** @type {any} */ y) => (y.id === sc.id ? { ...y, identity: 'declared' } : y));
+    if (!x.same && !x.stale.length) doc.revision = here(D, S).B.digest;
+  } else doc.scenarios = doc.scenarios.filter((/** @type {any} */ y) => y.id !== sc.id);
+  return textOf(doc);
+}
+/** Down to an operation's circuit, the binding shown, its steps framed. @param {any} D @param {any} s @param {string} id @param {number} n */
+function descend(D, s, id, n) {
+  const sc = scenarioShown(D, s), op = sc?.operations.find((/** @type {any} */ o) => o.id === id), at = op?.at[n];
+  if (!at) return true;
+  s.tie = null;
+  s.ide = { ...s.ide, alt: 'op', scenario: sc.id, op: op.id, bind: n, source: at.resolved ? at.circuit : s.ide.source, part: null, hit: null, hop: null, act: null, also: null };
+  return true;
+}
+/**
+ * A proposal the agent answered, as the document the project keeps then: what the person accepted stays, and every proposed scenario is
+ * the proposal's. @param {any} D @param {any} S @param {any} proposed a document held to the contract @returns {string | null}
+ */
+export function scenarioProposal(D, S, proposed) {
+  const kept = (scenariosOf(D, S).doc?.scenarios ?? []).filter((/** @type {any} */ y) => y.identity === 'declared'), ids = new Set(kept.map((/** @type {any} */ y) => y.id));
+  return textOf({ ...proposed, scenarios: [...kept, ...proposed.scenarios.filter((/** @type {any} */ y) => !ids.has(y.id))] });
+}
+/** The fixture running now, or none. @param {any} S @param {{ scenario: string, fixture: string } | null} run */
+export const ideChecking = (S, run) => ({ ...S, ide: { ...S.ide, checking: run } });
+/** What a fixture's frame reported, kept for the revision it ran on and the fixture as it was. @param {any} D @param {any} S @param {any} fx @param {any} report */
+export const ideSeen = (D, S, fx, report) => ({ ...S, ide: { ...S.ide, seen: { ...S.ide.seen, [fx.id]: { at: fixtureKey(D, S, fx), report } } } });
+
+/** A disposition, or why nothing is claimed, as a chip with its words (sej/data/dispositions.json). @param {any} r @param {string} none */
+function standingChip(r, none) {
+  const d = r?.disposition ? dispositions.dispositions.find((x) => x.id === r.disposition) : null;
+  if (d) return guideWord(d.tone === 'green' ? 'check-circle' : d.tone === 'red' ? 'difference' : 'stale', d.id, d.about, `tone-${d.tone}`);
+  const why = r?.reason ? dispositions.reasons.find((x) => x.id === r.reason) : null;
+  return why ? guideWord('info', why.id, why.about, 'tone-plain') : `<small class="fk-sc-none">${esc(none)}</small>`;
+}
+/** A value seen or wanted, short enough for a line. @param {any} v */
+const briefly = (v) => { const t = JSON.stringify(v) ?? 'null'; return t.length > 60 ? `${t.slice(0, 58)}…` : t; };
+
+/** What stands in the board's tools beside the circuits: the way back to the scenarios, or Propose scenarios. @param {any} D @param {any} S */
+function scenarioCtl(D, S) {
+  const W = D.ide.scenarios, x = scenariosOf(D, S);
+  if (x.scenarios?.length) return btn('alt:cell', `${icon('target')}<span class="sr">${esc(W.back)}</span>`, 'tb icon-only', W.backSays);
+  const refused = x.refused ? guideWord('alert', W.head, fill(W.refused, { why: x.refused.slice(0, 3).join('; ') }), 'tone-red') : '';
+  return `${refused}${proposeHtml(D, S, true)}`;
+}
+/** Propose scenarios: offered once the catalogue serves its command and a revision runs, else said why not; beside the circuits, as an icon. @param {any} D @param {any} S @param {boolean} [small] */
+function proposeHtml(D, S, small = false) {
+  const W = D.ide.scenarios, P = D.proposing, c = here(D, S);
+  if (P?.busy) return `<small class="fk-sc-busy" role="status">${icon('stopwatch')}<span>${esc(W.proposing)}</span></small>`;
+  const word = `${icon('sparkle')}<span${small ? ' class="sr"' : ''}>${esc(W.propose)}</span>`, cls = small ? 'tb icon-only' : 'act', failed = P?.code ? `<small class="fk-sc-fail" role="alert">${esc(fill(W.proposeFailed, { code: P.code }))}</small>` : '';
+  if (proposable(D, S)) return btn('sca:propose', word, cls, W.proposeSays) + failed;
+  return `<button type="button" class="${cls}" disabled aria-label="${esc(W.propose)}" title="${esc(!c.rev ? W.proposeWaits : W.unavailable)}">${word}</button>${failed}`;
+}
+
+/** The crumbs from a scenario down to where the board is: each a press back up. @param {any} D @param {any} S @param {any} sc @param {any} op */
+function crumbsHtml(D, S, sc, op) {
+  const W = D.ide.scenarios, sep = '<i class="fk-sc-sep">›</i>';
+  const items = [btn('alt:cell', `${icon('target')}<span>${esc(sc.label)}</span>`, 'fk-crumb', W.backSays),
+    op ? btn('alt:event', `<span>${esc(W.event)}</span>`, 'fk-crumb', fill(W.eventSays, { n: sc.operations.length })) : `<b>${esc(W.event)}</b>`, ...(op ? [`<b>${esc(op.label)}</b>`] : [])];
+  return `<nav class="fk-crumbs" aria-label="${esc(W.crumbs)}">${items.join(sep)}</nav>`;
+}
+/** The scenario's cell (OA5): its Input, its Event, its Outcome with each variant as it stands, its fixtures and the coverage. @param {any} D @param {any} S @param {any} sc */
+function cellHtml(D, S, sc) {
+  const W = D.ide.scenarios, x = scenariosOf(D, S), I = S.ide, c = here(D, S), rows = standingOf(D, S, sc), by = new Map(rows.map((r) => [r.variant, r]));
+  const who = sc.identity === 'declared' ? guideWord('check', W.identity.declared, W.identitySays.declared, 'tone-green') : guideWord('sparkle', W.identity.proposed, W.identitySays.proposed, 'tone-amber');
+  const K = D.scenarioKeeping, busy = !!K?.busy, keeping = busy ? `<small class="fk-sc-busy" role="status">${icon('stopwatch')}<span>${esc(W.keeping)}</span></small>` : K?.code ? `<small class="fk-sc-fail" role="alert">${esc(fill(W.keepFailed, { code: K.code }))}</small>` : '';
+  const acts = (sc.identity === 'proposed' ? `${btn('sca:accept', `${icon('check')}<span>${esc(W.accept)}</span>`, 'act primary', W.acceptSays, busy)}${btn('sca:reject', `${icon('x')}<span>${esc(W.reject)}</span>`, 'act', W.rejectSays, busy)}` : '') + keeping;
+  const input = sc.input.map((/** @type {any} */ i) => `<li><b>${esc(i.name)}</b><span>${esc(i.says)}</span></li>`).join('');
+  const event = btn('alt:event', `<b>${esc(W.event)}</b><span>${esc(sc.event)}</span><small>${icon('route')}${esc(fill(W.eventSays, { n: sc.operations.length }))}</small>`, 'fk-sc-ev', fill(W.eventSays, { n: sc.operations.length }));
+  const outs = sc.outcomes.map((/** @type {any} */ o) => `<li class="fk-sc-v is-${esc(o.classification)}"><span class="fk-sc-vh"><b>${esc(o.label)}</b><small>${esc(W.classification[o.classification])}</small>${standingChip(by.get(o.id), sc.fixtures.some((/** @type {any} */ f) => f.outcome === o.id) ? W.notRun : W.unproved)}</span><span>${esc(o.says)}</span></li>`).join('');
+  // Each fixture: what it proves, and, once it ran, what each expectation saw.
+  const checks = new Map(rows.flatMap((r) => (r.result?.checks ?? []).map((/** @type {any} */ k) => [k.fixture, k])));
+  const fixtures = sc.fixtures.map((/** @type {any} */ f) => {
+    const k = checks.get(f.id), running = I.checking?.scenario === sc.id && I.checking.fixture === f.id, variant = sc.outcomes.find((/** @type {any} */ o) => o.id === f.outcome);
+    const state = running ? `<small class="fk-sc-busy" role="status">${icon('stopwatch')}<span>${esc(fill(W.running, { label: f.label }))}</span></small>`
+      : !k || k.state === 'notRun' ? (k?.reason ? `<small class="fk-sc-fail">${esc(fill(W.frameFailed, { why: k.reason }))}</small>` : `<small class="fk-sc-none">${esc(W.notRun)}</small>`) : '';
+    const said = (k?.rows ?? []).map((/** @type {any} */ r) => `<li class="${r.holds ? 'is-held' : 'is-broken'}">${icon(r.holds ? 'check' : 'x')}<span>${esc(r.says)}</span>${r.holds ? '' : `<small>${esc(fill(W.saw, { saw: briefly(r.saw) }))} · ${esc(fill(W.wanted, { wanted: briefly(r.wanted) }))}</small>`}</li>`).join('');
+    const why = k?.state === 'failed' && k.cause === 'incomplete' ? `<small class="fk-sc-fail">${esc(fill(W.frameFailed, { why: k.reason ?? '' }))}</small>` : '';
+    return `<li class="fk-sc-f"><span class="fk-sc-fh">${icon('fixture')}<b>${esc(f.label)}</b><small>${esc(fill(W.proves, { variant: variant?.label ?? f.outcome }))}</small>${state}</span>${said ? `<ul class="fk-sc-rows">${said}</ul>` : ''}${why}</li>`;
+  }).join('');
+  const n = c.rev?.n ?? '', run = checkable(D, S, sc) ? btn('scfx:run', `${icon('play')}<span>${esc(W.run)}</span>`, 'act', fill(W.runSays, { n })) : `<button type="button" class="act" disabled title="${esc(sc.fixtures.length ? W.runWaits : W.unproved)}">${icon('play')}<span>${esc(W.run)}</span></button>`;
+  const left = x.unassigned.map((/** @type {any} */ u, /** @type {number} */ i) => `<li>${u.at.resolved ? btn(`unas:${i}`, `${icon('route')}<span>${esc(u.says)}</span>`, 'fk-sc-un', W.openRange) : `<span>${esc(u.says)}</span><small>${esc(W.staleOne)}</small>`}</li>`).join('');
+  return `<div class="fk-sc-cell"><div class="fk-sc-id">${who}<span class="fk-sc-basis">${esc(W.basis[sc.basis])}</span><span class="fk-sc-acts">${acts}</span></div>`
+    + `<p class="fk-sc-ob">${esc(sc.obligation)}</p>`
+    + `<div class="fk-sc-row"><section class="fk-sc-in"><h4>${esc(W.input)}</h4><ul>${input}</ul></section>${event}<section class="fk-sc-out"><h4>${esc(W.outcome)}</h4><ul>${outs}</ul></section></div>`
+    + `<section class="fk-sc-fx"><h4>${icon('fixture')}<span>${esc(W.fixtures)}</span>${guide('info', W.fixtures, W.fixturesSays, 'icon-only')}${run}</h4><ol>${fixtures}</ol></section>`
+    + `<p class="fk-sc-cov">${icon('route')}<span>${esc(fill(W.coverage, x.coverage))}</span></p>`
+    + (x.unassigned.length ? `<section class="fk-sc-left"><h4>${esc(fill(W.unassigned, { n: x.coverage.unassigned }))}${guide('info', W.unassigned, W.unassignedSays, 'icon-only')}</h4><ul>${left}</ul></section>` : '')
+    + '</div>';
+}
+/** The Event's circuit, written by rule from the scenario and drawn by the shared engine (OA6): each operation a part, pressed to descend. @param {any} D @param {any} S @param {any} sc */
+function eventBoard(D, S, sc) {
+  const c = here(D, S), src = eventSourceOf(sc), { doc, lay } = circuitFor(D, c.P, src);
+  return { q: 'ide', W: D.ide.board, id: src.id, src, doc, lay, runs: [], n: null, r: null, run: null, ties: [], open: true, kernel: D.kernel.kernel.word, press: true, sel: null,
+    marks: sc.operations.filter((/** @type {any} */ o) => !o.resolved).map((/** @type {any} */ o) => ({ part: `operation:${o.id}`, tone: 'red' })) };
+}
+/** The parts of a circuit a binding claims: each step's own, or the provider it calls. @param {any} M @param {any} at */
+function claimedParts(M, at) {
+  const have = new Set(M.lay.parts.map((/** @type {any} */ p) => p.t));
+  return [...new Set(at.steps.map((/** @type {string} */ n) => { const s = M.src.steps.find((/** @type {any} */ y) => y.name === n); return s?.provider ? `provider:${s.provider}` : `operation:${n}`; }))].filter((p) => have.has(p));
+}
+/** The board at a scenario's altitudes, or every circuit. @param {any} D @param {any} S */
+export function scenarioBoardHtml(D, S) {
+  const alt = altOf(D, S);
+  if (alt === 'circuits') return boardHtml(D, S, boardOf(D, S));
+  const W = D.ide.scenarios, x = scenariosOf(D, S), sc = scenarioShown(D, S), c = here(D, S);
+  const stale = !x.same && x.stale.length ? `<p class="ed-note is-amber">${icon('stale')}<span>${esc(W.stale)}</span></p>` : '';
+  if (alt === 'op') {
+    const { op, at } = opShown(D, S), M = boardOf(D, S);
+    const tabs = op.at.length > 1 ? op.at.map((/** @type {any} */ a, /** @type {number} */ i) => btn(`bind:${i}`, `<span>${esc(shortOf(c.P, a.circuit))}</span>`, `seg-b${a === at ? ' on' : ''}${a.resolved ? '' : ' is-stale'}`, a.from ? fill(W.range, a) : fill(W.whole, a))).join('') : '';
+    const where = `<small class="fk-sc-range">${esc(at.from ? fill(W.range, at) : fill(W.whole, at))}${at.resolved ? '' : ` · ${esc(W.staleOne)}`}</small>`;
+    const crumbs = `<div class="fk-sc-crumbs">${crumbsHtml(D, S, sc, op)}${where}</div>${stale}`;
+    if (!at.resolved || at.circuit !== c.source) return `<section class="fk-idp fk-idboard" aria-label="${esc(D.ide.board.circuit)}"><header class="fk-idh">${icon('route')}<b>${esc(D.ide.board.circuit)}</b><span class="seg fk-srcs">${tabs}</span><span class="fk-tools">${btn('alt:circuits', `${icon('route')}<span>${esc(W.all)}</span>`, 'act', W.allSays)}${wideBtn(D, S, 'board')}</span></header>${crumbs}<div class="fk-idbody"><p class="ed-note is-amber">${icon('stale')}<span>${esc(W.staleOne)}</span></p></div></section>`;
+    const parts = claimedParts(M, at);
+    return boardHtml(D, S, { ...M, marks: [...M.marks, ...parts.map((part) => ({ part, tone: 'gold' }))] }, { tabs, crumbs, frame: { key: `op:${op.id}:${S.ide.bind}`, parts, band: false } });
+  }
+  const picker = x.scenarios.map((/** @type {any} */ y) => btn(`scn:${y.id}`, `<span>${esc(y.label)}</span>`, `seg-b${y === sc ? ' on' : ''}`, fill(W.pick, { label: y.label }))).join('');
+  const zoom = alt === 'event' ? ['out', 'in', 'fit'].map((id) => btn(`zoom:${id}`, icon(id === 'fit' ? 'fit' : `zoom-${id}`), 'tb icon-only', D.ide.board.zoom[id])).join('') : '';
+  const head = `<header class="fk-idh">${icon('target')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}<span class="seg fk-srcs">${picker}</span><span class="fk-tools">${proposeHtml(D, S)}${btn('alt:circuits', `${icon('route')}<span>${esc(W.all)}</span>`, 'act', W.allSays)}${zoom}${wideBtn(D, S, 'board')}</span></header>`;
+  if (alt === 'cell') return `<section class="fk-idp fk-idboard fk-idscn" aria-label="${esc(W.head)}">${head}${stale}<div class="fk-idbody">${cellHtml(D, S, sc)}</div></section>`;
+  const M = eventBoard(D, S, sc), lights = new Map();
+  const ops = sc.operations.map((/** @type {any} */ op, /** @type {number} */ i) => btn(`op:${op.id}`, `<i>${i + 1}</i><b>${esc(op.label)}</b><span>${esc(op.does)}</span><small>${esc(W.basis[op.basis])}${op.resolved ? '' : ` · ${esc(W.staleOne)}`}</small>`, `fk-sc-op${op.resolved ? '' : ' is-stale'}`, fill(W.operationSays, { label: op.label }))).join('');
+  return `<section class="fk-idp fk-idboard fk-idscn" aria-label="${esc(W.head)}">${head}<div class="fk-sc-crumbs">${crumbsHtml(D, S, sc, null)}</div>${stale}`
+    + `<div class="fk-svg fk-csvg fk-cam" data-cam="${esc(`event|${M.id}`)}" data-frame="whole" data-parts="" data-band="" data-follow="1" role="figure" aria-label="${esc(sc.event)}">${tiedCircuit(D, S, M, lights)}</div>`
+    + `<div class="fk-sc-ops" role="group" aria-label="${esc(W.operations)}">${ops}</div></section>`;
 }
 
 // ------------------------------------------------------------------ the run, played step by step
@@ -625,7 +876,11 @@ function sourceHtml(D, S) {
  */
 export function previewRun(D, S) {
   const c = here(D, S), I = S.ide;
-  if (I.run?.page && c.RR?.page) return { key: [I.project, c.RR.digest, I.run.instance].join('|'), page: c.RR.page };
+  if (I.run?.page && c.RR?.page) {
+    // A scenario's fixture runs in a fresh frame of its own on the same revision, and the revision opens again once it is done.
+    const fx = I.checking ? scenariosOf(D, S).scenarios?.find((/** @type {any} */ x) => x.id === I.checking.scenario)?.fixtures.find((/** @type {any} */ f) => f.id === I.checking.fixture) ?? null : null;
+    return { key: [I.project, c.RR.digest, I.run.instance, ...(fx ? ['fixture', fx.id] : [])].join('|'), page: c.RR.page, ...(fx ? { fixture: fx } : {}) };
+  }
   if (!c.app || !c.RR || !c.fx) return null;
   const at = S.still ? null : playedAt(D, S);
   if (at) return { key: [c.RR.digest, c.fx.id, pressedAs(I.run.presses), I.wide === 'prev' ? 'wide' : '', `at${S.frame}`].join('|'), tree: at.page.tree, fresh: [...at.page.fresh], open: [...c.app.open], wide: I.wide === 'prev', caught: null };
@@ -665,8 +920,8 @@ function previewHtml(D, S) {
   const names = new Map(app ? [...uiOf(app.tree, app.open)].map(([k, v]) => [v.node, k]) : []), act = actsSincePress(app)[0], drawn = act?.ui ? app.acts.at(-1).fresh : null, fresh = new Set(!busy && drawn ? [...drawn.added, ...drawn.changed.map((/** @type {any} */ x) => x.node)] : []);
   const pin = c.rev ? `<span class="fk-pin${c.changed ? ' is-old' : ''}">${icon(c.changed ? 'stale' : 'pin')}${esc(fill(c.changed ? W.changed : W.running, { n: c.rev.n }))}</span>` : '';
   if (c.RR?.page && I.run?.page) {
-    const status = I.run.error ? W.failed : I.run.outcome ?? W.starting;
-    return `<section class="fk-idp fk-idprev" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(W.head)}</b><small role="status">${esc(status)}</small>${wideBtn(D, S, 'prev')}</header>${pin}${drawingHtml(D, I.run)}<div class="fk-uibox" data-shown="${esc(c.RR.digest)}"></div></section>`;
+    const fx = previewRun(D, S)?.fixture, status = fx ? fill(D.ide.scenarios.running, { label: fx.label }) : I.run.error ? W.failed : I.run.outcome ?? W.starting;
+    return `<section class="fk-idp fk-idprev" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(W.head)}</b><small role="status">${esc(status)}</small>${wideBtn(D, S, 'prev')}</header>${pin}${fx ? '' : drawingHtml(D, I.run)}<div class="fk-uibox" data-shown="${esc(c.RR.digest)}"></div></section>`;
   }
   // Stopped or playing at a step, it is the page as far as that step has worked it out, and nothing in it is pressed.
   // While something is typed, its board plays beside a page that stays the person's: what it shows is where the run ends.
@@ -802,7 +1057,7 @@ export function ideBar(D, S) {
 const guideWord = (g, word, about, cls) => guide(g, word, about, `fk-gw ${cls}`);
 
 /** Each view that can be given the screen, by the name its control gives it. @type {Record<string, (D: any, S: any) => string>} */
-const PANES = { src: sourceHtml, board: (D, S) => boardHtml(D, S, boardOf(D, S)), prev: previewHtml, pane: (D, S) => paneHtml(D, S, boardOf(D, S)) };
+const PANES = { src: sourceHtml, board: scenarioBoardHtml, prev: previewHtml, pane: (D, S) => paneHtml(D, S, boardOf(D, S)) };
 
 /** The project: its files and source, its circuit on the board, its preview, and the pane that says what holds, what a part is, what changed and the way a press went. @param {any} D @param {any} S */
 /** What was typed where the page hides it, hidden in what the IDE says of the run: never in the code, or in the field itself. @param {any} D @param {any} S @returns {(html: string) => string} */
@@ -816,7 +1071,7 @@ export function ideScreen(D, S) {
   const M = boardOf(D, S), pinned = M.ties.some((/** @type {any} */ t) => t.id === S.tie && t.reached);
   // A view given the screen is laid over the others, which keep their place and their scroll beneath it, and can't be reached while it is.
   const on = wideOf(S), lay = (/** @type {string} */ id, /** @type {string} */ html) => (on.length ? html.replace('<section class="', on[0] === id ? '<section class="is-wide ' : on.includes(id) ? '<section class="is-beside ' : '<section inert class="') : html);
-  return `<div class="fk-page fk-idpage">${S.ide.wide ? '' : githubHtml(D, S)}<div class="fk-ide fk-board fk-b-ide${pinned ? ` pin-${S.tie}` : ''}${on.length ? ' has-wide' : ''}${on.length > 1 ? ' has-side' : ''}">${tieStyle('ide', M.ties)}<div class="fk-idleft">${lay('tree', treeHtml(D, S))}${lay('src', sourceHtml(D, S))}</div><div class="fk-idright">${lay('board', hide(boardHtml(D, S, M)))}<div class="fk-idlow">${lay('prev', previewHtml(D, S))}${lay('pane', hide(paneHtml(D, S, M)))}</div></div></div></div>`;
+  return `<div class="fk-page fk-idpage">${S.ide.wide ? '' : githubHtml(D, S)}<div class="fk-ide fk-board fk-b-ide${pinned ? ` pin-${S.tie}` : ''}${on.length ? ' has-wide' : ''}${on.length > 1 ? ' has-side' : ''}">${tieStyle('ide', M.ties)}<div class="fk-idleft">${lay('tree', treeHtml(D, S))}${lay('src', sourceHtml(D, S))}</div><div class="fk-idright">${lay('board', hide(scenarioBoardHtml(D, S)))}<div class="fk-idlow">${lay('prev', previewHtml(D, S))}${lay('pane', hide(paneHtml(D, S, M)))}</div></div></div></div>`;
 }
 
 /**

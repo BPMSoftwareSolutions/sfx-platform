@@ -34,6 +34,17 @@
       "methods": [
         "fixtures"
       ]
+    },
+    {
+      "id": "variants",
+      "kind": "variants",
+      "altitude": "scenario",
+      "for": [
+        "scenario"
+      ],
+      "methods": [
+        "fixtures"
+      ]
     }
   ],
   "predicates": [
@@ -58,6 +69,10 @@
     "examples": {
       "title": "Every example ends where it expects",
       "says": "Each example the circuit carries, run through its kernel with only the providers' answers mocked, ends at the outcome it expects."
+    },
+    "variants": {
+      "title": "{label} shows on the page",
+      "says": "Each fixture that proves this outcome, run on the revision in a frame of its own, shows what the outcome says on the page itself: what a success makes, and that a refusal leaves the page as it was."
     }
   },
   "words": {

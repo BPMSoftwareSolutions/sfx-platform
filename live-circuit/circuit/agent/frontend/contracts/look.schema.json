@@ -54,13 +54,19 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "frameLoad"
+        "frameLoad",
+        "fixtureStep"
       ],
       "properties": {
         "frameLoad": {
           "type": "integer",
           "minimum": 0,
           "description": "Milliseconds the live pane waits for kernel/live.html to say it is ready before it posts the presses."
+        },
+        "fixtureStep": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Milliseconds a scenario fixture stands at each step in its preview frame, so a person sees the page set up, the Event happen and what the page shows then (docs/frontend-kernel/project-scenarios.md)."
         }
       }
     },

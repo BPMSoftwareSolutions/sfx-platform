@@ -35,7 +35,7 @@ export function inspectionInputs(view) {
  * when the text moves until it is pinned again, so a result says which verifier worked it out. The evaluator, the validator and the
  * fixtures' classification it calls are assumptions it names (dispositions.json assumptions), not part of the pin.
  */
-export const VERIFIER_MODULE = 'sha256:febbfef50642420828d37dccdb0e30ac2f14cebbacec21aa316dab422dea4f96';
+export const VERIFIER_MODULE = 'sha256:759bcd776ad8e78a2ec7c99092a7a947b85e8223c9f201d39560275bad89491c';
 const verifiers = new WeakMap();
 /** The verifier a result comes from: this module's pin and the claim and derivation rules it reads. @param {any} D @returns {string} */
 export function verifierOf(D) {
@@ -120,6 +120,12 @@ export function capabilityWorldOf(V, cap, state) {
       const F = D.foundry, wid = F.roles[state.writing], w = F.writings[wid];
       return { sources: w.sources, root: w.root, kernel: cap.kernel, examples: [], writing: wid };
     }
+    if (R.kind === 'scenario') {
+      // A page project's scenario (verify-scenario.js): its Event's operations as one circuit over the revision's own, its outcome
+      // variants, the fixtures that prove each, and what each fixture saw in its frame.
+      const c = D.docs[R.from];
+      return { sources: { ...c.world, [c.source.id]: c.source }, root: c.source.id, kernel: cap.kernel, examples: [], outcomes: c.outcomes, fixtures: c.fixtures, observed: c.observed ?? {}, edits: [] };
+    }
     throw new Error(`${cap.id}: no reader for ${R.kind}`);
   });
 }
@@ -158,6 +164,8 @@ export function obligationsOf(V, cap, s) {
       if (r.kind === 'exclusive' && selectedBy(src)) out.push({ ...r, ends: [`operation:${selectedBy(src)}`, 'then'], covers: [`operation:${selectedBy(src)}`, 'outcomes'] });
       if (r.kind === 'examples' && world.examples.length) out.push({ ...r, ends: ['given', 'then'],
         covers: cap.reads.kind === 'circuit' ? ['source', 'examples', 'inspection'] : ['source', 'examples'] });
+      // Each outcome variant of a page scenario is one obligation: a refusal is told apart from a success by what the page shows.
+      if (r.kind === 'variants') for (const o of world.outcomes ?? []) out.push({ ...r, id: `${r.id}-${o.id}`, variant: o.id, label: o.label, classification: o.classification, ends: ['then'], covers: ['source', `fixtures:${o.id}`] });
     }
     for (const d of O.declared.filter((/** @type {any} */ x) => x.capability === cap.id)) {
       if (d.requirement && d.requirement !== world.requirement) continue;
@@ -219,6 +227,8 @@ export function coveredDigestOf(V, cap, ob, s) {
     source: () => world.sources, examples: () => [...world.examples, ...(x.retained ?? [])], writing: () => world.writing, declaration: () => world.declaration?.digest ?? world.sources,
     pins: () => x.pins, records: () => x.records, invoked: () => x.invoked,
     inspection: () => inspectionInputs(V.D.docs[cap.reads.from].view),
+    // A variant's fixtures and what each saw: a fixture changed, or seen again differently, leaves the earlier result STALE.
+    fixtures: (id) => { const mine = (world.fixtures ?? []).filter((/** @type {any} */ f) => !id || f.outcome === id); return [mine, mine.map((/** @type {any} */ f) => world.observed?.[f.id] ?? null)]; },
   };
   // The verifier that works the result out is part of what it rests on: a change to it, or to its rules, leaves every result STALE.
   return digest([...(ob.covers ?? ['source']).map((/** @type {string} */ c) => [c, part[c.split(':')[0]](c.split(':').slice(1).join(':'))]), ['verifier', verifierOf(V.D)]]);
@@ -341,6 +351,18 @@ function runMethod(V, cap, ob, method, world, x) {
       for (const id of Object.keys(world.sources)) { const seen = new Set([id]), stack = next(id); while (stack.length) { const n = /** @type {string} */ (stack.pop()); if (n === id) { cycles.push(id); break; } if (!seen.has(n)) { seen.add(n); stack.push(...next(n)); } } }
       return { disposition: pass(!cycles.length), cycles, scenarios: Object.keys(world.sources).length, transitions: world.transitions.length };
     }
+  }
+
+  if (engine === 'fixtures' && cap.reads.kind === 'scenario') {
+    // A page scenario's variant: each fixture that proves it ran on node-page in a frame of its own, and is decided here from what its
+    // expectations saw there. The kernel's outcome is kept beside it and decides nothing. A variant no fixture proves has nothing seen.
+    const variant = world.outcomes.find((/** @type {any} */ o) => o.id === ob.variant), mine = world.fixtures.filter((/** @type {any} */ f) => f.outcome === ob.variant);
+    if (!mine.length) return { disposition: D.dispositions.claims.unobserved.fails, checks: [], held: 0, failed: 0, of: 0 };
+    const checks = mine.map((/** @type {any} */ fx, /** @type {number} */ i) => {
+      const c = { label: fx.label, ordinal: i + 1, expected: fx.outcome, fixture: fx.id, ...pageCheckOf(variant, fx, world.observed[fx.id]) }, k = checkClaimOf(c);
+      return { ...c, claim: k.claim, because: k.reason };
+    });
+    return claimOfChecks(C, checks, mine);
   }
 
   if (engine === 'fixtures') {
@@ -503,6 +525,32 @@ export function checkClaimOf(c) {
   if (c.state !== 'failed') return { claim: null, reason: 'NOT_RUN' };
   if (!c.cause) return { claim: null, reason: 'ERROR' };
   return NOT_CLAIMED[c.cause] ? { claim: null, reason: NOT_CLAIMED[c.cause] } : { claim: 'fails', reason: null };
+}
+/** A value read along a path, key by key; "length" reads an array's length. @param {any} v @param {(string | number)[]} [path] */
+const valueAt = (v, path = []) => path.reduce((x, k) => (x == null ? undefined : k === 'length' && Array.isArray(x) ? x.length : x[k]), v);
+/** The first item of an array whose members, by key or index, equal these. @param {any} v @param {Record<string, any> | undefined} find */
+const foundIn = (v, find) => (!find ? v : Array.isArray(v) ? v.find((item) => item != null && Object.entries(find).every(([k, w]) => canonical(item[k] ?? null) === canonical(w))) : undefined);
+/** What an expectation reads of a probe's value. @param {any} v @param {any} e */
+const readOf = (v, e) => valueAt(foundIn(v, e.find), e.at);
+/**
+ * What one page fixture's check is, from what its frame saw (docs/frontend-kernel/project-scenarios.md): for each expectation, its probe's
+ * value after the Event, read as it says, against the value it names or the one it had before the Event. Every expectation held: the
+ * variant's success, or, for a refusal, a refusal at the outcome it expects (evidence, never a pass), or a declared failure. One that
+ * didn't: the page fails on the fixture's own terms. A frame that didn't run, or a step or probe it couldn't make, faults the fixture.
+ * @param {any} variant @param {any} fx @param {any} seen what the frame reported: { ran, before, after, completed, error }
+ */
+export function pageCheckOf(variant, fx, seen) {
+  if (!seen?.ran) return { state: 'notRun', reason: seen?.error ?? null };
+  if (seen.error) return { state: 'failed', cause: 'incomplete', reason: seen.error };
+  const rows = fx.expect.map((/** @type {any} */ e, /** @type {number} */ i) => {
+    const saw = readOf(seen.after?.[i], e), wanted = e.unchanged ? readOf(seen.before?.[i], e) : e.equals;
+    return { says: e.says, saw: saw ?? null, wanted: wanted ?? null, holds: saw !== undefined && canonical(saw) === canonical(wanted ?? null) };
+  });
+  const completed = seen.completed ?? [];
+  if (rows.some((r) => !r.holds)) return { state: 'failed', cause: 'outcome', rows, completed };
+  if (variant.classification === 'success') return { state: 'success', rows, completed };
+  if (variant.classification === 'refusal') return { state: 'failed', cause: 'refusal', rows, completed };
+  return { state: 'failure', rows, completed };
 }
 /** The examples method's result over its checks: a counterexample names the example that replays it. @param {any} C @param {any[]} checks @param {any[]} examples */
 function claimOfChecks(C, checks, examples) {

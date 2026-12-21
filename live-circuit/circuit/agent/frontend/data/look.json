@@ -8,7 +8,8 @@
     "machine": "json"
   },
   "live": {
-    "frameLoad": 6000
+    "frameLoad": 6000,
+    "fixtureStep": 600
   },
   "board": {
     "width": 1200,

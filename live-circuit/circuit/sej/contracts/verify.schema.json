@@ -25,7 +25,7 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "description": "Each rule: an obligation the verifier derives from a circuit read as the engine draws it (`for` circuit). face: each step that calls a provider, decided against the provider's request contract. exclusive: the outcomes, when each selects on one value step equal to a literal. examples: the examples the circuit carries, run through its kernel.",
+      "description": "Each rule: an obligation the verifier derives from a circuit read as the engine draws it (`for` circuit), or from a page project's scenario (`for` scenario). face: each step that calls a provider, decided against the provider's request contract. exclusive: the outcomes, when each selects on one value step equal to a literal. examples: the examples the circuit carries, run through its kernel. variants: each outcome variant of a page project's scenario, decided from what the fixtures that prove it observed on the page (docs/frontend-kernel/project-scenarios.md).",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -41,14 +41,16 @@
             "enum": [
               "face",
               "exclusive",
-              "examples"
+              "examples",
+              "variants"
             ]
           },
           "kind": {
             "enum": [
               "face",
               "exclusive",
-              "examples"
+              "examples",
+              "variants"
             ]
           },
           "altitude": {
@@ -63,7 +65,10 @@
             "minItems": 1,
             "uniqueItems": true,
             "items": {
-              "const": "circuit"
+              "enum": [
+                "circuit",
+                "scenario"
+              ]
             }
           },
           "methods": {
@@ -96,9 +101,10 @@
       "required": [
         "face",
         "exclusive",
-        "examples"
+        "examples",
+        "variants"
       ],
-      "description": "What each derived kind says, by its title ({provider}, {step} filled from the obligation) and its statement.",
+      "description": "What each derived kind says, by its title ({provider}, {step}, {label} filled from the obligation) and its statement.",
       "properties": {
         "face": {
           "type": "object",
@@ -137,6 +143,24 @@
           }
         },
         "examples": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "says"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "says": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "variants": {
           "type": "object",
           "additionalProperties": false,
           "required": [

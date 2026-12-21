@@ -1,6 +1,8 @@
 import { controllerFactory } from './controller.js';
 import { pageEvents, pagePolicy } from './page-policy.js';
 
+/** What a page opened in a window holds, for a fixture run there: its entry's exports and its policy. @type {WeakMap<any, any>} */
+export const opened = new WeakMap();
 export async function openPage(page, win, observe) {
   const policy = pagePolicy(win), modules = new Map();
   for (const name of pageEvents) win.addEventListener(name, policy.reset, true);
@@ -14,6 +16,7 @@ export async function openPage(page, win, observe) {
   }
   const api = modules.get(page.entry);
   if (!win.document.body.childElementCount && !win.document.body.textContent.trim()) libraryControls(win.document, api);
+  opened.set(win, { api, policy });
   // The project has no access to the port or project files. Only the enclosing
   // IDE may request a snapshot or pass a checked drawing to the converted entry.
   if (typeof api?.saveDrawing === 'function' && typeof api?.openDrawing === 'function') {
@@ -25,6 +28,53 @@ export async function openPage(page, win, observe) {
         return restore && api.openDrawing(rows) === true;
       } finally { policy.reset(); }
     };
+  }
+}
+
+/**
+ * One scenario fixture (docs/frontend-kernel/project-scenarios.md), run in this frame on the revision it opened: its given steps set the page
+ * up, each expectation's probe is read, its do steps make the Event happen as a person would (a press is a click on the element, a pointer
+ * step a pointer event at its centre), and each probe is read again. Each step stands for pace milliseconds so the person sees it. Only raw
+ * values leave: what each probe read before and after, and the circuits that completed meanwhile. Nothing here decides a result.
+ * @param {any} fx @param {{ win: any, api: any, drawing: any, policy: any, completed: any[], pace: number }} ctx
+ */
+export async function runFixture(fx, ctx) {
+  const doc = ctx.win.document, wait = ms => new Promise(ok => setTimeout(ok, ms));
+  const named = t => t.selector ? doc.querySelector(t.selector)
+    : [...doc.querySelectorAll('button')].find(b => b.textContent.trim() === t.text) ?? [...doc.body.querySelectorAll('*')].find(e => !e.children.length && e.textContent.trim() === t.text) ?? null;
+  const found = t => { const e = named(t); if (!e) throw Error('NO_ELEMENT ' + (t.text ?? t.selector)); return e; };
+  const call = (name, args = []) => {
+    // The drawing's own exports go the way the IDE's Save and Open go: a restore is checked and allowed its rows.
+    if (ctx.drawing && name === 'openDrawing') { if (ctx.drawing('open', args[0]) !== true) throw Error('NOT_OPENED'); return true; }
+    if (ctx.drawing && name === 'saveDrawing') return ctx.drawing('save');
+    if (typeof ctx.api?.[name] !== 'function') throw Error('NO_EXPORT ' + name);
+    ctx.policy.reset(null);
+    try { return ctx.api[name](...args); } finally { ctx.policy.reset(); }
+  };
+  const clone = v => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
+  const probe = p => p.selector ? [...doc.querySelectorAll(p.selector)].map(e => ({ text: e.textContent, attributes: Object.fromEntries([...e.attributes].map(a => [a.name, a.value])) }))
+    : clone(call(p.call, p.args ?? []));
+  const step = async s => {
+    if (s.call) call(s.call, s.args);
+    else if (s.press) found(s.press).click();
+    else {
+      const e = found(s.on), r = e.getBoundingClientRect();
+      e.dispatchEvent(new ctx.win.PointerEvent('pointer' + s.pointer, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, button: 0,
+        clientX: r.left + r.width / 2 + (s.dx ?? 0), clientY: r.top + r.height / 2 + (s.dy ?? 0) }));
+    }
+    await wait(0);
+    await wait(ctx.pace);
+  };
+  let before = null;
+  try {
+    for (const s of fx.given) await step(s);
+    before = fx.expect.map(e => probe(e.of));
+    ctx.completed.length = 0;
+    for (const s of fx.do) await step(s);
+    const after = fx.expect.map(e => probe(e.of));
+    return { ran: true, before, after, completed: [...ctx.completed], error: null };
+  } catch (error) {
+    return { ran: true, before, after: null, completed: [...ctx.completed], error: String(error?.message ?? error) };
   }
 }
 
@@ -98,9 +148,12 @@ if (typeof window !== 'undefined' && window.parent !== window && window.origin =
     try {
       // Only report the outermost completed circuit. Live objects and arguments stay here.
       let report, queued = false, moving = false, previous, requested = false;
+      const completed = [];
       for (const name of pageEvents) window.addEventListener(name, () => { moving = name === 'pointermove'; }, true);
       const drawing = await openPage(event.data, window, (source, run) => {
         report = { source, outcome: run.outcome, requested };
+        completed.push({ source, outcome: run.outcome });
+        if (completed.length > 256) completed.shift();
         if (!queued) queueMicrotask(() => {
           queued = false;
           // Each pointer event still runs its circuit. Repainting the same
@@ -111,18 +164,27 @@ if (typeof window !== 'undefined' && window.parent !== window && window.origin =
         });
         queued = true;
       });
-      if (drawing) {
-        channel.onmessage = ({ data }) => {
-          const { id, action, rows } = data;
-          try {
-            requested = true;
-            const result = drawing(action, rows);
-            channel.postMessage({ drawing: id, result });
-          } catch { channel.postMessage({ drawing: id, result: false }); }
+      const { api, policy } = opened.get(window);
+      channel.onmessage = async ({ data }) => {
+        // A scenario fixture the IDE runs here on the person's Run fixtures, in this fresh frame: its report is raw values only.
+        if (data?.fixture) {
+          requested = true;
+          try { channel.postMessage({ fixture: data.fixture.id, report: await runFixture(data.fixture, { win: window, api, drawing, policy, completed, pace: Number(data.pace) || 0 }) }); }
           finally { requested = false; }
-        };
-        channel.postMessage({ drawings: true });
-      }
+          return;
+        }
+        if (!drawing) return;
+        const { id, action, rows } = data;
+        try {
+          requested = true;
+          const result = drawing(action, rows);
+          channel.postMessage({ drawing: id, result });
+        } catch { channel.postMessage({ drawing: id, result: false }); }
+        finally { requested = false; }
+      };
+      // The IDE hears when the page has opened, so a fixture is sent only to a page ready for it.
+      channel.postMessage({ opened: true });
+      if (drawing) channel.postMessage({ drawings: true });
     } catch { fail(); }
   };
   window.addEventListener('message', receive);
