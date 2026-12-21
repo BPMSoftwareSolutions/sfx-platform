@@ -1,0 +1,161 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-evidence.json",
+ "title": "What each action did on each case, by the revision it was observed at",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "real",
+  "sets"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 900
+  },
+  "real": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "file",
+    "bytes",
+    "revision",
+    "how",
+    "request",
+    "counterexample"
+   ],
+   "properties": {
+    "$schema": {
+     "type": "string"
+    },
+    "file": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "bytes": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "revision": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 80
+    },
+    "how": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 900
+    },
+    "request": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     }
+    },
+    "counterexample": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "revision",
+      "action",
+      "case",
+      "says"
+     ],
+     "properties": {
+      "$schema": {
+       "type": "string"
+      },
+      "revision": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$",
+       "maxLength": 80
+      },
+      "action": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      },
+      "case": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$",
+       "maxLength": 80
+      },
+      "says": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 400
+      }
+     }
+    }
+   }
+  },
+  "sets": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "revision",
+     "simulated",
+     "by"
+    ],
+    "properties": {
+     "$schema": {
+      "type": "string"
+     },
+     "revision": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "from": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "simulated": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+     },
+     "by": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "change"
+        ],
+        "properties": {
+         "change": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "request": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "maxLength": 80
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

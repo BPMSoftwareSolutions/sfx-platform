@@ -1,0 +1,45 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-wording.json",
+ "title": "What a model words once a scenario's identity is settled: the design's simulation",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "simulated",
+  "scenarios"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 900
+  },
+  "simulated": {
+   "const": true
+  },
+  "scenarios": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label"
+    ],
+    "properties": {
+     "$schema": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     }
+    }
+   }
+  }
+ }
+}

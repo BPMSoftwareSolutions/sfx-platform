@@ -1,0 +1,298 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-reading.json",
+ "title": "How a converted project is read for its scenarios (sfx-platform, agent/frontend/data/resolution/reading.json)",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "bind",
+  "handed",
+  "gestures",
+  "entries",
+  "effects",
+  "reads",
+  "unassigned",
+  "assign"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 900
+  },
+  "bind": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 40
+  },
+  "handed": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kind",
+     "action",
+     "identity",
+     "glyph"
+    ],
+    "properties": {
+     "$schema": {
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "control",
+       "listener"
+      ]
+     },
+     "action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "identity": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 40
+     },
+     "gathers": {
+      "const": true,
+      "description": "Its listeners are gathered into the gestures their events describe; any left over is a trigger of its own."
+     }
+    }
+   }
+  },
+  "gestures": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "label",
+     "events",
+     "glyph",
+     "kind"
+    ],
+    "properties": {
+     "$schema": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      }
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 40
+     },
+     "kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The kind of trigger a gesture stands as."
+     }
+    }
+   }
+  },
+  "entries": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "glyph",
+    "kind"
+   ],
+   "properties": {
+    "$schema": {
+     "type": "string"
+    },
+    "glyph": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 40
+    },
+    "kind": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "description": "The kind of trigger an export stands as."
+    }
+   }
+  },
+  "effects": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "class"
+    ],
+    "properties": {
+     "$schema": {
+      "type": "string"
+     },
+     "class": {
+      "type": "string",
+      "pattern": "^[a-z]+\\.[a-z-]+$"
+     },
+     "actions": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      }
+     },
+     "methods": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      }
+     }
+    }
+   }
+  },
+  "reads": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "actions",
+    "methods"
+   ],
+   "properties": {
+    "$schema": {
+     "type": "string"
+    },
+    "actions": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     }
+    },
+    "methods": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     }
+    }
+   }
+  },
+  "unassigned": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kind",
+     "says",
+     "glyph"
+    ],
+    "properties": {
+     "$schema": {
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "entry",
+       "gesture",
+       "start",
+       "library",
+       "outside",
+       "unresolved"
+      ]
+     },
+     "says": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "glyph": {
+      "description": "The sprite glyph that marks this kind of unassigned step where the scenarios document lists it.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+     }
+    }
+   }
+  },
+  "assign": {
+   "type": "array",
+   "minItems": 1,
+   "description": "Why a step no operation claims is unassigned, tried in order: the first rule whose condition holds of its circuit gives its kind. claimed: the circuit is partly claimed; imported: a library's own module; module-start: a module starting; awaiting: reached by an action whose resolution hasn't settled; reached: reached by a trigger of the kind named; rest: anything else.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "when",
+     "kind"
+    ],
+    "properties": {
+     "$schema": {
+      "type": "string"
+     },
+     "when": {
+      "enum": [
+       "claimed",
+       "imported",
+       "module-start",
+       "awaiting",
+       "reached",
+       "rest"
+      ]
+     },
+     "by": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "kind": {
+      "enum": [
+       "entry",
+       "gesture",
+       "start",
+       "library",
+       "outside",
+       "unresolved"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

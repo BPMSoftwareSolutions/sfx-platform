@@ -41,8 +41,9 @@ const sejArtFiles = Object.values(sejArt.pictures).map(p => p.file);
 const apiCatalogueArtFiles = Object.values(apiCatalogueArt.pictures).map(p => p.file);
 const artType = { png: 'image/png', svg: 'image/svg+xml' };
 // The coding agent's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the stream reader and Maintenance's morph and runs).
-const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file), ...agentRegistry.contracts];
-const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs','frontend','frontend-loop','frontend-reading','ties','board','converted','convert-module','infer-meaning','qualification','remaining','kept','boardcam','review','inspect','decompose','relations','meaning','map','ide','project','page-project','drawings','github-project','playback','scenarios'];
+// A contract of the shared engine's its registry names (../sej/contracts/) is the engine's, served at the engine's address.
+const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file), ...agentRegistry.contracts.filter(f => !f.startsWith('../'))];
+const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs','frontend','frontend-loop','frontend-reading','ties','board','converted','convert-module','infer-meaning','qualification','remaining','kept','boardcam','review','inspect','decompose','relations','meaning','map','ide','project','page-project','drawings','github-project','playback','scenarios','resolution','resolution-view','resolution-camera'];
 // Run analysis's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the one SQL workspace and Maintenance's morph and reads).
 const runAnalysisFiles = ['registry.json', ...runAnalysisRegistry.documents.map(d => d.file), ...runAnalysisRegistry.contracts];
 const runAnalysisModules = ['page','data','app','runs','time','when','ui','views/frame','views/absence','views/explorer','views/tree','views/inspector','inspect','views/run','dock','views/compare','views/analyze','views/newrun','claims','views/claim','investigation','views/package','views/session','views/object','views/sql','views/sqlagent'];

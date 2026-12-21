@@ -1,0 +1,351 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-resolution.json",
+ "title": "What the resolver answered for every public action of a revision, kept beside the scenarios document",
+ "description": "The record propose-project-scenarios keeps at scenarios/resolution.json, one answer for each action the reading found and the observer pressed: the facts the resolver read, the disposition it reached, the obligations it names, and every candidate it compared facet by facet with the case-by-case verdicts. Nothing in it is a score, and no model wrote any of it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "revision",
+  "rules",
+  "answers"
+ ],
+ "properties": {
+  "contractId": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*\\.v[0-9]+$"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9.-]*$",
+   "maxLength": 120
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "rules": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "answers": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/answer"
+   }
+  }
+ },
+ "$defs": {
+  "answer": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "action",
+    "trigger",
+    "facts",
+    "disposition",
+    "ids",
+    "candidates",
+    "verdicts",
+    "kernel"
+   ],
+   "properties": {
+    "action": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "trigger": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "at",
+      "roots"
+     ],
+     "properties": {
+      "kind": {
+       "type": "string",
+       "pattern": "^[a-z][a-z-]*$",
+       "maxLength": 40
+      },
+      "at": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+       },
+       "uniqueItems": true
+      },
+      "roots": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+       },
+       "uniqueItems": true
+      }
+     }
+    },
+    "facts": {
+     "$ref": "#/$defs/facts"
+    },
+    "disposition": {
+     "type": "string",
+     "pattern": "^[A-Z][A-Z_]*$",
+     "maxLength": 40
+    },
+    "ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]*$",
+      "maxLength": 120
+     },
+     "uniqueItems": true
+    },
+    "candidates": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/candidate"
+     }
+    },
+    "verdicts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "verdict"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9.-]*$",
+        "maxLength": 120
+       },
+       "verdict": {
+        "type": "string",
+        "pattern": "^[a-z][a-z-]*$",
+        "maxLength": 40
+       }
+      }
+     }
+    },
+    "kernel": {
+     "type": "string",
+     "pattern": "^[a-z][a-z-]*$",
+     "maxLength": 40
+    }
+   }
+  },
+  "facts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "action",
+    "namespace",
+    "scope",
+    "policy",
+    "invocation",
+    "effects",
+    "inventoryComplete",
+    "observations",
+    "revision",
+    "evidenceRevision"
+   ],
+   "properties": {
+    "action": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "namespace": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9.-]*$",
+     "maxLength": 120
+    },
+    "scope": {
+     "type": "string",
+     "pattern": "^[a-z][a-z-]*$",
+     "maxLength": 40
+    },
+    "policy": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9.-]*$",
+     "maxLength": 120
+    },
+    "invocation": {
+     "type": "string",
+     "pattern": "^[a-z][a-z-]*$",
+     "maxLength": 40
+    },
+    "effects": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]*$",
+      "maxLength": 120
+     },
+     "uniqueItems": true
+    },
+    "inventoryComplete": {
+     "type": "boolean"
+    },
+    "observations": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "change",
+       "request"
+      ],
+      "properties": {
+       "change": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 120
+       },
+       "request": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 120
+       }
+      }
+     }
+    },
+    "revision": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "evidenceRevision": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "accepted": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9.-]*$",
+     "maxLength": 120
+    }
+   }
+  },
+  "candidate": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "identity",
+    "policy",
+    "effects",
+    "cases",
+    "input"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9.-]*$",
+     "maxLength": 120
+    },
+    "identity": {
+     "type": "boolean"
+    },
+    "policy": {
+     "type": "boolean"
+    },
+    "effects": {
+     "type": "boolean"
+    },
+    "cases": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "case",
+       "expected",
+       "observed",
+       "verdict"
+      ],
+      "properties": {
+       "case": {
+        "type": "string",
+        "pattern": "^[a-z][a-z-]*$",
+        "maxLength": 40
+       },
+       "expected": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 120
+       },
+       "observed": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 120
+       },
+       "verdict": {
+        "type": "string",
+        "pattern": "^[a-z][a-z-]*$",
+        "maxLength": 40
+       }
+      }
+     }
+    },
+    "input": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "expected",
+      "observed",
+      "verdict",
+      "allows"
+     ],
+     "properties": {
+      "expected": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 120
+      },
+      "observed": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 120
+      },
+      "verdict": {
+       "type": "string",
+       "pattern": "^[a-z][a-z-]*$",
+       "maxLength": 40
+      },
+      "allows": {
+       "type": "boolean"
+      }
+     }
+    }
+   }
+  }
+ }
+}

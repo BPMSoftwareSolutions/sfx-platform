@@ -1,0 +1,60 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-uses.json",
+ "title": "What deterministic scenario resolution is for, each a use case played as a scene",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "uses"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 1500
+  },
+  "uses": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "title",
+     "intent",
+     "scene"
+    ],
+    "properties": {
+     "$schema": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+     },
+     "intent": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 900
+     },
+     "scene": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,206 @@
+{
+ "$schema": "frontend/contracts/resolution-needs.schema.json",
+ "about": "What the backend adds so scenarios resolve as the scenes show it, each need named by what meets it, by the id it is published and bound under. Most of the foundation is there at sfx-platform 6f74cd01 (research.md, section 6): the reader, the feature spec, the project scenarios document, the scenario reader and the verifier stay. The one dependency removed is the model that groups events into obligations; the resolver takes its place as a capability of the catalogue, the estate stores the declarations it reads, and the platform shows its answers.",
+ "needs": [
+  {
+   "id": "resolve-by-rule",
+   "title": "Propose project scenarios resolves by rule: it reads the project's facts, runs the resolver on every public action through the kernel, and answers each action's disposition with its reasons and evidence beside the scenarios document. A model only words labels once identity, boundaries and bindings are fixed; with every model off, the semantic answer is the same.",
+   "for": "sfx-platform",
+   "by": [
+    "propose-project-scenarios"
+   ],
+   "replaces": [
+    "docs/frontend-kernel/project-scenarios.md#the-agents-proposal",
+    "live-circuit/circuit/agent/js/page.js (the model's grouping request)",
+    "docs/coding-agent/propose-project-scenarios/question.json (at most four proposed scenarios, each tied to an event port)"
+   ],
+   "beats": [
+    "resolve#read/resolve",
+    "resolve#accept/wording",
+    "ambiguous#read/resolve"
+   ]
+  },
+  {
+   "id": "resolver",
+   "title": "The resolver as a versioned capability of the API capability catalogue, written as SEJ (data/sej/resolve-scenario-obligation.json), published by digest, run by the kernel and proven by its fixtures, each reaching the disposition it declares in either order of declarations",
+   "for": "API capability catalogue",
+   "by": [
+    "resolve-scenario-obligation"
+   ],
+   "beats": [
+    "rules#read/run",
+    "rules#order/reversed",
+    "resolve#read/answers"
+   ]
+  },
+  {
+   "id": "declare",
+   "title": "Declaring a feature obligation in its six facets (identity, intent, contracts, policies, evidence, bindings), its canonical feature spec linked by identity, authored by the catalogue and stored by the estate as given",
+   "for": "API capability catalogue",
+   "by": [
+    "declare-feature-obligation"
+   ],
+   "beats": [
+    "resolve#settle/declare",
+    "ambiguous#read/declared"
+   ]
+  },
+  {
+   "id": "bind",
+   "title": "Binding a declared obligation to a project: the action's request, and the ranges of the project's circuits that discharge each operation, each range kept with the digest of its content",
+   "for": "API capability catalogue",
+   "by": [
+    "bind-feature-obligation"
+   ],
+   "beats": [
+    "resolve#settle/bind"
+   ]
+  },
+  {
+   "id": "retain",
+   "title": "An accepted or chosen identity kept by project, action and revision, and read by the resolver as accepted, so a question settled once doesn't come back and a contradiction is a conflict, never a silent replacement",
+   "for": "API capability catalogue",
+   "by": [
+    "retain-scenario-identity"
+   ],
+   "beats": [
+    "ambiguous#settle/choose",
+    "resolve#accept/accept",
+    "counterexample#land/answers"
+   ]
+  },
+  {
+   "id": "facts",
+   "title": "The reader answers each public action's facts beside the SEJ: its trigger (a control, an entry, a gesture), the circuits it reaches, its effect classes and what it reads, and whether its inventory is complete, all by rules kept as data, resolved by the revision's digest",
+   "for": "sfx-platform",
+   "by": [
+    "read-code-into-circuit"
+   ],
+   "beats": [
+    "resolve#read/found"
+   ]
+  },
+  {
+   "id": "observe",
+   "title": "Each declared case pressed on each action through the page kernel, the setup, the probe before, the event and the probe after recorded apart, and what the action did kept by the revision's digest, so evidence is reused for a revision whose SEJ has the same digest and never relabelled for another",
+   "for": "sfx-platform",
+   "by": [
+    "node-page"
+   ],
+   "replaces": [
+    "live-circuit/circuit/kernel/js/project-page.js (after-probes read before completions are copied)"
+   ],
+   "beats": [
+    "counterexample#land/observe",
+    "stale#land/observe",
+    "counterexample#repair/revert"
+   ]
+  },
+  {
+   "id": "binding-content",
+   "title": "The scenario reader checks each bound range by its content, follows a range whose content moved, and assigns every step of the revision either to an operation or to a reason by rule",
+   "for": "sfx-platform",
+   "by": [
+    "scenarios-js"
+   ],
+   "replaces": [
+    "live-circuit/circuit/agent/js/scenarios.js (ranges resolved by name)"
+   ],
+   "beats": [
+    "stale#follow/part",
+    "stale#land/binding"
+   ]
+  },
+  {
+   "id": "digests",
+   "title": "The scenarios document carries two digests: its meaning (identities, operations, variants, with labels and locations left out) and its binding (every range's content), and the resolution's coverage beside discovery's",
+   "for": "sfx-platform",
+   "by": [
+    "project-scenarios-schema"
+   ],
+   "replaces": [
+    "live-circuit/circuit/agent/frontend/contracts/project-scenarios.schema.json"
+   ],
+   "beats": [
+    "stale#land/answers",
+    "resolve#accept/wording"
+   ]
+  },
+  {
+   "id": "verify",
+   "title": "Each case on a scenario's circuit run through the page kernel, its operations answered by what the case observed, reaching the variant the obligation expects or standing as a counterexample",
+   "for": "sfx-platform",
+   "by": [
+    "verify-scenario"
+   ],
+   "beats": [
+    "counterexample#find/run",
+    "counterexample#find/full"
+   ]
+  },
+  {
+   "id": "assembly",
+   "title": "Project code opens a converted project on its circuit assembly: the scenarios document's chips with the declared members beside them, the declared calls as typed connections from a pin over the calling operation, and what is unresolved as a boundary with no invented edge. Chip arrangement is separate from trace discovery and shared with the estate view.",
+   "for": "sfx-platform",
+   "by": [
+    "console-layout-js"
+   ],
+   "replaces": [
+    "live-circuit/circuit/console-layout.js (membership from reached executions, one root when none is kept)"
+   ],
+   "beats": [
+    "resolve#read/resolve",
+    "resolve#read/before",
+    "assembly#run/open"
+   ]
+  },
+  {
+   "id": "canonical-chip",
+   "title": "Every scenario in Project code is the ontology's canonical chip: boundary, Given, the Event with its operations inline, providers with a kernel over each, Then with its variants and the observation band. Every level beneath is reached by pressing a part of it, down to the step a kernel realizes; the six facets light the parts they govern.",
+   "for": "sfx-platform",
+   "by": [
+    "ide-js"
+   ],
+   "replaces": [
+    "live-circuit/circuit/agent/js/ide.js (the scenario card drawn as HTML of its own)"
+   ],
+   "beats": [
+    "resolve#tie/chip",
+    "assembly#drill/chip",
+    "assembly#drill/facet",
+    "assembly#drill/collect",
+    "assembly#drill/step"
+   ]
+  },
+  {
+   "id": "declared-calls",
+   "title": "A binding declares each operation's execution relationship: the ranges it is bound to by content, the capability it invokes, or the adapter that discharges it, and the guard it runs under. The scenario's SEJ is written from those, never from the order of the operations.",
+   "for": "sfx-platform",
+   "by": [
+    "scenarios-sej-js"
+   ],
+   "replaces": [
+    "live-circuit/circuit/agent/js/scenarios.js (sequential dependencies between operations)"
+   ],
+   "beats": [
+    "assembly#drill/capture",
+    "assembly#compare/busy"
+   ]
+  },
+  {
+   "id": "trace-overlay",
+   "title": "A recorded run is joined to the assembly by run, revision, parent visit and the operation it came through, every mismatch reported apart; it lights the chips it visited and the calls it took, with counts and outcomes, over the same topology.",
+   "for": "sfx-platform",
+   "by": [
+    "invocation-join"
+   ],
+   "replaces": [],
+   "beats": [
+    "assembly#run/saved",
+    "assembly#run/visits",
+    "assembly#compare/mismatch",
+    "assembly#compare/top"
+   ]
+  }
+ ]
+}

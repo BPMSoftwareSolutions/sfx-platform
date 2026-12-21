@@ -52,6 +52,46 @@
   {
    "file": "frontend/data/coherence.json",
    "as": "frontendCoherence"
+  },
+  {
+   "file": "frontend/data/resolution/surface.json",
+   "as": "resolutionSurface"
+  },
+  {
+   "file": "frontend/data/resolution/look.json",
+   "as": "resolutionLook"
+  },
+  {
+   "file": "frontend/data/resolution/fit.json",
+   "as": "resolutionFit"
+  },
+  {
+   "file": "frontend/data/resolution/glyphs.json",
+   "as": "resolutionGlyphs"
+  },
+  {
+   "file": "frontend/data/resolution/uses.json",
+   "as": "resolutionUses"
+  },
+  {
+   "file": "frontend/data/resolution/needs.json",
+   "as": "resolutionNeeds"
+  },
+  {
+   "file": "frontend/data/resolution/ruleset.json",
+   "as": "resolutionRuleset"
+  },
+  {
+   "file": "frontend/data/resolution/dispositions.json",
+   "as": "resolutionDispositions"
+  },
+  {
+   "file": "frontend/data/resolution/acts.json",
+   "as": "resolutionActs"
+  },
+  {
+   "file": "frontend/data/resolution/reading.json",
+   "as": "resolutionReading"
   }
  ],
  "contracts": [
@@ -91,6 +131,26 @@
   "frontend/contracts/coherence.schema.json",
   "frontend/contracts/project-scenarios.schema.json",
   "frontend/contracts/propose-project-scenarios-request.schema.json",
-  "frontend/contracts/propose-project-scenarios-result.schema.json"
+  "frontend/contracts/propose-project-scenarios-result.schema.json",
+  "frontend/contracts/resolution-acts.schema.json",
+  "frontend/contracts/resolution-assembly.schema.json",
+  "frontend/contracts/resolution-dispositions.schema.json",
+  "frontend/contracts/resolution-document.schema.json",
+  "frontend/contracts/resolution-evidence.schema.json",
+  "frontend/contracts/resolution-fit.schema.json",
+  "frontend/contracts/resolution-fixtures.schema.json",
+  "frontend/contracts/resolution-look.schema.json",
+  "frontend/contracts/resolution-needs.schema.json",
+  "frontend/contracts/resolution-obligations.schema.json",
+  "frontend/contracts/resolution-project.schema.json",
+  "frontend/contracts/resolution-reading.schema.json",
+  "frontend/contracts/resolution-resolution.schema.json",
+  "frontend/contracts/resolution-ruleset.schema.json",
+  "frontend/contracts/resolution-scene.schema.json",
+  "frontend/contracts/resolution-surface.schema.json",
+  "frontend/contracts/resolution-taken.schema.json",
+  "frontend/contracts/resolution-uses.schema.json",
+  "frontend/contracts/resolution-wording.schema.json",
+  "../sej/contracts/glyphs.schema.json"
  ]
 }

@@ -1,0 +1,1843 @@
+{
+  "$schema": "../contracts/coverage.draft.schema.json",
+  "plan": {
+    "id": "scenario-resolution",
+    "title": "Deterministic scenario resolution",
+    "dependsOn": [
+      "sej-engine",
+      "coding-agent",
+      "frontend-kernel"
+    ],
+    "about": "Deterministic scenario resolution in Project code: a converted project opens on its circuit assembly, every scenario and declared member the ontology's canonical chip with typed calls and an unresolved boundary, recorded runs overlaid on a stable topology, and granularity a drill-down on the chip from OA3 to OA8. Each action is answered by rule, never by a model; Rules runs the resolver on its fixtures. The design's scenes are its acceptance, replayed and captured in both clients and themes."
+  },
+  "designs": [
+    {
+      "id": "sidefx-deterministic-scenario-resolution",
+      "scenes": 6,
+      "digest": "sha256:39ba7d9bc6ae55eb673c06be4abb9d763777a3a095bb5e77a81472ae720740f2"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "project-code",
+      "title": "Project code, the coding agent's IDE for a project",
+      "address": "/circuit/agent?frontend=project&project=<id>",
+      "page": "live-circuit/circuit/agent/js/ide.js",
+      "stylesheet": "live-circuit/circuit/agent/frontend.css",
+      "reach": "Coding agent in the rail, a project opened in Project code, then Assembly or Rules in the view bar, the board given the whole view. Each scene opens on the revision, view and project its start names.",
+      "circuits": true,
+      "panels": [
+        {
+          "id": "dock",
+          "selector": "#sr .sr-dock",
+          "edge": "left",
+          "variable": "--sr-dock",
+          "min": 300,
+          "max": 900,
+          "size": 400
+        },
+        {
+          "id": "evidence",
+          "selector": "#sr .sr-evidence",
+          "edge": "bottom",
+          "variable": "--sr-ev",
+          "min": 120,
+          "max": 1400,
+          "size": 440
+        },
+        {
+          "id": "assembly",
+          "selector": "#sr .sr-asml",
+          "edge": "bottom",
+          "variable": "--sr-asm",
+          "min": 260,
+          "max": 1600,
+          "size": 720
+        },
+        {
+          "id": "rules",
+          "selector": "#sr .sr-rulesl",
+          "edge": "bottom",
+          "variable": "--sr-rules",
+          "min": 240,
+          "max": 1600,
+          "size": 720
+        }
+      ],
+      "screens": 17
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Settle an ambiguous action once",
+      "surface": "project-code",
+      "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
+      "digest": "sha256:5dfeb5f2390b91047ac3fc80ddd7682dc920eec485f14fb4e47257ac1e801285",
+      "chapters": [
+        {
+          "id": "read",
+          "title": "Read and resolve",
+          "screen": "sidefx-deterministic-scenario-resolution/ambiguous/read",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/ambiguous/read/declared",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/ambiguous/read/resolve",
+              "hooks": [
+                "resolve"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/ambiguous/read/answers",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "compare",
+          "title": "Compare both",
+          "screen": "sidefx-deterministic-scenario-resolution/ambiguous/compare",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/ambiguous/compare/container",
+              "hooks": [
+                "trigger:+ Container"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/ambiguous/compare/input",
+              "hooks": [
+                "tie:3"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/ambiguous/compare/other",
+              "hooks": [
+                "cand:drawing.add-one-container"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/ambiguous/compare/verdicts",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "settle",
+          "title": "Settle it",
+          "screen": "sidefx-deterministic-scenario-resolution/ambiguous/settle",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/ambiguous/settle/choose",
+              "hooks": [
+                "choose:+ Container|drawing.add-one-container"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/ambiguous/settle/accept",
+              "hooks": [
+                "accept"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/ambiguous/settle/scenarios",
+              "hooks": [
+                "top"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/ambiguous/settle/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Run the save flow on the assembly and drill down on the chip",
+      "surface": "project-code",
+      "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
+      "digest": "sha256:f261c4d047f62366f5e9fc9e355f98efa6b23d4339920cea832ab641ca7427d6",
+      "chapters": [
+        {
+          "id": "run",
+          "title": "Overlay a run",
+          "screen": "sidefx-deterministic-scenario-resolution/assembly/run",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/assembly/run/open",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/assembly/run/saved",
+              "hooks": [
+                "run:saved"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/assembly/run/wire",
+              "hooks": [
+                "wire:ide.save-drawing|readback"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/assembly/run/visits",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "drill",
+          "title": "Drill down on the chip",
+          "screen": "sidefx-deterministic-scenario-resolution/assembly/drill",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/assembly/drill/chip",
+              "hooks": [
+                "chip:ide.save-drawing"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/assembly/drill/facet",
+              "hooks": [
+                "facet:bindings"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/assembly/drill/capture",
+              "hooks": [
+                "part:operation:capture"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/assembly/drill/collect",
+              "hooks": [
+                "part:operation:collect"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/assembly/drill/step",
+              "hooks": [
+                "mech:src-main-each-line-192|operation:read-1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "compare",
+          "title": "Compare the runs",
+          "screen": "sidefx-deterministic-scenario-resolution/assembly/compare",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/assembly/compare/up",
+              "hooks": [
+                "up:0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/assembly/compare/mismatch",
+              "hooks": [
+                "run:mismatch"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/assembly/compare/busy",
+              "hooks": [
+                "run:busy"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/assembly/compare/top",
+              "hooks": [
+                "top"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/assembly/compare/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Catch a change that contradicts an accepted scenario",
+      "surface": "project-code",
+      "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
+      "digest": "sha256:21eb84b6e744e11fbf77eb339cfd5a81acde230d01f56c640d401001832d96c3",
+      "chapters": [
+        {
+          "id": "land",
+          "title": "A revision lands",
+          "screen": "sidefx-deterministic-scenario-resolution/counterexample/land",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/counterexample/land/landed",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/counterexample/land/observe",
+              "hooks": [
+                "observe"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/counterexample/land/answers",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "find",
+          "title": "Find the counterexample",
+          "screen": "sidefx-deterministic-scenario-resolution/counterexample/find",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/counterexample/find/circle",
+              "hooks": [
+                "trigger:+ Circle"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/counterexample/find/full",
+              "hooks": [
+                "tie:5"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/counterexample/find/run",
+              "hooks": [
+                "run:full"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "title": "Repair it",
+          "screen": "sidefx-deterministic-scenario-resolution/counterexample/repair",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/counterexample/repair/revert",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/counterexample/repair/retained",
+              "hooks": [
+                "tile:resolution"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/counterexample/repair/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Resolve a project into its circuit assembly",
+      "surface": "project-code",
+      "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
+      "digest": "sha256:8f26e0998c8dabd6cd87a5000cc34fbc81703376e6c550bd8bfad5794db7a5f8",
+      "chapters": [
+        {
+          "id": "read",
+          "title": "Read and resolve",
+          "screen": "sidefx-deterministic-scenario-resolution/resolve/read",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/read/found",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/read/source",
+              "hooks": [
+                "src:src-main-save-drawing"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/read/resolve",
+              "hooks": [
+                "resolve"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/read/answers",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/read/before",
+              "hooks": [
+                "asread",
+                "assembled"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "tie",
+          "title": "Tie it out on the chip",
+          "screen": "sidefx-deterministic-scenario-resolution/resolve/tie",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/tie/chip",
+              "hooks": [
+                "chip:drawing.add-one-selected-item"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/tie/circle",
+              "hooks": [
+                "trigger:+ Circle"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/tie/full",
+              "hooks": [
+                "tie:5"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/tie/cell",
+              "hooks": [
+                "run:full"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "settle",
+          "title": "Settle what's open",
+          "screen": "sidefx-deterministic-scenario-resolution/resolve/settle",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/settle/paint",
+              "hooks": [
+                "top",
+                "trigger:Paint it red"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/settle/unbound",
+              "hooks": [
+                "tie:3"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/settle/bind",
+              "hooks": [
+                "supply:restyle-binding"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/settle/move",
+              "hooks": [
+                "top",
+                "trigger:Move right"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/settle/declare",
+              "by": "agent",
+              "hooks": [
+                "declare:drawing.move-selected-item"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "accept",
+          "title": "Accept the assembly",
+          "screen": "sidefx-deterministic-scenario-resolution/resolve/accept",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/accept/assembly",
+              "hooks": [
+                "top"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/accept/wording",
+              "hooks": [
+                "worded"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/accept/accept",
+              "hooks": [
+                "accept"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/resolve/accept/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/rules",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Prove the resolver on its fixtures",
+      "surface": "project-code",
+      "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
+      "digest": "sha256:b8861c81d320d12ca94b31de44228fd31d9eadcdfa58e1cb1ac10d08cb8b44fc",
+      "chapters": [
+        {
+          "id": "read",
+          "title": "The resolver",
+          "screen": "sidefx-deterministic-scenario-resolution/rules/read",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/rules/read/open",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/rules/read/run",
+              "hooks": [
+                "fixtures"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/rules/read/held",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "order",
+          "title": "Order doesn't matter",
+          "screen": "sidefx-deterministic-scenario-resolution/rules/order",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/rules/order/open-competitor",
+              "hooks": [
+                "fixture:open-competitor"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/rules/order/reversed",
+              "hooks": [
+                "fixture:open-competitor-reversed"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/rules/order/step",
+              "hooks": [
+                "part:operation:disposition"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/rules/order/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/stale",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Keep a scenario when its code moves",
+      "surface": "project-code",
+      "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
+      "digest": "sha256:9c4b88c5b70c13cb2da0823228b063ae2f84a2119e2cef81aae4d71ebe82491a",
+      "chapters": [
+        {
+          "id": "land",
+          "title": "A revision lands",
+          "screen": "sidefx-deterministic-scenario-resolution/stale/land",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/stale/land/landed",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/stale/land/binding",
+              "hooks": [
+                "tile:binding"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/stale/land/observe",
+              "hooks": [
+                "observe"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/stale/land/answers",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "follow",
+          "title": "Follow the binding",
+          "screen": "sidefx-deterministic-scenario-resolution/stale/follow",
+          "beats": [
+            {
+              "id": "sidefx-deterministic-scenario-resolution/stale/follow/restyle",
+              "hooks": [
+                "chip:drawing.restyle-selected-item"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/stale/follow/part",
+              "hooks": [
+                "part:operation:apply"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/stale/follow/saves",
+              "hooks": [
+                "gain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/read",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Settle an ambiguous action once: Read and resolve",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/ambiguous",
+      "beat": "sidefx-deterministic-scenario-resolution/ambiguous/read/answers",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/ambiguous/read@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/ambiguous/read@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/ambiguous/read@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/ambiguous/read@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/compare",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Settle an ambiguous action once: Compare both",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/ambiguous",
+      "beat": "sidefx-deterministic-scenario-resolution/ambiguous/compare/verdicts",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/ambiguous/compare@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/ambiguous/compare@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/ambiguous/compare@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/ambiguous/compare@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/settle",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Settle an ambiguous action once: Settle it",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/ambiguous",
+      "beat": "sidefx-deterministic-scenario-resolution/ambiguous/settle/saves",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/ambiguous/settle@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/ambiguous/settle@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/ambiguous/settle@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/ambiguous/settle@desktop-light-1600",
+        "sidefx-deterministic-scenario-resolution/ambiguous/settle@web-dark-390",
+        "sidefx-deterministic-scenario-resolution/ambiguous/settle@web-light-390"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/run",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Run the save flow on the assembly and drill down on the chip: Overlay a run",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/assembly",
+      "beat": "sidefx-deterministic-scenario-resolution/assembly/run/visits",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/assembly/run@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/assembly/run@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/assembly/run@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/assembly/run@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/drill",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Run the save flow on the assembly and drill down on the chip: Drill down on the chip",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/assembly",
+      "beat": "sidefx-deterministic-scenario-resolution/assembly/drill/step",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/assembly/drill@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/assembly/drill@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/assembly/drill@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/assembly/drill@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/compare",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Run the save flow on the assembly and drill down on the chip: Compare the runs",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/assembly",
+      "beat": "sidefx-deterministic-scenario-resolution/assembly/compare/saves",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/assembly/compare@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/assembly/compare@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/assembly/compare@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/assembly/compare@desktop-light-1600",
+        "sidefx-deterministic-scenario-resolution/assembly/compare@web-dark-390",
+        "sidefx-deterministic-scenario-resolution/assembly/compare@web-light-390"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/land",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Catch a change that contradicts an accepted scenario: A revision lands",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/counterexample",
+      "beat": "sidefx-deterministic-scenario-resolution/counterexample/land/answers",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/counterexample/land@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/counterexample/land@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/counterexample/land@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/counterexample/land@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/find",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Catch a change that contradicts an accepted scenario: Find the counterexample",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/counterexample",
+      "beat": "sidefx-deterministic-scenario-resolution/counterexample/find/run",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/counterexample/find@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/counterexample/find@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/counterexample/find@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/counterexample/find@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/repair",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Catch a change that contradicts an accepted scenario: Repair it",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/counterexample",
+      "beat": "sidefx-deterministic-scenario-resolution/counterexample/repair/saves",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/counterexample/repair@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/counterexample/repair@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/counterexample/repair@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/counterexample/repair@desktop-light-1600",
+        "sidefx-deterministic-scenario-resolution/counterexample/repair@web-dark-390",
+        "sidefx-deterministic-scenario-resolution/counterexample/repair@web-light-390"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/read",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Resolve a project into its circuit assembly: Read and resolve",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/resolve",
+      "beat": "sidefx-deterministic-scenario-resolution/resolve/read/before",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/resolve/read@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/resolve/read@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/resolve/read@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/resolve/read@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/tie",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Resolve a project into its circuit assembly: Tie it out on the chip",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/resolve",
+      "beat": "sidefx-deterministic-scenario-resolution/resolve/tie/cell",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/resolve/tie@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/resolve/tie@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/resolve/tie@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/resolve/tie@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/settle",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Resolve a project into its circuit assembly: Settle what's open",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/resolve",
+      "beat": "sidefx-deterministic-scenario-resolution/resolve/settle/declare",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/resolve/settle@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/resolve/settle@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/resolve/settle@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/resolve/settle@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/accept",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Resolve a project into its circuit assembly: Accept the assembly",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/resolve",
+      "beat": "sidefx-deterministic-scenario-resolution/resolve/accept/saves",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/resolve/accept@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/resolve/accept@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/resolve/accept@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/resolve/accept@desktop-light-1600",
+        "sidefx-deterministic-scenario-resolution/resolve/accept@web-dark-390",
+        "sidefx-deterministic-scenario-resolution/resolve/accept@web-light-390"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/rules/read",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Prove the resolver on its fixtures: The resolver",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/rules",
+      "beat": "sidefx-deterministic-scenario-resolution/rules/read/held",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/rules/read@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/rules/read@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/rules/read@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/rules/read@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/rules/order",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Prove the resolver on its fixtures: Order doesn't matter",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/rules",
+      "beat": "sidefx-deterministic-scenario-resolution/rules/order/saves",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/rules/order@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/rules/order@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/rules/order@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/rules/order@desktop-light-1600",
+        "sidefx-deterministic-scenario-resolution/rules/order@web-dark-390",
+        "sidefx-deterministic-scenario-resolution/rules/order@web-light-390"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/stale/land",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Keep a scenario when its code moves: A revision lands",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/stale",
+      "beat": "sidefx-deterministic-scenario-resolution/stale/land/answers",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/stale/land@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/stale/land@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/stale/land@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/stale/land@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/stale/follow",
+      "design": "sidefx-deterministic-scenario-resolution",
+      "title": "Keep a scenario when its code moves: Follow the binding",
+      "surface": "project-code",
+      "scene": "sidefx-deterministic-scenario-resolution/stale",
+      "beat": "sidefx-deterministic-scenario-resolution/stale/follow/saves",
+      "captures": [
+        "sidefx-deterministic-scenario-resolution/stale/follow@web-dark-1600",
+        "sidefx-deterministic-scenario-resolution/stale/follow@web-light-1600",
+        "sidefx-deterministic-scenario-resolution/stale/follow@desktop-dark-1600",
+        "sidefx-deterministic-scenario-resolution/stale/follow@desktop-light-1600",
+        "sidefx-deterministic-scenario-resolution/stale/follow@web-dark-390",
+        "sidefx-deterministic-scenario-resolution/stale/follow@web-light-390"
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/read@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/ambiguous/read",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/read@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/ambiguous/read",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/read@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/ambiguous/read",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/read@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/ambiguous/read",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/compare@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/ambiguous/compare",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/compare@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/ambiguous/compare",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/compare@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/ambiguous/compare",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/compare@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/ambiguous/compare",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/settle@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/ambiguous/settle",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/settle@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/ambiguous/settle",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/settle@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/ambiguous/settle",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/settle@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/ambiguous/settle",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/run@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/assembly/run",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/run@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/assembly/run",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/run@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/assembly/run",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/run@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/assembly/run",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/drill@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/assembly/drill",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/drill@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/assembly/drill",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/drill@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/assembly/drill",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/drill@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/assembly/drill",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/compare@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/assembly/compare",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/compare@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/assembly/compare",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/compare@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/assembly/compare",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/compare@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/assembly/compare",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/land@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/counterexample/land",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/land@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/counterexample/land",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/land@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/counterexample/land",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/land@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/counterexample/land",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/find@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/counterexample/find",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/find@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/counterexample/find",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/find@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/counterexample/find",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/find@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/counterexample/find",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/repair@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/counterexample/repair",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/repair@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/counterexample/repair",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/repair@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/counterexample/repair",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/repair@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/counterexample/repair",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/read@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/read",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/read@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/read",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/read@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/read",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/read@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/read",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/tie@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/tie",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/tie@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/tie",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/tie@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/tie",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/tie@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/tie",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/settle@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/settle",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/settle@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/settle",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/settle@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/settle",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/settle@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/settle",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/accept@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/accept",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/accept@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/accept",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/accept@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/accept",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/accept@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/accept",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/rules/read@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/rules/read",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/rules/read@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/rules/read",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/rules/read@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/rules/read",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/rules/read@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/rules/read",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/rules/order@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/rules/order",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/rules/order@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/rules/order",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/rules/order@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/rules/order",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/rules/order@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/rules/order",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/stale/land@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/stale/land",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/stale/land@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/stale/land",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/stale/land@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/stale/land",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/stale/land@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/stale/land",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/stale/follow@web-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/stale/follow",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/stale/follow@web-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/stale/follow",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/stale/follow@desktop-dark-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/stale/follow",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/stale/follow@desktop-light-1600",
+      "screen": "sidefx-deterministic-scenario-resolution/stale/follow",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/settle@web-dark-390",
+      "screen": "sidefx-deterministic-scenario-resolution/ambiguous/settle",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/ambiguous/settle@web-light-390",
+      "screen": "sidefx-deterministic-scenario-resolution/ambiguous/settle",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/compare@web-dark-390",
+      "screen": "sidefx-deterministic-scenario-resolution/assembly/compare",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/assembly/compare@web-light-390",
+      "screen": "sidefx-deterministic-scenario-resolution/assembly/compare",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/repair@web-dark-390",
+      "screen": "sidefx-deterministic-scenario-resolution/counterexample/repair",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/counterexample/repair@web-light-390",
+      "screen": "sidefx-deterministic-scenario-resolution/counterexample/repair",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/accept@web-dark-390",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/accept",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/resolve/accept@web-light-390",
+      "screen": "sidefx-deterministic-scenario-resolution/resolve/accept",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/rules/order@web-dark-390",
+      "screen": "sidefx-deterministic-scenario-resolution/rules/order",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/rules/order@web-light-390",
+      "screen": "sidefx-deterministic-scenario-resolution/rules/order",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/stale/follow@web-dark-390",
+      "screen": "sidefx-deterministic-scenario-resolution/stale/follow",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-deterministic-scenario-resolution/stale/follow@web-light-390",
+      "screen": "sidefx-deterministic-scenario-resolution/stale/follow",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "adopted": {
+    "contracts": [
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "ruleset",
+        "digest": "sha256:ced651705554252a2bc28212c07430e758ddc71dae907ab65f9debc342b05a66"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "obligations",
+        "digest": "sha256:7064d3c34a6f17a118cc82289367c47a5abe60cc1da711db9327452cf6c9169b"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "dispositions",
+        "digest": "sha256:85c65f92a143c8498afd5d79a2e9d6a01e69729c3ff7d891c62bb2a432497aa9"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "fixtures",
+        "digest": "sha256:bc02dbb520096982c0ea7f2532cc60a016aecf6ab0e36189e5ca5487faa04b11"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "project",
+        "digest": "sha256:d720aeb952125462ffaf2bf62eae8050c53196a02fd20112a1405f820b89fb91"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "evidence",
+        "digest": "sha256:c4b34922a62716390412c8927d001b7d26168a95336af18c11b84d9685e68a77"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "wording",
+        "digest": "sha256:f817c3a9fe4f2c2cfd4742dcdfd57595235c5222deb12b9c9b27e7c9dd602919"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "resolution",
+        "digest": "sha256:b69a2fff7c3c675a1c441d160a89b21be81a410c268adeefc3d28ed603217c6c"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "document",
+        "digest": "sha256:865326da6374dff87a4d8470cbcb4a3d21a7344f561175accfd5f9d82f94c322"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "assembly",
+        "digest": "sha256:59210ddc24c920958247a54a2f61a8dc02ff75204543f5d4482798ea9fd95ef7"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "acts",
+        "digest": "sha256:2545d0efa80aa13234bd2bec0e5eeb16666d8004dbf633612e7d7410d68d6e56"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "taken",
+        "digest": "sha256:33fa21a324f1a58c18a56e97c672a8d681f41f8a18393076b70a543332972dd1"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "scene",
+        "digest": "sha256:371e0f5299096218d3a1b117f4859028b7f33351c528f09d17616c6b0bbad7ec"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "surface",
+        "digest": "sha256:4f613d93abf0da93392524324def0c7665fba8400397d72ed2e47693ab50133a"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "look",
+        "digest": "sha256:aafb8d797420c60add60b03762d095530d4512e323d2b2cfa368953bb6dc58ed"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "uses",
+        "digest": "sha256:0e7824f055d8741caece222f9cfa543a3bbab98f84b2ae323125b12a235527c5"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "needs",
+        "digest": "sha256:fde7ceb3160d0c4ff49201590b68fbc44e35e7f385be232c6e32c82e0d4bf665"
+      },
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "fit",
+        "digest": "sha256:3fadd15f468694e3f47269558d6336f41f56c184d2792b6f572a9f2c4371923c"
+      }
+    ],
+    "styles": [
+      {
+        "design": "sidefx-deterministic-scenario-resolution",
+        "name": "styles/sidefx-deterministic-scenario-resolution.css",
+        "digest": "sha256:5e7397448f25b09fd7c96b0944cb9511bd55fec2e17275bb0c26c42f2b7b0790"
+      }
+    ]
+  },
+  "kernels": {
+    "design": "circuit-maintenance",
+    "file": "data/kernels.json",
+    "digest": "sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7",
+    "rule": "Every provider a circuit draws on a surface that draws circuits stands under exactly one runtime kernel, wired to it once: the kernel its profile names (a profile of the kernels document, or the one its port's declared language gives it), else the run's own kernel through the generic capability invocation, which is the document's first when the run names none.",
+    "kernels": [
+      {
+        "id": "node",
+        "word": "Node",
+        "runtime": "Node 20.19.0"
+      },
+      {
+        "id": "csharp",
+        "word": ".NET",
+        "runtime": ".NET 10.0.6"
+      },
+      {
+        "id": "java",
+        "word": "Java",
+        "runtime": "Java 21.0.12"
+      },
+      {
+        "id": "python",
+        "word": "Python",
+        "runtime": "Python 3.12.10"
+      }
+    ],
+    "profiles": {
+      "triage-ticket": "node",
+      "invoice-late-fee": "csharp",
+      "stock-reorder": "java",
+      "earnings-quality": "python"
+    },
+    "run": "node",
+    "surfaces": [
+      "project-code"
+    ]
+  },
+  "evidence": {
+    "beat": [
+      "replay",
+      "hooks"
+    ],
+    "capture": [
+      "screenshot",
+      "console",
+      "nothing-admitted"
+    ],
+    "panel": [
+      "handle",
+      "variable"
+    ],
+    "contract": [
+      "held"
+    ],
+    "style": [
+      "carried"
+    ],
+    "kernels": [
+      "recorded",
+      "wired",
+      "rule",
+      "seen"
+    ]
+  },
+  "totals": {
+    "scenes": 6,
+    "chapters": 17,
+    "beats": 66,
+    "sej": 0,
+    "agent": 15,
+    "hooks": 39,
+    "screens": 17,
+    "captures": 80,
+    "panels": 4,
+    "contracts": 18,
+    "styles": 1,
+    "kernels": 80
+  }
+}

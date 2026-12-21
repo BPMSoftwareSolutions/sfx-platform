@@ -1,0 +1,487 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-document.json",
+ "title": "The project's scenarios document, as the resolution writes it",
+ "description": "scenarios/scenarios.json as the resolution projects it: one scenario for each obligation an action resolved to and for each member the assembly declares, its operations bound to the revision's circuits, every step claimed or unassigned under a kind with its reason, coverage, and two digests: the meaning (obligations, actions, outcomes and operations, labels and locations left out) and the binding (every bound range by its content). sfx-platform's project-scenarios contract takes these on.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "revision",
+  "proposed",
+  "scenarios",
+  "unassigned",
+  "coverage",
+  "digests"
+ ],
+ "properties": {
+  "contractId": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*\\.v[0-9]+$"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "proposed": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "command",
+    "rules"
+   ],
+   "properties": {
+    "command": {
+     "type": "string",
+     "pattern": "^[a-z][a-z-]*$",
+     "maxLength": 40
+    },
+    "rules": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "run": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120,
+     "description": "The run of propose-project-scenarios that answered, once one has."
+    }
+   }
+  },
+  "scenarios": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/scenario"
+   }
+  },
+  "unassigned": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "at",
+     "steps",
+     "kind"
+    ],
+    "properties": {
+     "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "steps": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z-]*$",
+      "maxLength": 40
+     }
+    }
+   }
+  },
+  "coverage": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "steps",
+    "claimed",
+    "unassigned"
+   ],
+   "properties": {
+    "steps": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "claimed": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "unassigned": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "digests": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "semantic",
+    "binding"
+   ],
+   "properties": {
+    "semantic": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "binding": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+   }
+  }
+ },
+ "$defs": {
+  "scenario": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "label",
+    "identity",
+    "basis",
+    "obligation",
+    "actions",
+    "stands",
+    "input",
+    "event",
+    "outcomes",
+    "operations",
+    "fixtures"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z-]*$",
+     "maxLength": 40
+    },
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "identity": {
+     "enum": [
+      "proposed",
+      "declared"
+     ]
+    },
+    "basis": {
+     "enum": [
+      "derived",
+      "inferred",
+      "declared"
+     ],
+     "description": "derived: resolved by rule from an action's facts; declared: a member the assembly declares beside what resolves; inferred: a model's, never written by this resolution."
+    },
+    "obligation": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9.-]*$",
+     "maxLength": 120
+    },
+    "actions": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "minItems": 1,
+     "uniqueItems": true
+    },
+    "stands": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z_]*$",
+      "maxLength": 40
+     },
+     "minItems": 0,
+     "uniqueItems": true,
+     "description": "The resolver's answers for the actions resolved to it; empty for a declared member, which no action of the page resolves to."
+    },
+    "input": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "contract",
+      "fields"
+     ],
+     "properties": {
+      "contract": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9.-]*$",
+       "maxLength": 120
+      },
+      "fields": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "name",
+         "type",
+         "says"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z-]*$",
+          "maxLength": 40
+         },
+         "says": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         }
+        }
+       }
+      }
+     }
+    },
+    "event": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "responsibility"
+     ],
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[a-z][a-z-]*$",
+       "maxLength": 40
+      },
+      "responsibility": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    },
+    "outcomes": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "label",
+       "says",
+       "classification"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z-]*$",
+        "maxLength": 40
+       },
+       "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+       },
+       "says": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+       },
+       "classification": {
+        "enum": [
+         "success",
+         "refusal",
+         "failure"
+        ]
+       }
+      }
+     }
+    },
+    "operations": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "label",
+       "does",
+       "basis",
+       "at"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z-]*$",
+        "maxLength": 40
+       },
+       "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+       },
+       "does": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+       },
+       "basis": {
+        "enum": [
+         "derived",
+         "inferred",
+         "declared"
+        ]
+       },
+       "at": {
+        "type": "array",
+        "minItems": 0,
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "circuit"
+         ],
+         "properties": {
+          "circuit": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          },
+          "from": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          },
+          "to": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          }
+         }
+        },
+        "description": "The ranges of the revision's circuits the operation is bound to, by content; empty for an operation that calls another capability or that an adapter discharges."
+       },
+       "invokes": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+        "maxLength": 120,
+        "description": "The obligation this operation calls: a declared execution relationship, typed by the callee's input and product."
+       },
+       "adapter": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 80,
+        "description": "The provider that discharges this operation outside the project's circuits."
+       },
+       "broken": {
+        "const": true,
+        "description": "A range the operation is bound to no longer stands at this revision: a boundary the assembly shows unresolved."
+       }
+      },
+      "oneOf": [
+       {
+        "required": [
+         "invokes"
+        ],
+        "properties": {
+         "at": {
+          "maxItems": 0
+         }
+        }
+       },
+       {
+        "required": [
+         "adapter"
+        ],
+        "properties": {
+         "at": {
+          "maxItems": 0
+         }
+        }
+       },
+       {
+        "not": {
+         "anyOf": [
+          {
+           "required": [
+            "invokes"
+           ]
+          },
+          {
+           "required": [
+            "adapter"
+           ]
+          }
+         ]
+        },
+        "anyOf": [
+         {
+          "properties": {
+           "at": {
+            "minItems": 1
+           }
+          }
+         },
+         {
+          "required": [
+           "broken"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "fixtures": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "case",
+       "expect"
+      ],
+      "properties": {
+       "case": {
+        "type": "string",
+        "pattern": "^[a-z][a-z-]*$",
+        "maxLength": 40
+       },
+       "expect": {
+        "type": "string",
+        "pattern": "^[a-z][a-z-]*$",
+        "maxLength": 40
+       }
+      }
+     }
+    },
+    "trigger": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "action"
+     ],
+     "properties": {
+      "kind": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$",
+       "maxLength": 40
+      },
+      "action": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      }
+     },
+     "description": "What starts a declared member: an entry of the page, or a caller outside the project."
+    },
+    "kernel": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 40,
+     "description": "The runtime kernel a declared member's circuit runs on."
+    }
+   }
+  }
+ }
+}

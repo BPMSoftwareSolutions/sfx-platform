@@ -1,0 +1,547 @@
+{
+  "$schema": "contracts/consumer.schema.json",
+  "id": "scenario-resolution",
+  "word": "Scenario resolution",
+  "place": "agent",
+  "glyph": "assembly",
+  "about": "Project code opens a converted project on its circuit assembly. Each public action is answered by the resolver's rules through the kernel, and a model words labels only. Each need names what meets it. Inspection admits no run.",
+  "every": {
+    "about": "Every use case opens on the assembly, each scenario the canonical chip.",
+    "needs": [
+      "assembly",
+      "canonical-chip"
+    ]
+  },
+  "lanes": [
+    {
+      "id": "requirement",
+      "word": "Requirements",
+      "glyph": "receipt",
+      "about": "These requirements remain open until the capability that meets each has revision-bound evidence."
+    },
+    {
+      "id": "own",
+      "word": "In Project code",
+      "glyph": "assembly",
+      "about": "sfx-platform's own: its page, its scenario reader, its page kernel and its contract."
+    }
+  ],
+  "domains": [
+    "code"
+  ],
+  "contracts": {},
+  "shared": {},
+  "capabilities": [],
+  "declarations": [],
+  "makes": [
+    {
+      "id": "resolve-by-rule",
+      "kind": "requirement",
+      "meets": [
+        "resolve-by-rule"
+      ],
+      "commands": [
+        "propose-project-scenarios"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for propose-project-scenarios. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "resolver",
+      "kind": "requirement",
+      "meets": [
+        "resolver"
+      ],
+      "commands": [
+        "resolve-scenario-obligation"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for resolve-scenario-obligation. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "declare",
+      "kind": "requirement",
+      "meets": [
+        "declare"
+      ],
+      "commands": [
+        "declare-feature-obligation"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for declare-feature-obligation. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "bind",
+      "kind": "requirement",
+      "meets": [
+        "bind"
+      ],
+      "commands": [
+        "bind-feature-obligation"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for bind-feature-obligation. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "retain",
+      "kind": "requirement",
+      "meets": [
+        "retain"
+      ],
+      "commands": [
+        "retain-scenario-identity"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for retain-scenario-identity. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "facts",
+      "kind": "requirement",
+      "meets": [
+        "facts"
+      ],
+      "commands": [
+        "read-code-into-circuit"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for read-code-into-circuit. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "observe",
+      "kind": "own",
+      "meets": [
+        "observe"
+      ],
+      "about": "Each declared case pressed on each action through the page kernel, the setup, the probe before, the event and the probe after recorded apart, and what the action did kept by the revision's digest, so evidence is reused for a revision whose SEJ has the same digest and never relabelled for another"
+    },
+    {
+      "id": "binding-content",
+      "kind": "own",
+      "meets": [
+        "binding-content"
+      ],
+      "about": "The scenario reader checks each bound range by its content, follows a range whose content moved, and assigns every step of the revision either to an operation or to a reason by rule"
+    },
+    {
+      "id": "digests",
+      "kind": "own",
+      "meets": [
+        "digests"
+      ],
+      "about": "The scenarios document carries two digests: its meaning (identities, operations, variants, with labels and locations left out) and its binding (every range's content), and the resolution's coverage beside discovery's"
+    },
+    {
+      "id": "verify",
+      "kind": "own",
+      "meets": [
+        "verify"
+      ],
+      "about": "Each case on a scenario's circuit run through the page kernel, its operations answered by what the case observed, reaching the variant the obligation expects or standing as a counterexample"
+    },
+    {
+      "id": "assembly",
+      "kind": "own",
+      "meets": [
+        "assembly"
+      ],
+      "about": "Project code opens a converted project on its circuit assembly: the scenarios document's chips with the declared members beside them, the declared calls as typed connections from a pin over the calling operation, and what is unresolved as a boundary with no invented edge. Chip arrangement is separate from trace discovery and shared with the estate view."
+    },
+    {
+      "id": "canonical-chip",
+      "kind": "own",
+      "meets": [
+        "canonical-chip"
+      ],
+      "about": "Every scenario in Project code is the ontology's canonical chip: boundary, Given, the Event with its operations inline, providers with a kernel over each, Then with its variants and the observation band. Every level beneath is reached by pressing a part of it, down to the step a kernel realizes; the six facets light the parts they govern."
+    },
+    {
+      "id": "declared-calls",
+      "kind": "own",
+      "meets": [
+        "declared-calls"
+      ],
+      "about": "A binding declares each operation's execution relationship: the ranges it is bound to by content, the capability it invokes, or the adapter that discharges it, and the guard it runs under. The scenario's SEJ is written from those, never from the order of the operations."
+    },
+    {
+      "id": "trace-overlay",
+      "kind": "own",
+      "meets": [
+        "trace-overlay"
+      ],
+      "about": "A recorded run is joined to the assembly by run, revision, parent visit and the operation it came through, every mismatch reported apart; it lights the chips it visited and the calls it took, with counts and outcomes, over the same topology."
+    }
+  ],
+  "cases": [
+    {
+      "id": "resolve",
+      "short": "Resolve",
+      "title": "Resolve a project's scenarios by rule",
+      "chapters": [
+        "Read and resolve",
+        "Tie it out on the chip",
+        "Settle what's open",
+        "Accept the assembly"
+      ],
+      "beats": [
+        "read-found",
+        "read-source",
+        "read-resolve",
+        "read-answers",
+        "read-before",
+        "tie-chip",
+        "tie-circle",
+        "tie-full",
+        "tie-cell",
+        "settle-paint",
+        "settle-unbound",
+        "settle-bind",
+        "settle-move",
+        "settle-declare",
+        "accept-assembly",
+        "accept-wording",
+        "accept-accept",
+        "accept-saves"
+      ]
+    },
+    {
+      "id": "assembly",
+      "short": "Assembly",
+      "title": "See a converted project as its assembly, and drill down on the chip",
+      "chapters": [
+        "Overlay a run",
+        "Drill down on the chip",
+        "Compare the runs"
+      ],
+      "beats": [
+        "run-open",
+        "run-saved",
+        "run-wire",
+        "run-visits",
+        "drill-chip",
+        "drill-facet",
+        "drill-capture",
+        "drill-collect",
+        "drill-step",
+        "compare-up",
+        "compare-mismatch",
+        "compare-busy",
+        "compare-top",
+        "compare-saves"
+      ]
+    },
+    {
+      "id": "ambiguous",
+      "short": "Ambiguous",
+      "title": "Settle an ambiguous action once",
+      "chapters": [
+        "Read and resolve",
+        "Compare both",
+        "Settle it"
+      ],
+      "beats": [
+        "read-declared",
+        "read-resolve",
+        "read-answers",
+        "compare-container",
+        "compare-input",
+        "compare-other",
+        "compare-verdicts",
+        "settle-choose",
+        "settle-accept",
+        "settle-scenarios",
+        "settle-saves"
+      ]
+    },
+    {
+      "id": "counterexample",
+      "short": "Counterexample",
+      "title": "Catch a change that contradicts an accepted scenario",
+      "chapters": [
+        "A revision lands",
+        "Find the counterexample",
+        "Repair it"
+      ],
+      "beats": [
+        "land-landed",
+        "land-observe",
+        "land-answers",
+        "find-circle",
+        "find-full",
+        "find-run",
+        "repair-revert",
+        "repair-retained",
+        "repair-saves"
+      ]
+    },
+    {
+      "id": "stale",
+      "short": "Stale",
+      "title": "Keep a scenario when its code moves",
+      "chapters": [
+        "A revision lands",
+        "Follow the binding"
+      ],
+      "beats": [
+        "land-landed",
+        "land-binding",
+        "land-observe",
+        "land-answers",
+        "follow-restyle",
+        "follow-part",
+        "follow-saves"
+      ]
+    },
+    {
+      "id": "rules",
+      "short": "Rules",
+      "title": "Prove the resolver on its fixtures",
+      "chapters": [
+        "The resolver",
+        "Order doesn't matter"
+      ],
+      "beats": [
+        "read-open",
+        "read-run",
+        "read-held",
+        "order-open-competitor",
+        "order-reversed",
+        "order-step",
+        "order-saves"
+      ]
+    }
+  ],
+  "needs": [
+    {
+      "id": "resolve-by-rule",
+      "word": "Resolve scenarios by rule",
+      "what": "Propose project scenarios resolves by rule: it reads the project's facts, runs the resolver on every public action through the kernel, and answers each action's disposition with its reasons and evidence beside the scenarios document. A model only words labels once identity, boundaries and bindings are fixed; with every model off, the semantic answer is the same.",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "propose-project-scenarios"
+      ],
+      "seen": [
+        "resolve#read-resolve",
+        "resolve#accept-wording",
+        "ambiguous#read-resolve"
+      ],
+      "shared": false
+    },
+    {
+      "id": "resolver",
+      "word": "The resolver, proven on its fixtures",
+      "what": "The resolver as a versioned capability of the API capability catalogue, written as SEJ (data/sej/resolve-scenario-obligation.json), published by digest, run by the kernel and proven by its fixtures, each reaching the disposition it declares in either order of declarations",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "resolve-scenario-obligation"
+      ],
+      "seen": [
+        "rules#read-run",
+        "rules#order-reversed",
+        "resolve#read-answers"
+      ],
+      "shared": false
+    },
+    {
+      "id": "declare",
+      "word": "Declare an obligation in six facets",
+      "what": "Declaring a feature obligation in its six facets (identity, intent, contracts, policies, evidence, bindings), its canonical feature spec linked by identity, authored by the catalogue and stored by the estate as given",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "declare-feature-obligation"
+      ],
+      "seen": [
+        "resolve#settle-declare",
+        "ambiguous#read-declared"
+      ],
+      "shared": false
+    },
+    {
+      "id": "bind",
+      "word": "Bind an obligation by content",
+      "what": "Binding a declared obligation to a project: the action's request, and the ranges of the project's circuits that discharge each operation, each range kept with the digest of its content",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "bind-feature-obligation"
+      ],
+      "seen": [
+        "resolve#settle-bind"
+      ],
+      "shared": false
+    },
+    {
+      "id": "retain",
+      "word": "Keep a settled identity",
+      "what": "An accepted or chosen identity kept by project, action and revision, and read by the resolver as accepted, so a question settled once doesn't come back and a contradiction is a conflict, never a silent replacement",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "retain-scenario-identity"
+      ],
+      "seen": [
+        "ambiguous#settle-choose",
+        "resolve#accept-accept",
+        "counterexample#land-answers"
+      ],
+      "shared": false
+    },
+    {
+      "id": "facts",
+      "word": "Each action's facts",
+      "what": "The reader answers each public action's facts beside the SEJ: its trigger (a control, an entry, a gesture), the circuits it reaches, its effect classes and what it reads, and whether its inventory is complete, all by rules kept as data, resolved by the revision's digest",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "read-code-into-circuit"
+      ],
+      "seen": [
+        "resolve#read-found"
+      ],
+      "shared": false
+    },
+    {
+      "id": "observe",
+      "word": "Observe each case, kept by digest",
+      "what": "Each declared case pressed on each action through the page kernel, the setup, the probe before, the event and the probe after recorded apart, and what the action did kept by the revision's digest, so evidence is reused for a revision whose SEJ has the same digest and never relabelled for another",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [
+        "node-page"
+      ],
+      "seen": [
+        "counterexample#land-observe",
+        "stale#land-observe",
+        "counterexample#repair-revert"
+      ],
+      "shared": false
+    },
+    {
+      "id": "binding-content",
+      "word": "Ranges checked by content",
+      "what": "The scenario reader checks each bound range by its content, follows a range whose content moved, and assigns every step of the revision either to an operation or to a reason by rule",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [
+        "scenarios-js"
+      ],
+      "seen": [
+        "stale#follow-part",
+        "stale#land-binding"
+      ],
+      "shared": false
+    },
+    {
+      "id": "digests",
+      "word": "The document's meaning and binding",
+      "what": "The scenarios document carries two digests: its meaning (identities, operations, variants, with labels and locations left out) and its binding (every range's content), and the resolution's coverage beside discovery's",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [
+        "project-scenarios-schema"
+      ],
+      "seen": [
+        "stale#land-answers",
+        "resolve#accept-wording"
+      ],
+      "shared": false
+    },
+    {
+      "id": "verify",
+      "word": "Each case verified on the chip",
+      "what": "Each case on a scenario's circuit run through the page kernel, its operations answered by what the case observed, reaching the variant the obligation expects or standing as a counterexample",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [
+        "verify-scenario"
+      ],
+      "seen": [
+        "counterexample#find-run",
+        "counterexample#find-full"
+      ],
+      "shared": false
+    },
+    {
+      "id": "assembly",
+      "word": "The circuit assembly",
+      "what": "Project code opens a converted project on its circuit assembly: the scenarios document's chips with the declared members beside them, the declared calls as typed connections from a pin over the calling operation, and what is unresolved as a boundary with no invented edge. Chip arrangement is separate from trace discovery and shared with the estate view.",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [
+        "console-layout-js"
+      ],
+      "seen": [
+        "resolve#read-resolve",
+        "resolve#read-before",
+        "assembly#run-open"
+      ],
+      "shared": false
+    },
+    {
+      "id": "canonical-chip",
+      "word": "Every scenario the canonical chip",
+      "what": "Every scenario in Project code is the ontology's canonical chip: boundary, Given, the Event with its operations inline, providers with a kernel over each, Then with its variants and the observation band. Every level beneath is reached by pressing a part of it, down to the step a kernel realizes; the six facets light the parts they govern.",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [
+        "ide-js"
+      ],
+      "seen": [
+        "resolve#tie-chip",
+        "assembly#drill-chip",
+        "assembly#drill-facet",
+        "assembly#drill-collect",
+        "assembly#drill-step"
+      ],
+      "shared": false
+    },
+    {
+      "id": "declared-calls",
+      "word": "SEJ written from declared calls",
+      "what": "A binding declares each operation's execution relationship: the ranges it is bound to by content, the capability it invokes, or the adapter that discharges it, and the guard it runs under. The scenario's SEJ is written from those, never from the order of the operations.",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [
+        "scenarios-sej-js"
+      ],
+      "seen": [
+        "assembly#drill-capture",
+        "assembly#compare-busy"
+      ],
+      "shared": false
+    },
+    {
+      "id": "trace-overlay",
+      "word": "A recorded run overlaid",
+      "what": "A recorded run is joined to the assembly by run, revision, parent visit and the operation it came through, every mismatch reported apart; it lights the chips it visited and the calls it took, with counts and outcomes, over the same topology.",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [
+        "invocation-join"
+      ],
+      "seen": [
+        "assembly#run-saved",
+        "assembly#run-visits",
+        "assembly#compare-mismatch",
+        "assembly#compare-top"
+      ],
+      "shared": false
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-acts.json",
+ "title": "What an open resolution calls for, each an authored change",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "acts"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 900
+  },
+  "acts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "glyph",
+     "label",
+     "about",
+     "when",
+     "does",
+     "by"
+    ],
+    "properties": {
+     "$schema": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 40
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+     },
+     "by": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "when": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "dispositions"
+      ],
+      "properties": {
+       "$schema": {
+        "type": "string"
+       },
+       "dispositions": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string",
+         "pattern": "^[A-Z_]+$"
+        }
+       },
+       "action": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+       },
+       "obligation": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+        "maxLength": 120
+       }
+      }
+     },
+     "does": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+       "supply": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 80
+       },
+       "declare": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+        "maxLength": 120
+       },
+       "choose": {
+        "const": true
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

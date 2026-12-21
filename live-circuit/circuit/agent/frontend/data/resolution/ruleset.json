@@ -1,0 +1,41 @@
+{
+ "$schema": "frontend/contracts/resolution-ruleset.schema.json",
+ "about": "The resolution rule set as the catalogue keeps it: one SEJ source, versioned by its digest, run by the catalogue's kernel on each public action's facts and the declarations in scope. A disposition it answers is the outcome its run reaches; nothing else decides. Which outcomes resolve an action, which keeps an accepted one, and the document the projection writes are named here, never in code.",
+ "source": "data/sej/resolve-scenario-obligation.json",
+ "capability": "resolve-scenario-obligation",
+ "kernel": "node",
+ "resolved": [
+  "PROPOSED",
+  "RETAINED"
+ ],
+ "kept": "RETAINED",
+ "proposes": "PROPOSED",
+ "document": "project-scenarios.v1",
+ "record": "project-resolution.v1",
+ "command": "propose-project-scenarios",
+ "from": {
+  "file": "qualification/resolution.mjs",
+  "bytes": "sha256:b695fea0e73e2936da9e655cd882455543f302b97cce6df10ffff9db4557723c",
+  "says": "The research's qualification oracle, written again as SEJ over the six facets, so the catalogue's kernel runs it and no code decides."
+ },
+ "resolves": "control",
+ "stale": "STALE",
+ "outside": "outside",
+ "scenario": {
+  "about": "How a scenario's SEJ is written by rule from its declaration: one step for each operation (realized over the ranges it is bound to by the page kernel's host provider, by the capability it calls, or by the adapter that discharges it), a probe after the Event that reports what it did, and one outcome for each variant, selected by the change the probe answers. Nothing reads an operation's position.",
+  "provider": "embody",
+  "kernel": "node-page",
+  "answer": "answer",
+  "observe": "observe",
+  "change": "change",
+  "classes": {
+   "success": "success",
+   "refusal": null,
+   "failure": "failure"
+  }
+ },
+ "facet": {
+  "holds": "satisfied",
+  "fails": "contradicted"
+ }
+}

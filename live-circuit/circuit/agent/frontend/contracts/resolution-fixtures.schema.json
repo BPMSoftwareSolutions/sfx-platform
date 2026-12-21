@@ -1,0 +1,561 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-fixtures.json",
+ "title": "The resolver's fixtures, each a change to an example's facts and declarations, and the disposition it must reach",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "from",
+  "project",
+  "facts",
+  "declarations",
+  "fixtures"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 900
+  },
+  "from": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "file",
+    "bytes"
+   ],
+   "properties": {
+    "$schema": {
+     "type": "string"
+    },
+    "file": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "bytes": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+   }
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 80
+  },
+  "facts": {
+   "type": "object"
+  },
+  "declarations": {
+   "type": "object",
+   "required": [
+    "stock"
+   ],
+   "properties": {
+    "stock": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "title",
+      "glyph",
+      "kept",
+      "spec",
+      "identity",
+      "intent",
+      "contracts",
+      "policies",
+      "evidence",
+      "bindings"
+     ],
+     "properties": {
+      "$schema": {
+       "type": "string"
+      },
+      "id": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+       "maxLength": 120
+      },
+      "title": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "glyph": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$",
+       "maxLength": 40
+      },
+      "kept": {
+       "enum": [
+        "estate",
+        "declared"
+       ]
+      },
+      "spec": {
+       "$ref": "https://www.sidefx.io/contracts/sfx-platform/sej/feature-spec.json"
+      },
+      "identity": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "namespace",
+        "feature",
+        "owner",
+        "version",
+        "lifecycle",
+        "revision"
+       ],
+       "properties": {
+        "$schema": {
+         "type": "string"
+        },
+        "namespace": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$",
+         "maxLength": 80
+        },
+        "feature": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "owner": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "version": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "lifecycle": {
+         "enum": [
+          "draft",
+          "active",
+          "retired"
+         ]
+        },
+        "revision": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "intent": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "scenario",
+        "event",
+        "consumer",
+        "product"
+       ],
+       "properties": {
+        "$schema": {
+         "type": "string"
+        },
+        "scenario": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$",
+         "maxLength": 80
+        },
+        "event": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$",
+         "maxLength": 80
+        },
+        "consumer": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "product": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        }
+       }
+      },
+      "contracts": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "input",
+        "request",
+        "variants",
+        "invariants"
+       ],
+       "properties": {
+        "$schema": {
+         "type": "string"
+        },
+        "input": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "request": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 80
+        },
+        "variants": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "outcome",
+           "id",
+           "label",
+           "classification",
+           "change",
+           "says"
+          ],
+          "properties": {
+           "$schema": {
+            "type": "string"
+           },
+           "outcome": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+           },
+           "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+           },
+           "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+           },
+           "classification": {
+            "enum": [
+             "success",
+             "refusal",
+             "failure"
+            ]
+           },
+           "change": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+           },
+           "says": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+           }
+          }
+         }
+        },
+        "invariants": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         }
+        }
+       }
+      },
+      "policies": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "scope",
+        "invocation",
+        "policy",
+        "allowed",
+        "required",
+        "permissions"
+       ],
+       "properties": {
+        "$schema": {
+         "type": "string"
+        },
+        "scope": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$",
+         "maxLength": 80
+        },
+        "invocation": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$",
+         "maxLength": 80
+        },
+        "policy": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "allowed": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         }
+        },
+        "required": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         }
+        },
+        "permissions": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 400
+        }
+       }
+      },
+      "evidence": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "cases",
+        "request"
+       ],
+       "properties": {
+        "$schema": {
+         "type": "string"
+        },
+        "cases": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "case",
+           "variant"
+          ],
+          "properties": {
+           "$schema": {
+            "type": "string"
+           },
+           "case": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+           },
+           "variant": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+           }
+          }
+         }
+        },
+        "request": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$",
+         "maxLength": 80
+        }
+       }
+      },
+      "bindings": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "project",
+         "since",
+         "by",
+         "requests",
+         "operations"
+        ],
+        "properties": {
+         "$schema": {
+          "type": "string"
+         },
+         "project": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 80
+         },
+         "since": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 80
+         },
+         "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "requests": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 80
+          }
+         },
+         "operations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "id",
+            "label",
+            "glyph",
+            "does"
+           ],
+           "properties": {
+            "$schema": {
+             "type": "string"
+            },
+            "id": {
+             "type": "string",
+             "pattern": "^[a-z][a-z0-9-]*$",
+             "maxLength": 80
+            },
+            "label": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 80
+            },
+            "glyph": {
+             "type": "string",
+             "pattern": "^[a-z][a-z0-9-]*$",
+             "maxLength": 40
+            },
+            "does": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 400
+            },
+            "receives": {
+             "type": "boolean"
+            },
+            "at": {
+             "type": "array",
+             "minItems": 1,
+             "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+               "circuit"
+              ],
+              "properties": {
+               "$schema": {
+                "type": "string"
+               },
+               "circuit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+               },
+               "from": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+               },
+               "to": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "id"
+    ]
+   }
+  },
+  "fixtures": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "label",
+     "facts",
+     "declarations",
+     "expect"
+    ],
+    "properties": {
+     "$schema": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+     },
+     "facts": {
+      "type": "object"
+     },
+     "declarations": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "as"
+       ],
+       "properties": {
+        "$schema": {
+         "type": "string"
+        },
+        "as": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$",
+         "maxLength": 80
+        },
+        "change": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "expect": {
+      "type": "string",
+      "pattern": "^[A-Z_]+$"
+     },
+     "twin": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     }
+    }
+   }
+  }
+ }
+}

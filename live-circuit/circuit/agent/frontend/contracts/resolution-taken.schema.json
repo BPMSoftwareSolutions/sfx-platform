@@ -1,0 +1,76 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-taken.json",
+ "title": "A project revision as Project code saves it: its modules, each written as SEJ by the page reader",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "project",
+  "side",
+  "digest",
+  "modules"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "project": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 120
+  },
+  "side": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80
+  },
+  "digest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "modules": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "path",
+     "written"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "written": {
+      "type": "object",
+      "required": [
+       "app",
+       "original",
+       "sources"
+      ],
+      "properties": {
+       "app": {
+        "type": "object",
+        "required": [
+         "ports"
+        ]
+       },
+       "original": {
+        "type": "object",
+        "required": [
+         "call"
+        ]
+       },
+       "sources": {
+        "type": "object",
+        "minProperties": 1
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

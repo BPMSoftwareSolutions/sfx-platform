@@ -1,0 +1,159 @@
+{
+ "$schema": "frontend/contracts/resolution-reading.schema.json",
+ "about": "The rules that read a revision's facts, the same for any language the reader writes: a port the page binds is a trigger where it is handed to a control or a listener; listeners whose events describe one gesture are one trigger; what a module exports is an entry; and each page action a step performs is an effect of a class, or a read. An action no rule names leaves the effect inventory incomplete.",
+ "bind": "bind",
+ "handed": [
+  {
+   "kind": "control",
+   "action": "raise",
+   "identity": 0,
+   "glyph": "pointer"
+  },
+  {
+   "kind": "listener",
+   "action": "method",
+   "name": "addEventListener",
+   "identity": 0,
+   "glyph": "move",
+   "gathers": true
+  }
+ ],
+ "gestures": [
+  {
+   "id": "pointer-gesture",
+   "label": "Drag an item",
+   "events": [
+    "pointerdown",
+    "pointerup",
+    "pointercancel",
+    "lostpointercapture"
+   ],
+   "glyph": "move",
+   "kind": "gesture"
+  }
+ ],
+ "entries": {
+  "glyph": "external",
+  "kind": "entry"
+ },
+ "effects": [
+  {
+   "class": "drawing.update",
+   "actions": [
+    "write",
+    "keep"
+   ],
+   "methods": [
+    "setAttribute",
+    "append",
+    "replaceChildren",
+    "removeAttribute"
+   ]
+  },
+  {
+   "class": "page.listen",
+   "methods": [
+    "addEventListener",
+    "removeEventListener"
+   ]
+  },
+  {
+   "class": "pointer.capture",
+   "methods": [
+    "setPointerCapture"
+   ]
+  }
+ ],
+ "reads": {
+  "actions": [
+   "operate",
+   "global",
+   "raise",
+   "static",
+   "bind",
+   "each",
+   "read",
+   "record",
+   "take",
+   "import",
+   "list"
+  ],
+  "methods": [
+   "querySelector",
+   "querySelectorAll",
+   "getAttribute",
+   "trim",
+   "closest",
+   "getScreenCTM",
+   "contains",
+   "elementFromPoint",
+   "createElement",
+   "createElementNS",
+   "push"
+  ]
+ },
+ "unassigned": [
+  {
+   "kind": "entry",
+   "says": "An export the page offers. The observation adapter reads and sets the drawing through it; no declared obligation names it.",
+   "glyph": "external"
+  },
+  {
+   "kind": "gesture",
+   "says": "A gesture the reading found and no declared case exercises yet. It counts against discovery, never against resolution.",
+   "glyph": "pointer"
+  },
+  {
+   "kind": "unresolved",
+   "says": "Reached by an action whose resolution has not settled the obligation it serves: its steps are claimed once it does.",
+   "glyph": "uncertain"
+  },
+  {
+   "kind": "start",
+   "says": "The page starting: it builds the board and registers each control. No obligation is settled by it.",
+   "glyph": "restart"
+  },
+  {
+   "kind": "library",
+   "says": "The library's own module, run when it loads.",
+   "glyph": "layers"
+  },
+  {
+   "kind": "outside",
+   "says": "No operation of a resolved obligation claims it.",
+   "glyph": "minus"
+  }
+ ],
+ "assign": [
+  {
+   "when": "claimed",
+   "kind": "outside"
+  },
+  {
+   "when": "imported",
+   "kind": "library"
+  },
+  {
+   "when": "module-start",
+   "kind": "start"
+  },
+  {
+   "when": "awaiting",
+   "kind": "unresolved"
+  },
+  {
+   "when": "reached",
+   "by": "entry",
+   "kind": "entry"
+  },
+  {
+   "when": "reached",
+   "by": "gesture",
+   "kind": "gesture"
+  },
+  {
+   "when": "rest",
+   "kind": "outside"
+  }
+ ]
+}

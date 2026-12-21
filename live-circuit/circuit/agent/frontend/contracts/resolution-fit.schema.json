@@ -1,0 +1,71 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-fit.json",
+ "title": "The boxes this design's sheet gives a fixed size, and how each holds its words",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "from",
+  "boxes"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 800
+  },
+  "from": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "boxes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "box",
+     "holds",
+     "about"
+    ],
+    "properties": {
+     "box": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "holds": {
+      "enum": [
+       "none",
+       "line",
+       "clip",
+       "grow",
+       "frame"
+      ]
+     },
+     "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "as": {
+      "type": "string"
+     },
+     "variable": {
+      "type": "string"
+     },
+     "within": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

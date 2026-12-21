@@ -1,0 +1,111 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-dispositions.json",
+ "title": "Every answer the resolver can give, and every verdict a facet can reach",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "dispositions",
+  "verdicts"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 900
+  },
+  "dispositions": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "glyph",
+     "tone",
+     "about"
+    ],
+    "properties": {
+     "$schema": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string",
+      "pattern": "^[A-Z_]+$"
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 40
+     },
+     "tone": {
+      "enum": [
+       "green",
+       "amber",
+       "red",
+       "info"
+      ]
+     },
+     "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     }
+    }
+   }
+  },
+  "verdicts": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "glyph",
+     "tone",
+     "word",
+     "about"
+    ],
+    "properties": {
+     "$schema": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 40
+     },
+     "tone": {
+      "enum": [
+       "green",
+       "amber",
+       "red",
+       "info"
+      ]
+     },
+     "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     },
+     "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     }
+    }
+   }
+  }
+ }
+}

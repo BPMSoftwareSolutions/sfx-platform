@@ -276,6 +276,10 @@
   {
    "file": "data/consumers/verification.json",
    "as": "consumer"
+  },
+  {
+   "file": "data/consumers/scenario-resolution.json",
+   "as": "consumer"
   }
  ],
  "later": [

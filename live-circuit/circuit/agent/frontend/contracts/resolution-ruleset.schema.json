@@ -1,0 +1,223 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-ruleset.json",
+ "title": "The resolution rule set as the catalogue keeps it",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "source",
+  "capability",
+  "kernel",
+  "resolved",
+  "kept",
+  "proposes",
+  "document",
+  "record",
+  "command",
+  "from",
+  "resolves",
+  "stale",
+  "outside",
+  "scenario",
+  "facet"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 900
+  },
+  "source": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 80
+  },
+  "kernel": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 80
+  },
+  "resolved": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[A-Z_]+$"
+   }
+  },
+  "kept": {
+   "type": "string",
+   "pattern": "^[A-Z_]+$"
+  },
+  "proposes": {
+   "type": "string",
+   "pattern": "^[A-Z_]+$"
+  },
+  "document": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80
+  },
+  "command": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 80
+  },
+  "from": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "file",
+    "bytes",
+    "says"
+   ],
+   "properties": {
+    "$schema": {
+     "type": "string"
+    },
+    "file": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "bytes": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "says": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    }
+   }
+  },
+  "resolves": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 80
+  },
+  "stale": {
+   "type": "string",
+   "pattern": "^[A-Z_]+$"
+  },
+  "outside": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 80
+  },
+  "scenario": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "about",
+    "provider",
+    "kernel",
+    "answer",
+    "change",
+    "classes",
+    "observe"
+   ],
+   "properties": {
+    "$schema": {
+     "type": "string"
+    },
+    "about": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 600
+    },
+    "provider": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 80
+    },
+    "kernel": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 80
+    },
+    "answer": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 80
+    },
+    "change": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 80
+    },
+    "classes": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "success",
+      "refusal",
+      "failure"
+     ],
+     "properties": {
+      "$schema": {
+       "type": "string"
+      },
+      "success": {
+       "enum": [
+        "success",
+        "failure",
+        null
+       ]
+      },
+      "refusal": {
+       "enum": [
+        "success",
+        "failure",
+        null
+       ]
+      },
+      "failure": {
+       "enum": [
+        "success",
+        "failure",
+        null
+       ]
+      }
+     }
+    },
+    "observe": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 80,
+     "description": "The probe step after the Event: its provider is the declaration's evidence probe, and the outcome is selected by what it answers."
+    }
+   }
+  },
+  "facet": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "holds",
+    "fails"
+   ],
+   "description": "The verdict a tie on identity or policy stands at, as the resolver's facets do.",
+   "properties": {
+    "holds": {
+     "type": "string"
+    },
+    "fails": {
+     "type": "string"
+    }
+   }
+  },
+  "record": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80
+  }
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-needs.json",
+ "title": "What the backend adds so scenarios resolve as the scenes show it",
+ "description": "Each need names what meets it (by), by the id it is declared, published and bound under, once across every need, and the beats that rely on it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "needs"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 1500
+  },
+  "needs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "title",
+     "for",
+     "by",
+     "beats"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+     },
+     "for": {
+      "enum": [
+       "sfx-platform",
+       "sfx-api",
+       "API capability catalogue",
+       "estate"
+      ]
+     },
+     "by": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$",
+       "maxLength": 80
+      }
+     },
+     "beats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*#[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$"
+      }
+     },
+     "replaces": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      },
+      "description": "What in sfx-platform today the need takes the place of, by its path or id there."
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "$schema": "frontend/contracts/resolution-dispositions.schema.json",
+ "about": "Every answer the resolver can give, each an outcome of its SEJ, and every verdict a facet can reach against one declaration. No answer is a score: each says what is settled and what is not, and why.",
+ "dispositions": [
+  {
+   "id": "PROPOSED",
+   "glyph": "proposal",
+   "tone": "green",
+   "about": "One declaration matches on every facet and no other is left open: proposed, never accepted, until the person accepts it."
+  },
+  {
+   "id": "RETAINED",
+   "glyph": "verified",
+   "tone": "green",
+   "about": "The obligation accepted for this action still matches on every facet."
+  },
+  {
+   "id": "AMBIGUOUS",
+   "glyph": "parallel",
+   "tone": "amber",
+   "about": "More than one declaration matches on every facet. The person settles which one this action serves, and that is kept."
+  },
+  {
+   "id": "INCOMPLETE",
+   "glyph": "gap",
+   "tone": "amber",
+   "about": "A facet that could decide it isn't known: a case not observed, a binding that doesn't name this action, effects no rule classes."
+  },
+  {
+   "id": "NO_MATCH",
+   "glyph": "question",
+   "tone": "amber",
+   "about": "No declaration in scope fits. The action serves an obligation nobody has declared yet; declaring it is how the estate learns."
+  },
+  {
+   "id": "CONFLICT",
+   "glyph": "difference",
+   "tone": "red",
+   "about": "The obligation accepted for this action is contradicted by what it now does. Nothing is replaced silently."
+  },
+  {
+   "id": "STALE",
+   "glyph": "stale",
+   "tone": "amber",
+   "about": "The evidence belongs to another revision. Observe this one again, or read a revision with the same SEJ."
+  },
+  {
+   "id": "INVALID_RULESET",
+   "glyph": "alert",
+   "tone": "red",
+   "about": "The declarations in scope contradict themselves: a repeated identity, an effect required but not allowed, a case with no change."
+  },
+  {
+   "id": "NO_PROFILE",
+   "glyph": "signal-off",
+   "tone": "red",
+   "about": "No declaration is in scope for this project."
+  }
+ ],
+ "verdicts": [
+  {
+   "id": "satisfied",
+   "glyph": "check-circle",
+   "tone": "green",
+   "word": "Satisfied",
+   "about": "What the declaration expects is what was observed."
+  },
+  {
+   "id": "contradicted",
+   "glyph": "difference",
+   "tone": "red",
+   "word": "Contradicted",
+   "about": "What was observed is not what the declaration expects."
+  },
+  {
+   "id": "unknown",
+   "glyph": "question",
+   "tone": "amber",
+   "word": "Unknown",
+   "about": "Nothing observed yet could decide it."
+  },
+  {
+   "id": "unbound",
+   "glyph": "bind-unchecked",
+   "tone": "amber",
+   "word": "Not bound",
+   "about": "The declaration's binding doesn't name this action, though its request fits the input contract."
+  },
+  {
+   "id": "match",
+   "glyph": "check-circle",
+   "tone": "green",
+   "word": "Matches",
+   "about": "Every facet satisfied."
+  },
+  {
+   "id": "outside",
+   "glyph": "minus",
+   "tone": "info",
+   "word": "Outside",
+   "about": "Its identity, policy or effects differ: it isn't a candidate."
+  }
+ ]
+}

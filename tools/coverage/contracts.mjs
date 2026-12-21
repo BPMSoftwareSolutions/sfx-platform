@@ -25,7 +25,7 @@ const CIRCUIT = path.join(ROOT, 'live-circuit/circuit');
  * not the design's own. The capability foundation's contracts are the API catalogue's Lifecycle (lifecycle-<name>); the coding agent's
  * repo and code-runs are its repository and code-run. The frontend kernel's are kept in two places: the kernel's own (its kernel, modules,
  * parity, fixtures, view, inventory and uses) and the coding agent's Frontend kernel view's (its words, look, rules and scenes), each
- * contract in the one that holds a file by its name.
+ * contract in the one that holds a file by its name. Deterministic scenario resolution's are Project code's, beside them (resolution-<name>).
  * @type {Record<string, { home: string | string[], as?: (name: string) => string }>}
  */
 export const BECAME = {
@@ -37,6 +37,7 @@ export const BECAME = {
   'run-analysis': { home: 'run-analysis' },
   'capability-experience': { home: 'experience' },
   'frontend-kernel': { home: ['kernel', 'agent/frontend'] },
+  'sidefx-deterministic-scenario-resolution': { home: 'agent/frontend', as: (n) => `resolution-${n}` },
 };
 
 /** The platform contract a design contract became, from the repository's root. @param {string} design @param {string} name */

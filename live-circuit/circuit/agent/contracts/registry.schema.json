@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "The coding agent's own files (sfx-platform, live-circuit/circuit/agent)",
- "description": "Every data document the coding agent's page loads, each held at load to the contract its $schema names, and every contract of its own, those its reads are held to among them, and the Frontend kernel view's (frontend/). The browser and the desktop load and serve exactly these, at /circuit/agent/<file>; no conversation, scene or design fixture is among them.",
+ "description": "Every data document the coding agent's page loads, each held at load to the contract its $schema names, and every contract of its own, those its reads are held to among them, and the Frontend kernel view's (frontend/), with any of the shared engine's that one of its documents names (../sej/contracts/), which the engine serves. The browser and the desktop load and serve exactly these, at /circuit/agent/<file>; no conversation, scene or design fixture is among them.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -26,7 +26,7 @@
     "properties": {
      "file": {
       "type": "string",
-      "pattern": "^(frontend/)?data/[a-z0-9-]+.json$"
+      "pattern": "^(frontend/)?data/(resolution/)?[a-z0-9-]+.json$"
      },
      "as": {
       "enum": [
@@ -42,9 +42,19 @@
        "frontendIde",
        "frontendInspect",
        "frontendCoherence",
-       "frontendReader"
+       "frontendReader",
+       "resolutionSurface",
+       "resolutionLook",
+       "resolutionFit",
+       "resolutionGlyphs",
+       "resolutionUses",
+       "resolutionNeeds",
+       "resolutionRuleset",
+       "resolutionDispositions",
+       "resolutionActs",
+       "resolutionReading"
       ],
-      "description": "surface: every word the page draws that no read carries; commands: the API capability catalogue's commands the page calls; keys: the keys the conversation answers; look: every timing; languages: the profiles code is drawn in colour in. transform: the words and glyphs a reading is drawn with (the vocabulary). frontend: every word the Frontend kernel view draws (agent/js/frontend.js); frontendLook: its unit of size and its panels; frontendIde: every word the Project screen draws (agent/js/ide.js) and its tie rules."
+      "description": "surface: every word the page draws that no read carries; commands: the API capability catalogue's commands the page calls; keys: the keys the conversation answers; look: every timing; languages: the profiles code is drawn in colour in. transform: the words and glyphs a reading is drawn with (the vocabulary). frontend: every word the Frontend kernel view draws (agent/js/frontend.js); frontendLook: its unit of size and its panels; frontendIde: every word the Project screen draws (agent/js/ide.js) and its tie rules. resolution…: Project code's deterministic scenario resolution (frontend/data/resolution/): its words, look, boxes, glyphs, use cases, needs, rule set, dispositions, acts and how a project is read (agent/js/resolution.js, agent/js/resolution-view.js)."
      }
     }
    }
@@ -55,7 +65,7 @@
    "uniqueItems": true,
    "items": {
     "type": "string",
-    "pattern": "^(frontend/)?contracts/[a-z][a-z-]*.schema.json$"
+    "pattern": "^((frontend/)?contracts/[a-z][a-z-]*|[.][.]/sej/contracts/[a-z][a-z-]*).schema.json$"
    }
   }
  }
