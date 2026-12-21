@@ -67,6 +67,19 @@ Feature: Operate a browser project by revision in the Project IDE
     And an edit leaves the running revision pinned until the next Run circuit
     And reopening the saved project restores its files without admitting a run
 
+  Scenario: Zoom a long circuit on the board
+    Given an open project whose circuit is too long to read when it fits the board
+    When the person presses Zoom in or Zoom out
+    Then the board draws the circuit larger or smaller by one step about its centre
+    When the person turns the wheel over the board or drags it
+    Then the circuit zooms about the pointer or moves with it, and nothing it ends on is pressed
+    When the person presses Fit
+    Then the whole circuit fits the board again
+    When the person presses a part of the circuit
+    Then the board frames that part with what it touches at a scale its labels can be read
+    And Fit then shows the whole circuit with the part still open
+    And zooming keeps nothing, admits no run and leaves a playing run playing
+
   Scenario: Refuse an incomplete or untrusted revision
     Given a missing import, mismatched digest, unsupported type syntax, or an unbound effect
     When the person presses Run circuit

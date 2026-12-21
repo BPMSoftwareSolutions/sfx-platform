@@ -495,7 +495,7 @@ function boardHtml(D, S, M) {
   return `<section class="fk-idp fk-idboard" aria-label="${esc(W.circuit)}"><header class="fk-idh">${icon('route')}<b>${esc(W.circuit)}</b><span class="seg fk-srcs">${tabs}</span>${side}<span class="fk-tools">${tool('out', 'zoom-out', W.zoom.out)}${tool('in', 'zoom-in', W.zoom.in)}${tool('fit', 'fit', W.zoom.fit)}${wideBtn(D, S, 'board')}</span></header>`
     + fixtureStrip(D, S, M)
     + transportHtml(D, S)
-    + `<div class="fk-svg fk-csvg fk-cam" data-cam="${esc(`${c.side}|${M.id}`)}" data-frame="${esc(f.key)}" data-parts="${esc(f.parts.join(' '))}" data-band="${f.band ? '1' : ''}" role="figure" aria-label="${esc(M.id)}">${tiedCircuit(D, S, M, lights)}</div></section>`;
+    + `<div class="fk-svg fk-csvg fk-cam" data-cam="${esc(`${c.side}|${M.id}`)}" data-frame="${esc(f.key)}" data-parts="${esc(f.parts.join(' '))}" data-band="${f.band ? '1' : ''}" data-follow="1" role="figure" aria-label="${esc(M.id)}">${tiedCircuit(D, S, M, lights)}</div></section>`;
 }
 
 // ------------------------------------------------------------------ the run, played step by step

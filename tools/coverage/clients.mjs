@@ -1,5 +1,5 @@
 // @ts-check
-/** Both packaged clients, using only a local test session. No design or workspace data is supplied here. */
+/** Both packaged clients, using a local test session unless a check passes the saved one. No design or workspace data is supplied here. */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import https from 'node:https';
@@ -9,9 +9,13 @@ const { chromium, _electron: electron } = await import('../../desktop/node_modul
 
 const SESSION = { sessionId: '22222222-2222-4222-8222-222222222222', principalId: '11111111-1111-4111-8111-111111111111' };
 
-/** The web app: this checkout's image (deploy/frontend/prepare.mjs) served by its own gateway over local HTTPS, its session check answered as a verified session. */
+/**
+ * The web app: this checkout's image (deploy/frontend/prepare.mjs) served by its own gateway over local HTTPS, its session check answered as a
+ * verified session. Given `session`, the saved `sfx login` session's token, the gateway instead forwards to api-staging as the deployed app
+ * does, signed in as that person, so a read-only check can see this checkout against published reads before it deploys.
+ */
 // SFX_SHOW_BROWSER=1 opens the window, so a person can watch any check that drives the page.
-export async function webClient({ headless = process.env.SFX_SHOW_BROWSER !== '1' } = {}) {
+export async function webClient({ headless = process.env.SFX_SHOW_BROWSER !== '1', session = /** @type {string | null} */ (null) } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'sfx-capture-web-'));
   const { prepare } = await import('../../deploy/frontend/prepare.mjs');
   await prepare(path.join(dir, 'image'));
@@ -29,10 +33,10 @@ export async function webClient({ headless = process.env.SFX_SHOW_BROWSER !== '1
   const request = async (/** @type {string} */ url, /** @type {any} */ init) => (new URL(url).pathname === '/sfx/v1/session' && (init?.method ?? 'GET') === 'GET'
     ? Response.json({ ...SESSION, expiresAt: new Date(Date.now() + 3600000).toISOString() })
     : new Promise(() => {}));
-  handler = gateway({ origin, assets: path.join(dir, 'image', 'public'), request }).listeners('request')[0];
+  handler = gateway({ origin, assets: path.join(dir, 'image', 'public'), ...(session ? {} : { request }) }).listeners('request')[0];
   const browser = await chromium.launch({ headless }).catch(() => chromium.launch({ headless, channel: 'chrome' }));
   const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: headless ? { width: 1600, height: 1000 } : null });
-  await context.addCookies([{ name: '__Host-sfx-session', value: `${'A'.repeat(43)}=`, url: `${origin}/`, secure: true, httpOnly: true, sameSite: 'Strict' }]);
+  await context.addCookies([{ name: '__Host-sfx-session', value: session ?? `${'A'.repeat(43)}=`, url: `${origin}/`, secure: true, httpOnly: true, sameSite: 'Strict' }]);
   const page = await context.newPage();
   return {
     name: 'web', origin, context, page,

@@ -1278,8 +1278,8 @@ let shownSteps = '';
  * The view, drawn in place: its bar and its screen, the five panels resized, the dock's conversation, the trail and the address.
  * @param {any} [state] the state drawn: the view's, or a run on a board part way, as it plays
  */
-/** @type {ReturnType<typeof boardCamera> | undefined} */
-let reviewCamera;
+/** The camera over the board the screen draws (a .fk-cam canvas): the inspection's and Project's. @type {ReturnType<typeof boardCamera> | undefined} */
+let camera;
 let hit = '';
 function drawFrontend(state = fk?.S) {
   if (fk?.D.opening) return;
@@ -1290,8 +1290,8 @@ function drawFrontend(state = fk?.S) {
   morph(root, `<div class="wb-surface fk-app" data-theme="${themeNow}"><div id="fk" class="app">${body}</div><div class="fk-framehost" data-preserve-children></div></div>`);
   root.removeAttribute('aria-busy');
   if (fk) resizable(root, fk.D.look.panels, { key: 'fk-panels', words: W.surface.split });
+  if (fk && (state.screen === 'inspect' || state.screen === 'ide')) camera ??= boardCamera(root, fk.D.look.camera, () => 1);
   if (fk && state.screen === 'inspect') {
-    reviewCamera ??= boardCamera(root, fk.D.look.camera, () => 1);
     const ed = root.querySelector('.fk-ined'), next = state.file + ':' + ed?.getAttribute('data-hit');
     if (ed && next !== hit) {
       const row = ed.querySelector('.is-hit');
@@ -1299,7 +1299,7 @@ function drawFrontend(state = fk?.S) {
     }
     hit = next;
   } else hit = '';
-  reviewCamera?.draw();
+  camera?.draw();
   // The slider stands where the run does, whoever moved it last.
   for (const el of /** @type {NodeListOf<HTMLInputElement>} */ (root.querySelectorAll('input[data-play]'))) if (el.value !== el.dataset.play) el.value = /** @type {string} */ (el.dataset.play);
   if (dockBody && fk) {
@@ -1848,9 +1848,11 @@ function frontendAction(t, onBoard) {
   if (t === 'agent') return void shell.command('agent');
   if (fk.S.screen === 'inspect') {
     if (fk.D.saving) return;
-    if (t.startsWith('zoom:')) return reviewCamera?.tool(t.slice(5));
+    if (t.startsWith('zoom:')) return camera?.tool(t.slice(5));
     if (/^(link:copy$|mean:(accept|save|reject)$|decide:)/.test(t)) return void reviewPress(fk, t);
   }
+  // Project's zoom moves only the camera over its board: nothing the view keeps changes, and a run playing plays on.
+  if (fk.S.screen === 'ide' && t.startsWith('zoom:')) return camera?.tool(t.slice(5));
   if (t === 'batch:start') return void convertRemaining(fk);
   if (t === 'batch:learned') return void convertRemaining(fk, undefined, 'learned');
   if (t === 'batch:fresh') return void convertRemaining(fk, undefined, 'fresh');

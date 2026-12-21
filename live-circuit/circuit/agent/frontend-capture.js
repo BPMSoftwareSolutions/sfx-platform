@@ -88,11 +88,11 @@ export async function show(o) {
   const theme = surface.dataset.theme ?? 'dark';
   morph(root, `<div class="wb-surface fk-app" data-theme="${theme}"><div id="fk" class="app">${frontend.viewHtml(D, S)}</div><div class="fk-framehost" data-preserve-children></div></div>`);
   resizable(root, D.look.panels, { key: 'fk-panels', words: W.surface.split });
-  if (S.screen === 'inspect') {
+  if (S.screen === 'inspect' || S.screen === 'ide') {
     camera ??= boardCamera(root, D.look.camera, () => 0);
     camera.draw();
-    root.querySelector('.fk-ined .is-hit')?.scrollIntoView({ block: 'nearest' });
   }
+  if (S.screen === 'inspect') root.querySelector('.fk-ined .is-hit')?.scrollIntoView({ block: 'nearest' });
   if (body && S.dock) {
     let at = /** @type {HTMLElement | null} */ (body.querySelector('.ca-dock-surface'));
     if (!at) { at = document.createElement('div'); at.className = 'ca-surface ca-dock-surface'; body.replaceChildren(at); }

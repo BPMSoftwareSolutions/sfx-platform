@@ -4,7 +4,7 @@
  * circuit fits its canvas, and fits again as a panel is resized; what is open is framed (the part with what it touches, a pressed tie's two
  * ends with what opened over them), gliding to it. A manual view stays put on redraw. Selecting another step or choosing Focus resumes tracking.
  * The view says what to frame on the canvas itself (data-cam the drawing, data-frame what is open, data-parts its parts, data-band whether a
- * tie's band is open), so a redraw never moves a camera the person holds.
+ * tie's band is open, data-follow whether opening something else resumes tracking), so a redraw never moves a camera the person holds.
  *
  *   const cam = boardCamera(app, look, speed)   cam.draw() after every redraw · cam.tool('in'|'out'|'fit'|'focus') · await cam.see(el) before a
  *                                                press on a part the frame may not show
@@ -87,7 +87,7 @@ export function boardCamera(app, L, speed) {
     if (!cv || !svg || !cv.clientWidth || !cv.clientHeight) return;
     const drawing = cv.dataset.cam ?? '', key = `${drawing}|${cv.dataset.frame}`, same = drawing === cam.drawing && !!cam.box, changed = key !== cam.key;
     cam.drawing = drawing; cam.key = key;
-    if ((cv.dataset.focus || cv.dataset.stack) && changed) cam.own = false;
+    if ((cv.dataset.focus || cv.dataset.stack || cv.dataset.follow) && changed) cam.own = false;
     if (cam.own) { cam.box = same ? shaped(cam.box, cv) : frameOf(wholeOf(svg), wholeOf(svg), cv.clientWidth, cv.clientHeight, L.most); paint(svg, cam.box); return; }
     if (same && changed) { paint(svg, cam.box); void glideTo(want(cv, svg)); return; }
     if (same && cam.glide) { paint(svg, cam.box); return; }

@@ -103,6 +103,33 @@ keep the current layout across runs.
 The drawing buttons come from the page entry. Importing the original TypeScript
 alone exposes the library exports.
 
+### Read a long circuit on the board
+
+A circuit opens fitted to the board, so a long one such as
+`src-main-initialize` starts as a thin strip. **Zoom in** and **Zoom out**
+change the scale by one step about the centre. The wheel zooms about the
+pointer, and a drag moves the circuit without pressing the part it ends on.
+**Fit** shows the whole circuit again. Pressing a part frames it with the parts
+it touches, at a scale its labels can be read, even after a zoom or drag.
+With a part open, Fit returns to that part if you have moved away. Otherwise
+it shows the whole circuit and keeps the part open. A manual view stays put
+across redraws until Fit or until another part or check opens. The board uses
+the [inspection's camera](../../live-circuit/circuit/agent/js/boardcam.js).
+Zooming changes no project state, admits no run and leaves a playing run playing.
+
+Check it in a visible signed-in client with the saved `sfx login` session:
+
+```powershell
+node tools/frontend-kernel/page/board-zoom.mjs web          # sidefx-web-staging
+node tools/frontend-kernel/page/board-zoom.mjs web local    # this checkout's web image, against api-staging
+node tools/frontend-kernel/page/board-zoom.mjs desktop      # the desktop app from this checkout
+```
+
+The [check](../../tools/frontend-kernel/page/board-zoom.mjs) opens the editable
+drawing project from the shell's list. Pass `--project <id>` for another project.
+It presses each control and measures the drawn scale and label height. It fails
+on any request other than a read.
+
 ## Import from a folder
 
 In Frontend kernel › Project, add the source folder and a project.json file
