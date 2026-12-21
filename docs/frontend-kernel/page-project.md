@@ -1,6 +1,6 @@
 # Running a page project
 
-[Project feature](page-project.feature) · [Project contract](../../live-circuit/circuit/agent/frontend/contracts/project.schema.json)
+[Project feature](page-project.feature) · [Project contract](../../live-circuit/circuit/agent/frontend/contracts/project.schema.json) · [Project scenarios](project-scenarios.md)
 
 A browser library needs a caller. For the tiny-svg-editor qualification the two
 files are the [unchanged TypeScript source](https://github.com/BPMSoftwareSolutions/tiny-svg-editor/blob/fe49bb40c12d551e304fd48560f25be55365f81c/src/index.ts)

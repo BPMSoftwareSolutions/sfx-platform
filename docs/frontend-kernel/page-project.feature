@@ -98,6 +98,61 @@ Feature: Operate a browser project by revision in the Project IDE
     And neither download asks the API anything or changes what the view keeps
     And a draft no reading has answered offers neither
 
+  Scenario: Open a project on its scenarios
+    Given a project whose revision has scenarios kept with it
+    When the person opens it in Project code
+    Then the board shows the first scenario's Input, Event and Outcome with its variants
+    And a picker lists every scenario, each Proposed or Accepted
+    And no callback name, raw step or provider call is drawn before the person descends
+    And zooming, fitting or resizing the board keeps the scenario cell
+
+  Scenario: Descend from a scenario to its operations and circuits
+    Given the board shows a scenario cell
+    When the person presses its Event
+    Then the board draws only the operations that discharge it, in order
+    When the person presses an operation
+    Then the board draws the circuit it is bound to with the operation's steps framed
+    And the crumbs return to the same operation, Event and scenario on the same revision
+    And every circuit stays one press away under All circuits
+
+  Scenario: The agent proposes a revision's scenarios
+    Given a project whose revision has no scenarios
+    When the person presses Propose scenarios
+    Then one run of propose-project-scenarios is admitted, and nothing else
+    And the answer is kept as a project edit only once every binding resolves against the revision
+    And every proposed scenario reads Proposed, and every element says whether it was derived or inferred
+    And until the catalogue serves the command, Propose scenarios is drawn as not available yet
+
+  Scenario: Accept or reject a proposed scenario
+    Given a proposed scenario on the board
+    When the person presses Accept
+    Then the scenario reads Accepted and the change is kept as a project edit
+    When the person presses Reject on another
+    Then that scenario is removed and the change is kept as a project edit
+    And opening, navigating or proposing again never changes a scenario's identity
+
+  Scenario: Tell an added item from a refusal at capacity
+    Given the scenario Add an item with its variants added, at-capacity and drag-active
+    When the fixture opens a drawing of 63 items and presses + Circle
+    Then the drawing has 64 items, Circle 64 is selected, and the variant added stands FIXTURE_PASSED
+    When the fixture opens a drawing of 64 items and presses + Circle
+    Then the drawing is unchanged, the caption reads "Drawing full (64 items)", and the result claims nothing for EXPECTED_REFUSAL
+    And both runs ending RETURNED is kept as evidence and stands for neither variant
+
+  Scenario: Run a scenario's fixtures where the person can see them
+    Given a scenario whose variants carry fixtures
+    When the person presses Run on its fixtures
+    Then each fixture runs the revision's SEJ on node-page in a fresh sandboxed frame drawn in the preview pane
+    And each step and each observation is drawn in place as it happens
+    And the shared verifier decides each result under the claim rules, and nothing else types one
+
+  Scenario: Recheck scenarios when the revision changes
+    Given scenarios kept for an earlier revision
+    When the person runs a revision whose digest differs
+    Then every binding is checked against the new revision
+    And a range that no longer resolves is drawn as stale and its results stand STALE
+    And the steps no operation claims stay listed as Unassigned
+
   Scenario: Refuse an incomplete or untrusted revision
     Given a missing import, mismatched digest, unsupported type syntax, or an unbound effect
     When the person presses Run circuit

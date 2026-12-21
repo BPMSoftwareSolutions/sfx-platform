@@ -63,6 +63,7 @@ Not current behavior until an owner implements and verifies them:
 [reading JavaScript and writing SEJ through the catalogue](frontend-kernel/read-by-rule.md),
 [inspecting JavaScript and SEJ side by side](frontend-kernel/visible-conversion-verification.md) with [interaction scenarios](frontend-kernel/inspect-conversion.feature),
 [decomposing a file into scenario circuits by responsibility](frontend-kernel/scenario-decomposition.md) with [review scenarios](frontend-kernel/scenario-decomposition.feature),
+[opening Project code on a project's scenarios and proving each outcome variant](frontend-kernel/project-scenarios.md),
 [Python source to capability specification](python-source-capability-authoring.md),
 [GCP integration plan](gcp-integration/implementation-plan.md), its [realization](gcp-integration/realization.md) and its [provider verticals](gcp-integration/provider-verticals.md),
 [run-circuit performance strategy](run-circuit-performance/README.md#implementation-strategy),

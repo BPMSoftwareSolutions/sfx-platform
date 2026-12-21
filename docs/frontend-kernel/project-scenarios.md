@@ -1,0 +1,202 @@
+# Project code opens on what the page does
+
+[Project scenarios feature](page-project.feature) · [Scenarios contract](../../live-circuit/circuit/agent/frontend/contracts/project-scenarios.schema.json) · [Running a page project](page-project.md)
+
+**Owner's decision, 21 December 2026.** Project code opens on a project's scenarios,
+not on a source's circuit. The board and the fixtures that prove each outcome
+variant are built together. The coding agent proposes a revision's scenarios
+through a catalogue command. A proposal stays **Proposed** until the person
+accepts it. This applies the [observation altitudes](../observation-altitudes.md)
+and the [scenario decomposition](scenario-decomposition.md) that converted
+console files already use. It adds no second model.
+
+## What failed
+
+An outside review of the editable drawing project
+([tiny-svg-editor · fe49bb40](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=f6180f81-a232-3d96-fcf1-87a678e95529))
+read its downloaded revision 1 SEJ. Every figure below was reproduced on
+21 December 2026 against that file and the platform's current runtime.
+
+| Revision 1 | Observed |
+| --- | ---: |
+| Modules | 2 |
+| Circuit sources, one per port | 31 |
+| Step declarations | 778 |
+| Steps calling the `embody` provider | 470 |
+| Outcomes per source | 1 (`RETURNED`) |
+| Scenarios the revision declares | 0 |
+
+The board opened on one source's whole circuit, such as the 76 steps of
+`src-main-initialize`. A reviewer had to work out the page's purpose from its
+implementation.
+
+The same press also reached two different results that no evidence told apart.
+Pressing **+ Circle** on a drawing of 63 items adds Circle 64 and selects it.
+Pressing it on a drawing of 64 items leaves the drawing unchanged, and the
+caption reads "Drawing full (64 items)". Both runs end in `src-main-on-line-225`
+with `RETURNED` and the same result. The kernel's outcome says a circuit
+completed. It cannot say which promise the page kept.
+
+## The rule
+
+> A scenario is one obligation: one Input, one Event and one Outcome with its
+> variants. The Event owns the operations that discharge the obligation. The
+> execution's granularity never sets the scenario's granularity.
+
+Extracting a helper, moving a callback to another line or replacing a provider
+with an equivalent one keeps the scenarios, their inputs, outcomes and variants.
+Only the bindings from operations to steps are checked again. An operation
+becomes a scenario of its own only when it has an independent obligation, with
+its own input and a result someone can check. Inline the operation: if the
+promise to the person is unchanged, its source boundary was never a scenario.
+
+## What Project code shows
+
+| Altitude | What the board draws | How to move |
+| --- | --- | --- |
+| Scenario cell (OA5) | The chosen scenario's Input, Event and Outcome, its outcome variants and what stands proven for each | The scenario picker changes scenarios. Pressing the Event descends |
+| Event and its operations (OA6) | The operations that discharge the Event, in order, each with what it does. The engine draws them as a circuit written by rule from the scenarios document, as a decomposition's composition is | Pressing an operation descends |
+| Mechanic circuit (OA7) | The circuit an operation is bound to, with the operation's steps framed, as the board draws a source today | The crumbs go back up to the same operation, Event and scenario |
+
+The board opens on the first scenario's cell. A press on the picker, the Event,
+an operation or a crumb changes only the altitude and the focus. It admits no
+run and changes nothing kept. Zoom, Fit and resizing never change the altitude.
+Every source stays one press away under **All circuits**, the explicit
+inspection of the implementation. A source shared by several operations keeps
+one identity, and the crumbs return to the scenario the person came through.
+
+The cell's identity says where it came from: **Proposed** for the agent's
+proposal, **Accepted** once the person accepts it. Coverage stays visible:
+the steps the operations claim, out of the revision's steps, and every range no
+operation claims under **Unassigned**. Unassigned work is never made into a
+scenario to raise the count.
+
+A project with no scenarios says so. Its board shows the circuits as before,
+beside **Propose scenarios**.
+
+## The scenarios document
+
+The scenarios are kept in the project at `scenarios/scenarios.json`, as a
+project edit, like a [drawing](page-project.md#save-a-drawing-and-open-it-again).
+They are data beside the executable draft. They are never part of its reading
+or its revision digest. The
+[contract](../../live-circuit/circuit/agent/frontend/contracts/project-scenarios.schema.json)
+holds:
+
+- the revision whose circuits the bindings name, by digest, and the run that
+  proposed it;
+- each scenario's identity (`proposed` or `declared`), label, obligation, input,
+  event and outcome variants. Each variant is classified `success`, `refusal`
+  or `failure`;
+- each operation of the Event, with what it does and its bindings. A binding is
+  a source and a first and last step of that source, by name. Ranges say what
+  the operation is responsible for, not the order steps run in. A source can
+  serve several operations and scenarios;
+- the fixtures that prove each variant;
+- the ranges no operation claims, each with why;
+- whether each element was derived by rule or inferred (`basis`).
+
+Step names are anchors local to a revision. When the project runs a revision
+whose digest differs from the document's, every binding is checked again. A
+range that still resolves stands. One that doesn't is drawn as stale, and the
+scenario's results are `STALE` until the agent proposes again or the person
+accepts the rechecked bindings. A binding that names a source or step the
+revision doesn't hold is never drawn as if it resolved.
+
+Accept and Reject are the person's. Each is kept as a project edit of the
+document: Accept turns a scenario's identity to `declared`, Reject removes it.
+Nothing is promoted by opening, navigating or proposing again.
+
+## Proving an outcome variant
+
+Each fixture belongs to one outcome variant. It sets the page up (`given`),
+makes the Event happen as a person would (`do`), then checks what the page shows
+(`expect`).
+
+- A step presses an element, sends a pointer event at an element, or calls an
+  export of the entry with JSON arguments. An element is found by its text or by
+  a selector.
+- An expectation reads a probe: the elements a selector matches, or an export's
+  answer. It can pick the first row that matches given fields, follow a path,
+  then require a value (`equals`), or require the value it had before the Event
+  (`unchanged`).
+
+A fixture runs on the revision's SEJ on node-page in a sandboxed frame of its
+own, never the project's code. The frame is drawn in the preview pane while it
+runs, and each step and observation is drawn in place as it happens. The frame
+keeps the page's live objects. It reports only what each expectation saw and
+which sources completed, with their outcomes.
+
+The [shared verifier](../../live-circuit/circuit/sej/js/verify.js) decides
+results from those observations, under the
+[claim rules](../../live-circuit/circuit/sej/data/dispositions.json):
+
+| What the fixture saw | Result |
+| --- | --- |
+| Every expectation held, for a `success` variant | `FIXTURE_PASSED` |
+| Every expectation held, for a `refusal` variant | Nothing claimed, `EXPECTED_REFUSAL`: evidence that the page refuses as declared, never a pass |
+| Every expectation held, for a `failure` variant | Nothing claimed, `DECLARED_FAILURE` |
+| An expectation failed | `COUNTEREXAMPLE`, with the fixture as its witness |
+| The frame or a probe could not run | Nothing claimed, `NOT_RUN` or `ERROR` |
+| The bindings or the revision moved since | `STALE` |
+
+A scenario stands proven by fixtures only when each of its `success` variants
+has a passing fixture. A `RETURNED` outcome is evidence that a circuit
+completed, kept beside the result. It never stands for a variant.
+
+For the drawing project the first two fixtures are the ones that failed to tell
+two outcomes apart. **Add an item** has the variants `added` (success),
+`at-capacity` (refusal) and `drag-active` (refusal).
+
+| Fixture | Given | Do | Expect |
+| --- | --- | --- | --- |
+| The 64th item is added | `openDrawing` with 63 rows | Press **+ Circle** | `saveDrawing` has 64 rows, and the selected row is Circle 64 |
+| The 65th item is refused | `openDrawing` with 64 rows | Press **+ Circle** | `saveDrawing` is unchanged, and the caption reads "Drawing full (64 items)" |
+
+## The agent's proposal
+
+**Propose scenarios** admits one run of `propose-project-scenarios`, a catalogue
+command of the coding agent, on the person's press. Its request carries the
+project, the revision's digest, an index of its SEJ and the project's files. Its
+answer is a scenarios document whose every scenario is `proposed`.
+
+As with reading code into circuits, the rules derive what they can first:
+
+- the events, from the ports and the controls and listeners that bind them;
+- the operations each event reaches, from the sources its port calls;
+- the outcome variants, from the guards that end a source early.
+
+A model then answers typed questions only: what to call each scenario, which
+events serve one obligation, and what each input and variant says. Every element
+says whether it was derived or inferred.
+
+The page checks the answer against the contract. It resolves every binding
+against the revision before drawing anything. It then keeps the document as a
+project edit. Until the active catalogue serves the command, **Propose
+scenarios** is drawn as not available yet.
+
+## Acceptance
+
+- Opening a project with scenarios shows one readable cell and the scenario
+  picker. No callback names, raw steps or provider calls appear before the
+  person descends. Fit and resizing keep the altitude.
+- The Event shows only its operations. An operation opens its circuit with its
+  steps framed. The crumbs return to the same revision, scenario and fixture.
+- The 64th-item fixture is `FIXTURE_PASSED`. The 65th-item fixture claims
+  nothing, for `EXPECTED_REFUSAL`. A capture during a drag produces no rows.
+- Every binding resolves against the revision, or is shown as stale. Shared use
+  is allowed. The coverage counts every step once, and unassigned ranges stay
+  listed.
+- A changed revision rechecks the bindings, and stale results never stand as
+  current.
+- Proposing, accepting and rejecting are kept as project edits only on the
+  person's press. Nothing else writes the document.
+
+## Open
+
+- A scenario network (OA4) is drawn only for routes the document declares.
+  Proposals carry none yet. One callback calling another, shared state or
+  adjacent lines establish no route.
+- The SEJ downloads stay as they are. A review export that carries the
+  scenarios document, its bindings and the export's own byte digest is not
+  built yet.
