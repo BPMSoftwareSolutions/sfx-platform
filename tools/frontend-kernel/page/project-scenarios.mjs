@@ -1,7 +1,8 @@
 // Project code's scenarios (docs/frontend-kernel/project-scenarios.md), checked in a visible signed-in client by the controls a person uses.
 // It opens Coding agent › Frontend kernel › Project code and the project's code in the shell's list, and presses Run circuit where the board
-// has no circuit yet, which admits the project's reading. With --propose, where the project keeps no scenarios, it presses Propose
-// scenarios, which admits one run of propose-project-scenarios and keeps its answer as an edit of the project. Then, for each scenario
+// has no circuit yet, which admits the project's reading. With --propose it presses Propose scenarios (beside the circuits, or in the
+// cell's tools where the project keeps scenarios), which admits one run of propose-project-scenarios and keeps its answer as an edit of
+// the project. Then, for each scenario
 // in the picker, it presses Run fixtures and reads what the cell says of each outcome variant and each fixture, as the person sees it:
 // each fixture runs in the preview's frame, one at a time. It never presses Accept or Reject: those are the person's.
 // It fails if the page sends anything but the reading, the proposal and the edit that keeps it.
@@ -60,7 +61,9 @@ try {
   const scenarios = page.locator('.fk-idscn');
   // Either the project keeps scenarios and opens on a cell, or the circuits are drawn beside Propose scenarios.
   await Promise.race([scenarios.waitFor({ timeout: 300000 }), board.locator('.fk-cam > svg[viewBox]').waitFor({ timeout: 300000 })]);
-  if (!(await scenarios.count())) {
+  // With --propose, Propose scenarios is pressed where it stands: beside the circuits, or in the cell's tools, where a new proposal replaces
+  // what was only proposed and keeps what the person accepted.
+  if (!(await scenarios.count()) || propose) {
     const offered = board.locator('[data-t="sca:propose"]');
     await offered.waitFor({ timeout: 60000 }).catch(() => {});
     say('Propose scenarios is offered: the active catalogue serves propose-project-scenarios', await offered.count() > 0,
@@ -68,8 +71,11 @@ try {
     if (!propose) throw new Error('The project keeps no scenarios: run again with --propose to press Propose scenarios');
     const began = Date.now();
     await offered.first().click();
-    const failed = board.locator('.fk-sc-fail[role="alert"]');
-    await Promise.race([scenarios.waitFor({ timeout: 600000 }), failed.waitFor({ timeout: 600000 })]);
+    // The page looks at the revision in a fresh preview frame, then asks; it says it is proposing until the answer is kept or refused.
+    const busy = board.locator('.fk-sc-busy'), failed = board.locator('.fk-sc-fail[role="alert"]');
+    await busy.first().waitFor({ timeout: 30000 }).catch(() => {});
+    await page.waitForFunction(() => !document.querySelector('.fk-idboard .fk-sc-busy'), null, { timeout: 600000 });
+    await Promise.race([scenarios.waitFor({ timeout: 60000 }), failed.waitFor({ timeout: 60000 })]).catch(() => {});
     const why = await failed.count() ? await failed.first().textContent() : null;
     say('the proposal is kept and opens on a scenario', !why && await scenarios.count() > 0, { run: proposal.run, seconds: Math.round((Date.now() - began) / 1000), why });
     if (proposal.request) {

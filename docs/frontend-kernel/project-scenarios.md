@@ -262,6 +262,14 @@ The command was published and activated on staging as generations 95, 96 and
   expectations guessed names and transforms the page doesn't show. They also
   required whole elements or left out the element's index. The request now
   carries `shown`, and the instructions say how a value is read.
+- **Generation 100, run `8127b2d2`.** The page looked at the revision first
+  (24 elements), and the answer was kept. The model named the new items
+  correctly (Rectangle 4, Container 2), and every check of the drawing's size
+  and caption held. Both at-capacity variants stood `EXPECTED_REFUSAL`: 60
+  presses of **+ Rectangle**, then "Drawing full (64 items)" with the drawing
+  still at 64. Each success variant still failed on one expectation, which read
+  a selector's list as if it were one element (`at: ["attributes", "stroke"]`,
+  with no index). The instructions now say that a selector always reads a list.
 
 ## Acceptance
 
