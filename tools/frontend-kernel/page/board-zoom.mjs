@@ -1,16 +1,19 @@
 // Read only. The camera over Project's board, checked in a visible signed-in client by the controls a person uses.
 // It opens Coding agent › Frontend kernel › Project code, chooses the project's code in the shell's list, and on the board
 // presses Zoom in, Zoom out, the wheel, a drag, Fit and a part, measuring after each how large the circuit is drawn
-// (the board's scale, and the median height of the labels in view). It admits no run, presses nothing that keeps an
-// edit, and fails if the page sends anything but a read.
+// (the board's scale, and the median height of the labels in view). Opening a project admits no reading, so where the
+// board has no circuit yet it presses Run circuit, as a person would: that admits the project's reading
+// (parse-frontend-syntax) and nothing else. It presses nothing that keeps an edit, and fails if the page sends anything
+// but a read or that reading. Leave the window alone while it runs: a press of your own changes what it measures.
 //   node tools/frontend-kernel/page/board-zoom.mjs web [origin] [--project <id>]   the deployed web app (default sidefx-web-staging)
 //   node tools/frontend-kernel/page/board-zoom.mjs web local [--project <id>]      this checkout's web image on its gateway, against api-staging
 //   node tools/frontend-kernel/page/board-zoom.mjs desktop [--project <id>]        the desktop app from this checkout
 // Every client is signed in with the saved `sfx login` session for api-staging. It prints one line per step and exits 1
 // when a step does not hold.
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium, _electron as electron } from '../../../desktop/node_modules/playwright/index.mjs';
 import { sessionStore } from '../../../clients/api/session-store.mjs';
 import { webClient } from '../../coverage/clients.mjs';
@@ -51,8 +54,15 @@ async function open() {
 }
 
 const { page, origin, source, close } = await open();
+/** @type {string[]} */
 const writes = [];
-page.on('request', (r) => { if (r.method() !== 'GET' && !/\/workspace\/session$/.test(r.url())) writes.push(`${r.method()} ${new URL(r.url()).pathname}`); });
+/** Whether the check pressed Run circuit, which asks for the project's reading. */
+let asked = false;
+// A request that isn't a read, named by its path and, for an admission, only the command it names: never its input.
+const subjectOf = (/** @type {any} */ r) => { try { return JSON.parse(r.postData() ?? 'null')?.subject ?? null; } catch { return null; } };
+// Each is said with the step that was being taken when it was sent: the one after the last step said.
+page.on('request', (r) => { if (r.method() !== 'GET' && !/\/workspace\/session$/.test(r.url())) writes.push([`${r.method()} ${new URL(r.url()).pathname}`, subjectOf(r), `after "${results.at(-1)?.step ?? 'nothing yet'}"`].filter(Boolean).join(' ')); });
+/** @type {{ step: string, holds: boolean }[]} */
 const results = [];
 /** @param {string} step @param {boolean} holds @param {any} seen */
 const say = (step, holds, seen) => { results.push({ step, holds }); console.log(JSON.stringify({ step, holds, ...seen })); };
@@ -80,10 +90,26 @@ const shown = (/** @type {any} */ m) => ({ scale: +m.scale.toFixed(4), label: +m
 try {
   // The person's path: Coding agent › Frontend kernel › Project code, then the project's code in the shell's list.
   await page.goto(`${origin}/circuit/agent?frontend=project`);
-  await page.locator(`a[href*="project=${project}"]`).first().click({ timeout: 60000 });
-  await board.locator('.fk-cam > svg[viewBox]').waitFor({ timeout: 120000 });
+  // The first of its links a person can press where it stands: a group's code link can be drawn clipped while the group is folded.
+  const links = page.locator(`a[href*="project=${project}"]`);
+  await links.first().waitFor({ state: 'attached', timeout: 60000 });
+  const reach = await links.evaluateAll((as) => as.findIndex((a) => { const b = a.getBoundingClientRect(), e = b.width && b.height ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null; return !!e && a.contains(e); }));
+  if (reach < 0) throw new Error('The project is listed but none of its links can be pressed');
+  await links.nth(reach).click();
+  await board.waitFor({ timeout: 120000 });
+  // A draft this page hasn't read draws no circuit: Run circuit reads it, then runs it. The board is measured once the
+  // reading has answered and what it draws has stood still for two seconds.
+  const drawing = board.locator('.fk-cam > svg[viewBox]');
+  const ran = !(await drawing.count());
+  if (ran) { asked = true; await page.locator('[data-t="run:go"]').first().click(); }
+  await drawing.waitFor({ timeout: 300000 });
+  for (let last = '', since = Date.now(); Date.now() - since < 2000;) {
+    await page.waitForTimeout(250);
+    const now = await board.locator('.fk-cam').getAttribute('data-cam').catch(() => '') ?? '';
+    if (now !== last) { last = now; since = Date.now(); }
+  }
   const first = await settled();
-  console.log(JSON.stringify({ source, project, canvas: first.canvas, whole: first.whole }));
+  console.log(JSON.stringify({ source, project, ran: ran ? 'Run circuit pressed: the draft had no reading on this page' : 'already drawn', canvas: first.canvas, whole: first.whole }));
   say('opens with the whole circuit fitted', near(first.scale, first.fit, 0.01) && first.frame === 'whole', shown(first));
 
   await press('zoom:in');
@@ -91,7 +117,8 @@ try {
   say(`Zoom in draws it ${L.step}× larger`, near(zin.scale / first.scale, L.step), shown(zin));
   for (let i = 0; i < 3; i++) await press('zoom:in');
   const zin4 = await settled();
-  say(`three more draw it ${L.step}^4× the fit`, near(zin4.scale / first.scale, L.step ** 4, 0.06) && zin4.label > first.label, shown(zin4));
+  // Below about a tenth of full size a label's box stays near two pixels, so the scale alone says how far it zoomed here.
+  say(`three more draw it ${L.step}^4× the fit`, near(zin4.scale / first.scale, L.step ** 4, 0.06), shown(zin4));
   await press('zoom:out');
   const zout = await settled();
   say(`Zoom out draws it ${L.step}× smaller`, near(zin4.scale / zout.scale, L.step), shown(zout));
@@ -137,9 +164,15 @@ try {
   const overview = await settled();
   say('Fit with a part open is the overview and keeps the part open', near(overview.scale, first.scale, 0.01) && overview.frame === picked.frame, shown(overview));
 
-  say('nothing but reads was sent', writes.length === 0, { writes });
+  const reading = writes.filter((w) => asked && /^POST \/workspace\/runs parse-frontend-syntax /.test(w)), other = writes.filter((w) => !reading.includes(w));
+  say(asked ? 'nothing but reads and the reading Run circuit asked for was sent' : 'nothing but reads was sent', other.length === 0, { reading, other });
 } catch (err) {
-  say('the board could be opened and pressed', false, { error: String(/** @type {any} */ (err)?.message ?? err).split('\n')[0] });
+  // What the page showed when it stopped, kept under ignored artifacts/ for the person to look at.
+  const shot = fileURLToPath(new URL(`artifacts/frontend-kernel/board-zoom/${client}-failed.png`, root));
+  await mkdir(dirname(shot), { recursive: true });
+  await page.screenshot({ path: shot }).catch(() => {});
+  const links = await page.locator(`a[href*="project=${project}"]`).evaluateAll((as) => as.map((a) => ({ text: a.textContent?.trim().slice(0, 40), shown: !!(/** @type {HTMLElement} */ (a).offsetParent) }))).catch(() => []);
+  say('the board could be opened and pressed', false, { error: String(/** @type {any} */ (err)?.message ?? err).split('\n')[0], address: page.url(), links, shot });
 } finally {
   await close();
 }

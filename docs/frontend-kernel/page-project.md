@@ -127,8 +127,11 @@ node tools/frontend-kernel/page/board-zoom.mjs desktop      # the desktop app fr
 
 The [check](../../tools/frontend-kernel/page/board-zoom.mjs) opens the editable
 drawing project from the shell's list. Pass `--project <id>` for another project.
-It presses each control and measures the drawn scale and label height. It fails
-on any request other than a read.
+Opening a project admits no reading, so the check presses **Run circuit** when the
+board has no circuit yet. That admits the project's `parse-frontend-syntax` reading
+and nothing else. The check then presses each control and measures the drawn scale
+and label height. It fails on any other request that isn't a read. Leave its window
+alone while it runs, because your own press changes what it measures.
 
 ## Import from a folder
 
