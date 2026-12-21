@@ -142,6 +142,12 @@ through the declarations that provide it and their results. Never require a sepa
   in it, drawn on the circuit; every line of it selects its SEJ; an accepted merge is written by the authority at the
   module's next boundary revision, never by hand; and every review and decision is kept by revision.
   Read the [frontend kernel skill](docs/implementation-skills/frontend-kernel/README.md) before working on it.
+- A converted project opens on its circuit assembly, every scenario the ontology's chip (`console-layout.js` `wideView`
+  on `estateGrid`) and every level beneath it a drill-down on the chip's parts, never a card or a side list. Scenarios
+  are resolved by rule (`agent/js/resolution.js`), never grouped or capped by a model: `propose-project-scenarios` runs
+  `resolve-scenario-obligation` through the kernel and a model only words labels. A disposition is what that run
+  reached; none is typed. A bound range holds by its content, and an operation depends on what its binding declares,
+  never on its position. The view state is `agent/js/resolution-view.js`, replayed by `agent/frontend/resolution.test.mjs`.
 - Run analysis (`/circuit/run-analysis`) reads every kept run the way an engineer reads a database. Its SQL is the API
   catalogue's one workspace (`live-circuit/circuit/sql/`), and its run views are Maintenance's drawing and the
   console's evidence model. Its spec reveals, findings, strips, fixture runs, the repair agent's dock and splitters

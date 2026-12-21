@@ -111,6 +111,17 @@ backplane bindings. Proposed or unresolved connections retain those states and a
 as admitted flow. Focus a constituent Capability Circuit at OA3; retain the assembly and its
 incoming/outgoing boundaries as context.
 
+**A converted project opens here.** In Project code (`/circuit/agent?frontend=project&project=<id>`),
+a project converted to SEJ opens at OA2: its chips are the scenarios its resolution writes and the
+members its bindings declare, each the ontology's canonical chip (`console-layout.js` `wideView`)
+laid out on the estate grid (`estateGrid`). Each call one chip makes to another is a typed
+connection out of a pin over the calling operation, dashed until a recorded run goes through it.
+What is still unresolved (an open action, a call to a chip the assembly doesn't hold, a range that
+no longer stands, the steps no scenario claims, by kind) stands on a boundary beneath, never as an
+edge. A recorded run lights the paths it took with their counts and outcomes, and moves nothing.
+Every level beneath, OA3 to OA8, is reached by pressing a part of the chip, never chosen from a
+list ([project scenarios](frontend-kernel/project-scenarios.md)).
+
 ### OA3 — Capability Circuit
 
 **Purpose:** Inspect one complete governed capability.

@@ -39,6 +39,41 @@ The counts describe that plan and the checks recorded here. For an individual fi
 | 8. Open a document as a circuit | Every converted file's document opens in the Frontend kernel view, checked by the code the boot uses. [What it shows and what loading found](#a-document-opens-as-a-circuit). | Open Files, then any file in the state *SEJ document*. |
 | 9. Convert the remaining files | The plan listed 179 more files after the two pilots. It put page startup first, including exported functions and the address and keep providers. | The [migration tool](../../tools/frontend-kernel/migrate.mjs) checks one file or the inventory in use-case order. |
 
+## Deterministic scenario resolution, adopted December 21
+
+**Adoption record · December 21, 2026.** Kept as each step lands.
+
+After the team's review of Project code, the owner adopted the design that resolves a converted project's
+scenarios by rule and opens Project code on its circuit assembly (OA2). Every scenario and declared member
+is the ontology's canonical chip (`console-layout.js` `wideView` on `estateGrid`), and every level beneath
+it is a drill-down on the chip's own parts. `propose-project-scenarios` runs `resolve-scenario-obligation`
+through the kernel, and a model only words labels. The design was read once, as the specification, and
+written into this repository's own source. No file here reads, links or pins it.
+
+The review named three deviations, and the adoption removes each:
+
+- Project code built its own HTML scenario card. Every scenario becomes the canonical chip.
+- The scenario reader fed each operation the one before it. Each operation's dependency becomes what its
+  binding declares.
+- The proposal asked a model which events belong together, capped at four scenarios each tied to an event
+  port. The resolver answers each action at an explicit disposition, and nothing caps the scenarios.
+
+[What Project code does](project-scenarios.md) and [the needs, each with what meets it](../request-scenario-resolution-backends-2026-12-21.md)
+are written. The *Deterministic scenario resolution* row of the [product contract](../sla/product-contract.md) governs.
+
+| Step | What happened | Where to check or continue |
+| --- | --- | --- |
+| 1. The governing documents | The product contract (its *Frontend kernel* row corrected, the *Deterministic scenario resolution* row added), the agent notes, [project scenarios](project-scenarios.md), [OA2](../observation-altitudes.md#oa2--circuit-assembly) and the [request](../request-scenario-resolution-backends-2026-12-21.md) say what the plan says. | Documentation only. |
+| 2. The contracts and the views, from the kept evidence | Not started. | The view bar, the contracts and data, the assembly, the canonical chip and its drill-down, the resolution modules, the camera and the stylesheet. Tests 1, 2, 4 and 5. The owner is told the address to open in both apps as soon as it can be seen. |
+| 3. The command | Not started. | `propose-project-scenarios` as derive, resolve, word, answer; `question.json` without its cap; the twin republished. Test 3. |
+| 4. The scenario reader and the page kernel | Not started. | Declared calls, binding by content, the unassigned kinds, evidence by digest, each run's visits recorded with their parents. |
+| 5. The needs | Not started. | Each served as the request says, the request updated as each is. |
+| 6. The live verification | The owner's. | Its first step as soon as `resolver` and `facts` are served. |
+| 7. The owner's local proof | Waits on the steps above. | Then one push, on the owner's word. |
+
+The coverage gate (`node tools/coverage/coverage.mjs scenario-resolution`) has not run yet. Its last lines are
+pasted here when it does.
+
 ## What a reviewer saw
 
 ### Agent review of the local design example
