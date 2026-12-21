@@ -23,8 +23,8 @@ export function camera(app, C) {
   const shaped = (/** @type {Box} */ b, /** @type {number} */ cw, /** @type {number} */ ch) => { const s = cw / b.w, h = ch / s; return { x: b.x, y: b.y + b.h / 2 - h / 2, w: b.w, h }; };
   const lensOf = (/** @type {Element} */ el) => /** @type {HTMLElement | null} */ (el.closest('.lens'));
   /** A canvas's camera is its lens's: the lens keeps its classes (the circuit's, the method's, the ledger's) while what it draws changes. */
-  const keyOf = (/** @type {HTMLElement} */ cv) => [...(lensOf(cv)?.classList ?? [])].filter((c) => c !== 'sr-over').join(' ');
-  const camOf = (/** @type {HTMLElement} */ cv) => { const k = keyOf(cv); if (!cams.has(k)) cams.set(k, { drawing: '', focus: '', follow: true, whole: false, box: null }); return /** @type {any} */ (cams.get(k)); };
+  const lensKey = (/** @type {HTMLElement} */ cv) => [...(lensOf(cv)?.classList ?? [])].filter((c) => c !== 'sr-over').join(' ');
+  const camOf = (/** @type {HTMLElement} */ cv) => { const k = lensKey(cv); if (!cams.has(k)) cams.set(k, { drawing: '', focus: '', follow: true, whole: false, box: null }); return /** @type {any} */ (cams.get(k)); };
   const svgOf = (/** @type {HTMLElement} */ cv) => /** @type {SVGSVGElement | null} */ (cv.querySelector(':scope > svg'));
   const canvases = () => /** @type {HTMLElement[]} */ ([...app.querySelectorAll('.sr-canvas')]);
 

@@ -16,7 +16,7 @@
  *
  *   initial(D, id) · begin(D, s, k) · apply(D, s, t) · seek(D, id, k) · targets(D, s) · viaOf(D, s, t) · shellHtml(D, s) · factsOf(D, s) · gainOf(D, s)
  */
-import { contextOf } from './resolution.js';
+import { resolverOf } from './resolution.js';
 import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
 import { layoutCircuit } from '../../workbench/js/layout.js';
@@ -25,7 +25,7 @@ import { lightsOf } from '../../workbench/js/lights.js';
 import { fixtureRunOf, circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { revealOfDoc, stripOfSources, stripHtmlOf } from '../../sej/js/sej-strip.js';
 import { gherkinOf } from '../../sej/js/feature.js';
-import { paintOf, inlineOf } from './syntax.js';
+import { paintOf, inlineOf, specificationOf } from './syntax.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 
 export const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -35,7 +35,7 @@ export const beatsOf = (scene) => scene.chapters.flatMap((/** @type {any} */ c) 
 /** The resolution context of a bundle, worked out once. @type {WeakMap<any, any>} */
 const contexts = new WeakMap();
 /** @param {any} D */
-export const ctx = (D) => { if (!contexts.has(D)) contexts.set(D, contextOf(D)); return contexts.get(D); };
+export const ctx = (D) => { if (!contexts.has(D)) contexts.set(D, resolverOf(D)); return contexts.get(D); };
 /** @param {any} D @param {string | null} id */
 const dispo = (D, id) => D.dispositions.dispositions.find((/** @type {any} */ x) => x.id === id) ?? null;
 /** @param {any} D @param {string | null} d */
@@ -292,7 +292,7 @@ const pageKernels = (D) => ({ kernel: D.ruleset.scenario.kernel, kernels: D.cm.k
  * The kernel a chip's circuit runs on (its binding's, else the page kernel), and the kernel over each of its providers: a capability it
  * calls runs on the kernel its own binding names, as its profile. @param {any} D @param {any} sc
  */
-function kernelsOf(D, sc) {
+function chipKernels(D, sc) {
   const X = D.ruleset.scenario, b = bindingOf(D, declOf(D, sc.obligation)), profiles = { ...D.cm.kernels.profiles };
   for (const op of b?.operations ?? []) if (op.invokes) { const to = declOf(D, op.invokes); if (to) profiles[to.intent.scenario] = { kernel: bindingOf(D, to)?.kernel ?? X.kernel }; }
   return { kernel: b?.kernel ?? X.kernel, kernels: { kernels: D.cm.kernels.kernels, profiles } };
@@ -335,7 +335,7 @@ export function scenarioSej(D, sc) {
  * answers what the case observed on the action the chip resolved from. @param {any} D @param {any} s @param {any} sc @param {string} c
  */
 function caseRunOf(D, s, sc, c) {
-  const R = ctx(D), d = declOf(D, sc.obligation), src = scenarioSej(D, sc), X = D.ruleset.scenario, K = kernelsOf(D, sc);
+  const R = ctx(D), d = declOf(D, sc.obligation), src = scenarioSej(D, sc), X = D.ruleset.scenario, K = chipKernels(D, sc);
   const tr = s.resolved.includes(s.rev) ? R.trace(s, c) : null, visit = tr?.visits.filter((/** @type {any} */ v) => v.obligation === sc.obligation).at(-1) ?? null;
   /** @type {Record<string, any>} */ const answers = {};
   if (visit) {
@@ -448,7 +448,7 @@ function assemblyBoard(D, s, A) {
   for (const sc of A.doc.scenarios) if (!called.has(sc.obligation)) visit(sc.obligation);
   for (const sc of A.doc.scenarios) visit(sc.obligation);
   const items = order.map((id) => {
-    const sc = by.get(id), src = scenarioSej(D, sc), K = kernelsOf(D, sc), mine = tr?.visits.filter((/** @type {any} */ v) => v.obligation === id) ?? [];
+    const sc = by.get(id), src = scenarioSej(D, sc), K = chipKernels(D, sc), mine = tr?.visits.filter((/** @type {any} */ v) => v.obligation === id) ?? [];
     const run = mine.length ? caseRunOf(D, s, sc, s.run) : null;
     const foot = mine.length ? fill(W.runEnd, { result: mine.map((/** @type {any} */ v) => v.result).join(', '), n: mine.length }) : sc.trigger ? fill(W.memberEnd, { kind: sc.trigger.kind, action: sc.trigger.action }) : fill(W.chipEnd, { identity: sc.identity, actions: sc.actions.join(', ') });
     return { id, sc, K, lay: laid(D, src, K.kernel, K.kernels).lay, t: `chip:${id}`, title: chipName(D, s, sc), glyph: sc.trigger ? GL.member : declOf(D, id).glyph, go: W.open, end: endOf(D, sc, run), foot, n: `${id} · ${sc.stands.join(', ') || sc.basis}`, inner: circuitSvg(D, src, K, { mini: true, lights: lightsFor(D, src, K, run) }), badge: mine.length ? fill(W.visited, { n: mine.length }) : '' };
@@ -512,7 +512,7 @@ function readBoard(D, s) {
  * an action tied on it numbers each facet on the parts it ends on, the one pressed opened over them. @param {any} D @param {any} s @param {any} sc
  */
 function chipDrawing(D, s, sc) {
-  const W = D.surface.assembly, d = declOf(D, sc.obligation), src = scenarioSej(D, sc), K = kernelsOf(D, sc), c = laid(D, src, K.kernel, K.kernels);
+  const W = D.surface.assembly, d = declOf(D, sc.obligation), src = scenarioSej(D, sc), K = chipKernels(D, sc), c = laid(D, src, K.kernel, K.kernels);
   const run = s.run ? caseRunOf(D, s, sc, s.run) : null, f = D.surface.facets.find((/** @type {any} */ x) => x.id === s.facet);
   const governed = f ? new Set(c.lay.parts.filter((/** @type {any} */ p) => f.parts.some((/** @type {string} */ k) => p.t === k || p.t.startsWith(`${k}:`))).map((/** @type {any} */ p) => p.t)) : new Set();
   const sel = s.sel?.startsWith('part:') ? s.sel.slice(5) : null;
@@ -853,7 +853,7 @@ function evidenceHtml(D, s) {
   }
   if (s.focus?.startsWith('decl:')) {
     const d = declOf(D, s.focus.slice(5));
-    return wrap(`${head(d.glyph, d.title, `${d.identity.feature} · ${d.identity.owner}`)}${block(E.declaration, { identity: d.identity, intent: d.intent, contracts: d.contracts, policies: d.policies, evidence: d.evidence, bindings: d.bindings }, `data/obligations.json /obligations/${d.id}`)}<div class="sr-ev"><p class="sr-q">${esc(E.spec)}</p><pre class="sej-out">${paintOf(D.languages, 'gherkin', gherkinOf(d.spec))}</pre></div>${proc(E.processes.declaration)}`);
+    return wrap(`${head(d.glyph, d.title, `${d.identity.feature} · ${d.identity.owner}`)}${block(E.declaration, { identity: d.identity, intent: d.intent, contracts: d.contracts, policies: d.policies, evidence: d.evidence, bindings: d.bindings }, `data/obligations.json /obligations/${d.id}`)}<div class="sr-ev"><p class="sr-q">${esc(E.spec)}</p><pre class="sej-out">${paintOf(D.languages, specificationOf(D.languages), gherkinOf(d.spec))}</pre></div>${proc(E.processes.declaration)}`);
   }
   if (s.focus?.startsWith('facet:') && sc) {
     const f = D.surface.facets.find((/** @type {any} */ x) => `facet:${x.id}` === s.focus), d = declOf(D, sc.obligation);
@@ -881,7 +881,7 @@ function evidenceHtml(D, s) {
     return wrap(`${head(GL.edit, key || kind, `${levelAt(D, OA.provider).code} · ${circuit}`)}${block(E.sej, sej, `${circuit}${st ? ` /steps/${st.name}` : ''}`)}${realized ? block(E.realized, realized) : ''}${proc(E.processes.mech)}`);
   }
   if (s.sel?.startsWith('part:') && sc) {
-    const src = scenarioSej(D, sc), K = kernelsOf(D, sc), c = laid(D, src, K.kernel, K.kernels), part = s.sel.slice(5), [kind, ...rest] = part.split(':'), key = rest.join(':');
+    const src = scenarioSej(D, sc), K = chipKernels(D, sc), c = laid(D, src, K.kernel, K.kernels), part = s.sel.slice(5), [kind, ...rest] = part.split(':'), key = rest.join(':');
     const st = kind === 'operation' ? src.steps.find((/** @type {any} */ x) => x.name === key || `${x.name}-request` === key) : null;
     const sej = st ?? (kind === 'variant' ? src.outcomes.find((/** @type {any} */ o) => o.id === key) : kind === 'field' ? src.given.find((/** @type {any} */ g) => g.name === key) : revealOfDoc(c.doc, part)?.expression ?? (kind === 'then' ? src.outcomes : kind === 'given' ? src.given : null)) ?? null;
     const p = c.lay.parts.find((/** @type {any} */ x) => x.t === part), realized = p?.kind === 'provider' || p?.kind === 'kernel' ? { [p.kind]: p.key, kernel: p.kernel ?? p.key, through: p.through ?? null } : null;

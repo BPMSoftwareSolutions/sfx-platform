@@ -16,7 +16,7 @@
  *   - The assembly is the document's scenarios as chips, an edge for each declared call, and what is unresolved as a boundary; a run the
  *     assembly review kept is read visit by visit, each held to the call it came through.
  *
- *   const R = contextOf(D)   R.world(rev) · R.reading(rev) · R.observations(rev) · R.factsOf(s, trigger) · R.resolution(s) · R.document(s) · R.assembly(s) · R.trace(s, case)
+ *   const R = resolverOf(D)   R.world(rev) · R.reading(rev) · R.observations(rev) · R.factsOf(s, trigger) · R.resolution(s) · R.document(s) · R.assembly(s) · R.trace(s, case)
  */
 import { applySejEdits, fixtureRunOf } from '../../sej/js/from-sej.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
@@ -29,7 +29,7 @@ const literalOf = (a) => { const v = a?.fields?.item; return typeof v === 'strin
 const readsStep = (a) => { const p = a?.fields?.item?.path; return a?.fields?.item?.op === 'path' && typeof p === 'string' && p.endsWith('.value.item') ? p.slice(0, -'.value.item'.length) : null; };
 
 /** @param {any} D the bundle */
-export function contextOf(D) {
+export function resolverOf(D) {
   const cache = new Map();
   const once = (/** @type {string} */ k, /** @type {() => any} */ f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
   const P = D.project, rules = P.reading;

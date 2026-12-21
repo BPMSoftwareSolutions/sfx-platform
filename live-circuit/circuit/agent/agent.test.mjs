@@ -23,7 +23,10 @@ const viewHolds = (/** @type {any} */ S) => { const V = viewOf(S, W); holds('vie
 test('every document the registry lists holds the contract it names, and every contract it lists is a file', async () => {
   for (const d of registry.documents) assert(contracts.has(JSON.parse(await readFile(new URL(d.file, import.meta.url), 'utf8')).$schema), d.file);
   for (const file of registry.contracts) assert(contracts.get(file)?.$schema, file);
-  assert.deepEqual(Object.keys(W).sort(), ['commands', 'frontend', 'frontendCoherence', 'frontendIde', 'frontendInspect', 'frontendLook', 'frontendReader', 'frontendTies', 'keys', 'languages', 'look', 'surface', 'transform']);
+  assert.deepEqual(Object.keys(W).sort(), ['commands', 'frontend', 'frontendCoherence', 'frontendIde', 'frontendInspect', 'frontendLook', 'frontendReader', 'frontendTies', 'keys', 'languages', 'look',
+    // Deterministic scenario resolution's documents (agent/frontend/data/resolution/), adopted from its design.
+    'resolutionActs', 'resolutionDispositions', 'resolutionFit', 'resolutionGlyphs', 'resolutionLook', 'resolutionNeeds', 'resolutionReading', 'resolutionRuleset', 'resolutionSurface', 'resolutionUses',
+    'surface', 'transform']);
 });
 
 test('the commands are the twelve the design names and the two that keep a conversion, the reads with their routes, every run admitted through the catalogue', () => {
@@ -97,8 +100,11 @@ test('the web and the desktop serve the page, its look, its modules and every fi
   assert.equal(CIRCUIT_FILES.get('/circuit/agent')?.[0], 'agent.html');
   assert.equal(CIRCUIT_FILES.get('/circuit/agent.css')?.[0], 'agent.css');
   for (const m of ['page', 'data', 'app']) assert.equal(CIRCUIT_FILES.get(`/circuit/agent/js/${m}.js`)?.[0], `agent/js/${m}.js`);
-  for (const f of ['registry.json', ...registry.documents.map((/** @type {any} */ d) => d.file), ...registry.contracts])
-    assert.equal(CIRCUIT_FILES.get(`/circuit/agent/${f}`)?.[0], `agent/${f}`, f);
+  // A contract of the engine's (../sej/contracts/) is served at the engine's own address, by the engine.
+  for (const f of ['registry.json', ...registry.documents.map((/** @type {any} */ d) => d.file), ...registry.contracts]) {
+    const at = new URL(f, 'http://client/circuit/agent/').pathname;
+    assert.equal(CIRCUIT_FILES.get(at)?.[0], at.slice('/circuit/'.length), f);
+  }
 });
 
 // ------------------------------------------------------------------ the workspace adapter

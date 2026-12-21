@@ -11,7 +11,7 @@ import { unknown } from '../../contract-check.js';
 import { fitFindings } from '../../sej/js/fit.js';
 import { recorder } from '../../../../tools/coverage/evidence.mjs';
 import { contracts, holds } from '../js/data.js';
-import { contextOf } from '../js/resolution.js';
+import { resolverOf } from '../js/resolution.js';
 import { bundle, checked, hold } from './resolution-design.mjs';
 
 const AGENT = new URL('../', import.meta.url);
@@ -22,7 +22,7 @@ const DATA = 'frontend/data/resolution/', CONTRACT = /^frontend\/contracts\/reso
 const documents = registry.documents.filter((/** @type {any} */ d) => d.file.startsWith(DATA));
 const own = registry.contracts.filter((/** @type {string} */ f) => CONTRACT.test(f));
 const D = bundle();
-const R = contextOf(D);
+const R = resolverOf(D);
 
 test('Project code serves each resolution document, contract and module once, and keeps the design evidence and its qualification out', () => {
   assert.deepEqual(documents.map((/** @type {any} */ d) => d.file).sort(), readdirSync(new URL(DATA, AGENT)).map((f) => DATA + f).sort());
