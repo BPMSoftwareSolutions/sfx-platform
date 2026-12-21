@@ -48,7 +48,7 @@ import { fill } from '../../sej/js/model.js';
 import { projectFrom, draftKey, openedFixture } from './project.js';
 import { readPageProject } from './page-project.js';
 import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
-import { foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, scenarioShown, scenarioDecision, scenarioProposal, ideChecking, ideSeen } from './ide.js';
+import { foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, scenarioShown, scenarioDecision, scenarioProposal, ideChecking, ideSeen, agentStarts as agentStartsOn } from './ide.js';
 import { SCENARIOS, proposalOf, proposalRequestOf, readScenarios } from './scenarios.js';
 import { holdsCredential } from '../../sej/js/ask-model.js';
 
@@ -1313,6 +1313,7 @@ function drawFrontend(state = fk?.S) {
     morph(dockSurface, `<div class="wb-surface fk-app fk-docked" data-theme="${themeNow}">${conversionHtml(fk.D, fk.S, { unavailable: W.frontend.dock.unavailable })}</div>`);
   }
   if (fk?.S.screen === 'files') restoreFiles(fk);
+  if (fk?.S.screen === 'ide') agentStarts(fk);
   if (fk?.S.screen === 'doc') void readDocument(fk.S.doc);
   if (fk?.S.screen === 'file' && frontend.convertible(fk.D, fk.S, fk.S.file)) void readCode(fk.S.file);
   // The trail: the coding agent's place, then Frontend kernel, then the screen, the file or the document open.
@@ -1546,6 +1547,20 @@ async function proposeScenarios(page) {
   } finally {
     if (current()) drawFrontend();
   }
+}
+/** The revisions the agent has started on, by project and digest: once each, never again on a redraw. @type {Set<string>} */
+const startedOn = new Set();
+/**
+ * The coding agent makes a revision's assembly itself, as soon as conversion makes the revision (the owner's decision, 2026-12-21: conversion
+ * is agentic from the start, never a press the engineer has to make first). Once for each revision; opening, refreshing or selecting starts
+ * nothing (ide.js agentStarts). A proposal that fails says why on the board, and Propose scenarios asks again. @param {any} page
+ */
+function agentStarts(page) {
+  if (fk !== page || !page.S.ide || !agentStartsOn(page.D, page.S, born.has(page.S.ide.project))) return;
+  const c = ideHere(page.D, page.S), key = `${page.S.ide.project}|${(c.RR ?? c.B).digest}`;
+  if (startedOn.has(key)) return;
+  startedOn.add(key);
+  queueMicrotask(() => void proposeScenarios(page));
 }
 /** The look the IDE waits for, from a fresh frame of the preview. @type {((shown: any[] | null) => void) | null} */
 let lookWait = null;

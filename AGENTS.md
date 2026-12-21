@@ -145,7 +145,8 @@ through the declarations that provide it and their results. Never require a sepa
 - A converted project opens on its circuit assembly, every scenario the ontology's chip (`console-layout.js` `wideView`
   on `estateGrid`) and every level beneath it a drill-down on the chip's parts, never a card or a side list. Scenarios
   are resolved by rule (`agent/js/resolution.js`), never grouped or capped by a model: `propose-project-scenarios` runs
-  `resolve-scenario-obligation` through the kernel and a model only words labels. A disposition is what that run
+  `resolve-scenario-obligation` through the kernel and a model only words labels. The agent starts that proposal
+  itself once conversion makes a revision, never on opening, and Project code never falls back to a wall of source circuits. A disposition is what that run
   reached; none is typed. A bound range holds by its content, and an operation depends on what its binding declares,
   never on its position. The view state is `agent/js/resolution-view.js`, replayed by `agent/frontend/resolution.test.mjs`.
 - Run analysis (`/circuit/run-analysis`) reads every kept run the way an engineer reads a database. Its SQL is the API

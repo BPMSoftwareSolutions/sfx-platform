@@ -897,6 +897,9 @@
     "proposeWaits",
     "unavailable",
     "proposing",
+    "working",
+    "noAssembly",
+    "notMade",
     "proposeFailed",
     "fixtures",
     "fixturesSays",
@@ -1088,6 +1091,15 @@
      "$ref": "#/$defs/words"
     },
     "proposing": {
+     "$ref": "#/$defs/words"
+    },
+    "working": {
+     "$ref": "#/$defs/words"
+    },
+    "noAssembly": {
+     "$ref": "#/$defs/words"
+    },
+    "notMade": {
      "$ref": "#/$defs/words"
     },
     "proposeFailed": {

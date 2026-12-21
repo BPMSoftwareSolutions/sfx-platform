@@ -381,7 +381,7 @@ export function ideTargets(D, S, out) {
   for (const f of Object.keys(I.files)) { out.add(`tree:${f}`); if (f !== c.P.entry && D.edits !== false) out.add(`drop:${f}`); }
   if (c.unread) return unreadTargets(D, S, out);
   const frames = framesNow(D, S);
-  if (frames.length && altOf(D, S) !== 'cell' && altOf(D, S) !== 'event') { for (const x of ['start', 'back', 'toggle', 'next', 'speed']) out.add(`play:${x}`); for (const g of segmentsOf(frames)) out.add(`play:from:${g.from}`); }
+  if (frames.length && altOf(D, S) !== 'cell' && altOf(D, S) !== 'event' && (!noAssembly(D, S) || S.ide.wide === 'prev')) { for (const x of ['start', 'back', 'toggle', 'next', 'speed']) out.add(`play:${x}`); for (const g of segmentsOf(frames)) out.add(`play:from:${g.from}`); }
   for (const f of I.open) { out.add(`tab:${f}`); if (I.open.length > 1) out.add(`shut:${f}`); }
   if (D.edits !== false) { out.add('new:go'); out.add('input:file'); }
   if (D.adds) { out.add('add:files'); out.add('add:folder'); }
@@ -394,9 +394,9 @@ export function ideTargets(D, S, out) {
   if (I.history.length) out.add('undo');
   for (let n = 1; n <= I.files[I.tab].split('\n').length; n++) out.add(`at:${I.tab}:${n}`);
   // The board stands at a scenario's cell, its Event, an operation's circuit or every circuit, and offers what it draws there.
-  const alt = altOf(D, S), bound = opShown(D, S).at, circuits = alt === 'circuits' || (alt === 'op' && !!bound?.resolved && bound.circuit === c.source);
+  const alt = altOf(D, S), work = alt === 'circuits' && noAssembly(D, S), bound = opShown(D, S).at, circuits = !work && (alt === 'circuits' || (alt === 'op' && !!bound?.resolved && bound.circuit === c.source));
   scenarioTargets(D, S, alt, out);
-  if (alt === 'circuits') for (const p of c.B.places) out.add(`src:${p.source}`);
+  if (circuits && alt === 'circuits') for (const p of c.B.places) out.add(`src:${p.source}`);
   if (circuits) for (const p of circuitFor(D, c.P, c.B.sources[c.source]).lay.parts) out.add(`part:${p.t}`);
   for (const e of c.B.effects) if (e.own) out.add(`dep:${e.provider}`);
   if (I.part || S.tie) out.add('close');
@@ -428,6 +428,7 @@ export function ideTargets(D, S, out) {
 function scenarioTargets(D, S, alt, out) {
   const x = scenariosOf(D, S), sc = scenarioShown(D, S);
   if (proposable(D, S) && (alt !== 'op')) out.add('sca:propose');
+  if (alt === 'circuits' && noAssembly(D, S)) return void out.add('alt:circuits');
   if (!sc) return;
   if (alt === 'circuits') return void out.add('alt:cell');
   out.add('alt:circuits');
@@ -480,7 +481,9 @@ export function ideVia(D, S, t) {
   if (S.screen !== 'ide') return 'view:ide';
   if (covered(D, S)(t)) return `wide:${I.wide}`;
   const alt = altOf(D, S);
-  if ((k === 'src' || k === 'fx') && alt !== 'circuits') return 'alt:circuits';
+  if ((k === 'src' || k === 'fx') && (alt !== 'circuits' || noAssembly(D, S))) return 'alt:circuits';
+  // Where the board stands for the assembly with none to show, every circuit is reached through the revision as read.
+  if (noAssembly(D, S) && (/^(part|side|zoom|play)$/.test(k) || t === 'sej:one')) return 'alt:circuits';
   if (k === 'op' && alt !== 'event') return 'alt:event';
   if (k === 'bind' && alt !== 'op') return `op:${I.op}`;
   if (/^(sca:accept|sca:reject|scfx:run|alt:event)$/.test(t) && alt !== 'cell') return 'alt:cell';
@@ -632,6 +635,18 @@ function standingOf(D, S, sc) {
 const checkable = (D, S, sc) => { const c = here(D, S); return !!sc?.fixtures.length && !!S.ide.run?.page && !!c.RR?.page && !S.ide.run.error && (c.side === 'run' || c.same) && !S.ide.checking && !scenariosOf(D, S).stale.some((/** @type {any} */ y) => y.scenario === sc.id); };
 /** Whether the agent can be asked to propose this revision's scenarios: the active catalogue serves its command, and a revision runs. @param {any} D @param {any} S */
 const proposable = (D, S) => { const c = here(D, S); return D.proposes === true && !D.proposing?.busy && !S.ide.checking && !!c.rev && (c.side === 'run' || c.same); };
+/** Whether the agent can make this revision's assembly: it can propose for the revision the board shows, and no scenario is kept for it. @param {any} D @param {any} S */
+export const agentProposes = (D, S) => { const x = scenariosOf(D, S); return proposable(D, S) && !x.refused && (!x.scenarios?.length || !x.same); };
+/**
+ * Whether the coding agent starts on the revision's assembly itself (the owner's decision, 2026-12-21: conversion is agentic from the start,
+ * and the engineer's first sight is an assembled architecture to review): conversion made the revision in this session (the project was
+ * made here, or the revision differs from the project as it was opened) and the agent can make its assembly. Opening, refreshing or
+ * selecting starts nothing: a revision kept before has its assembly made on the person's press until a governed migration makes it.
+ * @param {any} D @param {any} S @param {boolean} made the project was made on this page
+ */
+export const agentStarts = (D, S, made) => agentProposes(D, S) && (made || here(D, S).RR?.digest !== readProject(D, D.projects[S.ide.project], S.ide.opened).digest);
+/** Whether the board stands where the assembly goes with none to show: a revision runs, no scenario is kept for it, and the person hasn't asked for the circuits as read. It never falls back to every circuit. @param {any} D @param {any} S */
+const noAssembly = (D, S) => !scenarioShown(D, S) && S.ide.alt !== 'circuits' && !!here(D, S).rev;
 
 /** A scenarios document as the project keeps it: none left, the file dropped (null). @param {any} doc @returns {string | null} */
 const textOf = (doc) => (doc?.scenarios.length ? `${JSON.stringify(doc, null, 1)}\n` : null);
@@ -750,6 +765,10 @@ function claimedParts(M, at) {
 /** The board at a scenario's altitudes, or every circuit. @param {any} D @param {any} S */
 export function scenarioBoardHtml(D, S) {
   const alt = altOf(D, S);
+  if (alt === 'circuits' && noAssembly(D, S)) {
+    const W = D.ide.scenarios, P = D.proposing, why = P?.busy ? W.working : D.proposes === false ? W.unavailable : P?.code ? W.notMade : W.noAssembly;
+    return `<section class="fk-idp fk-idboard fk-idscn fk-idwork" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('target')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}<span class="fk-tools">${proposeHtml(D, S)}${btn('alt:circuits', `${icon('route')}<span>${esc(W.all)}</span>`, 'act', W.allSays)}${wideBtn(D, S, 'board')}</span></header><div class="fk-idbody"><p class="ed-note${P?.code ? ' is-amber' : ''}" role="status">${icon(P?.busy ? 'sparkle' : 'target')}<span>${esc(why)}</span></p></div></section>`;
+  }
   if (alt === 'circuits') return boardHtml(D, S, boardOf(D, S));
   const W = D.ide.scenarios, x = scenariosOf(D, S), sc = scenarioShown(D, S), c = here(D, S);
   const stale = !x.same && x.stale.length ? `<p class="ed-note is-amber">${icon('stale')}<span>${esc(W.stale)}</span></p>` : '';

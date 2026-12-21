@@ -100,10 +100,17 @@ resolution.
 
 ### The assembly (OA2)
 
-Project code opens on **Assembly**, at the circuit assembly. Before the revision
-is resolved, it shows the revision as read: each function circuit is a chip with
-its step count, beside **Resolve scenarios**. Once resolved, it shows the
-assembly. **As read** and **Assembly** switch between the two on the same
+Project code opens on **Assembly**, at the circuit assembly. Conversion is
+agentic from the start (the owner's decision, 2026-12-21): once conversion makes
+a revision, the coding agent makes its assembly itself, and the engineer's first
+sight is an assembled architecture to review. Opening, refreshing or selecting
+starts nothing. Project code never falls back to a wall of source circuits: once
+a revision runs and no scenario is kept for it, the board stands where the
+assembly goes and says how it stands (being made, not made and why, not
+available, or not made yet), and **As read** shows the revision as the code reads
+it. A revision kept before its conversion was agentic has its assembly made on
+the person's press until a governed migration makes it. Once resolved, the board
+shows the assembly. **As read** and **Assembly** switch between the two on the same
 revision, so the person sees the granular reading become a few chips.
 
 The assembly is drawn by `console-layout.js`. Its chips are the scenarios the
@@ -380,8 +387,11 @@ two outcomes apart. **Add an item** has the variants `added` (success),
 
 ## The agent's proposal
 
-**Resolve scenarios** admits one run of `propose-project-scenarios`, a catalogue
-command of the coding agent, on the person's press. Its request carries the
+The coding agent starts one run of `propose-project-scenarios`, a catalogue
+command of its own, by itself: once for each revision conversion makes that has
+no scenario kept for it (the owner's decision, 2026-12-21). The person never has
+to ask first, and opening a project asks nothing. A proposal that fails says why
+on the board, and **Resolve scenarios** asks again. Its request carries the
 project, the revision's digest, an index of its SEJ and the project's files.
 The command resolves by rule. No model decides which actions serve which
 obligation, what an operation is bound to or a disposition, and nothing caps how
