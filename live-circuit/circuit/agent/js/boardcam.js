@@ -13,7 +13,7 @@ import { boxesOf, frameOf, setBox, unionOf } from '../../workbench/js/camera.js'
 
 /** @param {HTMLElement} app @param {any} L look.json's camera @param {() => number} speed */
 export function boardCamera(app, L, speed) {
-  const cam = { drawing: '', key: '', box: /** @type {any} */ (null), own: false, glide: 0, scale: 0, overview: false };
+  const cam = { drawing: '', key: '', box: /** @type {any} */ (null), to: /** @type {any} */ (null), own: false, glide: 0, scale: 0, overview: false };
   /** @param {SVGSVGElement} svg @param {any} b */
   function paint(svg, b) {
     setBox(svg, b);
@@ -63,6 +63,7 @@ export function boardCamera(app, L, speed) {
   function glideTo(to, ms = L.glide) {
     const from = cam.box ?? to, id = ++ids, t0 = performance.now();
     cam.glide = id;
+    cam.to = to;
     return new Promise((done) => {
       const tick = (/** @type {number} */ now) => {
         if (cam.glide !== id) return done();
@@ -107,8 +108,9 @@ export function boardCamera(app, L, speed) {
       void glideTo(cam.overview ? frameOf(whole, whole, cv.clientWidth, cv.clientHeight, L.most) : want(cv, svg));
       return;
     }
+    // A press while the camera glides goes on from where it was going, so presses in quick succession each count a whole step.
+    const b = (cam.glide && cam.to) || cam.box || wholeOf(svg), f = id === 'in' ? 1 / L.step : L.step;
     take();
-    const b = cam.box ?? wholeOf(svg), f = id === 'in' ? 1 / L.step : L.step;
     void glideTo({ x: b.x + (b.w - b.w * f) / 2, y: b.y + (b.h - b.h * f) / 2, w: b.w * f, h: b.h * f }, L.glide / 2);
   }
   /** The camera at rest with a part in view, before a press on it. @param {Element} el */

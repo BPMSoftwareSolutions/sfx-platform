@@ -116,22 +116,35 @@ it shows the whole circuit and keeps the part open. A manual view stays put
 across redraws until Fit or until another part or check opens. The board uses
 the [inspection's camera](../../live-circuit/circuit/agent/js/boardcam.js).
 Zooming changes no project state, admits no run and leaves a playing run playing.
+Presses in quick succession each count a whole step.
 
-Check it in a visible signed-in client with the saved `sfx login` session:
+### Resize the panels around the preview
+
+Drag any splitter, collapse a panel or resize the window while the preview runs.
+The preview's frame stands over its pane, not inside it, so the page moves and
+sizes the frame whenever a panel, the pane, the window or a scroll changes. The
+drawing inside fits the frame's new width. The running page keeps its state.
+
+### Check the board and the preview
+
+Check both in a visible signed-in client with the saved `sfx login` session:
 
 ```powershell
-node tools/frontend-kernel/page/board-zoom.mjs web          # sidefx-web-staging
-node tools/frontend-kernel/page/board-zoom.mjs web local    # this checkout's web image, against api-staging
-node tools/frontend-kernel/page/board-zoom.mjs desktop      # the desktop app from this checkout
+node tools/frontend-kernel/page/project-panels.mjs web          # sidefx-web-staging
+node tools/frontend-kernel/page/project-panels.mjs web local    # this checkout's web image, against api-staging
+node tools/frontend-kernel/page/project-panels.mjs desktop      # the desktop app from this checkout
 ```
 
-The [check](../../tools/frontend-kernel/page/board-zoom.mjs) opens the editable
+The [check](../../tools/frontend-kernel/page/project-panels.mjs) opens the editable
 drawing project from the shell's list. Pass `--project <id>` for another project.
 Opening a project admits no reading, so the check presses **Run circuit** when the
 board has no circuit yet. That admits the project's `parse-frontend-syntax` reading
-and nothing else. The check then presses each control and measures the drawn scale
-and label height. It fails on any other request that isn't a read. Leave its window
-alone while it runs, because your own press changes what it measures.
+and nothing else. The check then presses each zoom control and measures the drawn
+scale and label height. It drags the preview, lower row and Files splitters and
+resizes the window. After each change it compares the frame with its pane and the
+drawing with the frame. Panel sizes stay in the check's fresh profile. It fails on
+any other request that isn't a read. Leave its window alone while it runs, because
+your own press changes what it measures.
 
 ## Import from a folder
 

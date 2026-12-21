@@ -79,6 +79,14 @@ Feature: Operate a browser project by revision in the Project IDE
     Then the board frames that part with what it touches at a scale its labels can be read
     And Fit then shows the whole circuit with the part still open
     And zooming keeps nothing, admits no run and leaves a playing run playing
+    And presses in quick succession each count a whole step
+
+  Scenario: Resize the panels around a running preview
+    Given a project whose preview is running
+    When the person drags a splitter, collapses a panel, resizes the window or scrolls
+    Then the preview's frame stands exactly over its pane at the pane's new place and size
+    And the drawing inside fits the frame's new width
+    And the running page keeps its state
 
   Scenario: Refuse an incomplete or untrusted revision
     Given a missing import, mismatched digest, unsupported type syntax, or an unbound effect

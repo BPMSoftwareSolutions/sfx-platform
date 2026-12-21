@@ -1,13 +1,17 @@
-// Read only. The camera over Project's board, checked in a visible signed-in client by the controls a person uses.
+// Project's panels, checked in a visible signed-in client by the controls a person uses: the camera over the board, and
+// the running preview standing over its pane as the panels around it are resized.
 // It opens Coding agent › Frontend kernel › Project code, chooses the project's code in the shell's list, and on the board
 // presses Zoom in, Zoom out, the wheel, a drag, Fit and a part, measuring after each how large the circuit is drawn
-// (the board's scale, and the median height of the labels in view). Opening a project admits no reading, so where the
-// board has no circuit yet it presses Run circuit, as a person would: that admits the project's reading
-// (parse-frontend-syntax) and nothing else. It presses nothing that keeps an edit, and fails if the page sends anything
-// but a read or that reading. Leave the window alone while it runs: a press of your own changes what it measures.
-//   node tools/frontend-kernel/page/board-zoom.mjs web [origin] [--project <id>]   the deployed web app (default sidefx-web-staging)
-//   node tools/frontend-kernel/page/board-zoom.mjs web local [--project <id>]      this checkout's web image on its gateway, against api-staging
-//   node tools/frontend-kernel/page/board-zoom.mjs desktop [--project <id>]        the desktop app from this checkout
+// (the board's scale, and the median height of the labels in view). It then drags the splitters of the preview, the row
+// under the board and the files' column, and resizes the window, checking after each that the preview's frame stands
+// exactly over its pane and the drawing in it fits the frame. Opening a project admits no reading, so where the board has
+// no circuit yet it presses Run circuit, as a person would: that admits the project's reading (parse-frontend-syntax) and
+// nothing else. It presses nothing that keeps an edit, and fails if the page sends anything but a read or that reading.
+// Panel sizes are kept only in the check's own fresh profile. Leave the window alone while it runs: a press of your own
+// changes what it measures.
+//   node tools/frontend-kernel/page/project-panels.mjs web [origin] [--project <id>]   the deployed web app (default sidefx-web-staging)
+//   node tools/frontend-kernel/page/project-panels.mjs web local [--project <id>]      this checkout's web image on its gateway, against api-staging
+//   node tools/frontend-kernel/page/project-panels.mjs desktop [--project <id>]        the desktop app from this checkout
 // Every client is signed in with the saved `sfx login` session for api-staging. It prints one line per step and exits 1
 // when a step does not hold.
 import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -33,27 +37,32 @@ const L = JSON.parse(await readFile(new URL('live-circuit/circuit/agent/frontend
 async function open() {
   if (client === 'desktop') {
     const base = { ...process.env }; delete base.ELECTRON_RUN_AS_NODE; delete base.ELECTRON_DISABLE_SANDBOX;
-    const profile = await mkdtemp(join(tmpdir(), 'sfx-board-zoom-'));
+    const profile = await mkdtemp(join(tmpdir(), 'sfx-project-panels-'));
     const app = await electron.launch({ args: [new URL('desktop/', root).pathname.replace(/^\/([A-Za-z]:)/, '$1')], env: { ...base, SFX_DESKTOP_USER_DATA: profile, SFX_DESKTOP_DOWNLOADS: profile }, chromiumSandbox: true, timeout: 60000 });
     const page = await app.firstWindow();
     await page.waitForURL((u) => u.protocol === 'http:', { waitUntil: 'load', timeout: 60000 });
-    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1440, 900));
-    return { page, origin: new URL(page.url()).origin, source: 'desktop from this checkout', close: async () => { await app.close(); await rm(profile, { recursive: true, force: true }); } };
+    const resize = async (/** @type {number} */ width, /** @type {number} */ height) => {
+      await app.evaluate(({ BrowserWindow }, s) => BrowserWindow.getAllWindows()[0].setContentSize(s.width, s.height), { width, height });
+      await page.waitForFunction((s) => innerWidth === s.width && innerHeight === s.height, { width, height }, { timeout: 5000 }).catch(() => {});
+    };
+    await resize(1440, 900);
+    return { page, origin: new URL(page.url()).origin, source: 'desktop from this checkout', resize, close: async () => { await app.close(); await rm(profile, { recursive: true, force: true }); } };
   }
   if (given === 'local') {
     const web = await webClient({ headless: false, session: token });
     await web.size(1440, 900);
-    return { page: web.page, origin: web.origin, source: `this checkout's web image at ${web.origin}, against api-staging`, close: web.close };
+    return { page: web.page, origin: web.origin, source: `this checkout's web image at ${web.origin}, against api-staging`, resize: web.size, close: web.close };
   }
   const origin = given ?? 'https://sidefx-web-staging.azurewebsites.net';
   const browser = await chromium.launch({ headless: false }).catch(() => chromium.launch({ headless: false, channel: 'chrome' }));
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await context.addCookies([{ name: '__Host-sfx-session', value: token, url: origin + '/', secure: true, httpOnly: true, sameSite: 'Strict' }]);
   const release = await fetch(origin + '/healthz').then((r) => r.json()).then((h) => String(h.release ?? 'unknown').slice(0, 8), () => 'unknown');
-  return { page: await context.newPage(), origin, source: `${origin} release ${release}`, close: () => browser.close() };
+  const page = await context.newPage();
+  return { page, origin, source: `${origin} release ${release}`, resize: (/** @type {number} */ width, /** @type {number} */ height) => page.setViewportSize({ width, height }), close: () => browser.close() };
 }
 
-const { page, origin, source, close } = await open();
+const { page, origin, source, resize, close } = await open();
 /** @type {string[]} */
 const writes = [];
 /** Whether the check pressed Run circuit, which asks for the project's reading. */
@@ -164,11 +173,48 @@ try {
   const overview = await settled();
   say('Fit with a part open is the overview and keeps the part open', near(overview.scale, first.scale, 0.01) && overview.frame === picked.frame, shown(overview));
 
+  // The running preview stands over its pane as the panels around it are resized: by each splitter a person drags, and
+  // by the window. Its frame is the page's own (it stands over the pane, not in it), so it has to follow the pane.
+  const preview = () => page.evaluate(() => {
+    const pane = document.querySelector('.fk-idprev .fk-uibox[data-shown]'), f = /** @type {HTMLIFrameElement | null} */ (document.querySelector('iframe.fk-prevframe'));
+    const at = (/** @type {DOMRect} */ x) => ({ x: Math.round(x.left), y: Math.round(x.top), w: Math.round(x.width), h: Math.round(x.height) });
+    return pane && f ? { pane: at(pane.getBoundingClientRect()), frame: at(f.getBoundingClientRect()), shown: !f.hidden } : null;
+  });
+  /** The preview once its frame has had time to follow, with the drawing the page draws in it. */
+  const followed = async () => {
+    await page.waitForTimeout(400);
+    const m = await preview(), d = await page.frameLocator('iframe.fk-prevframe').locator('svg').first().boundingBox({ timeout: 5000 }).catch(() => null);
+    return { ...m, drawing: d ? { w: Math.round(d.width), h: Math.round(d.height) } : null };
+  };
+  const stands = (/** @type {any} */ m) => !!m?.pane && m.shown && ['x', 'y', 'w', 'h'].every((k) => Math.abs(m.pane[k] - m.frame[k]) <= 1);
+  const fits = (/** @type {any} */ m) => !!m.drawing && m.drawing.w <= m.frame.w + 1;
+  await page.locator('iframe.fk-prevframe:not([hidden])').waitFor({ timeout: 60000 });
+  let was = await followed();
+  say('the running preview stands over its pane', stands(was) && fits(was), was);
+  for (const [panel, dx, dy] of /** @type {[string, number, number][]} */ ([['preview', 160, 0], ['under', 0, -140], ['source', -140, 0]])) {
+    const b = await page.locator(`.split-handle[data-panel="${panel}"]`).first().boundingBox({ timeout: 5000 }).catch(() => null);
+    if (!b) { say(`the ${panel} splitter is there to drag`, false, {}); continue; }
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 12 });
+    await page.mouse.up();
+    const now = await followed(), moved = !!now.pane && ['x', 'y', 'w', 'h'].some((k) => Math.abs(now.pane[k] - was.pane[k]) > 20);
+    // A wider frame draws a wider drawing, up to the drawing's own width.
+    const grew = panel !== 'preview' || (was.drawing?.w ?? 0) >= 900 || (now.drawing?.w ?? 0) > (was.drawing?.w ?? 0);
+    say(`dragging the ${panel} splitter takes the preview with its pane`, moved && stands(now) && fits(now) && grew, now);
+    was = now;
+  }
+  await resize(1280, 820);
+  const smaller = await followed();
+  say('a smaller window keeps the preview over its pane', stands(smaller) && fits(smaller), smaller);
+  await resize(1440, 900);
+
   const reading = writes.filter((w) => asked && /^POST \/workspace\/runs parse-frontend-syntax /.test(w)), other = writes.filter((w) => !reading.includes(w));
   say(asked ? 'nothing but reads and the reading Run circuit asked for was sent' : 'nothing but reads was sent', other.length === 0, { reading, other });
 } catch (err) {
   // What the page showed when it stopped, kept under ignored artifacts/ for the person to look at.
-  const shot = fileURLToPath(new URL(`artifacts/frontend-kernel/board-zoom/${client}-failed.png`, root));
+  const shot = fileURLToPath(new URL(`artifacts/frontend-kernel/project-panels/${client}-failed.png`, root));
   await mkdir(dirname(shot), { recursive: true });
   await page.screenshot({ path: shot }).catch(() => {});
   const links = await page.locator(`a[href*="project=${project}"]`).evaluateAll((as) => as.map((a) => ({ text: a.textContent?.trim().slice(0, 40), shown: !!(/** @type {HTMLElement} */ (a).offsetParent) }))).catch(() => []);

@@ -1289,7 +1289,7 @@ function drawFrontend(state = fk?.S) {
   // The surfaces scope their looks to their roots' descendants (@scope), so the view's app stands inside them, as the design's does in its document.
   morph(root, `<div class="wb-surface fk-app" data-theme="${themeNow}"><div id="fk" class="app">${body}</div><div class="fk-framehost" data-preserve-children></div></div>`);
   root.removeAttribute('aria-busy');
-  if (fk) resizable(root, fk.D.look.panels, { key: 'fk-panels', words: W.surface.split });
+  if (fk) { resizable(root, fk.D.look.panels, { key: 'fk-panels', words: W.surface.split }); watchPanels(fk.D.look.panels); }
   if (fk && (state.screen === 'inspect' || state.screen === 'ide')) camera ??= boardCamera(root, fk.D.look.camera, () => 1);
   if (fk && state.screen === 'inspect') {
     const ed = root.querySelector('.fk-ined'), next = state.file + ':' + ed?.getAttribute('data-hit');
@@ -1329,6 +1329,25 @@ function drawFrontend(state = fk?.S) {
 // Try it: the kernel's live page (kernel/live.html) in a frame of its own, standing over the file page's live pane and clipped to the part
 // of it the page shows, so a redraw of the view never reloads it. Each live control pressed since it opened is posted to it in order; it is
 // opened afresh on another module or theme, or when the presses don't continue what it has.
+/** What sees a frame's pane resized, once the page is the Frontend kernel's. @type {ResizeObserver | null} */
+let framesWatch = null;
+/** The pane each frame stands over, watched. @type {Map<string, Element>} */
+const watchedPanes = new Map();
+/** Watch the pane a frame now stands over, and no longer the one it stood over. @param {string} which @param {Element | null} pane */
+function watchPane(which, pane) {
+  const was = watchedPanes.get(which) ?? null;
+  if (!framesWatch || was === pane) return;
+  if (was) framesWatch.unobserve(was);
+  if (pane) { framesWatch.observe(pane); watchedPanes.set(which, pane); } else watchedPanes.delete(which);
+}
+/** Every panel the look lets a person resize, watched: a splitter resizes its own panel, which can move a frame's pane without resizing it. */
+const watchedPanels = new Set();
+/** @param {any[]} panels the look's panels */
+function watchPanels(panels) {
+  if (!framesWatch) return;
+  for (const el of root.querySelectorAll(panels.map((p) => p.selector).join(','))) if (!watchedPanels.has(el)) { watchedPanels.add(el); framesWatch.observe(el); }
+  for (const el of watchedPanels) if (!el.isConnected) { framesWatch.unobserve(el); watchedPanels.delete(el); }
+}
 /** @type {HTMLIFrameElement | null} */
 let liveFrame = null;
 let liveSrc = '';
@@ -1336,6 +1355,7 @@ let liveSrc = '';
 let livePosted = [];
 function placeLive() {
   const box = /** @type {HTMLElement | null} */ (fk ? root.querySelector('.fk-live') : null);
+  watchPane('live', box);
   if (!box) { if (liveFrame) { liveFrame.hidden = true; liveFrame.removeAttribute('src'); liveSrc = ''; livePosted = []; } return; }
   // Kept in the surface's host, which a redraw leaves as it is, so the view's look stands over it.
   if (liveFrame && !liveFrame.isConnected) root.querySelector('.fk-framehost')?.append(liveFrame);
@@ -1485,6 +1505,7 @@ function startPage(frame, run) {
 function placePreview() {
   const box = /** @type {HTMLElement | null} */ (fk?.S.ide && fk.S.screen === 'ide' ? root.querySelector('.fk-idprev .fk-uibox[data-shown]') : null);
   const run = box && fk ? previewRun(fk.D, fk.S) : null;
+  watchPane('preview', run ? box : null);
   if (!box || !run) return removePreview();
   const page = 'page' in run;
   if (!!pageChannel !== page || (page && previewPosted !== run.key)) removePreview();
@@ -1547,9 +1568,13 @@ async function postLives() {
   }
 }
 if (FRONTEND) {
-  new ResizeObserver(() => placeLive()).observe(root);
-  root.addEventListener('scroll', () => placeLive(), true);
-  window.addEventListener('resize', () => placeLive());
+  // Each frame stands over its pane wherever that pane is now. A splitter sets only its panel's size variable, so a panel resized moves
+  // no part of the page but the panes themselves: those are watched too, as are the window and every scroll.
+  const place = () => { placeLive(); placePreview(); };
+  framesWatch = new ResizeObserver(place);
+  framesWatch.observe(root);
+  root.addEventListener('scroll', place, true);
+  window.addEventListener('resize', place);
 }
 /** Each file of the list as the app serves it, read when it is opened, and each one converted: since the page opened, or kept before. @type {Record<string, any>} */
 const codes = {}, converted = {};
