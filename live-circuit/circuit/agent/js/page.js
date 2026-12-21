@@ -1513,12 +1513,20 @@ async function proposeScenarios(page) {
   const I = page?.S.ide, c = I ? ideHere(page.D, page.S) : null;
   if (!I || !c?.rev || page.D.proposing?.busy) return;
   const id = I.project, R = c.RR ?? c.B, current = () => fk === page && page.S.ide?.project === id;
+  const looks = !!(I.run?.page && c.RR?.page && !I.run.error);
   page.D.proposing = { busy: true };
   drawFrontend();
   try {
-    const request = proposalRequestOf({ requestId: crypto.randomUUID(), project: id, entry: c.P.entry, revision: R, files: c.rev.files });
-    // The code goes to a model: nothing that could hold a credential is sent.
-    if (request.files.some((f) => holdsCredential(f.text))) throw Error('PROPOSAL_HOLDS_CREDENTIAL');
+    // What the page shows on opening goes with the request, so the fixtures start from the page as it is: looked at in a fresh frame of
+    // the revision, in the preview the person watches. A revision that runs and can't be looked at proposes nothing.
+    const shown = looks ? await lookedAt(page) : null;
+    if (!current()) return;
+    if (looks && !shown) throw Error('PAGE_NOT_LOOKED_AT');
+    const request = proposalRequestOf({ requestId: crypto.randomUUID(), project: id, entry: c.P.entry, revision: R, files: c.rev.files, shown });
+    const unfit = problems(contracts.get('frontend/contracts/propose-project-scenarios-request.schema.json'), request);
+    if (unfit.length) throw Error(unfit.slice(0, 3).join('; '));
+    // The code and the page go to a model: nothing that could hold a credential is sent.
+    if (request.files.some((f) => holdsCredential(f.text)) || holdsCredential(JSON.stringify(shown ?? []))) throw Error('PROPOSAL_HOLDS_CREDENTIAL');
     const r = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf(PROPOSE, C.namespace, request)));
     // The answer is held to its contract first; one that proposed nothing says why.
     const broken = r.output ? problems(contracts.get('frontend/contracts/propose-project-scenarios-result.schema.json'), r.output) : null;
@@ -1538,6 +1546,23 @@ async function proposeScenarios(page) {
   } finally {
     if (current()) drawFrontend();
   }
+}
+/** The look the IDE waits for, from a fresh frame of the preview. @type {((shown: any[] | null) => void) | null} */
+let lookWait = null;
+/** @param {any[] | null} shown */
+const lookDone = (shown) => { const w = lookWait; lookWait = null; w?.(shown); };
+/**
+ * What the revision's page shows on opening, nothing pressed: read by rule (kernel/js/project-page.js shownOf) in a fresh frame of the
+ * preview the person watches, and the revision opens again after. None when the frame doesn't answer. @param {any} page
+ */
+async function lookedAt(page) {
+  /** @type {Promise<any[] | null>} */
+  const shown = new Promise((done) => { lookWait = done; setTimeout(() => lookDone(null), 2 * W.frontendLook.live.frameLoad); });
+  page.S = ideChecking(page.S, { look: true });
+  drawFrontend();
+  const seen = await shown;
+  if (fk === page) { page.S = ideChecking(page.S, null); drawFrontend(); }
+  return seen;
 }
 /** The fixture whose report the IDE waits for, from the preview's frame. @type {{ id: string, done: (report: any) => void } | null} */
 let fixtureWait = null;
@@ -1573,7 +1598,8 @@ function startPage(frame, run) {
   const channel = new MessageChannel();
   pageChannel = channel.port1;
   const fail = () => {
-    // A fixture's frame that stopped claims nothing for it; the revision's own preview opens again after.
+    // A fixture's frame that stopped claims nothing for it, and a look that stopped shows nothing; the revision's own preview opens again after.
+    if (run.look) return lookDone(null);
     if (run.fixture) return fixtureDone(run.fixture.id, { ran: false, error: 'frameFailed' });
     if (!fk || frame !== previewFrame || fk.S.ide?.run?.error) return;
     const I = fk.S.ide;
@@ -1586,7 +1612,12 @@ function startPage(frame, run) {
     clearTimeout(timeout);
     if (data?.failed) return fail();
     // The page has opened: a fixture's frame is sent its fixture. While it runs, the page's own reports move nothing in the IDE.
-    if (data?.opened) { if (run.fixture) pageChannel?.postMessage({ fixture: run.fixture, pace: W.frontendLook.live.fixtureStep, repeat: W.frontendLook.live.fixtureRepeat }); return; }
+    if (data?.opened) {
+      if (run.fixture) pageChannel?.postMessage({ fixture: run.fixture, pace: W.frontendLook.live.fixtureStep, repeat: W.frontendLook.live.fixtureRepeat });
+      if (run.look) pageChannel?.postMessage({ look: true, ...W.frontendLook.live.shown });
+      return;
+    }
+    if (run.look) { if (Array.isArray(data?.shown)) lookDone(data.shown); return; }
     if (run.fixture) { if (data?.fixture === run.fixture.id) fixtureDone(run.fixture.id, data.report); return; }
     const I = fk.S.ide, R = ideHere(fk.D, fk.S).RR;
     if (data?.drawings === true && !I.run.drawing && !I.run.error) {

@@ -86,6 +86,25 @@ export async function runFixture(fx, ctx) {
   }
 }
 
+/**
+ * What the page shows, read by rule for the agent's proposal (docs/frontend-kernel/project-scenarios.md): each element under the body in
+ * document order but a script or a style, by its tag, its text where it holds no element (trimmed, as a fixture's probe reads it) and its
+ * attributes no longer than long, the first most that hold either. @param {any} doc @param {number} most @param {number} long
+ */
+export function shownOf(doc, most, long) {
+  const out = [];
+  for (const e of doc.body.querySelectorAll('*')) {
+    if (out.length >= most) break;
+    const tag = String(e.tagName).toLowerCase();
+    if (tag === 'script' || tag === 'style') continue;
+    const attributes = Object.fromEntries([...e.attributes].filter(a => a.value.length <= long).map(a => [a.name, a.value]));
+    const text = e.children.length ? '' : e.textContent.trim();
+    if (!text && !Object.keys(attributes).length) continue;
+    out.push({ tag, ...(text ? { text } : {}), attributes });
+  }
+  return out;
+}
+
 // A library can expose a callable interface without drawing a page. The only
 // callable values here are exports of the entry module opened by node-page.
 export function libraryControls(doc, api) {
@@ -181,6 +200,8 @@ if (typeof window !== 'undefined' && window.parent !== window && window.origin =
           finally { requested = false; }
           return;
         }
+        // A look the IDE takes, in this fresh frame, before the agent proposes scenarios: what the page shows on opening, nothing pressed.
+        if (data?.look) return void channel.postMessage({ shown: shownOf(document, Number(data.most) || 0, Number(data.long) || 0) });
         if (!drawing) return;
         const { id, action, rows } = data;
         try {

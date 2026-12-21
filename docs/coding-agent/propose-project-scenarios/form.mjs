@@ -3,7 +3,8 @@
 //
 // Three steps. `derive` holds the request, then derives by rule from the revision's SEJ index: the events (every port a step binds, a callback
 // handed to the page), what each reaches (the circuits its raises call, closed over by directed-graph-closure) and the guards of those circuits
-// (a completion that ends its circuit early). It asks the governed ask-model command one typed question, the derivations and the code given.
+// (a completion that ends its circuit early). It asks the governed ask-model command one typed question: the derivations, the code given and
+// what the page showed when it opened.
 // `ask` invokes it. `answer` derives the same again from the request, holds the model's answer to the form asked, and gives back each scenario as
 // the scenarios contract takes it: proposed, inferred, each operation over circuits its event reaches marked derived; and, by rule, every
 // circuit no operation names as unassigned. Nothing is written.
@@ -20,6 +21,7 @@ import { evaluate } from '../../../live-circuit/circuit/sej/js/sej.js';
 const json = (/** @type {string} */ p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const Q = json('./question.json');
 const contract = json('../../../live-circuit/circuit/agent/frontend/contracts/project-scenarios.schema.json');
+const request = json('../../../live-circuit/circuit/agent/frontend/contracts/propose-project-scenarios-request.schema.json');
 const provider = json('../../../tools/foundry/declared-read-provider.json');
 export const ID = 'propose-project-scenarios';
 export const RESULT = 'propose-project-scenarios-result.v1';
@@ -75,8 +77,15 @@ const DERIVED = {
 };
 
 const UUID = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
+const SHOWN = request.properties.shown;
+/** What the page showed when it opened: none, or the elements the contract takes, no more than it takes. */
+const SHOWN_VALID = IF(SAME(R('shown'), L(null)), L(true), ALL([
+  IS(R('shown'), 'array'), GT(L(SHOWN.maxItems + 1), LEN(R('shown'))),
+  EVERY(R('shown'), 'e', ALL([FITS(P('tag', 'e'), SHOWN.items.properties.tag.pattern), IS(P('attributes', 'e'), 'object')])),
+]));
 /** The request as the contract takes it (propose-project-scenarios-request.schema.json), and no larger than a question may be. */
 const VALID = ALL([
+  SHOWN_VALID,
   FITS(R('requestId'), UUID), FITS(R('project'), '^[A-Za-z0-9][A-Za-z0-9-]{0,63}$'), FITS(R('revision'), '^sha256:[a-f0-9]{64}$'),
   FITS(R('entry'), '^\\S{1,200}$'), IS(R('files'), 'array'), GT(LEN(R('files')), L(0)), GT(L(41), LEN(R('files'))),
   EVERY(R('files'), 'f', ALL([FITS(P('path', 'f'), '^\\S{1,200}$'), IS(P('text', 'f'), 'string')])),
@@ -109,7 +118,7 @@ const QUESTION = O({
       interaction: O({ messages: A([
         O({ role: L('system'), content: L(instruction) }),
         O({ role: L('user'), content: { op: 'json-stringify', value: O({
-          entry: R('entry'), files: R('files'), events: B('EVENTS'),
+          entry: R('entry'), files: R('files'), shown: R('shown'), events: B('EVENTS'),
           circuits: MAP(B('SOURCES'), 's', O({ id: P('id', 's'), given: LIST(P('given', 's')), steps: { op: 'join', value: MAP(P('steps', 's'), 'y', P('name', 'y')), separator: ' ' } })),
           answer: L(answerForm()),
         }) } }),

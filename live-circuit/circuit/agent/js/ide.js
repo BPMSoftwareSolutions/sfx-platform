@@ -631,7 +631,7 @@ function standingOf(D, S, sc) {
 /** Whether a scenario's fixtures can be run: the revision runs in the preview, and the board shows it. @param {any} D @param {any} S @param {any} sc */
 const checkable = (D, S, sc) => { const c = here(D, S); return !!sc?.fixtures.length && !!S.ide.run?.page && !!c.RR?.page && !S.ide.run.error && (c.side === 'run' || c.same) && !S.ide.checking && !scenariosOf(D, S).stale.some((/** @type {any} */ y) => y.scenario === sc.id); };
 /** Whether the agent can be asked to propose this revision's scenarios: the active catalogue serves its command, and a revision runs. @param {any} D @param {any} S */
-const proposable = (D, S) => { const c = here(D, S); return D.proposes === true && !D.proposing?.busy && !!c.rev && (c.side === 'run' || c.same); };
+const proposable = (D, S) => { const c = here(D, S); return D.proposes === true && !D.proposing?.busy && !S.ide.checking && !!c.rev && (c.side === 'run' || c.same); };
 
 /** A scenarios document as the project keeps it: none left, the file dropped (null). @param {any} doc @returns {string | null} */
 const textOf = (doc) => (doc?.scenarios.length ? `${JSON.stringify(doc, null, 1)}\n` : null);
@@ -877,9 +877,11 @@ function sourceHtml(D, S) {
 export function previewRun(D, S) {
   const c = here(D, S), I = S.ide;
   if (I.run?.page && c.RR?.page) {
-    // A scenario's fixture runs in a fresh frame of its own on the same revision, and the revision opens again once it is done.
-    const fx = I.checking ? scenariosOf(D, S).scenarios?.find((/** @type {any} */ x) => x.id === I.checking.scenario)?.fixtures.find((/** @type {any} */ f) => f.id === I.checking.fixture) ?? null : null;
-    return { key: [I.project, c.RR.digest, I.run.instance, ...(fx ? ['fixture', fx.id] : [])].join('|'), page: c.RR.page, ...(fx ? { fixture: fx } : {}) };
+    // A scenario's fixture runs in a fresh frame of its own on the same revision, and so does the look taken before the agent proposes
+    // scenarios; the revision opens again once it is done.
+    const look = I.checking?.look === true;
+    const fx = I.checking && !look ? scenariosOf(D, S).scenarios?.find((/** @type {any} */ x) => x.id === I.checking.scenario)?.fixtures.find((/** @type {any} */ f) => f.id === I.checking.fixture) ?? null : null;
+    return { key: [I.project, c.RR.digest, I.run.instance, ...(fx ? ['fixture', fx.id] : look ? ['look'] : [])].join('|'), page: c.RR.page, ...(fx ? { fixture: fx } : look ? { look } : {}) };
   }
   if (!c.app || !c.RR || !c.fx) return null;
   const at = S.still ? null : playedAt(D, S);

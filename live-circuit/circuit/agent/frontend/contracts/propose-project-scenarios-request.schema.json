@@ -36,6 +36,21 @@
     "properties": { "path": { "$ref": "#/$defs/path" }, "text": { "type": "string" } }
    }
   },
+  "shown": {
+   "type": "array",
+   "maxItems": 400,
+   "description": "What the page showed when it opened, before any step, in a fresh preview frame of the revision (kernel/js/project-page.js shownOf): each element under its body in document order, by its tag, its trimmed text where it holds no element, and its attributes no longer than look.json live.shown.long. Absent where the revision has not opened in the preview.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["tag", "attributes"],
+    "properties": {
+     "tag": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+     "text": { "type": "string", "minLength": 1 },
+     "attributes": { "type": "object", "additionalProperties": { "type": "string" } }
+    }
+   }
+  },
   "sej": {
    "type": "object",
    "additionalProperties": false,

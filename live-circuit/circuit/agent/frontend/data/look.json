@@ -10,7 +10,11 @@
   "live": {
     "frameLoad": 6000,
     "fixtureStep": 600,
-    "fixtureRepeat": 400
+    "fixtureRepeat": 400,
+    "shown": {
+      "most": 300,
+      "long": 160
+    }
   },
   "board": {
     "width": 1200,

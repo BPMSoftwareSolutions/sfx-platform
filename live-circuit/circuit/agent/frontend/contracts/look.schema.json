@@ -56,7 +56,8 @@
       "required": [
         "frameLoad",
         "fixtureStep",
-        "fixtureRepeat"
+        "fixtureRepeat",
+        "shown"
       ],
       "properties": {
         "frameLoad": {
@@ -73,6 +74,16 @@
           "type": "integer",
           "minimum": 0,
           "description": "The most milliseconds a repeated press (a step's times) waits for the circuit it started to complete before the next press."
+        },
+        "shown": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["most", "long"],
+          "description": "The look a fresh preview frame of the revision takes before the agent proposes scenarios (kernel/js/project-page.js shownOf): what the page shows on opening.",
+          "properties": {
+            "most": { "type": "integer", "minimum": 1, "maximum": 400, "description": "The most elements it reads, no more than propose-project-scenarios-request takes." },
+            "long": { "type": "integer", "minimum": 1, "description": "The longest attribute value it reads; a longer one (a path's data) is left out." }
+          }
         }
       }
     },

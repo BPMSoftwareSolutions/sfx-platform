@@ -208,8 +208,16 @@ It has three steps:
 
 The page builds the request with `proposalRequestOf`. The index carries each
 step's name and provider, the action and port of a step the host carries out,
-and whether the step is a guard. It never carries a step's expression. The page
-sends no code that could hold a credential. It holds the answer to the
+and whether the step is a guard. It never carries a step's expression.
+
+When the revision runs in the preview, the page first opens it in a fresh frame
+there, where the person can see it, nothing pressed. It sends what that frame
+shows as `shown`: each element by its tag, its text where it holds no element,
+and its short attributes (`shownOf`, limited by `live.shown` in `look.json`).
+Fixtures start from that page, so the model takes the names, counts and texts it
+expects from what the page shows rather than guessing them from the code. A
+revision that runs but cannot be looked at proposes nothing. The page sends no
+code or page text that could hold a credential. It holds the answer to the
 [result contract](../../live-circuit/circuit/agent/frontend/contracts/propose-project-scenarios-result.schema.json)
 and makes the scenarios document with `proposalOf`, proposed by the run that
 answered.
@@ -244,6 +252,16 @@ The command was published and activated on staging as generations 95, 96 and
   The model wrote a full drawing as a long nested list and lost count of its
   brackets. A press with `times` removes the list: the instructions now ask for
   presses, never a list of many rows.
+- **Generation 98, run `1c4eb196`.** The answer was well formed and `PROPOSED`,
+  and the model filled the drawing with a press made 60 times. The page refused
+  two scenarios with no input, so the instructions now ask every scenario for at
+  least one.
+- **Generation 99, run `ba81b776`.** The answer was `PROPOSED` and kept. Its
+  fixtures ran in the preview, and the press made 60 times took the drawing to
+  "Drawing full (64 items)". Every variant was still a `COUNTEREXAMPLE`. The
+  expectations guessed names and transforms the page doesn't show. They also
+  required whole elements or left out the element's index. The request now
+  carries `shown`, and the instructions say how a value is read.
 
 ## Acceptance
 

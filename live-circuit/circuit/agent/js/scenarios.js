@@ -93,14 +93,16 @@ function stepSaid(y) {
 
 /**
  * The request the agent's proposal takes for a revision: the person's press's own id, the project, the revision's digest, the entry, the
- * project's code files and an index of the revision's SEJ (its ports, and each source's given, steps as stepSaid tells them and outcomes).
- * @param {{ requestId: string, project: string, entry: string, revision: { digest: string, sources: Record<string, any>, page?: any, app?: any }, files: Record<string, string> }} o
+ * project's code files, what the page showed when it opened (where the revision opened in the preview) and an index of the revision's SEJ
+ * (its ports, and each source's given, steps as stepSaid tells them and outcomes).
+ * @param {{ requestId: string, project: string, entry: string, revision: { digest: string, sources: Record<string, any>, page?: any, app?: any }, files: Record<string, string>, shown?: any[] | null }} o
  */
-export function proposalRequestOf({ requestId, project, entry, revision: R, files }) {
+export function proposalRequestOf({ requestId, project, entry, revision: R, files, shown = null }) {
   const app = (R.page?.modules.at(-1)?.written ?? { app: R.app }).app;
   return {
     requestId, project, revision: R.digest, entry,
     files: Object.entries(files).filter(([f]) => /\.m?[jt]s$/.test(f)).map(([path, text]) => ({ path, text })),
+    ...(shown ? { shown } : {}),
     sej: {
       ports: Object.entries(app?.ports ?? {}).map(([port, x]) => ({ port, source: /** @type {any} */ (x).source ?? null, says: /** @type {any} */ (x).says ?? '' })),
       sources: Object.values(R.sources).map((/** @type {any} */ s) => ({

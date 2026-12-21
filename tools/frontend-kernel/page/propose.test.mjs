@@ -91,8 +91,30 @@ test('the rules derive the events from what is bound, what each reaches from its
   assert.equal(q.circuits.find((/** @type {any} */ c) => c.id === 'src-main-on-line-225').steps, 'raise-1 completion-2 answer');
 });
 
+/** What a fresh frame of the revision showed when it opened, as the preview reads it (kernel/js/project-page.js shownOf). */
+const shown = [
+  { tag: 'svg', attributes: { width: '640', height: '420' } },
+  { tag: 'g', attributes: { 'data-kind': 'Rectangle', 'data-name': 'Rectangle 1', transform: 'translate(84, 85)' } },
+  { tag: 'text', text: 'Rectangle 1  /  Canvas', attributes: { x: '20', y: '24' } },
+  { tag: 'button', text: '+ Circle', attributes: {} },
+];
+
+test('what the page showed when it opened goes with the request, so the fixtures start from the page as it is', () => {
+  const looked = proposalRequestOf({ requestId: request.requestId, project: request.project, entry, revision, files, shown });
+  assert.deepEqual(problems(requestSchema, looked), []);
+  assert.deepEqual(looked.shown, shown);
+  assert.equal(proposalRequestOf({ requestId: request.requestId, project: request.project, entry, revision, files }).shown, undefined);
+  const q = JSON.parse(derive(looked).dispatchRequest.modelRequest.interaction.messages[1].content);
+  assert.deepEqual(q.shown, shown);
+  assert.equal(JSON.parse(derive(request).dispatchRequest.modelRequest.interaction.messages[1].content).shown, null);
+});
+
 test('a request the contract does not take is refused before anything is asked', () => {
-  for (const bad of [{ ...request, revision: 'sha256:x' }, { ...request, files: [] }, { ...request, sej: { ...request.sej, sources: [] } }, { ...request, requestId: 'press' }]) {
+  const most = requestSchema.properties.shown.maxItems;
+  for (const bad of [{ ...request, revision: 'sha256:x' }, { ...request, files: [] }, { ...request, sej: { ...request.sej, sources: [] } }, { ...request, requestId: 'press' },
+    { ...request, shown: 'page' }, { ...request, shown: [{ text: 'no tag', attributes: {} }] }, { ...request, shown: [{ tag: 'g', attributes: 'x' }] },
+    { ...request, shown: Array.from({ length: most + 1 }, () => shown[1]) }]) {
+    assert.ok(problems(requestSchema, bad).length, JSON.stringify(bad).slice(0, 80));
     assert.throws(() => derive(bad), (/** @type {any} */ e) => e.code === 'PROPOSAL_REQUEST_INVALID');
   }
 });
