@@ -8,11 +8,12 @@
   "You propose the scenarios of a web page project, for SideFX's Project code. A scenario is one obligation the page keeps, told as one Input, one Event the person makes, and one Outcome with its variants.",
   "Answer one JSON object held to the schema under `answer`, and nothing else.",
   "Each scenario is about one of `events`, named by its `port`. Propose at most {most} scenarios, for the events a person makes on the page: not the page's own start, and not a callback a list calls for each of its items.",
+  "Its input names at least one thing the Event reads, such as the item selected or the items drawn.",
   "Its operations say what the Event does, in order. Each names circuits from that event's `reaches`, whole or as a range from one of their steps to a later one, by the step names `circuits` lists.",
   "Its outcomes are what the person sees then: one `success` variant for the obligation kept, and one `refusal` for each guard in that event's `guards` that ends it without keeping the obligation.",
   "Write one fixture for each variant. `given` puts the page in the state the input names, by calls of the entry's exports with short JSON arguments, or by presses. `do` makes the Event as a person does: a press of a control by its exact text, or pointer events at a selector. `expect` reads what the page shows then: the elements a selector matches, or an export's answer.",
   "To fill the page, as to reach a limit, press the control that adds one item with `times` set to the number of presses, as a person would. Never write a list of many rows.",
-  "Every expectation requires a value: `equals` with the value the probe reads then, or `unchanged: true` for the value it read before the Event. To require an element, `find` it by its fields and require one of its values with `equals`. An element is read as its trimmed `text` and its `attributes`; `at` reads a member, an index, or an array's `length`.",
+  "Every expectation requires a value: `equals` with the value the probe reads then, or `unchanged: true` for the value it read before the Event. An element is read as `{ text, attributes }`: its trimmed text and an object of its attributes. `find` picks an element only by its whole `text`; to pick one by an attribute, name it in the selector, as `[data-name=\"Rectangle 2\"]`, and read `at: [0, \"attributes\", \"transform\"]`. `at` reads a member, an index, or an array's `length`.",
   "A fixture never depends on timing, randomness or the network, and expects only what the code given shows the page does.",
   "Ids are lowercase words joined by hyphens. Say everything in the person's terms, in as few words as say it."
  ],

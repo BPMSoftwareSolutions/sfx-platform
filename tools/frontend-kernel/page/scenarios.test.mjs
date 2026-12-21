@@ -278,11 +278,14 @@ test('the preview frame presses times over, each press once the circuit the one 
   const { runFixture } = await import('../../../live-circuit/circuit/kernel/js/project-page.js');
   const completed = [], seenAtPress = [];
   const button = { textContent: '+ Circle', children: [], click() { seenAtPress.push(completed.length); setTimeout(() => completed.push({ source: 'src-main-on-line-225', outcome: 'RETURNED' }), 5); } };
-  const document = { querySelector: () => null, querySelectorAll: (/** @type {string} */ s) => (s === 'button' ? [button] : []), body: { querySelectorAll: () => [] } };
+  const caption = { textContent: '\n  Drawing full (64 items) ', attributes: [{ name: 'x', value: '8' }] };
+  const document = { querySelector: () => null, querySelectorAll: (/** @type {string} */ s) => (s === 'button' ? [button] : s === 'svg text' ? [caption] : []), body: { querySelectorAll: () => [] } };
   const api = { count: () => seenAtPress.length }, policy = { reset() {} };
-  const fx = { given: [{ press: { text: '+ Circle' }, times: 64 }], do: [press('+ Circle')], expect: [{ of: { call: 'count' } }] };
+  const fx = { given: [{ press: { text: '+ Circle' }, times: 64 }], do: [press('+ Circle')], expect: [{ of: { call: 'count' } }, { of: { selector: 'svg text' } }] };
   const report = await runFixture(fx, { win: { document }, api, drawing: null, policy, completed, pace: 0, repeat: 400 });
   assert.equal(report.error, null);
-  assert.deepEqual([report.before, report.after], [[64], [65]]);
+  // An element is read as the contract says: its trimmed text and its attributes.
+  const read = [{ text: 'Drawing full (64 items)', attributes: { x: '8' } }];
+  assert.deepEqual([report.before, report.after], [[64, read], [65, read]]);
   assert.deepEqual(seenAtPress.slice(0, 64), Array.from({ length: 64 }, (_, i) => i));
 });

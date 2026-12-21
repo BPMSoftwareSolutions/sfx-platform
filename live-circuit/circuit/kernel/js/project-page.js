@@ -53,7 +53,7 @@ export async function runFixture(fx, ctx) {
     try { return ctx.api[name](...args); } finally { ctx.policy.reset(); }
   };
   const clone = v => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
-  const probe = p => p.selector ? [...doc.querySelectorAll(p.selector)].map(e => ({ text: e.textContent, attributes: Object.fromEntries([...e.attributes].map(a => [a.name, a.value])) }))
+  const probe = p => p.selector ? [...doc.querySelectorAll(p.selector)].map(e => ({ text: e.textContent.trim(), attributes: Object.fromEntries([...e.attributes].map(a => [a.name, a.value])) }))
     : clone(call(p.call, p.args ?? []));
   const step = async s => {
     if (s.call) call(s.call, s.args);
