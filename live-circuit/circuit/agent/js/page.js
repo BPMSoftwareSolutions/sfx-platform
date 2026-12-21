@@ -48,7 +48,7 @@ import { fill } from '../../sej/js/model.js';
 import { projectFrom, draftKey, openedFixture } from './project.js';
 import { readPageProject } from './page-project.js';
 import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
-import { foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo } from './ide.js';
+import { foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej } from './ide.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
@@ -703,12 +703,13 @@ function resetCircuits() {
 document.addEventListener('pp-signed-out', () => { signedOut = true; resetCircuits(); draw(); });
 document.addEventListener('pp-signed-in', (e) => { signedOut = false; resetCircuits(); e.preventDefault(); void readList(); if (S.at) void readConversation(S.at); if (!FRONTEND) void follow(true); });
 
-function exportConversation() {
-  const blob = new Blob([transcriptOf(S, W)], { type: 'text/markdown' });
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: W.surface.transcript.file });
+/** Hands text to the browser (or the desktop's download folder) as a file. @param {string} file @param {string} text @param {string} type */
+function downloadText(file, text, type) {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type })), download: file });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+function exportConversation() { downloadText(W.surface.transcript.file, transcriptOf(S, W), 'text/markdown'); }
 
 // ------------------------------------------------------------------ Frontend kernel, a view of the coding agent's place
 
@@ -1878,6 +1879,8 @@ function frontendAction(t, onBoard) {
   }
   // Project's zoom moves only the camera over its board: nothing the view keeps changes, and a run playing plays on.
   if (fk.S.screen === 'ide' && t.startsWith('zoom:')) return camera?.tool(t.slice(5));
+  // Project's SEJ downloads hand over what the board read: nothing is asked of the API and nothing the view keeps changes.
+  if (fk.S.screen === 'ide' && (t === 'sej:one' || t === 'sej:all')) { const f = ideSej(fk.D, fk.S, t.slice(4)); if (f) downloadText(f.file, f.text, 'application/json'); return; }
   if (t === 'batch:start') return void convertRemaining(fk);
   if (t === 'batch:learned') return void convertRemaining(fk, undefined, 'learned');
   if (t === 'batch:fresh') return void convertRemaining(fk, undefined, 'fresh');

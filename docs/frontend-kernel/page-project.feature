@@ -88,6 +88,16 @@ Feature: Operate a browser project by revision in the Project IDE
     And the drawing inside fits the frame's new width
     And the running page keeps its state
 
+  Scenario: Download the circuits' SEJ
+    Given an open project whose board shows a circuit
+    When the person presses Download SEJ on the board
+    Then they receive the circuit the board shows, as the SEJ source its reading wrote, named after the circuit
+    When the person presses Download SEJ in the bar
+    Then they receive every circuit of the draft or revision the board shows, as each module's written SEJ
+    And the file is named after the project and that draft or revision, and carries its digest
+    And neither download asks the API anything or changes what the view keeps
+    And a draft no reading has answered offers neither
+
   Scenario: Refuse an incomplete or untrusted revision
     Given a missing import, mismatched digest, unsupported type syntax, or an unbound effect
     When the person presses Run circuit

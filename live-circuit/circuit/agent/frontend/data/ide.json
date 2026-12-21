@@ -200,6 +200,13 @@
    "out": "Zoom out",
    "fit": "Fit"
   },
+  "download": {
+   "one": "Download this circuit's SEJ: {source}",
+   "all": "Download SEJ",
+   "allSays": "Every circuit of the {side} the board shows, as one SEJ file: each module's written SEJ, as the preview runs it.",
+   "draft": "draft",
+   "revision": "revision {n}"
+  },
   "groups": {
    "asked": {
     "glyph": "target",

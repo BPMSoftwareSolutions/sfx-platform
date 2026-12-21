@@ -476,9 +476,38 @@
     "at",
     "side",
     "zoom",
+    "download",
     "unread"
    ],
    "properties": {
+    "download": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "one",
+      "all",
+      "allSays",
+      "draft",
+      "revision"
+     ],
+     "properties": {
+      "one": {
+       "$ref": "#/$defs/words"
+      },
+      "all": {
+       "$ref": "#/$defs/words"
+      },
+      "allSays": {
+       "$ref": "#/$defs/words"
+      },
+      "draft": {
+       "$ref": "#/$defs/words"
+      },
+      "revision": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
     "groups": {
      "type": "object",
      "additionalProperties": {

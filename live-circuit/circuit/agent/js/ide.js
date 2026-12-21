@@ -16,6 +16,7 @@
  *
  *   ideInitial(D, scene) · ideApply(D, s, k, id, t) · ideBegin(D, s, beat) · ideType(D, s, t, text, append) · ideTargets(D, S, out)
  *   ideVia(D, S, t) · ideSteps(D, S) · ideBar(D, S) · ideScreen(D, S) · ideDock(D, S) · here(D, S) · boardOf(D, S) · circuitFor(D, P, src)
+ *   ideSej(D, S, 'one'|'all')   the SEJ the board shows, as a file to download
  */
 import { circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { stripOfSources, stripHtmlOf } from '../../sej/js/sej-strip.js';
@@ -127,6 +128,24 @@ export function here(D, S) {
   const out = { P, R, G, B, files, rev, RR, same, side, fx, app, act, run: act ? sourceRun(act, source) : null, proven, draft, source, changed: !!rev && !same };
   ctxs.set(I, out);
   return out;
+}
+
+/** The revision the board's circuits are, or null for a draft no run has made one of. @param {any} S @param {any} c */
+const revisionShown = (S, c) => S.ide.revs.find((/** @type {any} */ r) => r.digest === c.B.digest) ?? null;
+/**
+ * The SEJ the board shows, as a file to download: one circuit, the one shown, as the SEJ source the reading wrote; or every circuit of the
+ * side shown, each module's written SEJ as the preview runs it (a project with no page: its written app, shape and circuits). Null where no
+ * reading has answered the draft. Built from what the page holds: it reads nothing and admits nothing.
+ * @param {any} D @param {any} S @param {'one' | 'all'} which @returns {{ file: string, text: string } | null}
+ */
+export function ideSej(D, S, which) {
+  const c = here(D, S);
+  if (c.unread) return null;
+  const json = (/** @type {any} */ v) => `${JSON.stringify(v, null, 1)}\n`;
+  if (which === 'one') { const src = c.source ? c.B.sources[c.source] : null; return src ? { file: `${c.source}.sej.json`, text: json(src) } : null; }
+  const rev = revisionShown(S, c), side = rev ? `revision-${rev.n}` : 'draft';
+  const what = c.B.page ? { modules: c.B.page.modules } : { written: { app: c.B.app, original: c.B.shape, sources: c.B.sources } };
+  return { file: `${c.P.slug ?? c.P.id}.${side}.sej.json`, text: json({ project: c.P.name, side, digest: c.B.digest, ...what }) };
 }
 
 /** The circuits one reading has that another hasn't, or has differently. @param {any} a @param {any} b @returns {string[]} */
@@ -246,7 +265,7 @@ const press = (/** @type {any} */ s, /** @type {any} */ ide) => { s.ide = ide; s
 export function ideApply(D, s, k, id, t) {
   const I = s.ide;
   if (!I) return false;
-  if (k === 'zoom') return true;
+  if (k === 'zoom' || k === 'sej') return true;
   if (t === 'view:ide') { s.screen = 'ide'; return true; }
   if (t === 'ask:go') { if (s.form.ask) { s.ide = { ...I, turns: [...I.turns, { by: 'you', says: s.form.ask }] }; s.form = { ...s.form, ask: '' }; } s.asked = true; return true; }
   if (s.screen !== 'ide') return false;
@@ -365,6 +384,9 @@ export function ideTargets(D, S, out) {
   // The draft and the revision are offered while they differ, as the board draws them.
   if (c.rev && c.changed) { out.add('side:draft'); out.add('side:run'); }
   for (const z of Object.keys(D.ide.board.zoom)) out.add(`zoom:${z}`);
+  // The SEJ read is downloaded: the circuit the board shows, from the board, and every circuit, from the bar.
+  if (c.source && c.B.sources[c.source]) out.add('sej:one');
+  out.add('sej:all');
   for (const p of D.ide.panes) if (p.id !== 'receipt' || c.P.live) out.add(`pane:${p.id}`);
   I.fixtures.forEach((/** @type {string} */ _, /** @type {number} */ i) => out.add(`fx:ide:${i}`));
   if (c.app) for (const name of uiOf(c.app.tree, c.app.open).keys()) out.add(`ui:${name}`);
@@ -407,7 +429,7 @@ function covered(D, S) {
   const views = wideOf(S);
   if (!views.length) return () => false;
   const html = views.map((id) => PANES[id](D, S)).join('') + (S.dock ? ideDock(D, S) : '');
-  return (t) => !/^(view:.*|agent|run:go|undo|admit:go)$/.test(t) && !html.includes(`data-t="${esc(t)}"`);
+  return (t) => !/^(view:.*|agent|run:go|undo|admit:go|sej:all)$/.test(t) && !html.includes(`data-t="${esc(t)}"`);
 }
 /** The control that gives a view the whole screen, or puts it back. @param {any} D @param {any} S @param {string} id */
 const wideBtn = (D, S, id) => { const W = D.ide.wide, on = S.ide.wide === id; return btn(`wide:${id}`, icon(on ? 'collapse' : 'expand'), 'tb icon-only fk-widen', fill(on ? W.close : W.open, { what: W.what[id] })); };
@@ -492,7 +514,7 @@ function boardHtml(D, S, M) {
   const side = c.rev && c.changed ? `<span class="seg fk-sides">${['draft', 'run'].map((x) => btn(`side:${x}`, `<span>${esc(fill(W.side[x], { n: c.rev.n }))}</span>`, `seg-b${c.side === x ? ' on' : ''}`, W.sideSays[x])).join('')}</span>` : '';
   const tool = (/** @type {string} */ id, /** @type {string} */ g, /** @type {string} */ word) => btn(`zoom:${id}`, icon(g), 'tb icon-only', word);
   const lights = M.run ? runLights(M.src, M.doc, M.run, S.fxAt ?? M.src.steps.length - 1) : new Map();
-  return `<section class="fk-idp fk-idboard" aria-label="${esc(W.circuit)}"><header class="fk-idh">${icon('route')}<b>${esc(W.circuit)}</b><span class="seg fk-srcs">${tabs}</span>${side}<span class="fk-tools">${tool('out', 'zoom-out', W.zoom.out)}${tool('in', 'zoom-in', W.zoom.in)}${tool('fit', 'fit', W.zoom.fit)}${wideBtn(D, S, 'board')}</span></header>`
+  return `<section class="fk-idp fk-idboard" aria-label="${esc(W.circuit)}"><header class="fk-idh">${icon('route')}<b>${esc(W.circuit)}</b><span class="seg fk-srcs">${tabs}</span>${side}<span class="fk-tools">${btn('sej:one', icon('download'), 'tb icon-only', fill(W.download.one, { source: shortOf(c.P, M.id) }))}${tool('out', 'zoom-out', W.zoom.out)}${tool('in', 'zoom-in', W.zoom.in)}${tool('fit', 'fit', W.zoom.fit)}${wideBtn(D, S, 'board')}</span></header>`
     + fixtureStrip(D, S, M)
     + transportHtml(D, S)
     + `<div class="fk-svg fk-csvg fk-cam" data-cam="${esc(`${c.side}|${M.id}`)}" data-frame="${esc(f.key)}" data-parts="${esc(f.parts.join(' '))}" data-band="${f.band ? '1' : ''}" data-follow="1" role="figure" aria-label="${esc(M.id)}">${tiedCircuit(D, S, M, lights)}</div></section>`;
@@ -772,7 +794,9 @@ export function ideBar(D, S) {
   const rev = I.revs.find((/** @type {any} */ r) => r.digest === c.R.digest), state = !c.R.ok && c.R.error?.file !== null ? guideWord('alert', W.unread, '', 'tone-red') : !c.R.ok ? guideWord('pencil', W.draft, W.draftSays, 'tone-amber') : rev ? guideWord('revision', fill(W.revision, { n: rev.n }), fill(W.revisionSays, { digest: short(c.R.digest) }), 'tone-green') : guideWord('pencil', c.rev ? W.changed : W.draft, W.draftSays, 'tone-amber');
   const props = c.draft.properties.map((/** @type {any} */ p) => guideWord(p.breaks.length ? 'alert' : p.glyph, p.word, `${p.says}\n${p.breaks.length ? fill(W.breaks, { list: p.breaks.map((/** @type {any} */ b) => b.provider).join(', ') }) : W.holds}`, p.breaks.length ? 'tone-red' : 'tone-green')).join('');
   const admit = c.P.live ? (waits === null ? btn('admit:go', `${icon('bolt')}<span>${esc(W.admit)}</span>`, 'act', fill(W.admitSays, { grant: c.P.live.grant.says })) : `<button type="button" class="act" disabled title="${esc(waits)}">${icon('bolt')}<span>${esc(W.admit)}</span></button>`) : '';
-  return `<span class="fk-idbar">${state}${props}<span class="fk-idacts">${I.history.length ? btn('undo', `${icon('undo')}<span class="sr">${esc(W.undo)}</span>`, 'tb icon-only', W.undo) : ''}${c.unread && !readable(D, S) ? `<button type="button" class="act primary" disabled title="${esc(D.reading ? D.ide.board.reading : D.ide.board.unread)}">${icon('play')}<span>${esc(W.run)}</span></button>` : c.unread ? btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary is-due', W.runSays) : !c.P.page && !c.P.fixtures.length ? `<button type="button" class="act primary" disabled title="${esc(W.noFixture)}">${icon('play')}<span>${esc(W.run)}</span></button>` : btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, `act primary${c.changed || !c.rev ? ' is-due' : ''}`, W.runSays)}${admit}</span></span>`;
+  const shown = c.unread ? null : revisionShown(S, c), Wd = D.ide.board.download;
+  const sej = c.unread ? '' : btn('sej:all', `${icon('download')}<span>${esc(Wd.all)}</span>`, 'act', fill(Wd.allSays, { side: shown ? fill(Wd.revision, { n: shown.n }) : Wd.draft }));
+  return `<span class="fk-idbar">${state}${props}<span class="fk-idacts">${sej}${I.history.length ? btn('undo', `${icon('undo')}<span class="sr">${esc(W.undo)}</span>`, 'tb icon-only', W.undo) : ''}${c.unread && !readable(D, S) ? `<button type="button" class="act primary" disabled title="${esc(D.reading ? D.ide.board.reading : D.ide.board.unread)}">${icon('play')}<span>${esc(W.run)}</span></button>` : c.unread ? btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary is-due', W.runSays) : !c.P.page && !c.P.fixtures.length ? `<button type="button" class="act primary" disabled title="${esc(W.noFixture)}">${icon('play')}<span>${esc(W.run)}</span></button>` : btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, `act primary${c.changed || !c.rev ? ' is-due' : ''}`, W.runSays)}${admit}</span></span>`;
 }
 /** A guide that shows its word beside its icon. @param {string} g @param {string} word @param {string} about @param {string} cls */
 const guideWord = (g, word, about, cls) => guide(g, word, about, `fk-gw ${cls}`);

@@ -4,7 +4,9 @@
 // presses Zoom in, Zoom out, the wheel, a drag, Fit and a part, measuring after each how large the circuit is drawn
 // (the board's scale, and the median height of the labels in view). It then drags the splitters of the preview, the row
 // under the board and the files' column, and resizes the window, checking after each that the preview's frame stands
-// exactly over its pane and the drawing in it fits the frame. Opening a project admits no reading, so where the board has
+// exactly over its pane and the drawing in it fits the frame. Last it presses the board's Download SEJ and the bar's, and
+// reads the files they give: the circuit the board shows, and every circuit of the side it shows, the one within the
+// other. Opening a project admits no reading, so where the board has
 // no circuit yet it presses Run circuit, as a person would: that admits the project's reading (parse-frontend-syntax) and
 // nothing else. It presses nothing that keeps an edit, and fails if the page sends anything but a read or that reading.
 // Panel sizes are kept only in the check's own fresh profile. Leave the window alone while it runs: a press of your own
@@ -14,10 +16,11 @@
 //   node tools/frontend-kernel/page/project-panels.mjs desktop [--project <id>]        the desktop app from this checkout
 // Every client is signed in with the saved `sfx login` session for api-staging. It prints one line per step and exits 1
 // when a step does not hold.
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { chromium, _electron as electron } from '../../../desktop/node_modules/playwright/index.mjs';
 import { sessionStore } from '../../../clients/api/session-store.mjs';
 import { webClient } from '../../coverage/clients.mjs';
@@ -32,13 +35,15 @@ if (endpoint !== API) throw new Error(`The saved sfx login session is for ${endp
 const token = store.read(endpoint)?.token;
 if (!token) throw new Error('No saved sfx login session: run sfx login first');
 const L = JSON.parse(await readFile(new URL('live-circuit/circuit/agent/frontend/data/look.json', root), 'utf8')).camera;
+const Wd = JSON.parse(await readFile(new URL('live-circuit/circuit/agent/frontend/data/ide.json', root), 'utf8')).board.download;
 
-/** The page in a visible client, signed in, and how to close it. */
+/** The page in a visible client, signed in, how to close it, and (on the desktop) the folder its downloads are saved in. */
 async function open() {
   if (client === 'desktop') {
     const base = { ...process.env }; delete base.ELECTRON_RUN_AS_NODE; delete base.ELECTRON_DISABLE_SANDBOX;
-    const profile = await mkdtemp(join(tmpdir(), 'sfx-project-panels-'));
-    const app = await electron.launch({ args: [new URL('desktop/', root).pathname.replace(/^\/([A-Za-z]:)/, '$1')], env: { ...base, SFX_DESKTOP_USER_DATA: profile, SFX_DESKTOP_DOWNLOADS: profile }, chromiumSandbox: true, timeout: 60000 });
+    const profile = await mkdtemp(join(tmpdir(), 'sfx-project-panels-')), saved = join(profile, 'downloads');
+    await mkdir(saved);
+    const app = await electron.launch({ args: [new URL('desktop/', root).pathname.replace(/^\/([A-Za-z]:)/, '$1')], env: { ...base, SFX_DESKTOP_USER_DATA: profile, SFX_DESKTOP_DOWNLOADS: saved }, chromiumSandbox: true, timeout: 60000 });
     const page = await app.firstWindow();
     await page.waitForURL((u) => u.protocol === 'http:', { waitUntil: 'load', timeout: 60000 });
     const resize = async (/** @type {number} */ width, /** @type {number} */ height) => {
@@ -46,7 +51,7 @@ async function open() {
       await page.waitForFunction((s) => innerWidth === s.width && innerHeight === s.height, { width, height }, { timeout: 5000 }).catch(() => {});
     };
     await resize(1440, 900);
-    return { page, origin: new URL(page.url()).origin, source: 'desktop from this checkout', resize, close: async () => { await app.close(); await rm(profile, { recursive: true, force: true }); } };
+    return { page, origin: new URL(page.url()).origin, source: 'desktop from this checkout', resize, saved, close: async () => { await app.close(); await rm(profile, { recursive: true, force: true }); } };
   }
   if (given === 'local') {
     const web = await webClient({ headless: false, session: token });
@@ -62,7 +67,23 @@ async function open() {
   return { page, origin, source: `${origin} release ${release}`, resize: (/** @type {number} */ width, /** @type {number} */ height) => page.setViewportSize({ width, height }), close: () => browser.close() };
 }
 
-const { page, origin, source, resize, close } = await open();
+const { page, origin, source, resize, close, saved = null } = await open();
+/** Presses a download and reads the file it gives: the browser's download, or the file the desktop saves in its folder. @param {string} t */
+async function received(t) {
+  const control = page.locator(`[data-t="${t}"]`).first();
+  if (!saved) {
+    const [d] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }), control.click()]);
+    return { name: d.suggestedFilename(), text: await readFile(await d.path(), 'utf8') };
+  }
+  const before = new Set(await readdir(saved));
+  await control.click();
+  // The desktop says nothing when the file is whole: it is taken once it reads as JSON.
+  for (let i = 0; i < 100; i++) {
+    await page.waitForTimeout(150);
+    for (const name of await readdir(saved)) if (!before.has(name) && name.endsWith('.json')) { try { const text = await readFile(join(saved, name), 'utf8'); JSON.parse(text); return { name, text }; } catch { /* not whole yet */ } }
+  }
+  throw new Error(`Pressing ${t} saved no file`);
+}
 /** @type {string[]} */
 const writes = [];
 /** Whether the check pressed Run circuit, which asks for the project's reading. */
@@ -209,6 +230,19 @@ try {
   const smaller = await followed();
   say('a smaller window keeps the preview over its pane', stands(smaller) && fits(smaller), smaller);
   await resize(1440, 900);
+
+  // The board's Download SEJ gives the circuit it shows, as the reading wrote it; the bar's gives every circuit of the side
+  // the board shows, named by that side, the board's circuit and each of its tabs among them. Neither asks the API anything.
+  const id = await board.locator('.fk-cam').getAttribute('aria-label');
+  const one = await received('sej:one'), circuit = JSON.parse(one.text);
+  say('the board downloads the circuit it shows', one.name === `${id}.sej.json` && circuit.id === id && Array.isArray(circuit.steps), { file: one.name, steps: circuit.steps?.length, bytes: one.text.length });
+  const says = await page.locator('[data-t="sej:all"]').first().getAttribute('title') ?? '';
+  const all = await received('sej:all'), doc = JSON.parse(all.text), named = /^.+\.(draft|revision-(\d+))\.sej\.json$/.exec(all.name);
+  const sources = Object.assign({}, ...(doc.modules ?? []).map((/** @type {any} */ m) => m.written?.sources ?? {}));
+  const tabs = await board.locator('[data-t^="src:"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-t')?.slice(4)));
+  const side = named ? (named[2] ? Wd.revision.replace('{n}', named[2]) : Wd.draft) : null;
+  say('the bar downloads every circuit of the side the board shows', !!named && doc.side === named[1] && !!side && says.includes(side) && typeof doc.digest === 'string'
+    && isDeepStrictEqual(sources[String(id)], circuit) && tabs.length > 0 && tabs.every((t) => !!t && t in sources), { file: all.name, modules: doc.modules?.length, circuits: Object.keys(sources).length, tabs: tabs.length, bytes: all.text.length });
 
   const reading = writes.filter((w) => asked && /^POST \/workspace\/runs parse-frontend-syntax /.test(w)), other = writes.filter((w) => !reading.includes(w));
   say(asked ? 'nothing but reads and the reading Run circuit asked for was sent' : 'nothing but reads was sent', other.length === 0, { reading, other });

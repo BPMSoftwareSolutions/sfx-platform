@@ -125,6 +125,20 @@ The preview's frame stands over its pane, not inside it, so the page moves and
 sizes the frame whenever a panel, the pane, the window or a scroll changes. The
 drawing inside fits the frame's new width. The running page keeps its state.
 
+### Download the SEJ
+
+The download button in the board's header, beside the zoom tools, saves the
+circuit the board shows as `<circuit>.sej.json`. That file is the SEJ source the
+reading wrote, unchanged. **Download SEJ** in the bar saves every circuit of the
+draft or revision the board shows as `<project>.draft.sej.json` or
+`<project>.revision-<n>.sej.json`. The file holds the project's name, that side,
+its digest and each module's written SEJ, as the preview runs it. Both files are
+made from what the page already holds
+([`ideSej`](../../live-circuit/circuit/agent/js/ide.js)), so neither asks the API
+anything. A draft no reading has answered draws no circuit, so neither download
+is offered until **Run circuit** reads it. The desktop asks where to save the
+file, unless `SFX_DESKTOP_DOWNLOADS` names a folder.
+
 ### Check the board and the preview
 
 Check both in a visible signed-in client with the saved `sfx login` session:
@@ -142,7 +156,10 @@ board has no circuit yet. That admits the project's `parse-frontend-syntax` read
 and nothing else. The check then presses each zoom control and measures the drawn
 scale and label height. It drags the preview, lower row and Files splitters and
 resizes the window. After each change it compares the frame with its pane and the
-drawing with the frame. Panel sizes stay in the check's fresh profile. It fails on
+drawing with the frame. Last, it presses both downloads and reads the files: the
+board's file must be the circuit it shows, and the bar's must hold it and every
+circuit tab, named by the side the bar names. Panel sizes and the desktop's
+downloads stay in the check's fresh profile. It fails on
 any other request that isn't a read. Leave its window alone while it runs, because
 your own press changes what it measures.
 
