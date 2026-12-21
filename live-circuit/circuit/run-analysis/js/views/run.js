@@ -29,6 +29,7 @@ import { J } from '../../../sej/js/data.js';
 import { kernelOfProvider } from '../../../sej/js/kernels.js';
 import { paintOf } from '../../../agent/js/syntax.js';
 import { sha256 } from '../../../api-catalogue/js/sha256.js';
+import { carriedCircuitOf } from '../../../api-catalogue/js/run-circuit-of.js';
 import { esc } from '../../../sej/js/draw.js';
 import { answerOf, runReadsOf } from '../app.js';
 import { absence } from './absence.js';
@@ -221,7 +222,10 @@ function circuitOf(S, D, t, I, ex, reads) {
   const out = [`<div class="cx-nav"><nav class="crumbs" aria-label="${esc(R.execPath)}">${crumbs}</nav>${kids.length ? `<div class="cx-kids"><span class="muted">${esc(word(D, 'run.calledN', { n: kids.length }))}</span>${kidChips}</div>` : ''}</div>`];
   const cr = reads.circuits.find((/** @type {any} */ x) => x.cap === ex.cap);
   const ca = cr ? answerOf(S, cr.key) : { state: 'reading' };
-  const c = ca.state === 'ok' && !ca.value.unread?.['/'] ? ca.value : null;
+  // A capability the estate does not list (one of the API catalogue's, absent: CAPABILITY_NOT_FOUND) is drawn as this run carries it
+  // for this execution, as Maintenance draws it (api-catalogue/js/run-circuit-of.js).
+  const c = ca.state === 'ok' && !ca.value.unread?.['/'] ? ca.value
+    : ca.state === 'absent' && ca.code === 'CAPABILITY_NOT_FOUND' ? carriedOf(I, ex, D) : null;
   if (!c) {
     out.push(`<div class="cx-missing">${icon('decl-gone', 'big')}<div><h3>${esc(R.noDeclaration)}</h3><p>${esc(R.noDeclarationBody)}</p>${ca.state === 'ok' ? '' : absence(D, { ...ca, id: cr?.id, key: cr?.key })}</div></div>${observedTree(S, D, t, ex)}`);
     return out.join('');
@@ -253,6 +257,17 @@ function circuitOf(S, D, t, I, ex, reads) {
   </div>`);
   out.push(lensOf(S, D, t, I, ex, c, sel));
   return out.join('');
+}
+
+/** Each execution's circuit as its run carries it, made once for the events the inspection holds. @type {WeakMap<any[], Map<string, any>>} */
+const carried = new WeakMap();
+/** @param {any} I @param {any} ex @param {any} D */
+function carriedOf(I, ex, D) {
+  if (!ex.id) return null;
+  if (!carried.has(I.events)) carried.set(I.events, new Map());
+  const made = /** @type {Map<string, any>} */ (carried.get(I.events));
+  if (!made.has(ex.id)) made.set(ex.id, carriedCircuitOf(ex.cap, I.events, [ex.id], { runId: I.id, checks: D.cm['review-checks'] ?? null }));
+  return made.get(ex.id);
 }
 
 /** The observed tree, for a run whose historical declaration isn't held: its operations as the trace testifies. @param {any} S @param {any} D @param {any} t @param {any} ex */

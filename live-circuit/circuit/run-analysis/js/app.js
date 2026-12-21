@@ -19,6 +19,8 @@ import { queryOf, readOf, pageOf, catalogueRead, searchOf, ROLLING } from './run
 import { partsOf, textOf, midnight, addDays, addMonths, typedPart, steppedPart } from './when.js';
 import { frame } from './views/frame.js';
 import { cursorOf } from './views/run.js';
+import { builtOf } from './inspect.js';
+import { capabilitiesOf } from '../../experience-timeline.js';
 import { repairStep, authoredStep } from './dock.js';
 import { compareReadsOf } from './views/compare.js';
 import { analyzeReadsOf } from './views/analyze.js';
@@ -152,8 +154,9 @@ export const explorerRead = (S, D, t) => readOf(D, t.q, { zone: S.zone, chart: t
 
 /**
  * The reads a Run document makes: the run read (the run, its events page by page and each graph a marker names, as the console reads them,
- * made by the page as one), the rows the runs, requests and attempts grains hold for it, and once the run is read, the circuit of every
- * capability it reached, as Maintenance reads it (workbench/js/reads.js circuitRead). @param {any} S @param {any} D @param {any} t
+ * made by the page as one), the rows the runs, requests and attempts grains hold for it, and once the run is read, the circuit of each
+ * capability its own executions ran, as Maintenance asks for and reads it (capabilitiesOf, workbench/js/reads.js circuitRead).
+ * @param {any} S @param {any} D @param {any} t
  */
 export function runReadsOf(S, D, t) {
   const id = t.run;
@@ -164,12 +167,14 @@ export function runReadsOf(S, D, t) {
   /** @type {Map<string, string | null>} */
   const caps = new Map();
   if (a.state === 'ok') {
-    const top = a.value.run?.capability;
+    // The run read can name no capability (staging answers an API catalogue run with its id alone): its admission names it then.
+    const top = a.value.run?.capability?.subject ? a.value.run.capability
+      : (a.value.events ?? []).find((/** @type {any} */ e) => e?.kind === 'run.admitted')?.payload?.capability;
     if (top?.subject) caps.set(top.subject, top.namespace ?? null);
-    for (const e of a.value.events ?? []) {
-      const p = e?.payload;
-      if (p?.observationType === 'nested-capability-invocation.v1' && p.capabilityId && !caps.has(p.capabilityId)) caps.set(p.capabilityId, p.namespaceId ?? null);
-    }
+    // Each capability the run's own executions ran, as Maintenance asks for them: never one only a graph the run ran outside its own
+    // invocations reached (the API catalogue publisher's fixture graphs), which no execution draws.
+    const built = /** @type {any} */ (builtOf(a.value));
+    if (!built.refused) for (const c of capabilitiesOf(built)) if (!caps.has(c.capability)) caps.set(c.capability, c.namespace ?? null);
   }
   const circuits = [...caps].map(([cap, namespace]) => { const p = `/workspace/circuits/${encodeURIComponent(cap)}`; return { key: `circuit:${cap}`, id: p, path: p, via: 'circuit', cap, namespace }; });
   return { run, row: grain('runs'), request: grain('requests'), attempts: grain('attempts'), circuits };

@@ -11,18 +11,22 @@
  *   newestEstateRun(read, listed) → the newest retained run of a capability the estate's catalogue lists (listed, or a promise of it),
  *                                   past any host capability's newer run, whose events name no execution of the estate; with no
  *                                   catalogue read, the newest run
- *   runRead(read, runId)          → { run, records, built }: the run, its records page by page with the graph each marker names, its timeline
+ *   runRead(read, runId)          → { run, events, records, built }: the run, its events and their records page by page with the graph each
+ *                                   marker names, its timeline
  *   circuitRead(read, selection, run?, progress?, reads?) → the capability's document (console-documents.js capabilityDocument), from its scenario
  *                                 and details; reads receives what was read (readCircuit's scenarios and details) once all has answered
+ *   unlistedRead(read, selection, refusal) → whether a refused circuit read is the estate confirming it does not list the capability
+ *                                 (one of the API catalogue's), which a run that carries it then draws
  *   catalogueRead(read)           → the catalogue's entries GET /sfx/v1/circuits lists, as it lists them
  *   reviewsRead(read)             → the reviews kept for the person, newest first (GET /sfx/v1/ontology/reviews)
  *   outputRead(read, runId)       → a run's output (GET /sfx/v1/runs/{id}/output), unwrapped
  *   eventsRead(read, runId)       → every event of a run, page by page in cursor order (GET /sfx/v1/runs/{id}/events), as each page answers
  */
-import { recordsOf, timelineOf } from '../../experience-timeline.js';
+import { recordsOf, timelineOf, admittedOf } from '../../experience-timeline.js';
 import { readCircuit, circuitDocument } from '../../experience-derive.js';
 import { inlineGraph, graphsRead } from '../../observe-panel.js';
 import { retainedRows } from '../../estate-runs.mjs';
+import { workspaceUrl } from '../../workspace-url.mjs';
 
 /** @typedef {(path: string) => Promise<any>} Read */
 
@@ -122,7 +126,24 @@ export async function runRead(read, runId) {
     after = page.nextCursor;
   }
   const records = recordsOf(events, graphs);
-  return { run, records, built: timelineOf(records) };
+  return { run, events, records, built: timelineOf(records, { admitted: admittedOf(events) }) };
+}
+
+/** A refused read's code, as each page's read carries it: on the error, or in the body it answered. @param {any} e */
+const codeOf = (e) => e?.code ?? e?.body?.code ?? e?.body?.error?.code ?? (typeof e?.body?.error === 'string' ? e.body.error : null);
+
+/**
+ * Whether the estate's reads confirm they do not list a capability whose circuit read was refused: its scenario read refused 404
+ * (CELL_EXECUTION_FAILED or CAPABILITY_NOT_FOUND) and its details read then answered 404 CAPABILITY_NOT_FOUND, the pair of misses Explorer
+ * confirms before it reads a capability from another source (explorer.js readOtherSource). Any other refusal is no miss, and asks nothing more.
+ * @param {Read} read @param {{ capability: string, namespace?: string | null }} selection @param {any} refusal the circuit read's error
+ */
+export async function unlistedRead(read, { capability, namespace = null }, refusal) {
+  if (refusal?.status !== 404 || !['CELL_EXECUTION_FAILED', 'CAPABILITY_NOT_FOUND'].includes(codeOf(refusal))) return false;
+  try {
+    await read(workspaceUrl('/workspace/circuits/{capabilityId}/details', { capabilityId: capability, ...(namespace ? { namespaceId: namespace } : {}) }));
+    return false;
+  } catch (e) { return /** @type {any} */ (e)?.status === 404 && codeOf(e) === 'CAPABILITY_NOT_FOUND'; }
 }
 
 /** @param {Read} read @param {{ capability: string, namespace?: string | null, scenario?: string | null, roots?: string[] }} selection @param {any} [run] @param {((doc:any, state:any)=>void) | null} [progress] @param {((reads:any)=>void) | null} [reads] */

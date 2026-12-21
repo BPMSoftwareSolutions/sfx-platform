@@ -8,7 +8,9 @@
 // no request, answer, input or output value. Pure: the page hands the events it read, and the graphs it read for a
 // graph.captured marker that carried none.
 //   recordsOf(events, graphs) → the console's records of the events the page read
-//   timelineOf(records, { at }) → { timeline, roots: Map<key, rootExecutionId>, run } | { refused: true }
+//   admittedOf(events) → the capability the run's admission names, or null
+//   timelineOf(records, { at, admitted }) → { timeline, roots: Map<key, rootExecutionId>, run } | { refused: true }: a run whose records
+//                                 name no single execution is read as its admission (admitted) names it (ownRecords), with its entry
 //   keptOutcome(built, { capability, by, cell }) → the outcome a region's panel reads, as the run's testimony keeps it
 import { newRun, applyRecord, capturedTimestamp } from './deck-trace.js';
 import { runExecutions, executionGraph, nestedInvocations } from './nested-execution.js';
@@ -57,6 +59,34 @@ export const recordsOf = (events, graphs = new Map()) => [...events].sort((a, b)
   .map(e => apiRecord(e, inlineGraph(e) ?? (e.kind === 'graph.captured' ? graphs.get(e.payload?.rootExecutionId) ?? e.payload : null)))
   .filter(Boolean);
 
+// The capability a run's admission names, from its events (the console keeps no record of the admission), or null.
+export const admittedOf = events => {
+  const subject = (events ?? []).find(e => e?.kind === 'run.admitted')?.payload?.capability?.subject;
+  return isText(subject) ? subject : null;
+};
+
+// A run that also ran graphs outside its own invocations names no single execution: the API catalogue's publisher runs every fixture's
+// graph under one root, and a for-each can invoke a capability again and again under one root. Its admission names its own: the records
+// under the admitted capability's root execution and under each execution it invoked once, as Explorer reads a recorded run
+// (console-sources.js invocationTree), each edge kept where the cell execution it leaves is one of them. An execution invoked again under
+// one root is left out, never joined to another's testimony.
+function ownRecords(records, capability) {
+  const key = 'execution:graph:' + capability;
+  const invoked = records.map(r => r.payload).filter(p => p?.observationType === 'nested-capability-invocation.v1' && isText(p.rootExecutionId));
+  const times = new Map();
+  for (const p of invoked) times.set(p.rootExecutionId, (times.get(p.rootExecutionId) ?? 0) + 1);
+  const tree = new Set([key]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const p of invoked) if (tree.has(p.parentRootExecutionId) && !tree.has(p.rootExecutionId) && times.get(p.rootExecutionId) === 1) { tree.add(p.rootExecutionId); grew = true; }
+  }
+  const owners = new Map();
+  for (const { payload: p } of records) if (isText(p?.cellExecutionId) && isText(p.rootExecutionId)) owners.set(p.cellExecutionId, new Set([...(owners.get(p.cellExecutionId) ?? []), p.rootExecutionId]));
+  const owned = p => isText(p?.rootExecutionId) ? tree.has(p.rootExecutionId)
+    : p?.testimonyType === 'edge-execution-testimony.v1' && [...(owners.get(p.sourceCellExecutionId) ?? [])].some(root => tree.has(root)) && owners.get(p.sourceCellExecutionId).size === 1;
+  return { records: records.filter(r => r.kind !== 'observation' || owned(r.payload)), entry: { capability, key } };
+}
+
 // The run as the console builds it from its records: its start first, each record applied at its own instant.
 export function runOf(records) {
   const start = records.find(r => r.kind === 'run-start');
@@ -67,10 +97,13 @@ export function runOf(records) {
   return run;
 }
 
-export function timelineOf(records, { at = new Date().toISOString(), entry = null } = {}) {
+export function timelineOf(records, { at = new Date().toISOString(), entry = null, admitted = null } = {}) {
   const run = runOf(records);
   const xs = run ? runExecutions(run, entry) : [];
-  if (!xs.length) return { refused: true };
+  if (!xs.length) {
+    const own = !entry && isText(admitted) ? ownRecords(records, admitted) : null;
+    return own ? timelineOf(own.records, { at, entry: own.entry }) : { refused: true };
+  }
   const t0 = capturedTimestamp(run.startedAt);
   const ms = t => (Number.isFinite(t) && Number.isFinite(t0) ? Math.max(0, Math.round(t - t0)) : null);
   const msAt = v => ms(capturedTimestamp(v));
@@ -104,9 +137,10 @@ export function timelineOf(records, { at = new Date().toISOString(), entry = nul
       returned: x.returnedAt == null ? null : ms(x.returnedAt),
       disposition: back?.disposition ?? null,
       variant: back?.outcomeVariant ?? null,
-      operations: (graph ? graphOperations(graph, x.invocation?.scenarioId) :
+      operations: (graph?.cells?.length ? graphOperations(graph, x.invocation?.scenarioId) :
         // An admitted catalogue command can testify its own steps without a
-        // complete graph. Only those exact top-level cells can be lit.
+        // complete graph (none, or a truncated capture that keeps no cells).
+        // Only those exact top-level cells can be lit.
         x.key === entry?.key ? [...new Set([...run.cells.values()].filter(p =>
           p.rootExecutionId === entry.key && /^cell:mechanic:[^:]+$/.test(p.cellId)).map(p => p.cellId))]
           .map(cellId => ({cellId, operationId:operationOf(cellId)})) : []).map(op => {

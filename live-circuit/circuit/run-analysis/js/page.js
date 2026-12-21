@@ -19,7 +19,7 @@ import { bindAttempts } from '../../verification/js/attempts.js';
 import { navigation } from '../../shell-data.js';
 import { conversationSteps } from '../../agent/js/links.js';
 import { morph } from '../../workbench/js/morph.js';
-import { paced, eventsRead, circuitRead } from '../../workbench/js/reads.js';
+import { paced, eventsRead, circuitRead, unlistedRead } from '../../workbench/js/reads.js';
 import { circuitOf } from '../../workbench/js/circuit-of.js';
 import { inlineGraph, graphsRead, readEventStream } from '../../observe-panel.js';
 import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
@@ -179,9 +179,16 @@ async function runLoad(id) {
 /** The console's emblem art by subject ID (console/registry.json emblems), read once for every circuit the page draws, as Maintenance's. @type {Promise<Record<string, string>> | null} */
 let emblemArt = null;
 const emblemsRead = () => (emblemArt ??= fetch('/circuit/console/registry.json').then((x) => x.json()).then((x) => x.emblems ?? {}, () => ({})));
-/** A capability's circuit, as Maintenance reads and holds it (workbench/js/reads.js circuitRead, workbench/js/circuit-of.js), its emblems the console's. @param {any} r */
+/**
+ * A capability's circuit, as Maintenance reads and holds it (workbench/js/reads.js circuitRead, workbench/js/circuit-of.js), its emblems the
+ * console's. Where the estate confirms it does not list the capability (reads.js unlistedRead), the refusal is the details read's: 404
+ * CAPABILITY_NOT_FOUND, absent, which the run view draws from the run that carries it. @param {any} r
+ */
 async function circuitLoad(r) {
-  const [doc, emblems] = await Promise.all([circuitRead(bodyRead, { capability: r.cap, namespace: r.namespace ?? null }), emblemsRead()]);
+  const selection = { capability: r.cap, namespace: r.namespace ?? null };
+  const [doc, emblems] = await Promise.all([circuitRead(bodyRead, selection).catch(async (x) => {
+    throw (await unlistedRead(bodyRead, selection, x).catch(() => false)) ? Object.assign(new Error('CAPABILITY_NOT_FOUND'), { status: 404, code: 'CAPABILITY_NOT_FOUND' }) : x;
+  }), emblemsRead()]);
   return circuitOf(doc, { catalogue: null, emblems, checks: D.cm['review-checks'] ?? null });
 }
 /** A loaded read's refusal, kept as the state keeps any. @param {any} r @param {any} x */

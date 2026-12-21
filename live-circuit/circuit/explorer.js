@@ -533,8 +533,13 @@ async function openInitial() {
       if (generation !== state.serial) return;
       if (run.runId !== requested.run) throw new Error('Run identity is invalid.');
       if (!requested.child || !state.capability) {
-        state.capability = run.capability?.subject ?? state.capability;
-        state.namespace = run.capability?.namespace ?? state.namespace;
+        // The run read can name no capability (staging answers an API catalogue run with its ID alone): its retained record names it
+        // then, as it names a run's ID opened from the estate home (openRecordedRun).
+        const named = run.capability?.subject ? { capabilityId: run.capability.subject, namespaceId: run.capability.namespace ?? null }
+          : await read('/workspace/retained-runs/' + encodeURIComponent(requested.run)).then(r => r.ok ? retainedCapability(r.body, requested.run) : null, () => null);
+        if (generation !== state.serial) return;
+        state.capability = named?.capabilityId ?? state.capability;
+        state.namespace = named?.namespaceId ?? state.namespace;
       }
       if (ended(run)) retainedSince = Date.parse(run.startedAt);
       requested.initial = { run, endedAtRead: reuse ? cached.at : new Date().toISOString() };

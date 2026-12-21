@@ -17,9 +17,11 @@
  *     cache      what one run's drawings share (circuitCache()): each circuit and graph read once, however often the run is drawn again
  *     wait       whether to wait for every circuit before answering (the default); without, it answers at once and draws as each arrives
  *   Null while the run has reached no capability yet. A circuit whose reads were refused is drawn empty and said not read, never as how
- *   the run matched it (estate.js).
+ *   the run matched it (estate.js). A capability the estate's reads do not list (404), one of the API catalogue's, is drawn from the run
+ *   that carries it (api-catalogue/js/run-circuit-of.js carriedCircuitOf) once the estate confirms the miss (reads.js unlistedRead), as
+ *   the API catalogue draws its own: never another refusal.
  */
-import { runRead, circuitRead } from './reads.js';
+import { runRead, circuitRead, unlistedRead } from './reads.js';
 import { runExecutions } from '../../nested-execution.js';
 import { capabilitiesOf, recordsOf, timelineOf } from '../../experience-timeline.js';
 import { inlineGraph, graphsRead } from '../../observe-panel.js';
@@ -28,6 +30,7 @@ import { executionGraph } from '../../nested-execution.js';
 import { ranScenarios } from '../../experience-derive.js';
 import { runOf, resultOf } from './run-of.js';
 import { drawEstate } from './estate.js';
+import { carriedCircuitOf } from '../../api-catalogue/js/run-circuit-of.js';
 
 // A busy response can otherwise leave an entire live turn empty. Retry only a GET,
 // once, through the same paced reader. A second refusal remains visible.
@@ -92,7 +95,9 @@ const unreadOf = (id, namespace) => ({
 export const circuitCache = () => ({
   version: /** @type {Promise<string | null> | null} */ (null), refresh: () => {}, timer: /** @type {ReturnType<typeof setTimeout> | null} */ (null), pending: new Set(), refused: new Map(), selections: new Map(), bodies: new Map(),
   asked: /** @type {Map<string, Promise<void>>} */ (new Map()), circuits: /** @type {Record<string, any>} */ ({}),
-  unread: /** @type {string[]} */ ([]), graphs: /** @type {Map<string, any>} */ (new Map()), graphAsked: /** @type {Set<string>} */ (new Set()) });
+  unread: /** @type {string[]} */ ([]), graphs: /** @type {Map<string, any>} */ (new Map()), graphAsked: /** @type {Set<string>} */ (new Set()),
+  /** The capabilities the estate's reads do not list (they answered 404): each drawn from the run that carries it. */
+  unlisted: /** @type {Set<string>} */ (new Set()) });
 
 /**
  * The run built from the events its live stream sent so far, each graph marker read once (as reads.js runRead reads them).
@@ -147,18 +152,27 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
     if (child) query.set('child', root);
     return { href: '/circuit/explorer?' + query, label: explore };
   };
+  // A capability the estate does not list, as this run carries it: each read once for the events this drawing stands on.
+  const evidence = events ?? ('events' in r ? r.events : []), carried = new Map();
+  const carriedOf = (/** @type {string} */ id) => {
+    if (!cache.unlisted.has(id)) return null;
+    if (!carried.has(id)) carried.set(id, carriedCircuitOf(id, evidence, reached.find((c) => c.capability === id)?.roots ?? [],
+      { runId, emblems, catalogue, checks: W['review-checks'] }));
+    return carried.get(id);
+  };
   // The run lit by every circuit read so far; a chip whose circuit is still being read says it is not read yet.
   const draw = () => {
     // A catalogue command can have no estate scenario read. Its own run
     // supplies the circuit at this prefix, without a different revision.
-    const circuit = (/** @type {string} */ id) => captured?.get(id) ?? cache.circuits[id];
+    const circuit = (/** @type {string} */ id) => captured?.get(id) ?? carriedOf(id) ?? cache.circuits[id];
+    const unreadable = (/** @type {string} */ id) => !captured?.get(id) && !carriedOf(id);
     const circuits = Object.fromEntries(reached.filter(c => circuit(c.capability)).map(c => [c.capability, circuit(c.capability)]));
     const result = resultOf(T, Object.fromEntries(Object.entries(circuits).filter(([, c]) => !c.unread?.['/'])), { working });
     const D = { ...W, explorerLink: explore ? explorerLink : null, scenes: {}, review: null, circuits, models: { providers: [], roles: [] }, run, result };
     const d = drawEstate({ E: { circuits, roles: [] }, history: { estate: result } }, D);
     const out = { svg: d.svg, w: d.w, h: d.h, short: run.short, reached: reached.map((/** @type {any} */ c) => c.capability),
-      pending: [...cache.pending].filter(id => seen.has(id)), refused: Object.fromEntries([...cache.refused].filter(([id]) => seen.has(id))),
-      unread: cache.unread.filter((id) => seen.has(id) && !captured?.get(id)), reading: reached.filter((c) => !circuit(c.capability)).length };
+      pending: [...cache.pending].filter(id => seen.has(id)), refused: Object.fromEntries([...cache.refused].filter(([id]) => seen.has(id) && unreadable(id))),
+      unread: cache.unread.filter((id) => seen.has(id) && unreadable(id)), reading: reached.filter((c) => !circuit(c.capability)).length };
     drawn(out);
     return out;
   };
@@ -182,7 +196,7 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   if (cache.refresh !== refresh) return first;
   const asks = reached.map((c) => {
     const id = c.capability;
-    if (captured?.has(id)) return;
+    if (captured?.has(id) || cache.unlisted.has(id)) return;
     const versions = new Set(c.roots.map((/** @type {string} */ root) => digests.get(root)).filter(Boolean));
     const digest = versions.size === 1 ? [...versions][0] ?? '' : '';
     const identity = digest && stamp ? stamp + ':' + digest : project ? '' : digest;
@@ -254,9 +268,12 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
       }
       await circuitRead(read, c, built.run, update);
     };
-    const task = build().then(() => {}, error => {
+    const task = build().then(() => {}, async error => {
+      // Where the estate confirms it does not list it, the run that carries it draws it, from this drawing on.
+      const unlisted = current() && await unlistedRead(read, c, error).catch(() => false);
       if (!current()) return;
       cache.pending.delete(id);
+      if (unlisted) cache.unlisted.add(id);
       if (!cache.circuits[id]) { cache.circuits[id] = unreadOf(id, c.namespace ?? ''); if (!cache.unread.includes(id)) cache.unread.push(id); }
       cache.refused.set(id, error.message);
       cache.refresh();

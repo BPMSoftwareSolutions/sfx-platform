@@ -63,6 +63,21 @@ export function runCircuitOf(id, events, options = {}) {
   return runCircuitSource(id, events, options)?.circuit ?? null;
 }
 
+/**
+ * A capability the estate's reads do not list, drawn wherever a run that reached it is drawn (Maintenance, the run drawn in place, Run
+ * analysis): the circuit of the first of its executions in that run, each named by its root execution, whose events carry it; null where
+ * none does. The estate's own circuits are never drawn this way: only a read the estate answered 404 falls back to it.
+ * @param {string} id @param {any[]} events the run's events, its admission included @param {string[]} roots
+ * @param {{ runId?: string, at?: string, catalogue?: string[] | null, emblems?: Record<string, string>, checks?: any, platforms?: Record<string, any> }} [options]
+ */
+export function carriedCircuitOf(id, events, roots, options = {}) {
+  for (const root of roots ?? []) {
+    const c = root ? runCircuitSource(id, events, { ...options, rootExecutionId: root })?.circuit : null;
+    if (c) return c;
+  }
+  return null;
+}
+
 /** Keep the cell identities beside the circuit so Explorer can join the exact invocation and its testimony.
  * @param {string} id @param {any[]} events @param {{ runId?: string, rootExecutionId?: string, at?: string, catalogue?: string[] | null, emblems?: Record<string, string>, checks?: any, platforms?: Record<string, any> }} [options] */
 export function runCircuitSource(id, events, { runId = '', rootExecutionId = '', at = new Date().toISOString(), catalogue = null, emblems = {}, checks = null, platforms = {} } = {}) {

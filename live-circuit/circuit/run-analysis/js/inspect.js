@@ -15,10 +15,11 @@
  *     A  the `run:` read's answer: { run, events, graphs }
  *     o  { circuits: { [capability]: circuit document }, row, request, attempts, digest } where row, request and attempts are grain rows
  *        (or null while not answered), and digest(text) the page's SHA-256
+ *   builtOf(A)                 → the run's executions as the console builds them (timelineOf), once per answer
  *   lightsOfExec(I, ex, c, upTo) → the lights one execution gives its circuit at a cursor, in Maintenance's classes (workbench/js/lights.js)
  *   covered(intervals)         → the length their union covers
  */
-import { recordsOf, timelineOf } from '../../experience-timeline.js';
+import { recordsOf, timelineOf, admittedOf } from '../../experience-timeline.js';
 import { ticksOf } from './time.js';
 import { kernelOfProvider } from '../../sej/js/kernels.js';
 
@@ -41,6 +42,21 @@ const stateOfTestimony = (p) => {
   const s = String(p.status ?? p.disposition ?? (p.completedAt || p.endedAt ? 'completed' : 'failed')).toLowerCase();
   return s === 'completed' || s === 'succeeded' || s === 'ok' ? 'ok' : s === 'refused' ? 'refused' : 'failed';
 };
+
+const BUILT = new WeakMap();
+/**
+ * The run's executions as the console builds them from the `run:` read's answer, once per answer: the inspection draws them, and the page
+ * asks for the circuit of each capability among them as Maintenance asks (experience-timeline.js capabilitiesOf).
+ * @param {{ events?: any[], graphs?: [string, any][] }} A
+ */
+export function builtOf(A) {
+  const hit = BUILT.get(A);
+  if (hit) return hit;
+  const events = [...(A.events ?? [])].filter((e) => e && Number.isFinite(e.cursor)).sort((a, b) => a.cursor - b.cursor);
+  const built = events.length ? timelineOf(recordsOf(events, new Map(A.graphs ?? [])), { admitted: admittedOf(events) }) : { refused: true };
+  BUILT.set(A, built);
+  return built;
+}
 
 /**
  * @param {{ run: any, events: any[], graphs?: [string, any][] }} A
@@ -66,7 +82,7 @@ export function inspectOf(A, o = {}) {
   const working = state === 'active';
 
   // The executions, as the console builds them.
-  const built = events.length ? timelineOf(recordsOf(events, new Map(A.graphs ?? []))) : { refused: true };
+  const built = builtOf(A);
   const T = /** @type {any} */ (built).timeline;
   const roots = /** @type {Map<string, string>} */ (/** @type {any} */ (built).roots ?? new Map());
   const xs = T?.executions ?? [];

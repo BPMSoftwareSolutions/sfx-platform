@@ -38,11 +38,12 @@ import { loadEngine } from './panels.js';
 import { findingsOf, toAuthorOf } from './model.js';
 import { clearedOf } from './ontology.js';
 import { changeSetOf, answerOf, settled, submitAdmission } from './submission.js';
-import { paced, newestRun, newestEstateRun, runsOf, runRead, circuitRead, catalogueRead, reviewsRead, outputRead, eventsRead } from './reads.js';
+import { paced, newestRun, newestEstateRun, runsOf, runRead, circuitRead, unlistedRead, catalogueRead, reviewsRead, outputRead, eventsRead } from './reads.js';
 import { graphOfReads, scenariosOf } from './graph-of.js';
 import { sweepOf } from './sweep-of.js';
 import { evidenceOf } from './evidence-of.js';
 import { circuitOf } from './circuit-of.js';
+import { carriedCircuitOf } from '../../api-catalogue/js/run-circuit-of.js';
 import { runOf, resultOf } from './run-of.js';
 import { mcpOf, REGISTRY_CAPABILITY } from './mcp-of.js';
 import { modelsOf, MODELS_CAPABILITY } from './models-of.js';
@@ -140,6 +141,7 @@ try {
   held.digests = Object.fromEntries((catalogue ?? []).map((/** @type {any} */ c) => [c.capabilityId ?? c.id, c.definitionDigest ?? null]).filter(([, d]) => d));
   held.catalogueIds = catalogue ? catalogue.map((/** @type {any} */ c) => c.capabilityId ?? c.id).filter(Boolean) : null;
   held.run = runId;
+  held.events = r?.events ?? [];
   T = built?.timeline;
   const seen = new Set();
   if (built) reached = capabilitiesOf(built).filter((/** @type {any} */ c) => !seen.has(c.capability) && seen.add(c.capability));
@@ -457,9 +459,14 @@ function circuitFor(id, opened = false) {
       }).catch(error => held.failures.set(id, error.message));
       return true;
     }
-    /** @type {any} */ let reads = null;
-    const doc = await circuitRead(opened ? read.first : read, own ?? selection ?? { capability: id }, own ? built.run : null, null, (/** @type {any} */ r) => { reads = r; }).catch((/** @type {any} */ e) => { held.failures.set(id, e.message); return null; });
-    D.circuits[id] = circuitFrom(id, doc);
+    /** @type {any} */ let reads = null, refusal = null;
+    const doc = await circuitRead(opened ? read.first : read, own ?? selection ?? { capability: id }, own ? built.run : null, null, (/** @type {any} */ r) => { reads = r; }).catch((/** @type {any} */ e) => { refusal = e; held.failures.set(id, e.message); return null; });
+    // A capability the estate confirms it does not list (one of the API catalogue's) is drawn from the run that carries it; any other
+    // refusal is said.
+    const carried = !doc && own && await unlistedRead(read, own, refusal).catch(() => false) ? carriedCircuitOf(id, held.events, own.roots,
+      { runId: held.run, emblems, catalogue: held.catalogueIds, checks: W['review-checks'] }) : null;
+    if (carried) held.failures.delete(id);
+    D.circuits[id] = carried ?? circuitFrom(id, doc);
     if (doc && reads) scenariosInto(id, reads, own ? reads.scenarios.slice(1).map((/** @type {any} */ s) => s.body?.scenarioId) : []);
     asRead.add(id);
     absorb();
