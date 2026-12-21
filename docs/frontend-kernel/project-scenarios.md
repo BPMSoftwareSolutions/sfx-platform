@@ -175,6 +175,53 @@ against the revision before drawing anything. It then keeps the document as a
 project edit. Until the active catalogue serves the command, **Propose
 scenarios** is drawn as not available yet.
 
+### How the command is built (December 21)
+
+The command's source is
+[`docs/coding-agent/propose-project-scenarios/`](../coding-agent/propose-project-scenarios/form.mjs):
+the form the API catalogue's New command takes, and its words in `question.json`.
+It has three steps:
+
+1. **derive.** This step holds the request to
+   [its contract](../../live-circuit/circuit/agent/frontend/contracts/propose-project-scenarios-request.schema.json)
+   and refuses anything else. It then derives by rule from the revision's SEJ index:
+   - The events are the ports some step binds, each a callback handed to the page.
+   - What each event reaches is the circuits its raises call, closed over by
+     `directed-graph-closure`.
+   - The guards are the completions in those circuits that end them early under a
+     condition.
+
+   It then asks the governed `ask-model` command one question: the derivations,
+   the code, the circuits' step names and the answer's form. The form is the
+   scenarios contract without `identity` and `basis`, with the event's `port`.
+2. **ask** invokes `ask-model`.
+3. **answer** derives the same again, holds the model's answer to the form asked,
+   and gives back each scenario as the contract takes it: proposed and inferred.
+   An operation whose circuits the event all reaches is marked derived, and any
+   other is marked inferred. An answer outside that form comes back `NOT_PROPOSED`,
+   with why.
+
+The page builds the request with `proposalRequestOf`. The index carries each
+step's name and provider, the action and port of a step the host carries out,
+and whether the step is a guard. It never carries a step's expression. The page
+sends no code that could hold a credential. It holds the answer to the
+[result contract](../../live-circuit/circuit/agent/frontend/contracts/propose-project-scenarios-result.schema.json)
+and makes the scenarios document with `proposalOf`, proposed by the run that
+answered.
+[`propose.test.mjs`](../../tools/frontend-kernel/page/propose.test.mjs) runs the
+steps with the SEJ engine on the drawing project's revision:
+
+- The rules find the six controls, Move right and the drag as events.
+- **+ Circle** reaches `shape`, `full`, `make-shape`, `place` and `select`.
+- The guards include `full`'s `completion-7` and `shape`'s `completion-9`.
+
+The command is published and activated from the API catalogue page, one
+capability per generation, by `tools/foundry/publish-source.mjs`. Its fixture
+twin keeps `derive` and `answer`, and a declared read answers `ask` with what
+`ask-model` answered in a recorded run (`recorded.json`). The twin is published
+once that run exists, so its fixture ends in `PROPOSED` on the kernel with only
+the model's answer mocked.
+
 ## Acceptance
 
 - Opening a project with scenarios shows one readable cell and the scenario

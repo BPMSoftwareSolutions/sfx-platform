@@ -1,0 +1,71 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "What the agent's proposal of a page project's scenarios takes",
+ "description": "propose-project-scenarios-request.v1: one run of the coding agent's catalogue command propose-project-scenarios, admitted on the person's press of Propose scenarios (docs/frontend-kernel/project-scenarios.md). It carries the press's own id, the project, the revision's digest, its entry, the project's code files and an index of the revision's SEJ, which the command's rules derive the events, what each reaches and the guards from. Built by agent/js/scenarios.js proposalRequestOf; the command holds the same bounds before it asks anything.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["requestId", "project", "revision", "entry", "files", "sej"],
+ "$defs": {
+  "path": { "type": "string", "pattern": "^\\S{1,200}$" },
+  "step": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["name"],
+   "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "provider": { "type": "string", "minLength": 1 },
+    "action": { "type": "string", "minLength": 1, "description": "What a step the host carries out does, as its request names it: raise, bind, take, write and the rest." },
+    "port": { "type": "string", "minLength": 1, "description": "The port a raise calls, or a bind hands over as a callback." },
+    "guard": { "const": true, "description": "A completion that ends its circuit when its condition holds, and otherwise leaves it running." }
+   }
+  }
+ },
+ "properties": {
+  "requestId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "description": "The press's own id: each press asks anew." },
+  "project": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$" },
+  "revision": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$", "description": "The revision whose SEJ the index is, by digest." },
+  "entry": { "$ref": "#/$defs/path" },
+  "files": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 40,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["path", "text"],
+    "properties": { "path": { "$ref": "#/$defs/path" }, "text": { "type": "string" } }
+   }
+  },
+  "sej": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["ports", "sources"],
+   "properties": {
+    "ports": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["port", "source", "says"],
+      "properties": { "port": { "type": "string", "minLength": 1 }, "source": { "type": ["string", "null"] }, "says": { "type": "string" } }
+     }
+    },
+    "sources": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "given", "steps", "outcomes"],
+      "properties": {
+       "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+       "given": { "type": "array", "items": { "type": "string" } },
+       "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } },
+       "outcomes": { "type": "array", "items": { "type": "string" } }
+      }
+     }
+    }
+   }
+  }
+ }
+}

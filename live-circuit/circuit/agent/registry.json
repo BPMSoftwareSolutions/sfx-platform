@@ -89,6 +89,8 @@
   "frontend/contracts/catalogue.schema.json",
   "frontend/contracts/decomposition.schema.json",
   "frontend/contracts/coherence.schema.json",
-  "frontend/contracts/project-scenarios.schema.json"
+  "frontend/contracts/project-scenarios.schema.json",
+  "frontend/contracts/propose-project-scenarios-request.schema.json",
+  "frontend/contracts/propose-project-scenarios-result.schema.json"
  ]
 }

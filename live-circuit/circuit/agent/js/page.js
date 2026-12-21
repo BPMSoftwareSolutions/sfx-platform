@@ -49,7 +49,8 @@ import { projectFrom, draftKey, openedFixture } from './project.js';
 import { readPageProject } from './page-project.js';
 import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
 import { foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, scenarioShown, scenarioDecision, scenarioProposal, ideChecking, ideSeen } from './ide.js';
-import { SCENARIOS, readScenarios } from './scenarios.js';
+import { SCENARIOS, proposalOf, proposalRequestOf, readScenarios } from './scenarios.js';
+import { holdsCredential } from '../../sej/js/ask-model.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
@@ -1515,18 +1516,15 @@ async function proposeScenarios(page) {
   page.D.proposing = { busy: true };
   drawFrontend();
   try {
-    const entry = R.page?.modules.at(-1)?.written ?? { app: R.app };
-    const request = {
-      project: id, revision: R.digest, entry: c.P.entry,
-      files: Object.entries(c.rev.files).filter(([f]) => /\.m?[jt]s$/.test(f)).map(([path, text]) => ({ path, text })),
-      sej: {
-        ports: Object.entries(entry.app?.ports ?? {}).map(([port, x]) => ({ port, source: /** @type {any} */ (x).source ?? null, says: /** @type {any} */ (x).says ?? '' })),
-        sources: Object.values(R.sources).map((/** @type {any} */ s) => ({ id: s.id, given: s.given.map((/** @type {any} */ g) => g.name), steps: s.steps.map((/** @type {any} */ y) => ({ name: y.name, ...(y.provider ? { provider: y.provider } : {}) })), outcomes: s.outcomes.map((/** @type {any} */ o) => o.id) })),
-      },
-    };
+    const request = proposalRequestOf({ requestId: crypto.randomUUID(), project: id, entry: c.P.entry, revision: R, files: c.rev.files });
+    // The code goes to a model: nothing that could hold a credential is sent.
+    if (request.files.some((f) => holdsCredential(f.text))) throw Error('PROPOSAL_HOLDS_CREDENTIAL');
     const r = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf(PROPOSE, C.namespace, request)));
-    const doc = r.output?.scenarios ?? null;
-    if (r.output?.status !== 'PROPOSED' || !doc) throw Error(r.output?.code ?? r.code ?? 'NOT_PROPOSED');
+    // The answer is held to its contract first; one that proposed nothing says why.
+    const broken = r.output ? problems(contracts.get('frontend/contracts/propose-project-scenarios-result.schema.json'), r.output) : null;
+    if (broken?.length) throw Error(broken.slice(0, 3).join('; '));
+    const doc = proposalOf(r.output, r.runId);
+    if (!doc) throw Error(r.output?.code ?? r.code ?? 'NOT_PROPOSED');
     // Held and resolved against the revision it names before it is kept: a proposal the revision refutes is never drawn.
     const read = readScenarios({ [SCENARIOS]: JSON.stringify(doc) }, { digest: R.digest, sources: R.sources }, contracts.get('frontend/contracts/project-scenarios.schema.json'));
     if (read.refused) throw Error(read.refused.slice(0, 3).join('; '));

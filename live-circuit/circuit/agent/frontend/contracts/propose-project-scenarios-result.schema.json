@@ -1,0 +1,42 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "What the agent's proposal of a page project's scenarios answers",
+ "description": "propose-project-scenarios-result.v1: PROPOSED with the scenarios and unassigned ranges it proposes for the revision named, each scenario proposed and inferred and each operation over circuits its event reaches derived, held whole to project-scenarios.v1 once the page puts them in a document (agent/js/scenarios.js proposalOf); or NOT_PROPOSED with why. Beside them, what the rules derived (each event with how many circuits it reaches and how many guards they hold) and the question asked.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["contractId", "command", "status", "code", "project", "revision", "scenarios", "unassigned", "events", "asked"],
+ "properties": {
+  "contractId": { "const": "propose-project-scenarios-result.v1" },
+  "command": { "const": "propose-project-scenarios" },
+  "status": { "enum": ["PROPOSED", "NOT_PROPOSED"] },
+  "code": { "type": ["string", "null"], "description": "Null when proposed; else why not: PROPOSAL_NOT_IN_FORM, or the model's disposition." },
+  "project": { "type": "string" },
+  "revision": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+  "scenarios": { "type": "array", "items": { "type": "object" } },
+  "unassigned": { "type": "array", "items": { "type": "object" } },
+  "events": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["port", "source", "reaches", "guards"],
+    "properties": {
+     "port": { "type": "string" },
+     "source": { "type": "string" },
+     "reaches": { "type": "integer", "minimum": 1 },
+     "guards": { "type": "integer", "minimum": 0 }
+    }
+   }
+  },
+  "asked": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["requestId", "model"],
+   "properties": { "requestId": { "type": ["string", "null"] }, "model": { "type": ["string", "null"] } }
+  }
+ },
+ "allOf": [
+  { "if": { "properties": { "status": { "const": "PROPOSED" } } }, "then": { "properties": { "code": { "type": "null" }, "scenarios": { "minItems": 1 } } } },
+  { "if": { "properties": { "status": { "const": "NOT_PROPOSED" } } }, "then": { "properties": { "code": { "type": "string" } } } }
+ ]
+}

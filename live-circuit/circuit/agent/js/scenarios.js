@@ -10,7 +10,7 @@
  * rechecked: what still resolves stands, and the rest is stale. Pure: it reads what the page holds and admits nothing. Its findings are
  * the contract's own words and the ids they name; the page says them in data/ide.json's words.
  *
- *   SCENARIOS · readScenarios(files, revision, schema) · eventSourceOf(sc)
+ *   SCENARIOS · readScenarios(files, revision, schema) · eventSourceOf(sc) · proposalRequestOf(o) · proposalOf(output, run)
  */
 import { problems } from '../../contract-check.js';
 
@@ -75,6 +75,49 @@ export function readScenarios(files, revision, schema) {
   return { doc, same, scenarios, unassigned, stale: unresolved.map(({ scenario, operation, circuit }) => ({ scenario, operation, circuit })),
     coverage: { steps, claimed: claimed.size, unassigned: left.size } };
 }
+
+/**
+ * What one step tells the agent's proposal (propose-project-scenarios-request.v1): its name and provider; for a step the host carries out,
+ * what it does and the port a raise calls or a bind hands over, as the step's own request names them; and whether it is a guard, a
+ * completion that ends its circuit when its condition holds and otherwise leaves it running. Nothing else of the SEJ leaves.
+ * @param {any} y a step
+ */
+function stepSaid(y) {
+  const f = y.provider === 'embody' ? y.expression?.fields : null, x = y.expression;
+  return {
+    name: y.name, ...(y.provider ? { provider: y.provider } : {}),
+    ...(typeof f?.action === 'string' ? { action: f.action } : {}), ...(typeof f?.port === 'string' ? { port: f.port } : {}),
+    ...(x?.op === 'if' && x.else === null && typeof x.then?.fields?.kind === 'string' ? { guard: true } : {}),
+  };
+}
+
+/**
+ * The request the agent's proposal takes for a revision: the person's press's own id, the project, the revision's digest, the entry, the
+ * project's code files and an index of the revision's SEJ (its ports, and each source's given, steps as stepSaid tells them and outcomes).
+ * @param {{ requestId: string, project: string, entry: string, revision: { digest: string, sources: Record<string, any>, page?: any, app?: any }, files: Record<string, string> }} o
+ */
+export function proposalRequestOf({ requestId, project, entry, revision: R, files }) {
+  const app = (R.page?.modules.at(-1)?.written ?? { app: R.app }).app;
+  return {
+    requestId, project, revision: R.digest, entry,
+    files: Object.entries(files).filter(([f]) => /\.m?[jt]s$/.test(f)).map(([path, text]) => ({ path, text })),
+    sej: {
+      ports: Object.entries(app?.ports ?? {}).map(([port, x]) => ({ port, source: /** @type {any} */ (x).source ?? null, says: /** @type {any} */ (x).says ?? '' })),
+      sources: Object.values(R.sources).map((/** @type {any} */ s) => ({
+        id: s.id, given: s.given.map((/** @type {any} */ g) => g.name), steps: s.steps.map(stepSaid), outcomes: s.outcomes.map((/** @type {any} */ o) => o.id),
+      })),
+    },
+  };
+}
+
+/**
+ * The scenarios document a proposal's answer comes to: the scenarios and unassigned ranges the command gave, for the revision it names,
+ * proposed by the run that answered. Null for an answer that proposed nothing.
+ * @param {any} output what the run answered @param {string} run its id
+ */
+export const proposalOf = (output, run) => (output?.status === 'PROPOSED' && Array.isArray(output.scenarios)
+  ? { contractId: 'project-scenarios.v1', revision: output.revision, proposed: { command: 'propose-project-scenarios', run }, scenarios: output.scenarios, unassigned: output.unassigned }
+  : null);
 
 /** A variant's id as SEJ spells an outcome's. @param {string} id */
 const outcomeId = (id) => id.replaceAll('-', '_');
