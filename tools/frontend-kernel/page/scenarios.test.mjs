@@ -311,3 +311,15 @@ test('what a page shows is read by rule: each element by its tag, its text where
   ]);
   assert.equal(shownOf(document, 2, 160).length, 2);
 });
+
+test('each circuit no scenario names is listed by where it stands in the code, so a person can tell one from another and open it', () => {
+  const { D, S } = opened();
+  const said = 'No proposed scenario names this circuit.';
+  D.scenariosText = JSON.stringify(doc({ unassigned: [{ at: { circuit: 'src-main-initialize' }, says: said }, { at: { circuit: 'src-main-nudge' }, says: said }] }));
+  const html = scenarioBoardHtml(D, S);
+  const rows = [...html.matchAll(/data-t="unas:\d+"[^>]*>([\s\S]*?)<\/button>/g)].map((m) => shown(m[1]).trim());
+  assert.equal(rows.length, 2);
+  assert.notEqual(rows[0], rows[1], 'each row says which circuit it opens');
+  for (const r of rows) assert.match(r, new RegExp(`^${entry.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, lines? \\d+`), r);
+  assert.ok(!shown(html).includes('src-main-'), 'no circuit id at the scenario\'s altitude');
+});

@@ -69,7 +69,9 @@ The cell's identity says where it came from: **Proposed** for the agent's
 proposal, **Accepted** once the person accepts it. Coverage stays visible:
 the steps the operations claim, out of the revision's steps, and every range no
 operation claims under **Unassigned**. Unassigned work is never made into a
-scenario to raise the count.
+scenario to raise the count. Each unassigned circuit is a row named by where it
+stands in the code, its file and the lines its reading credits there, and the
+row opens that circuit. A circuit's id never appears at this altitude.
 
 A project with no scenarios says so. Its board shows the circuits as before,
 beside **Propose scenarios**.
@@ -270,6 +272,24 @@ The command was published and activated on staging as generations 95, 96 and
   still at 64. Each success variant still failed on one expectation, which read
   a selector's list as if it were one element (`at: ["attributes", "stroke"]`,
   with no index). The instructions now say that a selector always reads a list.
+- **Generation 101.** Each client proposed, kept the answer and ran every
+  fixture in its preview, by the person's controls
+  (`tools/frontend-kernel/page/project-scenarios.mjs`, 9 of 9 checks in each):
+  - The desktop app from this checkout ran run `b29ca0e8`. **Add a rectangle**,
+    **Add a container**, **Move right** and **Paint it red** stood
+    `FIXTURE_PASSED`, and both at-capacity variants stood `EXPECTED_REFUSAL`.
+  - Staging web, release `e408d4e9`, ran run `ccb8d4f7`. All four success
+    variants, including **Drop a dragged shape**, stood `FIXTURE_PASSED`. Both
+    at-capacity variants and the drop with no drag stood `EXPECTED_REFUSAL`.
+
+  The page sent only the reading, the proposal and the edit that keeps it.
+- **The twin, generation 102.** `ask-model` was asked once with the command's
+  own question for `ccb8d4f7` (run `20367348`), and its answer is kept in
+  `recorded.json`. `propose-project-scenarios-fixture` was published and
+  activated with that fixture. The activation receipt didn't arrive within the
+  publisher's window. A run of the twin on the kernel (`1b00cb51`) ended
+  `PROPOSED` with four scenarios, every operation derived. Its answer equals,
+  value for value, what the engine works out for the fixture.
 
 ## Acceptance
 

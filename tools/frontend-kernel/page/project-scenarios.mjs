@@ -87,6 +87,10 @@ try {
   }
   const ids = await board.locator('[data-t^="scn:"]').evaluateAll((bs) => bs.map((b) => b.getAttribute('data-t')));
   say('the scenarios are picked from the cell', ids.length > 0, { scenarios: ids.length });
+  // Each circuit no scenario names is a row of its own: where it stands in the code, never a circuit's id at this altitude.
+  const left = await page.evaluate(() => [...document.querySelectorAll('.fk-idboard .fk-sc-left li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim() ?? ''));
+  say('each circuit no scenario names is told apart by its place in the code', left.length > 0 && new Set(left).size === left.length && !left.some((r) => /src-[a-z]+-/.test(r)),
+    { rows: left.length, first: left.slice(0, 3) });
   for (const id of ids) {
     await board.locator(`[data-t="${id}"]`).first().click();
     const run = board.locator('[data-t="scfx:run"]');

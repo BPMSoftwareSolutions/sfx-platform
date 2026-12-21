@@ -1,0 +1,4974 @@
+{
+ "request": {
+  "requestId": "80b7c39b-64fe-4827-916a-b28050423e28",
+  "project": "f6180f81-a232-3d96-fcf1-87a678e95529",
+  "revision": "sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d",
+  "entry": "src/main.js",
+  "files": [
+   {
+    "path": "src/index.ts",
+    "text": "/**\n * svg-editor\n * Tiny SVG DOM manipulation helpers for UI\n */\n\nexport type SvgSelector = string | SVGGraphicsElement;\n\nconst sel = (s: SvgSelector) =>\n  typeof s === \"string\" ? (document.querySelector(s) as SVGGraphicsElement|null) : s;\n\n/**\n * Set multiple attributes on an SVG element\n * @param target - CSS selector or SVG element\n * @param attrs - Object with attribute key-value pairs\n * @returns true if successful, false if element not found\n */\nexport function setAttrs(target: SvgSelector, attrs: Record<string, string|number|boolean>) {\n  const el = sel(target);\n  if (!el) return false;\n  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));\n  return true;\n}\n\n/**\n * Apply a translate transform to an SVG element\n * @param target - CSS selector or SVG element\n * @param x - X offset\n * @param y - Y offset\n * @returns true if successful, false if element not found\n */\nexport function translate(target: SvgSelector, x: number, y: number) {\n  const el = sel(target);\n  if (!el) return false;\n  const prev = el.getAttribute(\"transform\") ?? \"\";\n  const next = prev.trim() ? `${prev} translate(${x}, ${y})` : `translate(${x}, ${y})`;\n  el.setAttribute(\"transform\", next);\n  return true;\n}\n"
+   },
+   {
+    "path": "src/main.js",
+    "text": "// The page owns the drawing. The imported library applies its SVG changes.\nimport { setAttrs, translate } from './index.js';\n\nconst NS = 'http://www.w3.org/2000/svg';\nfunction make(tag, attrs) {\n  const node = document.createElementNS(NS, tag);\n  setAttrs(node, attrs);\n  return node;\n}\n\nconst board = make('svg', { width: 940, viewBox: '0 0 760 412', 'aria-label': 'Drawing canvas' });\nconst frames = make('g', { id: 'containers' });\nconst loose = make('g', { id: 'shapes' });\nconst caption = make('text', { x: 20, y: 389, fill: '#344863', 'font-size': 15, 'font-weight': 600 });\nconst hint = make('text', { x: 740, y: 389, fill: '#526780', 'font-size': 14, 'text-anchor': 'end' });\nhint.textContent = 'Drag shapes or containers inside or back out';\nboard.append(make('rect', { width: 760, height: 412, rx: 14, fill: '#f2f6fb' }),\n  make('line', { x1: 18, y1: 362, x2: 742, y2: 362, stroke: '#d3ddea' }), frames, loose, caption, hint);\n\nlet selected = null;\nlet count = 0;\nlet containers = 0;\nlet pointer = null;\nlet offsetX = 0;\nlet offsetY = 0;\nlet original = '';\nlet parent = null;\nlet over = null;\nlet previousFill = '';\n\nfunction select(item) {\n  if (selected) selected.setAttribute('stroke', 'none');\n  selected = item;\n  item.setAttribute('stroke', '#173c68');\n  const inside = item.parentElement.getAttribute('data-container');\n  caption.textContent = item.getAttribute('data-name') + (inside ? '  /  ' + inside : '  /  Canvas');\n}\n\nfunction place(item, x, y) {\n  const nested = item.getAttribute('data-container') && item.parentElement && item.parentElement.getAttribute('data-container');\n  item.setAttribute('transform', `translate(${x}, ${y})` + (nested ? ' scale(0.64)' : ''));\n}\n\nfunction makeShape(kind, name) {\n  count = count + 1;\n  const item = make('g', { 'data-kind': kind, 'data-name': name, cursor: 'grab', 'stroke-width': 3 });\n  if (kind === 'Circle') {\n    item.append(make('circle', { r: 33, fill: '#ee9556' }));\n  } else if (kind === 'Triangle') {\n    item.append(make('polygon', { points: '0,-35 38,30 -38,30', fill: '#9875da' }));\n  } else if (kind === 'Diamond') {\n    item.append(make('polygon', { points: '0,-35 37,0 0,35 -37,0', fill: '#14ad98' }));\n  } else {\n    item.append(make('rect', { x: -38, y: -29, rx: 8, width: 76, height: 58, fill: 'steelblue' }));\n  }\n  return item;\n}\n\nfunction full() {\n  if (count + containers < 64) return false;\n  caption.textContent = 'Drawing full (64 items)';\n  return true;\n}\n\nfunction shape(kind) {\n  if (full() || pointer !== null) return;\n  const item = makeShape(kind, kind + ' ' + (count + 1));\n  loose.append(item);\n  place(item, 84 + ((count - 1) % 3) * 113, 85 + (Math.floor((count - 1) / 3) % 3) * 94);\n  select(item);\n}\n\nfunction makeContainer(name) {\n  containers = containers + 1;\n  const frame = make('g', { 'data-kind': 'Container', 'data-name': name, 'data-container': name, cursor: 'grab', 'stroke-width': 2 });\n  const label = make('text', { x: -127, y: -83, fill: '#315f91', stroke: 'none', 'font-weight': 600, 'font-size': 15 });\n  label.textContent = name;\n  frame.append(make('rect', { x: -144, y: -110, width: 288, height: 220, rx: 14, fill: '#deebfb' }),\n    make('rect', { x: -144, y: -110, width: 288, height: 220, rx: 14, fill: 'none', stroke: '#6b94c4', 'stroke-dasharray': '7 5' }), label);\n  return frame;\n}\n\nfunction container() {\n  if (full() || pointer !== null) return;\n  const frame = makeContainer('Container ' + (containers + 1));\n  frames.append(frame);\n  place(frame, containers % 2 ? 568 : 188, 152 + ((containers - 1) % 3) * 34);\n  select(frame);\n}\n\nfunction start(e) {\n  if (pointer !== null || e.button !== 0) return;\n  const item = e.target.closest('[data-name]');\n  if (!item) return;\n  select(item);\n  parent = item.parentElement;\n  original = item.getAttribute('transform');\n  pointer = e.pointerId;\n  const matrix = item.getScreenCTM();\n  offsetX = (e.clientX - matrix.e) / matrix.a;\n  offsetY = (e.clientY - matrix.f) / matrix.d;\n  board.setPointerCapture(pointer);\n  board.addEventListener('pointermove', drag);\n  item.setAttribute('cursor', 'grabbing');\n}\n\nfunction highlight(frame) {\n  if (frame === over) return;\n  if (over) over.querySelector('rect').setAttribute('fill', previousFill);\n  over = frame;\n  if (over) {\n    const background = over.querySelector('rect');\n    previousFill = background.getAttribute('fill');\n    background.setAttribute('fill', '#b9e7df');\n  }\n}\n\n// Four levels fit the canvas. Count the whole moving branch, including its children.\nfunction acceptsGroup(target, scale) {\n  if (!target || selected.contains(target)) return false;\n  const ratio = target.getScreenCTM().a / scale;\n  if (ratio < 0.4) return false;\n  if (selected.querySelector(':scope > g > g > g[data-container]')) return false;\n  if (ratio < 0.9 && selected.querySelector(':scope > g > g[data-container]')) return false;\n  if (ratio < 0.6 && selected.querySelector(':scope > g[data-container]')) return false;\n  return true;\n}\n\nfunction drag(e) {\n  if (pointer !== e.pointerId) return;\n  const box = board.getScreenCTM();\n  const x = (e.clientX - box.e) / box.a - offsetX;\n  const y = (e.clientY - box.f) / box.d - offsetY;\n  const group = selected.getAttribute('data-container');\n  loose.append(selected);\n  selected.setAttribute('pointer-events', 'none');\n  if (group) {\n    place(selected, Math.max(148, Math.min(612, x)), Math.max(114, Math.min(248, y)));\n  } else {\n    place(selected, Math.max(42, Math.min(718, x)), Math.max(39, Math.min(323, y)));\n  }\n  const hit = document.elementFromPoint(e.clientX, e.clientY);\n  const target = hit && board.contains(hit) ? hit.closest('[data-container]') : null;\n  highlight(group && !acceptsGroup(target, box.a) ? null : target);\n}\n\nfunction finish(e) {\n  if (pointer !== e.pointerId) return;\n  board.removeEventListener('pointermove', drag);\n  pointer = null;\n  if (e.type !== 'pointerup') {\n    parent.append(selected);\n    selected.setAttribute('transform', original);\n  } else if (over) {\n    const box = over.getScreenCTM();\n    const group = selected.getAttribute('data-container');\n    const scale = group ? 0.64 : 1;\n    const x = (e.clientX - box.e) / box.a - offsetX * scale;\n    const y = (e.clientY - box.f) / box.d - offsetY * scale;\n    over.append(selected);\n    if (group) place(selected, Math.max(-48, Math.min(48, x)), Math.max(0, Math.min(36, y)));\n    else place(selected, Math.max(-102, Math.min(102, x)), Math.max(-32, Math.min(70, y)));\n  } else if (selected.parentElement === loose && selected.getAttribute('data-container')) {\n    frames.append(selected);\n  }\n  highlight(null);\n  selected.setAttribute('pointer-events', 'inherit');\n  selected.setAttribute('cursor', 'grab');\n  select(selected);\n}\n\nfunction button(label, action) {\n  const b = document.createElement('button');\n  b.textContent = label;\n  b.addEventListener('click', action);\n  document.body.append(b);\n}\n\nfunction nudge() {\n  const layer = selected.parentElement;\n  const nested = layer !== frames && layer !== loose && selected.getAttribute('data-container');\n  const limit = layer === frames ? 612 : layer === loose ? 718 : nested ? 48 : 102;\n  const box = layer.getScreenCTM();\n  const x = (selected.getScreenCTM().e - box.e) / box.a;\n  if (x < limit - 0.001) translate(selected, Math.min(20, limit - x) / (nested ? 0.64 : 1), 0);\n}\n\n// Export geometry in parent coordinates so the drawing survives a change of viewport.\nexport function saveDrawing() {\n  if (pointer !== null) return false;\n  const rows = [];\n  for (const item of board.querySelectorAll('[data-name]')) {\n    const box = item.parentElement.getScreenCTM();\n    const pos = item.getScreenCTM();\n    const x = Math.round((pos.e - box.e) / box.a * 1000) / 1000;\n    const y = Math.round((pos.f - box.f) / box.d * 1000) / 1000;\n    rows.push([item.getAttribute('data-kind'), item.getAttribute('data-name'),\n      item.parentElement.getAttribute('data-container') || '', x, y,\n      item.querySelector('rect, circle, polygon').getAttribute('fill'), item === selected]);\n  }\n  return rows;\n}\n\n// The IDE checks the complete list before delivering it in parent-first order.\nexport function openDrawing(rows) {\n  if (pointer !== null) return false;\n  count = 0;\n  containers = 0;\n  frames.replaceChildren();\n  loose.replaceChildren();\n  selected = null;\n  for (const row of rows) {\n    const group = row[0] === 'Container';\n    const item = group ? makeContainer(row[1]) : makeShape(row[0], row[1]);\n    const layer = row[2] ? frames.querySelector('[data-container=\"' + row[2] + '\"]') : group ? frames : loose;\n    layer.append(item);\n    place(item, row[3], row[4]);\n    item.querySelector('rect, circle, polygon').setAttribute('fill', row[5]);\n    if (row[6]) select(item);\n  }\n  return true;\n}\n\nbutton('+ Rectangle', () => shape('Rectangle'));\nbutton('+ Circle', () => shape('Circle'));\nbutton('+ Triangle', () => shape('Triangle'));\nbutton('+ Diamond', () => shape('Diamond'));\nbutton('+ Container', () => container());\nbutton('Paint it red', () => setAttrs(selected.querySelector('rect, circle, polygon'), { fill: 'red' }));\nbutton('Move right', nudge);\nboard.addEventListener('pointerdown', start);\nboard.addEventListener('pointerup', finish);\nboard.addEventListener('pointercancel', finish);\nboard.addEventListener('lostpointercapture', finish);\ndocument.body.append(board);\ncontainer();\nshape('Rectangle');\nshape('Circle');\nshape('Diamond');\nselect(loose.querySelector('[data-name]'));\n"
+   }
+  ],
+  "shown": [
+   {
+    "tag": "button",
+    "text": "+ Rectangle",
+    "attributes": {}
+   },
+   {
+    "tag": "button",
+    "text": "+ Circle",
+    "attributes": {}
+   },
+   {
+    "tag": "button",
+    "text": "+ Triangle",
+    "attributes": {}
+   },
+   {
+    "tag": "button",
+    "text": "+ Diamond",
+    "attributes": {}
+   },
+   {
+    "tag": "button",
+    "text": "+ Container",
+    "attributes": {}
+   },
+   {
+    "tag": "button",
+    "text": "Paint it red",
+    "attributes": {}
+   },
+   {
+    "tag": "button",
+    "text": "Move right",
+    "attributes": {}
+   },
+   {
+    "tag": "svg",
+    "attributes": {
+     "width": "940",
+     "viewBox": "0 0 760 412",
+     "aria-label": "Drawing canvas"
+    }
+   },
+   {
+    "tag": "rect",
+    "attributes": {
+     "width": "760",
+     "height": "412",
+     "rx": "14",
+     "fill": "#f2f6fb"
+    }
+   },
+   {
+    "tag": "line",
+    "attributes": {
+     "x1": "18",
+     "y1": "362",
+     "x2": "742",
+     "y2": "362",
+     "stroke": "#d3ddea"
+    }
+   },
+   {
+    "tag": "g",
+    "attributes": {
+     "id": "containers"
+    }
+   },
+   {
+    "tag": "g",
+    "attributes": {
+     "data-kind": "Container",
+     "data-name": "Container 1",
+     "data-container": "Container 1",
+     "cursor": "grab",
+     "stroke-width": "2",
+     "transform": "translate(568, 152)",
+     "stroke": "none"
+    }
+   },
+   {
+    "tag": "rect",
+    "attributes": {
+     "x": "-144",
+     "y": "-110",
+     "width": "288",
+     "height": "220",
+     "rx": "14",
+     "fill": "#deebfb"
+    }
+   },
+   {
+    "tag": "rect",
+    "attributes": {
+     "x": "-144",
+     "y": "-110",
+     "width": "288",
+     "height": "220",
+     "rx": "14",
+     "fill": "none",
+     "stroke": "#6b94c4",
+     "stroke-dasharray": "7 5"
+    }
+   },
+   {
+    "tag": "text",
+    "text": "Container 1",
+    "attributes": {
+     "x": "-127",
+     "y": "-83",
+     "fill": "#315f91",
+     "stroke": "none",
+     "font-weight": "600",
+     "font-size": "15"
+    }
+   },
+   {
+    "tag": "g",
+    "attributes": {
+     "id": "shapes"
+    }
+   },
+   {
+    "tag": "g",
+    "attributes": {
+     "data-kind": "Rectangle",
+     "data-name": "Rectangle 1",
+     "cursor": "grab",
+     "stroke-width": "3",
+     "transform": "translate(84, 85)",
+     "stroke": "#173c68"
+    }
+   },
+   {
+    "tag": "rect",
+    "attributes": {
+     "x": "-38",
+     "y": "-29",
+     "rx": "8",
+     "width": "76",
+     "height": "58",
+     "fill": "steelblue"
+    }
+   },
+   {
+    "tag": "g",
+    "attributes": {
+     "data-kind": "Circle",
+     "data-name": "Circle 2",
+     "cursor": "grab",
+     "stroke-width": "3",
+     "transform": "translate(197, 85)",
+     "stroke": "none"
+    }
+   },
+   {
+    "tag": "circle",
+    "attributes": {
+     "r": "33",
+     "fill": "#ee9556"
+    }
+   },
+   {
+    "tag": "g",
+    "attributes": {
+     "data-kind": "Diamond",
+     "data-name": "Diamond 3",
+     "cursor": "grab",
+     "stroke-width": "3",
+     "transform": "translate(310, 85)",
+     "stroke": "none"
+    }
+   },
+   {
+    "tag": "polygon",
+    "attributes": {
+     "points": "0,-35 37,0 0,35 -37,0",
+     "fill": "#14ad98"
+    }
+   },
+   {
+    "tag": "text",
+    "text": "Rectangle 1  /  Canvas",
+    "attributes": {
+     "x": "20",
+     "y": "389",
+     "fill": "#344863",
+     "font-size": "15",
+     "font-weight": "600"
+    }
+   },
+   {
+    "tag": "text",
+    "text": "Drag shapes or containers inside or back out",
+    "attributes": {
+     "x": "740",
+     "y": "389",
+     "fill": "#526780",
+     "font-size": "14",
+     "text-anchor": "end"
+    }
+   }
+  ],
+  "sej": {
+   "ports": [
+    {
+     "port": "initialize",
+     "source": "src-main-initialize",
+     "says": "initialize"
+    },
+    {
+     "port": "make",
+     "source": "src-main-make",
+     "says": "make"
+    },
+    {
+     "port": "select",
+     "source": "src-main-select",
+     "says": "select"
+    },
+    {
+     "port": "place",
+     "source": "src-main-place",
+     "says": "place"
+    },
+    {
+     "port": "make-shape",
+     "source": "src-main-make-shape",
+     "says": "makeShape"
+    },
+    {
+     "port": "full",
+     "source": "src-main-full",
+     "says": "full"
+    },
+    {
+     "port": "shape",
+     "source": "src-main-shape",
+     "says": "shape"
+    },
+    {
+     "port": "make-container",
+     "source": "src-main-make-container",
+     "says": "makeContainer"
+    },
+    {
+     "port": "container",
+     "source": "src-main-container",
+     "says": "container"
+    },
+    {
+     "port": "start",
+     "source": "src-main-start",
+     "says": "start"
+    },
+    {
+     "port": "highlight",
+     "source": "src-main-highlight",
+     "says": "highlight"
+    },
+    {
+     "port": "accepts-group",
+     "source": "src-main-accepts-group",
+     "says": "acceptsGroup"
+    },
+    {
+     "port": "drag",
+     "source": "src-main-drag",
+     "says": "drag"
+    },
+    {
+     "port": "finish",
+     "source": "src-main-finish",
+     "says": "finish"
+    },
+    {
+     "port": "button",
+     "source": "src-main-button",
+     "says": "button"
+    },
+    {
+     "port": "nudge",
+     "source": "src-main-nudge",
+     "says": "nudge"
+    },
+    {
+     "port": "save-drawing",
+     "source": "src-main-save-drawing",
+     "says": "saveDrawing"
+    },
+    {
+     "port": "open-drawing",
+     "source": "src-main-open-drawing",
+     "says": "openDrawing"
+    },
+    {
+     "port": "on-line-224",
+     "source": "src-main-on-line-224",
+     "says": "on-line-224"
+    },
+    {
+     "port": "on-line-225",
+     "source": "src-main-on-line-225",
+     "says": "on-line-225"
+    },
+    {
+     "port": "on-line-226",
+     "source": "src-main-on-line-226",
+     "says": "on-line-226"
+    },
+    {
+     "port": "on-line-227",
+     "source": "src-main-on-line-227",
+     "says": "on-line-227"
+    },
+    {
+     "port": "on-line-228",
+     "source": "src-main-on-line-228",
+     "says": "on-line-228"
+    },
+    {
+     "port": "on-line-229",
+     "source": "src-main-on-line-229",
+     "says": "on-line-229"
+    },
+    {
+     "port": "each-line-192",
+     "source": "src-main-each-line-192",
+     "says": "each-line-192"
+    },
+    {
+     "port": "each-line-212",
+     "source": "src-main-each-line-212",
+     "says": "each-line-212"
+    }
+   ],
+   "sources": [
+    {
+     "id": "src-index-initialize",
+     "given": [],
+     "steps": [
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-index-sel",
+     "given": [
+      "s"
+     ],
+     "steps": [
+      {
+       "name": "operate-1",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "value-2"
+      },
+      {
+       "name": "test-3"
+      },
+      {
+       "name": "when-4"
+      },
+      {
+       "name": "global-5",
+       "provider": "embody",
+       "action": "global"
+      },
+      {
+       "name": "method-6",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "when-7"
+      },
+      {
+       "name": "value-8"
+      },
+      {
+       "name": "completion-9"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-index-set-attrs",
+     "given": [
+      "target",
+      "attrs"
+     ],
+     "steps": [
+      {
+       "name": "raise-1",
+       "provider": "embody",
+       "action": "raise",
+       "port": "sel"
+      },
+      {
+       "name": "let-2"
+      },
+      {
+       "name": "value-3"
+      },
+      {
+       "name": "test-4"
+      },
+      {
+       "name": "when-5"
+      },
+      {
+       "name": "completion-6",
+       "guard": true
+      },
+      {
+       "name": "static-7",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "bind-8",
+       "provider": "embody",
+       "action": "bind",
+       "port": "each-line-20"
+      },
+      {
+       "name": "each-9",
+       "provider": "embody",
+       "action": "each"
+      },
+      {
+       "name": "completion-10"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-index-translate",
+     "given": [
+      "target",
+      "x",
+      "y"
+     ],
+     "steps": [
+      {
+       "name": "raise-1",
+       "provider": "embody",
+       "action": "raise",
+       "port": "sel"
+      },
+      {
+       "name": "let-2"
+      },
+      {
+       "name": "value-3"
+      },
+      {
+       "name": "test-4"
+      },
+      {
+       "name": "when-5"
+      },
+      {
+       "name": "completion-6",
+       "guard": true
+      },
+      {
+       "name": "method-7",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "test-8"
+      },
+      {
+       "name": "when-9"
+      },
+      {
+       "name": "value-10"
+      },
+      {
+       "name": "let-11"
+      },
+      {
+       "name": "method-12",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "test-13"
+      },
+      {
+       "name": "when-14"
+      },
+      {
+       "name": "static-15",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-16",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-17",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "value-18"
+      },
+      {
+       "name": "when-19"
+      },
+      {
+       "name": "static-20",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-21",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "value-22"
+      },
+      {
+       "name": "value-23"
+      },
+      {
+       "name": "let-24"
+      },
+      {
+       "name": "method-25",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "completion-26"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-index-each-line-20",
+     "given": [
+      "given-1",
+      "captures"
+     ],
+     "steps": [
+      {
+       "name": "read-1",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "let-2"
+      },
+      {
+       "name": "read-3",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "let-4"
+      },
+      {
+       "name": "static-5",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "method-6",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-initialize",
+     "given": [],
+     "steps": [
+      {
+       "name": "keep-1",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "record-2",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-3",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "keep-4",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "record-5",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-6",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "keep-7",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "record-8",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-9",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "keep-10",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "record-11",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-12",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "keep-13",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "record-14",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-15",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "keep-16",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "take-17",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "write-18",
+       "provider": "embody",
+       "action": "write"
+      },
+      {
+       "name": "take-19",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "record-20",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-21",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "record-22",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-23",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "take-24",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "take-25",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "take-26",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "take-27",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-28",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "keep-29",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "keep-30",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "keep-31",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "keep-32",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "keep-33",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "keep-34",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "keep-35",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "keep-36",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "keep-37",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "keep-38",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "bind-39",
+       "provider": "embody",
+       "action": "bind",
+       "port": "on-line-224"
+      },
+      {
+       "name": "raise-40",
+       "provider": "embody",
+       "action": "raise",
+       "port": "button"
+      },
+      {
+       "name": "bind-41",
+       "provider": "embody",
+       "action": "bind",
+       "port": "on-line-225"
+      },
+      {
+       "name": "raise-42",
+       "provider": "embody",
+       "action": "raise",
+       "port": "button"
+      },
+      {
+       "name": "bind-43",
+       "provider": "embody",
+       "action": "bind",
+       "port": "on-line-226"
+      },
+      {
+       "name": "raise-44",
+       "provider": "embody",
+       "action": "raise",
+       "port": "button"
+      },
+      {
+       "name": "bind-45",
+       "provider": "embody",
+       "action": "bind",
+       "port": "on-line-227"
+      },
+      {
+       "name": "raise-46",
+       "provider": "embody",
+       "action": "raise",
+       "port": "button"
+      },
+      {
+       "name": "bind-47",
+       "provider": "embody",
+       "action": "bind",
+       "port": "on-line-228"
+      },
+      {
+       "name": "raise-48",
+       "provider": "embody",
+       "action": "raise",
+       "port": "button"
+      },
+      {
+       "name": "bind-49",
+       "provider": "embody",
+       "action": "bind",
+       "port": "on-line-229"
+      },
+      {
+       "name": "raise-50",
+       "provider": "embody",
+       "action": "raise",
+       "port": "button"
+      },
+      {
+       "name": "bind-51",
+       "provider": "embody",
+       "action": "bind",
+       "port": "nudge"
+      },
+      {
+       "name": "raise-52",
+       "provider": "embody",
+       "action": "raise",
+       "port": "button"
+      },
+      {
+       "name": "take-53",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "bind-54",
+       "provider": "embody",
+       "action": "bind",
+       "port": "start"
+      },
+      {
+       "name": "method-55",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "take-56",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "bind-57",
+       "provider": "embody",
+       "action": "bind",
+       "port": "finish"
+      },
+      {
+       "name": "method-58",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "take-59",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "bind-60",
+       "provider": "embody",
+       "action": "bind",
+       "port": "finish"
+      },
+      {
+       "name": "method-61",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "take-62",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "bind-63",
+       "provider": "embody",
+       "action": "bind",
+       "port": "finish"
+      },
+      {
+       "name": "method-64",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "global-65",
+       "provider": "embody",
+       "action": "global"
+      },
+      {
+       "name": "read-66",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "take-67",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-68",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "raise-69",
+       "provider": "embody",
+       "action": "raise",
+       "port": "container"
+      },
+      {
+       "name": "raise-70",
+       "provider": "embody",
+       "action": "raise",
+       "port": "shape"
+      },
+      {
+       "name": "raise-71",
+       "provider": "embody",
+       "action": "raise",
+       "port": "shape"
+      },
+      {
+       "name": "raise-72",
+       "provider": "embody",
+       "action": "raise",
+       "port": "shape"
+      },
+      {
+       "name": "take-73",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-74",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "raise-75",
+       "provider": "embody",
+       "action": "raise",
+       "port": "select"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-make",
+     "given": [
+      "tag",
+      "attrs"
+     ],
+     "steps": [
+      {
+       "name": "global-1",
+       "provider": "embody",
+       "action": "global"
+      },
+      {
+       "name": "take-2",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-3",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "let-4"
+      },
+      {
+       "name": "import-5",
+       "provider": "embody",
+       "action": "import"
+      },
+      {
+       "name": "completion-6"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-select",
+     "given": [
+      "item"
+     ],
+     "steps": [
+      {
+       "name": "take-1",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "test-2"
+      },
+      {
+       "name": "when-3"
+      },
+      {
+       "name": "take-4",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-5",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "keep-6",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "method-7",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "read-8",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "method-9",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "let-10"
+      },
+      {
+       "name": "take-11",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-12",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "test-13"
+      },
+      {
+       "name": "when-14"
+      },
+      {
+       "name": "operate-15",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "when-16"
+      },
+      {
+       "name": "value-17"
+      },
+      {
+       "name": "operate-18",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "write-19",
+       "provider": "embody",
+       "action": "write"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-place",
+     "given": [
+      "item",
+      "x",
+      "y"
+     ],
+     "steps": [
+      {
+       "name": "method-1",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "test-2"
+      },
+      {
+       "name": "when-3"
+      },
+      {
+       "name": "read-4",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "value-5"
+      },
+      {
+       "name": "test-6"
+      },
+      {
+       "name": "when-7"
+      },
+      {
+       "name": "read-8",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "method-9",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "value-10"
+      },
+      {
+       "name": "let-11"
+      },
+      {
+       "name": "static-12",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-13",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "value-14"
+      },
+      {
+       "name": "test-15"
+      },
+      {
+       "name": "when-16"
+      },
+      {
+       "name": "when-17"
+      },
+      {
+       "name": "value-18"
+      },
+      {
+       "name": "operate-19",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "method-20",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-make-shape",
+     "given": [
+      "kind",
+      "name"
+     ],
+     "steps": [
+      {
+       "name": "take-1",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "operate-2",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "keep-3",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "record-4",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-5",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "let-6"
+      },
+      {
+       "name": "value-7"
+      },
+      {
+       "name": "test-8"
+      },
+      {
+       "name": "when-9"
+      },
+      {
+       "name": "record-10",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-11",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "method-12",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "when-13"
+      },
+      {
+       "name": "value-14"
+      },
+      {
+       "name": "test-15"
+      },
+      {
+       "name": "when-16"
+      },
+      {
+       "name": "record-17",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-18",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "method-19",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "when-20"
+      },
+      {
+       "name": "value-21"
+      },
+      {
+       "name": "test-22"
+      },
+      {
+       "name": "when-23"
+      },
+      {
+       "name": "record-24",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-25",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "method-26",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "when-27"
+      },
+      {
+       "name": "record-28",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-29",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "method-30",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "completion-31"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-full",
+     "given": [],
+     "steps": [
+      {
+       "name": "take-1",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "take-2",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "operate-3",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-4",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "test-5"
+      },
+      {
+       "name": "when-6"
+      },
+      {
+       "name": "completion-7",
+       "guard": true
+      },
+      {
+       "name": "take-8",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "write-9",
+       "provider": "embody",
+       "action": "write"
+      },
+      {
+       "name": "completion-10"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-shape",
+     "given": [
+      "kind"
+     ],
+     "steps": [
+      {
+       "name": "raise-1",
+       "provider": "embody",
+       "action": "raise",
+       "port": "full"
+      },
+      {
+       "name": "test-2"
+      },
+      {
+       "name": "when-3"
+      },
+      {
+       "name": "take-4",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "value-5"
+      },
+      {
+       "name": "value-6"
+      },
+      {
+       "name": "test-7"
+      },
+      {
+       "name": "when-8"
+      },
+      {
+       "name": "completion-9",
+       "guard": true
+      },
+      {
+       "name": "operate-10",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "take-11",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "operate-12",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-13",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "raise-14",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make-shape"
+      },
+      {
+       "name": "let-15"
+      },
+      {
+       "name": "take-16",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-17",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "take-18",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "operate-19",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-20",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-21",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-22",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "take-23",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "operate-24",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-25",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "static-26",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "operate-27",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-28",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-29",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "raise-30",
+       "provider": "embody",
+       "action": "raise",
+       "port": "place"
+      },
+      {
+       "name": "raise-31",
+       "provider": "embody",
+       "action": "raise",
+       "port": "select"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-make-container",
+     "given": [
+      "name"
+     ],
+     "steps": [
+      {
+       "name": "take-1",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "operate-2",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "keep-3",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "record-4",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-5",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "let-6"
+      },
+      {
+       "name": "record-7",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-8",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "let-9"
+      },
+      {
+       "name": "write-10",
+       "provider": "embody",
+       "action": "write"
+      },
+      {
+       "name": "record-11",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-12",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "record-13",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "raise-14",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make"
+      },
+      {
+       "name": "method-15",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "completion-16"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-container",
+     "given": [],
+     "steps": [
+      {
+       "name": "raise-1",
+       "provider": "embody",
+       "action": "raise",
+       "port": "full"
+      },
+      {
+       "name": "test-2"
+      },
+      {
+       "name": "when-3"
+      },
+      {
+       "name": "take-4",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "value-5"
+      },
+      {
+       "name": "value-6"
+      },
+      {
+       "name": "test-7"
+      },
+      {
+       "name": "when-8"
+      },
+      {
+       "name": "completion-9",
+       "guard": true
+      },
+      {
+       "name": "take-10",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "operate-11",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-12",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "raise-13",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make-container"
+      },
+      {
+       "name": "let-14"
+      },
+      {
+       "name": "take-15",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-16",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "take-17",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "operate-18",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "test-19"
+      },
+      {
+       "name": "when-20"
+      },
+      {
+       "name": "when-21"
+      },
+      {
+       "name": "value-22"
+      },
+      {
+       "name": "take-23",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "operate-24",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-25",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-26",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-27",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "raise-28",
+       "provider": "embody",
+       "action": "raise",
+       "port": "place"
+      },
+      {
+       "name": "raise-29",
+       "provider": "embody",
+       "action": "raise",
+       "port": "select"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-start",
+     "given": [
+      "e"
+     ],
+     "steps": [
+      {
+       "name": "take-1",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "value-2"
+      },
+      {
+       "name": "test-3"
+      },
+      {
+       "name": "when-4"
+      },
+      {
+       "name": "read-5",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "value-6"
+      },
+      {
+       "name": "value-7"
+      },
+      {
+       "name": "test-8"
+      },
+      {
+       "name": "when-9"
+      },
+      {
+       "name": "completion-10",
+       "guard": true
+      },
+      {
+       "name": "read-11",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "method-12",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "let-13"
+      },
+      {
+       "name": "value-14"
+      },
+      {
+       "name": "test-15"
+      },
+      {
+       "name": "when-16"
+      },
+      {
+       "name": "completion-17"
+      },
+      {
+       "name": "raise-18",
+       "provider": "embody",
+       "action": "raise",
+       "port": "select"
+      },
+      {
+       "name": "read-19",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "keep-20",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "method-21",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "keep-22",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "read-23",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "keep-24",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "method-25",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "let-26"
+      },
+      {
+       "name": "read-27",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "read-28",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-29",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "read-30",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-31",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "keep-32",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "read-33",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "read-34",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-35",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "read-36",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-37",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "keep-38",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "take-39",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "take-40",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-41",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "take-42",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "bind-43",
+       "provider": "embody",
+       "action": "bind",
+       "port": "drag"
+      },
+      {
+       "name": "method-44",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "method-45",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-highlight",
+     "given": [
+      "frame"
+     ],
+     "steps": [
+      {
+       "name": "take-1",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "value-2"
+      },
+      {
+       "name": "test-3"
+      },
+      {
+       "name": "when-4"
+      },
+      {
+       "name": "completion-5",
+       "guard": true
+      },
+      {
+       "name": "take-6",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "test-7"
+      },
+      {
+       "name": "when-8"
+      },
+      {
+       "name": "take-9",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-10",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "take-11",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-12",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "keep-13",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "take-14",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "test-15"
+      },
+      {
+       "name": "when-16"
+      },
+      {
+       "name": "take-17",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-18",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "let-19"
+      },
+      {
+       "name": "method-20",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "keep-21",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "method-22",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-accepts-group",
+     "given": [
+      "target",
+      "scale"
+     ],
+     "steps": [
+      {
+       "name": "value-1"
+      },
+      {
+       "name": "test-2"
+      },
+      {
+       "name": "when-3"
+      },
+      {
+       "name": "take-4",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-5",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "value-6"
+      },
+      {
+       "name": "test-7"
+      },
+      {
+       "name": "when-8"
+      },
+      {
+       "name": "completion-9",
+       "guard": true
+      },
+      {
+       "name": "method-10",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "read-11",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-12",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "let-13"
+      },
+      {
+       "name": "operate-14",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "test-15"
+      },
+      {
+       "name": "when-16"
+      },
+      {
+       "name": "completion-17"
+      },
+      {
+       "name": "take-18",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-19",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "test-20"
+      },
+      {
+       "name": "when-21"
+      },
+      {
+       "name": "completion-22"
+      },
+      {
+       "name": "operate-23",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "test-24"
+      },
+      {
+       "name": "when-25"
+      },
+      {
+       "name": "take-26",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-27",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "value-28"
+      },
+      {
+       "name": "test-29"
+      },
+      {
+       "name": "when-30"
+      },
+      {
+       "name": "completion-31"
+      },
+      {
+       "name": "operate-32",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "test-33"
+      },
+      {
+       "name": "when-34"
+      },
+      {
+       "name": "take-35",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-36",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "value-37"
+      },
+      {
+       "name": "test-38"
+      },
+      {
+       "name": "when-39"
+      },
+      {
+       "name": "completion-40"
+      },
+      {
+       "name": "completion-41"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-drag",
+     "given": [
+      "e"
+     ],
+     "steps": [
+      {
+       "name": "take-1",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "read-2",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "value-3"
+      },
+      {
+       "name": "test-4"
+      },
+      {
+       "name": "when-5"
+      },
+      {
+       "name": "completion-6",
+       "guard": true
+      },
+      {
+       "name": "take-7",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-8",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "let-9"
+      },
+      {
+       "name": "read-10",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "read-11",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-12",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "read-13",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-14",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "take-15",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "operate-16",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "let-17"
+      },
+      {
+       "name": "read-18",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "read-19",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-20",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "read-21",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-22",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "take-23",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "operate-24",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "let-25"
+      },
+      {
+       "name": "take-26",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-27",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "let-28"
+      },
+      {
+       "name": "take-29",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "take-30",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-31",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "take-32",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-33",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "test-34"
+      },
+      {
+       "name": "when-35"
+      },
+      {
+       "name": "take-36",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "static-37",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-38",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-39",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-40",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "raise-41",
+       "provider": "embody",
+       "action": "raise",
+       "port": "place"
+      },
+      {
+       "name": "when-42"
+      },
+      {
+       "name": "take-43",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "static-44",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-45",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-46",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-47",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "raise-48",
+       "provider": "embody",
+       "action": "raise",
+       "port": "place"
+      },
+      {
+       "name": "global-49",
+       "provider": "embody",
+       "action": "global"
+      },
+      {
+       "name": "read-50",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "read-51",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "method-52",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "let-53"
+      },
+      {
+       "name": "test-54"
+      },
+      {
+       "name": "when-55"
+      },
+      {
+       "name": "take-56",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-57",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "value-58"
+      },
+      {
+       "name": "test-59"
+      },
+      {
+       "name": "when-60"
+      },
+      {
+       "name": "method-61",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "when-62"
+      },
+      {
+       "name": "value-63"
+      },
+      {
+       "name": "let-64"
+      },
+      {
+       "name": "test-65"
+      },
+      {
+       "name": "when-66"
+      },
+      {
+       "name": "read-67",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "raise-68",
+       "provider": "embody",
+       "action": "raise",
+       "port": "accepts-group"
+      },
+      {
+       "name": "value-69"
+      },
+      {
+       "name": "value-70"
+      },
+      {
+       "name": "test-71"
+      },
+      {
+       "name": "when-72"
+      },
+      {
+       "name": "when-73"
+      },
+      {
+       "name": "value-74"
+      },
+      {
+       "name": "raise-75",
+       "provider": "embody",
+       "action": "raise",
+       "port": "highlight"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-finish",
+     "given": [
+      "e"
+     ],
+     "steps": [
+      {
+       "name": "take-1",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "read-2",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "value-3"
+      },
+      {
+       "name": "test-4"
+      },
+      {
+       "name": "when-5"
+      },
+      {
+       "name": "completion-6",
+       "guard": true
+      },
+      {
+       "name": "take-7",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "bind-8",
+       "provider": "embody",
+       "action": "bind",
+       "port": "drag"
+      },
+      {
+       "name": "method-9",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "keep-10",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "read-11",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "value-12"
+      },
+      {
+       "name": "test-13"
+      },
+      {
+       "name": "when-14"
+      },
+      {
+       "name": "take-15",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "take-16",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-17",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "take-18",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "take-19",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-20",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "when-21"
+      },
+      {
+       "name": "take-22",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "test-23"
+      },
+      {
+       "name": "when-24"
+      },
+      {
+       "name": "take-25",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-26",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "let-27"
+      },
+      {
+       "name": "take-28",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-29",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "let-30"
+      },
+      {
+       "name": "test-31"
+      },
+      {
+       "name": "when-32"
+      },
+      {
+       "name": "when-33"
+      },
+      {
+       "name": "value-34"
+      },
+      {
+       "name": "let-35"
+      },
+      {
+       "name": "read-36",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "read-37",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-38",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "read-39",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-40",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "take-41",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "operate-42",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-43",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "let-44"
+      },
+      {
+       "name": "read-45",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "read-46",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-47",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "read-48",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-49",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "take-50",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "operate-51",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-52",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "let-53"
+      },
+      {
+       "name": "take-54",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "take-55",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-56",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "test-57"
+      },
+      {
+       "name": "when-58"
+      },
+      {
+       "name": "take-59",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "static-60",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-61",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-62",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-63",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "raise-64",
+       "provider": "embody",
+       "action": "raise",
+       "port": "place"
+      },
+      {
+       "name": "when-65"
+      },
+      {
+       "name": "take-66",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "static-67",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-68",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-69",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "static-70",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "raise-71",
+       "provider": "embody",
+       "action": "raise",
+       "port": "place"
+      },
+      {
+       "name": "when-72"
+      },
+      {
+       "name": "take-73",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "read-74",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "take-75",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "value-76"
+      },
+      {
+       "name": "test-77"
+      },
+      {
+       "name": "when-78"
+      },
+      {
+       "name": "take-79",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-80",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "value-81"
+      },
+      {
+       "name": "test-82"
+      },
+      {
+       "name": "when-83"
+      },
+      {
+       "name": "take-84",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "take-85",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-86",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "raise-87",
+       "provider": "embody",
+       "action": "raise",
+       "port": "highlight"
+      },
+      {
+       "name": "take-88",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-89",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "take-90",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-91",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "take-92",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "raise-93",
+       "provider": "embody",
+       "action": "raise",
+       "port": "select"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-button",
+     "given": [
+      "label",
+      "action"
+     ],
+     "steps": [
+      {
+       "name": "global-1",
+       "provider": "embody",
+       "action": "global"
+      },
+      {
+       "name": "method-2",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "let-3"
+      },
+      {
+       "name": "write-4",
+       "provider": "embody",
+       "action": "write"
+      },
+      {
+       "name": "method-5",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "global-6",
+       "provider": "embody",
+       "action": "global"
+      },
+      {
+       "name": "read-7",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "method-8",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-nudge",
+     "given": [],
+     "steps": [
+      {
+       "name": "take-1",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "read-2",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "let-3"
+      },
+      {
+       "name": "take-4",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "value-5"
+      },
+      {
+       "name": "test-6"
+      },
+      {
+       "name": "when-7"
+      },
+      {
+       "name": "take-8",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "value-9"
+      },
+      {
+       "name": "value-10"
+      },
+      {
+       "name": "test-11"
+      },
+      {
+       "name": "when-12"
+      },
+      {
+       "name": "take-13",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-14",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "value-15"
+      },
+      {
+       "name": "let-16"
+      },
+      {
+       "name": "take-17",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "value-18"
+      },
+      {
+       "name": "test-19"
+      },
+      {
+       "name": "when-20"
+      },
+      {
+       "name": "when-21"
+      },
+      {
+       "name": "take-22",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "value-23"
+      },
+      {
+       "name": "test-24"
+      },
+      {
+       "name": "when-25"
+      },
+      {
+       "name": "when-26"
+      },
+      {
+       "name": "test-27"
+      },
+      {
+       "name": "when-28"
+      },
+      {
+       "name": "when-29"
+      },
+      {
+       "name": "value-30"
+      },
+      {
+       "name": "value-31"
+      },
+      {
+       "name": "value-32"
+      },
+      {
+       "name": "let-33"
+      },
+      {
+       "name": "method-34",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "let-35"
+      },
+      {
+       "name": "take-36",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-37",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "read-38",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "read-39",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-40",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "read-41",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-42",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "let-43"
+      },
+      {
+       "name": "operate-44",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-45",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "test-46"
+      },
+      {
+       "name": "when-47"
+      },
+      {
+       "name": "take-48",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "operate-49",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "static-50",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "test-51"
+      },
+      {
+       "name": "when-52"
+      },
+      {
+       "name": "when-53"
+      },
+      {
+       "name": "value-54"
+      },
+      {
+       "name": "operate-55",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "import-56",
+       "provider": "embody",
+       "action": "import"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-save-drawing",
+     "given": [],
+     "steps": [
+      {
+       "name": "take-1",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "value-2"
+      },
+      {
+       "name": "test-3"
+      },
+      {
+       "name": "when-4"
+      },
+      {
+       "name": "completion-5",
+       "guard": true
+      },
+      {
+       "name": "list-6",
+       "provider": "embody",
+       "action": "list"
+      },
+      {
+       "name": "let-7"
+      },
+      {
+       "name": "take-8",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-9",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "bind-10",
+       "provider": "embody",
+       "action": "bind",
+       "port": "each-line-192"
+      },
+      {
+       "name": "each-11",
+       "provider": "embody",
+       "action": "each"
+      },
+      {
+       "name": "completion-12"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-open-drawing",
+     "given": [
+      "rows"
+     ],
+     "steps": [
+      {
+       "name": "take-1",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "value-2"
+      },
+      {
+       "name": "test-3"
+      },
+      {
+       "name": "when-4"
+      },
+      {
+       "name": "completion-5",
+       "guard": true
+      },
+      {
+       "name": "keep-6",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "keep-7",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "take-8",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-9",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "take-10",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-11",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "keep-12",
+       "provider": "embody",
+       "action": "keep"
+      },
+      {
+       "name": "bind-13",
+       "provider": "embody",
+       "action": "bind",
+       "port": "each-line-212"
+      },
+      {
+       "name": "each-14",
+       "provider": "embody",
+       "action": "each"
+      },
+      {
+       "name": "completion-15"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-on-line-224",
+     "given": [],
+     "steps": [
+      {
+       "name": "raise-1",
+       "provider": "embody",
+       "action": "raise",
+       "port": "shape"
+      },
+      {
+       "name": "completion-2"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-on-line-225",
+     "given": [],
+     "steps": [
+      {
+       "name": "raise-1",
+       "provider": "embody",
+       "action": "raise",
+       "port": "shape"
+      },
+      {
+       "name": "completion-2"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-on-line-226",
+     "given": [],
+     "steps": [
+      {
+       "name": "raise-1",
+       "provider": "embody",
+       "action": "raise",
+       "port": "shape"
+      },
+      {
+       "name": "completion-2"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-on-line-227",
+     "given": [],
+     "steps": [
+      {
+       "name": "raise-1",
+       "provider": "embody",
+       "action": "raise",
+       "port": "shape"
+      },
+      {
+       "name": "completion-2"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-on-line-228",
+     "given": [],
+     "steps": [
+      {
+       "name": "raise-1",
+       "provider": "embody",
+       "action": "raise",
+       "port": "container"
+      },
+      {
+       "name": "completion-2"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-on-line-229",
+     "given": [],
+     "steps": [
+      {
+       "name": "take-1",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "method-2",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "record-3",
+       "provider": "embody",
+       "action": "record"
+      },
+      {
+       "name": "import-4",
+       "provider": "embody",
+       "action": "import"
+      },
+      {
+       "name": "completion-5"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-each-line-192",
+     "given": [
+      "item",
+      "captures"
+     ],
+     "steps": [
+      {
+       "name": "read-1",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "method-2",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "let-3"
+      },
+      {
+       "name": "method-4",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "let-5"
+      },
+      {
+       "name": "read-6",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "read-7",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-8",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "read-9",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-10",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-11",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "static-12",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "operate-13",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "let-14"
+      },
+      {
+       "name": "read-15",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "read-16",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-17",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "read-18",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-19",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-20",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "static-21",
+       "provider": "embody",
+       "action": "static"
+      },
+      {
+       "name": "operate-22",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "let-23"
+      },
+      {
+       "name": "method-24",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "method-25",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "read-26",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "method-27",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "test-28"
+      },
+      {
+       "name": "when-29"
+      },
+      {
+       "name": "value-30"
+      },
+      {
+       "name": "method-31",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "method-32",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "take-33",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "value-34"
+      },
+      {
+       "name": "list-35",
+       "provider": "embody",
+       "action": "list"
+      },
+      {
+       "name": "method-36",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    },
+    {
+     "id": "src-main-each-line-212",
+     "given": [
+      "row"
+     ],
+     "steps": [
+      {
+       "name": "read-1",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "value-2"
+      },
+      {
+       "name": "let-3"
+      },
+      {
+       "name": "test-4"
+      },
+      {
+       "name": "when-5"
+      },
+      {
+       "name": "read-6",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "raise-7",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make-container"
+      },
+      {
+       "name": "when-8"
+      },
+      {
+       "name": "read-9",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "read-10",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "raise-11",
+       "provider": "embody",
+       "action": "raise",
+       "port": "make-shape"
+      },
+      {
+       "name": "value-12"
+      },
+      {
+       "name": "let-13"
+      },
+      {
+       "name": "read-14",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "test-15"
+      },
+      {
+       "name": "when-16"
+      },
+      {
+       "name": "take-17",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "read-18",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "operate-19",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "operate-20",
+       "provider": "embody",
+       "action": "operate"
+      },
+      {
+       "name": "method-21",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "when-22"
+      },
+      {
+       "name": "test-23"
+      },
+      {
+       "name": "when-24"
+      },
+      {
+       "name": "take-25",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "when-26"
+      },
+      {
+       "name": "take-27",
+       "provider": "embody",
+       "action": "take"
+      },
+      {
+       "name": "value-28"
+      },
+      {
+       "name": "value-29"
+      },
+      {
+       "name": "let-30"
+      },
+      {
+       "name": "method-31",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "read-32",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "read-33",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "raise-34",
+       "provider": "embody",
+       "action": "raise",
+       "port": "place"
+      },
+      {
+       "name": "method-35",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "read-36",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "method-37",
+       "provider": "embody",
+       "action": "method"
+      },
+      {
+       "name": "read-38",
+       "provider": "embody",
+       "action": "read"
+      },
+      {
+       "name": "test-39"
+      },
+      {
+       "name": "when-40"
+      },
+      {
+       "name": "raise-41",
+       "provider": "embody",
+       "action": "raise",
+       "port": "select"
+      },
+      {
+       "name": "answer"
+      }
+     ],
+     "outcomes": [
+      "RETURNED"
+     ]
+    }
+   ]
+  }
+ },
+ "answered": {
+  "carrierType": "governed-model-response-evidence.v1",
+  "disposition": "MODEL_RESPONSE_OBTAINED",
+  "requestId": "propose-project-scenarios-80b7c39b-64fe-4827-916a-b28050423e28",
+  "attemptCount": 1,
+  "acceptanceClaimed": false,
+  "resolvedProvider": "deepseek/deepseek-flash",
+  "resolvedModel": "deepseek-flash",
+  "role": "propose-project-scenarios-80b7c39b-64fe-4827-916a-b28050423e28",
+  "response": {
+   "format": "json",
+   "text": "{\"scenarios\":[{\"port\":\"on-line-224\",\"id\":\"add-rectangle\",\"label\":\"Add a rectangle\",\"obligation\":\"A press of + Rectangle adds a new rectangle to the canvas and selects it, unless the drawing is full.\",\"input\":[{\"name\":\"kind\",\"says\":\"the shape kind the button adds\"}],\"event\":\"The person presses + Rectangle.\",\"outcomes\":[{\"id\":\"added\",\"label\":\"Rectangle added\",\"says\":\"A new rectangle appears on the canvas and is selected.\",\"classification\":\"success\"},{\"id\":\"full\",\"label\":\"Drawing full\",\"says\":\"The drawing already holds 64 items, so no rectangle is added and the caption says the drawing is full.\",\"classification\":\"refusal\"}],\"operations\":[{\"id\":\"check-full\",\"label\":\"Check room\",\"does\":\"Check whether the drawing already holds 64 items.\",\"at\":[{\"circuit\":\"src-main-full\"}]},{\"id\":\"make-shape\",\"label\":\"Make the rectangle\",\"does\":\"Create the rectangle group and its shape.\",\"at\":[{\"circuit\":\"src-main-make-shape\"}]},{\"id\":\"place-shape\",\"label\":\"Place and select it\",\"does\":\"Append the rectangle to the canvas, place it in the next slot, and select it.\",\"at\":[{\"circuit\":\"src-main-shape\",\"from\":\"operate-10\",\"to\":\"raise-31\"}]}],\"fixtures\":[{\"id\":\"add-rectangle-added\",\"label\":\"Add a rectangle\",\"outcome\":\"added\",\"given\":[],\"do\":[{\"press\":{\"text\":\"+ Rectangle\"}}],\"expect\":[{\"of\":{\"selector\":\"[data-name=\\\"Rectangle 4\\\"]\"},\"at\":[\"length\"],\"equals\":1,\"says\":\"A fourth rectangle is on the canvas.\"},{\"of\":{\"selector\":\"[data-name=\\\"Rectangle 4\\\"]\"},\"at\":[0,\"attributes\",\"stroke\"],\"equals\":\"#173c68\",\"says\":\"The new rectangle is selected.\"},{\"of\":{\"selector\":\"text\"},\"find\":{\"text\":\"Rectangle 4  /  Canvas\"},\"at\":[\"text\"],\"equals\":\"Rectangle 4  /  Canvas\",\"says\":\"The caption names the new rectangle.\"}]},{\"id\":\"add-rectangle-full\",\"label\":\"Add a rectangle when full\",\"outcome\":\"full\",\"given\":[{\"press\":{\"text\":\"+ Rectangle\",\"times\":60}}],\"do\":[{\"press\":{\"text\":\"+ Rectangle\"}}],\"expect\":[{\"of\":{\"selector\":\"[data-name]\"},\"at\":[\"length\"],\"equals\":64,\"says\":\"The drawing still holds 64 items.\"},{\"of\":{\"selector\":\"text\"},\"find\":{\"text\":\"Drawing full (64 items)\"},\"at\":[\"text\"],\"equals\":\"Drawing full (64 items)\",\"says\":\"The caption says the drawing is full.\"}]}]},{\"port\":\"on-line-228\",\"id\":\"add-container\",\"label\":\"Add a container\",\"obligation\":\"A press of + Container adds a new container to the canvas and selects it, unless the drawing is full.\",\"input\":[{\"name\":\"name\",\"says\":\"the container name the button adds\"}],\"event\":\"The person presses + Container.\",\"outcomes\":[{\"id\":\"added\",\"label\":\"Container added\",\"says\":\"A new container appears on the canvas and is selected.\",\"classification\":\"success\"},{\"id\":\"full\",\"label\":\"Drawing full\",\"says\":\"The drawing already holds 64 items, so no container is added and the caption says the drawing is full.\",\"classification\":\"refusal\"}],\"operations\":[{\"id\":\"check-full\",\"label\":\"Check room\",\"does\":\"Check whether the drawing already holds 64 items.\",\"at\":[{\"circuit\":\"src-main-full\"}]},{\"id\":\"make-container\",\"label\":\"Make the container\",\"does\":\"Create the container frame with its label.\",\"at\":[{\"circuit\":\"src-main-make-container\"}]},{\"id\":\"place-container\",\"label\":\"Place and select it\",\"does\":\"Append the container to the canvas, place it in the next slot, and select it.\",\"at\":[{\"circuit\":\"src-main-container\",\"from\":\"take-10\",\"to\":\"raise-29\"}]}],\"fixtures\":[{\"id\":\"add-container-added\",\"label\":\"Add a container\",\"outcome\":\"added\",\"given\":[],\"do\":[{\"press\":{\"text\":\"+ Container\"}}],\"expect\":[{\"of\":{\"selector\":\"[data-name=\\\"Container 2\\\"]\"},\"at\":[\"length\"],\"equals\":1,\"says\":\"A second container is on the canvas.\"},{\"of\":{\"selector\":\"[data-name=\\\"Container 2\\\"]\"},\"at\":[0,\"attributes\",\"stroke\"],\"equals\":\"#173c68\",\"says\":\"The new container is selected.\"},{\"of\":{\"selector\":\"text\"},\"find\":{\"text\":\"Container 2  /  Canvas\"},\"at\":[\"text\"],\"equals\":\"Container 2  /  Canvas\",\"says\":\"The caption names the new container.\"}]},{\"id\":\"add-container-full\",\"label\":\"Add a container when full\",\"outcome\":\"full\",\"given\":[{\"press\":{\"text\":\"+ Rectangle\",\"times\":60}}],\"do\":[{\"press\":{\"text\":\"+ Container\"}}],\"expect\":[{\"of\":{\"selector\":\"[data-name]\"},\"at\":[\"length\"],\"equals\":64,\"says\":\"The drawing still holds 64 items.\"},{\"of\":{\"selector\":\"text\"},\"find\":{\"text\":\"Drawing full (64 items)\"},\"at\":[\"text\"],\"equals\":\"Drawing full (64 items)\",\"says\":\"The caption says the drawing is full.\"}]}]},{\"port\":\"nudge\",\"id\":\"move-right\",\"label\":\"Move the selected item right\",\"obligation\":\"A press of Move right shifts the selected item right by up to 20 units, stopping at the edge of its layer.\",\"input\":[{\"name\":\"selected\",\"says\":\"the item currently selected\"}],\"event\":\"The person presses Move right.\",\"outcomes\":[{\"id\":\"moved\",\"label\":\"Item moved right\",\"says\":\"The selected item's transform gains a rightward translate.\",\"classification\":\"success\"}],\"operations\":[{\"id\":\"nudge\",\"label\":\"Nudge right\",\"does\":\"Translate the selected item right by up to 20 units, clamped to its layer's limit.\",\"at\":[{\"circuit\":\"src-main-nudge\"}]}],\"fixtures\":[{\"id\":\"move-right-moved\",\"label\":\"Move the selected rectangle right\",\"outcome\":\"moved\",\"given\":[],\"do\":[{\"press\":{\"text\":\"Move right\"}}],\"expect\":[{\"of\":{\"selector\":\"[data-name=\\\"Rectangle 1\\\"]\"},\"at\":[0,\"attributes\",\"transform\"],\"equals\":\"translate(84, 85) translate(20, 0)\",\"says\":\"The rectangle moved 20 units right.\"}]}]},{\"port\":\"on-line-229\",\"id\":\"paint-red\",\"label\":\"Paint the selected item red\",\"obligation\":\"A press of Paint it red fills the selected item's shape red.\",\"input\":[{\"name\":\"selected\",\"says\":\"the item currently selected\"}],\"event\":\"The person presses Paint it red.\",\"outcomes\":[{\"id\":\"painted\",\"label\":\"Item painted red\",\"says\":\"The selected item's shape is filled red.\",\"classification\":\"success\"}],\"operations\":[{\"id\":\"paint\",\"label\":\"Paint red\",\"does\":\"Set the fill of the selected item's shape to red.\",\"at\":[{\"circuit\":\"src-main-on-line-229\"}]}],\"fixtures\":[{\"id\":\"paint-red-painted\",\"label\":\"Paint the selected rectangle red\",\"outcome\":\"painted\",\"given\":[],\"do\":[{\"press\":{\"text\":\"Paint it red\"}}],\"expect\":[{\"of\":{\"selector\":\"[data-name=\\\"Rectangle 1\\\"] rect\"},\"at\":[0,\"attributes\",\"fill\"],\"equals\":\"red\",\"says\":\"The rectangle's fill is red.\"}]}]}]}",
+   "structuredValue": {
+    "scenarios": [
+     {
+      "port": "on-line-224",
+      "id": "add-rectangle",
+      "label": "Add a rectangle",
+      "obligation": "A press of + Rectangle adds a new rectangle to the canvas and selects it, unless the drawing is full.",
+      "input": [
+       {
+        "name": "kind",
+        "says": "the shape kind the button adds"
+       }
+      ],
+      "event": "The person presses + Rectangle.",
+      "outcomes": [
+       {
+        "id": "added",
+        "label": "Rectangle added",
+        "says": "A new rectangle appears on the canvas and is selected.",
+        "classification": "success"
+       },
+       {
+        "id": "full",
+        "label": "Drawing full",
+        "says": "The drawing already holds 64 items, so no rectangle is added and the caption says the drawing is full.",
+        "classification": "refusal"
+       }
+      ],
+      "operations": [
+       {
+        "id": "check-full",
+        "label": "Check room",
+        "does": "Check whether the drawing already holds 64 items.",
+        "at": [
+         {
+          "circuit": "src-main-full"
+         }
+        ]
+       },
+       {
+        "id": "make-shape",
+        "label": "Make the rectangle",
+        "does": "Create the rectangle group and its shape.",
+        "at": [
+         {
+          "circuit": "src-main-make-shape"
+         }
+        ]
+       },
+       {
+        "id": "place-shape",
+        "label": "Place and select it",
+        "does": "Append the rectangle to the canvas, place it in the next slot, and select it.",
+        "at": [
+         {
+          "circuit": "src-main-shape",
+          "from": "operate-10",
+          "to": "raise-31"
+         }
+        ]
+       }
+      ],
+      "fixtures": [
+       {
+        "id": "add-rectangle-added",
+        "label": "Add a rectangle",
+        "outcome": "added",
+        "given": [],
+        "do": [
+         {
+          "press": {
+           "text": "+ Rectangle"
+          }
+         }
+        ],
+        "expect": [
+         {
+          "of": {
+           "selector": "[data-name=\"Rectangle 4\"]"
+          },
+          "at": [
+           "length"
+          ],
+          "equals": 1,
+          "says": "A fourth rectangle is on the canvas."
+         },
+         {
+          "of": {
+           "selector": "[data-name=\"Rectangle 4\"]"
+          },
+          "at": [
+           0,
+           "attributes",
+           "stroke"
+          ],
+          "equals": "#173c68",
+          "says": "The new rectangle is selected."
+         },
+         {
+          "of": {
+           "selector": "text"
+          },
+          "find": {
+           "text": "Rectangle 4  /  Canvas"
+          },
+          "at": [
+           "text"
+          ],
+          "equals": "Rectangle 4  /  Canvas",
+          "says": "The caption names the new rectangle."
+         }
+        ]
+       },
+       {
+        "id": "add-rectangle-full",
+        "label": "Add a rectangle when full",
+        "outcome": "full",
+        "given": [
+         {
+          "press": {
+           "text": "+ Rectangle",
+           "times": 60
+          }
+         }
+        ],
+        "do": [
+         {
+          "press": {
+           "text": "+ Rectangle"
+          }
+         }
+        ],
+        "expect": [
+         {
+          "of": {
+           "selector": "[data-name]"
+          },
+          "at": [
+           "length"
+          ],
+          "equals": 64,
+          "says": "The drawing still holds 64 items."
+         },
+         {
+          "of": {
+           "selector": "text"
+          },
+          "find": {
+           "text": "Drawing full (64 items)"
+          },
+          "at": [
+           "text"
+          ],
+          "equals": "Drawing full (64 items)",
+          "says": "The caption says the drawing is full."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "port": "on-line-228",
+      "id": "add-container",
+      "label": "Add a container",
+      "obligation": "A press of + Container adds a new container to the canvas and selects it, unless the drawing is full.",
+      "input": [
+       {
+        "name": "name",
+        "says": "the container name the button adds"
+       }
+      ],
+      "event": "The person presses + Container.",
+      "outcomes": [
+       {
+        "id": "added",
+        "label": "Container added",
+        "says": "A new container appears on the canvas and is selected.",
+        "classification": "success"
+       },
+       {
+        "id": "full",
+        "label": "Drawing full",
+        "says": "The drawing already holds 64 items, so no container is added and the caption says the drawing is full.",
+        "classification": "refusal"
+       }
+      ],
+      "operations": [
+       {
+        "id": "check-full",
+        "label": "Check room",
+        "does": "Check whether the drawing already holds 64 items.",
+        "at": [
+         {
+          "circuit": "src-main-full"
+         }
+        ]
+       },
+       {
+        "id": "make-container",
+        "label": "Make the container",
+        "does": "Create the container frame with its label.",
+        "at": [
+         {
+          "circuit": "src-main-make-container"
+         }
+        ]
+       },
+       {
+        "id": "place-container",
+        "label": "Place and select it",
+        "does": "Append the container to the canvas, place it in the next slot, and select it.",
+        "at": [
+         {
+          "circuit": "src-main-container",
+          "from": "take-10",
+          "to": "raise-29"
+         }
+        ]
+       }
+      ],
+      "fixtures": [
+       {
+        "id": "add-container-added",
+        "label": "Add a container",
+        "outcome": "added",
+        "given": [],
+        "do": [
+         {
+          "press": {
+           "text": "+ Container"
+          }
+         }
+        ],
+        "expect": [
+         {
+          "of": {
+           "selector": "[data-name=\"Container 2\"]"
+          },
+          "at": [
+           "length"
+          ],
+          "equals": 1,
+          "says": "A second container is on the canvas."
+         },
+         {
+          "of": {
+           "selector": "[data-name=\"Container 2\"]"
+          },
+          "at": [
+           0,
+           "attributes",
+           "stroke"
+          ],
+          "equals": "#173c68",
+          "says": "The new container is selected."
+         },
+         {
+          "of": {
+           "selector": "text"
+          },
+          "find": {
+           "text": "Container 2  /  Canvas"
+          },
+          "at": [
+           "text"
+          ],
+          "equals": "Container 2  /  Canvas",
+          "says": "The caption names the new container."
+         }
+        ]
+       },
+       {
+        "id": "add-container-full",
+        "label": "Add a container when full",
+        "outcome": "full",
+        "given": [
+         {
+          "press": {
+           "text": "+ Rectangle",
+           "times": 60
+          }
+         }
+        ],
+        "do": [
+         {
+          "press": {
+           "text": "+ Container"
+          }
+         }
+        ],
+        "expect": [
+         {
+          "of": {
+           "selector": "[data-name]"
+          },
+          "at": [
+           "length"
+          ],
+          "equals": 64,
+          "says": "The drawing still holds 64 items."
+         },
+         {
+          "of": {
+           "selector": "text"
+          },
+          "find": {
+           "text": "Drawing full (64 items)"
+          },
+          "at": [
+           "text"
+          ],
+          "equals": "Drawing full (64 items)",
+          "says": "The caption says the drawing is full."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "port": "nudge",
+      "id": "move-right",
+      "label": "Move the selected item right",
+      "obligation": "A press of Move right shifts the selected item right by up to 20 units, stopping at the edge of its layer.",
+      "input": [
+       {
+        "name": "selected",
+        "says": "the item currently selected"
+       }
+      ],
+      "event": "The person presses Move right.",
+      "outcomes": [
+       {
+        "id": "moved",
+        "label": "Item moved right",
+        "says": "The selected item's transform gains a rightward translate.",
+        "classification": "success"
+       }
+      ],
+      "operations": [
+       {
+        "id": "nudge",
+        "label": "Nudge right",
+        "does": "Translate the selected item right by up to 20 units, clamped to its layer's limit.",
+        "at": [
+         {
+          "circuit": "src-main-nudge"
+         }
+        ]
+       }
+      ],
+      "fixtures": [
+       {
+        "id": "move-right-moved",
+        "label": "Move the selected rectangle right",
+        "outcome": "moved",
+        "given": [],
+        "do": [
+         {
+          "press": {
+           "text": "Move right"
+          }
+         }
+        ],
+        "expect": [
+         {
+          "of": {
+           "selector": "[data-name=\"Rectangle 1\"]"
+          },
+          "at": [
+           0,
+           "attributes",
+           "transform"
+          ],
+          "equals": "translate(84, 85) translate(20, 0)",
+          "says": "The rectangle moved 20 units right."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "port": "on-line-229",
+      "id": "paint-red",
+      "label": "Paint the selected item red",
+      "obligation": "A press of Paint it red fills the selected item's shape red.",
+      "input": [
+       {
+        "name": "selected",
+        "says": "the item currently selected"
+       }
+      ],
+      "event": "The person presses Paint it red.",
+      "outcomes": [
+       {
+        "id": "painted",
+        "label": "Item painted red",
+        "says": "The selected item's shape is filled red.",
+        "classification": "success"
+       }
+      ],
+      "operations": [
+       {
+        "id": "paint",
+        "label": "Paint red",
+        "does": "Set the fill of the selected item's shape to red.",
+        "at": [
+         {
+          "circuit": "src-main-on-line-229"
+         }
+        ]
+       }
+      ],
+      "fixtures": [
+       {
+        "id": "paint-red-painted",
+        "label": "Paint the selected rectangle red",
+        "outcome": "painted",
+        "given": [],
+        "do": [
+         {
+          "press": {
+           "text": "Paint it red"
+          }
+         }
+        ],
+        "expect": [
+         {
+          "of": {
+           "selector": "[data-name=\"Rectangle 1\"] rect"
+          },
+          "at": [
+           0,
+           "attributes",
+           "fill"
+          ],
+          "equals": "red",
+          "says": "The rectangle's fill is red."
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "finishReason": "stop"
+  },
+  "normalizedResponse": {
+   "format": "json",
+   "text": "{\"scenarios\":[{\"port\":\"on-line-224\",\"id\":\"add-rectangle\",\"label\":\"Add a rectangle\",\"obligation\":\"A press of + Rectangle adds a new rectangle to the canvas and selects it, unless the drawing is full.\",\"input\":[{\"name\":\"kind\",\"says\":\"the shape kind the button adds\"}],\"event\":\"The person presses + Rectangle.\",\"outcomes\":[{\"id\":\"added\",\"label\":\"Rectangle added\",\"says\":\"A new rectangle appears on the canvas and is selected.\",\"classification\":\"success\"},{\"id\":\"full\",\"label\":\"Drawing full\",\"says\":\"The drawing already holds 64 items, so no rectangle is added and the caption says the drawing is full.\",\"classification\":\"refusal\"}],\"operations\":[{\"id\":\"check-full\",\"label\":\"Check room\",\"does\":\"Check whether the drawing already holds 64 items.\",\"at\":[{\"circuit\":\"src-main-full\"}]},{\"id\":\"make-shape\",\"label\":\"Make the rectangle\",\"does\":\"Create the rectangle group and its shape.\",\"at\":[{\"circuit\":\"src-main-make-shape\"}]},{\"id\":\"place-shape\",\"label\":\"Place and select it\",\"does\":\"Append the rectangle to the canvas, place it in the next slot, and select it.\",\"at\":[{\"circuit\":\"src-main-shape\",\"from\":\"operate-10\",\"to\":\"raise-31\"}]}],\"fixtures\":[{\"id\":\"add-rectangle-added\",\"label\":\"Add a rectangle\",\"outcome\":\"added\",\"given\":[],\"do\":[{\"press\":{\"text\":\"+ Rectangle\"}}],\"expect\":[{\"of\":{\"selector\":\"[data-name=\\\"Rectangle 4\\\"]\"},\"at\":[\"length\"],\"equals\":1,\"says\":\"A fourth rectangle is on the canvas.\"},{\"of\":{\"selector\":\"[data-name=\\\"Rectangle 4\\\"]\"},\"at\":[0,\"attributes\",\"stroke\"],\"equals\":\"#173c68\",\"says\":\"The new rectangle is selected.\"},{\"of\":{\"selector\":\"text\"},\"find\":{\"text\":\"Rectangle 4  /  Canvas\"},\"at\":[\"text\"],\"equals\":\"Rectangle 4  /  Canvas\",\"says\":\"The caption names the new rectangle.\"}]},{\"id\":\"add-rectangle-full\",\"label\":\"Add a rectangle when full\",\"outcome\":\"full\",\"given\":[{\"press\":{\"text\":\"+ Rectangle\",\"times\":60}}],\"do\":[{\"press\":{\"text\":\"+ Rectangle\"}}],\"expect\":[{\"of\":{\"selector\":\"[data-name]\"},\"at\":[\"length\"],\"equals\":64,\"says\":\"The drawing still holds 64 items.\"},{\"of\":{\"selector\":\"text\"},\"find\":{\"text\":\"Drawing full (64 items)\"},\"at\":[\"text\"],\"equals\":\"Drawing full (64 items)\",\"says\":\"The caption says the drawing is full.\"}]}]},{\"port\":\"on-line-228\",\"id\":\"add-container\",\"label\":\"Add a container\",\"obligation\":\"A press of + Container adds a new container to the canvas and selects it, unless the drawing is full.\",\"input\":[{\"name\":\"name\",\"says\":\"the container name the button adds\"}],\"event\":\"The person presses + Container.\",\"outcomes\":[{\"id\":\"added\",\"label\":\"Container added\",\"says\":\"A new container appears on the canvas and is selected.\",\"classification\":\"success\"},{\"id\":\"full\",\"label\":\"Drawing full\",\"says\":\"The drawing already holds 64 items, so no container is added and the caption says the drawing is full.\",\"classification\":\"refusal\"}],\"operations\":[{\"id\":\"check-full\",\"label\":\"Check room\",\"does\":\"Check whether the drawing already holds 64 items.\",\"at\":[{\"circuit\":\"src-main-full\"}]},{\"id\":\"make-container\",\"label\":\"Make the container\",\"does\":\"Create the container frame with its label.\",\"at\":[{\"circuit\":\"src-main-make-container\"}]},{\"id\":\"place-container\",\"label\":\"Place and select it\",\"does\":\"Append the container to the canvas, place it in the next slot, and select it.\",\"at\":[{\"circuit\":\"src-main-container\",\"from\":\"take-10\",\"to\":\"raise-29\"}]}],\"fixtures\":[{\"id\":\"add-container-added\",\"label\":\"Add a container\",\"outcome\":\"added\",\"given\":[],\"do\":[{\"press\":{\"text\":\"+ Container\"}}],\"expect\":[{\"of\":{\"selector\":\"[data-name=\\\"Container 2\\\"]\"},\"at\":[\"length\"],\"equals\":1,\"says\":\"A second container is on the canvas.\"},{\"of\":{\"selector\":\"[data-name=\\\"Container 2\\\"]\"},\"at\":[0,\"attributes\",\"stroke\"],\"equals\":\"#173c68\",\"says\":\"The new container is selected.\"},{\"of\":{\"selector\":\"text\"},\"find\":{\"text\":\"Container 2  /  Canvas\"},\"at\":[\"text\"],\"equals\":\"Container 2  /  Canvas\",\"says\":\"The caption names the new container.\"}]},{\"id\":\"add-container-full\",\"label\":\"Add a container when full\",\"outcome\":\"full\",\"given\":[{\"press\":{\"text\":\"+ Rectangle\",\"times\":60}}],\"do\":[{\"press\":{\"text\":\"+ Container\"}}],\"expect\":[{\"of\":{\"selector\":\"[data-name]\"},\"at\":[\"length\"],\"equals\":64,\"says\":\"The drawing still holds 64 items.\"},{\"of\":{\"selector\":\"text\"},\"find\":{\"text\":\"Drawing full (64 items)\"},\"at\":[\"text\"],\"equals\":\"Drawing full (64 items)\",\"says\":\"The caption says the drawing is full.\"}]}]},{\"port\":\"nudge\",\"id\":\"move-right\",\"label\":\"Move the selected item right\",\"obligation\":\"A press of Move right shifts the selected item right by up to 20 units, stopping at the edge of its layer.\",\"input\":[{\"name\":\"selected\",\"says\":\"the item currently selected\"}],\"event\":\"The person presses Move right.\",\"outcomes\":[{\"id\":\"moved\",\"label\":\"Item moved right\",\"says\":\"The selected item's transform gains a rightward translate.\",\"classification\":\"success\"}],\"operations\":[{\"id\":\"nudge\",\"label\":\"Nudge right\",\"does\":\"Translate the selected item right by up to 20 units, clamped to its layer's limit.\",\"at\":[{\"circuit\":\"src-main-nudge\"}]}],\"fixtures\":[{\"id\":\"move-right-moved\",\"label\":\"Move the selected rectangle right\",\"outcome\":\"moved\",\"given\":[],\"do\":[{\"press\":{\"text\":\"Move right\"}}],\"expect\":[{\"of\":{\"selector\":\"[data-name=\\\"Rectangle 1\\\"]\"},\"at\":[0,\"attributes\",\"transform\"],\"equals\":\"translate(84, 85) translate(20, 0)\",\"says\":\"The rectangle moved 20 units right.\"}]}]},{\"port\":\"on-line-229\",\"id\":\"paint-red\",\"label\":\"Paint the selected item red\",\"obligation\":\"A press of Paint it red fills the selected item's shape red.\",\"input\":[{\"name\":\"selected\",\"says\":\"the item currently selected\"}],\"event\":\"The person presses Paint it red.\",\"outcomes\":[{\"id\":\"painted\",\"label\":\"Item painted red\",\"says\":\"The selected item's shape is filled red.\",\"classification\":\"success\"}],\"operations\":[{\"id\":\"paint\",\"label\":\"Paint red\",\"does\":\"Set the fill of the selected item's shape to red.\",\"at\":[{\"circuit\":\"src-main-on-line-229\"}]}],\"fixtures\":[{\"id\":\"paint-red-painted\",\"label\":\"Paint the selected rectangle red\",\"outcome\":\"painted\",\"given\":[],\"do\":[{\"press\":{\"text\":\"Paint it red\"}}],\"expect\":[{\"of\":{\"selector\":\"[data-name=\\\"Rectangle 1\\\"] rect\"},\"at\":[0,\"attributes\",\"fill\"],\"equals\":\"red\",\"says\":\"The rectangle's fill is red.\"}]}]}]}",
+   "structuredValue": {
+    "scenarios": [
+     {
+      "port": "on-line-224",
+      "id": "add-rectangle",
+      "label": "Add a rectangle",
+      "obligation": "A press of + Rectangle adds a new rectangle to the canvas and selects it, unless the drawing is full.",
+      "input": [
+       {
+        "name": "kind",
+        "says": "the shape kind the button adds"
+       }
+      ],
+      "event": "The person presses + Rectangle.",
+      "outcomes": [
+       {
+        "id": "added",
+        "label": "Rectangle added",
+        "says": "A new rectangle appears on the canvas and is selected.",
+        "classification": "success"
+       },
+       {
+        "id": "full",
+        "label": "Drawing full",
+        "says": "The drawing already holds 64 items, so no rectangle is added and the caption says the drawing is full.",
+        "classification": "refusal"
+       }
+      ],
+      "operations": [
+       {
+        "id": "check-full",
+        "label": "Check room",
+        "does": "Check whether the drawing already holds 64 items.",
+        "at": [
+         {
+          "circuit": "src-main-full"
+         }
+        ]
+       },
+       {
+        "id": "make-shape",
+        "label": "Make the rectangle",
+        "does": "Create the rectangle group and its shape.",
+        "at": [
+         {
+          "circuit": "src-main-make-shape"
+         }
+        ]
+       },
+       {
+        "id": "place-shape",
+        "label": "Place and select it",
+        "does": "Append the rectangle to the canvas, place it in the next slot, and select it.",
+        "at": [
+         {
+          "circuit": "src-main-shape",
+          "from": "operate-10",
+          "to": "raise-31"
+         }
+        ]
+       }
+      ],
+      "fixtures": [
+       {
+        "id": "add-rectangle-added",
+        "label": "Add a rectangle",
+        "outcome": "added",
+        "given": [],
+        "do": [
+         {
+          "press": {
+           "text": "+ Rectangle"
+          }
+         }
+        ],
+        "expect": [
+         {
+          "of": {
+           "selector": "[data-name=\"Rectangle 4\"]"
+          },
+          "at": [
+           "length"
+          ],
+          "equals": 1,
+          "says": "A fourth rectangle is on the canvas."
+         },
+         {
+          "of": {
+           "selector": "[data-name=\"Rectangle 4\"]"
+          },
+          "at": [
+           0,
+           "attributes",
+           "stroke"
+          ],
+          "equals": "#173c68",
+          "says": "The new rectangle is selected."
+         },
+         {
+          "of": {
+           "selector": "text"
+          },
+          "find": {
+           "text": "Rectangle 4  /  Canvas"
+          },
+          "at": [
+           "text"
+          ],
+          "equals": "Rectangle 4  /  Canvas",
+          "says": "The caption names the new rectangle."
+         }
+        ]
+       },
+       {
+        "id": "add-rectangle-full",
+        "label": "Add a rectangle when full",
+        "outcome": "full",
+        "given": [
+         {
+          "press": {
+           "text": "+ Rectangle",
+           "times": 60
+          }
+         }
+        ],
+        "do": [
+         {
+          "press": {
+           "text": "+ Rectangle"
+          }
+         }
+        ],
+        "expect": [
+         {
+          "of": {
+           "selector": "[data-name]"
+          },
+          "at": [
+           "length"
+          ],
+          "equals": 64,
+          "says": "The drawing still holds 64 items."
+         },
+         {
+          "of": {
+           "selector": "text"
+          },
+          "find": {
+           "text": "Drawing full (64 items)"
+          },
+          "at": [
+           "text"
+          ],
+          "equals": "Drawing full (64 items)",
+          "says": "The caption says the drawing is full."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "port": "on-line-228",
+      "id": "add-container",
+      "label": "Add a container",
+      "obligation": "A press of + Container adds a new container to the canvas and selects it, unless the drawing is full.",
+      "input": [
+       {
+        "name": "name",
+        "says": "the container name the button adds"
+       }
+      ],
+      "event": "The person presses + Container.",
+      "outcomes": [
+       {
+        "id": "added",
+        "label": "Container added",
+        "says": "A new container appears on the canvas and is selected.",
+        "classification": "success"
+       },
+       {
+        "id": "full",
+        "label": "Drawing full",
+        "says": "The drawing already holds 64 items, so no container is added and the caption says the drawing is full.",
+        "classification": "refusal"
+       }
+      ],
+      "operations": [
+       {
+        "id": "check-full",
+        "label": "Check room",
+        "does": "Check whether the drawing already holds 64 items.",
+        "at": [
+         {
+          "circuit": "src-main-full"
+         }
+        ]
+       },
+       {
+        "id": "make-container",
+        "label": "Make the container",
+        "does": "Create the container frame with its label.",
+        "at": [
+         {
+          "circuit": "src-main-make-container"
+         }
+        ]
+       },
+       {
+        "id": "place-container",
+        "label": "Place and select it",
+        "does": "Append the container to the canvas, place it in the next slot, and select it.",
+        "at": [
+         {
+          "circuit": "src-main-container",
+          "from": "take-10",
+          "to": "raise-29"
+         }
+        ]
+       }
+      ],
+      "fixtures": [
+       {
+        "id": "add-container-added",
+        "label": "Add a container",
+        "outcome": "added",
+        "given": [],
+        "do": [
+         {
+          "press": {
+           "text": "+ Container"
+          }
+         }
+        ],
+        "expect": [
+         {
+          "of": {
+           "selector": "[data-name=\"Container 2\"]"
+          },
+          "at": [
+           "length"
+          ],
+          "equals": 1,
+          "says": "A second container is on the canvas."
+         },
+         {
+          "of": {
+           "selector": "[data-name=\"Container 2\"]"
+          },
+          "at": [
+           0,
+           "attributes",
+           "stroke"
+          ],
+          "equals": "#173c68",
+          "says": "The new container is selected."
+         },
+         {
+          "of": {
+           "selector": "text"
+          },
+          "find": {
+           "text": "Container 2  /  Canvas"
+          },
+          "at": [
+           "text"
+          ],
+          "equals": "Container 2  /  Canvas",
+          "says": "The caption names the new container."
+         }
+        ]
+       },
+       {
+        "id": "add-container-full",
+        "label": "Add a container when full",
+        "outcome": "full",
+        "given": [
+         {
+          "press": {
+           "text": "+ Rectangle",
+           "times": 60
+          }
+         }
+        ],
+        "do": [
+         {
+          "press": {
+           "text": "+ Container"
+          }
+         }
+        ],
+        "expect": [
+         {
+          "of": {
+           "selector": "[data-name]"
+          },
+          "at": [
+           "length"
+          ],
+          "equals": 64,
+          "says": "The drawing still holds 64 items."
+         },
+         {
+          "of": {
+           "selector": "text"
+          },
+          "find": {
+           "text": "Drawing full (64 items)"
+          },
+          "at": [
+           "text"
+          ],
+          "equals": "Drawing full (64 items)",
+          "says": "The caption says the drawing is full."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "port": "nudge",
+      "id": "move-right",
+      "label": "Move the selected item right",
+      "obligation": "A press of Move right shifts the selected item right by up to 20 units, stopping at the edge of its layer.",
+      "input": [
+       {
+        "name": "selected",
+        "says": "the item currently selected"
+       }
+      ],
+      "event": "The person presses Move right.",
+      "outcomes": [
+       {
+        "id": "moved",
+        "label": "Item moved right",
+        "says": "The selected item's transform gains a rightward translate.",
+        "classification": "success"
+       }
+      ],
+      "operations": [
+       {
+        "id": "nudge",
+        "label": "Nudge right",
+        "does": "Translate the selected item right by up to 20 units, clamped to its layer's limit.",
+        "at": [
+         {
+          "circuit": "src-main-nudge"
+         }
+        ]
+       }
+      ],
+      "fixtures": [
+       {
+        "id": "move-right-moved",
+        "label": "Move the selected rectangle right",
+        "outcome": "moved",
+        "given": [],
+        "do": [
+         {
+          "press": {
+           "text": "Move right"
+          }
+         }
+        ],
+        "expect": [
+         {
+          "of": {
+           "selector": "[data-name=\"Rectangle 1\"]"
+          },
+          "at": [
+           0,
+           "attributes",
+           "transform"
+          ],
+          "equals": "translate(84, 85) translate(20, 0)",
+          "says": "The rectangle moved 20 units right."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "port": "on-line-229",
+      "id": "paint-red",
+      "label": "Paint the selected item red",
+      "obligation": "A press of Paint it red fills the selected item's shape red.",
+      "input": [
+       {
+        "name": "selected",
+        "says": "the item currently selected"
+       }
+      ],
+      "event": "The person presses Paint it red.",
+      "outcomes": [
+       {
+        "id": "painted",
+        "label": "Item painted red",
+        "says": "The selected item's shape is filled red.",
+        "classification": "success"
+       }
+      ],
+      "operations": [
+       {
+        "id": "paint",
+        "label": "Paint red",
+        "does": "Set the fill of the selected item's shape to red.",
+        "at": [
+         {
+          "circuit": "src-main-on-line-229"
+         }
+        ]
+       }
+      ],
+      "fixtures": [
+       {
+        "id": "paint-red-painted",
+        "label": "Paint the selected rectangle red",
+        "outcome": "painted",
+        "given": [],
+        "do": [
+         {
+          "press": {
+           "text": "Paint it red"
+          }
+         }
+        ],
+        "expect": [
+         {
+          "of": {
+           "selector": "[data-name=\"Rectangle 1\"] rect"
+          },
+          "at": [
+           0,
+           "attributes",
+           "fill"
+          ],
+          "equals": "red",
+          "says": "The rectangle's fill is red."
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "finishReason": "stop"
+  },
+  "usage": {
+   "inputTokens": 10306,
+   "outputTokens": 1653,
+   "cachedInputTokens": 10112
+  },
+  "receipt": {
+   "requestId": "propose-project-scenarios-80b7c39b-64fe-4827-916a-b28050423e28",
+   "requestLineage": [
+    "project:f6180f81-a232-3d96-fcf1-87a678e95529",
+    "sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d"
+   ],
+   "modelProviderId": "deepseek/deepseek-flash",
+   "model": "deepseek-flash",
+   "httpStatus": 200,
+   "usage": {
+    "inputTokens": 10306,
+    "outputTokens": 1653,
+    "cachedInputTokens": 10112
+   },
+   "startedAt": "2026-12-21T18:36:49.9568645Z",
+   "completedAt": "2026-12-21T18:36:55.0391603Z"
+  }
+ }
+}

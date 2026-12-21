@@ -885,6 +885,8 @@
     "coverage",
     "unassigned",
     "unassignedSays",
+    "atLine",
+    "atLines",
     "openRange",
     "stale",
     "staleOne",
@@ -1049,6 +1051,14 @@
     },
     "unassignedSays": {
      "$ref": "#/$defs/words"
+    },
+    "atLine": {
+     "$ref": "#/$defs/words",
+     "description": "Where a circuit no scenario names stands in the code, when it was read from one line: {file}, {from}."
+    },
+    "atLines": {
+     "$ref": "#/$defs/words",
+     "description": "Where a circuit no scenario names stands in the code: {file}, from line {from} to {to}."
     },
     "openRange": {
      "$ref": "#/$defs/words"

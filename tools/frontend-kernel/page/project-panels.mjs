@@ -85,14 +85,19 @@ try {
   // The person's path: Coding agent › Frontend kernel › Project code, then the project's code in the shell's list.
   await openProject(page, origin, project);
   await board.waitFor({ timeout: 120000 });
-  // A project that keeps scenarios opens on a scenario's cell: every circuit is one press away, as a person reaches it.
-  const every = board.locator('[data-t="alt:circuits"]');
-  if (await every.count()) await every.first().click();
-  // A draft this page hasn't read draws no circuit: Run circuit reads it, then runs it. The board is measured once the
+  // A draft this page hasn't read draws no circuit: Run circuit reads it, then runs it. A project that keeps scenarios then
+  // opens on a scenario's cell, where every circuit is one press away, as a person reaches it. The board is measured once the
   // reading has answered and what it draws has stood still for two seconds.
-  const drawing = board.locator('.fk-cam > svg[viewBox]');
-  const ran = !(await drawing.count());
-  if (ran) { asked = true; await page.locator('[data-t="run:go"]').first().click(); }
+  const drawing = board.locator('.fk-cam > svg[viewBox]'), cellShown = page.locator('.fk-idboard.fk-idscn');
+  const drawn = (/** @type {number} */ timeout) => Promise.race([drawing.waitFor({ timeout }), cellShown.waitFor({ timeout })]);
+  await drawn(15000).catch(() => {});
+  const ran = !(await drawing.count()) && !(await cellShown.count());
+  if (ran) { asked = true; await page.locator('[data-t="run:go"]').first().click(); await drawn(300000); }
+  // The cell can be drawn again once the reading answers: All circuits is pressed until the circuits stand, as a person would.
+  for (let tries = 0; tries < 5 && !(await drawing.count()); tries++) {
+    if (await cellShown.count()) await board.locator('[data-t="alt:circuits"]').first().click();
+    await drawing.waitFor({ timeout: 20000 }).catch(() => {});
+  }
   await drawing.waitFor({ timeout: 300000 });
   for (let last = '', since = Date.now(); Date.now() - since < 2000;) {
     await page.waitForTimeout(250);
@@ -100,7 +105,8 @@ try {
     if (now !== last) { last = now; since = Date.now(); }
   }
   const first = await settled();
-  console.log(JSON.stringify({ source, project, ran: ran ? 'Run circuit pressed: the draft had no reading on this page' : 'already drawn', canvas: first.canvas, whole: first.whole }));
+  const shownSource = await board.locator('[data-t^="src:"].on, [data-t^="src:"][aria-pressed="true"], [data-t^="src:"][aria-selected="true"]').first().getAttribute('data-t').catch(() => null);
+  console.log(JSON.stringify({ source, project, ran: ran ? 'Run circuit pressed: the draft had no reading on this page' : 'already drawn', circuit: shownSource, canvas: first.canvas, whole: first.whole }));
   say('opens with the whole circuit fitted', near(first.scale, first.fit, 0.01) && first.frame === 'whole', shown(first));
 
   await press('zoom:in');

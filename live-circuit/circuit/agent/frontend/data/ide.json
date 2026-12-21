@@ -677,6 +677,8 @@
   "coverage": "{claimed} of {steps} steps are claimed by an operation",
   "unassigned": "Unassigned · {n} steps",
   "unassignedSays": "Steps no operation claims. They are never made into a scenario to raise the count.",
+  "atLine": "{file}, line {from}",
+  "atLines": "{file}, lines {from}–{to}",
   "openRange": "Open its circuit",
   "stale": "Kept for another revision. Its bindings were checked against this one, and what no longer resolves is stale, so its results don't stand.",
   "staleOne": "Stale: no longer resolves on this revision",

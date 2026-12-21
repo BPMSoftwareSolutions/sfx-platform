@@ -725,7 +725,9 @@ function cellHtml(D, S, sc) {
     return `<li class="fk-sc-f"><span class="fk-sc-fh">${icon('fixture')}<b>${esc(f.label)}</b><small>${esc(fill(W.proves, { variant: variant?.label ?? f.outcome }))}</small>${state}</span>${said ? `<ul class="fk-sc-rows">${said}</ul>` : ''}${why}</li>`;
   }).join('');
   const n = c.rev?.n ?? '', run = checkable(D, S, sc) ? btn('scfx:run', `${icon('play')}<span>${esc(W.run)}</span>`, 'act', fill(W.runSays, { n })) : `<button type="button" class="act" disabled title="${esc(sc.fixtures.length ? W.runWaits : W.unproved)}">${icon('play')}<span>${esc(W.run)}</span></button>`;
-  const left = x.unassigned.map((/** @type {any} */ u, /** @type {number} */ i) => `<li>${u.at.resolved ? btn(`unas:${i}`, `${icon('route')}<span>${esc(u.says)}</span>`, 'fk-sc-un', W.openRange) : `<span>${esc(u.says)}</span><small>${esc(W.staleOne)}</small>`}</li>`).join('');
+  // Each circuit no scenario names, by where it stands in the code (the lines its reading credits), then what is said of it.
+  const left = x.unassigned.map((/** @type {any} */ u, /** @type {number} */ i) => { const at = placeOf(W, c.RR ?? c.B, u.at.circuit), name = at ? `<b>${esc(at)}</b>` : '';
+    return `<li>${u.at.resolved ? btn(`unas:${i}`, `${icon('route')}${name}<span>${esc(u.says)}</span>`, 'fk-sc-un', W.openRange) : `${name}<span>${esc(u.says)}</span><small>${esc(W.staleOne)}</small>`}</li>`; }).join('');
   return `<div class="fk-sc-cell"><div class="fk-sc-id">${who}<span class="fk-sc-basis">${esc(W.basis[sc.basis])}</span><span class="fk-sc-acts">${acts}</span></div>`
     + `<p class="fk-sc-ob">${esc(sc.obligation)}</p>`
     + `<div class="fk-sc-row"><section class="fk-sc-in"><h4>${esc(W.input)}</h4><ul>${input}</ul></section>${event}<section class="fk-sc-out"><h4>${esc(W.outcome)}</h4><ul>${outs}</ul></section></div>`
@@ -773,6 +775,17 @@ export function scenarioBoardHtml(D, S) {
 
 // ------------------------------------------------------------------ the run, played step by step
 
+/**
+ * Where a circuit stands in the code, in the person's terms: the file its reading credits first and the lines it credits there, or null
+ * where it credits none. @param {any} W the scenarios' words @param {any} R the revision @param {string} source
+ */
+const placeOf = (W, R, source) => {
+  const forms = (R?.trace?.[source] ?? []).filter((/** @type {any} */ f) => f.file && Number.isInteger(f.line));
+  if (!forms.length) return null;
+  const file = forms[0].file, lines = forms.filter((/** @type {any} */ f) => f.file === file).map((/** @type {any} */ f) => f.line);
+  const from = Math.min(...lines), to = Math.max(...lines);
+  return fill(from === to ? W.atLine : W.atLines, { file, from, to });
+};
 /** A circuit's name without its project's. @param {any} P @param {string} source */
 const shortOf = (P, source) => source.replace(new RegExp(`^(${P.slug ?? P.id}|${P.id})-`), '');
 /** The steps of the run shown, where the view plays runs (D.plays). @param {any} D @param {any} S */
