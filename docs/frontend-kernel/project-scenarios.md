@@ -116,6 +116,10 @@ makes the Event happen as a person would (`do`), then checks what the page shows
 - A step presses an element, sends a pointer event at an element, or calls an
   export of the entry with JSON arguments. An element is found by its text or by
   a selector.
+- A press can say how many `times` it repeats. Each press waits until the
+  circuit the previous press started has completed, or until `live.fixtureRepeat`
+  in `look.json` has passed. This fills a page the way a person does, so a full
+  drawing is 64 presses of **+ Circle**, not 64 rows written out.
 - An expectation reads a probe: the elements a selector matches, or an export's
   answer. It can pick the first row that matches given fields, follow a path,
   then require a value (`equals`), or require the value it had before the Event
@@ -198,7 +202,8 @@ It has three steps:
 3. **answer** derives the same again, holds the model's answer to the form asked,
    and gives back each scenario as the contract takes it: proposed and inferred.
    An operation whose circuits the event all reaches is marked derived, and any
-   other is marked inferred. An answer outside that form comes back `NOT_PROPOSED`,
+   other is marked inferred. Every circuit no operation names is listed as
+   unassigned, by rule. An answer outside that form comes back `NOT_PROPOSED`,
    with why.
 
 The page builds the request with `proposalRequestOf`. The index carries each
@@ -216,11 +221,29 @@ steps with the SEJ engine on the drawing project's revision:
 - The guards include `full`'s `completion-7` and `shape`'s `completion-9`.
 
 The command is published and activated from the API catalogue page, one
-capability per generation, by `tools/foundry/publish-source.mjs`. Its fixture
+capability per generation, by `tools/foundry/publish-source.mjs`. Its `revise`
+step replaces the published command's steps with the form's. Its fixture
 twin keeps `derive` and `answer`, and a declared read answers `ask` with what
 `ask-model` answered in a recorded run (`recorded.json`). The twin is published
 once that run exists, so its fixture ends in `PROPOSED` on the kernel with only
 the model's answer mocked.
+
+### What the live runs showed (December 21)
+
+The command was published and activated on staging as generations 95, 96 and
+97. Each generation was revised from the evidence of the last.
+
+- **Generation 95, run `f0b6ff75`.** The answer was `PROPOSED`: six scenarios
+  and 17 fixtures, with every operation derived. The page refused the document
+  because three expectations used `find` without a value to require. The
+  instructions now say that every expectation requires `equals` or `unchanged`.
+- **Generations 96 and 97, runs `d9da87da` and `e7061380`.** Both runs ended
+  `RESPONSE_FORMAT_NOT_SATISFIED`. A direct `ask-model` run with the same
+  request (`c3339ffa`) stopped normally after 3,553 tokens. Its text is not
+  JSON: one closing bracket is missing after a 64-row `openDrawing` argument.
+  The model wrote a full drawing as a long nested list and lost count of its
+  brackets. A press with `times` removes the list: the instructions now ask for
+  presses, never a list of many rows.
 
 ## Acceptance
 

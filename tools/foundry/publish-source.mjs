@@ -3,6 +3,7 @@
 // a consumer's scenes (tools/readiness/commands.mjs) through the API catalogue's own page on deployed staging, in a visible Chrome window signed in with the person's saved session. One capability per generation.
 //
 //   node --import ./tools/frontend-kernel/register.mjs tools/foundry/publish-source.mjs publish <id>
+//   node --import ./tools/frontend-kernel/register.mjs tools/foundry/publish-source.mjs revise <id>     Revise its steps of a published command
 //   node --import ./tools/frontend-kernel/register.mjs tools/foundry/publish-source.mjs activate <id> <generation>@<digest8>
 //
 // publish: New capability. A command is typed into Declare the steps; a twin, which carries its fixture, is loaded as a complete declaration
@@ -19,7 +20,7 @@ import { commandsOf } from '../readiness/commands.mjs';
 import { form as proposal, twinOf as proposalTwinOf } from '../../docs/coding-agent/propose-project-scenarios/form.mjs';
 import { draftOf } from '../../live-circuit/circuit/api-catalogue/js/lens.js';
 import { A } from '../../live-circuit/circuit/api-catalogue/js/data.js';
-import { documentOf, storedText, checkedDocument } from '../../live-circuit/circuit/api-catalogue/js/declaration.js';
+import { documentOf, storedText, checkedDocument, stepsOf } from '../../live-circuit/circuit/api-catalogue/js/declaration.js';
 import { sha256 } from '../../live-circuit/circuit/api-catalogue/js/sha256.js';
 import { INDEX, ACTIVE } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
 
@@ -164,6 +165,40 @@ async function publish(id) {
   } finally { await browser.close(); }
 }
 
+// revise: Revise its steps on a published command, its steps replaced by the form's and nothing else of its document, then Publish. The
+// one POST let through is a host-catalog-change.v1 revising exactly this command, whose document's steps read back as the form's.
+async function revise(id) {
+  const f = formsOf().find(x => x.id === id);
+  assert.ok(f && !f.fixtures.length, 'Revise only a command declared by its steps: ' + id);
+  const steps = JSON.parse(f.form.ports);
+  say('declaration', { id, steps: steps.map(s => s.name), chars: f.form.ports.length });
+  const { browser, page, seen } = await open('/circuit/api-catalogue');
+  try {
+    const sent = await guard(page, seen, input => input?.operation === 'publish' && input.contractId === CHANGE && input.action === 'revise' &&
+      input.capabilityId === id && !!input.document && JSON.stringify(stepsOf(input.document)) === JSON.stringify(steps) && sent.length === 0);
+    await page.waitForSelector(`[data-t="command:${id}"]`, { state: 'attached', timeout: 120000 });
+    say('list drawn', { revision: seen.index?.revision ?? null });
+    await page.locator(`[data-t="command:${id}"]`).first().dispatchEvent('click');
+    const act = page.locator('[data-t="act:steps"]');
+    await act.waitFor({ timeout: 300000 });
+    await act.click();
+    const ports = page.locator('[data-editor="steps"] [data-form="ports"]');
+    await ports.waitFor({ timeout: 120000 });
+    await ports.fill(f.form.ports);
+    say('steps typed', { steps: steps.length });
+    const ok = page.locator('[data-t="ok"]');
+    await ok.waitFor({ timeout: 30000 });
+    assert.ok(await ok.isEnabled(), 'Revise its steps is not offered: ' + (await toastOf(page)));
+    await ok.click();
+    say('staged', await toastOf(page));
+    await page.waitForFunction(() => !document.querySelector('[data-t="top:publish"]')?.disabled, null, { timeout: 120000 });
+    await page.locator('[data-t="top:publish"]').click();
+    const said = await waitToast(page, /was published|unconfirmed|did not|could not/i, 540000);
+    say('published', { said, sent, refused: seen.refused, errors: seen.errors });
+    assert.match(said, /was published/);
+  } finally { await browser.close(); }
+}
+
 async function activate(id, gen) {
   assert.match(gen ?? '', /^\d+@[0-9a-f]{8}$/, 'Name the candidate as <generation>@<digest8>');
   const { browser, page, seen } = await open('/circuit/api-catalogue?sel=' + encodeURIComponent('gen:' + gen));
@@ -205,6 +240,7 @@ async function check(gen) {
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const [step, id, gen] = process.argv.slice(2);
   if (step === 'publish') await publish(id);
+  else if (step === 'revise') await revise(id);
   else if (step === 'activate') await activate(id, gen);
   else if (step === 'check') await check(id);
   else if (step === 'forms') for (const f of formsOf()) say('form', { id: f.id, digest: f.digest, fixtures: f.fixtures.length, route: f.path || null, invokes: f.invokes ?? [] });

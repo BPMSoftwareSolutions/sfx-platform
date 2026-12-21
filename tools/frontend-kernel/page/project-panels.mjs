@@ -16,58 +16,22 @@
 //   node tools/frontend-kernel/page/project-panels.mjs desktop [--project <id>]        the desktop app from this checkout
 // Every client is signed in with the saved `sfx login` session for api-staging. It prints one line per step and exits 1
 // when a step does not hold.
-import { mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { chromium, _electron as electron } from '../../../desktop/node_modules/playwright/index.mjs';
-import { sessionStore } from '../../../clients/api/session-store.mjs';
-import { webClient } from '../../coverage/clients.mjs';
+import { openClient, openProject, stagingToken } from './client.mjs';
 
 const root = new URL('../../../', import.meta.url);
 const args = process.argv.slice(2), flag = args.indexOf('--project');
 const project = flag >= 0 ? args.splice(flag, 2)[1] : 'f6180f81-a232-3d96-fcf1-87a678e95529';
 const [client, given] = args;
 if (!['web', 'desktop'].includes(client)) throw new Error('Expected web or desktop');
-const API = 'https://api-staging.sidefx.io', store = sessionStore(), { endpoint } = store.selected();
-if (endpoint !== API) throw new Error(`The saved sfx login session is for ${endpoint}, not ${API}`);
-const token = store.read(endpoint)?.token;
-if (!token) throw new Error('No saved sfx login session: run sfx login first');
+const token = stagingToken();
 const L = JSON.parse(await readFile(new URL('live-circuit/circuit/agent/frontend/data/look.json', root), 'utf8')).camera;
 const Wd = JSON.parse(await readFile(new URL('live-circuit/circuit/agent/frontend/data/ide.json', root), 'utf8')).board.download;
 
-/** The page in a visible client, signed in, how to close it, and (on the desktop) the folder its downloads are saved in. */
-async function open() {
-  if (client === 'desktop') {
-    const base = { ...process.env }; delete base.ELECTRON_RUN_AS_NODE; delete base.ELECTRON_DISABLE_SANDBOX;
-    const profile = await mkdtemp(join(tmpdir(), 'sfx-project-panels-')), saved = join(profile, 'downloads');
-    await mkdir(saved);
-    const app = await electron.launch({ args: [new URL('desktop/', root).pathname.replace(/^\/([A-Za-z]:)/, '$1')], env: { ...base, SFX_DESKTOP_USER_DATA: profile, SFX_DESKTOP_DOWNLOADS: saved }, chromiumSandbox: true, timeout: 60000 });
-    const page = await app.firstWindow();
-    await page.waitForURL((u) => u.protocol === 'http:', { waitUntil: 'load', timeout: 60000 });
-    const resize = async (/** @type {number} */ width, /** @type {number} */ height) => {
-      await app.evaluate(({ BrowserWindow }, s) => BrowserWindow.getAllWindows()[0].setContentSize(s.width, s.height), { width, height });
-      await page.waitForFunction((s) => innerWidth === s.width && innerHeight === s.height, { width, height }, { timeout: 5000 }).catch(() => {});
-    };
-    await resize(1440, 900);
-    return { page, origin: new URL(page.url()).origin, source: 'desktop from this checkout', resize, saved, close: async () => { await app.close(); await rm(profile, { recursive: true, force: true }); } };
-  }
-  if (given === 'local') {
-    const web = await webClient({ headless: false, session: token });
-    await web.size(1440, 900);
-    return { page: web.page, origin: web.origin, source: `this checkout's web image at ${web.origin}, against api-staging`, resize: web.size, close: web.close };
-  }
-  const origin = given ?? 'https://sidefx-web-staging.azurewebsites.net';
-  const browser = await chromium.launch({ headless: false }).catch(() => chromium.launch({ headless: false, channel: 'chrome' }));
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await context.addCookies([{ name: '__Host-sfx-session', value: token, url: origin + '/', secure: true, httpOnly: true, sameSite: 'Strict' }]);
-  const release = await fetch(origin + '/healthz').then((r) => r.json()).then((h) => String(h.release ?? 'unknown').slice(0, 8), () => 'unknown');
-  const page = await context.newPage();
-  return { page, origin, source: `${origin} release ${release}`, resize: (/** @type {number} */ width, /** @type {number} */ height) => page.setViewportSize({ width, height }), close: () => browser.close() };
-}
-
-const { page, origin, source, resize, close, saved = null } = await open();
+const { page, origin, source, resize, close, saved = null } = await openClient(/** @type {'web' | 'desktop'} */ (client), given, token, 'project-panels');
 /** Presses a download and reads the file it gives: the browser's download, or the file the desktop saves in its folder. @param {string} t */
 async function received(t) {
   const control = page.locator(`[data-t="${t}"]`).first();
@@ -119,14 +83,11 @@ const shown = (/** @type {any} */ m) => ({ scale: +m.scale.toFixed(4), label: +m
 
 try {
   // The person's path: Coding agent › Frontend kernel › Project code, then the project's code in the shell's list.
-  await page.goto(`${origin}/circuit/agent?frontend=project`);
-  // The first of its links a person can press where it stands: a group's code link can be drawn clipped while the group is folded.
-  const links = page.locator(`a[href*="project=${project}"]`);
-  await links.first().waitFor({ state: 'attached', timeout: 60000 });
-  const reach = await links.evaluateAll((as) => as.findIndex((a) => { const b = a.getBoundingClientRect(), e = b.width && b.height ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null; return !!e && a.contains(e); }));
-  if (reach < 0) throw new Error('The project is listed but none of its links can be pressed');
-  await links.nth(reach).click();
+  await openProject(page, origin, project);
   await board.waitFor({ timeout: 120000 });
+  // A project that keeps scenarios opens on a scenario's cell: every circuit is one press away, as a person reaches it.
+  const every = board.locator('[data-t="alt:circuits"]');
+  if (await every.count()) await every.first().click();
   // A draft this page hasn't read draws no circuit: Run circuit reads it, then runs it. The board is measured once the
   // reading has answered and what it draws has stood still for two seconds.
   const drawing = board.locator('.fk-cam > svg[viewBox]');

@@ -109,6 +109,12 @@
       "press": {
        "$ref": "#/$defs/target",
        "description": "A click on the element, as a person's press."
+      },
+      "times": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 256,
+       "description": "How many presses the step makes, one after another, each once the circuit it started has completed (look.json live.fixtureRepeat at most): a page filled as a person fills it, never a long list of rows. One when absent."
       }
      }
     },

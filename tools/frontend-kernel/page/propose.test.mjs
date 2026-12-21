@@ -55,7 +55,6 @@ const told = {
         expect: [{ of: saved, unchanged: true, says: 'The drawing is as it was.' }] },
     ],
   }],
-  unassigned: [{ at: { circuit: 'src-main-nudge' }, says: 'Moving an item is not proposed yet.' }],
 };
 
 test('the request the page sends holds its contract, and carries the SEJ index, never a step\'s expression', () => {
@@ -108,6 +107,9 @@ test('the answer holds the model to the form asked and marks each operation deri
   assert.equal(sc.basis, 'inferred');
   assert.equal(sc.port, undefined, 'only what the contract takes is given back');
   assert.deepEqual(Object.fromEntries(sc.operations.map((/** @type {any} */ o) => [o.id, o.basis])), { receive: 'derived', 'check-room': 'derived', make: 'derived', 'start-up': 'inferred' });
+  // Every circuit no operation names is unassigned, by rule: here all but the five the scenario's operations name.
+  const named = ['src-main-on-line-225', 'src-main-full', 'src-main-shape', 'src-main-make-shape', 'src-main-initialize'];
+  assert.deepEqual(out.unassigned.map((/** @type {any} */ u) => u.at.circuit).sort(), Object.keys(revision.sources).filter((id) => !named.includes(id)).sort());
   const circle = out.events.find((/** @type {any} */ e) => e.port === 'on-line-225');
   assert.equal(circle.source, 'src-main-on-line-225');
   assert.ok(circle.reaches >= 6 && circle.guards >= 2, JSON.stringify(circle));

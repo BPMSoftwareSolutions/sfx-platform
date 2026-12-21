@@ -5,7 +5,8 @@
 // handed to the page), what each reaches (the circuits its raises call, closed over by directed-graph-closure) and the guards of those circuits
 // (a completion that ends its circuit early). It asks the governed ask-model command one typed question, the derivations and the code given.
 // `ask` invokes it. `answer` derives the same again from the request, holds the model's answer to the form asked, and gives back each scenario as
-// the scenarios contract takes it: proposed, inferred, each operation over circuits its event reaches marked derived. Nothing is written.
+// the scenarios contract takes it: proposed, inferred, each operation over circuits its event reaches marked derived; and, by rule, every
+// circuit no operation names as unassigned. Nothing is written.
 //
 // The twin keeps `derive` and `answer` and answers `ask` by a declared read of what ask-model answered in a recorded run, so its fixture runs on
 // the kernel with only the model's answer mocked and ends in PROPOSED.
@@ -85,8 +86,8 @@ const VALID = ALL([
 ]);
 
 // ------------------------------------------------------------------ the question
-/** The answer's form: the contract's scenario as the model gives it, without what the rules and the person decide (identity, basis), and
- * with the event it is about (port); an operation without its basis. */
+/** The answer's form: the contract's scenarios as the model gives them, without what the rules and the person decide (identity, basis, and
+ * the circuits no operation names), each with the event it is about (port); an operation without its basis. */
 export function answerForm() {
   const $defs = structuredClone(contract.$defs), sc = $defs.scenario, op = $defs.operation;
   for (const k of ['identity', 'basis']) { delete sc.properties[k]; sc.required = sc.required.filter((/** @type {string} */ r) => r !== k); }
@@ -94,8 +95,8 @@ export function answerForm() {
   sc.required = ['port', ...sc.required];
   delete op.properties.basis; op.required = op.required.filter((/** @type {string} */ r) => r !== 'basis');
   delete $defs.basis;
-  return { type: 'object', additionalProperties: false, required: ['scenarios', 'unassigned'], $defs,
-    properties: { scenarios: { type: 'array', minItems: 1, maxItems: Q.most, items: { $ref: '#/$defs/scenario' } }, unassigned: contract.properties.unassigned } };
+  return { type: 'object', additionalProperties: false, required: ['scenarios'], $defs,
+    properties: { scenarios: { type: 'array', minItems: 1, maxItems: Q.most, items: { $ref: '#/$defs/scenario' } } } };
 }
 const instruction = Q.instruction.map((/** @type {string} */ s) => s.replaceAll('{most}', String(Q.most))).join('\n\n');
 
@@ -133,6 +134,10 @@ const SCENARIO = LET({ EV: FIND(B('EVENTS'), 'e', SAME(P('port', 'e'), P('port',
   })),
   fixtures: LIST(P('fixtures', 's')),
 })));
+/** Every circuit no operation of a proposed scenario names, by rule: the contract's unassigned ranges. */
+const NAMED = { op: 'some', from: LIST(P('scenarios', 'V')), as: 'sc', where: { op: 'some', from: LIST(P('operations', 'sc')), as: 'o',
+  where: { op: 'some', from: LIST(P('at', 'o')), as: 'a', where: SAME(P('circuit', 'a'), P('id', 's')) } } };
+const UNASSIGNED = MAP(FILTER(B('SOURCES'), 's', IF(NAMED, L(false), L(true))), 's', O({ at: O({ circuit: P('id', 's') }), says: L(Q.unassignedSays) }));
 const ANSWER = LET({
   ...DERIVED,
   E0: P('result'),
@@ -141,7 +146,7 @@ const ANSWER = LET({
   OK: ALL([SAME(P('disposition', 'E'), L('MODEL_RESPONSE_OBTAINED')), IS(B('V'), 'object'), IS(P('scenarios', 'V'), 'array'), GT(LEN(P('scenarios', 'V')), L(0))]),
 }, IF(B('OK'),
   O({ ...ENDS, status: L('PROPOSED'), code: L(null), project: R('project'), revision: R('revision'),
-    scenarios: MAP(P('scenarios', 'V'), 's', SCENARIO), unassigned: LIST(P('unassigned', 'V')), events: EVENTS_SAID, asked: ASKED }),
+    scenarios: MAP(P('scenarios', 'V'), 's', SCENARIO), unassigned: UNASSIGNED, events: EVENTS_SAID, asked: ASKED }),
   O({ ...ENDS, status: L('NOT_PROPOSED'),
     code: IF(SAME(P('disposition', 'E'), L('MODEL_RESPONSE_OBTAINED')), L('PROPOSAL_NOT_IN_FORM'), IF(IS(P('disposition', 'E'), 'string'), P('disposition', 'E'), L('MODEL_NOT_ANSWERED'))),
     project: R('project'), revision: R('revision'), scenarios: L([]), unassigned: L([]), events: EVENTS_SAID, asked: ASKED })));

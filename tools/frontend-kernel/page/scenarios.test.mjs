@@ -267,3 +267,22 @@ test("a proposal keeps what the person accepted and replaces what was only propo
   const kept = JSON.parse(scenarioProposal(D, S, doc({ scenarios: [{ ...addItem, label: 'Renamed' }, other] }))).scenarios;
   assert.deepEqual(kept.map((x) => [x.id, x.identity, x.label]), [['add-item', 'declared', 'Add an item'], ['other', 'proposed', 'Another']]);
 });
+
+test('a press made times over is one step of the contract: a drawing filled as a person fills it, never a list of rows', () => {
+  const filled = { ...addItem.fixtures[1], given: [{ press: { text: '+ Circle' }, times: 64 }] };
+  assert.deepEqual(problems(schema, doc({ scenarios: [{ ...addItem, fixtures: [addItem.fixtures[0], filled] }] })), []);
+  for (const times of [0, 257, 1.5]) assert.ok(problems(schema, doc({ scenarios: [{ ...addItem, fixtures: [{ ...filled, given: [{ press: { text: '+ Circle' }, times }] }] }] })).length, String(times));
+});
+
+test('the preview frame presses times over, each press once the circuit the one before started has completed', async () => {
+  const { runFixture } = await import('../../../live-circuit/circuit/kernel/js/project-page.js');
+  const completed = [], seenAtPress = [];
+  const button = { textContent: '+ Circle', children: [], click() { seenAtPress.push(completed.length); setTimeout(() => completed.push({ source: 'src-main-on-line-225', outcome: 'RETURNED' }), 5); } };
+  const document = { querySelector: () => null, querySelectorAll: (/** @type {string} */ s) => (s === 'button' ? [button] : []), body: { querySelectorAll: () => [] } };
+  const api = { count: () => seenAtPress.length }, policy = { reset() {} };
+  const fx = { given: [{ press: { text: '+ Circle' }, times: 64 }], do: [press('+ Circle')], expect: [{ of: { call: 'count' } }] };
+  const report = await runFixture(fx, { win: { document }, api, drawing: null, policy, completed, pace: 0, repeat: 400 });
+  assert.equal(report.error, null);
+  assert.deepEqual([report.before, report.after], [[64], [65]]);
+  assert.deepEqual(seenAtPress.slice(0, 64), Array.from({ length: 64 }, (_, i) => i));
+});

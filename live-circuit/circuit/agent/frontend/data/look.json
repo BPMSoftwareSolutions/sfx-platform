@@ -9,7 +9,8 @@
   },
   "live": {
     "frameLoad": 6000,
-    "fixtureStep": 600
+    "fixtureStep": 600,
+    "fixtureRepeat": 400
   },
   "board": {
     "width": 1200,

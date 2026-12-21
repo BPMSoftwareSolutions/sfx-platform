@@ -55,7 +55,8 @@
       "additionalProperties": false,
       "required": [
         "frameLoad",
-        "fixtureStep"
+        "fixtureStep",
+        "fixtureRepeat"
       ],
       "properties": {
         "frameLoad": {
@@ -67,6 +68,11 @@
           "type": "integer",
           "minimum": 0,
           "description": "Milliseconds a scenario fixture stands at each step in its preview frame, so a person sees the page set up, the Event happen and what the page shows then (docs/frontend-kernel/project-scenarios.md)."
+        },
+        "fixtureRepeat": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The most milliseconds a repeated press (a step's times) waits for the circuit it started to complete before the next press."
         }
       }
     },

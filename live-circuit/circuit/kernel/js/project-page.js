@@ -34,9 +34,10 @@ export async function openPage(page, win, observe) {
 /**
  * One scenario fixture (docs/frontend-kernel/project-scenarios.md), run in this frame on the revision it opened: its given steps set the page
  * up, each expectation's probe is read, its do steps make the Event happen as a person would (a press is a click on the element, a pointer
- * step a pointer event at its centre), and each probe is read again. Each step stands for pace milliseconds so the person sees it. Only raw
- * values leave: what each probe read before and after, and the circuits that completed meanwhile. Nothing here decides a result.
- * @param {any} fx @param {{ win: any, api: any, drawing: any, policy: any, completed: any[], pace: number }} ctx
+ * step a pointer event at its centre, a press with times that many clicks), and each probe is read again. Each step stands for pace
+ * milliseconds so the person sees it. Only raw values leave: what each probe read before and after, and the circuits that completed
+ * meanwhile. Nothing here decides a result.
+ * @param {any} fx @param {{ win: any, api: any, drawing: any, policy: any, completed: any[], pace: number, repeat: number }} ctx
  */
 export async function runFixture(fx, ctx) {
   const doc = ctx.win.document, wait = ms => new Promise(ok => setTimeout(ok, ms));
@@ -56,8 +57,15 @@ export async function runFixture(fx, ctx) {
     : clone(call(p.call, p.args ?? []));
   const step = async s => {
     if (s.call) call(s.call, s.args);
-    else if (s.press) found(s.press).click();
-    else {
+    else if (s.press) {
+      // A press made times over goes as a person's would: each once the circuit it started has completed, or its interval has passed.
+      for (let n = s.times ?? 1; n > 0; n--) {
+        const last = ctx.completed.at(-1);
+        found(s.press).click();
+        await wait(0);
+        if (n > 1) for (let t = 0; t < ctx.repeat && ctx.completed.at(-1) === last; t += 10) await wait(10);
+      }
+    } else {
       const e = found(s.on), r = e.getBoundingClientRect();
       e.dispatchEvent(new ctx.win.PointerEvent('pointer' + s.pointer, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, button: 0,
         clientX: r.left + r.width / 2 + (s.dx ?? 0), clientY: r.top + r.height / 2 + (s.dy ?? 0) }));
@@ -169,7 +177,7 @@ if (typeof window !== 'undefined' && window.parent !== window && window.origin =
         // A scenario fixture the IDE runs here on the person's Run fixtures, in this fresh frame: its report is raw values only.
         if (data?.fixture) {
           requested = true;
-          try { channel.postMessage({ fixture: data.fixture.id, report: await runFixture(data.fixture, { win: window, api, drawing, policy, completed, pace: Number(data.pace) || 0 }) }); }
+          try { channel.postMessage({ fixture: data.fixture.id, report: await runFixture(data.fixture, { win: window, api, drawing, policy, completed, pace: Number(data.pace) || 0, repeat: Number(data.repeat) || 0 }) }); }
           finally { requested = false; }
           return;
         }

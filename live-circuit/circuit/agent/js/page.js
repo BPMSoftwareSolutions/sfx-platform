@@ -1555,7 +1555,8 @@ async function runScenarioFixtures(page) {
   const id = I.project, L = W.frontendLook.live, current = () => fk === page && page.S.ide?.project === id;
   for (const f of sc.fixtures) {
     if (!current()) return;
-    const limit = 2 * L.frameLoad + (f.given.length + f.do.length + 2) * (L.fixtureStep + 1000);
+    const repeats = [...f.given, ...f.do].reduce((n, s) => n + (s.times ?? 1) - 1, 0);
+    const limit = 2 * L.frameLoad + (f.given.length + f.do.length + 2) * (L.fixtureStep + 1000) + repeats * (L.fixtureRepeat + 100);
     const report = new Promise((done) => { fixtureWait = { id: f.id, done }; setTimeout(() => fixtureDone(f.id, { ran: false, error: 'timedOut' }), limit); });
     page.S = ideChecking(page.S, { scenario: sc.id, fixture: f.id });
     drawFrontend();
@@ -1585,7 +1586,7 @@ function startPage(frame, run) {
     clearTimeout(timeout);
     if (data?.failed) return fail();
     // The page has opened: a fixture's frame is sent its fixture. While it runs, the page's own reports move nothing in the IDE.
-    if (data?.opened) { if (run.fixture) pageChannel?.postMessage({ fixture: run.fixture, pace: W.frontendLook.live.fixtureStep }); return; }
+    if (data?.opened) { if (run.fixture) pageChannel?.postMessage({ fixture: run.fixture, pace: W.frontendLook.live.fixtureStep, repeat: W.frontendLook.live.fixtureRepeat }); return; }
     if (run.fixture) { if (data?.fixture === run.fixture.id) fixtureDone(run.fixture.id, data.report); return; }
     const I = fk.S.ide, R = ideHere(fk.D, fk.S).RR;
     if (data?.drawings === true && !I.run.drawing && !I.run.error) {
