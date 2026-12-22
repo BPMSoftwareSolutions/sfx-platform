@@ -3631,9 +3631,9 @@
     ]
   },
   "kernels": {
-    "design": "circuit-maintenance",
+    "design": "frontend-kernel",
     "file": "data/kernels.json",
-    "digest": "sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7",
+    "digest": "sha256:aeaa7c9a74de120d0d6910d1dca9fd3060517d014248105119016c0a32564520",
     "rule": "Every provider a circuit draws on a surface that draws circuits stands under exactly one runtime kernel, wired to it once: the kernel its profile names (a profile of the kernels document, or the one its port's declared language gives it), else the run's own kernel through the generic capability invocation, which is the document's first when the run names none.",
     "kernels": [
       {
@@ -3655,13 +3655,31 @@
         "id": "python",
         "word": "Python",
         "runtime": "Python 3.12.10"
+      },
+      {
+        "id": "node-page",
+        "word": "Node · page",
+        "runtime": "Node kernel law, in the page"
       }
     ],
     "profiles": {
       "triage-ticket": "node",
       "invoice-late-fee": "csharp",
       "stock-reorder": "java",
-      "earnings-quality": "python"
+      "earnings-quality": "python",
+      "embody": "node-page",
+      "measure": "node-page",
+      "clock": "node-page",
+      "timer": "node-page",
+      "chance": "node-page",
+      "keep": "node-page",
+      "address": "node-page",
+      "exchange": "node-page",
+      "stream": "node-page",
+      "clipboard": "node-page",
+      "download": "node-page",
+      "print": "node-page",
+      "file": "node-page"
     },
     "run": "node",
     "surfaces": [

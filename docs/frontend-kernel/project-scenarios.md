@@ -109,12 +109,13 @@ node tools/coverage/coverage.mjs scenario-resolution
 node tools/frontend-kernel/check-project-captures.mjs
 ~~~
 
-The [adopted map](../coverage/scenario-resolution.json) pins the design's kernel list.
-That list omits `node-page`. The [frontend kernel map](../coverage/frontend-kernel.json)
-and [shared profiles](../../live-circuit/circuit/sej/data/kernels.json) name it for the page.
-The gate reports those occurrences as unknown. The separate capture check reads the gate's
-ledger, verifies PNG digests and dimensions, checks the console and admissions, and compares
-each wire with the callee's project binding or provider profile. It leaves the gate verdict intact.
+The [Project code map](../coverage/scenario-resolution.json) and the
+[frontend kernel map](../coverage/frontend-kernel.json) pin the same kernel document.
+The resolver runs on `node`. The `embody` profile selects `node-page`, and a callee
+uses its own project binding. The gate checks every captured provider and its wire.
+The separate capture check verifies PNG digests and dimensions, checks the console and
+admissions, and compares each wire with the project bindings and
+[shared profiles](../../live-circuit/circuit/sej/data/kernels.json).
 
 ## What Project code shows
 

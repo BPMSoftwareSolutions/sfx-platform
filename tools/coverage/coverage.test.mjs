@@ -26,8 +26,8 @@ const NAMED = {
   'frontend-kernel': 'sha256:b9ca94a65c876fee72af9aa61c4cb27cb63d6182d34ad0f5e4eb49ec0f31f83b',
   // Formal verification's map is the one its plan names, at the design commit its adoption commit names.
   'formal-verification': 'sha256:2566d18220e7820f899574ab83b6023dbb7e8bae6274138b4f47a1f16c70705e',
-  // Repository transformation's map is the one its plan names, at the design commit its adoption commit names (December 22).
-  'scenario-resolution': 'sha256:6cf2f27f55b8e37423d6b8dd256bfafc6be28fb4596f3169a0e3fbd8fa7de1ef',
+  // Repository transformation's plan uses the frontend kernel document for Project code.
+  'scenario-resolution': 'sha256:f392d11e807d257149c8a5d4cf15c904e7737c25c54357015ed57cd1d0b72494',
 };
 const C = contracts();
 const zero = '0'.repeat(64), at = '2026-12-12T00:00:00Z';

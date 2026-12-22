@@ -32,9 +32,12 @@ test('Project code uses the resolver and page kernels pinned by the two experien
   const frontend = json('../../../docs/coverage/frontend-kernel.json').kernels;
   const { kernel, provider } = D.ruleset.scenario;
   assert.equal(D.ruleset.kernel, resolver.run);
+  assert.equal(resolver.digest, frontend.digest);
+  assert.equal(resolver.profiles[provider], kernel);
   assert.equal(frontend.profiles[provider], kernel);
   assert.equal(D.cm.kernels.profiles[provider].kernel, kernel);
   const shared = D.cm.kernels.kernels.find(k => k.id === kernel);
+  assert.equal(shared.runtime, resolver.kernels.find(k => k.id === kernel).runtime);
   assert.equal(shared.runtime, frontend.kernels.find(k => k.id === kernel).runtime);
   assert.equal(shared.language, D.ruleset.kernel);
 });

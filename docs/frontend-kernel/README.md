@@ -76,12 +76,17 @@ are written. The *Repository transformation* row of the [product contract](../sl
 | --- | --- | --- |
 | 0. The three plans first | The shared SEJ engine, the coding agent and the frontend kernel plans were adopted under their own plans before December 21, each with its coverage map. | Their open items stay in the [integration register](../integration-status.md). |
 | 1. The governing documents | The [governing principle](../scenario-driven-architecture.md) heads `AGENTS.md`. The product contract (its *Frontend kernel* row corrected, the *Repository transformation* row in place of December 21's), the agent notes, [Project code](project-scenarios.md), [OA2 and OA7](../observation-altitudes.md#oa2--circuit-assembly) and the [request](../request-scenario-resolution-backends-2026-12-21.md) say what the plan says. | Documentation only. |
-| 2. The contracts and the views, from the kept evidence | Not started at this revision. | The experience contract, the five feature files, the consumer contracts, the map and the views. Tests 1, 2, 4 and 5. |
+| 2. The contracts and the views, from the kept evidence | All five scenes passed against the [map](../coverage/scenario-resolution.json) with the frontend kernel profiles. The gate checked 70 web and desktop captures. | [Replay the scenes and check the captures](project-scenarios.md#check-the-saved-screens). |
 | 3. The agent and its commands | Not started. At generation 102 the model still grouped up to four scenarios. | The transformation agent's turn, the models it binds, `propose-project-scenarios` and `publish-project-scenarios`. Test 3. |
 | 4. The scenario reader and the page kernel | Not started. | Declared calls, binding by content, the unassigned kinds, evidence by digest, parent visits, `run-scenario-circuit` and each component's original lines. |
 | 5. The needs | Not started. | All 19 needs in the [request](../request-scenario-resolution-backends-2026-12-21.md). |
 | 6. The live verification | Not started. | The owner's walkthrough, scene by scene, by each feature file. |
 | 7. The owner's local proof | Waits on the steps above. | Then one push, on the owner's word. |
+
+```text
+scenario-resolution: 72/72 beats held, 15/15 screens captured, 0 findings
+scenario-resolution: complete
+```
 
 ## Deterministic scenario resolution, adopted December 21
 

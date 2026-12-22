@@ -14,6 +14,7 @@ assert.equal(ledger.plan, plan);
 const D = bundle(), rules = D.ruleset, declarations = D.obligations.obligations;
 const page = D.cm.kernels.profiles[rules.scenario.provider].kernel;
 assert.equal(page, rules.scenario.kernel);
+assert.equal(page, map.kernels.profiles[rules.scenario.provider]);
 assert.equal(page, frontend.kernels.profiles[rules.scenario.provider]);
 assert.equal(rules.kernel, map.kernels.run);
 
@@ -44,6 +45,7 @@ for (const shot of map.captures) {
   for (const p of e.kernels.providers) {
     const own = profiles.get(p.id), expected = own ?? e.kernels.run ?? rules.kernel;
     assert.ok(D.cm.kernels.kernels.some(k => k.id === expected), expected);
+    assert.ok(map.kernels.kernels.some(k => k.id === expected), expected);
     assert.deepEqual([p.kernel, p.through, p.wires], [expected, own ? 'profile' : 'generic-capability-invocation', 1], shot.id + ' ' + p.id);
     const key = p.id + ' → ' + p.kernel;
     seen.set(key, (seen.get(key) ?? 0) + 1);
