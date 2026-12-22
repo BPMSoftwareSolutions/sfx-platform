@@ -9,7 +9,7 @@ import { fact } from './resolution-visual.js';
 /** @param {string} path */
 export const basename = path => path.split('/').at(-1) ?? path;
 /** @param {any} value */
-function pretty(value) {
+export function sourceText(value) {
   // Keep small records on one line, with each executable step on its own.
   /** @param {any} v @param {string} indent */
   function layout(v, indent) {
@@ -41,7 +41,7 @@ export function projectFiles(D, api) {
   const P = D.surface.workspace.paths;
   const files = /** @type {Record<string,any>} */ ({});
   const entry = (/** @type {string} */ path, /** @type {any} */ attrs) => {
-    const text = attrs.text ?? pretty(attrs.value);
+    const text = attrs.text ?? sourceText(attrs.value);
     files[path] = { path, name: basename(path), language: valuesOf(D.languages), ...attrs, text, digest: sha256(text) };
   };
   for (const f of D.project.from.files) entry(P.repository + '/' + f.path, { language: f.language, kind: 'import', name: f.path, text: D.code[f.path], origin: f });
@@ -82,7 +82,7 @@ export function bufferOf(D, files, ide, path) {
   if (f.kind === 'manifest' && Object.keys(ide.edits).length) {
     const value = { ...f.value, files: f.value.files.map((/** @type {any} */ item) => ide.edits[item.path] == null ? item :
       { ...item, digest: sha256(ide.edits[item.path]) }) };
-    const text = pretty(value);
+    const text = sourceText(value);
     return { ...f, value, text, digest: sha256(text) };
   }
   const text = ide.edits[path];

@@ -10,9 +10,11 @@
  * rechecked: what still resolves stands, and the rest is stale. Pure: it reads what the page holds and admits nothing. Its findings are
  * the contract's own words and the ids they name; the page says them in data/ide.json's words.
  *
- *   SCENARIOS · readScenarios(files, revision, schema) · eventSourceOf(sc) · proposalRequestOf(o) · proposalOf(output, run)
+ *   SCENARIOS · readScenarios(files, revision, schema) · eventSourceOf(sc) · proposalRequestOf(o) · proposalEdits(output, revision, contracts) · componentSourceOf
  */
-import { problems } from '../../contract-check.js';
+import { problems, inlined } from '../../contract-check.js';
+import { sha256, canonical } from '../../sej/js/declaration.js';
+import { fill } from '../../sej/js/model.js';
 
 /** Where a project keeps its scenarios, among its files. */
 export const SCENARIOS = 'scenarios/scenarios.json';
@@ -39,14 +41,25 @@ const twice = (ids, what) => [...new Set(ids.filter((id, i) => ids.indexOf(id) !
  * The scenarios a project keeps, read against a revision ({ digest, sources }): absent where it keeps none; refused, with why, where the
  * document breaks its contract or claims what the revision it names doesn't hold; else each scenario with its operations' bindings
  * resolved, what is stale where it was kept for another revision, the unassigned ranges, and the coverage, every step counted once.
- * @param {Record<string, string>} files @param {{ digest: string, sources: Record<string, any> }} revision @param {any} schema
+ * @param {Record<string, string>} files @param {{ digest: string, sources: Record<string, any> }} revision @param {any} schema @param {any} [currentSchema]
  */
-export function readScenarios(files, revision, schema) {
+export function readScenarios(files, revision, schema, currentSchema) {
   const text = files[SCENARIOS];
   if (typeof text !== 'string') return { absent: true };
   /** @type {any} */
   let doc;
   try { doc = JSON.parse(text); } catch { return { refused: [`${SCENARIOS} is not JSON`] }; }
+  if (doc?.digests && currentSchema) {
+    const refused = problems(currentSchema, doc);
+    if (refused.length) return { refused };
+    const same = doc.revision === scenarioRevision(revision.sources);
+    if (!same) return { doc, same, stale: [], scenarios: [], canonical: true };
+    const scenarios = doc.scenarios.map((/** @type {any} */ sc) => ({ ...sc, operations: sc.operations.map((/** @type {any} */ op) => ({
+      ...op, at: op.at.map((/** @type {any} */ a) => resolve(revision.sources, a)) })) }));
+    const errors = checkBindings(doc, revision.sources);
+    if (errors.length) return { refused: errors };
+    return { doc, same, scenarios, coverage: doc.coverage, stale: [], canonical: true };
+  }
   const broken = problems(schema, doc);
   if (broken.length) return { refused: broken };
   const refused = twice(doc.scenarios.map((/** @type {any} */ s) => s.id), 'scenario');
@@ -112,14 +125,68 @@ export function proposalRequestOf({ requestId, project, entry, revision: R, file
   };
 }
 
-/**
- * The scenarios document a proposal's answer comes to: the scenarios and unassigned ranges the command gave, for the revision it names,
- * proposed by the run that answered. Null for an answer that proposed nothing.
- * @param {any} output what the run answered @param {string} run its id
- */
-export const proposalOf = (output, run) => (output?.status === 'PROPOSED' && Array.isArray(output.scenarios)
-  ? { contractId: 'project-scenarios.v1', revision: output.revision, proposed: { command: 'propose-project-scenarios', run }, scenarios: output.scenarios, unassigned: output.unassigned }
-  : null);
+/** @param {any} sources */
+export const scenarioRevision = sources => sha256(canonical(sources));
+
+/** Recompute the binding digest from the actual ordered steps. @param {any} doc @param {any} sources */
+function checkBindings(doc, sources) {
+  const errors = twice(doc.scenarios.map((/** @type {any} */ sc) => sc.id), 'scenario');
+  const binding = doc.scenarios.map((/** @type {any} */ sc) => ({ obligation: sc.obligation,
+    at: sc.operations.map((/** @type {any} */ op) => ({ id: op.id, at: op.at.map((/** @type {any} */ a) => {
+      const r = resolve(sources, a);
+      if (!r.resolved) { errors.push(r.why); return null; }
+      const steps = sources[a.circuit].steps.filter((/** @type {any} */ st) => r.steps.includes(st.name));
+      return { ...a, content: sha256(canonical(steps)) };
+    }) })) }));
+  if (sha256(canonical(binding)) !== doc.digests.binding) errors.push('BINDING_MISMATCH');
+  const steps = Object.values(sources).reduce((n, s) => n + s.steps.length, 0);
+  if (steps !== doc.coverage.steps) errors.push('STEP_COUNT_MISMATCH');
+  return errors;
+}
+
+/** Only the exact revision on screen can keep the three documents. Write the
+ * two accompanying records first. The document is the final project edit.
+ * @param {any} output @param {any} revision @param {Map<string,any>} contracts */
+export function proposalEdits(output, revision, contracts) {
+  const { project, digest, sources } = revision;
+  if (!output || scenarioRevision(sources) !== digest || output.project !== project || output.revision !== digest) return null;
+  const schema = contracts.get('frontend/contracts/propose-project-scenarios-result.schema.json');
+  const errors = problems(inlined(schema, contracts.values()), output);
+  if (errors.length) throw Error(errors.slice(0, 3).join(', '));
+  const { document, resolution, inference } = output;
+  if (resolution.project !== project || inference.project !== project ||
+      [document, resolution, inference].some(x => x.revision !== digest) ||
+      resolution.rules !== document.proposed.rules || document.proposed.command !== output.command ||
+      resolution.answers.some((/** @type {any} */ a) => a.facts.revision !== digest) ||
+      inference.inferences.some((/** @type {any} */ i) => i.revision !== digest)) return null;
+  const broken = checkBindings(document, sources);
+  if (broken.length) throw Error(broken.join(', '));
+  if (document.coverage.unassigned || document.unassigned.length || document.coverage.steps !== document.coverage.claimed ||
+      !document.scenarios.length || !document.coverage.steps) throw Error('INCOMPLETE_TRANSFORMATION');
+  return Object.entries({ 'scenarios/resolution.json': resolution, 'scenarios/inference.json': inference, [SCENARIOS]: document })
+    .map(([file, data]) => ({ file, text: JSON.stringify(data, null, 1) + '\n' }));
+}
+
+/** Convert selected ranges to component-source.v1 only after checking the
+ * imported bytes. A working edit may still show its baseline in the diff.
+ * @param {any} D @param {any} world @param {string} scenario @param {string} component @param {any[]} spans */
+export function componentSourceOf(D, world, scenario, component, spans) {
+  const files = D.project.from.files;
+  const ranges = spans.flatMap(x => {
+    const file = files.find((/** @type {any} */ f) => f.path === x.path);
+    const origin = file?.origin ?? { ...D.project.from, path: x.path };
+    const text = D.code[x.path], [from, to] = x.lines, first = origin.first ?? 1;
+    if (!x.held || !file || typeof text !== 'string' || sha256(text) !== file.bytes ||
+        !/^[a-f0-9]{40}$/.test(origin.commit) || x.commit !== origin.commit || x.repo !== origin.repo ||
+        x.file !== origin.path || from < first || from > to || to >= first + text.split('\n').length) return [];
+    const { repo, commit, path } = origin;
+    const link = fill(D.project.from.link, { repo, commit, path, from, to });
+    if (link !== x.link) return [];
+    return [{ operation: x.operation, repository: repo, commit, path, from, to, link }];
+  });
+  return { contract: 'component-source.v1', scenario, component, revision: world.id, sej: world.digest, ranges,
+    ...(ranges.length ? {} : { unavailable: D.review.words.unavailable }) };
+}
 
 /** A variant's id as SEJ spells an outcome's. @param {string} id */
 const outcomeId = (id) => id.replaceAll('-', '_');

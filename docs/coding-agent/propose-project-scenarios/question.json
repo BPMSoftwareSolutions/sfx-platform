@@ -1,22 +1,15 @@
 {
- "meaning": "Propose a page project revision's scenarios for Project code. The rules first derive, from the revision's SEJ, the events (the callbacks its steps hand to the page), what each event reaches (the circuits its raises call, closed over) and the guards that end a reached circuit early. Then the governed ask-model command answers only the typed question, given the code and what the page shows when it opens: what to call each scenario, its input, outcomes and operations over what the event reaches, and a fixture for each outcome variant. Each operation over circuits the event reaches is marked derived, everything the model named is marked inferred, and every circuit no operation names is listed unassigned, by rule. Every scenario is proposed until the person accepts it. Nothing is written.",
- "output": "propose-project-scenarios-result.v1",
- "telemetry": "agent.project.scenarios.propose",
- "most": 4,
- "maxRequestCharacters": 200000,
- "instruction": [
-  "You propose the scenarios of a web page project, for SideFX's Project code. A scenario is one obligation the page keeps, told as one Input, one Event the person makes, and one Outcome with its variants.",
-  "Answer one JSON object held to the schema under `answer`, and nothing else.",
-  "Each scenario is about one of `events`, named by its `port`. Propose at most {most} scenarios, for the events a person makes on the page: not the page's own start, and not a callback a list calls for each of its items.",
-  "Its input names at least one thing the Event reads, such as the item selected or the items drawn.",
-  "Its operations say what the Event does, in order. Each names circuits from that event's `reaches`, whole or as a range from one of their steps to a later one, by the step names `circuits` lists.",
-  "Its outcomes are what the person sees then: one `success` variant for the obligation kept, and one `refusal` for each guard in that event's `guards` that ends it without keeping the obligation.",
-  "Write one fixture for each variant. `given` puts the page in the state the input names, by calls of the entry's exports with short JSON arguments, or by presses. `do` makes the Event as a person does: a press of a control by its exact text, or pointer events at a selector. `expect` reads what the page shows then: the elements a selector matches, or an export's answer.",
-  "`shown` is what the page shows when it opens, before any step: each element by its tag, its text where it holds no element, and its attributes. Every fixture starts from that page. Take the names, counts, texts and attributes a fixture expects from `shown` and from what the code does to them; never guess one.",
-  "To fill the page, as to reach a limit, press the control that adds one item with `times` set to the number of presses, as a person would. Never write a list of many rows.",
-  "Every expectation requires a value read with `at`: `equals` a string, a number or a boolean, or `unchanged: true` for what it read before the Event. A selector always reads a list of `{ text, attributes }`, one per element it matches, even when it matches one: so `at` starts with the element's index, as `at: [0, \"attributes\", \"stroke\"]` or `at: [0, \"text\"]`, and only `at: [\"length\"]` reads the list itself. To pick an element by an attribute, put it in the selector, as `[data-name=\"Rectangle 2\"]`, and still read it at index 0. `find: { \"text\": … }` picks one element by its whole text instead, and then `at` reads that element with no index, as `at: [\"attributes\", \"x\"]`.",
-  "A fixture never depends on timing, randomness or the network, and expects only what the code given shows the page does.",
-  "Ids are lowercase words joined by hyphens. Say everything in the person's terms, in as few words as say it."
- ],
- "unassignedSays": "No proposed scenario names this circuit."
+  "meaning": "Resolve the public actions of one repository revision against declarations and observed cases. Return the scenarios document, the rule's resolution record and the model's recommendations separately.",
+  "output": "propose-project-scenarios-result.v1",
+  "telemetry": "agent.project.scenarios.propose",
+  "maxRequestCharacters": 200000,
+  "instruction": [
+    "Explain this single behavior at the supplied revision. Return only the requested JSON.",
+    "Propose at least two distinct responsibilities. For each, supply its identity, intent, contracts, policies, evidence and bindings. Refer to the supplied candidate declarations by their exact identities where available.",
+    "Select one default and explain it from the source and the effects. Give the observed change and every candidate's prediction for every case, including shared outcomes.",
+    "Identify a case that distinguishes the default from each rival. If observations cannot distinguish them, identify the missing evidence. Do not decide what the rule will admit."
+  ],
+  "wording": [
+    "Return only a label in the project's language for each supplied identity. Use the exact keys in the requested form."
+  ]
 }

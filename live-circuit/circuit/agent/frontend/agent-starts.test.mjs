@@ -5,10 +5,19 @@ import { dataOfKept, beatOf } from './replay.mjs';
 import * as F from '../js/frontend.js';
 import * as IDE from '../js/ide.js';
 
-const D = dataOfKept(), on = { ...D, proposes: true };
+const D = dataOfKept();
 const S = beatOf(D, 'stock', 'fixtures/twelve');
 
-test('a revision conversion makes starts the agent on its assembly, with no press; opening starts nothing', () => {
+const on = { ...D, proposes: true, authorizedProject: S.ide.project };
+
+test('Transform authorizes continuation on new revisions of this project only', () => {
+  for (const authorizedProject of [undefined, 'another-project']) {
+    const data = { ...on, authorizedProject };
+    assert.equal(IDE.agentStarts(data, S, true), false);
+    assert.equal(IDE.agentStarts(data, S, false), false);
+    assert.ok(F.targets(data, S).has('transform'));
+  }
+  assert.equal(F.targets({ ...on, proposes: false }, S).has('transform'), false);
   const c = IDE.here(D, S);
   assert.ok(c.rev, 'the beat shows a revision');
   assert.equal(IDE.agentStarts(on, S, false), true, 'the revision differs from the project as opened: conversion made it, and the agent starts');

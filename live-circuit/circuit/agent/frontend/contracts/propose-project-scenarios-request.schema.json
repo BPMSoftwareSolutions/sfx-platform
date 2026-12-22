@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "What the agent's proposal of a page project's scenarios takes",
- "description": "propose-project-scenarios-request.v1: one run of the coding agent's catalogue command propose-project-scenarios, admitted on the person's press of Propose scenarios (docs/frontend-kernel/project-scenarios.md). It carries the press's own id, the project, the revision's digest, its entry, the project's code files and an index of the revision's SEJ, which the command's rules derive the events, what each reaches and the guards from. Built by agent/js/scenarios.js proposalRequestOf; the command holds the same bounds before it asks anything.",
+ "description": "propose-project-scenarios-request.v1: one run of the coding agent's catalogue command propose-project-scenarios, admitted within the engineer’s Transform request (docs/frontend-kernel/project-scenarios.md). It carries the press's own id, the project, the revision's digest, its entry, the project's code files and an index of the revision's SEJ, which the command's rules derive the events, what each reaches and the guards from. Built by agent/js/scenarios.js proposalRequestOf; the command holds the same bounds before it asks anything.",
  "type": "object",
  "additionalProperties": false,
  "required": ["requestId", "project", "revision", "entry", "files", "sej"],

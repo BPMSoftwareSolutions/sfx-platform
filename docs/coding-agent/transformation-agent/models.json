@@ -1,0 +1,14 @@
+{
+  "infer": {
+    "consumer": "inference-model",
+    "capability": "ask-model",
+    "output": "scenario-inference.v1",
+    "evidence": "model-ask-evidence.v1"
+  },
+  "word": {
+    "consumer": "wording-model",
+    "capability": "ask-model",
+    "output": "scenario-wording.v1",
+    "evidence": "model-ask-evidence.v1"
+  }
+}

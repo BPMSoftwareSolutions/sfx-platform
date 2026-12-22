@@ -1,5 +1,4 @@
-// Publish, then separately activate, one of Foundry's source declarations (tools/foundry/source-commands.mjs), the coding agent's proposal of a
-// project's scenarios (docs/coding-agent/propose-project-scenarios/form.mjs) or one of the capabilities that run
+// Publish, then separately activate, one of Foundry's source declarations or one of the capabilities that run
 // a consumer's scenes (tools/readiness/commands.mjs) through the API catalogue's own page on deployed staging, in a visible Chrome window signed in with the person's saved session. One capability per generation.
 //
 //   node --import ./tools/frontend-kernel/register.mjs tools/foundry/publish-source.mjs publish <id>
@@ -17,7 +16,6 @@ import { pathToFileURL } from 'node:url';
 import { sessionStore } from '../../clients/api/session-store.mjs';
 import { sourceCommands } from './source-commands.mjs';
 import { commandsOf } from '../readiness/commands.mjs';
-import { form as proposal, twinOf as proposalTwinOf } from '../../docs/coding-agent/propose-project-scenarios/form.mjs';
 import { draftOf } from '../../live-circuit/circuit/api-catalogue/js/lens.js';
 import { A } from '../../live-circuit/circuit/api-catalogue/js/data.js';
 import { documentOf, storedText, checkedDocument, stepsOf } from '../../live-circuit/circuit/api-catalogue/js/declaration.js';
@@ -33,11 +31,9 @@ export function formsOf(published) {
   const dir = new URL('./recorded/', import.meta.url);
   const recorded = Object.fromEntries(readdirSync(dir).map(f => [f.replace(/\.json$/, ''), JSON.parse(readFileSync(new URL(f, dir), 'utf8'))]));
   const { commands, twins } = sourceCommands(recorded);
-  // The coding agent's proposal of a project's scenarios, and its twin once a run of it is recorded (docs/coding-agent/propose-project-scenarios/).
-  const proposed = new URL('../../docs/coding-agent/propose-project-scenarios/recorded.json', import.meta.url);
-  const twin = readdirSync(new URL('.', proposed)).includes('recorded.json') ? proposalTwinOf(JSON.parse(readFileSync(proposed, 'utf8'))) : null;
-  const proposals = [proposal, ...(twin ? [{ ...twin.form, fixtures: twin.fixtures }] : [])];
-  return [...commands, ...twins, ...commandsOf(), ...proposals].map(c => {
+  // Project code's previous grouped recording is historical. It cannot
+  // supply model answers for either of the new roles.
+  return [...commands, ...twins, ...commandsOf()].map(c => {
     const form = { template: 'ports', id: c.id, method: c.method ?? 'GET', path: c.path ?? '', 'who:user': 'yes', output: c.output, meaning: c.meaning,
       telemetry: c.telemetry, routeMeaning: c.routeMeaning ?? '', routeInput: c.routeInput ? JSON.stringify(c.routeInput) : '', ports: JSON.stringify(c.ports), invokes: c.invokes?.length ? JSON.stringify(c.invokes) : '' };
     if (c.invokes?.some(x => !published?.has(x))) return { ...c, form, document: null, digest: null, fixtures: c.fixtures ?? [] };
@@ -110,8 +106,16 @@ async function waitToast(page, re, ms) {
   throw Error('No answer matching ' + re + ' within ' + ms + ' ms; last: ' + last);
 }
 
+function sourceForm(id) {
+  const form = formsOf().find(x => x.id === id);
+  if (!form && /^propose-project-scenarios(?:-fixture)?$/.test(id)) {
+    throw Error('Project code requires the eight-step catalogue declaration and fresh governed recordings for the twin.');
+  }
+  return form;
+}
+
 async function publish(id) {
-  let f = formsOf().find(x => x.id === id);
+  let f = sourceForm(id);
   assert.ok(f, 'Unknown declaration ' + id);
   const told = () => say('declaration', { id, digest: f.digest, chars: f.document ? storedText(f.document).length : null, fixtures: f.fixtures.length, route: f.path || null, invokes: f.invokes ?? [] });
   told();
@@ -168,7 +172,7 @@ async function publish(id) {
 // revise: Revise its steps on a published command, its steps replaced by the form's and nothing else of its document, then Publish. The
 // one POST let through is a host-catalog-change.v1 revising exactly this command, whose document's steps read back as the form's.
 async function revise(id) {
-  const f = formsOf().find(x => x.id === id);
+  const f = sourceForm(id);
   assert.ok(f && !f.fixtures.length, 'Revise only a command declared by its steps: ' + id);
   const steps = JSON.parse(f.form.ports);
   say('declaration', { id, steps: steps.map(s => s.name), chars: f.form.ports.length });

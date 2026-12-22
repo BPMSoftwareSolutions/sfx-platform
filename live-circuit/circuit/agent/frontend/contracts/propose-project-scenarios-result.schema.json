@@ -1,42 +1,194 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "What the agent's proposal of a page project's scenarios answers",
- "description": "propose-project-scenarios-result.v1: PROPOSED with the scenarios and unassigned ranges it proposes for the revision named, each scenario proposed and inferred and each operation over circuits its event reaches derived, held whole to project-scenarios.v1 once the page puts them in a document (agent/js/scenarios.js proposalOf); or NOT_PROPOSED with why. Beside them, what the rules derived (each event with how many circuits it reaches and how many guards they hold) and the question asked.",
+ "title": "The rule's answer for a project revision, with the model's recommendations kept separately",
  "type": "object",
  "additionalProperties": false,
- "required": ["contractId", "command", "status", "code", "project", "revision", "scenarios", "unassigned", "events", "asked"],
+ "required": [
+  "contractId",
+  "command",
+  "status",
+  "project",
+  "revision",
+  "document",
+  "resolution",
+  "inference",
+  "choices",
+  "questions",
+  "events"
+ ],
  "properties": {
-  "contractId": { "const": "propose-project-scenarios-result.v1" },
-  "command": { "const": "propose-project-scenarios" },
-  "status": { "enum": ["PROPOSED", "NOT_PROPOSED"] },
-  "code": { "type": ["string", "null"], "description": "Null when proposed; else why not: PROPOSAL_NOT_IN_FORM, or the model's disposition." },
-  "project": { "type": "string" },
-  "revision": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
-  "scenarios": { "type": "array", "items": { "type": "object" } },
-  "unassigned": { "type": "array", "items": { "type": "object" } },
+  "contractId": {
+   "const": "propose-project-scenarios-result.v1"
+  },
+  "command": {
+   "const": "propose-project-scenarios"
+  },
+  "status": {
+   "const": "PROPOSED"
+  },
+  "project": {
+   "type": "string"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[a-f0-9]{64}$"
+  },
+  "document": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-document.json"
+  },
+  "resolution": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-resolution.json"
+  },
+  "inference": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "revision",
+    "project",
+    "inferences",
+    "accounts"
+   ],
+   "properties": {
+    "contractId": {
+     "const": "scenario-inference.v1"
+    },
+    "revision": {
+     "type": "string",
+     "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "project": {
+     "type": "string"
+    },
+    "inferences": {
+     "type": "array",
+     "items": {
+      "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-inference.json#/$defs/response"
+     }
+    },
+    "accounts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "trigger",
+       "obligation",
+       "from"
+      ],
+      "properties": {
+       "trigger": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "kind",
+         "action"
+        ],
+        "properties": {
+         "kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 40
+         },
+         "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         }
+        }
+       },
+       "obligation": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+        "maxLength": 120
+       },
+       "from": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 600
+       }
+      }
+     }
+    }
+   }
+  },
+  "choices": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "action",
+     "ids"
+    ],
+    "properties": {
+     "action": {
+      "type": "string",
+      "minLength": 1
+     },
+     "ids": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 2
+     }
+    }
+   }
+  },
+  "questions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "role",
+     "requestId"
+    ],
+    "properties": {
+     "role": {
+      "enum": [
+       "infer",
+       "word"
+      ]
+     },
+     "requestId": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+     }
+    }
+   }
+  },
   "events": {
    "type": "array",
    "items": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["port", "source", "reaches", "guards"],
+    "required": [
+     "port",
+     "source",
+     "reaches",
+     "guards"
+    ],
     "properties": {
-     "port": { "type": "string" },
-     "source": { "type": "string" },
-     "reaches": { "type": "integer", "minimum": 1 },
-     "guards": { "type": "integer", "minimum": 0 }
+     "port": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     },
+     "reaches": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "guards": {
+      "type": "integer",
+      "minimum": 0
+     }
     }
    }
-  },
-  "asked": {
-   "type": "object",
-   "additionalProperties": false,
-   "required": ["requestId", "model"],
-   "properties": { "requestId": { "type": ["string", "null"] }, "model": { "type": ["string", "null"] } }
   }
- },
- "allOf": [
-  { "if": { "properties": { "status": { "const": "PROPOSED" } } }, "then": { "properties": { "code": { "type": "null" }, "scenarios": { "minItems": 1 } } } },
-  { "if": { "properties": { "status": { "const": "NOT_PROPOSED" } } }, "then": { "properties": { "code": { "type": "string" } } } }
- ]
+ }
 }

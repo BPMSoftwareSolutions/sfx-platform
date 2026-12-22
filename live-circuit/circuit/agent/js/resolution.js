@@ -174,6 +174,7 @@ export function resolverOf(D) {
   /** The observations kept for a revision, action by action and case by case. @param {string} id */
   function observations(id) {
     return once(`obs|${id}`, () => {
+      if (D.observations) return D.observations[world(id).digest] ?? null;
       const set = D.evidence.sets.find((/** @type {any} */ x) => x.revision === id);
       if (!set) return null;
       /** @type {Record<string, Record<string, any>>} */ const out = {};
@@ -280,6 +281,17 @@ export function resolverOf(D) {
     for (const x of res) for (const id of D.ruleset.resolved.includes(x.disposition) ? x.ids : s.accepted[x.trigger.action] ? [s.accepted[x.trigger.action]] : []) { if (!resolvedTo.has(id)) resolvedTo.set(id, []); resolvedTo.get(id).push(x); }
     /** @type {Map<string, Set<string>>} */ const claimed = new Map();
     const claim = (/** @type {string} */ c, /** @type {any[]} */ steps) => { if (!claimed.has(c)) claimed.set(c, new Set()); for (const st of steps) claimed.get(c)?.add(st.name); };
+    // A pending identity does not make the control's receiver unowned.
+    // Only claim its roots when every matching declaration binds that same
+    // receiver. The resolution record retains the alternatives and the roots.
+    for (const x of res) {
+      if (x.ids.length < 2 || x.facts.accepted) continue;
+      const common = x.ids.every((/** @type {string} */ id) => {
+        const d = decls.find((/** @type {any} */ o) => o.id === id);
+        return d && bindingAt(s.rev, d)?.operations.some((/** @type {any} */ op) => op.receives && !op.at);
+      });
+      if (common) for (const root of x.trigger.roots) claim(root, w.sources[root].steps);
+    }
     const scenarios = [...resolvedTo.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, xs]) => {
       const d = decls.find((/** @type {any} */ o) => o.id === id), b = bindingAt(s.rev, d);
       const actions = xs.map((/** @type {any} */ x) => x.trigger.action).sort();

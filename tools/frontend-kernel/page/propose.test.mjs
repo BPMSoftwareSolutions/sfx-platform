@@ -1,173 +1,365 @@
-// The agent's proposal of a page project's scenarios (docs/frontend-kernel/project-scenarios.md, the agent's proposal), held against the
-// editable drawing project's real revision: the request the page sends, the command's steps as the kernels' evaluator runs them
-// (docs/coding-agent/propose-project-scenarios/form.mjs), what its rules derive from the revision's SEJ, and what its answer comes to once
-// the page puts it in a scenarios document. The model's answer here is the one the test writes; the twin's is a recorded run's.
+// Test 3. The reader's retained drawing revision and independent qualification.
+// node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/page/propose.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { parameters, entry } from './project.mjs';
-import { readPageProject } from '../../../live-circuit/circuit/agent/js/page-project.js';
-import { problems } from '../../../live-circuit/circuit/contract-check.js';
+import { randomUUID } from 'node:crypto';
+import { bundle, inputs, hold } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
 import { canonical, sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
-import { SCENARIOS, proposalOf, proposalRequestOf, readScenarios } from '../../../live-circuit/circuit/agent/js/scenarios.js';
-import { authoredOf } from '../../../live-circuit/circuit/api-catalogue/js/declaration.js';
-import { answerForm, form, ports, run, twinOf, ID } from '../../../docs/coding-agent/propose-project-scenarios/form.mjs';
+import { sourceText } from '../../../live-circuit/circuit/agent/js/project-files.js';
+import { ctx, initial, repeatIssue, spansOf, scenarioSej } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { contracts } from '../../../live-circuit/circuit/agent/js/data.js';
+import { proposalEdits, readScenarios, componentSourceOf, proposalRequestOf } from '../../../live-circuit/circuit/agent/js/scenarios.js';
+import { form, run, twinOf, answerForm } from '../../../docs/coding-agent/propose-project-scenarios/form.mjs';
+import { derive } from '../../../docs/coding-agent/propose-project-scenarios/derive.mjs';
+import question from '../../../docs/coding-agent/propose-project-scenarios/question.json' with { type: 'json' };
+import schema from '../../../live-circuit/circuit/agent/frontend/contracts/propose-project-scenarios-request.schema.json' with { type: 'json' };
 
-const schema = async (/** @type {string} */ name) => JSON.parse(await readFile(new URL(`../../../live-circuit/circuit/agent/frontend/contracts/${name}.schema.json`, import.meta.url), 'utf8'));
-const scenariosSchema = await schema('project-scenarios'), requestSchema = await schema('propose-project-scenarios-request'), resultSchema = await schema('propose-project-scenarios-result');
-const options = await parameters();
-const text = await readFile(new URL('editor/main.js', import.meta.url), 'utf8');
-const files = { ...options.files, [entry]: text };
-const answer = await readPageProject({ ...options, files });
-// The revision as the board holds it (agent/js/project.js readProject).
-const revision = { digest: sha256(canonical(answer.page)), sources: { ...(answer.linked?.sources ?? {}), ...answer.written.sources }, page: answer.page };
-const request = proposalRequestOf({ requestId: '0f8e6c1a-3b2d-4c5e-9f70-8a1b2c3d4e5f', project: 'f6180f81-a232-3d96-fcf1-87a678e95529', entry, revision, files });
-
-/** The step the request asks the model from: derive, as the kernel runs it. */
-const derive = (/** @type {any} */ r) => run(ports.slice(0, 1), r, () => assert.fail('derive asks nothing itself'));
-/** What ask-model answers, in its contract's form, for a value the model gave. @param {any} structuredValue @param {string} [disposition] */
-const evidence = (structuredValue, disposition = 'MODEL_RESPONSE_OBTAINED') => ({ contractId: 'model-ask-evidence.v1', payload: {
-  carrierType: 'governed-model-response-evidence.v1', disposition, requestId: `${ID}-${request.requestId}`, resolvedModel: 'a-model',
-  response: { format: 'json', text: JSON.stringify(structuredValue), structuredValue } } });
-
-/** Rows openDrawing takes: n rectangles, the first selected. @param {number} n */
-const rows = (n) => Array.from({ length: n }, (_, i) => ['Rectangle', `Rectangle ${i + 1}`, '', 84, 85, 'steelblue', i === 0]);
-const saved = { call: 'saveDrawing' };
-/** A model's answer, in the form asked: one scenario about the + Circle press, an operation over a circuit it doesn't reach among them. */
-const told = {
-  scenarios: [{
-    port: 'on-line-225', id: 'add-item', label: 'Add an item', obligation: 'Add one item of the requested kind to the drawing and select it.',
-    input: [{ name: 'drawing', says: 'The items drawn now.' }], event: 'The person presses + Circle.',
-    outcomes: [
-      { id: 'added', label: 'Added', says: 'One new circle is drawn and selected.', classification: 'success' },
-      { id: 'at-capacity', label: 'At capacity', says: 'The drawing holds 64 items, so it stays as it was.', classification: 'refusal' },
-    ],
-    operations: [
-      { id: 'receive', label: 'Receive the request', does: 'Hands the kind the control asks for to the shape command.', at: [{ circuit: 'src-main-on-line-225' }] },
-      { id: 'check-room', label: 'Check for room', does: 'Refuses while the drawing holds 64 items.', at: [{ circuit: 'src-main-full' }] },
-      { id: 'make', label: 'Make the item', does: 'Builds the circle.', at: [{ circuit: 'src-main-shape', from: 'raise-1', to: 'completion-9' }, { circuit: 'src-main-make-shape' }] },
-      { id: 'start-up', label: 'Start up', does: 'Not this event\'s.', at: [{ circuit: 'src-main-initialize' }] },
-    ],
-    fixtures: [
-      { id: 'add-64th', label: 'The 64th item is added', outcome: 'added', given: [{ call: 'openDrawing', args: [rows(63)] }], do: [{ press: { text: '+ Circle' } }],
-        expect: [{ of: saved, at: ['length'], equals: 64, says: 'The drawing holds 64 items.' }] },
-      { id: 'refuse-65th', label: 'The 65th item is refused', outcome: 'at-capacity', given: [{ call: 'openDrawing', args: [rows(64)] }], do: [{ press: { text: '+ Circle' } }],
-        expect: [{ of: saved, unchanged: true, says: 'The drawing is as it was.' }] },
-    ],
-  }],
+const D = bundle(), R = ctx(D), first = D.project.revisions[0], rev = first.id;
+const state = initial(D, 'transform'), current = R.world(rev);
+const request = proposalRequestOf({ requestId: randomUUID(), project: D.project.id, entry: D.project.from.entry,
+  files: D.code, revision: { ...current, page: D.taken[first.taken.file] } });
+const scopes = { ...state, observed: [rev], resolved: [rev] };
+const replies = [];
+// Test-only model data. The design marks these answers simulated. They never enter a publication.
+function reply(admission, value) {
+  const { requestId, requestLineage } = admission.input;
+  return { requestId, receipt: { requestId, requestLineage, httpStatus: 200 },
+    carrierType: 'governed-model-response-evidence.v1', disposition: 'MODEL_RESPONSE_OBTAINED',
+    response: { format: 'json', structuredValue: value } };
+}
+const alternatives = recommendation => ({ recommendation,
+  obligations: D.obligations.obligations.filter(d => recommendation.candidates.includes(d.id)) });
+const services = {
+  observe: () => assert.fail('the SEJ digest already has evidence'),
+  bind: ({ obligation }) => D.obligations.supplied.find(b => b.obligation === obligation),
+  ask: (admission, consumer) => {
+    const body = JSON.parse(admission.input.modelRequest.interaction.messages[1].content);
+    assert.equal(body.consumer, consumer);
+    assert.equal(body.files, undefined);
+    const output = reply(admission, body.trigger
+      ? alternatives(D.inference.inferences.find(i => i.action === body.trigger.action)) : D.wording.scenarios);
+    replies.push(output);
+    return output;
+  },
 };
+const options = { D, state: scopes, services, accounts: D.inference.accounts };
+const off = await run(request, options);
+const on = await run(request, { ...options, wording: true });
+const verified = initial(D, 'verify');
 
-test('the request the page sends holds its contract, and carries the SEJ index, never a step\'s expression', () => {
-  assert.deepEqual(problems(requestSchema, request), []);
-  assert.equal(request.revision, revision.digest);
-  assert.deepEqual(request.files.map((f) => f.path).sort(), Object.keys(files).filter((f) => /\.m?[jt]s$/.test(f)).sort());
-  assert.equal(request.sej.sources.length, Object.keys(revision.sources).length);
-  assert.ok(!JSON.stringify(request.sej).includes('"op"'), 'no expression leaves');
-  const full = request.sej.sources.find((s) => s.id === 'src-main-full');
-  assert.deepEqual(full.steps.filter((y) => y.guard).map((y) => y.name), ['completion-7']);
-  assert.deepEqual(request.sej.sources.find((s) => s.id === 'src-main-shape').steps.find((y) => y.name === 'raise-1'), { name: 'raise-1', provider: 'embody', action: 'raise', port: 'full' });
-});
-
-test('the rules derive the events from what is bound, what each reaches from its raises, and the guards that end a reached circuit early', () => {
-  const asked = derive(request);
-  assert.equal(asked.executionTarget, 'ask-model');
-  const [system, user] = asked.dispatchRequest.modelRequest.interaction.messages;
-  assert.equal(system.role, 'system');
-  assert.deepEqual(asked.dispatchRequest.modelRequest.responsePolicy, { format: 'json', temperature: 0 });
-  assert.equal(asked.dispatchRequest.requestId, `${ID}-${request.requestId}`);
-  const q = JSON.parse(user.content);
-  assert.deepEqual(q.answer, answerForm());
-  const ev = Object.fromEntries(q.events.map((/** @type {any} */ e) => [e.port, e]));
-  // Every control's callback is an event; a circuit only raised (full, shape) or never handed over (initialize) is not.
-  for (const p of ['on-line-224', 'on-line-225', 'on-line-229', 'nudge', 'start', 'finish', 'drag']) assert.ok(ev[p], `${p} is an event`);
-  for (const p of ['full', 'shape', 'initialize', 'make-shape']) assert.equal(ev[p], undefined, `${p} is no event`);
-  // + Circle reaches shape, which reaches full, make-shape, place and select.
-  for (const id of ['src-main-on-line-225', 'src-main-shape', 'src-main-full', 'src-main-make-shape', 'src-main-place', 'src-main-select'])
-    assert.ok(ev['on-line-225'].reaches.includes(id), `+ Circle reaches ${id}`);
-  assert.ok(!ev['on-line-225'].reaches.includes('src-main-initialize'));
-  assert.deepEqual(ev['on-line-225'].guards.filter((/** @type {any} */ g) => ['src-main-full', 'src-main-shape'].includes(g.circuit)),
-    [{ circuit: 'src-main-full', step: 'completion-7' }, { circuit: 'src-main-shape', step: 'completion-9' }]);
-  // The circuits the model may bind, by their step names.
-  assert.equal(q.circuits.find((/** @type {any} */ c) => c.id === 'src-main-on-line-225').steps, 'raise-1 completion-2 answer');
-});
-
-/** What a fresh frame of the revision showed when it opened, as the preview reads it (kernel/js/project-page.js shownOf). */
-const shown = [
-  { tag: 'svg', attributes: { width: '640', height: '420' } },
-  { tag: 'g', attributes: { 'data-kind': 'Rectangle', 'data-name': 'Rectangle 1', transform: 'translate(84, 85)' } },
-  { tag: 'text', text: 'Rectangle 1  /  Canvas', attributes: { x: '20', y: '24' } },
-  { tag: 'button', text: '+ Circle', attributes: {} },
-];
-
-test('what the page showed when it opened goes with the request, so the fixtures start from the page as it is', () => {
-  const looked = proposalRequestOf({ requestId: request.requestId, project: request.project, entry, revision, files, shown });
-  assert.deepEqual(problems(requestSchema, looked), []);
-  assert.deepEqual(looked.shown, shown);
-  assert.equal(proposalRequestOf({ requestId: request.requestId, project: request.project, entry, revision, files }).shown, undefined);
-  const q = JSON.parse(derive(looked).dispatchRequest.modelRequest.interaction.messages[1].content);
-  assert.deepEqual(q.shown, shown);
-  assert.equal(JSON.parse(derive(request).dispatchRequest.modelRequest.interaction.messages[1].content).shown, null);
-});
-
-test('a request the contract does not take is refused before anything is asked', () => {
-  const most = requestSchema.properties.shown.maxItems;
-  for (const bad of [{ ...request, revision: 'sha256:x' }, { ...request, files: [] }, { ...request, sej: { ...request.sej, sources: [] } }, { ...request, requestId: 'press' },
-    { ...request, shown: 'page' }, { ...request, shown: [{ text: 'no tag', attributes: {} }] }, { ...request, shown: [{ tag: 'g', attributes: 'x' }] },
-    { ...request, shown: Array.from({ length: most + 1 }, () => shown[1]) }]) {
-    assert.ok(problems(requestSchema, bad).length, JSON.stringify(bad).slice(0, 80));
-    assert.throws(() => derive(bad), (/** @type {any} */ e) => e.code === 'PROPOSAL_REQUEST_INVALID');
+test('derive still holds the request, callbacks, reach, guards and the optional page reading', () => {
+  const events = derive(request);
+  assert.ok(events.length);
+  for (const e of events) {
+    assert.ok(request.sej.ports.some(p => e.port === p.port && e.source === p.source));
+    assert.ok(e.reaches.every(id => request.sej.sources.some(s => s.id === id)));
+    for (const g of e.guards) assert.ok(request.sej.sources.find(s => s.id === g.circuit).steps.find(s => s.name === g.step).guard);
+  }
+  assert.ok(events.some(e => e.guards.length));
+  const element = { tag: 'button', text: 'Open', attributes: {} };
+  assert.deepEqual(derive({ ...request, shown: [element] }), events);
+  for (const bad of [{revision:'bad'}, {files:[]}, {sej:{...request.sej,sources:[]}}, {requestId:'bad'},
+    {shown:'page'}, {shown:[{text:'no tag',attributes:{}}]}, {shown:[{tag:'g',attributes:'x'}]},
+    {shown:Array(schema.properties.shown.maxItems + 1).fill(element)}]) {
+    assert.throws(() => derive({ ...request, ...bad }), { code: 'PROPOSAL_REQUEST_INVALID' });
   }
 });
 
-test('the answer holds the model to the form asked and marks each operation derived only where its event reaches every circuit it names', () => {
-  assert.deepEqual(problems(answerForm(), told), [], 'the test\'s model answer is in the form asked');
-  const out = run(ports, request, () => evidence(told));
-  assert.deepEqual(problems(resultSchema, out), []);
-  assert.equal(out.status, 'PROPOSED');
-  const sc = out.scenarios[0];
-  assert.equal(sc.identity, 'proposed');
-  assert.equal(sc.basis, 'inferred');
-  assert.equal(sc.port, undefined, 'only what the contract takes is given back');
-  assert.deepEqual(Object.fromEntries(sc.operations.map((/** @type {any} */ o) => [o.id, o.basis])), { receive: 'derived', 'check-room': 'derived', make: 'derived', 'start-up': 'inferred' });
-  // Every circuit no operation names is unassigned, by rule: here all but the five the scenario's operations name.
-  const named = ['src-main-on-line-225', 'src-main-full', 'src-main-shape', 'src-main-make-shape', 'src-main-initialize'];
-  assert.deepEqual(out.unassigned.map((/** @type {any} */ u) => u.at.circuit).sort(), Object.keys(revision.sources).filter((id) => !named.includes(id)).sort());
-  const circle = out.events.find((/** @type {any} */ e) => e.port === 'on-line-225');
-  assert.equal(circle.source, 'src-main-on-line-225');
-  assert.ok(circle.reaches >= 6 && circle.guards >= 2, JSON.stringify(circle));
-  // The page's document: proposed by the run that answered, held to the scenarios contract, every binding resolved on the revision.
-  const doc = proposalOf(out, 'run-1');
-  assert.deepEqual(problems(scenariosSchema, doc), []);
-  const read = readScenarios({ [SCENARIOS]: JSON.stringify(doc) }, revision, scenariosSchema);
-  assert.equal(read.refused, undefined, (read.refused ?? []).join('; '));
-  assert.equal(read.same, true);
-});
-
-test('an answer not in the form asked, or no answer, proposes nothing and says why', () => {
-  for (const [given, code] of /** @type {const} */ ([[evidence({ scenarios: [] }), 'PROPOSAL_NOT_IN_FORM'], [evidence('words'), 'PROPOSAL_NOT_IN_FORM'],
-    [evidence(null, 'RESPONSE_FORMAT_NOT_SATISFIED'), 'RESPONSE_FORMAT_NOT_SATISFIED'], [{ contractId: 'model-ask-evidence.v1', payload: null }, 'MODEL_NOT_ANSWERED']])) {
-    const out = run(ports, request, () => given);
-    assert.deepEqual(problems(resultSchema, out), []);
-    assert.deepEqual([out.status, out.code], ['NOT_PROPOSED', code]);
-    assert.equal(proposalOf(out, 'run-1'), null);
+test('the qualification and Transform independently account for the same first revision', () => {
+  const only = { ...scopes, inScope: [D.obligations.obligations[0].id], members: [] };
+  const held = R.resolution(only).filter(x => x.disposition === D.ruleset.proposes);
+  assert.deepEqual(held.map(x => x.trigger.action).sort(), JSON.parse(inputs[D.evidence.real.file]).matchedControls.sort());
+  assert.deepEqual(R.document(only).coverage, D.qualification.coverage);
+  const { document, resolution, choices, inference } = off.output;
+  hold('document', document, 'answer');
+  hold('resolution', resolution, 'record');
+  assert.deepEqual(document.unassigned, []);
+  assert.equal(document.coverage.claimed, D.qualification.coverage.steps);
+  assert.deepEqual(choices.map(x => x.action), Object.keys(verified.accepted));
+  assert.deepEqual(inference.inferences, D.inference.inferences);
+  for (const r of resolution.answers) {
+    assert.ok(r.disposition === D.ruleset.proposes || choices.some(x => x.action === r.action));
   }
 });
 
-test('the form is one the API catalogue\'s New command takes, with no route', () => {
-  const authored = authoredOf({ ...form, ports: JSON.stringify(form.ports) });
-  assert.deepEqual(authored.ports.map((/** @type {any} */ p) => p.name), ['derive', 'ask', 'answer']);
-  assert.equal(authored.output, 'propose-project-scenarios-result.v1');
-  assert.equal(form.method, undefined);
+test('keep three project edits only on the same reading, checked by content', () => {
+  const { output } = off, revision = { ...current, project: request.project };
+  const edits = proposalEdits(output, revision, contracts);
+  assert.deepEqual(edits.map(e => e.file), ['scenarios/resolution.json', 'scenarios/inference.json', 'scenarios/scenarios.json']);
+  const files = Object.fromEntries(edits.map(e => [e.file, e.text]));
+  const read = readScenarios(files, revision, null, contracts.get('frontend/contracts/resolution-document.schema.json'));
+  assert.deepEqual(read.doc, output.document);
+  assert.ok(read.same && read.canonical);
+  assert.equal(proposalEdits(output, { ...revision, project: request.project + '-other' }, contracts), null);
+  assert.equal(proposalEdits(output, { ...revision, sources: {} }, contracts), null);
+  for (const key of ['document', 'resolution', 'inference']) {
+    const stale = { ...output, [key]: { ...output[key], revision: sha256('other') } };
+    assert.equal(proposalEdits(stale, revision, contracts), null);
+  }
+  const altered = structuredClone(output);
+  altered.document.scenarios[0].operations[0].at[0].circuit = 'unknown-source';
+  assert.throws(() => proposalEdits(altered, revision, contracts), /BINDING_MISMATCH/);
 });
 
-test('the twin keeps every step but the ask, which a declared read answers, and its fixture expects what the command answers', () => {
-  const recorded = { request, answered: evidence(told) };
-  const twin = twinOf(recorded);
-  assert.equal(twin.form.id, `${ID}-fixture`);
-  assert.deepEqual(twin.form.ports.map((/** @type {any} */ p) => [p.name, p.platform]), [['derive', 'sda-authority-transformation-port.v1'], ['ask', 'sda-embodiment-plan-port.v1'], ['answer', 'sda-authority-transformation-port.v1']]);
-  assert.deepEqual(twin.form.ports[0], ports[0]);
-  assert.deepEqual(twin.form.ports[2], ports[2]);
-  assert.deepEqual(twin.fixtures, [{ input: request, expected: run(ports, request, () => recorded.answered) }]);
-  assert.equal(twin.fixtures[0].expected.status, 'PROPOSED');
-  assert.throws(() => twinOf({ request, answered: evidence({ scenarios: [] }) }), /NOT_PROPOSED/);
+test('each contributing component range matches the exact bytes and commit or has no link', () => {
+  const seen = new Set();
+  for (const sc of R.document(verified).scenarios) {
+    const parts = [...sc.input.fields.map(f => 'field:' + f.name), ...sc.outcomes.map(v => 'variant:' + v.id),
+      ...sc.operations.map(o => 'operation:' + o.id), ...scenarioSej(D, sc).steps.filter(s => s.provider).map(s => 'provider:' + s.provider)];
+    for (const part of new Set(parts)) {
+      const spans = spansOf(D, verified, sc, part);
+      const read = componentSourceOf(D, current, sc.id, part, spans);
+      hold('component-source', read, sc.id + '/' + part);
+      assert.equal(read.ranges.length, spans.length, part);
+      for (const [i, range] of read.ranges.entries()) {
+        const span = spans[i], file = D.project.from.files.find(f => f.path === span.path);
+        const origin = file.origin ?? { ...D.project.from, path: file.path };
+        const text = inputs[file.file], start = origin.first ?? 1;
+        assert.equal(sha256(text), file.bytes);
+        assert.deepEqual([range.commit, range.repository, range.path], [origin.commit, origin.repo, origin.path]);
+        assert.deepEqual([range.from, range.to], span.lines);
+        const lines = text.split('\n').slice(range.from - start, range.to - start + 1);
+        assert.equal(lines.length, range.to - range.from + 1);
+        assert.ok(range.link.includes('/' + range.commit + '/' + range.path));
+        seen.add(part.split(':')[0]);
+        const changed = { ...D, code: { ...D.code, [file.path]: text + ' ' } };
+        for (const bad of [componentSourceOf(changed, current, sc.id, part, [span]),
+          componentSourceOf(D, current, sc.id, part, [{ ...span, held: false }])]) {
+          assert.ok(bad.unavailable && !bad.ranges.length);
+        }
+      }
+    }
+  }
+  assert.deepEqual([...seen].sort(), ['field', 'operation', 'provider', 'variant']);
+});
+
+test('only a label may change and wording off asks no wording question', () => {
+  assert.equal(question.most, undefined);
+  assert.doesNotMatch(question.instruction.join(' '), /propose .{0,20}scenarios|at most|event port/i);
+  assert.equal(answerForm().properties.scenarios, undefined);
+  assert.equal(answerForm().properties.port, undefined);
+  assert.equal(answerForm().properties.recommendation.properties.candidates.maxItems, undefined);
+  assert.equal(answerForm().properties.obligations.maxItems, undefined);
+  assert.equal(on.output.questions.length, off.output.questions.length + 1);
+  assert.equal(off.output.questions.some(q => q.role === 'word'), false);
+  assert.deepEqual(on.output.resolution, off.output.resolution);
+  const withoutLabels = doc => ({ ...doc, scenarios: doc.scenarios.map(({label, ...rest}) => rest) });
+  assert.deepEqual(withoutLabels(on.output.document), withoutLabels(off.output.document));
+  assert.notDeepEqual(on.output.document.scenarios, off.output.document.scenarios);
+});
+
+test('the fixture twin replays only exact recorded questions in either mode', async () => {
+  const twin = twinOf({ request, replies });
+  assert.deepEqual(twin.steps, form.steps);
+  assert.throws(() => twinOf({ request, answered: {} }), /RECORDING_REQUIRED/);
+  for (const [wording, expected] of [[true, on], [false, off]]) {
+    const { output } = await twin.run(request, { ...options, wording, services: { ...services, ask: assert.fail } });
+    assert.deepEqual(output, expected.output);
+  }
+  await assert.rejects(twin.run({ ...request, revision: sha256('later') }, options), /MISMATCH/);
+});
+
+import { turn } from '../../../docs/coding-agent/transformation-agent/form.mjs';
+import { digest, readPublished } from '../../../docs/coding-agent/publish-project-scenarios/form.mjs';
+
+const check = (data, s) => {
+  const doc = ctx(data).document(s);
+  return turn('verify', { revision: doc.revision, scenarios: digest(doc) }, { D: data, state: s });
+};
+function fixtureServices() {
+  const kept = new Map(), declared = [], retained = [];
+  return {
+    kept, declared, retained,
+    store: {
+      get: async key => kept.get(key) ?? null,
+      putIfAbsent: async (key, text) => { assert.ok(!kept.has(key)); kept.set(key, text); }
+    },
+    approve: ({ authorization }) => authorization === 'reviewed',
+    declare: ({ revision, obligation }) => {
+      declared.push(obligation.id);
+      return { revision, obligation: obligation.id, digest: digest(obligation) };
+    },
+    retain: ({ project, revision, action, obligation }) => {
+      retained.push(action);
+      return { project, revision, action, obligation };
+    }
+  };
+}
+const publicationRequest = proof => ({ revision: proof.revision, verification: digest(proof), authorization: 'reviewed' });
+
+test('Transform leaves the declared ambiguity to the engineer and drops late answers', async () => {
+  const args = { repository: D.project.from.repo, revision: request.revision };
+  const read = () => ({ ...options, request });
+  const result = await turn('transform', args, { D, services: { ...services, read, current: () => true } });
+  assert.equal(result.status, 'EXCEPTION');
+  assert.deepEqual(result.output, off.output);
+  await assert.rejects(turn('transform', args, { D, services: { ...services, read, current: () => false } }), /STALE_REVISION/);
+  await assert.rejects(run({ ...request, revision: sha256('other') }, options), /REVISION_MISMATCH/);
+  await assert.rejects(run(request, { ...options, accounts: [] }), /UNRESOLVED|UNACCOUNTED/);
+  await assert.rejects(run(request, { ...options, services: { ...services, ask: () => ({}) } }), /RECEIPT_MISMATCH/);
+});
+
+test('the model can supply competing obligations absent from the estate but never replace a declaration', async () => {
+  const recommendation = D.inference.inferences[0];
+  const obligations = D.obligations.obligations.filter(o => !recommendation.candidates.includes(o.id));
+  const data = { ...D, obligations: { ...D.obligations, obligations } };
+  const result = await run(request, { ...options, D: data });
+  assert.deepEqual(result.output.document, off.output.document);
+  assert.ok(result.state.drafted.includes(recommendation.default));
+  for (const id of recommendation.candidates) {
+    assert.equal(result.D.obligations.obligations.find(o => o.id === id).kept, 'inferred');
+    assert.equal(result.state.inScope.includes(id), id === recommendation.default);
+  }
+  const conflict = structuredClone(alternatives(recommendation));
+  conflict.obligations[0].title += ' edited';
+  await assert.rejects(run(request, { ...options, services: { ...services, ask: a => reply(a, conflict) } }), /DECLARATION_CONFLICT/);
+});
+
+test('unsupported predictions return to the same role for correction and repeated failure never drafts', async () => {
+  let previous;
+  const bad = structuredClone(D.inference.inferences[0]);
+  bad.default = bad.candidates.find(id => id !== bad.default);
+  const ask = (a, role) => {
+    const body = JSON.parse(a.input.modelRequest.interaction.messages[1].content);
+    if (!previous) { previous = role; return reply(a, alternatives(bad)); }
+    assert.equal(previous, role);
+    assert.match(body.feedback, /default/);
+    return services.ask(a, role);
+  };
+  const fixed = await run(request, { ...options, services: { ...services, ask } });
+  assert.deepEqual(fixed.output.document, off.output.document);
+  assert.equal(fixed.output.questions.length, off.output.questions.length + 1);
+  await assert.rejects(run(request, { ...options, services: { ...services, ask: a => reply(a, alternatives(bad)) } }), /NO_PROGRESS/);
+});
+
+test('Verify runs every scenario case and both declaration orders on the resolver', async () => {
+  const result = await check(D, verified);
+  assert.ok(result.held, result.reason);
+  assert.equal(result.proof.cases, R.document(verified).scenarios.reduce((n, sc) => n + sc.fixtures.length, 0));
+  for (const r of result.proof.runs) assert.ok(r.kernel && r.outcome && r.outcome === r.expect);
+  assert.equal(result.proof.rules.length, D.fixtures.fixtures.length);
+  for (const rule of result.proof.rules) assert.equal(rule.outcome, rule.expect);
+  assert.equal((await check(off.D, off.state)).held, false);
+});
+
+test('Publish requires the exact approval and verification, declares and retains, and rereads every digest', async () => {
+  const proof = await check(D, verified), input = publicationRequest(proof);
+  const effects = fixtureServices(), context = { D, state: verified, services: effects };
+  for (const change of [{authorization:'denied'}, {verification:sha256('stale')}, {revision:sha256('other')}]) {
+    await assert.rejects(turn('publish', { ...input, ...change }, context), /NOT_AUTHORIZED/);
+    assert.deepEqual([effects.kept.size, effects.declared.length, effects.retained.length], [0, 0, 0]);
+  }
+  const published = await turn('publish', input, context);
+  assert.equal(published.status, 'PUBLISHED');
+  assert.deepEqual(effects.declared.sort(), [...verified.drafted].sort());
+  assert.equal(effects.retained.length, R.resolution(verified).filter(r => r.disposition === D.ruleset.proposes).length);
+  assert.ok(R.resolution(published.state).every(r => r.disposition === D.ruleset.kept));
+  const read = await readPublished(D, published.result, effects.store);
+  for (const sc of R.document(verified).scenarios) assert.deepEqual(read.sources.get(sc.id), scenarioSej(D, sc));
+  const corrupt = published.result.artifacts[0].at;
+  effects.kept.set(corrupt, 'changed');
+  await assert.rejects(readPublished(D, published.result, effects.store), /DIGEST_MISMATCH/);
+  await assert.rejects(turn('publish', input, context), /DIGEST_MISMATCH/);
+});
+
+test('a move follows content and rebinds changed registrations, then stores only the binding', async () => {
+  const effects = fixtureServices(), proof = await check(D, verified);
+  const published = await turn('publish', publicationRequest(proof), { D, state: verified, services: effects });
+  const moved = D.project.revisions.find(r => r.from === rev && D.edits[r.edits].some(e => e.drop));
+  const dropped = D.edits[moved.edits].filter(e => e.drop);
+  for (const { source } of dropped) {
+    const found = R.boundOf(moved.id, rev, { circuit: source });
+    assert.ok(found.holds && found.moved === source);
+    assert.deepEqual(R.world(moved.id).sources[found.circuit].steps, current.sources[source].steps);
+  }
+  // Registering the moved controls changes the initializer itself. A fresh
+  // binding for those bytes is required even though the callbacks moved intact.
+  const next = { ...published.state, rev: moved.id, resolved: [rev, moved.id], observed: [rev, moved.id] };
+  assert.equal((await check(D, next)).held, false);
+  const obligations = D.obligations.obligations.map(o => {
+    const b = R.bindingAt(moved.id, o);
+    if (!b?.operations.some(op => op.at?.some(a => !R.boundOf(moved.id, b.since, a).holds))) return o;
+    return { ...o, bindings: [...o.bindings, { ...b, since: moved.id }] };
+  });
+  const data = { ...D, obligations: { ...D.obligations, obligations } }, again = await check(data, next);
+  assert.ok(again.held, again.reason);
+  const result = await turn('publish', publicationRequest(again), { D: data, state: next, services: effects });
+  assert.deepEqual(result.result.stored, [result.result.binding.at]);
+  assert.deepEqual(new Set(result.result.reused), new Set(published.result.artifacts.map(a => a.at)));
+  assert.equal(ctx(data).document(next).digests.semantic, R.document(verified).digests.semantic);
+  assert.notEqual(ctx(data).document(next).digests.binding, R.document(verified).digests.binding);
+});
+
+test('Debug reproduces the failed case, checks the original bytes and verifies the reviewed revision and consumers', async () => {
+  const broken = initial(D, 'debug'), repair = D.project.repairs.find(x => x.failure === broken.rev);
+  const fixed = { ...broken, rev: repair.candidate, resolved: [...broken.resolved, repair.candidate] };
+  const scenario = s => R.document(s).scenarios.find(sc => sc.obligation === repair.obligation);
+  const circuit = s => sha256(sourceText(scenarioSej(D, scenario(s))));
+  const request = { revision: R.world(broken.rev).digest, circuit: circuit(broken), evidence: digest(R.observations(broken.rev)[repair.action][repair.fixture]) };
+  const changed = spansOf(D, broken, scenario(broken), 'operation:' + repair.operation).filter(x => x.circuit === repair.source);
+  assert.ok(changed.length);
+  const current = componentSourceOf(D, R.world(broken.rev), scenario(broken).id, 'operation:' + repair.operation, changed);
+  assert.ok(current.unavailable && !current.ranges.length);
+  const reproduce = args => {
+    const state = args.revision === request.revision ? broken : fixed;
+    const r = repeatIssue(D, state, repair);
+    return { ...args, run: randomUUID(), scenario: scenario(state).id, operation: repair.operation, source: repair.source,
+      kernel: r.kernel, fixture: repair.fixture, input: { action: repair.action, fixture: repair.fixture },
+      expected: r.expect, actual: r.outcome };
+  };
+  const reviewedFix = (failure, source) => {
+    assert.equal(source.revision, repair.baseline);
+    assert.ok(source.ranges.some(r => r.from <= repair.line && repair.line <= r.to));
+    return { approved: true, D, state: fixed, revision: R.world(fixed.rev).digest, circuit: circuit(fixed) };
+  };
+  const run = overrides => turn('debug', request, { D, state: broken, services: { reproduce, reviewedFix, ...overrides } });
+  assert.equal((await run({ reviewedFix: () => null })).reason, 'REVIEW_REQUIRED');
+  const wrong = args => ({ ...reproduce(args), input: { different: args.revision } });
+  assert.equal((await run({ reproduce: wrong })).reason, 'RETRY_FAILED');
+  const result = await run({});
+  assert.equal(result.status, 'FIX_VERIFIED', result.reason);
+  assert.notEqual(result.failure.actual, result.after.actual);
+  assert.equal(result.verification.proof.held, result.verification.proof.cases);
+});
+
+test('Execute uses retrieved circuits, separate visits, new input and only this run’s output', async () => {
+  const effects = fixtureServices();
+  const { result: publication } = await turn('publish', publicationRequest(await check(D, verified)), { D, state: verified, services: effects });
+  const project = await readPublished(D, publication, effects.store);
+  const entry = project.record.manifest.files.find(f => f.calls?.length);
+  const source = project.record.artifacts.find(a => a.path === entry.path);
+  const sc = project.record.document.scenarios.find(s => s.id === source.scenario);
+  const recorded = D.output.records.find(o => o.circuit === sc.id && o.file && o.file.text === o.payload);
+  const fixture = recorded.run;
+  const input = Object.fromEntries(sc.input.fields.map(field => [field.name, randomUUID()]));
+  const request = { circuit: entry.digest, input, mode: 'fixture' };
+  const adapter = {
+    mode: request.mode,
+    effect(call) {
+      assert.deepEqual(call.input, input);
+      const member = project.record.document.scenarios.find(s => s.id === call.circuit);
+      return { ...call, answer: R.observations(rev)[member.actions[0]][fixture] };
+    },
+    output: info => ({ ...info, kind: 'cli', command: info.circuit, stdout: canonical(info.input), stderr: '', exitCode: 0 })
+  };
+  const execute = changes => turn('execute', request, { D, publication, services: { ...effects, adapter: () => ({ ...adapter, ...changes }) } });
+  const a = await execute(), b = await execute();
+  assert.equal(a.status, 'EXECUTED', a.reason);
+  assert.equal(b.status, 'EXECUTED', b.reason);
+  assert.notEqual(a.run, b.run);
+  assert.equal(a.output.stdout, canonical(input));
+  assert.equal(a.output.trace, digest(a.visits));
+  const [root, ...children] = a.visits;
+  assert.equal(children.length, entry.calls.length);
+  assert.equal(new Set(children.map(c => c.id)).size, children.length);
+  for (const v of children) {
+    const op = sc.operations.find(o => o.id === v.via);
+    const target = project.record.document.scenarios.find(s => s.obligation === op.invokes);
+    assert.equal(v.parent, root.id);
+    assert.deepEqual([v.circuit, v.kernel], [target.id, target.kernel]);
+    assert.ok(root.calls.some(c => c.operation === v.via && c.provider === v.circuit && c.kernel === v.kernel));
+  }
+  for (const bad of [{ output: () => null }, { output: () => a.output }, { effect: () => null }, { mode: 'project' }]) {
+    assert.equal((await execute(bad)).status, 'UNEXECUTED');
+  }
 });

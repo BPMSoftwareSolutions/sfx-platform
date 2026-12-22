@@ -45,14 +45,13 @@ import { packOf } from './kept.js';
 import { readConversion, repairGroups, runBatch, statusOf } from './remaining.js';
 import { conversionHtml } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
-import { projectFrom, draftKey, openedFixture } from './project.js';
+import { projectFrom, draftKey, openedFixture, DECLARED } from './project.js';
 import { readPageProject } from './page-project.js';
 import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
 import { camera as projectCamera } from './resolution-camera.js';
 import * as resolution from './resolution-view.js';
-import { projectAddress, projectView, foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, scenarioShown, scenarioProposal, ideChecking, ideSeen, agentStarts as agentStartsOn } from './ide.js';
-import { SCENARIOS, proposalOf, proposalRequestOf, readScenarios } from './scenarios.js';
-import { holdsCredential } from '../../sej/js/ask-model.js';
+import { projectAddress, projectView, foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, scenarioShown, ideChecking, ideSeen } from './ide.js';
+import { SCENARIOS, proposalEdits } from './scenarios.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
@@ -784,7 +783,6 @@ async function frontendRead() {
       }
     }
     if (fk.S.ide && born.has(fk.S.ide.project) && !born.get(fk.S.ide.project)?.made) D.keeping = keepingOf(fk.S.ide.project);
-    if (fk.S.ide) void readProposes(fk);
     // A script brought from a conversation is added to the project it was brought to, or to the one chosen or made for it.
     const brought = selection.screen === 'ide' ? carried() : null;
     if (brought && fk.S.ide && (!brought.project || brought.project === fk.S.ide.project)) {
@@ -793,6 +791,17 @@ async function frontendRead() {
       D.added = fill(W.frontendIde.tree.add.brought, { file: brought.file });
       edits();
     } else if (brought) D.added = fill(W.frontendIde.tree.add.waiting, { file: brought.file });
+    if (id && fk.S.ide && D.projects[id]) {
+      const P = D.projects[id], code = { ...data.projectCode, ...fk.S.ide.files };
+      delete code[DECLARED];
+      const project = resolution.openProject(W, P, code, selection.view, !!dockBody);
+      project.data.repository = data.repository ?? id;
+      project.data.editsIn = data.editsIn;
+      project.data.original = P;
+      project.data.files = fk.S.ide.files;
+      showProject(project.data, project.state);
+      return;
+    }
     // Said once the client knows it: the commit this app, and every document in it, was built at.
     shell.release().then((/** @type {string | null} */ r) => { data.release = r; if (fk) { fk.D.release = r; drawFrontend(); } });
     if (selection.conversation && !inspecting) {
@@ -846,7 +855,7 @@ async function projectRead(data, id, kernels, code) {
   if (!record) return;
   // What it keeps is known before any of it is drawn: a project whose code couldn't be read is never shown as one with none.
   const c = code ? await code : null, known = c?.status === 200 ? held('contracts/project-code.schema.json', c.body) : null;
-  if (code && !known?.ok) { data.places = { code: known?.code ?? failureOf(c).code, projects: data.places.projects }; return; }
+  if (code && (!known?.ok || c.body.projectId !== id)) { data.places = { code: known?.code ?? failureOf(c).code, projects: data.places.projects }; return; }
   /** @type {Record<string, string>} */
   const files = {};
   const holding = record.repository?.repo ? programOf(await read(OUTPUT_PATH('repository', record.repository.repo))) : null;
@@ -859,6 +868,7 @@ async function projectRead(data, id, kernels, code) {
   // Drawings are data, kept separately from the executable draft and its digest.
   data.drawingFiles = drawingFiles(draft);
   // So are its scenarios (docs/frontend-kernel/project-scenarios.md): the IDE reads them against the revision it shows.
+  data.repository = record.repository?.repo ?? null;
   data.scenariosText = typeof draft[SCENARIOS] === 'string' ? draft[SCENARIOS] : null;
   if (!edits.length && !Object.keys(unkeptOf(id)).length) setUnkept(id, keptDraft(id) ?? {});
   for (const [f, text] of Object.entries(unkeptOf(id))) { draft = { ...draft }; if (text === null) delete draft[f]; else draft[f] = text; }
@@ -868,6 +878,8 @@ async function projectRead(data, id, kernels, code) {
   data.editsIn = c?.body.conversationId ?? null;
   const { P, refused } = projectFrom(record, draft, contracts.get('frontend/contracts/project.schema.json'), kernels);
   const B = W.frontendIde.board, why = [B.unreadYet, ...(refused.length ? [fill(B.declared, { list: refused.join(', ') })] : []), ...(unfolded ? [unfolded] : [])].join(' ');
+  data.projectCode = Object.fromEntries(Object.entries(draft).filter(([path]) =>
+    path !== DECLARED && !path.startsWith('scenarios/') && !path.startsWith('drawings/')));
   data.projects = { [id]: P };
   data.reads = true;
   data.readDraft = (/** @type {any} */ Q, /** @type {Record<string, string>} */ fs) => projectReads.get(draftKey(Q, fs)) ?? { unserved: true, code: why };
@@ -1066,6 +1078,10 @@ async function importGithub() {
     fk = null;
     await frontendRead();
     const fresh = frontendPage();
+    if (fresh?.D.resolution?.project.id === id) {
+      checkSnapshot(snapshot, fresh.D.resolution.original, fresh.D.resolution.files);
+      return;
+    }
     if (!fresh || frontendTurn !== turn + 1) return;
     if (fresh.S.ide?.project !== id) throw Error('GITHUB_CHANGED');
     checkSnapshot(snapshot, fresh.D.projects[id], fresh.S.ide.files);
@@ -1293,6 +1309,7 @@ function drawFrontend(state = fk?.S) {
   if (fk?.D.resolution) return drawProject(fk.D, state);
   if (fk?.D.opening) return;
   if (fk && state?.screen === 'inspect') state.reviewUrl = frontend.reviewAddress(fk.D, state);
+  root.classList.remove('sr-surface');
   const H = W.frontend.shell.here, themeNow = surface.dataset.theme ?? 'dark';
   const body = fk ? frontend.viewHtml(fk.D, state) : `<main class="stage fk-stage"><div class="fk-page"><p class="ed-note"><span>${fkFailed ? fkFailed.replace(/[<&]/g, '') : ''}</span></p></div></main>`;
   // The surfaces scope their looks to their roots' descendants (@scope), so the view's app stands inside them, as the design's does in its document.
@@ -1474,112 +1491,55 @@ async function drawingPress(action) {
 }
 // A page project's scenarios (docs/frontend-kernel/project-scenarios.md): kept in the project as data beside its code, as a drawing is,
 // each change only on the person's press; proposed by the coding agent's catalogue command; proved by fixtures run in the preview's frame.
-const PROPOSE = 'propose-project-scenarios';
-/** Whether the active catalogue serves the agent's proposal: a published read, asked once a project opens. It admits nothing. @param {any} page */
-async function readProposes(page) {
+/** The engineer's explicit press checks the selected commands first.
+ * An older grouped proposal cannot stand in for the agent. @param {any} D */
+async function transformProject(D) {
+  if (D.transforming) return;
+  const { digest } = D.imported, id = D.project.id;
+  const current = () => fk?.D.resolution === D && D.imported.digest === digest;
+  const needs = (/** @type {string} */ reason) => {
+    if (current()) showProject(D, resolution.needOf(D, fk.S.resolution, 'agent', 'transform', reason));
+  };
+  D.transforming = true;
   try {
     const { catalogueIndex, INDEX } = await import('../../api-catalogue/js/publication.js');
-    const r = await call(INDEX);
-    const served = r.status === 200 && catalogueIndex(r.body).commands.some((/** @type {any} */ c) => c.id === PROPOSE);
-    if (fk === page) { page.D.proposes = served; drawFrontend(); }
-  } catch { if (fk === page) { page.D.proposes = false; drawFrontend(); } }
-}
-/**
- * The scenarios document the person's press gave, kept as an edit of the project (send-agent-message, as an edit), and shown only once it
- * is kept: null drops the file. @param {any} page @param {string | null | undefined} text
- */
-async function keepScenarios(page, text) {
-  const I = page?.S.ide;
-  if (text === undefined || !I || page.D.scenarioKeeping?.busy) return false;
-  const id = I.project, K = W.frontendIde.tree.kept, current = () => fk === page && page.S.ide?.project === id;
-  page.D.scenarioKeeping = { busy: true };
-  drawFrontend();
-  try {
-    const into = page.D.editsIn ?? null, edit = text === null ? { file: SCENARIOS, drop: true } : { file: SCENARIOS, write: text.replace(/\n$/, '').split('\n') };
-    const request = { conversationId: into, messageId: crypto.randomUUID(), text: fill(text === null ? K.dropped : K.wrote, { file: SCENARIOS }), attach: null, as: 'edit', about: null, ...(into ? {} : { project: id }), edit };
-    const r = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, request)));
-    const out = r.output;
-    if (out?.command !== 'send-agent-message' || out.status !== 'KEPT' || (out.projectId && out.projectId !== id)) throw Error(out?.detail ?? out?.code ?? r.code ?? 'NOT_KEPT');
-    if (current()) { page.D.editsIn ??= out.conversationId; page.D.scenariosText = text; page.D.scenarioKeeping = null; }
-    return true;
+    const index = await call(INDEX);
+    if (!current()) return;
+    if (index.status !== 200) return needs(index.code ?? 'CATALOGUE_READ_FAILED');
+    const ids = new Set(catalogueIndex(index.body).commands.map((/** @type {any} */ c) => c.id));
+    const missing = ['transformation-agent', 'read-code-into-circuit', 'propose-project-scenarios',
+      'resolve-scenario-obligation', 'bind-feature-obligation'].filter(name => !ids.has(name));
+    if (missing.length) return needs(missing.join(', '));
+    const request = { repository: D.repository, revision: digest };
+    const run = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf('transformation-agent', C.namespace, request)));
+    if (!current()) return;
+    const turn = run.output;
+    if (turn?.contractId !== 'repository-transformation-result.v1' || !['TRANSFORMED', 'EXCEPTION'].includes(turn.status)) {
+      throw Error(turn?.code ?? run.code ?? 'NOT_TRANSFORMED');
+    }
+    if (turn.inputRevision !== digest || !turn.sources) throw Error('STALE_REVISION');
+    const edits = proposalEdits(turn.output, { project: id, digest: turn.output.revision, sources: turn.sources }, contracts);
+    if (!edits) throw Error('STALE_REVISION');
+    const into = D.editsIn ?? null;
+    const edit = edits.map(({ file, text }) => ({ file, write: text.replace(/\n$/, '').split('\n') }));
+    const message = { conversationId: into, messageId: crypto.randomUUID(), text: fill(W.frontendIde.tree.kept.many, { n: edit.length }),
+      attach: null, as: 'edit', about: null, ...(into ? {} : { project: id }), edit };
+    const kept = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, message)));
+    if (!current()) return;
+    const out = kept.output;
+    if (out?.command !== 'send-agent-message' || out.status !== 'KEPT' || (out.projectId && out.projectId !== id) ||
+        (into && out.conversationId !== into)) throw Error(out?.detail ?? out?.code ?? kept.code ?? 'NOT_KEPT');
+    D.editsIn ??= out.conversationId;
+    showProject({ ...D, transformed: turn }, { ...fk.S.resolution, ide: { ...fk.S.resolution.ide, enabled: false } });
   } catch (err) {
-    if (current()) page.D.scenarioKeeping = { busy: false, code: String(/** @type {any} */ (err)?.message ?? err) };
-    return false;
+    needs(String(/** @type {any} */ (err)?.message ?? err));
   } finally {
-    if (current()) drawFrontend();
+    D.transforming = false;
   }
 }
-/**
- * Propose scenarios, on the person's press: one run of the agent's command over the revision the board shows (its digest, an index of its
- * SEJ and the project's code). Its answer is held to the scenarios contract and resolved against the revision before anything is drawn,
- * then kept as an edit of the project, what the person accepted kept beside it. @param {any} page
- */
-async function proposeScenarios(page) {
-  const I = page?.S.ide, c = I ? ideHere(page.D, page.S) : null;
-  if (!I || !c?.rev || page.D.proposing?.busy) return;
-  const id = I.project, R = c.RR ?? c.B, current = () => fk === page && page.S.ide?.project === id;
-  const looks = !!(I.run?.page && c.RR?.page && !I.run.error);
-  page.D.proposing = { busy: true };
-  drawFrontend();
-  try {
-    // What the page shows on opening goes with the request, so the fixtures start from the page as it is: looked at in a fresh frame of
-    // the revision, in the preview the person watches. A revision that runs and can't be looked at proposes nothing.
-    const shown = looks ? await lookedAt(page) : null;
-    if (!current()) return;
-    if (looks && !shown) throw Error('PAGE_NOT_LOOKED_AT');
-    const request = proposalRequestOf({ requestId: crypto.randomUUID(), project: id, entry: c.P.entry, revision: R, files: c.rev.files, shown });
-    const unfit = problems(contracts.get('frontend/contracts/propose-project-scenarios-request.schema.json'), request);
-    if (unfit.length) throw Error(unfit.slice(0, 3).join('; '));
-    // The code and the page go to a model: nothing that could hold a credential is sent.
-    if (request.files.some((f) => holdsCredential(f.text)) || holdsCredential(JSON.stringify(shown ?? []))) throw Error('PROPOSAL_HOLDS_CREDENTIAL');
-    const r = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf(PROPOSE, C.namespace, request)));
-    // The answer is held to its contract first; one that proposed nothing says why.
-    const broken = r.output ? problems(contracts.get('frontend/contracts/propose-project-scenarios-result.schema.json'), r.output) : null;
-    if (broken?.length) throw Error(broken.slice(0, 3).join('; '));
-    const doc = proposalOf(r.output, r.runId);
-    if (!doc) throw Error(r.output?.code ?? r.code ?? 'NOT_PROPOSED');
-    // Held and resolved against the revision it names before it is kept: a proposal the revision refutes is never drawn.
-    const read = readScenarios({ [SCENARIOS]: JSON.stringify(doc) }, { digest: R.digest, sources: R.sources }, contracts.get('frontend/contracts/project-scenarios.schema.json'));
-    if (read.refused) throw Error(read.refused.slice(0, 3).join('; '));
-    if (read.absent || !read.same || doc.scenarios.some((/** @type {any} */ x) => x.identity !== 'proposed')) throw Error('NOT_A_PROPOSAL');
-    if (!current()) return;
-    page.D.proposing = { busy: false };
-    if (await keepScenarios(page, scenarioProposal(page.D, page.S, doc)) && current()) page.S = { ...page.S, ide: { ...page.S.ide, scenario: null, selected: null, bind: 0 } };
-    if (current()) page.D.proposing = null;
-  } catch (err) {
-    if (current()) page.D.proposing = { busy: false, code: String(/** @type {any} */ (err)?.message ?? err) };
-  } finally {
-    if (current()) drawFrontend();
-  }
-}
-/** The revisions the agent has started on, by project and digest: once each, never again on a redraw. @type {Set<string>} */
-const startedOn = new Set();
-/** Only an explicit preview request can make a revision here. Drawing,
- * changing views and restoring history never start work. @param {any} page */
+/** @param {any} page */
 function runProjectPreview(page) {
   page.S = frontend.apply(page.D, page.S, 'run:go');
-  if (fk !== page || !page.S.ide || !agentStartsOn(page.D, page.S, born.has(page.S.ide.project))) return;
-  const c = ideHere(page.D, page.S), key = `${page.S.ide.project}|${(c.RR ?? c.B).digest}`;
-  if (startedOn.has(key)) return;
-  startedOn.add(key);
-  queueMicrotask(() => void proposeScenarios(page));
-}
-/** The look the IDE waits for, from a fresh frame of the preview. @type {((shown: any[] | null) => void) | null} */
-let lookWait = null;
-/** @param {any[] | null} shown */
-const lookDone = (shown) => { const w = lookWait; lookWait = null; w?.(shown); };
-/**
- * What the revision's page shows on opening, nothing pressed: read by rule (kernel/js/project-page.js shownOf) in a fresh frame of the
- * preview the person watches, and the revision opens again after. None when the frame doesn't answer. @param {any} page
- */
-async function lookedAt(page) {
-  /** @type {Promise<any[] | null>} */
-  const shown = new Promise((done) => { lookWait = done; setTimeout(() => lookDone(null), 2 * W.frontendLook.live.frameLoad); });
-  page.S = ideChecking(page.S, { look: true });
-  drawFrontend();
-  const seen = await shown;
-  if (fk === page) { page.S = ideChecking(page.S, null); drawFrontend(); }
-  return seen;
 }
 /** The fixture whose report the IDE waits for, from the preview's frame. @type {{ id: string, done: (report: any) => void } | null} */
 let fixtureWait = null;
@@ -1616,7 +1576,7 @@ function startPage(frame, run) {
   pageChannel = channel.port1;
   const fail = () => {
     // A fixture's frame that stopped claims nothing for it, and a look that stopped shows nothing; the revision's own preview opens again after.
-    if (run.look) return lookDone(null);
+    if (run.look) return;
     if (run.fixture) return fixtureDone(run.fixture.id, { ran: false, error: 'frameFailed' });
     if (!fk || frame !== previewFrame || fk.S.ide?.run?.error) return;
     const I = fk.S.ide;
@@ -1634,7 +1594,7 @@ function startPage(frame, run) {
       if (run.look) pageChannel?.postMessage({ look: true, ...W.frontendLook.live.shown });
       return;
     }
-    if (run.look) { if (Array.isArray(data?.shown)) lookDone(data.shown); return; }
+    if (run.look) return;
     if (run.fixture) { if (data?.fixture === run.fixture.id) fixtureDone(run.fixture.id, data.report); return; }
     const I = fk.S.ide, R = ideHere(fk.D, fk.S).RR;
     if (data?.drawings === true && !I.run.drawing && !I.run.error) {
@@ -2289,6 +2249,7 @@ function drawProject(D, state) {
 function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
   if (t === 'agent') return void shell.command('agent');
+  if (D.imported && t === 'transform') return void transformProject(D);
   const x = t === 'integrate' ? resolution.startIntegrated(D, s, true) : resolution.apply(D, s, t);
   showProject(D, x, x.view !== s.view);
   if (x.playback && !x.playback.paused) {

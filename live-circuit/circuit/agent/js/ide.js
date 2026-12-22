@@ -547,7 +547,7 @@ export function scenariosOf(D, S) {
   if (c.unread || typeof text !== 'string') return { absent: true };
   const key = `${c.B.digest}|${sha256(text)}`;
   if (!scenarioReads.has(key)) {
-    scenarioReads.set(key, readScenarios({ [SCENARIOS]: text }, { digest: c.B.digest, sources: c.B.sources }, held.get(SCHEMA)));
+    scenarioReads.set(key, readScenarios({ [SCENARIOS]: text }, { digest: c.B.digest, sources: c.B.sources }, held.get(SCHEMA), held.get('frontend/contracts/resolution-document.schema.json')));
     if (scenarioReads.size > 50) scenarioReads.delete(/** @type {string} */ (scenarioReads.keys().next().value));
   }
   return scenarioReads.get(key);
@@ -586,17 +586,15 @@ function standingOf(D, S, sc) {
 /** Whether a scenario's fixtures can be run: the revision runs in the preview, and the board shows it. @param {any} D @param {any} S @param {any} sc */
 const checkable = (D, S, sc) => { const c = here(D, S); return !!sc?.fixtures.length && !!S.ide.run?.page && !!c.RR?.page && !S.ide.run.error && (c.side === 'run' || c.same) && !S.ide.checking && !scenariosOf(D, S).stale.some((/** @type {any} */ y) => y.scenario === sc.id); };
 /** Whether the agent can be asked to propose this revision's scenarios: the active catalogue serves its command, and a revision runs. @param {any} D @param {any} S */
-const proposable = (D, S) => { const c = here(D, S); return D.proposes === true && !D.proposing?.busy && !S.ide.checking && !!c.rev && (c.side === 'run' || c.same); };
+const proposable = (D, S) => { const c = here(D, S); return D.proposes === true && !S.ide.typing && !D.proposing?.busy && !S.ide.checking && !!c.rev && (c.side === 'run' || c.same); };
 /** Whether the agent can make this revision's assembly: it can propose for the revision the board shows, and no scenario is kept for it. @param {any} D @param {any} S */
 export const agentProposes = (D, S) => { const x = scenariosOf(D, S); return proposable(D, S) && !x.refused && (!x.scenarios?.length || !x.same); };
 /**
- * Whether the coding agent starts on the revision's assembly itself (the owner's decision, 2026-12-21: conversion is agentic from the start,
- * and the engineer's first sight is an assembled architecture to review): conversion made the revision in this session (the project was
- * made here, or the revision differs from the project as it was opened) and the agent can make its assembly. Opening, refreshing or
- * selecting starts nothing: a revision kept before has its assembly made on the person's press until a governed migration makes it.
- * @param {any} D @param {any} S @param {boolean} made the project was made on this page
+ * Continue only after an explicit Transform on this project, on a new revision.
+ * @param {any} D @param {any} S @param {boolean} made
  */
-export const agentStarts = (D, S, made) => agentProposes(D, S) && (made || here(D, S).RR?.digest !== readProject(D, D.projects[S.ide.project], S.ide.opened).digest);
+export const agentStarts = (D, S, made) => D.authorizedProject === S.ide.project && agentProposes(D, S) &&
+  (made || here(D, S).RR?.digest !== readProject(D, D.projects[S.ide.project], S.ide.opened).digest);
 /** A scenarios document as the project keeps it: none left, the file dropped (null). @param {any} doc @returns {string | null} */
 const textOf = (doc) => (doc?.scenarios.length ? `${JSON.stringify(doc, null, 1)}\n` : null);
 /**
@@ -664,30 +662,40 @@ export function scenarioBoardHtml(D, S) {
   const W = D.ide.scenarios, surface = agent.resolutionSurface, look = agent.resolutionLook;
   const view = projectView(I.view), rules = view.id === 'rules', V = surface.verbs.transform;
   const note = (/** @type {string} */ text) => '<p class="ed-note" role="status">' + icon('info') + '<span>' + esc(text) + '</span></p>';
+  const offReason = () => agentProposes(D, S) ? V.asks : W.unavailable;
+  /** @param {any} y */
+  const sourceFor = y => {
+    if (!x.canonical) return eventSourceOf(y);
+    const source = D.transformed?.digest === x.doc.revision ? D.transformed.sources?.[y.id] : c.B.sources[y.id];
+    return source?.id === y.id && y.operations.every((/** @type {any} */ op) =>
+      source.steps?.some((/** @type {any} */ step) => step.name === op.id)) ? source : null;
+  };
   const tabs = '<div class="seg">' + projectTabs(surface, view.id) + '</div>';
-  const transform = '<button type="button" class="act primary" disabled title="' + esc(W.unavailable) + '">' + icon(agent.resolutionGlyphs.transform) + esc(V.label) + '</button>';
+  const transform = agentProposes(D, S) ? btn('transform', icon(agent.resolutionGlyphs.transform) + esc(V.label), 'act primary') : '<button type="button" class="act primary" disabled title="' + esc(W.unavailable) + '">' + icon(agent.resolutionGlyphs.transform) + esc(V.label) + '</button>';
   const head = '<header class="fk-idh">' + tabs + '<span class="fk-tools">' + (rules ? '' : transform) + wideBtn(D, S, 'board') + '</span></header>';
   let body = '';
   if (rules) body = note(view.about) + note(W.rulesUnavailable);
   else if (x.refused) body = note(fill(W.refused, { why: x.refused.join(' · ') }));
   else if (!x.scenarios?.length) {
     if (c.unread && (!Object.keys(I.files).some(code) || !(DECLARED in I.files))) body = startHtml(D, S, c.R.error?.says ?? '');
-    else body = note(D.reading ? D.ide.board.reading : W.noAssembly) + note(D.proposing?.busy ? W.working : D.proposing?.code ? fill(W.proposeFailed, D.proposing) : W.unavailable);
+    else body = note(D.reading ? D.ide.board.reading : W.noAssembly) + note(D.proposing?.busy ? W.working : D.proposing?.code ? fill(W.proposeFailed, D.proposing) : offReason());
+  } else if (x.canonical && x.scenarios.some((/** @type {any} */ y) => !sourceFor(y))) {
+    body = note(W.noAssembly) + note(W.unavailable);
   } else {
     const chips = (sc ? [sc] : x.scenarios).map((/** @type {any} */ y) => {
-      const doc = circuitDocOfSej(eventSourceOf(y)), lay = projectChip(doc, { kernels: c.P.kernels, kernel: D.kernel.kernel.id });
-      return { id: y.id, lay, title: y.label, foot: y.event, n: W.identity[y.identity], end: 'unmatched' };
+      const doc = circuitDocOfSej(sourceFor(y)), lay = projectChip(doc, { kernels: c.P.kernels, kernel: D.kernel.kernel.id });
+      return { id: y.id, lay, title: y.label, foot: y.event.responsibility ?? y.event, n: W.identity[y.identity], end: 'unmatched' };
     });
     if (!x.same) body += note(W.stale);
     if (sc) {
       const { op, at } = bindingAt(sc, I.selected, I.bind);
       const back = btn('top', icon('back') + esc(surface.levels[0].label), 'act');
       const binds = op?.at.map((/** @type {any} */ a, /** @type {number} */ i) => btn('bind:' + i, esc(a.from ? fill(W.range, a) : fill(W.whole, a)), 'seg-b' + (a === at ? ' on' : ''), !x.same || !a.resolved ? W.staleOne : op.label, !x.same || !a.resolved)).join('') ?? '';
-      body += '<div class="sr-path">' + back + '<b>' + esc(sc.label) + '</b><span>' + esc(sc.event) + '</span></div>';
+      body += '<div class="sr-path">' + back + '<b>' + esc(sc.label) + '</b><span>' + esc(sc.event.responsibility ?? sc.event) + '</span></div>';
       if (op) body += '<div class="sr-obs"><b>' + esc(op.label) + '</b>' + esc(op.does) + '<span class="seg">' + binds + '</span></div>';
     }
     body += savedDrawing({ surface, look }, chips, I);
-    if (sc) body += caseResults(D, S, sc);
+    if (sc && !x.canonical) body += caseResults(D, S, sc);
   }
   const panel = rules ? 'sr-rulesl' : 'sr-asml';
   return '<section class="fk-idp fk-idboard sr-surface" aria-label="' + esc(view.label) + '">' + head + '<div id="sr" class="fk-idbody"><div class="lens sr-run ' + panel + '">' + body + '</div></div></section>';
