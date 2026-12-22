@@ -6,6 +6,12 @@ import { problems } from '../../contract-check.js';
 import output from '../../agent/frontend/contracts/resolution-run-output.schema.json' with { type: 'json' };
 
 const outputSchema = { $defs: output.$defs, ...output.properties.records.items };
+// An answer is data. One that can't be copied is no answer.
+const own = value => { try { return structuredClone(value); } catch { throw Error('PROVIDER_UNANSWERED'); } };
+/**
+ * Each visit keeps every call with its answer, and the steps its kernel ran. Nothing the adapter
+ * gets or keeps is shared with the publication, another visit or another case.
+ */
 export async function executeBound({ D, record, sources, circuit, input, adapter, run, visits, onEvent }) {
   const byId = id => record.document.scenarios.find(s => s.id === id);
   const X = D.ruleset.scenario, revision = record.revision;
@@ -18,7 +24,7 @@ export async function executeBound({ D, record, sources, circuit, input, adapter
     visits.push(node);
     onEvent?.({ run, revision, visit: node.id, parent, via, circuit: id, kernel });
     const answers = Object.create(null);
-    const process = fixtureSteps(source, { given: input, label: run, answers }, { kernel, kernels: D.cm.kernels });
+    const process = fixtureSteps(source, { given: structuredClone(input), label: run, answers }, { kernel, kernels: D.cm.kernels });
     let step = process.next();
     while (!step.done) {
       const { provider, index } = step.value;
@@ -29,21 +35,23 @@ export async function executeBound({ D, record, sources, circuit, input, adapter
         const selected = dest ? dest.kernel ?? X.kernel : D.cm.kernels.profiles[provider]?.kernel ?? kernel;
         const call = { run, revision, visit: node.id, operation, provider, kernel: selected };
         node.calls.push(call);
-        onEvent?.(call);
+        onEvent?.({ ...call });
         if (op?.invokes) {
           if (!dest || dest.id !== provider) throw Error('DECLARED_CALL_MISMATCH');
           const child = await visit(dest.id, node.id, operation, [...stack, id]);
-          answers[operation] = { [X.change]: child.change };
+          call.answer = { [X.change]: child.change };
         } else {
           const reply = await adapter.effect({ ...call, circuit: id, input: structuredClone(input),
-            binding: op?.at, answers: structuredClone(answers) });
+            binding: structuredClone(op?.at), answers: structuredClone(answers) });
           if (reply == null || reply.run !== run || reply.visit !== node.id || reply.operation !== operation ||
               reply.kernel !== selected || reply.provider !== provider || reply.answer == null) throw Error('PROVIDER_UNANSWERED');
-          answers[operation] = reply.answer;
+          call.answer = own(reply.answer);
         }
+        answers[operation] = own(call.answer);
       }
       step = process.next();
     }
+    node.steps = step.value.steps;
     if (!step.value.holds || step.value.caught || !step.value.outcome) throw Error('OUTCOME_MISSING');
     node.outcome = step.value.outcome;
     node.change = answers[X.observe]?.[X.change];

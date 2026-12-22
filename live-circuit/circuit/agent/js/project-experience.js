@@ -26,6 +26,11 @@ import { proposalEdits, SCENARIOS } from './scenarios.js';
 import { ctx, scenarioSej } from './resolution-view.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 
+/** An import is a public GitHub repository at a full commit (github-project.js), so a pinned file's lines are reviewed at its permanent link. */
+const PERMALINK = A.frontendIde.github.permalink;
+/** The contract a transformed revision's source review holds (agent/registry.json). */
+const SOURCE_REVIEW = 'frontend/contracts/resolution-source-review.schema.json';
+
 /**
  * @param {{ id: string, name: string, glyph: string, entry: string | null, code: Record<string, string>,
  *   from: { repo: string | null, commit: string, sources: { path: string, digest: string }[] } | null, served?: string[] }} p the project as
@@ -46,7 +51,8 @@ export function projectExperience(p) {
   const rev = { id: digest, n: 1, label: commit ? commit.slice(0, 8) : digest.slice(7, 15), taken: { file: digest, bytes: null, reported: null } };
   const entry = p.entry && p.entry in code ? p.entry : null;
   const scene = A.resolutionUses.uses[0].scene;
-  const origins = Object.fromEntries(names.map((f) => [f, { path: f, from: 1, to: code[f].split('\n').length }]));
+  // Only the files a standing import pinned have lines at its commit; a reading's circuits add theirs within them (transformationOf).
+  const origins = Object.fromEntries((commit && p.from ? p.from.sources.map((f) => f.path) : []).map((f) => [f, { path: f, from: 1, to: code[f].split('\n').length }]));
   const served = new Set(p.served ?? []), needs = A.resolutionNeeds.needs;
   // What each verb and view waits on, while the page isn't served it: Transform on the agent's turn (the experience contract's consumer of
   // kind agent), the Rules view on the resolver the ruleset names.
@@ -58,7 +64,8 @@ export function projectExperience(p) {
   return {
     project: {
       id: p.id, name: p.name, glyph: p.glyph, reading, environment: null, repairs: [],
-      from: { repo: commit ? p.from?.repo ?? null : null, commit, entry, files: names.map((f) => ({ path: f, bytes: sha256(code[f]), language: languageOf(L, f) ?? valuesOf(L) })) },
+      from: { repo: commit ? p.from?.repo ?? null : null, commit, entry, files: names.map((f) => ({ path: f, bytes: sha256(code[f]), language: languageOf(L, f) ?? valuesOf(L) })),
+        ...(commit ? { link: PERMALINK } : {}) },
       revisions: [rev],
     },
     taken: { [rev.taken.file]: { modules: [] } }, edits: {}, evidence: { sets: [] },
@@ -108,11 +115,11 @@ export function transformationOf(base, s, run) {
   if (invalid.length || typeof id !== 'string' || !id || !Array.isArray(modules) || !modules.length ||
       ![inScope, members, supplied, drafted].every(Array.isArray) || !accepted || typeof accepted !== 'object' || Array.isArray(accepted) ||
       modules.some(m => !Object.hasOwn(base.code, m.path) || !Array.isArray(m.imports) ||
-        !Object.hasOwn(sources, m.prefix + '-' + m.start))) throw Error('INVALID_READING');
+        !Object.hasOwn(sources, m.prefix + '-' + m.start) || !linesHold(m, sources))) throw Error('INVALID_READING');
   const world = { id, modules, sources, digest, n: revision.n, label: revision.label };
   const worded = output.questions.some((/** @type {any} */ q) => q.role === 'word');
   const data = { ...base, transforming: false, project: { ...base.project, revisions: [{ id, n: revision.n, label: revision.label }] },
-    review: { ...base.review, revision: id }, answered: { world, worded, rows: /** @type {any[]} */ ([]) },
+    review: { ...base.review, revision: id, origins: originsOf(base, modules) }, answered: { world, worded, rows: /** @type {any[]} */ ([]) },
     ruleset: { ...base.ruleset, digest: resolution.rules }, obligations, inference,
     wording: { scenarios: Object.fromEntries(document.scenarios.map((/** @type {any} */ sc) => [sc.obligation, { label: sc.label }])) } };
   const R = ctx(data), rd = R.reading(id);
@@ -144,7 +151,55 @@ export function transformationOf(base, s, run) {
   for (const sc of projected.scenarios) {
     if (!circuits?.[sc.id] || canonical(scenarioSej(data, sc)) !== canonical(circuits[sc.id])) throw Error('CIRCUIT_MISMATCH');
   }
+  // The review is the source-review contract's: its ranges, at this revision's SEJ. One without a range has none to hold.
+  const review = { $schema: SOURCE_REVIEW, words: data.review.words, parts: partsOf(data, modules, projected.scenarios), revision: id, sej: digest };
+  if (Object.keys(review.parts).length && problems(inlined(contracts.get(SOURCE_REVIEW), contracts.values()), review).length) throw Error('INVALID_READING');
+  data.review = { ...review, origins: data.review.origins };
   return { data, state, files: edits };
+}
+
+/** A line range [from, to] within lo..hi. @param {any} x @param {number} lo @param {number} hi */
+const within = (x, lo, hi) => Array.isArray(x) && x.length === 2 && x.every(Number.isInteger) && lo <= x[0] && x[0] <= x[1] && x[1] <= hi;
+/** A module's lines, where the reading carries them: each of its own circuits' range, each traced step within it, and the digest of the
+ * bytes they index. A reading kept before the lines were carried has none. @param {any} m @param {Record<string, any>} sources */
+const linesHold = (m, sources) => m.lines === undefined || (!!m.lines && typeof m.lines === 'object' && !Array.isArray(m.lines) &&
+  typeof m.digest === 'string' && Object.entries(m.lines).every(([id, l]) => id.startsWith(`${m.prefix}-`) && Object.hasOwn(sources, id) &&
+    within([l?.from, l?.to], 1, Infinity) && (l.steps === undefined || (!!l.steps && typeof l.steps === 'object' &&
+      Object.entries(l.steps).every(([step, x]) => sources[id].steps.some((/** @type {any} */ st) => st.name === step) && within(x, l.from, l.to))))));
+
+/** Each circuit's lines in the file it came from: only where the reading's lines index the very bytes the import pinned (the base's origins
+ * name just those files). A circuit whose lines can't be proven has none, so its parts are unavailable, never linked.
+ * @param {any} base @param {any[]} modules */
+function originsOf(base, modules) {
+  /** @type {Record<string, { path: string, from: number, to: number }>} */ const origins = { ...base.review.origins };
+  for (const m of modules) {
+    const file = base.review.origins[m.path];
+    if (!m.lines || !file || m.digest !== sha256(base.code[m.path])) continue;
+    for (const [circuit, l] of Object.entries(m.lines)) {
+      if (l.to > file.to) throw Error('INVALID_READING');
+      origins[circuit] = { path: m.path, from: l.from, to: l.to };
+    }
+  }
+  return origins;
+}
+
+/** Each operation's ranges, by the circuits it is bound to: the lines the reader traced for the steps it is bound to, else the circuit's
+ * whole. An operation bound to no line of the import (one a capability or an adapter serves) has none, so it is never given a location.
+ * @param {any} D @param {any[]} modules @param {any[]} scenarios */
+function partsOf(D, modules, scenarios) {
+  const R = ctx(D), { origins } = D.review, sources = D.answered.world.sources;
+  const traced = Object.assign({}, ...modules.map((m) => (m.lines && origins[m.path] && m.digest === sha256(D.code[m.path]) ? m.lines : {})));
+  /** @type {Record<string, Record<string, { source: string, line: number, end: number }[]>>} */ const parts = {};
+  for (const sc of scenarios) for (const op of sc.operations) {
+    const refs = op.at.filter((/** @type {any} */ a) => origins[a.circuit]).map((/** @type {any} */ a) => {
+      const steps = (a.from || a.to) && traced[a.circuit]?.steps;
+      const lines = steps ? (R.rangeOf(sources[a.circuit], a) ?? []).map((/** @type {any} */ st) => steps[st.name]).filter(Boolean) : [];
+      return lines.length ? { source: a.circuit, line: Math.min(...lines.map((x) => x[0])), end: Math.max(...lines.map((x) => x[1])) }
+        : { source: a.circuit, line: origins[a.circuit].from, end: origins[a.circuit].to };
+    });
+    if (refs.length) (parts[sc.id] ??= {})[`operation:${op.id}`] = refs;
+  }
+  return parts;
 }
 
 /** Both admissions follow the shared run stream through completion. Only

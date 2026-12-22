@@ -46,6 +46,7 @@
   "caller": "Page from a saved project · {entry}",
   "run": "Inspect the repository read",
   "failed": "Import stopped · {code}",
+  "permalink": "https://github.com/{repo}/blob/{commit}/{path}#L{from}-L{to}",
   "GITHUB_URL": "Enter a public https://github.com/owner/repository URL. You can include a full commit SHA.",
   "GITHUB_ENTRY": "Enter a source path in the Entry file field to choose what runs.",
   "GITHUB_EMPTY": "No supported JavaScript or TypeScript source files were found.",

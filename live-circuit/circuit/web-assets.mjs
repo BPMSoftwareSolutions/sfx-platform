@@ -55,7 +55,7 @@ export const previewScripts = new Set([
   'kernel/js/project-page', 'kernel/js/page-policy', 'kernel/js/controller', 'kernel/js/kernel', 'kernel/js/operators',
   'agent/js/operators', 'sej/js/sej', 'sej/js/declaration', 'sej/js/schema', 'sej/js/model',
 ].map(file => '/circuit/' + file + '.js'));
-const kernelModules = ['kernel','hosts','operators','parity','live','boot','stand-in','loads','contract','embodied','preview','controller','project-page','page-policy'];
+const kernelModules = ['kernel','hosts','operators','parity','live','boot','stand-in','loads','contract','embodied','preview','controller','project-page','page-policy','run-scenario-circuit'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).

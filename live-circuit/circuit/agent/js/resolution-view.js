@@ -570,6 +570,18 @@ export function scenarioSej(D, sc) {
   return scenarioSources.get(key);
 }
 
+/** @type {WeakMap<object, Map<string, string | null>>} */
+const bytesByCode = new WeakMap();
+/** Whether a file's lines from..to are lines of the bytes the project names it with, at a full commit. @param {any} D @param {any} file
+ * @param {number} from @param {number} to */
+function standsAt(D, file, from, to) {
+  if (!bytesByCode.has(D.code)) bytesByCode.set(D.code, new Map());
+  const bytes = /** @type {Map<string, string | null>} */ (bytesByCode.get(D.code)), text = D.code[file.path];
+  if (!bytes.has(file.path)) bytes.set(file.path, typeof text === 'string' ? sha256(text) : null);
+  const commit = (file.origin ?? D.project.from).commit, first = file.origin?.first ?? 1;
+  return bytes.get(file.path) === file.bytes && /^[a-f0-9]{40}$/.test(commit ?? '') && first <= from && from <= to && to < first + text.split('\n').length;
+}
+
 /**
  * The imported function ranges own the file and commit. Component bindings can
  * narrow those ranges. An operation can span files and a provider can serve
@@ -607,6 +619,8 @@ export function spansOf(D, s, sc, part) {
     if (!w) return;
     const file = F.files.find((/** @type {any} */ f) => f.path === w.path);
     const from = a.line ?? w.from, to = a.end ?? w.to, id = `${w.path}:${from}-${to}`;
+    // Only lines of bytes that stand as the import pinned them, at an immutable commit, open a range; any other is unavailable, never linked.
+    if (!file || !F.link || !standsAt(D, file, from, to)) return;
     if (seen.has(id)) return;
     seen.add(id);
     const { repo, commit, path } = file.origin ?? { repo: F.repo, commit: F.commit, path: file.path };
@@ -614,10 +628,12 @@ export function spansOf(D, s, sc, part) {
     out.push({ operation, circuit, path: w.path, repo, commit, file: path, lines: [from, to], link, held,
       steps: a.from || a.to ? [a.from, a.to] : null });
   };
+  // The input and the outcomes open the ranges their fields and variants are refined to; with none, the code that contributed, as below.
+  const prefix = kind === 'given' ? 'field:' : kind === 'then' ? 'variant:' : null;
+  const bounds = prefix ? Object.entries(refs).filter(([id]) => id.startsWith(prefix)) : [];
   if (refs[part]) for (const ref of refs[part]) add(ref, key);
-  else if (kind === 'given' || kind === 'then') {
-    const prefix = kind === 'given' ? 'field:' : 'variant:';
-    for (const [id, ranges] of Object.entries(refs)) if (id.startsWith(prefix)) for (const ref of ranges) add(ref, id.slice(prefix.length));
+  else if (prefix && bounds.length) {
+    for (const [id, ranges] of bounds) for (const ref of ranges) add(ref, id.slice(prefix.length));
   } else {
     const operations = sc.operations.filter((/** @type {any} */ op) => {
       const provider = src.steps.find((/** @type {any} */ st) => st.name === op.id)?.provider;

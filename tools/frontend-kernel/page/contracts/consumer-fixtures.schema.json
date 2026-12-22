@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/frontend-kernel/page/consumer-fixtures.json",
+  "title": "A consumer's fixtures: each a change to a real starting state of Project code, the clause of the consumer's contract it proves and the outcome it ends on",
+  "description": "fixtures/consumers/<consumer>.json, one file for each consumer in live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json, run by tools/frontend-kernel/page/consumer-fixtures.test.mjs. A fixture names a subject: an agent turn at a scene, the scenario runner on the agent's own publication, or the inference or wording model's reply in a Transform turn. consumer-bases.mjs builds the subject's starting state from the kept design data and applies the change. The fixture expects the scene outcome the change ends on, or the refusal code it throws, and the code a failure outcome carries as its reason. A fixture whose guard is missing is marked todo with the file and line. It never asserts the defect.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "consumer", "about", "fixtures"],
+  "properties": {
+    "$schema": { "const": "../../contracts/consumer-fixtures.schema.json" },
+    "consumer": { "$ref": "#/$defs/id" },
+    "about": { "type": "string", "minLength": 1, "maxLength": 900 },
+    "fixtures": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/fixture" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+    "code": { "type": "string", "pattern": "^[A-Z][A-Z_]*$", "maxLength": 80 },
+    "rev": { "type": "string", "pattern": "^r[0-9]+$" },
+    "texts": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+    "patch": { "description": "A JSON merge patch (RFC 7386): null removes a member, an array or a value replaces.", "type": "object", "minProperties": 1 },
+    "byId": { "description": "Members of a list patched by id: null removes the member.", "type": "object", "minProperties": 1, "additionalProperties": { "type": ["object", "null"] } },
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "clause", "scene", "subject", "change", "expect"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "clause": { "description": "A JSON pointer into the consumer's contract: the clause the fixture proves.", "type": "string", "pattern": "^/((given|when|then|never)/(0|[1-9][0-9]*)|proven)$" },
+        "scene": { "$ref": "#/$defs/id" },
+        "subject": { "enum": ["turn", "runner", "inference", "wording"] },
+        "change": { "$ref": "#/$defs/change" },
+        "expect": { "description": "The scene outcome the change ends on, or the refusal code it throws.", "$ref": "#/$defs/code" },
+        "reason": { "description": "The code a failure outcome carries, or the refusal a thrown code names after its colon.", "$ref": "#/$defs/code" },
+        "asked": {
+          "description": "What the models were handed, as one text: how many questions, and what each text is and isn't held in.",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": { "questions": { "type": "integer", "minimum": 0 }, "holds": { "$ref": "#/$defs/texts" }, "lacks": { "$ref": "#/$defs/texts" } }
+        },
+        "same": { "description": "A JSON pointer into the answer that equals the base's for the same subject and scene.", "type": "string", "pattern": "^(/[^/]+)+$", "maxLength": 200 },
+        "todo": { "description": "The missing guard, with its file and line. The fixture expects what the contract requires.", "type": "string", "minLength": 1, "maxLength": 600 }
+      },
+      "allOf": [
+        { "if": { "properties": { "id": { "pattern": "-base$" } } }, "then": { "properties": { "change": { "maxProperties": 0 } } }, "else": { "properties": { "change": { "minProperties": 1 } } } },
+        { "if": { "properties": { "subject": { "const": "turn" } } }, "then": { "properties": { "change": { "propertyNames": { "enum": ["request", "state", "data", "services", "answer"] } } } } },
+        { "if": { "properties": { "subject": { "const": "runner" } } }, "then": { "properties": { "scene": { "const": "execute" }, "change": { "propertyNames": { "enum": ["request", "data", "adapter", "effect", "output", "shown", "meddle", "circuit", "published"] } } } } },
+        { "if": { "properties": { "subject": { "enum": ["inference", "wording"] } } }, "then": { "properties": { "scene": { "const": "transform" }, "change": { "propertyNames": { "enum": ["data", "reply"] } } } } }
+      ]
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request": { "description": "A merge patch on the scene's request.", "$ref": "#/$defs/patch" },
+        "state": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": { "rev": { "$ref": "#/$defs/rev" }, "resolved": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rev" } } }
+        },
+        "data": { "$ref": "#/$defs/data" },
+        "services": {
+          "description": "The debug turn's services: reproduce's answer at the failing revision (null: none), its answer at the fix's revision, and the reviewed fix's data.",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "reproduce": { "type": ["object", "null"] },
+            "retry": { "$ref": "#/$defs/patch" },
+            "reviewedFix": { "type": "object", "additionalProperties": false, "required": ["data"], "properties": { "data": { "$ref": "#/$defs/data" } } }
+          }
+        },
+        "reply": { "description": "A merge patch on the model's reply. The inference reply's obligations are named by id.", "$ref": "#/$defs/patch" },
+        "answer": { "description": "In a fixture set, each case answered with another case's observations, or (null) not at all.", "type": "object", "minProperties": 1, "additionalProperties": { "type": ["string", "null"] } },
+        "adapter": { "description": "No adapter (null), or one for another mode.", "type": ["object", "null"], "additionalProperties": false, "required": ["mode"], "properties": { "mode": { "type": "string", "minLength": 1 } } },
+        "effect": { "description": "A merge patch on each effect's reply, or (null) no reply.", "type": ["object", "null"], "minProperties": 1 },
+        "output": { "description": "A merge patch on the output the adapter hands back, or (null) none.", "type": ["object", "null"], "minProperties": 1 },
+        "shown": { "description": "The output is a UI run's: the recorded application state and file, from the run's root visit.", "const": true },
+        "meddle": { "description": "The adapter changes everything it's handed, and every answer it gave before, once each call is answered.", "const": true },
+        "circuit": { "description": "The request names a published file that isn't an entry, or a digest nothing published names.", "enum": ["file", "unpublished"] },
+        "published": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "sources": { "type": "object", "minProperties": 1, "additionalProperties": { "const": null } },
+            "operations": { "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$" }, "additionalProperties": { "$ref": "#/$defs/patch" } }
+          }
+        }
+      }
+    },
+    "data": {
+      "description": "The design data, patched: observations by action then case, at the state's revision; traces by test then visit; fixtures, obligations, kernels by id; a field's schema by obligation/field; a scene's outcomes by id; a taken module's sources by id; the ruleset.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "observations": { "$ref": "#/$defs/patch" },
+        "traces": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/byId" } },
+        "fixtures": { "$ref": "#/$defs/byId" },
+        "obligations": { "$ref": "#/$defs/byId" },
+        "fields": { "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^[a-z][a-z0-9.-]*/[a-zA-Z][a-zA-Z0-9]*$" }, "additionalProperties": { "$ref": "#/$defs/patch" } },
+        "outcomes": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/byId" } },
+        "sources": { "type": "object", "minProperties": 1, "additionalProperties": { "type": ["object", "null"] } },
+        "kernels": { "$ref": "#/$defs/byId" },
+        "ruleset": { "$ref": "#/$defs/patch" }
+      }
+    }
+  }
+}

@@ -3,51 +3,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { bundle, inputs, hold } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
+import { inputs, hold } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
 import { canonical, sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
-import { sourceText } from '../../../live-circuit/circuit/agent/js/project-files.js';
-import { ctx, initial, repeatIssue, spansOf, scenarioSej, apply, shellHtml } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { ctx, initial, spansOf, scenarioSej, apply, shellHtml, targets } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { fill } from '../../../live-circuit/circuit/sej/js/model.js';
 import { projectExperience, projectCommands, transformTurn, transformationOf, savedTransformation, proposalSteps } from '../../../live-circuit/circuit/agent/js/project-experience.js';
 import { foldEdits } from '../../../live-circuit/circuit/agent/js/ide.js';
 import { contracts, W } from '../../../live-circuit/circuit/agent/js/data.js';
-import { proposalEdits, readScenarios, componentSourceOf, proposalRequestOf } from '../../../live-circuit/circuit/agent/js/scenarios.js';
+import { proposalEdits, readScenarios, componentSourceOf } from '../../../live-circuit/circuit/agent/js/scenarios.js';
 import { form, run, twinOf, answerForm } from '../../../docs/coding-agent/propose-project-scenarios/form.mjs';
 import { derive } from '../../../docs/coding-agent/propose-project-scenarios/derive.mjs';
 import question from '../../../docs/coding-agent/propose-project-scenarios/question.json' with { type: 'json' };
 import schema from '../../../live-circuit/circuit/agent/frontend/contracts/propose-project-scenarios-request.schema.json' with { type: 'json' };
-
-const D = bundle(), R = ctx(D), first = D.project.revisions[0], rev = first.id;
-const state = initial(D, 'transform'), current = R.world(rev);
-const request = proposalRequestOf({ requestId: randomUUID(), project: D.project.id, entry: D.project.from.entry,
-  files: D.code, revision: { ...current, page: D.taken[first.taken.file] } });
-const scopes = { ...state, observed: [rev], resolved: [rev] };
-const replies = [];
-// Test-only model data. The design marks these answers simulated. They never enter a publication.
-function reply(admission, value) {
-  const { requestId, requestLineage } = admission.input;
-  return { requestId, receipt: { requestId, requestLineage, httpStatus: 200 },
-    carrierType: 'governed-model-response-evidence.v1', disposition: 'MODEL_RESPONSE_OBTAINED',
-    response: { format: 'json', structuredValue: value } };
-}
-const alternatives = recommendation => ({ recommendation,
-  obligations: D.obligations.obligations.filter(d => recommendation.candidates.includes(d.id)) });
-const services = {
-  observe: () => assert.fail('the SEJ digest already has evidence'),
-  bind: ({ obligation }) => D.obligations.supplied.find(b => b.obligation === obligation),
-  ask: (admission, consumer) => {
-    const body = JSON.parse(admission.input.modelRequest.interaction.messages[1].content);
-    assert.equal(body.consumer, consumer);
-    assert.equal(body.files, undefined);
-    const output = reply(admission, body.trigger
-      ? alternatives(D.inference.inferences.find(i => i.action === body.trigger.action)) : D.wording.scenarios);
-    replies.push(output);
-    return output;
-  },
-};
-const options = { D, state: scopes, services, accounts: D.inference.accounts };
-const off = await run(request, options);
-const on = await run(request, { ...options, wording: true });
-const verified = initial(D, 'verify');
+import { turn } from '../../../docs/coding-agent/transformation-agent/form.mjs';
+import { digest, readPublished } from '../../../docs/coding-agent/publish-project-scenarios/form.mjs';
+// The kept design project's starting states, shared with the consumer fixtures (consumer-fixtures.test.mjs).
+import { D, R, rev, current, request, scopes, replies, reply, alternatives, services, options, off, on, verified, check, fixtureServices,
+  publicationRequest, broken, repair, scenario, debugRequest, reproduce, reviewedFix, executeBase } from './consumer-bases.mjs';
 
 test('derive still holds the request, callbacks, reach, guards and the optional page reading', () => {
   const events = derive(request);
@@ -161,34 +133,6 @@ test('the fixture twin replays only exact recorded questions in either mode', as
   await assert.rejects(twin.run({ ...request, revision: sha256('later') }, options), /MISMATCH/);
 });
 
-import { turn } from '../../../docs/coding-agent/transformation-agent/form.mjs';
-import { digest, readPublished } from '../../../docs/coding-agent/publish-project-scenarios/form.mjs';
-
-const check = (data, s) => {
-  const doc = ctx(data).document(s);
-  return turn('verify', { revision: doc.revision, scenarios: digest(doc) }, { D: data, state: s });
-};
-function fixtureServices() {
-  const kept = new Map(), declared = [], retained = [];
-  return {
-    kept, declared, retained,
-    store: {
-      get: async key => kept.get(key) ?? null,
-      putIfAbsent: async (key, text) => { assert.ok(!kept.has(key)); kept.set(key, text); }
-    },
-    approve: ({ authorization }) => authorization === 'reviewed',
-    declare: ({ revision, obligation }) => {
-      declared.push(obligation.id);
-      return { revision, obligation: obligation.id, digest: digest(obligation) };
-    },
-    retain: ({ project, revision, action, obligation }) => {
-      retained.push(action);
-      return { project, revision, action, obligation };
-    }
-  };
-}
-const publicationRequest = proof => ({ revision: proof.revision, verification: digest(proof), authorization: 'reviewed' });
-
 test('Transform leaves the declared ambiguity to the engineer and drops late answers', async () => {
   const args = { repository: D.project.from.repo, revision: request.revision };
   const read = () => ({ ...options, request });
@@ -293,28 +237,11 @@ test('a move follows content and rebinds changed registrations, then stores only
 });
 
 test('Debug reproduces the failed case, checks the original bytes and verifies the reviewed revision and consumers', async () => {
-  const broken = initial(D, 'debug'), repair = D.project.repairs.find(x => x.failure === broken.rev);
-  const fixed = { ...broken, rev: repair.candidate, resolved: [...broken.resolved, repair.candidate] };
-  const scenario = s => R.document(s).scenarios.find(sc => sc.obligation === repair.obligation);
-  const circuit = s => sha256(sourceText(scenarioSej(D, scenario(s))));
-  const request = { revision: R.world(broken.rev).digest, circuit: circuit(broken), evidence: digest(R.observations(broken.rev)[repair.action][repair.fixture]) };
   const changed = spansOf(D, broken, scenario(broken), 'operation:' + repair.operation).filter(x => x.circuit === repair.source);
   assert.ok(changed.length);
   const current = componentSourceOf(D, R.world(broken.rev), scenario(broken).id, 'operation:' + repair.operation, changed);
   assert.ok(current.unavailable && !current.ranges.length);
-  const reproduce = args => {
-    const state = args.revision === request.revision ? broken : fixed;
-    const r = repeatIssue(D, state, repair);
-    return { ...args, run: randomUUID(), scenario: scenario(state).id, operation: repair.operation, source: repair.source,
-      kernel: r.kernel, fixture: repair.fixture, input: { action: repair.action, fixture: repair.fixture },
-      expected: r.expect, actual: r.outcome };
-  };
-  const reviewedFix = (failure, source) => {
-    assert.equal(source.revision, repair.baseline);
-    assert.ok(source.ranges.some(r => r.from <= repair.line && repair.line <= r.to));
-    return { approved: true, D, state: fixed, revision: R.world(fixed.rev).digest, circuit: circuit(fixed) };
-  };
-  const run = overrides => turn('debug', request, { D, state: broken, services: { reproduce, reviewedFix, ...overrides } });
+  const run = overrides => turn('debug', debugRequest, { D, state: broken, services: { reproduce, reviewedFix, ...overrides } });
   assert.equal((await run({ reviewedFix: () => null })).reason, 'REVIEW_REQUIRED');
   const wrong = args => ({ ...reproduce(args), input: { different: args.revision } });
   assert.equal((await run({ reproduce: wrong })).reason, 'RETRY_FAILED');
@@ -325,25 +252,7 @@ test('Debug reproduces the failed case, checks the original bytes and verifies t
 });
 
 test('Execute uses retrieved circuits, separate visits, new input and only this run’s output', async () => {
-  const effects = fixtureServices();
-  const { result: publication } = await turn('publish', publicationRequest(await check(D, verified)), { D, state: verified, services: effects });
-  const project = await readPublished(D, publication, effects.store);
-  const entry = project.record.manifest.files.find(f => f.calls?.length);
-  const source = project.record.artifacts.find(a => a.path === entry.path);
-  const sc = project.record.document.scenarios.find(s => s.id === source.scenario);
-  const recorded = D.output.records.find(o => o.circuit === sc.id && o.file && o.file.text === o.payload);
-  const fixture = recorded.run;
-  const input = Object.fromEntries(sc.input.fields.map(field => [field.name, randomUUID()]));
-  const request = { circuit: entry.digest, input, mode: 'fixture' };
-  const adapter = {
-    mode: request.mode,
-    effect(call) {
-      assert.deepEqual(call.input, input);
-      const member = project.record.document.scenarios.find(s => s.id === call.circuit);
-      return { ...call, answer: R.observations(rev)[member.actions[0]][fixture] };
-    },
-    output: info => ({ ...info, kind: 'cli', command: info.circuit, stdout: canonical(info.input), stderr: '', exitCode: 0 })
-  };
+  const { effects, publication, project, entry, sc, input, request, adapter } = await executeBase();
   const execute = changes => turn('execute', request, { D, publication, services: { ...effects, adapter: () => ({ ...adapter, ...changes }) } });
   const a = await execute(), b = await execute();
   assert.equal(a.status, 'EXECUTED', a.reason);
@@ -497,3 +406,31 @@ test('navigation, incomplete catalogues, the old proposal and superseded turns n
   assert.equal(late, null);
   assert.equal(base.transforming, false);
 });
+
+// A transformed revision's source review. With the import pinned, every part of a scenario bound to imported code opens lines of the
+// imported file, at its commit, by the import's link template; a scenario a capability or an adapter serves opens none. With a pinned
+// file changed, or no import, no part opens.
+const pinned = (/** @type {number} */ changed) => ({ repo: D.project.from.repo, commit: D.project.from.commit,
+  sources: Object.keys(D.code).map((path, i) => ({ path, digest: sha256(i < changed ? 'changed' : D.code[path]) })) });
+const transformed = JSON.parse(JSON.stringify(await turn('transform', { repository: request.project, revision: digest(D.code) },
+  { D, services: { ...services, read: () => ({ ...options, request }), current: () => true } })));
+for (const [label, from, opens] of [['a pinned import', pinned(0), true], ['a pinned file changed', pinned(1), false], ['no import', null, false]]) {
+  test(`the source review opens a part at its imported lines only while the import stands: ${label}`, () => {
+    const base = projectExperience({ id: D.project.id, name: D.project.name, glyph: D.project.glyph, entry: D.project.from.entry, code: D.code, from });
+    const { data, state } = transformationOf(base, initial(base, base.start), { runId: randomUUID(), output: transformed });
+    let ranges = 0;
+    for (const sc of ctx(data).document(state).scenarios) {
+      const chip = apply(data, state, 'chip:' + sc.obligation), bound = opens && sc.operations.some(o => o.at.length);
+      for (const t of [...targets(data, chip)].filter(t => t.startsWith('part:'))) {
+        const spans = spansOf(data, chip, sc, t.slice(5));
+        assert.equal(spans.length > 0, bound, `${sc.id} ${t}`);
+        for (const { path, repo, commit, lines: [a, b], link } of spans) {
+          assert.ok(1 <= a && a <= b && b <= D.code[path].split('\n').length, `${path}:${a}-${b}`);
+          assert.equal(link, fill(W.frontendIde.github.permalink, { repo, commit, path, from: a, to: b }));
+          ranges += 1;
+        }
+      }
+    }
+    assert.equal(ranges > 0, opens);
+  });
+}

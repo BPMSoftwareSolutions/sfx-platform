@@ -1,0 +1,11 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "wording-model",
+  "about": "The wording model's reply in a Transform turn with wording on, on the kept design project. Only a scenario the rule has settled is worded, and a label is all the wording changes. Anything else in the reply leaves the document as it was. A label that doesn't hold to the wording contract is refused.",
+  "fixtures": [
+    { "id": "wording-unsettled-scenario", "label": "A label for a scenario the rule hasn't settled changes nothing", "clause": "/never/1", "scene": "transform", "subject": "wording", "change": { "reply": { "ide.save-drawing": { "label": "Add a frame" } } }, "expect": "EXCEPTION", "same": "/output" },
+    { "id": "wording-identity-changed", "label": "A reply that changes a scenario's obligation, outcomes or operations changes nothing", "clause": "/never/0", "scene": "transform", "subject": "wording", "change": { "reply": { "drawing.move-selected-item": { "obligation": "ide.save-drawing", "outcomes": [], "operations": [] } } }, "expect": "EXCEPTION", "same": "/output" },
+    { "id": "wording-empty-label", "label": "An empty label is refused", "clause": "/proven", "scene": "transform", "subject": "wording", "change": { "reply": { "drawing.move-selected-item": { "label": "" } } }, "expect": "LABEL_INVALID" },
+    { "id": "wording-label-missing", "label": "A settled scenario left without a label is refused", "clause": "/proven", "scene": "transform", "subject": "wording", "change": { "reply": { "drawing.move-selected-item": null } }, "expect": "LABEL_INVALID" }
+  ]
+}

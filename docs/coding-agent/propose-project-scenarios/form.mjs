@@ -3,7 +3,12 @@
 // node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/page/propose.test.mjs
 import { problems, inlined } from '../../../live-circuit/circuit/contract-check.js';
 import { sha256, canonical } from '../../../live-circuit/circuit/sej/js/declaration.js';
-import { questionFor, modelReply, classifiedIn, holdsCredential } from '../../../live-circuit/circuit/sej/js/ask-model.js';
+import { questionFor, modelReply, classifiedIn, holdsCredential, redacted } from '../../../live-circuit/circuit/sej/js/ask-model.js';
+import { evaluate } from '../../../live-circuit/circuit/sej/js/sej.js';
+import { repairOf } from '../../../live-circuit/circuit/sej/js/repair.js';
+import { featureFindingsOf } from '../../../live-circuit/circuit/sej/js/feature.js';
+import '../../../live-circuit/circuit/sej/js/operators.js';
+import repairs from '../../../live-circuit/circuit/sej/data/repairs.json' with { type: 'json' };
 import { checkedDefault, resolverOf } from '../../../live-circuit/circuit/agent/js/resolution.js';
 import { proposalRequestOf } from '../../../live-circuit/circuit/agent/js/scenarios.js';
 import obligations from '../../../live-circuit/circuit/agent/frontend/contracts/resolution-obligations.schema.json' with { type: 'json' };
@@ -32,13 +37,15 @@ const response = inference.$defs.response;
 const label = wording.properties.scenarios.additionalProperties.properties.label;
 const account = inference.properties.accounts.items;
 const strict = properties => ({ type: 'object', additionalProperties: false, required: Object.keys(properties), properties });
+// The marks a field's schema may carry, as the feature contract declares them.
+const marks = feature.properties.input.properties.fields.items.properties.schema.properties;
+const MARKS = Object.keys(marks);
 // A recommendation refers to identities. Each identity must be accompanied
 // by the actual obligation so the rule can try it without seeing the choice.
 // A model can only describe public input fields. Exclude classification
 // metadata from the question's schema itself. The full feature contract and
 // the classified-value guard still check each returned declaration.
-const publicFields = JSON.parse(JSON.stringify(feature, (key, value) =>
-  ['x-classification', 'x-redact', 'x-redact-classes'].includes(key) ? undefined : value));
+const publicFields = JSON.parse(JSON.stringify(feature, (key, value) => MARKS.includes(key) ? undefined : value));
 const alternatives = inlined(strict({ recommendation: response,
   obligations: { type: 'array', minItems: 2, items: obligations.properties.obligations.items }
 }), [publicFields]);
@@ -47,11 +54,51 @@ export function labelsFor(ids) {
   return strict(Object.fromEntries(ids.map(id => [id, strict({ label })])));
 }
 
+// What a model may read of a field's value is the engine's to say, from the
+// field's own schema: the classified-to-model rule (sej/js/feature.js) on one
+// model step reading the field, and the redact repair that rule takes
+// (sej/js/repair.js, sej/data/repairs.json), run by the engine.
+// The feature contract's least class (public) is asked as it is; a class the rule raises is redacted by its repair. Any other
+// class keeps its mark, and the guard refuses: one the contract doesn't declare, and internal, whose handling at a model
+// is not yet written.
+const [open, ...classes] = marks['x-classification'].enum;
+const handled = field => { const c = field?.schema?.['x-classification']; return c === open || (classes.includes(c) && hidden(field, '') !== undefined); };
+const unmarked = d => ({ ...d, spec: { ...d.spec, input: { ...d.spec.input, fields: d.spec.input.fields.map(f =>
+  handled(f) ? { ...f, schema: Object.fromEntries(Object.entries(f.schema).filter(([k]) => !MARKS.includes(k))) } : f) } } });
+// A declaration as a model is shown it, and so as it may come back.
+const shown = d => redacted(unmarked(d));
+// A field's value as a model may read it; undefined where the rule lets a model read it as it is.
+function hidden(field, value) {
+  const src = { id: ID, given: [field], steps: [{ name: 'ask', expression: { op: 'path', path: field.name } }] };
+  const spec = { id: ID, input: { fields: [field] }, providers: [{ id: 'model', step: 'ask', kind: 'model' }] };
+  const finding = featureFindingsOf(spec, src).find(f => f.rule === 'classified-to-model');
+  if (!finding) return undefined;
+  if (value === null) return null;
+  const [edit] = repairOf(finding, src, { recipes: repairs.recipes }).edits;
+  if (!edit) throw Error('PROPOSAL_HOLDS_CREDENTIAL');
+  try { return evaluate(edit.to, { input: { [field.name]: value } }); }
+  catch (e) { if (e?.code) throw Error('PROPOSAL_HOLDS_CREDENTIAL'); throw e; }
+}
+// The value a declaration's class governs in a question is the one the resolver
+// holds to its request field: the request observed in the case its evidence names.
+function asked(subject) {
+  if (!subject.scope) return subject;
+  const observations = Object.fromEntries(Object.entries(subject.facts.observations).map(([c, o]) => {
+    const values = subject.scope.filter(d => d.evidence.request === c)
+      .map(d => d.spec.input.fields.find(f => f.name === d.contracts.request)).filter(Boolean)
+      .map(f => hidden(f, o.request)).filter(v => v !== undefined);
+    if (unique(values.map(canonical)).length > 1) throw Error('PROPOSAL_HOLDS_CREDENTIAL');
+    return [c, values.length ? { ...o, request: values[0] } : o];
+  }));
+  return { ...subject, facts: { ...subject.facts, observations }, scope: subject.scope.map(unmarked) };
+}
+
 // Pin each question to this request, action and revision. No code files, raw
 // project credentials, or other actions' observations travel with the question.
+// Classified values are asked as their class says, and credential text withheld.
 function askFor(role, req, data, schema, feedback) {
   const model = models[role];
-  const subject = { consumer: model.consumer, contract: model.output, ...data, answer: schema, feedback };
+  const subject = redacted(asked({ consumer: model.consumer, contract: model.output, ...data, answer: schema, feedback }));
   if (classifiedIn(subject) || holdsCredential(JSON.stringify(subject))) throw Error('PROPOSAL_HOLDS_CREDENTIAL');
   const messages = [{ role: 'system', content: (role === 'infer' ? question.instruction : question.wording).join('\n') },
     { role: 'user', content: JSON.stringify(subject) }];
@@ -155,7 +202,7 @@ async function infer(ctx) {
         const all = new Map(D.obligations.obligations.map(o => [o.id, o]));
         for (const candidate of proposed) {
           const original = all.get(candidate.id);
-          if (original && digest(original) !== digest(candidate)) throw Error('DECLARATION_CONFLICT');
+          if (original && digest(shown(original)) !== digest(candidate)) throw Error('DECLARATION_CONFLICT');
           if (!original) all.set(candidate.id, { ...candidate, kept: 'inferred' });
         }
         const augmented = { ...D, obligations: check(declarations, { ...D.obligations, obligations: [...all.values()] }, 'INVALID_OBLIGATION') };

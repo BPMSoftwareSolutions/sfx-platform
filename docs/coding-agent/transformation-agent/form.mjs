@@ -2,21 +2,56 @@
 // named by the repository transformation experience. No implicit continuation
 // into publication, execution or application of a proposed repair.
 // node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/page/propose.test.mjs
-import { problems } from '../../../live-circuit/circuit/contract-check.js';
+import { problems, inlined } from '../../../live-circuit/circuit/contract-check.js';
 import { componentSourceOf } from '../../../live-circuit/circuit/agent/js/scenarios.js';
 import { sourceText } from '../../../live-circuit/circuit/agent/js/project-files.js';
 import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
+import { requestSchemaOf } from '../../../live-circuit/circuit/sej/js/contract-identities.js';
 import { ctx, proofOf, fixtureRun, spansOf, scenarioSej } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
 import { executeBound, runScenarioCircuit } from '../../../live-circuit/circuit/kernel/js/run-scenario-circuit.js';
 import { run as propose } from '../propose-project-scenarios/form.mjs';
 import { digest, reviewed, publish, readPublished } from '../publish-project-scenarios/form.mjs';
 import models from './models.json' with { type: 'json' };
 import experience from '../../../live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json' with { type: 'json' };
+import sejSource from '../../../live-circuit/circuit/sej/contracts/sej-source.schema.json' with { type: 'json' };
+
+// TEMPORARY, until the refusals are declared as data: a turn's answer outside its scene's outcomes, and a circuit it
+// hands back that isn't SEJ by the shared engine's contract.
+const UNDECLARED = { outcome: 'UNDECLARED_TURN_OUTCOME', sej: 'INVALID_TURN_SEJ' };
 
 export const form = { id: 'transformation-agent', models, output: 'repository-transformation-result.v1' };
 const consumer = id => experience.consumers.find(c => c.id === id);
 for (const { consumer: id, output } of Object.values(models)) {
   if (consumer(id)?.kind !== 'model' || !consumer(id).produces.includes(output)) throw Error('UNKNOWN_MODEL_ROLE');
+}
+
+// Every circuit a turn hands back is SEJ by the shared engine's contract, under its own id.
+const sej = inlined(sejSource);
+const heldSej = map => !!map && typeof map === 'object' && !Array.isArray(map) &&
+  Object.entries(map).every(([id, src]) => src?.id === id && !problems(sej, src).length);
+
+// The lines each circuit came from, as the reader wrote them at the revision read: each port's function and, where the
+// reader traced them, each step's lines in the module's own file. Kept beside the digest of the bytes they index, so the
+// page links only lines it can prove against the import. A revision the reader didn't write carries none.
+function linesOf(D, rev, modules) {
+  const r = D.project.revisions.find(x => x.id === rev), taken = r?.taken ? D.taken[r.taken.file] : null;
+  return modules.map(m => {
+    const written = taken?.modules.find(x => x.path === m.path)?.written, text = D.code?.[m.path];
+    if (!written || typeof text !== 'string') return m;
+    const last = text.split('\n').length, lines = {};
+    for (const [port, { source }] of Object.entries(written.app.ports)) {
+      const at = written.controller?.entries?.[port], names = new Set(written.sources[source]?.steps.map(st => st.name));
+      if (![at?.line, at?.end].every(Number.isInteger) || at.line < 1 || at.line > at.end || at.end > last) continue;
+      const steps = {};
+      for (const f of written.trace?.[source] ?? []) {
+        if (f?.file !== m.path || !names.has(f.at) || !Number.isInteger(f.line) || f.line < at.line || f.line > at.end) continue;
+        const [from, to] = steps[f.at] ?? [f.line, f.line];
+        steps[f.at] = [Math.min(from, f.line), Math.max(to, f.line)];
+      }
+      lines[source] = { from: at.line, to: at.end, ...(Object.keys(steps).length ? { steps } : {}) };
+    }
+    return { ...m, digest: sha256(text), lines };
+  });
 }
 
 async function transform(request, { services }) {
@@ -30,8 +65,9 @@ async function transform(request, { services }) {
   // Carry only the active reading and its declarations. The UI owns its
   // views, words, history and navigation. No design bundle crosses the port.
   const { D, state } = proposed, R = ctx(D), { modules, sources, id } = R.world(state.rev);
+  if (!heldSej(sources) || !heldSej(circuits)) throw Error(UNDECLARED.sej);
   const { inScope, members, drafted, supplied, accepted } = state;
-  const reading = { id, modules, obligations: D.obligations, inScope, members, drafted, supplied, accepted };
+  const reading = { id, modules: linesOf(D, state.rev, modules), obligations: D.obligations, inScope, members, drafted, supplied, accepted };
   return { output, inputRevision: request.revision, reading, sources, circuits, status: output.choices.length ? 'EXCEPTION' : 'TRANSFORMED' };
 }
 
@@ -152,9 +188,10 @@ export async function turn(verb, request, context) {
   const feature = context.D.experience.features.find(f => f.scene === verb)?.feature;
   if (!feature || !Object.hasOwn(verbs, verb)) throw Error('UNKNOWN_TURN');
   const fields = feature.input.fields;
-  const errors = problems({ type: 'object', additionalProperties: false, required: fields.map(f => f.name),
-    properties: Object.fromEntries(fields.map(f => [f.name, f.schema])) }, request);
+  const errors = problems(requestSchemaOf(feature), request);
   if (errors.length || fields.some(f => f.type === 'string' && !request[f.name].trim())) throw Error('INVALID_TURN_REQUEST');
   const answer = await verbs[verb](request, context);
+  // A turn ends only on one of its scene's outcomes.
+  if (!feature.outcomes.some(o => o.id === answer?.status)) throw Error(UNDECLARED.outcome);
   return { contractId: form.output, ...answer };
 }

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "publish-project-scenarios",
+  "about": "Publish, as the agent's turn runs it on the kept design project with the engineer's authorization. Each fixture changes what Verify reads. A scenario with a fixture that misses its outcome isn't published, and nothing is stored, declared or retained before the refusal.",
+  "fixtures": [
+    { "id": "publish-base", "label": "The verified revision is published by digest", "clause": "/then/0", "scene": "publish", "subject": "turn", "change": {}, "expect": "PUBLISHED" },
+    { "id": "publish-case-missed", "label": "A case that reaches another outcome is never published", "clause": "/never/0", "scene": "publish", "subject": "turn", "change": { "data": { "observations": { "Drag an item": { "drop-free": { "change": "dropped-into-group" } } } } }, "expect": "PUBLICATION_NOT_AUTHORIZED" },
+    { "id": "publish-visit-missing", "label": "A case whose trace misses a visit is never published", "clause": "/never/0", "scene": "publish", "subject": "turn", "change": { "data": { "traces": { "saved": { "saved-2": null } } } }, "expect": "PUBLICATION_NOT_AUTHORIZED" },
+    { "id": "publish-observation-missing", "label": "A case with no observation is never published", "clause": "/never/0", "scene": "publish", "subject": "turn", "change": { "data": { "observations": { "saveDrawing": { "saved": null } } } }, "expect": "PUBLICATION_NOT_AUTHORIZED" },
+    { "id": "publish-rule-refused", "label": "A rule fixture the rule refuses is never published", "clause": "/never/0", "scene": "publish", "subject": "turn", "change": { "data": { "fixtures": { "unique": { "given": { "facts": null } } } } }, "expect": "PUBLICATION_NOT_AUTHORIZED" }
+  ]
+}

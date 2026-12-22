@@ -172,6 +172,7 @@
     "caller",
     "run",
     "failed",
+    "permalink",
     "GITHUB_URL",
     "GITHUB_ENTRY",
     "GITHUB_EMPTY",
@@ -223,6 +224,12 @@
     },
     "failed": {
      "$ref": "#/$defs/words"
+    },
+    "permalink": {
+     "type": "string",
+     "pattern": "^https://[^\\s]*\\{repo\\}[^\\s]*\\{commit\\}[^\\s]*\\{path\\}[^\\s]*\\{from\\}[^\\s]*\\{to\\}$",
+     "maxLength": 300,
+     "description": "The permanent link to an imported file\u2019s lines at its commit, written from the import\u2019s repository, commit, path and first and last line (resolution-project.schema.json link)."
     },
     "GITHUB_URL": {
      "$ref": "#/$defs/words"
