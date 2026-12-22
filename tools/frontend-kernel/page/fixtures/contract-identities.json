@@ -1,0 +1,119 @@
+{
+  "$schema": "../contracts/contract-identity-fixtures.schema.json",
+  "about": "The rules live-circuit/circuit/sej/js/contract-identities.js resolves a contract identity by, each case the smallest experience and registry that tells one rule from another: a scene's input contract is the request its fields make; a registered schema, or one of its $defs, whose contractId is the identity's constant holds it; an unversioned identity is the last segment of one schema's $id. They apply in that order, and nothing else resolves an identity. An identity more than one match holds stays unresolved.",
+  "fixtures": [
+    {
+      "id": "input-of-a-scene",
+      "label": "A scene's input contract is the request its feature's input fields make",
+      "scenes": [{ "scene": "transform", "input": "transform-request.v1", "outcome": "transform-result.v1", "fields": [{ "name": "repository", "schema": { "type": "string" } }] }],
+      "schemas": [],
+      "expect": { "transform-request.v1": { "rule": "input", "scenes": ["transform"] }, "transform-result.v1": { "rule": null, "candidates": [] } }
+    },
+    {
+      "id": "input-shared-alike",
+      "label": "Two scenes whose fields make one request share its input contract",
+      "scenes": [
+        { "scene": "transform", "input": "turn-request.v1", "outcome": "turn-result.v1", "fields": [{ "name": "repository", "schema": { "type": "string" } }] },
+        { "scene": "verify", "input": "turn-request.v1", "outcome": "turn-result.v1", "fields": [{ "name": "repository", "schema": { "type": "string" } }] }
+      ],
+      "schemas": [],
+      "expect": { "turn-request.v1": { "rule": "input", "scenes": ["transform", "verify"] }, "turn-result.v1": { "rule": null, "candidates": [] } }
+    },
+    {
+      "id": "input-shared-apart",
+      "label": "Two scenes whose fields make different requests leave their shared input contract unresolved",
+      "scenes": [
+        { "scene": "transform", "input": "turn-request.v1", "outcome": "turn-result.v1", "fields": [{ "name": "repository", "schema": { "type": "string" } }] },
+        { "scene": "verify", "input": "turn-request.v1", "outcome": "turn-result.v1", "fields": [{ "name": "revision", "schema": { "type": "string" } }] }
+      ],
+      "schemas": [],
+      "expect": { "turn-request.v1": { "rule": null, "candidates": ["transform", "verify"] }, "turn-result.v1": { "rule": null, "candidates": [] } }
+    },
+    {
+      "id": "constant-at-the-top",
+      "label": "A schema whose contractId is the identity's constant holds it",
+      "names": ["project-scenarios.v1"],
+      "schemas": [{ "path": "scenarios.schema.json", "doc": { "type": "object", "properties": { "contractId": { "const": "project-scenarios.v1" } } } }],
+      "expect": { "project-scenarios.v1": { "rule": "contractId", "at": "scenarios.schema.json#" } }
+    },
+    {
+      "id": "constant-in-a-definition",
+      "label": "A definition whose contractId is the identity's constant holds it, where it stands",
+      "names": ["run-output.v1"],
+      "schemas": [{ "path": "run.schema.json", "doc": { "$defs": { "output": { "properties": { "contractId": { "const": "run-output.v1" } } } } } }],
+      "expect": { "run-output.v1": { "rule": "contractId", "at": "run.schema.json#/$defs/output" } }
+    },
+    {
+      "id": "constant-in-a-definition-escaped",
+      "label": "A definition's name is escaped where it stands",
+      "names": ["run-output.v1"],
+      "schemas": [{ "path": "run.schema.json", "doc": { "$defs": { "out/put~1": { "properties": { "contractId": { "const": "run-output.v1" } } } } } }],
+      "expect": { "run-output.v1": { "rule": "contractId", "at": "run.schema.json#/$defs/out~1put~01" } }
+    },
+    {
+      "id": "constant-held-twice",
+      "label": "Two schemas that hold one constant leave it unresolved, and name both",
+      "names": ["project-scenarios.v1"],
+      "schemas": [
+        { "path": "a.schema.json", "doc": { "properties": { "contractId": { "const": "project-scenarios.v1" } } } },
+        { "path": "b.schema.json", "doc": { "properties": { "contractId": { "const": "project-scenarios.v1" } } } }
+      ],
+      "expect": { "project-scenarios.v1": { "rule": null, "candidates": ["a.schema.json#", "b.schema.json#"] } }
+    },
+    {
+      "id": "pattern-is-no-constant",
+      "label": "A contractId pattern that admits the identity does not hold it",
+      "names": ["scenario-run.v1"],
+      "schemas": [{ "path": "run.schema.json", "doc": { "properties": { "contractId": { "type": "string", "pattern": "^scenario-run\\.v[0-9]+$" } } } }],
+      "expect": { "scenario-run.v1": { "rule": null, "candidates": [] } }
+    },
+    {
+      "id": "enum-is-no-constant",
+      "label": "A contractId enum that lists the identity does not hold it",
+      "names": ["scenario-run.v1"],
+      "schemas": [{ "path": "run.schema.json", "doc": { "properties": { "contractId": { "enum": ["scenario-run.v1", "scenario-run.v2"] } } } }],
+      "expect": { "scenario-run.v1": { "rule": null, "candidates": [] } }
+    },
+    {
+      "id": "named-by-its-id",
+      "label": "An unversioned identity is the schema whose $id ends in its name",
+      "names": ["sej-source"],
+      "schemas": [{ "path": "sej/sej-source.schema.json", "doc": { "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/sej-source.json" } }],
+      "expect": { "sej-source": { "rule": "$id", "at": "sej/sej-source.schema.json#" } }
+    },
+    {
+      "id": "versioned-is-never-a-name",
+      "label": "A versioned identity is never a schema's name",
+      "names": ["sej-source.v1"],
+      "schemas": [{ "path": "sej/sej-source.schema.json", "doc": { "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/sej-source.v1.json" } }],
+      "expect": { "sej-source.v1": { "rule": null, "candidates": [] } }
+    },
+    {
+      "id": "name-shared",
+      "label": "Two schemas whose $id ends in one name leave it unresolved, and name both",
+      "names": ["feature-spec"],
+      "schemas": [
+        { "path": "a/feature-spec.schema.json", "doc": { "$id": "https://www.sidefx.io/contracts/sfx-platform/a/feature-spec.json" } },
+        { "path": "b/feature-spec.schema.json", "doc": { "$id": "https://www.sidefx.io/contracts/sfx-platform/b/feature-spec.json" } }
+      ],
+      "expect": { "feature-spec": { "rule": null, "candidates": ["a/feature-spec.schema.json#", "b/feature-spec.schema.json#"] } }
+    },
+    {
+      "id": "input-before-constant",
+      "label": "A scene's input comes before a schema's constant",
+      "scenes": [{ "scene": "transform", "input": "project-scenarios.v1", "outcome": "transform-result.v1", "fields": [{ "name": "repository", "schema": { "type": "string" } }] }],
+      "schemas": [{ "path": "scenarios.schema.json", "doc": { "properties": { "contractId": { "const": "project-scenarios.v1" } } } }],
+      "expect": { "project-scenarios.v1": { "rule": "input", "scenes": ["transform"] }, "transform-result.v1": { "rule": null, "candidates": [] } }
+    },
+    {
+      "id": "constant-before-name",
+      "label": "A schema's constant comes before another schema's $id",
+      "names": ["sej-source"],
+      "schemas": [
+        { "path": "a.schema.json", "doc": { "properties": { "contractId": { "const": "sej-source" } } } },
+        { "path": "sej/sej-source.schema.json", "doc": { "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/sej-source.json" } }
+      ],
+      "expect": { "sej-source": { "rule": "contractId", "at": "a.schema.json#" } }
+    }
+  ]
+}
