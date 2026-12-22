@@ -1,19 +1,23 @@
-// Repository transformation's Test 4: nothing the data holds is written in Project code's resolution modules. A module that names, as a
-// literal, an obligation or member, an action, a disposition, a verdict, a kind, an act, a verb, a case, an outcome, a trigger, a provider, a
-// level, a facet, a scenario or a clause of its caption, a source review word, an identity of the example project, or a glyph where a glyph
-// goes (each glyph is a role in glyphs.json) fails. Every glyph the data names is one of the console's sprite. And no scenario's SEJ reads
-// an operation by its position: each reads what its binding declares.
+// Repository transformation's Test 4: nothing the data holds is written in Project code's resolution modules, or in the consumers of its
+// experience contract that draw it. A module that names, as a literal, an obligation or member, an action, a disposition, a verdict, a kind,
+// an act, a verb, a case, an outcome, a trigger, a provider, a level, a facet, a scenario or a clause of its caption, a source review word,
+// an identity of the example project, or a glyph where a glyph goes (each glyph is a role in glyphs.json) fails. Every glyph the data names
+// is one of the console's sprite. And no scenario's SEJ reads an operation by its position: each reads what its binding declares.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { iconNames } from '../../console-data.js';
+import { iconNames, V as consoleViews } from '../../console-data.js';
 import { ctx, scenarioSej } from '../js/resolution-view.js';
 import { bundle } from './resolution-design.mjs';
 
 const D = bundle(), R = ctx(D);
 const AGENT = new URL('../', import.meta.url);
-/** The modules the guard reads: Project code's resolution, its editor and workspace, and the engine's experience reader. */
-const MODULES = ['js/resolution.js', 'js/resolution-view.js', 'js/resolution-camera.js', 'js/resolution-trials.js', 'js/resolution-visual.js', 'js/project-files.js', 'js/editor.js', '../sej/js/experience.js'];
+/** The modules the guard reads: Project code's resolution, its editor and workspace, the engine's experience reader, and the consumers that
+ * draw its experience: the console's layout (each scenario's chip and the assembly), the IDE and the project's scenarios. */
+const MODULES = ['js/resolution.js', 'js/resolution-view.js', 'js/resolution-camera.js', 'js/resolution-trials.js', 'js/resolution-visual.js', 'js/project-files.js', 'js/editor.js', '../sej/js/experience.js', '../console-layout.js', 'js/ide.js', 'js/scenarios.js'];
+/** The IDE still names its glyphs by the sprite, not by a role in glyphs.json: the glyph rule holds every other module, and the IDE once its
+ * glyphs are roles. */
+const GLYPHED = MODULES.filter((f) => f !== 'js/ide.js');
 
 /** Every value the data holds that code must read, never write. */
 function held() {
@@ -57,13 +61,35 @@ function fixedNames() {
   return [...c.verbs.required, ...c.ties.required];
 }
 
+/**
+ * The names a consumer draws its own things by, where its own contract or data fixes them: the data may share one (the console lights a
+ * part busy, and the example project has a case named busy), and the module reads its own thing by its own name, as every module reads a
+ * verb by the name the surface contract fixes. Each is read from where it is fixed, and holds only for the module that draws by it.
+ * @returns {Record<string, Set<string>>}
+ */
+function ownNames() {
+  const play = JSON.parse(fs.readFileSync(new URL('frontend/contracts/ide.schema.json', AGENT), 'utf8')).properties.play;
+  assert.equal(play.additionalProperties, false, 'the IDE contract fixes its transport');
+  const circuit = JSON.parse(fs.readFileSync(new URL('../console/contracts/circuit.schema.json', AGENT), 'utf8'));
+  const lights = /cm-lt-\(([a-z|]+)\)/.exec(circuit.$defs.drawing.properties.lights.items.properties.values.pattern);
+  assert.ok(lights, 'the console\'s circuit contract fixes the phases a part is lit in');
+  return {
+    // The IDE's transport: each control pressed by the name its contract fixes, and said in that control's words.
+    'js/ide.js': new Set(play.required),
+    // The console's parts: each drawn by its kind, as each view tones the kinds it draws (console/data/views.json), and lit in a phase its
+    // circuit contract fixes.
+    '../console-layout.js': new Set([...Object.values(consoleViews.tones).flatMap((t) => Object.keys(t)), ...lights[1].split('|')]),
+  };
+}
+
 test('no module names, as a literal, anything the data holds', () => {
-  const ids = held();
+  const ids = held(), own = ownNames();
   /** @type {string[]} */ const found = [];
   for (const f of MODULES) {
+    const mine = own[f] ?? new Set();
     fs.readFileSync(new URL(f, AGENT), 'utf8').split('\n').forEach((l, i) => {
       if (/^\s*(\/\/|\*|\/\*)/.test(l)) return;
-      for (const m of l.matchAll(/'([^'\\]{2,200})'|"([^"\\]{2,200})"|`([^`\\$]{2,200})`/g)) { const v = m[1] ?? m[2] ?? m[3]; if (ids.has(v)) found.push(`${f}:${i + 1} names ${v}, which the data holds`); }
+      for (const m of l.matchAll(/'([^'\\]{2,200})'|"([^"\\]{2,200})"|`([^`\\$]{2,200})`/g)) { const v = m[1] ?? m[2] ?? m[3]; if (ids.has(v) && !mine.has(v)) found.push(`${f}:${i + 1} names ${v}, which the data holds`); }
     });
   }
   assert.deepEqual(found, []);
@@ -72,7 +98,7 @@ test('no module names, as a literal, anything the data holds', () => {
 test('every glyph goes by its role, and every glyph the data names is in the console\'s sprite', () => {
   const sprite = new Set(iconNames), roles = new Set(Object.entries(D.glyphs).filter(([k]) => !k.startsWith('$')).map(([, v]) => v));
   /** @type {string[]} */ const found = [];
-  for (const f of MODULES) {
+  for (const f of GLYPHED) {
     fs.readFileSync(new URL(f, AGENT), 'utf8').split('\n').forEach((l, i) => {
       if (/^\s*(\/\/|\*|\/\*)/.test(l)) return;
       for (const m of l.matchAll(/\bicon\(\s*['"`]([a-z0-9-]+)['"`]|href="#i-([a-z0-9-]+)"/g)) found.push(`${f}:${i + 1} writes the glyph ${m[1] ?? m[2]} where its role goes`);

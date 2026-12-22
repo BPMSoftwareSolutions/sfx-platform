@@ -661,7 +661,7 @@ function caseResults(D, S, sc) {
 export function scenarioBoardHtml(D, S) {
   const I = S.ide, c = here(D, S), x = scenariosOf(D, S), sc = scenarioShown(D, S);
   const W = D.ide.scenarios, surface = agent.resolutionSurface, look = agent.resolutionLook;
-  const view = projectView(I.view), rules = view.id === 'rules', V = surface.verbs.transform;
+  const view = projectView(I.view), rules = view.id === surface.views[1].id, V = surface.verbs.transform;
   const note = (/** @type {string} */ text) => '<p class="ed-note" role="status">' + icon('info') + '<span>' + esc(text) + '</span></p>';
   /** @param {any} y */
   const sourceFor = y => {
