@@ -29,8 +29,9 @@ import { checkedDefault, resolverOf } from './resolution.js';
 import { fact, visualFindings, visualHtml } from './resolution-visual.js';
 import { fill } from '../../sej/js/model.js';
 import { icon } from '../../workbench/js/lens.js';
-import { layoutCircuit } from '../../workbench/js/layout.js';
-import { drawCircuit, cut } from '../../workbench/js/draw.js';
+import { projectAssembly, projectChip } from '../../console-layout.js';
+import { wideChipSvg } from '../../sej/js/wide-chip.js';
+import { cut } from '../../workbench/js/draw.js';
 import { lightsOf } from '../../workbench/js/lights.js';
 import { fixtureRunOf, circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { revealOfDoc, stripOfSources, stripHtmlOf } from '../../sej/js/sej-strip.js';
@@ -482,7 +483,7 @@ const use = (g, x, y, size, cls = 'gl chip-g') => `<use href="#i-${esc(g)}" x="$
 const laidOut = new WeakMap();
 /** @param {any} D @param {any} src @param {string} kernel @param {any} [kernels] the kernels and each provider's profile */
 function laid(D, src, kernel, kernels = D.cm.kernels) {
-  if (!laidOut.has(src)) { const doc = circuitDocOfSej(src); laidOut.set(src, { doc, lay: layoutCircuit(doc, [], D.cm.look.layout, { edit: false, kernels, kernel }) }); }
+  if (!laidOut.has(src)) { const doc = circuitDocOfSej(src, { estate: true }); laidOut.set(src, { doc, lay: projectChip(doc, { kernels, kernel }) }); }
   return laidOut.get(src);
 }
 /** A run, as circuit maintenance's lights read it. @param {any} r @param {any} src @param {string} kernel */
@@ -501,11 +502,10 @@ function lightsFor(D, src, K, run) {
  */
 function circuitSvg(D, src, K, o = {}) {
   const c = laid(D, src, K.kernel, K.kernels);
-  const svg = drawCircuit(c.lay, { D: D.cm, c: c.doc, cap: src.id, sel: o.sel ?? null, related: o.related ?? new Set(), lights: o.lights ?? new Map(), lit: false, mini: !!o.mini });
-  return o.mini ? svg.replace(/ data-t="[^"]*"/g, '') : svg.replace(/data-t="([^"]+)"/g, (_, t) => `data-t="${esc(o.prefix ?? 'part:')}${t}"`);
+  return wideChipSvg(c.lay, { ...o, esc });
 }
 /** The part a tie's end names: the part itself, else the first of its kind. @param {any} lay @param {string} end */
-const partAt = (lay, end) => lay.parts.find((/** @type {any} */ p) => p.t === end) ?? lay.parts.find((/** @type {any} */ p) => p.t.startsWith(`${end}:`)) ?? lay.parts.find((/** @type {any} */ p) => p.t === 'then');
+const partAt = (lay, end) => lay.parts.find((/** @type {any} */ p) => p.t === end) ?? lay.parts.find((/** @type {any} */ p) => p.t?.startsWith(`${end}:`)) ?? lay.parts.find((/** @type {any} */ p) => p.t === 'then');
 
 /**
  * The kernel a chip's circuit runs on (its binding's, else the page kernel), and the kernel over each of its providers: a capability it
@@ -716,23 +716,33 @@ function tieOver(D, T, whole) {
 
 // ------------------------------------------------------------------ the chips, in circuit maintenance's estate grammar
 
-/**
- * Chips sized to their blueprints, in rows as wide as the grid allows (circuit maintenance's estate): each item's x, y, w, h and the
- * scale and offset its drawing takes inside the chip. @param {any} L a grid of data/look.json @param {any[]} items { lay }
- */
-function gridOf(L, items) {
-  let x = L.pad, y = L.pad + L.title, rowH = 0;
-  for (const it of items) {
-    const body = L.chip.body, bw = Math.min(L.chip.most, Math.max(L.chip.least, (it.lay.w / it.lay.h) * body));
-    it.w = bw + L.chip.inset * 2; it.h = L.chip.head + body + L.chip.foot;
-    if (x + it.w > L.width && x > L.pad) { x = L.pad; y += rowH + L.gutter; rowH = 0; }
-    it.x = x; it.y = y; x += it.w + L.gutter; rowH = Math.max(rowH, it.h);
-    it.k = Math.min(bw / it.lay.w, body / it.lay.h); it.ox = (bw - it.lay.w * it.k) / 2; it.oy = (body - it.lay.h * it.k) / 2;
-  }
-  return { W: Math.max(L.pad * 2, ...items.map((c) => c.x + c.w + L.pad)), bottom: y + rowH };
+/** The same two addresses on a draft, a saved reading or a resolved revision. @param {any} surface @param {string | null} view */
+export function projectTabs(surface, view) {
+  return surface.views.map((/** @type {any} */ v) => '<button type="button" class="seg-b' + (v.id === view ? ' on' : '') +
+    '" aria-pressed="' + (v.id === view) + '" data-t="view:' + esc(v.id) + '" title="' + esc(v.about) + '">' +
+    icon(v.glyph) + '<span>' + esc(v.label) + '</span></button>').join('');
 }
-/** Where a part of a chip's drawing stands on the grid. @param {any} L @param {any} c @param {any} p */
-const onGrid = (L, c, p) => ({ x: c.x + L.chip.inset + c.ox + p.x * c.k, y: c.y + L.chip.head + c.oy + p.y * c.k, w: p.w * c.k, h: p.h * c.k });
+
+/** Older project readings carry bound operations but no assembly edges. Use
+ * their scenario blueprints without inferring a single call from file order.
+ * @param {any} D @param {any[]} chips @param {any} s */
+export function savedDrawing(D, chips, s) {
+  const L = D.look.assembly, W = D.surface.assembly;
+  const open = chips.find(x => x.id === s.scenario);
+  if (open) {
+    const { lay, title, id } = open;
+    const svg = wideChipSvg(lay, { sel: s.selected, esc });
+    return camBar(D) + canvas('chip-' + id, lay.w, lay.h, svg, title, s.selected ?? '');
+  }
+  const items = chips.map(x => ({ ...x, glyph: GL.scenario, go: W.open, t: 'chip:' + x.id,
+    inner: wideChipSvg(x.lay, { mini: true, esc }) }));
+  const grid = projectAssembly(L, items, []), h = grid.bottom + L.pad;
+  const title = fill(W.board, { chips: items.length, calls: 0 });
+  const svg = '<svg class="estate sr-asm" viewBox="0 0 ' + grid.W + ' ' + h + '" width="' + grid.W + '" height="' + h + '">'
+    + items.map(item => chipSvg(L, item)).join('') + '</svg>';
+  return camBar(D) + canvas('asm-' + items.map(x => x.id).join('-'), grid.W, h, svg, title);
+}
+
 /** One chip: its head, its drawing, its foot. @param {any} L @param {any} c { t?, title, glyph, go?, end, foot, n, inner, on?, badge? } */
 function chipSvg(L, c) {
   const out = [`<g class="chip sr-chip end-${c.end}${c.on ? ' on' : ''}"${c.t ? ` data-t="${esc(c.t)}" tabindex="0" role="button"` : ''} aria-label="${esc(c.title)}"><title>${esc(c.title)}</title>`];
@@ -792,22 +802,13 @@ function assemblyBoard(D, s, A) {
     const sc = by.get(id), src = scenarioSej(D, sc), K = chipKernels(D, sc), mine = tr?.visits.filter((/** @type {any} */ v) => v.obligation === id) ?? [];
     const run = mine.length && (!event || event.complete || mine[0].parent) ? caseRunOf(D, s, sc, s.run, mine.at(-1)) : null;
     const foot = mine.length && !run ? s.trial.label : mine.length ? fill(W.runEnd, { result: mine.map((/** @type {any} */ v) => v.result).join(', '), n: mine.length }) : sc.trigger ? fill(W.memberEnd, { kind: sc.trigger.kind, action: sc.trigger.action }) : fill(W.chipEnd, { identity: sc.identity, actions: sc.actions.join(', ') });
-    return { id, sc, K, lay: laid(D, src, K.kernel, K.kernels).lay, t: `chip:${id}`, title: chipName(D, s, sc), glyph: sc.trigger ? GL.member : declOf(D, id).glyph, go: W.open, end: endOf(D, sc, run), foot, n: `${id} · ${sc.stands.join(', ') || sc.basis}`, inner: circuitSvg(D, src, K, { mini: true, lights: lightsFor(D, src, K, run) }), badge: mine.length ? fill(W.visited, { n: mine.length }) : '' };
+    return { id, sc, K, lay: laid(D, src, K.kernel, K.kernels).lay, t: `chip:${id}`, title: chipName(D, s, sc), glyph: sc.trigger ? GL.member : declOf(D, id).glyph, go: W.open, end: endOf(D, sc, run), foot: s.drafted.includes(id) ? W.drafted + ' · ' + foot : foot, n: `${id} · ${sc.stands.join(', ') || sc.basis}`, inner: circuitSvg(D, src, K, { mini: true, outcome: run?.outcome, lights: lightsFor(D, src, K, run) }), badge: mine.length ? fill(W.visited, { n: mine.length }) : '' };
   });
-  const g = gridOf(L, items), at = new Map(items.map((c) => [c.id, c]));
+  const g = projectAssembly(L, items, A.edges);
   const title = fill(W.board, { chips: items.length, calls: A.edges.filter((/** @type {any} */ e) => e.held).length });
   const out = [`<text class="est-t" x="${L.pad}" y="${L.pad + 18}">${esc(title)}</text>`, `<text class="est-s" x="${L.pad}" y="${L.pad + 38}">${esc(tr ? `${W.runs} · ${caseOf(D, s.run)?.label ?? s.run}` : `${W.proposedCall} · ${W.observedCall}`)}</text>`];
   // The calls: one arrow for each operation that calls another chip, from a pin over that operation; a run's visits light the ones it took.
-  let lane = 0;
-  const into = new Map();
-  for (const e of A.edges.filter((/** @type {any} */ x) => x.held)) {
-    const p = at.get(e.from), q = at.get(e.to);
-    if (!p || !q) continue;
-    const op = p.lay.parts.find((/** @type {any} */ z) => z.t === `operation:${e.op}`), b = op ? onGrid(L, p, op) : { x: p.x + p.w / 2, w: 0 };
-    const sx = b.x + b.w / 2, gy = p.y - L.lane - (lane % L.lanes) * L.laneStep, gx = q.x - L.lane - (lane % L.lanes) * L.laneStep;
-    const k = into.get(e.to) ?? 0; into.set(e.to, k + 1);
-    const ty = q.y + L.chip.head + L.chip.body * 0.3 + k * 18;
-    lane += 1;
+  for (const { e, p, q, sx, gy, gx, ty } of g.calls) {
     const vs = tr ? tr.visits.filter((/** @type {any} */ v) => v.obligation === e.to && v.via === e.op && tr.visits.some((/** @type {any} */ u) => u.id === v.parent && u.obligation === e.from)) : [];
     const cls = vs.length ? `sr-obs end-${endOf(D, q.sc, { outcome: vs.at(-1).variant?.outcome ?? null })}` : tr ? 'sr-prop sr-idle' : 'sr-prop';
     const d = `M${sx},${p.y} V${gy} H${gx} V${ty} H${q.x - 2}`, label = fill(W.call, { op: e.label, input: e.input, product: e.product });
@@ -843,10 +844,10 @@ function assemblyBoard(D, s, A) {
 function chipDrawing(D, s, sc) {
   const W = D.surface.assembly, d = declOf(D, sc.obligation), src = scenarioSej(D, sc), K = chipKernels(D, sc), c = laid(D, src, K.kernel, K.kernels);
   const run = s.run ? caseRunOf(D, s, sc, s.run) : null, f = D.surface.facets.find((/** @type {any} */ x) => x.id === s.facet);
-  const governed = f ? new Set(c.lay.parts.filter((/** @type {any} */ p) => f.parts.some((/** @type {string} */ k) => p.t === k || p.t.startsWith(`${k}:`))).map((/** @type {any} */ p) => p.t)) : new Set();
+  const governed = f ? new Set(c.lay.parts.filter((/** @type {any} */ p) => f.parts.some((/** @type {string} */ k) => p.t === k || p.t?.startsWith(`${k}:`))).map((/** @type {any} */ p) => p.t)) : new Set();
   const sel = s.sel?.startsWith('part:') ? s.sel.slice(5) : null;
   const related = sel ? new Set([sel, ...c.lay.wires.filter((/** @type {any} */ x) => x.from === sel || x.to === sel).flatMap((/** @type {any} */ x) => [x.from, x.to])]) : governed;
-  let svg = circuitSvg(D, src, K, { sel, related, lights: lightsFor(D, src, K, run) });
+  let svg = circuitSvg(D, src, K, { sel, related, outcome: run?.outcome, lights: lightsFor(D, src, K, run) });
   const r = resAt(D, s), tied = r?.candidates.some((/** @type {any} */ x) => x.id === d.id) ? tiesOf(D, r, d) : [];
   const stack = new Map(), badges = [];
   for (const x of tied) for (const end of x.ends) {
@@ -868,19 +869,9 @@ function chipDrawing(D, s, sc) {
 // ------------------------------------------------------------------ the shell
 
 /** @param {any} D @param {any} s */
-function top(D, s) {
-  const B = Object.fromEntries(D.shell.bar.map((/** @type {any} */ b) => [b.id, b])), p = place(D), v = D.surface.views.find((/** @type {any} */ x) => x.id === s.view);
-  const crumbs = [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, `<span class="crumb">${icon(GL.code)}<span>${esc(D.surface.code)}</span></span>`, `<span class="crumb">${icon(D.project.glyph)}<span>${esc(D.project.name)}</span></span>`];
-  crumbs.push(`<span class="crumb here">${icon(s.ide.enabled ? GL.files : v.glyph)}<span>${esc(s.ide.enabled ? s.ide.file.split('/').at(-1) : v.label)}</span></span>`);
-  return `<header class="top"><span class="brand">${icon(B.brand.glyph)}<b>${esc(B.brand.label)}</b><span>${esc(D.surface.shell.client)}</span></span>`
-    + `<nav class="crumbs" aria-label="${esc(D.shell.trail.label)}">${crumbs.join(`<i class="sep">${icon(GL.trail)}</i>`)}</nav>`
-    + `<div class="top-acts">${btn('agent', `${icon(B.agent.glyph)}<span>${esc(B.agent.label)}</span>`, `tb${s.dock ? ' on' : ''}`, B.agent.about)}`
-    + btn('theme', `${icon(B.theme.glyph)}<span class="sr">${esc(B.theme.label)}</span>`, 'tb icon-only', B.theme.label) + '</div></header>';
-}
-/** @param {any} D @param {any} s */
 function viewbar(D, s) {
 
-  const views = D.surface.views.map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${!s.ide.enabled && v.id === s.view ? ' on' : ''}`, v.about)).join('');
+  const views = projectTabs(D.surface, s.ide.enabled ? null : s.view);
   const now = D.surface.views.find((/** @type {any} */ v) => v.id === s.view).about;
   const W = D.surface.workspace.words;
   const toggle = (s.ide.hidden ? W.expandExplorer : W.collapseExplorer)+' · '+W.sidebarKey;
@@ -1247,7 +1238,7 @@ function rulesPage(D, s) {
   const run = f && s.ranFixtures ? fixtureRun(D, f) : null;
   const sel = s.sel?.startsWith('part:') ? s.sel.slice(5) : null;
   const related = sel ? new Set([sel, ...c.lay.wires.filter((/** @type {any} */ x) => x.from === sel || x.to === sel).flatMap((/** @type {any} */ x) => [x.from, x.to])]) : new Set();
-  const svg = circuitSvg(D, src, K, { sel, related, lights: lightsFor(D, src, K, run) });
+  const svg = circuitSvg(D, src, K, { sel, related, outcome: run?.outcome, lights: lightsFor(D, src, K, run) });
   const held = s.ranFixtures ? fx.filter((/** @type {any} */ x) => fixtureRun(D, x).holds).length : 0;
   const chips = `<div class="sr-obs">${fx.map((/** @type {any} */ x) => { const r = s.ranFixtures ? fixtureRun(D, x) : null; return guide(r ? (r.holds ? GL.ok : GL.counterexample) : GL.fixture, x.twin ? fill(W.twin, { expect: x.expect }) : x.expect, `${x.label}. ${r ? fill(W.reached, { outcome: r.outcome ?? W.none }) : W.notRun}`, `${r ? `tone-${r.holds ? 'green' : 'red'}` : ''}${s.fixture === x.id ? ' on' : ''}`, `fixture:${x.id}`); }).join('')}</div>`;
   const acts = s.ranFixtures ? '' : btn('fixtures', `${icon(GL.run)}<span>${esc(W.run)}</span>`, 'act primary', W.runAbout);
@@ -1360,7 +1351,7 @@ export function visualData(D, s) {
 // ------------------------------------------------------------------ the dock: the agent, and the record behind what is pressed
 
 /** @param {any} D @param {any} s */
-function dock(D, s) {
+export function resolutionDock(D, s) {
   const W = D.surface.dock;
   const head = `<header>${icon(GL.agent)}<div><b>${esc(W.title)}</b><small>${esc(W.mode)}</small></div>${btn('agent', icon(GL.close), 'tb icon-only', D.shell.dock.label)}</header>`;
   const turns = s.said.map((/** @type {any} */ t) => (t.you ? `<li class="rp-item sr-you"><small>${esc(W.you)}</small><span>${esc(t.says)}</span></li>` : `<li class="rp-item sr-turn"><div class="sr-row">${icon(t.glyph)}<b>${esc(t.says)}</b></div>${(t.evidence ?? []).map((/** @type {any} */ e) => `<div class="sr-ev"><p class="sr-q">${icon(e.glyph)} ${esc(e.label)} <code>${esc(e.from)}</code></p>${json(D, e.value)}</div>`).join('')}</li>`)).join('');
@@ -1581,7 +1572,7 @@ function explorerState(D,s) {
   return {path,file:path.split('/').at(-1),visible:!s.ide.hidden,state:s.ide.hidden?W.hidden:W.visible};
 }
 /** The whole page. @param {any} D @param {any} s */
-export function shellHtml(D, s) {
+export function resolutionPage(D, s) {
   const editing = s.ide.enabled;
   const output = editing && s.executed.includes(s.rev) && s.run && !Object.keys(s.ide.edits).length &&
     s.ide.file === D.surface.workspace.entry && (!s.ide.fixture || s.ide.fixture===s.run) && !s.ide.frames.length && !s.ide.message;
@@ -1589,5 +1580,10 @@ export function shellHtml(D, s) {
   const sidebar = explorerHtml(D,{...s.ide,tracked:explorerPath(D,s)},projectFiles(D,api));
   const editor = editing ? editorHtml(D,s,api,diagnosticHtml(D,s)) : '';
   const main = editing ? (output ? besideOutput(D,s,editor) : editor) : page(D,s);
-  return `<div id="sr" class="app sr-app${editing?' sr-editing':''}">${top(D,s)}${viewbar(D,s)}<main class="stage sr-stage${sidebar?' has-explorer':''}${s.dock?' has-dock':''}">${sidebar}${main}${s.dock ? dock(D,s) : ''}</main></div>`;
+  return `<div id="sr" class="app sr-app${editing?' sr-editing':''}">${viewbar(D,s)}<main class="stage sr-stage${sidebar?' has-explorer':''}">${sidebar}${main}</main></div>`;
+}
+
+/** Both pieces drawn by the IDE. The shell owns navigation and the dock's column. @param {any} D @param {any} s */
+export function shellHtml(D, s) {
+  return resolutionPage(D, s) + (s.dock ? resolutionDock(D, s) : '');
 }

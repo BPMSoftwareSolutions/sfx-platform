@@ -590,41 +590,14 @@
   .fk-drawings .act { height: 27px; padding: 0 9px; font: inherit; white-space: nowrap; }
   .fk-drawings small { flex: 1 1 125px; min-width: 0; min-height: 16px; font: inherit; color: var(--ink2); overflow-wrap: anywhere; }
   .fk-drawings [role=alert] { color: var(--red); }
-  /* Project code's scenarios (docs/frontend-kernel/project-scenarios.md): a scenario's cell, its Event's operations and the crumbs back up. */
-  .fk-idscn .fk-idbody { padding: 8px 10px; }
-  .fk-sc-cell { display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
-  .fk-sc-id { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; } .fk-sc-basis { color: var(--ink3); }
-  .fk-sc-acts { margin-left: auto; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; } .fk-sc-acts .act { height: 27px; }
-  .fk-sc-ob { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
-  .fk-sc-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1.3fr); gap: 8px; align-items: stretch; }
-  @container (max-width: 560px) { .fk-sc-row { grid-template-columns: minmax(0, 1fr); } }
-  .fk-sc-row > section, .fk-sc-ev { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--panel); min-width: 0; }
-  .fk-sc-row h4 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink2); }
-  .fk-sc-row ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
-  .fk-sc-in li { display: flex; flex-direction: column; } .fk-sc-in li b { font-family: ui-monospace, monospace; font-size: 11px; }
-  .fk-sc-ev { display: flex; flex-direction: column; gap: 4px; text-align: left; cursor: pointer; color: var(--ink); font: inherit; border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); }
-  .fk-sc-ev:hover, .fk-sc-ev:focus-visible { background: color-mix(in srgb, var(--blue) 10%, var(--panel)); }
-  .fk-sc-ev > b { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink2); }
-  .fk-sc-ev small { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; color: var(--blue); }
-  .fk-sc-v { display: flex; flex-direction: column; gap: 2px; padding-left: 7px; border-left: 3px solid var(--line2); }
-  .fk-sc-v.is-success { border-left-color: var(--green); } .fk-sc-v.is-refusal { border-left-color: var(--amber); } .fk-sc-v.is-failure { border-left-color: var(--red); }
-  .fk-sc-vh { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; } .fk-sc-vh small { color: var(--ink3); } .fk-sc-vh .fk-gw { height: 24px; }
-  .fk-sc-fx h4, .fk-sc-left h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 12px; } .fk-sc-fx h4 .act { margin-left: auto; height: 27px; }
-  .fk-sc-fx ol, .fk-sc-left ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  /* Saved fixture observations stay on the open chip. */
+  .fk-sc-fx { overflow-wrap: anywhere; font-size: 12px; }
+  .fk-sc-fx summary { cursor: pointer; }
+  .fk-sc-fx ol { list-style: none; padding: 0; }
   .fk-sc-fh { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; } .fk-sc-fh small { color: var(--ink3); }
   .fk-sc-rows { list-style: none; margin: 2px 0 0 18px; padding: 0; } .fk-sc-rows li { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
   .fk-sc-rows .is-held .ic { color: var(--green); } .fk-sc-rows .is-broken .ic { color: var(--red); } .fk-sc-rows small { color: var(--ink2); font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
   .fk-sc-busy { display: inline-flex; align-items: center; gap: 4px; color: var(--blue); } .fk-sc-fail { color: var(--red); } .fk-sc-none { color: var(--ink3); }
-  .fk-sc-cov { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ink2); }
-  .fk-sc-un { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--blue); cursor: pointer; padding: 0; font: inherit; text-align: left; }
-  .fk-sc-crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 4px 8px; border-bottom: 1px solid var(--line); font-size: 12px; flex: none; }
-  .fk-crumbs { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-  .fk-crumb { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--blue); cursor: pointer; padding: 0 2px; font: inherit; }
-  .fk-sc-sep { color: var(--ink3); font-style: normal; } .fk-sc-range { color: var(--ink2); font-family: ui-monospace, monospace; }
-  .fk-sc-ops { display: flex; gap: 6px; overflow-x: auto; padding: 6px 8px; flex: none; border-top: 1px solid var(--line); }
-  .fk-sc-op { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 6px; align-items: baseline; text-align: left; flex: 0 0 auto; min-width: 160px; max-width: 260px; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; background: var(--panel); color: var(--ink); cursor: pointer; font: inherit; font-size: 12px; }
-  .fk-sc-op i { font-style: normal; color: var(--ink3); grid-row: span 3; } .fk-sc-op span, .fk-sc-op small { grid-column: 2; } .fk-sc-op small { color: var(--ink3); }
-  .fk-sc-op.is-stale { border-color: var(--amber); } .fk-sc-op:hover, .fk-sc-op:focus-visible { border-color: var(--blue); }
   .fk-github { flex: none; display: grid; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink2); }
   .fk-github p { margin: 0; overflow-wrap: anywhere; }
   .fk-github > div { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
@@ -1568,3 +1541,38 @@
 }
 @keyframes sr-flow { to { stroke-dashoffset: -34; } }
 /* End of deterministic scenario resolution */
+
+/* Project code inside the coding agent. Navigation, theme and dock width come
+   from the shell. The IDE owns the workspace and the dock's scroll areas. */
+@scope (.sr-surface) {
+  :scope.sr-main, :scope.sr-sidebar { height: 100%; min-height: 0; min-width: 0; }
+  :scope.sr-main > .sr-app { grid-template-rows: auto minmax(0,1fr); }
+  .fk-idbody .lens.sr-run { min-height: 100%; padding: 8px; }
+  .fk-idbody .sr-run .sr-canvas { min-height: 230px; }
+  .fk-idbody .sr-cam { display: flex; align-self: flex-end; }
+  .sr-app .viewbar { display: flex; align-items: center; gap: 10px; padding: 5px 12px; min-height: 44px; }
+  .sr-stage { grid-template-columns: minmax(0,1fr); }
+  .sr-dock { height: 100%; min-width: 0; overflow: auto; }
+  .sr-evidence { position: relative; flex: 0 0 var(--sr-ev); overflow: auto; min-height: 0; }
+  .sr-ev-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sr-ev-h b { flex: 1; }
+  .sr-ev-h small { flex-basis: 100%; color: var(--ink2); }
+  .sr-ev { margin-block: 10px; }
+  .sr-bar { display: grid; gap: 8px; grid-template-columns: 52px minmax(20px,1fr) auto; align-items: center; margin-block: 5px; }
+  .sr-bar i { width: var(--sr-w); background: var(--amber); height: 6px; border-radius: 4px; }
+  .sr-bar.tone-green i { background: var(--green); }
+  .sr-gainl { display: grid; gap: 5px; list-style: none; padding: 0; margin: 12px 0; }
+  .sr-gainl li { display: flex; align-items: center; gap: 5px; }
+  .sr-ev pre { max-width: 100%; overflow: auto; }
+  .sr-talk { display: grid; gap: 8px; grid-template-columns: minmax(0,1fr); }
+  .sr-ask { width: 100%; resize: vertical; }
+  .sr-canvas { --accent-2: var(--blue); --accent-light: var(--cyan); --orchid: var(--violet); --danger: var(--red); --bg-2: var(--bg2); --text: var(--ink); --muted: var(--ink3); }
+  .sr-canvas .cm-w { pointer-events: none; }
+  .sr-canvas .cm-n:is(.is-lit,.is-rel,.is-sel,:focus-visible,[data-t]:hover) .cm-s { stroke-width: 4px; stroke: var(--k); filter: drop-shadow(0 0 6px var(--k)); }
+  .sr-canvas .cm-n.is-sel .cm-s { stroke: var(--ink); }
+  @media (max-width: 720px) {
+    .sr-app .stage.sr-stage.has-explorer { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(90px,24%) minmax(0,1fr); }
+    .sr-app .sr-stage.has-explorer > :is(.sr-page,.ed-workspace,.sr-execution) { grid-area: 2 / 1; }
+    .sr-app .viewbar { overflow-x: auto; }
+  }
+}

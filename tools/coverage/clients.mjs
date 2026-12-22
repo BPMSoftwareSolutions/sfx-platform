@@ -60,8 +60,17 @@ export async function desktopClient() {
   return {
     name: 'desktop', origin: new URL(page.url()).origin, context: app.context(), page,
     size: async (/** @type {number} */ width, /** @type {number} */ height) => {
-      await app.evaluate(({ BrowserWindow }, s) => BrowserWindow.getAllWindows()[0].setContentSize(s.width, s.height), { width, height });
-      await page.waitForFunction((s) => innerWidth === s.width && innerHeight === s.height, { width, height }, { timeout: 5000 }).catch(() => {});
+      // Set the content bounds of the capture window itself. A maximized
+      // BrowserWindow ignores setContentSize, even when the request succeeds.
+      const window = await app.browserWindow(page);
+      try {
+        await window.evaluate((w, s) => {
+          if (w.isMaximized()) w.unmaximize();
+          w.setMaximizable(false);
+          w.setContentSize(s.width, s.height);
+        }, { width, height });
+      } finally { await window.dispose(); }
+      await page.waitForFunction((s) => innerWidth === s.width && innerHeight === s.height, { width, height }, { timeout: 5000 });
     },
     theme: async (/** @type {string} */ t) => { await chooseTheme(page, t); await page.evaluate((x) => localStorage.setItem('sfx.theme', x), t); },
     close: async () => { await app.close(); rmSync(profile, { recursive: true, force: true }); },

@@ -331,8 +331,8 @@ function project(id) {
       const W = F.apply(D, S, `wide:${v}`), html = F.viewHtml(D, W), drawn = drawnOf(html), want = new Set([...F.targets(D, W)].filter((t) => t !== AGENT));
       const extra = [...drawn].filter((t) => !want.has(t)), lack = [...want].filter((t) => !drawn.has(t));
       if (extra.length || lack.length) out.push(`${v}: draws ${extra.join(', ') || 'nothing more'}; lacks ${lack.join(', ') || 'nothing'}`);
-      const inert = (html.match(/<section inert\b/g) ?? []).length, beside = v === 'board' ? 1 : 0;
-      if (inert !== 4 - beside) out.push(`${v}: ${inert} other views are out of reach`);
+      const inert = (html.match(/<section inert\b/g) ?? []).length;
+      if (inert !== 4) out.push(`${v}: ${inert} other views are out of reach`);
       if (F.viewHtml(D, F.apply(D, W, `wide:${v}`)) !== before) out.push(`${v}: put back, the screen is not as it was`);
     }
     assert.deepEqual(out, []);

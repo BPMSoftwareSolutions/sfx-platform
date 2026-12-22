@@ -924,11 +924,11 @@ function blueprint(cap, runs) {
  * runs beneath. Each page holds its calls and captions. The whole lane also holds the event, controls and heading.
  * @param {any} cap @param {any} runs
  */
-function wideView(cap, runs) {
+function wideView(cap, runs, kernels = KS, kernel = null) {
   const A = drawing(cap.id, 'wide', runs), { G } = A, T = G.text;
   const ops = cap.authority.operations, N = ops.length, P = V.page, pages = Math.max(1, Math.ceil(N / P));
   const run = runs.runs[0] ?? null, R = runOf(cap, run), F = findingsOf(cap, run);
-  const pidOf = (/** @type {any} */ o) => o.provider ?? o.calls ?? o.platform;
+  const pidOf = (/** @type {any} */ o) => o.provider ?? o.calls ?? (cap.project ? null : o.platform);
   const providerIndex = (/** @type {string} */ pid) => cap.providers.findIndex((/** @type {any} */ p) => p.id === pid);
   const C1 = G.cell, CL = G.call, PV = G.provider;
 
@@ -939,7 +939,7 @@ function wideView(cap, runs) {
   // A short final page still has a full caption and a return instruction.
   const plan = Array.from({ length: pages }, (_, r) => {
     const pageOps = ops.slice(r * P, r * P + P);
-    const pids = [...new Set(pageOps.map(pidOf))];
+    const pids = [...new Set(pageOps.map(pidOf).filter(id => id != null))];
     const provs = pids.map((pid) => {
       const served = pageOps.filter((/** @type {any} */ o) => pidOf(o) === pid);
       return { pid, served, w: Math.max(PV.least, served.length * C1.width + (served.length - 1) * CL.gap + 2 * PV.pad) };
@@ -977,7 +977,7 @@ function wideView(cap, runs) {
   A.frame([wx, wy, ww, laneBottom - wy], `cm-f-lane ${A.tone('when')}`);
   A.frame([tx, wy, gw, laneBottom - wy], `cm-f-lane ${A.tone('then')}`);
   A.frame([wx + 14, wy + G.lane2.top, ww - 28, G.lane2.height], `cm-f-band ${A.tone('lane')}`, 14);
-  A.frame([gx, obsTop, width - 2 * gx, G.observe.height], `cm-f-band ${A.tone('observe')}`);
+  A.frame([gx, obsTop, width - 2 * gx, G.observe.height], `cm-f-band ${A.tone('observe')}${cap.project ? ' cm-f-observation' : ''}`);
   A.word(gx + 16, wy + 34, W.given, T.head, `cm-w-head ${A.tone('given')}`);
   A.word(wx + 18, wy + 34, W.when, T.head, `cm-w-head ${A.tone('when')}`);
   A.word(tx + 16, wy + 34, W.then, T.head, `cm-w-head ${A.tone('then')}`);
@@ -1043,7 +1043,7 @@ function wideView(cap, runs) {
       });
       x += w + PV.gap;
     });
-    kernelsOver(A, stood, 'up', G.top, pageX(r) + G.page.pad, pageX(r) + p.w - G.page.pad, `${r + 1}-`);
+    kernelsOver(A, stood, 'up', G.top, pageX(r) + G.page.pad, pageX(r) + p.w - G.page.pad, `${r + 1}-`, kernels, kernel);
     A.word(pageX(r) + p.w / 2, wy + G.returns, W.returns, T.small, 'cm-w-small cm-w-quiet cm-mid');
     const from = r * P + 1, to = r * P + p.pageOps.length, { caption: cap1, capw } = p;
     const capx = pageX(r) + p.w / 2 - capw / 2, capy = wy + G.caption - 22;
@@ -1329,14 +1329,14 @@ function d0(A, x, y) { A.d.frames.push({ x: x - 7, y: y - 7, w: 14, h: 14, rx: 7
  * the kernels of one page or row from another's.
  * @param {any} A @param {{ node: any, pid: string | null, at: string, n: number, box: number[] }[]} provs @param {'up' | 'right'} side @param {number} at @param {number} lo @param {number} hi @param {string} key
  */
-function kernelsOver(A, provs, side, at, lo, hi, key) {
+function kernelsOver(A, provs, side, at, lo, hi, key, kernels = KS, kernel = null) {
   const { G, d } = A, K = G.kernel, T = G.text, up = side === 'up', len = up ? K.width : K.height;
   /** @type {Map<string, { k: any, ps: any[] }>} */
   const groups = new Map();
   for (const p of provs) {
-    const r = kernelOfProvider(KS, /** @type {string} */ (p.pid), null);
+    const r = kernelOfProvider(kernels, /** @type {string} */ (p.pid), kernel);
     if (!r) throw new Error(`${p.pid}: no runtime kernel runs it`);
-    if (!groups.has(r.kernel)) groups.set(r.kernel, { k: KS.kernels.find((/** @type {any} */ x) => x.id === r.kernel), ps: [] });
+    if (!groups.has(r.kernel)) groups.set(r.kernel, { k: kernels.kernels.find((/** @type {any} */ x) => x.id === r.kernel), ps: [] });
     /** @type {any} */ (groups.get(r.kernel)).ps.push({ ...p, through: r.through });
     d.kernels.of.set(p.node.id, p.pid);
   }
@@ -1861,4 +1861,59 @@ export function kernelsHeld(id, view, d) {
     const ups = [...d.wires, ...(d.routes ?? [])].filter((/** @type {any} */ w) => w.from === n.id && d.nodes.some((/** @type {any} */ x) => x.id === w.to && x.part === 'kernel'));
     if (!want || ups.length !== 1 || d.kernels.is.get(ups[0].to) !== want) throw new Error(`${id} ${view}: provider ${n.label} is wired to ${ups.length} runtime kernels (${ups.map((/** @type {any} */ w) => w.to).join(', ') || 'none'}), and must be to exactly one, ${want ?? 'the one its profile or the run designates'}`);
   }
+}
+
+/** Bind the ontology blueprint to the named parts of a scenario's SEJ.
+ * Occurrences keep distinct wire ends even when a provider serves several pages. */
+export function projectChip(doc, { kernels = KS, kernel = null } = {}) {
+  const operations = doc.operations.map(o => ({ ...o, port: o.slot,
+    platform: doc.slots.find(s => s.id === o.slot)?.platform ?? o.kind }));
+  const cap = { ...doc, project: true, scenario: { event: doc.event }, status: { label: doc.label, words: doc.words.columns },
+    authority: { ...doc.source.authority, operations } };
+  const drawing = wideView(cap, { runs: [] }, kernels, kernel);
+  const observation = { label: V.words.observe, idle: V.words.unobserved };
+  const parts = drawing.pending.map(({ node, box: [x, y, w, h] }) => {
+    const i = Number(node.id.split('-').at(-1)) - 1;
+    const provider = drawing.kernels.of.get(node.id), runtime = drawing.kernels.is.get(node.id);
+    const name = { field: doc.given.fields[i]?.name, outcome: doc.then.variants[i]?.id, operation: operations[i]?.name,
+      call: operations[i]?.port, provider, kernel: runtime }[node.part];
+    const kind = { authority: 'authority', 'open-circuit': 'event', boundary: 'capability', call: 'slot', outcome: 'variant' }[node.part ?? node.id] ?? node.part;
+    const t = name ? `${kind}:${name}` : kind === 'variant' ? 'then' : kind;
+    const runs = provider && kernelOfProvider(kernels, provider, kernel);
+    return { node, kind, key: name, t, x, y, w, h, ...runs };
+  });
+  const by = new Map(parts.map(p => [p.node.id, p.t]));
+  return { drawing, observation, parts, w: drawing.width, h: drawing.height,
+    wires: drawing.wires.map(w => ({ from: by.get(w.from), to: by.get(w.to) })) };
+}
+
+/** Project assembly has one immutable placement for all runs. Reserve a separate
+ * horizontal and vertical lane per declared operation, including repeated calls. */
+export function projectAssembly(L, items, edges) {
+  const by = new Map(items.map(c => [c.id, c]));
+  const held = edges.filter(e => e.held && by.has(e.from) && by.has(e.to));
+  const W = L.chip, height = W.head + W.body + W.foot;
+  const widths = items.map(c => Math.min(W.most, Math.max(W.least, c.lay.w * W.body / c.lay.h)));
+  const width = Math.max(W.least, ...widths) + 2 * W.inset;
+  const G = { edge: L.pad, top: L.pad + L.title, chip: { width }, pin: { length: L.lane },
+    grid: { gapX: L.gutter, gapY: L.gutter, lane: Math.max(L.laneStep, L.lane), aspect: L.width / (width * 2) } };
+  if (!items.length) return { W: L.width, bottom: G.top, calls: [] };
+  const grid = estateGrid(G, [...by.keys()], () => ({ h: height }), new Map(held.entries()));
+  items.forEach((item, i) => {
+    const at = grid.at(item.id), bw = widths[i], k = Math.min(bw / item.lay.w, W.body / item.lay.h);
+    Object.assign(item, { x: grid.colX(at.c) + (width - bw - 2 * W.inset) / 2, y: grid.rowTop(at.r),
+      w: bw + 2 * W.inset, h: height, k, ox: (bw - item.lay.w * k) / 2, oy: (W.body - item.lay.h * k) / 2 });
+  });
+  const into = new Map();
+  const calls = held.map(e => {
+    const p = by.get(e.from), q = by.get(e.to), { yl: gy, xl: gx } = grid.lane(e.from, e.to);
+    const op = p.lay.parts.find(z => z.t === `operation:${e.op}`);
+    if (!op) throw Error(`${e.from} has no calling operation ${e.op}`);
+    const sx = p.x + W.inset + p.ox + (op.x + op.w / 2) * p.k;
+    const k = (into.get(e.to) ?? 0) + 1;
+    into.set(e.to, k);
+    const ty = q.y + W.head + W.body * k / (1 + held.filter(x => x.to === e.to).length);
+    return { e, p, q, sx, gy, gx, ty };
+  });
+  return { W: grid.width, bottom: grid.height - L.pad, calls };
 }

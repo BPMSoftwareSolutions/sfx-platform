@@ -56,7 +56,7 @@ import { fromWritten } from '../../sej/js/from-structure.js';
 import { inspectionDrawing, inspectInitial, inspectScreen, inspectApply, inspectTargets, inspectVia, inspectKey, addressOf as reviewAddress } from './inspect.js';
 import { openWriting, reviewData } from './review.js';
 import { keptWhen } from './kept.js';
-import { ideInitial, ideApply, ideBegin, ideType, ideTargets, ideVia, ideSteps, ideBar, ideScreen, ideDock, ideChoose } from './ide.js';
+import { projectAddress, projectView, ideInitial, ideApply, ideBegin, ideType, ideTargets, ideVia, ideSteps, ideBar, ideScreen, ideDock, ideChoose } from './ide.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 
 /** @param {any} v */
@@ -253,7 +253,7 @@ export async function learnRepair(D, id, previous, doc) {
 /**
  * The state at an address (the screen, the folder open, the file or the document open) or at a scene's start. On a file's page parity shows the last
  * revision kept; in a scene it shows what the person ran.
- * @param {any} D @param {{ scene?: string, screen?: string, conversation?: string | null, folder?: string | null, file?: string | null, doc?: string | null }} at
+ * @param {any} D @param {{ scene?: string, screen?: string, project?: string | null, view?: string | null, conversation?: string | null, folder?: string | null, file?: string | null, doc?: string | null }} at
  */
 export function initial(D, at) {
   const sc = at.scene ? D.scenes[at.scene] : null;
@@ -263,7 +263,7 @@ export function initial(D, at) {
   if (sc?.inspects) return { ...base, insp: inspectInitial(D, sc) };
   if (sc) return sc.project ? { ...base, ide: ideInitial(D, sc) } : base;
   // Project at its address: the project named, when the place has read it, or the place's projects to choose from.
-  if (base.screen === 'ide') return { ...base, ide: at.project && D.projects[at.project] ? ideInitial(D, { project: at.project }) : null };
+  if (base.screen === 'ide') return { ...base, ide: at.project && D.projects[at.project] ? ideInitial(D, { project: at.project, view: at.view }) : null };
   const m = moduleOfFile(D, base.file);
   if ((base.screen === 'file' && !m && !convertible(D, base, base.file)) || (base.screen === 'doc' && !standing(D, base.doc))) return { ...base, screen: 'files' };
   return { ...base, parity: m?.revisions.at(-1)?.n ?? null };
@@ -511,11 +511,15 @@ export function addressOf(S) {
   if (S.screen === 'inspect' && S.reviewUrl) return S.reviewUrl;
   // The IDE stands at Project, with the project it opened.
   const q = new URLSearchParams({ frontend: S.screen === 'ide' ? 'project' : S.screen });
-  if (S.screen === 'ide' && S.ide) q.set('project', S.ide.project);
+  if (S.screen === 'ide' && S.ide) {
+    if (!S.conversation) return projectAddress(S.ide.project, S.ide.view);
+    q.set('project', S.ide.project);
+  }
   if (S.screen === 'files' && S.folder) q.set('folder', S.folder);
   if (S.screen === 'file' && S.file) q.set('file', S.file);
   if (S.screen === 'doc' && S.doc) q.set('doc', S.doc);
   if (S.conversation) q.set('conversation', S.conversation);
+  if (S.screen === 'ide' && S.ide) q.set('view', projectView(S.ide.view).id);
   return `/circuit/agent?${q}`;
 }
 
@@ -1368,6 +1372,7 @@ export const projectDock = (D, S) => ideDock(D, S);
 
 /** The view: its bar, and the screen open on its stage. @param {any} D @param {any} S */
 export function viewHtml(D, S) {
+  if (D.resolution) return ideScreen(D, S);
   const page = S.screen === 'inspect' ? inspectScreen(D, S) : S.screen === 'ide' && S.ide ? ideScreen(D, S) : S.screen === 'ide' && D.places ? ideChoose(D, S) : S.screen === 'file' && moduleOf(D, S) ? fileScreen(D, S) : S.screen === 'file' && convertible(D, S, S.file) ? codeScreen(D, S) : S.screen === 'doc' && S.doc ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
   return `${viewbar(D, S)}${D.reviewError ? note(D.reviewError) : ''}<main class="stage fk-stage">${page}</main>`;
 }

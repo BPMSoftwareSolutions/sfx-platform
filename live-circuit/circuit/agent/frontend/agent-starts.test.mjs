@@ -1,8 +1,4 @@
-// Conversion is agentic from the start (the owner's decision, 2026-12-21): once conversion makes a revision, the coding agent makes its
-// assembly itself, with no press, and the engineer's first sight is an assembled architecture to review. Opening, refreshing or selecting
-// starts nothing. Project code never falls back to a wall of source circuits: once a revision runs and no scenario is kept for it, the
-// board stands where the assembly goes and says how it stands (being made, not made and why, not available, or not made yet), and All
-// circuits still shows the revision as the code reads it. Replayed on the kept stock scene, at the beat its revision first runs.
+// Conversion can start its assembly. A view change cannot make a revision or admit work.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { dataOfKept, beatOf } from './replay.mjs';
@@ -24,18 +20,16 @@ test('a revision conversion makes starts the agent on its assembly, with no pres
   assert.equal(IDE.agentStarts(on, beatOf(D, 'stock', 'ask/write'), true), false, 'not before a revision runs');
 });
 
-test('the board never falls back to every circuit: it stands where the assembly goes, and All circuits still shows them', () => {
-  const W = D.ide.scenarios;
-  for (const [data, word] of [[{ ...on, proposing: { busy: true } }, W.working], [on, W.noAssembly], [{ ...on, proposing: { busy: false, code: 'NOT_PROPOSED' } }, W.notMade], [{ ...D, proposes: false }, W.unavailable]]) {
+test('Assembly and Rules never offer a source-circuit fallback or start an agent on navigation', () => {
+  const before = S.ide.run;
+  for (const data of [on, { ...on, proposing: { busy: true } }, { ...on, proposing: { code: 'NOT_PROPOSED' } }, D]) {
     const board = IDE.scenarioBoardHtml(data, S);
-    assert.ok(board.includes('fk-idwork') && [word, word.replace(/'/g, '&#39;'), word.replace(/'/g, '&#x27;')].some((w) => board.includes(w)), `the board says ${word}`);
-    assert.ok(!board.includes('data-t="src:'), 'no circuit of the reading is drawn');
-    assert.ok(board.includes('data-t="alt:circuits"'), 'All circuits stays one press away');
-    const t = F.targets(data, S);
-    assert.ok(t.has('alt:circuits') && ![...t].some((x) => x.startsWith('src:') || x.startsWith('part:')), 'the targets are what the board draws');
+    assert.match(board, /Transform/);
+    assert.doesNotMatch(board, /data-t="(alt:|src:|sca:|unas:)|All circuits/);
+    const rules = F.apply(data, S, 'view:rules');
+    assert.equal(rules.ide.run, before);
+    assert.match(F.addressOf(rules), /&view=rules$/);
+    assert.equal(IDE.scenarioBoardHtml(data, F.apply(data, rules, 'view:assembly')), board);
+    assert.ok(![...F.targets(data, S)].some(t => /^(src|alt|sca|unas):/.test(t)));
   }
-  assert.ok(F.targets(on, S).has('sca:propose'), 'a revision kept before is offered to the agent on the person\'s press');
-  const all = F.apply(on, S, 'alt:circuits');
-  assert.ok(IDE.scenarioBoardHtml(on, all).includes('data-t="src:') && !IDE.scenarioBoardHtml(on, all).includes('fk-idwork'), 'All circuits shows the reading');
-  assert.equal(F.viaOf(on, S, `part:${[...F.targets(on, all)].find((x) => x.startsWith('part:'))?.slice(5)}`), 'alt:circuits', 'a part of a circuit is reached through the revision as read');
 });

@@ -74,6 +74,48 @@ gives implementation evidence. It cannot establish the responsibility, outcome o
 downstream consumption required of a scenario, so it is never drawn as a circuit of
 its own.
 
+## Inspect Project code locally
+
+The web and desktop clients share two Project code addresses. The project identifier is one
+encoded query value. Switching views keeps the revision and adds an entry to Back and Forward.
+
+- Assembly opens at `/circuit/agent?frontend=project&project={project}&view=assembly`.
+- Rules opens at `/circuit/agent?frontend=project&project={project}&view=rules`.
+
+The inspection tool opens the chosen client on the kept project. It blocks workspace traffic
+and admissions. The inspection window alone supplies the project and its scene state. Ordinary
+projects show their saved readings and report when the transformation or resolver data is unavailable.
+
+~~~powershell
+$env:NODE_OPTIONS = '--import=./tools/frontend-kernel/register.mjs'
+node tools/frontend-kernel/inspect-project.mjs web transform inspect-assembly
+node tools/frontend-kernel/inspect-project.mjs desktop transform inspect-assembly
+~~~
+
+Run each command in its own terminal. Omit `inspect-assembly` to start with the imported
+source. Alt+Right and Alt+Left step through the canonical scenarios. The bottom control
+opens the current step's caption. Use the shell's Back and Forward controls to revisit views.
+
+### Check the saved screens
+
+~~~powershell
+$env:NODE_OPTIONS = '--import=./tools/frontend-kernel/register.mjs'
+$env:SFX_COVERAGE = 'scenario-resolution'
+node --test live-circuit/circuit/agent/frontend/resolution-contracts.test.mjs live-circuit/circuit/agent/frontend/resolution.test.mjs
+node tools/coverage/styles.mjs scenario-resolution
+node tools/coverage/capture.mjs scenario-resolution web
+node tools/coverage/capture.mjs scenario-resolution desktop
+node tools/coverage/coverage.mjs scenario-resolution
+node tools/frontend-kernel/check-project-captures.mjs
+~~~
+
+The [adopted map](../coverage/scenario-resolution.json) pins the design's kernel list.
+That list omits `node-page`. The [frontend kernel map](../coverage/frontend-kernel.json)
+and [shared profiles](../../live-circuit/circuit/sej/data/kernels.json) name it for the page.
+The gate reports those occurrences as unknown. The separate capture check reads the gate's
+ledger, verifies PNG digests and dimensions, checks the console and admissions, and compares
+each wire with the callee's project binding or provider profile. It leaves the gate verdict intact.
+
 ## What Project code shows
 
 Project code (`/circuit/agent?frontend=project&project=<id>`) opens on the imported repository in

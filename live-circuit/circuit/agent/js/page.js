@@ -48,7 +48,9 @@ import { fill } from '../../sej/js/model.js';
 import { projectFrom, draftKey, openedFixture } from './project.js';
 import { readPageProject } from './page-project.js';
 import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
-import { foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, scenarioShown, scenarioDecision, scenarioProposal, ideChecking, ideSeen, agentStarts as agentStartsOn } from './ide.js';
+import { camera as projectCamera } from './resolution-camera.js';
+import * as resolution from './resolution-view.js';
+import { projectAddress, projectView, foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, scenarioShown, scenarioProposal, ideChecking, ideSeen, agentStarts as agentStartsOn } from './ide.js';
 import { SCENARIOS, proposalOf, proposalRequestOf, readScenarios } from './scenarios.js';
 import { holdsCredential } from '../../sej/js/ask-model.js';
 
@@ -211,7 +213,7 @@ function drawDock(drawn) {
 }
 // The dock opened or closed in the shell (its Agent, its keys, its close): the state follows it.
 docked = () => {
-  if (FRONTEND) { if (fk && fk.S.dock !== !!dockBody) { fk.S = { ...fk.S, dock: !!dockBody }; drawFrontend(); } return; }
+  if (FRONTEND) { if (fk && fk.S.dock !== !!dockBody) { fk.S = { ...fk.S, dock: !!dockBody, ...(fk.D.resolution ? { resolution: { ...fk.S.resolution, dock: !!dockBody } } : {}) }; drawFrontend(); } return; }
   if (!!S.repair?.open === !!dockBody) return; S = step(S, { repair: { open: !!dockBody } }, W).S; draw();
 };
 /** The shell's dock kept in step with the state's: a repair's close, or the estate's repairs opened. */
@@ -716,7 +718,7 @@ function exportConversation() { downloadText(W.surface.transcript.file, transcri
 // ------------------------------------------------------------------ Frontend kernel, a view of the coding agent's place
 
 /** The screen, the folder and the file or the document the address names. */
-const frontendAt = () => { const q = new URL(location.href).searchParams, f = q.get('frontend'); return { conversation: q.get(KEY), screen: f === 'project' ? 'ide' : f ?? 'files', project: f === 'project' ? q.get(PROJECT) : null, folder: q.get('folder'), file: q.get('file'), doc: q.get('doc') }; };
+const frontendAt = () => { const q = new URL(location.href).searchParams, f = q.get('frontend'); return { conversation: q.get(KEY), screen: f === 'project' ? 'ide' : f ?? 'files', project: f === 'project' ? q.get(PROJECT) : null, view: q.get('view'), folder: q.get('folder'), file: q.get('file'), doc: q.get('doc') }; };
 /** A text's digest as the kernel's documents name one: its lines ended as the repository keeps them. @param {string} text */
 const shaOf = async (text) => `sha256:${[...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text.replace(/\r\n/g, '\n'))))].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 /** @type {Promise<any> | null} */
@@ -1172,14 +1174,14 @@ async function readProjectDraft() {
   // A fresh screen, so the draft is worked out again from what was read.
   page.S = { ...page.S, ide: { ...page.S.ide } };
   if (P.page) {
-    if (ideHere(page.D, page.S).R.page) page.S = frontend.apply(page.D, page.S, 'run:go');
+    if (ideHere(page.D, page.S).R.page) runProjectPreview(page);
     return drawFrontend();
   }
   // Read, it runs on its fixtures; with none declared, on its own examples, where it declares each it takes; otherwise its circuits are
   // drawn and the bar says what to declare.
   const opened = openedFixture(page.D, P, ideHere(page.D, page.S).R, W.frontendIde.start.opened);
   if (opened) { P.fixtures = [opened]; page.S = { ...page.S, ide: { ...page.S.ide, fixtures: [opened.id] } }; }
-  if (!ideHere(page.D, page.S).unread && P.fixtures.length) { page.S = frontend.apply(page.D, page.S, 'run:go'); void playRun(); } else drawFrontend();
+  if (!ideHere(page.D, page.S).unread && P.fixtures.length) { runProjectPreview(page); void playRun(); } else drawFrontend();
 }
 /** Each document opened, as it loaded or why it couldn't be read. @type {Record<string, any>} */
 const loadedDocs = {};
@@ -1288,6 +1290,7 @@ let shownSteps = '';
 let camera;
 let hit = '';
 function drawFrontend(state = fk?.S) {
+  if (fk?.D.resolution) return drawProject(fk.D, state);
   if (fk?.D.opening) return;
   if (fk && state?.screen === 'inspect') state.reviewUrl = frontend.reviewAddress(fk.D, state);
   const H = W.frontend.shell.here, themeNow = surface.dataset.theme ?? 'dark';
@@ -1306,6 +1309,7 @@ function drawFrontend(state = fk?.S) {
     hit = next;
   } else hit = '';
   camera?.draw();
+  if (state?.ide) frameProject();
   // The slider stands where the run does, whoever moved it last.
   for (const el of /** @type {NodeListOf<HTMLInputElement>} */ (root.querySelectorAll('input[data-play]'))) if (el.value !== el.dataset.play) el.value = /** @type {string} */ (el.dataset.play);
   if (dockBody && fk) {
@@ -1313,14 +1317,14 @@ function drawFrontend(state = fk?.S) {
     morph(dockSurface, `<div class="wb-surface fk-app fk-docked" data-theme="${themeNow}">${conversionHtml(fk.D, fk.S, { unavailable: W.frontend.dock.unavailable })}</div>`);
   }
   if (fk?.S.screen === 'files') restoreFiles(fk);
-  if (fk?.S.screen === 'ide') agentStarts(fk);
   if (fk?.S.screen === 'doc') void readDocument(fk.S.doc);
   if (fk?.S.screen === 'file' && frontend.convertible(fk.D, fk.S, fk.S.file)) void readCode(fk.S.file);
   // The trail: the coding agent's place, then Frontend kernel, then the screen, the file or the document open.
   const S1 = fk?.S, view = [W.frontendIde.view, ...W.frontend.shell.views].find((/** @type {any} */ v) => v.id === S1?.screen), opened = S1?.ide ? fk?.D.projects[S1.ide.project] : null;
   const steps = [{ href: frontend.addressOf({ screen: 'files', conversation: S1?.conversation }), label: H.label, glyph: H.glyph }, ...((S1?.screen === 'file' || S1?.screen === 'inspect') && S1.file ? [{ href: frontend.addressOf(S1), label: S1.file, glyph: 'file' }] : S1?.screen === 'doc' ? [{ href: frontend.addressOf(S1), label: S1.doc, glyph: 'braces' }] : view ? [{ href: frontend.addressOf({ ...S1, ide: null }), label: view.label, glyph: view.glyph }, ...(opened ? [{ href: frontend.addressOf(S1), label: opened.name, glyph: opened.glyph }] : [])] : [])];
+  if (opened) steps.splice(0, steps.length, ...projectSteps(opened, S1.ide.view));
   const said = JSON.stringify(steps);
-  if (said !== shownSteps) { shownSteps = said; shell.update({ steps, subject: H.label }); }
+  if (said !== shownSteps) { shownSteps = said; shell.update({ steps, subject: opened ? opened.name : H.label }); }
   const list = listOf(S, W, { code: S1?.ide?.project ?? null }), json = JSON.stringify(list);
   if (json !== shownList) { shownList = json; shell.list(list); }
   if (fk) {
@@ -1540,7 +1544,7 @@ async function proposeScenarios(page) {
     if (read.absent || !read.same || doc.scenarios.some((/** @type {any} */ x) => x.identity !== 'proposed')) throw Error('NOT_A_PROPOSAL');
     if (!current()) return;
     page.D.proposing = { busy: false };
-    if (await keepScenarios(page, scenarioProposal(page.D, page.S, doc)) && current()) page.S = { ...page.S, ide: { ...page.S.ide, alt: null, scenario: null, op: null, bind: 0 } };
+    if (await keepScenarios(page, scenarioProposal(page.D, page.S, doc)) && current()) page.S = { ...page.S, ide: { ...page.S.ide, scenario: null, selected: null, bind: 0 } };
     if (current()) page.D.proposing = null;
   } catch (err) {
     if (current()) page.D.proposing = { busy: false, code: String(/** @type {any} */ (err)?.message ?? err) };
@@ -1550,12 +1554,10 @@ async function proposeScenarios(page) {
 }
 /** The revisions the agent has started on, by project and digest: once each, never again on a redraw. @type {Set<string>} */
 const startedOn = new Set();
-/**
- * The coding agent makes a revision's assembly itself, as soon as conversion makes the revision (the owner's decision, 2026-12-21: conversion
- * is agentic from the start, never a press the engineer has to make first). Once for each revision; opening, refreshing or selecting starts
- * nothing (ide.js agentStarts). A proposal that fails says why on the board, and Propose scenarios asks again. @param {any} page
- */
-function agentStarts(page) {
+/** Only an explicit preview request can make a revision here. Drawing,
+ * changing views and restoring history never start work. @param {any} page */
+function runProjectPreview(page) {
+  page.S = frontend.apply(page.D, page.S, 'run:go');
   if (fk !== page || !page.S.ide || !agentStartsOn(page.D, page.S, born.has(page.S.ide.project))) return;
   const c = ideHere(page.D, page.S), key = `${page.S.ide.project}|${(c.RR ?? c.B).digest}`;
   if (startedOn.has(key)) return;
@@ -1981,6 +1983,12 @@ async function convertFile(page) {
 /** A press on the view or in its dock: a target the screen draws now goes to the view's one step; Agent opens and closes the shell's dock. @param {Event} e */
 function frontendClick(e) {
   if (!fk) return;
+  if (fk.D.resolution) return pressProject(e);
+  const command = e.target.closest?.('[data-t^="cam:"]');
+  if (command && fk.S.ide) {
+    if (command.dataset.t === 'cam:expand') return frontendAction('wide:board', true);
+    return projectCam?.command(command.dataset.t.slice(4), command);
+  }
   if (fk.S.screen === 'inspect' && e instanceof MouseEvent && /** @type {Element} */ (e.target).closest('[data-caret]')) return pickSource(e);
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('[data-t]'));
   if (!el || el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' || /** @type {HTMLButtonElement} */ (el).disabled) return;
@@ -2058,9 +2066,6 @@ function frontendAction(t, onBoard) {
   if (fk.S.playing) { playing++; fk.S = { ...fk.S, playing: false }; }
   if (fk.S.frame != null && /^(src|side|fx|run|code|undo|tree|drop|new):/.test(t)) fk.S = playTo(fk.D, fk.S, null);
   if (t === 'drawing:save' || t === 'drawing:open') return void drawingPress(t.slice(8));
-  // A scenario's Accept, Reject, Propose and Run fixtures: each kept or admitted only on this press.
-  if (t === 'sca:accept' || t === 'sca:reject') return void keepScenarios(fk, scenarioDecision(fk.D, fk.S, t === 'sca:accept'));
-  if (t === 'sca:propose') return void proposeScenarios(fk);
   if (t === 'scfx:run') return void runScenarioFixtures(fk);
   if (t === 'github:run') return void importGithub();
   if (t === 'github:toggle') {
@@ -2078,7 +2083,10 @@ function frontendAction(t, onBoard) {
   if (t === 'view:ide' && !fk.D.places) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: null, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
   // A project chosen opens in Project, read afresh at its address.
   if (t.startsWith('project:')) { history.pushState(null, '', frontend.addressOf({ screen: 'ide', ide: { project: t.slice(8) }, conversation: fk.S.conversation })); fk = null; return void frontendRead(); }
-  try { fk.S = frontend.apply(fk.D, fk.S, t); }
+  try {
+    if (t === 'run:go' && fk.S.ide) runProjectPreview(fk);
+    else fk.S = frontend.apply(fk.D, fk.S, t);
+  }
   catch (err) {
     if (!t.startsWith('insp:')) throw err;
     fk.D.reviewError = fk.D.inspect.absent.missing;
@@ -2203,17 +2211,133 @@ if (FRONTEND) {
   // A row or a tile that is a target answers Enter and Space as a press, as a button does.
   root.addEventListener('keydown', (e) => {
     const el = /** @type {HTMLElement} */ (e.target);
-    if ((e.key === 'Enter' || e.key === ' ') && el.dataset?.t && el.tagName !== 'BUTTON' && el.tagName !== 'TEXTAREA') { e.preventDefault(); frontendClick(e); }
+    if (!fk?.D.resolution && (e.key === 'Enter' || e.key === ' ') && el.dataset?.t && el.tagName !== 'BUTTON' && el.tagName !== 'TEXTAREA') { e.preventDefault(); frontendClick(e); }
   });
   // Back and forward walk the view's addresses.
   window.addEventListener('popstate', () => {
     if (!fk) return void frontendRead();
     const back = frontendAt();
+    if (back.screen === 'ide' && back.project && back.project === fk.S.ide?.project && back.conversation === fk.S.conversation) {
+      const view = projectView(back.view).id;
+      if (fk.D.resolution) return showProject(fk.D.resolution, resolution.apply(fk.D.resolution, fk.S.resolution, 'view:' + view), false);
+      fk.S = { ...fk.S, ide: { ...fk.S.ide, view } };
+      return drawFrontend();
+    }
     if (back.screen === 'inspect' || fk.S.screen === 'inspect' || fk.D.opening || fk.S.conversation !== back.conversation || (back.screen === 'ide' && (back.project ?? null) !== (fk.S.ide?.project ?? null)) || (back.screen !== 'ide' && !fk.D.whole)) { fk = null; void frontendRead(); return; }
     fk.S = { ...frontend.initial(fk.D, frontendAt()), dock: fk.S.dock };
     drawFrontend();
   });
   theme.follow(() => { if (fk || fkFailed) drawFrontend(); });
+}
+
+// Project code occupies the IDE in both clients. Its agent and evidence live in
+// the shell's dock. No reader, preview or admission is started by navigation.
+/** @type {ReturnType<typeof projectCamera> | undefined} */
+let projectCam;
+/** @param {any} project @param {string} view */
+function projectSteps(project, view) {
+  const chosen = projectView(view), home = frontend.addressOf({ screen: 'ide' });
+  return [{ href: home, label: W.resolutionSurface.code, glyph: W.resolutionGlyphs.code },
+    { href: projectAddress(project.id, W.resolutionSurface.views[0].id), label: project.name, glyph: project.glyph },
+    { href: projectAddress(project.id, chosen.id), label: chosen.label, glyph: chosen.glyph }];
+}
+function frameProject() {
+  resizable(document.body, W.resolutionLook.panels.filter(p => ['assembly','rules','evidence'].includes(p.id)).map(p => p.id === 'evidence' ? { ...p, selector: '.sr-sidebar .sr-evidence' } : p),
+    { key: 'project-code-panels', words: W.surface.split });
+  projectCam ??= projectCamera(root, W.resolutionLook.camera);
+  projectCam.frame();
+}
+/** A resolved project and its view state. Only the caller supplies the data.
+ * @param {any} data @param {any} state @param {boolean} push */
+export function showProject(data, state, push = false) {
+  const ide = { project: data.project.id, view: state.view };
+  const S = { screen: 'ide', ide, conversation: null, dock: !!state.dock, resolution: state };
+  ++frontendTurn;
+  fk = { D: { resolution: data }, S };
+  if (shell.docked() !== S.dock) shell.command('agent');
+  else if (S.dock && !dockBody) shell.redock();
+  const href = frontend.addressOf(S);
+  if (href !== location.pathname + location.search) {
+    if (push) history.pushState(null, '', href);
+    else history.replaceState(null, '', href);
+  }
+  drawFrontend();
+}
+
+/** @param {any} D @param {any} state */
+function drawProject(D, state) {
+  const data = D.resolution, current = state.resolution, theme = surface.dataset.theme;
+  const steps = projectSteps(data.project, current.view);
+  if (shownSteps !== JSON.stringify(steps)) {
+    shownSteps = JSON.stringify(steps);
+    shell.update({ steps, subject: data.project.name });
+  }
+  root.classList.add('sr-surface');
+  morph(root, `<div class="wb-surface sr-surface sr-main" data-theme="${theme}">${frontend.viewHtml(D, state)}</div>`);
+  root.removeAttribute('aria-busy');
+  if (dockBody && current.dock) {
+    if (dockSurface.parentNode !== dockBody) dockBody.replaceChildren(dockSurface);
+    morph(dockSurface, `<div class="wb-surface sr-surface sr-sidebar" data-theme="${theme}">${frontend.projectDock(D, state)}</div>`);
+  }
+  frameProject();
+  const tracked = root.querySelector('#project-explorer .ed-file.on');
+  if (tracked) tracked.scrollIntoView({ block:'nearest', inline:'nearest' });
+  requestAnimationFrame(() => projectCam?.frame());
+}
+
+/** @param {string} t */
+function projectPress(t) {
+  const D = fk.D.resolution, s = fk.S.resolution;
+  if (t === 'agent') return void shell.command('agent');
+  const x = t === 'integrate' ? resolution.startIntegrated(D, s, true) : resolution.apply(D, s, t);
+  showProject(D, x, x.view !== s.view);
+  if (x.playback && !x.playback.paused) {
+    function advance() {
+      if (fk?.D.resolution !== D || !fk.S.resolution.playback || fk.S.resolution.playback.paused) return;
+      const next = resolution.advanceIntegrated(D, fk.S.resolution);
+      showProject(D, next);
+      if (next.playback) setTimeout(advance, D.look.player.hold);
+    }
+    if (!s.playback || s.playback.paused || t === 'integrate') setTimeout(advance, D.look.player.hold);
+  }
+}
+/** @param {any} e */
+function pressProject(e) {
+  if (projectCam?.dragged() && e.detail) return;
+  const copy = e.target.closest('[data-copy-source]');
+  if (copy) {
+    const href = copy.closest('.sr-source-tools').querySelector('a')?.href;
+    const words = fk.D.resolution.review.words;
+    if (href) navigator.clipboard.writeText(href).then(() => { copy.textContent = words.copied; },
+      () => { copy.textContent = words.manual + ' ' + href; });
+    return;
+  }
+  const el = e.target.closest('[data-t]');
+  if (!el || el.matches('input,textarea,:disabled')) return;
+  const t = el.dataset.t;
+  if (t.startsWith('cam:')) return projectCam?.command(t.slice(4), el);
+  if (t && resolution.targets(fk.D.resolution, fk.S.resolution).has(t)) projectPress(t);
+}
+if (FRONTEND) {
+  for (const node of [root, dockSurface]) {
+    node.addEventListener('input', e => {
+      const el = /** @type {HTMLInputElement} */ (e.target);
+      if (!fk?.D.resolution || !el.dataset.t?.startsWith('input:')) return;
+      showProject(fk.D.resolution, resolution.typeIn(fk.S.resolution, el.dataset.t, el.value, fk.D.resolution));
+    });
+    node.addEventListener('keydown', e => {
+      const el = /** @type {HTMLElement} */ (e.target);
+      if (!fk?.D.resolution) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); projectPress('explorer'); }
+      else if (['Enter', ' '].includes(e.key) && el.matches('[data-t]:not(button,input,textarea,select)')) {
+        e.preventDefault(); pressProject(e);
+      }
+    });
+  }
+  root.addEventListener('change', e => {
+    const el = /** @type {HTMLSelectElement} */ (e.target);
+    if (fk?.D.resolution && el.hasAttribute('data-editor-fixture')) projectPress('ide:fixture:' + el.value);
+  });
 }
 
 // ------------------------------------------------------------------ mount, then read

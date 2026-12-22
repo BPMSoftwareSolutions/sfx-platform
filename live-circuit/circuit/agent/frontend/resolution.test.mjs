@@ -15,7 +15,8 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import test from 'node:test';
 import { hooksOf, recorder } from '../../../../tools/coverage/evidence.mjs';
-import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, terminalHtml, visualData, spansOf, servesHtml, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/resolution-view.js';
+import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, terminalHtml, visualData, spansOf, servesHtml, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/resolution-view.js';
+import { ideScreen, ideDock, projectAddress } from '../js/ide.js';
 import { checkedDefault } from '../js/resolution.js';
 import { visualFindings } from '../js/resolution-visual.js';
 import { bufferOf, projectFiles } from '../js/project-files.js';
@@ -25,6 +26,16 @@ import { sha256 } from '../../sej/js/declaration.js';
 import { bundle, hold, inputs } from './resolution-design.mjs';
 
 const D = bundle(), R = ctx(D);
+function shellHtml(data, state) {
+  const inputs = { resolution: data }, view = { resolution: state };
+  return ideScreen(inputs, view) + (state.dock ? ideDock(inputs, view) : '');
+}
+test('Project code keeps both contract addresses and encodes the project as one value', () => {
+  for (const { id } of D.surface.views) {
+    assert.equal(projectAddress('org/a & b', id), D.surface.address.replace('{project}', 'org%2Fa%20%26%20b').replace('{view}', id));
+  }
+});
+
 const map = (await import('../../../../docs/coverage/scenario-resolution.json', { with: { type: 'json' } })).default;
 const design = map.designs[0].id;
 const sha = (/** @type {string} */ t) => `sha256:${crypto.createHash('sha256').update(t).digest('hex')}`;
@@ -111,7 +122,7 @@ test('every scene plays beat by beat to its declared end, each step showing its 
       for (const sc of circuits) {
         const chip = apply(D, start, `chip:${sc.obligation}`);
         const parts = [...targets(D, chip)].filter((t) => t.startsWith('part:'));
-        ok(parts.length > 0, `${sc.id}: no selectable components`);
+        ok(parts.includes('part:observe') && parts.some(t => t.startsWith('part:operation:')), `${sc.id}: the observation or operations cannot be inspected`);
         for (const t of parts) {
           const selected = apply(D, chip, t), part = t.slice(5), spans = spansOf(D, chip, sc, part);
           ok(selected.sel === t && selected.chip === chip.chip && selected.run === chip.run && selected.review?.component === part && spans.length > 0, `${sc.id} / ${part}: source review lost its circuit or source`);
@@ -335,7 +346,7 @@ test('a command-line project\'s run keeps its command, its two streams and its e
 test('each recorded run holds visit by visit, and the assembly\'s chips and calls stand where they stood without it', () => {
   // Where the assembly puts its chips and its calls, every class aside: what a run may light, never move.
   const lens = (/** @type {string} */ html) => { const at = html.indexOf('sr-asml'); return at < 0 ? '' : html.slice(html.lastIndexOf('<section', at), html.indexOf('</section>', at)); };
-  const placed = (/** @type {string} */ html) => [...lens(html).matchAll(/<(rect|svg|path) class="(chip-box|bp-frame|w|estate)\b[^"]*"((?:\s(?:x|y|width|height|d|viewBox)="[^"]*")+)/g)].map((m) => m[1] + m[2] + m[3]).sort();
+  const placed = (/** @type {string} */ html) => [...lens(html).matchAll(/<(rect|svg|path) class="(chip-box|cm-f|inv|estate)\b[^"]*"((?:\s(?:x|y|width|height|d|viewBox)="[^"]*")+)/g)].map((m) => m[1] + m[2] + m[3]).sort();
   let held = 0;
   for (const t of D.assembly.runs.traces) {
     const r = D.project.revisions.find((/** @type {any} */ x) => x.taken?.reported === t.revision) ?? D.project.revisions.find((/** @type {any} */ x) => x.id === t.revision);
@@ -346,7 +357,14 @@ test('each recorded run holds visit by visit, and the assembly\'s chips and call
     assert.ok(tr, `${t.test}: no run at ${r.id}`);
     if (tr.holds) held += 1;
     else assert.ok(tr.problems.length > 0, `${t.test} holds nothing and says why nothing`);
-    assert.ok(placed(shellHtml(D, s)).length > 0, `${t.test}: the assembly draws no chip or call`);
+    const html = lens(shellHtml(D, s)), assembly = R.assembly(s);
+    const pins = [...html.matchAll(/<path class="inv [^"]+" d="([^"]+)"/g)].map(m => m[1]);
+    const calls = assembly.edges.filter(e => e.held);
+    assert.equal(pins.length, calls.length, t.test + ' must draw just the declared calls');
+    assert.equal(new Set(pins).size, pins.length, t.test + ' shares a pin or lane');
+    assert.equal([...html.matchAll(/class="chip-box"/g)].length, assembly.doc.scenarios.length);
+    assert.equal([...html.matchAll(/class="cm-f cm-f-boundary /g)].length, assembly.doc.scenarios.length);
+    assert.doesNotMatch(html, /data-t="(?:alt:|unas:|src:|sca:)|fk-sc-cell/);
     assert.deepEqual(placed(shellHtml(D, { ...s, run: t.test })), placed(shellHtml(D, s)), `${t.test}: the run moved a chip or a call`);
   }
   assert.ok(held > 0, 'no recorded run holds');

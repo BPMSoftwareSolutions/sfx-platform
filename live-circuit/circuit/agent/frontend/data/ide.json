@@ -103,7 +103,7 @@
   "revisionSays": "The circuits these files read as, by digest: {digest}. A comment changes nothing here. A new call does.",
   "changed": "Draft changed",
   "unread": "Can't be read yet",
-  "run": "Run circuit",
+  "run": "Run preview",
   "runSays": "Run what the files read as now, on every fixture. The preview, the board and the trace move to it together.",
   "admit": "Run live",
   "admitSays": "Ask the estate to run this exact revision, under what you granted: {grant}",
@@ -637,61 +637,18 @@
   "parts": "{n} parts of the page"
  },
  "scenarios": {
-  "head": "Scenario",
-  "about": "What the page does for a person: one Input, one Event and one Outcome with its variants. Press the Event to see the operations that do it, and an operation to see its circuit.",
-  "pick": "Show the scenario {label}",
   "identity": {
    "proposed": "Proposed",
    "declared": "Accepted"
   },
-  "identitySays": {
-   "proposed": "The agent proposed this scenario. It stays proposed until you accept it.",
-   "declared": "You accepted this scenario. It is kept in the project."
-  },
-  "basis": {
-   "derived": "Derived by rule",
-   "inferred": "Inferred"
-  },
-  "accept": "Accept",
-  "acceptSays": "Accept this scenario. It is kept as an edit of the project.",
-  "reject": "Reject",
-  "rejectSays": "Remove this scenario. It is kept as an edit of the project.",
-  "input": "Input",
-  "event": "Event",
-  "eventSays": "Show the {n} operations that do this",
-  "outcome": "Outcome",
-  "classification": {
-   "success": "Success",
-   "refusal": "Refusal",
-   "failure": "Failure"
-  },
-  "operations": "Operations",
-  "operationSays": "Show the circuit {label} is bound to",
-  "crumbs": "Where the board is",
-  "all": "All circuits",
-  "allSays": "Every circuit of the revision, as the code reads it.",
-  "back": "Scenarios",
-  "backSays": "Back to the project's scenarios.",
   "range": "{circuit} · {from} to {to}",
   "whole": "{circuit} · whole",
-  "coverage": "{claimed} of {steps} steps are claimed by an operation",
-  "unassigned": "Unassigned · {n} steps",
-  "unassignedSays": "Steps no operation claims. They are never made into a scenario to raise the count.",
-  "atLine": "{file}, line {from}",
-  "atLines": "{file}, lines {from}–{to}",
-  "openRange": "Open its circuit",
   "stale": "Kept for another revision. Its bindings were checked against this one, and what no longer resolves is stale, so its results don't stand.",
   "staleOne": "Stale: no longer resolves on this revision",
   "refused": "The scenarios file can't be used: {why}",
-  "none": "No scenarios yet. The board shows the circuits as the code reads them.",
-  "propose": "Propose scenarios",
-  "proposeSays": "Ask the coding agent to propose this revision's scenarios. Each stays proposed until you accept it.",
-  "proposeWaits": "Run the circuit first: the agent proposes scenarios for a revision.",
-  "unavailable": "Not available yet: the active catalogue doesn't serve propose-project-scenarios.",
-  "proposing": "Proposing scenarios…",
-  "working": "The agent is resolving this revision into scenarios on its own. Each comes back proposed, for you to accept or reject. All circuits shows the revision as the code reads it meanwhile.",
-  "noAssembly": "This revision has no assembly yet. The agent makes one whenever conversion makes a revision; for this one, Propose scenarios asks it now. All circuits shows the revision as the code reads it.",
-  "notMade": "The agent couldn't make this revision's assembly. Propose scenarios asks it again; All circuits shows the revision as the code reads it.",
+  "unavailable": "Transform is unavailable for this project. You can still run the preview.",
+  "working": "The agent is reading this revision.",
+  "noAssembly": "This revision has no saved assembly.",
   "proposeFailed": "The proposal wasn't kept: {code}",
   "fixtures": "Fixtures",
   "fixturesSays": "Each fixture sets the page up, does what the Event does as a person would, then checks what the page shows.",
@@ -707,6 +664,7 @@
   "completed": "{source} ended {outcome}",
   "frameFailed": "The frame couldn't run it: {why}",
   "keeping": "Keeping it in the project…",
-  "keepFailed": "It wasn't kept: {code}"
+  "keepFailed": "It wasn't kept: {code}",
+  "rulesUnavailable": "The resolver circuit and its fixtures are unavailable for this project."
  }
 }

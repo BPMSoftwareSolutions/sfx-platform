@@ -157,7 +157,7 @@ test('what a variant covers moves with its fixtures and what they saw, so an old
 
 import { dataOfKept } from '../../../live-circuit/circuit/agent/frontend/replay.mjs';
 import * as F from '../../../live-circuit/circuit/agent/js/frontend.js';
-import { here, altOf, ideSeen, scenarioDecision, scenarioProposal, scenarioBoardHtml } from '../../../live-circuit/circuit/agent/js/ide.js';
+import { here, scenarioShown, ideSeen, scenarioDecision, scenarioProposal, scenarioBoardHtml } from '../../../live-circuit/circuit/agent/js/ide.js';
 import { projectFrom, draftKey } from '../../../live-circuit/circuit/agent/js/project.js';
 
 const projectSchema = JSON.parse(await readFile(new URL('../../../live-circuit/circuit/agent/frontend/contracts/project.schema.json', import.meta.url), 'utf8'));
@@ -173,89 +173,63 @@ function opened(kept = JSON.stringify(doc())) {
 /** What a person reads on the board: its text, no markup. @param {string} html */
 const shown = (html) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 
-test("Project code opens on the first scenario's cell: its Input, Event and Outcome, and no mechanics before the person descends", () => {
-  const { D, S } = opened();
-  assert.equal(altOf(D, S), 'cell');
-  const board = scenarioBoardHtml(D, S), says = shown(board);
-  for (const w of ['Add an item', 'The person presses a + control.', 'Added', 'At capacity', 'While dragging', 'Proposed', 'The 64th item is added']) assert.ok(says.includes(w), w);
-  for (const w of ['src-main-', 'raise-1', 'embody', 'RETURNED']) assert.ok(!says.includes(w), `${w} is not shown at the scenario's altitude`);
+test('Project code opens on the assembly and keeps the project in both addresses', () => {
+  const { D, S } = opened(), board = scenarioBoardHtml(D, S);
+  assert.equal(scenarioShown(D, S), null);
+  assert.match(board, /class="estate sr-asm"/);
+  assert.match(shown(board), /Add an item/);
+  assert.doesNotMatch(board, /fk-sc-cell|alt:|unas:|sca:|data-t="src:|src-main-/);
   const T = F.targets(D, S);
-  for (const t of ['scn:add-item', 'alt:event', 'alt:circuits', 'sca:accept', 'sca:reject', 'scfx:run', 'unas:0']) assert.ok(T.has(t), t);
-  assert.ok(![...T].some((t) => t.startsWith('src:') || t.startsWith('part:')), 'no circuit is offered at the cell');
-  // Each press the cell draws is one the view offers.
-  for (const [, t] of board.matchAll(/data-t="([^"]+)"/g)) assert.ok(T.has(t), `${t} is offered`);
-  // Zoom and Fit move only the camera: the altitude stays.
-  assert.equal(altOf(D, F.apply(D, F.apply(D, S, 'alt:event'), 'zoom:fit')), 'event');
+  for (const t of ['view:assembly', 'view:rules', 'chip:add-item', 'wide:board']) assert.ok(T.has(t), t);
+  for (const [, t, tail] of board.matchAll(/data-t="([^"]+)"([^>]*)>/g)) assert.equal(T.has(t), !tail.includes(' disabled'), t);
+  const rules = F.apply(D, S, 'view:rules');
+  assert.equal(F.addressOf(rules), '/circuit/agent?frontend=project&project=tiny&view=rules');
+  assert.ok(scenarioBoardHtml(D, rules).includes(D.ide.scenarios.rulesUnavailable));
+  assert.equal(scenarioBoardHtml(D, F.apply(D, rules, 'view:assembly')), board);
 });
 
-test('the Event shows its operations as a circuit the engine draws; an operation opens its circuit, its steps framed; the crumbs go back', () => {
-  const { D, S } = opened();
-  const ev = F.apply(D, S, 'alt:event'), board = scenarioBoardHtml(D, ev);
-  assert.equal(altOf(D, ev), 'event');
-  for (const w of ['Receive the request', 'Check for room', 'Make the item', 'Place and select it']) assert.ok(shown(board).includes(w), w);
-  assert.ok(!shown(board).includes('src-main-'), 'the Event names no callback');
-  const T = F.targets(D, ev);
-  for (const t of ['op:receive', 'op:make', 'part:operation:make', 'alt:cell']) assert.ok(T.has(t), t);
-  for (const [, t] of board.matchAll(/data-t="([^"]+)"/g)) assert.ok(T.has(t), `${t} is offered`);
+test('a saved scenario opens on its blueprint and the SEJ pane follows a binding without replacing it', () => {
+  const { D, S } = opened(), ev = F.apply(D, S, 'chip:add-item');
+  const board = scenarioBoardHtml(D, ev);
+  for (const w of ['The person presses a + control.', 'Added', 'At capacity', 'While dragging', 'The 64th item is added']) assert.ok(shown(board).includes(w), w);
+  for (const t of ['part:operation:receive', 'part:operation:make', 'scfx:run', 'top']) assert.ok(F.targets(D, ev).has(t), t);
   const op = F.apply(D, ev, 'part:operation:make');
-  assert.equal(altOf(D, op), 'op');
   assert.equal(here(D, op).source, 'src-main-shape');
-  const drawn = scenarioBoardHtml(D, op), parts = /data-frame="op:make:0" data-parts="([^"]*)"/.exec(drawn);
-  assert.ok(parts, 'the camera frames the operation');
-  for (const p of ['provider:embody', 'operation:when-3', 'operation:completion-9']) assert.ok(parts[1].split(' ').includes(p), parts[1]);
-  for (const t of ['alt:cell', 'alt:event', 'bind:0', 'bind:1', 'sej:one']) assert.ok(F.targets(D, op).has(t), t);
+  assert.equal(op.ide.pane, 'sej');
+  assert.equal(scenarioShown(D, op).id, 'add-item');
+  const drawn = scenarioBoardHtml(D, op);
+  assert.match(drawn, /Make the item/);
+  assert.match(drawn, /data-t="part:operation:make"/);
+  assert.doesNotMatch(drawn, /data-t="part:operation:when-3"|alt:circuits/);
+  for (const t of ['bind:0', 'bind:1', 'top']) assert.ok(F.targets(D, op).has(t), t);
   assert.equal(here(D, F.apply(D, op, 'bind:1')).source, 'src-main-make-shape');
-  const back = F.apply(D, F.apply(D, op, 'alt:event'), 'alt:cell');
-  assert.equal(altOf(D, back), 'cell');
-  assert.equal(scenarioBoardHtml(D, back).includes('data-t="alt:event"'), true);
-  // Every circuit stays one press away.
-  const all = F.apply(D, S, 'alt:circuits');
-  assert.equal(altOf(D, all), 'circuits');
-  assert.ok(F.targets(D, all).has('alt:cell'));
-  assert.ok([...F.targets(D, all)].some((t) => t.startsWith('src:')));
+  assert.equal(scenarioBoardHtml(D, F.apply(D, op, 'top')), scenarioBoardHtml(D, S));
 });
 
-test("Accept and Reject are the person's word: each gives the document the project keeps then, and opening keeps nothing", () => {
-  const { D, S } = opened();
-  const before = D.scenariosText, accepted = scenarioDecision(D, S, true);
-  assert.equal(D.scenariosText, before, 'deciding keeps nothing by itself');
+test('reading a saved identity never changes it or offers a per-scenario decision', () => {
+  const { D, S } = opened(), selected = F.apply(D, S, 'chip:add-item'), before = D.scenariosText;
+  const accepted = scenarioDecision(D, selected, true);
+  assert.equal(D.scenariosText, before);
   assert.equal(JSON.parse(accepted).scenarios[0].identity, 'declared');
   assert.deepEqual(problems(schema, JSON.parse(accepted)), []);
+  assert.equal(scenarioDecision(D, selected, false), null);
   D.scenariosText = accepted;
   assert.ok(shown(scenarioBoardHtml(D, S)).includes('Accepted'));
-  assert.ok(!F.targets(D, S).has('sca:accept'));
-  // Only the press is the page's: the view's step for it changes nothing.
-  assert.equal(F.apply(D, S, 'sca:reject').ide.files, S.ide.files);
-  D.scenariosText = before;
-  assert.equal(scenarioDecision(D, S, false), null, 'the last scenario rejected drops the file');
-  D.scenarioKeeping = { busy: true };
-  assert.ok(!F.targets(D, S).has('sca:accept'), 'nothing is decided twice while one is being kept');
-  D.scenarioKeeping = null;
-  D.scenariosText = null;
-  assert.equal(altOf(D, S), 'circuits');
-  assert.ok(shown(scenarioBoardHtml(D, S)).includes('Propose scenarios'));
-  // Until the catalogue serves the command, Propose is drawn and not offered.
-  assert.ok(!F.targets(D, S).has('sca:propose'));
-  D.proposes = true;
-  assert.ok(F.targets(D, S).has('sca:propose'));
+  assert.ok(![...F.targets(D, selected)].some(t => t.startsWith('sca:')));
 });
 
-test('a project awaiting its assembly offers Propose scenarios and keeps the source circuits one press away', () => {
-  const { D, S } = opened(null);
-  const board = scenarioBoardHtml(D, S), targets = F.targets(D, S);
-  assert.ok(shown(board).includes('Propose scenarios'));
-  assert.ok(targets.has('alt:circuits') && board.includes('data-t="alt:circuits"'));
-  assert.ok(![...targets].some((t) => t.startsWith('src:')));
-  assert.ok(!board.includes('data-t="src:'));
-  const all = F.apply(D, S, 'alt:circuits');
-  assert.equal(altOf(D, all), 'circuits');
-  assert.ok([...F.targets(D, all)].some((t) => t.startsWith('src:')));
+test('a project without an assembly offers no fallback into individual functions', () => {
+  const { D, S } = opened(null), board = scenarioBoardHtml(D, S);
+  assert.ok(shown(board).includes('Transform'));
+  assert.ok(shown(board).includes(D.ide.scenarios.noAssembly));
+  assert.ok(![...F.targets(D, S)].some(t => /^(alt|src|unas|sca):/.test(t)));
+  assert.doesNotMatch(board, /data-t="src:|All circuits/);
 });
 
 test('what the fixtures saw stands on each variant; a fixture changed since leaves its variant STALE', () => {
   const { D, S } = opened();
   const [add64, refuse65] = addItem.fixtures;
-  const s1 = ideSeen(D, ideSeen(D, S, add64, seen([rows(63), rows(63)], [added, added])), refuse65, seen([full, caption], [full, caption]));
+  const s1 = ideSeen(D, ideSeen(D, F.apply(D, S, 'chip:add-item'), add64, seen([rows(63), rows(63)], [added, added])), refuse65, seen([full, caption], [full, caption]));
   const says = shown(scenarioBoardHtml(D, s1));
   assert.ok(says.includes('FIXTURE_PASSED'), says);
   assert.ok(says.includes('EXPECTED_REFUSAL'), says);
@@ -267,7 +241,7 @@ test('what the fixtures saw stands on each variant; a fixture changed since leav
 
 test("a proposal keeps what the person accepted and replaces what was only proposed", () => {
   const { D, S } = opened();
-  D.scenariosText = scenarioDecision(D, S, true);
+  D.scenariosText = scenarioDecision(D, F.apply(D, S, 'chip:add-item'), true);
   const other = { ...addItem, id: 'other', label: 'Another', identity: 'proposed' };
   const kept = JSON.parse(scenarioProposal(D, S, doc({ scenarios: [{ ...addItem, label: 'Renamed' }, other] }))).scenarios;
   assert.deepEqual(kept.map((x) => [x.id, x.identity, x.label]), [['add-item', 'declared', 'Add an item'], ['other', 'proposed', 'Another']]);
@@ -317,14 +291,13 @@ test('what a page shows is read by rule: each element by its tag, its text where
   assert.equal(shownOf(document, 2, 160).length, 2);
 });
 
-test('each circuit no scenario names is listed by where it stands in the code, so a person can tell one from another and open it', () => {
+test('unassigned ranges never become a list or an edge', () => {
   const { D, S } = opened();
   const said = 'No proposed scenario names this circuit.';
   D.scenariosText = JSON.stringify(doc({ unassigned: [{ at: { circuit: 'src-main-initialize' }, says: said }, { at: { circuit: 'src-main-nudge' }, says: said }] }));
   const html = scenarioBoardHtml(D, S);
-  const rows = [...html.matchAll(/data-t="unas:\d+"[^>]*>([\s\S]*?)<\/button>/g)].map((m) => shown(m[1]).trim());
-  assert.equal(rows.length, 2);
-  assert.notEqual(rows[0], rows[1], 'each row says which circuit it opens');
-  for (const r of rows) assert.match(r, new RegExp(`^${entry.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, lines? \\d+`), r);
+  assert.doesNotMatch(html, /unas:|sr-wire|Unassigned/);
+  assert.ok(!shown(html).includes(said));
+  assert.equal([...html.matchAll(/data-t="chip:/g)].length, 1);
   assert.ok(!shown(html).includes('src-main-'), 'no circuit id at the scenario\'s altitude');
 });

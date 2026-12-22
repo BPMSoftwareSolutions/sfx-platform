@@ -73,8 +73,24 @@ const maintenanceAddress = (S) => {
  * that screen which draws it (beat), or where none does, one press a person makes on the screen (press, through the page's own step).
  * @type {Record<string, { scene?: (screen: any, press?: string) => Promise<{ address: string, host: string, show: any, payload?: Record<string, any>, answer?: Record<string, any> }>, at?: (screen: any) => Promise<{ address: string, after?: (page: any) => Promise<void>, ready?: string, kept?: boolean }>, ready: string, look?: any, prefix?: string, kept?: boolean, reveal?: Record<string, { screen: string, beat?: string, press?: string }> }>}
  */
-let foundry, verification;
+let foundry, verification, projectCode;
 const SURFACES = {
+  'project-code': {
+    ready: '.ca-root',
+    look: { panels: lookOf('agent/frontend/data/resolution/look.json').panels.map(p => p.id === 'evidence' ? { ...p, selector: '.sr-sidebar .sr-evidence' } : p) },
+    scene: async screen => {
+      projectCode ??= (await import('../../live-circuit/circuit/agent/frontend/resolution-design.mjs')).bundle();
+      const scene = screen.scene.slice(screen.design.length + 1), beat = screen.beat.slice(screen.scene.length + 1);
+      const { beatsOf, seek } = await import('../../live-circuit/circuit/agent/js/resolution-view.js');
+      const at = beatsOf(projectCode.scenes[scene]).findIndex(b => b.chapter + '/' + b.id === beat);
+      if (at < 0) throw Error(screen.beat);
+      const state = seek(projectCode, scene, at + 1);
+      const address = projectCode.surface.address.replace('{project}', encodeURIComponent(projectCode.project.id)).replace('{view}', state.view);
+      return { address, host: '/circuit/agent/project-capture.js',
+        show: { bundle: '/circuit/__design__/project-code.json', state: '/circuit/__design__/project-state.json' },
+        payload: { 'project-code': projectCode, 'project-state': state } };
+    },
+  },
   'explorer-verification': {
     ready: '#fv .fv-stage',
     look: lookOf('verification/data/look.json'),
@@ -580,7 +596,21 @@ async function shoot(name) {
         if (!reach || standing !== stand) { standing = null; await fresh(); standing = stand; }
         await draw();
       } catch (e) { problem = /** @type {Error} */ (e).message.split('\n')[0]; standing = null; }
-      const shot = problem ? null : await C.page.screenshot({ animations: 'disabled' });
+      let shot = problem ? null : await C.page.screenshot({ animations: 'disabled' });
+      // The window can change size between beats at the same address. Verify
+      // the PNG itself and retry at the mapped dimensions before recording it.
+      const fits = (/** @type {Buffer} */ png) => png.readUInt32BE(16) === c.width && png.readUInt32BE(20) === c.height;
+      if (shot && !fits(shot)) {
+        try {
+          await again();
+          shot = await C.page.screenshot({ animations: 'disabled' });
+          if (!fits(shot)) throw Error('Captured ' + shot.readUInt32BE(16) + '×' + shot.readUInt32BE(20) + ', expected ' + c.width + '×' + c.height);
+        } catch (err) {
+          problem = String(err);
+          shot = null;
+          standing = null;
+        }
+      }
       // On a surface that draws circuits, every provider drawn and the kernel it stands under.
       const kernels = shot && map.kernels?.surfaces?.includes(screen.surface) ? await kernelsDrawn(C.page) : null;
       const errors = lines.filter((l) => /^(error|pageerror):/.test(l)).length + (problem ? 1 : 0), warnings = lines.filter((l) => l.startsWith('warning:')).length;

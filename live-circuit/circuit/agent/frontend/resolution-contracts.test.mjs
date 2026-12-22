@@ -26,6 +26,18 @@ const documents = registry.documents.filter((/** @type {any} */ d) => d.file.sta
 const own = registry.contracts.filter((/** @type {string} */ f) => CONTRACT.test(f));
 const D = bundle();
 const R = resolverOf(D);
+
+test('Project code uses the resolver and page kernels pinned by the two experiences', () => {
+  const resolver = json('../../../docs/coverage/scenario-resolution.json').kernels;
+  const frontend = json('../../../docs/coverage/frontend-kernel.json').kernels;
+  const { kernel, provider } = D.ruleset.scenario;
+  assert.equal(D.ruleset.kernel, resolver.run);
+  assert.equal(frontend.profiles[provider], kernel);
+  assert.equal(D.cm.kernels.profiles[provider].kernel, kernel);
+  const shared = D.cm.kernels.kernels.find(k => k.id === kernel);
+  assert.equal(shared.runtime, frontend.kernels.find(k => k.id === kernel).runtime);
+  assert.equal(shared.language, D.ruleset.kernel);
+});
 const X = D.experience, FS = /** @type {any[]} */ (X.features).map((f) => f.feature), CS = /** @type {any[]} */ (X.consumers);
 
 /** The files of a folder of Project code's, without its folders. @param {string} dir */
