@@ -24,15 +24,21 @@ await page.route('**/*', route => {
 try {
   const [assembly, rules] = surface.views;
   const press = t => page.locator('#sr [data-t="' + t + '"]').first().click({ timeout: 12000 });
-  const transform = page.locator('#sr [data-t="transform"]');
-  const ready = async () => {
+  const transform = page.locator('#sr [data-t="transform"]').first();
+  // Each view as the design draws it: Assembly offers Transform; Rules names the resolver it waits on. Neither draws Transform disabled
+  // or calls anything unavailable, and nothing of the earlier IDE is there.
+  const ready = async (/** @type {string} */ view) => {
     await page.locator('#sr #project-explorer .ed-file').first().waitFor({ state: 'visible', timeout: 60000 });
     assert.equal(await page.locator('.fk-idpage,.fk-idboard,.fk-github').count(), 0);
-    assert.ok(await transform.isVisible() && await transform.isEnabled());
-    assert.equal((await transform.innerText()).trim(), surface.verbs.transform.label);
+    assert.equal(await page.locator('#sr button[disabled]').filter({ hasText: surface.verbs.transform.label }).count(), 0);
+    assert.doesNotMatch(await page.locator('#sr').innerText(), /unavailable/i);
+    if (view === assembly.id) {
+      assert.ok(await transform.isVisible() && await transform.isEnabled());
+      assert.equal((await transform.innerText()).trim(), surface.verbs.transform.label);
+    } else assert.match(await page.locator('#sr .sr-rulesl').innerText(), /\bresolver\b/);
   };
   await page.goto(address(assembly.id).split('&view=')[0]);
-  await ready();
+  await ready(assembly.id);
   console.log('Opened the project and source', client);
   assert.equal(page.url(), address(assembly.id));
   assert.ok(await page.locator('#sr .ed-pane .ed-crumb').isVisible());
@@ -50,11 +56,11 @@ try {
   await press('view:' + rules.id);
   await page.waitForURL(address(rules.id));
   await page.reload({waitUntil:'domcontentloaded'});
-  await ready();
+  await ready(rules.id);
   assert.ok(await page.locator('#sr .sr-rulesl').isVisible());
   await press('view:' + assembly.id);
   await page.waitForURL(address(assembly.id));
-  await ready();
+  await ready(assembly.id);
   assert.ok(await page.locator('#sr .sr-asml').isVisible());
   // Optional missing-agent check only while the selected catalogue lacks it.
   if (process.argv.includes('--missing-agent')) {
