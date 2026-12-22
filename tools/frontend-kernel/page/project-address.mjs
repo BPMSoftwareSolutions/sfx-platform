@@ -1,13 +1,14 @@
 // A replay cannot establish which page owns a real project's address.
 // Visible checkout clients with the signed-in staging reads. Abort every write.
-// node tools/frontend-kernel/page/project-address.mjs web|desktop <project>
+// node tools/frontend-kernel/page/project-address.mjs web|desktop <project> [--missing-agent] [--deployed] [--inspect]
 import assert from 'node:assert/strict';
 import { openClient, stagingToken } from './client.mjs';
 import surface from '../../../live-circuit/circuit/agent/frontend/data/resolution/surface.json' with { type: 'json' };
 
 const [client, project] = process.argv.slice(2);
 assert.ok(['web', 'desktop'].includes(client) && /^[a-zA-Z0-9-]+$/.test(project ?? ''));
-const { page, origin, close } = await openClient(client, 'local', stagingToken(), 'project-address');
+// The checkout's client by default; --deployed walks the web app sidefx-web-staging serves.
+const { page, origin, close } = await openClient(client, process.argv.includes('--deployed') ? undefined : 'local', stagingToken(), 'project-address');
 const writes = [], errors = [];
 const address = view => origin + surface.address.replace('{project}', encodeURIComponent(project)).replace('{view}', view);
 page.on('response', response => {

@@ -94,16 +94,23 @@ Rules names the `resolver` need the same way. Transform is never drawn disabled 
 unavailable. The earlier IDE's Files and GitHub tree, its board and its notes are gone from the
 address.
 
-The inspection tool opens the chosen client on the kept project. It blocks workspace traffic
-and admissions. The inspection window alone supplies the project and its scene state. A replay or a
-capture from the kept evidence proves the views; it never proves the address. Walk the address
-itself on a real project, as a person does:
+A replay or a capture from the kept evidence proves the views. It never proves the address.
+Walk the address itself on a real project, as a person does. The walk reads staging and
+aborts every write:
 
 ~~~powershell
 $env:SFX_SHOW_BROWSER = '1'
+$env:NODE_OPTIONS = '--import=./tools/frontend-kernel/register.mjs'
 node tools/frontend-kernel/page/project-address.mjs web <project> --missing-agent
 node tools/frontend-kernel/page/project-address.mjs desktop <project> --missing-agent
+node tools/frontend-kernel/page/project-address.mjs web <project> --missing-agent --deployed
 ~~~
+
+The first two walk this checkout's clients. `--deployed` walks the web app that
+sidefx-web-staging serves.
+
+The inspection tool opens the chosen client on the kept project. It blocks workspace traffic
+and admissions. The inspection window alone supplies the project and its scene state.
 
 ~~~powershell
 $env:NODE_OPTIONS = '--import=./tools/frontend-kernel/register.mjs'
