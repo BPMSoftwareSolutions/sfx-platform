@@ -26,7 +26,7 @@ has no interpretation. See F6 for the current view and F4 for live evidence stil
 | [Review a circuit](frontend-kernel/circuit-readability.md) | F4 saved inspection, wider F6 review | Keep the pending state for the old pair. Check new interpretations, the clock and export visits against their own retained evidence. |
 | [Reader](#reader-and-catalogue) | R1 activation evidence, R2 selection completeness | Compare the 25 pins with the active command. Preserve the verified parser. |
 | [Conversion](#frontend-kernel) | F1 inventory, F2 Run Analysis coverage, F3 two conversion exceptions | Qualify `keep` for `circuit/page-runtime.js`. Address F2 and F3 independently. |
-| [Project](#frontend-kernel) | F5 published answers and live receipt | Follow a pinned revision through admission and an edit. |
+| [Project](#frontend-kernel) | F5 published answers and live receipt, F7 a repository read into SEJ and run live | Follow a pinned revision through admission and an edit. For F7, record the owner's three decisions first. |
 | [Shared engine](#shared-sej-engine) | S1 live sweep and repairs, S2 client behavior | Trace the current operations, then review one repair and its original finding. |
 | [Catalogue](#reader-and-catalogue) | A1 authoring success, A2 live bindings | Verify the actual bindings and successful readbacks before proposing changes. |
 | [Acceptance](#live-acceptance-and-handoff) | V1 eight frontend checks, V2 eleven catalogue checks, V3 review and decision | Attach existing results for the same revision and record where each remaining check stops. |
@@ -275,6 +275,26 @@ saved pair with both themes. The 115 code-view states and two comparison boards 
 replay evidence. The model response test uses a controlled transport. A real conversion
 with the added interpretation step, the clock and the export visit walkthrough still
 need live evidence. Desktop publication is separate.
+
+### F7 · Gap · A repository read into SEJ and run live
+
+[The request of 2026-12-20](frontend-kernel/repository-to-sej-2026-12-20.md) asks for a small
+repository, `tiny-svg-editor`, to be read into SEJ and operated live in the Project IDE without
+a build step. Reader revision 39 refuses its TypeScript with `INVALID_SYNTAX`. With the types
+erased by Node, the reader writes it whole with 0 holes, and 10 of 11 cases match the original
+in Chromium. The eleventh, an `onclick` attribute, is the adapter's deliberate refusal.
+
+Three items wait for the owner:
+
+- admitting the TypeScript parser plugin as a dependency of reader revision 40, which can't be
+  qualified until it is admitted;
+- the preview's isolation, since the page adapter must not run a project's code in a
+  same-origin frame;
+- a staging CLI session.
+
+**Close when** revision 40 is active and reads the repository's `.ts` files with no holes, a page
+project runs in the Project IDE preview of both clients with its presses traced, parity and
+fixtures pass, and no effect of the project's code reaches the app's origin.
 
 ## Shared SEJ engine
 

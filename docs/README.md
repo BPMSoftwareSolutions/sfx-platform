@@ -79,7 +79,11 @@ Not current behavior until an owner implements and verifies them:
 
 Investigations, incidents, releases and requests. Each describes what was true on its date.
 
+<<<<<<< Updated upstream
 - [Does every obligation of Project code's experience contract have a downstream contract? 2026-12-22](frontend-kernel/experience-contract-audit-2026-12-22.md). A read-only audit of the 24 contracts the 19 consumers hand each other and every clause of each consumer contract, at commit `2586ead0`: 3 contracts held by a schema, 18 partly and 3 not at all; two tests that assert what a consumer contract forbids; no catalogue capability published in a form that meets its contract; and the 26 decisions that must come first, each with its owner.
+=======
+- [Request: run a repository through the frontend kernel, live, without a build step, 2026-12-20](frontend-kernel/repository-to-sej-2026-12-20.md). What `tiny-svg-editor` showed about reading TypeScript and operating a page project, what stopped the work, and the three decisions it waits on.
+>>>>>>> Stashed changes
 - [Console conversion failures and how to prove a reusable repair, 2026-12-15](frontend-kernel/conversion-learning-2026-12-15.md). Reader comparison, evidence from the Node implementation and a proposed qualification process.
 - One shell: [both apps drawn from one navigation, recorded at 322 of 322 cells, 2026-12-06, amended 2026-12-07 and 2026-12-08](app-parity/README.md), built to the sfx-website parity design at `566d6a7f`, with each app's [observed recording](app-parity/observed/), what was kept beyond the design, and the differences that remain.
 - Maintenance and the API catalogue: [the integration, its evidence and its verification, 2026-12-07](maintenance/README.md). It records both places built from sfx-website's circuit maintenance and API catalogue maintenance designs, at the revision its adoption commit names, in both apps, with each scene of both designs replayed against the page's step. Its [request to sfx-api](request-maintenance-backends-2026-12-07.md) names what both pages draw as absent until it is published. The API catalogue's Engineering row and six areas, at the design's revision of 2026-12-08, are recorded there too. Their [request to sfx-api](request-api-catalogue-engineering-2026-12-08.md) names every engineering command, with its route or request and its answer.
