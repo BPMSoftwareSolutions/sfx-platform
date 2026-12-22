@@ -1,0 +1,29 @@
+{
+  "digest": "sha256:072444dc56c742647751b047317ea38e387eb2d133105037afe2897b3a6c9bee",
+  "declaration": {
+    "address": {
+      "id": "ScenarioKernel.NodePlatform.Execution.AuthorityTransformation",
+      "kind": "PROVIDER",
+      "namespace": "sidefx:providers"
+    },
+    "format": "sidefx-semantic-definition.v1",
+    "semantics": {
+      "capabilities": [
+        {
+          "capabilityId": "sda-authority-transformation-port.v1",
+          "conformanceRef": "tools/tests/consumer-projection/platform-capability-admission.test.js",
+          "implementationRef": "languages/typescript/runtimes/node/admitted-consumer-platform.mjs",
+          "kind": "event-port",
+          "projectionTarget": "node",
+          "provider": "ScenarioKernel.NodePlatform.Execution.AuthorityTransformation",
+          "providesMechanics": [
+            "event-port-invocation",
+            "authority-driven-transformation"
+          ],
+          "status": "ADMITTED"
+        }
+      ],
+      "catalogType": "sda-platform-capability-catalog.v1"
+    }
+  }
+}

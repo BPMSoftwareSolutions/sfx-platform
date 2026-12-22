@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url';
 import { sessionStore } from '../../clients/api/session-store.mjs';
 import { sourceCommands } from './source-commands.mjs';
 import { commandsOf } from '../readiness/commands.mjs';
+import { resolverCommand } from '../frontend-kernel/page/transformation-commands.mjs';
 import { draftOf } from '../../live-circuit/circuit/api-catalogue/js/lens.js';
 import { A } from '../../live-circuit/circuit/api-catalogue/js/data.js';
 import { documentOf, storedText, checkedDocument, stepsOf } from '../../live-circuit/circuit/api-catalogue/js/declaration.js';
@@ -33,7 +34,7 @@ export function formsOf(published) {
   const { commands, twins } = sourceCommands(recorded);
   // Project code's previous grouped recording is historical. It cannot
   // supply model answers for either of the new roles.
-  return [...commands, ...twins, ...commandsOf()].map(c => {
+  return [...commands, ...twins, ...commandsOf(), resolverCommand()].map(c => {
     const form = { template: 'ports', id: c.id, method: c.method ?? 'GET', path: c.path ?? '', 'who:user': 'yes', output: c.output, meaning: c.meaning,
       telemetry: c.telemetry, routeMeaning: c.routeMeaning ?? '', routeInput: c.routeInput ? JSON.stringify(c.routeInput) : '', ports: JSON.stringify(c.ports), invokes: c.invokes?.length ? JSON.stringify(c.invokes) : '' };
     if (c.invokes?.some(x => !published?.has(x))) return { ...c, form, document: null, digest: null, fixtures: c.fixtures ?? [] };
@@ -122,7 +123,9 @@ async function publish(id) {
   const { browser, page, seen } = await open('/circuit/api-catalogue');
   try {
     const sent = await guard(page, seen, input => input?.operation === 'publish' && input.contractId === CHANGE && input.action === 'add' &&
-      input.capabilityId === id && input.document && 'sha256:' + sha256(storedText(input.document)) === f.digest && sent.length === 0);
+      input.capabilityId === id && input.document && 'sha256:' + sha256(storedText(input.document)) === f.digest &&
+      JSON.stringify(input.fixtures ?? []) === JSON.stringify(f.fixtures) &&
+      (!input.routes?.length || f.path) && seen.index?.revision?.endsWith('@' + input.previousCatalogDigest) && sent.length === 0);
     await page.waitForSelector('[data-t^="command:"]', { state: 'attached', timeout: 120000 });
     const listed = await page.$$eval('[data-t^="command:"]', els => [...new Set(els.map(e => e.getAttribute('data-t').slice(8)))]);
     say('list drawn', { capabilities: listed.length, revision: seen.index?.revision ?? null });
