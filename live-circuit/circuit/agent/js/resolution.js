@@ -75,6 +75,7 @@ export function resolverOf(D) {
   function world(id) {
     return once(`world|${id}`, () => {
       const r = revOf(id);
+      if (D.answered?.world.id === id) return D.answered.world;
       if (r.taken) {
         const t = D.taken[r.taken.file];
         const modules = t.modules.map((/** @type {any} */ m) => {
@@ -250,6 +251,9 @@ export function resolverOf(D) {
   const served = (s) => new Set(members(s).map((/** @type {any} */ d) => bindingAt(s.rev, d)?.trigger?.action).filter(Boolean));
   /** Every trigger the state resolves (each one observed and served by no member), with its facts and the resolver's answer. @param {any} s */
   function resolution(s) {
+    // The page consumes the verdicts the agent actually obtained. Looking
+    // at a chip cannot trigger a resolver run or make a new disposition.
+    if (D.answered?.world.id === s.rev) return D.answered.rows;
     const decls = declarations(s), rd = reading(s.rev), by = served(s);
     const observed = rd.triggers.filter((/** @type {any} */ t) => !by.has(t.action) && (t.kind === 'control' || (evidenceAt(s) && observations(/** @type {string} */ (evidenceAt(s)))?.[t.action])));
     return observed.map((/** @type {any} */ t) => { const facts = factsOf(s, t); return { trigger: t, facts, ...run(facts, decls) }; });

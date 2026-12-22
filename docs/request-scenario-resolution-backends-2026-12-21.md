@@ -97,19 +97,22 @@ later step starts when its need is served.
 
 ## Where each name stands in this repository, December 22
 
-This is what sfx-platform's own source names. It does not show what the selected catalogue publishes. That readback is
-recorded here once it is taken from the API catalogue page.
+The [read-only catalogue check](../tools/frontend-kernel/page/transformation-catalogue.mjs) found the same
+generation and digest in the index and the verified active declarations on staging. Generation 102 selected
+`sha256:e025ae74b20431cb115ec4c0f5f3b093f252449afc45d01791540e4665b9dcc3`.
+Run `node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/page/transformation-catalogue.mjs`
+to check the current selection.
 
-| Met by | Named in this repository |
+| Met by | Local evidence and selected commands |
 |---|---|
-| `transformation-agent`, `inference-model`, `wording-model` | Not built. The coding agent's turn for Transform, Verify and Publish, and the models it binds, go in `docs/coding-agent/transformation-agent/` |
-| `propose-project-scenarios` | Its form and words (`docs/coding-agent/propose-project-scenarios/`), its request and result contracts, and the IDE's data. Published as derive, ask and answer at generation 101, its twin at 102: the model still groups, and the question still caps |
-| `read-code-into-circuit` | The coding agent's reading (`docs/coding-agent/`, `agent/js/`). It answers no action's facts yet |
-| `bound-kernel`, `verify-scenario` | The frontend kernel (`kernel/js/project-page.js`) and the shared verifier (`sej/js/verify-scenario.js`). The after-probes are still read before the completions are copied |
-| `scenarios-js`, `scenarios-sej-js`, `project-scenarios-schema` | `agent/js/scenarios.js` and `agent/frontend/contracts/project-scenarios.schema.json`, binding by name and feeding each operation the one before it |
-| `console-layout-js`, `ide-js` | `console-layout.js` draws the ontology's chip (`wideView`) and the estate of chips (`estateView` on `estateGrid`); `ide.js` still draws each scenario as an HTML card |
-| `publish-project-scenarios`, `run-scenario-circuit`, `sej-editor`, `invocation-join` | Not built |
-| `resolve-scenario-obligation`, `declare-feature-obligation`, `bind-feature-obligation`, `retain-scenario-identity` | Not named in the selected catalogue on December 21 |
+| `transformation-agent`, `inference-model`, `wording-model` | The [local turn](coding-agent/transformation-agent/form.mjs) binds the two roles. Test 3 exercises all five verbs with controlled services. The agent is absent from generation 102. No fresh model responses were recorded. |
+| `propose-project-scenarios` | The [local form](coding-agent/propose-project-scenarios/form.mjs) has eight steps. The selected command and fixture twin both have derive, ask and answer. The page rejects that version. |
+| `read-code-into-circuit` | Selected at `sha256:332ada52ed0c7cb73fdc6dd1642bbe401ea3bebd1539c9550f5f6b71cfa4daae` with one fixture. The agent has yet to consume a live reading for this path. |
+| `bound-kernel`, `verify-scenario` | [Local checks](../tools/frontend-kernel/page/propose.test.mjs) exercise scenario cases, rule fixtures and caller handoffs. Verification of a current imported project is outstanding. |
+| `scenarios-js`, `scenarios-sej-js`, `project-scenarios-schema` | The client checks content digests, the resolution record, declared calls and complete coverage before keeping the three documents. |
+| `console-layout-js`, `ide-js` | Both clients draw Project code with the shared assembly and chip. The address walk checks source, navigation and missing commands. The retained-answer test opens each chip and its file. |
+| `publish-project-scenarios`, `run-scenario-circuit`, `sej-editor`, `invocation-join` | Publication has an isolated [store test](../tools/frontend-kernel/page/propose.test.mjs) and no selected command. Local checks exercise the editor, execution and visits. No live publication or execution was tested. |
+| `resolve-scenario-obligation`, `declare-feature-obligation`, `bind-feature-obligation`, `retain-scenario-identity` | Absent from generation 102. The resolver fixtures run locally. |
 
 Each catalogue capability needs a reviewed declaration and complete fixture answers. A fixture holds only when it ends in
 the outcome it declares, and a twin only when it answers what its twin answers. Each also needs a successful activation

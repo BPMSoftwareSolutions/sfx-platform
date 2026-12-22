@@ -27,8 +27,12 @@ async function transform(request, { services }) {
   const { output } = proposed;
   if (!await services.current(output.project, output.revision)) throw Error('STALE_REVISION');
   const circuits = Object.fromEntries(output.document.scenarios.map(sc => [sc.id, scenarioSej(proposed.D, sc)]));
-  const sources = ctx(proposed.D).world(proposed.state.rev).sources;
-  return { output, inputRevision: request.revision, sources, circuits, status: output.choices.length ? 'EXCEPTION' : 'TRANSFORMED' };
+  // Carry only the active reading and its declarations. The UI owns its
+  // views, words, history and navigation. No design bundle crosses the port.
+  const { D, state } = proposed, R = ctx(D), { modules, sources, id } = R.world(state.rev);
+  const { inScope, members, drafted, supplied, accepted } = state;
+  const reading = { id, modules, obligations: D.obligations, inScope, members, drafted, supplied, accepted };
+  return { output, inputRevision: request.revision, reading, sources, circuits, status: output.choices.length ? 'EXCEPTION' : 'TRANSFORMED' };
 }
 
 // Re-run every caller against its actual callees. Only external data comes

@@ -410,6 +410,7 @@ export function ideTargets(D, S, out) {
   for (let n = 1; n <= I.files[I.tab].split('\n').length; n++) out.add(`at:${I.tab}:${n}`);
   for (const e of c.B.effects) if (e.own) out.add(`dep:${e.provider}`);
   if (I.part || S.tie) out.add('close');
+  if (c.source && c.B.sources[c.source]) out.add('sej:one');
   out.add('sej:all');
   for (const p of D.ide.panes) if (p.id !== 'receipt' || c.P.live) out.add(`pane:${p.id}`);
   I.fixtures.forEach((/** @type {string} */ _, /** @type {number} */ i) => out.add(`fx:ide:${i}`));
@@ -460,8 +461,8 @@ const wideOf = (S) => (S.ide.wide ? [S.ide.wide] : []);
 function covered(D, S) {
   const views = wideOf(S);
   if (!views.length) return () => false;
-  const html = views.map((id) => PANES[id](D, S)).join('') + (S.dock ? ideDock(D, S) : '');
-  return (t) => !/^(view:(ide|files|kernel)|agent|run:go|undo|admit:go|sej:all)$/.test(t) && !html.includes(`data-t="${esc(t)}"`);
+  const html = ideBar(D, S) + views.map((id) => PANES[id](D, S)).join('') + (S.dock ? ideDock(D, S) : '');
+  return (t) => !/^(view:(ide|files|kernel)|agent)$/.test(t) && !html.includes(`data-t="${esc(t)}"`);
 }
 /** The control that gives a view the whole screen, or puts it back. @param {any} D @param {any} S @param {string} id */
 const wideBtn = (D, S, id) => { const W = D.ide.wide, on = S.ide.wide === id; return btn(`wide:${id}`, icon(on ? 'collapse' : 'expand'), 'tb icon-only fk-widen', fill(on ? W.close : W.open, { what: W.what[id] })); };
@@ -678,6 +679,7 @@ export function scenarioBoardHtml(D, S) {
   else if (x.refused) body = note(fill(W.refused, { why: x.refused.join(' · ') }));
   else if (!x.scenarios?.length) {
     if (c.unread && (!Object.keys(I.files).some(code) || !(DECLARED in I.files))) body = startHtml(D, S, c.R.error?.says ?? '');
+    else if (c.unread && c.R.error?.says && !D.reading) body = note(c.R.error.says);
     else body = (D.reading ? note(D.ide.board.reading) : '') + (D.proposing?.busy ? note(W.working) : D.proposing?.code ? note(fill(W.proposeFailed, D.proposing)) : asks ? note(V.asks) : '');
   } else if (x.canonical && x.scenarios.some((/** @type {any} */ y) => !sourceFor(y))) {
     body = asks ? note(V.asks) : '';
@@ -1001,7 +1003,8 @@ export function ideBar(D, S) {
   const props = c.draft.properties.map((/** @type {any} */ p) => guideWord(p.breaks.length ? 'alert' : p.glyph, p.word, `${p.says}\n${p.breaks.length ? fill(W.breaks, { list: p.breaks.map((/** @type {any} */ b) => b.provider).join(', ') }) : W.holds}`, p.breaks.length ? 'tone-red' : 'tone-green')).join('');
   const admit = c.P.live ? (waits === null ? btn('admit:go', `${icon('bolt')}<span>${esc(W.admit)}</span>`, 'act', fill(W.admitSays, { grant: c.P.live.grant.says })) : `<button type="button" class="act" disabled title="${esc(waits)}">${icon('bolt')}<span>${esc(W.admit)}</span></button>`) : '';
   const shown = c.unread ? null : revisionShown(S, c), Wd = D.ide.board.download;
-  const sej = c.unread ? '' : btn('sej:all', `${icon('download')}<span>${esc(Wd.all)}</span>`, 'act', fill(Wd.allSays, { side: shown ? fill(Wd.revision, { n: shown.n }) : Wd.draft }));
+  const one = c.source && c.B.sources[c.source] ? btn('sej:one', icon('download'), 'tb icon-only', fill(Wd.one, { source: c.source })) : '';
+  const sej = c.unread ? '' : one + btn('sej:all', `${icon('download')}<span>${esc(Wd.all)}</span>`, 'act', fill(Wd.allSays, { side: shown ? fill(Wd.revision, { n: shown.n }) : Wd.draft }));
   return `<span class="fk-idbar">${state}${props}<span class="fk-idacts">${sej}${I.history.length ? btn('undo', `${icon('undo')}<span class="sr">${esc(W.undo)}</span>`, 'tb icon-only', W.undo) : ''}${c.unread && !readable(D, S) ? `<button type="button" class="act primary" disabled title="${esc(D.reading ? D.ide.board.reading : D.ide.board.unread)}">${icon('play')}<span>${esc(W.run)}</span></button>` : c.unread ? btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary is-due', W.runSays) : !c.P.page && !c.P.fixtures.length ? `<button type="button" class="act primary" disabled title="${esc(W.noFixture)}">${icon('play')}<span>${esc(W.run)}</span></button>` : btn('run:go', `${icon('play')}<span>${esc(W.run)}</span>`, `act primary${c.changed || !c.rev ? ' is-due' : ''}`, W.runSays)}${admit}</span></span>`;
 }
 /** A guide that shows its word beside its icon. @param {string} g @param {string} word @param {string} about @param {string} cls */

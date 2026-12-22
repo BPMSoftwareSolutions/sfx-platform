@@ -60,6 +60,16 @@
     "project": {
      "type": "string"
     },
+    "agent": {
+     "description": "The outer run that retained this proposal for the imported code revision. Only the project edit adds this reference.",
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["run", "inputRevision"],
+     "properties": {
+      "run": { "type": "string", "pattern": "^[a-zA-Z0-9-]{1,120}$" },
+      "inputRevision": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+     }
+    },
     "inferences": {
      "type": "array",
      "items": {

@@ -88,8 +88,14 @@ Every project opens at its own address on this experience. The views the replay 
 `agent/js/project-experience.js`. The page shows the project's imported files in Explorer and its
 source, with Transform ready to press. The revision is named by its import's commit while every
 pinned file still stands, and by the digest of its code otherwise. Opening the address admits no run.
-Transform reads the selected catalogue first. Until the agent's turn is served, pressing it names
-the need `agent` in the dock, with any command the catalogue still lacks, as every need is drawn.
+Transform reads the selected catalogue first. The command index and active declarations must agree
+on generation and digest. The page checks the proposal's eight steps before it asks the agent once
+for the repository and code digest. Until then the dock names the need `agent` and the missing commands.
+The page checks the returned project, input revision, SEJ digest, triggers, choices, step coverage,
+bindings and circuits before it sends one edit containing the three documents. The inference record
+keeps the agent run and input revision. Reopening the project reads that run's output and checks all
+three saved files against it. A stale answer cannot supply an assembly. Later actions name their
+own needs until their commands can answer them.
 Rules names the `resolver` need the same way. Transform is never drawn disabled or called
 unavailable. The earlier IDE's Files and GitHub tree, its board and its notes are gone from the
 address.
@@ -107,7 +113,13 @@ node tools/frontend-kernel/page/project-address.mjs web <project> --missing-agen
 ~~~
 
 The first two walk this checkout's clients. `--deployed` walks the web app that
-sidefx-web-staging serves.
+sidefx-web-staging serves. Add `--github` to check the displayed revision and hash the source
+shown in the editor for every pinned file. On December 22 all three walks opened the drawing
+project `f6180f81-a232-3d96-fcf1-87a678e95529` at `fe49bb40`, checked its one pinned file,
+switched views, reloaded Rules and pressed Transform. The dock named the missing agent.
+No write was attempted. This walk does not establish a successful transformation. The desktop
+walk also checks that Explorer reads the installed version from the shell at launch. The desktop
+has no web gateway to answer a release request at `/healthz`.
 
 The inspection tool opens the chosen client on the kept project. It blocks workspace traffic
 and admissions. The inspection window alone supplies the project and its scene state.
@@ -135,7 +147,10 @@ node tools/coverage/coverage.mjs scenario-resolution
 node tools/frontend-kernel/check-project-captures.mjs
 ~~~
 
-The [Project code map](../coverage/scenario-resolution.json) and the
+The [Project code map](../coverage/scenario-resolution.json) is the map at design commit
+`1fb437f3`. The later design commit `d62a53fd` moved visual rules into the shared stylesheet
+and changed the stylesheet digest. The checks here still cover the full sheet at the adopted revision.
+The Project code map and the
 [frontend kernel map](../coverage/frontend-kernel.json) pin the same kernel document.
 The resolver runs on `node`. The `embody` profile selects `node-page`, and a callee
 uses its own project binding. The gate checks every captured provider and its wire.
@@ -695,12 +710,15 @@ of each scenario with an event port are removed. The inference question asks for
 behavior, never for scenarios, and caps nothing. The page keeps the three documents as project edits.
 An answer for a revision other than the one the board shows is dropped, even in the same project.
 
-The command is published and activated from the API catalogue page, one capability per generation, by
-`tools/foundry/publish-source.mjs`. Its `revise` step replaces the published command's steps with the
-form's. Its fixture twin keeps derive, observe, bind, resolve, infer, account and answer, with `infer`
-and `word` answered from recorded runs. The twin ends with every action at `PROPOSED` but the one the
-evidence can't decide, every step accounted for, with wording off and with wording on, and the
-meaning's digest is the same both ways.
+The [local form](../coding-agent/propose-project-scenarios/form.mjs) and
+[agent](../coding-agent/transformation-agent/form.mjs) run in
+`node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/page/propose.test.mjs`.
+The tests use retained readings and fixture model responses. Catalogue generation 102 still selects
+the three-step command and twin. `tools/foundry/publish-source.mjs` refuses to reuse the grouped
+recording. The revised command and twin need reviewed declarations and fresh governed responses
+for inference and wording. Publish and activate separately from the API catalogue page. Check the
+selected revisions and verify the twin accounts for every step with the same meaning digest with
+wording off and on.
 
 ### Evidence is kept by the revision's digest
 

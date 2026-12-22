@@ -180,6 +180,17 @@ function inferredAt(D, s, inf) {
 /** @param {any} D @param {any} s @param {string} t */
 function press(D, s, t) {
   const [kind, ...rest] = t.split(':'), id = rest.join(':');
+  // Only the replay may walk from a press to a result without the command's
+  // answer. In a project, inspecting a returned assembly cannot grant a run.
+  if (D.takes && (WORK.has(kind) || kind === 'integrate' || t === 'ide:run' || t === 'ide:debug' ||
+      (kind === 'worded' && !D.answered?.worded))) {
+    const verb = kind === 'ide' ? id : kind;
+    const key = verb === 'worded' ? 'models' : verb === 'choose' ? 'retain' : verb === 'fixtures' ? 'verify' :
+      ['run', 'trial', 'integrate', 'condition', 'restore'].includes(verb) ? 'execute' : verb;
+    const need = D.needs.find((/** @type {any} */ n) => n.id === key) ?? D.turn;
+    const words = D.surface.verbs[verb];
+    return waitedOn(D, s, need, words?.asks ?? words?.label ?? '');
+  }
   if (WORK.has(kind)) s = { ...s, presses: s.presses + 1 };
   const open = (/** @type {any} */ x) => ({ ...x, quiet: false, dock: true });
   const R = ctx(D);
@@ -1206,7 +1217,17 @@ function assemblyPage(D, s) {
     : sc.actions.map((/** @type {string} */ a) => { const x = resAt(D, s, a), X = x ? dispo(D, x.disposition) : null; return guide(X?.glyph ?? GL.unknown, `${a} · ${x?.disposition ?? W.notResolved}`, X?.about ?? W.notResolved, `tone-${X?.tone ?? 'info'}${s.trigger === a ? ' on' : ''}`, `trigger:${a}`); }).join('');
   const cands = tied ? `<div class="seg sr-cands">${r.verdicts.map((/** @type {any} */ v) => { const V = verdictOf(D, v.verdict), x = declOf(D, v.id); return btn(`cand:${v.id}`, `${icon(V.glyph)}<span>${esc(x.title)} · ${esc(V.word)}</span>`, `seg-b${s.chip === v.id ? ' on' : ''} tone-${V.tone}`, x.identity.owner); }).join('')}</div>` : '';
   const facets = D.surface.facets.map((/** @type {any} */ f) => guide(f.glyph, f.label, f.about, s.facet === f.id ? 'on' : '', `facet:${f.id}`)).join('');
-  const net = levelAt(D, OA.network), cells = d.evidence.cases.map((/** @type {any} */ k) => { const x = caseRunOf(D, s, sc, k.case), kc = caseOf(D, k.case); return guide(x.holds ? kc?.glyph ?? GL.ok : GL.counterexample, fill(W.case, { case: kc?.label ?? k.case, outcome: x.outcome ?? W.none }), x.holds ? W.holds : W.fails, `tone-${x.holds ? 'green' : 'red'}${s.run === k.case ? ' on' : ''}`, `run:${k.case}`); }).join('');
+  const net = levelAt(D, OA.network), cells = d.evidence.cases.map((/** @type {any} */ k) => {
+    const kc = caseOf(D, k.case), label = kc?.label ?? k.case;
+    // Transform supplies case expectations. Inspecting a chip cannot run a
+    // fixture or count the lack of a verification as a counterexample.
+    if (D.answered && !s.verified.includes(s.rev)) {
+      return guide(kc?.glyph ?? GL.scenario, fill(W.case, { case: label, outcome: W.none }), D.surface.verbs.verify.about, 'tone-info', 'run:' + k.case);
+    }
+    const x = caseRunOf(D, s, sc, k.case);
+    return guide(x.holds ? kc?.glyph ?? GL.ok : GL.counterexample, fill(W.case, { case: label, outcome: x.outcome ?? W.none }),
+      x.holds ? W.holds : W.fails, (x.holds ? 'tone-green' : 'tone-red') + (s.run === k.case ? ' on' : ''), 'run:' + k.case);
+  }).join('');
   const ties = c.ties.length ? `<div class="sr-obs">${c.ties.map((x) => { const V = verdictOf(D, x.verdict); return guide(V.glyph, `${x.n} · ${x.label}`, V.about, `tone-${V.tone}${s.tie === String(x.n) ? ' on' : ''}`, `tie:${x.n}`); }).join('')}</div>` : '';
   const rows = `${cands}<div class="sr-obs sr-acts">${actions}${guide(GL.facet, W.facets, d.identity.feature)}${facets}${guide(d.glyph, d.identity.feature, d.identity.owner, s.focus === `decl:${d.id}` ? 'on' : '', `decl:${d.id}`)}</div>`
     + `<div class="sr-tierow"><div class="sr-obs"><b class="sr-oa">${esc(net.code)}</b>${guide(GL.scenario, fill(W.cases, { n: d.evidence.cases.length }), net.about)}${cells}</div>${camBar(D)}</div>${ties}`;

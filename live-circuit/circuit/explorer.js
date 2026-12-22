@@ -14,7 +14,7 @@ import { mountPane, consoleSlots } from './explorer-shell.js';
 import { mountSprite } from './console-blocks.js';
 import { C } from './console-data.js';
 import { fileCircuit, observedCircuit, readRecordedCircuit, resolveCircuit } from './console-sources.js';
-import { mountShell } from './shell.js';
+import { client, mountShell } from './shell.js';
 import { bindAttempts } from './verification/js/attempts.js';
 import { keptRead } from './workspace-reads.js';
 import kinds from './experience/data/kinds.json' with { type: 'json' };
@@ -556,7 +556,12 @@ async function openInitial() {
 void openInitial();
 void loadCatalog();
 // Explorer never preselects a capability: without one it is the estate home.
-release().catch(() => null).then(health => {
+// Only the web gateway supplies kernel details. Desktop already has the
+// installed version in the shell's status read.
+const healthRead = client === 'desktop'
+  ? shell.release().then(version => version ? { release: version } : null)
+  : release();
+healthRead.catch(() => null).then(health => {
   state.health = health;
   renderStatus();
 });

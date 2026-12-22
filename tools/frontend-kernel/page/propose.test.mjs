@@ -6,8 +6,10 @@ import { randomUUID } from 'node:crypto';
 import { bundle, inputs, hold } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
 import { canonical, sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
 import { sourceText } from '../../../live-circuit/circuit/agent/js/project-files.js';
-import { ctx, initial, repeatIssue, spansOf, scenarioSej } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
-import { contracts } from '../../../live-circuit/circuit/agent/js/data.js';
+import { ctx, initial, repeatIssue, spansOf, scenarioSej, apply, shellHtml } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { projectExperience, projectCommands, transformTurn, transformationOf, savedTransformation, proposalSteps } from '../../../live-circuit/circuit/agent/js/project-experience.js';
+import { foldEdits } from '../../../live-circuit/circuit/agent/js/ide.js';
+import { contracts, W } from '../../../live-circuit/circuit/agent/js/data.js';
 import { proposalEdits, readScenarios, componentSourceOf, proposalRequestOf } from '../../../live-circuit/circuit/agent/js/scenarios.js';
 import { form, run, twinOf, answerForm } from '../../../docs/coding-agent/propose-project-scenarios/form.mjs';
 import { derive } from '../../../docs/coding-agent/propose-project-scenarios/derive.mjs';
@@ -362,4 +364,136 @@ test('Execute uses retrieved circuits, separate visits, new input and only this 
   for (const bad of [{ output: () => null }, { output: () => a.output }, { effect: () => null }, { mode: 'project' }]) {
     assert.equal((await execute(bad)).status, 'UNEXECUTED');
   }
+});
+
+// The page follows the same path under a retained reader and governed-model
+// fixture responses. Neither a server nor a client receives the fixtures.
+function opened() {
+  const base = projectExperience({ id: D.project.id, name: D.project.name, glyph: D.project.glyph,
+    entry: D.project.from.entry, code: D.code, from: null });
+  return { base, s: initial(base, base.start) };
+}
+
+test('the real turn supplies the same board, chips, source and editor after the three edits are reloaded', async () => {
+  const { base, s } = opened(), calls = [], runId = randomUUID();
+  const catalogue = async () => ({ ids: new Set(base.takes.transform), proposal: async () => form.steps });
+  const read = () => ({ ...options, request });
+  let files, run;
+  const outputs = new Map(), conversationId = randomUUID(), saveId = randomUUID(), streams = [];
+  async function call(path, init) {
+    if (!init) {
+      const id = path.split('/')[3];
+      assert.equal(path, '/workspace/runs/' + id + '/output');
+      assert.equal(id, streams.at(-1));
+      return { status: 200, body: { output: outputs.get(id) } };
+    }
+    assert.equal(path, '/workspace/runs');
+    assert.equal(init.method, 'POST');
+    assert.ok(init.headers['idempotency-key']);
+    const { subject, namespace, input } = JSON.parse(init.body);
+    assert.equal(namespace, W.commands.namespace);
+    calls.push(subject);
+    if (subject === 'transformation-agent') {
+      assert.deepEqual(input, { repository: request.project, revision: digest(D.code) });
+      run = { runId, output: await turn('transform', input, { D, services: { ...services, read, current: () => true } }) };
+      outputs.set(runId, JSON.parse(JSON.stringify(run.output)));
+      return { status: 202, body: { runId } };
+    }
+    assert.equal(subject, 'send-agent-message');
+    assert.equal(input.project, request.project);
+    assert.equal(input.as, 'edit');
+    assert.equal(input.edit.length, 3);
+    files = foldEdits({}, input.edit);
+    outputs.set(saveId, { command: subject, status: 'KEPT', projectId: request.project, conversationId });
+    return { status: 202, body: { runId: saveId } };
+  }
+  async function stream(path, on) {
+    const id = path.split('/')[3];
+    streams.push(id);
+    on('run.exited', { cursor: 1, payload: { state: 'completed' } });
+  }
+  const io = { catalogue, current: () => true, state: () => s, ...projectCommands(base, call, stream) };
+  assert.deepEqual(proposalSteps, form.steps);
+  const transformed = await transformTurn(base, io);
+  assert.deepEqual(calls, [base.agent, 'send-agent-message']);
+  assert.deepEqual(streams, [runId, saveId]);
+  assert.equal(transformed.data.editsIn, conversationId);
+  const worded = transformationOf(base, s, { runId, output: { ...run.output, output: on.output } });
+  assert.ok(worded.state.worded);
+  assert.deepEqual(ctx(worded.data).document(worded.state).digests, off.output.document.digests);
+  assert.equal(apply(worded.data, worded.state, 'worded').worded, false);
+  const reload = () => savedTransformation(base, s, files, async key => { assert.equal(key, runId); return run.output; });
+  const restored = await reload();
+  for (const {data, state} of [transformed, restored]) {
+    const world = ctx(data);
+    assert.equal(world.world(state.rev).digest, request.revision);
+    assert.deepEqual(world.document(state), off.output.document);
+    assert.deepEqual(world.record(state), off.output.resolution);
+    const html = shellHtml(data, state);
+    assert.match(html, /sr-asm/);
+    assert.doesNotMatch(html, /data-t="transform"/);
+    const [choice] = run.output.output.choices;
+    assert.equal(state.worded, false);
+    const pending = apply(data, state, 'trigger:' + choice.action);
+    assert.ok(shellHtml(data, pending).includes('data-t="choose:' + choice.action + '|'));
+    for (const [press, need] of [['choose:' + choice.action + '|' + choice.ids[0], 'retain'], ['worded', 'models'],
+      ['verify', 'verify'], ['publish', 'publish'], ['execute', 'execute'], ['ide:run', 'execute'], ['integrate', 'execute']]) {
+      const next = apply(data, state, press);
+      assert.equal(next.said.at(-1).evidence[0].from, need);
+      for (const key of ['accepted', 'verified', 'published', 'executed', 'runs']) assert.deepEqual(next[key], state[key]);
+      assert.doesNotThrow(() => shellHtml(data, next));
+    }
+    for (const sc of off.output.document.scenarios) {
+      assert.ok(html.includes('data-t="chip:' + sc.obligation + '"'), sc.id);
+      const selected = apply(data, state, 'chip:' + sc.obligation);
+      const chip = shellHtml(data, selected);
+      assert.ok(chip.includes(sc.label));
+      assert.ok(!chip.includes(data.surface.assembly.fails) && !chip.includes(data.surface.assembly.holds));
+      if (sc.operations.length) assert.doesNotThrow(() => shellHtml(data, apply(data, selected, 'part:operation:' + sc.operations[0].id)));
+      const path = data.surface.workspace.paths.circuits + '/' + sc.id + data.surface.workspace.paths.sej;
+      const file = apply(data, selected, 'ide:open:' + path);
+      assert.ok(shellHtml(data, file).includes('data-path="' + path + '"'));
+    }
+  }
+  files['scenarios/resolution.json'] += ' ';
+  await assert.rejects(reload(), /SAVED_TRANSFORMATION_MISMATCH/);
+  const bad = structuredClone(run);
+  bad.output.circuits[Object.keys(bad.output.circuits)[0]].steps.pop();
+  assert.throws(() => transformationOf(base, s, bad), /CIRCUIT_MISMATCH/);
+  const hidden = structuredClone(run);
+  hidden.output.output.choices = [];
+  hidden.output.status = 'TRANSFORMED';
+  assert.throws(() => transformationOf(base, s, hidden), /CHOICE_MISMATCH/);
+  assert.throws(() => transformationOf(base, s, { ...run, runId: '../other' }), /NOT_TRANSFORMED/);
+  assert.throws(() => transformationOf(base, s, { ...run, output: { ...run.output, inputRevision: sha256('late') } }), /STALE_REVISION/);
+  for (const receipt of [{ status: 'REFUSED' }, { status: 'KEPT', projectId: 'other' }, { status: 'KEPT', conversationId: null }]) {
+    await assert.rejects(transformTurn(base, { ...io, start: () => run,
+      keep: () => ({ command: 'send-agent-message', conversationId, ...receipt }) }), /NOT_KEPT/);
+    assert.equal(base.transforming, false);
+    assert.equal(base.answered, undefined);
+  }
+});
+
+test('navigation, incomplete catalogues, the old proposal and superseded turns never write', async () => {
+  const { base, s } = opened();
+  assert.ok(shellHtml(base, s).includes('data-t="transform"'));
+  assert.match(shellHtml(base, apply(base, s, 'view:rules')), /resolver/);
+  const ids = new Set(base.takes.transform);
+  const io = { current: () => true, state: () => s, start: assert.fail, keep: assert.fail };
+  for (const missing of ids) {
+    const part = new Set(ids);
+    part.delete(missing);
+    assert.deepEqual(await transformTurn(base, { ...io, catalogue: () => ({ids: part}) }), {missing: [missing]});
+  }
+  const old = () => ({ids, proposal: () => ['derive', 'ask', 'answer']});
+  assert.deepEqual(await transformTurn(base, { ...io, catalogue: old }), {missing: [form.id]});
+  let current = true;
+  const catalogue = () => ({ids, proposal: () => form.steps});
+  const pending = transformTurn(base, { ...io, catalogue, start: () => ({code: 'RUN_FAILED'}) });
+  assert.equal(await transformTurn(base, { ...io, catalogue: assert.fail }), null);
+  await assert.rejects(pending, /RUN_FAILED/);
+  const late = await transformTurn(base, { ...io, catalogue, current: () => current,
+    start: async () => { current = false; return {}; } });
+  assert.equal(late, null);
+  assert.equal(base.transforming, false);
 });

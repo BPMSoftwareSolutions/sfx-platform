@@ -14,11 +14,16 @@
  *
  *   projectExperience(project) → D   initial(D, D.start) · shellHtml(D, s) · apply(D, s, t), as resolution-view.js takes them
  */
-import { W as A } from './data.js';
+import { contracts, W as A } from './data.js';
+import { fill } from '../../sej/js/model.js';
+import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { W as MW } from '../../workbench/js/data.js';
 import { J } from '../../sej/js/data.js';
 import { navigation as N } from '../../shell-data.js';
 import { languageOf, valuesOf } from './syntax.js';
+import { problems, inlined } from '../../contract-check.js';
+import { proposalEdits, SCENARIOS } from './scenarios.js';
+import { ctx, scenarioSej } from './resolution-view.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 
 /**
@@ -53,7 +58,7 @@ export function projectExperience(p) {
   return {
     project: {
       id: p.id, name: p.name, glyph: p.glyph, reading, environment: null, repairs: [],
-      from: { repo: commit ? p.from?.repo ?? null : null, commit, entry, files: names.map((f) => ({ path: f, language: languageOf(L, f) ?? valuesOf(L) })) },
+      from: { repo: commit ? p.from?.repo ?? null : null, commit, entry, files: names.map((f) => ({ path: f, bytes: sha256(code[f]), language: languageOf(L, f) ?? valuesOf(L) })) },
       revisions: [rev],
     },
     taken: { [rev.taken.file]: { modules: [] } }, edits: {}, evidence: { sets: [] },
@@ -64,11 +69,140 @@ export function projectExperience(p) {
     cm: { ...MW, kernels: { kernels: J.kernels.kernels, profiles: J.kernels.profiles }, models: { providers: [] }, sej: J.sej, strip: MW.surface.panels.strip, panels: MW.surface.panels },
     languages: L, code, review: { revision: rev.id, parts: {}, origins, words: A.resolutionSourceReview.words },
     surface, look: A.resolutionLook, glyphs: A.resolutionGlyphs, uses: A.resolutionUses.uses, needs,
-    waits: { transform: waiting(turn), [surface.views[1].id]: waiting(A.resolutionRuleset.capability) }, turn: needs.find((/** @type {any} */ n) => n.by.includes(turn)),
+    agent: turn, waits: { transform: waiting(turn), [surface.views[1].id]: waiting(A.resolutionRuleset.capability) }, turn: needs.find((/** @type {any} */ n) => n.by.includes(turn)),
     takes: { transform: takes },
     // It opens on its entry file, from the repository, with nothing done: no file at all where the project names none it holds.
     scenes: { [scene]: { id: scene, start: { view: surface.views[0].id, rev: rev.id, file: entry ? `${paths.repository}/${entry}` : '' }, chapters: [] } },
     start: scene,
     shell: { places: N.places, bar: N.bar, status: N.status, session: N.session, trail: N.trail, dock: N.dock, rail: N.rail },
   };
+}
+
+/** All these steps must be present, in order, before asking the agent.
+ * A command id alone also names the previous grouped proposal. */
+export const proposalSteps = ['derive', 'observe', 'bind', 'resolve', 'infer', 'account', 'word', 'answer'];
+const inferenceFile = 'scenarios/inference.json';
+const runKey = /^[a-zA-Z0-9-]{1,120}$/;
+
+/** Rebuild the same projection as the agent from its retained answer.
+ * No model or kernel is asked to repeat an observation on the client.
+ * @param {any} base @param {any} s @param {any} run */
+export function transformationOf(base, s, run) {
+  const turn = run?.output, project = base.project.id, revision = base.project.revisions[0];
+  if (typeof run?.runId !== 'string' || !runKey.test(run.runId) || turn?.contractId !== 'repository-transformation-result.v1' ||
+      !['TRANSFORMED', 'EXCEPTION'].includes(turn.status)) throw Error(turn?.code ?? run?.code ?? 'NOT_TRANSFORMED');
+  const { output, reading, sources, circuits } = turn;
+  if (!sources || !reading || turn.inputRevision !== revision.id || turn.inputRevision !== sha256(canonical(base.code))) throw Error('STALE_REVISION');
+  const digest = output?.revision;
+  // Keep the outer agent run separate from any inner proposal run.
+  if (output?.inference?.agent !== undefined) throw Error('UNEXPECTED_AGENT_REFERENCE');
+  const agent = { run: run.runId, inputRevision: revision.id };
+  const edits = proposalEdits({ ...output, inference: { ...output?.inference, agent } }, { project, digest, sources }, contracts);
+  if (!edits) throw Error('STALE_REVISION');
+  const { document, resolution, inference, choices } = output;
+  if ((turn.status === 'EXCEPTION') !== !!choices.length || document.contractId !== base.ruleset.document ||
+      output.command !== base.ruleset.command || resolution.contractId !== base.ruleset.record) throw Error('WRONG_TRANSFORMATION');
+  const { id, modules, obligations, inScope, members, supplied, drafted, accepted } = reading;
+  const schema = contracts.get('frontend/contracts/resolution-obligations.schema.json');
+  const invalid = problems(inlined(schema, contracts.values()), obligations);
+  if (invalid.length || typeof id !== 'string' || !id || !Array.isArray(modules) || !modules.length ||
+      ![inScope, members, supplied, drafted].every(Array.isArray) || !accepted || typeof accepted !== 'object' || Array.isArray(accepted) ||
+      modules.some(m => !Object.hasOwn(base.code, m.path) || !Array.isArray(m.imports) ||
+        !Object.hasOwn(sources, m.prefix + '-' + m.start))) throw Error('INVALID_READING');
+  const world = { id, modules, sources, digest, n: revision.n, label: revision.label };
+  const worded = output.questions.some((/** @type {any} */ q) => q.role === 'word');
+  const data = { ...base, transforming: false, project: { ...base.project, revisions: [{ id, n: revision.n, label: revision.label }] },
+    review: { ...base.review, revision: id }, answered: { world, worded, rows: /** @type {any[]} */ ([]) },
+    ruleset: { ...base.ruleset, digest: resolution.rules }, obligations, inference,
+    wording: { scenarios: Object.fromEntries(document.scenarios.map((/** @type {any} */ sc) => [sc.obligation, { label: sc.label }])) } };
+  const R = ctx(data), rd = R.reading(id);
+  const triggers = new Map(rd.triggers.map((/** @type {any} */ t) => [t.action, t]));
+  const state = { ...s, rev: id, inScope, members, supplied, drafted, accepted, resolved: [id], observed: [id], landed: [id],
+    ide: { ...s.ide, enabled: false, tracked: base.surface.workspace.paths.manifest }, quiet: true, worded };
+  const served = new Set(R.members(state).map((/** @type {any} */ d) => R.bindingAt(id, d)?.trigger?.action));
+  const seen = new Set(), unresolved = [];
+  for (const answer of resolution.answers) {
+    const trigger = triggers.get(answer.action);
+    if (!trigger || seen.has(answer.action) || served.has(answer.action) || answer.facts.action !== answer.action ||
+        answer.kernel !== data.ruleset.kernel || trigger.kind !== answer.trigger.kind ||
+        canonical(trigger.roots) !== canonical(answer.trigger.roots) || canonical(trigger.at) !== canonical(answer.trigger.at) ||
+        canonical(trigger.effects) !== canonical(answer.facts.effects)) throw Error('ACTION_MISMATCH');
+    seen.add(answer.action);
+    if (!base.ruleset.resolved.includes(answer.disposition)) {
+      if (!base.acts.some((/** @type {any} */ a) => a.does.choose && a.when.dispositions.includes(answer.disposition))) throw Error('UNRESOLVED_ACTION');
+      unresolved.push({ action: answer.action, ids: answer.ids });
+    }
+    data.answered.rows.push({ ...answer, trigger, run: { kernel: answer.kernel } });
+  }
+  if ([...triggers.keys()].some(key => !seen.has(key) && !served.has(key))) throw Error('MISSING_ACTION');
+  if (canonical(unresolved) !== canonical(choices)) throw Error('CHOICE_MISMATCH');
+  const projected = R.document(state);
+  const withoutLabels = (/** @type {any} */ doc) => doc.scenarios.map((/** @type {any} */ { label, ...sc }) => sc);
+  if (canonical(worded ? withoutLabels(projected) : projected.scenarios) !== canonical(worded ? withoutLabels(document) : document.scenarios) ||
+      canonical(projected.digests) !== canonical(document.digests) || canonical(projected.coverage) !== canonical(document.coverage) ||
+      projected.unassigned.length) throw Error('PROJECTION_MISMATCH');
+  for (const sc of projected.scenarios) {
+    if (!circuits?.[sc.id] || canonical(scenarioSej(data, sc)) !== canonical(circuits[sc.id])) throw Error('CIRCUIT_MISMATCH');
+  }
+  return { data, state, files: edits };
+}
+
+/** Both admissions follow the shared run stream through completion. Only
+ * the transport changes in an isolated check.
+ * @param {any} D @param {Parameters<typeof started>[0]} call @param {Parameters<typeof started>[1]} stream */
+export function projectCommands(D, call, stream) {
+  const start = (/** @type {string} */ id, /** @type {any} */ body) =>
+    started(call, stream, hostAdmissionOf(id, A.commands.namespace, body));
+  return {
+    start,
+    async keep(/** @type {any[]} */ edit) {
+      const into = D.editsIn ?? null;
+      const message = { conversationId: into, messageId: crypto.randomUUID(), text: fill(A.frontendIde.tree.kept.many, { n: edit.length }),
+        attach: null, as: 'edit', about: null, ...(into ? {} : { project: D.project.id }), edit };
+      const kept = await start('send-agent-message', message);
+      if (!kept.runId || !kept.output) throw Error(kept.code ?? 'NOT_KEPT');
+      return kept.output;
+    }
+  };
+}
+
+/** A transform starts only from the explicit command. Recheck ownership
+ * after every await, including the catalogue read and the single edit.
+ * @param {any} D @param {any} io */
+export async function transformTurn(D, io) {
+  if (D.transforming || !io.current()) return null;
+  const revision = D.project.revisions[0].id;
+  const current = () => io.current() && D.project.revisions[0].id === revision;
+  D.transforming = true;
+  try {
+    const selected = await io.catalogue();
+    if (!current()) return null;
+    const missing = D.takes.transform.filter((/** @type {string} */ id) => !selected.ids.has(id));
+    if (missing.length) return { missing };
+    const steps = await selected.proposal();
+    if (!current()) return null;
+    if (canonical(steps) !== canonical(proposalSteps)) return { missing: [D.ruleset.command] };
+    const run = await io.start(D.agent, { repository: D.repository ?? D.project.id, revision });
+    if (!current()) return null;
+    const result = transformationOf(D, io.state(), run);
+    const changes = result.files.map(({ file, text }) => ({ file, write: text.replace(/\n$/, '').split('\n') }));
+    const receipt = await io.keep(changes);
+    if (!current()) return null;
+    if (receipt?.command !== 'send-agent-message' || receipt.status !== 'KEPT' || !receipt.conversationId ||
+        (receipt.projectId && receipt.projectId !== D.project.id) || (D.editsIn && receipt.conversationId !== D.editsIn)) throw Error('NOT_KEPT');
+    result.data.editsIn = D.editsIn ?? receipt.conversationId;
+    return result;
+  } finally { D.transforming = false; }
+}
+
+/** Restore only a whole set of three matching edits backed by one retained
+ * answer. Reads on navigation cannot start a turn.
+ * @param {any} D @param {any} state @param {Record<string,string>} files @param {(run:string)=>Promise<any>} read */
+export async function savedTransformation(D, state, files, read) {
+  if (!files?.[inferenceFile] || !files[SCENARIOS]) return null;
+  const ref = JSON.parse(files[inferenceFile]).agent;
+  if (typeof ref?.run !== 'string' || !runKey.test(ref.run) || ref.inputRevision !== D.project.revisions[0].id) return null;
+  const result = transformationOf(D, state, { runId: ref.run, output: await read(ref.run) });
+  if (result.files.some(e => files[e.file] !== e.text)) throw Error('SAVED_TRANSFORMATION_MISMATCH');
+  return result;
 }

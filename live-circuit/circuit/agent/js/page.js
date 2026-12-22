@@ -50,9 +50,9 @@ import { readPageProject } from './page-project.js';
 import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
 import { camera as projectCamera } from './resolution-camera.js';
 import * as resolution from './resolution-view.js';
-import { projectExperience } from './project-experience.js';
+import { projectExperience, projectCommands, transformTurn, savedTransformation } from './project-experience.js';
 import { projectAddress, projectView, foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, scenarioShown, ideChecking, ideSeen } from './ide.js';
-import { SCENARIOS, proposalEdits } from './scenarios.js';
+import { SCENARIOS } from './scenarios.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
@@ -802,7 +802,20 @@ async function frontendRead() {
       const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin });
       Object.assign(X, { repository: data.repository ?? id, editsIn: data.editsIn, original: P, files: fk.S.ide.files });
       const s0 = resolution.initial(X, X.start), view = projectView(selection.view).id;
-      showProject(X, { ...(view === s0.view ? s0 : resolution.apply(X, s0, `view:${view}`)), dock: shell.docked() });
+      let state = { ...(view === s0.view ? s0 : resolution.apply(X, s0, 'view:' + view)), dock: shell.docked() };
+      try {
+        const saved = await savedTransformation(X, state, data.scenarioFiles, async run => {
+          const result = await call(OUTPUT_PATH('transformation', run));
+          if (result.status !== 200) throw Error(failureOf(result).code);
+          return programOf(result.body);
+        });
+        if (turn !== frontendTurn) return;
+        if (saved) return showProject(saved.data, saved.state);
+      } catch (error) {
+        if (turn !== frontendTurn) return;
+        state = resolution.waitedOn(X, state, X.turn, '', [String(error instanceof Error ? error.message : error)]);
+      }
+      showProject(X, state);
       return;
     }
     // Said once the client knows it: the commit this app, and every document in it, was built at.
@@ -872,6 +885,7 @@ async function projectRead(data, id, kernels, code) {
   data.drawingFiles = drawingFiles(draft);
   // So are its scenarios (docs/frontend-kernel/project-scenarios.md): the IDE reads them against the revision it shows.
   data.repository = record.repository?.repo ?? null;
+  data.scenarioFiles = Object.fromEntries(Object.entries(draft).filter(([path]) => path.startsWith('scenarios/')));
   data.scenariosText = typeof draft[SCENARIOS] === 'string' ? draft[SCENARIOS] : null;
   if (!edits.length && !Object.keys(unkeptOf(id)).length) setUnkept(id, keptDraft(id) ?? {});
   for (const [f, text] of Object.entries(unkeptOf(id))) { draft = { ...draft }; if (text === null) delete draft[f]; else draft[f] = text; }
@@ -1492,54 +1506,37 @@ async function drawingPress(action) {
     if (current()) drawFrontend();
   }
 }
-// A page project's scenarios (docs/frontend-kernel/project-scenarios.md): kept in the project as data beside its code, as a drawing is,
-// each change only on the person's press; proposed by the coding agent's catalogue command; proved by fixtures run in the preview's frame.
-/**
- * Transform, on the engineer's press: the selected catalogue is read first (a published read, admitting nothing). While it lacks any
- * command Transform takes, or the page isn't served the agent's turn, the agent's need is named with what is lacking, and nothing runs.
- * An older grouped proposal cannot stand in for the agent. @param {any} D
- */
+/** On Transform only. The index can establish absence. Check the actual
+ * selected proposal before admitting an agent turn. @param {any} D */
 async function transformProject(D) {
-  if (D.transforming) return;
-  const digest = D.project.revisions[0].id, id = D.project.id, asks = D.surface.verbs.transform.asks;
   const current = () => fk?.D.resolution === D;
   const needs = (/** @type {string[]} */ lacks) => {
-    if (current()) showProject(D, resolution.waitedOn(D, fk.S.resolution, D.turn, asks, lacks));
+    if (current()) showProject(D, resolution.waitedOn(D, fk.S.resolution, D.turn, D.surface.verbs.transform.asks, lacks));
   };
-  D.transforming = true;
   try {
-    const { catalogueIndex, INDEX } = await import('../../api-catalogue/js/publication.js');
-    const index = await call(INDEX);
-    if (!current()) return;
-    if (index.status !== 200) return needs([index.code ?? failureOf(index).code]);
-    const ids = new Set(catalogueIndex(index.body).commands.map((/** @type {any} */ c) => c.id));
-    const missing = D.takes.transform.filter((/** @type {string} */ name) => !ids.has(name));
-    if (missing.length || D.waits.transform) return needs(missing);
-    const request = { repository: D.repository, revision: digest };
-    const run = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf('transformation-agent', C.namespace, request)));
-    if (!current()) return;
-    const turn = run.output;
-    if (turn?.contractId !== 'repository-transformation-result.v1' || !['TRANSFORMED', 'EXCEPTION'].includes(turn.status)) {
-      throw Error(turn?.code ?? run.code ?? 'NOT_TRANSFORMED');
-    }
-    if (turn.inputRevision !== digest || !turn.sources) throw Error('STALE_REVISION');
-    const edits = proposalEdits(turn.output, { project: id, digest: turn.output.revision, sources: turn.sources }, contracts);
-    if (!edits) throw Error('STALE_REVISION');
-    const into = D.editsIn ?? null;
-    const edit = edits.map(({ file, text }) => ({ file, write: text.replace(/\n$/, '').split('\n') }));
-    const message = { conversationId: into, messageId: crypto.randomUUID(), text: fill(W.frontendIde.tree.kept.many, { n: edit.length }),
-      attach: null, as: 'edit', about: null, ...(into ? {} : { project: id }), edit };
-    const kept = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf('send-agent-message', C.namespace, message)));
-    if (!current()) return;
-    const out = kept.output;
-    if (out?.command !== 'send-agent-message' || out.status !== 'KEPT' || (out.projectId && out.projectId !== id) ||
-        (into && out.conversationId !== into)) throw Error(out?.detail ?? out?.code ?? kept.code ?? 'NOT_KEPT');
-    D.editsIn ??= out.conversationId;
-    showProject({ ...D, transformed: turn }, { ...fk.S.resolution, ide: { ...fk.S.resolution.ide, enabled: false } });
+    const result = await transformTurn(D, {
+      current, state: () => fk.S.resolution, ...projectCommands(D, call, keptStream),
+      async catalogue() {
+        const { catalogueIndex, INDEX, ACTIVE, verifiedActiveRead } = await import('../../api-catalogue/js/publication.js');
+        const response = await call(INDEX);
+        if (response.status !== 200) throw Error(response.code ?? failureOf(response).code);
+        const index = catalogueIndex(response.body);
+        return { ids: new Set(index.commands.map((/** @type {any} */ c) => c.id)), async proposal() {
+          const { stepsOf } = await import('../../api-catalogue/js/declaration.js');
+          const selected = await call(ACTIVE);
+          if (selected.status !== 200) throw Error(failureOf(selected).code);
+          const active = await verifiedActiveRead(selected.body, new Date().toISOString());
+          if (active.catalogDigest !== index.catalogDigest || active.manifest.generation !== index.manifest.generation) throw Error('CATALOGUE_CHANGED');
+          const command = active.originals.get(D.ruleset.command);
+          return command ? stepsOf(command.document)?.map((/** @type {any} */ step) => step.name) ?? [] : [];
+        } };
+      }
+    });
+    if (!result || !current()) return;
+    if (result.missing) return needs(result.missing);
+    showProject(result.data, result.state);
   } catch (err) {
-    needs([String(/** @type {any} */ (err)?.message ?? err)]);
-  } finally {
-    D.transforming = false;
+    needs([String(err instanceof Error ? err.message : err)]);
   }
 }
 /** @param {any} page */
@@ -2256,7 +2253,7 @@ function projectPress(t) {
   if (t === 'agent') return void shell.command('agent');
   // A project's own address presses Transform for real: the catalogue is read, and what Transform waits on is named. A replay plays the scene.
   if (D.takes && t === 'transform') return void transformProject(D);
-  const x = t === 'integrate' ? resolution.startIntegrated(D, s, true) : resolution.apply(D, s, t);
+  const x = !D.takes && t === 'integrate' ? resolution.startIntegrated(D, s, true) : resolution.apply(D, s, t);
   showProject(D, x, x.view !== s.view);
   if (x.playback && !x.playback.paused) {
     function advance() {
