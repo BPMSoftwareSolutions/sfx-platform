@@ -48,6 +48,9 @@
           "run": { "$ref": "#/$defs/slug" },
           "held": { "type": "boolean", "description": "The beat replayed through the page's own step and the screen it leaves held what the design pins there." },
           "hooks": { "type": "object", "additionalProperties": { "enum": ["found", "missing"] }, "description": "Each hook the map names for the beat, as the replay found it on the screen the state before it draws." },
+          "caption": { "type": "string", "minLength": 1, "description": "The exact Gherkin text with line breaks between clauses." }, "providers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "Provider identities in the order highlighted in the caption." },
+          "visuals": { "$ref": "#/$defs/visuals" },
+          "reference": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80, "description": "The scenario the reference beside the beat's caption names, as the replay found it drawn: where the map says the beat serves one." },
           "view": { "$ref": "#/$defs/digest", "description": "The digest of the view data the page drew after the beat." }
         }
       },
@@ -149,6 +152,8 @@
     }
   },
   "$defs": {
+    "visuals": { "type": "object", "description": "The distinct fields visible against each clause, in reading order, outside the caption.", "additionalProperties": false, "required": ["given", "when", "then"], "properties": { "given": { "$ref": "#/$defs/fieldsShown" }, "when": { "$ref": "#/$defs/fieldsShown" }, "then": { "$ref": "#/$defs/fieldsShown" } } },
+    "fieldsShown": { "type": "array", "uniqueItems": true, "minItems": 1, "items": { "type": "string", "minLength": 1 } },
     "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 80 },
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9.-]*)+$", "maxLength": 240 },
     "capture": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9.-]*)+@(web|desktop)-(dark|light)-[0-9]{3,4}$", "maxLength": 260 },

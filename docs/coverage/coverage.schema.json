@@ -28,7 +28,20 @@
         "properties": {
           "id": { "$ref": "#/$defs/slug" },
           "scenes": { "type": "integer", "minimum": 0 },
-          "digest": { "$ref": "#/$defs/digest", "description": "Over the canonical JSON of every scene file the plan owns of this design, in name order: the design's scenes as the map was made from them." }
+          "digest": { "$ref": "#/$defs/digest", "description": "Over the canonical JSON of every scene file the plan owns of this design, in name order: the design's scenes as the map was made from them." },
+          "experience": {
+            "description": "The design's experience contract (data/experience-contract.json), the first upstream contract its scenes are views of, or owed where it holds none (docs/scenario-driven-architecture.md). A map adopted before 2026-12-22 names none, and owes one.",
+            "oneOf": [
+              { "const": "owed" },
+              { "type": "object", "additionalProperties": false, "required": ["service", "features", "digest"], "properties": {
+                "service": { "$ref": "#/$defs/slug" }, "digest": { "$ref": "#/$defs/digest" },
+                "features": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "object", "additionalProperties": false, "required": ["scene", "feature", "source", "scenarios"], "properties": {
+                  "scene": { "$ref": "#/$defs/slug" }, "feature": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$", "maxLength": 120 }, "source": { "type": "string", "pattern": "^data/features/[a-z0-9.-]+[.]feature$" },
+                  "scenarios": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } }
+                } } }
+              } }
+            ]
+          }
         }
       }
     },
@@ -89,7 +102,8 @@
                       "by": { "type": "string", "pattern": "^[a-z][a-z-]*$", "description": "Who acts when it is not the person: repair is the repair agent, with its own cursor." },
                       "hooks": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 300 }, "description": "Every data-t target the beat presses, hovers, types into, selects in, chooses from or opens a menu on, in order. Each is found on the screen the state before it draws." },
                       "keys": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "description": "The keys it presses." },
-                      "sej": { "type": "integer", "minimum": 0, "description": "How many SEJ edits it carries; each applies and the strip shows it." }
+                      "serves": { "type": "object", "additionalProperties": false, "required": ["scenario", "subjects", "caption", "providers", "visuals"], "description": "What the beat demonstrates: a scenario of its design's experience contract, and the obligations it touches. The caption shows the canonical clauses and highlights each provider.", "properties": { "visuals": { "$ref": "#/$defs/visuals" }, "caption": { "type": "string", "minLength": 1, "description": "The exact Gherkin text with line breaks between clauses." }, "providers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "Provider identities in the order highlighted in the caption." }, "scenario": { "$ref": "#/$defs/slug" }, "subjects": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$", "maxLength": 120 } } } },
+                      "sej": { "type": "integer", "minimum": 0, "description": "How many SEJ edits it carries, each applied and shown in the strip; where the design's SEJ is written by rule, how many of the writer's parts it picks (write) and the mend it lands, each computed into its edits." }
                     }
                   }
                 }
@@ -185,9 +199,21 @@
         "panel": { "$ref": "#/$defs/kinds" },
         "contract": { "$ref": "#/$defs/kinds" },
         "style": { "$ref": "#/$defs/kinds" },
+        "served": { "$ref": "#/$defs/kinds", "description": "What the ledger must hold for a beat that serves a scenario of its design's experience contract." },
         "kernels": { "$ref": "#/$defs/kinds" }
       },
       "description": "What the ledger must hold for each kind of item: the verifier reads these, so the rules are data."
+    },
+    "sections": {
+      "type": "array",
+      "description": "Every section of the plan, bound upstream (the plan's binds): the scenarios of the design's experience contract it carries out, the consumers and contracts that carry them, and the beats that demonstrate them. The verifier reports a section evidenced when every one of its beats holds.",
+      "items": { "type": "object", "additionalProperties": false, "required": ["heading", "anchor", "scenarios", "consumers", "contracts", "beats"], "properties": {
+        "heading": { "type": "string", "minLength": 1 },
+        "anchor": { "type": "string", "minLength": 1 },
+        "scenarios": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$" } },
+        "consumers": { "type": "array", "items": { "$ref": "#/$defs/slug" } },
+        "contracts": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "beats": { "type": "array", "items": { "type": "string", "minLength": 1 } } } }
     },
     "totals": {
       "type": "object",
@@ -198,6 +224,8 @@
         "chapters": { "type": "integer", "minimum": 0 },
         "beats": { "type": "integer", "minimum": 0 },
         "sej": { "type": "integer", "minimum": 0, "description": "Beats that carry SEJ edits." },
+        "served": { "type": "integer", "minimum": 0, "description": "Beats that name the experience contract's scenario they demonstrate." },
+        "owed": { "type": "integer", "minimum": 0, "description": "Designs that hold no experience contract yet." },
         "agent": { "type": "integer", "minimum": 0, "description": "Beats the repair agent acts." },
         "hooks": { "type": "integer", "minimum": 0, "description": "Distinct data-t targets the beats act on." },
         "screens": { "type": "integer", "minimum": 1 },
@@ -210,6 +238,8 @@
     }
   },
   "$defs": {
+    "visuals": { "type": "object", "description": "The distinct fields visible against each clause, in reading order, outside the caption.", "additionalProperties": false, "required": ["given", "when", "then"], "properties": { "given": { "$ref": "#/$defs/fieldsShown" }, "when": { "$ref": "#/$defs/fieldsShown" }, "then": { "$ref": "#/$defs/fieldsShown" } } },
+    "fieldsShown": { "type": "array", "uniqueItems": true, "minItems": 1, "items": { "type": "string", "minLength": 1 } },
     "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 80 },
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9.-]*)+$", "maxLength": 240 },
     "capture": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9.-]*)+@(web|desktop)-(dark|light)-[0-9]{3,4}$", "maxLength": 260 },
@@ -218,7 +248,7 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "enum": ["replay", "hooks", "screenshot", "console", "nothing-admitted", "handle", "variable", "held", "carried", "recorded", "wired", "rule", "seen"] }
+      "items": { "enum": ["replay", "hooks", "screenshot", "console", "nothing-admitted", "handle", "variable", "held", "carried", "recorded", "wired", "rule", "seen", "reference", "caption", "providers", "visuals"] }
     },
     "panel": {
       "type": "object",

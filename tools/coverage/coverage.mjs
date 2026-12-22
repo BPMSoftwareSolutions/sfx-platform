@@ -53,7 +53,7 @@ export function collect(map, pieces, platform) {
 /**
  * Is every item of the map evidenced as its rules require? The design's verifier, taken as sfx-platform's own.
  * @param {any} map @param {any} ledger @param {{ root?: string }} [o]
- * @returns {{ complete: boolean, findings: {kind: string, id: string, problem: string}[], scenes: {id: string, beats: number, held: number, screens: number, captured: number}[] }}
+ * @returns {{ complete: boolean, findings: {kind: string, id: string, problem: string}[], scenes: {id: string, beats: number, held: number, screens: number, captured: number}[], sections: {heading: string, beats: number, held: number}[] }}
  */
 export function verify(map, ledger, o = {}) {
   /** @type {{kind: string, id: string, problem: string}[]} */
@@ -83,6 +83,15 @@ export function verify(map, ledger, o = {}) {
     ran('beat', b.id, e);
     if (rules.beat.includes('replay') && e.held !== true) add('beat', b.id, 'did not hold');
     if (rules.beat.includes('hooks')) for (const h of b.hooks) if ((e.hooks || {})[h] !== 'found') add('beat', b.id, `hook ${h} was not found`);
+    // A beat that serves a scenario of its design's experience contract (docs/scenario-driven-architecture.md): the reference, the caption,
+    // the highlighted providers and each clause's visible fields, as the replay found them drawn, are the feature scenario's.
+    const served = rules.served || [];
+    if (b.serves && served.includes('reference') && e.reference !== b.serves.scenario) add('beat', b.id, `its caption's reference names ${e.reference ?? 'nothing'}, not the scenario ${b.serves.scenario} it serves`);
+    if (b.serves && served.includes('caption') && e.caption !== b.serves.caption) add('beat', b.id, 'the visible caption differs from the feature scenario');
+    if (b.serves && served.includes('providers') && JSON.stringify(e.providers) !== JSON.stringify(b.serves.providers)) add('beat', b.id, 'the highlighted providers differ from the feature scenario');
+    if (b.serves && served.includes('visuals')) for (const phase of ['given', 'when', 'then']) {
+      if (JSON.stringify(e.visuals?.[phase]) !== JSON.stringify(b.serves.visuals[phase])) add('beat', b.id, `visible evidence differs for ${phase}`);
+    }
   }
   for (const c of map.captures) {
     const e = (ledger.captures || {})[c.id];
@@ -165,12 +174,15 @@ export function verify(map, ledger, o = {}) {
     const scr = map.screens.filter((/** @type {any} */ x) => x.scene === s.id);
     return { id: s.id, beats: bs.length, held: bs.filter((/** @type {any} */ b) => !bad.has(b.id)).length, screens: scr.length, captured: scr.filter((/** @type {any} */ x) => x.captures.every((/** @type {string} */ c) => !bad.has(c))).length };
   });
-  return { complete: findings.length === 0, findings, scenes };
+  // Each section of the plan, evidenced when every beat that demonstrates a scenario it binds holds.
+  const sections = (map.sections || []).map((/** @type {any} */ x) => ({ heading: x.heading, beats: x.beats.length, held: x.beats.filter((/** @type {string} */ id) => !bad.has(id)).length }));
+  return { complete: findings.length === 0, findings, scenes, sections };
 }
 
 /** What the gate prints: each scene, each finding, then the totals. @param {any} map @param {ReturnType<typeof verify>} v */
 export function report(map, v) {
   const out = v.scenes.map((s) => `${s.id}: ${s.held}/${s.beats} beats held, ${s.captured}/${s.screens} screens captured`);
+  for (const x of v.sections ?? []) if (x.beats) out.push(`section ${x.heading}: ${x.held}/${x.beats} beats held`);
   const bad = new Set(v.findings.map((f) => f.id)), loose = map.screens.filter((/** @type {any} */ x) => !x.scene);
   if (loose.length) out.push(`screens of no scene: ${loose.filter((/** @type {any} */ x) => x.captures.every((/** @type {string} */ c) => !bad.has(c))).length}/${loose.length} captured`);
   for (const f of v.findings) out.push(`${f.kind} ${f.id}: ${f.problem}`);

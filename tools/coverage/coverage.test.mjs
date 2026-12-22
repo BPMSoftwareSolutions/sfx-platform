@@ -24,8 +24,8 @@ const NAMED = {
   'frontend-kernel': 'sha256:4729a9ae0d901ccaa70ecd78620c4ee389872942f157a81ed8184b8a230ddd1b',
   // Formal verification's map is the one its plan names, at the design commit its adoption commit names.
   'formal-verification': 'sha256:2566d18220e7820f899574ab83b6023dbb7e8bae6274138b4f47a1f16c70705e',
-  // Deterministic scenario resolution's map is the one its plan names, at the design commit its adoption commit names.
-  'scenario-resolution': 'sha256:c42084a7722cc8b018f47a473962988bbc7ed24f15baacbe53a080e58379793a',
+  // Repository transformation's map is the one its plan names, at the design commit its adoption commit names (December 22).
+  'scenario-resolution': 'sha256:6cf2f27f55b8e37423d6b8dd256bfafc6be28fb4596f3169a0e3fbd8fa7de1ef',
 };
 const C = contracts();
 const zero = '0'.repeat(64), at = '2026-12-12T00:00:00Z';
@@ -44,7 +44,7 @@ function whole(map) {
   const surfaceOf = new Map(map.screens.map((/** @type {any} */ s) => [s.id, s.surface]));
   return collect(map, [{
     run: { id: 'all', tool: 'every tool', client: 'node', started: at, ended: at, log: file('.coverage/x/all.log'), passed: true },
-    beats: Object.fromEntries(beats.map((/** @type {any} */ b) => [b.id, { run: 'all', held: true, hooks: Object.fromEntries(b.hooks.map((/** @type {string} */ h) => [h, 'found'])) }])),
+    beats: Object.fromEntries(beats.map((/** @type {any} */ b) => [b.id, { run: 'all', held: true, hooks: Object.fromEntries(b.hooks.map((/** @type {string} */ h) => [h, 'found'])), ...(b.serves ? { reference: b.serves.scenario, caption: b.serves.caption, providers: b.serves.providers, visuals: b.serves.visuals } : {}) }])),
     captures: Object.fromEntries(map.captures.map((/** @type {any} */ c) => [c.id, { run: 'all', screenshot: file(`.coverage/x/${c.id.replace(/[/@]/g, '_')}.png`), console: { errors: 0, warnings: 0, log: file('.coverage/x/c.log') }, admitted: [], ...kernelsOf(map, surfaceOf.get(screenOf.get(c.id))) }])),
     panels: Object.fromEntries(map.surfaces.flatMap((/** @type {any} */ s) => s.panels.map((/** @type {any} */ p) => [`${s.id}/${p.id}`, { capture: map.captures.find((/** @type {any} */ c) => surfaceOf.get(screenOf.get(c.id)) === s.id)?.id ?? map.captures[0].id, handle: true, variable: variableOf(p), fixed: false }]))),
     contracts: Object.fromEntries(map.adopted.contracts.map((/** @type {any} */ x) => [`${x.design}/${x.name}`, { file: 'live-circuit/circuit/x.schema.json', held: true, documents: 1 }])),

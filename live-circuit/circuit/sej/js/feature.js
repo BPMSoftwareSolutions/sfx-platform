@@ -115,11 +115,9 @@ export function gherkinOf(spec) {
   }
   for (const sc of spec.scenarios ?? []) {
     L.push('');
-    L.push('  ' + ['@scenario:' + sc.id, ...(sc.status ? ['@status:' + sc.status] : [])].join(' '));
+    L.push('  ' + ['@scenario:' + sc.id, ...(sc.status ? ['@status:' + sc.status] : []), ...(sc.providers?.length ? ['@providers:' + sc.providers.join(',')] : [])].join(' '));
     L.push('  Scenario: ' + sc.title);
-    sc.given.forEach((/** @type {string} */ g, /** @type {number} */ k) => L.push('    ' + (k ? 'And ' : 'Given ') + g));
-    sc.when.forEach((/** @type {string} */ g, /** @type {number} */ k) => L.push('    ' + (k ? 'And ' : 'When ') + g));
-    sc.then.forEach((/** @type {string} */ g, /** @type {number} */ k) => L.push('    ' + (k ? 'And ' : 'Then ') + g));
+    for (const line of scenarioLines(sc)) L.push('    ' + line);
     if (sc.fixtures?.length) {
       L.push('', '    Examples: the fixtures that prove it', '      ' + rowOf(['fixture']));
       for (const f of sc.fixtures) L.push('      ' + rowOf([f]));
@@ -129,6 +127,41 @@ export function gherkinOf(spec) {
     L.push('', '  @slo:' + l.id, '  Scenario: its ' + l.id + ' service level is met', '    Given the service level:', '      ' + rowOf(['SLI', 'SLO target', 'baseline', 'measures']), '      ' + rowOf([l.sli, l.slo, l.baseline ?? '', l.measures]));
   }
   return formatGherkin(L.join('\n'));
+}
+
+/**
+ * The feature file and the visible caption use the same Gherkin clauses in the same order.
+ * The owner, 2026-12-22: “Each step in the scene is a scenario (give x, when y happens, then z is the outcome).” And: “.feature files
+ * essentially drive the captions.”
+ * @param {{ given: string[], when: string[], then: string[] }} sc
+ */
+function scenarioLines(sc) {
+  /** @param {string} keyword @param {string[]} clauses */
+  const lines = (keyword, clauses) => clauses.map((clause, i) => (i ? 'And' : keyword) + ' ' + clause);
+  return [...lines('Given', sc.given), ...lines('When', sc.when), ...lines('Then', sc.then)];
+}
+
+/** A scenario's caption: its Given, When and Then, one clause a line, exactly as its feature file writes them. @param {{ given: string[], when: string[], then: string[] }} sc */
+export function captionOf(sc) {
+  return scenarioLines(sc).join('\n');
+}
+
+/**
+ * Locate provider names only in the event and its effects. Keep their exact spelling
+ * from the feature and the contract identity behind each highlighted name.
+ * @param {string} caption @param {{id:string,name:string}[]} providers
+ */
+export function providerSpans(caption, providers) {
+  const start = caption.indexOf('\nWhen ');
+  const spans = providers.map(({ id, name }) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = new RegExp('(?<![\\p{L}\\p{N}])' + escaped + '(?![\\p{L}\\p{N}])', 'iu').exec(caption.slice(start));
+    if (!match) throw new Error(`Provider ${id} must be named as ${name} in When or Then`);
+    const from = start + match.index;
+    return { id, from, to: from + match[0].length };
+  });
+  for (let i = 1; i < spans.length; i++) if (spans[i].from < spans[i - 1].to) throw new Error('List distinct @providers in caption order');
+  return spans;
 }
 
 /**
@@ -173,6 +206,7 @@ export function featureOfGherkin(text) {
     if (t.startsWith('Scenario: ')) {
       if (tags.slo) { part = 'level'; sc = null; continue; }
       sc = { id: tags.scenario ?? 'scenario-' + (spec.scenarios.length + 1), title: t.slice(10), ...(tags.status ? { status: tags.status } : {}), given: [], when: [], then: [] };
+      if (tags.providers) sc.providers = tags.providers.split(',');
       spec.scenarios.push(sc); part = 'scenario'; tags = {}; continue;
     }
     const kw = /^(Given|When|Then|And|But) (.*)$/.exec(t);
