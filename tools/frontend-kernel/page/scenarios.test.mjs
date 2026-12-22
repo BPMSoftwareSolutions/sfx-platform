@@ -240,11 +240,16 @@ test("Accept and Reject are the person's word: each gives the document the proje
   assert.ok(F.targets(D, S).has('sca:propose'));
 });
 
-test('a project with no scenarios opens on its circuits, beside Propose scenarios', () => {
+test('a project awaiting its assembly offers Propose scenarios and keeps the source circuits one press away', () => {
   const { D, S } = opened(null);
-  assert.equal(altOf(D, S), 'circuits');
-  assert.ok(shown(scenarioBoardHtml(D, S)).includes('Propose scenarios'));
-  assert.ok([...F.targets(D, S)].some((t) => t.startsWith('src:')));
+  const board = scenarioBoardHtml(D, S), targets = F.targets(D, S);
+  assert.ok(shown(board).includes('Propose scenarios'));
+  assert.ok(targets.has('alt:circuits') && board.includes('data-t="alt:circuits"'));
+  assert.ok(![...targets].some((t) => t.startsWith('src:')));
+  assert.ok(!board.includes('data-t="src:'));
+  const all = F.apply(D, S, 'alt:circuits');
+  assert.equal(altOf(D, all), 'circuits');
+  assert.ok([...F.targets(D, all)].some((t) => t.startsWith('src:')));
 });
 
 test('what the fixtures saw stands on each variant; a fixture changed since leaves its variant STALE', () => {

@@ -50,7 +50,8 @@ it is a drill-down on the chip's own parts. `propose-project-scenarios` runs `re
 through the kernel, and a model only words labels. The design was read once, as the specification, and
 written into this repository's own source. No file here reads, links or pins it.
 
-The review named three deviations, and the adoption removes each:
+The review named three deviations that the adopted design addresses. The
+[staging comparison](scenario-resolution-audit.md) found all three still present on December 21.
 
 - Project code built its own HTML scenario card. Every scenario becomes the canonical chip.
 - The scenario reader fed each operation the one before it. Each operation's dependency becomes what its
@@ -64,15 +65,21 @@ are written. The *Deterministic scenario resolution* row of the [product contrac
 | Step | What happened | Where to check or continue |
 | --- | --- | --- |
 | 1. The governing documents | The product contract (its *Frontend kernel* row corrected, the *Deterministic scenario resolution* row added), the agent notes, [project scenarios](project-scenarios.md), [OA2](../observation-altitudes.md#oa2--circuit-assembly) and the [request](../request-scenario-resolution-backends-2026-12-21.md) say what the plan says. | Documentation only. |
-| 2. The contracts and the views, from the kept evidence | Not started. | The view bar, the contracts and data, the assembly, the canonical chip and its drill-down, the resolution modules, the camera and the stylesheet. Tests 1, 2, 4 and 5. The owner is told the address to open in both apps as soon as it can be seen. |
-| 3. The command | Not started. | `propose-project-scenarios` as derive, resolve, word, answer; `question.json` without its cap; the twin republished. Test 3. |
-| 4. The scenario reader and the page kernel | Not started. | Declared calls, binding by content, the unassigned kinds, evidence by digest, each run's visits recorded with their parents. |
-| 5. The needs | Not started. | Each served as the request says, the request updated as each is. |
-| 6. The live verification | The owner's. | Its first step as soon as `resolver` and `facts` are served. |
+| 2. The contracts and the views, from the kept evidence | The contracts and resolver fixtures held offline. Project code lost both view addresses. The canonical chip and stylesheet checks failed. | Connect Assembly and Rules to the page and replay through both clients. Tests 1, 2, 4 and 5 remain open. |
+| 3. The command | At generation 102 the model still grouped up to four scenarios. | Check derive, resolve, word and answer in the selected proposal and its twin. Test 3 remains open. |
+| 4. The scenario reader and the page kernel | The page reader rejected the resolution documents on all 15 project screens. | [Repeat the comparison](scenario-resolution-audit.md#reproduce-the-checks). Check declared calls, content binding, unassigned steps, evidence by digest and parent visits. |
+| 5. The needs | The selected catalogue did not list the four requested resolver, declaration, binding and retention capabilities. | Track all 14 needs in the [request](../request-scenario-resolution-backends-2026-12-21.md). |
+| 6. The live verification | Read-only inspection reached the existing Event and provider drill-down. No scene was verified end to end. | The owner's walkthrough remains open. |
 | 7. The owner's local proof | Waits on the steps above. | Then one push, on the owner's word. |
 
-The coverage gate (`node tools/coverage/coverage.mjs scenario-resolution`) has not run yet. Its last lines are
-pasted here when it does.
+The December 21 coverage gate counted hooks in the standalone replay. The scene run itself failed.
+The [comparison](scenario-resolution-audit.md) records the checkout and the limits of this evidence.
+
+```text
+node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs scenario-resolution
+scenario-resolution: 66/66 beats held, 0/17 screens captured, 89 findings (run 3, capture 80, panel 4, kernels 1, style 1)
+scenario-resolution: not complete
+```
 
 ## What a reviewer saw
 
