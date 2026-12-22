@@ -146,10 +146,17 @@ test('the evidence and the vocabulary name what the guard holds the modules to',
   assert(modules.length > 3);
 });
 
+/**
+ * The kinds of press a module draws as its own targets: each literal `<kind>:` it prefixes a target with. A module that names one
+ * handles its own press, whatever the evidence also calls it, as one that names a member of its contracts addresses its own document.
+ * @param {string[]} literals
+ */
+const pressesOf = (literals) => new Set(literals.flatMap((l) => /^([a-z][a-z-]*):$/.exec(l)?.[1] ?? []));
+
 for (const file of modules) test(`js/${file} holds no name or word the evidence or the vocabulary names`, async () => {
-  const found = [];
-  for (const l of literalsOf(ownOf(await readFile(new URL(`js/${file}`, here), 'utf8')))) {
-    if (named.has(l) && !members.has(l)) found.push(`${named.get(l)} ${JSON.stringify(l)}`);
+  const found = [], literals = literalsOf(ownOf(await readFile(new URL(`js/${file}`, here), 'utf8'))), presses = pressesOf(literals);
+  for (const l of literals) {
+    if (named.has(l) && !members.has(l) && !presses.has(l)) found.push(`${named.get(l)} ${JSON.stringify(l)}`);
     if (wordy(l)) for (const p of phrases) if (l.includes(p)) found.push(`a word the evidence names, ${JSON.stringify(p)}, in ${JSON.stringify(l)}`);
   }
   assert.deepEqual(found, []);
