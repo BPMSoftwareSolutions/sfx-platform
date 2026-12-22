@@ -5,6 +5,8 @@
 // (code points), and patterns are Unicode expressions.
 //   problems(schema, value) → ['$.authority.operations[0].kind: not one of statement, invocation, …', …]
 //   unknown(schema) → ['#/properties/x/format', …], every keyword this check would refuse
+//   inlined(schema, contracts) → the contract with each contract it names by $id drawn in under its own $defs, so problems() holds a
+//     document to it; contracts: those it may name. A contract that names none is returned as it is.
 const ANNOTATIONS=new Set(['$schema','$id','$comment','title','description','default','examples','deprecated','readOnly','writeOnly']);
 const KEYWORDS=new Set(['type','enum','const','$ref','$defs','required','properties','patternProperties','additionalProperties',
   'propertyNames','prefixItems','minProperties','maxProperties','dependentRequired','items','minItems','maxItems','uniqueItems','minLength','maxLength','pattern',
@@ -61,6 +63,32 @@ export function unknown(schema,at='#') {
     : MAPS.has(k) ? Object.entries(v).flatMap(([n,s])=>unknown(s,at+'/'+k+'/'+n))
     : LISTS.has(k) ? v.flatMap((s,i)=>unknown(s,at+'/'+k+'/'+i))
     : ONE.has(k) ? unknown(v,at+'/'+k) : []);
+}
+
+// A reference to another contract is drawn in once, under $defs as ext-<n>, its own definitions as ext-<n>.<name>; the references inside
+// it are drawn in the same way. A reference to a contract not among those given is refused.
+export function inlined(schema,contracts=[]) {
+  const byId=new Map([...contracts].filter(c=>c && typeof c.$id==='string').map(c=>[c.$id,c])),defs={},alias=new Map();
+  const walk=(n,f)=>Array.isArray(n)?n.map(x=>walk(x,f)):!n || typeof n!=='object'?n
+    :Object.fromEntries(Object.entries(n).map(([k,v])=>[k,k==='$ref' && typeof v==='string'?f(v):walk(v,f)]));
+  const outer=r=>{
+    if(r.startsWith('#')) return r;
+    const [id,frag='']=r.split('#'),a=pull(id);
+    return '#/$defs/'+a+(frag.startsWith('/$defs/')?'.'+frag.slice(7):frag);
+  };
+  const pull=id=>{
+    if(alias.has(id)) return alias.get(id);
+    const ext=byId.get(id);
+    if(!ext) throw new Error('No contract '+id+' to refer to');
+    const a='ext-'+alias.size,{$defs:inner={},$id:_i,$schema:_s,...copy}=ext;
+    alias.set(id,a);
+    const local=n=>walk(n,r=>r.startsWith('#/$defs/')?'#/$defs/'+a+'.'+r.slice(8):r==='#'?'#/$defs/'+a:outer(r));
+    for(const [k,v] of Object.entries(inner)) defs[a+'.'+k]=local(v);
+    defs[a]=local(copy);
+    return a;
+  };
+  const out=walk(schema,outer);
+  return alias.size?{...out,$defs:{...(out.$defs ?? {}),...defs}}:schema;
 }
 
 function hold(s,v,at,root,out) {

@@ -1,0 +1,189 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/experience-contract.json",
+ "title": "A design's experience contract: the first upstream contract",
+ "description": "data/experience-contract.json in any design: the experience a person must be able to achieve, the service that fulfils it and, for each scene, the canonical feature that speaks for it. Every scene of the design is a view of the service with a feature file of its own, and each of its beats names the scenario of that feature it demonstrates (its scene contract's `serves`), so a caption speaks the feature's language and every claim on the screen traces up to the experience and down to the contracts, circuits and evidence that fulfil it. docs/integration/scripts/coverage.mjs carries it into every integration plan's map, and counts a design that holds none as owing one. The rule is docs/scenario-driven-architecture.md. The owner, 2026-12-22: “from a UX perspective, that's our first upstream flow is from a user perspective, a user experience. What is that experience should be? That's the first contract, right? That's upstream. Then everything downstream, fulfilling that contract are downstream contracts, downstream flow, downstream circuits”",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "service",
+  "features",
+  "consumers"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "providerNames": {
+   "type": "object",
+   "description": "Spoken names for providers of subject features. A provider of the service uses the name on its consumer contract. Each name must occur in the scenario’s event or outcome.",
+   "propertyNames": {
+    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+   },
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 80
+   }
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 1500
+  },
+  "service": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "The logical service the design's scenes are views of: declared by its goal, its consumer, where it is used and the sides that realize it. A scene of several scenarios is a service, and several scenes can be views of one. A micro frontend and a backend realize different sides of the same contract; a deployment boundary between them needs a reason of its own.",
+   "required": [
+    "id",
+    "title",
+    "consumer",
+    "goal",
+    "surface",
+    "sides",
+    "boundaries"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 80
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 160
+    },
+    "consumer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 160,
+     "description": "Who the experience is for: the feature's story names the same person."
+    },
+    "goal": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400,
+     "description": "What the consumer must be able to accomplish, in their words."
+    },
+    "surface": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "Where the experience happens: the place and view the design draws."
+    },
+    "sides": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "side",
+       "says",
+       "by"
+      ],
+      "properties": {
+       "side": {
+        "enum": [
+         "micro-frontend",
+         "backend"
+        ]
+       },
+       "says": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+       },
+       "by": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 160
+        },
+        "description": "What realizes this side, by the id it is published and bound under (a need's `by`, a view, a capability)."
+       }
+      }
+     }
+    },
+    "boundaries": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400,
+     "description": "What is settled about deployment boundaries, and why."
+    }
+   }
+  },
+  "features": {
+   "type": "array",
+   "minItems": 1,
+   "description": "One canonical feature for each scene of the design, kept as its own Gherkin file (data/features/<feature>.feature) and read into this contract by circuit maintenance's scripts/experience.mjs. Every scene has exactly one, every feature speaks for exactly one scene, and the scene's steps are its scenarios, in order. The owner, 2026-12-22: “there should be a separate feature file for each scene. Each feature file has multiple scenarios that drive the steps in the scene.”",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "scene",
+     "feature"
+    ],
+    "properties": {
+     "scene": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80,
+      "description": "The scene this feature speaks for, by its id (data/scenes/<scene>.json)."
+     },
+     "feature": {
+      "$ref": "https://www.sidefx.io/contracts/sfx-platform/sej/feature-spec.json",
+      "description": "The canonical feature that speaks for the scene: its story is the consumer's goal there, its scenarios the scene's steps, its outcomes what the person can be told, its providers what the service consumes downstream. Every scenario or use case a scene holds is one of its scenarios, written in Gherkin: Given its input, When its event, Then its outcome, each with at least one step.",
+      "required": [
+       "scenarios"
+      ],
+      "properties": {
+       "scenarios": {
+        "minItems": 1,
+        "items": {
+         "required": [
+          "providers"
+         ],
+         "properties": {
+          "given": {
+           "minItems": 1,
+           "items": {
+            "minLength": 1
+           }
+          },
+          "when": {
+           "minItems": 1,
+           "items": {
+            "minLength": 1
+           }
+          },
+          "then": {
+           "minItems": 1,
+           "items": {
+            "minLength": 1
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "consumers": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "https://www.sidefx.io/contracts/sfx-platform/sej/consumer-contract.json"
+   },
+   "description": "Every consumer downstream of the experience, each with its consumer contract: what realizes each side of the service and each provider of a feature, and every agent and model involved. The contracts they consume and produce make the flow from the features' inputs to their outcomes, derived from contract identities: every contract consumed is a feature's input or produced by another consumer, every contract produced is consumed or is a feature's outcome, and every consumer stands on a path from an input to an outcome. A design's check holds it."
+  }
+ }
+}

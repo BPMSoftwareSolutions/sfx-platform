@@ -1,76 +1,78 @@
 {
-  "$schema": "contracts/registry.schema.json",
-  "documents": [
-    {
-      "file": "data/inspect.json",
-      "as": "inspect"
-    },
-    {
-      "file": "data/sej.json",
-      "as": "sej"
-    },
-    {
-      "file": "data/operators.json",
-      "as": "operators"
-    },
-    {
-      "file": "data/kernels.json",
-      "as": "kernels"
-    },
-    {
-      "file": "data/repairs.json",
-      "as": "repairs"
-    },
-    {
-      "file": "data/sej-vectors.json",
-      "as": "vectors"
-    },
-    {
-      "file": "data/art.json",
-      "as": "art"
-    },
-    {
-      "file": "data/fit.json",
-      "as": "fit"
-    },
-    {
-      "file": "data/glyph-forms.json",
-      "as": "glyph-forms"
-    },
-    {
-      "file": "data/glyphs.json",
-      "as": "glyphs"
-    },
-    {
-      "file": "data/dispositions.json",
-      "as": "dispositions"
-    },
-    {
-      "file": "data/verify.json",
-      "as": "verify"
-    }
-  ],
-  "contracts": [
-    "contracts/art.schema.json",
-    "contracts/dispositions.schema.json",
-    "contracts/explorer.schema.json",
-    "contracts/feature-spec.schema.json",
-    "contracts/fit.schema.json",
-    "contracts/glyph-forms.schema.json",
-    "contracts/glyphs.schema.json",
-    "contracts/graph.schema.json",
-    "contracts/inspect.schema.json",
-    "contracts/kernels.schema.json",
-    "contracts/operators.schema.json",
-    "contracts/panels.schema.json",
-    "contracts/registry.schema.json",
-    "contracts/repairs.schema.json",
-    "contracts/sej-edit.schema.json",
-    "contracts/sej-source.schema.json",
-    "contracts/sej-vectors.schema.json",
-    "contracts/sej.schema.json",
-    "contracts/sweep.schema.json",
-    "contracts/verify.schema.json",
-    "contracts/workspace.schema.json"
-  ]
+ "$schema": "contracts/registry.schema.json",
+ "documents": [
+  {
+   "file": "data/inspect.json",
+   "as": "inspect"
+  },
+  {
+   "file": "data/sej.json",
+   "as": "sej"
+  },
+  {
+   "file": "data/operators.json",
+   "as": "operators"
+  },
+  {
+   "file": "data/kernels.json",
+   "as": "kernels"
+  },
+  {
+   "file": "data/repairs.json",
+   "as": "repairs"
+  },
+  {
+   "file": "data/sej-vectors.json",
+   "as": "vectors"
+  },
+  {
+   "file": "data/art.json",
+   "as": "art"
+  },
+  {
+   "file": "data/fit.json",
+   "as": "fit"
+  },
+  {
+   "file": "data/glyph-forms.json",
+   "as": "glyph-forms"
+  },
+  {
+   "file": "data/glyphs.json",
+   "as": "glyphs"
+  },
+  {
+   "file": "data/dispositions.json",
+   "as": "dispositions"
+  },
+  {
+   "file": "data/verify.json",
+   "as": "verify"
+  }
+ ],
+ "contracts": [
+  "contracts/art.schema.json",
+  "contracts/consumer-contract.schema.json",
+  "contracts/dispositions.schema.json",
+  "contracts/experience-contract.schema.json",
+  "contracts/explorer.schema.json",
+  "contracts/feature-spec.schema.json",
+  "contracts/fit.schema.json",
+  "contracts/glyph-forms.schema.json",
+  "contracts/glyphs.schema.json",
+  "contracts/graph.schema.json",
+  "contracts/inspect.schema.json",
+  "contracts/kernels.schema.json",
+  "contracts/operators.schema.json",
+  "contracts/panels.schema.json",
+  "contracts/registry.schema.json",
+  "contracts/repairs.schema.json",
+  "contracts/sej-edit.schema.json",
+  "contracts/sej-source.schema.json",
+  "contracts/sej-vectors.schema.json",
+  "contracts/sej.schema.json",
+  "contracts/sweep.schema.json",
+  "contracts/verify.schema.json",
+  "contracts/workspace.schema.json"
+ ]
 }

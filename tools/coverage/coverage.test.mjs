@@ -16,12 +16,14 @@ const PLANS = fs.readdirSync(DOCS).filter((f) => /^[a-z0-9-]+\.json$/.test(f) &&
 // The frontend-kernel map is from d5f1aa61. The catalogue plan at 16186705 adds Publishing, operation characteristics and Readiness, each stage with what it saves.
 const NAMED = {
   'foundry': 'sha256:f08dd2dc6e4f41de0b6a18d1258db1a785d896bec189d1047dae5ac58ba36a93',
-  'sej-engine': 'sha256:aa6d7be1b278d3879df2b49033597ecc70a12d70e040750c8a9a97c67eed2615',
+  // The shared engine's, the coding agent's and the frontend kernel's maps are their plans' at the design commit repository transformation's
+  // adoption commit names (December 22): each design owes its experience contract, and the engine adopts the experience contract.
+  'sej-engine': 'sha256:8f6bfde39d6fcbea4ba30f7f6bbf66d64948c6fc618c0804a7de2cb720b15d41',
   'api-catalogue-maintenance': 'sha256:685cb9bde42fed74079a714c74cad01d5e41c16e395896d0e33c8bb122776b46',
-  'coding-agent': 'sha256:96214003',
+  'coding-agent': 'sha256:655241a1a08ec4219ac2ae95d75537357e896e06fcf657e9eee38a4c71e33625',
   'run-analysis': 'sha256:ecf957f6',
   'capability-experience': 'sha256:5812e152',
-  'frontend-kernel': 'sha256:4729a9ae0d901ccaa70ecd78620c4ee389872942f157a81ed8184b8a230ddd1b',
+  'frontend-kernel': 'sha256:b9ca94a65c876fee72af9aa61c4cb27cb63d6182d34ad0f5e4eb49ec0f31f83b',
   // Formal verification's map is the one its plan names, at the design commit its adoption commit names.
   'formal-verification': 'sha256:2566d18220e7820f899574ab83b6023dbb7e8bae6274138b4f47a1f16c70705e',
   // Repository transformation's map is the one its plan names, at the design commit its adoption commit names (December 22).

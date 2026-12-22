@@ -1,0 +1,161 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/consumer-contract.json",
+ "title": "A downstream consumer's contract with the experience it fulfils",
+ "description": "One entry of an experience contract's `consumers` (circuit maintenance's contracts/experience-contract.draft.schema.json): a part downstream of the experience that fulfils it, an agent or a model the agents call as much as a module of the micro frontend, a capability or the platform, bound by the id it is published and bound under. It names the contracts it consumes and the contracts it produces, so the flow from the experience's input to its outcome is derived from contract identities and checked, never drawn by hand; the feature's scenarios it serves; its own obligation in the feature's language, Given what it consumes, When its event, Then what it produces; what it may never do, written and never assumed, and every agent and model holds at least one; and how it is proven. The rule is docs/scenario-driven-architecture.md. The owner, 2026-12-22: “Every downstream consumer from the original upstream experience contract must have a consumer contract, including the agents involved in the transformation.”",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "word",
+  "kind",
+  "side",
+  "consumes",
+  "produces",
+  "serves",
+  "given",
+  "when",
+  "then",
+  "never",
+  "proven"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 80,
+   "description": "The id it is published and bound under: a side's `by`, a provider's id."
+  },
+  "word": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80
+  },
+  "kind": {
+   "enum": [
+    "agent",
+    "model",
+    "capability",
+    "platform",
+    "module"
+   ],
+   "description": "An agent that acts for the person, a model an agent calls for an answer under contract, a capability of the catalogue, the platform's own runtime, or a module of the micro frontend."
+  },
+  "side": {
+   "enum": [
+    "micro-frontend",
+    "backend"
+   ]
+  },
+  "consumes": {
+   "$ref": "#/$defs/contracts",
+   "description": "The contracts it reads: the experience's input contract, or what another consumer produces."
+  },
+  "produces": {
+   "$ref": "#/$defs/contracts",
+   "description": "The contracts it hands on: what another consumer reads, or the experience's outcome contract."
+  },
+  "serves": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$",
+    "maxLength": 80
+   },
+   "description": "The feature's scenarios it fulfils, by id."
+  },
+  "given": {
+   "$ref": "#/$defs/steps"
+  },
+  "when": {
+   "$ref": "#/$defs/steps"
+  },
+  "then": {
+   "$ref": "#/$defs/steps"
+  },
+  "never": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 200
+   },
+   "description": "What it may never do: the bounds of its authority, each checkable."
+  },
+  "proven": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "by",
+    "says"
+   ],
+   "properties": {
+    "by": {
+     "enum": [
+      "fixtures",
+      "loop",
+      "render"
+     ],
+     "description": "Its fixtures, run through the kernel to the outcomes they declare; the agent loop, which holds each answer to the contract it produces and declines what can't be held; or the view's data-driven test under its UX contract."
+    },
+    "says": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    }
+   }
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "enum": [
+       "agent",
+       "model"
+      ]
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "never": {
+      "minItems": 1
+     },
+     "proven": {
+      "properties": {
+       "by": {
+        "const": "loop"
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "$defs": {
+  "contracts": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9.-]*$",
+    "maxLength": 120
+   }
+  },
+  "steps": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 300
+   }
+  }
+ }
+}

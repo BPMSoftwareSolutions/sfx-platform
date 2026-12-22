@@ -13,7 +13,8 @@
     {
       "id": "frontend-kernel",
       "scenes": 18,
-      "digest": "sha256:b5b3f3993bee3046308b087ec43dfa29a2a5c92c8fe5a710d3908be7285d0cc9"
+      "digest": "sha256:b5b3f3993bee3046308b087ec43dfa29a2a5c92c8fe5a710d3908be7285d0cc9",
+      "experience": "owed"
     }
   ],
   "surfaces": [
@@ -7069,6 +7070,9 @@
     "style": [
       "carried"
     ],
+    "served": [
+      "reference"
+    ],
     "kernels": [
       "recorded",
       "wired",
@@ -7081,6 +7085,8 @@
     "chapters": 61,
     "beats": 240,
     "sej": 14,
+    "served": 0,
+    "owed": 1,
     "agent": 30,
     "hooks": 203,
     "screens": 80,

@@ -14,7 +14,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { problems, unknown } from '../../live-circuit/circuit/contract-check.js';
+import { inlined, problems, unknown } from '../../live-circuit/circuit/contract-check.js';
 import { recorder } from './evidence.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -82,7 +82,9 @@ export function heldOf(design, name, R) {
   const refused = unknown(schema);
   if (refused.length) why.push(`it uses keywords the contract check refuses: ${refused.slice(0, 4).join(', ')}`);
   const docs = R.documents.get(file) ?? [];
-  for (const { file: f, doc } of docs) for (const p of problems(schema, doc).slice(0, 3)) why.push(`${f} ${p}`);
+  // A contract that names another by $id is held with the registered contract it names drawn in.
+  const whole = docs.length ? inlined(schema, [...R.registered.keys()].map((k) => json(path.join(ROOT, k)))) : schema;
+  for (const { file: f, doc } of docs) for (const p of problems(whole, doc).slice(0, 3)) why.push(`${f} ${p}`);
   return { file, held: why.length === 0, documents: docs.length, why };
 }
 

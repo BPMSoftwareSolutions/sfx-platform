@@ -12,7 +12,8 @@
     {
       "id": "coding-agent",
       "scenes": 14,
-      "digest": "sha256:9780ca7e92a5dec1505010262a94b9af2f033918723470530d2f653aa18e1bac"
+      "digest": "sha256:9780ca7e92a5dec1505010262a94b9af2f033918723470530d2f653aa18e1bac",
+      "experience": "owed"
     }
   ],
   "surfaces": [
@@ -22,6 +23,7 @@
       "address": "/circuit/agent",
       "page": "live-circuit/circuit/agent.html",
       "stylesheet": "live-circuit/circuit/agent.css",
+      "circuits": true,
       "panels": [
         {
           "id": "agent",
@@ -6307,6 +6309,44 @@
       }
     ]
   },
+  "kernels": {
+    "design": "circuit-maintenance",
+    "file": "data/kernels.json",
+    "digest": "sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7",
+    "rule": "Every provider a circuit draws on a surface that draws circuits stands under exactly one runtime kernel, wired to it once: the kernel its profile names (a profile of the kernels document, or the one its port's declared language gives it), else the run's own kernel through the generic capability invocation, which is the document's first when the run names none.",
+    "kernels": [
+      {
+        "id": "node",
+        "word": "Node",
+        "runtime": "Node 20.19.0"
+      },
+      {
+        "id": "csharp",
+        "word": ".NET",
+        "runtime": ".NET 10.0.6"
+      },
+      {
+        "id": "java",
+        "word": "Java",
+        "runtime": "Java 21.0.12"
+      },
+      {
+        "id": "python",
+        "word": "Python",
+        "runtime": "Python 3.12.10"
+      }
+    ],
+    "profiles": {
+      "triage-ticket": "node",
+      "invoice-late-fee": "csharp",
+      "stock-reorder": "java",
+      "earnings-quality": "python"
+    },
+    "run": "node",
+    "surfaces": [
+      "agent"
+    ]
+  },
   "evidence": {
     "beat": [
       "replay",
@@ -6326,6 +6366,15 @@
     ],
     "style": [
       "carried"
+    ],
+    "served": [
+      "reference"
+    ],
+    "kernels": [
+      "recorded",
+      "wired",
+      "rule",
+      "seen"
     ]
   },
   "totals": {
@@ -6333,12 +6382,15 @@
     "chapters": 69,
     "beats": 281,
     "sej": 36,
+    "served": 0,
+    "owed": 1,
     "agent": 2,
     "hooks": 148,
     "screens": 69,
     "captures": 304,
     "panels": 4,
     "contracts": 9,
-    "styles": 1
+    "styles": 1,
+    "kernels": 304
   }
 }

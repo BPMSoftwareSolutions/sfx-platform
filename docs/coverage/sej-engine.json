@@ -10,7 +10,8 @@
     {
       "id": "circuit-maintenance",
       "scenes": 17,
-      "digest": "sha256:0221715056c6a199a39c057e2a2f3f1b30ad10d83e1fd1cd9104821e4a3a5d06"
+      "digest": "sha256:0221715056c6a199a39c057e2a2f3f1b30ad10d83e1fd1cd9104821e4a3a5d06",
+      "experience": "owed"
     }
   ],
   "surfaces": [
@@ -10668,7 +10669,12 @@
       {
         "design": "circuit-maintenance",
         "name": "feature-spec",
-        "digest": "sha256:4fd55b54ebfbec8ed57cc6836404bbc0ba42bbccdf5d8fd325cf8de911b2d023"
+        "digest": "sha256:8caccb1ed1bf71929dd849ebfc11419259c188489d01383cc42368e4e51dc6f1"
+      },
+      {
+        "design": "circuit-maintenance",
+        "name": "experience-contract",
+        "digest": "sha256:76f2b219974562be49ca3d4ec2864184cc9501d58b4a5df8c7a282ec70be037e"
       },
       {
         "design": "circuit-maintenance",
@@ -10730,7 +10736,7 @@
       {
         "design": "circuit-maintenance",
         "name": "styles/circuit.css",
-        "digest": "sha256:4c78d2c9ee6197cf5d4b6c16378f2d3e871f5a6d0ee31aa4dc3b9412dab9b501"
+        "digest": "sha256:f6613add88ff6c92782a6591973c27d124ce77a934f9ebde6ea70cbc70144348"
       }
     ]
   },
@@ -10793,6 +10799,9 @@
     "style": [
       "carried"
     ],
+    "served": [
+      "reference"
+    ],
     "kernels": [
       "recorded",
       "wired",
@@ -10805,12 +10814,14 @@
     "chapters": 90,
     "beats": 431,
     "sej": 91,
+    "served": 0,
+    "owed": 1,
     "agent": 30,
     "hooks": 484,
     "screens": 108,
     "captures": 482,
     "panels": 8,
-    "contracts": 15,
+    "contracts": 16,
     "styles": 1,
     "kernels": 398
   }

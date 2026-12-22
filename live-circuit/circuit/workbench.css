@@ -253,7 +253,7 @@ button.tile:hover { transform: translateY(-1px); }
 .tile.is-press { transform: translateY(1px); background: color-mix(in srgb, var(--tone) 12%, var(--panel)); }
 .pop { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 30; width: max(100%, 320px); padding: 11px 13px; border-radius: 11px; background: var(--panel2); border: 1px solid var(--line2); box-shadow: var(--shadow); display: none; gap: 4px; font-size: 12.5px; color: var(--ink2); text-align: left; font-weight: 400; pointer-events: none; }
 .pop b { color: var(--ink); font-size: 13px; }
-.pop span { white-space: pre-wrap; word-break: break-word; color: var(--ink); }
+.pop span:not(.ca-paint *) { white-space: pre-wrap; word-break: break-word; color: var(--ink); }
 .pop em { color: var(--ink3); font-style: normal; font-size: 11.5px; }
 .tile:hover .pop, .tile:focus-visible .pop, .tile.is-hover .pop, .chips .chip:hover .pop, .chips .chip.is-hover .pop { display: grid; }
 .chips .chip .pop { left: auto; right: 0; bottom: calc(100% + 8px); width: 320px; }
