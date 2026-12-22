@@ -1,0 +1,2633 @@
+{
+ "$schema": "../sej/contracts/experience-contract.schema.json",
+ "about": "The engineer’s experience is the first upstream contract. The .feature file owns the canonical feature and every step’s Given, When and Then. The feature below is its checked projection. The service and all downstream consumers, including the agent and its models, refer to the same scenario identities.",
+ "service": {
+  "id": "repository-transformation",
+  "title": "Transform, verify, publish, execute and debug a repository’s canonical features",
+  "consumer": "An engineer",
+  "goal": "My agent transforms my repository into canonical features and monotonic scenario circuits. I browse the original files and the new SEJ project, verify the flow with fixtures, publish the verified files and watch the integrated circuit run. I edit SEJ with IntelliSense, step across calls and verify a fix against the same case.",
+  "surface": "Project code in the SideFX IDE. Keep the collapsible Explorer beside the editor, Assembly and Rules. Track the selected circuit without leaving the active view.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The explorer separates the read-only import from editable SEJ. Each circuit has its own file, linked feature, fixtures and calls. Edit with IntelliSense, inspect a provider, run a fixture, compare UI or terminal output and step between files alongside the active circuit. Preview exactly what will be published.",
+    "by": [
+     "console-layout-js",
+     "ide-js",
+     "scenarios-js",
+     "scenarios-sej-js",
+     "invocation-join",
+     "sej-editor"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The agent transforms the code, accounts for every behavior and verifies the handoffs. On approval the catalogue declares the features and stores their circuits by digest. The bound kernels run the published circuit on current input or isolated fixtures and stream each result as it occurs. Reproduce and verify repairs in isolation before publication.",
+    "by": [
+     "transformation-agent",
+     "inference-model",
+     "wording-model",
+     "read-code-into-circuit",
+     "bound-kernel",
+     "propose-project-scenarios",
+     "resolve-scenario-obligation",
+     "bind-feature-obligation",
+     "verify-scenario",
+     "retain-scenario-identity",
+     "declare-feature-obligation",
+     "publish-project-scenarios",
+     "run-scenario-circuit"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. Its micro frontend and backend realize two sides of this contract; where they deploy is not settled by it, and a boundary between them needs a reason of its own."
+ },
+ "features": [
+  {
+   "scene": "transform",
+   "feature": {
+    "id": "transform-repository.v1",
+    "title": "Transform a repository into canonical features and monotonic scenario circuits",
+    "story": {
+     "as": "an engineer",
+     "want": "my AI agent to transform an entire repository of code into canonical features and monotonic scenario circuits",
+     "soThat": "every behavior and every step of the code is accounted for, with very little friction, and I never see unresolved steps or meaningless circuits."
+    },
+    "input": {
+     "contract": "repository-transformation-request.v1",
+     "fields": [
+      {
+       "name": "repository",
+       "type": "string",
+       "says": "The repository to transform.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The exact revision, by its digest.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "repository-transformation-requested",
+     "responsibility": "Transform every behavior of the repository into scenarios of canonical features, and account for every step of its code."
+    },
+    "outcomes": [
+     {
+      "id": "TRANSFORMED",
+      "classification": "success",
+      "says": "Every behavior of the revision is a scenario of a canonical feature, each scenario is a monotonic circuit to one outcome, and every step is accounted for."
+     },
+     {
+      "id": "EXCEPTION",
+      "classification": null,
+      "says": "Only what no case can decide comes back: a choice, once, with the evidence on both sides."
+     }
+    ],
+    "providers": [
+     {
+      "step": "files",
+      "id": "sej-editor",
+      "kind": "platform",
+      "spec": null,
+      "says": "Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review."
+     },
+     {
+      "step": "read",
+      "id": "read-code-into-circuit",
+      "kind": "capability",
+      "spec": null,
+      "says": "Read the code into SEJ by rule: every circuit, step and public behavior."
+     },
+     {
+      "step": "observe",
+      "id": "bound-kernel",
+      "kind": "platform",
+      "spec": null,
+      "says": "Run the declared behavior through the kernel selected by its binding and record its effects."
+     },
+     {
+      "step": "decompose",
+      "id": "propose-project-scenarios",
+      "kind": "capability",
+      "spec": null,
+      "says": "Write the scenarios document from the rule’s answers, every step accounted for, and send what no declaration explains to inference."
+     },
+     {
+      "step": "infer",
+      "id": "inference-model",
+      "kind": "model",
+      "spec": null,
+      "says": "Propose the alternatives for a behavior no declaration explains, select a default and justify it case by case."
+     },
+     {
+      "step": "decide",
+      "id": "resolve-scenario-obligation",
+      "kind": "capability",
+      "spec": null,
+      "says": "Decide by rule which declared or inferred feature each behavior serves."
+     },
+     {
+      "step": "word",
+      "id": "wording-model",
+      "kind": "model",
+      "spec": null,
+      "says": "Name each scenario and step for the work it does."
+     },
+     {
+      "step": "bind",
+      "id": "bind-feature-obligation",
+      "kind": "capability",
+      "spec": null,
+      "says": "Bind each feature’s operations to the code that carries them out."
+     },
+     {
+      "step": "keep",
+      "id": "retain-scenario-identity",
+      "kind": "capability",
+      "spec": null,
+      "says": "Keep the engineer’s choice while the evidence behind it holds."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "transform",
+      "title": "Transform the repository",
+      "given": [
+       "the engineer has selected a repository revision"
+      ],
+      "when": [
+       "the engineer asks for a transformation"
+      ],
+      "then": [
+       "the SideFX agent starts with the entire repository"
+      ],
+      "providers": [
+       "transformation-agent"
+      ]
+     },
+     {
+      "id": "browse-projects",
+      "title": "Compare the imported and transformed projects",
+      "given": [
+       "the repository has been transformed"
+      ],
+      "when": [
+       "the engineer opens the original code"
+      ],
+      "then": [
+       "the project editor shows both file trees and the original source"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "open-circuit-file",
+      "title": "Inspect the executable source of truth",
+      "given": [
+       "each circuit has its own SEJ file"
+      ],
+      "when": [
+       "the engineer opens a circuit from the transformed project"
+      ],
+      "then": [
+       "the project editor shows its executable steps and linked feature"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "follow-file-call",
+      "title": "Follow a declared call in the explorer",
+      "given": [
+       "a circuit calls another circuit"
+      ],
+      "when": [
+       "the engineer follows that call in the tree"
+      ],
+      "then": [
+       "the project editor opens the target file and identifies the caller"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "read-behavior",
+      "title": "Observe the repository’s behavior",
+      "given": [
+       "a repository revision is ready"
+      ],
+      "when": [
+       "the code reader finds each public behavior"
+      ],
+      "then": [
+       "the bound kernel records its effects"
+      ],
+      "providers": [
+       "read-code-into-circuit",
+       "bound-kernel"
+      ]
+     },
+     {
+      "id": "track-circuit",
+      "title": "Find the selected circuit in the project",
+      "given": [
+       "the explorer is visible beside the assembly"
+      ],
+      "when": [
+       "the engineer selects a circuit"
+      ],
+      "then": [
+       "the project editor highlights its SEJ file and keeps the circuit in view"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "hide-explorer",
+      "title": "Make more room for the circuit",
+      "given": [
+       "a circuit is selected"
+      ],
+      "when": [
+       "the engineer hides the explorer"
+      ],
+      "then": [
+       "the project editor gives the same circuit more room"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "restore-explorer",
+      "title": "Return to the selected file",
+      "given": [
+       "the explorer is hidden"
+      ],
+      "when": [
+       "the engineer restores the sidebar"
+      ],
+      "then": [
+       "the project editor reveals the current circuit’s SEJ file"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "decompose",
+      "title": "Separate responsibilities",
+      "given": [
+       "several behaviors share an implementation"
+      ],
+      "when": [
+       "scenario discovery separates their responsibilities"
+      ],
+      "then": [
+       "each circuit runs forward to one declared outcome"
+      ],
+      "providers": [
+       "propose-project-scenarios"
+      ]
+     },
+     {
+      "id": "infer",
+      "title": "Explain a new behavior",
+      "given": [
+       "no feature explains a behavior"
+      ],
+      "when": [
+       "the inference model proposes alternatives and justifies a default"
+      ],
+      "then": [
+       "the resolver confirms the choice against every case"
+      ],
+      "providers": [
+       "inference-model",
+       "resolve-scenario-obligation"
+      ]
+     },
+     {
+      "id": "exception",
+      "title": "Escalate a choice the evidence cannot settle",
+      "given": [
+       "several responsibilities could explain one behavior"
+      ],
+      "when": [
+       "the resolver finds no case that distinguishes them"
+      ],
+      "then": [
+       "the SideFX agent asks the engineer to decide"
+      ],
+      "providers": [
+       "resolve-scenario-obligation",
+       "transformation-agent"
+      ]
+     },
+     {
+      "id": "compare-alternatives",
+      "title": "Compare the remaining alternatives",
+      "given": [
+       "the same observation supports competing explanations"
+      ],
+      "when": [
+       "the resolver compares the outcomes across cases"
+      ],
+      "then": [
+       "the engineer sees which alternatives still fit"
+      ],
+      "providers": [
+       "resolve-scenario-obligation"
+      ]
+     },
+     {
+      "id": "retain-decision",
+      "title": "Retain the engineer’s decision",
+      "given": [
+       "the evidence leaves a choice to the engineer"
+      ],
+      "when": [
+       "the engineer chooses the intended responsibility"
+      ],
+      "then": [
+       "the identity service keeps that choice while the evidence holds"
+      ],
+      "providers": [
+       "retain-scenario-identity"
+      ]
+     },
+     {
+      "id": "account-for-steps",
+      "title": "Account for every step",
+      "given": [
+       "each responsibility has a name"
+      ],
+      "when": [
+       "the binding service connects operations to code"
+      ],
+      "then": [
+       "every step belongs to a feature"
+      ],
+      "providers": [
+       "bind-feature-obligation"
+      ]
+     },
+     {
+      "id": "inspect-assembly",
+      "title": "Follow the connections",
+      "given": [
+       "every behavior has a feature"
+      ],
+      "when": [
+       "the engineer opens the assembly"
+      ],
+      "then": [
+       "each call connects a provider to its consumer"
+      ],
+      "providers": [
+       "console-layout-js"
+      ]
+     },
+     {
+      "id": "inspect-responsibility",
+      "title": "Trace one responsibility across the code",
+      "given": [
+       "one responsibility spans several parts of the repository"
+      ],
+      "when": [
+       "the engineer opens the circuit view"
+      ],
+      "then": [
+       "each operation leads to the code that fulfills it"
+      ],
+      "providers": [
+       "ide-js"
+      ]
+     },
+     {
+      "id": "check-default",
+      "title": "Check the model’s recommendation",
+      "given": [
+       "the model has justified a default among alternatives"
+      ],
+      "when": [
+       "the resolver compares their predictions with the observations"
+      ],
+      "then": [
+       "only the supported explanation remains"
+      ],
+      "providers": [
+       "resolve-scenario-obligation"
+      ]
+     },
+     {
+      "id": "distinguish-alternatives",
+      "title": "Inspect the distinguishing case",
+      "given": [
+       "competing explanations predict different outcomes"
+      ],
+      "when": [
+       "the resolver checks the distinguishing case"
+      ],
+      "then": [
+       "the observed effect shows which prediction holds"
+      ],
+      "providers": [
+       "resolve-scenario-obligation"
+      ]
+     },
+     {
+      "id": "transform-savings",
+      "title": "Review the transformation",
+      "given": [
+       "every step now serves a feature"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the assembly shows how many decisions the agent handled"
+      ],
+      "providers": [
+       "console-layout-js"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "repository-transformation-result.v1",
+    "purpose": "The SideFX agent reads the code by rule, finds every public behavior and observes it, and separates the responsibilities it finds into scenarios of canonical features. A behavior no declaration explains goes to inference, which must propose alternatives and justify a default the resolver confirms. Each scenario runs forward from its input through its providers to one declared outcome, and every step is accounted for by the feature it serves. Only a choice no case can decide comes back to the engineer, once. The canonical feature defines the behavior. Start with the original repository in a file explorer. Keep it read-only for comparison. After transformation, the SEJ files are the executable source of truth. Give each scenario circuit one addressable SEJ file. Show the transformed project beside the import, with canonical feature files, fixture data, bindings and declared calls. A caller and all its consumers refer to the same file. Internal implementation sources remain subordinate to their scenario. Keep the file explorer available as a collapsible sidebar across the editor, assembly, rules, verification, execution and debugging. Show it by default. Selecting a circuit reveals and highlights its SEJ file without replacing the assembly or taking focus from it. Track changes while the sidebar is hidden. Restore the current selection on reopening. Preserve open tabs, edits, the active run and paused frames."
+   }
+  },
+  {
+   "scene": "verify",
+   "feature": {
+    "id": "verify-repository.v1",
+    "title": "Verify the transformed circuits against the original code and computational fixtures",
+    "story": {
+     "as": "an engineer",
+     "want": "to verify every transformed circuit with computational fixtures and trace any component back to the original code with my team",
+     "soThat": "we can compare the inputs, operations, providers and outcomes with the exact implementation before publishing."
+    },
+    "input": {
+     "contract": "scenario-verification-request.v1",
+     "fields": [
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The transformed revision, by its digest.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "scenarios",
+       "type": "string",
+       "says": "The scenarios document to verify, by its digest.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "scenario-verification-requested",
+     "responsibility": "Run each fixture through its bound kernel, check downstream handoffs and trace the selected circuit component to its original source for team review."
+    },
+    "outcomes": [
+     {
+      "id": "VERIFIED",
+      "classification": "success",
+      "says": "Every fixture reached the outcome it declares through its kernel, and every handoff to a downstream consumer held."
+     },
+     {
+      "id": "UNVERIFIED",
+      "classification": "failure",
+      "says": "A fixture missed the outcome it declares: shown on its circuit, and nothing is published until it holds."
+     }
+    ],
+    "providers": [
+     {
+      "step": "files",
+      "id": "sej-editor",
+      "kind": "platform",
+      "spec": null,
+      "says": "Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review."
+     },
+     {
+      "step": "verify",
+      "id": "verify-scenario",
+      "kind": "platform",
+      "spec": null,
+      "says": "Run each scenario’s fixtures through its kernel to the outcome it declares."
+     },
+     {
+      "step": "observe",
+      "id": "bound-kernel",
+      "kind": "platform",
+      "spec": null,
+      "says": "Run the declared behavior through the kernel selected by its binding and record its effects."
+     },
+     {
+      "step": "decide",
+      "id": "resolve-scenario-obligation",
+      "kind": "capability",
+      "spec": null,
+      "says": "Run the rule’s own fixtures in either declaration order."
+     },
+     {
+      "step": "inspect",
+      "id": "ide-js",
+      "kind": "platform",
+      "spec": null,
+      "says": "Keep the selected component, fixture outcome and original source in view together."
+     },
+     {
+      "step": "locate",
+      "id": "scenarios-js",
+      "kind": "platform",
+      "spec": null,
+      "says": "Resolve every contributing source range and link to its file and lines at the original commit."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "verify",
+      "title": "Verify the circuits",
+      "given": [
+       "the whole repository has been transformed"
+      ],
+      "when": [
+       "the engineer requests verification"
+      ],
+      "then": [
+       "the verifier runs each fixture through its bound kernel"
+      ],
+      "providers": [
+       "verify-scenario"
+      ]
+     },
+     {
+      "id": "compare-source-files",
+      "title": "Compare executable steps with their origin",
+      "given": [
+       "a transformed operation has a source binding"
+      ],
+      "when": [
+       "the engineer opens its original implementation"
+      ],
+      "then": [
+       "the project editor shows the corresponding source lines beside the SEJ"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "check-outcomes",
+      "title": "Check the fixture results",
+      "given": [
+       "all fixtures have finished running"
+      ],
+      "when": [
+       "the verifier checks the results"
+      ],
+      "then": [
+       "only cases that reached their declared outcome pass"
+      ],
+      "providers": [
+       "verify-scenario"
+      ]
+     },
+     {
+      "id": "inspect-fixtures",
+      "title": "Inspect the fixtures for a scenario",
+      "given": [
+       "a scenario has several cases"
+      ],
+      "when": [
+       "the verifier runs them through the bound kernel"
+      ],
+      "then": [
+       "each result appears on that scenario’s circuit"
+      ],
+      "providers": [
+       "verify-scenario",
+       "bound-kernel"
+      ]
+     },
+     {
+      "id": "inspect-effect",
+      "title": "Inspect the effect of a fixture",
+      "given": [
+       "a fixture supplies the starting state"
+      ],
+      "when": [
+       "the bound kernel applies the event"
+      ],
+      "then": [
+       "the circuit shows the resulting change"
+      ],
+      "providers": [
+       "bound-kernel"
+      ]
+     },
+     {
+      "id": "review-input",
+      "title": "Trace an input to the original code",
+      "given": [
+       "an input contributed to the observed result"
+      ],
+      "when": [
+       "the engineer selects that input in the circuit view"
+      ],
+      "then": [
+       "the scenario reader shows where the code received it"
+      ],
+      "providers": [
+       "ide-js",
+       "scenarios-js"
+      ]
+     },
+     {
+      "id": "review-provider",
+      "title": "Trace the provider’s implementation",
+      "given": [
+       "several functions contribute to a provider’s effect"
+      ],
+      "when": [
+       "the engineer selects the provider in the circuit view"
+      ],
+      "then": [
+       "the scenario reader links each function to its original lines"
+      ],
+      "providers": [
+       "ide-js",
+       "scenarios-js"
+      ]
+     },
+     {
+      "id": "review-outcome",
+      "title": "Check an outcome against the implementation",
+      "given": [
+       "a fixture reached a declared outcome"
+      ],
+      "when": [
+       "the engineer selects that outcome in the circuit view"
+      ],
+      "then": [
+       "the scenario reader highlights the code that produced it"
+      ],
+      "providers": [
+       "ide-js",
+       "scenarios-js"
+      ]
+     },
+     {
+      "id": "review-operation",
+      "title": "Share an operation’s source in team review",
+      "given": [
+       "the team is reviewing a fixture result"
+      ],
+      "when": [
+       "the engineer selects an operation in the circuit view"
+      ],
+      "then": [
+       "the scenario reader links the original lines beside the result"
+      ],
+      "providers": [
+       "ide-js",
+       "scenarios-js"
+      ]
+     },
+     {
+      "id": "verify-counterexample",
+      "title": "Expose a failed handoff",
+      "given": [
+       "a provider has acknowledged an effect"
+      ],
+      "when": [
+       "the verifier finds that the consumer received a different result"
+      ],
+      "then": [
+       "the circuit shows the failure"
+      ],
+      "providers": [
+       "verify-scenario"
+      ]
+     },
+     {
+      "id": "rules",
+      "title": "Check declaration order",
+      "given": [
+       "one candidate still lacks evidence"
+      ],
+      "when": [
+       "the resolver reverses the declaration order"
+      ],
+      "then": [
+       "the missing evidence still prevents a unique match"
+      ],
+      "providers": [
+       "resolve-scenario-obligation"
+      ]
+     },
+     {
+      "id": "verify-savings",
+      "title": "Review the verification",
+      "given": [
+       "the agent has run the fixtures"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the verifier’s recorded checks show the manual work avoided"
+      ],
+      "providers": [
+       "verify-scenario"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "repository-transformation-result.v1",
+    "purpose": "Each scenario’s fixtures run through the kernel its bindings name, with every provider’s answer mocked and held to its contract. A fixture holds only by reaching the outcome it declares, and the handoff to each downstream consumer is checked too. The resolver’s own fixtures run in either declaration order. A fixture that misses is shown on its circuit, and nothing is published until it holds. Selecting a component opens the original code beside the circuit and the fixture result. Each review link identifies the source repository, immutable commit, file and line range. When several functions contribute, the team can inspect every location. A missing or changed source is identified without guessing a link. Validate the exact SEJ file contents and declared links for the working revision. Keep the imported source immutable and available for comparison. Changing an executable file invalidates the affected verification evidence. Keep the file explorer beside the assembly and the rules. Selecting a circuit or one of its components reveals its SEJ file in the sidebar. Comparing sources keeps the sidebar available."
+   }
+  },
+  {
+   "scene": "publish",
+   "feature": {
+    "id": "publish-repository.v1",
+    "title": "Publish the verified features and their circuits to cloud storage",
+    "story": {
+     "as": "an engineer",
+     "want": "to publish the verified canonical features and their scenario circuits to cloud storage with one approval",
+     "soThat": "they are kept by digest, and a later revision stores only what changed."
+    },
+    "input": {
+     "contract": "publication-request.v1",
+     "fields": [
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The verified revision, by its digest.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "verification",
+       "type": "string",
+       "says": "The verification that held, by its digest.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "authorization",
+       "type": "string",
+       "says": "The engineer’s approval to publish, given once by pattern.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "publication-requested",
+     "responsibility": "Declare each verified feature through the catalogue’s authoring, and store the features and their circuits in cloud storage by digest."
+    },
+    "outcomes": [
+     {
+      "id": "PUBLISHED",
+      "classification": "success",
+      "says": "Every verified feature is declared, and the features and their circuits are stored in cloud storage by digest. A later revision stores only its new binding."
+     }
+    ],
+    "providers": [
+     {
+      "step": "files",
+      "id": "sej-editor",
+      "kind": "platform",
+      "spec": null,
+      "says": "Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review."
+     },
+     {
+      "step": "declare",
+      "id": "declare-feature-obligation",
+      "kind": "capability",
+      "spec": null,
+      "says": "Declare each feature the engineer publishes, through the catalogue’s authoring."
+     },
+     {
+      "step": "publish",
+      "id": "publish-project-scenarios",
+      "kind": "capability",
+      "spec": null,
+      "says": "Persist the canonical features and their scenario circuits in cloud storage, each by its digest."
+     },
+     {
+      "step": "bind",
+      "id": "bind-feature-obligation",
+      "kind": "capability",
+      "spec": null,
+      "says": "Follow the code a later revision moves, and bind the features to it again."
+     },
+     {
+      "step": "verify",
+      "id": "verify-scenario",
+      "kind": "platform",
+      "spec": null,
+      "says": "Verify the moved revision on the same fixtures."
+     },
+     {
+      "step": "keep",
+      "id": "retain-scenario-identity",
+      "kind": "capability",
+      "spec": null,
+      "says": "Keep each published feature’s identity across revisions."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "inspect-project-files",
+      "title": "Review the project before publication",
+      "given": [
+       "the transformed project has passed verification"
+      ],
+      "when": [
+       "the engineer opens the publication manifest"
+      ],
+      "then": [
+       "the project editor lists the feature and SEJ files with their digests"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "publish",
+      "title": "Approve the verified features",
+      "given": [
+       "every required fixture has passed"
+      ],
+      "when": [
+       "the engineer approves the pattern once"
+      ],
+      "then": [
+       "the publisher includes every verified feature"
+      ],
+      "providers": [
+       "publish-project-scenarios"
+      ]
+     },
+     {
+      "id": "persist-features",
+      "title": "Store the features and circuits",
+      "given": [
+       "the engineer has approved publication"
+      ],
+      "when": [
+       "the catalogue declares the features"
+      ],
+      "then": [
+       "the publisher stores them and their circuits in cloud storage by digest"
+      ],
+      "providers": [
+       "declare-feature-obligation",
+       "publish-project-scenarios"
+      ]
+     },
+     {
+      "id": "inspect-publication",
+      "title": "Find a stored circuit",
+      "given": [
+       "the revision has been published"
+      ],
+      "when": [
+       "the engineer opens the publisher’s record"
+      ],
+      "then": [
+       "each circuit shows its digest and storage location"
+      ],
+      "providers": [
+       "publish-project-scenarios"
+      ]
+     },
+     {
+      "id": "inspect-spec",
+      "title": "Inspect a declared feature",
+      "given": [
+       "an inferred feature has been declared"
+      ],
+      "when": [
+       "the engineer opens its catalogue entry"
+      ],
+      "then": [
+       "the specification shows the canonical scenario in Gherkin"
+      ],
+      "providers": [
+       "declare-feature-obligation"
+      ]
+     },
+     {
+      "id": "moved",
+      "title": "Follow a change of location",
+      "given": [
+       "a new revision moves the same code"
+      ],
+      "when": [
+       "the binding service follows the code"
+      ],
+      "then": [
+       "the verifier checks the new revision again"
+      ],
+      "providers": [
+       "bind-feature-obligation",
+       "verify-scenario"
+      ]
+     },
+     {
+      "id": "compare-bindings",
+      "title": "Compare the two revisions",
+      "given": [
+       "the same code has moved"
+      ],
+      "when": [
+       "the scenario reader compares the digests"
+      ],
+      "then": [
+       "only the binding digest has changed"
+      ],
+      "providers": [
+       "scenarios-js"
+      ]
+     },
+     {
+      "id": "follow-binding",
+      "title": "Trace an operation after its code moves",
+      "given": [
+       "an operation’s implementation has moved"
+      ],
+      "when": [
+       "the engineer selects the operation"
+      ],
+      "then": [
+       "the scenario reader shows the same behavior bound to its new location"
+      ],
+      "providers": [
+       "scenarios-js"
+      ]
+     },
+     {
+      "id": "publish-binding",
+      "title": "Reuse the stored circuits",
+      "given": [
+       "all verified circuits remain unchanged"
+      ],
+      "when": [
+       "the engineer publishes the new revision"
+      ],
+      "then": [
+       "the publisher stores only the new binding"
+      ],
+      "providers": [
+       "publish-project-scenarios"
+      ]
+     },
+     {
+      "id": "publish-savings",
+      "title": "Review the publication",
+      "given": [
+       "the new binding has been published"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the publisher’s record shows how much work the agent handled"
+      ],
+      "providers": [
+       "publish-project-scenarios"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "repository-transformation-result.v1",
+    "purpose": "One approval, given once by pattern, publishes every verified feature. The catalogue declares each feature through its authoring, and the features and their circuits are stored in cloud storage by digest. When a later revision moves the same code, the binding follows it, the verifier checks it again, and only the new binding is stored. Preview the exact project that will be stored. Each canonical feature refers to its scenario circuits by identity. Store every SEJ file and its declared dependencies by digest, together with the fixture and binding references needed to reproduce the project. Preserve the import by reference. Reject stale verification and unverified edits. Keep the file explorer alongside the manifest and highlight the selected circuit’s SEJ file during inspection."
+   }
+  },
+  {
+   "scene": "execute",
+   "feature": {
+    "id": "execute-scenario-circuit.v1",
+    "title": "Execute a published circuit on project input or computational fixtures and watch the application respond",
+    "story": {
+     "as": "an engineer",
+     "want": "to run the entire integrated circuit through its kernels, edit fixture data and watch the application or terminal respond in real time",
+     "soThat": "I can compare the promised outcome with the application’s actual response and follow it back to the responsible provider."
+    },
+    "input": {
+     "contract": "scenario-run-request.v1",
+     "fields": [
+      {
+       "name": "circuit",
+       "type": "string",
+       "says": "The published circuit, by its digest.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "input",
+       "type": "object",
+       "says": "Current project input or the selected fixture inputs and controlled answers.",
+       "schema": {
+        "type": "object"
+       }
+      },
+      {
+       "name": "mode",
+       "type": "string",
+       "says": "Run on the project, one fixture or the integrated fixture set.",
+       "schema": {
+        "type": "string",
+        "enum": [
+         "project",
+         "fixture",
+         "suite"
+        ]
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "scenario-run-requested",
+     "responsibility": "Run the selected input or fixtures through the published circuit and stream each effect alongside the active call."
+    },
+    "outcomes": [
+     {
+      "id": "EXECUTED",
+      "classification": "success",
+      "says": "The declared outcome reached the consumer and the engineer can inspect what this invocation displayed in the application or terminal."
+     },
+     {
+      "id": "UNEXECUTED",
+      "classification": "failure",
+      "says": "The circuit could not run or its user-facing output could not be confirmed. Show the reason and withhold confirmation."
+     }
+    ],
+    "providers": [
+     {
+      "step": "files",
+      "id": "sej-editor",
+      "kind": "platform",
+      "spec": null,
+      "says": "Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review."
+     },
+     {
+      "step": "prepare",
+      "id": "ide-js",
+      "kind": "platform",
+      "spec": null,
+      "says": "Select the circuit and its fixtures, validate each edit and isolate working copies from published data."
+     },
+     {
+      "step": "execute",
+      "id": "run-scenario-circuit",
+      "kind": "platform",
+      "spec": null,
+      "says": "Execute the integrated circuit through its bound kernels for each input and compare actual effects with fixture expectations."
+     },
+     {
+      "step": "display",
+      "id": "invocation-join",
+      "kind": "platform",
+      "spec": null,
+      "says": "Stream the active visit and application or terminal changes together and retain the result of each case."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "execute",
+      "title": "Inspect what the user received",
+      "given": [
+       "a published circuit has the engineer’s input"
+      ],
+      "when": [
+       "the scenario runner executes it"
+      ],
+      "then": [
+       "the run overlay shows the application or terminal output beside the circuit"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "run-file",
+      "title": "Execute a circuit directly from its file",
+      "given": [
+       "the current SEJ file has a computational fixture"
+      ],
+      "when": [
+       "the engineer chooses Run in the project editor"
+      ],
+      "then": [
+       "the scenario runner tests that exact version and shows its result"
+      ],
+      "providers": [
+       "sej-editor",
+       "run-scenario-circuit"
+      ]
+     },
+     {
+      "id": "execute-providers",
+      "title": "Follow calls across kernels",
+      "given": [
+       "the circuit depends on several providers"
+      ],
+      "when": [
+       "the scenario runner calls each provider"
+      ],
+      "then": [
+       "the run overlay shows which kernel ran it and what it returned"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "check-delivery",
+      "title": "Check what reached the consumer",
+      "given": [
+       "a provider reports a completed effect"
+      ],
+      "when": [
+       "the scenario runner compares the delivered result with the promised one"
+      ],
+      "then": [
+       "the run overlay shows whether they match"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "inspect-output",
+      "title": "Inspect the returned result",
+      "given": [
+       "a run has produced an inspectable result"
+      ],
+      "when": [
+       "the engineer opens that result"
+      ],
+      "then": [
+       "the run overlay shows exactly what the consumer received"
+      ],
+      "providers": [
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "inspect-visits",
+      "title": "Distinguish repeated calls",
+      "given": [
+       "the circuit called the same provider more than once"
+      ],
+      "when": [
+       "the engineer opens the circuit view"
+      ],
+      "then": [
+       "the run overlay shows each visit in order with its result"
+      ],
+      "providers": [
+       "ide-js",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "inspect-supplier",
+      "title": "Trace a result back to its supplier",
+      "given": [
+       "the consumer received an ordered result"
+      ],
+      "when": [
+       "the engineer follows the call to its supplier"
+      ],
+      "then": [
+       "the run overlay shows the values in the order returned"
+      ],
+      "providers": [
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "trace-handoff",
+      "title": "Follow a request through its response",
+      "given": [
+       "a consumer requested a product"
+      ],
+      "when": [
+       "the scenario runner invokes the supplier"
+      ],
+      "then": [
+       "the run overlay connects its response to the requesting consumer"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "inspect-kernel",
+      "title": "Identify the kernel behind an effect",
+      "given": [
+       "the consumer received a result"
+      ],
+      "when": [
+       "the engineer selects the provider in the circuit view"
+      ],
+      "then": [
+       "the run overlay identifies the kernel that supplied it"
+      ],
+      "providers": [
+       "ide-js",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "inspect-refusal",
+      "title": "Inspect a refused operation",
+      "given": [
+       "a required condition is missing"
+      ],
+      "when": [
+       "the scenario runner executes the circuit"
+      ],
+      "then": [
+       "the run overlay shows the refusal and which downstream effects were prevented"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "run-fixture",
+      "title": "Execute a computational fixture",
+      "given": [
+       "a published circuit has computational fixtures"
+      ],
+      "when": [
+       "the engineer selects a fixture in the circuit view"
+      ],
+      "then": [
+       "the scenario runner executes a working copy through the bound kernels"
+      ],
+      "providers": [
+       "ide-js",
+       "run-scenario-circuit"
+      ]
+     },
+     {
+      "id": "edit-fixture",
+      "title": "Try an edge case",
+      "given": [
+       "the working copy has valid input"
+      ],
+      "when": [
+       "the engineer edits a fixture in the circuit view"
+      ],
+      "then": [
+       "the scenario runner reruns it and the run overlay updates immediately"
+      ],
+      "providers": [
+       "ide-js",
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "invalid-fixture",
+      "title": "Correct invalid fixture data",
+      "given": [
+       "an input has a declared constraint"
+      ],
+      "when": [
+       "the engineer enters an invalid value in the circuit view"
+      ],
+      "then": [
+       "the run overlay clears the previous result and identifies the field"
+      ],
+      "providers": [
+       "ide-js",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "reset-fixture",
+      "title": "Restore the original case",
+      "given": [
+       "the engineer has changed a fixture"
+      ],
+      "when": [
+       "the engineer discards the edits in the circuit view"
+      ],
+      "then": [
+       "the scenario runner executes the original fixture again"
+      ],
+      "providers": [
+       "ide-js",
+       "run-scenario-circuit"
+      ]
+     },
+     {
+      "id": "run-integrated",
+      "title": "Watch the integrated circuit run every fixture",
+      "given": [
+       "the integrated circuit has a fixture set"
+      ],
+      "when": [
+       "the scenario runner executes every fixture"
+      ],
+      "then": [
+       "the run overlay animates the application or streams terminal output alongside each call in real time"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "compare-fixtures",
+      "title": "Inspect a result from the integrated run",
+      "given": [
+       "all fixtures have finished running"
+      ],
+      "when": [
+       "the engineer selects a case in the circuit view"
+      ],
+      "then": [
+       "the run overlay compares expected and actual outcomes beside that case’s output"
+      ],
+      "providers": [
+       "ide-js",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "review-execution",
+      "title": "Review the execution",
+      "given": [
+       "the run recorded each call"
+      ],
+      "when": [
+       "the engineer opens the comparison"
+      ],
+      "then": [
+       "the run overlay shows how many visits the engineer avoided tracing"
+      ],
+      "providers": [
+       "invocation-join"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "repository-transformation-result.v1",
+    "purpose": "Choose current project input, a computational fixture or the full fixture set for the integrated circuit. For each fixture, start with an isolated working copy of its inputs and declared provider answers. Run every reached operation through its bound kernel. Carry real results across internal calls and isolate external effects. Compare the observed result with the original expectation, including expected refusals and prevented effects. Each valid edit starts a fresh run immediately. Invalid data clears obsolete results and identifies the field. Discarding edits restores the original fixture. Trials never change verification evidence, published data or the project. Animate the project’s own interface alongside the active circuit path or stream the terminal as output arrives. Keep each event tied to its case, input revision, invocation and provider. Only the latest run may update its display. Retain each case’s expected and actual outcome for inspection. A mismatch in one case must remain visible as the others run. For a UI project, show the application’s rendered state, including the user’s selection, visible changes and any refusal or error. For a CLI project, show the invoked command, standard output, standard error and exit status in the terminal. Preserve the output while the engineer inspects the circuit. Switching runs replaces both together. The result must belong to the selected run, revision, input and circuit. A trace, status, digest, earlier run or expected result alone cannot demonstrate what the user received. If the output is missing or belongs to another run, show that the outcome could not be confirmed. Run the exact SEJ buffer against isolated fixtures before publishing. Validate the edited source first. Bind results to its content digest and selected fixture. Never run an older version in place of invalid edits. Keep the Explorer beside the assembly and output. Highlight the selected circuit file. Opening it preserves the case."
+   }
+  },
+  {
+   "scene": "debug",
+   "feature": {
+    "id": "debug-scenario-circuit.v1",
+    "title": "Debug a failing scenario and verify a fix",
+    "story": {
+     "as": "an engineer",
+     "want": "to reproduce an issue, trace the first incorrect effect to its source and review a fix with my agent",
+     "soThat": "I can restore the promised behavior without breaking a downstream consumer."
+    },
+    "input": {
+     "contract": "scenario-debug-request.v1",
+     "fields": [
+      {
+       "name": "revision",
+       "type": "string",
+       "says": "The revision where the issue occurred, by digest.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "circuit",
+       "type": "string",
+       "says": "The affected scenario circuit, by digest.",
+       "schema": {
+        "type": "string"
+       }
+      },
+      {
+       "name": "evidence",
+       "type": "string",
+       "says": "The failing fixture or invocation and its original inputs and effects.",
+       "schema": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "event": {
+     "id": "scenario-debug-requested",
+     "responsibility": "Reproduce the issue, locate the first divergence, review the proposed repair and check it against the original obligation and all affected consumers."
+    },
+    "outcomes": [
+     {
+      "id": "FIX_VERIFIED",
+      "classification": "success",
+      "says": "The original failure is resolved on the working revision and every affected check holds. Publication is separate."
+     },
+     {
+      "id": "ISSUE_OPEN",
+      "classification": "failure",
+      "says": "Reproduction, diagnosis, repair or regression evidence is missing or a check still fails. Keep publication blocked."
+     }
+    ],
+    "providers": [
+     {
+      "step": "files",
+      "id": "sej-editor",
+      "kind": "platform",
+      "spec": null,
+      "says": "Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review."
+     },
+     {
+      "step": "reproduce",
+      "id": "run-scenario-circuit",
+      "kind": "platform",
+      "spec": null,
+      "says": "Replay the original inputs in isolation through the bound kernels."
+     },
+     {
+      "step": "compare",
+      "id": "invocation-join",
+      "kind": "platform",
+      "spec": null,
+      "says": "Show the first difference between the promised and observed effects on the circuit."
+     },
+     {
+      "step": "inspect",
+      "id": "ide-js",
+      "kind": "platform",
+      "spec": null,
+      "says": "Keep the failing case, selected operation, proposed edit and working revision in view."
+     },
+     {
+      "step": "locate",
+      "id": "scenarios-js",
+      "kind": "platform",
+      "spec": null,
+      "says": "Trace the failing operation to the responsible provider and original source."
+     },
+     {
+      "step": "repair",
+      "id": "transformation-agent",
+      "kind": "platform",
+      "spec": null,
+      "says": "Explain the cause, propose a bounded change and apply the reviewed fix to a working revision."
+     },
+     {
+      "step": "verify",
+      "id": "verify-scenario",
+      "kind": "platform",
+      "spec": null,
+      "says": "Rerun the original case and all affected consumers before reporting a verified fix."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "reproduce-issue",
+      "title": "Reproduce an unexpected result",
+      "given": [
+       "a fixture exposed an unexpected outcome"
+      ],
+      "when": [
+       "the scenario runner repeats the original input"
+      ],
+      "then": [
+       "the run overlay shows the expected and observed effects"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "locate-divergence",
+      "title": "Locate the first incorrect effect",
+      "given": [
+       "the same failure occurred again"
+      ],
+      "when": [
+       "the engineer selects the first divergent operation in the circuit view"
+      ],
+      "then": [
+       "the scenario reader identifies its provider and original source"
+      ],
+      "providers": [
+       "ide-js",
+       "scenarios-js"
+      ]
+     },
+     {
+      "id": "propose-fix",
+      "title": "Review a proposed fix",
+      "given": [
+       "a source change explains the failure"
+      ],
+      "when": [
+       "the SideFX agent proposes a fix"
+      ],
+      "then": [
+       "the engineer sees the change and which consumers it affects"
+      ],
+      "providers": [
+       "transformation-agent"
+      ]
+     },
+     {
+      "id": "inspect-sej",
+      "title": "Inspect the executable definition behind a change",
+      "given": [
+       "the proposed repair affects a bound operation"
+      ],
+      "when": [
+       "the engineer follows the binding"
+      ],
+      "then": [
+       "the project editor opens its SEJ file at the affected step"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "assist-edit",
+      "title": "Get a completion for an executable value",
+      "given": [
+       "a step has a declared constraint"
+      ],
+      "when": [
+       "the engineer requests IntelliSense in the project editor"
+      ],
+      "then": [
+       "the suggested value identifies its source"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "edit-sej",
+      "title": "Edit the working file",
+      "given": [
+       "the engineer selected a suggested change"
+      ],
+      "when": [
+       "the project editor validates the edit"
+      ],
+      "then": [
+       "the working SEJ shows the new value and the original remains unchanged"
+      ],
+      "providers": [
+       "sej-editor"
+      ]
+     },
+     {
+      "id": "apply-fix",
+      "title": "Apply the reviewed change in isolation",
+      "given": [
+       "the engineer approves the proposed change"
+      ],
+      "when": [
+       "the SideFX agent applies it"
+      ],
+      "then": [
+       "the circuit view shows a working revision and preserves the failing one"
+      ],
+      "providers": [
+       "transformation-agent",
+       "ide-js"
+      ]
+     },
+     {
+      "id": "retry-failure",
+      "title": "Repeat the original failing case",
+      "given": [
+       "a working revision contains the fix"
+      ],
+      "when": [
+       "the scenario runner tests the edited SEJ with the same fixture"
+      ],
+      "then": [
+       "the run overlay compares both results with the expectation"
+      ],
+      "providers": [
+       "run-scenario-circuit",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "verify-fix",
+      "title": "Check for regressions",
+      "given": [
+       "the original case now passes"
+      ],
+      "when": [
+       "the verifier reruns every affected scenario and downstream consumer"
+      ],
+      "then": [
+       "the engineer sees whether the fix is ready for publication"
+      ],
+      "providers": [
+       "verify-scenario"
+      ]
+     },
+     {
+      "id": "pause-file",
+      "title": "Start a debugging session at a call",
+      "given": [
+       "an integrated circuit has a fixture"
+      ],
+      "when": [
+       "the engineer starts debugging from the project editor"
+      ],
+      "then": [
+       "the scenario runner pauses at the first call with its inputs"
+      ],
+      "providers": [
+       "sej-editor",
+       "run-scenario-circuit"
+      ]
+     },
+     {
+      "id": "step-into",
+      "title": "Step into the called circuit",
+      "given": [
+       "execution is paused on a declared call"
+      ],
+      "when": [
+       "the engineer steps into it in the project editor"
+      ],
+      "then": [
+       "the run overlay follows the active step into the called file"
+      ],
+      "providers": [
+       "sej-editor",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "step-over",
+      "title": "Inspect the next operation",
+      "given": [
+       "the current operation can return a value"
+      ],
+      "when": [
+       "the engineer steps over it in the project editor"
+      ],
+      "then": [
+       "the run overlay shows the returned value and highlights the next operation"
+      ],
+      "providers": [
+       "sej-editor",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "step-out",
+      "title": "Return to the caller",
+      "given": [
+       "a called circuit has completed its work"
+      ],
+      "when": [
+       "the engineer steps out in the project editor"
+      ],
+      "then": [
+       "the run overlay restores the caller’s file and shows the response"
+      ],
+      "providers": [
+       "sej-editor",
+       "invocation-join"
+      ]
+     },
+     {
+      "id": "review-debugging",
+      "title": "Review the repair evidence",
+      "given": [
+       "a repair has been checked"
+      ],
+      "when": [
+       "the engineer opens the comparison in the circuit view"
+      ],
+      "then": [
+       "the engineer sees the checks performed and the manual work avoided"
+      ],
+      "providers": [
+       "ide-js"
+      ]
+     }
+    ],
+    "levels": [],
+    "outcomeContract": "repository-transformation-result.v1",
+    "purpose": "Start from a failed check or an unexpected execution. Keep its revision, circuit, inputs, provider responses, expected outcome and observed effects. Reproduce it in isolation before changing anything. Trace the first divergence through the responsible operation, provider, binding and original source. If the issue cannot be reproduced or localized, report the missing evidence and keep the issue open. Show the proposed change, its reason and affected consumers. Apply a reviewed fix to a separate working revision. Preserve the original expectation, failing evidence and published revision. Rerun the same fixture and affected consumers through their bound kernels. Show the before and after results. Any missed check keeps the issue open and blocks publication. A verified fix returns to the ordinary publication process. Work directly in the transformed SEJ project. Keep the canonical feature and imported code available for comparison. Offer context-aware IntelliSense, diagnostics and editable SEJ. Save the reviewed change in a working revision and run those exact contents. During debugging, step into a declared call, step over a local operation and step out to the caller. Keep the active file, line, input, provider, returned values, call stack and circuit position synchronized. A later visit to the same provider remains distinct. Keep the file explorer alongside the debugger. Each step highlights the active circuit file, including calls and returns across files. Hiding or restoring the sidebar must preserve the paused frame and working edits."
+   }
+  }
+ ],
+ "consumers": [
+  {
+   "id": "transformation-agent",
+   "word": "SideFX agent",
+   "kind": "agent",
+   "side": "backend",
+   "consumes": [
+    "repository-transformation-request.v1",
+    "scenario-verification-request.v1",
+    "publication-request.v1",
+    "project-scenarios.v1",
+    "scenario-verification.v1",
+    "published-scenarios.v1",
+    "scenario-debug-request.v1",
+    "component-source.v1",
+    "scenario-run.v1",
+    "working-project.v1"
+   ],
+   "produces": [
+    "repository-transformation-result.v1",
+    "scenario-repair.v1"
+   ],
+   "serves": [
+    "transform",
+    "read-behavior",
+    "account-for-steps",
+    "exception",
+    "retain-decision",
+    "verify",
+    "check-outcomes",
+    "publish",
+    "moved",
+    "propose-fix",
+    "apply-fix"
+   ],
+   "given": [
+    "the engineer’s requests: a repository and its exact revision to transform, the transformed revision to verify, and the authorization to publish the verified one",
+    "a reproducible failure and evidence of the first incorrect effect at a source binding"
+   ],
+   "when": [
+    "the engineer presses Transform, Verify or Publish, or a revision lands",
+    "the engineer asks for a fix and reviews the proposed change"
+   ],
+   "then": [
+    "it calls the catalogue’s capabilities in order and hands back every behavior as a verified scenario of a canonical feature",
+    "only a choice no case can decide comes back to the engineer",
+    "check each proposed default against the evidence and the resolver’s independent result before drafting it",
+    "show the cause, smallest supported change and affected consumers. Apply the reviewed repair only to an isolated working revision. Keep the original inputs, source, evidence and expectations."
+   ],
+   "never": [
+    "publish or declare anything without the engineer’s approval of the pattern",
+    "make a choice the evidence leaves open",
+    "count a refusal to run a fixture, an unanswered call or a missed outcome as a pass",
+    "write SEJ by hand: the reader and the writer write it by rule",
+    "see a secret’s value, or a classified value before it’s redacted",
+    "cap, sample or skip a behavior of the repository",
+    "leave the engineer a step to claim, a binding to supply, a candidate to admit or a scenario to accept one by one",
+    "ask the engineer or the owner what a feature file already answers",
+    "accept an inference that selects no default or supports it with no case that tells the alternatives apart",
+    "silence a failure by changing the expected behavior, bypassing a check or publishing an unverified repair"
+   ],
+   "proven": {
+    "by": "loop",
+    "says": "Each turn’s output is held to the contract it produces in the agent loop, and each verb ends on the state its scene declares."
+   }
+  },
+  {
+   "id": "inference-model",
+   "word": "inference model",
+   "kind": "model",
+   "side": "backend",
+   "consumes": [
+    "project-facts.v1",
+    "project-observations.v1"
+   ],
+   "produces": [
+    "scenario-inference.v1"
+   ],
+   "serves": [
+    "infer",
+    "check-default",
+    "distinguish-alternatives"
+   ],
+   "given": [
+    "a behavior no declared feature explains, its source circuit and the current revision’s observations"
+   ],
+   "when": [
+    "the agent asks for competing responsibilities and a recommended default"
+   ],
+   "then": [
+    "propose at least two distinct candidate obligations in six facets with distinguishing computational fixtures",
+    "choose one candidate as the default and give a short explanation grounded in the code and observed effects",
+    "state every candidate’s predicted effect for each case beside the observed effect, including cases that cannot distinguish the candidates",
+    "show a case for each alternative where the default predicts the observation and the alternative does not"
+   ],
+   "never": [
+    "leave the default to the resolver, use candidate order or confidence as evidence, or authorize its own choice",
+    "declare, admit or publish anything",
+    "see a classified value before it’s redacted",
+    "cap the candidates or the scenarios"
+   ],
+   "proven": {
+    "by": "loop",
+    "says": "The agent checks scenario-inference.v1 against the source, revision and observed cases. The resolver independently tests every candidate in either order. An unsupported recommendation returns to the model for correction and cannot be drafted."
+   }
+  },
+  {
+   "id": "wording-model",
+   "word": "The model that words",
+   "kind": "model",
+   "side": "backend",
+   "consumes": [
+    "project-resolution.v1"
+   ],
+   "produces": [
+    "scenario-wording.v1"
+   ],
+   "serves": [
+    "infer",
+    "distinguish-alternatives"
+   ],
+   "given": [
+    "a scenario whose identity, boundaries and bindings the rule has settled"
+   ],
+   "when": [
+    "the agent asks for its label"
+   ],
+   "then": [
+    "the label is in the project’s own language",
+    "the meaning’s digest is the same with the wording on or off"
+   ],
+   "never": [
+    "change an identity, a boundary, a binding or an outcome",
+    "word a scenario the rule hasn’t settled"
+   ],
+   "proven": {
+    "by": "loop",
+    "says": "Each label is held to the wording contract, and the scenarios document’s meaning digest is compared with the wording on and off."
+   }
+  },
+  {
+   "id": "read-code-into-circuit",
+   "word": "code reader",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "repository-transformation-request.v1"
+   ],
+   "produces": [
+    "sej-source",
+    "project-facts.v1"
+   ],
+   "serves": [
+    "read-behavior"
+   ],
+   "given": [
+    "a repository at an exact revision"
+   ],
+   "when": [
+    "the agent asks for it to be read"
+   ],
+   "then": [
+    "every file is SEJ, written by rule from its syntax tree",
+    "every public behavior’s trigger, reach and effects are answered by rule"
+   ],
+   "never": [
+    "ask a model to read code"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its rules are data with revisions, and each is proven on the files it reads."
+   }
+  },
+  {
+   "id": "bound-kernel",
+   "word": "bound kernel",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "sej-source",
+    "feature-obligation.v1"
+   ],
+   "produces": [
+    "project-observations.v1"
+   ],
+   "serves": [
+    "read-behavior",
+    "verify",
+    "inspect-fixtures",
+    "inspect-effect",
+    "verify-counterexample",
+    "moved"
+   ],
+   "given": [
+    "a revision’s SEJ and each case a declaration names"
+   ],
+   "when": [
+    "the binding selects a kernel to run the declared behavior on the supplied input"
+   ],
+   "then": [
+    "the setup, the probe before, the event and the probe after are recorded apart",
+    "what each behavior did is kept by the revision’s digest, and reused for any revision with the same digest"
+   ],
+   "never": [
+    "relabel evidence for a revision with another digest"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case it records is held to the evidence contract, by the revision’s digest."
+   }
+  },
+  {
+   "id": "propose-project-scenarios",
+   "word": "scenario discovery",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-facts.v1",
+    "project-observations.v1",
+    "feature-obligation.v1",
+    "project-resolution.v1",
+    "scenario-inference.v1",
+    "scenario-wording.v1"
+   ],
+   "produces": [
+    "project-scenarios.v1"
+   ],
+   "serves": [
+    "decompose",
+    "infer",
+    "distinguish-alternatives"
+   ],
+   "given": [
+    "a revision’s facts, its observations and the declarations in scope"
+   ],
+   "when": [
+    "discovery runs within the conversion"
+   ],
+   "then": [
+    "the scenarios document is written from the rule’s answers, every step accounted for by the operation it serves",
+    "a behavior no declaration explains goes to inference, and is never left unresolved",
+    "a default becomes a draft only after independent confirmation on all cases"
+   ],
+   "never": [
+    "decide a disposition itself: the rule decides",
+    "let a model’s answer change a disposition"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The scenarios document it writes is held to its contract, with its meaning and binding digests."
+   }
+  },
+  {
+   "id": "resolve-scenario-obligation",
+   "word": "resolver",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-facts.v1",
+    "project-observations.v1",
+    "feature-obligation.v1",
+    "accepted-identity.v1"
+   ],
+   "produces": [
+    "project-resolution.v1"
+   ],
+   "serves": [
+    "infer",
+    "exception",
+    "compare-alternatives",
+    "check-default",
+    "distinguish-alternatives",
+    "rules"
+   ],
+   "given": [
+    "one behavior’s facts and the declarations in scope"
+   ],
+   "when": [
+    "the versioned rule runs through the kernel"
+   ],
+   "then": [
+    "one complete match is proposed, and anything else is answered by its disposition",
+    "the answer is the same in either order of declarations"
+   ],
+   "never": [
+    "pick between declarations that both fit",
+    "answer differently for another order of declarations",
+    "answer with a score in place of a disposition and the evidence for each verdict"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its fixtures, each with a twin in reversed order, reach the dispositions they declare."
+   }
+  },
+  {
+   "id": "bind-feature-obligation",
+   "word": "binding service",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "feature-obligation.v1",
+    "sej-source"
+   ],
+   "produces": [
+    "feature-obligation.v1"
+   ],
+   "serves": [
+    "account-for-steps",
+    "moved"
+   ],
+   "given": [
+    "a declaration, and the code that discharges its request"
+   ],
+   "when": [
+    "the agent binds them"
+   ],
+   "then": [
+    "each operation is bound to its ranges by their content",
+    "a range whose content moved is followed to its new place"
+   ],
+   "never": [
+    "bind by a function’s name or position"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each binding is proven by the scenario’s fixtures at the revision it was made at."
+   }
+  },
+  {
+   "id": "verify-scenario",
+   "word": "verifier",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "project-scenarios.v1",
+    "feature-obligation.v1",
+    "project-observations.v1",
+    "scenario-repair.v1",
+    "working-project.v1"
+   ],
+   "produces": [
+    "scenario-verification.v1"
+   ],
+   "serves": [
+    "verify",
+    "check-outcomes",
+    "inspect-fixtures",
+    "inspect-effect",
+    "verify-counterexample",
+    "verify-savings",
+    "moved",
+    "verify-fix"
+   ],
+   "given": [
+    "a scenario circuit and its cases"
+   ],
+   "when": [
+    "each case runs through the kernel its binding names"
+   ],
+   "then": [
+    "each fixture reaches the outcome it declares, or fails on the circuit",
+    "only a provider’s answer is mocked, never the kernel",
+    "check the original failure, affected consumers and regressions on the working revision. Keep the issue open until the required checks hold.",
+    "bind verification to the working SEJ digest and invalidate affected checks when a buffer changes"
+   ],
+   "never": [
+    "count a refusal to run a fixture or an unanswered call as a pass",
+    "mock the kernel",
+    "count an unreproduced issue, changed expectation or missing downstream check as a verified fix"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Its runs are fixtureRunOf’s, through the kernel each scenario’s binding names."
+   }
+  },
+  {
+   "id": "retain-scenario-identity",
+   "word": "identity service",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-resolution.v1"
+   ],
+   "produces": [
+    "accepted-identity.v1"
+   ],
+   "serves": [
+    "retain-decision",
+    "publish",
+    "publish-binding"
+   ],
+   "given": [
+    "a behavior’s identity, chosen once or published"
+   ],
+   "when": [
+    "a later revision is resolved"
+   ],
+   "then": [
+    "the identity is kept while the evidence holds",
+    "a contradiction is answered, and never replaces it silently"
+   ],
+   "never": [
+    "replace an accepted identity silently"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "The rule’s fixtures cover every disposition a kept identity can reach."
+   }
+  },
+  {
+   "id": "declare-feature-obligation",
+   "word": "catalogue",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-scenarios.v1",
+    "scenario-verification.v1"
+   ],
+   "produces": [
+    "feature-obligation.v1",
+    "feature-spec"
+   ],
+   "serves": [
+    "publish",
+    "persist-features",
+    "inspect-spec"
+   ],
+   "given": [
+    "features the agent drafted and verified, and the engineer’s approval"
+   ],
+   "when": [
+    "the engineer publishes"
+   ],
+   "then": [
+    "the catalogue declares each one in six facets from its spec",
+    "the estate stores it as given, against its digest"
+   ],
+   "never": [
+    "declare without the engineer’s approval",
+    "author through the estate’s own writers"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each declaration is held to the obligation contract before it’s stored."
+   }
+  },
+  {
+   "id": "publish-project-scenarios",
+   "word": "publisher",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "project-scenarios.v1",
+    "scenario-verification.v1",
+    "feature-obligation.v1",
+    "working-project.v1"
+   ],
+   "produces": [
+    "published-scenarios.v1"
+   ],
+   "serves": [
+    "publish",
+    "persist-features",
+    "inspect-publication",
+    "publish-binding",
+    "publish-savings"
+   ],
+   "given": [
+    "features the agent verified, and the engineer’s approval"
+   ],
+   "when": [
+    "the engineer publishes"
+   ],
+   "then": [
+    "the verified canonical features, executable scenario circuits and scenarios document are persisted in cloud storage by digest",
+    "a revision whose meaning is unchanged stores only its new binding",
+    "persist the reviewed feature and SEJ file manifest by digest. Preserve imported files by reference and retain all call targets."
+   ],
+   "never": [
+    "publish a scenario with a fixture that misses its outcome",
+    "store again what’s already stored by its digest"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "What it stores is named by digest, and every digest is recomputed from what it names."
+   }
+  },
+  {
+   "id": "run-scenario-circuit",
+   "word": "scenario runner",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "scenario-run-request.v1",
+    "published-scenarios.v1",
+    "sej-source",
+    "scenario-verification.v1",
+    "scenario-debug-request.v1",
+    "scenario-repair.v1",
+    "working-project.v1"
+   ],
+   "produces": [
+    "scenario-run.v1",
+    "run-output.v1"
+   ],
+   "serves": [
+    "execute",
+    "execute-providers",
+    "check-delivery",
+    "inspect-output",
+    "trace-handoff",
+    "inspect-kernel",
+    "inspect-refusal",
+    "run-fixture",
+    "edit-fixture",
+    "invalid-fixture",
+    "reset-fixture",
+    "run-integrated",
+    "compare-fixtures",
+    "reproduce-issue",
+    "retry-failure",
+    "run-file",
+    "pause-file"
+   ],
+   "given": [
+    "a published scenario circuit, by identity and digest, and the engineer’s input",
+    "project input, one working copy or the integrated circuit’s complete fixture set at the published revision"
+   ],
+   "when": [
+    "the engineer executes it",
+    "a valid edit supersedes the previous run or the engineer starts the integrated set"
+   ],
+   "then": [
+    "each provider runs through the kernel its binding names",
+    "every visit is kept with the call it came through and what it answered, beside the steps each kernel ran",
+    "the run carries the project’s user-facing response with the revision, circuit, supplied input, root visit and invocation identity",
+    "a UI run supplies the rendered application state and any returned artifact, a CLI run supplies the actual command, standard output, standard error and exit status",
+    "run every case independently through all reached kernels and internal calls. Supply only declared external answers in fixture mode and isolate every external effect",
+    "emit ordered application frames or terminal events and provider visits as they occur, keyed by fixture, input revision and invocation",
+    "compare the actual outcome, returned values and prevented effects with the original expectation. Keep every result, including differences, and continue the set",
+    "reproduce failures in isolation and repeat the unchanged input on the working revision. Preserve both results and their revision digests.",
+    "run the exact edited SEJ in isolation, or pause on a reached operation and expose its frame, inputs, provider and return to the debugger"
+   ],
+   "never": [
+    "substitute a controlled answer in project mode, mock an internal call or kernel in fixture mode or count a trial as verification",
+    "run a step on a kernel its binding doesn’t name",
+    "let a fixture’s verdict, a replayed run or a publication record stand in for the new run",
+    "report a missing binding, an unanswered call or a stopped run as success",
+    "substitute a successful trace for evidence of what the user received",
+    "run invalid input, mutate the project during a fixture or let a prior run supply the current result",
+    "run stale source after an edit or show a sibling invocation as the active stack frame"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Exercise project input, edited and invalid fixtures and the complete integrated set. Check invocation identity, isolated effects, observable event order, superseded results, reset and expected versus actual outcomes."
+   }
+  },
+  {
+   "id": "scenarios-js",
+   "word": "scenario reader",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-scenarios.v1",
+    "sej-source"
+   ],
+   "produces": [
+    "project-assembly.v1",
+    "component-source.v1"
+   ],
+   "serves": [
+    "account-for-steps",
+    "compare-bindings",
+    "follow-binding",
+    "review-input",
+    "review-provider",
+    "review-outcome",
+    "review-operation",
+    "locate-divergence"
+   ],
+   "given": [
+    "the scenarios document and the revision’s SEJ"
+   ],
+   "when": [
+    "Project code opens"
+   ],
+   "then": [
+    "each bound range is checked by its content and followed where it moved",
+    "every step is assigned to the operation it serves",
+    "join the selected part to its contributing source ranges and return the original repository, commit, path and exact lines for each",
+    "trace the first differing effect to its responsible operation, provider and pinned original source. Mark local changes separately."
+   ],
+   "never": [
+    "resolve a range by its name",
+    "invent locations for unbound parts or substitute a moving branch for the reviewed commit",
+    "link lines whose content it hasn’t checked against the commit the project was imported at"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Its data-driven test draws the document’s example and holds every step accounted for."
+   }
+  },
+  {
+   "id": "scenarios-sej-js",
+   "word": "The declared calls",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "feature-obligation.v1",
+    "sej-source"
+   ],
+   "produces": [
+    "project-assembly.v1"
+   ],
+   "serves": [
+    "decompose",
+    "inspect-assembly",
+    "inspect-responsibility",
+    "check-delivery",
+    "inspect-supplier"
+   ],
+   "given": [
+    "the declarations’ calls"
+   ],
+   "when": [
+    "the assembly is drawn"
+   ],
+   "then": [
+    "each call is a typed connection from the operation that makes it to the feature that consumes it"
+   ],
+   "never": [
+    "draw a call no declaration makes",
+    "make an operation depend on the one before it"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Its data-driven test draws every declared call, typed by the callee’s input and product."
+   }
+  },
+  {
+   "id": "console-layout-js",
+   "word": "assembly",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-assembly.v1",
+    "project-scenarios.v1"
+   ],
+   "produces": [
+    "repository-transformation-result.v1"
+   ],
+   "serves": [
+    "decompose",
+    "inspect-assembly",
+    "transform-savings",
+    "verify-savings",
+    "publish-savings",
+    "review-execution"
+   ],
+   "given": [
+    "the project’s assembly"
+   ],
+   "when": [
+    "the engineer opens Project code"
+   ],
+   "then": [
+    "it opens on its canonical features as chips, every call typed",
+    "no unresolved step and no unnamed circuit is drawn"
+   ],
+   "never": [
+    "draw a function of the code as a circuit of its own",
+    "draw a circuit no interpretation names",
+    "leave a step after Transform that no scenario or member claims"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Its data-driven test draws the assembly from its contract and finds every word in the data."
+   }
+  },
+  {
+   "id": "ide-js",
+   "word": "circuit view",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-scenarios.v1",
+    "sej-source",
+    "feature-spec",
+    "scenario-verification.v1",
+    "component-source.v1",
+    "scenario-repair.v1"
+   ],
+   "produces": [
+    "repository-transformation-result.v1",
+    "scenario-run-request.v1"
+   ],
+   "serves": [
+    "transform",
+    "compare-alternatives",
+    "inspect-responsibility",
+    "check-default",
+    "inspect-fixtures",
+    "inspect-publication",
+    "inspect-spec",
+    "follow-binding",
+    "execute",
+    "inspect-visits",
+    "inspect-kernel",
+    "review-input",
+    "review-provider",
+    "review-outcome",
+    "review-operation",
+    "run-fixture",
+    "edit-fixture",
+    "invalid-fixture",
+    "reset-fixture",
+    "run-integrated",
+    "compare-fixtures",
+    "locate-divergence",
+    "apply-fix",
+    "review-debugging"
+   ],
+   "given": [
+    "a scenario of the document",
+    "the published circuit and its computational fixtures with immutable expected outcomes"
+   ],
+   "when": [
+    "the engineer presses a part of its chip",
+    "the engineer selects one fixture or the whole integrated set, edits an input or controlled answer, or discards changes"
+   ],
+   "then": [
+    "it drills down on the chip itself, to its cases, its operations, the code they’re bound to and the kernel that runs a step",
+    "each part shows its SEJ and its piece of the spec",
+    "display the original code with highlighted lines and a permanent link for team review, preserving the circuit, selected component and fixture result",
+    "pressing any part of a circuit (an operation, a provider, an input or an outcome) shows the original lines it came from, with a review link for each file the repository holds",
+    "supply the mode, circuit digest, fixture identity and input revision with each run request. Validate edits immediately and restore the original values on reset",
+    "show the source change for review before applying it and keep the original and working revisions distinguishable"
+   ],
+   "never": [
+    "list granular circuits beside the chip",
+    "draw a scenario as anything but the ontology’s chip: no card, tile or stand-in, at any level",
+    "open a function’s own mechanic circuit from any part of the chip",
+    "make a level of a facet: a facet lights the parts of the chip it governs",
+    "admit a run when a view opens or a part is pressed",
+    "draw a step that isn’t a scenario of its scene’s feature, a caption the feature doesn’t write, or a clause the screen doesn’t show",
+    "serve the design’s simulated data, or draw what the backend can’t serve yet as a refusal",
+    "alter a verified fixture, its expectation or the published circuit through a working copy"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Its data-driven test opens every level from the chip and checks what each part shows."
+   }
+  },
+  {
+   "id": "invocation-join",
+   "word": "run overlay",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "scenario-run.v1",
+    "project-assembly.v1",
+    "run-output.v1"
+   ],
+   "produces": [
+    "repository-transformation-result.v1"
+   ],
+   "serves": [
+    "execute",
+    "execute-providers",
+    "check-delivery",
+    "inspect-output",
+    "inspect-visits",
+    "inspect-supplier",
+    "trace-handoff",
+    "inspect-kernel",
+    "inspect-refusal",
+    "review-execution",
+    "run-fixture",
+    "edit-fixture",
+    "invalid-fixture",
+    "reset-fixture",
+    "run-integrated",
+    "compare-fixtures",
+    "reproduce-issue",
+    "retry-failure",
+    "step-into",
+    "step-over",
+    "step-out"
+   ],
+   "given": [
+    "a feature’s run, executed through its kernels",
+    "the output produced by the same invocation at the transformed project’s interface"
+   ],
+   "when": [
+    "the engineer follows it",
+    "the engineer starts the integrated set, changes a fixture or selects a completed case"
+   ],
+   "then": [
+    "each visit lights the chip it reached, on the same topology",
+    "each visit is held to the call it came through",
+    "the application state or terminal response remains beside its circuit as the engineer follows calls",
+    "a refusal or error shows the user-visible state and preserves the reason, including any effect that did not occur",
+    "show each active provider with the corresponding change in the application or terminal in real time. Keep expected and observed results for each case and show input errors in place of stale output",
+    "compare the same fixture before and after the repair and show the first divergence on the original path"
+   ],
+   "never": [
+    "move the topology for a run",
+    "keep an earlier output when the active run changes or present a missing output as confirmed",
+    "display late events from a superseded invocation or substitute a fixture expectation for observed output"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Match the rendered UI or terminal response to the selected run and original input. Follow the result back to the supplying visit. Reopen verified output and check the state the user gets."
+   }
+  },
+  {
+   "id": "sej-editor",
+   "word": "project editor",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-scenarios.v1",
+    "sej-source",
+    "feature-spec",
+    "component-source.v1",
+    "scenario-run.v1",
+    "scenario-verification.v1"
+   ],
+   "produces": [
+    "working-project.v1",
+    "repository-transformation-result.v1"
+   ],
+   "serves": [
+    "browse-projects",
+    "open-circuit-file",
+    "follow-file-call",
+    "compare-source-files",
+    "inspect-project-files",
+    "run-file",
+    "inspect-sej",
+    "assist-edit",
+    "edit-sej",
+    "pause-file",
+    "step-into",
+    "step-over",
+    "step-out",
+    "track-circuit",
+    "hide-explorer",
+    "restore-explorer"
+   ],
+   "given": [
+    "the imported project, canonical features, transformed SEJ sources, declared calls and original bindings"
+   ],
+   "when": [
+    "an engineer opens a file, follows a provider, requests IntelliSense, makes an edit or steps through a run"
+   ],
+   "then": [
+    "keep the original tree read-only. The transformed project owns one SEJ file per circuit, with references to features, fixtures and called files",
+    "validate edits, offer contextual completions and associate every run with the actual working content digest",
+    "synchronize the line, request, response, stack and circuit position on step into, over, out and return. Show the exact verified file manifest before publication",
+    "keep the Explorer as a collapsible sidebar beside every view. Reveal the selected circuit file without replacing the assembly. Restore the current selection and preserve edits and paused frames."
+   ],
+   "never": [
+    "substitute an imported file or the last successful parse for invalid working SEJ",
+    "publish an unverified buffer, duplicate a shared circuit at each call site or persist an editor decoration as source",
+    "put the file explorer in a competing view or open an editor just to highlight a file"
+   ],
+   "proven": {
+    "by": "render",
+    "says": "Follow a repeated call through two SEJ files, edit a value, run the same fixture and compare both project trees with the manifest. Hide the sidebar, navigate to another circuit, then restore it and check the selection."
+   }
+  }
+ ]
+}

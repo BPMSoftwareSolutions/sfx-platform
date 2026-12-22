@@ -1,0 +1,75 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-source-words.json",
+ "title": "The words an original source review is drawn with (sfx-platform, agent/frontend/data/resolution/source-review.json): the words of the resolution design's source review contract",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "words"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string",
+   "minLength": 1
+  },
+  "words": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "heading",
+    "copy",
+    "copied",
+    "manual",
+    "open",
+    "more",
+    "context",
+    "exact",
+    "baseline",
+    "unavailable"
+   ],
+   "properties": {
+    "heading": {
+     "type": "string",
+     "minLength": 1
+    },
+    "copy": {
+     "type": "string",
+     "minLength": 1
+    },
+    "copied": {
+     "type": "string",
+     "minLength": 1
+    },
+    "manual": {
+     "type": "string",
+     "minLength": 1
+    },
+    "open": {
+     "type": "string",
+     "minLength": 1
+    },
+    "more": {
+     "type": "string",
+     "minLength": 1
+    },
+    "context": {
+     "type": "string",
+     "minLength": 1
+    },
+    "exact": {
+     "type": "string",
+     "minLength": 1
+    },
+    "baseline": {
+     "type": "string",
+     "minLength": 1
+    },
+    "unavailable": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  }
+ }
+}

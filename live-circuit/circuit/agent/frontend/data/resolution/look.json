@@ -16,7 +16,7 @@
    2,
    0.5
   ],
-  "height": 140,
+  "height": 166,
   "frameLoad": 8000
  },
  "camera": {
@@ -52,6 +52,15 @@
  },
  "panels": [
   {
+   "id": "dock",
+   "selector": "#sr .sr-dock",
+   "edge": "left",
+   "variable": "--sr-dock",
+   "min": 300,
+   "max": 900,
+   "size": 400
+  },
+  {
    "id": "evidence",
    "selector": "#sr .sr-evidence",
    "edge": "bottom",
@@ -67,7 +76,7 @@
    "variable": "--sr-asm",
    "min": 260,
    "max": 1600,
-   "size": 720
+   "size": 560
   },
   {
    "id": "rules",
@@ -76,7 +85,16 @@
    "variable": "--sr-rules",
    "min": 240,
    "max": 1600,
-   "size": 720
+   "size": 560
+  },
+  {
+   "id": "player",
+   "selector": ".player",
+   "edge": "top",
+   "variable": "--player-h",
+   "min": 60,
+   "max": 600,
+   "size": 166
   }
  ],
  "assembly": {
@@ -121,32 +139,6 @@
    "inset": 10,
    "least": 220,
    "most": 700
-  },
-  "band": {
-   "title": 0,
-   "h": 0,
-   "gap": 0,
-   "least": 0,
-   "most": 0,
-   "font": 15
-  }
- },
- "mech": {
-  "about": "An operation's mechanic circuits: each bound circuit at full size, its claimed steps lit.",
-  "pad": 40,
-  "title": 62,
-  "width": 4200,
-  "gutter": 96,
-  "lane": 0,
-  "lanes": 1,
-  "laneStep": 0,
-  "chip": {
-   "head": 36,
-   "foot": 44,
-   "body": 420,
-   "inset": 10,
-   "least": 520,
-   "most": 2400
   },
   "band": {
    "title": 0,

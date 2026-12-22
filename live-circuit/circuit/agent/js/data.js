@@ -5,7 +5,7 @@
 //   W: the page's documents by what each is (surface, commands, keys, look)
 //   contracts: Map<file, schema>, those the page's reads are held to among them (conversation, list, stream, view)
 //   holds(contracts, file, doc) → the departures of one document from the contract its $schema names (none: [])
-import { problems } from '../../contract-check.js';
+import { problems, inlined } from '../../contract-check.js';
 
 /** @param {URL} url */
 const moduleJSON = (url) => import(url.href, { with: { type: 'json' } }).then((m) => m.default);
@@ -16,11 +16,14 @@ const freshJSON = async (url) => {
   return r.json();
 };
 
+/** Each contract with the registered contracts it names by $id drawn in, worked out once. @type {WeakMap<any, any>} */
+const whole = new WeakMap();
 /** @param {Map<string, any>} contracts @param {string} file @param {any} doc */
 export function holds(contracts, file, doc) {
   const schema = contracts.get(doc?.$schema);
   if (!schema) return [`${file}: names no registered contract (${doc?.$schema})`];
-  return problems(schema, doc).map((/** @type {string} */ p) => `${file} ${p}`);
+  if (!whole.has(schema)) whole.set(schema, inlined(schema, contracts.values()));
+  return problems(whole.get(schema), doc).map((/** @type {string} */ p) => `${file} ${p}`);
 }
 
 /** @param {URL} base @param {(url: URL) => Promise<any>} read */

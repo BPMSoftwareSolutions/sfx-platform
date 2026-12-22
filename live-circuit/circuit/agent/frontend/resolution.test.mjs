@@ -1,29 +1,54 @@
-// Deterministic scenario resolution's Test 2: every scene replayed beat by beat from the kept evidence against Project code's own step
-// (agent/js/resolution-view.js over agent/js/resolution.js), as the coverage map counts them. The resolver is the research's rule on the first
-// revision and every fixture reaches the disposition it declares, a twin answering as its twin does. Each target a beat names is drawn on the
-// screen the state before it; every element the screen draws for pressing changes the state when pressed; the agent's words name only facts
-// the state gives and rest on evidence that holds something; a tie pressed opens on its drawing over its ends. Every scenario and member is
-// drawn as the ontology's canonical chip (the console's wideView, on the estate grid), and no list of circuits stands beside it. Each recorded
-// run holds visit by visit, and the assembly's chips and calls stand where they stood without it. Each scene ends at its `ends`, every action
-// it resolved retained and every step claimed or given its reason by rule, on what it saves the person, greater than nothing.
-// With SFX_COVERAGE=scenario-resolution it writes each beat into the coverage evidence: held, each hook the map names found, the view's digest.
+// Repository transformation's Test 2: every scene replayed beat by beat from the kept evidence against Project code's own step
+// (agent/js/resolution-view.js over agent/js/resolution.js), as the coverage map counts them, each step the scenario of its own scene's
+// feature it demonstrates. The resolver is the research's rule on the first revision and every fixture reaches the disposition it declares,
+// a twin answering as its twin does. Each target a beat names is drawn on the screen the state before it; every element the screen draws for
+// pressing changes the state when pressed; the agent's words name only facts the state gives and rest on evidence that holds something; a
+// tie pressed opens on its drawing over its ends. Each step's caption is exactly its scenario's clauses with the providers that drive them
+// marked, and each clause's fields read off the screen are the ones its `shows` names. Any part of every transformed circuit opens its
+// original lines at the imported commit with the case still in view. Each recorded run holds visit by visit and is shown with the output it
+// left; the assembly's chips and calls stand where they stood without it. The file workspace, fixture trials, the integrated set and the
+// debugger keep the published baseline. Each scene ends at its `ends`, every action it resolved standing for a feature and every step
+// accounted for, on what it saves the person, greater than nothing.
+// With SFX_COVERAGE=scenario-resolution it writes each beat into the coverage evidence: held, each hook the map names found, the view's
+// digest, and the scenario reference, caption, providers and clause fields the screen shows.
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import test from 'node:test';
 import { hooksOf, recorder } from '../../../../tools/coverage/evidence.mjs';
-import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, factsOf, gainOf, ctx, fixtureRun } from '../js/resolution-view.js';
-import { bundle, inputs } from './resolution-design.mjs';
+import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, terminalHtml, visualData, spansOf, servesHtml, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/resolution-view.js';
+import { checkedDefault } from '../js/resolution.js';
+import { visualFindings } from '../js/resolution-visual.js';
+import { bufferOf, projectFiles } from '../js/project-files.js';
+import { captionHtml } from '../../sej/js/experience.js';
+import { captionOf } from '../../sej/js/feature.js';
+import { sha256 } from '../../sej/js/declaration.js';
+import { bundle, hold, inputs } from './resolution-design.mjs';
 
 const D = bundle(), R = ctx(D);
 const map = (await import('../../../../docs/coverage/scenario-resolution.json', { with: { type: 'json' } })).default;
 const design = map.designs[0].id;
 const sha = (/** @type {string} */ t) => `sha256:${crypto.createHash('sha256').update(t).digest('hex')}`;
 const kinds = new Set(D.project.reading.unassigned.map((/** @type {any} */ u) => u.kind));
-const [ASSEMBLY, RULES] = D.surface.views.map((/** @type {any} */ v) => v.id);
-/** The lens a screen draws the assembly or a chip in, whole. @param {string} html */
-const assemblyLens = (html) => { const at = html.indexOf('sr-asml'), end = html.indexOf('</section>', at); return at < 0 ? '' : html.slice(html.lastIndexOf('<section', at), end < 0 ? undefined : end); };
+const unesc = (/** @type {string} */ s) => s.replace(/<[^>]+>/g, '').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&');
 
-test('the map\'s scenes are the kept scenes, beat for beat, hook for hook', () => {
+/**
+ * What the screen shows of the scenario a step serves, each read independently: the reference the step's guide names (feature#scenario), the
+ * caption's visible text, the providers marked in it, and each clause's fields in reading order.
+ * @param {any} b @param {string} html the screen the step leaves
+ */
+function shownOf(b, html) {
+  const guide = unesc(servesHtml(D, b)), reference = /#([a-z0-9-]+)/.exec(guide)?.[1] ?? null;
+  const caption = captionHtml(b);
+  const visual = html.split(`<section class="sr-show" data-scenario="${b.id}">`)[1]?.split('</section>')[0] ?? '';
+  /** @type {Record<string, string[]>} */ const visuals = {};
+  for (const part of visual.split('data-visual="').slice(1)) {
+    const phase = part.slice(0, part.indexOf('"'));
+    visuals[phase] = [...new Set([...part.matchAll(/data-fact="([^"]+)"/g)].map((m) => m[1]))];
+  }
+  return { reference, caption: unesc(caption), providers: [...caption.matchAll(/data-provider="([^"]+)"/g)].map((m) => m[1]), visuals, visual };
+}
+
+test('the map\'s scenes are the kept scenes, beat for beat, hook for hook, each serving its scenario', () => {
   const ids = (/** @type {any} */ sc) => sc.chapters.flatMap((/** @type {any} */ c) => c.beats.map((/** @type {any} */ b) => b.id));
   assert.deepEqual(map.scenes.map((/** @type {any} */ s) => s.id.slice(design.length + 1)).sort(), Object.keys(D.scenes).sort());
   for (const s of map.scenes) {
@@ -32,6 +57,9 @@ test('the map\'s scenes are the kept scenes, beat for beat, hook for hook', () =
     for (const c of s.chapters) for (const b of c.beats) {
       const mine = beatsOf(sc).find((x) => `${s.id}/${x.chapter}/${x.id}` === b.id);
       assert.deepEqual([...new Set(mine.do.flatMap(hooksOf))].sort(), [...b.hooks].sort(), `${b.id}: the map's hooks are the beat's`);
+      assert.equal(mine.serves.scenario, b.serves.scenario, `${b.id}: the map serves the beat's scenario`);
+      assert.equal(mine.caption, b.serves.caption, `${b.id}: the map's caption is its scenario's`);
+      assert.deepEqual(mine.providers.map((/** @type {any} */ p) => p.id), b.serves.providers, `${b.id}: the map's providers are its scenario's`);
     }
   }
 });
@@ -52,19 +80,54 @@ test('the resolver is the research\'s rule on the first revision, and every fixt
   }
 });
 
-test('every scene plays beat by beat to its declared end, complete, on what it saves, every scenario the canonical chip', () => {
+test('the model\'s default agrees with the resolver in either order of the declarations', () => {
+  for (const rec of D.inference.inferences) {
+    const rev = D.project.revisions.find((/** @type {any} */ r) => R.world(r.id).digest === rec.revision)?.id;
+    assert.ok(rev, `${rec.action} has no revision for its recommendation`);
+    const state = { rev, observed: [rev], inScope: rec.candidates, supplied: [], accepted: {} };
+    const trigger = R.reading(rev).triggers.find((/** @type {any} */ t) => t.action === rec.action);
+    const facts = R.factsOf(state, trigger), declarations = R.declarations(state);
+    for (const order of [declarations, [...declarations].reverse()]) {
+      const result = R.run(facts, order);
+      assert.equal(checkedDefault(rec, { ...result, tried: result.disposition, trigger, facts }, D.ruleset), rec.default, `${rec.action}: the default must agree with the resolver`);
+    }
+  }
+});
+
+test('every scene plays beat by beat to its declared end, each step showing its scenario, on what it saves', () => {
   const rec = process.env.SFX_COVERAGE === 'scenario-resolution' && recorder({ id: 'scenes', tool: 'live-circuit/circuit/agent/frontend/resolution.test.mjs', client: 'node' });
   /** @type {string[]} */ const failed = [];
-  const ok = (/** @type {any} */ c, /** @type {string} */ msg) => { if (!c) failed.push(msg); };
+  const ok = (/** @type {any} */ c, /** @type {string} */ msg) => { if (!c) failed.push(msg); return !!c; };
   const beatIds = new Set();
-  let assemblies = 0, chips = 0;
   for (const [id, scene] of Object.entries(D.scenes)) {
     const beats = beatsOf(scene);
     for (const b of beats) beatIds.add(`${id}#${b.chapter}/${b.id}`);
     let s = initial(D, id);
     const start = s;
+    // Source review works on the whole transformed repository, beyond the narrated example: every part of every circuit links its lines.
+    if (beats.some((b) => b.shows.require['review.linked'])) {
+      const circuits = R.document(start).scenarios;
+      ok(circuits.length > 0, `${id}: no transformed circuits to inspect`);
+      for (const sc of circuits) {
+        const chip = apply(D, start, `chip:${sc.obligation}`);
+        const parts = [...targets(D, chip)].filter((t) => t.startsWith('part:'));
+        ok(parts.length > 0, `${sc.id}: no selectable components`);
+        for (const t of parts) {
+          const selected = apply(D, chip, t), part = t.slice(5), spans = spansOf(D, chip, sc, part);
+          ok(selected.sel === t && selected.chip === chip.chip && selected.run === chip.run && selected.review?.component === part && spans.length > 0, `${sc.id} / ${part}: source review lost its circuit or source`);
+          for (const x of spans) {
+            const project = D.project.from, f = project.files.find((/** @type {any} */ file) => file.path === x.path);
+            const origin = f.origin ?? { ...project, path: f.path }, first = origin.first ?? 1;
+            const [from, to] = x.lines, url = new URL(x.link), lines = D.code[x.path].split('\n').slice(from - first, to - first + 1);
+            ok(url.pathname === `/${origin.repo}/blob/${origin.commit}/${origin.path}` && url.hash === `#L${from}-L${to}` && from >= first && lines.length === to - from + 1 && lines.join('').trim(),
+              `${sc.id} / ${part}: wrong repository, revision, path or line range in ${x.link}`);
+          }
+        }
+      }
+    }
     for (const [k, b] of beats.entries()) {
       /** @type {Record<string, string>} */ const hooks = {};
+      const before = failed.length;
       s = begin(D, s, k);
       if (b.agent) {
         const t = s.said.at(-1), facts = factsOf(D, s);
@@ -77,12 +140,55 @@ test('every scene plays beat by beat to its declared end, complete, on what it s
         const t = a.click ?? a.hover ?? a.type;
         if (!t) continue;
         if (!targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
-        const html = shellHtml(D, s);
-        ok(targets(D, s).has(t) && html.includes(`data-t="${t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}"`), `${id} beat ${k + 1} (${b.id}): ${t} is not on the screen`);
+        const on = targets(D, s).has(t) && shellHtml(D, s).includes(`data-t="${t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}"`);
+        ok(on, `${id} beat ${k + 1} (${b.id}): ${t} is not on the screen`);
         for (const hook of hooksOf(a)) hooks[hook] = targets(D, s).has(hook) ? 'found' : 'missing';
-        if (a.click) s = apply(D, s, a.click); else if (a.type) s = typeIn(s, a.type, typedOf(D, s, a));
+        if (!targets(D, s).has(t)) break;
+        if (a.click) s = apply(D, s, a.click); else if (a.type) s = typeIn(s, a.type, typedOf(D, s, a), D);
       }
-      const html = shellHtml(D, s);
+      const html = shellHtml(D, s), data = visualData(D, s);
+      ok(visualFindings(b, data).length === 0, `${id} ${b.id}: ${visualFindings(b, data).join(', ')}`);
+      ok(data.explorer.visible === html.includes('id="project-explorer"') && (!data.explorer.visible || html.includes('ed-file' + (s.ide.enabled ? ' seg-b' : '') + ' on" title="' + data.explorer.path + '"')),
+        `${id} ${b.id}: Explorer must reveal the selected project path, including during execution`);
+      if (s.trial?.invalid) {
+        ok(!data.output && !data.visits && !html.includes('data-output=') && html.includes('aria-invalid="true"') && html.includes('role="alert"'), `${id} ${b.id}: invalid data must clear the run and identify the field`);
+      } else if (s.executed.includes(s.rev) && s.run) {
+        const tr = s.trial?.trace ?? R.trace(s, s.run), result = data.output, invocation = s.trial?.record.run ?? s.run;
+        ok(result && result.run === invocation && result.record.revision === tr?.revision && result.visit === tr?.visits[0]?.id &&
+          html.includes(`data-run="${invocation}" data-visit="${result.visit}" data-view="${result.view}"`) && (s.ide.enabled ? html.includes('class="ed-flow"') && html.includes('class="ed-code"') : html.includes('class="sr-canvas"')),
+          `${id} ${b.id}: expected this run's output beside its circuit`);
+        if (result?.kind === 'ui') {
+          ok(html.includes(result.frame.image), `${id} ${b.id}: the application must display the recorded state`);
+          ok(html.includes('data-t="output:reopened"') === !!result.record.reopened && html.includes('data-t="output:file"') === !!result.record.file, `${id} ${b.id}: the available artifacts must belong to this run`);
+        }
+      }
+      if (s.issue) {
+        const x = data.issue;
+        ok(x && x.reproduced && html.includes('data-diagnosis=') && html.includes(x.expected) && html.includes(x.failure), `${id} ${b.id}: retain the failing comparison while debugging`);
+        ok(targets(D, s).has('publish') === x.ready && !s.published.includes(s.rev), `${id} ${b.id}: publication must be separate and gated on successful regression checks`);
+        if (x.proposed) ok(html.includes('class="sr-diff"') && x.affected.every((/** @type {string} */ c) => html.includes(c)), `${id} ${b.id}: show the proposed change and affected consumers`);
+        if (x.applied) ok(x.failedDigest !== x.workingDigest && s.published.includes(s.issue.spec.baseline), `${id} ${b.id}: isolate the working revision and retain the original`);
+      }
+      if (s.review) {
+        const review = data.review;
+        ok(s.sel === `part:${review.component}` && s.chip === s.review.scenario.obligation && html.includes(`data-original="${review.component}"`) && review.linked, `${id} ${b.id}: source must appear alongside the selected circuit component`);
+        for (const x of review.spans) {
+          if (!x.held) ok(html.includes('data-baseline="true"') && html.includes(D.review.words.baseline), `${id} ${b.id}: label the original commit when a working edit has changed its content`);
+          const [from, to] = x.lines, excerpt = html.split(`href="${x.link}"`)[1]?.split('</details>')[0] ?? '';
+          const lines = [...excerpt.matchAll(/sr-source-line selected" data-line="(\d+)"/g)].map((m) => Number(m[1]));
+          ok(excerpt.includes('data-copy-source') && lines.length === to - from + 1 && lines.every((n, i) => n === from + i), `${id} ${b.id}: highlighted lines and copy action must match ${x.link}`);
+          // The marked lines are the imported bytes at those lines.
+          const f = D.project.from.files.find((/** @type {any} */ file) => file.path === x.path), first = (f.origin ?? {}).first ?? 1;
+          ok(D.code[x.path].split('\n').slice(from - first, to - first + 1).length === to - from + 1, `${id} ${b.id}: ${x.link} names lines the imported file doesn't have`);
+        }
+      }
+      // The step shows its own scenario: the reference, its exact clauses with the providers that drive them, and each clause's fields.
+      const sc = D.experience.features.find((/** @type {any} */ f) => f.scene === id)?.feature.scenarios.find((/** @type {any} */ x) => x.id === b.serves.scenario);
+      const shown = shownOf(b, html);
+      ok(sc && shown.reference === sc.id && shown.caption === captionOf(sc) && JSON.stringify(shown.providers) === JSON.stringify(sc.providers), `${id} ${b.id} must show its own canonical Given, When and Then with its providers`);
+      ok(Object.keys(shown.visuals).join(',') === 'given,when,then', `${id} ${b.id}: missing visual evidence for a clause`);
+      for (const part of shown.visual.split('data-visual="').slice(1)) ok(part.includes('data-fact="') && !/\b(?:undefined|null)\b|\{[\w.-]+\}/.test(part), `${id} ${b.id}: empty visual value`);
+      ok(JSON.stringify([...shown.visual.matchAll(/data-effect="([^"]+)"/g)].map((m) => m[1])) === JSON.stringify(b.providers.map((/** @type {any} */ x) => x.id)), `${id} ${b.id}: the visual omits a provider`);
       // Every element the screen draws for pressing does something when pressed. (The tab already open is the one press allowed to change
       // nothing; the camera and the theme act on the page, not the state.)
       for (const m of html.matchAll(/<(button|g|div|span|li)\b[^>]*?data-t="([^"]+)"[^>]*>/g)) {
@@ -93,36 +199,32 @@ test('every scene plays beat by beat to its declared end, complete, on what it s
         ok(JSON.stringify({ ...after, at: 0 }) !== JSON.stringify({ ...s, at: 0 }), `${id} beat ${k + 1} (${b.id}): ${t} changes nothing when pressed`);
       }
       // A tie pressed opens on its drawing, over its ends, each end its callout.
-      if (s.tie && s.trigger && s.chip && s.view === ASSEMBLY) {
-        const lensHtml = assemblyLens(html), o = lensHtml.slice(lensHtml.indexOf('<g class="sr-tieon'));
+      if (s.tie && s.trigger && s.chip && s.view === D.surface.views[0].id) {
+        const at = html.indexOf('class="lens sr-run sr-asml'), lensHtml = at < 0 ? '' : html.slice(at), o = lensHtml.slice(lensHtml.indexOf('<g class="sr-tieon'));
         ok(lensHtml.includes('<g class="sr-tieon') && o.split('<rect class="sr-call-end"').length - 1 === o.split('<foreignObject').length - 1 && o.includes('<foreignObject'), `${id} beat ${k + 1} (${b.id}): the tie pressed (${s.tie}) doesn't open on its drawing over its ends`);
       }
-      // Every scenario and member is the ontology's chip, the console's own drawing of it; every level beneath is reached on the chip, and no
-      // list of circuits stands beside it.
-      if (s.view === ASSEMBLY && s.resolved.includes(s.rev) && !s.asRead) {
-        const lensHtml = assemblyLens(html), doc = R.document(s);
-        if (!s.chip) {
-          assemblies += 1;
-          ok(lensHtml.includes('class="cm-circuit-frame"'), `${id} beat ${k + 1} (${b.id}): the assembly is not drawn by the console`);
-          for (const sc of doc.scenarios) ok(lensHtml.includes(`data-t="chip:${sc.obligation}"`), `${id} beat ${k + 1} (${b.id}): ${sc.obligation} is not a chip of the assembly`);
-        } else if (!s.op && !s.exec) {
-          chips += 1;
-          ok(lensHtml.includes('class="cm-circuit-frame"') && ['given', 'event', 'then'].every((p) => lensHtml.includes(`data-t="part:${p}"`)), `${id} beat ${k + 1} (${b.id}): ${s.chip} is not drawn as the canonical chip`);
-        }
-        ok(!/data-t="src:/.test(html), `${id} beat ${k + 1} (${b.id}): a list of the revision's circuits stands beside the assembly`);
-      }
-      if (rec) rec.beat([design, id, b.chapter, b.id].join('/'), { held: Object.values(hooks).every((h) => h === 'found'), hooks, view: sha(JSON.stringify(s)) });
+      // No press reaches a function's own circuit: the levels beneath a chip are only those the data names.
+      ok(!/data-t="src:/.test(html), `${id} beat ${k + 1} (${b.id}): a list of the revision's circuits stands beside the assembly`);
+      if (rec) rec.beat([design, id, b.chapter, b.id].join('/'), {
+        held: failed.length === before && Object.values(hooks).every((h) => h === 'found'), hooks, view: sha(JSON.stringify(s)),
+        reference: shown.reference, caption: shown.caption, providers: shown.providers, visuals: shown.visuals,
+      });
     }
-    // It ends where it says, complete: every action it resolved retained, every step accounted for.
+    // It ends where it says, complete: every action it resolved standing for a feature, every step accounted for.
     const E = scene.ends ?? {};
     ok(Object.keys(E).length > 0, `${id} declares where it ends`);
     if (E.rev) ok(s.rev === E.rev, `${id} ends at ${s.rev}, not ${E.rev}`);
     const res = s.resolved.includes(s.rev) ? R.resolution(s) : [];
     for (const [a, want] of Object.entries(E.dispositions ?? {})) { const r = res.find((/** @type {any} */ x) => x.trigger.action === a); ok(r?.disposition === want, `${id} ends with ${a} at ${r?.disposition ?? 'never resolved'}, not ${want}`); }
-    for (const r of res) ok(r.disposition === D.ruleset.kept, `${id} ends with ${r.trigger.action} open at ${r.disposition}`);
+    for (const r of res) ok(D.ruleset.resolved.includes(r.disposition), `${id} ends with ${r.trigger.action} open at ${r.disposition}`);
+    if (E.verified) { const p = proofOf(D, s); ok(s.verified.includes(s.rev) && p && p.held === p.cases, `${id} ends unverified: ${p ? `${p.held} of ${p.cases}` : 'never run'}`); }
+    if (E.published) ok(s.published.includes(s.rev), `${id} ends unpublished at ${s.rev}`);
+    if (E.executed) ok(s.executed.includes(s.rev) && !!s.run, `${id} ends unexecuted at ${s.rev}`);
     const doc = s.resolved.includes(s.rev) ? R.document(s) : null;
     if (doc) {
+      try { hold('document', doc, `${id}'s scenarios document`); hold('resolution', R.record(s), `${id}'s resolution record`); } catch (e) { ok(false, /** @type {Error} */ (e).message); }
       ok(doc.coverage.claimed + doc.unassigned.reduce((n, /** @type {any} */ u) => n + u.steps, 0) === doc.coverage.steps && doc.unassigned.every((/** @type {any} */ u) => kinds.has(u.kind)), `${id} ends with a step neither claimed nor given its reason by rule`);
+      if (E.unassigned != null) ok(doc.unassigned.reduce((n, /** @type {any} */ u) => n + u.steps, 0) === E.unassigned, `${id} ends with ${doc.coverage.unassigned} steps no feature accounts for, not ${E.unassigned}`);
       if (E.scenarios) ok(JSON.stringify(doc.scenarios.map((/** @type {any} */ x) => x.id).sort()) === JSON.stringify([...E.scenarios].sort()), `${id} ends with scenarios ${doc.scenarios.map((/** @type {any} */ x) => x.id).join(', ')}, not ${E.scenarios.join(', ')}`);
       const d0 = start.resolved.includes(start.rev) ? R.document(start) : null;
       if (E.semantic && d0) ok((doc.digests.semantic === d0.digests.semantic) === (E.semantic === 'same'), `${id} ends with its meaning ${E.semantic === 'same' ? 'moved' : 'unmoved'}`);
@@ -133,7 +235,6 @@ test('every scene plays beat by beat to its declared end, complete, on what it s
     ok(g && g.saved > 0 && g.before > g.here, `${id} saves nothing: ${JSON.stringify(g && { before: g.before, here: g.here })}`);
     ok(s.focus === 'gain' && shellHtml(D, s).includes('class="sr-gain"'), `${id} doesn't end on what it saves, its records beside it`);
   }
-  ok(assemblies > 0 && chips > 0, 'the scenes draw the assembly and a chip open');
   for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.id}: no beat ${b}`);
   /** @type {Map<string, string>} */ const met = new Map();
   for (const x of D.needs) for (const c of x.by) { ok(!met.has(c), `${c} meets ${met.get(c)} and ${x.id}`); met.set(c, x.id); }
@@ -143,14 +244,104 @@ test('every scene plays beat by beat to its declared end, complete, on what it s
   assert.deepEqual(failed, []);
 });
 
+test('fixture trials and the integrated set keep the original cases, the verification and the publication', () => {
+  const suite = D.assembly.runs.suite, scene = D.uses.find((/** @type {any} */ u) => D.scenes[u.scene].ends.executed).scene;
+  const baseline = JSON.stringify([D.assembly.runs, D.output.records, D.obligations.cases]);
+  const first = suite.cases.find((/** @type {any} */ c) => c.id === c.onMatch);
+  // The verb the executing scene opens with, as its first step presses it.
+  const verb = beatsOf(D.scenes[scene]).flatMap((/** @type {any} */ b) => b.do).find((/** @type {any} */ a) => a.click && Object.hasOwn(D.surface.verbs, a.click)).click;
+  const state = apply(D, initial(D, scene), verb);
+  const copy = apply(D, state, 'trial:' + first.id);
+  const earlier = typeIn(copy, 'input:trial-answer', 'a', D), latest = typeIn(earlier, 'input:trial-answer', 'ab', D);
+  assert.ok(!latest.trial.matches && latest.trial.record.file.text === 'ab' && latest.trial.record.inputDigest !== earlier.trial.record.inputDigest && latest.trial.record.root !== earlier.trial.record.root, 'each edit executes its own input and replaces the returned bytes');
+  const invalid = typeIn(latest, 'input:trial-request', '', D);
+  assert.ok(invalid.trial.invalid && !invalid.trial.trace && !invalid.trial.record && startIntegrated(D, invalid, true) === invalid, 'invalid input clears the output and cannot launch a suite');
+  const restored = apply(D, invalid, 'restore');
+  assert.ok(!restored.trial.dirty && restored.trial.matches && restored.trial.record.inputDigest === copy.trial.record.inputDigest && restored.trial.record.run !== copy.trial.record.run, 'reset reruns the original case');
+  let live = startIntegrated(D, latest, true);
+  const paused = apply(D, live, 'freeze');
+  assert.equal(advanceIntegrated(D, paused), paused, 'pausing an integrated run holds the event');
+  live = apply(D, paused, 'freeze');
+  /** @type {string[]} */ const events = [];
+  while (live.playback) {
+    const { event } = live.playback;
+    if (event.count && !event.complete) events.push(live.trial.trace.visits[event.count - 1].id);
+    else if (!event.count) assert.ok(event.frame.image && event.frame.facts, 'a gesture has its application frame');
+    live = advanceIntegrated(D, live);
+  }
+  const visits = live.batch.flatMap((/** @type {any} */ r) => r.trace.visits);
+  assert.ok(JSON.stringify(events) === JSON.stringify(visits.map((/** @type {any} */ v) => v.id)) && visits.every((/** @type {any} */ v) => v.kernel && v.returned === v.variant.outcome), 'the animated calls are the executed kernel visits, in order');
+  assert.ok(live.batch.length === suite.cases.length && live.batch.every((/** @type {any} */ c) => c.matches === (c.id !== first.id)) && new Set(live.batch.map((/** @type {any} */ c) => c.record.run)).size === suite.cases.length, 'a difference survives the remaining isolated cases');
+  assert.ok(baseline === JSON.stringify([D.assembly.runs, D.output.records, D.obligations.cases]) && proofOf(D, state) === proofOf(D, live), 'fixture edits and integrated runs leave the baseline and the proof intact');
+});
+
+test('the SEJ project in the editor: every scenario its own file, followed in Explorer, edited, run and published by digest', () => {
+  const pub = Object.keys(D.scenes).find((id) => D.scenes[id].ends.published) ?? Object.keys(D.scenes)[0];
+  const state = initial(D, pub), api = workspaceApi(D, state);
+  const files = projectFiles(D, api), paths = D.surface.workspace.paths;
+  const scenarios = Object.values(files).filter((/** @type {any} */ f) => f.sc), items = files[paths.manifest].value.files;
+  assert.ok(scenarios.length === api.doc.scenarios.length && items.length === Object.values(files).filter((/** @type {any} */ f) => !['manifest', 'import'].includes(f.kind)).length, 'every scenario has its own file and every transformed file is in the manifest');
+  for (const item of items) {
+    const file = files[item.path];
+    assert.ok(file && file.kind !== 'import' && sha256(file.text) === item.digest, 'wrong working project path or digest ' + item.path);
+    if (!file.sc) continue;
+    const selected = apply(D, state, 'ide:open:' + file.path);
+    for (const c of file.cases) {
+      const visit = apply(D, apply(D, selected, 'ide:fixture:' + c.id), 'ide:run').ide.result;
+      assert.ok(visit?.holds && visit.digest === item.digest.slice(7, 19) && visit.id === c.id, 'wrong case or source in the file run ' + file.path + ' ' + c.id);
+    }
+    assert.ok(files[item.feature]?.kind === 'feature' && files[item.fixtures]?.kind === 'cases' && item.calls.every((/** @type {any} */ c) => files[c.target]?.sc.obligation === file.sc.operations.find((/** @type {any} */ op) => op.id === c.operation)?.invokes), 'feature, fixture or call missing from ' + file.path);
+  }
+  const published = visualData(D, apply(D, state, 'publish')).published;
+  assert.ok(published.manifest.digest === files[paths.manifest].digest && published.features.every((/** @type {any} */ entry) => files[paths.circuits + '/' + entry.scenario + paths.sej].digest === entry.circuit), 'the published project is the reviewed manifest and SEJ files, by digest');
+  const file = files[D.surface.workspace.entry], opened = apply(D, state, 'ide:open:' + file.path), assembly = apply(D, opened, 'view:' + D.surface.views[0].id);
+  const tree = shellHtml(D, assembly);
+  assert.ok(tree.includes('id="project-explorer"') && !tree.includes('data-t="ide:files"') && visualData(D, assembly).explorer.path === paths.manifest, 'the assembly keeps Explorer and reveals the project manifest');
+  const collapsed = apply(D, assembly, 'ide:folder:' + paths.circuits);
+  for (const f of /** @type {any[]} */ (scenarios)) {
+    const selected = apply(D, collapsed, 'chip:' + f.sc.obligation), shown = shellHtml(D, selected);
+    assert.ok(!selected.ide.enabled && selected.chip === f.sc.obligation && selected.ide.expanded.includes(paths.circuits) && shown.includes('ed-file on" title="' + f.path + '"') && shown.includes('class="sr-canvas"'), 'Explorer follows the selection to ' + f.path);
+  }
+  const root = apply(D, assembly, 'chip:' + file.sc.obligation), hidden = apply(D, root, 'explorer');
+  const edge = file.calls.find((/** @type {any} */ c) => c.target), nested = apply(D, hidden, 'call:' + edge.operation), restoredSidebar = apply(D, nested, 'explorer');
+  assert.ok(!shellHtml(D, nested).includes('id="project-explorer"') && nested.chip === files[edge.target].sc.obligation && visualData(D, restoredSidebar).explorer.path === edge.target && !restoredSidebar.ide.enabled && restoredSidebar.trail.length === 1, 'restoring Explorer reveals the current callee without navigating away');
+  assert.ok(shellHtml(D, apply(D, restoredSidebar, 'view:' + D.surface.views[1].id)).includes('ed-file on" title="' + edge.target + '"'), 'Rules keeps the tracked file');
+  const paused = apply(D, opened, 'ide:debug'), enter = apply(D, apply(D, paused, 'explorer'), 'ide:into'), back = apply(D, enter, 'explorer');
+  assert.ok(enter.ide.frames.length === 2 && back.ide.frames === enter.ide.frames && back.ide.file === edge.target && !back.ide.hidden && back.ide.tabs.includes(file.path), 'Explorer keeps the tabs and the paused frame across a call');
+  const baseline = apply(D, opened, 'ide:run'), changed = JSON.parse(file.text), original = baseline.ide.result;
+  const other = changed.outcomes.find((/** @type {any} */ o) => o.id !== original.outcome);
+  changed.steps.at(-1).expression.fields[D.ruleset.scenario.change] = { op: 'literal', value: other.id };
+  const draft = typeIn(baseline, 'input:sej', JSON.stringify(changed), D), redisplayed = apply(D, apply(D, draft, 'explorer'), 'explorer');
+  assert.ok(redisplayed.ide.edits === draft.ide.edits && redisplayed.ide.file === draft.ide.file, 'collapsing Explorer keeps unsaved edits');
+  assert.ok(original.holds && !draft.ide.result && !targets(D, draft).has('publish'), 'an edit clears the old result and blocks publication');
+  const next = apply(D, draft, 'ide:run'), working = bufferOf(D, files, next.ide, paths.manifest), digest = working.value.files.find((/** @type {any} */ x) => x.path === file.path).digest;
+  assert.ok(next.ide.result?.outcome === other.id && !next.ide.result.holds && next.ide.result.digest === digest.slice(7, 19) && file.digest !== digest && sha256(file.text) === file.digest, 'a changed SEJ expression reaches the new outcome under its own digest');
+  const invalid = typeIn(next, 'input:sej', '{', D);
+  assert.ok(!invalid.ide.result && !targets(D, invalid).has('ide:run') && !targets(D, invalid).has('publish'), 'an incomplete edit clears the run and blocks execution');
+  const restored = apply(D, invalid, 'ide:revert');
+  assert.ok(apply(D, restored, 'ide:run').ide.result.digest === original.digest && targets(D, restored).has('publish'), 'reverting restores the verified contents');
+});
+
+test('a command-line project\'s run keeps its command, its two streams and its exit status', () => {
+  const { root, run, revision, circuit, trace, outcome, input, inputDigest } = D.output.records[0];
+  for (const exitCode of [0, 2]) {
+    const terminal = { root, run, revision, circuit, trace, outcome, input, inputDigest, kind: 'cli', command: 'tool --check', stdout: exitCode ? '' : 'one\\ntwo\\n', stderr: exitCode ? '<error> & details' : '', exitCode };
+    hold('run-output#/$defs/output', terminal, 'a command-line run');
+    const rendered = terminalHtml(terminal, D.output.words);
+    assert.ok(rendered.includes(terminal.command) && rendered.includes(`data-exit="${exitCode}"`) && rendered.includes('data-stream="stdout"') && rendered.includes('data-stream="stderr"') && rendered.includes(exitCode ? '&lt;error&gt; &amp; details' : terminal.stdout), 'the terminal keeps the command, separate literal streams and the exit status');
+  }
+});
+
 test('each recorded run holds visit by visit, and the assembly\'s chips and calls stand where they stood without it', () => {
-  // Where the assembly puts its chips (their frames and the blueprint each holds) and its calls, every class aside: what a run may light, never move.
-  const placed = (/** @type {string} */ html) => [...assemblyLens(html).matchAll(/<(rect|svg|path) class="(cm-f|cm-chip-view|cm-wire)\b[^"]*"((?:\s(?:x|y|width|height|d|viewBox)="[^"]*")+)/g)].map((m) => m[1] + m[3]).sort();
+  // Where the assembly puts its chips and its calls, every class aside: what a run may light, never move.
+  const lens = (/** @type {string} */ html) => { const at = html.indexOf('sr-asml'); return at < 0 ? '' : html.slice(html.lastIndexOf('<section', at), html.indexOf('</section>', at)); };
+  const placed = (/** @type {string} */ html) => [...lens(html).matchAll(/<(rect|svg|path) class="(chip-box|bp-frame|w|estate)\b[^"]*"((?:\s(?:x|y|width|height|d|viewBox)="[^"]*")+)/g)].map((m) => m[1] + m[2] + m[3]).sort();
   let held = 0;
   for (const t of D.assembly.runs.traces) {
-    const r = D.project.revisions.find((/** @type {any} */ x) => x.taken?.reported === t.revision);
+    const r = D.project.revisions.find((/** @type {any} */ x) => x.taken?.reported === t.revision) ?? D.project.revisions.find((/** @type {any} */ x) => x.id === t.revision);
     assert.ok(r, `${t.test} names no revision the project has`);
-    const s = { ...initial(D, Object.keys(D.scenes)[0]), rev: r.id, observed: [r.id], resolved: [r.id], inScope: [D.obligations.obligations[0].id], members: D.assembly.members };
+    // The assembly as the engineer opens it: its view pressed, the editor set aside.
+    const s = apply(D, { ...initial(D, Object.keys(D.scenes)[0]), rev: r.id, observed: [r.id], resolved: [r.id], inScope: [D.obligations.obligations[0].id], members: D.assembly.members }, 'view:' + D.surface.views[0].id);
     const tr = R.trace(s, t.test);
     assert.ok(tr, `${t.test}: no run at ${r.id}`);
     if (tr.holds) held += 1;

@@ -52,9 +52,11 @@
        "resolutionRuleset",
        "resolutionDispositions",
        "resolutionActs",
-       "resolutionReading"
+       "resolutionReading",
+       "resolutionSourceReview",
+       "resolutionExperience"
       ],
-      "description": "surface: every word the page draws that no read carries; commands: the API capability catalogue's commands the page calls; keys: the keys the conversation answers; look: every timing; languages: the profiles code is drawn in colour in. transform: the words and glyphs a reading is drawn with (the vocabulary). frontend: every word the Frontend kernel view draws (agent/js/frontend.js); frontendLook: its unit of size and its panels; frontendIde: every word the Project screen draws (agent/js/ide.js) and its tie rules. resolution…: Project code's deterministic scenario resolution (frontend/data/resolution/): its words, look, boxes, glyphs, use cases, needs, rule set, dispositions, acts and how a project is read (agent/js/resolution.js, agent/js/resolution-view.js)."
+      "description": "surface: every word the page draws that no read carries; commands: the API capability catalogue's commands the page calls; keys: the keys the conversation answers; look: every timing; languages: the profiles code is drawn in colour in. transform: the words and glyphs a reading is drawn with (the vocabulary). frontend: every word the Frontend kernel view draws (agent/js/frontend.js); frontendLook: its unit of size and its panels; frontendIde: every word the Project screen draws (agent/js/ide.js) and its tie rules. resolution…: Project code's repository transformation (frontend/data/resolution/): its words, look, boxes, glyphs, use cases, needs, rule set, dispositions, acts, how a project is read, the words an original source review is drawn with, and the experience contract the five scenes are views of (agent/js/resolution.js, agent/js/resolution-view.js)."
      }
     }
    }
@@ -66,6 +68,16 @@
    "items": {
     "type": "string",
     "pattern": "^((frontend/)?contracts/[a-z][a-z-]*|[.][.]/sej/contracts/[a-z][a-z-]*).schema.json$"
+   }
+  },
+  "features": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "description": "The canonical feature of each scene of Project code's repository transformation, one Gherkin file for each, served as text: each scene's step captions are read from its own (the experience contract, resolutionExperience, holds each as JSON).",
+   "items": {
+    "type": "string",
+    "pattern": "^frontend/data/resolution/features/[a-z][a-z0-9.-]*\\.feature$"
    }
   }
  }

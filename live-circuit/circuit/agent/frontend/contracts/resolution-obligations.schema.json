@@ -127,8 +127,10 @@
      "kept": {
       "enum": [
        "estate",
-       "declared"
-      ]
+       "declared",
+       "inferred"
+      ],
+      "description": "Where the declaration stands: kept by the estate, declared through the catalogue, or a candidate responsibility the agent inferred, tried by the rule and never resolved against until the governing process admits it."
      },
      "spec": {
       "$ref": "https://www.sidefx.io/contracts/sfx-platform/sej/feature-spec.json"
@@ -583,7 +585,7 @@
            "maxLength": 80
           }
          },
-         "description": "What starts the scenario where no action of the project resolves to it: an export of the page (entry), or a caller outside the project."
+         "description": "What starts the scenario where no action of the project resolves to it: an export of the page (entry), a gesture no control hands, the page starting (start), or a caller outside the project."
         }
        }
       }
@@ -747,6 +749,40 @@
           }
          }
         }
+       },
+       "status": {
+        "enum": [
+         "proposed",
+         "declared"
+        ],
+        "description": "A binding proposed for review, or declared by its owner."
+       },
+       "kernel": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 40,
+        "description": "The runtime kernel the scenario's circuit runs on."
+       },
+       "trigger": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "kind",
+         "action"
+        ],
+        "properties": {
+         "kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 40
+         },
+         "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         }
+        },
+        "description": "What starts the scenario where no action of the project resolves to it: an export of the page (entry), a gesture no control hands, the page starting (start), or a caller outside the project."
        }
       }
      }

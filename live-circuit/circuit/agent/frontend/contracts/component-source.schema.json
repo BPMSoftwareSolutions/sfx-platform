@@ -1,0 +1,39 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/component-source.json",
+ "title": "component-source.v1: a selected component's original lines at the imported commit",
+ "description": "What agent/js/scenarios.js answers when an input, a provider, an outcome or an operation is selected on a verified scenario circuit (docs/frontend-kernel/project-scenarios.md, Original source): the scenario, the component, the revision and its SEJ digest, and each range that contributed to the component, in the order the circuit runs them, even across modules. Each range names the operation it serves, the repository, the immutable commit, the file, its first and last lines, and the link written from the project's link template, naming the commit and never a branch. A component's ranges come from its bindings, never from a step's name. An input's are where its fields are read, an outcome's where its variant is reached, an operation's the ranges it is bound to, and a provider's those of every operation it carries out. A range at a later revision claims its lines only while its content still matches the import. Otherwise, and where the file isn't at that commit, the component has no verified range: ranges is empty, unavailable says so in the source review's words, and no link is guessed.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["contract", "scenario", "component", "revision", "sej", "ranges"],
+ "properties": {
+  "contract": { "const": "component-source.v1" },
+  "scenario": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 120, "description": "The scenario the component is selected on, by its id." },
+  "component": { "type": "string", "pattern": "^[a-z][a-z-]*(:[A-Za-z0-9_.:-]+)?$", "maxLength": 200, "description": "The part selected, as the circuit names it: field:<name>, variant:<id>, operation:<name>, provider:<id>, or a part with no lines of its own (an observation, the boundary)." },
+  "revision": { "type": "string", "minLength": 1, "maxLength": 80, "description": "The project revision the circuit was verified at." },
+  "sej": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$", "description": "The digest of that revision's SEJ." },
+  "ranges": {
+   "type": "array",
+   "uniqueItems": true,
+   "description": "Each contributing range, in the order the circuit runs them.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["operation", "repository", "commit", "path", "from", "to", "link"],
+    "properties": {
+     "operation": { "type": "string", "minLength": 1, "maxLength": 200, "description": "The operation of the circuit the range serves." },
+     "repository": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", "description": "The repository the range is in: the project's, or a module's own (an adapter from another repository)." },
+     "commit": { "type": "string", "pattern": "^[a-f0-9]{40}$", "description": "The immutable commit the project was imported at, or the module's own." },
+     "path": { "type": "string", "minLength": 1, "maxLength": 400, "description": "The file, from the repository's root." },
+     "from": { "type": "integer", "minimum": 1 },
+     "to": { "type": "integer", "minimum": 1 },
+     "link": { "type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 1000, "description": "Written from the project's link template with this range's repository, commit, file and lines." }
+    }
+   }
+  },
+  "unavailable": { "type": "string", "minLength": 1, "maxLength": 300, "description": "Given only when no range is verified at this revision: the source review's words for it." }
+ },
+ "if": { "properties": { "ranges": { "maxItems": 0 } } },
+ "then": { "required": ["unavailable"] },
+ "else": { "not": { "required": ["unavailable"] } }
+}

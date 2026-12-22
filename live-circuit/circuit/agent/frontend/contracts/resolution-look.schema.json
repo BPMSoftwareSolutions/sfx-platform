@@ -11,8 +11,7 @@
   "strip",
   "panels",
   "assembly",
-  "read",
-  "mech"
+  "read"
  ],
  "properties": {
   "$schema": {
@@ -165,9 +164,6 @@
    "$ref": "#/$defs/grid"
   },
   "read": {
-   "$ref": "#/$defs/grid"
-  },
-  "mech": {
    "$ref": "#/$defs/grid"
   }
  },

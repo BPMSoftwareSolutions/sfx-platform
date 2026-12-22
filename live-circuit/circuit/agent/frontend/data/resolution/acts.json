@@ -1,40 +1,7 @@
 {
  "$schema": "frontend/contracts/resolution-acts.schema.json",
- "about": "What an open resolution calls for, each beside the answer it settles. Every one is an authored change the API capability catalogue makes and the estate stores: a binding supplied, an obligation declared, a choice kept. None asks a model.",
+ "about": "What comes back to the engineer: only the choice no evidence can make, beside the answer it settles. The agent binds what a declaration lacks and drafts what it infers, and publishing declares them; nothing here asks the engineer to fix the conversion.",
  "acts": [
-  {
-   "id": "supply-binding",
-   "glyph": "binding",
-   "label": "Bind to {obligation}",
-   "about": "Supply the binding the declaration lacks: this action's request, and the ranges of the project's circuits that discharge it. Authored through the catalogue and kept by the estate with the declaration.",
-   "when": {
-    "dispositions": [
-     "INCOMPLETE"
-    ],
-    "action": "Paint it red",
-    "obligation": "drawing.restyle-selected-item"
-   },
-   "does": {
-    "supply": "restyle-binding"
-   },
-   "by": "bind-feature-obligation"
-  },
-  {
-   "id": "declare-move",
-   "glyph": "contract",
-   "label": "Declare Move the selected item",
-   "about": "Declare the obligation this action serves, in its six facets, from the feature spec the agent scaffolds from the action's facts. Authored through the catalogue; the estate stores it, and every project resolves against it from now on.",
-   "when": {
-    "dispositions": [
-     "NO_MATCH"
-    ],
-    "action": "Move right"
-   },
-   "does": {
-    "declare": "drawing.move-selected-item"
-   },
-   "by": "declare-feature-obligation"
-  },
   {
    "id": "choose-obligation",
    "glyph": "pin",

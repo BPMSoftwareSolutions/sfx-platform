@@ -101,10 +101,9 @@
         "pattern": "^[a-z][a-z0-9-]*$",
         "maxLength": 80
        },
-       "declare": {
-        "type": "string",
-        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
-        "maxLength": 120
+       "admit": {
+        "const": true,
+        "description": "Admit the candidate the rule left standing among those the agent inferred: the catalogue declares it and the estate stores it. Offered only on a candidate the rule proposes, never on one it rules out."
        },
        "choose": {
         "const": true

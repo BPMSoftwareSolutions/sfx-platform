@@ -118,6 +118,61 @@
      },
      "uniqueItems": true,
      "description": "The members the assembly declares at the start, where they differ from data/assembly.json's."
+    },
+    "drafted": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "maxLength": 120
+     },
+     "description": "What the agent drafted and publishing hasn’t declared yet: candidates the rule kept, and features inferred for behaviors no action starts."
+    },
+    "inferred": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+       "maxLength": 120
+      },
+      "minItems": 2
+     },
+     "description": "The candidates the agent inferred for each action, by the action."
+    },
+    "verified": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "description": "The revisions the agent has verified."
+    },
+    "published": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "description": "The revisions published."
+    },
+    "executed": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+     },
+     "description": "The revisions executed."
+    },
+    "file": {
+     "type": "string",
+     "minLength": 1
     }
    }
   },
@@ -151,8 +206,9 @@
        "additionalProperties": false,
        "required": [
         "id",
-        "say",
-        "do"
+        "serves",
+        "do",
+        "shows"
        ],
        "properties": {
         "id": {
@@ -165,10 +221,30 @@
           "agent"
          ]
         },
-        "say": {
-         "type": "string",
-         "minLength": 1,
-         "maxLength": 500
+        "serves": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "scenario",
+          "subjects"
+         ],
+         "description": "One step demonstrates exactly one scenario of the canonical .feature file. The step id and scenario id agree. The bundle supplies the caption from its Given, When and Then and resolves its named providers through the service and subject contracts. Scenes cannot supply caption text.",
+         "properties": {
+          "scenario": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9-]*$",
+           "maxLength": 80
+          },
+          "subjects": {
+           "type": "array",
+           "uniqueItems": true,
+           "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+            "maxLength": 120
+           }
+          }
+         }
         },
         "do": {
          "type": "array",
@@ -257,7 +333,10 @@
                "followed",
                "fixtures",
                "assembly",
-               "trace"
+               "trace",
+               "inferred",
+               "proof",
+               "published"
               ]
              },
              "of": {
@@ -265,6 +344,56 @@
               "maxLength": 120
              }
             }
+           }
+          }
+         }
+        },
+        "shows": {
+         "type": "object",
+         "description": "The three visible parts of this scenario and the comparisons their evidence must satisfy. Source pins the exact caption and ordered providers reviewed for this visual.",
+         "additionalProperties": false,
+         "required": [
+          "source",
+          "given",
+          "when",
+          "then",
+          "require"
+         ],
+         "properties": {
+          "source": {
+           "type": "string",
+           "pattern": "^[a-f0-9]{64}$"
+          },
+          "given": {
+           "$ref": "#/$defs/visual"
+          },
+          "when": {
+           "$ref": "#/$defs/visual"
+          },
+          "then": {
+           "$ref": "#/$defs/visual"
+          },
+          "require": {
+           "type": "object",
+           "minProperties": 1,
+           "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[a-zA-Z0-9_.-]+$"
+           },
+           "additionalProperties": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "integer"
+             },
+             {
+              "type": "boolean"
+             }
+            ]
            }
           }
          }
@@ -316,7 +445,137 @@
       "same",
       "moved"
      ]
+    },
+    "unassigned": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "How many steps no feature accounts for: none, once the agent has transformed the project."
+    },
+    "verified": {
+     "type": "boolean",
+     "description": "Whether the revision ends verified, every fixture holding."
+    },
+    "published": {
+     "type": "boolean",
+     "description": "Whether the revision ends published."
+    },
+    "executed": {
+     "type": "boolean",
+     "description": "Whether the revision ends executed through its kernels."
     }
+   }
+  }
+ },
+ "$defs": {
+  "visual": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "glyph",
+    "label",
+    "value"
+   ],
+   "properties": {
+    "glyph": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "value": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "pattern": "\\{[a-zA-Z0-9_.-]+\\}"
+    },
+    "list": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "pattern": "^[a-zA-Z0-9_.-]+$"
+    },
+    "style": {
+     "enum": [
+      "table",
+      "chain",
+      "tags"
+     ]
+    },
+    "meter": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[a-zA-Z0-9_.-]+$"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "diagram": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "field",
+      "effect",
+      "start",
+      "end",
+      "boundary"
+     ],
+     "properties": {
+      "field": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200,
+       "pattern": "^[a-zA-Z0-9_.-]+$"
+      },
+      "effect": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      },
+      "start": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 274
+      },
+      "end": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 274
+      },
+      "boundary": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 274
+      }
+     }
+    },
+    "columns": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     },
+     "minItems": 2
+    }
+   },
+   "dependentRequired": {
+    "list": [
+     "style"
+    ],
+    "style": [
+     "list"
+    ],
+    "columns": [
+     "list"
+    ]
    }
   }
  }

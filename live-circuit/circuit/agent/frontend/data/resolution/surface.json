@@ -95,12 +95,22 @@
   "next": "Next step",
   "speed": "Speed",
   "captions": "Captions",
+  "providers": "Providers",
   "guided": "Your turn",
   "close": "Leave the scene",
   "step": "Step {n} of {of}",
   "yourTurn": "Your turn: click the part that pulses",
   "ended": "End of the scene. Restart, step back, or keep working: the resolution is yours.",
-  "scenes": "Scenes"
+  "scenes": "Scenes",
+  "serves": "{feature} · {id}",
+  "gherkin": {
+   "scenario": "Scenario: {title}",
+   "given": "  Given {line}",
+   "when": "  When {line}",
+   "then": "  Then {line}",
+   "and": "  And {line}"
+  },
+  "touches": "Touches {specs}"
  },
  "panels": {
   "handle": "Drag, or use the arrow keys, to resize the {panel}; double-click or Enter hides it and brings it back",
@@ -115,8 +125,8 @@
  },
  "dock": {
   "title": "Project code agent",
-  "mode": "Resolves by rule, words only what is settled",
-  "about": "Ask the agent to resolve the project's scenarios, observe a revision again, or declare the obligation an action serves. It works on the screens you're looking at; the resolver decides, and a model only words what the resolver already settled.",
+  "mode": "Project code",
+  "about": "Ask the agent to transform the repository. It accounts for every step, verifies the scenarios and brings back only decisions the evidence cannot settle. Publish the verified features and execute their circuits through the bound kernels. Debug a failure from its circuit and verify the proposed fix.",
   "ask": "Ask the agent…",
   "send": "Send",
   "you": "You"
@@ -128,9 +138,10 @@
   "none": "Not yet",
   "steps": "{claimed} of {steps}",
   "stepsRead": "{steps}",
-  "rules": "{digest}",
   "digest": "{digest}",
-  "full": "{label} · {digest}"
+  "full": "{label} · {digest}",
+  "proof": "{held} of {cases}",
+  "published": "{digest}"
  },
  "tiles": [
   {
@@ -146,7 +157,7 @@
    "shows": "discovery",
    "glyph": "search",
    "label": "Discovered",
-   "about": "How many triggers the reading rules found, and how many of them the observer has pressed on the cases in scope. It measures what the next observation adds, never what resolution missed.",
+   "about": "How many public behaviors the reading rules found, and how many the agent observed: every control, entry, gesture and start.",
    "from": "data/project.json /reading"
   },
   {
@@ -154,32 +165,32 @@
    "shows": "resolution",
    "glyph": "derive",
    "label": "Resolved",
-   "about": "Of the actions observed, how many the resolver settled: proposed for one obligation, or retained where one was accepted. Every other answer is explicit and says why.",
+   "about": "Of the behaviors observed, how many stand for a feature: proposed by the rule, kept where accepted, or served by a feature the assembly declares. Anything else is an exception that comes back once.",
    "from": "js/resolve.js resolution"
   },
   {
    "id": "steps",
    "shows": "steps",
    "glyph": "route",
-   "label": "Steps claimed",
-   "about": "Every step of the revision's circuits, claimed by an operation of a resolved scenario or unassigned with its reason.",
+   "label": "Steps accounted",
+   "about": "Every step of the revision’s circuits, accounted for by the operation of the feature it serves.",
    "from": "js/resolve.js document"
   },
   {
-   "id": "rules",
-   "shows": "rules",
+   "id": "proof",
+   "shows": "proof",
    "glyph": "checklist",
-   "label": "Rule set",
-   "about": "The resolver the catalogue keeps, named by the digest of its SEJ: the same facts and declarations always reach the same disposition.",
-   "from": "data/ruleset.json"
+   "label": "Fixtures hold",
+   "about": "Every case of every scenario, run through its kernel when the agent verified the revision: how many reach the outcome they declare. A case that misses it fails, and is never counted as a pass.",
+   "from": "js/view.js proofOf"
   },
   {
-   "id": "semantic",
-   "shows": "semantic",
+   "id": "published",
+   "shows": "published",
    "glyph": "digest",
-   "label": "Meaning",
-   "about": "The digest of what the scenarios mean: each obligation, the actions it serves, its outcomes and its operations. Wording, names and where steps stand don't move it.",
-   "from": "js/resolve.js document"
+   "label": "Published",
+   "about": "The meaning’s digest of what was published to cloud storage at this revision: every canonical feature and its scenario circuits, each stored by its digest.",
+   "from": "js/view.js publicationOf"
   },
   {
    "id": "binding",
@@ -208,7 +219,8 @@
   "preserve-during-gesture": "Kept, dragging",
   "fill-selected": "Filled",
   "move-selected": "Moved",
-  "preserve-at-edge": "Kept, at edge",
+  "preserve-at-edge": "Stayed",
+  "align-to-edge": "Aligned",
   "other": "Other"
  },
  "kinds": {
@@ -251,8 +263,6 @@
    "discovery": "js/resolve.js reading: the reading rules over the revision",
    "resolution": "data/sej/resolve-scenario-obligation.json, run by fixtureRunOf through the node kernel",
    "steps": "js/resolve.js document: operations' ranges claimed, the rest by rule",
-   "rules": "data/ruleset.json, the resolver's SEJ digested",
-   "semantic": "js/resolve.js document: the scenarios' meaning, digested",
    "binding": "js/resolve.js document: every range's content, digested",
    "gain": "js/view.js gainOf, from the runs this scene kept",
    "declaration": "The estate keeps it; the catalogue authored it (declare-feature-obligation)",
@@ -266,8 +276,10 @@
    "wire": "js/resolve.js assembly: a declared call, typed by the callee's input and product",
    "kind": "js/resolve.js document: the reading rules' kinds",
    "trace": "assembly-review/observations.json, recorded through sfx-platform's page kernel, held to its bytes; js/resolve.js trace",
-   "mech": "The revision's SEJ, as sfx-platform's reader wrote it",
-   "read": "js/resolve.js world: every source circuit of the revision"
+   "proof": "js/view.js proofOf: every case of every scenario run by fixtureRunOf through its kernel",
+   "published": "js/view.js publicationOf: the catalogue’s declarations and the circuits’ digests, as cloud storage keeps them",
+   "inferred": "data/inference.json, the agent’s inference, each candidate tried by rule",
+   "source": "js/view.js spansOf: the part’s bound ranges, at the lines the taken reading recorded for each function, in the files data/project.json holds from its commit"
   },
   "kinds": {
    "reading": {
@@ -334,19 +346,41 @@
     "glyph": "pointer",
     "label": "The run {case}, visit by visit",
     "from": "assembly-review/observations.json /traces"
+   },
+   "inferred": {
+    "glyph": "contract",
+    "label": "What the agent inferred, and what the rule kept",
+    "from": "data/inference.json"
+   },
+   "proof": {
+    "glyph": "checklist",
+    "label": "Every fixture at {revision}, run through its kernel",
+    "from": "js/view.js proofOf"
+   },
+   "published": {
+    "glyph": "digest",
+    "label": "What was published to cloud storage at {revision}",
+    "from": "js/view.js publicationOf"
    }
   },
   "facet": "The {facet} facet, as the declaration gives it",
   "wire": "The typed call",
   "kind": "The circuits no scenario claims",
   "trace": "The run, visit by visit",
-  "mech": "The step",
-  "realized": "Realized by"
+  "realized": "Realized by",
+  "source": {
+   "title": "Where it came from in the original code",
+   "at": "{path} · lines {from} to {to} · {commit}",
+   "steps": "{circuit}, steps {from} to {to}",
+   "whole": "{circuit}, the whole function",
+   "review": "Open these lines in review",
+   "missing": "{repo} holds no {path} at {commit}, so these lines have no link yet"
+  }
  },
  "gain": {
   "word": "Saves",
   "tile": "{n} judgements",
-  "about": "What this scene saved you: every facet the resolver compared on its runs, every step its scenarios placed, every bound range checked by content and every visit of a run held to the call it came through, beside the presses it took. Pressed, the records behind it.",
+  "about": "What this scene saved you: every facet the rule compared, every step the agent accounted for, every bound range checked by content, every fixture run through its kernel and every feature published, beside the presses it took. Pressed, the records behind it.",
   "before": "Before",
   "here": "Here",
   "by": "{n} by hand",
@@ -356,11 +390,13 @@
   "placed": "{n} steps you don't place by hand",
   "checked": "{n} bound ranges you don't check by hand",
   "press": "{n} press, simulated",
-  "traced": "{n} visits you don't trace by hand"
+  "traced": "{n} visits you don't trace by hand",
+  "proved": "{n} fixtures you don’t run by hand",
+  "stored": "{n} features you don’t declare and store by hand"
  },
  "review": {
-  "lede": "Deterministic scenario resolution replaces the model that groups a project's events into scenarios. A converted project opens on its circuit assembly: every scenario is the canonical chip the ontology draws, every call between chips is typed by contract, and what is still unresolved stands on a boundary, never as an edge. Each public action is resolved against the declared obligations by a versioned rule set written as SEJ and run by the kernel, and the answer is explicit, never a score. Granularity is reached by drilling down on the chip itself, from the assembly to a step's provider, and the runs the kernel recorded light paths over the same topology.",
-  "counts": "{obligations} obligations declared, {fixtures} fixtures of the resolver, {scenes} scenes of {beats} steps. The drawing project is the qualification's own, taken from tiny-svg-editor; what each case observed is the qualification's measurement where it took one and simulated elsewhere, marked as such. No model is called and no run is admitted.",
+  "lede": "Start with a repository in Project code. Ask the SideFX agent to transform it into canonical features and executable scenario circuits. Verify the flow to downstream consumers with computational fixtures, publish the features and circuits to cloud storage, then execute them through their bound kernels.",
+  "counts": "This design demonstrates {scenes} scenes in {beats} steps, using {obligations} declared obligations and {fixtures} resolver fixtures. It uses simulated data and recorded runs from the drawing project. It makes no live model calls, cloud writes or estate runs.",
   "scenes": "The scenes",
   "scenesHead": [
    "Scene",
@@ -372,58 +408,39 @@
   "uses": "Use cases",
   "usesHead": [
    "Use case",
-   "From the research",
-   "Scene"
+   "Engineer’s goal",
+   "Scene",
+   "The feature's scenarios it demonstrates"
   ],
   "holds": "What it holds to",
   "rules": [
    {
-    "title": "A converted project opens on its assembly.",
-    "says": "Every scenario the resolution writes is one chip, the same canonical chip the ontology draws: its boundary, Given, the Event with its operations inline, the providers with a kernel over each, Then with its variants, and the observation band. The 31 function circuits Project code draws today stay one toggle away, as read."
+    "title": "Transform starts with the repository.",
+    "says": "The agent reads the entire revision. Every behavior belongs to a named feature and every step serves a responsibility. Each scenario runs forward from its input through its providers to one declared outcome."
    },
    {
-    "title": "Granularity is a drill-down on the chip, never a side list.",
-    "says": "An operation that calls another capability opens that chip in its place; one bound to the project's own circuits opens them at full size; a step opens to its provider and kernel. The six facets govern parts of the one chip and are never a level of their own."
+    "title": "The agent explains and repairs gaps.",
+    "says": "The inference model selects a default and explains which observations distinguish it from each alternative. The resolver checks every case independently. Only a business decision that evidence cannot settle goes to the engineer."
    },
    {
-    "title": "Nothing reads an operation's position.",
-    "says": "What an operation depends on is declared: the capability it invokes, the adapter that discharges it, or the change it waits on. No dependency is made from the order operations happen to be written in, and no model is asked to propose or cap the scenarios."
+    "title": "Inspect the work on the circuit.",
+    "says": "Open a feature to see its scenarios. Follow an operation to its source, SEJ, provider and kernel. Each connection shows the call and the result its consumer uses."
    },
    {
-    "title": "Runs light the topology, they never redraw it.",
-    "says": "The runs the assembly review recorded through the page kernel are pinned by their bytes, held visit by visit to a declared call, and drawn as an overlay: the calls a run went through turn solid with their counts, and the variant each chip reached is lit."
+    "title": "Verify every outcome.",
+    "says": "Each fixture must reach the outcome it declares, including declared failures. A stopped run or unanswered call fails verification. The agent repairs the gap and checks the affected consumers again."
    },
    {
-    "title": "An action resolves by rule, never by a model.",
-    "says": "The resolver is one capability of the catalogue, written as SEJ (data/sej/resolve-scenario-obligation.json) and run through the kernel on each action's facts and the declarations in scope. Declaration order and names weigh nothing; the fixtures run every inventory case in both orders."
+    "title": "Publish once for the pattern.",
+    "says": "With the engineer’s approval, the API capability catalogue declares the verified features. The estate stores declarations as given. The features and circuits persist in cloud storage by digest."
    },
    {
-    "title": "Every answer is explicit.",
-    "says": "One complete match is proposed, never accepted, until the person accepts it. Two complete matches are ambiguous, and the person settles it once. A facet nobody observed is incomplete, and nothing in scope is no match. Evidence of another revision is stale."
+    "title": "Execute the published circuit.",
+    "says": "A new request runs the published SEJ through the kernel each provider’s binding names. The actual calls and results light the path. Fixture answers and earlier runs cannot supply the outcome."
    },
    {
-    "title": "An accepted identity is kept until evidence contradicts it.",
-    "says": "A revision whose action now contradicts its accepted obligation is a conflict, with the case that contradicts it drawn as a counterexample on the scenario's circuit. Nothing is replaced silently."
-   },
-   {
-    "title": "Evidence belongs to a digest.",
-    "says": "What each case observed is kept by the revision's SEJ digest. A revision with the same digest reuses it; any other is stale until it's observed."
-   },
-   {
-    "title": "A binding is checked by its content.",
-    "says": "Each operation is bound to ranges of the project's circuits, each with its content. Code that moves keeps its binding; code that changes doesn't."
-   },
-   {
-    "title": "Every step is accounted for.",
-    "says": "Every step of the revision is claimed by an operation of a resolved scenario or assigned a reason by rule. Discovery and resolution are counted apart, so an action nobody found can't inflate resolution."
-   },
-   {
-    "title": "A model only words.",
-    "says": "With the model's wording off, every label is the declaration's own and the meaning's digest is the same."
-   },
-   {
-    "title": "Every scene ends on what it saves.",
-    "says": "The facets the resolver compared, the steps it placed and the bindings it checked, beside the presses it took, worked out from the runs the scene kept."
+    "title": "Keep evidence with the revision.",
+    "says": "When code moves, follow each binding by content and verify the new revision. Keep each earlier run with the revision it exercised. Show a counterexample when behavior changes."
    }
   ],
   "dispositions": "The dispositions",
@@ -464,7 +481,7 @@
    "id": "assembly",
    "code": "OA2",
    "label": "Circuit assembly",
-   "about": "Every chip the project resolves to and the declared members beside them, their typed calls, and what is still unresolved, drawn as a boundary and never as an edge."
+   "about": "The transformed features and their scenario circuits, connected by the calls they declare. Each run lights the path it took."
   },
   {
    "id": "capability",
@@ -491,16 +508,10 @@
    "about": "The Event's operations, inline on the chip, each with what it calls, the adapter that discharges it or the ranges it is bound to."
   },
   {
-   "id": "mechanic",
-   "code": "OA7",
-   "label": "Mechanic circuit",
-   "about": "The project's own circuits behind an operation, at full size, the steps its range claims lit, and in a run the steps the kernel ran."
-  },
-  {
    "id": "provider",
    "code": "OA8",
-   "label": "Provider realization",
-   "about": "One step as the kernel realizes it: its SEJ, its provider and the kernel that runs it."
+   "label": "Provider and kernel",
+   "about": "See which provider and kernel fulfilled the operation on this scenario and which result the caller received."
   }
  ],
  "facets": [
@@ -566,33 +577,18 @@
  ],
  "assembly": {
   "title": "Circuit assembly",
-  "line": "{revision} · {chips} chips · {calls} typed calls · {open} unresolved",
+  "line": "{revision} · {chips} circuits · {calls} typed calls",
   "board": "{chips} canonical chips · {calls} typed calls",
-  "read": "As Project code draws it today",
-  "readLine": "{circuits} circuits · {steps} steps, one per function of the page, none of them a scenario",
-  "readBoard": "{circuits} function circuits · {steps} steps",
-  "showRead": "As read",
-  "showAssembly": "Assembly",
-  "showAbout": "The same revision, as Project code draws it today beside the assembly the resolution writes.",
-  "resolve": "Resolve scenarios",
-  "resolveAbout": "Run the resolver on every action's facts and the declarations in scope, through the catalogue's kernel. No model is asked which events belong together.",
-  "observe": "Observe again",
-  "observeAbout": "Press every action on every case in scope at this revision, through the page kernel, and keep what each did by the revision's digest.",
-  "accept": "Accept the proposals",
-  "acceptAbout": "Keep every proposed scenario as declared: each action's obligation becomes its accepted identity, retained until evidence contradicts it.",
   "notResolved": "Not resolved",
-  "unresolved": "{n} actions found. Resolve scenarios runs the resolver on each and draws the assembly.",
   "noCandidates": "No declaration in scope shares this action's identity, policy and effects.",
   "declared": "{title} declares",
   "observedBy": "{action} observed",
   "expected": "Expected",
   "observed": "Observed",
   "tieLine": "Tied on {obligation} · {n} facets · run in {kernel}",
-  "band": "Unresolved boundaries",
-  "bandNone": "Nothing unresolved",
+  "band": "For you to decide",
+  "bandNone": "Every step serves a feature",
   "open": "Open circuit",
-  "exec": "Open complete execution circuit",
-  "execAbout": "Every operation of the Event drawn as the project's own circuits it is bound to, at full size.",
   "chipEnd": "{identity} · {actions}",
   "memberEnd": "Declared · {kind} {action}",
   "runEnd": "{result} · {n} visits",
@@ -600,8 +596,8 @@
   "call": "{op} · {input} → {product}",
   "outsideCall": "{op} calls {to}, which the assembly doesn't hold",
   "broken": "{op}: its range no longer stands",
-  "runs": "Runs",
-  "runAbout": "A run the assembly review recorded through the page kernel, read visit by visit, each held to the call it came through.",
+  "runs": "Executed",
+  "runAbout": "A feature executed through its kernels: the run sfx-platform’s page kernel recorded at this revision’s SEJ, read visit by visit, each visit held to the declared call it came through.",
   "noRun": "No run is kept at this revision's SEJ.",
   "cases": "{n} scenario cells",
   "case": "{case} → {outcome}",
@@ -610,10 +606,9 @@
   "none": "no outcome",
   "moved": "{op}: {from} → {to}, by content",
   "candidate": "Candidate",
-  "candidateLine": "Not in the assembly yet: {action} is {disposition}",
-  "steps": "{circuit} · {from} → {to}",
-  "whole": "{circuit} · whole circuit",
-  "ran": "{n} of {of} steps ran",
+  "candidateLine": "{action} · {disposition}",
+  "inferred": "Inferred",
+  "trialLine": "Inferred for {action} and tried by rule: {verdict}. Publishing declares it through the catalogue.",
   "wordingOn": "Model wording on",
   "wordingOff": "Model wording off",
   "wordingAbout": "A model may word a scenario once its identity, boundaries and bindings are settled. Turned off, every label is the declaration's own and the meaning's digest is the same.",
@@ -622,6 +617,178 @@
   "observedCall": "Observed in the run",
   "boundary": "Unresolved boundary",
   "facets": "Six facets govern this chip",
-  "stepsN": "{n} steps"
+  "drafted": "Drafted by the agent"
+ },
+ "verbs": {
+  "transform": {
+   "label": "Transform",
+   "about": "Ask the agent to transform the project into canonical features and scenario circuits. It reads the code, decomposes every behavior into the responsibilities it serves, infers what no feature explains and accounts for every step.",
+   "asks": "Transform this project into canonical features and scenario circuits."
+  },
+  "verify": {
+   "label": "Verify",
+   "about": "Ask the agent to verify every scenario: each fixture runs through its kernel to the outcome it declares, and the deciding rule runs on its own fixtures."
+  },
+  "publish": {
+   "label": "Publish",
+   "about": "Publish the verified features once, approving the pattern for all of them: the catalogue declares each canonical feature, and its scenario circuits are persisted in cloud storage, each by its digest."
+  },
+  "empty": "{project} at {revision} hasn’t been transformed yet. Ask the agent, and it comes back as canonical features and scenario circuits, with every step accounted for.",
+  "emptyLine": "{project} · {revision} · not transformed yet",
+  "suggest": "Suggested",
+  "execute": {
+   "label": "Execute",
+   "about": "Run on project input or isolated computational fixtures. Edit a case or run the integrated set and follow the application or terminal alongside each provider."
+  },
+  "debug": {
+   "label": "Debug",
+   "about": "Reproduce the failing case in isolation and compare it with the original contract."
+  },
+  "proposal": {
+   "label": "Propose fix",
+   "about": "Show the agent’s change and every affected consumer."
+  },
+  "repair": {
+   "label": "Apply to working revision",
+   "about": "Keep the failing evidence and apply this change in isolation."
+  },
+  "retry": {
+   "label": "Rerun original fixture",
+   "about": "Test the same input against the unchanged expectation."
+  }
+ },
+ "publish": {
+  "store": "Cloud storage",
+  "at": "projects/{project}/{kind}/{digest}.json",
+  "same": "The meaning is unchanged from {revision}: only the new binding is stored."
+ },
+ "debug": {
+  "reported": "Reported failure",
+  "expected": "Expected",
+  "observed": "Observed",
+  "before": "Failing revision",
+  "after": "Working revision",
+  "source": "Original source",
+  "cause": "First divergence",
+  "proposal": "Proposed change",
+  "affected": "Affected consumers",
+  "retry": "Repeated fixture",
+  "held": "Checks passed",
+  "ready": "Fix verified · awaiting publication",
+  "blocked": "Issue open",
+  "separate": "Published revision unchanged",
+  "pending": "Rerun required",
+  "unconfirmed": "Evidence incomplete"
+ },
+ "workspace": {
+  "paths": {
+   "repository": "repository",
+   "circuits": "circuits",
+   "features": "features",
+   "fixtures": "fixtures",
+   "bindings": "bindings",
+   "manifest": "project.json",
+   "sej": ".sej.json"
+  },
+  "words": {
+   "explorer": "Explorer",
+   "imported": "Original repository",
+   "runtime": "Source references",
+   "project": "Transformed project",
+   "manifest": "Publication manifest",
+   "open": "Open file",
+   "readOnly": "Read-only",
+   "editable": "SEJ",
+   "changed": "Modified",
+   "revert": "Revert file",
+   "save": "Save working copy",
+   "stored": "Working copy saved",
+   "unverified": "Recheck required",
+   "run": "Run fixture",
+   "debug": "Debug file",
+   "into": "Step into",
+   "over": "Step over",
+   "out": "Step out",
+   "resume": "Continue",
+   "stop": "Stop",
+   "stack": "Call stack",
+   "step": "Step",
+   "paused": "Paused",
+   "request": "Input",
+   "returned": "Returned",
+   "provider": "Provider",
+   "result": "Result",
+   "fixture": "Fixture",
+   "match": "Passed",
+   "different": "Failed",
+   "suggest": "IntelliSense",
+   "accept": "Accept",
+   "reference": "Original binding",
+   "invalid": "Invalid SEJ",
+   "structure": "Expected the circuit identity, inputs, declared steps and outcomes.",
+   "unbound": "Unbound provider or call target",
+   "unsupported": "No matching kernel observation for this binding edit. Reverify this version.",
+   "compare": "Compare source",
+   "original": "Original",
+   "feature": "Feature",
+   "links": "Calls",
+   "caller": "Called by",
+   "close": "Close file",
+   "origin": "Go to source",
+   "help": "Ctrl+Space",
+   "back": "Back to circuit",
+   "draft": "Working tree",
+   "verified": "Verified project",
+   "inputs": "Inputs",
+   "diagnostics": "Problems",
+   "working": "Working copy",
+   "empty": "No files open",
+   "line": "Ln",
+   "tab": "Spaces",
+   "binding": "Open binding",
+   "expected": "Expected",
+   "scope": "Fixture run",
+   "breakpoint": "Toggle breakpoint",
+   "pending": "Transform to create the SEJ project",
+   "more": "More files",
+   "ready": "Ready",
+   "position": "Circuit",
+   "revision": "Revision",
+   "same": "Original project unchanged",
+   "why": "Declared provider",
+   "key": "SEJ property",
+   "output": "Output",
+   "trace": "Debug console",
+   "published": "Published",
+   "invalidEdit": "Resolve the diagnostics before running.",
+   "retry": "Edit the highlighted value before applying the change.",
+   "incomplete": "The run did not reach the required calls.",
+   "collapseExplorer": "Hide Explorer",
+   "expandExplorer": "Show Explorer",
+   "sidebarKey": "Ctrl+B",
+   "visible": "Visible",
+   "hidden": "Hidden"
+  },
+  "keys": [
+   "id",
+   "intent",
+   "given",
+   "steps",
+   "name",
+   "provider",
+   "expression",
+   "op",
+   "value",
+   "fields",
+   "path",
+   "when",
+   "outcomes",
+   "classification"
+  ],
+  "expanded": [
+   "repository",
+   "circuits"
+  ],
+  "entry": "circuits/save-drawing.sej.json"
  }
 }

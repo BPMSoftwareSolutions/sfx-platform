@@ -45,7 +45,9 @@
     "repo",
     "commit",
     "entry",
-    "library"
+    "library",
+    "link",
+    "files"
    ],
    "properties": {
     "$schema": {
@@ -69,6 +71,81 @@
      "type": "string",
      "minLength": 1,
      "maxLength": 200
+    },
+    "link": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "pattern": "\\{path\\}",
+     "description": "Permanent review link to the original file at its own commit. Use the file’s origin when present, otherwise the project’s repository and commit."
+    },
+    "files": {
+     "type": "array",
+     "uniqueItems": true,
+     "description": "Each original file or excerpt at its immutable commit. An imported page or host call can originate in a different repository. Its origin names the actual repository path, commit and first line.",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "path",
+       "file",
+       "bytes",
+       "language"
+      ],
+      "properties": {
+       "path": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "The file's path in the repository, as the reading names its module."
+       },
+       "file": {
+        "type": "string",
+        "pattern": "^data/source/",
+        "maxLength": 200
+       },
+       "bytes": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "language": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "description": "The language profile its lines are painted with (the app's own, rule 6)."
+       },
+       "origin": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "repo",
+         "commit",
+         "path",
+         "first"
+        ],
+        "properties": {
+         "repo": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+$"
+         },
+         "commit": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-f0-9]{40}$"
+         },
+         "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*[.](?:js|ts)$"
+         },
+         "first": {
+          "type": "integer",
+          "minimum": 1
+         }
+        }
+       }
+      }
+     }
     }
    }
   },
@@ -494,6 +571,82 @@
         ]
        }
       }
+     }
+    }
+   }
+  },
+  "repairs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "failure",
+     "baseline",
+     "candidate",
+     "obligation",
+     "operation",
+     "action",
+     "fixture",
+     "source",
+     "step",
+     "value",
+     "line",
+     "unit",
+     "reason"
+    ],
+    "properties": {
+     "failure": {
+      "type": "string",
+      "minLength": 1
+     },
+     "baseline": {
+      "type": "string",
+      "minLength": 1
+     },
+     "candidate": {
+      "type": "string",
+      "minLength": 1
+     },
+     "obligation": {
+      "type": "string",
+      "minLength": 1
+     },
+     "operation": {
+      "type": "string",
+      "minLength": 1
+     },
+     "action": {
+      "type": "string",
+      "minLength": 1
+     },
+     "fixture": {
+      "type": "string",
+      "minLength": 1
+     },
+     "source": {
+      "type": "string",
+      "minLength": 1
+     },
+     "step": {
+      "type": "string",
+      "minLength": 1
+     },
+     "value": {
+      "type": "string",
+      "minLength": 1
+     },
+     "line": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "unit": {
+      "type": "string",
+      "minLength": 1
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
      }
     }
    }

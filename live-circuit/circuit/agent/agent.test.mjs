@@ -24,8 +24,9 @@ test('every document the registry lists holds the contract it names, and every c
   for (const d of registry.documents) assert(contracts.has(JSON.parse(await readFile(new URL(d.file, import.meta.url), 'utf8')).$schema), d.file);
   for (const file of registry.contracts) assert(contracts.get(file)?.$schema, file);
   assert.deepEqual(Object.keys(W).sort(), ['commands', 'frontend', 'frontendCoherence', 'frontendIde', 'frontendInspect', 'frontendLook', 'frontendReader', 'frontendTies', 'keys', 'languages', 'look',
-    // Deterministic scenario resolution's documents (agent/frontend/data/resolution/), adopted from its design.
-    'resolutionActs', 'resolutionDispositions', 'resolutionFit', 'resolutionGlyphs', 'resolutionLook', 'resolutionNeeds', 'resolutionReading', 'resolutionRuleset', 'resolutionSurface', 'resolutionUses',
+    // Deterministic scenario resolution's documents (agent/frontend/data/resolution/), adopted from its design, with repository
+    // transformation's experience contract and the words of its source review.
+    'resolutionActs', 'resolutionDispositions', 'resolutionExperience', 'resolutionFit', 'resolutionGlyphs', 'resolutionLook', 'resolutionNeeds', 'resolutionReading', 'resolutionRuleset', 'resolutionSourceReview', 'resolutionSurface', 'resolutionUses',
     'surface', 'transform']);
 });
 

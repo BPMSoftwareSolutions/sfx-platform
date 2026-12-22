@@ -1,23 +1,25 @@
 // @ts-check
 /**
- * Offline qualification only: never served. Deterministic scenario resolution's scenes as the design plays them, put together from Project
- * code's served data (agent/registry.json: frontend/data/resolution/), the design's simulation kept as design evidence
- * (docs/frontend-kernel/design/resolution.json.gz: the scenes, the drawing project with its first revision as taken and the later ones as SEJ
- * edits, the declarations and the assembly's members, the evidence sets, the qualification's measurements, the assembly review's recorded
- * runs, the wording, and the resolver with its fixtures), and what this repository already keeps: the shared engine's kernels and drawing,
- * the coding agent's language profiles and the one navigation. Every document is held to its contract, and every file a document names
- * with its bytes is held to them. Nothing is typed: agent/js/resolution.js works every disposition out of this by running the resolver
- * through the kernel.
+ * Offline qualification only: never served. Repository transformation's scenes as the design plays them, put together from Project code's
+ * served data (agent/registry.json: frontend/data/resolution/, the experience contract and each scene's canonical feature among them), the
+ * design's simulation kept as design evidence (docs/frontend-kernel/design/resolution.json.gz: the scenes, the drawing project with its first
+ * revision as taken and the later ones as SEJ edits, the original files it was imported from, the declarations and the assembly's members,
+ * the evidence sets, the inferences, the recorded runs and the output each left, the source review's ranges, the qualification's
+ * measurements, the wording, and the resolver with its fixtures), and what this repository already keeps: the shared engine's kernels,
+ * drawing and experience reader, the coding agent's language profiles and the one navigation. Every document is held to its contract, and
+ * every file a document names with its bytes is held to them. Nothing is typed: agent/js/resolution.js works every disposition out of this
+ * by running the resolver through the kernel, and every step's caption is its scenario's (sej/js/experience.js).
  *
  *   import { bundle, checked, hold } from './resolution-design.mjs'   bundle() → the data agent/js/resolution.js and resolution-view.js read
  */
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
-import { problems, unknown } from '../../contract-check.js';
+import { inlined, problems, unknown } from '../../contract-check.js';
 import { W } from '../../workbench/js/data.js';
 import { J } from '../../sej/js/data.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
+import { experienceOf, stepCaptions } from '../../sej/js/experience.js';
 
 const AGENT = new URL('../', import.meta.url);
 const text = (/** @type {string} */ f, base = AGENT) => fs.readFileSync(new URL(f, base), 'utf8');
@@ -34,10 +36,13 @@ export function read(name) {
   if (Object.hasOwn(inputs, name)) return JSON.parse(inputs[name]);
   throw new Error(`no document ${name}`);
 }
+/** A kept document, never the served one: where Project code serves part of it. @param {string} name */
+const keptDoc = (name) => { if (!Object.hasOwn(inputs, name)) throw new Error(`no kept ${name}`); return JSON.parse(inputs[name]); };
+/** A kept file's own bytes, digested, as the documents that name it record them. @param {string} name */
+const bytesOf = (name) => { if (!Object.hasOwn(inputs, name)) throw new Error(`no kept ${name}`); return `sha256:${crypto.createHash('sha256').update(Buffer.from(inputs[name], 'utf8')).digest('hex')}`; };
 /** A kept file held to the bytes a document names it with. @param {string} name @param {string} bytes */
 function pinned(name, bytes) {
-  if (!Object.hasOwn(inputs, name)) throw new Error(`no kept ${name}`);
-  const got = `sha256:${crypto.createHash('sha256').update(Buffer.from(inputs[name], 'utf8')).digest('hex')}`;
+  const got = bytesOf(name);
   if (got !== bytes) throw new Error(`${name} is ${got}, not the ${bytes} it is named with`);
   return JSON.parse(inputs[name]);
 }
@@ -47,60 +52,26 @@ const dir = (dir) => Object.keys(inputs).filter((k) => k.startsWith(dir + '/') &
 // ---------------------------------------------------------------- contracts
 
 /** The contracts the design's documents are held to: Project code's resolution-<name>, by the design's name, and the shared engine's. */
-const contracts = new Map(), byId = new Map();
+const contracts = new Map();
 const take = (/** @type {string} */ name, /** @type {any} */ schema, /** @type {string} */ file) => {
   const refused = unknown(schema);
   if (refused.length) throw new Error(`${file}: ${refused.join(', ')}`);
   if (!contracts.has(name)) contracts.set(name, schema);
-  if (schema.$id) byId.set(schema.$id, schema);
 };
 for (const file of registry.contracts) {
-  const m = /^frontend\/contracts\/resolution-([a-z-]+)\.schema\.json$/.exec(file);
+  const m = /^frontend\/contracts\/resolution-([a-z-]+)\.schema\.json$/.exec(file) ?? /^frontend\/contracts\/(component-source)\.schema\.json$/.exec(file);
   if (m) take(m[1], own(file), file);
 }
 const sejRegistry = JSON.parse(text('../sej/registry.json'));
 for (const file of sejRegistry.contracts) take(file.replace(/^contracts\//, '').replace(/\.schema\.json$/, ''), JSON.parse(text('../sej/' + file)), 'sej/' + file);
 
-/**
- * A contract with every reference to another contract (by its $id) drawn in under its own $defs, so the one check that knows only references
- * within a contract can hold a document to it.
- * @param {any} schema
- */
-function resolved(schema) {
-  const defs = /** @type {Record<string, any>} */ ({}), alias = new Map();
-  /** @param {any} node @param {(r: string) => string} f @returns {any} */
-  const walk = (node, f) => Array.isArray(node) ? node.map((x) => walk(x, f)) : !node || typeof node !== 'object' ? node
-    : Object.fromEntries(Object.entries(node).map(([k, v]) => [k, k === '$ref' && typeof v === 'string' ? f(v) : walk(v, f)]));
-  const pull = (/** @type {string} */ id) => {
-    if (alias.has(id)) return alias.get(id);
-    const ext = byId.get(id);
-    if (!ext) throw new Error(`no contract ${id}`);
-    const a = 'ext-' + alias.size;
-    alias.set(id, a);
-    const copy = structuredClone(ext), inner = copy.$defs ?? {};
-    delete copy.$defs; delete copy.$id; delete copy.$schema;
-    const local = (/** @type {any} */ n) => walk(n, (r) => (r.startsWith('#/$defs/') ? `#/$defs/${a}.${r.slice(8)}` : r === '#' ? `#/$defs/${a}` : outer(r)));
-    for (const [k, v] of Object.entries(inner)) defs[`${a}.${k}`] = local(v);
-    defs[a] = local(copy);
-    return a;
-  };
-  /** @param {string} r */
-  function outer(r) {
-    if (r.startsWith('#')) return r;
-    const [id, frag] = r.split('#'), a = pull(id);
-    return frag ? `#/$defs/${a}.${frag.replace(/^\/\$defs\//, '')}` : `#/$defs/${a}`;
-  }
-  const out = walk(schema, outer);
-  out.$defs = { ...(out.$defs ?? {}), ...defs };
-  return out;
-}
 /** How many documents each contract held. @type {Map<string, number>} */
 export const checked = new Map();
 /** A document held to a contract by name, or to one of its definitions (name#/$defs/x). @param {string} id @param {any} doc @param {string} where */
 export function hold(id, doc, where) {
   const [name, frag] = id.split('#'), schema = contracts.get(name);
   if (!schema) throw new Error(`no contract ${name}`);
-  const whole = resolved(schema), found = problems(frag ? { $defs: whole.$defs, $ref: '#' + frag } : whole, doc);
+  const whole = inlined(schema, contracts.values()), found = problems(frag ? { $defs: whole.$defs, $ref: '#' + frag } : whole, doc);
   if (found.length) throw new Error(`${where} breaks ${id}: ${found.slice(0, 3).join('; ')}`);
   checked.set(name, (checked.get(name) ?? 0) + 1);
 }
@@ -119,6 +90,13 @@ export function shellOf() {
   return { places: nav.places, bar: nav.bar, status: nav.status, session: nav.session, trail: nav.trail, dock: nav.dock, rail: nav.rail };
 }
 
+/** The experience contract as served, with each scene's feature read from the .feature file Project code serves for it. */
+export function experienceServed() {
+  const contract = read('data/experience-contract.json');
+  const texts = Object.fromEntries(registry.features.map((/** @type {string} */ f) => [f.replace(/^.*\//, '').replace(/\.feature$/, ''), text(f)]));
+  return experienceOf(contract, texts);
+}
+
 export function bundle() {
   checked.clear();
   const doc = (/** @type {string} */ name, /** @type {string} */ file) => { const x = read(file); hold(name, x, file); return x; };
@@ -128,10 +106,49 @@ export function bundle() {
   if (canonical(reading) !== canonical(kept.reading)) throw new Error('the served reading is not the reading the design took');
   const project = { ...kept, reading };
   const ruleset = doc('ruleset', 'data/ruleset.json'), F = doc('fixtures', 'data/fixtures.json'), dispositions = doc('dispositions', 'data/dispositions.json');
-  const acts = doc('acts', 'data/acts.json'), wording = doc('wording', 'data/wording.json');
+  const acts = doc('acts', 'data/acts.json'), wording = doc('wording', 'data/wording.json'), inference = doc('inference', 'data/inference.json');
+  for (const x of inference.inferences) for (const c of x.candidates) {
+    const o = obligations.obligations.find((/** @type {any} */ y) => y.id === c);
+    if (!o) throw new Error(`data/inference.json infers ${c}, which no obligation declares`);
+    if (!o.evidence.cases.some((/** @type {any} */ k) => k.case === x.tells)) throw new Error(`data/inference.json tells ${x.action}'s candidates apart on ${x.tells}, which ${c} declares no case for`);
+  }
+  // The first upstream contract: the service every scene is a view of, and each scene's own feature its captions speak for.
+  const { experience, sources } = experienceServed();
+  hold('experience-contract', experience, 'data/experience-contract.json');
+  const model = experience.consumers.find((/** @type {any} */ c) => c.id === inference.by);
+  if (model?.kind !== 'model' || !model.produces.includes(inference.contract)) throw new Error(`${inference.by} must produce ${inference.contract}`);
+  if (new Set(inference.inferences.map((/** @type {any} */ x) => x.action)).size !== inference.inferences.length) throw new Error('Expected one recommendation per action');
+  for (const x of inference.inferences) if (!x.candidates.includes(x.default)) throw new Error(`${x.action}: the proposed default must be a candidate`);
   // The assembly's members, and the runs the assembly review kept for it, held to their bytes and to the part of the contract they are.
   const asm = doc('assembly', 'data/assembly.json'), traces = pinned(asm.runs.file, asm.runs.bytes).traces;
   hold('assembly#/$defs/traces', traces, asm.runs.file);
+  // What each recorded run left for the person, tied to the run, its input, its circuit and the visits responsible.
+  const output = doc('run-output', 'data/run-output.json');
+  const digest = (/** @type {string} */ value) => 'sha256:' + crypto.createHash('sha256').update(value).digest('hex');
+  for (const t of traces) {
+    const matches = output.records.filter((/** @type {any} */ r) => r.run === t.test && r.revision === t.revision);
+    const r = matches[0], root = t.visits.find((/** @type {any} */ v) => !v.parent);
+    if (matches.length !== 1 || r.root !== root.id || r.circuit !== root.chip || r.outcome !== root.result || r.trace !== digest(JSON.stringify(t))) throw Error(`No unique output for ${t.test} and its recorded visits`);
+    if (digest(JSON.stringify(r.input)) !== r.inputDigest) throw Error(`Wrong input for ${t.test}`);
+    if (r.file && (!t.visits.some((/** @type {any} */ v) => v.id === r.file.visit && v.digest === r.file.digest) || digest(r.file.text) !== r.file.digest)) throw Error(`Wrong readback for ${t.test}`);
+    if (r.reopened && (!r.file || !t.visits.some((/** @type {any} */ v) => v.id !== r.file.visit && v.digest === r.file.digest) || JSON.stringify(r.ui.facts) !== JSON.stringify(r.reopened.facts)))
+      throw Error(`The restored application does not match the verified file for ${t.test}`);
+  }
+  if (output.records.length !== traces.length) throw Error('Unmatched invocation output');
+  const suite = asm.runs.suite, cases = new Set(suite.cases.map((/** @type {any} */ c) => c.id));
+  const entry = obligations.obligations.find((/** @type {any} */ d) => d.intent.scenario === output.records[0].circuit);
+  if (!entry || cases.size !== suite.cases.length || cases.size !== entry.evidence.cases.length || !entry.evidence.cases.every((/** @type {any} */ c) => cases.has(c.case)))
+    throw Error('The integrated set must cover every fixture of its entry circuit exactly once');
+  for (const c of suite.cases) {
+    const r = output.records.find((/** @type {any} */ item) => item.run === c.id), visits = traces.find((/** @type {any} */ t) => t.test === c.id)?.visits;
+    if (!r || !visits || r.circuit !== entry.intent.scenario || !new RegExp(suite.request.pattern).test(r.input[suite.request.field])) throw Error(`Missing fixture input for ${c.id}`);
+    if (r.file && (!cases.has(c.onMatch) || !cases.has(c.onDifference) || !r.payload ||
+        !visits.some((/** @type {any} */ v) => v.via === suite.write && v.digest === digest(r.payload)) ||
+        !visits.some((/** @type {any} */ v) => v.via === suite.read && v.id === r.file.visit) ||
+        (r.payload === r.file.text ? c.onMatch : c.onDifference) !== c.id))
+      throw Error(`Missing or inconsistent external response for ${c.id}`);
+    if (!r.file && (c.onMatch || r.payload || visits.some((/** @type {any} */ v) => [suite.read, suite.write].includes(v.via)))) throw Error(`Unexpected external effect for ${c.id}`);
+  }
   for (const t of traces) if (!obligations.cases.some((/** @type {any} */ c) => c.id === t.test)) throw new Error(`${asm.runs.file} runs ${t.test}, which no case declares`);
   for (const m of asm.members) if (!obligations.obligations.some((/** @type {any} */ o) => o.id === m)) throw new Error(`data/assembly.json names ${m}, which no obligation declares`);
   /** @type {Record<string, any>} */ const taken = {}, edits = {};
@@ -143,13 +160,48 @@ export function bundle() {
   for (const [k, d] of Object.entries(F.declarations)) if (/** @type {any} */ (d).spec) hold('feature-spec', /** @type {any} */ (d).spec, `data/fixtures.json ${k} spec`);
   const resolver = read(ruleset.source);
   hold('sej-source', resolver, ruleset.source);
-  // The qualification's measurements, held to the digest the evidence names.
+  // The qualification's measurements, held to the digest the evidence names, and the oracle and tests the resolver and fixtures were taken from.
   const qualification = pinned(evidence.real.file, evidence.real.bytes);
+  for (const from of [ruleset.from, F.from]) if (bytesOf(from.file) !== from.bytes) throw new Error(`${from.file} is ${bytesOf(from.file)}, not ${from.bytes}`);
+  // The original code the project holds from its commit, each file held to its bytes: a part's lines are shown from it beside its circuit.
+  const code = Object.fromEntries(project.from.files.map((/** @type {any} */ x) => { if (bytesOf(x.file) !== x.bytes) throw new Error(`${x.file} is ${bytesOf(x.file)}, not the ${x.bytes} it is named with`); return [x.path, inputs[x.file]]; }));
+  // The import records each port's function range; a component may point at a smaller interval within it, or a checked excerpt from an adapter.
+  const review = keptDoc('data/source-review.json');
+  hold('source-review', review, 'data/source-review.json');
+  const words = doc('source-words', 'data/source-review.json').words;
+  if (canonical(words) !== canonical(review.words)) throw new Error('the served source review words are not the words the design took');
+  const base = project.revisions.find((/** @type {any} */ r) => r.id === review.revision)?.taken;
+  if (!base || base.bytes !== review.sej) throw new Error('Source ranges must belong to the imported revision');
+  const origins = /** @type {Record<string, any>} */ ({});
+  for (const f of project.from.files) {
+    const first = f.origin?.first ?? 1;
+    origins[f.path] = { path: f.path, from: first, to: first + code[f.path].split('\n').length - 1 };
+  }
+  for (const m of taken[base.file].modules) {
+    for (const binding of m.written.controller.bindings) {
+      const file = project.from.files.find((/** @type {any} */ f) => f.path === binding.path);
+      if (file && file.bytes !== binding.digest) throw new Error(`Different library bytes for ${binding.path}`);
+    }
+    for (const [name, port] of Object.entries(m.written.app.ports)) {
+      const loc = m.written.controller.entries[name], file = origins[m.path];
+      if (!file || loc.line < file.from || loc.end > file.to) throw new Error(`Original function missing for ${m.path} / ${name}`);
+      origins[/** @type {any} */ (port).source] = { path: m.path, from: loc.line, to: loc.end };
+    }
+  }
+  for (const [scenario, parts] of Object.entries(review.parts)) for (const [part, spans] of Object.entries(/** @type {any} */ (parts))) {
+    for (const a of /** @type {any[]} */ (spans)) {
+      const w = origins[a.source];
+      if (!w || a.line < w.from || a.end > w.to || a.line > a.end) throw new Error(`${scenario} ${part}: outside ${a.source}`);
+    }
+  }
 
   // Every circuit is drawn with the shared engine's drawing, the page kernel among its kernels.
   const K = JSON.parse(text('../sej/data/kernels.json'));
   const cm = { ...W, kernels: { kernels: K.kernels, profiles: K.profiles }, models: { providers: [] }, sej: J.sej, strip: W.surface.panels.strip, panels: W.surface.panels };
+  // Code in colour: the app's language profiles.
   const L = own('data/languages.json').languages;
+  const languages = { json: L.json, javascript: L.javascript, typescript: L.typescript, gherkin: L.gherkin };
+  for (const x of project.from.files) if (!(/** @type {any} */ (languages))[x.language]) throw new Error(`${x.path} is painted as ${x.language}, which no language profile is`);
 
   const surface = doc('surface', 'data/surface.json'), look = doc('look', 'data/look.json'), uses = doc('uses', 'data/uses.json'), needs = doc('needs', 'data/needs.json');
   doc('fit', 'data/fit.json');
@@ -157,12 +209,15 @@ export function bundle() {
   /** @type {Record<string, any>} */ const found = {};
   for (const f of dir('data/scenes')) { const x = read(f); hold('scene', x, f); found[x.id] = x; }
   const scenes = Object.fromEntries([...uses.uses.map((/** @type {any} */ u) => u.scene), ...Object.keys(found)].filter((id, i, a) => found[id] && a.indexOf(id) === i).map((id) => [id, found[id]]));
+  // Every step's caption is its scenario's, in its own scene's feature, with the providers that drive it.
+  const captions = stepCaptions(experience, Object.values(scenes), obligations.obligations);
+  for (const scene of Object.values(scenes)) for (const chapter of scene.chapters) for (const beat of chapter.beats) Object.assign(beat, captions.get(beat.serves.scenario));
 
   return {
     project, taken, edits, evidence, qualification: { observed: qualification.observed, counterexample: qualification.counterexample, coverage: qualification.coverage },
     obligations, resolver, ruleset: { ...ruleset, digest: sha256(canonical(resolver)) }, fixtures: { about: F.about, fixtures: fixturesOf(F) },
-    dispositions, acts: acts.acts, wording, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
-    cm, languages: { json: L.json, javascript: L.javascript, gherkin: L.gherkin },
+    dispositions, acts: acts.acts, wording, inference, experience, assembly: { about: asm.about, members: asm.members, runs: { ...asm.runs, traces: traces.map((/** @type {any} */ t) => ({ test: t.test, revision: t.revision, visits: t.visits, capture: t.capture ?? [] })) } },
+    cm, languages, code, output, review: { ...review, origins }, featureFiles: sources,
     surface, look, glyphs, uses: uses.uses, usesAbout: uses.about, needs: needs.needs, needsAbout: needs.about, scenes, shell: shellOf(),
   };
 }

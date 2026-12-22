@@ -34,7 +34,8 @@
    "required": [
     "file",
     "bytes",
-    "by"
+    "by",
+    "suite"
    ],
    "properties": {
     "file": {
@@ -50,6 +51,279 @@
      "type": "string",
      "minLength": 1,
      "maxLength": 400
+    },
+    "suite": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "request",
+      "state",
+      "answer",
+      "placeholder",
+      "write",
+      "read",
+      "cases",
+      "visitMs",
+      "frameMs",
+      "words"
+     ],
+     "properties": {
+      "request": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "field",
+        "label",
+        "pattern",
+        "error",
+        "path",
+        "separator"
+       ],
+       "properties": {
+        "field": {
+         "type": "string",
+         "minLength": 1
+        },
+        "label": {
+         "type": "string",
+         "minLength": 1
+        },
+        "pattern": {
+         "type": "string",
+         "minLength": 1
+        },
+        "error": {
+         "type": "string",
+         "minLength": 1
+        },
+        "path": {
+         "type": "string",
+         "minLength": 1
+        },
+        "separator": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "state": {
+       "type": "string",
+       "minLength": 1
+      },
+      "answer": {
+       "type": "string",
+       "minLength": 1
+      },
+      "placeholder": {
+       "type": "string",
+       "minLength": 1
+      },
+      "write": {
+       "type": "string",
+       "minLength": 1,
+       "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "read": {
+       "type": "string",
+       "minLength": 1,
+       "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "cases": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "label"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9-]*$"
+         },
+         "label": {
+          "type": "string",
+          "minLength": 1
+         },
+         "onMatch": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9-]*$"
+         },
+         "onDifference": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9-]*$"
+         }
+        },
+        "dependentRequired": {
+         "onMatch": [
+          "onDifference"
+         ],
+         "onDifference": [
+          "onMatch"
+         ]
+        }
+       }
+      },
+      "visitMs": {
+       "type": "integer",
+       "minimum": 16,
+       "maximum": 1500
+      },
+      "frameMs": {
+       "type": "integer",
+       "minimum": 16,
+       "maximum": 1500
+      },
+      "words": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "heading",
+        "all",
+        "reset",
+        "exit",
+        "copy",
+        "baseline",
+        "expected",
+        "actual",
+        "match",
+        "different",
+        "empty",
+        "pending",
+        "progress",
+        "done",
+        "pause",
+        "resume",
+        "setup",
+        "returned",
+        "trial",
+        "of",
+        "calls",
+        "edited",
+        "input",
+        "compare",
+        "isolated",
+        "edit",
+        "rerun"
+       ],
+       "properties": {
+        "heading": {
+         "type": "string",
+         "minLength": 1
+        },
+        "all": {
+         "type": "string",
+         "minLength": 1
+        },
+        "reset": {
+         "type": "string",
+         "minLength": 1
+        },
+        "exit": {
+         "type": "string",
+         "minLength": 1
+        },
+        "copy": {
+         "type": "string",
+         "minLength": 1
+        },
+        "baseline": {
+         "type": "string",
+         "minLength": 1
+        },
+        "expected": {
+         "type": "string",
+         "minLength": 1
+        },
+        "actual": {
+         "type": "string",
+         "minLength": 1
+        },
+        "match": {
+         "type": "string",
+         "minLength": 1
+        },
+        "different": {
+         "type": "string",
+         "minLength": 1
+        },
+        "empty": {
+         "type": "string",
+         "minLength": 1
+        },
+        "pending": {
+         "type": "string",
+         "minLength": 1
+        },
+        "progress": {
+         "type": "string",
+         "minLength": 1
+        },
+        "done": {
+         "type": "string",
+         "minLength": 1
+        },
+        "pause": {
+         "type": "string",
+         "minLength": 1
+        },
+        "resume": {
+         "type": "string",
+         "minLength": 1
+        },
+        "setup": {
+         "type": "string",
+         "minLength": 1
+        },
+        "returned": {
+         "type": "string",
+         "minLength": 1
+        },
+        "trial": {
+         "type": "string",
+         "minLength": 1
+        },
+        "of": {
+         "type": "string",
+         "minLength": 1
+        },
+        "calls": {
+         "type": "string",
+         "minLength": 1
+        },
+        "edited": {
+         "type": "string",
+         "minLength": 1
+        },
+        "input": {
+         "type": "string",
+         "minLength": 1
+        },
+        "compare": {
+         "type": "string",
+         "minLength": 1
+        },
+        "isolated": {
+         "type": "string",
+         "minLength": 1
+        },
+        "edit": {
+         "type": "string",
+         "minLength": 1
+        },
+        "rerun": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     },
+     "description": "Computational fixtures of the selected integrated circuit. Each case supplies an initial request, application state and controlled external answer by reference. The project declares the field constraint, file boundary and delivery branches."
     }
    }
   }

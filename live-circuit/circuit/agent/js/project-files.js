@@ -1,0 +1,297 @@
+// @ts-check
+// The import, executable tree and manifest share file identities. Editor-only
+// state never becomes part of an SEJ file or its content digest.
+import { gherkinOf } from '../../sej/js/feature.js';
+import { specificationOf, valuesOf } from './syntax.js';
+import { sha256 } from '../../sej/js/declaration.js';
+import { fact } from './resolution-visual.js';
+
+/** @param {string} path */
+export const basename = path => path.split('/').at(-1) ?? path;
+/** @param {any} value */
+function pretty(value) {
+  // Keep small records on one line, with each executable step on its own.
+  /** @param {any} v @param {string} indent */
+  function layout(v, indent) {
+    if (v === null || typeof v !== 'object') return JSON.stringify(v);
+    const array = Array.isArray(v), entries = Object.entries(v);
+    const next = indent+'  ', left = array ? '[' : '{', right = array ? ']' : '}';
+    const parts = entries.map(([k,x]) => (array ? '' : JSON.stringify(k)+': ')+layout(x,next));
+    const inline = left+parts.join(', ')+right;
+    if (!inline.includes('\n') && inline.length+indent.length <= 82 && !v.expression) return inline;
+    return left+'\n'+next+parts.join(',\n'+next)+'\n'+indent+right;
+  }
+  return layout(value,'')+'\n';
+}
+/** @param {string} text @param {number} index */
+const numberAt = (text, index) => text.slice(0,index).split('\n').length - 1;
+
+/** @param {any} D @param {string} file */
+export function openWorkspace(D, file) {
+  return { file, hidden:false, tracked:file, enabled: !!file, tabs: file ? [file] : [], expanded: [...D.surface.workspace.expanded],
+    edits: {}, saved: {}, compare: false, suggestions: [], frames: [], points: {}, focus: '', fixture: null };
+}
+
+const trees = new WeakMap();
+/** Build once per immutable revision and set of declarations.
+ * @param {any} D @param {any} api */
+export function projectFiles(D, api) {
+  const key = api.doc ?? D;
+  if (trees.has(key)) return trees.get(key);
+  const P = D.surface.workspace.paths;
+  const files = /** @type {Record<string,any>} */ ({});
+  const entry = (/** @type {string} */ path, /** @type {any} */ attrs) => {
+    const text = attrs.text ?? pretty(attrs.value);
+    files[path] = { path, name: basename(path), language: valuesOf(D.languages), ...attrs, text, digest: sha256(text) };
+  };
+  for (const f of D.project.from.files) entry(P.repository + '/' + f.path, { language: f.language, kind: 'import', name: f.path, text: D.code[f.path], origin: f });
+  const circuit = (/** @type {string} */ id) => P.circuits + '/' + id + P.sej;
+  if (api.doc) {
+    for (const sc of api.doc.scenarios) {
+      const d = api.declaration(sc), feature = P.features + '/' + d.spec.id + D.languages[specificationOf(D.languages)].extensions[0];
+      const tests = P.fixtures + '/' + sc.id + D.languages[valuesOf(D.languages)].extensions[0];
+      const cases = d.evidence.cases.map((/** @type {any} */ c) => ({ ...api.fixture(c.case), variant: c.variant }));
+      const calls = sc.operations.filter((/** @type {any} */ op) => op.invokes).map((/** @type {any} */ op) => {
+        const dest = api.doc.scenarios.find((/** @type {any} */ x) => x.obligation === op.invokes);
+        return { operation: op.id, target: dest && circuit(dest.id) };
+      });
+      entry(feature, { kind: 'feature', text: gherkinOf(d.spec), language: specificationOf(D.languages), forCircuit: circuit(sc.id) });
+      entry(tests, { kind: 'cases', value: cases, forCircuit: circuit(sc.id) });
+      entry(circuit(sc.id), { kind: 'scenario', sc, cases, calls, feature, tests, value: api.sej(sc), editable: true });
+    }
+    for (const [id, value] of Object.entries(api.world.sources)) {
+      entry(P.bindings + '/' + id + P.sej, { kind: 'binding', value, editable: true });
+    }
+    // Keep the feature, its circuit and fixtures adjacent. Append shared
+    // bindings only once, even when several circuits call the same provider.
+    const ordered = Object.values(files).filter(f=>f.sc).sort((a,b)=>a.feature.localeCompare(b.feature))
+      .flatMap(f=>[files[f.feature], f, files[f.tests]]);
+    const bindings = Object.values(files).filter(f=>f.kind==='binding').sort((a,b)=>a.path.localeCompare(b.path));
+    const digests = [...new Set([...ordered, ...bindings])]
+      .map(f => ({ path: f.path, digest: f.digest, ...(f.sc ? { feature: f.feature, fixtures: f.tests, calls: f.calls } : {}) }));
+    entry(P.manifest, { kind: 'manifest', value: { project: D.project.name, revision: api.world.digest, files: digests } });
+  }
+  trees.set(key, files);
+  return files;
+}
+
+/** @param {any} D @param {any} files @param {any} ide @param {string} path */
+export function bufferOf(D, files, ide, path) {
+  const f = files[path];
+  if (!f) return null;
+  if (f.kind === 'manifest' && Object.keys(ide.edits).length) {
+    const value = { ...f.value, files: f.value.files.map((/** @type {any} */ item) => ide.edits[item.path] == null ? item :
+      { ...item, digest: sha256(ide.edits[item.path]) }) };
+    const text = pretty(value);
+    return { ...f, value, text, digest: sha256(text) };
+  }
+  const text = ide.edits[path];
+  if (text == null) return f;
+  const W = D.surface.workspace.words;
+  let error = '', value;
+  try {
+    value = JSON.parse(text);
+    const base = f.value;
+    if (value?.id !== base.id || !Array.isArray(value.given) || !Array.isArray(value.steps) || !Array.isArray(value.outcomes) ||
+        value.steps.length !== base.steps.length || value.steps.some((/** @type {any} */ step, /** @type {number} */ i) => !step || step.name !== base.steps[i].name || !step.expression) ||
+        JSON.stringify(value.given) !== JSON.stringify(base.given) ||
+        value.outcomes.length !== base.outcomes.length || value.outcomes.some((/** @type {any} */ o, /** @type {number} */ i) => o?.id !== base.outcomes[i].id)) error = W.structure;
+    else if (value.steps.some((/** @type {any} */ step, /** @type {number} */ i) =>
+        step.provider !== base.steps[i].provider || step.expression.fields?.invokes?.value !== base.steps[i].expression?.fields?.invokes?.value)) error = W.unbound;
+  } catch (e) { error = String(e); }
+  return { ...f, value, text, digest: sha256(text), error };
+}
+
+/** @param {any} D @param {any} s @param {any} api */
+export function editorData(D, s, api) {
+  const ide = s.ide, files = projectFiles(D, api), P = D.surface.workspace.paths;
+  const file = bufferOf(D, files, ide, ide.file);
+  if (!file) return {};
+  const all = Object.values(files), frame = ide.frames.at(-1), spec = s.issue?.spec;
+  const step = file.value?.steps?.find?.((/** @type {any} */ x) => x?.name === ide.focus);
+  const current = ide.frames.length ? frame : ide.result;
+  const span = ide.span;
+  return { file: file.name, lines: file.text.split('\n').length, path: file.path, readonly: !file.editable,
+    circuits: all.filter(f => f.sc).length, features: all.filter(f => f.kind === 'feature').length,
+    count: files[P.manifest]?.value.files.length, verified: s.verified.includes(s.rev) && !Object.keys(ide.edits).length,
+    digest: file.digest.slice(7,19), feature: file.feature && basename(file.feature), steps: file.value?.steps?.length,
+    calls: file.calls?.length, via: ide.via, caller: ide.frames.length > 1 ? basename(ide.frames.at(-2).path) : ide.caller && basename(ide.caller),
+    compare: ide.compare, source: span?.path, range: span?.lines.join('–'), commit: span?.commit?.slice(0,10), operation: span?.operation,
+    value: spec && step ? fact(step, spec.value) : null, focus: ide.focus, dirty: ide.edits[file.path] != null,
+    problems: file.error ? 1 : 0, suggestion: ide.suggestions[0]?.value, suggestionSource: ide.suggestions[0]?.from,
+    runDigest: current?.digest, outcome: current?.outcome, fixture: current?.fixture, holds: current?.holds,
+    depth: ide.frames.length, provider: frame?.events[frame.index]?.provider, input: frame?.input,
+    returned: ide.last?.value, last: ide.last?.name };
+}
+
+/** Keep tab history and files independent of which circuit is on the canvas.
+ * @param {any} ide @param {any} f @param {string} [focus] */
+export function selectFile(ide, f, focus = '') {
+  const dir = f.path.split('/')[0];
+  return { ...ide, enabled: true, file: f.path, tabs: [...new Set([...ide.tabs, f.path])],
+    expanded: [...new Set([...ide.expanded, dir])], focus, compare: false, span: null, caller: null, via: null,
+    highlight:null, suggestions: [], message: '', fixture: null, result: null, frames: [], last: null };
+}
+
+/** @param {any} s @param {string} text */
+export function editBuffer(s, text) {
+  const ide = s.ide;
+  return { ...s, showing: false, ide: { ...ide, edits: { ...ide.edits, [ide.file]: text },
+    result: null, last: null, frames: [], highlight:null, suggestions: [], message: '' } };
+}
+
+/** IntelliSense uses the selected binding, the actual provider and the schema
+ * keys. A completion edits exactly the token at the caret.
+ * @param {any} D @param {any} s @param {any} api @param {any} file @param {number} [pos] */
+export function completions(D, s, api, file, pos) {
+  const W = D.surface.workspace.words, text = file.text, spec = s.issue?.spec;
+  const suggestions = [];
+  if (spec && file.value?.id === spec.source) {
+    const target = file.value.steps?.find?.((/** @type {any} */ x) => x?.name === spec.step);
+    const value = target && fact(target, spec.value), issue = api.issue;
+    const from = text.indexOf('"name": "' + spec.step + '"');
+    const start = from>=0 ? text.indexOf(String(value),from) : -1;
+    if (from >= 0 && start >= from && value === issue.bad && (pos == null || (pos>=start && pos<=start+String(value).length))) {
+      suggestions.push({ value: issue.good, from: issue.path + ' L' + issue.line, start, end: start + String(value).length, insert: String(issue.good) });
+    }
+  }
+  if (pos == null && suggestions.length) return suggestions;
+  const cursor = pos ?? text.indexOf('"steps"') + 2;
+  const left = text.slice(0, cursor), prefix = left.match(/[a-zA-Z0-9_.-]*$/)?.[0] ?? '';
+  const start = cursor - prefix.length, end = cursor + (text.slice(cursor).match(/^[a-zA-Z0-9_.-]*/)?.[0].length ?? 0);
+  const provider = /"provider"\s*:\s*"$/.test(text.slice(0,start));
+  const declared = projectFiles(D,api)[file.path].value.steps;
+  const keys = provider ? [...new Set(declared.map((/** @type {any} */ x) => x.provider).filter(Boolean))] : D.surface.workspace.keys;
+  for (const key of keys) if (key.startsWith(prefix)) suggestions.push({ value:key, from:provider ? W.why : W.key,
+    insert:text[start-1] === '"' ? key : JSON.stringify(key), start, end });
+  return suggestions.slice(0, 8);
+}
+
+/** A file run executes the parsed buffer, with the source and answers tied to
+ * this visit. Index calls by parent plus operation, never by provider alone.
+ * @param {any} D @param {any} api @param {any} ide @param {any} file @param {string} id @param {any} [visit] */
+function frameFor(D, api, ide, file, id, visit = null) {
+  const W = D.surface.workspace.words, files = projectFiles(D, api);
+  if (file.error) throw Error(file.error);
+  const trace = api.trace(id), key = file.sc.id;
+  const here = visit ?? trace?.visits.find((/** @type {any} */ v) => v.sc.id === key);
+  const children = trace?.visits.filter((/** @type {any} */ v) => here && v.parent === here.id) ?? [];
+  const nested = new Map();
+  for (const child of children) {
+    const path = file.calls.find((/** @type {any} */ c) => c.operation === child.via)?.target;
+    const target = bufferOf(D, files, ide, path);
+    if (!target || target.sc.id !== child.sc.id) throw Error(W.unbound);
+    nested.set(child.via, frameFor(D, api, ide, target, id, child));
+  }
+  const returned = Object.fromEntries([...nested].map(([op, x]) => [op, x.outcome]));
+  const run = api.run(file.sc, id, file.value, here, returned);
+  if (run.caught || !run.outcome) throw Error([W.invalid,run.caught?.step,run.caught?.errors?.[0]?.message].filter(Boolean).join(' · '));
+  const fixture = api.fixture(id);
+  const events = run.steps.filter((/** @type {any} */ x) => !x.skipped).map((/** @type {any} */ step) => {
+    const call = step.calls?.[0], answer = call?.answer ?? step.value;
+    const child = nested.get(step.name);
+    return { name: step.name, provider: step.provider ?? run.kernel, input: call?.request,
+      value: child?.outcome ?? answer?.change ?? JSON.stringify(answer ?? null), child };
+  });
+  const holds = (here ? run.outcome===here.variant.outcome : run.holds) && [...nested].every(([op, child]) => events.some((/** @type {any} */ e) => e.name === op)
+    && child.holds && child.outcome === child.expected);
+  return { path:file.path, id, fixture:fixture.label, input:fixture.given, kernel:run.kernel, index:0, events,
+    digest:file.digest.slice(7,19), expected:here?.variant.outcome ?? run.expect?.outcome, outcome:run.outcome, holds };
+}
+
+/** @param {any} ide @param {any[]} frames @param {any} last */
+function pausedAt(ide, frames, last) {
+  const top = frames.at(-1);
+  if (!top) return { ...ide, frames, last, result:ide.frames[0], focus: ide.frames[0].events.at(-1)?.name ?? '', file:ide.frames[0].path };
+  return { ...ide, frames, last, focus:top.events[top.index].name, file:top.path,
+    tabs:[...new Set([...ide.tabs,top.path])], result:null, compare:false, suggestions:[], message:'' };
+}
+
+/** @param {any} ide @param {string} command */
+function advance(ide, command) {
+  const frames = ide.frames.map((/** @type {any} */ f) => ({...f}));
+  const top = frames.at(-1), event = top.events[top.index];
+  if (command === 'into' && event.child) return pausedAt(ide, [...frames,event.child], null);
+  let last = {name:event.name, value:event.value};
+  if (command === 'out') top.index = top.events.length;
+  else top.index++;
+  while (frames.length && frames.at(-1).index >= frames.at(-1).events.length) {
+    const done = frames.pop();
+    last = {name:basename(done.path),value:done.outcome};
+    if (frames.length) frames.at(-1).index++;
+  }
+  return pausedAt(ide, frames, last);
+}
+
+/** @param {any} D @param {any} s @param {any} api @param {string} target */
+export function workspaceAction(D, s, api, target) {
+  const [command,...items] = target.split(':'), arg = items.join(':'), files = projectFiles(D, api);
+  const P = D.surface.workspace.paths, W = D.surface.workspace.words;
+  const ide = s.ide, file = bufferOf(D, files, ide, ide.enabled ? ide.file : ide.tracked);
+  const change = (/** @type {any} */ part) => ({ ...s, ide: { ...ide, enabled:true, ...part } });
+  const toggle = (/** @type {string[]} */ list, /** @type {string} */ x) => list.includes(x) ? list.filter(k=>k!==x) : [...list,x];
+  switch(command) {
+    case 'explorer': {
+      const dir=(ide.enabled ? ide.file : ide.tracked).split('/')[0];
+      const expanded=ide.hidden && dir && files[ide.enabled ? ide.file : ide.tracked]?.kind!=='manifest'
+        ? [...new Set([...ide.expanded,dir])] : ide.expanded;
+      return {...s,ide:{...ide,hidden:!ide.hidden,expanded}};
+    }
+    case 'open': return change(arg===ide.file && !ide.enabled ? {compare:false} : selectFile(ide, files[arg]));
+    case 'folder': return {...s,ide:{...ide,expanded:toggle(ide.expanded,arg)}};
+    case 'close': {
+      const tabs = ide.tabs.filter((/** @type {string} */ t)=>t!==arg);
+      if (arg !== ide.file) return change({tabs});
+      const next = tabs.at(-1) ?? Object.keys(files)[0];
+      return change(selectFile({...ide,tabs}, files[next]));
+    }
+    case 'follow': {
+      const edge = file.calls.find((/** @type {any} */ c) => c.operation === arg);
+      return change({ ...selectFile(ide,files[edge.target]), caller:file.path, via:arg });
+    }
+    case 'compare': {
+      const span = api.span(file.sc, ide.focus);
+      return change({compare:!ide.compare,span,focus:span?.step ?? ide.focus});
+    }
+    case 'binding': {
+      const spec = s.issue.spec;
+      return change(selectFile(ide,files[P.bindings+'/'+spec.source+P.sej],spec.step));
+    }
+    case 'suggest': return change({suggestions:ide.suggestions.length && !arg ? [] : completions(D,s,api,file,arg ? Number(arg) : undefined),pick:0});
+    case 'dismiss': return change({suggestions:[]});
+    case 'next': case 'previous': return change({pick:(ide.pick+(command==='next'?1:-1)+ide.suggestions.length)%ide.suggestions.length});
+    case 'accept': {
+      const opt = ide.suggestions[Number(arg)];
+      if (!opt) return s;
+      const next = file.text.slice(0,opt.start)+opt.insert+file.text.slice(opt.end);
+      const edited = editBuffer(s,next);
+      return {...edited, ide:{...edited.ide, highlight:numberAt(next,opt.start)}};
+    }
+    case 'revert': {
+      const edits={...ide.edits},saved={...ide.saved};
+      delete edits[file.path];delete saved[file.path];
+      return change({edits,saved,highlight:null,result:null,frames:[],message:'',suggestions:[]});
+    }
+    case 'save': return change({saved:{...ide.saved,[file.path]:file.digest},message:W.stored});
+    case 'fixture': return change({fixture:arg,compare:false,suggestions:[],highlight:null,result:null,frames:[],focus:'',last:null});
+    case 'line': return change({focus:arg,highlight:null,compare:false,span:null,suggestions:[],frames:[],last:null});
+    case 'run':
+    case 'debug': {
+      const id=ide.fixture ?? file.cases[0].id;
+      try {
+        for (const path of Object.keys(ide.edits)) {
+          const edited = bufferOf(D,files,ide,path);
+          if (edited.error) throw Error(edited.error);
+          if (edited.kind === 'binding' && edited.text !== files[path].text) throw Error(W.unsupported);
+        }
+        const frame=frameFor(D,api,ide,file,id);
+        return change(command === 'debug' ? pausedAt(ide,[frame],null) :
+          {result:frame,runNumber:(ide.runNumber??0)+1,frames:[],last:null,message:'',suggestions:[],compare:false,focus:frame.events.at(-1)?.name});
+      } catch (err) { return change({result:null,frames:[],message:String(err)}); }
+    }
+    case 'into': case 'over': case 'out': return change(advance(ide,command));
+    case 'resume': return change(pausedAt(ide,[],null));
+    case 'stop': return change({frames:[],focus:'',result:null,last:null});
+    default: throw Error('Unknown editor action '+command);
+  }
+}

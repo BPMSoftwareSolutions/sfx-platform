@@ -4,7 +4,7 @@
  * maintenance's framing (its js/camera.js): a tie pressed with what opened over its ends, else what is open and the parts it touches, else
  * the whole drawing, fitted again whenever the canvas changes size (a panel resized, the window, Expand). Until the person moves it: the
  * wheel zooms about the pointer, a drag moves it, Zoom in and Zoom out step it; then it is theirs, and Fit gives the whole drawing back.
- * Each canvas's bar sits in the lens that holds it. Expand lays that lens over the stage, to the pixel, and back. Its numbers are look.json's
+ * Each canvas's bar sits in the lens that holds it. Expand lays that lens over the stage beside Explorer, to the pixel, and back. Its numbers are look.json's
  * camera. Browser only.
  *
  *   const cam = camera(app, D.look.camera)
@@ -14,7 +14,7 @@ import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from '../../workb
 
 /** @typedef {{ x: number, y: number, w: number, h: number }} Box */
 
-/** @param {HTMLElement} app @param {any} C look.json camera */
+/** @param {HTMLElement} app the board's surface (.sr-surface), which carries the expanded lens as the design's document did @param {any} C look.json camera */
 export function camera(app, C) {
   /** Each canvas's camera, by the lens it stands in. @type {Map<string, { drawing: string, focus: string, follow: boolean, whole: boolean, box: Box | null }>} */
   const cams = new Map();
@@ -30,10 +30,11 @@ export function camera(app, C) {
 
   /** The lens expanded, laid over the stage. */
   function layOver() {
-    const on = document.body.classList.contains('sr-expanded'), stage = app.querySelector('.sr-stage'), over = /** @type {HTMLElement | null} */ (app.querySelector('.sr-over'));
-    if (!on || !stage || !over) { if (on && !over) document.body.classList.remove('sr-expanded'); return; }
+    const on = app.classList.contains('sr-expanded'), stage = app.querySelector('.sr-stage'), over = /** @type {HTMLElement | null} */ (app.querySelector('.sr-over'));
+    if (!on || !stage || !over) { if (on && !over) app.classList.remove('sr-expanded'); return; }
     const r = stage.getBoundingClientRect();
-    Object.assign(over.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    const left = stage.querySelector('.ed-explorer')?.getBoundingClientRect().right ?? r.left;
+    Object.assign(over.style, { left: `${left}px`, top: `${r.top}px`, width: `${r.right-left}px`, height: `${r.height}px` });
   }
 
   function frame() {
@@ -82,7 +83,7 @@ export function camera(app, C) {
       const l = /** @type {HTMLElement} */ (lensOf(cv)), on = !l.classList.contains('sr-over');
       for (const r of app.querySelectorAll('.sr-over')) { r.classList.remove('sr-over'); r.removeAttribute('style'); }
       if (on) l.classList.add('sr-over');
-      document.body.classList.toggle('sr-expanded', on);
+      app.classList.toggle('sr-expanded', on);
       frame();
       return;
     }

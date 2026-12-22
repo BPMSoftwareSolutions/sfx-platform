@@ -1,0 +1,293 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-run-output.json",
+ "title": "Application or terminal output of the selected invocation",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "words",
+  "records"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string",
+   "minLength": 1
+  },
+  "words": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "recording",
+    "open",
+    "editor",
+    "file",
+    "terminal",
+    "stdout",
+    "stderr",
+    "exit",
+    "empty",
+    "missing",
+    "expand",
+    "shrink"
+   ],
+   "properties": {
+    "recording": {
+     "type": "string",
+     "minLength": 1
+    },
+    "open": {
+     "type": "string",
+     "minLength": 1
+    },
+    "editor": {
+     "type": "string",
+     "minLength": 1
+    },
+    "file": {
+     "type": "string",
+     "minLength": 1
+    },
+    "terminal": {
+     "type": "string",
+     "minLength": 1
+    },
+    "stdout": {
+     "type": "string",
+     "minLength": 1
+    },
+    "stderr": {
+     "type": "string",
+     "minLength": 1
+    },
+    "exit": {
+     "type": "string",
+     "minLength": 1
+    },
+    "empty": {
+     "type": "string",
+     "minLength": 1
+    },
+    "missing": {
+     "type": "string",
+     "minLength": 1
+    },
+    "expand": {
+     "type": "string",
+     "minLength": 1
+    },
+    "shrink": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "records": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "#/$defs/output"
+   }
+  }
+ },
+ "$defs": {
+  "frame": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "image",
+    "description",
+    "facts"
+   ],
+   "properties": {
+    "image": {
+     "type": "string",
+     "pattern": "^data:image/(svg\\+xml;charset=utf-8,|(?:png|jpeg|webp);base64,).+"
+    },
+    "description": {
+     "type": "string",
+     "minLength": 1
+    },
+    "annotation": {
+     "type": "string",
+     "minLength": 1
+    },
+    "facts": {
+     "type": "object",
+     "description": "The observation fields selected by the subject project and checked in its scene."
+    }
+   }
+  },
+  "output": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "run",
+      "trace",
+      "revision",
+      "circuit",
+      "root",
+      "outcome",
+      "input",
+      "kind",
+      "ui",
+      "inputDigest"
+     ],
+     "properties": {
+      "run": {
+       "type": "string",
+       "minLength": 1
+      },
+      "trace": {
+       "type": "string",
+       "pattern": "^sha256:[a-f0-9]{64}$"
+      },
+      "revision": {
+       "type": "string",
+       "pattern": "^sha256:[a-f0-9]{64}$"
+      },
+      "circuit": {
+       "type": "string",
+       "minLength": 1
+      },
+      "root": {
+       "type": "string",
+       "minLength": 1
+      },
+      "outcome": {
+       "type": "string",
+       "minLength": 1
+      },
+      "input": {
+       "type": "object"
+      },
+      "kind": {
+       "const": "ui"
+      },
+      "ui": {
+       "$ref": "#/$defs/frame"
+      },
+      "file": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "path",
+        "visit",
+        "text",
+        "digest"
+       ],
+       "properties": {
+        "path": {
+         "type": "string",
+         "minLength": 1
+        },
+        "visit": {
+         "type": "string",
+         "minLength": 1
+        },
+        "text": {
+         "type": "string",
+         "minLength": 1
+        },
+        "digest": {
+         "type": "string",
+         "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+       }
+      },
+      "reopened": {
+       "$ref": "#/$defs/frame"
+      },
+      "inputDigest": {
+       "type": "string",
+       "pattern": "^sha256:[a-f0-9]{64}$"
+      },
+      "motion": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "$ref": "#/$defs/frame"
+       },
+       "description": "Successive UI states captured during the fixture input events for this invocation."
+      },
+      "payload": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Bytes handed to the isolated writer, checked against its visit before a fixture can supply them."
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "run",
+      "trace",
+      "revision",
+      "circuit",
+      "root",
+      "outcome",
+      "input",
+      "kind",
+      "command",
+      "stdout",
+      "stderr",
+      "exitCode",
+      "inputDigest"
+     ],
+     "properties": {
+      "run": {
+       "type": "string",
+       "minLength": 1
+      },
+      "trace": {
+       "type": "string",
+       "pattern": "^sha256:[a-f0-9]{64}$"
+      },
+      "revision": {
+       "type": "string",
+       "pattern": "^sha256:[a-f0-9]{64}$"
+      },
+      "circuit": {
+       "type": "string",
+       "minLength": 1
+      },
+      "root": {
+       "type": "string",
+       "minLength": 1
+      },
+      "outcome": {
+       "type": "string",
+       "minLength": 1
+      },
+      "input": {
+       "type": "object"
+      },
+      "kind": {
+       "const": "cli"
+      },
+      "command": {
+       "type": "string",
+       "minLength": 1
+      },
+      "stdout": {
+       "type": "string"
+      },
+      "stderr": {
+       "type": "string"
+      },
+      "exitCode": {
+       "type": "integer"
+      },
+      "inputDigest": {
+       "type": "string",
+       "pattern": "^sha256:[a-f0-9]{64}$"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

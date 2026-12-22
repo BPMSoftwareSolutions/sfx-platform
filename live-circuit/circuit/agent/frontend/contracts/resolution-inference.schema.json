@@ -1,0 +1,204 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-inference.json",
+ "title": "Model recommendations for unexplained behavior",
+ "description": "The agent asks the inference model for a scenario-inference.v1 response for each unexplained action. The model proposes alternatives, selects one default, and explains the choice with predictions and observations for the current revision. The agent checks the response and the resolver tests every candidate independently. Only a supported default can become a draft. Publish alone declares it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "about",
+  "simulated",
+  "by",
+  "inferences",
+  "accounts",
+  "contract"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 1500
+  },
+  "simulated": {
+   "const": true
+  },
+  "by": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 80,
+   "description": "The model consumer that owes the response."
+  },
+  "inferences": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "#/$defs/response"
+   }
+  },
+  "accounts": {
+   "type": "array",
+   "minItems": 1,
+   "description": "Each behavior no action starts (a gesture, an entry the page offers, the page starting), with the feature the agent drafts for it in data/obligations.json: a member of the assembly from then on, bound to the circuits the behavior reaches, so every step is accounted for.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "trigger",
+     "obligation",
+     "from"
+    ],
+    "properties": {
+     "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "kind",
+       "action"
+      ],
+      "properties": {
+       "kind": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 40
+       },
+       "action": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+       }
+      }
+     },
+     "obligation": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "maxLength": 120
+     },
+     "from": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+     }
+    }
+   }
+  },
+  "contract": {
+   "const": "scenario-inference.v1"
+  }
+ },
+ "$defs": {
+  "response": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "action",
+    "from",
+    "candidates",
+    "tells",
+    "revision",
+    "source",
+    "default",
+    "rationale",
+    "cases"
+   ],
+   "properties": {
+    "action": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "from": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 600,
+     "description": "What the inference read: the action's observed effects and its source, by what they are."
+    },
+    "candidates": {
+     "type": "array",
+     "minItems": 2,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "maxLength": 120
+     },
+     "description": "Competing explanations, each an obligation in data/obligations.json."
+    },
+    "tells": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 80,
+     "description": "The case whose expected outcomes differ between the candidates: the fixture that tells them apart."
+    },
+    "revision": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "description": "Digest of the code and observations used to make this recommendation."
+    },
+    "source": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 100,
+     "description": "A source circuit reached directly by the action."
+    },
+    "default": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+     "maxLength": 120,
+     "description": "Exactly one of the candidates, selected by the inference model before the resolver runs. It must explain every case and be the unique match confirmed by the resolver."
+    },
+    "rationale": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 600,
+     "pattern": "\\S",
+     "description": "Explain the observed effect, why the default predicts it and what each competing explanation would have done differently."
+    },
+    "cases": {
+     "type": "array",
+     "minItems": 1,
+     "uniqueItems": true,
+     "description": "Every fixture declared by the alternatives, including shared outcomes. Each rival must disagree with a supported observation on at least one case.",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "case",
+       "observed",
+       "predictions"
+      ],
+      "properties": {
+       "case": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 100
+       },
+       "observed": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 100
+       },
+       "predictions": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+         "maxLength": 120
+        },
+        "minProperties": 2,
+        "additionalProperties": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$",
+         "maxLength": 100
+        }
+       }
+      }
+     }
+    }
+   },
+   "title": "scenario-inference.v1"
+  }
+ }
+}

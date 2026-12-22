@@ -28,7 +28,11 @@
   "rules",
   "evidence",
   "gain",
-  "review"
+  "review",
+  "verbs",
+  "publish",
+  "debug",
+  "workspace"
  ],
  "properties": {
   "$schema": {
@@ -125,7 +129,16 @@
    }
   },
   "player": {
-   "type": "object"
+   "type": "object",
+   "required": [
+    "providers"
+   ],
+   "properties": {
+    "providers": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
   },
   "panels": {
    "type": "object",
@@ -160,8 +173,9 @@
     "none",
     "steps",
     "stepsRead",
-    "rules",
-    "digest"
+    "digest",
+    "proof",
+    "published"
    ],
    "additionalProperties": {
     "type": "string",
@@ -198,8 +212,8 @@
        "discovery",
        "resolution",
        "steps",
-       "rules",
-       "semantic",
+       "proof",
+       "published",
        "binding"
       ]
      },
@@ -320,7 +334,9 @@
     "compared",
     "placed",
     "checked",
-    "traced"
+    "traced",
+    "proved",
+    "stored"
    ],
    "additionalProperties": {
     "type": "string",
@@ -342,20 +358,7 @@
     "title",
     "line",
     "board",
-    "read",
-    "readLine",
-    "readBoard",
-    "showRead",
-    "showAssembly",
-    "showAbout",
-    "resolve",
-    "resolveAbout",
-    "observe",
-    "observeAbout",
-    "accept",
-    "acceptAbout",
     "notResolved",
-    "unresolved",
     "noCandidates",
     "declared",
     "observedBy",
@@ -365,8 +368,6 @@
     "band",
     "bandNone",
     "open",
-    "exec",
-    "execAbout",
     "chipEnd",
     "memberEnd",
     "runEnd",
@@ -385,9 +386,8 @@
     "moved",
     "candidate",
     "candidateLine",
-    "steps",
-    "whole",
-    "ran",
+    "inferred",
+    "trialLine",
     "wordingOn",
     "wordingOff",
     "wordingAbout",
@@ -396,14 +396,14 @@
     "observedCall",
     "boundary",
     "facets",
-    "stepsN"
+    "drafted"
    ]
   },
   "levels": {
    "type": "array",
-   "minItems": 7,
-   "maxItems": 7,
-   "description": "The canonical inspection hierarchy, OA2 to OA8, each level reached by pressing a part of the chip, never by a menu.",
+   "minItems": 6,
+   "maxItems": 6,
+   "description": "The views of the assembly and its scenarios. Implementation evidence stays on the scenario that owns it.",
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -421,7 +421,6 @@
        "network",
        "cell",
        "event",
-       "mechanic",
        "provider"
       ]
      },
@@ -492,6 +491,825 @@
       "minLength": 1,
       "maxLength": 400
      }
+    }
+   }
+  },
+  "verbs": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "transform",
+    "verify",
+    "publish",
+    "empty",
+    "emptyLine",
+    "suggest",
+    "execute",
+    "debug",
+    "proposal",
+    "repair",
+    "retry"
+   ],
+   "description": "Actions in Project code. An unexpected result can enter Debug from a check or an execution. Only verified revisions may be published.",
+   "properties": {
+    "transform": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about",
+      "asks"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    },
+    "verify": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    },
+    "publish": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    },
+    "empty": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "emptyLine": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "suggest": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40
+    },
+    "execute": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    },
+    "debug": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    },
+    "proposal": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    },
+    "repair": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    },
+    "retry": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "asks": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     }
+    }
+   }
+  },
+  "publish": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "store",
+    "at",
+    "same"
+   ],
+   "description": "Where publishing persists what it publishes, and the words for a revision whose meaning is unchanged.",
+   "properties": {
+    "store": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "at": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "same": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300
+    }
+   }
+  },
+  "debug": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "reported",
+    "expected",
+    "observed",
+    "before",
+    "after",
+    "source",
+    "cause",
+    "proposal",
+    "affected",
+    "retry",
+    "held",
+    "ready",
+    "blocked",
+    "separate",
+    "pending",
+    "unconfirmed"
+   ],
+   "properties": {
+    "reported": {
+     "type": "string",
+     "minLength": 1
+    },
+    "expected": {
+     "type": "string",
+     "minLength": 1
+    },
+    "observed": {
+     "type": "string",
+     "minLength": 1
+    },
+    "before": {
+     "type": "string",
+     "minLength": 1
+    },
+    "after": {
+     "type": "string",
+     "minLength": 1
+    },
+    "source": {
+     "type": "string",
+     "minLength": 1
+    },
+    "cause": {
+     "type": "string",
+     "minLength": 1
+    },
+    "proposal": {
+     "type": "string",
+     "minLength": 1
+    },
+    "affected": {
+     "type": "string",
+     "minLength": 1
+    },
+    "retry": {
+     "type": "string",
+     "minLength": 1
+    },
+    "held": {
+     "type": "string",
+     "minLength": 1
+    },
+    "ready": {
+     "type": "string",
+     "minLength": 1
+    },
+    "blocked": {
+     "type": "string",
+     "minLength": 1
+    },
+    "separate": {
+     "type": "string",
+     "minLength": 1
+    },
+    "pending": {
+     "type": "string",
+     "minLength": 1
+    },
+    "unconfirmed": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "workspace": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "words",
+    "paths",
+    "keys",
+    "expanded",
+    "entry"
+   ],
+   "properties": {
+    "words": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "explorer",
+      "imported",
+      "runtime",
+      "project",
+      "manifest",
+      "open",
+      "readOnly",
+      "editable",
+      "changed",
+      "revert",
+      "save",
+      "stored",
+      "unverified",
+      "run",
+      "debug",
+      "into",
+      "over",
+      "out",
+      "resume",
+      "stop",
+      "stack",
+      "step",
+      "paused",
+      "request",
+      "returned",
+      "provider",
+      "result",
+      "fixture",
+      "match",
+      "different",
+      "suggest",
+      "accept",
+      "reference",
+      "invalid",
+      "structure",
+      "unbound",
+      "unsupported",
+      "compare",
+      "original",
+      "feature",
+      "links",
+      "caller",
+      "close",
+      "origin",
+      "help",
+      "back",
+      "draft",
+      "verified",
+      "inputs",
+      "diagnostics",
+      "working",
+      "empty",
+      "line",
+      "tab",
+      "binding",
+      "expected",
+      "scope",
+      "breakpoint",
+      "pending",
+      "more",
+      "ready",
+      "position",
+      "revision",
+      "same",
+      "why",
+      "key",
+      "output",
+      "trace",
+      "published",
+      "invalidEdit",
+      "retry",
+      "incomplete",
+      "collapseExplorer",
+      "expandExplorer",
+      "sidebarKey",
+      "visible",
+      "hidden"
+     ],
+     "properties": {
+      "explorer": {
+       "type": "string",
+       "minLength": 1
+      },
+      "imported": {
+       "type": "string",
+       "minLength": 1
+      },
+      "runtime": {
+       "type": "string",
+       "minLength": 1
+      },
+      "project": {
+       "type": "string",
+       "minLength": 1
+      },
+      "manifest": {
+       "type": "string",
+       "minLength": 1
+      },
+      "open": {
+       "type": "string",
+       "minLength": 1
+      },
+      "readOnly": {
+       "type": "string",
+       "minLength": 1
+      },
+      "editable": {
+       "type": "string",
+       "minLength": 1
+      },
+      "changed": {
+       "type": "string",
+       "minLength": 1
+      },
+      "revert": {
+       "type": "string",
+       "minLength": 1
+      },
+      "save": {
+       "type": "string",
+       "minLength": 1
+      },
+      "stored": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unverified": {
+       "type": "string",
+       "minLength": 1
+      },
+      "run": {
+       "type": "string",
+       "minLength": 1
+      },
+      "debug": {
+       "type": "string",
+       "minLength": 1
+      },
+      "into": {
+       "type": "string",
+       "minLength": 1
+      },
+      "over": {
+       "type": "string",
+       "minLength": 1
+      },
+      "out": {
+       "type": "string",
+       "minLength": 1
+      },
+      "resume": {
+       "type": "string",
+       "minLength": 1
+      },
+      "stop": {
+       "type": "string",
+       "minLength": 1
+      },
+      "stack": {
+       "type": "string",
+       "minLength": 1
+      },
+      "step": {
+       "type": "string",
+       "minLength": 1
+      },
+      "paused": {
+       "type": "string",
+       "minLength": 1
+      },
+      "request": {
+       "type": "string",
+       "minLength": 1
+      },
+      "returned": {
+       "type": "string",
+       "minLength": 1
+      },
+      "provider": {
+       "type": "string",
+       "minLength": 1
+      },
+      "result": {
+       "type": "string",
+       "minLength": 1
+      },
+      "fixture": {
+       "type": "string",
+       "minLength": 1
+      },
+      "match": {
+       "type": "string",
+       "minLength": 1
+      },
+      "different": {
+       "type": "string",
+       "minLength": 1
+      },
+      "suggest": {
+       "type": "string",
+       "minLength": 1
+      },
+      "accept": {
+       "type": "string",
+       "minLength": 1
+      },
+      "reference": {
+       "type": "string",
+       "minLength": 1
+      },
+      "invalid": {
+       "type": "string",
+       "minLength": 1
+      },
+      "structure": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unbound": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unsupported": {
+       "type": "string",
+       "minLength": 1
+      },
+      "compare": {
+       "type": "string",
+       "minLength": 1
+      },
+      "original": {
+       "type": "string",
+       "minLength": 1
+      },
+      "feature": {
+       "type": "string",
+       "minLength": 1
+      },
+      "links": {
+       "type": "string",
+       "minLength": 1
+      },
+      "caller": {
+       "type": "string",
+       "minLength": 1
+      },
+      "close": {
+       "type": "string",
+       "minLength": 1
+      },
+      "origin": {
+       "type": "string",
+       "minLength": 1
+      },
+      "help": {
+       "type": "string",
+       "minLength": 1
+      },
+      "back": {
+       "type": "string",
+       "minLength": 1
+      },
+      "draft": {
+       "type": "string",
+       "minLength": 1
+      },
+      "verified": {
+       "type": "string",
+       "minLength": 1
+      },
+      "inputs": {
+       "type": "string",
+       "minLength": 1
+      },
+      "diagnostics": {
+       "type": "string",
+       "minLength": 1
+      },
+      "working": {
+       "type": "string",
+       "minLength": 1
+      },
+      "empty": {
+       "type": "string",
+       "minLength": 1
+      },
+      "line": {
+       "type": "string",
+       "minLength": 1
+      },
+      "tab": {
+       "type": "string",
+       "minLength": 1
+      },
+      "binding": {
+       "type": "string",
+       "minLength": 1
+      },
+      "expected": {
+       "type": "string",
+       "minLength": 1
+      },
+      "scope": {
+       "type": "string",
+       "minLength": 1
+      },
+      "breakpoint": {
+       "type": "string",
+       "minLength": 1
+      },
+      "pending": {
+       "type": "string",
+       "minLength": 1
+      },
+      "more": {
+       "type": "string",
+       "minLength": 1
+      },
+      "ready": {
+       "type": "string",
+       "minLength": 1
+      },
+      "position": {
+       "type": "string",
+       "minLength": 1
+      },
+      "revision": {
+       "type": "string",
+       "minLength": 1
+      },
+      "same": {
+       "type": "string",
+       "minLength": 1
+      },
+      "why": {
+       "type": "string",
+       "minLength": 1
+      },
+      "key": {
+       "type": "string",
+       "minLength": 1
+      },
+      "output": {
+       "type": "string",
+       "minLength": 1
+      },
+      "trace": {
+       "type": "string",
+       "minLength": 1
+      },
+      "published": {
+       "type": "string",
+       "minLength": 1
+      },
+      "invalidEdit": {
+       "type": "string",
+       "minLength": 1
+      },
+      "retry": {
+       "type": "string",
+       "minLength": 1
+      },
+      "incomplete": {
+       "type": "string",
+       "minLength": 1
+      },
+      "collapseExplorer": {
+       "type": "string",
+       "minLength": 1
+      },
+      "expandExplorer": {
+       "type": "string",
+       "minLength": 1
+      },
+      "sidebarKey": {
+       "type": "string",
+       "minLength": 1
+      },
+      "visible": {
+       "type": "string",
+       "minLength": 1
+      },
+      "hidden": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "paths": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "repository",
+      "circuits",
+      "features",
+      "fixtures",
+      "bindings",
+      "manifest",
+      "sej"
+     ],
+     "properties": {
+      "repository": {
+       "type": "string",
+       "minLength": 1
+      },
+      "circuits": {
+       "type": "string",
+       "minLength": 1
+      },
+      "features": {
+       "type": "string",
+       "minLength": 1
+      },
+      "fixtures": {
+       "type": "string",
+       "minLength": 1
+      },
+      "bindings": {
+       "type": "string",
+       "minLength": 1
+      },
+      "manifest": {
+       "type": "string",
+       "minLength": 1
+      },
+      "sej": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "keys": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "uniqueItems": true
+    },
+    "expanded": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "entry": {
+     "type": "string",
+     "minLength": 1
     }
    }
   }

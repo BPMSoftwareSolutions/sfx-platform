@@ -1,10 +1,10 @@
 {
  "$schema": "frontend/contracts/resolution-needs.schema.json",
- "about": "What the backend adds so scenarios resolve as the scenes show it, each need named by what meets it, by the id it is published and bound under. Most of the foundation is there at sfx-platform 6f74cd01 (research.md, section 6): the reader, the feature spec, the project scenarios document, the scenario reader and the verifier stay. The one dependency removed is the model that groups events into obligations; the resolver takes its place as a capability of the catalogue, the estate stores the declarations it reads, and the platform shows its answers.",
+ "about": "Each backend need names the consumer responsible for it and the beats it supports. The agent transforms the whole repository and verifies its circuits. The catalogue declares approved features, publishing keeps the features and circuits by digest, and the platform executes a published circuit through the kernels named by its bindings.",
  "needs": [
   {
    "id": "resolve-by-rule",
-   "title": "Propose project scenarios resolves by rule: it reads the project's facts, runs the resolver on every public action through the kernel, and answers each action's disposition with its reasons and evidence beside the scenarios document. A model only words labels once identity, boundaries and bindings are fixed; with every model off, the semantic answer is the same.",
+   "title": "During Transform, the agent runs the resolver through the kernel for each public action. The inference model recommends a default among the competing explanations for unexplained behavior. The agent checks the recommendation against the observations and independent resolver verdicts before drafting. Only Publish declares a draft. Wording never changes the meaning.",
    "for": "sfx-platform",
    "by": [
     "propose-project-scenarios"
@@ -15,9 +15,9 @@
     "docs/coding-agent/propose-project-scenarios/question.json (at most four proposed scenarios, each tied to an event port)"
    ],
    "beats": [
-    "resolve#read/resolve",
-    "resolve#accept/wording",
-    "ambiguous#read/resolve"
+    "transform#ask/decompose",
+    "transform#ask/infer",
+    "transform#see/distinguish-alternatives"
    ]
   },
   {
@@ -28,9 +28,9 @@
     "resolve-scenario-obligation"
    ],
    "beats": [
-    "rules#read/run",
-    "rules#order/reversed",
-    "resolve#read/answers"
+    "verify#rule/rules",
+    "transform#ask/exception",
+    "transform#see/distinguish-alternatives"
    ]
   },
   {
@@ -41,8 +41,8 @@
     "declare-feature-obligation"
    ],
    "beats": [
-    "resolve#settle/declare",
-    "ambiguous#read/declared"
+    "publish#publish/publish",
+    "publish#publish/inspect-spec"
    ]
   },
   {
@@ -53,7 +53,8 @@
     "bind-feature-obligation"
    ],
    "beats": [
-    "resolve#settle/bind"
+    "transform#see/account-for-steps",
+    "publish#moved/moved"
    ]
   },
   {
@@ -64,9 +65,8 @@
     "retain-scenario-identity"
    ],
    "beats": [
-    "ambiguous#settle/choose",
-    "resolve#accept/accept",
-    "counterexample#land/answers"
+    "transform#decide/retain-decision",
+    "publish#publish/publish"
    ]
   },
   {
@@ -77,28 +77,27 @@
     "read-code-into-circuit"
    ],
    "beats": [
-    "resolve#read/found"
+    "transform#ask/read-behavior"
    ]
   },
   {
    "id": "observe",
-   "title": "Each declared case pressed on each action through the page kernel, the setup, the probe before, the event and the probe after recorded apart, and what the action did kept by the revision's digest, so evidence is reused for a revision whose SEJ has the same digest and never relabelled for another",
+   "title": "Each action runs through the kernel selected by its binding. Record setup, the before probe, the event and the after probe separately and retain evidence against the revision digest.",
    "for": "sfx-platform",
    "by": [
-    "node-page"
+    "bound-kernel"
    ],
    "replaces": [
     "live-circuit/circuit/kernel/js/project-page.js (after-probes read before completions are copied)"
    ],
    "beats": [
-    "counterexample#land/observe",
-    "stale#land/observe",
-    "counterexample#repair/revert"
+    "transform#ask/read-behavior",
+    "publish#moved/moved"
    ]
   },
   {
    "id": "binding-content",
-   "title": "The scenario reader checks each bound range by its content, follows a range whose content moved, and assigns every step of the revision either to an operation or to a reason by rule",
+   "title": "The scenario reader checks each bound range by its content, follows a range whose content moved, and assigns every step of the revision either to an operation or to a reason by rule. Keep the input revision’s repository, commit, file digest and line ranges for every component and its contributing functions.",
    "for": "sfx-platform",
    "by": [
     "scenarios-js"
@@ -107,8 +106,13 @@
     "live-circuit/circuit/agent/js/scenarios.js (ranges resolved by name)"
    ],
    "beats": [
-    "stale#follow/part",
-    "stale#land/binding"
+    "publish#moved/follow-binding",
+    "publish#moved/compare-bindings",
+    "verify#cases/review-input",
+    "verify#cases/review-provider",
+    "verify#cases/review-outcome",
+    "verify#cases/review-operation",
+    "debug#diagnose/locate-divergence"
    ]
   },
   {
@@ -122,25 +126,28 @@
     "live-circuit/circuit/agent/frontend/contracts/project-scenarios.schema.json"
    ],
    "beats": [
-    "stale#land/answers",
-    "resolve#accept/wording"
+    "publish#moved/compare-bindings",
+    "publish#publish/inspect-publication"
    ]
   },
   {
    "id": "verify",
-   "title": "Each case on a scenario's circuit run through the page kernel, its operations answered by what the case observed, reaching the variant the obligation expects or standing as a counterexample",
+   "title": "Every fixture runs through the bound kernel. Only provider answers may be mocked. A declared failure must reach the expected outcome. A refusal to run the fixture, an unanswered call or a missed outcome fails verification. Recheck repairs on the unchanged case and all affected consumers before allowing publication.",
    "for": "sfx-platform",
    "by": [
     "verify-scenario"
    ],
    "beats": [
-    "counterexample#find/run",
-    "counterexample#find/full"
+    "verify#verify/verify",
+    "verify#verify/check-outcomes",
+    "verify#cases/inspect-effect",
+    "verify#cases/verify-counterexample",
+    "debug#regression/verify-fix"
    ]
   },
   {
    "id": "assembly",
-   "title": "Project code opens a converted project on its circuit assembly: the scenarios document's chips with the declared members beside them, the declared calls as typed connections from a pin over the calling operation, and what is unresolved as a boundary with no invented edge. Chip arrangement is separate from trace discovery and shared with the estate view.",
+   "title": "Project code opens a converted project on its circuit assembly once the agent has transformed it: the document's chips with the declared members beside them, the declared calls as typed connections from a pin over the calling operation, and only what is left for the engineer to decide on a band beneath. Before Transform it draws the project and nothing else: no function of the code is drawn as a circuit of its own.",
    "for": "sfx-platform",
    "by": [
     "console-layout-js"
@@ -149,14 +156,13 @@
     "live-circuit/circuit/console-layout.js (membership from reached executions, one root when none is kept)"
    ],
    "beats": [
-    "resolve#read/resolve",
-    "resolve#read/before",
-    "assembly#run/open"
+    "transform#see/inspect-assembly",
+    "transform#ask/decompose"
    ]
   },
   {
    "id": "canonical-chip",
-   "title": "Every scenario in Project code is the ontology's canonical chip: boundary, Given, the Event with its operations inline, providers with a kernel over each, Then with its variants and the observation band. Every level beneath is reached by pressing a part of it, down to the step a kernel realizes; the six facets light the parts they govern.",
+   "title": "Keep each scenario’s input, operations, providers, kernels, outcomes and fixture results on its canonical circuit. Selecting any component shows its responsibility, SEJ and links to its original source ranges. Follow only declared calls to other scenarios. Join each result to the caller that consumed it. Implementation details stay on the owning circuit.",
    "for": "sfx-platform",
    "by": [
     "ide-js"
@@ -165,11 +171,22 @@
     "live-circuit/circuit/agent/js/ide.js (the scenario card drawn as HTML of its own)"
    ],
    "beats": [
-    "resolve#tie/chip",
-    "assembly#drill/chip",
-    "assembly#drill/facet",
-    "assembly#drill/collect",
-    "assembly#drill/step"
+    "transform#see/inspect-responsibility",
+    "execute#drill/inspect-visits",
+    "execute#drill/inspect-kernel",
+    "verify#cases/review-input",
+    "verify#cases/review-provider",
+    "verify#cases/review-outcome",
+    "verify#cases/review-operation",
+    "execute#trials/run-fixture",
+    "execute#trials/edit-fixture",
+    "execute#trials/invalid-fixture",
+    "execute#trials/reset-fixture",
+    "execute#trials/run-integrated",
+    "execute#trials/compare-fixtures",
+    "debug#diagnose/locate-divergence",
+    "debug#fix/apply-fix",
+    "debug#stepping/review-debugging"
    ]
   },
   {
@@ -183,8 +200,8 @@
     "live-circuit/circuit/agent/js/scenarios.js (sequential dependencies between operations)"
    ],
    "beats": [
-    "assembly#drill/capture",
-    "assembly#compare/busy"
+    "execute#run/check-delivery",
+    "execute#drill/inspect-supplier"
    ]
   },
   {
@@ -196,10 +213,108 @@
    ],
    "replaces": [],
    "beats": [
-    "assembly#run/saved",
-    "assembly#run/visits",
-    "assembly#compare/mismatch",
-    "assembly#compare/top"
+    "execute#run/execute",
+    "execute#run/execute-providers",
+    "execute#run/inspect-output",
+    "execute#drill/inspect-refusal",
+    "execute#trials/run-fixture",
+    "execute#trials/edit-fixture",
+    "execute#trials/invalid-fixture",
+    "execute#trials/reset-fixture",
+    "execute#trials/run-integrated",
+    "execute#trials/compare-fixtures",
+    "debug#diagnose/reproduce-issue",
+    "debug#fix/retry-failure"
+   ]
+  },
+  {
+   "id": "agent",
+   "title": "The authorized agent transforms the code, verifies scenarios and publishes only on approval. In Debug it explains the reproduced divergence, proposes a bounded repair, identifies affected consumers and applies a reviewed change in isolation. The original evidence, published revision and expected outcomes remain intact.",
+   "for": "sfx-platform",
+   "by": [
+    "transformation-agent"
+   ],
+   "beats": [
+    "transform#ask/transform",
+    "transform#ask/exception",
+    "verify#verify/verify",
+    "publish#moved/moved",
+    "debug#fix/propose-fix",
+    "debug#fix/apply-fix"
+   ]
+  },
+  {
+   "id": "models",
+   "title": "The inference model must propose competing obligations, choose one default and justify it with predicted and observed effects for each case. The agent checks the response against the current revision. The resolver tests the candidates independently. The wording model only labels settled results.",
+   "for": "sfx-platform",
+   "by": [
+    "inference-model",
+    "wording-model"
+   ],
+   "beats": [
+    "transform#ask/infer",
+    "transform#see/distinguish-alternatives"
+   ]
+  },
+  {
+   "id": "publish",
+   "title": "Publishing persists the canonical features and their scenario circuits in cloud storage, each by its digest, on the engineer’s one approval of the pattern: the catalogue declares each feature it hasn’t declared, the estate stores it as given, and a revision whose meaning is unchanged stores only its new binding",
+   "for": "sfx-platform",
+   "by": [
+    "publish-project-scenarios"
+   ],
+   "beats": [
+    "publish#publish/publish",
+    "publish#publish/persist-features",
+    "publish#moved/publish-binding"
+   ]
+  },
+  {
+   "id": "execute",
+   "title": "Execute the entire circuit through its bound kernels on current input or isolated fixtures. Run every case in the set, rerun valid edits immediately and clear stale output on invalid edits. Stream application frames or terminal events with the active visit. Keep expected and actual outcomes by revision, circuit, fixture, input and invocation.",
+   "for": "sfx-platform",
+   "by": [
+    "run-scenario-circuit"
+   ],
+   "beats": [
+    "execute#run/execute",
+    "execute#run/inspect-output",
+    "execute#drill/trace-handoff",
+    "execute#drill/inspect-refusal",
+    "execute#trials/run-fixture",
+    "execute#trials/edit-fixture",
+    "execute#trials/invalid-fixture",
+    "execute#trials/reset-fixture",
+    "execute#trials/run-integrated",
+    "execute#trials/compare-fixtures",
+    "debug#diagnose/reproduce-issue",
+    "debug#fix/retry-failure"
+   ]
+  },
+  {
+   "id": "project-files",
+   "title": "Expose the repository and executable SEJ project as distinct file trees. Resolve canonical features, fixtures, provider links and original source. Supply contextual IntelliSense, working edits, diagnostics, execution by content digest and a debugger with synchronized call frames. Show the manifest before publication. Keep the collapsible Explorer available beside all views and reveal the selected circuit file.",
+   "for": "sfx-platform",
+   "by": [
+    "sej-editor"
+   ],
+   "beats": [
+    "transform#ask/browse-projects",
+    "transform#ask/open-circuit-file",
+    "transform#ask/follow-file-call",
+    "transform#ask/track-circuit",
+    "transform#ask/hide-explorer",
+    "transform#ask/restore-explorer",
+    "verify#verify/compare-source-files",
+    "publish#publish/inspect-project-files",
+    "execute#run/run-file",
+    "debug#fix/inspect-sej",
+    "debug#fix/assist-edit",
+    "debug#fix/edit-sej",
+    "debug#stepping/pause-file",
+    "debug#stepping/step-into",
+    "debug#stepping/step-over",
+    "debug#stepping/step-out"
    ]
   }
  ]

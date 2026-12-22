@@ -1,0 +1,15 @@
+{
+ "$schema": "frontend/contracts/resolution-source-words.schema.json",
+ "words": {
+  "heading": "Original source",
+  "copy": "Copy link",
+  "copied": "Link copied",
+  "manual": "Select and copy the link",
+  "open": "Open on GitHub",
+  "more": "All source locations",
+  "context": "Contributing code",
+  "exact": "Source range",
+  "baseline": "Original revision",
+  "unavailable": "No verified source range for this component at this revision."
+ }
+}

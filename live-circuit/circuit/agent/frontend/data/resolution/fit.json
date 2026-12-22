@@ -21,7 +21,7 @@
    "holds": "frame",
    "as": "panel",
    "variable": "--sr-asm",
-   "about": "The assembly's lens: the assembly, a chip open or its mechanic circuits, its drawing taking what is left of it, its height its splitter's."
+   "about": "The assembly or a single scenario circuit fills the space set by its splitter."
   },
   {
    "box": ".sr-rulesl",
@@ -40,6 +40,48 @@
    "box": ".sr-calln",
    "holds": "line",
    "about": "A pressed tie's number on its callout, as on the ends it ties: one line."
+  },
+  {
+   "box": ".sr-source-code",
+   "holds": "frame",
+   "as": "block",
+   "about": "The original lines wrap inside the dock and scroll within the excerpt."
+  },
+  {
+   "box": ".ed-complete",
+   "holds": "frame",
+   "as": "block",
+   "about": "Completion choices scroll within the editor and follow the selected token."
+  },
+  {
+   "box": ".ed-inspect",
+   "holds": "frame",
+   "as": "block",
+   "about": "The stack and values scroll independently within the lower pane."
+  },
+  {
+   "box": ".ed-message",
+   "holds": "frame",
+   "as": "block",
+   "about": "Diagnostics wrap and scroll beneath the current file."
+  },
+  {
+   "box": ".ed-result",
+   "holds": "frame",
+   "as": "block",
+   "about": "Fixture results wrap below the editor and scroll when necessary."
+  },
+  {
+   "box": ".sr-diagnostic",
+   "holds": "frame",
+   "as": "block",
+   "about": "The failing comparison scrolls independently, leaving space to edit the code."
+  },
+  {
+   "box": ".ed-history",
+   "holds": "frame",
+   "as": "block",
+   "about": "Expandable repair evidence stays within the available space above the file."
   }
  ]
 }

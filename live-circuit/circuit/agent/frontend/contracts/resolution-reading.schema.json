@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-reading.json",
- "title": "How a converted project is read for its scenarios (sfx-platform, agent/frontend/data/resolution/reading.json)",
+ "title": "How a converted project is read for its scenarios (sfx-platform, agent/frontend/data/resolution/reading.json): the reading of the resolution design's project contract",
  "type": "object",
  "additionalProperties": false,
  "required": [

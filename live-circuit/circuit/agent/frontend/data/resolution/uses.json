@@ -1,42 +1,36 @@
 {
  "$schema": "frontend/contracts/resolution-uses.schema.json",
- "about": "What deterministic scenario resolution is for, each a use case of the research (research.md) and the product decision (SideFX-Deterministic-Scenario-Resolution.md), played as a scene of its own on the same two views.",
+ "about": "Each engineering goal has its own scene in Project code. Debug starts when a check or execution reveals an issue.",
  "uses": [
   {
-   "id": "resolve",
-   "title": "Resolve a project's scenarios by rule",
-   "intent": "Every public action of a converted project is resolved against the declared obligations by a versioned rule set the kernel runs: one complete match is proposed, everything else answered explicitly, and the scenarios document is written from the answers. A model words labels only after the meaning is settled.",
-   "scene": "resolve"
+   "id": "transform",
+   "title": "Transform the project into scenario circuits",
+   "intent": "The engineer asks the agent once. It reads the code by rule, resolves every behavior against the declared features, binds what a declaration lacks, infers a feature for what none explains, the rule deciding among the candidates, and accounts for every step. The project opens on canonical features and their monotonic circuits, and only a choice no case can decide comes back.",
+   "scene": "transform"
   },
   {
-   "id": "assembly",
-   "title": "See a converted project as its assembly, and drill down on the chip",
-   "intent": "After conversion a project opens on its circuit assembly: one canonical chip for each scenario, the declared calls as typed connections and what is unresolved as a boundary. A recorded run overlays the same topology, and every level down to how a kernel realizes one step is reached by pressing a part of the chip.",
-   "scene": "assembly"
+   "id": "verify",
+   "title": "Verify the circuits against fixtures and original code",
+   "intent": "The engineer asks the agent to verify. Every case of every scenario runs through its kernel to the outcome it declares, failures included, and the deciding rule runs on its own fixtures, in either order of declarations. The engineer selects any circuit component to review its original implementation and share the exact lines with the team.",
+   "scene": "verify"
   },
   {
-   "id": "choose",
-   "title": "Settle an ambiguous action once",
-   "intent": "When more than one declared obligation fits an action on every facet, the resolver answers AMBIGUOUS and never picks; the person settles which one the action serves, and the choice is kept as its accepted identity, by project and revision.",
-   "scene": "ambiguous"
+   "id": "publish",
+   "title": "Publish the canonical features to cloud storage",
+   "intent": "The engineer publishes once, approving the pattern: the catalogue declares every feature the agent drafted and its scenario circuits are stored in cloud storage by digest. When a revision moves the code, the agent transforms and verifies it again, and publishing again stores only the new binding.",
+   "scene": "publish"
   },
   {
-   "id": "conflict",
-   "title": "Catch a change that contradicts an accepted scenario",
-   "intent": "A revision that changes what an accepted action does is answered CONFLICT, never a silent replacement; the case that contradicts the obligation is a counterexample on the scenario's circuit, and evidence is reused for any revision whose SEJ has the same digest.",
-   "scene": "counterexample"
+   "id": "execute",
+   "title": "Execute the integrated circuit and watch the application respond",
+   "intent": "Run the published circuit on project input, an editable computational fixture or the full integrated fixture set. Watch the project’s UI or terminal respond alongside each call in real time. Compare actual outcomes with the original expectations.",
+   "scene": "execute"
   },
   {
-   "id": "moved",
-   "title": "Keep a scenario when its code moves",
-   "intent": "A revision that moves code without changing behavior goes STALE until it is observed, then retains every action: the meaning's digest stays, and each binding follows its content to its new place.",
-   "scene": "stale"
-  },
-  {
-   "id": "rules",
-   "title": "Prove the resolver on its fixtures",
-   "intent": "The resolver is a versioned rule set written as SEJ and run by the kernel; each fixture holds only by reaching the disposition it declares, and declaration order never changes an answer.",
-   "scene": "rules"
+   "id": "debug",
+   "scene": "debug",
+   "title": "Debug a failing scenario and verify a fix",
+   "intent": "Reproduce an unexpected result, locate the first divergence in the circuit and source, inspect and apply the agent’s proposed fix in isolation, then rerun the unchanged case and all affected checks."
   }
  ]
 }
