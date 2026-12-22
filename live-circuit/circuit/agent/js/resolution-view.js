@@ -40,7 +40,7 @@ import { sha256, canonical } from '../../sej/js/declaration.js';
 import { inputsOf, runCopy, eventsOf } from './resolution-trials.js';
 import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles } from './project-files.js';
 import { editorHtml, explorerHtml } from './editor.js';
-import { paintOf, inlineOf, specificationOf, languageOf, valuesOf } from './syntax.js';
+import { paintOf, inlineOf, specificationOf } from './syntax.js';
 import GL from '../frontend/data/resolution/glyphs.json' with { type: 'json' };
 
 export const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -75,13 +75,13 @@ const levelAt = (D, i) => D.surface.levels[i];
 
 /** @param {any} D @param {string} id */
 export function initial(D, id) {
-  const st0 = D.scenes?.[id]?.start ?? {};
+  const st0 = D.scenes[id].start ?? {};
   return {
     scene: id, at: 0, view: st0.view ?? D.surface.views[0].id, rev: st0.rev ?? D.project.revisions[0].id,
     ide: /** @type {any} */ (openWorkspace(D, st0.file ?? D.surface.workspace.entry)),
     landed: [...(st0.landed ?? [st0.rev ?? D.project.revisions[0].id])], observed: [...(st0.observed ?? [])], resolved: [...(st0.resolved ?? [])],
     inScope: [...(st0.inScope ?? [])], supplied: [...(st0.supplied ?? [])], accepted: { ...(st0.accepted ?? {}) }, worded: st0.worded ?? true,
-    members: [...(st0.members ?? D.assembly?.members ?? [])], drafted: [...(st0.drafted ?? [])], verified: [...(st0.verified ?? [])], published: [...(st0.published ?? [])], executed: [...(st0.executed ?? [])],
+    members: [...(st0.members ?? D.assembly.members)], drafted: [...(st0.drafted ?? [])], verified: [...(st0.verified ?? [])], published: [...(st0.published ?? [])], executed: [...(st0.executed ?? [])],
     chip: /** @type {string | null} */ (null), trail: /** @type {string[]} */ ([]),
     run: /** @type {string | null} */ (null), facet: /** @type {string | null} */ (null),
     trigger: /** @type {string | null} */ (null), tie: /** @type {string | null} */ (null), sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null),
@@ -149,15 +149,6 @@ const SHUT = { chip: null, trail: [], sel: null, tie: null, facet: null, focus: 
 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
-  // Imported files can be inspected before a reader has supplied a single
-  // circuit. Only the agent can replace this state with a resolved reading.
-  if (D.imported) {
-    if (t === 'explorer' || t.startsWith('ide:')) return workspaceAction(D, s, workspaceApi(D,s), t.replace(/^ide:/, ''));
-    if (t.startsWith('view:')) return { ...s, view: t.slice(5), ide: { ...s.ide, enabled: false } };
-    if (t === 'agent') return { ...s, dock: !s.dock };
-    if (t === 'transform' || t === 'ask:go') return needOf(D, s, 'agent', t);
-    return s;
-  }
   const x = press(D, s, t);
   if (x!==s && !x.ide.enabled && !t.startsWith('ide:folder:') && t!=='explorer') {
     const tracked = explorerPath(D,x);
@@ -202,7 +193,8 @@ function press(D, s, t) {
       return y;
     }
     case 'agent': return { ...s, dock: !s.dock };
-    case 'ask': return { ...s, said: [...s.said, { you: true, says: s.form.ask ?? '' }], form: { ...s.form, ask: '' } };
+    // The agent's turn answers an ask as it does Transform: while the page isn't served it, its need is named.
+    case 'ask': return D.waits?.transform ? waitedOn(D, s, D.waits.transform, s.form.ask ?? '') : { ...s, said: [...s.said, { you: true, says: s.form.ask ?? '' }], form: { ...s.form, ask: '' } };
     case 'view': return { ...s, ...SHUT, ide: { ...s.ide, enabled:false, tracked:explorerPath(D,s) }, view: id, trigger: null, quiet: false };
     case 'discover': {
       // Conversion's own discovery, which nobody presses: the revision observed through the page kernel unless a revision with the same SEJ
@@ -216,8 +208,7 @@ function press(D, s, t) {
     case 'choose': { const [a, o] = id.split('|'); const x = { ...s, accepted: { ...s.accepted, [a]: o }, tie: null, chip: o }; return { ...x, runs: [...x.runs, ...rerun(D, x)] }; }
     case 'transform': {
       // Pressed before the agent's turn is served to the page: the person's ask, and the agent's need named in its own words. Nothing runs.
-      const need = D.waits?.transform;
-      if (need) return open({ ...s, said: [...s.said, { you: true, says: D.surface.verbs.transform.asks }, needTurn(D, need)] });
+      if (D.waits?.transform) return waitedOn(D, s, D.waits.transform, D.surface.verbs.transform.asks);
       // The engineer asks once; the agent does the rest. Conversion's discovery resolves every action by rule; then the agent binds what a
       // declaration in scope lacks, infers what none explains and drafts the candidate the rule keeps, and accounts for every behavior no
       // action starts with the feature it infers for it. Each is a draft until the engineer publishes.
@@ -481,8 +472,8 @@ export const scenariosOf = (D, scene) => { const F = D.experience.features.find(
 const json = (/** @type {any} */ D, /** @type {any} */ v) => `<pre class="sej-out">${paintOf(D.languages, 'json', JSON.stringify(v, null, 2))}</pre>`;
 /** A need as the needs table names it, by its own columns: the need, what meets it and for whom. @param {any} D @param {any} n */
 const needRecord = (D, n) => { const [need, by, forWhom] = D.surface.review.needsHead; return { [need]: n.id, [by]: n.by, [forWhom]: n.for }; };
-/** What the agent says when a verb waits on a need the page isn't served: the need's own words, with its record. @param {any} D @param {any} n */
-const needTurn = (D, n) => ({ glyph: GL.agent, says: n.title, evidence: [{ glyph: GL.proposal, label: D.surface.review.needs, from: n.id, value: needRecord(D, n) }] });
+/** What the agent says when a verb waits on a need the page isn't served: the need's own words, with its record. @param {any} D @param {any} n @param {string[]} [lacks] */
+const needTurn = (D, n, lacks = []) => ({ glyph: GL.agent, says: n.title, evidence: [{ glyph: GL.proposal, label: D.surface.review.needs, from: lacks.length ? lacks.join(', ') : n.id, value: needRecord(D, n) }] });
 const place =(/** @type {any} */ D) => D.shell.places.find((/** @type {any} */ p) => p.id === D.surface.place);
 const camBar = (/** @type {any} */ D) => `<div class="cam sr-cam">${D.look.camera.controls.map((/** @type {string} */ k) => btn(`cam:${k}`, `${icon(k)}<span class="sr">${esc(D.surface.camera[k])}</span>`, 'tb icon-only', D.surface.camera[k])).join('')}</div>`;
 /** A canvas the camera fits a drawing to. @param {string} id @param {number} w @param {number} h @param {string} svg @param {string} label */
@@ -890,14 +881,14 @@ function chipDrawing(D, s, sc) {
 /** @param {any} D @param {any} s */
 function viewbar(D, s) {
 
-  const views = projectTabs(D.surface, s.ide.enabled && !D.imported ? null : s.view);
+  const views = projectTabs(D.surface, s.ide.enabled ? null : s.view);
   const now = D.surface.views.find((/** @type {any} */ v) => v.id === s.view).about;
   const W = D.surface.workspace.words;
   const toggle = (s.ide.hidden ? W.expandExplorer : W.collapseExplorer)+' · '+W.sidebarKey;
   const sidebar = `<button type="button" class="tb sr-explorer-toggle" data-t="explorer" aria-controls="project-explorer" aria-expanded="${!s.ide.hidden}" aria-label="${esc(toggle)}" title="${esc(toggle)}">${icon(GL.explorer)}</button>`;
   const command = s.ide.enabled ? verbBtn(D,s) : '';
-  const gain = !D.imported && s.ide.enabled && gainOf(D,s) ? btn('gain',icon(GL.compare)+esc(D.surface.gain.word),'tb') : '';
-  return `<div class="viewbar">${sidebar}<div class="seg">${views}</div><span class="hint">${esc(s.ide.enabled ? D.project.name + ' / ' + (D.imported ?? ctx(D).world(s.rev)).label : now)}</span>${gain}${command}</div>`;
+  const gain = s.ide.enabled && gainOf(D,s) ? btn('gain',icon(GL.compare)+esc(D.surface.gain.word),'tb') : '';
+  return `<div class="viewbar">${sidebar}<div class="seg">${views}</div><span class="hint">${esc(s.ide.enabled ? D.project.name + ' / ' + ctx(D).world(s.rev).label : now)}</span>${gain}${command}</div>`;
 }
 
 /** The tiles every view stands on: what each counts, worked out from the resolution; each opens its record. @param {any} D @param {any} s */
@@ -1385,7 +1376,7 @@ export function resolutionDock(D, s) {
   const turns = s.said.map((/** @type {any} */ t) => (t.you ? `<li class="rp-item sr-you"><small>${esc(W.you)}</small><span>${esc(t.says)}</span></li>` : `<li class="rp-item sr-turn"><div class="sr-row">${icon(t.glyph)}<b>${esc(t.says)}</b></div>${(t.evidence ?? []).map((/** @type {any} */ e) => `<div class="sr-ev"><p class="sr-q">${icon(e.glyph)} ${esc(e.label)} <code>${esc(e.from)}</code></p>${json(D, e.value)}</div>`).join('')}</li>`)).join('');
   const V = D.surface.verbs, suggest = s.resolved.includes(s.rev) ? '' : `<p class="ed-note">${icon(GL.agent)}<span>${esc(V.suggest)}</span></p><span class="opts">${btn('transform', `${icon(GL.transform)}<span>${esc(V.transform.asks)}</span>`, 'act', V.transform.about)}</span>`;
   const ask = `${suggest}<textarea class="sr-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon(GL.send)}<span>${esc(W.send)}</span>`, 'act primary')}</span>`;
-  const ev = D.imported || s.quiet || s.ide.enabled ? '' : evidenceHtml(D, s);
+  const ev = s.quiet || s.ide.enabled ? '' : evidenceHtml(D, s);
   const beat = s.showing && beatsOf(D.scenes[s.scene])[s.at - 1];
   const show = beat?.shows && (!s.trial || !visualFindings(beat, visualData(D, s)).length) ? visualHtml(beat, visualData(D, s), esc) : '';
   const latest = show && beat.agent ? `<div class="sr-latest">${icon(beat.agent.glyph)}<span>${esc(s.said.at(-1)?.says)}</span></div>` : '';
@@ -1549,23 +1540,12 @@ function evidenceHtml(D, s) {
 
 /** @param {any} D @param {any} s */
 function page(D, s) {
-  if (D.imported) {
-    const rules = s.view === D.surface.views[1].id, V = D.surface.verbs;
-    const view = D.surface.views.find((/** @type {any} */ v) => v.id === s.view);
-    const need = D.needs.find((/** @type {any} */ n) => n.id === 'resolver');
-    const vars = { project: D.project.name, revision: D.imported.label };
-    const text = rules ? need.id + ' · ' + need.title : fill(V.empty, vars);
-    const body = '<p class="ed-note">' + icon(GL.agent) + '<span>' + esc(text) + '</span></p>';
-    return '<div class="sr-page">' + lens('info', view.glyph, view.label, rules ? view.about : fill(V.emptyLine, vars),
-      body, rules ? 'sr-run sr-rulesl' : 'sr-run sr-asml', verbBtn(D, s)) + '</div>';
-  }
   return s.view === D.surface.views[1].id ? rulesPage(D, s) : assemblyPage(D, s);
 }
 
 /** Use the same sources, bindings and fixture kernels as the assembly.
  * @param {any} D @param {any} s */
 export function workspaceApi(D, s) {
-  if (D.imported) return { world: D.imported, doc: null };
   const R = ctx(D);
   return {
     doc: docOf(D, s), world: R.world(s.rev), issue: issueOf(D, s), spec:s.issue?.spec,
@@ -1612,36 +1592,13 @@ function explorerState(D,s) {
   const path = explorerPath(D,s), W=D.surface.workspace.words;
   return {path,file:path.split('/').at(-1),visible:!s.ide.hidden,state:s.ide.hidden?W.hidden:W.visible};
 }
-/** Build the editor from this project's own read, without a scene, fixture
- * or claimed SEJ revision. Only a complete immutable import names a commit.
- * @param {any} W @param {any} P @param {Record<string,string>} code @param {string} view @param {boolean} dock */
-export function openProject(W, P, code, view, dock) {
-  const surface = W.resolutionSurface, languages = W.languages.languages;
-  const files = Object.entries(code).map(([path, text]) => ({
-    path, bytes: sha256(text), language: languageOf(languages, path) ?? valuesOf(languages)
-  }));
-  const digest = sha256(canonical(code)), gh = P.github;
-  const commit = gh?.sources?.length && gh.sources.every((/** @type {any} */ f) =>
-    files.some(x => x.path === f.path && x.bytes === f.digest)) ? gh.commit : null;
-  const imported = { digest, label: commit ? commit.slice(0, 12) : short(digest), id: digest };
-  const project = { id: P.id, name: P.name, glyph: P.glyph, from: { files, commit }, revisions: [imported] };
-  const data = { project, imported, code, surface, languages, look: W.resolutionLook,
-    needs: W.resolutionNeeds.needs, shell: { dock: { label: surface.dock.title } } };
-  const file = files.find(x => x.path === P.entry) ?? files[0];
-  const path = file ? surface.workspace.paths.repository + '/' + file.path : '';
-  const selected = surface.views.find((/** @type {any} */ v) => v.id === view) ?? surface.views[0];
-  const state = { ...initial(data, ''), view: selected.id, dock, quiet: true, ide: openWorkspace(data, path) };
-  if (selected !== surface.views[0]) state.ide.enabled = false;
-  return { data, state };
-}
-
-/** @param {any} D @param {any} s @param {string} id @param {string} t @param {string} [reason] */
-export function needOf(D, s, id, t, reason = '') {
-  const need = D.needs.find((/** @type {any} */ n) => n.id === id);
-  const asks = t === 'ask:go' ? s.form.ask : D.surface.verbs.transform.asks;
-  return { ...s, dock: true, quiet: true, form: { ...s.form, ask: '' },
-    said: [...s.said, ...(asks ? [{ you: true, says: asks }] : []),
-      { glyph: GL.agent, says: [need.id, need.title, reason].filter(Boolean).join(' · ') }] };
+/**
+ * The person's ask, answered when what it needs isn't served to the page: the need named in its own words, with its record and the
+ * commands the catalogue was read to lack for it, where the page read that. Nothing runs.
+ * @param {any} D @param {any} s @param {any} need @param {string} says @param {string[]} [lacks]
+ */
+export function waitedOn(D, s, need, says, lacks = []) {
+  return { ...s, dock: true, quiet: false, form: { ...s.form, ask: '' }, said: [...s.said, ...(says ? [{ you: true, says }] : []), needTurn(D, need, lacks)] };
 }
 
 /** The whole page. @param {any} D @param {any} s */

@@ -157,7 +157,7 @@ test('what a variant covers moves with its fixtures and what they saw, so an old
 
 import { dataOfKept } from '../../../live-circuit/circuit/agent/frontend/replay.mjs';
 import * as F from '../../../live-circuit/circuit/agent/js/frontend.js';
-import { here, scenarioShown, ideSeen, scenarioDecision, scenarioProposal, scenarioBoardHtml } from '../../../live-circuit/circuit/agent/js/ide.js';
+import { here, scenarioShown, ideSeen, scenarioDecision, scenarioProposal, scenarioBoardHtml, agentProposes } from '../../../live-circuit/circuit/agent/js/ide.js';
 import { projectFrom, draftKey } from '../../../live-circuit/circuit/agent/js/project.js';
 
 const projectSchema = JSON.parse(await readFile(new URL('../../../live-circuit/circuit/agent/frontend/contracts/project.schema.json', import.meta.url), 'utf8'));
@@ -220,8 +220,9 @@ test('reading a saved identity never changes it or offers a per-scenario decisio
 
 test('a project without an assembly offers no fallback into individual functions', () => {
   const { D, S } = opened(null), board = scenarioBoardHtml(D, S);
-  assert.ok(shown(board).includes('Transform'));
-  assert.ok(shown(board).includes(D.ide.scenarios.noAssembly));
+  // Transform is never drawn disabled or called unavailable: it is offered where the agent can take it, and nothing stands in for it.
+  assert.equal(/data-t="transform"/.test(board), agentProposes(D, S));
+  assert.doesNotMatch(board, /<button[^>]*disabled[^>]*>(?:(?!<\/button>)[\s\S])*Transform|unavailable|no saved assembly/i);
   assert.ok(![...F.targets(D, S)].some(t => /^(alt|src|unas|sca):/.test(t)));
   assert.doesNotMatch(board, /data-t="src:|All circuits/);
 });

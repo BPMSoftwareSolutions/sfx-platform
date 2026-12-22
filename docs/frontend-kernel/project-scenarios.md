@@ -76,15 +76,34 @@ its own.
 
 ## Inspect Project code locally
 
-The web and desktop clients share two Project code addresses. The project identifier is one
+The web and desktop clients share Project code's addresses. The project identifier is one
 encoded query value. Switching views keeps the revision and adds an entry to Back and Forward.
 
+- A project opens at `/circuit/agent?frontend=project&project={project}`, on Assembly.
 - Assembly opens at `/circuit/agent?frontend=project&project={project}&view=assembly`.
 - Rules opens at `/circuit/agent?frontend=project&project={project}&view=rules`.
 
+Every project opens at its own address on this experience. The views the replay plays
+(`agent/js/resolution-view.js`) draw it from the project's own reads, put together by
+`agent/js/project-experience.js`. The page shows the project's imported files in Explorer and its
+source, with Transform ready to press. The revision is named by its import's commit while every
+pinned file still stands, and by the digest of its code otherwise. Opening the address admits no run.
+Transform reads the selected catalogue first. Until the agent's turn is served, pressing it names
+the need `agent` in the dock, with any command the catalogue still lacks, as every need is drawn.
+Rules names the `resolver` need the same way. Transform is never drawn disabled or called
+unavailable. The earlier IDE's Files and GitHub tree, its board and its notes are gone from the
+address.
+
 The inspection tool opens the chosen client on the kept project. It blocks workspace traffic
-and admissions. The inspection window alone supplies the project and its scene state. Ordinary
-projects show their saved readings and report when the transformation or resolver data is unavailable.
+and admissions. The inspection window alone supplies the project and its scene state. A replay or a
+capture from the kept evidence proves the views; it never proves the address. Walk the address
+itself on a real project, as a person does:
+
+~~~powershell
+$env:SFX_SHOW_BROWSER = '1'
+node tools/frontend-kernel/page/project-address.mjs web <project> --missing-agent
+node tools/frontend-kernel/page/project-address.mjs desktop <project> --missing-agent
+~~~
 
 ~~~powershell
 $env:NODE_OPTIONS = '--import=./tools/frontend-kernel/register.mjs'

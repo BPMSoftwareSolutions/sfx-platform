@@ -512,14 +512,15 @@ export function addressOf(S) {
   // The IDE stands at Project, with the project it opened.
   const q = new URLSearchParams({ frontend: S.screen === 'ide' ? 'project' : S.screen });
   if (S.screen === 'ide' && S.ide) {
-    if (!S.conversation) return projectAddress(S.ide.project, S.ide.view);
+    // A project's own address names only the project; a view chosen in it is added to it.
+    if (!S.conversation && S.ide.view) return projectAddress(S.ide.project, S.ide.view);
     q.set('project', S.ide.project);
   }
   if (S.screen === 'files' && S.folder) q.set('folder', S.folder);
   if (S.screen === 'file' && S.file) q.set('file', S.file);
   if (S.screen === 'doc' && S.doc) q.set('doc', S.doc);
   if (S.conversation) q.set('conversation', S.conversation);
-  if (S.screen === 'ide' && S.ide) q.set('view', projectView(S.ide.view).id);
+  if (S.screen === 'ide' && S.ide?.view) q.set('view', projectView(S.ide.view).id);
   return `/circuit/agent?${q}`;
 }
 

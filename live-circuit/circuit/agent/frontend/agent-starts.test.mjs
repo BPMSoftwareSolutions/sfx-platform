@@ -33,7 +33,9 @@ test('Assembly and Rules never offer a source-circuit fallback or start an agent
   const before = S.ide.run;
   for (const data of [on, { ...on, proposing: { busy: true } }, { ...on, proposing: { code: 'NOT_PROPOSED' } }, D]) {
     const board = IDE.scenarioBoardHtml(data, S);
-    assert.match(board, /Transform/);
+    // Transform is never drawn disabled or called unavailable: it is offered where the agent can take it.
+    assert.equal(/data-t="transform"/.test(board), IDE.agentProposes(data, S));
+    assert.doesNotMatch(board, /<button[^>]*disabled[^>]*>(?:(?!<\/button>)[\s\S])*Transform|unavailable/i);
     assert.doesNotMatch(board, /data-t="(alt:|src:|sca:|unas:)|All circuits/);
     const rules = F.apply(data, S, 'view:rules');
     assert.equal(rules.ide.run, before);

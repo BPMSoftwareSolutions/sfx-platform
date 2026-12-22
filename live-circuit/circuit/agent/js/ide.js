@@ -662,7 +662,6 @@ export function scenarioBoardHtml(D, S) {
   const W = D.ide.scenarios, surface = agent.resolutionSurface, look = agent.resolutionLook;
   const view = projectView(I.view), rules = view.id === 'rules', V = surface.verbs.transform;
   const note = (/** @type {string} */ text) => '<p class="ed-note" role="status">' + icon('info') + '<span>' + esc(text) + '</span></p>';
-  const offReason = () => agentProposes(D, S) ? V.asks : W.unavailable;
   /** @param {any} y */
   const sourceFor = y => {
     if (!x.canonical) return eventSourceOf(y);
@@ -671,16 +670,17 @@ export function scenarioBoardHtml(D, S) {
       source.steps?.some((/** @type {any} */ step) => step.name === op.id)) ? source : null;
   };
   const tabs = '<div class="seg">' + projectTabs(surface, view.id) + '</div>';
-  const transform = agentProposes(D, S) ? btn('transform', icon(agent.resolutionGlyphs.transform) + esc(V.label), 'act primary') : '<button type="button" class="act primary" disabled title="' + esc(W.unavailable) + '">' + icon(agent.resolutionGlyphs.transform) + esc(V.label) + '</button>';
+  // Transform is offered where the agent can take it, and never drawn disabled or called unavailable (scene transform's experience contract).
+  const asks = agentProposes(D, S), transform = asks ? btn('transform', icon(agent.resolutionGlyphs.transform) + esc(V.label), 'act primary') : '';
   const head = '<header class="fk-idh">' + tabs + '<span class="fk-tools">' + (rules ? '' : transform) + wideBtn(D, S, 'board') + '</span></header>';
   let body = '';
   if (rules) body = note(view.about) + note(W.rulesUnavailable);
   else if (x.refused) body = note(fill(W.refused, { why: x.refused.join(' · ') }));
   else if (!x.scenarios?.length) {
     if (c.unread && (!Object.keys(I.files).some(code) || !(DECLARED in I.files))) body = startHtml(D, S, c.R.error?.says ?? '');
-    else body = note(D.reading ? D.ide.board.reading : W.noAssembly) + note(D.proposing?.busy ? W.working : D.proposing?.code ? fill(W.proposeFailed, D.proposing) : offReason());
+    else body = (D.reading ? note(D.ide.board.reading) : '') + (D.proposing?.busy ? note(W.working) : D.proposing?.code ? note(fill(W.proposeFailed, D.proposing)) : asks ? note(V.asks) : '');
   } else if (x.canonical && x.scenarios.some((/** @type {any} */ y) => !sourceFor(y))) {
-    body = note(W.noAssembly) + note(W.unavailable);
+    body = asks ? note(V.asks) : '';
   } else {
     const chips = (sc ? [sc] : x.scenarios).map((/** @type {any} */ y) => {
       const doc = circuitDocOfSej(sourceFor(y)), lay = projectChip(doc, { kernels: c.P.kernels, kernel: D.kernel.kernel.id });

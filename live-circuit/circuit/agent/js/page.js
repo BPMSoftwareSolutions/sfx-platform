@@ -50,6 +50,7 @@ import { readPageProject } from './page-project.js';
 import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from './drawings.js';
 import { camera as projectCamera } from './resolution-camera.js';
 import * as resolution from './resolution-view.js';
+import { projectExperience } from './project-experience.js';
 import { projectAddress, projectView, foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, scenarioShown, ideChecking, ideSeen } from './ide.js';
 import { SCENARIOS, proposalEdits } from './scenarios.js';
 
@@ -791,15 +792,17 @@ async function frontendRead() {
       D.added = fill(W.frontendIde.tree.add.brought, { file: brought.file });
       edits();
     } else if (brought) D.added = fill(W.frontendIde.tree.add.waiting, { file: brought.file });
+    // Project code's own address is the experience, for every project (docs/frontend-kernel/project-scenarios.md): drawn by the views the replay
+    // plays, from what was read here and nothing else. Opening it admits nothing.
     if (id && fk.S.ide && D.projects[id]) {
       const P = D.projects[id], code = { ...data.projectCode, ...fk.S.ide.files };
       delete code[DECLARED];
-      const project = resolution.openProject(W, P, code, selection.view, !!dockBody);
-      project.data.repository = data.repository ?? id;
-      project.data.editsIn = data.editsIn;
-      project.data.original = P;
-      project.data.files = fk.S.ide.files;
-      showProject(project.data, project.state);
+      // The import pins its files by digest: its commit names the revision only while every one of them stands.
+      const G = P.github, pin = G ? { repo: `${G.organization}/${G.repository}`, commit: G.commit, sources: G.sources } : null;
+      const X = projectExperience({ id: P.id, name: P.name, glyph: P.glyph, entry: P.entry ?? null, code, from: pin });
+      Object.assign(X, { repository: data.repository ?? id, editsIn: data.editsIn, original: P, files: fk.S.ide.files });
+      const s0 = resolution.initial(X, X.start), view = projectView(selection.view).id;
+      showProject(X, { ...(view === s0.view ? s0 : resolution.apply(X, s0, `view:${view}`)), dock: shell.docked() });
       return;
     }
     // Said once the client knows it: the commit this app, and every document in it, was built at.
@@ -1491,25 +1494,27 @@ async function drawingPress(action) {
 }
 // A page project's scenarios (docs/frontend-kernel/project-scenarios.md): kept in the project as data beside its code, as a drawing is,
 // each change only on the person's press; proposed by the coding agent's catalogue command; proved by fixtures run in the preview's frame.
-/** The engineer's explicit press checks the selected commands first.
- * An older grouped proposal cannot stand in for the agent. @param {any} D */
+/**
+ * Transform, on the engineer's press: the selected catalogue is read first (a published read, admitting nothing). While it lacks any
+ * command Transform takes, or the page isn't served the agent's turn, the agent's need is named with what is lacking, and nothing runs.
+ * An older grouped proposal cannot stand in for the agent. @param {any} D
+ */
 async function transformProject(D) {
   if (D.transforming) return;
-  const { digest } = D.imported, id = D.project.id;
-  const current = () => fk?.D.resolution === D && D.imported.digest === digest;
-  const needs = (/** @type {string} */ reason) => {
-    if (current()) showProject(D, resolution.needOf(D, fk.S.resolution, 'agent', 'transform', reason));
+  const digest = D.project.revisions[0].id, id = D.project.id, asks = D.surface.verbs.transform.asks;
+  const current = () => fk?.D.resolution === D;
+  const needs = (/** @type {string[]} */ lacks) => {
+    if (current()) showProject(D, resolution.waitedOn(D, fk.S.resolution, D.turn, asks, lacks));
   };
   D.transforming = true;
   try {
     const { catalogueIndex, INDEX } = await import('../../api-catalogue/js/publication.js');
     const index = await call(INDEX);
     if (!current()) return;
-    if (index.status !== 200) return needs(index.code ?? 'CATALOGUE_READ_FAILED');
+    if (index.status !== 200) return needs([index.code ?? failureOf(index).code]);
     const ids = new Set(catalogueIndex(index.body).commands.map((/** @type {any} */ c) => c.id));
-    const missing = ['transformation-agent', 'read-code-into-circuit', 'propose-project-scenarios',
-      'resolve-scenario-obligation', 'bind-feature-obligation'].filter(name => !ids.has(name));
-    if (missing.length) return needs(missing.join(', '));
+    const missing = D.takes.transform.filter((/** @type {string} */ name) => !ids.has(name));
+    if (missing.length || D.waits.transform) return needs(missing);
     const request = { repository: D.repository, revision: digest };
     const run = /** @type {any} */ (await started(call, keptStream, hostAdmissionOf('transformation-agent', C.namespace, request)));
     if (!current()) return;
@@ -1532,7 +1537,7 @@ async function transformProject(D) {
     D.editsIn ??= out.conversationId;
     showProject({ ...D, transformed: turn }, { ...fk.S.resolution, ide: { ...fk.S.resolution.ide, enabled: false } });
   } catch (err) {
-    needs(String(/** @type {any} */ (err)?.message ?? err));
+    needs([String(/** @type {any} */ (err)?.message ?? err)]);
   } finally {
     D.transforming = false;
   }
@@ -2249,7 +2254,8 @@ function drawProject(D, state) {
 function projectPress(t) {
   const D = fk.D.resolution, s = fk.S.resolution;
   if (t === 'agent') return void shell.command('agent');
-  if (D.imported && t === 'transform') return void transformProject(D);
+  // A project's own address presses Transform for real: the catalogue is read, and what Transform waits on is named. A replay plays the scene.
+  if (D.takes && t === 'transform') return void transformProject(D);
   const x = t === 'integrate' ? resolution.startIntegrated(D, s, true) : resolution.apply(D, s, t);
   showProject(D, x, x.view !== s.view);
   if (x.playback && !x.playback.paused) {

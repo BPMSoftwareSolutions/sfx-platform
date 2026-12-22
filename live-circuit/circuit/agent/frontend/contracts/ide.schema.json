@@ -864,9 +864,7 @@
     "stale",
     "staleOne",
     "refused",
-    "unavailable",
     "working",
-    "noAssembly",
     "proposeFailed",
     "fixtures",
     "fixturesSays",
@@ -917,13 +915,7 @@
     "refused": {
      "$ref": "#/$defs/words"
     },
-    "unavailable": {
-     "$ref": "#/$defs/words"
-    },
     "working": {
-     "$ref": "#/$defs/words"
-    },
-    "noAssembly": {
      "$ref": "#/$defs/words"
     },
     "proposeFailed": {
