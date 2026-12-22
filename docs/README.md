@@ -1,6 +1,10 @@
-# SideFX platform documentation
+﻿# SideFX platform documentation
 
 ## What governs
+
+Above all of them stands the governing principle, [Scenario-Driven Architecture](scenario-driven-architecture.md):
+the experience is the first upstream contract. Every governing document below is read under it, and
+where one differs it is brought under the principle.
 
 Only the documents in [`sla/`](sla/README.md) govern the product:
 
@@ -47,7 +51,7 @@ product acceptance or change the governing boundary and lifecycle contracts.
 | Installed CLI | [API clients](../clients/api/README.md), [CLI sign-in](cli-login-client.md) |
 | SideFX Foundry | [Implementation guide](implementation-skills/foundry/README.md), [inspection record](foundry/README.md) and [catalogue needs](request-foundry-backends-2026-12-16.md) |
 | Formal verification | [Illustrated user manual and engineering handbook (PDF)](../output/pdf/sidefx-formal-verification.pdf), [narrated walkthrough (MP4)](../output/video/sidefx-formal-verification.mp4), [captions (SRT)](../output/video/sidefx-formal-verification.srt), [implementation guide](implementation-skills/verification/README.md), [adoption record](verification/README.md) and [needs](request-verification-backends-2026-12-19.md) |
-| Project code | [What Project code shows and resolves](frontend-kernel/project-scenarios.md), [adoption record](frontend-kernel/README.md#deterministic-scenario-resolution-adopted-december-21) and [needs](request-scenario-resolution-backends-2026-12-21.md) |
+| Project code | [Governing principle](scenario-driven-architecture.md), [what Project code shows and how the agent transforms a repository](frontend-kernel/project-scenarios.md), [adoption record](frontend-kernel/README.md#repository-transformation-adopted-december-22) and [needs](request-scenario-resolution-backends-2026-12-21.md) |
 | Explorer | [Implementation skills](implementation-skills/README.md), [semantic agent IDE direction](semantic-agent-ide-direction.md), [live circuit](../live-circuit/circuit/README.md), [observation altitudes](observation-altitudes.md), [naming vocabulary](canonical-scenario-blueprint.md) |
 | Tools | [Live circuit tools](../tools/live-circuit/README.md), [retained requests](../tools/requests/README.md), [Git reconciliation](../tools/reconcile/README.md), [scene and screen coverage](coverage/README.md) |
 | API catalogue | [Incremental publication protocol and local verification](run-circuit-performance/incremental-publication.md), [design request for publishing in any number](request-catalogue-publishing-design-2026-12-17.md), [what Readiness waits on](request-readiness-backends-2026-12-19.md) |

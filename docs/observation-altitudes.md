@@ -111,16 +111,17 @@ backplane bindings. Proposed or unresolved connections retain those states and a
 as admitted flow. Focus a constituent Capability Circuit at OA3; retain the assembly and its
 incoming/outgoing boundaries as context.
 
-**A converted project opens here.** In Project code (`/circuit/agent?frontend=project&project=<id>`),
-a project converted to SEJ opens at OA2: its chips are the scenarios its resolution writes and the
+**A transformed project's Assembly opens here.** In Project code
+(`/circuit/agent?frontend=project&project=<id>&view=assembly`), the Assembly view of a project the
+coding agent has transformed opens at OA2: its chips are the scenarios the resolution writes and the
 members its bindings declare, each the ontology's canonical chip (`console-layout.js` `wideView`)
 laid out on the estate grid (`estateGrid`). Each call one chip makes to another is a typed
-connection out of a pin over the calling operation, dashed until a recorded run goes through it.
-What is still unresolved (an open action, a call to a chip the assembly doesn't hold, a range that
-no longer stands, the steps no scenario claims, by kind) stands on a boundary beneath, never as an
-edge. A recorded run lights the paths it took with their counts and outcomes, and moves nothing.
-Every level beneath, OA3 to OA8, is reached by pressing a part of the chip, never chosen from a
-list ([project scenarios](frontend-kernel/project-scenarios.md)).
+connection out of a pin over the calling operation, dashed until a run goes through it. Anything
+left for the engineer to decide stands on one band beneath, never as an edge, and after Transform
+the band says every step is accounted for and nothing is left unresolved. A run lights the paths it
+took with their counts and outcomes, and moves nothing. Every level beneath (OA3 to OA6, then OA8)
+is reached by pressing a part of the chip, never chosen from a list
+([repository transformation](frontend-kernel/project-scenarios.md)).
 
 ### OA3 — Capability Circuit
 
@@ -182,6 +183,12 @@ from sequential execution and from observed visits.
 **Source and descent:** Use the selected mechanic definitions and their declared relationships,
 with links back to the operation/responsibility being realized. Nested mechanics remain at OA7
 with a narrower focus. Follow a provider requirement or binding into OA8.
+
+**The engineer's experience never reaches it.** In Project code, a transformed project's chip is
+drilled down from OA6 straight to OA8: an operation pressed shows its responsibility, its SEJ and
+its original lines on the chip, and its provider opens the kernel that ran it. A function redrawn
+as SEJ establishes no responsibility, outcome or consumer, so nothing on any level opens a
+function's own mechanic circuit ([repository transformation](frontend-kernel/project-scenarios.md#the-drill-down)).
 
 ### OA8 — Provider / Physical Realization
 

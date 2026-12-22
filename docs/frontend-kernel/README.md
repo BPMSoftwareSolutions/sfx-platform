@@ -39,9 +39,53 @@ The counts describe that plan and the checks recorded here. For an individual fi
 | 8. Open a document as a circuit | Every converted file's document opens in the Frontend kernel view, checked by the code the boot uses. [What it shows and what loading found](#a-document-opens-as-a-circuit). | Open Files, then any file in the state *SEJ document*. |
 | 9. Convert the remaining files | The plan listed 179 more files after the two pilots. It put page startup first, including exported functions and the address and keep providers. | The [migration tool](../../tools/frontend-kernel/migrate.mjs) checks one file or the inventory in use-case order. |
 
+## Repository transformation, adopted December 22
+
+**Adoption record · December 22, 2026.** Kept as each step lands.
+
+On December 22 the owner put the engineer's experience upstream of everything
+([Scenario-Driven Architecture](../scenario-driven-architecture.md)) and revised the scenario resolution
+design around it. An engineer presses five verbs in Project code (Transform, Verify, Publish, Execute and
+Debug), and the coding agent does the work behind each. The five scenes are views of one service,
+`repository-transformation`, each with one canonical `.feature` file whose scenarios are its steps, and
+every consumer downstream of it, the agent and its models included, holds a consumer contract. The design
+was read once, as the specification, at its commit of December 22, and is written into this repository's
+own source. No file here reads, links or pins it. It supersedes the December 21 adoption below, which is
+kept as evidence of what was built, never as precedent.
+
+What it changes from December 21:
+
+- Transform is the engineer's one request. The agent converts, observes, binds, resolves, infers, accounts
+  and words in that turn, and nothing is left for the engineer to claim, bind, admit or accept one by one.
+  Only a choice no case can decide comes back, once.
+- For a behavior no declaration explains, the inference model proposes competing responsibilities, selects
+  a default and justifies it with the cases that tell them apart. The resolver confirms it independently,
+  and only Publish declares it.
+- The drill-down goes from OA6 to OA8. No press reaches a function's own mechanic circuit (OA7).
+- Verify runs every case through its kernel, Publish stores the features and circuits in cloud storage by
+  digest, Execute runs a published circuit with the application or terminal beside it, and Debug proves a
+  reviewed repair on a working revision.
+- Any part of a verified circuit opens its original lines at the imported commit.
+- The editor holds the imported repository and the executable SEJ project side by side, with the Explorer
+  sidebar.
+
+[What Project code does](project-scenarios.md) and [the needs, each with what meets it](../request-scenario-resolution-backends-2026-12-21.md)
+are written. The *Repository transformation* row of the [product contract](../sla/product-contract.md) governs.
+
+| Step | What happened | Where to check or continue |
+| --- | --- | --- |
+| 0. The three plans first | The shared SEJ engine, the coding agent and the frontend kernel plans were adopted under their own plans before December 21, each with its coverage map. | Their open items stay in the [integration register](../integration-status.md). |
+| 1. The governing documents | The [governing principle](../scenario-driven-architecture.md) heads `AGENTS.md`. The product contract (its *Frontend kernel* row corrected, the *Repository transformation* row in place of December 21's), the agent notes, [Project code](project-scenarios.md), [OA2 and OA7](../observation-altitudes.md#oa2--circuit-assembly) and the [request](../request-scenario-resolution-backends-2026-12-21.md) say what the plan says. | Documentation only. |
+| 2. The contracts and the views, from the kept evidence | Not started at this revision. | The experience contract, the five feature files, the consumer contracts, the map and the views. Tests 1, 2, 4 and 5. |
+| 3. The agent and its commands | Not started. At generation 102 the model still grouped up to four scenarios. | The transformation agent's turn, the models it binds, `propose-project-scenarios` and `publish-project-scenarios`. Test 3. |
+| 4. The scenario reader and the page kernel | Not started. | Declared calls, binding by content, the unassigned kinds, evidence by digest, parent visits, `run-scenario-circuit` and each component's original lines. |
+| 5. The needs | Not started. | All 19 needs in the [request](../request-scenario-resolution-backends-2026-12-21.md). |
+| 6. The live verification | Not started. | The owner's walkthrough, scene by scene, by each feature file. |
+| 7. The owner's local proof | Waits on the steps above. | Then one push, on the owner's word. |
+
 ## Deterministic scenario resolution, adopted December 21
 
-**Adoption record · December 21, 2026.** Kept as each step lands.
+**Adoption record · December 21, 2026.** Superseded on December 22 by the record above; kept as evidence.
 
 After the team's review of Project code, the owner adopted the design that resolves a converted project's
 scenarios by rule and opens Project code on its circuit assembly (OA2). Every scenario and declared member

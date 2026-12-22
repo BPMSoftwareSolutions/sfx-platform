@@ -1,5 +1,7 @@
 # sfx-platform agent notes
 
+> **The experience is the first upstream contract** (`docs/scenario-driven-architecture.md`). Every artifact traces upstream to the experience it exists to fulfill and downstream to the contracts, responsibilities, circuits and physical effects that fulfill it, and evidence returns through those same identities. It stands above every other rule here. Code and documents written before 2026-12-22 are evidence of what exists, never precedent: where one differs, it's brought under the principle, and nothing new is modeled on it. Each scene has one canonical `.feature` file, and each step of the scene is one of its scenarios: Given its input, When its event, Then its outcome. The step's caption is written from it, naming the providers that drive its effects, and the screen shows every clause. The feature settles every question: what a step shows, presses and reaches is what its scenario says, and every write-up is clear and concise, each clause one plain sentence in the words the screen shows. A scene that holds several scenarios is a service, a micro frontend and the microservices behind it, declared by its experience contract, and every consumer downstream of it, agents and models included, holds a consumer contract. The agents inside the system decompose code by the same law. A model proposes the competing responsibilities behind a behavior, selects a default and justifies it with the cases that tell them apart. A rule independently confirms which holds, and only the governing process admits it. Implementation granularity never sets architectural granularity: a function redrawn as its own circuit establishes no meaning and is never drawn as one.
+
 ## Required development workflow for every agent
 
 Follow [Contract-driven development in SideFX](docs/implementation-skills/contract-driven/README.md)
@@ -142,13 +144,26 @@ through the declarations that provide it and their results. Never require a sepa
   in it, drawn on the circuit; every line of it selects its SEJ; an accepted merge is written by the authority at the
   module's next boundary revision, never by hand; and every review and decision is kept by revision.
   Read the [frontend kernel skill](docs/implementation-skills/frontend-kernel/README.md) before working on it.
-- A converted project opens on its circuit assembly, every scenario the ontology's chip (`console-layout.js` `wideView`
-  on `estateGrid`) and every level beneath it a drill-down on the chip's parts, never a card or a side list. Scenarios
-  are resolved by rule (`agent/js/resolution.js`), never grouped or capped by a model: `propose-project-scenarios` runs
-  `resolve-scenario-obligation` through the kernel and a model only words labels. The agent starts that proposal
-  itself once conversion makes a revision, never on opening, and Project code never falls back to a wall of source circuits. A disposition is what that run
+- An engineer presses five verbs on a project, and the coding agent does the work behind each: Transform, Verify,
+  Publish, Execute and Debug. Transform comes back as canonical features and scenario circuits with every step
+  accounted for; nothing is left for the engineer to claim, bind, admit or accept one by one, and only a choice no case
+  can decide comes back, once. Use the Explorer sidebar to compare the imported repository with the executable SEJ
+  project, edit a file, run it and step across calls. In Assembly every scenario uses the ontology's chip
+  (`console-layout.js` `wideView` on `estateGrid`) and every level beneath it a drill-down on the chip's parts, never a
+  card, a side list or a function's own mechanic circuit. Any part of a circuit opens the original lines it came from at
+  the imported commit, and a range whose content can't be proven is marked unavailable, never linked. Scenarios are
+  resolved by rule (`agent/js/resolution.js`), never grouped or capped by a model: `propose-project-scenarios` runs
+  `resolve-scenario-obligation` through the kernel. For a behavior no declaration explains, a model proposes competing
+  responsibilities, selects a default and justifies it with the cases that tell them apart. The resolver confirms it
+  independently, the agent drafts it, and only Publish declares it through the catalogue. A disposition is what that run
   reached; none is typed. A bound range holds by its content, and an operation depends on what its binding declares,
-  never on its position. The view state is `agent/js/resolution-view.js`, replayed by `agent/frontend/resolution.test.mjs`.
+  never on its position. Verify holds a case only when it reaches its outcome. Execute runs current input, a working
+  copy or the full fixture set through the integrated circuit. Each valid edit reruns immediately. Watch the
+  application or terminal beside the active calls and inspect each case’s results. Debug reproduces a failure and
+  verifies a reviewed fix against the same fixture and its consumers. Every consumer of the experience contract, the
+  agent and its models included, holds a consumer contract. Each scene's steps are the scenarios of its own `.feature`
+  file, captioned from them with their providers named and every clause shown on the screen; the feature settles every
+  question. The view state is `agent/js/resolution-view.js`, replayed by `agent/frontend/resolution.test.mjs`.
 - Run analysis (`/circuit/run-analysis`) reads every kept run the way an engineer reads a database. Its SQL is the API
   catalogue's one workspace (`live-circuit/circuit/sql/`), and its run views are Maintenance's drawing and the
   console's evidence model. Its spec reveals, findings, strips, fixture runs, the repair agent's dock and splitters
