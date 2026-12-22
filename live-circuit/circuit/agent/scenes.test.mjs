@@ -27,6 +27,7 @@ import { contracts as sejContracts } from '../sej/js/data.js';
 import { evidence, play, factsOf } from './replay.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { recorder, viewDigest } from '../../../tools/coverage/evidence.mjs';
+import { KEEP, READ } from '../../../tools/frontend-kernel/keeping/commands.mjs';
 
 const MAP = JSON.parse(await readFile(new URL('../../../docs/coverage/coding-agent.json', import.meta.url), 'utf8'));
 const mapped = (/** @type {any} */ s) => s.chapters.flatMap((/** @type {any} */ c) => c.beats);
@@ -67,11 +68,22 @@ if (rec) for (const s of MAP.scenes) {
   rec.say(`scene ${id}: ${n}/${sc.beats.length} beats held${r.found.length ? `, first departure: ${r.found[0]}` : ''}`);
 }
 
-test('the replay covers every Consumers use case and its design steps in order', async () => {
+test('the replay covers every Consumers use case: each the design draws by its saved scene, its steps in order, and the platform\'s own by the keeping replay', async () => {
   const catalogue = JSON.parse(await readFile(new URL('../api-catalogue/data/consumers/coding-agent.json', import.meta.url), 'utf8'));
-  assert.deepEqual(Object.keys(evidence.scenes).sort(), catalogue.cases.map((/** @type {any} */ c) => c.id).sort());
-  for (const c of catalogue.cases) {
-    assert.deepEqual(evidence.scenes[c.id].beats.map((/** @type {any} */ b) => b.id), c.beats, c.id);
+  const cases = new Map(catalogue.cases.map((/** @type {any} */ c) => [c.id, c]));
+  for (const [id, sc] of Object.entries(evidence.scenes)) {
+    assert.ok(cases.has(id), `the saved scene ${id} is no use case of the catalogue's`);
+    assert.deepEqual(sc.beats.map((/** @type {any} */ b) => b.id), cases.get(id).beats, id);
+  }
+  // A use case no saved scene draws is one the platform added (convert-files, December 15): each of its steps is seen by a need that only
+  // makes meet whose commands are the two that keep a conversion, and tools/frontend-kernel/keeping/remaining.test.mjs replays those: it
+  // converts files, keeps each through keep-sej-conversion's program, and restores them after a reload through read-sej-conversion's.
+  const keeping = new Set([KEEP.id, READ.id]), own = catalogue.cases.filter((/** @type {any} */ c) => !(c.id in evidence.scenes));
+  for (const c of own) for (const b of c.beats) {
+    const needs = catalogue.needs.filter((/** @type {any} */ n) => (n.seen ?? []).includes(`${c.id}#${b}`)).map((/** @type {any} */ n) => n.id);
+    const makes = catalogue.makes.filter((/** @type {any} */ m) => (m.meets ?? []).some((/** @type {string} */ x) => needs.includes(x)));
+    assert.ok(makes.length && makes.every((/** @type {any} */ m) => m.commands?.length && m.commands.every((/** @type {string} */ id) => keeping.has(id))),
+      `${c.id}#${b} is played by no saved scene and no replay: ${JSON.stringify(makes.map((/** @type {any} */ m) => m.id))}`);
   }
 });
 // Every beat that carries SEJ edits applies them through the engine's one edit path, and what it leaves holds the source contract.
