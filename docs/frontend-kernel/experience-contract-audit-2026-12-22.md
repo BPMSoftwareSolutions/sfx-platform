@@ -4,6 +4,9 @@ Dated record. It audits Project code's experience contract, the service `reposit
 `2586ead0`. Every line number below refers to that commit. This record changes nothing: it says what holds, what
 doesn't, and what must be decided before the gaps can be closed.
 
+> Later the same day, after the design's decision 23, [contract traceability](contract-traceability-2026-12-22.md)
+> traced every scenario of the five scenes to the code that fulfills it, the proof and the live status, at `abe67219`.
+
 The owner asked for it: "ensure we have downstream contracts that fulfill every obligation in our upstream
 experience contracts", and then "make sure all of this important research is fully documented so that my team can
 review".

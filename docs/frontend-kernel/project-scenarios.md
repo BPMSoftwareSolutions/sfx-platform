@@ -2,6 +2,11 @@
 
 [Governing principle](../scenario-driven-architecture.md) · [Project scenarios feature](page-project.feature) · [Scenarios contract](../../live-circuit/circuit/agent/frontend/contracts/flow/project-scenarios.v1.schema.json) · [Flow contracts](../../live-circuit/circuit/agent/frontend/contracts/flow/) · [Running a page project](page-project.md) · [Needs](../request-scenario-resolution-backends-2026-12-21.md)
 
+> **What it does today.** This page says what Project code must do. On December 22, no scenario of its five scenes was
+> fulfilled. Transform is the only verb that sends a request, and the page can't read its answer. The other four verbs
+> name the command they wait on. [Contract traceability](contract-traceability-2026-12-22.md) gives each scenario's
+> status, scenario by scenario, with its evidence.
+
 **Owner's decision, 22 December 2026.** The engineer's experience is the first upstream contract
 ([Scenario-Driven Architecture](../scenario-driven-architecture.md)). In Project code an engineer
 presses five verbs, and the coding agent does the work behind each: **Transform**, **Verify**,

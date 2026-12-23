@@ -125,9 +125,12 @@ What it changes:
 | Step | What happened | Where to check or continue |
 | --- | --- | --- |
 | 1. The contracts | The features, the experience contract, the needs, the coverage map and the 29 flow contracts are adopted. The kept evidence holds its digests. | [Settled by decision 23](experience-contract-audit-2026-12-22.md#settled-by-the-designs-decision-23-2026-12-22) |
-| 2. The consumers | The agent's turns, the proposal, publication, the scenario runner, the invocation join and the scenario reader meet their consumer contracts. Each contract is held to its fixtures. | `tools/frontend-kernel/page/fixtures/consumers/` |
-| 3. The page | Transform sends the project's repository and commit, held to its request contract. A project whose import no longer stands has no commit, and the dock says so. | [Project code](project-scenarios.md) |
-| 4. The catalogue forms | The propose, publish and reader forms are published whole. The bind, declare and retain forms are declared and activated, and the transformation agent is bound. | Each waits on the owner's word. |
+| 2. The consumers | The agent's turns, the proposal, publication, the scenario runner, the invocation join and the scenario reader are held to fixtures of their consumer contracts. Fifteen never clauses have no fixture yet. The fixtures inject every model's, kernel's and store's answer, so they prove the local code, not the providers. | `tools/frontend-kernel/page/fixtures/consumers/`, and the [traceability matrix](contract-traceability-2026-12-22.md) |
+| 3. The page | Transform sends the project's repository and commit, held to its request contract. A project whose import no longer stands has no commit, and the dock says so. No other verb sends a request yet. | [Project code](project-scenarios.md) |
+| 4. The catalogue forms | None is published. The propose, publish and reader forms aren't yet in the form their consumer contracts name. The bind, declare and retain commands have no declaration anywhere yet, and the transformation agent isn't bound. | Authoring the three commands is work still to do. Publishing and binding wait on the owner's word. |
+
+The gate replays the design's kept evidence through the views. It proves that the screens draw that evidence, not
+that anything produces it. The [traceability matrix](contract-traceability-2026-12-22.md) shows what is produced.
 
 ```text
 scenario-resolution: 73/73 beats held, 15/15 screens captured, 0 findings
