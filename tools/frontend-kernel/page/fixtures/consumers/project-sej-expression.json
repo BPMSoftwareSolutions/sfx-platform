@@ -1,0 +1,74 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "project-sej-expression",
+  "about": "The language projector in the Edit scene, on the transformation agent's circuit as the Build scene left it, opened in Java. Each change plays the scene to a beat, accepts an SEJ edit or does what the engineer does after, and every projection is held to expression-projection.v1: on the working revision by digest, every range it maps holding a node of the SEJ, every step a call and every field and condition a range, every expression it writes read back by the same profile to the SEJ it came from unless a node of it is drawn opaque, and the same source written again from the same revision.",
+  "fixtures": [
+    {
+      "id": "projection-base",
+      "label": "Opened in Java, the circuit is written a call for each step, a line for each field it sends and for each outcome's condition",
+      "clause": "/then/0",
+      "scene": "language",
+      "subject": "language",
+      "change": {},
+      "expect": "PROJECTED"
+    },
+    {
+      "id": "projection-selected-field",
+      "label": "Selecting word's resolution field highlights the range the projection maps to its pointer",
+      "clause": "/then/1",
+      "scene": "language",
+      "subject": "language",
+      "change": { "do": [{ "click": "lang:at:/steps/word/expression/fields/resolution" }] },
+      "expect": "PROJECTED"
+    },
+    {
+      "id": "projection-opaque-node",
+      "label": "A lower-case no Java form writes is drawn opaque at its pointer, and never reads back as source",
+      "clause": "/then/2",
+      "scene": "language",
+      "subject": "language",
+      "change": { "extra": { "/steps/word/expression/fields/resolution": { "op": "lower-case", "value": { "op": "path", "path": "decide.resolution.digest" } } } },
+      "expect": "PROJECTED",
+      "reason": "OPAQUE"
+    },
+    {
+      "id": "projection-same-source",
+      "label": "Opening Python and coming back to Java writes the same source, digest for digest",
+      "clause": "/then/3",
+      "scene": "language",
+      "subject": "language",
+      "change": { "do": [{ "click": "lang:open:python" }, { "click": "lang:front:java" }] },
+      "expect": "PROJECTED",
+      "same": "/projection/source/digest"
+    },
+    {
+      "id": "projection-by-rule",
+      "label": "The projector is handed no model: the Python view is written by its profile and read back by rule",
+      "clause": "/never/0",
+      "scene": "language",
+      "subject": "language",
+      "change": { "do": [{ "click": "lang:open:python" }] },
+      "expect": "PROJECTED",
+      "asked": { "questions": 0 }
+    },
+    {
+      "id": "projection-after-apply",
+      "label": "After an accepted change, every view written again from the new revision holds only what its SEJ holds",
+      "clause": "/never/1",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "accept-change" },
+      "expect": "APPLIED"
+    },
+    {
+      "id": "projection-current-revision",
+      "label": "After the feature changes, the view names the revision it is written from, not the one the draft was verified on",
+      "clause": "/never/2",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "refuse-stale" },
+      "expect": "REFUSED",
+      "reason": "STALE"
+    }
+  ]
+}

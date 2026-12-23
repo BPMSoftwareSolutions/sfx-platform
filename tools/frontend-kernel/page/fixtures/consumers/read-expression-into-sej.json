@@ -1,0 +1,85 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "read-expression-into-sej",
+  "about": "The expression reader in the Edit scene, on drafts the engineer types in Java at word's resolution field and at EXCEPTION's condition. Every change it answers is held to expression-change.v1 and read again by the profile's forms: on the projection's revision and the draft by digest, unchanged where it reads back to the SEJ it came from, one SEJ edit at its pointer otherwise, reading only the circuit's input and the steps answered before it, or refused at the range the reader names.",
+  "fixtures": [
+    {
+      "id": "read-unchanged",
+      "label": "A draft opened and left as written reads back to the SEJ it came from, unchanged",
+      "clause": "/then/0",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "preserve-identity" },
+      "expect": "DRAFT_UNCHANGED"
+    },
+    {
+      "id": "read-one-edit",
+      "label": "infer.inference().digest() at word's resolution reads into one SEJ edit at that pointer",
+      "clause": "/then/0",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "review-change" },
+      "expect": "DRAFT_CHANGED"
+    },
+    {
+      "id": "read-step-not-answered",
+      "label": "decompose.unassigned() at word's resolution is refused: decompose hasn't answered where word runs",
+      "clause": "/then/1",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "review-change", "do": [{ "type": "input:lang-draft", "text": "decompose.unassigned()" }] },
+      "expect": "DRAFT_REFUSED",
+      "reason": "UNANSWERED"
+    },
+    {
+      "id": "read-member-undeclared",
+      "label": "infer.nothing() is refused: its contract declares no member nothing",
+      "clause": "/then/1",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "review-change", "do": [{ "type": "input:lang-draft", "text": "infer.nothing()" }] },
+      "expect": "DRAFT_REFUSED",
+      "reason": "MEMBER"
+    },
+    {
+      "id": "read-wrong-type",
+      "label": "decide.open() as EXCEPTION's condition is refused: an int doesn't go where a boolean does",
+      "clause": "/then/2",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "reject-unsupported", "do": [{ "type": "input:lang-draft", "text": "decide.open()" }] },
+      "expect": "DRAFT_REFUSED",
+      "reason": "TYPE"
+    },
+    {
+      "id": "read-by-rule",
+      "label": "The reader is handed no model: decide.open() > 1 is read by the profile's forms",
+      "clause": "/never/0",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "missed-outcome" },
+      "expect": "DRAFT_CHANGED",
+      "asked": { "questions": 0 }
+    },
+    {
+      "id": "read-unsupported",
+      "label": "Math.abs(decide.open()) > 0 is refused where abs stands: no Java form reads it, and nothing is approximated",
+      "clause": "/never/1",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "reject-unsupported" },
+      "expect": "DRAFT_REFUSED",
+      "reason": "UNSUPPORTED"
+    },
+    {
+      "id": "read-undeclared-provider",
+      "label": "review.pending() is refused where review stands: the feature declares no provider for it, so none is added",
+      "clause": "/never/2",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "protect-feature" },
+      "expect": "DRAFT_REFUSED",
+      "reason": "UNDECLARED"
+    }
+  ]
+}

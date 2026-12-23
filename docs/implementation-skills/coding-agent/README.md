@@ -215,7 +215,8 @@ stable. Do not substitute the legacy conversation capabilities or request a host
 
 Project code (`/circuit/agent?frontend=project&project=<id>`) is the coding agent's IDE for a project. An engineer
 presses six verbs (Build, Transform, Verify, Publish, Execute and Debug), and the agent does the work behind each, in a
-workspace whose every window the engineer arranges (Arrange). Every IDE in the application holds the same experience
+workspace whose every window the engineer arranges (Arrange), reading and writing a built circuit's expressions in a
+language the engineer uses (Edit). Every IDE in the application holds the same experience
 contracts, SideFX Foundry's included, drawn by the same shared modules and data. What it
 shows and why is [Project code transforms a repository](../../frontend-kernel/project-scenarios.md); the needs and
 what meets each are the [request](../../request-scenario-resolution-backends-2026-12-21.md).
@@ -229,8 +230,9 @@ what meets each are the [request](../../request-scenario-resolution-backends-202
 
   | Scene | Request | Outcome | Decided by |
   | --- | --- | --- | --- |
-  | Build | `software-build-request.v1` | `software-build-result.v1` | `compile-gherkin`, `bind-provider-port`, `assemble-software` |
+  | Build | `software-build-request.v1` | `software-build-result.v1` | `compile-gherkin`, `bind-provider-port`, `verify-circuit-coverage`, `assemble-software` |
   | Arrange | `workspace-layout-request.v1` | `workspace-layout-result.v1` | `workspace-layout-js`, `keep-workspace-layout` |
+  | Edit | `circuit-language-edit-request.v1` | `circuit-language-edit-result.v1` | `read-expression-into-sej`, `verify-expression-projection`, `apply-circuit-edit` |
   | Transform | `repository-transformation-request.v1` | `repository-transformation-result.v1` | `transformation-agent` |
   | Verify | `scenario-verification-request.v1` | `scenario-verification.v1` | `verify-scenario` |
   | Publish | `scenario-publication-request.v1` | `published-scenarios.v1` | `publish-project-scenarios` |
@@ -241,9 +243,16 @@ what meets each are the [request](../../request-scenario-resolution-backends-202
   consumed. The agent's turn ends on its scene's outcome as its producer wrote it: never set another `contractId`,
   never end on a status the scene doesn't declare. Execute is no agent turn: the circuit view sends its request
   straight to `run-scenario-circuit`.
-- **Build and Arrange work by rule, in the page.** `agent/js/build.js` is Build: the Gherkin compiler, the binder's
-  stage, the editor's completions and assembly, its presses `build:<command>` and the need each waits on in a project
-  (`buildNeedOf`). Its words, stages and tiles are served (`frontend/data/resolution/build-words.json`); its example,
+- **Build, Arrange and Edit work by rule, in the page.** `agent/js/build.js` is Build: the Gherkin compiler, the binder's
+  stage, the editor's completions, the coverage verifier (the shared engine's `sej/js/coverage.js`, trying each
+  outcome's condition at its boundary values) and assembly, its presses `build:<command>` and the need each waits on
+  in a project (`buildNeedOf`). Build is BUILT only when every fixture holds and every input reaches an outcome, and
+  what was built stays built (the kept manifest) until it is assembled again; a change since is `changed`, never
+  lost. `agent/js/language.js` is Edit: a built circuit's expressions written in a language profile
+  (`frontend/data/resolution/languages/`, contract `sej/contracts/language-profile.schema.json`) and read back by the
+  shared engine's `sej/js/expression.js`, by rule, never code. A draft is applied only when every fixture holds and its
+  two evaluations agree on the current revision; its presses are `lang:<command>` and each waits on its need in a
+  project (`langNeedOf`). Its words, stages and tiles are served (`frontend/data/resolution/build-words.json`); its example,
   the transformation agent, is kept evidence only. Every window is laid out by the shared engine's
   `sej/js/windows.js` from `frontend/data/resolution/windows.json` (contract `sej/contracts/windows.schema.json`):
   the page hands it the windows it draws and names no window's size, place or orientation. On a project the agent
@@ -262,8 +271,9 @@ what meets each are the [request](../../request-scenario-resolution-backends-202
   (`tools/frontend-kernel/page/consumer-bases.mjs`) and what it must reach. A clause no fixture proves yet is a todo,
   never a pass. Add a case as a fixture, not as test code.
 - **Checking it:** `agent/frontend/resolution-contracts.test.mjs` holds the contracts and the features,
-  `agent/frontend/resolution-flow.test.mjs` the flow contracts, `agent/frontend/resolution.test.mjs` replays the seven
-  scenes from the kept evidence, drags and keys included, holding every beat's arrangement to its contract with no
+  `agent/frontend/resolution-flow.test.mjs` the flow contracts, `agent/frontend/resolution.test.mjs` replays the eight
+  scenes from the kept evidence, `agent/frontend/language.test.mjs` holds Edit's languages (every expression read back
+  to the SEJ it came from, every refusal reached in each language), `sej/coverage.test.mjs` the coverage verifier, drags and keys included, holding every beat's arrangement to its contract with no
   window under its least size, and `node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs
   scenario-resolution --verify` holds the map. A replay proves the views, never the address: walk a real project's
   address too (`tools/frontend-kernel/page/project-address.mjs`).

@@ -1,0 +1,73 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "verify-circuit-coverage",
+  "about": "The coverage verifier on the circuit the Build scene leaves: the transformation agent, its three outcomes reading decide.open and decompose.unassigned. Each change is made to that circuit's outcomes or to a bound port's answer contract, and every answer is held to circuit-coverage.v1: the circuit named by the digest of its SEJ as the project keeps it, every value read tried at each boundary its contract admits and none it doesn't, every combination tried, every input it names tried again on every condition through the kernel's evaluator, and the same answer asked twice.",
+  "fixtures": [
+    {
+      "id": "coverage-base",
+      "label": "The circuit Build leaves is COVERED: each of the four inputs tried reaches an outcome, the circuit named by its digest",
+      "clause": "/then/2",
+      "scene": "build",
+      "subject": "coverage",
+      "change": {},
+      "expect": "COVERED"
+    },
+    {
+      "id": "coverage-compared-number",
+      "label": "With EXCEPTION only above 2 open choices, 1, 2 and 3 are tried beside 0, and the inputs no outcome reaches are found",
+      "clause": "/then/0",
+      "scene": "build",
+      "subject": "coverage",
+      "change": { "outcomes": { "EXCEPTION": { "when": { "op": "greater-than", "left": { "op": "path", "path": "decide.open" }, "right": { "op": "literal", "value": 2 } } } } },
+      "expect": "UNCOVERED"
+    },
+    {
+      "id": "coverage-gap-named",
+      "label": "With UNTRANSFORMED's condition gone, no choice open with a step left unplaced is named, with what each condition answered there",
+      "clause": "/then/1",
+      "scene": "build",
+      "subject": "coverage",
+      "change": { "outcomes": { "UNTRANSFORMED": { "when": null } } },
+      "expect": "UNCOVERED"
+    },
+    {
+      "id": "coverage-same-circuit",
+      "label": "The same circuit, every object's members written in another order, gets the same answer, digest for digest",
+      "clause": "/then/3",
+      "scene": "build",
+      "subject": "coverage",
+      "change": { "reordered": true },
+      "expect": "COVERED",
+      "same": "/digest",
+      "todo": "live-circuit/circuit/sej/js/coverage.js:81, with readsOf at line 26, lists the paths read in the order JSON.stringify walks each condition's members, so the same circuit by its digest with its members written in another order gets its reads in another order: decompose.unassigned before decide.open, and another answer digest."
+    },
+    {
+      "id": "coverage-by-rule",
+      "label": "The verifier is handed no model: every value it tries and every input it names is worked out again by rule",
+      "clause": "/never/0",
+      "scene": "build",
+      "subject": "coverage",
+      "change": { "outcomes": { "UNTRANSFORMED": { "when": null } } },
+      "expect": "UNCOVERED",
+      "asked": { "questions": 0 }
+    },
+    {
+      "id": "coverage-greatest-value",
+      "label": "Where the contract bounds unplaced steps at 5, 5 is tried too, and every combination: six inputs, none sampled",
+      "clause": "/never/1",
+      "scene": "build",
+      "subject": "coverage",
+      "change": { "answers": { "propose-project-scenarios/unassigned": { "maximum": 5 } } },
+      "expect": "COVERED"
+    },
+    {
+      "id": "coverage-unbounded",
+      "label": "An open count whose contract bounds nothing is named unbounded, never tried at a value guessed for it",
+      "clause": "/never/2",
+      "scene": "build",
+      "subject": "coverage",
+      "change": { "answers": { "resolve-scenario-obligation/open": { "type": "string", "minimum": null } } },
+      "expect": "UNCOVERED"
+    }
+  ]
+}

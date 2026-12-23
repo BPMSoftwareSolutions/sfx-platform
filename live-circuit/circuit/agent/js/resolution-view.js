@@ -6,8 +6,9 @@
  * lightsOf). Every disposition is the resolver's run (js/resolve.js): nothing here decides what an action serves. Every word is
  * data/surface.json's; every glyph a role of data/glyphs.json.
  *
- * The experience contract defines seven scenes: Build (js/build.js), Arrange (the shared engine's sej/js/windows.js, laying out every window
- * of the workspace), Transform, Verify, Publish, Execute and Debug. Every IDE in the application holds them. Before Transform, Project code draws the project and nothing else: no function circuit is ever drawn as if it
+ * The experience contract defines eight scenes: Build (js/build.js), Arrange (the shared engine's sej/js/windows.js, laying out every window
+ * of the workspace), Edit (js/language.js, a built circuit's expressions read and written in the engineer's language by the shared
+ * engine's sej/js/expression.js), Transform, Verify, Publish, Execute and Debug. Every IDE in the application holds them. Before Transform, Project code draws the project and nothing else: no function circuit is ever drawn as if it
  * were a scenario. Transform has the agent read the revision, resolve every action by rule, bind what a declaration lacks, infer what none
  * explains (the rule deciding among its candidates) and account for every behavior no action starts, so every step is accounted for; only
  * what no case can decide comes back. Verify runs every case of every scenario through its kernel, and the rule on its own fixtures.

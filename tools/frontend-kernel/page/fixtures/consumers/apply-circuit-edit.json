@@ -1,0 +1,54 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "apply-circuit-edit",
+  "about": "The edit applier in the Edit scene (agent/js/language.js), on the engineer's decisions on drafts of the transformation agent's circuit. Every result is held to circuit-language-edit-result.v1 and its revision worked out again from the files the project keeps: the revision the decision started from, a new one only on APPLIED, the same one otherwise, and the project never assembled by the edit.",
+  "fixtures": [
+    {
+      "id": "apply-discarded",
+      "label": "A discarded draft leaves the working revision as it was: UNCHANGED on its digest",
+      "clause": "/then/0",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "discard-change" },
+      "expect": "UNCHANGED"
+    },
+    {
+      "id": "apply-verified-change",
+      "label": "decide.open() != 0, verified on the current revision, applies as one SEJ edit: APPLIED with the new revision's digest",
+      "clause": "/then/1",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "hold-failed-draft", "do": [{ "type": "input:lang-draft", "text": "decide.open() != 0" }, { "click": "lang:run" }, { "click": "lang:compare" }, { "click": "lang:accept" }] },
+      "expect": "APPLIED"
+    },
+    {
+      "id": "apply-failed-fixture",
+      "label": "A draft whose fixture failed and whose values disagree is REFUSED, with the fixture and the pointer",
+      "clause": "/then/2",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "hold-failed-draft" },
+      "expect": "REFUSED",
+      "reason": "FIXTURE"
+    },
+    {
+      "id": "apply-stale-verification",
+      "label": "A change verified before the feature changed is REFUSED with both revisions' digests",
+      "clause": "/never/0",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "refuse-stale" },
+      "expect": "REFUSED",
+      "reason": "STALE"
+    },
+    {
+      "id": "apply-never-assembles",
+      "label": "Run and compared again and accepted, the change makes a new revision and leaves the assembly as it was",
+      "clause": "/never/2",
+      "scene": "language",
+      "subject": "language",
+      "change": { "beat": "accept-change" },
+      "expect": "APPLIED"
+    }
+  ]
+}

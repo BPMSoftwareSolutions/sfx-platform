@@ -13,8 +13,8 @@ import { bundle } from './resolution-design.mjs';
 const D = bundle(), R = ctx(D);
 const AGENT = new URL('../', import.meta.url);
 /** The modules the guard reads: Project code's resolution, its editor and workspace, the engine's experience reader, and the consumers that
- * draw its experience: the console's layout (each scenario's chip and the assembly), the IDE and the project's scenarios. */
-const MODULES = ['js/resolution.js', 'js/resolution-view.js', 'js/resolution-camera.js', 'js/resolution-trials.js', 'js/project-files.js', 'js/editor.js', '../sej/js/experience.js', '../sej/js/visual.js', '../console-layout.js', 'js/ide.js', 'js/scenarios.js'];
+ * draw its experience: the console's layout (each scenario's chip and the assembly), the IDE, the project's scenarios, Build and Edit. */
+const MODULES = ['js/resolution.js', 'js/resolution-view.js', 'js/resolution-camera.js', 'js/resolution-trials.js', 'js/project-files.js', 'js/editor.js', '../sej/js/experience.js', '../sej/js/visual.js', '../console-layout.js', 'js/ide.js', 'js/scenarios.js', 'js/build.js', 'js/language.js'];
 /** The IDE still names its glyphs by the sprite, not by a role in glyphs.json: the glyph rule holds every other module, and the IDE once its
  * glyphs are roles. */
 const GLYPHED = MODULES.filter((f) => f !== 'js/ide.js');
@@ -73,9 +73,19 @@ function ownNames() {
   const circuit = JSON.parse(fs.readFileSync(new URL('../console/contracts/circuit.schema.json', AGENT), 'utf8'));
   const lights = /cm-lt-\(([a-z|]+)\)/.exec(circuit.$defs.drawing.properties.lights.items.properties.values.pattern);
   assert.ok(lights, 'the console\'s circuit contract fixes the phases a part is lit in');
+  const build = JSON.parse(fs.readFileSync(new URL('frontend/contracts/resolution-build.schema.json', AGENT), 'utf8'));
+  const shows = /** @type {string[]} */ ([]);
+  const walk = (/** @type {any} */ o) => { if (!o || typeof o !== 'object') return; if (o.shows?.enum) shows.push(...o.shows.enum); for (const v of Object.values(o)) walk(v); };
+  walk(build);
+  assert.ok(shows.length, 'Build\'s contract fixes the kinds its tiles show');
+  const clicks = Object.values(D.scenes).flatMap((/** @type {any} */ sc) => sc.chapters.flatMap((/** @type {any} */ ch) => ch.beats.flatMap((/** @type {any} */ b) => b.do ?? [])))
+    .map((/** @type {any} */ d) => d.click).filter((/** @type {any} */ c) => typeof c === 'string' && c.startsWith('build:')).map((/** @type {string} */ c) => c.slice(6).split(':')[0]);
   return {
     // The IDE's transport: each control pressed by the name its contract fixes, and said in that control's words.
     'js/ide.js': new Set(play.required),
+    // Build's own: each press by the name its scenes click (a press may share a scenario's name, as run-fixtures does), and each tile by the
+    // kind its contract fixes.
+    'js/build.js': new Set([...clicks, ...shows]),
     // The console's parts: each drawn by its kind, as each view tones the kinds it draws (console/data/views.json), and lit in a phase its
     // circuit contract fixes.
     '../console-layout.js': new Set([...Object.values(consoleViews.tones).flatMap((t) => Object.keys(t)), ...lights[1].split('|')]),

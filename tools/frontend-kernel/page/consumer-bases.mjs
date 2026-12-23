@@ -6,8 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { bundle } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
 import { canonical, sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
 import { pointsOf, sourceText } from '../../../live-circuit/circuit/agent/js/project-files.js';
-import { apply, beatsOf, begin, ctx, initial, repeatIssue, scenarioSej, seek, spansOf, standsOf, typedOf, typeIn } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
-import { buildManifest } from '../../../live-circuit/circuit/agent/js/build.js';
+import { act, apply, beatsOf, begin, ctx, initial, repeatIssue, scenarioSej, seek, spansOf, standsOf, typedOf, typeIn } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { buildManifest, worldOf, workOf, coverageDoc, buildFiles, workingRevision } from '../../../live-circuit/circuit/agent/js/build.js';
 import { proposalRequestOf, readScenarios, componentSourceOf, SCENARIOS } from '../../../live-circuit/circuit/agent/js/scenarios.js';
 import { problems, inlined } from '../../../live-circuit/circuit/contract-check.js';
 import SCENARIOS_FLOW from '../../../live-circuit/circuit/agent/frontend/contracts/flow/project-scenarios.v1.schema.json' with { type: 'json' };
@@ -30,6 +30,17 @@ import { sejProblems } from '../validate-sej.mjs';
 import { CIRCUIT, mine } from '../compose.mjs';
 import FACTS from '../../../live-circuit/circuit/agent/frontend/contracts/flow/project-facts.v1.schema.json' with { type: 'json' };
 import LANGUAGES from '../../../live-circuit/circuit/agent/data/languages.json' with { type: 'json' };
+import { langDocs } from '../../../live-circuit/circuit/agent/js/language.js';
+import { projectCircuit, readExpression, nodeAt, valueOf } from '../../../live-circuit/circuit/sej/js/expression.js';
+import { preview } from '../../../live-circuit/circuit/sej/js/sej.js';
+import COVERAGE from '../../../live-circuit/circuit/agent/frontend/contracts/flow/circuit-coverage.v1.schema.json' with { type: 'json' };
+import EDIT_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/circuit-language-edit-request.v1.schema.json' with { type: 'json' };
+import PROJECTION from '../../../live-circuit/circuit/agent/frontend/contracts/flow/expression-projection.v1.schema.json' with { type: 'json' };
+import DRAFT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/expression-draft.v1.schema.json' with { type: 'json' };
+import CHANGE from '../../../live-circuit/circuit/agent/frontend/contracts/flow/expression-change.v1.schema.json' with { type: 'json' };
+import VERIFICATION from '../../../live-circuit/circuit/agent/frontend/contracts/flow/expression-verification.v1.schema.json' with { type: 'json' };
+import DECISION from '../../../live-circuit/circuit/agent/frontend/contracts/flow/edit-decision.v1.schema.json' with { type: 'json' };
+import EDIT_RESULT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/circuit-language-edit-result.v1.schema.json' with { type: 'json' };
 
 export const D = bundle(), R = ctx(D), first = D.project.revisions[0], rev = first.id;
 // The code reader's answer for every file of the project: the catalogue's command as this machine runs it (writing/linked.mjs), each
@@ -65,7 +76,8 @@ export function memoryStore(kept = new Map()) {
 }
 // The agent a turn runs as: the software Build assembled, by its software-manifest.v1 digest, the Build scene played to its end.
 const building = Object.keys(D.scenes).find(id => D.scenes[id].start?.build);
-export const agent = sha256(canonical(buildManifest(D, seek(D, building, beatsOf(D.scenes[building]).length))));
+export const built = seek(D, building, beatsOf(D.scenes[building]).length);
+export const agent = sha256(canonical(buildManifest(D, built)));
 export const services = {
   store: memoryStore(),
   observe: () => assert.fail('the SEJ digest already has evidence'),
@@ -473,8 +485,193 @@ async function codeOf({ scene, change }) {
   return { answer: { status: inventory.complete ? ends : 'INCOMPLETE_INVENTORY', reason: answer.unread[0]?.code ?? null, inventory, unread: answer.unread } };
 }
 
+// ------------------------------------------------------------------ Build's coverage and the Edit scene
+
+/** A value's members in reverse order, deep: the same value, written another way. @param {any} x @returns {any} */
+const reversed = x => Array.isArray(x) ? x.map(reversed) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).reverse().map(([k, v]) => [k, reversed(v)])) : x;
+/** A circuit's SEJ alone, as the project keeps its file: without its ports, its examples and its feature. @param {any} src */
+const sejAlone = src => { const { providers: _p, examples: _e, feature: _f, ...rest } = src; return rest; };
+/** Every path an SEJ expression reads. @param {any} x @returns {string[]} */
+const pathsIn = x => { const out = []; JSON.stringify(x ?? null, (_, v) => { if (v?.op === 'path' && typeof v.path === 'string') out.push(v.path); return v; }); return [...new Set(out)]; };
+/** A path's contract in a circuit: the bound port's answer field for a step's, the given's own schema for the input's. @param {any} src @param {string} path */
+function contractAt(src, path) {
+  const [head, ...rest] = path.split('.'), step = src.steps.find(s => s.name === head);
+  let s = step ? src.providers.find(p => p.id === step.provider)?.answer ?? null : src.given.find(g => g.name === head)?.schema ?? null;
+  for (const k of rest) s = s?.properties?.[k] ?? null;
+  return s;
+}
+/** Every number an expression compares a path with. @param {any} x @param {string} path @returns {number[]} */
+const comparedWith = (x, path) => { const out = []; JSON.stringify(x ?? null, (_, v) => { for (const [a, b] of v?.left && v?.right ? [[v.left, v.right], [v.right, v.left]] : []) if (a?.op === 'path' && a.path === path && b?.op === 'literal' && typeof b.value === 'number') out.push(b.value); return v; }); return out; };
+/**
+ * The values a path's contract admits at its boundaries, as the coverage verifier's contract (circuit-coverage.v1, sej/js/coverage.js's
+ * header) says each is tried: a constant, every enumerated value, both values of a boolean, and a number's least and greatest where its
+ * contract bounds it (an exclusive bound one step inside: a whole number for an integer, a half for a number) with every number the
+ * conditions compare it with and one step either side, inside its bounds. Null where the contract bounds nothing to try.
+ * @param {any} schema @param {number[]} numbers @returns {any[] | null}
+ */
+function admitted(schema, numbers) {
+  if (!schema) return null;
+  if ('const' in schema) return [schema.const];
+  if (Array.isArray(schema.enum)) return schema.enum;
+  if (schema.type === 'boolean') return [false, true];
+  if (schema.type !== 'integer' && schema.type !== 'number') return null;
+  const step = schema.type === 'integer' ? 1 : 0.5;
+  const lo = schema.minimum ?? (schema.exclusiveMinimum == null ? null : schema.exclusiveMinimum + step);
+  const hi = schema.maximum ?? (schema.exclusiveMaximum == null ? null : schema.exclusiveMaximum - step);
+  const values = [...(lo === null ? [] : [lo]), ...(hi === null ? [] : [hi]), ...numbers.flatMap(n => [n - step, n, n + step])].filter(v => (lo === null || v >= lo) && (hi === null || v <= hi));
+  return values.length ? values : null;
+}
+/** The same values, whatever their order or repeats. @param {any[]} a @param {any[]} b */
+const sameValues = (a, b) => canonical([...new Set(a.map(v => canonical(v)))].sort()) === canonical([...new Set(b.map(v => canonical(v)))].sort());
+/** Every outcome whose condition holds on an input, as the kernel works each condition out. @param {any} src @param {Record<string, any>} values */
+function conditionsAt(src, values) {
+  const input = {};
+  for (const [path, v] of Object.entries(values)) { const keys = path.split('.'); let at = input; for (const k of keys.slice(0, -1)) at = at[k] ??= {}; at[keys.at(-1)] = v; }
+  return src.outcomes.filter(o => o.when).map(o => ({ outcome: o.id, value: preview(o.when, { input }).value ?? null }));
+}
+
+/**
+ * The coverage verifier as Build asks it (verify-circuit-coverage): the circuit the Build scene leaves, its outcomes patched by id as
+ * `outcomes` says, a bound port's answer field patched as `answers` says (by provider/field), or every member written in reverse order
+ * (`reordered`), handed to the producer of circuit-coverage.v1 (build.js coverageDoc). Its answer holds to that contract and names the
+ * circuit by the digest of its SEJ as the project keeps it, else it is refused. Every value it reads is tried at every boundary its
+ * contract admits, and none it doesn't; every combination of them is tried; every input it names reaches no outcome when the kernel works
+ * each condition out again, and every input it doesn't name reaches one; and the same circuit gets the same answer. It ends on its own
+ * status, COVERED or UNCOVERED.
+ */
+async function coverOf({ change }) {
+  let src = structuredClone(worldOf(D, workOf(built.build))[built.build.spec.id]);
+  const file = buildFiles(D, built)[`${D.surface.workspace.paths.circuits}/${src.id}${D.surface.workspace.paths.sej}`];
+  if (sha256(canonical(JSON.parse(file.text))) !== sha256(canonical(sejAlone(src)))) throw Error('CIRCUIT_NOT_KEPT');
+  if (change.outcomes) src.outcomes = keyed(src.outcomes, change.outcomes);
+  for (const [at, patch] of Object.entries(change.answers ?? {})) {
+    const [provider, field] = at.split('/'), port = src.providers.find(p => p.id === provider);
+    if (!port?.answer?.properties?.[field]) throw Error('NOT_FOUND: ' + at);
+    port.answer.properties[field] = merge(port.answer.properties[field], patch);
+  }
+  if (change.reordered) src = reversed(src);
+  const answer = coverageDoc(D, src, built.build.name), again = coverageDoc(D, structuredClone(src), built.build.name);
+  const broken = problems(COVERAGE, answer);
+  if (broken.length) throw Error('CIRCUIT_COVERAGE_INVALID: ' + broken.join(', '));
+  if (answer.circuit !== sha256(canonical(sejAlone(src)))) throw Error('CIRCUIT_UNNAMED');
+  if (canonical(answer) !== canonical(again)) throw Error('COVERAGE_NOT_DETERMINISTIC');
+  const outcomes = src.outcomes.filter(o => o.when), read = [...new Set(outcomes.flatMap(o => pathsIn(o.when)))];
+  for (const path of read) {
+    const values = admitted(contractAt(src, path), outcomes.flatMap(o => comparedWith(o.when, path))), row = answer.reads.find(r => r.path === path);
+    if (values === null ? row || !answer.unbounded.includes(path) : !row || answer.unbounded.includes(path) || !sameValues(values, row.values)) throw Error('BOUNDARY_UNTRIED: ' + path);
+  }
+  if ([...answer.reads.map(r => r.path), ...answer.unbounded].some(p => !read.includes(p))) throw Error('BOUNDARY_UNTRIED: unread');
+  let inputs = [{}];
+  for (const r of answer.reads) inputs = inputs.flatMap(i => r.values.map(v => ({ ...i, [r.path]: v })));
+  if (answer.tried !== (answer.reads.length ? inputs.length : 0)) throw Error('INPUTS_SAMPLED');
+  const gaps = answer.reads.length ? inputs.map(values => ({ input: values, conditions: conditionsAt(src, values) })).filter(g => !g.conditions.some(c => c.value === true)) : [];
+  if (canonical(gaps) !== canonical(answer.gaps)) throw Error('GAP_UNCONFIRMED');
+  if ((answer.status === COVERAGE.properties.status.enum[0]) !== (!gaps.length && !answer.unbounded.length)) throw Error('CIRCUIT_COVERAGE_INVALID: status');
+  return { answer: { ...answer, reason: null, digest: sha256(canonical(answer)) } };
+}
+
+const EDIT = { request: EDIT_REQUEST, projection: PROJECTION, draft: DRAFT, change: CHANGE, verification: VERIFICATION, decision: DECISION, result: EDIT_RESULT };
+/** A pointer below another, by the dotted path a form names a part at. @param {string} p @param {string} k */
+const beneath = (p, k) => `${p}/${k.split('.').map(t => t.replace(/~/g, '~0').replace(/\//g, '~1')).join('/')}`;
+/** Each node of a read draft by its pointer below the expression's own. @param {any} tree @returns {Map<string, any>} */
+const nodesOf = tree => { const out = new Map(); (function walk(n, p) { out.set(p, n); for (const [k, v] of Object.entries(n.args ?? {})) walk(v, beneath(p, k)); })(tree, ''); return out; };
+/** A range's node, or the step it calls, held in the SEJ: what a projection may write. @param {any} src @param {any} r */
+const heldBy = (src, r) => r.step ? src.steps.some(st => `/steps/${st.name}` === r.pointer && st.provider) : nodeAt(src, r.pointer) !== undefined;
+/** The kernel's value of an SEJ expression on an input. @param {any} x @param {any} input */
+const kernelValue = (x, input) => { const k = preview(x, { input }); return 'value' in k ? k.value : null; };
+
+/**
+ * Edit a circuit in its language as the Edit scene works it: the scene played through `beat` (its first, else), each SEJ edit in `extra`
+ * (by pointer) accepted on the working circuit after, then each of `do` played as the player plays an action: a beat's id plays that
+ * beat's actions. Every document the edit answers (agent/js/language.js langDocs) holds to its flow contract, and each is worked out
+ * again from the circuit by rule:
+ *   - the projection names the working revision and the profile by digest; every range it maps holds a node of the SEJ (or a step's
+ *     call), every step a call and every field it sends and every outcome's condition a range, the selected one the range it names; every
+ *     expression it writes reads back by the same profile to the SEJ it came from, unless a node of it is drawn opaque, and then it never
+ *     reads as source; and written again from the same revision, it is the same source by the same digest;
+ *   - a change reads its draft as the profile's forms read it, on the projection's revision and the draft by digest; one it reads in reads
+ *     only the circuit's input and the steps answered before it, and one it refuses names a range of the draft and why;
+ *   - a verification names the change by digest on the change's revision; each value is the kernel's on that fixture's input and the
+ *     language's by its own rules; a first difference is the node both evaluations name, every part of it agreeing; and it holds only when
+ *     every fixture reached its outcome and every value agreed;
+ *   - the result names the revision the edit started from and changes it only on APPLIED, to the revision the project's files now make,
+ *     and the edit never assembles the project.
+ * It ends on the edit applier's outcome, the refused check (in capitals) its reason; before a decision, on the furthest document the edit
+ * answered: VERIFICATION_HOLDS or VERIFICATION_FAILS, DRAFT_CHANGED, DRAFT_UNCHANGED or DRAFT_REFUSED (the reader's code its reason),
+ * PROJECTED (OPAQUE its reason where a node of it is drawn opaque), else NOT_OPEN.
+ */
+async function langOf({ change }) {
+  const L = D.language, beats = beatsOf(D.scenes.language), k = change.beat ? beats.findIndex(b => b.id === change.beat) + 1 : 1;
+  if (!k) throw Error('NOT_FOUND: ' + change.beat);
+  // The beat is played here as the player plays it (seek's own loop), so the revision before each action is known.
+  let s = begin(D, seek(D, 'language', k - 1), k - 1), was = workingRevision(D, s.build);
+  const assembled = canonical(s.build.assembled ?? null), actions = (change.do ?? []).flatMap(a => typeof a === 'string' ? beats.find(b => b.id === a)?.do ?? [{ missing: a }] : [a]);
+  const play = a => {
+    if (a.missing) throw Error('NOT_FOUND: ' + a.missing);
+    was = workingRevision(D, s.build);
+    s = act(D, s, a);
+  };
+  for (const a of beats[k - 1].do) play(a);
+  s = { ...s, at: k };
+  if (change.extra) s = { ...s, build: { ...s.build, extra: [...(s.build.extra ?? []), ...Object.entries(change.extra).map(([to, sej]) => ({ source: s.build.spec.id, change: to, to: sej }))] } };
+  for (const a of actions) play(a);
+  const docs = langDocs(D, s), revision = workingRevision(D, s.build);
+  for (const [kind, doc] of Object.entries(EDIT)) if (docs?.[kind]) {
+    const broken = problems(doc, docs[kind]);
+    if (broken.length) throw Error(kind.toUpperCase() + '_INVALID: ' + broken.join(', '));
+  }
+  const src = worldOf(D, workOf(s.build))[s.build.spec.id], { projection: pr, draft, change: ch, verification: v, result } = docs ?? {};
+  const profileOf = digest => Object.values(L.profiles).find(p => p.digest === digest) ?? null;
+  if (pr) {
+    const profile = profileOf(pr.profile), written = profile && projectCircuit(src, profile), first = p => pr.ranges.find(r => r.pointer === p);
+    if (!written || pr.revision !== revision || pr.file !== written.file || pr.ranges.some(r => !heldBy(src, r))) throw Error('PROJECTION_STALE');
+    if (projectCircuit(structuredClone(src), profile).text !== written.text || pr.source.digest !== sha256(canonical(written.text)) || canonical(pr.ranges) !== canonical(written.ranges)) throw Error('PROJECTION_NOT_DETERMINISTIC');
+    const called = src.steps.filter(st => st.provider), slots = [...called.flatMap(st => Object.keys(st.expression?.fields ?? {}).map(f => beneath(`/steps/${st.name}/expression/fields`, f))), ...src.outcomes.filter(o => o.when).map(o => beneath('/outcomes', o.id) + '/when')];
+    if (called.some(st => !first(`/steps/${st.name}`)?.step) || slots.some(p => !first(p)) || canonical(first(pr.pointer)) !== canonical(pr.range)) throw Error('PROJECTION_UNMAPPED');
+    for (const p of slots) {
+      const r = first(p), opaque = pr.ranges.some(x => x.opaque && (x.pointer === p || x.pointer.startsWith(p + '/'))), back = readExpression(written.text.slice(r.from, r.to), profile, src, p);
+      if (opaque ? !back.refused : back.refused || canonical(back.sej) !== canonical(nodeAt(src, p))) throw Error('PROJECTION_UNREAD: ' + p);
+    }
+  }
+  if (ch) {
+    const profile = profileOf(ch.profile), read = readExpression(draft.text, profile, src, ch.pointer);
+    if (ch.revision !== pr?.revision || draft.projection !== sha256(canonical(pr)) || ch.draft !== sha256(canonical(draft)) || canonical(ch.before) !== canonical(nodeAt(src, ch.pointer))) throw Error('CHANGE_STALE');
+    if ('refused' in read ? ch.status !== L.changes.refused || read.refused.code !== ch.refused?.code || read.refused.from !== ch.refused.from || read.refused.to !== ch.refused.to || !ch.refused.says
+      : canonical(read.sej) === canonical(ch.before) ? ch.status !== L.changes.unchanged || 'after' in ch
+      : ch.status !== L.changes.changed || canonical(read.sej) !== canonical(ch.after) || ch.edit?.change !== ch.pointer || canonical(ch.edit.to) !== canonical(ch.after)) throw Error('CHANGE_MISREAD');
+    const [, part, name] = ch.pointer.split('/'), at = part === 'steps' ? src.steps.findIndex(st => st.name === name) : src.steps.length;
+    const answered = new Set([...(src.given ?? []).map(g => g.name), ...src.steps.slice(0, at).map(st => st.name)]);
+    if (ch.after && pathsIn(ch.after).some(p => !answered.has(p.split('.')[0]))) throw Error('CHANGE_READS_UNANSWERED');
+    if (ch.after && src.steps.some(st => st.provider && !src.providers.some(p => p.id === st.provider))) throw Error('CHANGE_ADDS_PROVIDER');
+  }
+  if (v) {
+    if (v.revision !== ch?.revision || v.change !== sha256(canonical(ch)) || !ch.after) throw Error('VERIFICATION_STALE');
+    const profile = profileOf(v.profile), read = readExpression(draft.text, profile, src, ch.pointer), nodes = nodesOf(read.tree);
+    for (const c of v.compared) {
+      const f = src.examples.find(x => x.label === c.fixture), input = f && { ...(f.given ?? {}), ...(f.answers ?? {}) };
+      if (!f || canonical(kernelValue(ch.after, input)) !== canonical(c.sej) || canonical(valueOf(read.tree, profile, input)) !== canonical(c.native)) throw Error('VERIFICATION_UNEVALUATED: ' + c.fixture);
+      if (c.agree ? 'first' in c || canonical(c.native) !== canonical(c.sej) : !c.first) throw Error('VERIFICATION_INVALID: ' + c.fixture);
+      if (!c.first) continue;
+      const rel = c.first.pointer.slice(ch.pointer.length), node = nodes.get(rel);
+      const parts = [...nodes].filter(([p]) => p.startsWith(rel + '/')).every(([p, n]) => canonical(valueOf(n, profile, input)) === canonical(kernelValue(nodeAt(ch.after, p), input)));
+      if (!c.first.pointer.startsWith(ch.pointer) || canonical(kernelValue(nodeAt(ch.after, rel), input)) !== canonical(c.first.sej) || canonical(c.first.native) === canonical(c.first.sej)
+        || (node && canonical(valueOf(node, profile, input)) !== canonical(c.first.native)) || !parts) throw Error('DIFFERENCE_UNCONFIRMED: ' + c.fixture);
+    }
+    if (canonical(v.fixtures.map(x => x.label)) !== canonical(src.examples.map(x => x.label)) || canonical(v.compared.map(c => c.fixture)) !== canonical(src.examples.map(x => x.label))) throw Error('VERIFICATION_INVALID: fixtures');
+    if (v.holds !== (v.fixtures.every(x => x.holds && x.reached === x.expect) && v.compared.every(c => c.agree))) throw Error('VERIFICATION_INVALID: holds');
+  }
+  if (result) {
+    const applied = result.status === L.outcomes.applied;
+    if (result.was !== was || result.revision !== revision || applied === (result.revision === result.was)) throw Error('RESULT_REVISION_UNSUPPORTED');
+    if (canonical(s.build.assembled ?? null) !== assembled) throw Error('ASSEMBLED_BY_EDIT');
+  }
+  const ended = result ? result.status : v ? (v.holds ? 'VERIFICATION_HOLDS' : 'VERIFICATION_FAILS') : ch ? 'DRAFT_' + ch.status.toUpperCase() : pr ? 'PROJECTED' : 'NOT_OPEN';
+  const reason = result ? result.refused?.check : v ? null : ch ? ch.refused?.code : pr?.ranges.some(r => r.opaque) ? 'opaque' : null;
+  return { answer: { ...docs, status: ended, reason: reason && reason.toUpperCase(), runs: undefined } };
+}
+
 /** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */
-export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf };
+export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf, coverage: coverOf, language: langOf };
 
 const CODE = /^[A-Z][A-Z_]+\b/;
 const bases = new Map();
