@@ -219,7 +219,7 @@
   "frame": {
    "oneOf": [
     {
-     "$ref": "resolution-run-output.json#/$defs/frame"
+     "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-run-output.json#/$defs/frame"
     },
     {
      "$ref": "#/$defs/terminal"

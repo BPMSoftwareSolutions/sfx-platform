@@ -54,16 +54,10 @@ const dir = (dir) => Object.keys(inputs).filter((k) => k.startsWith(dir + '/') &
 
 /** The contracts the design's documents are held to: Project code's resolution-<name>, by the design's name, and the shared engine's. */
 const contracts = new Map();
-/** A contract with every reference to another resolved against its own $id, as JSON Schema resolves a relative one. @param {any} schema */
-const based = (schema) => {
-  const walk = (/** @type {any} */ n) => Array.isArray(n) ? n.map(walk) : !n || typeof n !== 'object' ? n
-    : Object.fromEntries(Object.entries(n).map(([k, v]) => [k, k === '$ref' && typeof v === 'string' && !v.startsWith('#') ? new URL(v, schema.$id).href : walk(v)]));
-  return typeof schema.$id === 'string' ? walk(schema) : schema;
-};
 const take = (/** @type {string} */ name, /** @type {any} */ schema, /** @type {string} */ file) => {
   const refused = unknown(schema);
   if (refused.length) throw new Error(`${file}: ${refused.join(', ')}`);
-  if (!contracts.has(name)) contracts.set(name, based(schema));
+  if (!contracts.has(name)) contracts.set(name, schema);
 };
 for (const file of registry.contracts) {
   const m = /^frontend\/contracts\/resolution-([a-z-]+)\.schema\.json$/.exec(file);
