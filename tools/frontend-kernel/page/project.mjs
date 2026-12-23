@@ -28,7 +28,8 @@ export async function parameters() {
   const files = await filesOf(), reader = await linkedReader();
   const code = await readFile(resolve(CIRCUIT, 'kernel/js/controller.js'), 'utf8');
   const invoke = async request => ({ output: reader.read(request), runId: 'local-' + request.file.path });
-  return { entry, files, attach, invoke, contract: sejProblems, kernel: mine('data/kernel.json'),
+  const { languages } = JSON.parse(await readFile(resolve(CIRCUIT, 'agent/data/languages.json'), 'utf8'));
+  return { entry, files, attach, invoke, contract: sejProblems, kernel: mine('data/kernel.json'), languages,
     controllerDigest: sha256(code.replaceAll('\r\n', '\n')) };
 }
 

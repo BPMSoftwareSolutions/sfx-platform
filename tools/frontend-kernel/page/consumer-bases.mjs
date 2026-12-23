@@ -22,8 +22,28 @@ import { besidePause, joinInvocation } from '../../../live-circuit/circuit/agent
 import RUN_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/scenario-run-request.v1.schema.json' with { type: 'json' };
 import DEBUG_SESSION from '../../../live-circuit/circuit/agent/frontend/contracts/flow/debug-session.v1.schema.json' with { type: 'json' };
 import OBSERVATIONS from '../../../live-circuit/circuit/agent/frontend/contracts/flow/project-observations.v1.schema.json' with { type: 'json' };
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { readPageProject } from '../../../live-circuit/circuit/agent/js/page-project.js';
+import { linkedReader, attachmentOf } from '../writing/linked.mjs';
+import { sejProblems } from '../validate-sej.mjs';
+import { CIRCUIT, mine } from '../compose.mjs';
+import FACTS from '../../../live-circuit/circuit/agent/frontend/contracts/flow/project-facts.v1.schema.json' with { type: 'json' };
+import LANGUAGES from '../../../live-circuit/circuit/agent/data/languages.json' with { type: 'json' };
 
 export const D = bundle(), R = ctx(D), first = D.project.revisions[0], rev = first.id;
+// The code reader's answer for every file of the project: the catalogue's command as this machine runs it (writing/linked.mjs), each
+// file asked by the page reader. The modules it links from the entry are the kept reading's, rule for rule, so its inventory is of the
+// revision every turn reads.
+const reader = await linkedReader(), controller = await readFile(resolve(CIRCUIT, 'kernel/js/controller.js'), 'utf8');
+const readCode = files => readPageProject({ entry: D.project.from.entry, files, attach: (path, source) => attachmentOf({ path, name: path, source }),
+  invoke: async request => ({ output: reader.read(request), runId: 'local-' + request.file.path }), contract: sejProblems,
+  kernel: mine('data/kernel.json'), languages: LANGUAGES.languages, controllerDigest: sha256(controller.replaceAll('\r\n', '\n')) });
+const readAll = await readCode(D.code);
+for (const m of D.taken[first.taken.file].modules) {
+  assert.equal(canonical(readAll.page.modules.find(x => x.path === m.path)?.written.sources), canonical(m.written.sources), m.path);
+}
+export const reading = { inventory: readAll.inventory, unread: readAll.unread };
 export const state = initial(D, 'transform'), current = R.world(rev);
 export const request = proposalRequestOf({ requestId: randomUUID(), project: D.project.id, entry: D.project.from.entry,
   files: D.code, revision: { ...current, page: D.taken[first.taken.file] } });
@@ -60,7 +80,7 @@ export const services = {
     return output;
   },
 };
-export const options = { D, state: scopes, services, accounts: D.inference.accounts };
+export const options = { D, state: scopes, services, accounts: D.inference.accounts, ...reading };
 export const off = await run(request, options);
 export const on = await run(request, { ...options, wording: true });
 export const verified = initial(D, 'verify');
@@ -405,8 +425,25 @@ async function kernelOf({ change }, questions) {
     { D: data, agent, services: { ...services, ask, observe, read, current: () => true } }) };
 }
 
+const INVENTORY = inlined(FACTS).properties.inventory;
+/**
+ * The code reader as Transform asks it (read-code-into-circuit): every file of the project, patched as `files` says, each asked of the
+ * catalogue's command as this machine runs it by the page reader. Its inventory holds to project-facts.v1's and lists every file by path
+ * and digest, else it is refused. It ends on the scene's success where no file is left unread, else on INCOMPLETE_INVENTORY with the
+ * first unread file's code.
+ */
+async function codeOf({ scene, change }) {
+  const files = merge(D.code, change.files), answer = await readCode(files), { inventory } = answer;
+  const broken = problems(INVENTORY, inventory);
+  if (broken.length) throw Error('PROJECT_FACTS_INVALID: ' + broken.join(', '));
+  const listed = canonical(inventory.entries.map(e => [e.path, e.digest])), given = canonical(Object.keys(files).sort().map(path => [path, sha256(files[path])]));
+  if (listed !== given) throw Error('UNINVENTORIED_FILE');
+  const ends = D.experience.features.find(f => f.scene === scene).feature.outcomes.find(o => o.classification === 'success').id;
+  return { answer: { status: inventory.complete ? ends : 'INCOMPLETE_INVENTORY', reason: answer.unread[0]?.code ?? null, inventory, unread: answer.unread } };
+}
+
 /** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */
-export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf };
+export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf };
 
 const CODE = /^[A-Z][A-Z_]+\b/;
 const bases = new Map();

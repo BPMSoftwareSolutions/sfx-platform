@@ -1193,7 +1193,7 @@ async function readProjectDraft() {
     if (P.page) {
       if (P.operations.length) throw Error('PAGE_OPERATION');
       const [{ contract }, code] = await Promise.all([readSchema(), servedText('/circuit/kernel/js/controller.js')]);
-      const answer = await readPageProject({ entry: P.entry, files, attach: attached, contract, kernel: page.D.kernel,
+      const answer = await readPageProject({ entry: P.entry, files, attach: attached, contract, kernel: page.D.kernel, languages: W.languages.languages,
         controllerDigest: await shaOf(code), invoke: (/** @type {any} */ request) =>
           started(call, keptStream, hostAdmissionOf('parse-frontend-syntax', C.namespace, request), () => {}) });
       projectReads.set(key, answer);

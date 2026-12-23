@@ -2,13 +2,20 @@
 import { canonical } from '../../sej/js/declaration.js';
 import { checkDecision } from './qualification.js';
 import { projectRequest, accepts } from '../../kernel/js/page-policy.js';
+import { languageOf } from './syntax.js';
 
-export async function readPageProject({ entry, files, attach, invoke, contract, kernel, controllerDigest }) {
+// A file the frontend reading reads into SEJ: a script or a typed script. Every other file is inventoried as data.
+const readable = path => /\.m?[jt]s$/.test(path);
+const frontendOf = () => ({ includeSource: false, model: { names: {}, types: {}, failures: [] } });
+
+/** languages: the profiles a file's language is named by (data/languages.json's languages). */
+export async function readPageProject({ entry, files, attach, invoke, contract, kernel, controllerDigest, languages }) {
   const inputs = new Map(), visiting = new Set(), done = new Map(), readings = [];
   const ports = {}, sources = {}, trace = {}, imports = [];
   let authority;
+  if (!languages || typeof languages !== 'object') throw Error('PAGE_LANGUAGES');
   for (const path of Object.keys(files).sort()) {
-    if (/\.m?[jt]s$/.test(path)) inputs.set(path, await attach(path, files[path]));
+    if (readable(path)) inputs.set(path, await attach(path, files[path]));
   }
   async function link(path) {
     if (done.has(path)) return done.get(path);
@@ -16,8 +23,7 @@ export async function readPageProject({ entry, files, attach, invoke, contract, 
     if (!file || visiting.has(path)) throw Error('UNRESOLVED_PAGE_MODULE ' + path);
     visiting.add(path);
     const links = [...inputs.values()].filter(x => x.path !== path);
-    const frontend = { includeSource: false, model: { names: {}, types: {}, failures: [] } };
-    const { output: a, runId, code } = await invoke({ file, links, frontend });
+    const { output: a, runId, code } = await invoke({ file, links, frontend: frontendOf() });
     const w = a?.written;
     if (w?.holes?.length) throw Error('INCOMPLETE_PAGE_MODULE ' + path + ' (' + w.holes.length + ')');
     if (!runId || a?.status !== 'WRITTEN' || a.code !== null || !w || a.file !== path ||
@@ -64,6 +70,27 @@ export async function readPageProject({ entry, files, attach, invoke, contract, 
     return written;
   }
   await link(entry);
+  // Every other file is read too, as project-facts.v1 inventories it: code a reading profile covers by the same reader, and every
+  // other file as data. A construct no rule writes is a hole listed for the model, and it leaves its file unread. A file the reader
+  // refuses is left unread with the reader's code. A file read whole beside the page is kept unlinked: the frame runs only what the
+  // entry reaches.
+  const entries = [], holes = [], unread = [], unlinked = [];
+  for (const path of Object.keys(files).sort()) {
+    const file = inputs.get(path) ?? await attach(path, files[path]);
+    entries.push({ path, digest: file.digest, language: inputs.has(path) ? languageOf(languages, path) : null });
+    if (!inputs.has(path) || done.has(path)) continue;
+    const { output: a, runId, code } = await invoke({ file, links: [...inputs.values()].filter(x => x.path !== path), frontend: frontendOf() });
+    const w = a?.written;
+    if (!runId || a?.status !== 'WRITTEN' || a.code !== null || !w || a.file !== path || a.reading?.digest !== file.digest || !Array.isArray(w.holes)) {
+      unread.push({ path, code: a?.code || code || 'NOT_WRITTEN' });
+      continue;
+    }
+    readings.push({ path, digest: file.digest, runId });
+    for (const h of w.holes) holes.push({ path, lines: [h.line, h.line], construct: h.node });
+    if (w.holes.length) unread.push({ path, code: 'INCOMPLETE_MODULE' });
+    else unlinked.push({ path, written: w });
+  }
+  const inventory = { files: entries.length, read: entries.length - unread.length, holes, complete: !unread.length, entries };
   const modules = [...done].map(([path, written]) => ({ path, written }));
   const embody = kernel.hosts.find(h => h.id === 'embody');
   const contracts = { embody: { request: projectRequest, answer: embody.answer } };
@@ -71,5 +98,5 @@ export async function readPageProject({ entry, files, attach, invoke, contract, 
     entry: 'kernel/js/controller.js#embody', digest: controllerDigest } };
   // Only the index is combined for the board. The frame receives the original module boundaries.
   return { written: { sources, trace, app: { ports, views: [] }, original: { imports }, holes: [] },
-    readings, page: { entry, modules, profiles, contracts, authority } };
+    readings, page: { entry, modules, profiles, contracts, authority }, inventory, unread, unlinked };
 }

@@ -288,14 +288,32 @@ design's share of the [contract-traceability audit](../../frontend-kernel/contra
   whose answer each is, and refuses a controlled answer in a project run. Component source names its revision,
   its SEJ and, for each range, the operation it serves, its lines and content, or why it is unavailable.
   `resolution-debug.test.mjs` and `propose.test.mjs` pass.
+- **The reader reads every file:** `readPageProject` (`agent/js/page-project.js`) links the page from its entry as
+  before, then asks the code reader for every other script and typed script, and inventories every other file as
+  data. It answers project-facts.v1's inventory: each file by path, digest and the language its profile names
+  (`data/languages.json`), each hole listed for the model by path, line and construct, and `unread` with each file
+  left unread and why. A file with a hole, or one the reader refuses, is left unread. A module read whole beside
+  the page is kept as `unlinked`, outside the frame. Transform holds the reader's inventory as its facts, and an
+  inventory of other bytes is a stale reading. The reader's own fixtures (`read-code-into-circuit.json`, the
+  `code` subject) prove both of its never clauses.
 - **Still red in `consumer-fixtures.test.mjs`, held to the contracts:**
-  - `transform-without-competitor`: the page reader leaves `agent/js/drawings.js` and `agent/js/page.js` unread,
-    and TRANSFORMED now leaves no file unread. The reader owes those files.
+  - `transform-without-competitor`: the reader reads all four files now, and two of them aren't whole modules.
+    `agent/js/drawings.js` is lines from 59 of its origin, so it calls `drawingPath`, `checkedRows` and
+    `readDrawing` that it never declares. The reader lists 9 holes there: those three calls, `current()`, three
+    `await`s and the `async` function. `agent/js/page.js` is lines from 1425 of its origin. It starts inside a
+    function and never closes it, so the reader refuses it as `INVALID_SYNTAX`. Both files carry `origin` in the
+    design's project. The design's own example says all four are read with no holes, which no rule can do for
+    those bytes. Settling it is the owner's call: import the whole files, take the excerpts out of the
+    project's files, or have the reader read an excerpt inside its origin.
   - `verify-rule-refused`, `verify-twin-refused` and `publish-rule-refused`: an UNVERIFIED verification needs a
     failing row, and a `rules` row needs a disposition both ways, which a refused run doesn't have. This is the
     owner's to settle in `scenario-verification.v1`.
   - Publish still refuses by throwing its code rather than answering UNPUBLISHED with a reason, and Debug doesn't
     yet check the approver against the run's admission.
+- **Owed by the import:** the code reader's contract says it is the import, and never caps files, characters or
+  languages. `githubSnapshot` (`agent/js/github-project.js`) still takes only scripts and typed scripts outside
+  tests, configs, type declarations and dot folders. It refuses more than 98 of them, more than about 1 MB, or a
+  line longer than 100,000 characters. Every file of the commit is to be imported, and each one not code inventoried as data.
 - **Owed by Foundry:** Foundry's IDE holds the same contracts (the rule in
   [scenario-driven architecture](../../scenario-driven-architecture.md)). Its page still lays its panes out itself;
   it takes `sej/js/windows.js` with a windows document of its own windows, Build through `agent/js/build.js`, and

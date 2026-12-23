@@ -94,16 +94,19 @@ function exceptionOf(D, output, choice) {
   return { action: choice.action, candidates: choice.ids, question: act?.about, cases };
 }
 
-// What the commit is, read by rule (project-facts.v1): every file by the digest of its bytes and the language a reading profile reads it in,
-// each public behavior's trigger, reach, effects and reads, and the original lines of every circuit the reader wrote. The reading writes no
-// hole: a construct no rule writes leaves its file unread.
-function factsOf(D, rev, code, from, modules) {
-  const R = ctx(D), reading = R.reading(rev), read = new Set(modules.map(m => m.path));
-  const entries = Object.entries(code).map(([path, text]) => ({ path, digest: sha256(text), language: from.files.find(f => f.path === path)?.language ?? null }));
+// What the commit is, read by rule (project-facts.v1): the reader's inventory of every file, each by the digest of its bytes and the language
+// a reading profile reads it in, with every hole it listed for the model; each public behavior's trigger, reach, effects and reads; and the
+// original lines of every circuit the reader wrote. An inventory of other bytes, or one that leaves a module of the revision unread, is
+// a stale reading.
+function factsOf(D, rev, read, from, modules) {
+  const R = ctx(D), reading = R.reading(rev), { inventory } = read, unread = new Set((read.unread ?? []).map(u => u.path));
+  const files = entries => canonical(entries.map(([path, digest]) => ({ path, digest })).sort((a, b) => a.path < b.path ? -1 : 1));
+  if (!inventory || !Array.isArray(read.unread) || files(inventory.entries.map(e => [e.path, e.digest])) !== files(Object.entries(read.D.code).map(([path, text]) => [path, sha256(text)])) ||
+      modules.some(m => unread.has(m.path)) || inventory.read !== inventory.files - unread.size) throw Error('STALE_READING');
   const origins = {};
   for (const m of linesOf(D, rev, modules)) for (const [id, at] of Object.entries(m.lines ?? {})) origins[id] = { path: m.path, lines: [at.from, at.to] };
   return held(factsFlow.properties.contractId.const, { contractId: factsFlow.properties.contractId.const, project: D.project.id, repository: from.repo, commit: from.commit, revision: R.world(rev).digest,
-    inventory: { files: entries.length, read: read.size, holes: [], complete: entries.every(e => read.has(e.path)), entries },
+    inventory,
     actions: reading.triggers.map(t => ({ trigger: { kind: t.kind, action: t.action, at: t.at }, sources: t.sources, effects: t.effects, reads: t.reads,
       ...(t.unclassed.length ? { unclassed: t.unclassed } : {}) })),
     origins }, inlined(factsFlow));
@@ -151,7 +154,7 @@ async function transform(request, { services, feature, agent }) {
   const kernels = [...new Set(doc.scenarios.map(sc => sc.kernel ?? D.ruleset.scenario.kernel))];
   const bound = doc.scenarios.every(sc => sc.operations.every(op => !op.broken && (op.at?.length || op.invokes || op.adapter)));
   const standing = kernels.every(k => D.cm.kernels.kernels.some(x => x.id === k));
-  const facts = factsOf(D, state.rev, read.D.code, from, modules), unread = facts.inventory.entries.map(e => e.path).filter(p => !modules.some(m => m.path === p));
+  const facts = factsOf(D, state.rev, read, from, modules), unread = read.unread.map(u => u.path);
   if (!choice && !(bound && standing && !unassigned && claimed === steps && !unread.length)) throw Error('UNACCOUNTED_STEPS');
   // Every document it made: the facts, what each kernel observed, every circuit in SEJ, the scenarios, the resolver's record, each recommendation
   // and the working project the editor opens on.
