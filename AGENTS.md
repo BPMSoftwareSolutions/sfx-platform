@@ -118,6 +118,9 @@ through the declarations that provide it and their results. Never require a sepa
 - SideFX Foundry is a place of the shell (`estate-foundry/`). Its Java reading is `js/java.js` and its writer
   `js/writer.js`, pure. Keep the rules, the model’s share, the accounting, the boundary and the cases
   under contracts. No SEJ is written by hand. The page’s state is `js/view.js`, replayed by `scenes.test.mjs`.
+  Foundry is an IDE, so it holds the same experience contracts as Project code: Build, Arrange and the editor's
+  scenarios, drawn by the same shared modules and data. Every IDE in the application does, and none keeps an IDE
+  experience of its own ([the rule](docs/scenario-driven-architecture.md#how-it-is-held)).
   Read the [Foundry guide](docs/implementation-skills/foundry/README.md) first.
 - Formal verification is two views of Explorer (`verification/`), and the shared engine's wherever a circuit is drawn: every
   circuit a page lets a person inspect carries Verify beside Fixtures, opened in place, in every place that draws one. Its
@@ -144,8 +147,13 @@ through the declarations that provide it and their results. Never require a sepa
   in it, drawn on the circuit; every line of it selects its SEJ; an accepted merge is written by the authority at the
   module's next boundary revision, never by hand; and every review and decision is kept by revision.
   Read the [frontend kernel skill](docs/implementation-skills/frontend-kernel/README.md) before working on it.
-- An engineer presses five verbs on a project, and the coding agent does the work behind each: Transform, Verify,
-  Publish, Execute and Debug. Transform comes back as canonical features and scenario circuits with every step
+- An engineer presses six verbs on a project, and the coding agent does the work behind each: Build, Transform, Verify,
+  Publish, Execute and Debug. Build makes software of any kind from a new SEJ project, Transform's agent included:
+  scaffolded from its canonical feature, completed and bound in SEJ, tested on fixtures through its kernels, debugged and
+  repaired, and assembled only when every fixture holds. No model writes any of it: `compile-gherkin`, `bind-provider-port`,
+  the editor's completions and `assemble-software` work by rule (`agent/js/build.js`). Every window of the workspace is the
+  engineer's to arrange (Arrange), laid out by the shared engine's `sej/js/windows.js` from `windows.json`; a page names no
+  window's size, place or orientation. Transform comes back as canonical features and scenario circuits with every step
   accounted for; nothing is left for the engineer to claim, bind, admit or accept one by one, and only a choice no case
   can decide comes back, once. Use the Explorer sidebar to compare the imported repository with the executable SEJ
   project, edit a file, run it and step across calls. In Assembly every scenario uses the ontology's chip
