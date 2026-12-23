@@ -11,7 +11,9 @@ export const form = {
   steps: ['declare', 'retain', 'store', 'retrieve']
 };
 export const digest = value => sha256(canonical(value));
-const ref = (D, kind, digest) => ({ kind, digest, at: fill(D.surface.publish.at, { project: D.project.id, kind, digest }) });
+const ref = (D, kind, digest) => ({ kind, digest, at: fill(D.surface.publish.at, { project: D.project.id, kind, digest: String(digest).replace(/^sha256:/, '') }) });
+// What each file of the working project is kept as: a feature, a circuit or a fixture set (published-scenarios.v1 stored kind).
+const KEPT = { feature: 'feature', scenario: 'circuit', cases: 'fixtures' };
 const bytes = text => {
   if (typeof text !== 'string') throw Error('STORAGE_READ_MISSING');
   return sha256(text);
@@ -45,13 +47,17 @@ export function reviewed(D, state) {
       continue;
     }
     const { template, ranges } = file.kind === 'scenario' ? split(file.text) : { template: file.text };
-    const reference = ref(D, file.kind, bytes(template));
+    const reference = ref(D, KEPT[file.kind] ?? file.kind, bytes(template));
     objects.set(reference.at, { ...reference, text: template });
     const sc = file.sc;
     artifacts.push({ ...reference, path: row.path, ...(sc ? { scenario: sc.id, obligation: sc.obligation, ranges } : {}) });
   }
-  const origin = D.project.from;
-  const record = { project: D.project.id, revision: doc.revision, manifest, artifacts, bindings, document: doc,
+  // The scenarios document, kept by its digest beside the files it accounts for.
+  const text = canonical(doc), scenarios = ref(D, 'scenarios', bytes(text));
+  objects.set(scenarios.at, { ...scenarios, text });
+  // The working project published, by its working-project.v1 digest: its manifest's, no buffer changed.
+  const origin = D.project.from, working = files[D.surface.workspace.paths.manifest].digest;
+  const record = { project: D.project.id, revision: doc.revision, working, manifest, artifacts, bindings, document: doc, scenarios,
     imported: { repo: origin.repo, commit: origin.commit, files: origin.files.map(({ path, bytes, origin }) => ({ path, bytes, ...(origin ? { origin } : {}) })) } };
   return { record, objects, digest: digest(record) };
 }
@@ -62,27 +68,30 @@ async function retrieve(store, reference) {
   return text;
 }
 
+// Each object written once: a receipt with the digest read back where it was written, or, where it was kept already, what was reused.
 async function storeOnce(store, entry) {
-  const previous = await store.get(entry.at);
-  if (previous === null) await store.putIfAbsent(entry.at, entry.text);
-  else if (bytes(previous) !== entry.digest) throw Error('STORAGE_DIGEST_MISMATCH: ' + entry.at);
-  await retrieve(store, entry);
-  return previous === null;
+  const previous = await store.get(entry.at), { kind, at, digest } = entry;
+  if (previous === null) await store.putIfAbsent(at, entry.text);
+  else if (bytes(previous) !== digest) throw Error('STORAGE_DIGEST_MISMATCH: ' + at);
+  const read = bytes(await retrieve(store, entry));
+  return previous === null ? { stored: { kind, at, digest, read } } : { reused: { kind, at, digest } };
 }
 
-// A publication read back from what Publish answered (published-scenarios.v1): its document is the binding, stored by digest
-// with the reviewed manifest, the scenarios document and the ranges each circuit's template leaves out.
+// A publication read back from what Publish answered (published-scenarios.v1): its binding, by the receipt it names, stored by digest
+// with the reviewed manifest and the ranges each circuit's template leaves out, and its scenarios document where it says it is kept.
 export async function readPublished(D, published, store) {
-  const { document: binding, revision } = published, project = D.project.id;
-  if (binding?.at !== ref(D, 'binding', binding?.digest).at) throw Error('PUBLICATION_MISMATCH');
-  const record = JSON.parse(await retrieve(store, { kind: 'binding', ...binding }));
-  if (record.revision !== revision || record.project !== project || record.manifest.revision !== revision ||
-      digest(record.manifest) !== published.manifest || record.verification !== published.verification) throw Error('REVISION_MISMATCH');
+  const { revision } = published, project = D.project.id;
+  const binding = [...published.stored ?? [], ...published.reused ?? []].find(x => x.kind === 'binding');
+  if (!binding || binding.at !== ref(D, 'binding', binding.digest).at || published.document?.at !== ref(D, 'scenarios', published.document?.digest).at) throw Error('PUBLICATION_MISMATCH');
+  const record = JSON.parse(await retrieve(store, binding));
+  await retrieve(store, published.document);
+  if (record.revision !== revision || record.project !== project || published.project !== project || record.manifest.revision !== revision ||
+      record.working !== published.manifest || record.scenarios?.digest !== published.document.digest || record.verification !== published.verification) throw Error('REVISION_MISMATCH');
   const sources = new Map(), restored = new Map(Object.entries(record.bindings));
   for (const artifact of record.artifacts) {
     if (ref(D, artifact.kind, artifact.digest).at !== artifact.at) throw Error('ARTIFACT_MISMATCH');
     const text = await retrieve(store, artifact);
-    if (artifact.kind !== 'scenario') { restored.set(artifact.path, text); continue; }
+    if (artifact.kind !== KEPT.scenario) { restored.set(artifact.path, text); continue; }
     const source = JSON.parse(text);
     if (source.id !== artifact.scenario) throw Error('CIRCUIT_MISMATCH');
     for (const step of source.steps) {
@@ -106,11 +115,11 @@ export async function readPublished(D, published, store) {
 export async function publish(D, state, request, services, feature) {
   const { record, objects, digest: reviewedDigest } = reviewed(D, state);
   const { store, approve, declare, retain } = services;
-  const R = ctx(D), project = D.project.id, revision = record.revision, scenarios = digest(record.document);
-  const verification = await services.verify({ revision, scenarios });
+  const R = ctx(D), project = D.project.id, revision = record.revision, scenarios = digest(record.document), working = record.working;
+  const verification = await services.verify({ revision, scenarios, working });
   const verified = D.experience.features.find(f => f.feature.outcomeContract === verification?.contractId)?.feature.outcomes
     .find(o => o.classification === 'success')?.id;
-  if (!verified || verification.status !== verified || verification.revision !== revision || verification.working !== revision ||
+  if (!verified || verification.status !== verified || verification.revision !== revision || verification.working !== working ||
       verification.scenarios !== scenarios || request.revision !== revision || request.verification !== digest(verification) ||
       request.authorization?.pattern !== scenarios ||
       await approve({ ...request, project, reviewed: reviewedDigest }) !== true) throw Error('PUBLICATION_NOT_AUTHORIZED');
@@ -140,20 +149,23 @@ export async function publish(D, state, request, services, feature) {
   if (R.resolution(next).some(r => r.disposition !== D.ruleset.kept)) throw Error('RETENTION_MISMATCH');
   const document = R.document(next);
   if (canonical(document.digests) !== canonical(record.document.digests)) throw Error('PUBLISHED_CONTENT_CHANGED');
-  const stored = new Set(), reused = new Set();
-  for (const entry of objects.values()) (await storeOnce(store, entry) ? stored : reused).add(entry.digest);
+  const stored = [], reused = [], keep = async entry => { const r = await storeOnce(store, entry); if (r.stored) stored.push(r.stored); else reused.push(r.reused); };
+  for (const entry of objects.values()) await keep(entry);
   const text = canonical({ ...record, document, verification: request.verification });
-  const binding = ref(D, 'binding', bytes(text));
-  (await storeOnce(store, { ...binding, text }) ? stored : reused).add(binding.digest);
-  // Each verified feature by its scenario and obligation: where its feature file is kept, and its feature and circuit by digest.
+  await keep({ ...ref(D, 'binding', bytes(text)), text });
+  // Each verified feature by its scenario and obligation: where its feature, its circuit and its fixture set are kept, each by digest.
   const rows = new Map(record.manifest.files.map(f => [f.path, f]));
+  const kept = path => record.artifacts.find(x => x.path === path);
   const features = record.artifacts.filter(a => a.scenario).map(a => {
-    const file = record.artifacts.find(x => x.path === rows.get(a.path).feature);
-    return { scenario: a.scenario, obligation: a.obligation, at: file?.at, feature: file?.digest, circuit: rows.get(a.path).digest };
+    const row = rows.get(a.path), file = kept(row.feature), cases = kept(row.fixtures);
+    return { scenario: a.scenario, obligation: a.obligation, at: file?.at, feature: file?.digest, circuit: a.digest, circuitAt: a.at,
+      fixtures: { at: cases?.at, digest: cases?.digest } };
   });
+  // What it handled, read from its own record: what the verification it asked for compared, checked, traced and proved, and every object it stored.
+  const handled = { ...verification.handled, placed: 0, stored: stored.length };
   const published = { contractId: feature.outcomeContract, status: feature.outcomes.find(o => o.classification === 'success')?.id,
-    revision, verification: request.verification, manifest: digest(record.manifest), document: { at: binding.at, digest: binding.digest },
-    features, stored: [...stored], reused: [...reused] };
+    project, revision, verification: request.verification, manifest: working, document: { at: record.scenarios.at, digest: record.scenarios.digest },
+    features, stored, reused, handled };
   await readPublished(D, published, store);
   await services.hand?.(next);
   return published;

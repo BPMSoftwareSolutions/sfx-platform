@@ -12,7 +12,7 @@
  * words and the ids they name; the page says them in data/ide.json's words.
  *
  *   SCENARIOS · readScenarios(files, revision, schema) · rangeFound(sources, range) · proposalRequestOf(o) · proposalEdits(output, revision, contracts)
- *   scenarioRevision(sources) · componentSourceOf(D, scenario, component, spans)
+ *   scenarioRevision(sources) · componentSourceOf(D, scenario, component, spans, stands)
  */
 import { problems, inlined } from '../../contract-check.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
@@ -178,27 +178,33 @@ export function proposalEdits(output, revision, contracts) {
 const KINDS = { given: 'input', field: 'input', operation: 'operation', provider: 'provider', then: 'outcome', variant: 'outcome' };
 
 /**
- * The selected part's component-source.v1 (frontend/contracts/flow/component-source.v1.schema.json): the part, joined to each of its
- * contributing spans whose bytes stand as the import pinned them at its immutable commit, each with its circuit, file, exact lines and the
- * link written from the project's link template. A span that isn't held, whose file or bytes don't stand, or whose link isn't the one the
- * template writes, is left out: no location is invented. Null where the project names no commit to review at, or the part no kind. A
- * span names no operation: the spans handed in name theirs by label, and the contract by id.
- * @param {any} D @param {string} scenario @param {string} component the part as the circuit names it (operation:<id>, provider:<id>, …) @param {any[]} spans
+ * The selected part's component-source.v1 (frontend/contracts/flow/component-source.v1.schema.json): the part, where it stands (its revision
+ * and its SEJ, by digest), joined to each of its contributing spans, in the order the circuit runs them, each with the operation it serves,
+ * the circuit it was read into (none for a file no circuit was drawn for), its repository, commit and file. A span whose bytes stand as the
+ * import pinned them at its immutable commit names its exact lines, their content digest and the link the project's link template writes;
+ * any other names why no verified range exists, in the source review's words, and no link is guessed. A span serving no operation, or at no
+ * immutable commit, is left out. Null where the project names no commit to review at, the part no kind, or no span stands: no location is
+ * invented for an unbound part.
+ * @param {any} D @param {string} scenario @param {string} component the part as the circuit names it (operation:<id>, provider:<id>, …)
+ * @param {any[]} spans as resolution-view.js spansOf reads them @param {{ revision: string, sej: string }} stands as resolution-view.js standsOf
  */
-export function componentSourceOf(D, scenario, component, spans) {
+export function componentSourceOf(D, scenario, component, spans, stands) {
   const from = D.project.from, [prefix, ...rest] = component.split(':'), kind = KINDS[/** @type {keyof typeof KINDS} */ (prefix)];
-  if (!kind || !from?.repo || !/^[a-f0-9]{40}$/.test(from.commit ?? '')) return null;
+  if (!kind || !from?.repo || !/^[a-f0-9]{40}$/.test(from.commit ?? '') || !stands) return null;
+  const unavailable = D.review.words.unavailable;
   const out = spans.flatMap(x => {
     const file = from.files.find((/** @type {any} */ f) => f.path === x.path);
     const origin = file?.origin ?? { ...from, path: x.path };
+    if (!x.serves || !/^[a-f0-9]{40}$/.test(origin.commit ?? '') || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(origin.repo ?? '')) return [];
+    const at = { operation: x.serves, ...(x.circuit && x.circuit !== x.path ? { circuit: x.circuit } : {}), repository: origin.repo, commit: origin.commit, path: origin.path };
     const text = D.code[x.path], [a, b] = x.lines, first = origin.first ?? 1;
-    if (!x.held || !file || typeof text !== 'string' || sha256(text) !== file.bytes ||
-        !/^[a-f0-9]{40}$/.test(origin.commit) || x.commit !== origin.commit || x.repo !== origin.repo ||
-        x.file !== origin.path || a < first || a > b || b >= first + text.split('\n').length) return [];
+    if (!x.held || !file || typeof text !== 'string' || sha256(text) !== file.bytes || x.commit !== origin.commit || x.repo !== origin.repo ||
+        x.file !== origin.path || a < first || a > b || b >= first + text.split('\n').length) return [{ ...at, unavailable }];
     const link = fill(from.link, { repo: origin.repo, commit: origin.commit, path: origin.path, from: a, to: b });
-    if (link !== x.link) return [];
-    return [{ source: x.circuit, path: origin.path, lines: [a, b], link }];
+    if (link !== x.link) return [{ ...at, unavailable }];
+    return [{ ...at, lines: [a, b], content: sha256(text.split('\n').slice(a - first, b - first + 1).join('\n')), link }];
   });
-  return { contractId: 'component-source.v1', project: D.project.id, repository: from.repo, commit: from.commit,
+  if (!out.length) return null;
+  return { contractId: 'component-source.v1', project: D.project.id, repository: from.repo, commit: from.commit, revision: stands.revision, sej: stands.sej,
     part: { scenario, kind, id: rest.join(':') || prefix }, spans: out };
 }

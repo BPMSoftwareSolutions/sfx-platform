@@ -142,11 +142,39 @@ function deriveRevision(ctx) {
 // asked as observation-request.v1, one for each kernel, and answered as project-observations.v1. A behavior is run on the cases of the
 // declarations whose bindings name it as their trigger, or on every case in scope where none does, on the kernel its binding names or else its probe's
 // (sej/data/kernels.json profiles). What the kernel observed answers only this revision's digest: evidence kept for the same digest is
-// read and nothing runs, and nothing is carried from, or answered by, another revision.
+// read and nothing runs, and nothing is carried from, or answered by, another revision. Either way the turn keeps what it read as
+// project-observations.v1, one for each kernel (ctx.observations).
 async function observe(ctx) {
   const { D, state, request, services } = ctx;
   const R = resolverOf(D);
-  if (state.observed.some(id => R.world(id).digest === request.revision && R.observations(id))) return;
+  const kept = state.observed.find(id => R.world(id).digest === request.revision && R.observations(id));
+  if (kept) { ctx.observations = keptObservations(ctx, R.observations(kept)); return; }
+  for (const [kernel, requests] of asksOf(ctx)) {
+    const asked = check(observationRequest, { contractId: observationRequest.properties.contractId.const, project: request.project,
+      revision: request.revision, requests }, 'OBSERVATION_REQUEST_INVALID');
+    const answer = check(observationsFlow, await services.observe(asked), 'OBSERVATIONS_INVALID');
+    if (answer.project !== request.project || answer.revision !== request.revision || answer.kernel !== kernel ||
+        requests.some(r => !answer.cases.some(c => c.action === r.action && c.case === r.case))) throw Error('OBSERVATIONS_MISMATCH');
+    ctx.observations.push(answer);
+  }
+  /** @type {Record<string, Record<string, any>>} */ const observed = {};
+  for (const answer of ctx.observations) for (const c of answer.cases) (observed[c.action] ??= {})[c.case] = { change: c.change, request: c.request ?? null };
+  ctx.D = { ...D, observations: { [request.revision]: observed } };
+  state.observed.push(state.rev);
+}
+// Evidence already kept for this digest, as project-observations.v1 for each kernel it was asked of: the kept evidence holds only each
+// case's change and request, so its setup, probes and completions are empty. A kernel none of whose cases was kept answers nothing.
+function keptObservations(ctx, kept) {
+  const { request } = ctx;
+  const once = requests => [...new Map(requests.map(r => [r.action + '\n' + r.case, r])).values()];
+  return [...asksOf(ctx)].filter(([kernel]) => kernel).map(([kernel, requests]) => ({ contractId: observationsFlow.properties.contractId.const, project: request.project,
+    revision: request.revision, kernel, cases: once(requests).filter(r => typeof kept[r.action]?.[r.case]?.change === 'string').map(r => ({ action: r.action,
+      case: r.case, setup: [], before: {}, event: { action: r.action }, after: {}, change: kept[r.action][r.case].change, request: kept[r.action][r.case].request ?? null, completions: [] })) }))
+    .filter(answer => answer.cases.length).map(answer => check(observationsFlow, answer, 'OBSERVATIONS_INVALID'));
+}
+// Each case to observe, for each kernel it runs on.
+function asksOf(ctx) {
+  const { D, state } = ctx, R = resolverOf(D);
   const members = R.members({ ...state, members: unique([...state.members, ...ctx.accounts.map(a => a.obligation)]) });
   const kernelOf = d => R.bindingAt(state.rev, d)?.kernel ?? kernels.profiles[d.evidence.probe]?.kernel;
   const casesOf = d => d.evidence.cases.map(c => ({ case: c.case, kernel: kernelOf(d) }));
@@ -166,17 +194,7 @@ async function observe(ctx) {
   }
   const byKernel = new Map();
   for (const one of asks.values()) byKernel.set(one.kernel, [...(byKernel.get(one.kernel) ?? []), one]);
-  /** @type {Record<string, Record<string, any>>} */ const observed = {};
-  for (const [kernel, requests] of byKernel) {
-    const asked = check(observationRequest, { contractId: observationRequest.properties.contractId.const, project: request.project,
-      revision: request.revision, requests }, 'OBSERVATION_REQUEST_INVALID');
-    const answer = check(observationsFlow, await services.observe(asked), 'OBSERVATIONS_INVALID');
-    if (answer.project !== request.project || answer.revision !== request.revision || answer.kernel !== kernel ||
-        requests.some(r => !answer.cases.some(c => c.action === r.action && c.case === r.case))) throw Error('OBSERVATIONS_MISMATCH');
-    for (const c of answer.cases) (observed[c.action] ??= {})[c.case] = { change: c.change, request: c.request ?? null };
-  }
-  ctx.D = { ...D, observations: { [request.revision]: observed } };
-  state.observed.push(state.rev);
+  return byKernel;
 }
 
 async function bind(ctx) {
@@ -347,10 +365,10 @@ export const form = { id: ID, meaning: question.meaning, output: RESULT, telemet
   steps: Object.keys(steps), derive: derivePort };
 
 export async function run(request, { D, state, accounts, wording = false, services }) {
-  const ctx = { request, D, state: structuredClone(state), accounts, wording, services, questions: [], choices: [], inferences: [] };
+  const ctx = { request, D, state: structuredClone(state), accounts, wording, services, questions: [], choices: [], inferences: [], observations: [] };
   for (const step of form.steps) {
     const output = await steps[step](ctx);
-    if (step === 'answer') return { output, state: ctx.state, D: ctx.D };
+    if (step === 'answer') return { output, state: ctx.state, D: ctx.D, observations: ctx.observations };
   }
 }
 

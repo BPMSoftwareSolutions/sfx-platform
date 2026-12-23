@@ -6,7 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { bundle } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
 import { canonical, sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
 import { pointsOf, sourceText } from '../../../live-circuit/circuit/agent/js/project-files.js';
-import { apply, beatsOf, begin, ctx, initial, repeatIssue, scenarioSej, spansOf, typedOf, typeIn } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { apply, beatsOf, begin, ctx, initial, repeatIssue, scenarioSej, seek, spansOf, standsOf, typedOf, typeIn } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { buildManifest } from '../../../live-circuit/circuit/agent/js/build.js';
 import { proposalRequestOf, readScenarios, componentSourceOf, SCENARIOS } from '../../../live-circuit/circuit/agent/js/scenarios.js';
 import { problems, inlined } from '../../../live-circuit/circuit/contract-check.js';
 import SCENARIOS_FLOW from '../../../live-circuit/circuit/agent/frontend/contracts/flow/project-scenarios.v1.schema.json' with { type: 'json' };
@@ -38,7 +39,15 @@ export function reply(admission, value) {
 export const alternatives = recommendation => ({ recommendation,
   obligations: D.obligations.obligations.filter(d => recommendation.candidates.includes(d.id)) });
 const asked = admission => JSON.parse(admission.input.modelRequest.interaction.messages[1].content);
+// Cloud storage as a turn keeps its documents there: written only where absent, read back by where it was written.
+export function memoryStore(kept = new Map()) {
+  return { get: async key => kept.get(key) ?? null, putIfAbsent: async (key, text) => { if (!kept.has(key)) kept.set(key, text); else assert.equal(kept.get(key), text); } };
+}
+// The agent a turn runs as: the software Build assembled, by its software-manifest.v1 digest, the Build scene played to its end.
+const building = Object.keys(D.scenes).find(id => D.scenes[id].start?.build);
+export const agent = sha256(canonical(buildManifest(D, seek(D, building, beatsOf(D.scenes[building]).length))));
 export const services = {
+  store: memoryStore(),
   observe: () => assert.fail('the SEJ digest already has evidence'),
   bind: ({ obligation }) => D.obligations.supplied.find(b => b.obligation === obligation),
   ask: (admission, consumer) => {
@@ -67,10 +76,7 @@ export function fixtureServices() {
   const kept = new Map(), declared = [], retained = [];
   return {
     kept, declared, retained,
-    store: {
-      get: async key => kept.get(key) ?? null,
-      putIfAbsent: async (key, text) => { assert.ok(!kept.has(key)); kept.set(key, text); }
-    },
+    store: memoryStore(kept),
     approve: ({ authorization }) => authorization?.by === approver,
     declare: ({ revision, obligation }) => {
       declared.push(obligation.id);
@@ -104,22 +110,30 @@ export const reproduce = args => {
     kernel: r.kernel, fixture: repair.fixture, input: { action: repair.action, fixture: repair.fixture },
     expected: r.expect, actual: r.outcome };
 };
-// The review is component-source.v1: the failing operation's original lines at the commit the project was imported at.
+// The review is component-source.v1: the failing operation's original lines at the commit the project was imported at. The agent's fix
+// says why it repairs the failure in the kept repair's own words.
 export const reviewedFix = (failure, source) => {
   assert.equal(source.commit, D.project.from.commit);
   assert.ok(source.spans.some(({ lines: [from, to] }) => from <= repair.line && repair.line <= to));
-  return { approved: true, D, state: fixed, revision: R.world(fixed.rev).digest, circuit: circuit(fixed) };
+  return { D, state: fixed, revision: R.world(fixed.rev).digest, circuit: circuit(fixed), reason: repair.reason };
 };
+// Debug as the engineer works it: the turn proposes a repair, the engineer approves that repair by its digest, and the next turn applies it.
+export async function approvedDebug(request, context, more = {}) {
+  const proposed = await turn('debug', request, context);
+  if (proposed.reason !== 'REVIEW_REQUIRED' || !proposed.repair) return proposed;
+  return turn('debug', { ...request, approval: { repair: proposed.repair, by: approver, at: new Date().toISOString() } }, { ...context, ...more });
+}
 
 // Execute: the verified project published and read back, its entry circuit, the case its recorded output ran, and an
-// adapter answering each external call with the kept observation of its circuit's action for a case.
+// adapter answering each external call with the kept observation of its circuit's action for a case: a declared answer, never the
+// bound provider's own.
 const cli = info => ({ ...info, kind: 'cli', command: info.circuit, stdout: canonical(info.input), stderr: '', exitCode: 0 });
 export const adapterOf = (project, input, kase, mode) => ({
   mode,
   effect(call) {
     assert.deepEqual(call.input, input);
     const member = project.record.document.scenarios.find(s => s.id === call.circuit);
-    return { ...call, answer: R.observations(rev)[member.actions[0]][kase] };
+    return { ...call, answer: R.observations(rev)[member.actions[0]][kase], provenance: 'controlled' };
   },
   output: cli
 });
@@ -248,7 +262,7 @@ async function turnOf({ scene, subject, change }, questions) {
     };
     const read = () => ({ ...options, D: data, state: s, request, wording: subject === 'wording' });
     const answer = await turn(scene, merge(transformRequest, change.request),
-      { D: data, services: { ...services, ask, read, current: () => true } });
+      { D: data, agent, services: { ...services, ask, read, current: () => true } });
     return { answer };
   }
   if (scene === 'verify') {
@@ -265,7 +279,7 @@ async function turnOf({ scene, subject, change }, questions) {
     const { reproduce: first, retry, reviewedFix: fix } = change.services ?? {};
     const again = args => args.revision === debugRequest.revision ? (first === null ? null : merge(reproduce(args), first)) : merge(reproduce(args), retry);
     const review = (failure, source) => ({ ...reviewedFix(failure, source), ...(fix ? { D: dataOf(fix.data) } : {}) });
-    return { answer: await turn(scene, merge(debugRequest, change.request), { D: data, state: s, services: { reproduce: again, reviewedFix: review } }) };
+    return { answer: await approvedDebug(merge(debugRequest, change.request), { D: data, state: s, services: { reproduce: again, reviewedFix: review } }) };
   }
   // Execute is no agent turn: its request goes from the circuit view straight to the scenario runner (the subject runner), and the
   // agent asked to run it refuses.
@@ -356,10 +370,10 @@ async function readerOf({ scene, change }) {
     const [id, part] = change.component.split('/'), sc = doc.scenarios.find(x => x.id === id);
     const code = Object.fromEntries(Object.entries(D.code).map(([path, text]) => [path, text + (change.code?.[path] ?? '')]));
     const project = { ...D.project, from: merge(D.project.from, change.from) };
-    const answer = componentSourceOf({ ...D, code, project }, id, part, spansOf(D, verified, sc, part));
+    const answer = componentSourceOf({ ...D, code, project }, id, part, spansOf(D, verified, sc, part), standsOf(D, verified, sc));
     const broken = answer ? problems(COMPONENT_SOURCE, answer) : [];
     if (broken.length) throw Error('COMPONENT_SOURCE_INVALID: ' + broken.join(', '));
-    return { answer: { ...answer, status: answer?.spans.length ? ends : 'SOURCE_UNAVAILABLE' } };
+    return { answer: { ...answer, status: answer?.spans.some(x => x.lines) ? ends : 'SOURCE_UNAVAILABLE' } };
   }
   const read = readScenarios({ [SCENARIOS]: JSON.stringify(doc) }, R.world(change.state?.rev ?? rev), scenariosSchema);
   if (read.refused) throw Error(read.refused.join(', '));
@@ -373,14 +387,14 @@ async function readerOf({ scene, change }) {
 /**
  * The bound kernel as discovery asks it (decision 9): a Transform turn on the first revision with none of its own evidence kept, every
  * other revision's still kept, so each case is asked for as observation-request.v1 and answered as project-observations.v1 with what it did
- * at that revision (setup and probes empty: the kept evidence holds only each case's change and request), each answer changed as `kernel` says.
+ * at that revision (setup, probes and completions empty: the kept evidence holds only each case's change and request), each answer changed as `kernel` says.
  */
 async function kernelOf({ change }, questions) {
   const own = R.observations(rev), data = { ...D, observations: Object.fromEntries(D.project.revisions
     .map(r => [R.world(r.id).digest, R.observations(r.id)]).filter(([at, o]) => o && at !== current.digest)) };
   const observe = asked => merge({ contractId: OBSERVATIONS.properties.contractId.const, project: asked.project, revision: asked.revision,
     kernel: asked.requests[0].kernel, cases: asked.requests.map(r => ({ action: r.action, case: r.case, setup: [], before: {},
-      event: { action: r.action }, after: {}, change: own[r.action]?.[r.case]?.change, request: own[r.action]?.[r.case]?.request ?? null })) }, change.kernel);
+      event: { action: r.action }, after: {}, change: own[r.action]?.[r.case]?.change, request: own[r.action]?.[r.case]?.request ?? null, completions: [] })) }, change.kernel);
   const ask = admission => {
     const body = asked(admission);
     questions.push(admission.input.modelRequest.interaction.messages[1].content);
@@ -388,7 +402,7 @@ async function kernelOf({ change }, questions) {
   };
   const read = () => ({ ...options, D: data, request });
   return { answer: await turn('transform', transformRequest,
-    { D: data, services: { ...services, ask, observe, read, current: () => true } }) };
+    { D: data, agent, services: { ...services, ask, observe, read, current: () => true } }) };
 }
 
 /** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */

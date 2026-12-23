@@ -38,7 +38,7 @@ import { revealOfDoc, stripOfSources, stripHtmlOf } from '../../sej/js/sej-strip
 import { captionOf, gherkinOf } from '../../sej/js/feature.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { inputsOf, runCopy, eventsOf } from './resolution-trials.js';
-import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt } from './project-files.js';
+import { openWorkspace, workspaceAction, editBuffer, editorData, bufferOf, projectFiles, screenAt, sourceText } from './project-files.js';
 import { editorHtml, explorerHtml } from './editor.js';
 import { paintOf, inlineOf, specificationOf } from './syntax.js';
 import { buildStart, buildPress, buildType, buildFiles, buildData, buildCounts, buildWindows, buildEvidence, buildWorks, buildNeedOf } from './build.js';
@@ -452,7 +452,12 @@ export function proofOf(D, s) {
   if (!m.has(key)) {
     const runs = doc.scenarios.flatMap((/** @type {any} */ sc) => declOf(D, sc.obligation).evidence.cases.map((/** @type {any} */ k) => {
       const x = caseRunOf(D, { ...s, trial: null }, sc, k.case);
-      return { scenario: sc.id, obligation: sc.obligation, case: k.case, expect: x.expect?.outcome ?? null, outcome: x.outcome ?? null, holds: !!x.holds && !x.caught, kernel: x.kernel, recorded: x.recorded };
+      // What the case ran on and saw: its input, each mocked provider's answer by the step that calls it, and the changes it observed in order.
+      const calls = (x.steps ?? []).filter((/** @type {any} */ st) => st.kind === 'call');
+      const answers = Object.fromEntries(calls.flatMap((/** @type {any} */ st) => st.calls.filter((/** @type {any} */ c) => c.mocked).slice(0, 1).map((/** @type {any} */ c) => [st.name, c.answer])));
+      const effects = calls.flatMap((/** @type {any} */ st) => st.calls.map((/** @type {any} */ c) => c.answer?.[D.ruleset.scenario.change])).filter((/** @type {any} */ e) => typeof e === 'string' && e.length > 0);
+      return { scenario: sc.id, obligation: sc.obligation, case: k.case, expect: x.expect?.outcome ?? null, outcome: x.outcome ?? null, holds: !!x.holds && !x.caught, kernel: x.kernel, recorded: x.recorded,
+        input: x.given ?? {}, answers, effects };
     }));
     const rules = D.fixtures.fixtures.map((/** @type {any} */ f) => { const r = fixtureRun(D, f); return { fixture: f.id, expect: f.expect, outcome: r.outcome ?? null, holds: !!r.holds }; });
     m.set(key, { revision: ctx(D).world(s.rev).digest, runs, held: runs.filter((/** @type {any} */ r) => r.holds).length, cases: runs.length, rules });
@@ -650,7 +655,18 @@ export function spansOf(D, s, sc, part) {
   const name = (kind === 'slot' ? key.slice(sc.id.length + 1) : key ?? '').replace(/-request$/, '');
   const seen = new Set();
   /** @type {any[]} */ const out = [];
-  const add = (/** @type {any} */ a, /** @type {string} */ operation) => {
+  // The operation a range of an input field or an outcome serves: the first, in the order the circuit runs them, whose own ranges in the
+  // same file end at or after the range begins; none where no operation's range stands in that file.
+  const servesOf = (/** @type {any} */ a) => {
+    const w = origins[a.source ?? a.circuit];
+    if (!w) return null;
+    const from = a.line ?? w.from;
+    return sc.operations.find((/** @type {any} */ op) => [...(refs[`operation:${op.id}`] ?? []), ...(op.at ?? [])].some((/** @type {any} */ r) => {
+      const v = origins[r.source ?? r.circuit];
+      return v?.path === w.path && (r.end ?? v.to) >= from;
+    }))?.id ?? null;
+  };
+  const add = (/** @type {any} */ a, /** @type {string} */ operation, /** @type {string | null} */ serves) => {
     let circuit = a.source ?? a.circuit;
     let held = true;
     if (s.rev !== revision) {
@@ -681,15 +697,15 @@ export function spansOf(D, s, sc, part) {
     const link = fill(F.link, { repo, commit, path, from, to });
     // A bound range names the steps its content was found at; a whole circuit or a review span names none.
     const found = a.content ? R.boundOf(s.rev, s.rev, a) : null;
-    out.push({ operation, circuit, path: w.path, repo, commit, file: path, lines: [from, to], link, held,
+    out.push({ operation, serves, circuit, path: w.path, repo, commit, file: path, lines: [from, to], link, held,
       steps: found?.holds && !found.whole ? [found.first, found.last] : null });
   };
   // The input and the outcomes open the ranges their fields and variants are refined to; with none, the code that contributed, as below.
   const prefix = kind === 'given' ? 'field:' : kind === 'then' ? 'variant:' : null;
   const bounds = prefix ? Object.entries(refs).filter(([id]) => id.startsWith(prefix)) : [];
-  if (refs[part]) for (const ref of refs[part]) add(ref, key);
+  if (refs[part]) for (const ref of refs[part]) add(ref, key, kind === 'operation' || kind === 'slot' ? name : servesOf(ref));
   else if (prefix && bounds.length) {
-    for (const [id, ranges] of bounds) for (const ref of ranges) add(ref, id.slice(prefix.length));
+    for (const [id, ranges] of bounds) for (const ref of ranges) add(ref, id.slice(prefix.length), servesOf(ref));
   } else {
     const operations = sc.operations.filter((/** @type {any} */ op) => {
       const provider = src.steps.find((/** @type {any} */ st) => st.name === op.id)?.provider;
@@ -702,12 +718,16 @@ export function spansOf(D, s, sc, part) {
     // contributed to the result. They have no separate line in the repository.
     for (const op of operations.length ? operations : sc.operations) {
       const explicit = refs[`operation:${op.id}`] ?? [];
-      for (const ref of explicit) add(ref, op.label);
-      for (const a of op.at) if (!explicit.some((/** @type {any} */ x) => x.source === a.circuit)) add(a, op.label);
+      for (const ref of explicit) add(ref, op.label, op.id);
+      for (const a of op.at) if (!explicit.some((/** @type {any} */ x) => x.source === a.circuit)) add(a, op.label, op.id);
     }
   }
   return out;
 }
+
+/** Where a scenario's parts stand at a state: its revision, by the digest of its circuits, and its SEJ there, by its digest (component-source.v1).
+ * @param {any} D @param {any} s @param {any} sc */
+export const standsOf = (D, s, sc) => ({ revision: ctx(D).world(s.rev).digest, sej: sha256(sourceText(scenarioSej(D, sc))) });
 
 /** The selected operation is the one on the scenario, including its request port.
  * @param {any} sc @param {any} s */

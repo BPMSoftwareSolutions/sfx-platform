@@ -7,15 +7,17 @@ import { problems, inlined } from '../../../live-circuit/circuit/contract-check.
 import { componentSourceOf } from '../../../live-circuit/circuit/agent/js/scenarios.js';
 import { sourceText, workingProjectOf } from '../../../live-circuit/circuit/agent/js/project-files.js';
 import { canonical, sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
+import { fill } from '../../../live-circuit/circuit/sej/js/model.js';
 import { contracts } from '../../../live-circuit/circuit/agent/js/data.js';
 import { verificationOf, debugResultOf } from '../../../live-circuit/circuit/sej/js/verify-scenario.js';
-import { ctx, proofOf, fixtureRun, spansOf, scenarioSej, workspaceApi } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { ctx, proofOf, fixtureRun, spansOf, scenarioSej, workspaceApi, standsOf } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
 import { executeBound } from '../../../live-circuit/circuit/kernel/js/run-scenario-circuit.js';
 import { run as propose } from '../propose-project-scenarios/form.mjs';
 import { digest, reviewed, publish } from '../publish-project-scenarios/form.mjs';
 import models from './models.json' with { type: 'json' };
 import experience from '../../../live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json' with { type: 'json' };
 import sejSource from '../../../live-circuit/circuit/sej/contracts/sej-source.schema.json' with { type: 'json' };
+import factsFlow from '../../../live-circuit/circuit/agent/frontend/contracts/flow/project-facts.v1.schema.json' with { type: 'json' };
 
 export const form = { id: 'transformation-agent', models };
 const consumer = id => experience.consumers.find(c => c.id === id);
@@ -92,10 +94,45 @@ function exceptionOf(D, output, choice) {
   return { action: choice.action, candidates: choice.ids, question: act?.about, cases };
 }
 
+// What the commit is, read by rule (project-facts.v1): every file by the digest of its bytes and the language a reading profile reads it in,
+// each public behavior's trigger, reach, effects and reads, and the original lines of every circuit the reader wrote. The reading writes no
+// hole: a construct no rule writes leaves its file unread.
+function factsOf(D, rev, code, from, modules) {
+  const R = ctx(D), reading = R.reading(rev), read = new Set(modules.map(m => m.path));
+  const entries = Object.entries(code).map(([path, text]) => ({ path, digest: sha256(text), language: from.files.find(f => f.path === path)?.language ?? null }));
+  const origins = {};
+  for (const m of linesOf(D, rev, modules)) for (const [id, at] of Object.entries(m.lines ?? {})) origins[id] = { path: m.path, lines: [at.from, at.to] };
+  return held(factsFlow.properties.contractId.const, { contractId: factsFlow.properties.contractId.const, project: D.project.id, repository: from.repo, commit: from.commit, revision: R.world(rev).digest,
+    inventory: { files: entries.length, read: read.size, holes: [], complete: entries.every(e => read.has(e.path)), entries },
+    actions: reading.triggers.map(t => ({ trigger: { kind: t.kind, action: t.action, at: t.at }, sources: t.sources, effects: t.effects, reads: t.reads,
+      ...(t.unclassed.length ? { unclassed: t.unclassed } : {}) })),
+    origins }, inlined(factsFlow));
+}
+
+// Every document a turn made, each already held to its contract where it was made, kept in cloud storage by its digest at data/surface.json
+// publish.at: written only where absent, read back as written, and named by its contract (needs.json store). A working project is kept by
+// its own digest, the one every run and verification names.
+async function keep(D, store, made) {
+  if (typeof store?.get !== 'function' || typeof store.putIfAbsent !== 'function') throw Error('STORE_UNAVAILABLE');
+  const documents = [];
+  let stored = 0;
+  for (const { contract, kind, value, circuit } of made) {
+    const text = canonical(value), digest = contract === 'working-project.v1' ? value.digest : sha256(text);
+    const at = fill(D.surface.publish.at, { project: D.project.id, kind, digest: digest.replace(/^sha256:/, '') });
+    const prior = await store.get(at);
+    if (prior === null) { await store.putIfAbsent(at, text); stored += 1; }
+    if ((prior ?? await store.get(at)) !== text) throw Error('STORAGE_DIGEST_MISMATCH: ' + at);
+    documents.push({ contract, ...(circuit ? { circuit } : {}), digest, at });
+  }
+  return { documents, stored };
+}
+
 // Transform: the commit read into SEJ by rule, decomposed, inferred and accounted for. It ends on its outcome contract:
 // TRANSFORMED only when every step is claimed, every operation is bound and every provider stands under a kernel, and it
-// claims no verification. The reading, its SEJ and the documents are handed back beside it.
-async function transform(request, { services, feature }) {
+// claims no verification. The reading, its SEJ and the documents are handed back beside it, every document kept by its digest.
+// The agent the turn runs as is the software Build assembled it into, by its software-manifest.v1 digest (agent).
+async function transform(request, { services, feature, agent }) {
+  if (typeof agent !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(agent)) throw Error('AGENT_UNASSEMBLED');
   const read = await services.read(request), from = read?.D.project.from;
   if (!read || request.repository !== from?.repo || request.revision !== from?.commit) throw Error('STALE_READING');
   const proposed = await propose(read.request, { ...read, services });
@@ -114,11 +151,26 @@ async function transform(request, { services, feature }) {
   const kernels = [...new Set(doc.scenarios.map(sc => sc.kernel ?? D.ruleset.scenario.kernel))];
   const bound = doc.scenarios.every(sc => sc.operations.every(op => !op.broken && (op.at?.length || op.invokes || op.adapter)));
   const standing = kernels.every(k => D.cm.kernels.kernels.some(x => x.id === k));
-  if (!choice && !(bound && standing && !unassigned && claimed === steps)) throw Error('UNACCOUNTED_STEPS');
-  return { contractId: feature.outcomeContract, status: outcome(feature, choice ? null : 'success'), repository: request.repository,
+  const facts = factsOf(D, state.rev, read.D.code, from, modules), unread = facts.inventory.entries.map(e => e.path).filter(p => !modules.some(m => m.path === p));
+  if (!choice && !(bound && standing && !unassigned && claimed === steps && !unread.length)) throw Error('UNACCOUNTED_STEPS');
+  // Every document it made: the facts, what each kernel observed, every circuit in SEJ, the scenarios, the resolver's record, each recommendation
+  // and the working project the editor opens on.
+  const made = [{ contract: 'project-facts.v1', kind: 'facts', value: facts },
+    ...proposed.observations.map(value => ({ contract: 'project-observations.v1', kind: 'observations', value })),
+    ...Object.entries({ ...sources, ...circuits }).map(([circuit, value]) => ({ contract: 'sej-source', kind: 'sej', value, circuit })),
+    { contract: 'project-scenarios.v1', kind: 'scenarios', value: doc },
+    { contract: 'project-resolution.v1', kind: 'resolution', value: output.resolution },
+    ...(output.inference?.inferences ?? []).map(value => ({ contract: 'scenario-inference.v1', kind: 'inference', value })),
+    { contract: 'working-project.v1', kind: 'working', value: workingProjectOf(D, workspaceApi(D, state), state.ide) }];
+  const { documents, stored } = await keep(D, services.store, made);
+  const observedIn = choice && documents.find((d, i) => d.contract === 'project-observations.v1' && made[i].value.cases.some(c => c.action === choice.action));
+  // What it handled, read from its own record: every facet the resolver compared, every step its scenarios placed, every range it checked by
+  // content and every document it stored. Transform runs no case to hold it: Verify does.
+  const handled = handledOf({ compared: ctx(D).resolution(state).reduce((n, r) => n + comparedOf(r), 0), placed: claimed, checked: checkedOf(D, state), stored });
+  return { contractId: feature.outcomeContract, status: outcome(feature, choice ? null : 'success'), repository: request.repository, project: D.project.id,
     commit: request.revision, revision: output.revision, scenarios: digest(doc),
-    coverage: { files: Object.keys(read.D.code).length, read: new Set(modules.map(m => m.path)).size, steps, claimed, unassigned },
-    kernels, ...(choice ? { exception: exceptionOf(D, output, choice) } : {}) };
+    coverage: { files: facts.inventory.files, read: facts.inventory.read, steps, claimed, unassigned, unread },
+    kernels, agent, documents, handled, ...(choice ? { exception: { ...exceptionOf(D, output, choice), observations: observedIn?.digest } } : {}) };
 }
 
 // Re-run every caller against its actual callees. Only external data comes from the observation for this exact digest. A
@@ -128,6 +180,7 @@ async function handoffsOf(D, state, doc, proof) {
   const callers = doc.scenarios.filter(sc => sc.operations.some(op => op.invokes));
   const rows = callers.flatMap(sc => sc.operations.filter(op => op.invokes).map(op => ({ key: key(sc.id, op.id), row: { from: sc.obligation, op: op.id, to: op.invokes } })));
   const tested = new Set(), missed = new Map(), miss = (k, reason) => { if (!missed.has(k)) missed.set(k, reason); };
+  let traced = 0;
   if (at && R.world(at).digest === doc.revision) {
     const observations = R.observations(at), sources = new Map(doc.scenarios.map(sc => [sc.id, scenarioSej(D, sc)]));
     for (const sc of callers) for (const f of sc.fixtures) {
@@ -136,7 +189,7 @@ async function handoffsOf(D, state, doc, proof) {
           const target = doc.scenarios.find(t => t.id === call.circuit);
           const observed = observations[target.actions[0]]?.[f.case];
           if (!observed) throw Error('MISSING_OBSERVATION');
-          return { ...call, answer: observed };
+          return { ...call, answer: observed, provenance: 'controlled' };
         }
       };
       try {
@@ -145,16 +198,24 @@ async function handoffsOf(D, state, doc, proof) {
       for (const v of visits) {
         const row = proof.runs.find(r => r.scenario === v.circuit && r.case === f.case), parent = v.parent && visits.find(p => p.id === v.parent);
         const holds = row && v.outcome === row.expect && row.kernel === v.kernel;
+        if (holds) traced += 1;
         if (parent && holds) tested.add(key(parent.circuit, v.via));
         else if (!holds) for (const k of parent ? [key(parent.circuit, v.via)] : own.map(r => r.key)) miss(k, 'CASE_MISSED');
       }
     }
   }
-  return rows.map(({ key: k, row }) => {
+  // Every visit held to the call it came through is one the verification traced.
+  return { traced, rows: rows.map(({ key: k, row }) => {
     const reason = missed.get(k) ?? (tested.has(k) ? null : 'HANDOFF_MISSING');
     return { ...row, holds: !reason, ...(reason ? { reason } : {}) };
-  });
+  }) };
 }
+/** What a turn handled, each count its own record gives and none it doesn't: the Saves tile's six (scenario-verification.v1 handled). @param {any} x */
+export const handledOf = (x = {}) => ({ compared: 0, placed: 0, checked: 0, traced: 0, proved: 0, stored: 0, ...x });
+/** Every facet the resolver compared on a run of it: each candidate's identity, intent and contracts, and each of its cases. @param {any} result */
+const comparedOf = (result) => (result?.candidates ?? []).reduce((n, c) => n + 3 + c.cases.length, 0);
+/** Every bound range of a state's declarations and members, each checked by its content. @param {any} D @param {any} state */
+const checkedOf = (D, state) => { const R = ctx(D); return [...R.declarations(state), ...R.members(state)].reduce((n, d) => n + d.bindings.reduce((k, b) => k + b.operations.reduce((j, op) => j + (op.bound?.length ?? 0), 0), 0), 0); };
 
 /**
  * Verify, as verify-scenario answers it: every case of the revision run through the kernel its binding names, every handoff to a
@@ -175,9 +236,9 @@ export async function verify(D, state, request, feature = featureOf(D, 'verify')
     const holds = !stale && !untransformed && r.holds && !!r.kernel && r.outcome === r.expect;
     const reason = stale ? 'STALE_REVISION' : untransformed ?? (holds ? null : 'CASE_MISSED');
     return { scenario: r.scenario, case: r.case, kernel: r.kernel ?? kernelOf(r.scenario), expected: r.expect,
-      observed: stale ? null : r.outcome, holds, ...(reason ? { reason } : {}) };
+      observed: stale ? null : r.outcome, holds, input: r.input, answers: r.answers, effects: stale ? [] : r.effects, ...(reason ? { reason } : {}) };
   });
-  const handoffs = stale || !proof ? [] : await handoffsOf(D, state, doc, proof);
+  const traced = stale || !proof ? { traced: 0, rows: [] } : await handoffsOf(D, state, doc, proof), handoffs = traced.rows;
   const twinned = D.fixtures.fixtures.filter(x => x.twin), rules = [];
   for (const f of twinned) {
     const other = D.fixtures.fixtures.find(t => t.id === f.twin), a = other && fixtureRun(D, other), b = fixtureRun(D, f);
@@ -187,21 +248,26 @@ export async function verify(D, state, request, feature = featureOf(D, 'verify')
   }
   // Every rule fixture holds, twinned or not: one with no twin has no row of its own, and still keeps the revision unverified.
   const rulesHeld = !!proof?.rules.length && proof.rules.every(r => r.holds) && rules.length === twinned.length;
-  return verificationOf(feature, request, { revision, scenarios, working, cases, handoffs, rules, rulesHeld });
+  // What it handled, read from its own record: the resolver's comparisons on every rule fixture it ran, every range it checked by content,
+  // every visit it held to its call and every case it ran through its kernel and held. Verify places and stores nothing.
+  const handled = handledOf({ compared: D.fixtures.fixtures.reduce((n, f) => n + comparedOf(fixtureRun(D, f).result), 0),
+    checked: stale ? 0 : checkedOf(D, state), traced: traced.traced, proved: cases.filter(c => c.holds).length });
+  return verificationOf(feature, request, { revision, scenarios, working, cases, handoffs, rules, rulesHeld, handled });
 }
 /** The working project a state stands on, by its working-project.v1 digest (agent/js/project-files.js). @param {any} D @param {any} state */
 export const workingOf = (D, state) => workingProjectOf(D, workspaceApi(D, state), state.ide)?.digest ?? null;
 
 // Debug: the failure reproduced from its own evidence, its cause traced to the original lines, the agent's repair proposed as
-// scenario-repair.v1 and applied only to an isolated working revision, then the same case and every other scenario re-run there.
-// verify-scenario answers the scene's outcome.
+// scenario-repair.v1 with its reason, and applied to an isolated working revision only when the request carries the engineer's approval
+// of that repair by its digest; then the same case and every other scenario re-run there. verify-scenario answers the scene's outcome.
 async function debug(request, { D, state, services, feature }) {
-  const R = ctx(D), issue = digest(request), evidence = request.evidence;
+  // The issue is the request as it names the failure: the same on the turn that proposes a repair and the one that carries its approval.
+  const { approval: _, ...failing } = request, R = ctx(D), issue = digest(failing), evidence = request.evidence;
   const failure = await services.reproduce(request);
   if (!failure?.run) throw Error('NOT_REPRODUCED');
   const reproduced = { run: failure.run, revision: failure.revision, outcome: failure.actual ?? null };
   const original = (after, holds) => ({ case: evidence.id, expected: evidence.expected, before: failure.actual ?? null, after, holds });
-  const open = (reason, more = {}) => debugResultOf(feature, { issue, reproduced, working: request.revision, checks: [original(null, false)], consumers: [], reason, ...more });
+  const open = (reason, more = {}) => debugResultOf(feature, { issue, reproduced, working: request.revision, checks: [original(null, false)], consumers: [], reason, handled: handledOf(), ...more });
   if (R.world(state.rev).digest !== request.revision) return open('STALE_REVISION');
   if (failure.revision !== request.revision || failure.circuit !== request.circuit || canonical(failure.evidence) !== canonical(evidence) ||
       failure.expected !== evidence.expected || !failure.actual || failure.expected === failure.actual) return open('NOT_REPRODUCED');
@@ -213,7 +279,8 @@ async function debug(request, { D, state, services, feature }) {
   // revision has no permalink. Never lend it a link to another operation.
   const part = 'operation:' + op.id, baseline = { ...state, rev: R.world(D.review.revision).id };
   const at = spansOf(D, baseline, sc, part).filter(x => x.circuit === failure.source);
-  const source = componentSourceOf(D, sc.id, part, at), [span] = source?.spans ?? [];
+  const reviewed = R.document(baseline).scenarios.find(s => s.id === sc.id) ?? sc;
+  const source = componentSourceOf(D, sc.id, part, at, standsOf(D, baseline, reviewed)), span = source?.spans.find(s => s.lines);
   if (!span) return open('SOURCE_UNAVAILABLE');
   const divergence = { operation: op.id, circuit: failure.source, kernel: failure.kernel, source: { path: span.path, lines: span.lines } };
   const fix = await services.reviewedFix(failure, source);
@@ -225,10 +292,11 @@ async function debug(request, { D, state, services, feature }) {
   const proposed = held('scenario-repair.v1', { contractId: 'scenario-repair.v1', issue, cause: divergence,
     change: { file: paths.circuits + '/' + sc.id + paths.sej, before: steps(was, now), after: steps(now, was) },
     consumers: [...new Set(R.document(state).scenarios.filter(s => s.operations.some(o => o.invokes === sc.obligation)).map(s => s.obligation))],
-    state: 'PROPOSED' });
+    state: 'PROPOSED', reason: fix.reason });
   await services.hand?.(proposed);
-  if (!fix.approved || fix.revision === request.revision || fix.D?.project.id !== D.project.id) return open('REVIEW_REQUIRED', { divergence, repair: digest(proposed) });
-  const applied = held('scenario-repair.v1', { ...proposed, state: 'APPLIED', workingRevision: fix.revision });
+  const approval = request.approval;
+  if (approval?.repair !== digest(proposed) || fix.revision === request.revision || fix.D?.project.id !== D.project.id) return open('REVIEW_REQUIRED', { divergence, repair: digest(proposed) });
+  const applied = held('scenario-repair.v1', { ...proposed, state: 'APPLIED', workingRevision: fix.revision, approval: { by: approval.by, at: approval.at } });
   await services.hand?.(applied);
   const more = { divergence, repair: digest(applied), working: fix.revision };
   if (!repaired || circuitDigest(fix.D, repaired) !== fix.circuit) return open('RETRY_MISMATCH', more);
@@ -240,7 +308,8 @@ async function debug(request, { D, state, services, feature }) {
   if (!retried) return open('RETRY_FAILED', { ...more, checks: [original(after?.actual ?? null, false)] });
   // The same case held on the working revision, every other case of the repaired scenario re-run beside its run at the failing one,
   // and every other scenario of the failing revision checked again downstream.
-  const checked = await verify(fix.D, fix.state, { revision: fix.revision, scenarios: digest(ctx(fix.D).document(fix.state)) });
+  const scenarios = digest(ctx(fix.D).document(fix.state)), manifest = workingOf(fix.D, fix.state);
+  const checked = await verify(fix.D, fix.state, { revision: fix.revision, scenarios, working: manifest });
   const before = proofOf(D, state)?.runs ?? [];
   const checks = [original(after.actual, true), ...checked.cases.filter(k => k.scenario === failure.scenario && k.case !== evidence.id)
     .map(k => ({ case: k.case, expected: k.expected, before: before.find(b => b.scenario === k.scenario && b.case === k.case)?.outcome ?? null, after: k.observed, holds: k.holds }))];
@@ -251,7 +320,9 @@ async function debug(request, { D, state, services, feature }) {
   const unverified = checked.status !== outcome(featureOf(fix.D, 'verify'), 'success') &&
     [...checked.cases, ...checked.handoffs].find(r => !r.holds)?.reason;
   const reason = unverified || (consumers.some(c => !c.holds) ? 'CONSUMER_MISSING' : checks.some(c => !c.holds) ? 'RETRY_FAILED' : null);
-  return debugResultOf(feature, { issue, reproduced, ...more, checks, consumers, ...(reason ? { reason } : {}) });
+  // What it handled: what the verification on the working revision compared, checked, traced and proved, and every step its repair placed.
+  const handled = handledOf({ ...checked.handled, placed: applied.change.after.length, stored: 0 });
+  return debugResultOf(feature, { issue, reproduced, ...more, checks, consumers, scenarios, manifest, handled, ...(reason ? { reason } : {}) });
 }
 
 // Verify and Publish hand the request to the verifier and the publisher, and the turn ends on what they wrote.
@@ -266,7 +337,7 @@ export async function turn(verb, request, context) {
   const feature = featureOf(context.D, verb);
   if (!feature || !Object.hasOwn(verbs, verb)) throw Error('UNKNOWN_TURN');
   if (problems(schemaOf(feature.input.contract), request).length ||
-      feature.input.fields.some(f => f.type === 'string' && !request[f.name].trim())) throw Error('INVALID_TURN_REQUEST');
+      feature.input.fields.some(f => f.type === 'string' && typeof request[f.name] === 'string' && !request[f.name].trim())) throw Error('INVALID_TURN_REQUEST');
   const answer = await verbs[verb](request, { ...context, feature });
   // A turn ends on its scene's outcome as its producer wrote it, held to that contract, on a status its scene declares.
   held(feature.outcomeContract, answer);

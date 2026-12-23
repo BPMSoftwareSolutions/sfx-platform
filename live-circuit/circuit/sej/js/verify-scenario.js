@@ -61,12 +61,12 @@ const holding = (/** @type {any[]} */ rows) => rows.every((r) => r.holds === tru
  * names the revision and scenarios document the cases ran on and, where it names one, the working project they ran (a changed buffer makes
  * it stale), every row holds and every rule fixture with no twin held too (`rulesHeld`).
  * @param {any} feature verify's @param {{ revision: string, scenarios: string, working?: string }} request
- * @param {{ revision: string, scenarios: string, working: string, cases: any[], handoffs: any[], rules: any[], rulesHeld: boolean }} x
+ * @param {{ revision: string, scenarios: string, working: string, cases: any[], handoffs: any[], rules: any[], rulesHeld: boolean, handled: any }} x
  */
-export function verificationOf(feature, request, { revision, scenarios, working, cases, handoffs, rules, rulesHeld }) {
+export function verificationOf(feature, request, { revision, scenarios, working, cases, handoffs, rules, rulesHeld, handled }) {
   const held = request.revision === revision && request.scenarios === scenarios && (request.working === undefined || request.working === working) && cases.length > 0 &&
     holding(cases) && holding(handoffs) && holding(rules) && rulesHeld;
-  return { ...outcomeOf(feature, held), revision, scenarios, working, cases, handoffs, rules };
+  return { ...outcomeOf(feature, held), revision, scenarios, working, cases, handoffs, rules, handled };
 }
 
 /**
@@ -75,10 +75,10 @@ export function verificationOf(feature, request, { revision, scenarios, working,
  * only when the divergence and the repair are named, no reason keeps the issue open, and every check and consumer holds. The reason is
  * the verifier's own: an open issue without one isn't held by the contract.
  * @param {any} feature debug's
- * @param {{ issue: string, reproduced: any, divergence?: any, repair?: string, working: string, checks: any[], consumers: any[], reason?: string }} x
+ * @param {{ issue: string, reproduced: any, divergence?: any, repair?: string, working: string, checks: any[], consumers: any[], reason?: string, scenarios?: string, manifest?: string, handled: any }} x
  */
-export function debugResultOf(feature, { issue, reproduced, divergence, repair, working, checks, consumers, reason }) {
+export function debugResultOf(feature, { issue, reproduced, divergence, repair, working, checks, consumers, reason, scenarios, manifest, handled }) {
   const held = !reason && !!divergence && !!repair && checks.length > 0 && holding(checks) && holding(consumers);
   return { ...outcomeOf(feature, held), issue, reproduced, ...(divergence ? { divergence } : {}), ...(repair ? { repair } : {}),
-    working, checks, consumers, ...(reason ? { reason } : {}) };
+    working, checks, consumers, ...(scenarios ? { scenarios } : {}), ...(manifest ? { manifest } : {}), handled, ...(reason ? { reason } : {}) };
 }

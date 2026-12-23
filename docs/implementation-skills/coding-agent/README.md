@@ -276,15 +276,26 @@ design's share of the [contract-traceability audit](../../frontend-kernel/contra
 
 - **Held locally:** the seven scenes replay beat by beat (109 beats), every arrangement holds its contract, the
   contracts, flow, guard, agent, shared engine and deploy checks pass.
-- **Owed by the agent's commands (order of work step 3):** the adopted outcomes require more than today's stand-in
-  forms write, so `resolution-debug.test.mjs`, `tools/frontend-kernel/page/propose.test.mjs` and
-  `consumer-fixtures.test.mjs` stand red until they do: `handled` on every scene's outcome; each verified case's
-  `input`, `answers` and `effects`; the transformation result's `project`, `agent`, `documents`,
-  `coverage.unread` and `exception.observations`; the publication's `project`, each feature's `circuitAt` and
-  `fixtures`, and each stored artifact's `kind`, `at`, `digest` and `read`; a run's `events` and each visit's
-  `calls`; component-source's `revision`, `sej` and each span's `operation`, `repository` and `commit`. Verify's
-  request now names the working project by its `working-project.v1` digest, and the verifier goes stale when a
-  buffer changed since.
+- **The agent's forms write the adopted outcomes (order of work step 3):** every scene's outcome carries
+  `handled`, read from the producer's own record. Verify writes each case's `input`, `answers` and `effects`,
+  and its request names the working project by its `working-project.v1` digest, stale when a buffer changed
+  since. Transform keeps every document it made by digest (`projects/{project}/{kind}/{digest}.json`) and names
+  them, with `project`, `agent` (the software manifest Build assembled, handed in with the turn),
+  `coverage.unread` and `exception.observations`. Publish keeps the scenarios document apart, names the working
+  project as its `manifest`, and returns a receipt for every write with the digest read back. Debug proposes a
+  repair with its reason and applies it only when a later request carries the engineer's approval of that
+  repair's digest; its issue is the request less that approval. The runner keeps each visit's `calls`, with
+  whose answer each is, and refuses a controlled answer in a project run. Component source names its revision,
+  its SEJ and, for each range, the operation it serves, its lines and content, or why it is unavailable.
+  `resolution-debug.test.mjs` and `propose.test.mjs` pass.
+- **Still red in `consumer-fixtures.test.mjs`, held to the contracts:**
+  - `transform-without-competitor`: the page reader leaves `agent/js/drawings.js` and `agent/js/page.js` unread,
+    and TRANSFORMED now leaves no file unread. The reader owes those files.
+  - `verify-rule-refused`, `verify-twin-refused` and `publish-rule-refused`: an UNVERIFIED verification needs a
+    failing row, and a `rules` row needs a disposition both ways, which a refused run doesn't have. This is the
+    owner's to settle in `scenario-verification.v1`.
+  - Publish still refuses by throwing its code rather than answering UNPUBLISHED with a reason, and Debug doesn't
+    yet check the approver against the run's admission.
 - **Owed by Foundry:** Foundry's IDE holds the same contracts (the rule in
   [scenario-driven architecture](../../scenario-driven-architecture.md)). Its page still lays its panes out itself;
   it takes `sej/js/windows.js` with a windows document of its own windows, Build through `agent/js/build.js`, and

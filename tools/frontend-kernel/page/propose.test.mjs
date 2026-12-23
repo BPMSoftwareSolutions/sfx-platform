@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { inputs, hold } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
 import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
-import { ctx, initial, spansOf, scenarioSej, apply, shellHtml, targets } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { ctx, initial, spansOf, standsOf, scenarioSej, apply, shellHtml, targets } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
 import { fill } from '../../../live-circuit/circuit/sej/js/model.js';
 import { projectExperience, projectCommands, transformTurn, transformationOf, savedTransformation, proposalSteps } from '../../../live-circuit/circuit/agent/js/project-experience.js';
 import { foldEdits } from '../../../live-circuit/circuit/agent/js/ide.js';
@@ -21,7 +21,7 @@ import { turn } from '../../../docs/coding-agent/transformation-agent/form.mjs';
 import { digest, readPublished } from '../../../docs/coding-agent/publish-project-scenarios/form.mjs';
 // The kept design project's starting states, shared with the consumer fixtures (consumer-fixtures.test.mjs).
 import { D, R, rev, current, request, scopes, replies, reply, alternatives, services, options, off, on, verified, check, fixtureServices,
-  publicationRequest, broken, repair, scenario, debugRequest, reproduce, reviewedFix, transformRequest } from './consumer-bases.mjs';
+  publicationRequest, broken, repair, scenario, debugRequest, reproduce, reviewedFix, transformRequest, agent, approvedDebug } from './consumer-bases.mjs';
 
 // What the agent hands back from a turn beside its outcome: the reading, its SEJ and the documents, the next state, the repair.
 const handing = () => { const handed = []; return { handed, hand: x => handed.push(x) }; };
@@ -29,7 +29,7 @@ const handing = () => { const handed = []; return { handed, hand: x => handed.pu
 // products to the page (the outcome names them only by digest).
 async function transformRun(input, more = {}) {
   const { handed, hand } = handing();
-  const outcome = await turn('transform', input, { D, services: { ...services, read: () => ({ ...options, request }), current: () => true, hand, ...more } });
+  const outcome = await turn('transform', input, { D, agent, services: { ...services, read: () => ({ ...options, request }), current: () => true, hand, ...more } });
   return JSON.parse(JSON.stringify({ ...handed[0], ...outcome }));
 }
 
@@ -90,15 +90,18 @@ test('keep three project edits only on the same reading, checked by content', ()
 
 // Every part's component-source.v1 (the reader's refusals are its consumer fixtures, fixtures/consumers/scenarios-js.json): the spans
 // the review opens, each joined at the imported commit with lines within its file and the import's link.
-test('every part of every scenario answers its component-source.v1 at the imported commit', (t) => {
+test('every part of every scenario answers its component-source.v1 at the imported commit', () => {
   const contract = inlined(contracts.get('frontend/contracts/flow/component-source.v1.schema.json'), contracts.values()), seen = new Set(), departs = [];
   for (const sc of R.document(verified).scenarios) {
     const parts = [...sc.input.fields.map(f => 'field:' + f.name), ...sc.outcomes.map(v => 'variant:' + v.id),
       ...sc.operations.map(o => 'operation:' + o.id), ...scenarioSej(D, sc).steps.filter(s => s.provider).map(s => 'provider:' + s.provider)];
     for (const part of new Set(parts)) {
-      const spans = spansOf(D, verified, sc, part), read = componentSourceOf(D, sc.id, part, spans);
+      // Each span the review opens that serves an operation, at its lines: a file no circuit was drawn for names none.
+      const spans = spansOf(D, verified, sc, part).filter(x => x.serves), read = componentSourceOf(D, sc.id, part, spans, standsOf(D, verified, sc));
+      if (!spans.length) { assert.equal(read, null, part); continue; }
       departs.push(...problems(contract, read).map(p => `${sc.id}/${part} ${p}`));
-      assert.deepEqual(read.spans.map(x => [x.source, x.lines, x.link]), spans.map(x => [x.circuit, x.lines, x.link]), part);
+      assert.deepEqual(read.spans.map(x => [x.circuit ?? null, x.path, x.operation, x.lines, x.link]),
+        spans.map(x => [x.circuit === x.path ? null : x.circuit, x.file, x.serves, x.lines, x.link]), part);
       for (const { path, lines: [a, b] } of spans) {
         const first = D.project.from.files.find(f => f.path === path).origin?.first ?? 1;
         assert.ok(first <= a && a <= b && b < first + D.code[path].split('\n').length, `${path}:${a}-${b}`);
@@ -107,9 +110,6 @@ test('every part of every scenario answers its component-source.v1 at the import
     }
   }
   assert.deepEqual([...seen].sort(), ['input', 'operation', 'outcome', 'provider']);
-  // The design's review names a contribution no circuit was drawn for (an adapter's file) by its path; the contract names a span's source
-  // by circuit. Red until the design settles which.
-  if (departs.length) t.todo(`component-source.v1 has no source for ${departs.length} spans of a file no circuit was drawn for: ${departs[0]}`);
   assert.deepEqual(departs, []);
 });
 
@@ -237,8 +237,11 @@ test('a move follows content and rebinds changed registrations, then stores only
   const data = { ...D, obligations: { ...D.obligations, obligations } }, again = await check(data, next);
   assert.equal(again.status, 'VERIFIED');
   const result = await turn('publish', publicationRequest(again), { D: data, state: next, services: effects });
-  assert.deepEqual(result.stored, [result.document.digest]);
-  assert.deepEqual(new Set(result.reused), new Set((await readPublished(D, published, effects.store)).record.artifacts.map(a => a.digest)));
+  // Only the new binding is written: the publication's binding and the scenarios document that carries it, each read back as written.
+  assert.deepEqual(result.stored.map(x => x.kind).sort(), ['binding', 'scenarios']);
+  assert.ok(result.stored.every(x => x.read === x.digest));
+  assert.equal(result.stored.find(x => x.kind === 'scenarios').digest, result.document.digest);
+  assert.deepEqual(new Set(result.reused.map(x => x.digest)), new Set((await readPublished(D, published, effects.store)).record.artifacts.map(a => a.digest)));
   assert.equal(ctx(data).document(next).digests.semantic, R.document(verified).digests.semantic);
   assert.notEqual(ctx(data).document(next).digests.binding, R.document(verified).digests.binding);
 });
@@ -246,15 +249,22 @@ test('a move follows content and rebinds changed registrations, then stores only
 test('Debug reproduces the failed case, checks the original bytes and verifies the reviewed revision and consumers', async () => {
   const changed = spansOf(D, broken, scenario(broken), 'operation:' + repair.operation).filter(x => x.circuit === repair.source);
   assert.ok(changed.length);
-  assert.deepEqual(componentSourceOf(D, scenario(broken).id, 'operation:' + repair.operation, changed).spans, []);
-  const run = overrides => turn('debug', debugRequest, { D, state: broken, services: { reproduce, reviewedFix, ...overrides } });
-  assert.equal((await run({ reviewedFix: () => null })).reason, 'REVIEW_REQUIRED');
+  // Lines whose content changed are no verified range: named unavailable, never linked.
+  assert.ok(componentSourceOf(D, scenario(broken).id, 'operation:' + repair.operation, changed, standsOf(D, broken, scenario(broken))).spans.every(x => x.unavailable && !x.link));
+  const context = overrides => ({ D, state: broken, services: { reproduce, reviewedFix, ...overrides } });
+  assert.equal((await turn('debug', debugRequest, context({ reviewedFix: () => null }))).reason, 'REVIEW_REQUIRED');
+  // A proposed repair is applied only on the engineer's approval of it by its digest, never on another's.
+  const proposal = await turn('debug', debugRequest, context());
+  assert.equal(proposal.reason, 'REVIEW_REQUIRED');
+  const other = { repair: sha256('another repair'), by: proposal.repair, at: new Date().toISOString() };
+  assert.equal((await turn('debug', { ...debugRequest, approval: other }, context())).reason, 'REVIEW_REQUIRED');
   const wrong = args => ({ ...reproduce(args), input: { different: args.revision } });
-  assert.equal((await run({ reproduce: wrong })).reason, 'RETRY_FAILED');
-  const { handed, hand } = handing(), result = await run({ hand });
+  assert.equal((await approvedDebug(debugRequest, context({ reproduce: wrong }))).reason, 'RETRY_FAILED');
+  const { handed, hand } = handing(), result = await approvedDebug(debugRequest, context(), { services: { reproduce, reviewedFix, hand } });
   assert.equal(result.status, 'FIX_VERIFIED', result.reason);
   assert.deepEqual(handed.map(r => r.state), ['PROPOSED', 'APPLIED']);
   assert.equal(result.repair, digest(handed[1]));
+  assert.equal(handed[0].reason, repair.reason);
   assert.notEqual(result.checks[0].before, result.checks[0].after);
   assert.ok(result.consumers.length && result.consumers.every(c => c.holds));
 });

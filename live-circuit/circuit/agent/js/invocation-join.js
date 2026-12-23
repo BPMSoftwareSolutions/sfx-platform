@@ -58,14 +58,17 @@ export function joinInvocation(kept) {
   const run = valid && isCase(kept, valid) ? valid : null;
   const base = { contractId: ID, run: run?.run ?? kept.id, invocation: run?.invocation ?? kept.id, revision: run?.revision ?? kept.revision,
     circuit: run?.circuit ?? kept.circuit, inputRevision: run?.inputRevision ?? kept.inputRevision, outcome: run?.outcome ?? null };
-  const unexecuted = (/** @type {string} */ reason) => ({ ...base, status: UNEXECUTED, confirmed: false, reason });
+  // What the run handled, read from its own record: every visit it kept with the call it came through, and the case, where its declared
+  // outcome reached the consumer. It compares, places, checks and stores nothing.
+  const handled = (/** @type {boolean} */ confirmed) => ({ compared: 0, placed: 0, checked: 0, traced: run?.visits.length ?? 0, proved: confirmed ? 1 : 0, stored: 0 });
+  const unexecuted = (/** @type {string} */ reason) => ({ ...base, status: UNEXECUTED, confirmed: false, reason, handled: handled(false) });
   const answer = kept.reason ? unexecuted(kept.reason)
     : valid && !run ? unexecuted('RUN_MISMATCH')
     : !run?.outcome ? unexecuted('OUTCOME_MISSING')
     : !rooted(run) ? unexecuted('ROOT_MISMATCH')
     : !output || problems(OUTPUT, output).length || !owns(run, output) ? unexecuted('OUTPUT_MISMATCH')
     : output.file && (!run.visits.some((/** @type {any} */ v) => v.id === output.file.visit) || sha256(output.file.text) !== output.file.digest) ? unexecuted('FILE_MISMATCH')
-    : { ...base, status: EXECUTED, output, confirmed: true };
+    : { ...base, status: EXECUTED, output, confirmed: true, handled: handled(true) };
   const found = problems(ANSWER, answer);
   if (found.length) throw Error(`${ID} breaks its contract: ${found.slice(0, 3).join('; ')}`);
   return answer;

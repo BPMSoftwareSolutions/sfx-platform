@@ -21,7 +21,9 @@ const RUN_ID = RUN.properties.contractId.const, OUTPUT_ID = SHOWN.allOf.find(x =
 // An answer is data. One that can't be copied is no answer.
 const own = value => { try { return structuredClone(value); } catch { throw Error('PROVIDER_UNANSWERED'); } };
 /**
- * Each visit keeps every call with its answer, and the steps its kernel ran. Nothing the adapter
+ * Each visit keeps every call with what it was asked, its answer and whose answer it is, as the reply names it: the bound provider's own,
+ * the only one a project run takes, or a fixture's declared one, the only one a fixture takes. A declared call is answered by the circuit
+ * it invokes, run through its own kernel. Each visit keeps the steps its kernel ran. Nothing the adapter
  * gets or keeps is shared with the publication, another visit or another case. `onStep`, where given, is told of each step of each visit
  * before it runs, by its name and its place among the steps the kernel keeps, and of each visit's end (step and index null).
  */
@@ -51,14 +53,18 @@ export async function executeBound({ D, record, sources, circuit, input, adapter
         node.calls.push(call);
         onEvent?.({ ...call });
         if (op?.invokes) {
+          Object.assign(call, { request: { circuit: dest?.id ?? provider, input: structuredClone(input) }, provenance: 'bound' });
           if (!dest || dest.id !== provider) throw Error('DECLARED_CALL_MISMATCH');
           const child = await visit(dest.id, node.id, operation, [...stack, id]);
           call.answer = { [X.change]: child.change };
         } else {
-          const reply = await adapter.effect({ ...call, circuit: id, input: structuredClone(input),
-            binding: structuredClone(op?.at), answers: structuredClone(answers) });
+          const asked = { circuit: id, input: structuredClone(input), binding: structuredClone(op?.at), answers: structuredClone(answers) };
+          const taken = adapter.mode === 'project' ? 'bound' : 'controlled';
+          Object.assign(call, { request: structuredClone(asked), provenance: taken });
+          const reply = await adapter.effect({ run, revision, visit: node.id, operation, provider, kernel: selected, ...asked });
           if (reply == null || reply.run !== run || reply.visit !== node.id || reply.operation !== operation ||
               reply.kernel !== selected || reply.provider !== provider || reply.answer == null) throw Error('PROVIDER_UNANSWERED');
+          if (reply.provenance !== taken) throw Error(taken === 'bound' ? 'CONTROLLED_ANSWER' : 'UNCONTROLLED_ANSWER');
           call.answer = own(reply.answer);
         }
         answers[operation] = own(call.answer);
@@ -78,9 +84,10 @@ export async function executeBound({ D, record, sources, circuit, input, adapter
 }
 
 /**
- * One invocation. Once any visit ran it is kept as scenario-run.v1, every visit with the call it came through, what it answered
- * and the steps its kernel ran; a record that breaks its contract is a fault of the runner, never handed on. Once the root reached an
- * outcome, what the adapter shows the user is kept as run-output.v1; one that isn't is no output.
+ * One invocation. Once any visit ran it is kept as scenario-run.v1, every visit with the call it came through, each call it made, what it
+ * answered and the steps its kernel ran, and each visit as an event in the order it started, keyed by fixture, input, invocation and
+ * visit; a record that breaks its contract is a fault of the runner, never handed on. Once the root reached an outcome, what the adapter
+ * shows the user is kept as run-output.v1; one that isn't is no output.
  */
 async function invoke({ D, record, sources, request, entry, circuit, adapter, onEvent }, fixture, given) {
   const run = crypto.randomUUID(), visits = [], input = structuredClone(given), inputRevision = sha256(canonical(input));
@@ -89,8 +96,10 @@ async function invoke({ D, record, sources, request, entry, circuit, adapter, on
     const value = { contractId: RUN_ID, run, invocation: visits[0].id, mode: request.mode, revision: record.revision, circuit: request.circuit,
       ...(fixture ? { fixture } : {}), inputRevision,
       visits: visits.map(v => ({ id: v.id, ...(v.parent ? { parent: v.parent } : {}), scenario: v.circuit, ...(v.via ? { via: v.via } : {}),
-        kernel: v.kernel, answer: v.outcome ?? null, steps: (v.steps ?? []).filter(x => !x.skipped).map(x => x.name) })),
-      outcome: visits[0].outcome ?? null };
+        kernel: v.kernel, answer: v.outcome ?? null, steps: (v.steps ?? []).filter(x => !x.skipped).map(x => x.name),
+        calls: v.calls.map(c => ({ provider: c.provider, kernel: c.kernel, request: c.request, answer: c.answer ?? null, provenance: c.provenance })) })),
+      outcome: visits[0].outcome ?? null,
+      events: visits.map((v, seq) => ({ seq, kind: 'visit', ...(fixture ? { fixture } : {}), inputRevision, invocation: visits[0].id, visit: v.id })) };
     const found = problems(RUN, value);
     if (found.length) throw Error(`${RUN_ID} breaks its contract: ${found.slice(0, 3).join('; ')}`);
     return value;
