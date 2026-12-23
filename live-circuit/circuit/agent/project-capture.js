@@ -13,8 +13,8 @@ export async function show({ bundle, state }) {
   const [D, s] = await Promise.all([loaded ??= read(bundle), read(state)]);
   showProject(D, s);
   const beat = beatsOf(D.scenes[s.scene])[s.at - 1];
-  if (!document.querySelector('#sr .sr-stage') || !document.querySelector('.sr-dock .sr-show') ||
-      document.querySelector('.sr-show')?.dataset.scenario !== beat.id ||
+  if (!document.querySelector('#sr .sr-stage') || !document.querySelector('.sr-dock .step-show') ||
+      document.querySelector('.step-show')?.dataset.scenario !== beat.id ||
       new URL(location.href).searchParams.get('view') !== s.view) throw Error(`Project code did not reach ${s.scene}/${beat.id}`);
   await new Promise(requestAnimationFrame);
 }

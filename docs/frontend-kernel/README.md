@@ -88,6 +88,52 @@ scenario-resolution: 72/72 beats held, 15/15 screens captured, 0 findings
 scenario-resolution: complete
 ```
 
+### Decision 23, adopted later on December 22
+
+**Adoption record · December 22, 2026.** The design answered the
+[experience contract audit](experience-contract-audit-2026-12-22.md) the same day. Every contract a consumer names
+has its schema, and each scene ends on its own outcome. The design was read once, as the specification, and written
+into this repository's own source. No file here reads, links or pins it.
+
+What it changes:
+
+- **One schema per contract.** The 29 contracts the experience names each have one file,
+  `agent/frontend/contracts/flow/<id>.schema.json`, in the agent's registry. A versioned contract requires its
+  own `contractId`. The rules that matched a name to some other schema (`sej/js/contract-identities.js`) are retired.
+- **Each scene ends on its own outcome.** A scene's request is exactly its feature's input, and its statuses are
+  exactly its feature's outcomes. A turn hands on its producer's outcome as written, and never sets a `contractId`
+  over the producer's.
+- **Execute is no agent turn.** The circuit view sends `scenario-run-request.v1` to `run-scenario-circuit`, and
+  `agent/js/invocation-join.js` answers `scenario-execution-result.v1`.
+- **Debug proposes, then proves.** The repair is `scenario-repair.v1`, proposed and then applied. The outcome is
+  `scenario-debug-result.v1`.
+- **Ranges are found by content.** A range is `{circuit, content, steps}`. It holds in its own circuit, has moved
+  when exactly one other circuit holds it, and is otherwise stale. An operation whose bound range no longer holds says
+  it's broken.
+- **Evidence answers only its own revision's digest.** Nothing is carried from an earlier revision.
+- **Classified values are redacted, never refused.** A value reaches a model only through its `x-redact`, as a
+  digest or masked. A secret still refuses.
+- **The words are the project's.** Every word of a scenario's label is the project's own, its feature's, or on the
+  `plain` list.
+- **The flow is checked per scene.** A consumer serves exactly the scenarios whose captions name it. Each provider
+  row is of its consumer's kind, and every provider stands on a path from the scene's input to its outcome.
+  [Test 6](../../live-circuit/circuit/agent/frontend/resolution-flow.test.mjs) holds every named contract, every
+  request and outcome and every record the agent computes to its flow schema.
+- **The board's fixture run is retired.** Project code's scenario board no longer runs fixtures in its preview, and
+  its driver (`tools/frontend-kernel/page/project-scenarios.mjs`) is retired. Verify runs every case through its kernel.
+
+| Step | What happened | Where to check or continue |
+| --- | --- | --- |
+| 1. The contracts | The features, the experience contract, the needs, the coverage map and the 29 flow contracts are adopted. The kept evidence holds its digests. | [Settled by decision 23](experience-contract-audit-2026-12-22.md#settled-by-the-designs-decision-23-2026-12-22) |
+| 2. The consumers | The agent's turns, the proposal, publication, the scenario runner, the invocation join and the scenario reader meet their consumer contracts. Each contract is held to its fixtures. | `tools/frontend-kernel/page/fixtures/consumers/` |
+| 3. The page | Transform sends the project's repository and commit, held to its request contract. A project whose import no longer stands has no commit, and the dock says so. | [Project code](project-scenarios.md) |
+| 4. The catalogue forms | The propose, publish and reader forms are published whole. The bind, declare and retain forms are declared and activated, and the transformation agent is bound. | Each waits on the owner's word. |
+
+```text
+scenario-resolution: 73/73 beats held, 15/15 screens captured, 0 findings
+scenario-resolution: complete
+```
+
 ## Deterministic scenario resolution, adopted December 21
 
 **Adoption record · December 21, 2026.** Superseded on December 22 by the record above; kept as evidence.

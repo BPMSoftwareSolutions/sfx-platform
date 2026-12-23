@@ -8,21 +8,23 @@ Feature: Execute a published circuit on project input or computational fixtures 
 
   Background:
     Given the input scenario-run-request.v1
-      | field   | type   | what it is                                                                   | schema                                                 |
-      | circuit | string | The published circuit, by its digest.                                        | {"type":"string"}                                      |
-      | input   | object | Current project input or the selected fixture inputs and controlled answers. | {"type":"object"}                                      |
-      | mode    | string | Run on the project, one fixture or the integrated fixture set.               | {"type":"string","enum":["project","fixture","suite"]} |
+      | field         | type              | what it is                                                                                                | schema                                                 |
+      | circuit       | string            | The circuit to run, by its content digest: a published circuit or the working SEJ file.                   | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}    |
+      | mode          | string            | Run on the project, one fixture or the integrated fixture set.                                            | {"type":"string","enum":["project","fixture","suite"]} |
+      | fixture       | string (optional) | The fixture, or the integrated circuit’s fixture set, by its identity. Left out on project input.         | {"type":"string","pattern":"^[a-z][a-z0-9-]*$"}        |
+      | input         | object            | Current project input, or the working copy of the fixture’s inputs and controlled answers.                | {"type":"object"}                                      |
+      | inputRevision | string            | The supplied input, by its digest. Each valid edit makes a new one, and only its run updates the display. | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}    |
     When Run the selected input or fixtures through the published circuit and stream each effect alongside the active call.
-    Then it ends at one of its outcomes in repository-transformation-result.v1
+    Then it ends at one of its outcomes in scenario-execution-result.v1
       | outcome    | classification | what it means                                                                                                                         | decided by |
       | EXECUTED   | success        | The declared outcome reached the consumer and the engineer can inspect what this invocation displayed in the application or terminal. |            |
       | UNEXECUTED | failure        | The circuit could not run or its user-facing output could not be confirmed. Show the reason and withhold confirmation.                |            |
     And it calls its providers
       | step    | provider             | kind     | takes | spec | what it is asked for                                                                                                          |
-      | files   | sej-editor           | platform |       |      | Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review.       |
-      | prepare | ide-js               | platform |       |      | Select the circuit and its fixtures, validate each edit and isolate working copies from published data.                       |
+      | files   | sej-editor           | module   |       |      | Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review.       |
+      | prepare | ide-js               | module   |       |      | Select the circuit and its fixtures, validate each edit and isolate working copies from published data.                       |
       | execute | run-scenario-circuit | platform |       |      | Execute the integrated circuit through its bound kernels for each input and compare actual effects with fixture expectations. |
-      | display | invocation-join      | platform |       |      | Stream the active visit and application or terminal changes together and retain the result of each case.                      |
+      | display | invocation-join      | module   |       |      | Stream the active visit and application or terminal changes together and retain the result of each case.                      |
 
   @scenario:execute @providers:run-scenario-circuit,invocation-join
   Scenario: Inspect what the user received

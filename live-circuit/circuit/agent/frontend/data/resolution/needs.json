@@ -4,7 +4,7 @@
  "needs": [
   {
    "id": "resolve-by-rule",
-   "title": "During Transform, the agent runs the resolver through the kernel for each public action. The inference model recommends a default among the competing explanations for unexplained behavior. The agent checks the recommendation against the observations and independent resolver verdicts before drafting. Only Publish declares a draft. Wording never changes the meaning.",
+   "title": "During Transform, the agent runs the resolver through the kernel for each public action. The inference model recommends a default among competing explanations, and the agent checks it against the observations and the resolver’s independent verdicts before drafting. Only Publish declares a draft, and wording never changes the meaning. Its catalogue form is the whole of discovery its consumer contract names, from project-facts.v1 and project-observations.v1 to project-scenarios.v1, published by digest from the API catalogue page.",
    "for": "sfx-platform",
    "by": [
     "propose-project-scenarios"
@@ -22,7 +22,7 @@
   },
   {
    "id": "resolver",
-   "title": "The resolver as a versioned capability of the API capability catalogue, written as SEJ (data/sej/resolve-scenario-obligation.json), published by digest, run by the kernel and proven by its fixtures, each reaching the disposition it declares in either order of declarations",
+   "title": "The resolver as a versioned capability of the API capability catalogue, written as SEJ (data/sej/resolve-scenario-obligation.json), published by digest, run by the kernel and proven by its fixtures, each reaching the disposition it declares in either order of declarations. Its SEJ source is a file of sfx-platform’s own repository, taken from data/sej/resolve-scenario-obligation.json by its digest, and the rule set names that file",
    "for": "API capability catalogue",
    "by": [
     "resolve-scenario-obligation"
@@ -35,7 +35,7 @@
   },
   {
    "id": "declare",
-   "title": "Declaring a feature obligation in its six facets (identity, intent, contracts, policies, evidence, bindings), its canonical feature spec linked by identity, authored by the catalogue and stored by the estate as given",
+   "title": "Declaring a feature obligation in its six facets (identity, intent, contracts, policies, evidence, bindings), its canonical feature spec linked by identity, authored by the catalogue and stored by the estate as given. Declared, published and activated from the API catalogue page on the owner’s word, taking and answering exactly the contracts its consumer contract names",
    "for": "API capability catalogue",
    "by": [
     "declare-feature-obligation"
@@ -47,7 +47,7 @@
   },
   {
    "id": "bind",
-   "title": "Binding a declared obligation to a project: the action's request, and the ranges of the project's circuits that discharge each operation, each range kept with the digest of its content",
+   "title": "Binding a declared obligation to a project: the action's request, and the ranges of the project's circuits that discharge each operation, each range bound by its content (its circuit, the digest of its steps and their count), never by a step’s or a function’s name or position. Declared, published and activated from the API catalogue page on the owner’s word, taking and answering exactly the contracts its consumer contract names",
    "for": "API capability catalogue",
    "by": [
     "bind-feature-obligation"
@@ -59,7 +59,7 @@
   },
   {
    "id": "retain",
-   "title": "An accepted or chosen identity kept by project, action and revision, and read by the resolver as accepted, so a question settled once doesn't come back and a contradiction is a conflict, never a silent replacement",
+   "title": "An accepted or chosen identity kept by project, action and revision, and read by the resolver as accepted, so a question settled once doesn't come back and a contradiction is a conflict, never a silent replacement. Declared, published and activated from the API catalogue page on the owner’s word, taking and answering exactly the contracts its consumer contract names",
    "for": "API capability catalogue",
    "by": [
     "retain-scenario-identity"
@@ -71,7 +71,7 @@
   },
   {
    "id": "facts",
-   "title": "The reader answers each public action's facts beside the SEJ: its trigger (a control, an entry, a gesture), the circuits it reaches, its effect classes and what it reads, and whether its inventory is complete, all by rules kept as data, resolved by the revision's digest",
+   "title": "The reader reads every file of the commit, with no cap on files, characters or languages: code into SEJ by rule from its syntax tree, every other file inventoried as data, and a construct no rule writes listed as a hole the model reads until parity makes it a rule. It answers project-facts.v1 for the whole repository by rules kept as data: each public action’s trigger, the circuits it reaches, its effects and reads, whether the inventory is complete, and each circuit’s original lines.",
    "for": "sfx-platform",
    "by": [
     "read-code-into-circuit"
@@ -82,7 +82,7 @@
   },
   {
    "id": "observe",
-   "title": "Each action runs through the kernel selected by its binding. Record setup, the before probe, the event and the after probe separately and retain evidence against the revision digest.",
+   "title": "Each case runs on an observation-request.v1 through the kernel its binding names. The setup, the probe before, the event and the probe after are recorded apart in project-observations.v1, every completion copied before the probe after reads, kept by the revision’s digest and read only at that digest: never carried to, or relabelled for, another revision, which is observed again.",
    "for": "sfx-platform",
    "by": [
     "bound-kernel"
@@ -97,7 +97,7 @@
   },
   {
    "id": "binding-content",
-   "title": "The scenario reader checks each bound range by its content, follows a range whose content moved, and assigns every step of the revision either to an operation or to a reason by rule. Keep the input revision’s repository, commit, file digest and line ranges for every component and its contributing functions.",
+   "title": "The scenario reader finds each bound range by its content (its circuit, the digest of its steps and their count), never by a step’s or a function’s name or position, follows a range whose content moved to the one circuit that holds it, and assigns every step of the revision either to an operation or to a reason by rule. Keep the input revision’s repository, commit, file digest and line ranges for every component and its contributing functions.",
    "for": "sfx-platform",
    "by": [
     "scenarios-js"
@@ -128,6 +128,24 @@
    "beats": [
     "publish#moved/compare-bindings",
     "publish#publish/inspect-publication"
+   ]
+  },
+  {
+   "id": "flow-contracts",
+   "title": "Every contract a consumer of the experience names is a JSON Schema in sfx-platform’s contracts, one per id, taken from contracts/flow by its digest. Each scene’s request is exactly its feature’s input fields, each scene’s outcome states exactly its feature’s outcomes, each versioned contract requires its own contractId, and every value is held to its contract where it is produced and where it is consumed.",
+   "for": "sfx-platform",
+   "by": [
+    "flow-contract-schemas"
+   ],
+   "replaces": [
+    "live-circuit/circuit/agent/frontend/contracts (the contract ids the consumers hand each other with no schema)"
+   ],
+   "beats": [
+    "transform#ask/transform",
+    "verify#verify/verify",
+    "publish#publish/publish",
+    "execute#run/execute",
+    "debug#regression/verify-fix"
    ]
   },
   {
@@ -229,7 +247,7 @@
   },
   {
    "id": "agent",
-   "title": "The authorized agent transforms the code, verifies scenarios and publishes only on approval. In Debug it explains the reproduced divergence, proposes a bounded repair, identifies affected consumers and applies a reviewed change in isolation. The original evidence, published revision and expected outcomes remain intact.",
+   "title": "The authorized agent transforms the code, hands Verify and Publish to the verifier and the publisher, and publishes only on approval. In Debug it explains the reproduced divergence and proposes a bounded repair, applied in isolation on review. Each turn ends on its scene’s outcome contract as its producer wrote it. TRANSFORMED is never a verification. A classified value is redacted before a model reads it, never refused. It is bound by identity and digest in the catalogue generation that serves Project code.",
    "for": "sfx-platform",
    "by": [
     "transformation-agent"
@@ -245,7 +263,7 @@
   },
   {
    "id": "models",
-   "title": "The inference model must propose competing obligations, choose one default and justify it with predicted and observed effects for each case. The agent checks the response against the current revision. The resolver tests the candidates independently. The wording model only labels settled results.",
+   "title": "The inference model must propose competing obligations, choose one default and justify it with predicted and observed effects for each case. The agent checks the response against the current revision. The resolver tests the candidates independently. The wording model only labels settled results. Every word of a label is the project’s own (its identifiers, strings and comments), its feature’s, or a plain word data/wording.json lists.",
    "for": "sfx-platform",
    "by": [
     "inference-model",
@@ -258,7 +276,7 @@
   },
   {
    "id": "publish",
-   "title": "Publishing persists the canonical features and their scenario circuits in cloud storage, each by its digest, on the engineer’s one approval of the pattern: the catalogue declares each feature it hasn’t declared, the estate stores it as given, and a revision whose meaning is unchanged stores only its new binding",
+   "title": "On the engineer’s one approval of the pattern, Publish persists the canonical features and their scenario circuits in cloud storage, each by its digest: the catalogue declares each feature it hasn’t declared, the estate stores it as given, and a revision whose meaning is unchanged stores only its new binding. Its request is scenario-publication-request.v1, its authorization the approved pattern’s digest, who approved it and when; its catalogue form is published from the API catalogue page.",
    "for": "sfx-platform",
    "by": [
     "publish-project-scenarios"

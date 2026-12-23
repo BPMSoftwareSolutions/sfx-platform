@@ -1,0 +1,289 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/project-facts.v1.json",
+ "title": "What the code reader answers by rule",
+ "description": "Every file of the commit, read: code into SEJ by rule in every language a reading profile covers, every other file inventoried as data. A construct no rule writes is a hole listed for the model; the inventory is complete only when no file is left unread. Each public behavior’s trigger, reach, effects and reads are answered by rule, with the original lines of every circuit it writes. Classified values are named by declaration and reach no model unredacted.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "repository",
+  "commit",
+  "revision",
+  "inventory",
+  "actions",
+  "origins"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-facts.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 120
+  },
+  "repository": {
+   "type": "string"
+  },
+  "commit": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{40}$"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "inventory": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "files",
+    "read",
+    "holes",
+    "complete"
+   ],
+   "properties": {
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "read": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "holes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "path",
+       "lines",
+       "construct"
+      ],
+      "properties": {
+       "path": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "\\S"
+       },
+       "lines": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "integer",
+         "minimum": 1
+        }
+       },
+       "construct": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "\\S"
+       }
+      }
+     }
+    },
+    "complete": {
+     "type": "boolean"
+    }
+   }
+  },
+  "actions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "trigger",
+     "sources",
+     "effects",
+     "reads"
+    ],
+    "properties": {
+     "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "kind",
+       "action",
+       "at"
+      ],
+      "properties": {
+       "kind": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 120
+       },
+       "action": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "\\S"
+       },
+       "at": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 200,
+         "pattern": "\\S"
+        }
+       }
+      }
+     },
+     "sources": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$",
+       "maxLength": 120
+      }
+     },
+     "effects": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80,
+       "pattern": "\\S"
+      }
+     },
+     "reads": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200,
+       "pattern": "\\S"
+      }
+     },
+     "unclassed": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200,
+       "pattern": "\\S"
+      }
+     }
+    }
+   }
+  },
+  "origins": {
+   "type": "object",
+   "description": "Each circuit the reader wrote, by its id: the file and the original lines it came from.",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "lines"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "\\S"
+     },
+     "lines": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    }
+   }
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "inventory": {
+      "properties": {
+       "complete": {
+        "const": true
+       }
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "inventory": {
+      "properties": {
+       "holes": {
+        "maxItems": 0
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "examples": [
+  {
+   "contractId": "project-facts.v1",
+   "project": "tiny-svg-editor",
+   "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+   "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+   "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+   "inventory": {
+    "files": 4,
+    "read": 4,
+    "holes": [],
+    "complete": true
+   },
+   "actions": [
+    {
+     "trigger": {
+      "kind": "control",
+      "action": "+ Circle",
+      "at": [
+       "src-main-initialize/raise-42"
+      ]
+     },
+     "sources": [
+      "src-index-each-line-20",
+      "src-index-sel",
+      "src-index-set-attrs",
+      "src-main-full",
+      "src-main-make",
+      "src-main-make-shape",
+      "src-main-on-line-225",
+      "src-main-place",
+      "src-main-select",
+      "src-main-shape"
+     ],
+     "effects": [
+      "drawing.update"
+     ],
+     "reads": []
+    }
+   ],
+   "origins": {
+    "src-main-start": {
+     "path": "src/main.js",
+     "lines": [
+      93,
+      95
+     ]
+    }
+   }
+  }
+ ]
+}

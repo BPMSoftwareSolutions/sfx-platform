@@ -81,7 +81,8 @@
    "items": {
     "type": "string",
     "minLength": 1,
-    "maxLength": 200
+    "maxLength": 200,
+    "pattern": "\\S"
    },
    "description": "What it may never do: the bounds of its authority, each checkable."
   },
@@ -151,11 +152,14 @@
   "steps": {
    "type": "array",
    "minItems": 1,
+   "uniqueItems": true,
    "items": {
     "type": "string",
     "minLength": 1,
-    "maxLength": 300
-   }
+    "maxLength": 300,
+    "pattern": "\\S"
+   },
+   "description": "One plain sentence each, said once: no clause repeated and none blank."
   }
  }
 }

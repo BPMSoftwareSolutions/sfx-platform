@@ -9,9 +9,10 @@ import { contracts } from '../../../live-circuit/circuit/agent/js/data.js';
 import { addressOf, initial } from '../../../live-circuit/circuit/agent/js/frontend.js';
 import { beatsOf, ctx, fixtureRun, seek } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
 import { readScenarios, SCENARIOS } from '../../../live-circuit/circuit/agent/js/scenarios.js';
+import { inlined } from '../../../live-circuit/circuit/contract-check.js';
 
 const D = bundle(), R = ctx(D);
-const schema = contracts.get('frontend/contracts/project-scenarios.schema.json');
+const flow = contracts.get('frontend/contracts/flow/project-scenarios.v1.schema.json'), schema = flow && inlined(flow, contracts.values());
 const { screens } = mapOf('scenario-resolution');
 assert.ok(schema && screens.length);
 // Project code owns the address. Exercise it with a kept IDE project, independent of the scene renderer.

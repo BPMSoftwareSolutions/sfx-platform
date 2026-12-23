@@ -216,6 +216,10 @@
        "type": "string",
        "minLength": 1,
        "description": "Bytes handed to the isolated writer, checked against its visit before a fixture can supply them."
+      },
+      "contractId": {
+       "const": "run-output.v1",
+       "description": "Set when the output is handed on as run-output.v1; the design’s recorded outputs leave it out."
       }
      }
     },
@@ -284,6 +288,10 @@
       "inputDigest": {
        "type": "string",
        "pattern": "^sha256:[a-f0-9]{64}$"
+      },
+      "contractId": {
+       "const": "run-output.v1",
+       "description": "Set when the output is handed on as run-output.v1; the design’s recorded outputs leave it out."
       }
      }
     }

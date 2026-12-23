@@ -17,8 +17,8 @@
  *   ideInitial(D, scene) · ideApply(D, s, k, id, t) · ideBegin(D, s, beat) · ideType(D, s, t, text, append) · ideTargets(D, S, out)
  *   ideVia(D, S, t) · ideSteps(D, S) · ideBar(D, S) · ideScreen(D, S) · ideDock(D, S) · here(D, S) · boardOf(D, S) · circuitFor(D, P, src)
  *   ideSej(D, S, 'one'|'all')   the SEJ the board shows, as a file to download
- *   scenarioBoardHtml(D, S) · scenariosOf(D, S) · scenarioShown(D, S) · scenarioDecision(D, S, accept) · scenarioProposal(D, S, doc) · ideChecking(S, run) · ideSeen(D, S, fixture, report)
- *                               the project's scenarios on the board (docs/frontend-kernel/project-scenarios.md)
+ *   scenarioBoardHtml(D, S) · scenariosOf(D, S) · scenarioShown(D, S)
+ *                               the project's scenarios (project-scenarios.v1) on the board, each range found by its content
  */
 import { fixtureButton } from '../../sej/js/inspect.js';
 import { projectChip } from '../../console-layout.js';
@@ -32,9 +32,8 @@ import { tieout, fixtureStrip as stripOf, tieStyle as styleOf } from './board.js
 import { ruled, tiesOfRun, stillOf } from './ties.js';
 import { uiHtml } from '../../kernel/js/embodied.js';
 import { framesOf, segmentsOf, pageAt, partsOf } from './playback.js';
-import { SCENARIOS, readScenarios, eventSourceOf } from './scenarios.js';
-import { scenarioVerificationOf, variantStandingOf } from '../../sej/js/verify-scenario.js';
-import dispositions from '../../sej/data/dispositions.json' with { type: 'json' };
+import { SCENARIOS, readScenarios } from './scenarios.js';
+import { inlined } from '../../contract-check.js';
 import { contracts as held, W as agent } from './data.js';
 import { resolutionPage, resolutionDock, savedDrawing, projectTabs } from './resolution-view.js';
 
@@ -100,7 +99,7 @@ const last = (/** @type {string} */ p) => p.split('/').at(-1) ?? p;
 export function ideInitial(D, scene) {
   if (!scene.project) return null;
   const P = D.projects[scene.project];
-  return { project: P.id, view: projectView(scene.view).id, files: P.texts, opened: P.texts, good: P.texts, was: null, history: [], open: [P.open], tab: P.open, diff: false, source: null, part: null, hit: null, hop: null, act: null, side: 'draft', pane: 'checks', wide: null, revs: [], run: null, fixtures: P.fixtures.filter((/** @type {any} */ f) => !f.added).map((/** @type {any} */ f) => f.id), receipt: null, turns: [], found: null, scenario: null, selected: null, bind: 0, seen: {}, checking: null };
+  return { project: P.id, view: projectView(scene.view).id, files: P.texts, opened: P.texts, good: P.texts, was: null, history: [], open: [P.open], tab: P.open, diff: false, source: null, part: null, hit: null, hop: null, act: null, side: 'draft', pane: 'checks', wide: null, revs: [], run: null, fixtures: P.fixtures.filter((/** @type {any} */ f) => !f.added).map((/** @type {any} */ f) => f.id), receipt: null, turns: [], found: null, scenario: null, selected: null, bind: 0, checking: null };
 }
 
 /** @type {WeakMap<any, any>} */
@@ -290,7 +289,7 @@ export function ideApply(D, s, k, id, t) {
     return true;
   }
   if (k === 'view' && id === projectView(id).id) { s.ide = { ...I, view: id }; return true; }
-  if (k === 'cam' || t === 'scfx:run') return true;
+  if (k === 'cam') return true;
   if (k === 'chip' || t === 'top') {
     s.tie = null;
     s.ide = { ...I, scenario: k === 'chip' ? id : null, selected: null, bind: 0, part: null, hit: null, hop: null, also: null };
@@ -301,13 +300,10 @@ export function ideApply(D, s, k, id, t) {
     const { at } = bindingAt(scenarioShown(D, s), selected, bind);
     const next = { ...I, selected, bind, part: null, hit: null, hop: null, also: null };
     s.tie = null;
-    // Keep the scenario on the board. The SEJ pane follows the binding.
-    if (at?.resolved && scenariosOf(D, s).same) {
-      const step = here(D, s).B.sources[at.circuit].steps.find((/** @type {any} */ x) => at.steps.includes(x.name));
-      if (step) {
-        const part = step.provider ? 'provider:' + step.provider : 'operation:' + step.name;
-        Object.assign(next, openPart(D, s, at.circuit, part), { selected, bind, hop: null, also: null, pane: 'sej' });
-      }
+    // Keep the scenario on the board. The SEJ pane follows the binding to the run its content was found at, where it was followed to.
+    if (at?.holds && at.found) {
+      const step = at.found.run[0], part = step.provider ? 'provider:' + step.provider : 'operation:' + step.name;
+      Object.assign(next, openPart(D, s, at.found.circuit, part), { selected, bind, hop: null, also: null, pane: 'sej' });
     }
     s.ide = next;
     return true;
@@ -535,7 +531,8 @@ export function boardOf(D, S) {
 }
 // ------------------------------------------------------------------ the scenarios, on the board
 
-const SCHEMA = 'frontend/contracts/project-scenarios.schema.json';
+/** The document's contract, project-scenarios.v1, with the resolution document it names drawn in. */
+const SCHEMA = inlined(held.get('frontend/contracts/flow/project-scenarios.v1.schema.json'), held.values());
 /** @type {Map<string, any>} */
 const scenarioReads = new Map();
 /**
@@ -548,7 +545,7 @@ export function scenariosOf(D, S) {
   if (c.unread || typeof text !== 'string') return { absent: true };
   const key = `${c.B.digest}|${sha256(text)}`;
   if (!scenarioReads.has(key)) {
-    scenarioReads.set(key, readScenarios({ [SCENARIOS]: text }, { digest: c.B.digest, sources: c.B.sources }, held.get(SCHEMA), held.get('frontend/contracts/resolution-document.schema.json')));
+    scenarioReads.set(key, readScenarios({ [SCENARIOS]: text }, { sources: c.B.sources }, SCHEMA));
     if (scenarioReads.size > 50) scenarioReads.delete(/** @type {string} */ (scenarioReads.keys().next().value));
   }
   return scenarioReads.get(key);
@@ -564,28 +561,6 @@ function bindingAt(sc, selected, bind) {
   return { op, at: op?.at[bind] };
 }
 
-/** What a fixture's observation is held to: the revision it ran on and the fixture as it was. @param {any} D @param {any} S @param {any} fx */
-const fixtureKey = (D, S, fx) => `${here(D, S).B.digest}|${sha256(canonical(fx))}`;
-/** @type {Map<string, any[]>} */
-const standings = new Map();
-/**
- * What each outcome variant of a scenario stands at, worked out by the shared verifier (sej/js/verify-scenario.js) from what its fixtures
- * saw on the revision shown. An observation made on another revision, or of a fixture since changed, is never taken for a current one: its
- * variant is STALE, as is every variant of a scenario whose bindings no longer resolve. @param {any} D @param {any} S @param {any} sc
- */
-function standingOf(D, S, sc) {
-  const c = here(D, S), seen = S.ide.seen ?? {}, /** @type {Record<string, any>} */ now = {}, old = new Set();
-  for (const f of sc.fixtures) { const v = seen[f.id]; if (v?.at === fixtureKey(D, S, f)) now[f.id] = v.report; else if (v) old.add(f.outcome); }
-  const key = sha256(canonical([c.B.digest, sc, now]));
-  if (!standings.has(key)) {
-    standings.set(key, variantStandingOf(scenarioVerificationOf({ scenario: sc, source: eventSourceOf(sc), world: c.B.sources, kernel: D.kernel.kernel.id, observed: now })));
-    if (standings.size > 50) standings.delete(/** @type {string} */ (standings.keys().next().value));
-  }
-  const stale = scenariosOf(D, S).stale.some((/** @type {any} */ y) => y.scenario === sc.id);
-  return /** @type {any[]} */ (standings.get(key)).map((r) => (stale || (old.has(r.variant) && !sc.fixtures.some((/** @type {any} */ f) => f.outcome === r.variant && now[f.id])) ? { ...r, disposition: dispositions.stale, reason: null } : r));
-}
-/** Whether a scenario's fixtures can be run: the revision runs in the preview, and the board shows it. @param {any} D @param {any} S @param {any} sc */
-const checkable = (D, S, sc) => { const c = here(D, S); return !!sc?.fixtures.length && !!S.ide.run?.page && !!c.RR?.page && !S.ide.run.error && (c.side === 'run' || c.same) && !S.ide.checking && !scenariosOf(D, S).stale.some((/** @type {any} */ y) => y.scenario === sc.id); };
 /** Whether the agent can be asked to propose this revision's scenarios: the active catalogue serves its command, and a revision runs. @param {any} D @param {any} S */
 const proposable = (D, S) => { const c = here(D, S); return D.proposes === true && !S.ide.typing && !D.proposing?.busy && !S.ide.checking && !!c.rev && (c.side === 'run' || c.same); };
 /** Whether the agent can make this revision's assembly: it can propose for the revision the board shows, and no scenario is kept for it. @param {any} D @param {any} S */
@@ -596,65 +571,6 @@ export const agentProposes = (D, S) => { const x = scenariosOf(D, S); return pro
  */
 export const agentStarts = (D, S, made) => D.authorizedProject === S.ide.project && agentProposes(D, S) &&
   (made || here(D, S).RR?.digest !== readProject(D, D.projects[S.ide.project], S.ide.opened).digest);
-/** A scenarios document as the project keeps it: none left, the file dropped (null). @param {any} doc @returns {string | null} */
-const textOf = (doc) => (doc?.scenarios.length ? `${JSON.stringify(doc, null, 1)}\n` : null);
-/**
- * The person's word on the scenario shown, as the document the project keeps then: Accept turns its identity to declared (accepted for
- * this revision, where every binding the document claims resolves on it), Reject removes it. The page keeps it as an edit of the project
- * (page.js), only on the press. Undefined where there is nothing to decide. @param {any} D @param {any} S @param {boolean} accept
- * @returns {string | null | undefined}
- */
-export function scenarioDecision(D, S, accept) {
-  const x = scenariosOf(D, S), sc = scenarioShown(D, S);
-  if (!x.doc || !sc) return undefined;
-  const doc = structuredClone(x.doc);
-  if (accept) {
-    doc.scenarios = doc.scenarios.map((/** @type {any} */ y) => (y.id === sc.id ? { ...y, identity: 'declared' } : y));
-    if (!x.same && !x.stale.length) doc.revision = here(D, S).B.digest;
-  } else doc.scenarios = doc.scenarios.filter((/** @type {any} */ y) => y.id !== sc.id);
-  return textOf(doc);
-}
-/**
- * A proposal the agent answered, as the document the project keeps then: what the person accepted stays, and every proposed scenario is
- * the proposal's. @param {any} D @param {any} S @param {any} proposed a document held to the contract @returns {string | null}
- */
-export function scenarioProposal(D, S, proposed) {
-  const kept = (scenariosOf(D, S).doc?.scenarios ?? []).filter((/** @type {any} */ y) => y.identity === 'declared'), ids = new Set(kept.map((/** @type {any} */ y) => y.id));
-  return textOf({ ...proposed, scenarios: [...kept, ...proposed.scenarios.filter((/** @type {any} */ y) => !ids.has(y.id))] });
-}
-/** The fixture running now, or none. @param {any} S @param {{ scenario: string, fixture: string } | null} run */
-export const ideChecking = (S, run) => ({ ...S, ide: { ...S.ide, checking: run } });
-/** What a fixture's frame reported, kept for the revision it ran on and the fixture as it was. @param {any} D @param {any} S @param {any} fx @param {any} report */
-export const ideSeen = (D, S, fx, report) => ({ ...S, ide: { ...S.ide, seen: { ...S.ide.seen, [fx.id]: { at: fixtureKey(D, S, fx), report } } } });
-
-/** A disposition, or why nothing is claimed, as a chip with its words (sej/data/dispositions.json). @param {any} r @param {string} none */
-function standingChip(r, none) {
-  const d = r?.disposition ? dispositions.dispositions.find((x) => x.id === r.disposition) : null;
-  if (d) return guideWord(d.tone === 'green' ? 'check-circle' : d.tone === 'red' ? 'difference' : 'stale', d.id, d.about, `tone-${d.tone}`);
-  const why = r?.reason ? dispositions.reasons.find((x) => x.id === r.reason) : null;
-  return why ? guideWord('info', why.id, why.about, 'tone-plain') : `<small class="fk-sc-none">${esc(none)}</small>`;
-}
-/** A value seen or wanted, short enough for a line. @param {any} v */
-const briefly = (v) => { const t = JSON.stringify(v) ?? 'null'; return t.length > 60 ? `${t.slice(0, 58)}…` : t; };
-
-/** What the shared verifier saw for the selected scenario. @param {any} D @param {any} S @param {any} sc */
-function caseResults(D, S, sc) {
-  const I = S.ide, W = D.ide.scenarios, rows = standingOf(D, S, sc);
-  const variants = sc.outcomes.map((/** @type {any} */ o) => esc(o.label) + ' ' + standingChip(rows.find(r => r.variant === o.id), W.notRun));
-  // Each fixture: what it proves, and, once it ran, what each expectation saw.
-  const checks = new Map(rows.flatMap((r) => (r.result?.checks ?? []).map((/** @type {any} */ k) => [k.fixture, k])));
-  const fixtures = sc.fixtures.map((/** @type {any} */ f) => {
-    const k = checks.get(f.id), running = I.checking?.scenario === sc.id && I.checking.fixture === f.id, variant = sc.outcomes.find((/** @type {any} */ o) => o.id === f.outcome);
-    const state = running ? `<small class="fk-sc-busy" role="status">${icon('stopwatch')}<span>${esc(fill(W.running, { label: f.label }))}</span></small>`
-      : !k || k.state === 'notRun' ? (k?.reason ? `<small class="fk-sc-fail">${esc(fill(W.frameFailed, { why: k.reason }))}</small>` : `<small class="fk-sc-none">${esc(W.notRun)}</small>`) : '';
-    const said = (k?.rows ?? []).map((/** @type {any} */ r) => `<li class="${r.holds ? 'is-held' : 'is-broken'}">${icon(r.holds ? 'check' : 'x')}<span>${esc(r.says)}</span>${r.holds ? '' : `<small>${esc(fill(W.saw, { saw: briefly(r.saw) }))} · ${esc(fill(W.wanted, { wanted: briefly(r.wanted) }))}</small>`}</li>`).join('');
-    const why = k?.state === 'failed' && k.cause === 'incomplete' ? `<small class="fk-sc-fail">${esc(fill(W.frameFailed, { why: k.reason ?? '' }))}</small>` : '';
-    return `<li class="fk-sc-f"><span class="fk-sc-fh">${icon('fixture')}<b>${esc(f.label)}</b><small>${esc(fill(W.proves, { variant: variant?.label ?? f.outcome }))}</small>${state}</span>${said ? `<ul class="fk-sc-rows">${said}</ul>` : ''}${why}</li>`;
-  }).join('');
-  const check = btn('scfx:run', icon('fixture') + esc(W.run), 'act', W.fixturesSays, !checkable(D, S, sc));
-  return '<details class="fk-sc-fx"><summary>' + esc(W.fixtures) + ' · ' + variants.join(' · ') + '</summary>' + check + '<ol>' + fixtures + '</ol></details>';
-}
-
 /** A saved reading supplies no resolver result. Only a resolved revision
  * can advance through the five verbs. The preview still runs by digest.
  * @param {any} D @param {any} S */
@@ -665,7 +581,6 @@ export function scenarioBoardHtml(D, S) {
   const note = (/** @type {string} */ text) => '<p class="ed-note" role="status">' + icon('info') + '<span>' + esc(text) + '</span></p>';
   /** @param {any} y */
   const sourceFor = y => {
-    if (!x.canonical) return eventSourceOf(y);
     const source = D.transformed?.digest === x.doc.revision ? D.transformed.sources?.[y.id] : c.B.sources[y.id];
     return source?.id === y.id && y.operations.every((/** @type {any} */ op) =>
       source.steps?.some((/** @type {any} */ step) => step.name === op.id)) ? source : null;
@@ -681,7 +596,7 @@ export function scenarioBoardHtml(D, S) {
     if (c.unread && (!Object.keys(I.files).some(code) || !(DECLARED in I.files))) body = startHtml(D, S, c.R.error?.says ?? '');
     else if (c.unread && c.R.error?.says && !D.reading) body = note(c.R.error.says);
     else body = (D.reading ? note(D.ide.board.reading) : '') + (D.proposing?.busy ? note(W.working) : D.proposing?.code ? note(fill(W.proposeFailed, D.proposing)) : asks ? note(V.asks) : '');
-  } else if (x.canonical && x.scenarios.some((/** @type {any} */ y) => !sourceFor(y))) {
+  } else if (x.scenarios.some((/** @type {any} */ y) => !sourceFor(y))) {
     body = asks ? note(V.asks) : '';
   } else {
     const chips = (sc ? [sc] : x.scenarios).map((/** @type {any} */ y) => {
@@ -692,12 +607,13 @@ export function scenarioBoardHtml(D, S) {
     if (sc) {
       const { op, at } = bindingAt(sc, I.selected, I.bind);
       const back = btn('top', icon('back') + esc(surface.levels[0].label), 'act');
-      const binds = op?.at.map((/** @type {any} */ a, /** @type {number} */ i) => btn('bind:' + i, esc(a.from ? fill(W.range, a) : fill(W.whole, a)), 'seg-b' + (a === at ? ' on' : ''), !x.same || !a.resolved ? W.staleOne : op.label, !x.same || !a.resolved)).join('') ?? '';
+      // Each range is labelled by the steps its content was found at, where it was followed to; one found nowhere, or in several circuits, is stale.
+      const named = (/** @type {any} */ a) => !a.found ? esc(a.circuit) : esc(fill(a.found.whole ? W.whole : W.range, { circuit: a.found.circuit, from: a.found.first, to: a.found.last }));
+      const binds = op?.at.map((/** @type {any} */ a, /** @type {number} */ i) => btn('bind:' + i, named(a), 'seg-b' + (a === at ? ' on' : ''), a.holds ? op.label : W.staleOne, !a.holds)).join('') ?? '';
       body += '<div class="sr-path">' + back + '<b>' + esc(sc.label) + '</b><span>' + esc(sc.event.responsibility ?? sc.event) + '</span></div>';
       if (op) body += '<div class="sr-obs"><b>' + esc(op.label) + '</b>' + esc(op.does) + '<span class="seg">' + binds + '</span></div>';
     }
     body += savedDrawing({ surface, look }, chips, I);
-    if (sc && !x.canonical) body += caseResults(D, S, sc);
   }
   const panel = rules ? 'sr-rulesl' : 'sr-asml';
   return '<section class="fk-idp fk-idboard sr-surface" aria-label="' + esc(view.label) + '">' + head + '<div id="sr" class="fk-idbody"><div class="lens sr-run ' + panel + '">' + body + '</div></div></section>';
@@ -809,11 +725,10 @@ function sourceHtml(D, S) {
 export function previewRun(D, S) {
   const c = here(D, S), I = S.ide;
   if (I.run?.page && c.RR?.page) {
-    // A scenario's fixture runs in a fresh frame of its own on the same revision, and so does the look taken before the agent proposes
-    // scenarios; the revision opens again once it is done.
+    // The look taken before the agent proposes scenarios runs in a fresh frame of its own on the same revision; the revision opens again once
+    // it is done.
     const look = I.checking?.look === true;
-    const fx = I.checking && !look ? scenariosOf(D, S).scenarios?.find((/** @type {any} */ x) => x.id === I.checking.scenario)?.fixtures.find((/** @type {any} */ f) => f.id === I.checking.fixture) ?? null : null;
-    return { key: [I.project, c.RR.digest, I.run.instance, ...(fx ? ['fixture', fx.id] : look ? ['look'] : [])].join('|'), page: c.RR.page, ...(fx ? { fixture: fx } : look ? { look } : {}) };
+    return { key: [I.project, c.RR.digest, I.run.instance, ...(look ? ['look'] : [])].join('|'), page: c.RR.page, ...(look ? { look } : {}) };
   }
   if (!c.app || !c.RR || !c.fx) return null;
   const at = S.still ? null : playedAt(D, S);

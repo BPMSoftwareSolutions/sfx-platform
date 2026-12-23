@@ -52,19 +52,21 @@ test('Project code serves each resolution document, feature, contract and module
   assert.deepEqual([...registry.features].sort(), filesOf(FEATURES));
   for (const file of registry.features) assert.deepEqual(CIRCUIT_FILES.get('/circuit/agent/' + file), ['agent/' + file, 'text/plain; charset=utf-8'], file);
   assert.deepEqual([...own].sort(), filesOf('frontend/contracts/').filter((f) => CONTRACT.test(f)));
-  assert.ok(registry.contracts.includes('frontend/contracts/component-source.schema.json'), 'the component source a range answers is registered');
+  // The component source a range answers is a flow contract, held with the rest by resolution-flow.test.mjs.
+  assert.ok(registry.contracts.includes('frontend/contracts/flow/component-source.v1.schema.json'), 'the component source a range answers is registered');
   const files = [...documents.map((/** @type {any} */ d) => d.file), ...registry.contracts, ...registry.features];
   assert.equal(new Set(files).size, files.length, 'the registry names a file twice');
-  for (const file of [...documents.map((/** @type {any} */ d) => d.file), ...own, 'frontend/contracts/component-source.schema.json']) assert.equal(CIRCUIT_FILES.get('/circuit/agent/' + file)?.[0], 'agent/' + file, file);
+  for (const file of [...documents.map((/** @type {any} */ d) => d.file), ...own]) assert.equal(CIRCUIT_FILES.get('/circuit/agent/' + file)?.[0], 'agent/' + file, file);
   // A contract of the shared engine's a document names is the engine's, served where the engine serves it.
   for (const file of registry.contracts.filter((/** @type {string} */ f) => f.startsWith('../'))) {
     assert.match(file, /^\.\.\/sej\/contracts\//);
     assert.equal(CIRCUIT_FILES.get('/circuit/' + file.slice(3))?.[0], file.slice(3), file);
     assert.equal(CIRCUIT_FILES.get('/circuit/agent/' + file), undefined, file);
   }
-  for (const file of [...own, 'frontend/contracts/component-source.schema.json']) assert.deepEqual(unknown(json(file)), [], file);
-  for (const name of ['resolution', 'resolution-view', 'resolution-camera', 'resolution-trials', 'resolution-visual', 'project-files', 'editor']) assert.equal(CIRCUIT_FILES.get(`/circuit/agent/js/${name}.js`)?.[0], `agent/js/${name}.js`, name);
+  for (const file of own) assert.deepEqual(unknown(json(file)), [], file);
+  for (const name of ['resolution', 'resolution-view', 'resolution-camera', 'resolution-trials', 'project-files', 'editor']) assert.equal(CIRCUIT_FILES.get(`/circuit/agent/js/${name}.js`)?.[0], `agent/js/${name}.js`, name);
   assert.equal(CIRCUIT_FILES.get('/circuit/sej/js/experience.js')?.[0], 'sej/js/experience.js', 'the engine\'s experience reader');
+  assert.equal(CIRCUIT_FILES.get('/circuit/sej/js/visual.js')?.[0], 'sej/js/visual.js', 'the engine\'s step evidence');
   for (const [file] of CIRCUIT_FILES.values()) {
     assert.doesNotMatch(file, /(?:resolution-design\.mjs|resolution(?:-[a-z]+)?\.test\.mjs|resolution\.json\.gz)$/, file);
     assert.doesNotMatch(file, /^(?:\.\.\/)*docs\//, file);
@@ -97,7 +99,7 @@ test('the kept evidence and every scenarios document and resolution record the r
   assert.ok(Object.keys(D.scenes).length > 0);
 });
 
-test('every consumer downstream of the experience holds a consumer contract, on a path from a feature\'s input to an outcome', () => {
+test('every consumer downstream of the experience holds a consumer contract, on a path from its scene\'s input to its outcome', () => {
   const ids = new Set(CS.map((c) => c.id)), scen = new Map(FS.flatMap((F) => F.scenarios.map((/** @type {any} */ x) => [x.id, F.id])));
   assert.equal(ids.size, CS.length, 'every consumer contract is named once');
   for (const side of X.service.sides) for (const b of side.by) assert.ok(CS.some((c) => c.id === b && c.side === side.side), `${b} realizes the service's ${side.side} and holds no consumer contract there`);
@@ -107,21 +109,36 @@ test('every consumer downstream of the experience holds a consumer contract, on 
   assert.ok(CS.some((c) => c.kind === 'model'), 'the models involved hold consumer contracts');
   for (const c of CS) for (const x of c.serves) assert.ok(scen.has(x), `${c.id} serves ${x}, which no feature has a scenario for`);
   for (const [x, F] of scen) assert.ok(CS.some((c) => c.serves.includes(x)), `no consumer serves ${F}'s scenario ${x}`);
-  // Each feature has its own input and outcome: the flow runs from every feature's input to every feature's outcome.
+  // A consumer serves exactly the scenarios whose captions name it, and a feature's providers are exactly the ones its captions name, each
+  // of its consumer's kind.
+  for (const c of CS) for (const x of c.serves) assert.ok(FS.some((F) => F.scenarios.some((/** @type {any} */ sc) => sc.id === x && sc.providers.includes(c.id))), `${c.id} serves ${x}, whose caption doesn't name it`);
+  for (const F of FS) {
+    const tagged = new Set(F.scenarios.flatMap((/** @type {any} */ x) => x.providers)), table = F.providers.map((/** @type {any} */ p) => p.id);
+    assert.deepEqual([...tagged].sort(), [...table].sort(), `${F.id}'s provider table is not the providers its captions name`);
+    for (const p of F.providers) assert.equal(p.kind, CS.find((c) => c.id === p.id)?.kind, `${F.id} names ${p.id} a ${p.kind}, and its consumer contract says otherwise`);
+  }
+  // Each feature has its own input and outcome. Every contract consumed is an input or produced, and every contract produced is consumed
+  // or is an outcome.
   const IN = new Set(FS.map((F) => F.input.contract)), OUT = new Set(FS.map((F) => F.outcomeContract));
+  assert.ok(IN.size === FS.length && OUT.size === FS.length, 'every feature has an input contract and an outcome contract of its own');
   const made = new Set(CS.flatMap((c) => c.produces)), used = new Set(CS.flatMap((c) => c.consumes));
   for (const c of CS) for (const k of c.consumes) assert.ok(IN.has(k) || made.has(k), `${c.id} consumes ${k}, which no consumer produces and isn't a feature's input`);
   for (const c of CS) for (const k of c.produces) assert.ok(OUT.has(k) || used.has(k), `${c.id} produces ${k}, which no consumer consumes and isn't a feature's outcome`);
-  for (const F of FS) assert.ok(used.has(F.input.contract), `no consumer reads ${F.id}'s input ${F.input.contract}`);
-  for (const F of FS) assert.ok(CS.some((c) => c.side === 'micro-frontend' && c.produces.includes(F.outcomeContract)), `${F.id}'s outcome ${F.outcomeContract} reaches no one through the micro frontend`);
-  // Every consumer stands on a path from an input to an outcome: reached from an input, and reaching an outcome.
-  const walk = (/** @type {Set<string>} */ start, /** @type {'consumes' | 'produces'} */ inn, /** @type {'consumes' | 'produces'} */ out) => {
-    const have = new Set(start), on = new Set();
-    for (let grew = true; grew;) { grew = false; for (const c of CS) if (!on.has(c.id) && c[inn].some((/** @type {string} */ k) => have.has(k))) { on.add(c.id); c[out].forEach((/** @type {string} */ k) => have.add(k)); grew = true; } }
-    return on;
-  };
-  const down = walk(IN, 'consumes', 'produces'), up = walk(OUT, 'produces', 'consumes');
-  for (const c of CS) assert.ok(down.has(c.id) && up.has(c.id), `${c.id} stands on no path from a feature's input to an outcome`);
+  // Within its scene a provider fires on any one contract that is the scene's input or produced in the scene, and reads the rest by
+  // identity and digest. Producing the input starts the path and consuming or producing the outcome ends it, and every provider of the
+  // scene stands on one. The outcome has one producer, the consumer that decides it, and reaches the engineer through a micro frontend
+  // serving the scene.
+  for (const F of FS) {
+    const mine = new Set(F.scenarios.map((/** @type {any} */ x) => x.id)), S = CS.filter((c) => c.serves.some((/** @type {string} */ x) => mine.has(x)));
+    const down = new Set(S.filter((c) => c.produces.includes(F.input.contract)).map((c) => c.id)), have = new Set([F.input.contract]);
+    for (let grew = true; grew;) { grew = false; for (const c of S) if (!down.has(c.id) && c.consumes.some((/** @type {string} */ k) => have.has(k))) { down.add(c.id); c.produces.forEach((/** @type {string} */ k) => have.add(k)); grew = true; } }
+    const up = new Set(S.filter((c) => c.consumes.includes(F.outcomeContract) || c.produces.includes(F.outcomeContract)).map((c) => c.id)), need = new Set([F.outcomeContract]);
+    for (const c of S) if (up.has(c.id)) c.consumes.forEach((/** @type {string} */ k) => need.add(k));
+    for (let grew = true; grew;) { grew = false; for (const c of S) if (!up.has(c.id) && c.produces.some((/** @type {string} */ k) => need.has(k))) { up.add(c.id); c.consumes.forEach((/** @type {string} */ k) => need.add(k)); grew = true; } }
+    for (const c of S) assert.ok(down.has(c.id) && up.has(c.id), `${F.id}: ${c.id} stands on no path from ${F.input.contract} to ${F.outcomeContract}`);
+    assert.ok(S.some((c) => c.side === 'micro-frontend' && (c.consumes.includes(F.outcomeContract) || c.produces.includes(F.outcomeContract))), `${F.id}'s outcome ${F.outcomeContract} reaches the engineer through no micro frontend serving its scene`);
+    assert.equal(CS.filter((c) => c.produces.includes(F.outcomeContract)).length, 1, `${F.id}'s outcome ${F.outcomeContract} has more or fewer than one producer`);
+  }
 });
 
 test('each feature speaks for the service\'s engineer without the example project, and every provider serves its scenario and meets a need', () => {

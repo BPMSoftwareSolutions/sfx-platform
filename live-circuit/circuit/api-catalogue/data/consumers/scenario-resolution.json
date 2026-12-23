@@ -6,7 +6,7 @@
   "query": "frontend=project",
   "commandConsumer": "coding-agent",
   "glyph": "assembly",
-  "about": "Project code opens a converted project on its circuit assembly. Each public action is answered by the resolver's rules through the kernel, and a model words labels only. Each need names what meets it. Inspection admits no run.",
+  "about": "Project code turns a repository into canonical features and scenario circuits through five verbs: Transform, Verify, Publish, Execute and Debug. The coding agent does the work behind each. Each scene starts from its own request contract and ends on its own outcome contract, and each public action is answered by the resolver's rules through the kernel. Each need names what meets it. Inspection admits no run.",
   "every": {
     "about": "Every use case opens on the assembly, each scenario the canonical chip.",
     "needs": [
@@ -25,7 +25,7 @@
       "id": "own",
       "word": "In Project code",
       "glyph": "assembly",
-      "about": "sfx-platform's own: its page, its scenario reader, its page kernel and its contract."
+      "about": "sfx-platform's own: its agent's models, its page, its scenario reader, its runner, its page kernel and its contracts."
     }
   ],
   "domains": [
@@ -109,12 +109,12 @@
       "about": "Awaiting revision-bound evidence for read-code-into-circuit. A published name alone does not verify this behavior."
     },
     {
-      "id": "node-page",
+      "id": "bound-kernel",
       "kind": "own",
       "meets": [
         "observe"
       ],
-      "about": "Each declared case pressed on each action through the page kernel, the setup, the probe before, the event and the probe after recorded apart, and what the action did kept by the revision's digest, so evidence is reused for a revision whose SEJ has the same digest and never relabelled for another"
+      "about": "Each case runs on an observation-request.v1 through the kernel its binding names. The setup, the probe before, the event and the probe after are recorded apart in project-observations.v1, kept by the revision's digest and read only at that digest: never carried to, or relabelled for, another revision, which is observed again."
     },
     {
       "id": "scenarios-js",
@@ -122,7 +122,7 @@
       "meets": [
         "binding-content"
       ],
-      "about": "The scenario reader checks each bound range by its content, follows a range whose content moved, and assigns every step of the revision either to an operation or to a reason by rule"
+      "about": "The scenario reader finds each bound range by its content (its circuit, the digest of its steps and their count), never by a step's or a function's name or position, follows a range whose content moved to the one circuit that holds it, assigns every step of the revision to an operation or a reason by rule, and answers component-source.v1 at the imported commit."
     },
     {
       "id": "project-scenarios-schema",
@@ -130,7 +130,15 @@
       "meets": [
         "digests"
       ],
-      "about": "The scenarios document carries two digests: its meaning (identities, operations, variants, with labels and locations left out) and its binding (every range's content), and the resolution's coverage beside discovery's"
+      "about": "The scenarios document, project-scenarios.v1, carries two digests: its meaning (identities, operations, variants, with labels and locations left out) and its binding (every range's content), the declared members, coverage and each unassigned range's kind."
+    },
+    {
+      "id": "flow-contract-schemas",
+      "kind": "own",
+      "meets": [
+        "flow-contracts"
+      ],
+      "about": "Every contract a consumer of the experience names is a JSON Schema of its own, one per id, under Project code's flow contracts. Each scene's request is exactly its feature's input and its outcome exactly its feature's outcomes, and every value is held to its contract where it is produced and where it is consumed."
     },
     {
       "id": "verify-scenario",
@@ -138,7 +146,7 @@
       "meets": [
         "verify"
       ],
-      "about": "Each case on a scenario's circuit run through the page kernel, its operations answered by what the case observed, reaching the variant the obligation expects or standing as a counterexample"
+      "about": "Each case of every scenario runs through its kernel, only a provider's answer mocked, and holds only by reaching the outcome it declares, failures included. It answers scenario-verification.v1 for Verify and scenario-debug-result.v1 for a repair, each bound to the working SEJ digest it ran on."
     },
     {
       "id": "console-layout-js",
@@ -146,7 +154,7 @@
       "meets": [
         "assembly"
       ],
-      "about": "Project code opens a converted project on its circuit assembly: the scenarios document's chips with the declared members beside them, the declared calls as typed connections from a pin over the calling operation, and what is unresolved as a boundary with no invented edge. Chip arrangement is separate from trace discovery and shared with the estate view."
+      "about": "Project code opens a transformed project on its circuit assembly: the scenarios document's chips with the declared members beside them, the declared calls as typed connections from a pin over the calling operation, and only what is left for the engineer to decide on a band beneath, arranged apart from any run."
     },
     {
       "id": "ide-js",
@@ -154,7 +162,7 @@
       "meets": [
         "canonical-chip"
       ],
-      "about": "Every scenario in Project code is the ontology's canonical chip: boundary, Given, the Event with its operations inline, providers with a kernel over each, Then with its variants and the observation band. Every level beneath is reached by pressing a part of it, down to the step a kernel realizes; the six facets light the parts they govern."
+      "about": "Every scenario in Project code is the ontology's canonical chip: boundary, Given, the Event with its operations inline, providers with a kernel over each, Then with its variants and the observation band. Every level beneath is a part of it pressed, never a function's own circuit, and the circuit view holds each request to its contract before it sends it."
     },
     {
       "id": "scenarios-sej-js",
@@ -170,145 +178,194 @@
       "meets": [
         "trace-overlay"
       ],
-      "about": "A recorded run is joined to the assembly by run, revision, parent visit and the operation it came through, every mismatch reported apart; it lights the chips it visited and the calls it took, with counts and outcomes, over the same topology."
+      "about": "A recorded run is joined to the assembly by run, revision, parent visit and the operation it came through, every mismatch reported apart, and lit over the same topology. It answers scenario-execution-result.v1: EXECUTED only when the declared outcome reached the consumer and the output belongs to this run, otherwise UNEXECUTED with its reason."
+    },
+    {
+      "id": "agent",
+      "kind": "requirement",
+      "meets": [
+        "agent"
+      ],
+      "commands": [
+        "transformation-agent"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for transformation-agent. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "models",
+      "kind": "requirement",
+      "meets": [
+        "models"
+      ],
+      "commands": [
+        "inference-model",
+        "wording-model"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for inference-model and wording-model. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "publish",
+      "kind": "requirement",
+      "meets": [
+        "publish"
+      ],
+      "commands": [
+        "publish-project-scenarios"
+      ],
+      "where": "catalogue",
+      "about": "Awaiting revision-bound evidence for publish-project-scenarios. A published name alone does not verify this behavior."
+    },
+    {
+      "id": "run-scenario-circuit",
+      "kind": "own",
+      "meets": [
+        "execute"
+      ],
+      "about": "Execute is no agent turn: the circuit view sends scenario-run-request.v1 straight to the scenario runner, which runs the circuit through its bound kernels on project input, one fixture or the integrated set, records each visit in scenario-run.v1 and what the person received in run-output.v1, and keeps every case and its comparison, failures included."
+    },
+    {
+      "id": "sej-editor",
+      "kind": "own",
+      "meets": [
+        "project-files"
+      ],
+      "about": "The repository and the executable SEJ project stand as two file trees in one editor. The project as it is edited is working-project.v1: each SEJ file by path and digest, and each working buffer with the digest it was opened from and its own. Every run and every verification names the buffers it ran on by that digest."
     }
   ],
   "cases": [
     {
-      "id": "resolve",
-      "short": "Resolve",
-      "title": "Resolve a project's scenarios by rule",
+      "id": "transform",
+      "short": "Transform",
+      "title": "Transform the project into scenario circuits",
       "chapters": [
-        "Read and resolve",
-        "Tie it out on the chip",
-        "Settle what's open",
-        "Accept the assembly"
+        "Ask the agent",
+        "Decide the one exception",
+        "See what it made"
       ],
       "beats": [
-        "read-found",
-        "read-source",
-        "read-resolve",
-        "read-answers",
-        "read-before",
-        "tie-chip",
-        "tie-circle",
-        "tie-full",
-        "tie-cell",
-        "settle-paint",
-        "settle-unbound",
-        "settle-bind",
-        "settle-move",
-        "settle-declare",
-        "accept-assembly",
-        "accept-wording",
-        "accept-accept",
-        "accept-saves"
+        "ask-transform",
+        "ask-browse-projects",
+        "ask-open-circuit-file",
+        "ask-follow-file-call",
+        "ask-read-behavior",
+        "ask-track-circuit",
+        "ask-hide-explorer",
+        "ask-restore-explorer",
+        "ask-decompose",
+        "ask-infer",
+        "ask-exception",
+        "decide-compare-alternatives",
+        "decide-retain-decision",
+        "see-account-for-steps",
+        "see-inspect-assembly",
+        "see-inspect-responsibility",
+        "see-check-default",
+        "see-distinguish-alternatives",
+        "see-word-scenarios",
+        "see-transform-savings"
       ]
     },
     {
-      "id": "assembly",
-      "short": "Assembly",
-      "title": "See a converted project as its assembly, and drill down on the chip",
+      "id": "verify",
+      "short": "Verify",
+      "title": "Verify the circuits against fixtures and original code",
       "chapters": [
-        "Overlay a run",
-        "Drill down on the chip",
-        "Compare the runs"
+        "Verify",
+        "See each case",
+        "Prove the rule"
       ],
       "beats": [
-        "run-open",
-        "run-saved",
-        "run-wire",
-        "run-visits",
-        "drill-chip",
-        "drill-facet",
-        "drill-capture",
-        "drill-collect",
-        "drill-step",
-        "compare-up",
-        "compare-mismatch",
-        "compare-busy",
-        "compare-top",
-        "compare-saves"
+        "verify-verify",
+        "verify-compare-source-files",
+        "verify-check-outcomes",
+        "cases-inspect-fixtures",
+        "cases-inspect-effect",
+        "cases-review-input",
+        "cases-review-provider",
+        "cases-review-outcome",
+        "cases-review-operation",
+        "cases-verify-counterexample",
+        "rule-rules",
+        "rule-verify-savings"
       ]
     },
     {
-      "id": "ambiguous",
-      "short": "Ambiguous",
-      "title": "Settle an ambiguous action once",
+      "id": "publish",
+      "short": "Publish",
+      "title": "Publish the canonical features to cloud storage",
       "chapters": [
-        "Read and resolve",
-        "Compare both",
-        "Settle it"
+        "Publish",
+        "The code moves"
       ],
       "beats": [
-        "read-declared",
-        "read-resolve",
-        "read-answers",
-        "compare-container",
-        "compare-input",
-        "compare-other",
-        "compare-verdicts",
-        "settle-choose",
-        "settle-accept",
-        "settle-scenarios",
-        "settle-saves"
+        "publish-inspect-project-files",
+        "publish-publish",
+        "publish-persist-features",
+        "publish-inspect-publication",
+        "publish-inspect-spec",
+        "moved-moved",
+        "moved-compare-bindings",
+        "moved-follow-binding",
+        "moved-publish-binding",
+        "moved-publish-savings"
       ]
     },
     {
-      "id": "counterexample",
-      "short": "Counterexample",
-      "title": "Catch a change that contradicts an accepted scenario",
+      "id": "execute",
+      "short": "Execute",
+      "title": "Execute the integrated circuit and watch the application respond",
       "chapters": [
-        "A revision lands",
-        "Find the counterexample",
-        "Repair it"
+        "Execute",
+        "Follow it down",
+        "Run computational fixtures"
       ],
       "beats": [
-        "land-landed",
-        "land-observe",
-        "land-answers",
-        "find-circle",
-        "find-full",
-        "find-run",
-        "repair-revert",
-        "repair-retained",
-        "repair-saves"
+        "run-execute",
+        "run-run-file",
+        "run-execute-providers",
+        "run-check-delivery",
+        "run-inspect-output",
+        "drill-inspect-visits",
+        "drill-inspect-supplier",
+        "drill-trace-handoff",
+        "drill-inspect-kernel",
+        "drill-inspect-refusal",
+        "trials-run-fixture",
+        "trials-edit-fixture",
+        "trials-invalid-fixture",
+        "trials-reset-fixture",
+        "trials-run-integrated",
+        "trials-compare-fixtures",
+        "trials-review-execution"
       ]
     },
     {
-      "id": "stale",
-      "short": "Stale",
-      "title": "Keep a scenario when its code moves",
+      "id": "debug",
+      "short": "Debug",
+      "title": "Debug a failing scenario and verify a fix",
       "chapters": [
-        "A revision lands",
-        "Follow the binding"
+        "Reproduce and locate",
+        "Review and apply",
+        "Check for regressions",
+        "Step through connected files"
       ],
       "beats": [
-        "land-landed",
-        "land-binding",
-        "land-observe",
-        "land-answers",
-        "follow-restyle",
-        "follow-part",
-        "follow-saves"
-      ]
-    },
-    {
-      "id": "rules",
-      "short": "Rules",
-      "title": "Prove the resolver on its fixtures",
-      "chapters": [
-        "The resolver",
-        "Order doesn't matter"
-      ],
-      "beats": [
-        "read-open",
-        "read-run",
-        "read-held",
-        "order-open-competitor",
-        "order-reversed",
-        "order-step",
-        "order-saves"
+        "diagnose-reproduce-issue",
+        "diagnose-locate-divergence",
+        "fix-propose-fix",
+        "fix-inspect-sej",
+        "fix-assist-edit",
+        "fix-edit-sej",
+        "fix-apply-fix",
+        "fix-retry-failure",
+        "regression-verify-fix",
+        "stepping-pause-file",
+        "stepping-step-into",
+        "stepping-step-over",
+        "stepping-step-out",
+        "stepping-review-debugging"
       ]
     }
   ],
@@ -316,7 +373,7 @@
     {
       "id": "resolve-by-rule",
       "word": "Resolve scenarios by rule",
-      "what": "Propose project scenarios resolves by rule: it reads the project's facts, runs the resolver on every public action through the kernel, and answers each action's disposition with its reasons and evidence beside the scenarios document. A model only words labels once identity, boundaries and bindings are fixed; with every model off, the semantic answer is the same.",
+      "what": "During Transform, the agent runs the resolver through the kernel for each public action. The inference model recommends a default among competing explanations, and the agent checks it against the observations and the resolver’s independent verdicts before drafting. Only Publish declares a draft, and wording never changes the meaning. Its catalogue form is the whole of discovery its consumer contract names, from project-facts.v1 and project-observations.v1 to project-scenarios.v1, published by digest from the API catalogue page.",
       "where": "catalogue",
       "via": null,
       "shares": null,
@@ -324,16 +381,16 @@
         "propose-project-scenarios"
       ],
       "seen": [
-        "resolve#read-resolve",
-        "resolve#accept-wording",
-        "ambiguous#read-resolve"
+        "transform#ask-decompose",
+        "transform#ask-infer",
+        "transform#see-distinguish-alternatives"
       ],
       "shared": false
     },
     {
       "id": "resolver",
       "word": "The resolver, proven on its fixtures",
-      "what": "The resolver as a versioned capability of the API capability catalogue, written as SEJ (data/sej/resolve-scenario-obligation.json), published by digest, run by the kernel and proven by its fixtures, each reaching the disposition it declares in either order of declarations",
+      "what": "The resolver as a versioned capability of the API capability catalogue, written as SEJ (data/sej/resolve-scenario-obligation.json), published by digest, run by the kernel and proven by its fixtures, each reaching the disposition it declares in either order of declarations. Its SEJ source is a file of sfx-platform’s own repository, taken from data/sej/resolve-scenario-obligation.json by its digest, and the rule set names that file",
       "where": "catalogue",
       "via": null,
       "shares": null,
@@ -341,16 +398,16 @@
         "resolve-scenario-obligation"
       ],
       "seen": [
-        "rules#read-run",
-        "rules#order-reversed",
-        "resolve#read-answers"
+        "verify#rule-rules",
+        "transform#ask-exception",
+        "transform#see-distinguish-alternatives"
       ],
       "shared": false
     },
     {
       "id": "declare",
       "word": "Declare an obligation in six facets",
-      "what": "Declaring a feature obligation in its six facets (identity, intent, contracts, policies, evidence, bindings), its canonical feature spec linked by identity, authored by the catalogue and stored by the estate as given",
+      "what": "Declaring a feature obligation in its six facets (identity, intent, contracts, policies, evidence, bindings), its canonical feature spec linked by identity, authored by the catalogue and stored by the estate as given. Declared, published and activated from the API catalogue page on the owner’s word, taking and answering exactly the contracts its consumer contract names",
       "where": "catalogue",
       "via": null,
       "shares": null,
@@ -358,15 +415,15 @@
         "declare-feature-obligation"
       ],
       "seen": [
-        "resolve#settle-declare",
-        "ambiguous#read-declared"
+        "publish#publish-publish",
+        "publish#publish-inspect-spec"
       ],
       "shared": false
     },
     {
       "id": "bind",
       "word": "Bind an obligation by content",
-      "what": "Binding a declared obligation to a project: the action's request, and the ranges of the project's circuits that discharge each operation, each range kept with the digest of its content",
+      "what": "Binding a declared obligation to a project: the action's request, and the ranges of the project's circuits that discharge each operation, each range bound by its content (its circuit, the digest of its steps and their count), never by a step’s or a function’s name or position. Declared, published and activated from the API catalogue page on the owner’s word, taking and answering exactly the contracts its consumer contract names",
       "where": "catalogue",
       "via": null,
       "shares": null,
@@ -374,14 +431,15 @@
         "bind-feature-obligation"
       ],
       "seen": [
-        "resolve#settle-bind"
+        "transform#see-account-for-steps",
+        "publish#moved-moved"
       ],
       "shared": false
     },
     {
       "id": "retain",
       "word": "Keep a settled identity",
-      "what": "An accepted or chosen identity kept by project, action and revision, and read by the resolver as accepted, so a question settled once doesn't come back and a contradiction is a conflict, never a silent replacement",
+      "what": "An accepted or chosen identity kept by project, action and revision, and read by the resolver as accepted, so a question settled once doesn't come back and a contradiction is a conflict, never a silent replacement. Declared, published and activated from the API catalogue page on the owner’s word, taking and answering exactly the contracts its consumer contract names",
       "where": "catalogue",
       "via": null,
       "shares": null,
@@ -389,16 +447,15 @@
         "retain-scenario-identity"
       ],
       "seen": [
-        "ambiguous#settle-choose",
-        "resolve#accept-accept",
-        "counterexample#land-answers"
+        "transform#decide-retain-decision",
+        "publish#publish-publish"
       ],
       "shared": false
     },
     {
       "id": "facts",
-      "word": "Each action's facts",
-      "what": "The reader answers each public action's facts beside the SEJ: its trigger (a control, an entry, a gesture), the circuits it reaches, its effect classes and what it reads, and whether its inventory is complete, all by rules kept as data, resolved by the revision's digest",
+      "word": "Every file read into facts",
+      "what": "The reader reads every file of the commit, with no cap on files, characters or languages: code into SEJ by rule from its syntax tree, every other file inventoried as data, and a construct no rule writes listed as a hole the model reads until parity makes it a rule. It answers project-facts.v1 for the whole repository by rules kept as data: each public action’s trigger, the circuits it reaches, its effects and reads, whether the inventory is complete, and each circuit’s original lines.",
       "where": "catalogue",
       "via": null,
       "shares": null,
@@ -406,31 +463,30 @@
         "read-code-into-circuit"
       ],
       "seen": [
-        "resolve#read-found"
+        "transform#ask-read-behavior"
       ],
       "shared": false
     },
     {
       "id": "observe",
-      "word": "Observe each case, kept by digest",
-      "what": "Each declared case pressed on each action through the page kernel, the setup, the probe before, the event and the probe after recorded apart, and what the action did kept by the revision's digest, so evidence is reused for a revision whose SEJ has the same digest and never relabelled for another",
+      "word": "Observe each case at its own digest",
+      "what": "Each case runs on an observation-request.v1 through the kernel its binding names. The setup, the probe before, the event and the probe after are recorded apart in project-observations.v1, every completion copied before the probe after reads, kept by the revision’s digest and read only at that digest: never carried to, or relabelled for, another revision, which is observed again.",
       "where": "app",
       "via": null,
       "shares": null,
       "by": [
-        "node-page"
+        "bound-kernel"
       ],
       "seen": [
-        "counterexample#land-observe",
-        "stale#land-observe",
-        "counterexample#repair-revert"
+        "transform#ask-read-behavior",
+        "publish#moved-moved"
       ],
       "shared": false
     },
     {
       "id": "binding-content",
-      "word": "Ranges checked by content",
-      "what": "The scenario reader checks each bound range by its content, follows a range whose content moved, and assigns every step of the revision either to an operation or to a reason by rule",
+      "word": "Ranges found by content",
+      "what": "The scenario reader finds each bound range by its content (its circuit, the digest of its steps and their count), never by a step’s or a function’s name or position, follows a range whose content moved to the one circuit that holds it, and assigns every step of the revision either to an operation or to a reason by rule. Keep the input revision’s repository, commit, file digest and line ranges for every component and its contributing functions.",
       "where": "app",
       "via": null,
       "shares": null,
@@ -438,8 +494,13 @@
         "scenarios-js"
       ],
       "seen": [
-        "stale#follow-part",
-        "stale#land-binding"
+        "publish#moved-follow-binding",
+        "publish#moved-compare-bindings",
+        "verify#cases-review-input",
+        "verify#cases-review-provider",
+        "verify#cases-review-outcome",
+        "verify#cases-review-operation",
+        "debug#diagnose-locate-divergence"
       ],
       "shared": false
     },
@@ -454,15 +515,34 @@
         "project-scenarios-schema"
       ],
       "seen": [
-        "stale#land-answers",
-        "resolve#accept-wording"
+        "publish#moved-compare-bindings",
+        "publish#publish-inspect-publication"
+      ],
+      "shared": false
+    },
+    {
+      "id": "flow-contracts",
+      "word": "Every contract has its schema",
+      "what": "Every contract a consumer of the experience names is a JSON Schema in sfx-platform’s contracts, one per id, taken from contracts/flow by its digest. Each scene’s request is exactly its feature’s input fields, each scene’s outcome states exactly its feature’s outcomes, each versioned contract requires its own contractId, and every value is held to its contract where it is produced and where it is consumed.",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [
+        "flow-contract-schemas"
+      ],
+      "seen": [
+        "transform#ask-transform",
+        "verify#verify-verify",
+        "publish#publish-publish",
+        "execute#run-execute",
+        "debug#regression-verify-fix"
       ],
       "shared": false
     },
     {
       "id": "verify",
-      "word": "Each case verified on the chip",
-      "what": "Each case on a scenario's circuit run through the page kernel, its operations answered by what the case observed, reaching the variant the obligation expects or standing as a counterexample",
+      "word": "Every case verified through its kernel",
+      "what": "Every fixture runs through the bound kernel. Only provider answers may be mocked. A declared failure must reach the expected outcome. A refusal to run the fixture, an unanswered call or a missed outcome fails verification. Recheck repairs on the unchanged case and all affected consumers before allowing publication.",
       "where": "app",
       "via": null,
       "shares": null,
@@ -470,15 +550,18 @@
         "verify-scenario"
       ],
       "seen": [
-        "counterexample#find-run",
-        "counterexample#find-full"
+        "verify#verify-verify",
+        "verify#verify-check-outcomes",
+        "verify#cases-inspect-effect",
+        "verify#cases-verify-counterexample",
+        "debug#regression-verify-fix"
       ],
       "shared": false
     },
     {
       "id": "assembly",
       "word": "The circuit assembly",
-      "what": "Project code opens a converted project on its circuit assembly: the scenarios document's chips with the declared members beside them, the declared calls as typed connections from a pin over the calling operation, and what is unresolved as a boundary with no invented edge. Chip arrangement is separate from trace discovery and shared with the estate view.",
+      "what": "Project code opens a converted project on its circuit assembly once the agent has transformed it: the document's chips with the declared members beside them, the declared calls as typed connections from a pin over the calling operation, and only what is left for the engineer to decide on a band beneath. Before Transform it draws the project and nothing else: no function of the code is drawn as a circuit of its own.",
       "where": "app",
       "via": null,
       "shares": null,
@@ -486,16 +569,15 @@
         "console-layout-js"
       ],
       "seen": [
-        "resolve#read-resolve",
-        "resolve#read-before",
-        "assembly#run-open"
+        "transform#see-inspect-assembly",
+        "transform#ask-decompose"
       ],
       "shared": false
     },
     {
       "id": "canonical-chip",
       "word": "Every scenario the canonical chip",
-      "what": "Every scenario in Project code is the ontology's canonical chip: boundary, Given, the Event with its operations inline, providers with a kernel over each, Then with its variants and the observation band. Every level beneath is reached by pressing a part of it, down to the step a kernel realizes; the six facets light the parts they govern.",
+      "what": "Keep each scenario’s input, operations, providers, kernels, outcomes and fixture results on its canonical circuit. Selecting any component shows its responsibility, SEJ and links to its original source ranges. Follow only declared calls to other scenarios. Join each result to the caller that consumed it. Implementation details stay on the owning circuit.",
       "where": "app",
       "via": null,
       "shares": null,
@@ -503,11 +585,22 @@
         "ide-js"
       ],
       "seen": [
-        "resolve#tie-chip",
-        "assembly#drill-chip",
-        "assembly#drill-facet",
-        "assembly#drill-collect",
-        "assembly#drill-step"
+        "transform#see-inspect-responsibility",
+        "execute#drill-inspect-visits",
+        "execute#drill-inspect-kernel",
+        "verify#cases-review-input",
+        "verify#cases-review-provider",
+        "verify#cases-review-outcome",
+        "verify#cases-review-operation",
+        "execute#trials-run-fixture",
+        "execute#trials-edit-fixture",
+        "execute#trials-invalid-fixture",
+        "execute#trials-reset-fixture",
+        "execute#trials-run-integrated",
+        "execute#trials-compare-fixtures",
+        "debug#diagnose-locate-divergence",
+        "debug#fix-apply-fix",
+        "debug#stepping-review-debugging"
       ],
       "shared": false
     },
@@ -522,14 +615,14 @@
         "scenarios-sej-js"
       ],
       "seen": [
-        "assembly#drill-capture",
-        "assembly#compare-busy"
+        "execute#run-check-delivery",
+        "execute#drill-inspect-supplier"
       ],
       "shared": false
     },
     {
       "id": "trace-overlay",
-      "word": "A recorded run overlaid",
+      "word": "A run overlaid on the assembly",
       "what": "A recorded run is joined to the assembly by run, revision, parent visit and the operation it came through, every mismatch reported apart; it lights the chips it visited and the calls it took, with counts and outcomes, over the same topology.",
       "where": "app",
       "via": null,
@@ -538,10 +631,128 @@
         "invocation-join"
       ],
       "seen": [
-        "assembly#run-saved",
-        "assembly#run-visits",
-        "assembly#compare-mismatch",
-        "assembly#compare-top"
+        "execute#run-execute",
+        "execute#run-execute-providers",
+        "execute#run-inspect-output",
+        "execute#drill-inspect-refusal",
+        "execute#trials-run-fixture",
+        "execute#trials-edit-fixture",
+        "execute#trials-invalid-fixture",
+        "execute#trials-reset-fixture",
+        "execute#trials-run-integrated",
+        "execute#trials-compare-fixtures",
+        "debug#diagnose-reproduce-issue",
+        "debug#fix-retry-failure"
+      ],
+      "shared": false
+    },
+    {
+      "id": "agent",
+      "word": "The agent behind each verb",
+      "what": "The authorized agent transforms the code, hands Verify and Publish to the verifier and the publisher, and publishes only on approval. In Debug it explains the reproduced divergence and proposes a bounded repair, applied in isolation on review. Each turn ends on its scene’s outcome contract as its producer wrote it. TRANSFORMED is never a verification. A classified value is redacted before a model reads it, never refused. It is bound by identity and digest in the catalogue generation that serves Project code.",
+      "where": "agent",
+      "via": null,
+      "shares": null,
+      "by": [
+        "transformation-agent"
+      ],
+      "seen": [
+        "transform#ask-transform",
+        "transform#ask-exception",
+        "verify#verify-verify",
+        "publish#moved-moved",
+        "debug#fix-propose-fix",
+        "debug#fix-apply-fix"
+      ],
+      "shared": false
+    },
+    {
+      "id": "models",
+      "word": "Models that recommend and word",
+      "what": "The inference model must propose competing obligations, choose one default and justify it with predicted and observed effects for each case. The agent checks the response against the current revision. The resolver tests the candidates independently. The wording model only labels settled results. Every word of a label is the project’s own (its identifiers, strings and comments), its feature’s, or a plain word data/wording.json lists.",
+      "where": "agent",
+      "via": null,
+      "shares": null,
+      "by": [
+        "inference-model",
+        "wording-model"
+      ],
+      "seen": [
+        "transform#ask-infer",
+        "transform#see-distinguish-alternatives"
+      ],
+      "shared": false
+    },
+    {
+      "id": "publish",
+      "word": "Publish features and circuits by digest",
+      "what": "On the engineer’s one approval of the pattern, Publish persists the canonical features and their scenario circuits in cloud storage, each by its digest: the catalogue declares each feature it hasn’t declared, the estate stores it as given, and a revision whose meaning is unchanged stores only its new binding. Its request is scenario-publication-request.v1, its authorization the approved pattern’s digest, who approved it and when; its catalogue form is published from the API catalogue page.",
+      "where": "catalogue",
+      "via": null,
+      "shares": null,
+      "by": [
+        "publish-project-scenarios"
+      ],
+      "seen": [
+        "publish#publish-publish",
+        "publish#publish-persist-features",
+        "publish#moved-publish-binding"
+      ],
+      "shared": false
+    },
+    {
+      "id": "execute",
+      "word": "Execute a published circuit",
+      "what": "Execute the entire circuit through its bound kernels on current input or isolated fixtures. Run every case in the set, rerun valid edits immediately and clear stale output on invalid edits. Stream application frames or terminal events with the active visit. Keep expected and actual outcomes by revision, circuit, fixture, input and invocation.",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [
+        "run-scenario-circuit"
+      ],
+      "seen": [
+        "execute#run-execute",
+        "execute#run-inspect-output",
+        "execute#drill-trace-handoff",
+        "execute#drill-inspect-refusal",
+        "execute#trials-run-fixture",
+        "execute#trials-edit-fixture",
+        "execute#trials-invalid-fixture",
+        "execute#trials-reset-fixture",
+        "execute#trials-run-integrated",
+        "execute#trials-compare-fixtures",
+        "debug#diagnose-reproduce-issue",
+        "debug#fix-retry-failure"
+      ],
+      "shared": false
+    },
+    {
+      "id": "project-files",
+      "word": "The SEJ project in the editor",
+      "what": "Expose the repository and executable SEJ project as distinct file trees. Resolve canonical features, fixtures, provider links and original source. Supply contextual IntelliSense, working edits, diagnostics, execution by content digest and a debugger with synchronized call frames. Show the manifest before publication. Keep the collapsible Explorer available beside all views and reveal the selected circuit file.",
+      "where": "app",
+      "via": null,
+      "shares": null,
+      "by": [
+        "sej-editor"
+      ],
+      "seen": [
+        "transform#ask-browse-projects",
+        "transform#ask-open-circuit-file",
+        "transform#ask-follow-file-call",
+        "transform#ask-track-circuit",
+        "transform#ask-hide-explorer",
+        "transform#ask-restore-explorer",
+        "verify#verify-compare-source-files",
+        "publish#publish-inspect-project-files",
+        "execute#run-run-file",
+        "debug#fix-inspect-sej",
+        "debug#fix-assist-edit",
+        "debug#fix-edit-sej",
+        "debug#stepping-pause-file",
+        "debug#stepping-step-into",
+        "debug#stepping-step-over",
+        "debug#stepping-step-out"
       ],
       "shared": false
     }

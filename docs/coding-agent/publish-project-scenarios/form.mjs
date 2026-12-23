@@ -7,7 +7,7 @@ import { projectFiles, sourceText } from '../../../live-circuit/circuit/agent/js
 import { ctx, workspaceApi } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
 
 export const form = {
-  id: 'publish-project-scenarios', input: 'publication-request.v1', output: 'published-scenarios.v1',
+  id: 'publish-project-scenarios', input: 'scenario-publication-request.v1', output: 'published-scenarios.v1',
   steps: ['declare', 'retain', 'store', 'retrieve']
 };
 export const digest = value => sha256(canonical(value));
@@ -70,11 +70,14 @@ async function storeOnce(store, entry) {
   return previous === null;
 }
 
-export async function readPublished(D, publication, store) {
-  const { binding, project, revision } = publication;
-  if (project !== D.project.id || binding.at !== ref(D, 'binding', binding.digest).at) throw Error('PUBLICATION_MISMATCH');
-  const record = JSON.parse(await retrieve(store, binding));
-  if (record.revision !== revision || record.project !== project || record.manifest.revision !== revision) throw Error('REVISION_MISMATCH');
+// A publication read back from what Publish answered (published-scenarios.v1): its document is the binding, stored by digest
+// with the reviewed manifest, the scenarios document and the ranges each circuit's template leaves out.
+export async function readPublished(D, published, store) {
+  const { document: binding, revision } = published, project = D.project.id;
+  if (binding?.at !== ref(D, 'binding', binding?.digest).at) throw Error('PUBLICATION_MISMATCH');
+  const record = JSON.parse(await retrieve(store, { kind: 'binding', ...binding }));
+  if (record.revision !== revision || record.project !== project || record.manifest.revision !== revision ||
+      digest(record.manifest) !== published.manifest || record.verification !== published.verification) throw Error('REVISION_MISMATCH');
   const sources = new Map(), restored = new Map(Object.entries(record.bindings));
   for (const artifact of record.artifacts) {
     if (ref(D, artifact.kind, artifact.digest).at !== artifact.at) throw Error('ARTIFACT_MISMATCH');
@@ -94,13 +97,22 @@ export async function readPublished(D, publication, store) {
   return { record, sources, restored };
 }
 
-export async function publish(D, state, request, verification, services) {
+/**
+ * Publish (scenario-publication-request.v1), answering the scene's outcome (published-scenarios.v1). The verification is the verifier's
+ * answer now, for the revision and scenarios document as they stand: one the request doesn't name by its digest, for another working
+ * SEJ or another document, or that isn't its scene's success, is stale, and nothing is declared, retained or stored. The engineer's
+ * one approval is of the scenarios document by its digest. The next state is handed back beside the answer.
+ */
+export async function publish(D, state, request, services, feature) {
   const { record, objects, digest: reviewedDigest } = reviewed(D, state);
   const { store, approve, declare, retain } = services;
-  const R = ctx(D), project = D.project.id, revision = record.revision;
-  if (!verification?.held || verification.revision !== revision || request.revision !== revision ||
-      request.verification !== digest(verification) || verification.reviewed !== reviewedDigest ||
-      verification.scenarios !== digest(record.document) || !request.authorization ||
+  const R = ctx(D), project = D.project.id, revision = record.revision, scenarios = digest(record.document);
+  const verification = await services.verify({ revision, scenarios });
+  const verified = D.experience.features.find(f => f.feature.outcomeContract === verification?.contractId)?.feature.outcomes
+    .find(o => o.classification === 'success')?.id;
+  if (!verified || verification.status !== verified || verification.revision !== revision || verification.working !== revision ||
+      verification.scenarios !== scenarios || request.revision !== revision || request.verification !== digest(verification) ||
+      request.authorization?.pattern !== scenarios ||
       await approve({ ...request, project, reviewed: reviewedDigest }) !== true) throw Error('PUBLICATION_NOT_AUTHORIZED');
 
   // Check any existing content before asking the catalogue to make a change.
@@ -128,12 +140,21 @@ export async function publish(D, state, request, verification, services) {
   if (R.resolution(next).some(r => r.disposition !== D.ruleset.kept)) throw Error('RETENTION_MISMATCH');
   const document = R.document(next);
   if (canonical(document.digests) !== canonical(record.document.digests)) throw Error('PUBLISHED_CONTENT_CHANGED');
-  const stored = [], reused = [];
-  for (const entry of objects.values()) (await storeOnce(store, entry) ? stored : reused).push(entry.at);
+  const stored = new Set(), reused = new Set();
+  for (const entry of objects.values()) (await storeOnce(store, entry) ? stored : reused).add(entry.digest);
   const text = canonical({ ...record, document, verification: request.verification });
   const binding = ref(D, 'binding', bytes(text));
-  (await storeOnce(store, { ...binding, text }) ? stored : reused).push(binding.at);
-  const result = { contractId: form.output, project, revision, binding, stored, reused, artifacts: record.artifacts };
-  await readPublished(D, result, store);
-  return { result, state: next };
+  (await storeOnce(store, { ...binding, text }) ? stored : reused).add(binding.digest);
+  // Each verified feature by its scenario and obligation: where its feature file is kept, and its feature and circuit by digest.
+  const rows = new Map(record.manifest.files.map(f => [f.path, f]));
+  const features = record.artifacts.filter(a => a.scenario).map(a => {
+    const file = record.artifacts.find(x => x.path === rows.get(a.path).feature);
+    return { scenario: a.scenario, obligation: a.obligation, at: file?.at, feature: file?.digest, circuit: rows.get(a.path).digest };
+  });
+  const published = { contractId: feature.outcomeContract, status: feature.outcomes.find(o => o.classification === 'success')?.id,
+    revision, verification: request.verification, manifest: digest(record.manifest), document: { at: binding.at, digest: binding.digest },
+    features, stored: [...stored], reused: [...reused] };
+  await readPublished(D, published, store);
+  await services.hand?.(next);
+  return published;
 }

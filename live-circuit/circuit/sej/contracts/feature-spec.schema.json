@@ -230,8 +230,11 @@
               "capability",
               "model",
               "statement",
-              "platform"
-            ]
+              "platform",
+              "agent",
+              "module"
+            ],
+            "description": "What the provider is. Where a design's experience contract holds the provider's consumer contract, the kind is the consumer contract's own."
           },
           "says": {
             "type": "string",

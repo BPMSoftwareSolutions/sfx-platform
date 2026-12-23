@@ -1,0 +1,149 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/scenario-run.v1.json",
+ "title": "A run through the kernels",
+ "description": "One invocation: every visit with the call it came through, what it answered and the steps its kernel ran, keyed by fixture, input revision and invocation. Events from a superseded invocation are never displayed.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "run",
+  "invocation",
+  "mode",
+  "revision",
+  "circuit",
+  "inputRevision",
+  "visits",
+  "outcome"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "scenario-run.v1"
+  },
+  "run": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 120,
+   "pattern": "\\S"
+  },
+  "invocation": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 120,
+   "pattern": "\\S"
+  },
+  "mode": {
+   "enum": [
+    "project",
+    "fixture",
+    "suite"
+   ]
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "circuit": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "fixture": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 120
+  },
+  "inputRevision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "visits": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "scenario",
+     "kernel",
+     "answer",
+     "steps"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "\\S"
+     },
+     "parent": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "\\S"
+     },
+     "scenario": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "via": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "kernel": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "answer": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 80
+     },
+     "steps": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200,
+       "pattern": "\\S"
+      }
+     }
+    }
+   }
+  },
+  "outcome": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 80
+  }
+ },
+ "examples": [
+  {
+   "contractId": "scenario-run.v1",
+   "run": "saved",
+   "invocation": "saved-1",
+   "mode": "fixture",
+   "revision": "sha256:4b3190048c462c5471665ee0ee15d25b0bf4dab2817d8bf42f7163e102c7dd2d",
+   "circuit": "sha256:17c48b1c41c4243439c91cdf1d9974af901a2d3add998db67562fdf0e5d19faf",
+   "fixture": "saved",
+   "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3",
+   "visits": [
+    {
+     "id": "saved-1",
+     "scenario": "save-drawing",
+     "kernel": "node",
+     "answer": "saved",
+     "steps": []
+    }
+   ],
+   "outcome": "saved"
+  }
+ ]
+}

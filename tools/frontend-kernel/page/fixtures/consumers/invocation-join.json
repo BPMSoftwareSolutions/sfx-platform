@@ -1,0 +1,16 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "invocation-join",
+  "about": "The run overlay's answer (live-circuit/circuit/agent/js/invocation-join.js): each invocation the scenario runner kept as scenario-run.v1, joined to the run-output.v1 the same invocation produced, answering scenario-execution-result.v1. Each fixture runs a real request through the runner on the agent's own publication (subject runner), with only the adapter's output changed. EXECUTED only when the declared outcome reached the consumer and the output is this run's, revision's, input's and circuit's own; otherwise UNEXECUTED with its reason, and nothing is confirmed.",
+  "fixtures": [
+    { "id": "join-base", "label": "A run's own output, at its declared outcome, is confirmed", "clause": "/then/3", "scene": "execute", "subject": "runner", "change": {}, "expect": "EXECUTED" },
+    { "id": "join-own-ui-state", "label": "A UI run's application state and the file its visit wrote are confirmed with it", "clause": "/then/1", "scene": "execute", "subject": "runner", "change": { "shown": true }, "expect": "EXECUTED" },
+    { "id": "join-other-circuit", "label": "Output of another circuit isn't this run's", "clause": "/then/3", "scene": "execute", "subject": "runner", "change": { "output": { "circuit": "capture-drawing" } }, "expect": "UNEXECUTED", "reason": "OUTPUT_MISMATCH" },
+    { "id": "join-other-input", "label": "Output for an input carried another way isn't this run's", "clause": "/then/3", "scene": "execute", "subject": "runner", "change": { "output": { "input": { "name": "Demo" } } }, "expect": "UNEXECUTED", "reason": "OUTPUT_MISMATCH" },
+    { "id": "join-stopped-run", "label": "A run stopped at an unanswered call keeps its reason and confirms nothing", "clause": "/then/3", "scene": "execute", "subject": "runner", "change": { "effect": null }, "expect": "UNEXECUTED", "reason": "PROVIDER_UNANSWERED" },
+    { "id": "join-missing-output", "label": "A missing output is never presented as confirmed", "clause": "/never/1", "scene": "execute", "subject": "runner", "change": { "output": null }, "expect": "UNEXECUTED", "reason": "OUTPUT_MISMATCH" },
+    { "id": "join-earlier-run", "label": "An earlier run's output isn't kept when the active run changes", "clause": "/never/1", "scene": "execute", "subject": "runner", "change": { "output": { "run": "4f1c2a8e-5d7b-4e9a-8c3f-2b6d1e0a9f47" } }, "expect": "UNEXECUTED", "reason": "OUTPUT_MISMATCH" },
+    { "id": "join-superseded-invocation", "label": "Output from a superseded invocation isn't displayed as this one's", "clause": "/never/2", "scene": "execute", "subject": "runner", "change": { "output": { "root": "4f1c2a8e-5d7b-4e9a-8c3f-2b6d1e0a9f47/0" } }, "expect": "UNEXECUTED", "reason": "OUTPUT_MISMATCH" },
+    { "id": "join-expected-for-observed", "label": "An expected outcome never stands in for the one the run reached", "clause": "/never/2", "scene": "execute", "subject": "runner", "change": { "output": { "outcome": "unverified" } }, "expect": "UNEXECUTED", "reason": "OUTPUT_MISMATCH" }
+  ]
+}

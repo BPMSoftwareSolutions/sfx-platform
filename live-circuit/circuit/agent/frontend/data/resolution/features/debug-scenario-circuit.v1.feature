@@ -8,23 +8,23 @@ Feature: Debug a failing scenario and verify a fix
 
   Background:
     Given the input scenario-debug-request.v1
-      | field    | type   | what it is                                                             | schema            |
-      | revision | string | The revision where the issue occurred, by digest.                      | {"type":"string"} |
-      | circuit  | string | The affected scenario circuit, by digest.                              | {"type":"string"} |
-      | evidence | string | The failing fixture or invocation and its original inputs and effects. | {"type":"string"} |
+      | field    | type   | what it is                                                                                                  | schema                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+      | revision | string | The revision where the issue occurred, by the digest of its circuits.                                       | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+      | circuit  | string | The affected scenario circuit, by its content digest.                                                       | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+      | evidence | object | The failing fixture or invocation, with its original input, answers, expected outcome and observed effects. | {"type":"object","additionalProperties":false,"required":["kind","id","input","answers","expected","observed"],"properties":{"kind":{"enum":["fixture","invocation"]},"id":{"type":"string","minLength":1,"maxLength":120},"input":{"type":"object"},"answers":{"type":"object"},"expected":{"type":"string","minLength":1,"maxLength":80},"observed":{"type":"object","required":["outcome","effects"],"properties":{"outcome":{"type":["string","null"],"maxLength":80},"effects":{"type":"array","items":{"type":"string","maxLength":200}}}}}} |
     When Reproduce the issue, locate the first divergence, review the proposed repair and check it against the original obligation and all affected consumers.
-    Then it ends at one of its outcomes in repository-transformation-result.v1
+    Then it ends at one of its outcomes in scenario-debug-result.v1
       | outcome      | classification | what it means                                                                                                       | decided by |
       | FIX_VERIFIED | success        | The original failure is resolved on the working revision and every affected check holds. Publication is separate.   |            |
       | ISSUE_OPEN   | failure        | Reproduction, diagnosis, repair or regression evidence is missing or a check still fails. Keep publication blocked. |            |
     And it calls its providers
       | step      | provider             | kind     | takes | spec | what it is asked for                                                                                                    |
-      | files     | sej-editor           | platform |       |      | Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review. |
+      | files     | sej-editor           | module   |       |      | Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review. |
       | reproduce | run-scenario-circuit | platform |       |      | Replay the original inputs in isolation through the bound kernels.                                                      |
-      | compare   | invocation-join      | platform |       |      | Show the first difference between the promised and observed effects on the circuit.                                     |
-      | inspect   | ide-js               | platform |       |      | Keep the failing case, selected operation, proposed edit and working revision in view.                                  |
-      | locate    | scenarios-js         | platform |       |      | Trace the failing operation to the responsible provider and original source.                                            |
-      | repair    | transformation-agent | platform |       |      | Explain the cause, propose a bounded change and apply the reviewed fix to a working revision.                           |
+      | compare   | invocation-join      | module   |       |      | Show the first difference between the promised and observed effects on the circuit.                                     |
+      | inspect   | ide-js               | module   |       |      | Keep the failing case, selected operation, proposed edit and working revision in view.                                  |
+      | locate    | scenarios-js         | module   |       |      | Trace the failing operation to the responsible provider and original source.                                            |
+      | repair    | transformation-agent | agent    |       |      | Explain the cause, propose a bounded change and apply the reviewed fix to a working revision.                           |
       | verify    | verify-scenario      | platform |       |      | Rerun the original case and all affected consumers before reporting a verified fix.                                     |
 
   @scenario:reproduce-issue @providers:run-scenario-circuit,invocation-join

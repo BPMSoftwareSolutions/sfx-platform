@@ -1,0 +1,21 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/scenario-inference.v1.json",
+ "title": "The inference model’s recommendation",
+ "description": "One recommendation: competing candidates in six facets, the default the model selects, its rationale and every case’s predicted and observed effects. Checked by the agent and confirmed by the resolver before anything is drafted.",
+ "allOf": [
+  {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-inference.json#/$defs/response"
+  },
+  {
+   "required": [
+    "contractId"
+   ],
+   "properties": {
+    "contractId": {
+     "const": "scenario-inference.v1"
+    }
+   }
+  }
+ ]
+}

@@ -34,7 +34,7 @@
    "pattern": "^sha256:[a-f0-9]{64}$"
   },
   "document": {
-   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-document.json"
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/project-scenarios.v1.json"
   },
   "resolution": {
    "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-resolution.json"

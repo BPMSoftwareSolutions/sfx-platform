@@ -1,0 +1,7 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/sej-source.json",
+ "title": "A circuit’s SEJ",
+ "description": "The code reader’s SEJ for one circuit, written by rule from its syntax tree: circuit maintenance’s SEJ source.",
+ "$ref": "https://www.sidefx.io/contracts/sfx-platform/sej/sej-source.json"
+}

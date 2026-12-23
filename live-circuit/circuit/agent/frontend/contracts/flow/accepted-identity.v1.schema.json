@@ -1,0 +1,69 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/accepted-identity.v1.json",
+ "title": "An identity kept",
+ "description": "An identity kept by project, action and revision with the evidence it was accepted on. A later revision’s contradiction is answered, never put in its place silently.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "action",
+  "obligation",
+  "revision",
+  "evidence",
+  "from",
+  "at"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "accepted-identity.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 120
+  },
+  "action": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "pattern": "\\S"
+  },
+  "obligation": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+   "maxLength": 120
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "evidence": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "from": {
+   "enum": [
+    "choice",
+    "publication"
+   ]
+  },
+  "at": {
+   "type": "string",
+   "format": "date-time"
+  }
+ },
+ "examples": [
+  {
+   "contractId": "accepted-identity.v1",
+   "project": "tiny-svg-editor",
+   "action": "+ Container",
+   "obligation": "drawing.add-one-container",
+   "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+   "evidence": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+   "from": "choice",
+   "at": "2026-12-22T15:01:00Z"
+  }
+ ]
+}

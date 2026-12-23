@@ -8,8 +8,10 @@
  *   - Its triggers are read by the project's reading rules: a port handed to a control or a listener where the page starts, listeners of
  *     one gesture as one trigger, and every export an entry. What each reaches is followed through raises, bound ports and imports.
  *   - Its effects are each page action a reached step performs, classed by the rules; one no rule names leaves the inventory incomplete.
- *   - Its observations are the evidence kept for the revision (or for an observed revision with the same digest), case by case.
- *   - A declaration's bindings are checked by content: a range whose steps moved is found where its content now stands.
+ *   - Its observations are the evidence the bound kernel recorded at the revision, case by case: read only where an observed revision has
+ *     the same digest, under the revision it was recorded at, and never carried to a revision with another digest, which is observed again.
+ *   - A declaration's bindings are ranges by content (a circuit, the digest of its steps and their count): found by that content alone, in
+ *     the circuit it was bound in or, where it moved, the one circuit that holds it; never by a step's or a function's name or position.
  *   - The scenarios document is projected from what resolved, in sfx-platform's project-scenarios shape, with its semantic and binding
  *     digests, and every step of the revision is claimed by an operation or unassigned with its reason.
  *
@@ -180,7 +182,6 @@ export function resolverOf(D) {
       if (!set) return null;
       /** @type {Record<string, Record<string, any>>} */ const out = {};
       const put = (/** @type {string} */ a, /** @type {string} */ c, /** @type {any} */ o) => { (out[a] ??= {})[c] = o; };
-      if (set.from) for (const [a, cs] of Object.entries(observations(set.from) ?? {})) for (const [c, o] of Object.entries(cs)) put(a, c, { ...o, at: id, carried: set.from });
       const E = D.evidence.real;
       if (E.revision === id) for (const o of D.qualification.observed) for (const [c, m] of Object.entries(o.measurements)) put(o.control, c, { change: m.change, request: E.request[c] ? m[E.request[c]] ?? null : null, at: id, real: E.file, measured: m });
       if (E.counterexample.revision === id) { const m = D.qualification.counterexample.observation; put(E.counterexample.action, E.counterexample.case, { change: m.change, request: null, at: id, real: E.file, measured: m }); }
@@ -188,10 +189,14 @@ export function resolverOf(D) {
       return out;
     });
   }
-  /** The revision whose evidence a state reads at a revision: one observed with the same digest, else the latest observed. @param {any} s */
+  /**
+   * The revision whose evidence a state reads: one observed with the same digest, or none. Evidence stays under the revision it was
+   * recorded at and answers only for that digest; a revision with another digest has no evidence until the bound kernel observes it.
+   * @param {any} s
+   */
   function evidenceAt(s) {
-    const now = world(s.rev).digest, kept = s.observed.filter((/** @type {string} */ r) => observations(r));
-    return kept.find((/** @type {string} */ r) => world(r).digest === now) ?? kept.at(-1) ?? null;
+    const now = world(s.rev).digest;
+    return s.observed.find((/** @type {string} */ r) => observations(r) && world(r).digest === now) ?? null;
   }
 
   /** A declaration with the bindings the person supplied and every range bound by content at a state. @param {any} s @param {any} o */
@@ -207,24 +212,33 @@ export function resolverOf(D) {
   function members(s) {
     return once(`members|${s.rev}|${(s.members ?? []).join(',')}|${s.supplied.join(',')}`, () => D.obligations.obligations.filter((/** @type {any} */ o) => (s.members ?? []).includes(o.id)).map((/** @type {any} */ o) => boundDecl(s, o)));
   }
-  /** A range's steps in a circuit, from one step to another, else the whole circuit; null where they don't stand. @param {any} src @param {any} a */
+  /**
+   * A range's steps in a circuit, found by content: the run of its count of steps whose digest is its content; null where none stands.
+   * Nothing reads a step's name or position to find it. @param {any} src @param {any} a a range: { circuit, content, steps }
+   */
   const rangeOf = (src, a) => {
-    if (!src) return null;
-    const names = src.steps.map((/** @type {any} */ x) => x.name), i = a.from ? names.indexOf(a.from) : 0, j = a.to ? names.indexOf(a.to) : names.length - 1;
-    return i < 0 || j < i ? null : src.steps.slice(i, j + 1);
+    if (!src || !a.content) return null;
+    for (let i = 0; i + a.steps <= src.steps.length; i++) { const run = src.steps.slice(i, i + a.steps); if (sha256(canonical(run)) === a.content) return run; }
+    return null;
   };
-  /** A binding's range checked by content at a revision: where it was bound, where its content stands now. @param {string} rev @param {string} since @param {any} a */
+  /** A whole circuit as a range by content, as it stands at a revision; null where the revision has no such circuit. @param {string} rev @param {string} circuit */
+  const wholeAt = (rev, circuit) => { const src = world(rev).sources[circuit]; return src ? { circuit, content: sha256(canonical(src.steps)), steps: src.steps.length } : null; };
+  /**
+   * A range checked by content at a revision: it holds in the circuit it was bound in, or it moved to the one circuit whose steps hold the
+   * same content; where none, or more than one, holds it, it doesn't hold. A range named only by its circuit is that whole circuit as it
+   * stood at `since`. The steps found are named (`first`, `last`) for the reader, never used to find them.
+   * @param {string} rev @param {string} since @param {any} a
+   */
   function boundOf(rev, since, a) {
     return once(`bound|${rev}|${since}|${canonical(a)}`, () => {
-      const was = rangeOf(world(since).sources[a.circuit], a), content = was ? sha256(canonical(was)) : null, w = world(rev);
-      const here = rangeOf(w.sources[a.circuit], a);
-      if (here && sha256(canonical(here)) === content) return { ...a, content, holds: true };
-      // Moved: the same steps, under another circuit's name.
-      for (const [id, src] of Object.entries(w.sources)) {
-        const r = rangeOf(src, { ...a, circuit: id });
-        if (r && sha256(canonical(r)) === content) return { ...a, circuit: id, content, holds: true, moved: a.circuit };
-      }
-      return { ...a, content, holds: false, found: here ? sha256(canonical(here)) : null };
+      const range = a.content ? { circuit: a.circuit, content: a.content, steps: a.steps } : wholeAt(since, a.circuit);
+      if (!range) return { circuit: a.circuit, content: null, steps: 0, holds: false, found: null };
+      const w = world(rev), seen = (/** @type {string} */ id, /** @type {any[]} */ run) => ({ ...range, circuit: id, first: run[0].name, last: run.at(-1).name, whole: run.length === w.sources[id].steps.length });
+      const here = rangeOf(w.sources[range.circuit], range);
+      if (here) return { ...seen(range.circuit, here), holds: true };
+      const there = Object.entries(w.sources).flatMap(([id, src]) => { const run = rangeOf(src, range); return run ? [seen(id, run)] : []; });
+      if (there.length === 1) return { ...there[0], holds: true, moved: range.circuit };
+      return { ...range, holds: false, found: null, ...(there.length > 1 ? { ambiguous: there.map((/** @type {any} */ x) => x.circuit) } : {}) };
     });
   }
 
@@ -278,6 +292,8 @@ export function resolverOf(D) {
     const key = JSON.stringify([s.rev,s.inScope,s.supplied,s.members,s.observed,s.accepted,s.drafted]);
     return once('document|'+key, () => buildDocument(s));
   }
+  /** A range as the document keeps it: where its content stands at this revision, by content. @param {any} a */
+  const rangeAt = (a) => ({ circuit: a.circuit, content: a.content, steps: a.steps });
   /** @param {any} s */
   function buildDocument(s) {
     const w = world(s.rev), rd = reading(s.rev), res = resolution(s), decls = declarations(s), resolvedTo = new Map();
@@ -300,9 +316,10 @@ export function resolverOf(D) {
       const d = decls.find((/** @type {any} */ o) => o.id === id), b = bindingAt(s.rev, d);
       const actions = xs.map((/** @type {any} */ x) => x.trigger.action).sort();
       const operations = (b?.operations ?? []).map((/** @type {any} */ op) => {
-        const at = op.receives && !op.at ? xs.flatMap((/** @type {any} */ x) => x.trigger.roots.map((/** @type {string} */ r) => ({ circuit: r }))) : (op.bound ?? []).map((/** @type {any} */ a) => ({ circuit: a.circuit, ...(a.from ? { from: a.from } : {}), ...(a.to ? { to: a.to } : {}) }));
+        const at = op.receives && !op.at ? xs.flatMap((/** @type {any} */ x) => x.trigger.roots.map((/** @type {string} */ r) => wholeAt(s.rev, r))).filter(Boolean) : (op.bound ?? []).map(rangeAt);
         for (const a of at) claim(a.circuit, rangeOf(w.sources[a.circuit], a) ?? []);
-        return { id: op.id, label: op.label, does: op.does, basis: 'derived', at };
+        // A bound range whose content no longer stands at this revision is kept where it was bound, and the operation says it's broken.
+        return { id: op.id, label: op.label, does: op.does, basis: 'derived', at, ...((op.bound ?? []).some((/** @type {any} */ a) => !a.holds) ? { broken: true } : {}) };
       });
       const identity = actions.every((/** @type {string} */ a) => s.accepted[a] === id) ? 'declared' : 'proposed';
       return { ...scenarioOf(d, operations), identity, basis: 'derived', actions, stands: [...new Set(xs.map((/** @type {any} */ x) => x.disposition))].sort() };
@@ -312,7 +329,7 @@ export function resolverOf(D) {
       if (resolvedTo.has(d.id)) continue;
       const b = bindingAt(s.rev, d);
       const operations = (b?.operations ?? []).map((/** @type {any} */ op) => {
-        const at = (op.bound ?? []).filter((/** @type {any} */ a) => a.holds).map((/** @type {any} */ a) => ({ circuit: a.circuit, ...(a.from ? { from: a.from } : {}), ...(a.to ? { to: a.to } : {}) }));
+        const at = (op.bound ?? []).filter((/** @type {any} */ a) => a.holds).map(rangeAt);
         for (const a of at) claim(a.circuit, rangeOf(w.sources[a.circuit], a) ?? []);
         return { id: op.id, label: op.label, does: op.does, basis: 'declared', at, ...(op.invokes ? { invokes: op.invokes } : {}), ...(op.adapter ? { adapter: op.adapter } : {}), ...((op.bound ?? []).some((/** @type {any} */ a) => !a.holds) ? { broken: true } : {}) };
       });
@@ -329,7 +346,7 @@ export function resolverOf(D) {
     const unassigned = Object.entries(w.sources).map(([c, src]) => ({ circuit: c, steps: /** @type {any} */ (src).steps.filter((/** @type {any} */ st) => !claimed.get(c)?.has(st.name)).map((/** @type {any} */ st) => st.name) })).filter((x) => x.steps.length).map((x) => ({ ...x, kind: kindOf(x.circuit) }));
     const n = (/** @type {Map<string, Set<string>>} */ m) => [...m.values()].reduce((k, v) => k + v.size, 0);
     const semantic = sha256(canonical(scenarios.map((x) => ({ obligation: x.obligation, actions: x.actions, outcomes: x.outcomes.map((/** @type {any} */ o) => o.id), operations: x.operations.map((/** @type {any} */ o) => o.id) }))));
-    const binding = sha256(canonical(scenarios.map((x) => ({ obligation: x.obligation, at: x.operations.map((/** @type {any} */ o) => ({ id: o.id, at: o.at.map((/** @type {any} */ a) => ({ ...a, content: sha256(canonical(rangeOf(w.sources[a.circuit], a))) })) })) }))));
+    const binding = sha256(canonical(scenarios.map((/** @type {any} */ x) => ({ obligation: x.obligation, at: x.operations.map((/** @type {any} */ o) => ({ id: o.id, at: o.at })) }))));
     return {
       contractId: D.ruleset.document, revision: w.digest, proposed: { command: D.ruleset.command, rules: D.ruleset.digest }, scenarios,
       unassigned: unassigned.map((x) => ({ at: x.circuit, steps: x.steps.length, kind: x.kind })),
@@ -403,5 +420,5 @@ export function resolverOf(D) {
     });
   }
 
-  return { D, once, world, bindingAt, reading, observations, evidenceAt, declarations, members, boundOf, rangeOf, factsOf, run, resolution, document, record, coverage, reach, assembly, trace };
+  return { D, once, world, bindingAt, reading, observations, evidenceAt, declarations, members, boundOf, rangeOf, wholeAt, factsOf, run, resolution, document, record, coverage, reach, assembly, trace };
 }

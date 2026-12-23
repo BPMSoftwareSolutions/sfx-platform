@@ -8,22 +8,22 @@ Feature: Verify the transformed circuits against the original code and computati
 
   Background:
     Given the input scenario-verification-request.v1
-      | field     | type   | what it is                                       | schema            |
-      | revision  | string | The transformed revision, by its digest.         | {"type":"string"} |
-      | scenarios | string | The scenarios document to verify, by its digest. | {"type":"string"} |
+      | field     | type   | what it is                                               | schema                                              |
+      | revision  | string | The transformed revision, by the digest of its circuits. | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"} |
+      | scenarios | string | The scenarios document to verify, by its digest.         | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"} |
     When Run each fixture through its bound kernel, check downstream handoffs and trace the selected circuit component to its original source for team review.
-    Then it ends at one of its outcomes in repository-transformation-result.v1
+    Then it ends at one of its outcomes in scenario-verification.v1
       | outcome    | classification | what it means                                                                                                      | decided by |
       | VERIFIED   | success        | Every fixture reached the outcome it declares through its kernel, and every handoff to a downstream consumer held. |            |
       | UNVERIFIED | failure        | A fixture missed the outcome it declares: shown on its circuit, and nothing is published until it holds.           |            |
     And it calls its providers
       | step    | provider                    | kind       | takes | spec | what it is asked for                                                                                                    |
-      | files   | sej-editor                  | platform   |       |      | Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review. |
+      | files   | sej-editor                  | module     |       |      | Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review. |
       | verify  | verify-scenario             | platform   |       |      | Run each scenario’s fixtures through its kernel to the outcome it declares.                                             |
       | observe | bound-kernel                | platform   |       |      | Run the declared behavior through the kernel selected by its binding and record its effects.                            |
       | decide  | resolve-scenario-obligation | capability |       |      | Run the rule’s own fixtures in either declaration order.                                                                |
-      | inspect | ide-js                      | platform   |       |      | Keep the selected component, fixture outcome and original source in view together.                                      |
-      | locate  | scenarios-js                | platform   |       |      | Resolve every contributing source range and link to its file and lines at the original commit.                          |
+      | inspect | ide-js                      | module     |       |      | Keep the selected component, fixture outcome and original source in view together.                                      |
+      | locate  | scenarios-js                | module     |       |      | Resolve every contributing source range and link to its file and lines at the original commit.                          |
 
   @scenario:verify @providers:verify-scenario
   Scenario: Verify the circuits

@@ -183,19 +183,22 @@ function originsOf(base, modules) {
   return origins;
 }
 
-/** Each operation's ranges, by the circuits it is bound to: the lines the reader traced for the steps it is bound to, else the circuit's
- * whole. An operation bound to no line of the import (one a capability or an adapter serves) has none, so it is never given a location.
- * @param {any} D @param {any[]} modules @param {any[]} scenarios */
+/** Each operation's ranges, by the content it is bound to: the run of steps its content is found at in its circuit, opened at the lines the
+ * reader traced for those steps (their names only label what was found), else, for a circuit's whole or steps with no traced lines, the
+ * circuit's. A range its content isn't found at, or bound to no line of the import (one a capability or an adapter serves), has none, so it
+ * is never given a location. @param {any} D @param {any[]} modules @param {any[]} scenarios */
 function partsOf(D, modules, scenarios) {
   const R = ctx(D), { origins } = D.review, sources = D.answered.world.sources;
   const traced = Object.assign({}, ...modules.map((m) => (m.lines && origins[m.path] && m.digest === sha256(D.code[m.path]) ? m.lines : {})));
   /** @type {Record<string, Record<string, { source: string, line: number, end: number }[]>>} */ const parts = {};
   for (const sc of scenarios) for (const op of sc.operations) {
-    const refs = op.at.filter((/** @type {any} */ a) => origins[a.circuit]).map((/** @type {any} */ a) => {
-      const steps = (a.from || a.to) && traced[a.circuit]?.steps;
-      const lines = steps ? (R.rangeOf(sources[a.circuit], a) ?? []).map((/** @type {any} */ st) => steps[st.name]).filter(Boolean) : [];
-      return lines.length ? { source: a.circuit, line: Math.min(...lines.map((x) => x[0])), end: Math.max(...lines.map((x) => x[1])) }
-        : { source: a.circuit, line: origins[a.circuit].from, end: origins[a.circuit].to };
+    const refs = op.at.filter((/** @type {any} */ a) => origins[a.circuit]).flatMap((/** @type {any} */ a) => {
+      const run = R.rangeOf(sources[a.circuit], a);
+      if (!run) return [];
+      const steps = run.length < sources[a.circuit].steps.length && traced[a.circuit]?.steps;
+      const lines = steps ? run.map((/** @type {any} */ st) => steps[st.name]).filter(Boolean) : [];
+      return lines.length ? [{ source: a.circuit, line: Math.min(...lines.map((x) => x[0])), end: Math.max(...lines.map((x) => x[1])) }]
+        : [{ source: a.circuit, line: origins[a.circuit].from, end: origins[a.circuit].to }];
     });
     if (refs.length) (parts[sc.id] ??= {})[`operation:${op.id}`] = refs;
   }
@@ -221,6 +224,21 @@ export function projectCommands(D, call, stream) {
   };
 }
 
+/**
+ * Transform's request, exactly its feature's input as the experience contract states it: the repository by its owner and name on its
+ * host, at the full commit its standing import pinned. It is held to its flow contract before it is sent, so a project whose import no
+ * longer stands sends nothing and says why.
+ * @param {any} D
+ */
+export function transformRequestOf(D) {
+  const contract = A.resolutionExperience.features.find((/** @type {any} */ f) => f.scene === A.resolutionUses.uses[0].scene).feature.input.contract;
+  const request = { contractId: contract, repository: D.project.from.repo, revision: D.project.from.commit };
+  const schema = contracts.get(`frontend/contracts/flow/${contract}.schema.json`);
+  const wrong = schema ? problems(inlined(schema, contracts.values()), request) : [`${contract} has no contract`];
+  if (wrong.length) throw Error(`INVALID_TURN_REQUEST: ${wrong[0]}`);
+  return request;
+}
+
 /** A transform starts only from the explicit command. Recheck ownership
  * after every await, including the catalogue read and the single edit.
  * @param {any} D @param {any} io */
@@ -237,7 +255,7 @@ export async function transformTurn(D, io) {
     const steps = await selected.proposal();
     if (!current()) return null;
     if (canonical(steps) !== canonical(proposalSteps)) return { missing: [D.ruleset.command] };
-    const run = await io.start(D.agent, { repository: D.repository ?? D.project.id, revision });
+    const run = await io.start(D.agent, transformRequestOf(D));
     if (!current()) return null;
     const result = transformationOf(D, io.state(), run);
     const changes = result.files.map(({ file, text }) => ({ file, write: text.replace(/\n$/, '').split('\n') }));

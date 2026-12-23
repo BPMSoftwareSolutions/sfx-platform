@@ -1,0 +1,158 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/project-observations.v1.json",
+ "title": "What the bound kernel observed",
+ "description": "What each case did when the bound kernel ran it, the setup, the probe before, the event and the probe after recorded apart. Kept under the revision it ran at, by that revision’s digest, and read only for a revision with the same digest: never carried to, or relabelled for, another one.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "revision",
+  "kernel",
+  "cases"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-observations.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 120
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "kernel": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 120
+  },
+  "cases": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "action",
+     "case",
+     "setup",
+     "before",
+     "event",
+     "after",
+     "change"
+    ],
+    "properties": {
+     "action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S"
+     },
+     "case": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "setup": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "before": {
+      "type": "object",
+      "description": "What the probe read, every completion copied before the next step reads it."
+     },
+     "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "action"
+      ],
+      "properties": {
+       "action": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "\\S"
+       }
+      }
+     },
+     "after": {
+      "type": "object",
+      "description": "What the probe read, every completion copied before the next step reads it."
+     },
+     "change": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S"
+     },
+     "request": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 80
+     }
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "contractId": "project-observations.v1",
+   "project": "tiny-svg-editor",
+   "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+   "kernel": "node",
+   "cases": [
+    {
+     "action": "+ Circle",
+     "case": "room",
+     "setup": [
+      {
+       "call": "openDrawing",
+       "rows": 63
+      }
+     ],
+     "before": {
+      "rows": 63
+     },
+     "event": {
+      "action": "+ Circle"
+     },
+     "after": {
+      "rows": 64
+     },
+     "change": "insert-one-and-select",
+     "request": "Circle"
+    },
+    {
+     "action": "+ Circle",
+     "case": "full",
+     "setup": [
+      {
+       "call": "openDrawing",
+       "rows": 64
+      }
+     ],
+     "before": {
+      "rows": 64
+     },
+     "event": {
+      "action": "+ Circle"
+     },
+     "after": {
+      "rows": 64
+     },
+     "change": "preserve-and-report-capacity",
+     "request": null
+    }
+   ]
+  }
+ ]
+}

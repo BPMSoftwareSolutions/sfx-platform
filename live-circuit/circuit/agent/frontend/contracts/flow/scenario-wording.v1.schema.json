@@ -1,0 +1,70 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/scenario-wording.v1.json",
+ "title": "The wording model’s labels",
+ "description": "A label for each scenario the rule has settled, in the project’s own words: every word is a word of the project’s vocabulary (its identifiers split into words, its strings and its comments), of the feature it labels, or a plain word the wording data lists. The labels change no identity, boundary, binding or outcome: the meaning’s digest is the same with them on or off.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "revision",
+  "meaning",
+  "labels"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "scenario-wording.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 120
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "meaning": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The scenarios document’s semantic digest, which the labels leave as it is."
+  },
+  "labels": {
+   "type": "object",
+   "propertyNames": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+    "maxLength": 120
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label"
+    ],
+    "properties": {
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "\\S"
+     }
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "contractId": "scenario-wording.v1",
+   "project": "tiny-svg-editor",
+   "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+   "meaning": "sha256:eaa69dc31ae21492247ecf8457b62066c85ef780fa622b66f4df86e64e82c896",
+   "labels": {
+    "drawing.drag-item": {
+     "label": "Drag an item"
+    }
+   }
+  }
+ ]
+}

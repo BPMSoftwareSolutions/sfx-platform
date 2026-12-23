@@ -18,7 +18,7 @@ import { hooksOf, recorder } from '../../../../tools/coverage/evidence.mjs';
 import { workspaceApi, beatsOf, advanceIntegrated, startIntegrated, begin, apply, initial, targets, typeIn, typedOf, viaOf, terminalHtml, visualData, spansOf, servesHtml, factsOf, gainOf, ctx, fixtureRun, proofOf } from '../js/resolution-view.js';
 import { ideScreen, ideDock, projectAddress } from '../js/ide.js';
 import { checkedDefault } from '../js/resolution.js';
-import { visualFindings } from '../js/resolution-visual.js';
+import { visualFindings } from '../../sej/js/visual.js';
 import { bufferOf, projectFiles } from '../js/project-files.js';
 import { captionHtml } from '../../sej/js/experience.js';
 import { captionOf } from '../../sej/js/feature.js';
@@ -50,7 +50,7 @@ const unesc = (/** @type {string} */ s) => s.replace(/<[^>]+>/g, '').replaceAll(
 function shownOf(b, html) {
   const guide = unesc(servesHtml(D, b)), reference = /#([a-z0-9-]+)/.exec(guide)?.[1] ?? null;
   const caption = captionHtml(b);
-  const visual = html.split(`<section class="sr-show" data-scenario="${b.id}">`)[1]?.split('</section>')[0] ?? '';
+  const visual = html.split(`<section class="step-show" data-scenario="${b.id}">`)[1]?.split('</section>')[0] ?? '';
   /** @type {Record<string, string[]>} */ const visuals = {};
   for (const part of visual.split('data-visual="').slice(1)) {
     const phase = part.slice(0, part.indexOf('"'));

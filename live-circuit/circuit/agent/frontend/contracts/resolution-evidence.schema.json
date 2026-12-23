@@ -117,11 +117,6 @@
       "pattern": "^[a-z][a-z0-9-]*$",
       "maxLength": 80
      },
-     "from": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*$",
-      "maxLength": 80
-     },
      "simulated": {
       "type": "string",
       "minLength": 1,
@@ -154,7 +149,8 @@
        }
       }
      }
-    }
+    },
+    "description": "What the bound kernel recorded at one revision, every action on every case it observed there. A set answers only for its own revision’s digest; nothing is carried from another revision, which is observed again."
    }
   }
  }

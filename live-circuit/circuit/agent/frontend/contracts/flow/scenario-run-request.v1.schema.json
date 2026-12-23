@@ -1,0 +1,61 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/scenario-run-request.v1.json",
+ "title": "Execute a published circuit on project input or computational fixtures and watch the application respond: the request the engineer's execute sends",
+ "description": "What the circuit view sends when the engineer presses execute: exactly execute-scenario-circuit.v1's input fields, held to this before it is sent. Its contractId is this contract's, and nothing downstream sets another.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "circuit",
+  "mode",
+  "input",
+  "inputRevision"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "scenario-run-request.v1"
+  },
+  "circuit": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The circuit to run, by its content digest: a published circuit or the working SEJ file."
+  },
+  "mode": {
+   "type": "string",
+   "enum": [
+    "project",
+    "fixture",
+    "suite"
+   ],
+   "description": "Run on the project, one fixture or the integrated fixture set."
+  },
+  "fixture": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "The fixture, or the integrated circuit’s fixture set, by its identity. Left out on project input."
+  },
+  "input": {
+   "type": "object",
+   "description": "Current project input, or the working copy of the fixture’s inputs and controlled answers."
+  },
+  "inputRevision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The supplied input, by its digest. Each valid edit makes a new one, and only its run updates the display."
+  }
+ },
+ "examples": [
+  {
+   "contractId": "scenario-run-request.v1",
+   "circuit": "sha256:5f8c3fe5ffd2b188687ff034a70c0f6312da071988154ddec2e98b2dfcf1c14b",
+   "mode": "fixture",
+   "fixture": "saved",
+   "input": {
+    "drawing": "sha256:6601044752a4b21040aa562ce8d65459b5fb5bf69eeb73fab1168358af32fc17",
+    "name": "Demo"
+   },
+   "inputRevision": "sha256:3b0a0cc6a2c9a393fecd4bb51420aac3f9c0dcb8c9faf2bf9018ba1102a5aff3"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Project code transforms a repository into scenario circuits
 
-[Governing principle](../scenario-driven-architecture.md) · [Project scenarios feature](page-project.feature) · [Scenarios contract](../../live-circuit/circuit/agent/frontend/contracts/project-scenarios.schema.json) · [Running a page project](page-project.md) · [Needs](../request-scenario-resolution-backends-2026-12-21.md)
+[Governing principle](../scenario-driven-architecture.md) · [Project scenarios feature](page-project.feature) · [Scenarios contract](../../live-circuit/circuit/agent/frontend/contracts/flow/project-scenarios.v1.schema.json) · [Flow contracts](../../live-circuit/circuit/agent/frontend/contracts/flow/) · [Running a page project](page-project.md) · [Needs](../request-scenario-resolution-backends-2026-12-21.md)
 
 **Owner's decision, 22 December 2026.** The engineer's experience is the first upstream contract
 ([Scenario-Driven Architecture](../scenario-driven-architecture.md)). In Project code an engineer
@@ -89,8 +89,10 @@ Every project opens at its own address on this experience. The views the replay 
 source, with Transform ready to press. The revision is named by its import's commit while every
 pinned file still stands, and by the digest of its code otherwise. Opening the address admits no run.
 Transform reads the selected catalogue first. The command index and active declarations must agree
-on generation and digest. The page checks the proposal's eight steps before it asks the agent once
-for the repository and code digest. Until then the dock names the need `agent` and the missing commands.
+on generation and digest. The page checks the proposal's eight steps before it asks the agent once.
+Its request is `repository-transformation-request.v1`: the repository's owner and name on its host,
+never the project id, and the full commit hash, held to its contract before it is sent. Until then the
+dock names the need `agent` and the missing commands.
 The page checks the returned project, input revision, SEJ digest, triggers, choices, step coverage,
 bindings and circuits before it sends one edit containing the three documents. The inference record
 keeps the agent run and input revision. Reopening the project reads that run's output and checks all
@@ -147,10 +149,9 @@ node tools/coverage/coverage.mjs scenario-resolution
 node tools/frontend-kernel/check-project-captures.mjs
 ~~~
 
-The [Project code map](../coverage/scenario-resolution.json) is the map at design commit
-`1fb437f3`. The later design commit `d62a53fd` moved visual rules into the shared stylesheet
-and changed the stylesheet digest. The checks here still cover the full sheet at the adopted revision.
-The Project code map and the
+The [Project code map](../coverage/scenario-resolution.json) is the design's map as adopted, byte
+for byte: 73 beats ending on 15 screens, 70 captures and 21 adopted contracts. The adoption commit
+names the design commit it was read at; no file here does. The Project code map and the
 [frontend kernel map](../coverage/frontend-kernel.json) pin the same kernel document.
 The resolver runs on `node`. The `embody` profile selects `node-page`, and a callee
 uses its own project binding. The gate checks every captured provider and its wire.
@@ -350,11 +351,13 @@ resolver's digest, never kept as a copy.
 ### Execute
 
 Execute is available after publication. The engineer selects current project input, an individual
-computational fixture or the integrated circuit's complete set. The view submits a
-`scenario-run-request.v1` with the circuit digest, mode and inputs, and `run-scenario-circuit`
-resolves the feature, scenario and circuit by identity and digest, runs each step through the kernel
-its binding names (a callee under its own binding's kernel) and records each visit with its parent,
-the operation it came through and the variant it reached. Project runs call the bound providers
+computational fixture or the integrated circuit's complete set. Execute is no agent turn: the circuit
+view sends a `scenario-run-request.v1` straight to `run-scenario-circuit`, with the circuit's content
+digest, the mode, the fixture (left out on project input), the input and the input's digest
+(`inputRevision`), held to its contract before it is sent. The runner resolves the feature, scenario
+and circuit by identity and digest, runs each step through the kernel its binding names (a callee
+under its own binding's kernel) and records each visit in `scenario-run.v1` with its parent, the
+operation it came through and the variant it reached. Project runs call the bound providers
 directly. Only declared external answers can be controlled in isolated fixtures.
 
 - **Run one fixture.** The case's input, expected outcome, actual result, provider visits and
@@ -373,10 +376,13 @@ directly. Only declared external answers can be controlled in isolated fixtures.
 What the user received stands beside the circuit. For a project with a user interface, the run keeps
 the application's rendered state from this invocation: the selection, what visibly changed, and any
 refusal or error. For a command-line project, it keeps the command, its standard output, its standard
-error and its exit status, in a terminal. `invocation-join` ties that output to the run, the revision,
-the input, the circuit and the visits responsible for it. If the output is missing, or belongs to
-another run, the run ends `UNEXECUTED` with that reason, and nothing confirms the outcome. A fixture's
-verdict, an earlier run or a publication record never stands in for the new run.
+error and its exit status, in a terminal. The runner keeps that output as `run-output.v1`.
+`invocation-join` ties it to the run, the revision, the input, the circuit and the visits responsible
+for it, and answers the scene's outcome, `scenario-execution-result.v1`: `EXECUTED` only when the
+declared outcome reached the consumer and the output belongs to this run, revision, input and circuit.
+If the output is missing, or belongs to another run, the run ends `UNEXECUTED` with that reason, and
+nothing confirms the outcome. A fixture's verdict, an earlier run or a publication record never stands
+in for the new run.
 
 ### Debug
 
@@ -390,13 +396,18 @@ expected outcome, never an issue.
    binding is followed to the responsible operation, provider and original source. The imported
    commit is told apart from a changed working line. If reproduction or localization fails, the
    issue stays `ISSUE_OPEN` with the missing evidence.
-3. **Review the fix.** The agent proposes a bounded repair in `scenario-repair.v1`: its reason, the
-   code before and after, the affected consumers and the revision identities. The reviewed change is
-   applied only on an isolated working revision. The original failure, expectation and published
-   revision are kept.
+3. **Review the fix.** The agent proposes a bounded repair in `scenario-repair.v1`: its cause on the
+   circuit and in the original lines, the change as SEJ before and after, every affected consumer and
+   the revision identities. A repair is `PROPOSED`, then `APPLIED` with its working revision; it is
+   never the verified outcome. The reviewed change is applied only on an isolated working revision.
+   The original failure, expectation and published revision are kept.
 4. **Prove the repair.** The same case reruns, then every affected scenario and downstream consumer.
-   Missing or failing checks keep publication blocked. `FIX_VERIFIED` returns to the Publish flow and
-   grants no approval.
+   Missing or failing checks keep publication blocked. `verify-scenario` answers the scene's outcome,
+   `scenario-debug-result.v1`, and the agent's turn ends on it as written. `FIX_VERIFIED` returns to
+   the Publish flow and grants no approval.
+
+The request in step 1 is `scenario-debug-request.v1`; its `evidence` is the failing fixture or
+invocation with its input, answers, expected outcome and observed effects.
 
 ### The dock and what each scene saves
 
@@ -438,8 +449,9 @@ The scenarios are kept in the project at `scenarios/scenarios.json`, as a projec
 inference record at `scenarios/inference.json`, the model's alternatives, recommended default,
 rationale and case comparisons for each unexplained action. All three are data beside the executable
 draft, never part of its reading or its revision digest. The
-[contract](../../live-circuit/circuit/agent/frontend/contracts/project-scenarios.schema.json)
-(`project-scenarios.v1`) holds:
+[contract](../../live-circuit/circuit/agent/frontend/contracts/flow/project-scenarios.v1.schema.json)
+(`project-scenarios.v1`) is the resolution's document contract with its `contractId` fixed. The old
+shape of `project-scenarios.schema.json`, and every reader of it, retire in the same step. It holds:
 
 - the revision whose circuits the bindings name, by digest. `proposed` holds the command, the
   resolver's digest (`rules`) and the run that answered;
@@ -449,9 +461,9 @@ draft, never part of its reading or its revision digest. The
 - a declared member's `trigger` (an entry of the page, or a caller outside the project) and `kernel`,
   with its basis `declared`, or `proposed` while the agent's draft is unpublished;
 - each operation of the Event, with what it does and exactly one binding: the ranges of the
-  revision's circuits that discharge it (`at`: a circuit, and a first and last step where the range is
-  part of one), the obligation it `invokes`, whose request it sends and whose product it takes back,
-  or the `adapter` that discharges it outside the project. A range that no longer stands marks its
+  revision's circuits that discharge it (`at`: a circuit, the digest of its bound steps' content and
+  their count, `{circuit, content, steps}`), the obligation it `invokes`, whose request it sends and
+  whose product it takes back, or the `adapter` that discharges it outside the project. A range that no longer stands marks its
   operation `broken`. Ranges say what the operation is responsible for, not the order steps run in. A
   source can serve several operations and scenarios;
 - the fixtures that prove each variant, each a case and the variant it expects;
@@ -483,11 +495,13 @@ meaning's. A person and a check tell a change of meaning from a change of locati
 
 ### Bound by content
 
-Each bound range holds by the digest of its content, never by name alone. A range whose content is
-where it was holds. One whose content moved to another circuit is followed there and drawn with the
-move (`from → to`, by content). One whose content is gone is `STALE`, and the agent binds it again on
-the next Transform. Step names stay anchors inside a range, never the test of one. A binding that
-names a source or step the revision doesn't hold is never drawn as if it resolved.
+Each bound range is found by its content: its circuit, the digest of its steps and their count
+(`{circuit, content, steps}`), as a run of steps in a circuit whose digest is the range's. A range
+found in its own circuit holds. One found in exactly one other circuit has moved, and is followed
+there and drawn with the move (`from → to`, by content). One found nowhere, or in more than one
+circuit, doesn't hold: it is `STALE`, and the agent binds it again on the next Transform. No step's
+or function's name or position finds a range; step names only label a range already found. A binding
+that names a source the revision doesn't hold is never drawn as if it resolved.
 
 ### Every step accounted for
 
@@ -549,6 +563,11 @@ decides results from the observations, under the [claim rules](../../live-circui
 These results are the verifier's. They are not the resolver's dispositions, and neither is drawn as the
 other. In the same turn, the deciding rule runs on its own fixtures (see [Rules](#rules)).
 
+Verify's request is `scenario-verification-request.v1`, which goes to `verify-scenario` directly; the
+agent hands it on and its turn ends on what comes back. The verifier answers the scene's outcome,
+`scenario-verification.v1`: `VERIFIED` only when every case, handoff and rule fixture holds, bound to
+the working SEJ digest it ran on, and `UNVERIFIED` otherwise. A changed buffer makes it stale.
+
 For the drawing project the first two fixtures are the ones that failed to tell two outcomes apart.
 **Add an item** has the variants `added` (success), `at-capacity` (refusal) and `drag-active`
 (refusal).
@@ -561,7 +580,10 @@ For the drawing project the first two fixtures are the ones that failed to tell 
 ## Publish: features and circuits stored by digest
 
 Publish is offered once every case holds. One press approves the pattern across every verified
-feature of the revision. The agent runs `publish-project-scenarios`, which:
+feature of the revision: the `authorization` of its `scenario-publication-request.v1`, which is the
+approved pattern's digest, who approved it and when. (`publication-request.v1` is the estate's
+publication lifecycle's id, with another shape, and stays there.) The request goes to
+`publish-project-scenarios`, and the agent's turn ends on what it answers. The publisher:
 
 1. declares each feature the agent drafted through `declare-feature-obligation`, in its six facets
    with its feature spec in Gherkin, and the estate stores it as given;
@@ -570,8 +592,9 @@ feature of the revision. The agent runs `publish-project-scenarios`, which:
    cloud storage by digest, at `projects/{project}/{kind}/{digest}.json`, reusing content already
    stored;
 4. retrieves the stored artifacts, checks their digests against the verified revision and returns
-   `published-scenarios.v1` with the revision, feature and scenario identities, digests and storage
-   references.
+   the scene's outcome, `published-scenarios.v1`, with the revision, feature and scenario identities,
+   digests and storage references. A fixture that misses its outcome, or a revision whose
+   verification is stale, is never published.
 
 When the feature and circuit digests are unchanged, only the new binding is stored. That is what a
 revision that only moves code does: the agent follows each moved range by content, transforms and
@@ -586,6 +609,13 @@ engineer's authorization, and again on every revision landed after it. It reads 
 with `read-code-into-circuit`, then runs `propose-project-scenarios` on it. No model decides which
 actions serve which obligation, what an operation is bound to or a disposition, and nothing caps how
 many scenarios a project has.
+
+The turn starts from `repository-transformation-request.v1` and ends on the scene's outcome,
+`repository-transformation-result.v1`, as its producer wrote it. `TRANSFORMED` is answered only when
+every step is claimed, every operation is bound and every provider stands under a kernel. It claims
+no verification, which is Verify's. A choice no case can decide ends the turn on `EXCEPTION`, with the
+evidence on both sides. The turn never sets a `contractId` over the one its producer wrote, and never
+ends on a status its scene doesn't declare.
 
 ### Every action gets an explicit answer
 
@@ -640,6 +670,10 @@ start), the agent asks the inference model for a `scenario-inference.v1` answer.
 recommendation. The resolver independently determines whether it holds. Neither can publish a
 declaration.
 
+Every value a declaration classifies reaches the model only through its `x-redact`: its digest, or
+masked where it stands. A classification never refuses the transformation, and nothing the model sees
+holds a secret's value.
+
 1. The model identifies the action, its source circuit and the revision. It proposes competing
    responsibilities as obligations in six facets, with the computational fixtures that tell them apart.
 2. It selects **one default** and explains why the observed effects favor it, with each candidate's
@@ -685,10 +719,13 @@ its request and its place in the catalogue. Its steps:
    some step binds, each a callback handed to the page), what each reaches (the circuits its raises
    call, closed over by `directed-graph-closure`) and the guards (the completions that end those
    circuits early under a condition). It also reads each action's facts from `read-code-into-circuit`
-   by the revision's digest: its trigger, what it reaches, its effects and reads, and whether its
-   inventory is complete.
-2. **observe.** Each case runs on the kernel its binding names. Where evidence is already kept for the
-   revision's SEJ digest, it reads that and runs nothing.
+   by the revision's digest, as `project-facts.v1`: its trigger, what it reaches, its effects and
+   reads, whether its inventory is complete, and each circuit's original lines. The reader reads every
+   file of the commit, with no cap on files, characters or languages, and lists a construct no rule
+   writes as a hole the model reads. The page never works the facts out itself.
+2. **observe.** Each case runs on the kernel its binding names, asked for as
+   `observation-request.v1` and answered as `project-observations.v1`. Where evidence is already kept
+   for the revision's SEJ digest, it reads that and runs nothing.
 3. **bind.** For each obligation in scope with no binding for this revision, the agent supplies it
    through `bind-feature-obligation`: the action's request and each operation's ranges by content. A
    later revision whose code changed under a binding is bound again the same way.
@@ -700,10 +737,17 @@ its request and its place in the catalogue. Its steps:
    responsibility claims is a gap the agent closes by inferring the behavior it serves.
 7. **word** asks the wording model one question, and only when the engineer has wording on: a label
    for each scenario whose identity, boundaries and bindings are already fixed. The answer is held to
-   a form with labels only, and anything else in it is dropped. It changes no id, no operation, no
-   binding and no disposition.
-8. **answer** gives back three documents: the scenarios document, the resolution record and the
-   inference record, the resolver's verdicts kept distinct from the model's recommendation.
+   `scenario-wording.v1`, labels only, and anything else in it is dropped. It changes no id, no
+   operation, no binding and no disposition, and names the meaning's digest it leaves as it is. Every
+   word of a label is the project's own (its identifiers split into words, its strings and its
+   comments), its feature's, or one of the design's plain words (articles, conjunctions and
+   prepositions). A label that uses another goes back to the model with the words it failed on. On
+   the assembly the engineer can turn the wording off and see each chip's feature title with the same
+   meaning's digest.
+8. **answer** gives back three documents: the scenarios document (`project-scenarios.v1`), the
+   resolution record (`project-resolution.v1`) and the inference record (`scenario-inference.v1`), the
+   resolver's verdicts kept distinct from the model's recommendation. The turn ends on
+   `repository-transformation-result.v1`.
 
 `question.json` no longer asks the model to propose or group scenarios. Its cap and its association
 of each scenario with an event port are removed. The inference question asks for explanations of one
@@ -727,7 +771,10 @@ node-page in a sandboxed frame of its own, as fixtures run. It records four thin
 the probe before, the event and the probe after. The probe after reads what the event left. What each
 action did is kept by the revision's SEJ digest at `scenarios/evidence/<digest>.json`. A revision
 whose SEJ has the same digest reads that evidence and runs nothing. A revision whose digest differs is
-observed again. Its old evidence is never relabelled with the new digest.
+observed again. Its old evidence is never relabelled with the new digest. The observations are
+`project-observations.v1`, asked for by `observation-request.v1`, and are read only for a revision with
+the same digest: nothing carries an earlier revision's observations into a later one, and a revision
+with none of its own is observed, never answered from another's.
 
 ### What the live runs showed (December 21)
 
@@ -788,6 +835,51 @@ These runs proved that the page fixtures run and decide each variant. They also
 showed the model grouping four scenarios out of seven controls, at the cap the
 question set. The review named that cap and the port association as no
 legitimate boundary, and the resolver now answers both.
+
+## Every contract has its schema
+
+Owner's decision, 22 December 2026 (decision 23 of the plan). Every contract a consumer of the
+experience consumes or produces, and each scene's request and outcome, is a JSON Schema of its own,
+one file per id, at `live-circuit/circuit/agent/frontend/contracts/flow/<id>.schema.json` (29
+contracts, listed in `agent/registry.json`). A versioned one requires its own `contractId` as a
+constant. Every value is held to its contract where it is produced and where it is consumed. A
+contract named by id and held by no schema binds nothing.
+
+| Scene | Request | Decided by | Outcome | Statuses |
+| --- | --- | --- | --- | --- |
+| Transform | `repository-transformation-request.v1` | `transformation-agent` | `repository-transformation-result.v1` | `TRANSFORMED`, `EXCEPTION` |
+| Verify | `scenario-verification-request.v1` | `verify-scenario` | `scenario-verification.v1` | `VERIFIED`, `UNVERIFIED` |
+| Publish | `scenario-publication-request.v1` | `publish-project-scenarios` | `published-scenarios.v1` | `PUBLISHED` |
+| Execute | `scenario-run-request.v1` | `invocation-join` | `scenario-execution-result.v1` | `EXECUTED`, `UNEXECUTED` |
+| Debug | `scenario-debug-request.v1` | `verify-scenario` | `scenario-debug-result.v1` | `FIX_VERIFIED`, `ISSUE_OPEN` |
+
+- Each request carries exactly its feature's input fields, and the circuit view holds it to its
+  contract before it sends it.
+- Each outcome states exactly its feature's outcomes and has one producer, the consumer that decides
+  it. None is wrapped in another.
+- The agent's turn for Transform, Verify, Publish and Debug ends on its scene's outcome as its producer
+  wrote it. It never sets another `contractId` and never ends on a status its scene doesn't declare.
+- Execute is no agent turn. Verify and Publish reach their outcomes without the agent's direct step:
+  the agent hands each request on and ends its turn on what comes back.
+- The contracts in between are named the same way: `project-facts.v1`, `observation-request.v1`,
+  `project-observations.v1`, `scenario-inference.v1`, `scenario-wording.v1`, `project-resolution.v1`,
+  `project-scenarios.v1`, `feature-obligation.v1`, `accepted-identity.v1` (with the evidence it was
+  accepted on, by digest), `identity-choice.v1` (the engineer's one choice), `component-source.v1`,
+  `circuit-selection.v1`, `project-assembly.v1`, `working-project.v1`, `scenario-run.v1`,
+  `run-output.v1`, `scenario-repair.v1`, `sej-source` and `feature-spec`.
+- A consumer serves exactly the scenarios whose captions name it, each provider row of a feature is of
+  its consumer's kind (`capability`, `model`, `statement`, `platform`, `agent` or `module`), and within
+  each scene every provider stands on a path from the scene's request to its outcome.
+
+The catalogue's forms are published whole from the API catalogue page, each on the owner's word: the
+resolver from its own SEJ source in this repository, discovery as the whole form its consumer contract
+names, the publisher beyond a local form, the reader over the whole repository, and the binding,
+declaring and identity services declared and activated there. The transformation agent is bound in
+the catalogue generation that serves Project code.
+
+`agent/frontend/resolution-flow.test.mjs` holds these rules. Each consumer's behavior is proven by its
+fixtures, kept as data under `tools/frontend-kernel/page/fixtures/consumers/`, one file per consumer,
+each fixture naming the clause of the consumer contract it proves.
 
 ## Acceptance
 

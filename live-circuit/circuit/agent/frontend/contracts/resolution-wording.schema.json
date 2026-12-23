@@ -7,6 +7,7 @@
  "required": [
   "about",
   "simulated",
+  "plain",
   "scenarios"
  ],
  "properties": {
@@ -20,6 +21,17 @@
   },
   "simulated": {
    "const": true
+  },
+  "plain": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z]+$",
+    "maxLength": 12
+   },
+   "description": "The plain words a label may use beside the project’s own vocabulary and its feature’s words: articles, conjunctions and prepositions, never a word that says what the code does."
   },
   "scenarios": {
    "type": "object",

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "scenarios-js",
+  "about": "The scenario reader on the kept design project's verified document. It finds every bound range by its content alone and follows it where its content moved. It joins a selected part to its contributing lines only where the bytes stand at the commit the project was imported at. A range found nowhere or in more than one circuit is stale, and a part with no line it can prove opens none.",
+  "fixtures": [
+    { "id": "reader-transform-base", "label": "On the revision it names, every step is assigned to the operation it serves", "clause": "/then/1", "scene": "transform", "subject": "reader", "change": {}, "expect": "TRANSFORMED" },
+    { "id": "reader-publish-base", "label": "On the revision it names, every bound range holds where the document says", "clause": "/then/0", "scene": "publish", "subject": "reader", "change": {}, "expect": "PUBLISHED" },
+    { "id": "reader-same-sej", "label": "A later revision with the same SEJ holds every range", "clause": "/then/0", "scene": "publish", "subject": "reader", "change": { "state": { "rev": "r3" } }, "expect": "PUBLISHED" },
+    { "id": "reader-callbacks-moved", "label": "Each callback read again under the line it now stands on is followed there by its content", "clause": "/then/0", "scene": "publish", "subject": "reader", "change": { "state": { "rev": "r4" }, "operation": "add-item/receive" }, "expect": "PUBLISHED" },
+    { "id": "reader-circuit-renamed", "label": "A range whose circuit's name is gone is found by its content", "clause": "/never/0", "scene": "publish", "subject": "reader", "change": { "state": { "rev": "r4" }, "operation": "restyle-item/apply" }, "expect": "PUBLISHED" },
+    { "id": "reader-names-kept", "label": "A range whose steps keep their names but not their content is stale", "clause": "/never/0", "scene": "publish", "subject": "reader", "change": { "state": { "rev": "r2" }, "operation": "add-item/check" }, "expect": "STALE" },
+    { "id": "reader-verify-base", "label": "On the revision it names, every bound range of the verified document holds", "clause": "/then/0", "scene": "verify", "subject": "reader", "change": {}, "expect": "VERIFIED" },
+    { "id": "reader-operation-lines", "label": "An operation is joined to its original lines at the imported commit", "clause": "/then/2", "scene": "verify", "subject": "reader", "change": { "component": "add-item/operation:check" }, "expect": "VERIFIED" },
+    { "id": "reader-moving-branch", "label": "A branch name never stands in for the reviewed commit", "clause": "/never/1", "scene": "verify", "subject": "reader", "change": { "component": "add-item/operation:check", "from": { "commit": "main" } }, "expect": "SOURCE_UNAVAILABLE" },
+    { "id": "reader-bytes-changed", "label": "Lines of a file whose bytes no longer stand as imported are never linked", "clause": "/never/2", "scene": "verify", "subject": "reader", "change": { "component": "add-item/operation:check", "code": { "src/main.js": " " } }, "expect": "SOURCE_UNAVAILABLE" }
+  ]
+}

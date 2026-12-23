@@ -48,7 +48,7 @@ export function visualHtml(b, data, esc) {
       const columns = item.columns;
       if (columns && rows.some(row => row.length !== columns.length)) throw new Error(`${b.id}: incomplete columns in ${item.list}`);
       const header = columns ? '<div>' + columns.map((/** @type {string} */ c) => `<b>${esc(c)}</b>`).join('') + '</div>' : '';
-      graphic = `<div class="sr-series sr-${item.style}${columns ? ' sr-columns' : ''}" data-fact="${esc(item.list)}">` + header + rows.map(row =>
+      graphic = `<div class="step-series step-${item.style}${columns ? ' step-columns' : ''}" data-fact="${esc(item.list)}">` + header + rows.map(row =>
         '<div>' + (Array.isArray(row) ? row : [row]).map(v => { if (v == null || v === '') throw new Error(`${b.id}: empty cell in ${item.list}`); return `<span>${esc(v)}</span>`; }).join('') + '</div>').join('') + '</div>';
     }
     if (item.meter) {
@@ -60,13 +60,13 @@ export function visualHtml(b, data, esc) {
     if (item.diagram) {
       const d = item.diagram;
       if (read(d.field) !== d.effect) throw new Error(`${b.id}: diagram disagrees with ${d.field}`);
-      graphic = `<svg class="sr-change" viewBox="0 0 280 48" role="img" aria-label="${esc(d.effect)}" data-fact="${esc(d.field)}">` +
+      graphic = `<svg class="step-change" viewBox="0 0 280 48" role="img" aria-label="${esc(d.effect)}" data-fact="${esc(d.field)}">` +
         `<rect x="${d.boundary}" y="3" width="${274 - d.boundary}" height="42" rx="4" fill="currentColor" fill-opacity=".09" stroke="currentColor" stroke-dasharray="4 3"/>` +
         `<rect x="${d.start}" y="14" width="20" height="20" rx="3" fill="none" stroke="currentColor"/>` +
         `<path d="M${d.start + 24} 24 H${d.end - 7} l-5 -5 m5 5 l-5 5" fill="none" stroke="currentColor" stroke-width="2"/>` +
-        `<rect class="sr-destination" x="${d.end}" y="14" width="20" height="20" rx="3"/></svg>`;
+        `<rect class="step-destination" x="${d.end}" y="14" width="20" height="20" rx="3"/></svg>`;
     }
-    return `<div class="sr-phase" data-visual="${phase}">${icon(item.glyph)}<div><div class="sr-phase-label">${esc(item.label)}${calls ? ' · ' + calls : ''}</div><b>${text(item.value)}</b>${graphic}</div></div>`;
+    return `<div class="step-phase" data-visual="${phase}">${icon(item.glyph)}<div><div class="step-phase-label">${esc(item.label)}${calls ? ' · ' + calls : ''}</div><b>${text(item.value)}</b>${graphic}</div></div>`;
   });
-  return `<section class="sr-show" data-scenario="${esc(b.id)}">${parts.join('')}</section>`;
+  return `<section class="step-show" data-scenario="${esc(b.id)}">${parts.join('')}</section>`;
 }

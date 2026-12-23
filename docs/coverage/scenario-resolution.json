@@ -14,7 +14,7 @@
     {
       "id": "sidefx-deterministic-scenario-resolution",
       "scenes": 5,
-      "digest": "sha256:3604cc24e6b728145255d1f4fb76846e364ff4d5aad4c7d1f93708ac952232a0",
+      "digest": "sha256:49f16d5b46b556b598cbf7a019c81171d0cedc61dfedcd6702b3e3746358b65d",
       "experience": {
         "service": "repository-transformation",
         "features": [
@@ -41,6 +41,7 @@
               "inspect-responsibility",
               "check-default",
               "distinguish-alternatives",
+              "word-scenarios",
               "transform-savings"
             ]
           },
@@ -126,7 +127,7 @@
             ]
           }
         ],
-        "digest": "sha256:a4814b56637601ee7bcb966412da689ac20ebfbe7a91d9a0d0c77f1a5eed8424"
+        "digest": "sha256:dda029e368cbd8b57bddd0440ccf53dae989648124d8dff41a4cd918ed95f023"
       }
     }
   ],
@@ -1691,7 +1692,7 @@
       "title": "Transform the project into scenario circuits",
       "surface": "project-code",
       "replay": "live-circuit/circuit/agent/frontend/resolution.test.mjs",
-      "digest": "sha256:b7e6f4fb0743f15344d8cbbaec72f86a788547c616db8913d0b38cd4b0642ac3",
+      "digest": "sha256:3eedf2100feeeab44e95723e30ec948861d9db35b11212c5b2933f146374c750",
       "chapters": [
         {
           "id": "ask",
@@ -2138,9 +2139,10 @@
                   "drawing.open-drawing",
                   "editor.start-editor"
                 ],
-                "caption": "Given each responsibility has a name\nWhen the binding service connects operations to code\nThen every step belongs to a feature",
+                "caption": "Given each responsibility has a name\nWhen the binding service connects operations to code\nThen the scenario reader assigns every step to a feature",
                 "providers": [
-                  "bind-feature-obligation"
+                  "bind-feature-obligation",
+                  "scenarios-js"
                 ],
                 "visuals": {
                   "given": [
@@ -2169,9 +2171,10 @@
               "serves": {
                 "scenario": "inspect-assembly",
                 "subjects": [],
-                "caption": "Given every behavior has a feature\nWhen the engineer opens the assembly\nThen each call connects a provider to its consumer",
+                "caption": "Given every behavior has a feature\nWhen the engineer opens the assembly\nThen the declared calls connect each provider to its consumer",
                 "providers": [
-                  "console-layout-js"
+                  "console-layout-js",
+                  "scenarios-sej-js"
                 ],
                 "visuals": {
                   "given": [
@@ -2281,6 +2284,37 @@
                   "then": [
                     "observedMove",
                     "proposal.cases.0.observed"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
+              "hooks": [
+                "top",
+                "worded"
+              ],
+              "keys": [],
+              "sej": 0,
+              "serves": {
+                "scenario": "word-scenarios",
+                "subjects": [],
+                "caption": "Given the resolver has settled every scenario\nWhen the engineer turns off the wording model’s names\nThen the assembly shows each feature’s own title with the same meaning digest",
+                "providers": [
+                  "wording-model",
+                  "console-layout-js"
+                ],
+                "visuals": {
+                  "given": [
+                    "chips",
+                    "meaningOn"
+                  ],
+                  "when": [
+                    "wording"
+                  ],
+                  "then": [
+                    "meaningOff",
+                    "names"
                   ]
                 }
               }
@@ -3524,7 +3558,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "obligations",
-        "digest": "sha256:b072e297d520e99a2c5c1fdd1700e4aa82a68ad6ab8786fd1c96e291ccb3c3de"
+        "digest": "sha256:6e6e6889813ecdfb88929ed4e1af99d8f8c1006af7cb93115e7945766cfa70df"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3534,7 +3568,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "fixtures",
-        "digest": "sha256:bc02dbb520096982c0ea7f2532cc60a016aecf6ab0e36189e5ca5487faa04b11"
+        "digest": "sha256:acb06d85c198df818a3e5b84dcb83c8db46e610ac903ce4efc70b87949b46905"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3544,12 +3578,12 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "evidence",
-        "digest": "sha256:c4b34922a62716390412c8927d001b7d26168a95336af18c11b84d9685e68a77"
+        "digest": "sha256:881963e929379dbf41dbd895f7e93fe26fbd5fcf5590bb2b27b7ad5a5a04ba79"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "wording",
-        "digest": "sha256:f817c3a9fe4f2c2cfd4742dcdfd57595235c5222deb12b9c9b27e7c9dd602919"
+        "digest": "sha256:db44e29e56fb28bb77742a5a1f4859040fe04df02a5967b87752bec53b851ad2"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3559,7 +3593,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "document",
-        "digest": "sha256:865326da6374dff87a4d8470cbcb4a3d21a7344f561175accfd5f9d82f94c322"
+        "digest": "sha256:cd159342278eb5dd390eda7abaccfc43fa634cfa78bb4efa397670e74a5b50e9"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3574,7 +3608,7 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "inference",
-        "digest": "sha256:17b0a015f5b871e2a56b7d8401150e54e8981cef5528343094253e10320f2a18"
+        "digest": "sha256:a68afadb5fc5204a0389f68035dce9fd7dad45f4ac85965210d05f926601ff07"
       },
       {
         "design": "sidefx-deterministic-scenario-resolution",
@@ -3619,14 +3653,14 @@
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "run-output",
-        "digest": "sha256:e441ffc19ae0b30e259206dca7575a768f729fde03be165bd6b195392147358e"
+        "digest": "sha256:1cd96d6f9e337234e6381fe63a8e4785401f5ce3e3f3d95f534ef3a90470caa5"
       }
     ],
     "styles": [
       {
         "design": "sidefx-deterministic-scenario-resolution",
         "name": "styles/sidefx-deterministic-scenario-resolution.css",
-        "digest": "sha256:aa68d7073a215d3128d91b9ec0ef6a0e7f264202e994cbe858b63d3ba2613d2c"
+        "digest": "sha256:e7b968da4512272cb12aaaf4a853d56edc50b5c1dfc69cf547bc18b0551a116e"
       }
     ]
   },
@@ -3709,6 +3743,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -3826,6 +3861,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -3850,7 +3886,8 @@
         "publish/publish",
         "execute/execute",
         "transform/inspect-assembly",
-        "debug/reproduce-issue"
+        "debug/reproduce-issue",
+        "transform/inspect-responsibility"
       ],
       "consumers": [
         "transformation-agent",
@@ -3864,6 +3901,7 @@
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify"
       ]
     },
@@ -3915,6 +3953,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -4032,6 +4071,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -4069,6 +4109,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -4186,6 +4227,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -4209,7 +4251,9 @@
         "transform/inspect-assembly",
         "verify/verify",
         "publish/publish",
-        "execute/execute"
+        "execute/execute",
+        "transform/inspect-responsibility",
+        "transform/word-scenarios"
       ],
       "consumers": [
         "transformation-agent",
@@ -4218,13 +4262,18 @@
       ],
       "contracts": [
         "surface",
-        "assembly"
+        "assembly",
+        "repository-transformation-request.v1",
+        "repository-transformation-result.v1",
+        "project-assembly.v1"
       ],
       "beats": [
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-assembly",
+        "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify"
       ]
     },
@@ -4278,7 +4327,8 @@
         "transform/decompose",
         "transform/infer",
         "transform/exception",
-        "transform/account-for-steps"
+        "transform/account-for-steps",
+        "transform/word-scenarios"
       ],
       "consumers": [
         "transformation-agent",
@@ -4295,7 +4345,15 @@
         "inference",
         "resolution",
         "wording",
-        "evidence"
+        "evidence",
+        "repository-transformation-result.v1",
+        "project-facts.v1",
+        "observation-request.v1",
+        "project-observations.v1",
+        "scenario-inference.v1",
+        "scenario-wording.v1",
+        "project-resolution.v1",
+        "project-scenarios.v1"
       ],
       "beats": [
         "sidefx-deterministic-scenario-resolution/transform/ask/transform",
@@ -4303,7 +4361,8 @@
         "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
         "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
-        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps"
+        "sidefx-deterministic-scenario-resolution/transform/see/account-for-steps",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios"
       ]
     },
     {
@@ -4313,7 +4372,9 @@
         "transform/compare-alternatives",
         "transform/check-default",
         "transform/distinguish-alternatives",
-        "verify/rules"
+        "verify/rules",
+        "transform/decompose",
+        "transform/infer"
       ],
       "consumers": [
         "resolve-scenario-obligation",
@@ -4325,6 +4386,8 @@
         "dispositions"
       ],
       "beats": [
+        "sidefx-deterministic-scenario-resolution/transform/ask/decompose",
+        "sidefx-deterministic-scenario-resolution/transform/ask/infer",
         "sidefx-deterministic-scenario-resolution/transform/decide/compare-alternatives",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
@@ -4347,7 +4410,9 @@
         "scenarios-sej-js"
       ],
       "contracts": [
-        "obligations"
+        "obligations",
+        "feature-obligation.v1",
+        "feature-spec"
       ],
       "beats": [
         "sidefx-deterministic-scenario-resolution/publish/publish/inspect-spec",
@@ -4368,7 +4433,9 @@
         "retain-scenario-identity"
       ],
       "contracts": [
-        "acts"
+        "acts",
+        "identity-choice.v1",
+        "accepted-identity.v1"
       ],
       "beats": [
         "sidefx-deterministic-scenario-resolution/transform/ask/exception",
@@ -4405,7 +4472,9 @@
         "bound-kernel"
       ],
       "contracts": [
-        "evidence"
+        "evidence",
+        "observation-request.v1",
+        "project-observations.v1"
       ],
       "beats": [
         "sidefx-deterministic-scenario-resolution/publish/moved/moved",
@@ -4457,6 +4526,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -4576,6 +4646,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -4603,14 +4674,14 @@
         "verify/rules"
       ],
       "consumers": [
-        "transformation-agent",
         "verify-scenario",
         "bound-kernel",
         "resolve-scenario-obligation"
       ],
       "contracts": [
         "scenario-verification-request.v1",
-        "fixtures"
+        "fixtures",
+        "scenario-verification.v1"
       ],
       "beats": [
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
@@ -4643,6 +4714,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -4764,6 +4836,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -4801,6 +4874,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -4921,6 +4995,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -5024,6 +5099,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -5143,6 +5219,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -5172,12 +5249,12 @@
       "consumers": [
         "publish-project-scenarios",
         "declare-feature-obligation",
-        "retain-scenario-identity",
         "bind-feature-obligation",
         "verify-scenario"
       ],
       "contracts": [
-        "publication-request.v1"
+        "scenario-publication-request.v1",
+        "published-scenarios.v1"
       ],
       "beats": [
         "sidefx-deterministic-scenario-resolution/publish/publish/publish",
@@ -5210,11 +5287,13 @@
       "consumers": [
         "run-scenario-circuit",
         "invocation-join",
-        "scenarios-sej-js",
         "ide-js"
       ],
       "contracts": [
-        "scenario-run-request.v1"
+        "scenario-run-request.v1",
+        "scenario-run.v1",
+        "run-output.v1",
+        "scenario-execution-result.v1"
       ],
       "beats": [
         "sidefx-deterministic-scenario-resolution/execute/run/execute",
@@ -5255,6 +5334,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -5328,7 +5408,8 @@
         "scenarios-sej-js",
         "console-layout-js",
         "ide-js",
-        "invocation-join"
+        "invocation-join",
+        "sej-editor"
       ],
       "contracts": [],
       "beats": [
@@ -5391,6 +5472,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -5433,6 +5515,67 @@
       ]
     },
     {
+      "heading": "23. Every contract a consumer names has its schema, and each scene ends on its own outcome",
+      "anchor": "23-every-contract-a-consumer-names-has-its-schema-and-each-scene-ends-on-its-own-outcome",
+      "scenarios": [
+        "transform/transform",
+        "transform/exception",
+        "verify/verify",
+        "publish/publish",
+        "execute/execute",
+        "debug/verify-fix",
+        "debug/apply-fix"
+      ],
+      "consumers": [
+        "transformation-agent",
+        "verify-scenario",
+        "publish-project-scenarios",
+        "run-scenario-circuit",
+        "invocation-join",
+        "ide-js"
+      ],
+      "contracts": [
+        "repository-transformation-request.v1",
+        "repository-transformation-result.v1",
+        "scenario-verification-request.v1",
+        "scenario-verification.v1",
+        "scenario-publication-request.v1",
+        "published-scenarios.v1",
+        "scenario-run-request.v1",
+        "scenario-execution-result.v1",
+        "scenario-debug-request.v1",
+        "scenario-debug-result.v1",
+        "project-scenarios.v1",
+        "component-source.v1",
+        "scenario-run.v1",
+        "working-project.v1",
+        "scenario-repair.v1",
+        "project-facts.v1",
+        "project-observations.v1",
+        "sej-source",
+        "feature-obligation.v1",
+        "scenario-inference.v1",
+        "project-resolution.v1",
+        "scenario-wording.v1",
+        "observation-request.v1",
+        "accepted-identity.v1",
+        "identity-choice.v1",
+        "feature-spec",
+        "run-output.v1",
+        "circuit-selection.v1",
+        "project-assembly.v1"
+      ],
+      "beats": [
+        "sidefx-deterministic-scenario-resolution/debug/fix/apply-fix",
+        "sidefx-deterministic-scenario-resolution/debug/regression/verify-fix",
+        "sidefx-deterministic-scenario-resolution/execute/run/execute",
+        "sidefx-deterministic-scenario-resolution/publish/publish/publish",
+        "sidefx-deterministic-scenario-resolution/transform/ask/transform",
+        "sidefx-deterministic-scenario-resolution/transform/ask/exception",
+        "sidefx-deterministic-scenario-resolution/verify/verify/verify"
+      ]
+    },
+    {
       "heading": "Step 1: the governing documents, in sfx-platform",
       "anchor": "step-1-the-governing-documents-in-sfx-platform",
       "scenarios": [
@@ -5454,6 +5597,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -5571,6 +5715,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -5608,6 +5753,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -5725,6 +5871,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -5762,6 +5909,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -5882,6 +6030,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -5919,6 +6068,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -6038,6 +6188,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -6075,6 +6226,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -6192,6 +6344,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -6229,6 +6382,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -6346,6 +6500,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -6383,6 +6538,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -6503,6 +6659,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -6540,6 +6697,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -6657,6 +6815,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -6694,6 +6853,7 @@
         "transform/inspect-responsibility",
         "transform/check-default",
         "transform/distinguish-alternatives",
+        "transform/word-scenarios",
         "transform/transform-savings",
         "verify/verify",
         "verify/compare-source-files",
@@ -6823,6 +6983,7 @@
         "sidefx-deterministic-scenario-resolution/transform/see/inspect-responsibility",
         "sidefx-deterministic-scenario-resolution/transform/see/check-default",
         "sidefx-deterministic-scenario-resolution/transform/see/distinguish-alternatives",
+        "sidefx-deterministic-scenario-resolution/transform/see/word-scenarios",
         "sidefx-deterministic-scenario-resolution/transform/see/transform-savings",
         "sidefx-deterministic-scenario-resolution/verify/verify/verify",
         "sidefx-deterministic-scenario-resolution/verify/verify/compare-source-files",
@@ -6860,7 +7021,8 @@
       ],
       "contracts": [
         "scenario-debug-request.v1",
-        "scenario-repair.v1"
+        "scenario-repair.v1",
+        "scenario-debug-result.v1"
       ],
       "beats": [
         "sidefx-deterministic-scenario-resolution/debug/diagnose/reproduce-issue",
@@ -6963,12 +7125,12 @@
   "totals": {
     "scenes": 5,
     "chapters": 15,
-    "beats": 72,
+    "beats": 73,
     "sej": 0,
-    "served": 72,
+    "served": 73,
     "owed": 0,
     "agent": 9,
-    "hooks": 59,
+    "hooks": 60,
     "screens": 15,
     "captures": 70,
     "panels": 4,

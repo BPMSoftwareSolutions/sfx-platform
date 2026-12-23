@@ -524,3 +524,102 @@ Each check holds something nothing holds today. Several will be red until the wo
 - Only the tests listed under [How](#how) were run.
 - Each audit cites its own file and line. Seven findings were re-checked by hand (see [How](#how)); re-check the
   others before acting on one.
+
+## Settled by the design's decision 23 (2026-12-22)
+
+Later the same day, the design answered this audit with decision 23: every contract a consumer names has its schema,
+and each scene ends on its own outcome. The findings above stand as they were found. This section says what the design
+now settles and how. It settles what the contracts say, not the code that must meet them. Each still needs its check
+from [Checks to add](#checks-to-add), most of them in `agent/frontend/resolution-flow.test.mjs`.
+
+The 29 flow contracts are adopted, one file per id, at `agent/frontend/contracts/flow/<id>.schema.json`. Each scene
+ends on its own outcome contract:
+
+| Scene | Request | Outcome | Producer | Statuses |
+|---|---|---|---|---|
+| Transform | `repository-transformation-request.v1` | `repository-transformation-result.v1` | `transformation-agent` | TRANSFORMED, EXCEPTION |
+| Verify | `scenario-verification-request.v1` | `scenario-verification.v1` | `verify-scenario` | VERIFIED, UNVERIFIED |
+| Publish | `scenario-publication-request.v1` | `published-scenarios.v1` | `publish-project-scenarios` | PUBLISHED |
+| Execute | `scenario-run-request.v1` | `scenario-execution-result.v1` | `invocation-join` | EXECUTED, UNEXECUTED |
+| Debug | `scenario-debug-request.v1` | `scenario-debug-result.v1` | `verify-scenario` | FIX_VERIFIED, ISSUE_OPEN |
+
+**Findings:**
+
+- **1.** Settled. Every id a consumer names resolves to its adopted schema, and each versioned one requires its own
+  `contractId`.
+- **2.** Settled both ways the audit found:
+  - Evidence is read only at its revision's own digest. A revision with none of its own is observed, so carrying
+    evidence forward is gone.
+  - A range is found by its content `{circuit, content, steps}`, never by a step's or a function's name or position.
+    Found in one other circuit, it has moved. Found in none or in several, it is `STALE`.
+
+  Both tests the audit names turn red first, then hold the opposite.
+- **3.** Settled. A turn ends on its scene's outcome as its producer wrote it, never sets a `contractId` over the
+  producer's, and never ends on a status its scene doesn't declare.
+- **4.** The forms are named, but none is published yet: decisions 21–26 below.
+- **5.** Each verb now has its own request, outcome and producer. Execute is no agent turn. The verbs still run nothing
+  on a real project until their capabilities are served.
+- **6.** Decision 22 defines `component-source.v1`: each contributing range at the imported commit, found by content.
+  A range that can't be proven says so and is never linked. The code is still to change.
+- **7.** Settled. The reader reads every file of the commit, with no cap on files, characters or languages, and
+  answers `project-facts.v1`.
+- **8.** Settled. A classified value reaches a model only through its `x-redact`, as its digest or masked, and a
+  classification never refuses the transformation.
+- **9.** Settled. `TRANSFORMED` claims no verification. Verify proves the fixtures.
+- **10.** Settled upstream:
+  - The provider kinds now include `agent` and `module`.
+  - Captions, `serves` and the provider table agree.
+
+**Decisions for the experience contract's owner:**
+
+- **1.** `scenario-run-request.v1` carries `circuit`, `mode`, `fixture`, `input` and `inputRevision`. `fixture` is left
+  out on project input.
+- **2.** `scenario-repair.v1` is the proposed repair, PROPOSED and then APPLIED. The verified outcome is
+  `scenario-debug-result.v1`.
+- **3.** Each scene ends on its own outcome, wrapped in none.
+- **4.** Evidence is never carried across revisions.
+- **5.** A consumer serves exactly the scenarios whose captions name it.
+- **6.** Provider kinds include `agent` and `module`.
+- **7.** A consumer fires on any one contract. Verify and Publish reach their outcomes without the agent's direct step.
+- **8.** The consumer contracts were revised:
+  - The agent serves no Execute scenario.
+  - `publish-project-scenarios` consumes `scenario-publication-request.v1`.
+  - `wording-model` serves only `word-scenarios`.
+  - `inference-model` consumes the facts, the observations, the source SEJ and the obligations.
+  - `bound-kernel` consumes `observation-request.v1`.
+- **9.** The publication request is `scenario-publication-request.v1`. `publication-request.v1` stays the estate's.
+- **10.** The adopted map lists all 19 consumers, `sej-editor` among them.
+
+**Decisions for this repository:**
+
+- **11.** `working-project.v1` is the SEJ manifest by path and digest, plus each working buffer with the digest it was
+  opened from and its own.
+- **12.** `scenario-inference.v1` is the inference schema's `$defs/response`, with its `contractId`. The simulation
+  around it is no contract of a reply.
+- **13.** `project-scenarios.v1` is the resolution document's shape with its `contractId` fixed. The old shape and its
+  readers retire.
+- **14.** `read-code-into-circuit` produces `project-facts.v1`. The page never works it out.
+- **15.** `accepted-identity.v1` carries, by digest, the evidence it was accepted on.
+- **16.** `project-observations.v1` keeps `setup`, `before`, `event` and `after` apart, with `change` and `request`.
+- **17.** No cap, as finding 7 says.
+- **18.** The project's own words are its identifiers split into words, its strings and its comments. A label also may
+  use its feature's words and the design's plain words.
+- **19.** `repository` is the owner and name on its host, never the project id, and `revision` is the full commit hash.
+- **20.** `authorization` is the approved pattern's digest, who approved it and when.
+
+**Decisions for the catalogue (21–26):** decided, not done. Each form is published whole from the API catalogue page,
+on the owner's word:
+
+- discovery has the whole eight-step form;
+- publication goes beyond a local form;
+- the reader reads the whole repository;
+- `resolve-scenario-obligation`'s SEJ source becomes a file of this repository;
+- bind, declare and retain are declared;
+- `transformation-agent` is bound in the generation that serves Project code.
+
+**Still open:**
+
+- Transform's request needs a full commit hash. When a project's pinned import no longer stands, the page names the
+  project by its code's digest, so it has no commit to send. The design doesn't say what is sent then.
+- [Upstream corrections](#upstream-corrections-for-the-experience-contracts-owner) and
+  [Checks to add](#checks-to-add) stand until each check holds.

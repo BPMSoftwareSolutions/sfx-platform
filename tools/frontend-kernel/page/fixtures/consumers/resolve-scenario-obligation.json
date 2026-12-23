@@ -1,0 +1,9 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "resolve-scenario-obligation",
+  "about": "The rule as discovery runs it in a Transform turn on the kept design project, its record held to project-resolution.v1. Two declarations that both fit an action are answered AMBIGUOUS with both, never one picked. Declarations given in another order get the same answers.",
+  "fixtures": [
+    { "id": "resolve-base", "label": "Two declarations that both fit + Container are answered AMBIGUOUS, and neither is picked", "clause": "/never/0", "scene": "transform", "subject": "turn", "change": {}, "expect": "EXCEPTION" },
+    { "id": "resolve-declaration-order", "label": "Declarations given in the other order settle the same scenarios", "clause": "/never/1", "scene": "transform", "subject": "inference", "change": { "data": { "obligations": { "drawing.move-selected-item": null, "drawing.align-selected-right": null } }, "reply": { "recommendation": { "candidates": ["drawing.align-selected-right", "drawing.move-selected-item"] }, "obligations": ["drawing.align-selected-right", "drawing.move-selected-item"] } }, "expect": "EXCEPTION", "same": "/scenarios" }
+  ]
+}

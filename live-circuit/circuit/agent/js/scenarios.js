@@ -1,16 +1,18 @@
 // @ts-check
 /**
- * A page project's scenarios (docs/frontend-kernel/project-scenarios.md), read against a revision. The document is kept beside the draft
- * as a project edit (scenarios/scenarios.json), like a drawing, and never enters its reading or digest. It is held to its contract
- * (frontend/contracts/project-scenarios.schema.json), and every binding is resolved by source and step name against the revision's SEJ.
- * The Event's operations are written by rule as one SEJ source the shared engine draws, as a decomposition's composition is
- * (js/decompose.js compositionOf).
+ * A project's scenarios document (project-scenarios.v1, frontend/contracts/flow/project-scenarios.v1.schema.json; docs/frontend-kernel/
+ * project-scenarios.md), read against a revision. The document is kept beside the draft as a project edit (scenarios/scenarios.json), like
+ * a drawing, and never enters its reading or digest.
  *
- * A claimed model whose bindings don't resolve on the revision it names is refused, never drawn. One kept for another revision is
- * rechecked: what still resolves stands, and the rest is stale. Pure: it reads what the page holds and admits nothing. Its findings are
- * the contract's own words and the ids they name; the page says them in data/ide.json's words.
+ * Every bound range is found by its content alone: the run of its count of steps whose digest is its content. It holds in the circuit it
+ * names; where that circuit no longer holds it, it is followed to the one other circuit that does (moved, from → to); found nowhere, or in
+ * more than one circuit, it doesn't hold, and its operation is stale. No step's or function's name or position finds a range: the steps
+ * found only label it. On the revision a document names, a range that doesn't hold where the document says is a claim the revision refutes,
+ * and the document is refused, never drawn. Pure: it reads what the page holds and admits nothing. Its findings are the contract's own
+ * words and the ids they name; the page says them in data/ide.json's words.
  *
- *   SCENARIOS · readScenarios(files, revision, schema) · eventSourceOf(sc) · proposalRequestOf(o) · proposalEdits(output, revision, contracts) · componentSourceOf
+ *   SCENARIOS · readScenarios(files, revision, schema) · rangeFound(sources, range) · proposalRequestOf(o) · proposalEdits(output, revision, contracts)
+ *   scenarioRevision(sources) · componentSourceOf(D, scenario, component, spans)
  */
 import { problems, inlined } from '../../contract-check.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
@@ -19,74 +21,95 @@ import { fill } from '../../sej/js/model.js';
 /** Where a project keeps its scenarios, among its files. */
 export const SCENARIOS = 'scenarios/scenarios.json';
 
+/** The run of a range's count of steps in a circuit whose digest is its content, with where it starts; null where none is. @param {any} src @param {any} a */
+function runIn(src, a) {
+  if (!src || !Number.isInteger(a.steps) || a.steps < 1) return null;
+  for (let i = 0; i + a.steps <= src.steps.length; i++) {
+    const run = src.steps.slice(i, i + a.steps);
+    if (sha256(canonical(run)) === a.content) return { run, index: i };
+  }
+  return null;
+}
+
 /**
- * A binding's steps in the revision: a whole source, or its steps from the first named to the last, in the order the source lists them.
- * @param {Record<string, any>} sources @param {any} at
+ * A bound range ({ circuit, content, steps }) found in a revision's sources by its content: it holds where its circuit holds it, or moved
+ * where exactly one other circuit does; else it doesn't hold, and where several hold it they are named. What was found is labelled by its
+ * first and last steps and whether it is its circuit's whole, never found by them.
+ * @param {Record<string, any>} sources @param {any} a
  */
-function resolve(sources, at) {
-  const src = sources[at.circuit];
-  if (!src) return { ...at, steps: [], resolved: false, why: `${at.circuit}: no such source in this revision` };
-  const names = src.steps.map((/** @type {any} */ s) => s.name);
-  if (!at.from) return { ...at, steps: names, resolved: true };
-  const a = names.indexOf(at.from), b = names.indexOf(at.to);
-  if (a < 0 || b < 0) return { ...at, steps: [], resolved: false, why: `${at.circuit}: no step ${a < 0 ? at.from : at.to}` };
-  if (b < a) return { ...at, steps: [], resolved: false, why: `${at.circuit}: ${at.from} comes after ${at.to}` };
-  return { ...at, steps: names.slice(a, b + 1), resolved: true };
+export function rangeFound(sources, a) {
+  const label = (/** @type {string} */ circuit, /** @type {{ run: any[], index: number }} */ f) => ({ circuit, index: f.index, run: f.run,
+    first: f.run[0].name, last: f.run.at(-1).name, whole: f.run.length === sources[circuit].steps.length });
+  const here = runIn(sources[a.circuit], a);
+  if (here) return { ...a, holds: true, found: label(a.circuit, here) };
+  const there = Object.keys(sources).filter((id) => id !== a.circuit).flatMap((id) => { const f = runIn(sources[id], a); return f ? [label(id, f)] : []; });
+  if (there.length === 1) return { ...a, holds: true, moved: { from: a.circuit, to: there[0].circuit }, found: there[0] };
+  return { ...a, holds: false, ...(there.length > 1 ? { ambiguous: there.map((x) => x.circuit) } : {}) };
 }
 
 /** Ids used twice among a list, each named with what it is. @param {string[]} ids @param {string} what */
 const twice = (ids, what) => [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))].map((id) => `${what} ${id} is named twice`);
 
+/** The binding digest of a document: each scenario's operations and the ranges they are bound to, by content. @param {any} doc */
+const bindingOf = (doc) => sha256(canonical(doc.scenarios.map((/** @type {any} */ x) => ({ obligation: x.obligation,
+  at: x.operations.map((/** @type {any} */ o) => ({ id: o.id, at: o.at })) }))));
+
 /**
- * The scenarios a project keeps, read against a revision ({ digest, sources }): absent where it keeps none; refused, with why, where the
- * document breaks its contract or claims what the revision it names doesn't hold; else each scenario with its operations' bindings
- * resolved, what is stale where it was kept for another revision, the unassigned ranges, and the coverage, every step counted once.
- * @param {Record<string, string>} files @param {{ digest: string, sources: Record<string, any> }} revision @param {any} schema @param {any} [currentSchema]
+ * What a document claims against a revision's sources, read by content: each operation's ranges found, the stale ones, the steps every
+ * found range claims (each once) and the coverage, and on the revision the document names, every claim the revision refutes.
+ * @param {any} doc @param {Record<string, any>} sources @param {boolean} same
  */
-export function readScenarios(files, revision, schema, currentSchema) {
+function readAgainst(doc, sources, same) {
+  const refused = [];
+  const scenarios = doc.scenarios.map((/** @type {any} */ sc) => ({ ...sc, operations: sc.operations.map((/** @type {any} */ op) => {
+    const at = op.at.map((/** @type {any} */ a) => rangeFound(sources, a));
+    return { ...op, at, holds: at.every((/** @type {any} */ a) => a.holds) };
+  }) }));
+  const stale = scenarios.flatMap((/** @type {any} */ sc) => sc.operations.flatMap((/** @type {any} */ op) => op.at.filter((/** @type {any} */ a) => !a.holds)
+    .map((/** @type {any} */ a) => ({ scenario: sc.id, operation: op.id, circuit: a.circuit }))));
+  const claimed = new Set();
+  for (const sc of scenarios) for (const op of sc.operations) for (const a of op.at) if (a.found) a.found.run.forEach((/** @type {any} */ _, /** @type {number} */ k) => claimed.add(`${a.found.circuit}#${a.found.index + k}`));
+  const steps = Object.values(sources).reduce((n, s) => n + s.steps.length, 0);
+  // On another revision, what the ranges found there claim; on the one the document names, its own count, once the revision bears it out.
+  const coverage = same ? doc.coverage : { steps, claimed: claimed.size, unassigned: steps - claimed.size };
+  if (same) {
+    // On the revision it names, every range stands where the document says, but in an operation it marks broken, and its digests and
+    // counts are the revision's: every step counted once, and none its ranges claim left out of what it claims.
+    for (const sc of scenarios) for (const op of sc.operations) for (const a of op.at) {
+      if (!a.holds && !op.broken) refused.push(`${sc.id}: operation ${op.id}: ${a.circuit} doesn't hold its range`);
+      else if (a.moved) refused.push(`${sc.id}: operation ${op.id}: ${a.circuit}'s range stands in ${a.moved.to}`);
+    }
+    if (bindingOf(doc) !== doc.digests.binding) refused.push('BINDING_MISMATCH');
+    if (doc.coverage.steps !== steps || doc.coverage.claimed + doc.coverage.unassigned !== steps || claimed.size > doc.coverage.claimed) refused.push('STEP_COUNT_MISMATCH');
+  }
+  return { scenarios, stale, coverage, refused };
+}
+
+/**
+ * The scenarios a project keeps, read against a revision ({ sources }): absent where it keeps none; refused, with why, where the document
+ * breaks its contract (schema: project-scenarios.v1, inlined) or claims what the revision it names doesn't hold; else each scenario with
+ * its operations' ranges found by content, what is stale where it was kept for another revision, and the coverage.
+ * @param {Record<string, string>} files @param {{ sources: Record<string, any> }} revision @param {any} schema
+ */
+export function readScenarios(files, revision, schema) {
   const text = files[SCENARIOS];
   if (typeof text !== 'string') return { absent: true };
   /** @type {any} */
   let doc;
   try { doc = JSON.parse(text); } catch { return { refused: [`${SCENARIOS} is not JSON`] }; }
-  if (doc?.digests && currentSchema) {
-    const refused = problems(currentSchema, doc);
-    if (refused.length) return { refused };
-    const same = doc.revision === scenarioRevision(revision.sources);
-    if (!same) return { doc, same, stale: [], scenarios: [], canonical: true };
-    const scenarios = doc.scenarios.map((/** @type {any} */ sc) => ({ ...sc, operations: sc.operations.map((/** @type {any} */ op) => ({
-      ...op, at: op.at.map((/** @type {any} */ a) => resolve(revision.sources, a)) })) }));
-    const errors = checkBindings(doc, revision.sources);
-    if (errors.length) return { refused: errors };
-    return { doc, same, scenarios, coverage: doc.coverage, stale: [], canonical: true };
-  }
   const broken = problems(schema, doc);
   if (broken.length) return { refused: broken };
   const refused = twice(doc.scenarios.map((/** @type {any} */ s) => s.id), 'scenario');
   for (const sc of doc.scenarios) {
-    refused.push(...twice(sc.operations.map((/** @type {any} */ o) => o.id), `${sc.id}: operation`),
-      ...twice(sc.outcomes.map((/** @type {any} */ o) => o.id), `${sc.id}: outcome`), ...twice(sc.fixtures.map((/** @type {any} */ f) => f.id), `${sc.id}: fixture`));
+    refused.push(...twice(sc.operations.map((/** @type {any} */ o) => o.id), `${sc.id}: operation`), ...twice(sc.outcomes.map((/** @type {any} */ o) => o.id), `${sc.id}: outcome`));
     const variants = new Set(sc.outcomes.map((/** @type {any} */ o) => o.id));
-    for (const f of sc.fixtures) if (!variants.has(f.outcome)) refused.push(`${sc.id}: fixture ${f.id} proves ${f.outcome}, an outcome it doesn't declare`);
+    for (const f of sc.fixtures) if (!variants.has(f.expect)) refused.push(`${sc.id}: case ${f.case} expects ${f.expect}, an outcome it doesn't declare`);
   }
-  const same = doc.revision === revision.digest;
-  const scenarios = doc.scenarios.map((/** @type {any} */ sc) => ({ ...sc, operations: sc.operations.map((/** @type {any} */ op) => {
-    const at = op.at.map((/** @type {any} */ a) => resolve(revision.sources, a));
-    return { ...op, at, resolved: at.every((/** @type {any} */ a) => a.resolved) };
-  }) }));
-  const unassigned = doc.unassigned.map((/** @type {any} */ u) => ({ ...u, at: resolve(revision.sources, u.at) }));
-  const unresolved = scenarios.flatMap((/** @type {any} */ sc) => sc.operations.flatMap((/** @type {any} */ op) => op.at.filter((/** @type {any} */ a) => !a.resolved)
-    .map((/** @type {any} */ a) => ({ scenario: sc.id, operation: op.id, circuit: a.circuit, why: a.why }))));
-  // On the revision it names, a binding that doesn't resolve is a claim the revision refutes.
-  if (same) refused.push(...unresolved.map((u) => `${u.scenario}: operation ${u.operation}: ${u.why}`),
-    ...unassigned.filter((/** @type {any} */ u) => !u.at.resolved).map((/** @type {any} */ u) => `unassigned: ${u.at.why}`));
+  const same = doc.revision === scenarioRevision(revision.sources);
+  const read = readAgainst(doc, revision.sources, same);
+  refused.push(...read.refused);
   if (refused.length) return { refused };
-  const claimed = new Set(), left = new Set();
-  for (const sc of scenarios) for (const op of sc.operations) for (const a of op.at) for (const n of a.steps) claimed.add(`${a.circuit}/${n}`);
-  for (const u of unassigned) for (const n of u.at.steps) if (!claimed.has(`${u.at.circuit}/${n}`)) left.add(`${u.at.circuit}/${n}`);
-  const steps = Object.values(revision.sources).reduce((n, s) => n + s.steps.length, 0);
-  return { doc, same, scenarios, unassigned, stale: unresolved.map(({ scenario, operation, circuit }) => ({ scenario, operation, circuit })),
-    coverage: { steps, claimed: claimed.size, unassigned: left.size } };
+  return { doc, same, scenarios: read.scenarios, stale: read.stale, coverage: read.coverage };
 }
 
 /**
@@ -125,24 +148,8 @@ export function proposalRequestOf({ requestId, project, entry, revision: R, file
   };
 }
 
-/** @param {any} sources */
+/** A revision's digest, as a scenarios document names the revision it was written for. @param {any} sources */
 export const scenarioRevision = sources => sha256(canonical(sources));
-
-/** Recompute the binding digest from the actual ordered steps. @param {any} doc @param {any} sources */
-function checkBindings(doc, sources) {
-  const errors = twice(doc.scenarios.map((/** @type {any} */ sc) => sc.id), 'scenario');
-  const binding = doc.scenarios.map((/** @type {any} */ sc) => ({ obligation: sc.obligation,
-    at: sc.operations.map((/** @type {any} */ op) => ({ id: op.id, at: op.at.map((/** @type {any} */ a) => {
-      const r = resolve(sources, a);
-      if (!r.resolved) { errors.push(r.why); return null; }
-      const steps = sources[a.circuit].steps.filter((/** @type {any} */ st) => r.steps.includes(st.name));
-      return { ...a, content: sha256(canonical(steps)) };
-    }) })) }));
-  if (sha256(canonical(binding)) !== doc.digests.binding) errors.push('BINDING_MISMATCH');
-  const steps = Object.values(sources).reduce((n, s) => n + s.steps.length, 0);
-  if (steps !== doc.coverage.steps) errors.push('STEP_COUNT_MISMATCH');
-  return errors;
-}
 
 /** Only the exact revision on screen can keep the three documents. Write the
  * two accompanying records first. The document is the final project edit.
@@ -159,7 +166,7 @@ export function proposalEdits(output, revision, contracts) {
       resolution.rules !== document.proposed.rules || document.proposed.command !== output.command ||
       resolution.answers.some((/** @type {any} */ a) => a.facts.revision !== digest) ||
       inference.inferences.some((/** @type {any} */ i) => i.revision !== digest)) return null;
-  const broken = checkBindings(document, sources);
+  const broken = readAgainst(document, sources, true).refused;
   if (broken.length) throw Error(broken.join(', '));
   if (document.coverage.unassigned || document.unassigned.length || document.coverage.steps !== document.coverage.claimed ||
       !document.scenarios.length || !document.coverage.steps) throw Error('INCOMPLETE_TRANSFORMATION');
@@ -167,47 +174,31 @@ export function proposalEdits(output, revision, contracts) {
     .map(([file, data]) => ({ file, text: JSON.stringify(data, null, 1) + '\n' }));
 }
 
-/** Convert selected ranges to component-source.v1 only after checking the
- * imported bytes. A working edit may still show its baseline in the diff.
- * @param {any} D @param {any} world @param {string} scenario @param {string} component @param {any[]} spans */
-export function componentSourceOf(D, world, scenario, component, spans) {
-  const files = D.project.from.files;
-  const ranges = spans.flatMap(x => {
-    const file = files.find((/** @type {any} */ f) => f.path === x.path);
-    const origin = file?.origin ?? { ...D.project.from, path: x.path };
-    const text = D.code[x.path], [from, to] = x.lines, first = origin.first ?? 1;
-    if (!x.held || !file || typeof text !== 'string' || sha256(text) !== file.bytes ||
-        !/^[a-f0-9]{40}$/.test(origin.commit) || x.commit !== origin.commit || x.repo !== origin.repo ||
-        x.file !== origin.path || from < first || from > to || to >= first + text.split('\n').length) return [];
-    const { repo, commit, path } = origin;
-    const link = fill(D.project.from.link, { repo, commit, path, from, to });
-    if (link !== x.link) return [];
-    return [{ operation: x.operation, repository: repo, commit, path, from, to, link }];
-  });
-  return { contract: 'component-source.v1', scenario, component, revision: world.id, sej: world.digest, ranges,
-    ...(ranges.length ? {} : { unavailable: D.review.words.unavailable }) };
-}
-
-/** A variant's id as SEJ spells an outcome's. @param {string} id */
-const outcomeId = (id) => id.replaceAll('-', '_');
+/** The kinds of part component-source.v1 names, by the prefix the circuit gives a part. */
+const KINDS = { given: 'input', field: 'input', operation: 'operation', provider: 'provider', then: 'outcome', variant: 'outcome' };
 
 /**
- * The Event as one circuit, written by rule from a scenario so the shared engine draws it (OA6): its input the scenario's, each operation
- * a step in the order the document gives them, the first taking the input and each later one what the one before it answered, and each
- * outcome variant an outcome selected on the last. A success is the circuit's success, a failure its failure, and a refusal neither.
- * Proposed: it has no executable authority, and nothing runs it.
- * @param {any} sc a scenario, as readScenarios gives it
+ * The selected part's component-source.v1 (frontend/contracts/flow/component-source.v1.schema.json): the part, joined to each of its
+ * contributing spans whose bytes stand as the import pinned them at its immutable commit, each with its circuit, file, exact lines and the
+ * link written from the project's link template. A span that isn't held, whose file or bytes don't stand, or whose link isn't the one the
+ * template writes, is left out: no location is invented. Null where the project names no commit to review at, or the part no kind. A
+ * span names no operation: the spans handed in name theirs by label, and the contract by id.
+ * @param {any} D @param {string} scenario @param {string} component the part as the circuit names it (operation:<id>, provider:<id>, …) @param {any[]} spans
  */
-export function eventSourceOf(sc) {
-  const path = (/** @type {string} */ p) => ({ op: 'path', path: p });
-  const ops = sc.operations, last = ops.at(-1).id;
-  const steps = ops.map((/** @type {any} */ op, /** @type {number} */ i) => ({
-    name: op.id,
-    expression: { op: 'object', fields: i === 0 ? Object.fromEntries(sc.input.map((/** @type {any} */ x) => [x.name, path(x.name)])) : { [ops[i - 1].id]: path(ops[i - 1].id) } },
-  }));
-  const outcomes = sc.outcomes.map((/** @type {any} */ o) => ({
-    id: outcomeId(o.id), classification: o.classification === 'success' ? 'success' : o.classification === 'failure' ? 'failure' : null,
-    when: { op: 'equals', left: path(`${last}.variant`), right: { op: 'literal', value: o.id } },
-  }));
-  return { id: `scenario-${sc.id}`, intent: sc.obligation, given: sc.input.map((/** @type {any} */ x) => ({ name: x.name })), steps, outcomes };
+export function componentSourceOf(D, scenario, component, spans) {
+  const from = D.project.from, [prefix, ...rest] = component.split(':'), kind = KINDS[/** @type {keyof typeof KINDS} */ (prefix)];
+  if (!kind || !from?.repo || !/^[a-f0-9]{40}$/.test(from.commit ?? '')) return null;
+  const out = spans.flatMap(x => {
+    const file = from.files.find((/** @type {any} */ f) => f.path === x.path);
+    const origin = file?.origin ?? { ...from, path: x.path };
+    const text = D.code[x.path], [a, b] = x.lines, first = origin.first ?? 1;
+    if (!x.held || !file || typeof text !== 'string' || sha256(text) !== file.bytes ||
+        !/^[a-f0-9]{40}$/.test(origin.commit) || x.commit !== origin.commit || x.repo !== origin.repo ||
+        x.file !== origin.path || a < first || a > b || b >= first + text.split('\n').length) return [];
+    const link = fill(from.link, { repo: origin.repo, commit: origin.commit, path: origin.path, from: a, to: b });
+    if (link !== x.link) return [];
+    return [{ source: x.circuit, path: origin.path, lines: [a, b], link }];
+  });
+  return { contractId: 'component-source.v1', project: D.project.id, repository: from.repo, commit: from.commit,
+    part: { scenario, kind, id: rest.join(':') || prefix }, spans: out };
 }

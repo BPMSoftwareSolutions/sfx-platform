@@ -1,0 +1,134 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/component-source.v1.json",
+ "title": "Where a part of a circuit came from",
+ "description": "The selected part joined to its contributing ranges, each with the original repository, commit, path and exact lines from the reading, and a review link where the repository holds the file. No location is invented for an unbound part.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "repository",
+  "commit",
+  "part",
+  "spans"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "component-source.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 120
+  },
+  "repository": {
+   "type": "string"
+  },
+  "commit": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{40}$"
+  },
+  "part": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "scenario",
+    "kind",
+    "id"
+   ],
+   "properties": {
+    "scenario": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 120
+    },
+    "kind": {
+     "enum": [
+      "input",
+      "operation",
+      "provider",
+      "outcome"
+     ]
+    },
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120,
+     "pattern": "\\S"
+    }
+   }
+  },
+  "spans": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "source",
+     "path",
+     "lines"
+    ],
+    "properties": {
+     "source": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "\\S"
+     },
+     "lines": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "operation": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "content": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "link": {
+      "type": "string",
+      "pattern": "^https://"
+     }
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "contractId": "component-source.v1",
+   "project": "tiny-svg-editor",
+   "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+   "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+   "part": {
+    "scenario": "drag-item",
+    "kind": "input",
+    "id": "item"
+   },
+   "spans": [
+    {
+     "source": "src-main-start",
+     "path": "src/main.js",
+     "lines": [
+      93,
+      95
+     ],
+     "link": "https://github.com/BPMSoftwareSolutions/tiny-svg-editor/blob/fe49bb40c12d551e304fd48560f25be55365f81c/src/main.js#L93-L95"
+    }
+   ]
+  }
+ ]
+}

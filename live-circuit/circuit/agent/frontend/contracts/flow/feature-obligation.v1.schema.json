@@ -1,0 +1,267 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/feature-obligation.v1.json",
+ "title": "A declared feature",
+ "description": "A declaration the catalogue keeps: its obligation in six facets, with its spec and its bindings, named by its digest.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "obligation",
+  "digest"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "feature-obligation.v1"
+  },
+  "obligation": {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-obligations.json#/properties/obligations/items"
+  },
+  "digest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  }
+ },
+ "examples": [
+  {
+   "contractId": "feature-obligation.v1",
+   "obligation": {
+    "id": "drawing.drag-item",
+    "title": "Drag an item",
+    "glyph": "move",
+    "kept": "inferred",
+    "spec": {
+     "id": "drawing.drag-item.v1",
+     "title": "Drag an item to a new place or into a group",
+     "status": "proposed-for-review",
+     "story": {
+      "as": "the person drawing",
+      "want": "to drag an item where I want it",
+      "soThat": "the drawing is laid out the way I mean it"
+     },
+     "purpose": "Move the item the pointer holds to where it is dropped, or into the group it is dropped on, lighting the group that accepts it while the pointer is over it.",
+     "input": {
+      "contract": "drag-request.v1",
+      "fields": [
+       {
+        "name": "item",
+        "type": "string",
+        "says": "The item the pointer holds.",
+        "schema": {
+         "type": "string"
+        }
+       },
+       {
+        "name": "pointer",
+        "type": "object",
+        "says": "Where the pointer went down, moved and came up.",
+        "schema": {
+         "type": "object"
+        }
+       },
+       {
+        "name": "target",
+        "type": "string",
+        "says": "What it is dropped on, if anything.",
+        "schema": {
+         "type": "string"
+        }
+       }
+      ]
+     },
+     "event": {
+      "id": "drag-requested",
+      "responsibility": "Follow the pointer from down to up, and place the item where it ends."
+     },
+     "outcomeContract": "drag-result.v1",
+     "outcomes": [
+      {
+       "id": "dragged",
+       "classification": "success",
+       "says": "The item stands where it was dropped."
+      },
+      {
+       "id": "grouped",
+       "classification": "success",
+       "says": "The item is inside the group it was dropped on."
+      }
+     ],
+     "providers": [
+      {
+       "id": "embody",
+       "step": "drag",
+       "kind": "platform",
+       "says": "Realize the page operations in the page kernel."
+      }
+     ],
+     "scenarios": [
+      {
+       "id": "drag-item",
+       "title": "Drag an item",
+       "given": [
+        "An item in the drawing, held by the pointer."
+       ],
+       "when": [
+        "The pointer moves and comes up."
+       ],
+       "then": [
+        "The item stands where it was dropped, or inside the group it was dropped on."
+       ]
+      }
+     ],
+     "levels": []
+    },
+    "identity": {
+     "namespace": "drawing",
+     "feature": "drawing.drag-item.v1",
+     "owner": "drawing editor",
+     "version": 1,
+     "lifecycle": "draft",
+     "revision": 1
+    },
+    "intent": {
+     "scenario": "drag-item",
+     "event": "drag-requested",
+     "consumer": "the person drawing",
+     "product": "drag-result.v1"
+    },
+    "contracts": {
+     "input": "drag-request.v1",
+     "request": "item",
+     "variants": [
+      {
+       "outcome": "dragged",
+       "id": "dragged",
+       "label": "Dragged",
+       "classification": "success",
+       "change": "moved-by-pointer",
+       "says": "The item stands where it was dropped."
+      },
+      {
+       "outcome": "grouped",
+       "id": "grouped",
+       "label": "Grouped",
+       "classification": "success",
+       "change": "dropped-into-group",
+       "says": "The item is inside the group it was dropped on."
+      }
+     ],
+     "invariants": [
+      "Only the held item moves.",
+      "A group is lit only while it accepts the item."
+     ]
+    },
+    "policies": {
+     "scope": "local",
+     "invocation": "gesture",
+     "policy": "drawing.update-local.v1",
+     "allowed": [
+      "drawing.update",
+      "page.listen",
+      "pointer.capture"
+     ],
+     "required": [],
+     "permissions": "Moves the held item within the open drawing only."
+    },
+    "evidence": {
+     "cases": [
+      {
+       "case": "drop-free",
+       "variant": "dragged"
+      },
+      {
+       "case": "drop-group",
+       "variant": "grouped"
+      }
+     ],
+     "request": "drop-free",
+     "probe": "embody"
+    },
+    "bindings": [
+     {
+      "project": "tiny-svg-editor",
+      "since": "r1",
+      "by": "the agent’s inference within conversion, drafted for publishing",
+      "status": "proposed",
+      "kernel": "node-page",
+      "trigger": {
+       "kind": "gesture",
+       "action": "Drag an item"
+      },
+      "requests": {
+       "Drag an item": "item"
+      },
+      "operations": [
+       {
+        "id": "pick",
+        "label": "Pick up",
+        "glyph": "pointer",
+        "does": "Take the item under the pointer and capture the pointer.",
+        "at": [
+         {
+          "circuit": "src-main-start",
+          "content": "sha256:0cfec6f9ef83af0085fb8666ae061fcbb7a2242d63a3e64ebee62c8aab3f5590",
+          "steps": 46
+         }
+        ]
+       },
+       {
+        "id": "light",
+        "label": "Light the group",
+        "glyph": "eye",
+        "does": "Light the group under the pointer while it accepts the item.",
+        "at": [
+         {
+          "circuit": "src-main-highlight",
+          "content": "sha256:93f7b1cf558c36ae3d1c68c43dede945a4e907a2e6fcd26624af8103f3729b64",
+          "steps": 23
+         }
+        ]
+       },
+       {
+        "id": "accepts",
+        "label": "Accepts",
+        "glyph": "layers",
+        "does": "Decide whether the group under the pointer can hold the item.",
+        "at": [
+         {
+          "circuit": "src-main-accepts-group",
+          "content": "sha256:bc120411b2fbfad4dbc7829f965e499ed0299300a14ac539fa9d2810b9c53b44",
+          "steps": 42
+         }
+        ]
+       },
+       {
+        "id": "follow",
+        "label": "Follow",
+        "glyph": "move",
+        "does": "Move the item with the pointer.",
+        "at": [
+         {
+          "circuit": "src-main-drag",
+          "content": "sha256:4e9d910ecf2b0bd2a20cde23743d14d24a164ffb73659c8adb57c7d8a67181eb",
+          "steps": 76
+         }
+        ]
+       },
+       {
+        "id": "drop",
+        "label": "Drop",
+        "glyph": "check",
+        "does": "Place the item where the pointer comes up, inside the group that accepts it.",
+        "at": [
+         {
+          "circuit": "src-main-finish",
+          "content": "sha256:4a097e7486191450e411b6cfa148462e4c64deafa4fefd540c6eb28471134b84",
+          "steps": 94
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "digest": "sha256:319774aa12a099541f93adb29f2bb5cddb6ccde9305d87319109fe53cb14cd8b"
+  }
+ ]
+}

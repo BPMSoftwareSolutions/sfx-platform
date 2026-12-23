@@ -1,0 +1,35 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/repository-transformation-request.v1.json",
+ "title": "Transform a repository into canonical features and monotonic scenario circuits: the request the engineer's transform sends",
+ "description": "What the circuit view sends when the engineer presses transform: exactly transform-repository.v1's input fields, held to this before it is sent. Its contractId is this contract's, and nothing downstream sets another.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "repository",
+  "revision"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "repository-transformation-request.v1"
+  },
+  "repository": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+   "description": "The repository to transform, as its owner and name on its host."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{40}$",
+   "description": "The exact commit to transform, by its full hash."
+  }
+ },
+ "examples": [
+  {
+   "contractId": "repository-transformation-request.v1",
+   "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+   "revision": "fe49bb40c12d551e304fd48560f25be55365f81c"
+  }
+ ]
+}

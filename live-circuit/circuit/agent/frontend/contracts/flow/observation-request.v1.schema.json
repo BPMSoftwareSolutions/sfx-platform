@@ -1,0 +1,104 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/observation-request.v1.json",
+ "title": "What discovery or the verifier asks the bound kernel to observe",
+ "description": "A behavior at a revision, the circuit it runs and the cases to run it on. The kernel the binding names runs each one.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "revision",
+  "requests"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "observation-request.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 120
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "requests": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "action",
+     "circuit",
+     "case",
+     "kernel"
+    ],
+    "properties": {
+     "action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S"
+     },
+     "circuit": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "case": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "kernel": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     }
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "contractId": "observation-request.v1",
+   "project": "tiny-svg-editor",
+   "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+   "requests": [
+    {
+     "action": "+ Circle",
+     "circuit": "src-main-on-line-225",
+     "case": "room",
+     "kernel": "node"
+    },
+    {
+     "action": "+ Circle",
+     "circuit": "src-main-on-line-225",
+     "case": "full",
+     "kernel": "node"
+    },
+    {
+     "action": "+ Circle",
+     "circuit": "src-main-on-line-225",
+     "case": "drag",
+     "kernel": "node"
+    },
+    {
+     "action": "+ Circle",
+     "circuit": "src-main-on-line-225",
+     "case": "selected",
+     "kernel": "node"
+    },
+    {
+     "action": "+ Circle",
+     "circuit": "src-main-on-line-225",
+     "case": "edge",
+     "kernel": "node"
+    }
+   ]
+  }
+ ]
+}

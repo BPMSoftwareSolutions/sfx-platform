@@ -1,0 +1,222 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/repository-transformation-result.v1.json",
+ "title": "What Transform hands back",
+ "description": "The agent’s turn for Transform ends on this, held to it in the loop. TRANSFORMED claims a transformation, never a verification: every behavior of the commit is a scenario of a canonical feature, resolved by rule on what the bound kernel observed at that revision, every step claimed and every provider standing under a kernel. Verify is what proves the fixtures. EXCEPTION brings back only the choice no case can decide, with the evidence on both sides.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "repository",
+  "commit",
+  "revision",
+  "scenarios",
+  "coverage",
+  "kernels"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "repository-transformation-result.v1"
+  },
+  "status": {
+   "enum": [
+    "TRANSFORMED",
+    "EXCEPTION"
+   ],
+   "description": "One of transform-repository.v1's outcomes: TRANSFORMED (Every behavior of the revision is a scenario of a canonical feature, each scenario is a monotonic circuit to one outcome, and every step is accounted for.) EXCEPTION (Only what no case can decide comes back: a choice, once, with the evidence on both sides.)"
+  },
+  "repository": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+  },
+  "commit": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{40}$"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The transformed revision, by the digest of its circuits."
+  },
+  "scenarios": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The scenarios document (project-scenarios.v1), by its digest."
+  },
+  "coverage": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "files",
+    "read",
+    "steps",
+    "claimed",
+    "unassigned"
+   ],
+   "properties": {
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "read": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "steps": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "claimed": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "unassigned": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "kernels": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$",
+    "maxLength": 120
+   },
+   "description": "Every kernel a binding names, each provider standing under one."
+  },
+  "exception": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "action",
+    "candidates",
+    "question",
+    "cases"
+   ],
+   "properties": {
+    "action": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "pattern": "\\S"
+    },
+    "candidates": {
+     "type": "array",
+     "minItems": 2,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "maxLength": 120
+     }
+    },
+    "question": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "pattern": "\\S"
+    },
+    "cases": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "case",
+       "observed",
+       "predictions"
+      ],
+      "properties": {
+       "case": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 120
+       },
+       "observed": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "\\S"
+       },
+       "predictions": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 80,
+         "pattern": "\\S"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "TRANSFORMED"
+     }
+    }
+   },
+   "then": {
+    "not": {
+     "required": [
+      "exception"
+     ]
+    },
+    "properties": {
+     "coverage": {
+      "properties": {
+       "unassigned": {
+        "const": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "EXCEPTION"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "exception"
+    ]
+   }
+  }
+ ],
+ "examples": [
+  {
+   "contractId": "repository-transformation-result.v1",
+   "status": "TRANSFORMED",
+   "repository": "BPMSoftwareSolutions/tiny-svg-editor",
+   "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+   "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+   "scenarios": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
+   "coverage": {
+    "files": 4,
+    "read": 4,
+    "steps": 778,
+    "claimed": 778,
+    "unassigned": 0
+   },
+   "kernels": [
+    "node"
+   ]
+  }
+ ]
+}

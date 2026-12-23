@@ -59,7 +59,7 @@ const take = (/** @type {string} */ name, /** @type {any} */ schema, /** @type {
   if (!contracts.has(name)) contracts.set(name, schema);
 };
 for (const file of registry.contracts) {
-  const m = /^frontend\/contracts\/resolution-([a-z-]+)\.schema\.json$/.exec(file) ?? /^frontend\/contracts\/(component-source)\.schema\.json$/.exec(file);
+  const m = /^frontend\/contracts\/resolution-([a-z-]+)\.schema\.json$/.exec(file);
   if (m) take(m[1], own(file), file);
 }
 const sejRegistry = JSON.parse(text('../sej/registry.json'));

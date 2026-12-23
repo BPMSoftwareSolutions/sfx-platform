@@ -1,0 +1,102 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/project-assembly.v1.json",
+ "title": "The project’s assembly",
+ "description": "The canonical features as chips and every declared call between them, typed by the callee’s input and product. Open, broken and unanswered calls are listed; after Transform each list is empty.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "revision",
+  "scenarios",
+  "edges",
+  "open",
+  "broken",
+  "calls"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "project-assembly.v1"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "scenarios": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "edges": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "from",
+     "op",
+     "label",
+     "to",
+     "input",
+     "product",
+     "held"
+    ],
+    "properties": {
+     "from": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "maxLength": 120
+     },
+     "op": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "\\S"
+     },
+     "to": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "maxLength": 120
+     },
+     "input": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "product": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "held": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "open": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  },
+  "broken": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  },
+  "calls": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  }
+ }
+}

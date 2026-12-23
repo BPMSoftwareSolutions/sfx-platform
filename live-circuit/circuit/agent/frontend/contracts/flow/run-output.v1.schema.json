@@ -1,0 +1,21 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/run-output.v1.json",
+ "title": "What a run displayed",
+ "description": "The output one invocation produced at the project’s interface: the rendered application state, or the terminal’s command, streams and exit status.",
+ "allOf": [
+  {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-run-output.json#/$defs/output"
+  },
+  {
+   "required": [
+    "contractId"
+   ],
+   "properties": {
+    "contractId": {
+     "const": "run-output.v1"
+    }
+   }
+  }
+ ]
+}

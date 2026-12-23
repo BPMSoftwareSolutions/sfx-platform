@@ -1,0 +1,70 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/identity-choice.v1.json",
+ "title": "The engineer’s one choice of an identity",
+ "description": "The one choice no case could decide: which declaration a behavior is, made once by the engineer, with the revision and the evidence it was made on.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "revision",
+  "action",
+  "obligation",
+  "evidence",
+  "by",
+  "at"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "identity-choice.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 120
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "action": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "pattern": "\\S"
+  },
+  "obligation": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+   "maxLength": 120
+  },
+  "evidence": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The observations it was chosen on (project-observations.v1), by their digest."
+  },
+  "by": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "pattern": "\\S"
+  },
+  "at": {
+   "type": "string",
+   "format": "date-time"
+  }
+ },
+ "examples": [
+  {
+   "contractId": "identity-choice.v1",
+   "project": "tiny-svg-editor",
+   "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+   "action": "+ Container",
+   "obligation": "drawing.add-one-container",
+   "evidence": "sha256:c96f8a513a0fe4f30ffabd04d49f9589cdc02f767dcad08bd44390b7daa22ca5",
+   "by": "engineer",
+   "at": "2026-12-22T15:01:00Z"
+  }
+ ]
+}

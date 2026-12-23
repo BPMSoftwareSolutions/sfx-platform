@@ -1,6 +1,7 @@
 # Repository transformation needs, 2026-12-21
 
-Dated request, revised 2026-12-22. The [product contract](sla/product-contract.md) governs (*Repository transformation*),
+Dated request, revised twice on 2026-12-22; the second revision adds `flow-contracts` and each scene's own request and
+outcome contract (decision 23 of the plan). The [product contract](sla/product-contract.md) governs (*Repository transformation*),
 under the [governing principle](scenario-driven-architecture.md). Every need below is met by a capability declared, published
 and activated from the API catalogue page, or by sfx-platform's own agent, models, commands, reader, page kernel, modules or
 contract. Nothing here asks for a change to the API host, the SDA runtime kernel or their images. The
@@ -24,19 +25,20 @@ to it. A name is no authority to run, publish, activate or change anything.
 
 | Need | Met by | Served by | What it is |
 |---|---|---|---|
-| `agent` | `transformation-agent` | sfx-platform | The engineer's agent: Transform, Verify and Publish run in the agent loop under the engineer's authorization, each turn held to the contract it produces, only a choice no case can decide brought back |
+| `agent` | `transformation-agent` | sfx-platform | The engineer's agent: Transform, Verify and Publish run in the agent loop under the engineer's authorization, each turn ending on its scene's outcome as its producer wrote it, classified values redacted and never refused, only a choice no case can decide brought back |
 | `models` | `inference-model` and `wording-model` | sfx-platform | The inference model chooses one default and justifies it with case evidence. The wording model labels settled scenarios. Neither can authorize a draft or publish it |
 | `resolve-by-rule` | `propose-project-scenarios` | sfx-platform | The coding agent's command, run within Transform: derive, observe, bind, resolve, infer, account, word and answer, the rule deciding every disposition and nothing capping the scenarios |
 | `resolver` | `resolve-scenario-obligation` | API capability catalogue | The resolver as a versioned capability, written as SEJ, published by digest, run by the kernel and proven by its fixtures |
 | `declare` | `declare-feature-obligation` | API capability catalogue | An obligation declared in its six facets, its feature spec linked by identity, stored by the estate as given; a feature the agent drafted is declared this way when the engineer publishes |
 | `bind` | `bind-feature-obligation` | API capability catalogue | A declared obligation bound to a project from a revision on: its request, and each operation's ranges by the digest of their content, the capability it invokes or its adapter, and its guard |
 | `retain` | `retain-scenario-identity` | API capability catalogue | A published or chosen identity kept by project, action and revision, read by the resolver as accepted |
-| `facts` | `read-code-into-circuit` | sfx-platform | Each public action's facts beside the SEJ: its trigger, what it reaches, its effects and reads, and whether its inventory is complete |
-| `observe` | `bound-kernel` | sfx-platform | Select the kernel by the project binding. Record setup, event and probes separately and keep the observations against their revision. The drawing example uses `node-page` |
-| `binding-content` | `scenarios-js` | sfx-platform | `live-circuit/circuit/agent/js/scenarios.js`: each range checked by content, a moved range followed, every step traced to a responsibility before Transform completes, and each selected component's original lines answered at the imported commit (`component-source.v1`) |
+| `facts` | `read-code-into-circuit` | sfx-platform | Every file of the commit read, with no cap on files, characters or languages, and each public action's facts beside the SEJ in `project-facts.v1`: its trigger, what it reaches, its effects and reads, whether its inventory is complete, and each circuit's original lines |
+| `observe` | `bound-kernel` | sfx-platform | Select the kernel by the project binding. Record the setup, the probe before, the event and the probe after apart in `project-observations.v1`, read only at their revision's own digest. The drawing example uses `node-page` |
+| `binding-content` | `scenarios-js` | sfx-platform | `live-circuit/circuit/agent/js/scenarios.js`: each range found by its content, never by a name or a position, a moved range followed, every step traced to a responsibility before Transform completes, and each selected component's original lines answered at the imported commit (`component-source.v1`) |
+| `flow-contracts` | `flow-contract-schemas` | sfx-platform | Every contract a consumer names, as a JSON Schema in `frontend/contracts/flow`, one per id, each held where its value is produced and consumed; each scene's request exactly its feature's input and its outcome exactly its feature's outcomes |
 | `digests` | `project-scenarios-schema` | sfx-platform | `project-scenarios.schema.json` with the semantic and binding digests, the declared members, coverage and each unassigned range's kind |
 | `verify` | `verify-scenario` | sfx-platform | `sej/js/verify-scenario.js`: each case on a scenario's circuit run through its kernel, reaching the outcome it declares, failures included; one that misses it fails |
-| `publish` | `publish-project-scenarios` | sfx-platform | The coding agent's command for Publish: on the engineer's one approval, each drafted feature declared, each identity retained, and the features and their circuits stored in cloud storage by digest; a revision whose meaning is unchanged stores only its binding |
+| `publish` | `publish-project-scenarios` | sfx-platform | The coding agent's command for Publish, on `scenario-publication-request.v1`: on the engineer's one approval, each drafted feature declared, each identity retained, and the features and their circuits stored in cloud storage by digest; a revision whose meaning is unchanged stores only its binding |
 | `execute` | `run-scenario-circuit` | sfx-platform | Execute project input or isolated fixtures through the integrated circuit's bound kernels. Stream provider visits with the corresponding UI or terminal events. Keep every case and its comparison, including failures |
 | `project-files` | `sej-editor` | sfx-platform | Resolve project paths, source spans, completions, working digests and kernel frames through the same scenario and invocation identities |
 | `assembly` | `console-layout-js` | sfx-platform | `live-circuit/circuit/console-layout.js`: the assembly of a project's chips on the estate grid, its declared calls as typed connections and its band of what is left to decide, arranged apart from any run |
@@ -57,14 +59,21 @@ Each of these goes when its need is served, and nothing keeps the old way beside
 | `resolve-by-rule` | The `ask` step's grouping in `docs/coding-agent/propose-project-scenarios/form.mjs`, the model's grouping request in `live-circuit/circuit/agent/js/page.js`, `question.json`'s cap of four proposed scenarios, each tied to an event port, and the press that proposes scenarios |
 | `observe` | The after-probes `live-circuit/circuit/kernel/js/project-page.js` reads before the completions are copied |
 | `binding-content` | Ranges resolved by name in `live-circuit/circuit/agent/js/scenarios.js` |
+| `flow-contracts` | The contract ids the consumers hand each other with no schema in `live-circuit/circuit/agent/frontend/contracts` |
 | `digests` | `project-scenarios.schema.json` as it stood at `4e23e6be` |
 | `assembly` | The estate view's membership taken only from reached executions, with one root when none is kept, in `live-circuit/circuit/console-layout.js`; and All circuits as a list beside the board |
 | `canonical-chip` | The scenario card `live-circuit/circuit/agent/js/ide.js` draws as HTML of its own |
 | `declared-calls` | The sequential dependency in `live-circuit/circuit/agent/js/scenarios.js`, each operation fed the one before it |
 
 The four the catalogue serves are new. Read the whole catalogue first, and bind an existing capability where one already does
-the same work, by its own id, declaring nothing twice. The other fifteen are sfx-platform's own: its agent and the models it
-binds, the commands it publishes, its reader, its page kernel, its modules and a contract.
+the same work, by its own id, declaring nothing twice. The other sixteen are sfx-platform's own: its agent and the models it
+binds, the commands it publishes, its reader, its page kernel, its modules and its contracts.
+
+The catalogue's forms are published whole from the API catalogue page, each on the owner's word: the resolver from its own
+SEJ source in this repository, taken by its digest; discovery (`propose-project-scenarios`) as the whole form its consumer
+contract names; the publisher (`publish-project-scenarios`) beyond a local form; the reader (`read-code-into-circuit`) over
+the whole repository; and `bind-feature-obligation`, `declare-feature-obligation` and `retain-scenario-identity` declared,
+published and activated there. `transformation-agent` is bound in the catalogue generation that serves Project code.
 
 ## The scenes that wait on each need
 
@@ -83,6 +92,7 @@ From the design's needs, beat by beat.
 | `observe` | 2 | `transform`, `publish` |
 | `binding-content` | 7 | `publish`, `verify`, `debug` |
 | `digests` | 2 | `publish` |
+| `flow-contracts` | 5 | `transform`, `verify`, `publish`, `execute`, `debug` |
 | `verify` | 5 | `verify`, `debug` |
 | `publish` | 3 | `publish` |
 | `execute` | 12 | `execute`, `debug` |
@@ -105,7 +115,8 @@ to check the current selection.
 
 | Met by | Local evidence and selected commands |
 |---|---|
-| `transformation-agent`, `inference-model`, `wording-model` | The [local turn](coding-agent/transformation-agent/form.mjs) binds the two roles. Test 3 exercises all five verbs with controlled services. The agent is absent from generation 102. No fresh model responses were recorded. |
+| `transformation-agent`, `inference-model`, `wording-model` | The [local turn](coding-agent/transformation-agent/form.mjs) binds the two roles. Its [consumer fixtures](../tools/frontend-kernel/page/fixtures/consumers/) run Transform, Verify, Publish and Debug with controlled services; Execute is no agent turn. The agent is absent from generation 102. No fresh model responses were recorded. |
+| `flow-contract-schemas` | The 29 flow contracts are adopted at `live-circuit/circuit/agent/frontend/contracts/flow/` and listed in `agent/registry.json`. The flow test (`agent/frontend/resolution-flow.test.mjs`) and the consumer fixtures hold each value where it is produced and consumed. |
 | `propose-project-scenarios` | The [local form](coding-agent/propose-project-scenarios/form.mjs) has eight steps. The selected command and fixture twin both have derive, ask and answer. The page rejects that version. |
 | `read-code-into-circuit` | Selected at `sha256:332ada52ed0c7cb73fdc6dd1642bbe401ea3bebd1539c9550f5f6b71cfa4daae` with one fixture. The agent has yet to consume a live reading for this path. |
 | `bound-kernel`, `verify-scenario` | [Local checks](../tools/frontend-kernel/page/propose.test.mjs) exercise scenario cases, rule fixtures and caller handoffs. Verification of a current imported project is outstanding. |

@@ -8,9 +8,9 @@ Feature: Transform a repository into canonical features and monotonic scenario c
 
   Background:
     Given the input repository-transformation-request.v1
-      | field      | type   | what it is                         | schema            |
-      | repository | string | The repository to transform.       | {"type":"string"} |
-      | revision   | string | The exact revision, by its digest. | {"type":"string"} |
+      | field      | type   | what it is                                                      | schema                                                          |
+      | repository | string | The repository to transform, as its owner and name on its host. | {"type":"string","pattern":"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"} |
+      | revision   | string | The exact commit to transform, by its full hash.                | {"type":"string","pattern":"^[0-9a-f]{40}$"}                    |
     When Transform every behavior of the repository into scenarios of canonical features, and account for every step of its code.
     Then it ends at one of its outcomes in repository-transformation-result.v1
       | outcome     | classification | what it means                                                                                                                                              | decided by |
@@ -18,7 +18,8 @@ Feature: Transform a repository into canonical features and monotonic scenario c
       | EXCEPTION   |                | Only what no case can decide comes back: a choice, once, with the evidence on both sides.                                                                  |            |
     And it calls its providers
       | step      | provider                    | kind       | takes | spec | what it is asked for                                                                                                                |
-      | files     | sej-editor                  | platform   |       |      | Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review.             |
+      | turn      | transformation-agent        | agent      |       |      | Take the engineer’s request, call the catalogue’s capabilities in order and bring back only a choice no case can decide.            |
+      | files     | sej-editor                  | module     |       |      | Open original files, edit and validate the working SEJ, follow declared calls and show the exact revision under review.             |
       | read      | read-code-into-circuit      | capability |       |      | Read the code into SEJ by rule: every circuit, step and public behavior.                                                            |
       | observe   | bound-kernel                | platform   |       |      | Run the declared behavior through the kernel selected by its binding and record its effects.                                        |
       | decompose | propose-project-scenarios   | capability |       |      | Write the scenarios document from the rule’s answers, every step accounted for, and send what no declaration explains to inference. |
@@ -27,6 +28,10 @@ Feature: Transform a repository into canonical features and monotonic scenario c
       | word      | wording-model               | model      |       |      | Name each scenario and step for the work it does.                                                                                   |
       | bind      | bind-feature-obligation     | capability |       |      | Bind each feature’s operations to the code that carries them out.                                                                   |
       | keep      | retain-scenario-identity    | capability |       |      | Keep the engineer’s choice while the evidence behind it holds.                                                                      |
+      | assign    | scenarios-js                | module     |       |      | Check each bound range by its content and assign every step to the operation it serves.                                             |
+      | connect   | scenarios-sej-js            | module     |       |      | Draw each declared call as a typed connection from the operation that makes it to the feature that consumes it.                     |
+      | assemble  | console-layout-js           | module     |       |      | Open the transformed project on its canonical features as chips, every call typed.                                                  |
+      | inspect   | ide-js                      | module     |       |      | Drill down on a chip to its operations and the code each one is bound to.                                                           |
 
   @scenario:transform @providers:transformation-agent
   Scenario: Transform the repository
@@ -106,17 +111,17 @@ Feature: Transform a repository into canonical features and monotonic scenario c
     When the engineer chooses the intended responsibility
     Then the identity service keeps that choice while the evidence holds
 
-  @scenario:account-for-steps @providers:bind-feature-obligation
+  @scenario:account-for-steps @providers:bind-feature-obligation,scenarios-js
   Scenario: Account for every step
     Given each responsibility has a name
     When the binding service connects operations to code
-    Then every step belongs to a feature
+    Then the scenario reader assigns every step to a feature
 
-  @scenario:inspect-assembly @providers:console-layout-js
+  @scenario:inspect-assembly @providers:console-layout-js,scenarios-sej-js
   Scenario: Follow the connections
     Given every behavior has a feature
     When the engineer opens the assembly
-    Then each call connects a provider to its consumer
+    Then the declared calls connect each provider to its consumer
 
   @scenario:inspect-responsibility @providers:ide-js
   Scenario: Trace one responsibility across the code
@@ -135,6 +140,12 @@ Feature: Transform a repository into canonical features and monotonic scenario c
     Given competing explanations predict different outcomes
     When the resolver checks the distinguishing case
     Then the observed effect shows which prediction holds
+
+  @scenario:word-scenarios @providers:wording-model,console-layout-js
+  Scenario: Compare the names with the meaning
+    Given the resolver has settled every scenario
+    When the engineer turns off the wording model’s names
+    Then the assembly shows each feature’s own title with the same meaning digest
 
   @scenario:transform-savings @providers:console-layout-js
   Scenario: Review the transformation

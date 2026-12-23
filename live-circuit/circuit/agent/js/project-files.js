@@ -4,7 +4,9 @@
 import { gherkinOf } from '../../sej/js/feature.js';
 import { specificationOf, valuesOf } from './syntax.js';
 import { sha256 } from '../../sej/js/declaration.js';
-import { fact } from './resolution-visual.js';
+import { fact } from '../../sej/js/visual.js';
+import { problems } from '../../contract-check.js';
+import WORKING from '../frontend/contracts/flow/working-project.v1.schema.json' with { type: 'json' };
 
 /** @param {string} path */
 export const basename = path => path.split('/').at(-1) ?? path;
@@ -100,6 +102,26 @@ export function bufferOf(D, files, ide, path) {
         step.provider !== base.steps[i].provider || step.expression.fields?.invokes?.value !== base.steps[i].expression?.fields?.invokes?.value)) error = W.unbound;
   } catch (e) { error = String(e); }
   return { ...f, value, text, digest: sha256(text), error };
+}
+
+/**
+ * The working project (working-project.v1), held to its contract where it is made: the revision it was opened from, its manifest of
+ * files by path and digest (each SEJ file with the circuit it holds), every working buffer with the digest it was opened from and its
+ * own, and its digest, the working manifest's, which an edit changes. A run names it, so every run is of the actual working content.
+ * Null before Transform: a project with no SEJ files has nothing to work on.
+ * @param {any} D @param {any} api @param {any} ide
+ */
+export function workingProjectOf(D, api, ide) {
+  const files = projectFiles(D, api), manifest = bufferOf(D, files, ide, D.surface.workspace.paths.manifest);
+  if (!manifest) return null;
+  const circuitOf = (/** @type {any} */ f) => f?.kind === 'scenario' ? f.sc.id : f?.kind === 'binding' ? f.value.id : null;
+  const value = { contractId: WORKING.properties.contractId.const, project: D.project.id, base: api.world.digest,
+    manifest: manifest.value.files.map((/** @type {any} */ f) => { const c = circuitOf(files[f.path]); return { path: f.path, digest: f.digest, ...(c ? { circuit: c } : {}) }; }),
+    buffers: Object.keys(ide.edits).sort().map((path) => ({ path, from: files[path].digest, digest: sha256(ide.edits[path]) })),
+    digest: manifest.digest };
+  const found = problems(WORKING, value);
+  if (found.length) throw Error(`${value.contractId} breaks its contract: ${found.slice(0, 3).join('; ')}`);
+  return value;
 }
 
 /** @param {any} D @param {any} s @param {any} api */
@@ -284,7 +306,8 @@ export function workspaceAction(D, s, api, target) {
           if (edited.error) throw Error(edited.error);
           if (edited.kind === 'binding' && edited.text !== files[path].text) throw Error(W.unsupported);
         }
-        const frame=frameFor(D,api,ide,file,id);
+        // The run is of the working content: the working project it ran on, by its digest.
+        const frame={...frameFor(D,api,ide,file,id),working:workingProjectOf(D,api,ide)?.digest};
         return change(command === 'debug' ? pausedAt(ide,[frame],null) :
           {result:frame,runNumber:(ide.runNumber??0)+1,frames:[],last:null,message:'',suggestions:[],compare:false,focus:frame.events.at(-1)?.name});
       } catch (err) { return change({result:null,frames:[],message:String(err)}); }

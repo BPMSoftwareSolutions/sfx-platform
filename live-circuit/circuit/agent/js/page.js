@@ -51,7 +51,7 @@ import { drawingFiles, drawingPath, readDrawing, saveDrawing, askDrawing } from 
 import { camera as projectCamera } from './resolution-camera.js';
 import * as resolution from './resolution-view.js';
 import { projectExperience, projectCommands, transformTurn, savedTransformation } from './project-experience.js';
-import { projectAddress, projectView, foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej, scenarioShown, ideChecking, ideSeen } from './ide.js';
+import { projectAddress, projectView, foldEdits, previewRun, here as ideHere, ideAdd, framesNow, answersFrom, playTo, ideSej } from './ide.js';
 import { SCENARIOS } from './scenarios.js';
 
 const C = W.commands, LOOK = W.look;
@@ -1543,43 +1543,14 @@ async function transformProject(D) {
 function runProjectPreview(page) {
   page.S = frontend.apply(page.D, page.S, 'run:go');
 }
-/** The fixture whose report the IDE waits for, from the preview's frame. @type {{ id: string, done: (report: any) => void } | null} */
-let fixtureWait = null;
-/** @param {string} id @param {any} report */
-const fixtureDone = (id, report) => { if (fixtureWait?.id !== id) return; const w = fixtureWait; fixtureWait = null; w.done(report); };
-/**
- * Run fixtures, on the person's press: each fixture of the scenario shown, one at a time, on the revision running, in a fresh frame in the
- * preview pane, where the person watches it set the page up, make the Event happen and show what it shows then. What each frame reports is
- * kept for the revision and the fixture it ran, and the shared verifier decides each variant from it. The preview opens the revision
- * again once they have run. @param {any} page
- */
-async function runScenarioFixtures(page) {
-  const sc = page ? scenarioShown(page.D, page.S) : null, I = page?.S.ide;
-  if (!sc || !I || I.checking) return;
-  const id = I.project, L = W.frontendLook.live, current = () => fk === page && page.S.ide?.project === id;
-  for (const f of sc.fixtures) {
-    if (!current()) return;
-    const repeats = [...f.given, ...f.do].reduce((n, s) => n + (s.times ?? 1) - 1, 0);
-    const limit = 2 * L.frameLoad + (f.given.length + f.do.length + 2) * (L.fixtureStep + 1000) + repeats * (L.fixtureRepeat + 100);
-    const report = new Promise((done) => { fixtureWait = { id: f.id, done }; setTimeout(() => fixtureDone(f.id, { ran: false, error: 'timedOut' }), limit); });
-    page.S = ideChecking(page.S, { scenario: sc.id, fixture: f.id });
-    drawFrontend();
-    const seen = await report;
-    if (!current()) return;
-    page.S = ideSeen(page.D, page.S, f, seen);
-  }
-  page.S = ideChecking(page.S, null);
-  drawFrontend();
-}
 /** @param {HTMLIFrameElement} frame @param {any} run */
 function startPage(frame, run) {
   previewPosted = run.key;
   const channel = new MessageChannel();
   pageChannel = channel.port1;
   const fail = () => {
-    // A fixture's frame that stopped claims nothing for it, and a look that stopped shows nothing; the revision's own preview opens again after.
+    // A look that stopped shows nothing; the revision's own preview opens again after.
     if (run.look) return;
-    if (run.fixture) return fixtureDone(run.fixture.id, { ran: false, error: 'frameFailed' });
     if (!fk || frame !== previewFrame || fk.S.ide?.run?.error) return;
     const I = fk.S.ide;
     fk.S = { ...fk.S, ide: { ...I, run: { ...I.run, error: true } } };
@@ -1590,14 +1561,12 @@ function startPage(frame, run) {
     if (!fk || frame !== previewFrame || !fk.S.ide || previewRun(fk.D, fk.S)?.key !== run.key) return;
     clearTimeout(timeout);
     if (data?.failed) return fail();
-    // The page has opened: a fixture's frame is sent its fixture. While it runs, the page's own reports move nothing in the IDE.
+    // The page has opened: a look's frame is sent what to look at. While it looks, the page's own reports move nothing in the IDE.
     if (data?.opened) {
-      if (run.fixture) pageChannel?.postMessage({ fixture: run.fixture, pace: W.frontendLook.live.fixtureStep, repeat: W.frontendLook.live.fixtureRepeat });
       if (run.look) pageChannel?.postMessage({ look: true, ...W.frontendLook.live.shown });
       return;
     }
     if (run.look) return;
-    if (run.fixture) { if (data?.fixture === run.fixture.id) fixtureDone(run.fixture.id, data.report); return; }
     const I = fk.S.ide, R = ideHere(fk.D, fk.S).RR;
     if (data?.drawings === true && !I.run.drawing && !I.run.error) {
       const drawing = { name: '', choice: '', opened: '', dirty: false };
@@ -2028,7 +1997,6 @@ function frontendAction(t, onBoard) {
   if (fk.S.playing) { playing++; fk.S = { ...fk.S, playing: false }; }
   if (fk.S.frame != null && /^(src|side|fx|run|code|undo|tree|drop|new):/.test(t)) fk.S = playTo(fk.D, fk.S, null);
   if (t === 'drawing:save' || t === 'drawing:open') return void drawingPress(t.slice(8));
-  if (t === 'scfx:run') return void runScenarioFixtures(fk);
   if (t === 'github:run') return void importGithub();
   if (t === 'github:toggle') {
     if (fk.D.github?.busy) return;

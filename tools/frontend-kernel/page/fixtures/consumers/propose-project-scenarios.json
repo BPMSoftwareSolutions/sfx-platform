@@ -1,0 +1,10 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "propose-project-scenarios",
+  "about": "Discovery in a Transform turn on the kept design project (docs/coding-agent/propose-project-scenarios/form.mjs). Each disposition is the rule's answer. An ambiguity the rule answers is handed to the engineer as a choice. A model's reply changes no disposition: a default the rule doesn't confirm goes back to the model until it stops, and a wording reply changes only labels.",
+  "fixtures": [
+    { "id": "propose-base", "label": "The rule's ambiguity at + Container is handed to the engineer as a choice, never decided by discovery", "clause": "/never/0", "scene": "transform", "subject": "turn", "change": {}, "expect": "EXCEPTION" },
+    { "id": "propose-unconfirmed-default", "label": "A default the rule doesn't confirm is never drafted", "clause": "/never/1", "scene": "transform", "subject": "inference", "change": { "reply": { "recommendation": { "default": "drawing.align-selected-right" } } }, "expect": "INFERENCE_NO_PROGRESS" },
+    { "id": "propose-wording-disposition", "label": "A wording reply that names dispositions leaves every one as the rule answered it", "clause": "/never/1", "scene": "transform", "subject": "wording", "change": { "reply": { "drawing.move-selected-item": { "disposition": "NO_MATCH" }, "drawing.add-one-container": { "disposition": "PROPOSED", "obligation": "drawing.add-one-selected-item" } } }, "expect": "EXCEPTION", "same": "/scenarios" }
+  ]
+}

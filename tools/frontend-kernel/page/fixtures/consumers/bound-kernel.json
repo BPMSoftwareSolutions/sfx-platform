@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "bound-kernel",
+  "about": "The bound kernel as discovery asks it in a Transform turn (docs/coding-agent/propose-project-scenarios/form.mjs): the kept design project's first revision with none of its own evidence kept and every other revision's still kept. Each case is asked for as observation-request.v1, on the kernel its binding names, and answered as project-observations.v1 with what it did at that revision. An answer is taken only for the revision, the kernel and every case it was asked for.",
+  "fixtures": [
+    { "id": "kernel-base", "label": "A revision with none of its own evidence is observed through its bound kernel, never answered from another revision's", "clause": "/then/1", "scene": "transform", "subject": "kernel", "change": {}, "expect": "EXCEPTION" },
+    { "id": "kernel-relabelled", "label": "An answer for another revision's digest is never taken for this one", "clause": "/never/0", "scene": "transform", "subject": "kernel", "change": { "kernel": { "revision": "sha256:83c385166e1d8b3259016fd1d5858a90588acca23c916c5162a99f65ace56a39" } }, "expect": "OBSERVATIONS_MISMATCH" },
+    { "id": "kernel-case-missing", "label": "A case the kernel leaves unanswered is never filled from elsewhere", "clause": "/never/0", "scene": "transform", "subject": "kernel", "change": { "kernel": { "cases": [{ "action": "+ Circle", "case": "room", "setup": [], "before": {}, "event": { "action": "+ Circle" }, "after": {}, "change": "insert-one-and-select", "request": "Circle" }] } }, "expect": "OBSERVATIONS_MISMATCH" },
+    { "id": "kernel-other-kernel", "label": "An answer from a kernel the binding doesn't name is refused", "clause": "/when/0", "scene": "transform", "subject": "kernel", "change": { "kernel": { "kernel": "csharp" } }, "expect": "OBSERVATIONS_MISMATCH" },
+    { "id": "kernel-probes-together", "label": "An answer that doesn't record the setup, the probe before and the probe after apart is refused", "clause": "/then/0", "scene": "transform", "subject": "kernel", "change": { "kernel": { "cases": [{ "action": "+ Circle", "case": "room", "event": { "action": "+ Circle" }, "change": "insert-one-and-select", "request": "Circle" }] } }, "expect": "OBSERVATIONS_INVALID" },
+    { "id": "kernel-other-contract", "label": "An answer under another contract's id is refused", "clause": "/proven", "scene": "transform", "subject": "kernel", "change": { "kernel": { "contractId": "project-observations.v0" } }, "expect": "OBSERVATIONS_INVALID" }
+  ]
+}

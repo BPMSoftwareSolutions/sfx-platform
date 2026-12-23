@@ -67,7 +67,8 @@
    "uniqueItems": true,
    "items": {
     "type": "string",
-    "pattern": "^((frontend/)?contracts/[a-z][a-z-]*|[.][.]/sej/contracts/[a-z][a-z-]*).schema.json$"
+    "pattern": "^((frontend/)?contracts/[a-z][a-z-]*|frontend/contracts/flow/[a-z][a-z-]*(\\.v[0-9]+)?|[.][.]/sej/contracts/[a-z][a-z-]*)\\.schema\\.json$",
+    "description": "A contract the agent holds its documents to, by its path: its own, Project code's, a flow contract of Project code's experience (one per id, frontend/contracts/flow/<id>.schema.json), or the shared engine's."
    }
   },
   "features": {

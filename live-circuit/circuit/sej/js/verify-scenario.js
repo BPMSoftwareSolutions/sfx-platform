@@ -44,3 +44,40 @@ export function variantStandingOf(v) {
     return { variant: ob.variant, ob, result: r, disposition: r.disposition ?? null, reason: r.reason ?? null };
   });
 }
+
+// ------------------------------------------------------------------ the verifier's answers to Verify and Debug
+
+/**
+ * The scene outcome a verdict earns: its feature's outcome contract and the outcome its feature classifies as a success, or as a failure.
+ * Nothing here names a status: each comes from the feature the request is for. @param {any} feature @param {boolean} held
+ */
+const outcomeOf = (feature, held) => ({ contractId: feature.outcomeContract,
+  status: feature.outcomes.find((/** @type {any} */ o) => o.classification === (held ? 'success' : 'failure'))?.id });
+const holding = (/** @type {any[]} */ rows) => rows.every((r) => r.holds === true);
+
+/**
+ * Verify's outcome (the feature's outcome contract, scenario-verification.v1), as the verifier writes it: every case run through the kernel
+ * its binding names, every handoff to a downstream consumer and each rule fixture beside its twin. It is the success only when the request
+ * names the revision and scenarios document the cases ran on, every row holds and every rule fixture with no twin held too (`rulesHeld`).
+ * @param {any} feature verify's @param {{ revision: string, scenarios: string }} request
+ * @param {{ revision: string, scenarios: string, working: string, cases: any[], handoffs: any[], rules: any[], rulesHeld: boolean }} x
+ */
+export function verificationOf(feature, request, { revision, scenarios, working, cases, handoffs, rules, rulesHeld }) {
+  const held = request.revision === revision && request.scenarios === scenarios && cases.length > 0 &&
+    holding(cases) && holding(handoffs) && holding(rules) && rulesHeld;
+  return { ...outcomeOf(feature, held), revision, scenarios, working, cases, handoffs, rules };
+}
+
+/**
+ * Debug's outcome (the feature's outcome contract, scenario-debug-result.v1), as the verifier writes it for a repair: the failure
+ * reproduced, its first divergence, the reviewed repair, and every check and consumer re-run on the working revision. It is the success
+ * only when the divergence and the repair are named, no reason keeps the issue open, and every check and consumer holds. The reason is
+ * the verifier's own: an open issue without one isn't held by the contract.
+ * @param {any} feature debug's
+ * @param {{ issue: string, reproduced: any, divergence?: any, repair?: string, working: string, checks: any[], consumers: any[], reason?: string }} x
+ */
+export function debugResultOf(feature, { issue, reproduced, divergence, repair, working, checks, consumers, reason }) {
+  const held = !reason && !!divergence && !!repair && checks.length > 0 && holding(checks) && holding(consumers);
+  return { ...outcomeOf(feature, held), issue, reproduced, ...(divergence ? { divergence } : {}), ...(repair ? { repair } : {}),
+    working, checks, consumers, ...(reason ? { reason } : {}) };
+}

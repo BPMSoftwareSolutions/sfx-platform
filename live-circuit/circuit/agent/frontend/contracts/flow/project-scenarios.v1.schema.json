@@ -1,0 +1,21 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/project-scenarios.v1.json",
+ "title": "The scenarios document",
+ "description": "The scenarios document written from the rule’s answers: every scenario with its operations bound to ranges by content, every step accounted for, its meaning and binding digests.",
+ "allOf": [
+  {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-document.json"
+  },
+  {
+   "required": [
+    "contractId"
+   ],
+   "properties": {
+    "contractId": {
+     "const": "project-scenarios.v1"
+    }
+   }
+  }
+ ]
+}

@@ -10,6 +10,8 @@
     "Identify a case that distinguishes the default from each rival. If observations cannot distinguish them, identify the missing evidence. Do not decide what the rule will admit."
   ],
   "wording": [
-    "Return only a label in the project's language for each supplied identity. Use the exact keys in the requested form."
-  ]
+    "Return only a label for each supplied identity. Use the exact keys in the requested form.",
+    "Use only the project's own words (its identifiers split into words, its strings and its comments), the words of the feature the label names, and the supplied plain words."
+  ],
+  "plain": ["a", "an", "and", "by", "in", "of", "on", "or", "the", "to", "with"]
 }

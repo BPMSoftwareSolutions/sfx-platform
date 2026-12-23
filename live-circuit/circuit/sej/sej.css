@@ -325,3 +325,34 @@ svg g.sej-verify:is(:hover,:focus-visible) rect { stroke-width:3; }
 .si-ask-leaders { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
 .si-ask-leaders path { fill:none; stroke:#f5c542; stroke-width:2; stroke-dasharray:6 5; }
 .si-ask-leaders circle { fill:#f5c542; }
+
+/* A step’s evidence (js/visual.js): its Given, When and Then drawn from the state the step leaves, each phase on the circuit’s rail in
+   the provider colour the player uses, so the screen shows what the caption promises with the caption hidden. */
+.step-show { border: 1px solid var(--line2); border-radius: 12px; padding: 4px 12px; background: var(--panel); }
+.step-phase { --point: var(--ink3); display: grid; grid-template-columns: 27px minmax(0, 1fr); gap: 10px; position: relative; padding: 10px 0; overflow-wrap: anywhere; }
+.step-phase[data-visual="when"] { --point: var(--blue); }
+.step-phase[data-visual="then"] { --point: var(--green); }
+.step-phase:not(:last-child)::before { content: ""; position: absolute; top: 36px; bottom: -10px; left: 13px; border-left: 1px solid var(--line2); }
+.step-phase > .ic { width: 27px; height: 27px; padding: 5px; color: var(--point); border: 1px solid color-mix(in srgb, var(--point) 48%, var(--line)); background: color-mix(in srgb, var(--point) 10%, var(--panel)); border-radius: 8px; }
+.step-phase-label { color: var(--ink3); font-size: 12px; font-weight: 550; line-height: 1.4; }
+.step-phase-label strong { color: var(--blue); }
+.step-phase b { display: block; font-size: 14px; font-weight: 600; line-height: 1.4; margin-top: 2px; }
+.step-phase meter { width: 100%; height: 10px; accent-color: var(--point); }
+.step-series { display: grid; font-size: 12px; margin-top: 7px; line-height: 1.35; }
+.step-series.step-table > div { display: flex; align-items: baseline; gap: 6px; justify-content: space-between; border-top: 1px solid var(--line); padding: 3px 0; }
+.step-series.step-table > div > span:not(:first-child) { color: var(--ink2); font-variant-numeric: tabular-nums; }
+.step-series.step-columns { display: table; width: 100%; border-collapse: collapse; }
+.step-series.step-columns > div { display: table-row; }
+.step-series.step-columns > div > * { display: table-cell; padding: 4px 3px 4px 0; font-size: 12px; }
+.step-series.step-columns > div > span:last-child { color: var(--green); font-weight: 650; }
+.step-series.step-tags, .step-series.step-chain { display: flex; flex-wrap: wrap; gap: 4px; }
+.step-series.step-tags div, .step-series.step-chain span { background: var(--bg2); padding: 2px 5px; border: 1px solid var(--line); border-radius: 5px; }
+.step-series.step-chain div { display: flex; align-items: center; gap: 4px; }
+.step-series.step-chain div:not(:last-child)::after { content: "→"; color: var(--blue); }
+.step-change { width: 100%; height: auto; color: var(--blue); margin: 5px 0 0; }
+.step-destination { fill: var(--green); }
+@media (max-height: 840px) {
+  .step-phase { padding: 6px 0; }
+  .step-phase:not(:last-child)::before { top: 32px; bottom: -6px; }
+  .step-series.step-table > div { padding: 1px 0; }
+}

@@ -1,0 +1,66 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/scenario-publication-request.v1.json",
+ "title": "Publish the verified features and their circuits to cloud storage: the request the engineer's publish sends",
+ "description": "What the circuit view sends when the engineer presses publish: exactly publish-repository.v1's input fields, held to this before it is sent. Its contractId is this contract's, and nothing downstream sets another.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "revision",
+  "verification",
+  "authorization"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "scenario-publication-request.v1"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The verified revision, by the digest of its circuits."
+  },
+  "verification": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The verification that held, by its digest."
+  },
+  "authorization": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "pattern",
+    "by",
+    "at"
+   ],
+   "properties": {
+    "pattern": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "by": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "at": {
+     "type": "string",
+     "format": "date-time"
+    }
+   },
+   "description": "The engineer’s one approval of the pattern: the scenarios document approved, who approved it and when."
+  }
+ },
+ "examples": [
+  {
+   "contractId": "scenario-publication-request.v1",
+   "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+   "verification": "sha256:395e40732d30f3a2b8af941edafe82cd1c62ad941045de93ec0f00fff684029c",
+   "authorization": {
+    "pattern": "sha256:60cb1cdb395f0e5327840135eb3753151c9872068fb523357b116df50160c828",
+    "by": "engineer",
+    "at": "2026-12-22T15:04:00Z"
+   }
+  }
+ ]
+}

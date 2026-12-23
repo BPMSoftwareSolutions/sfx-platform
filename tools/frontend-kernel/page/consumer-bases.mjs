@@ -6,12 +6,19 @@ import { randomUUID } from 'node:crypto';
 import { bundle } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
 import { canonical, sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
 import { sourceText } from '../../../live-circuit/circuit/agent/js/project-files.js';
-import { ctx, initial, repeatIssue, scenarioSej } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
-import { proposalRequestOf } from '../../../live-circuit/circuit/agent/js/scenarios.js';
+import { ctx, initial, repeatIssue, scenarioSej, spansOf } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { proposalRequestOf, readScenarios, componentSourceOf, SCENARIOS } from '../../../live-circuit/circuit/agent/js/scenarios.js';
+import { problems, inlined } from '../../../live-circuit/circuit/contract-check.js';
+import SCENARIOS_FLOW from '../../../live-circuit/circuit/agent/frontend/contracts/flow/project-scenarios.v1.schema.json' with { type: 'json' };
+import RESOLUTION_DOCUMENT from '../../../live-circuit/circuit/agent/frontend/contracts/resolution-document.schema.json' with { type: 'json' };
+import COMPONENT_SOURCE from '../../../live-circuit/circuit/agent/frontend/contracts/flow/component-source.v1.schema.json' with { type: 'json' };
 import { run } from '../../../docs/coding-agent/propose-project-scenarios/form.mjs';
 import { turn } from '../../../docs/coding-agent/transformation-agent/form.mjs';
 import { digest, readPublished } from '../../../docs/coding-agent/publish-project-scenarios/form.mjs';
 import { runScenarioCircuit } from '../../../live-circuit/circuit/kernel/js/run-scenario-circuit.js';
+import { joinInvocation } from '../../../live-circuit/circuit/agent/js/invocation-join.js';
+import RUN_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/scenario-run-request.v1.schema.json' with { type: 'json' };
+import OBSERVATIONS from '../../../live-circuit/circuit/agent/frontend/contracts/flow/project-observations.v1.schema.json' with { type: 'json' };
 
 export const D = bundle(), R = ctx(D), first = D.project.revisions[0], rev = first.id;
 export const state = initial(D, 'transform'), current = R.world(rev);
@@ -47,10 +54,12 @@ export const off = await run(request, options);
 export const on = await run(request, { ...options, wording: true });
 export const verified = initial(D, 'verify');
 
-export const check = (data, s) => {
-  const doc = ctx(data).document(s);
-  return turn('verify', { revision: doc.revision, scenarios: digest(doc) }, { D: data, state: s });
-};
+// Each scene's request as the circuit view sends it: exactly its feature's input, under its input contract's id.
+const requestOf = (scene, fields) => ({ contractId: D.experience.features.find(f => f.scene === scene).feature.input.contract, ...fields });
+export const verifyRequest = doc => requestOf('verify', { revision: doc.revision, scenarios: digest(doc) });
+// Transform's: the repository by its owner and name on its host, at the commit it was imported from.
+export const transformRequest = requestOf('transform', { repository: D.project.from.repo, revision: D.project.from.commit });
+export const check = (data, s) => turn('verify', verifyRequest(ctx(data).document(s)), { D: data, state: s });
 export function fixtureServices() {
   const kept = new Map(), declared = [], retained = [];
   return {
@@ -59,7 +68,7 @@ export function fixtureServices() {
       get: async key => kept.get(key) ?? null,
       putIfAbsent: async (key, text) => { assert.ok(!kept.has(key)); kept.set(key, text); }
     },
-    approve: ({ authorization }) => authorization === 'reviewed',
+    approve: ({ authorization }) => authorization?.by === approver,
     declare: ({ revision, obligation }) => {
       declared.push(obligation.id);
       return { revision, obligation: obligation.id, digest: digest(obligation) };
@@ -70,14 +79,21 @@ export function fixtureServices() {
     }
   };
 }
-export const publicationRequest = proof => ({ revision: proof.revision, verification: digest(proof), authorization: 'reviewed' });
+// The engineer's one approval: the verified scenarios document by its digest, who approved it and when.
+export const approver = randomUUID();
+export const publicationRequest = proof => requestOf('publish', { revision: proof.revision, verification: digest(proof),
+  authorization: { pattern: proof.scenarios, by: approver, at: new Date().toISOString() } });
 
 // Debug: the design's failing revision, its reviewed repair and the failure reproduced from its own fixture.
 export const broken = initial(D, 'debug'), repair = D.project.repairs.find(x => x.failure === broken.rev);
 export const fixed = { ...broken, rev: repair.candidate, resolved: [...broken.resolved, repair.candidate] };
 export const scenario = s => R.document(s).scenarios.find(sc => sc.obligation === repair.obligation);
 export const circuit = s => sha256(sourceText(scenarioSej(D, scenario(s))));
-export const debugRequest = { revision: R.world(broken.rev).digest, circuit: circuit(broken), evidence: digest(R.observations(broken.rev)[repair.action][repair.fixture]) };
+// The failing fixture as Debug's request carries it: its input, the answers it controls, the outcome it expects and what was observed.
+const issue = repeatIssue(D, broken, repair), observed = R.observations(broken.rev)[repair.action][repair.fixture];
+export const debugRequest = requestOf('debug', { revision: R.world(broken.rev).digest, circuit: circuit(broken),
+  evidence: { kind: 'fixture', id: repair.fixture, input: { action: repair.action, fixture: repair.fixture }, answers: {},
+    expected: issue.expect, observed: { outcome: issue.outcome, effects: [observed.change].filter(e => typeof e === 'string') } } });
 export const reproduce = args => {
   const s = args.revision === debugRequest.revision ? broken : fixed;
   const r = repeatIssue(D, s, repair);
@@ -85,9 +101,10 @@ export const reproduce = args => {
     kernel: r.kernel, fixture: repair.fixture, input: { action: repair.action, fixture: repair.fixture },
     expected: r.expect, actual: r.outcome };
 };
+// The review is component-source.v1: the failing operation's original lines at the commit the project was imported at.
 export const reviewedFix = (failure, source) => {
-  assert.equal(source.revision, repair.baseline);
-  assert.ok(source.ranges.some(r => r.from <= repair.line && repair.line <= r.to));
+  assert.equal(source.commit, D.project.from.commit);
+  assert.ok(source.spans.some(({ lines: [from, to] }) => from <= repair.line && repair.line <= to));
   return { approved: true, D, state: fixed, revision: R.world(fixed.rev).digest, circuit: circuit(fixed) };
 };
 
@@ -107,7 +124,7 @@ let published;
 export async function executeBase() {
   published ??= (async () => {
     const effects = fixtureServices();
-    const { result: publication } = await turn('publish', publicationRequest(await check(D, verified)), { D, state: verified, services: effects });
+    const publication = await turn('publish', publicationRequest(await check(D, verified)), { D, state: verified, services: effects });
     const project = await readPublished(D, publication, effects.store);
     const entry = project.record.manifest.files.find(f => f.calls?.length);
     const source = project.record.artifacts.find(a => a.path === entry.path);
@@ -115,7 +132,8 @@ export async function executeBase() {
     const recorded = D.output.records.find(o => o.circuit === sc.id && o.file && o.file.text === o.payload);
     const fixture = recorded.run;
     const input = Object.fromEntries(sc.input.fields.map(field => [field.name, randomUUID()]));
-    const request = { circuit: entry.digest, input, mode: 'fixture' };
+    // What the circuit view sends the scenario runner for a fixture: scenario-run-request.v1, its input by its digest.
+    const request = { contractId: RUN_REQUEST.properties.contractId.const, circuit: entry.digest, mode: 'fixture', fixture, input, inputRevision: sha256(canonical(input)) };
     return { effects, publication, project, entry, sc, recorded, fixture, input, request, adapter: adapterOf(project, input, fixture, request.mode) };
   })();
   return published;
@@ -169,13 +187,14 @@ async function turnOf({ scene, subject, change }, questions) {
       return reply(admission, value);
     };
     const read = () => ({ ...options, D: data, state: s, request, wording: subject === 'wording' });
-    const answer = await turn(scene, merge({ repository: D.project.from.repo, revision: request.revision }, change.request),
+    const answer = await turn(scene, merge(transformRequest, change.request),
       { D: data, services: { ...services, ask, read, current: () => true } });
     return { answer };
   }
   if (scene === 'verify') {
-    const doc = ctx(data).document(s0);
-    return { answer: await turn(scene, merge({ revision: doc.revision, scenarios: digest(doc) }, change.request), { D: data, state: s }) };
+    const answer = await turn(scene, merge(verifyRequest(ctx(data).document(s0)), change.request), { D: data, state: s });
+    // A verification that doesn't hold says why on the first row that doesn't.
+    return { answer, reason: [...answer.cases, ...answer.handoffs].find(r => !r.holds)?.reason };
   }
   if (scene === 'publish') {
     const effects = fixtureServices(), proof = await check(data, s0);
@@ -188,17 +207,17 @@ async function turnOf({ scene, subject, change }, questions) {
     const review = (failure, source) => ({ ...reviewedFix(failure, source), ...(fix ? { D: dataOf(fix.data) } : {}) });
     return { answer: await turn(scene, merge(debugRequest, change.request), { D: data, state: s, services: { reproduce: again, reviewedFix: review } }) };
   }
-  const B = await executeBase(), cases = new Map();
-  const fixtureInput = fixture => { const input = Object.fromEntries(B.sc.input.fields.map(f => [f.name, randomUUID()])); cases.set(canonical(input), fixture.id); return input; };
-  const adapter = ({ input, mode }) => {
-    const kase = cases.get(canonical(input)) ?? B.fixture, to = change.answer?.[kase];
-    const base = adapterOf(B.project, input, to ?? kase, mode);
-    return to === null ? { ...base, effect: () => null } : base;
-  };
-  return { answer: await turn(scene, merge(B.request, change.request), { D: data, publication: B.publication, services: { ...B.effects, fixtureInput, adapter } }) };
+  // Execute is no agent turn: its request goes from the circuit view straight to the scenario runner (the subject runner), and the
+  // agent asked to run it refuses.
+  const B = await executeBase();
+  return { answer: await turn(scene, merge(B.request, change.request), { D: data, publication: B.publication, services: B.effects }) };
 }
 
-/** The scenario runner on the agent's own publication, read back by digest. */
+/**
+ * Execute as the circuit view sends it: the request straight to the scenario runner on the agent's own publication, read back by
+ * digest, and each invocation it kept joined by the run overlay (invocation-join). A fixture set runs every published case from its own
+ * fresh working copy, each answered with its own observations or as `answer` says, and ends on its first unexecuted case.
+ */
 async function runnerOf({ change }) {
   const B = await executeBase(), data = dataOf(change.data), record = structuredClone(B.project.record);
   for (const [at, patch] of Object.entries(change.published?.operations ?? {})) {
@@ -206,12 +225,17 @@ async function runnerOf({ change }) {
     sc.operations = keyed(sc.operations, { [op]: patch });
   }
   const sources = new Map([...B.project.sources].filter(([id]) => change.published?.sources?.[id] !== null));
-  const input = merge(Object.fromEntries(B.sc.input.fields.map(f => [f.name, randomUUID()])), change.request?.input);
+  const fresh = () => Object.fromEntries(B.sc.input.fields.map(f => [f.name, randomUUID()]));
+  const { input: given, ...patch } = change.request ?? {}, suite = patch.mode === 'suite';
+  const set = suite ? JSON.parse(B.project.restored.get(B.entry.fixtures)).map(f => f.id) : [];
+  const input = merge(suite ? Object.fromEntries(set.map(id => [id, fresh()])) : fresh(), given);
   const named = { file: record.manifest.files.find(f => f.digest && !f.calls)?.digest, unpublished: sha256(canonical(input)) };
-  const req = { ...merge(B.request, change.request), input, ...(change.circuit ? { circuit: named[change.circuit] } : {}) };
-  let adapter = null;
-  if (change.adapter !== null) {
-    const base = adapterOf(B.project, input, B.fixture, change.adapter?.mode ?? req.mode), handed = [];
+  const req = merge({ ...B.request, input, inputRevision: sha256(canonical(input)), ...(suite ? { fixture: B.sc.id } : {}) }, patch);
+  if (change.circuit) req.circuit = named[change.circuit];
+  const adapter = change.adapter === null ? null : ({ mode, fixture }) => {
+    const kase = suite ? fixture : B.fixture, to = suite ? change.answer?.[kase] : undefined;
+    const base = adapterOf(B.project, suite ? input[kase] : input, to ?? kase, change.adapter?.mode ?? (mode === 'project' ? mode : 'fixture')), handed = [];
+    if (to === null) base.effect = () => null;
     const shown = info => ({ ...info, kind: 'ui', ui: B.recorded.ui, file: { ...B.recorded.file, visit: info.root } });
     let effect = 'effect' in change ? (change.effect === null ? () => null : call => merge(base.effect(call), change.effect)) : base.effect;
     // An adapter that changes everything it is handed, and every answer it gave before, once each call is answered.
@@ -224,12 +248,67 @@ async function runnerOf({ change }) {
       return { ...out, answer };
     })(effect);
     const output = change.shown ? shown : base.output;
-    adapter = { ...base, effect, output: 'output' in change ? (change.output === null ? () => null : info => merge(output(info), change.output)) : output };
-  }
-  const before = canonical(record), ran = await runScenarioCircuit({ D: data, record, sources, request: req, adapter });
+    return { ...base, effect, output: 'output' in change ? (change.output === null ? () => null : info => merge(output(info), change.output)) : output };
+  };
+  const before = canonical(record), ran = await runScenarioCircuit({ D: data, record, sources, restored: B.project.restored, request: req, adapter });
   if (canonical(record) !== before) throw Error('PUBLICATION_CHANGED');
-  return { answer: ran };
+  const joined = ran.cases.map(joinInvocation);
+  return { answer: joined.find(x => !x.confirmed) ?? joined.at(-1), ran };
 }
+
+const scenariosSchema = inlined(SCENARIOS_FLOW, [RESOLUTION_DOCUMENT]);
+/**
+ * The scenario reader (agent/js/scenarios.js) on the verified revision's document. With `component`, the selected part's component
+ * source: the spans the review opens on the kept data, joined by the reader against the project as changed (`code`, `from`) and held to
+ * component-source.v1. Else the document read against the state's revision, or of it `operation`'s ranges. It ends on the scene's success
+ * where what it reads holds, a range followed to where its content moved included; on the ruleset's stale disposition where a range is
+ * found nowhere or in more than one circuit; on INCOMPLETE_TRANSFORMATION where steps are left unassigned; on SOURCE_UNAVAILABLE where
+ * the part joins no span; and on the refusal it throws.
+ */
+async function readerOf({ scene, change }) {
+  const ends = D.experience.features.find(f => f.scene === scene).feature.outcomes.find(o => o.classification === 'success').id;
+  const doc = R.document(verified);
+  if (change.component) {
+    const [id, part] = change.component.split('/'), sc = doc.scenarios.find(x => x.id === id);
+    const code = Object.fromEntries(Object.entries(D.code).map(([path, text]) => [path, text + (change.code?.[path] ?? '')]));
+    const project = { ...D.project, from: merge(D.project.from, change.from) };
+    const answer = componentSourceOf({ ...D, code, project }, id, part, spansOf(D, verified, sc, part));
+    const broken = answer ? problems(COMPONENT_SOURCE, answer) : [];
+    if (broken.length) throw Error('COMPONENT_SOURCE_INVALID: ' + broken.join(', '));
+    return { answer: { ...answer, status: answer?.spans.length ? ends : 'SOURCE_UNAVAILABLE' } };
+  }
+  const read = readScenarios({ [SCENARIOS]: JSON.stringify(doc) }, R.world(change.state?.rev ?? rev), scenariosSchema);
+  if (read.refused) throw Error(read.refused.join(', '));
+  const [sid, oid] = change.operation?.split('/') ?? [];
+  const operations = read.scenarios.flatMap(sc => sc.operations.filter(op => !change.operation || (sc.id === sid && op.id === oid)));
+  if (!operations.length) throw Error('NOT_FOUND: ' + change.operation);
+  const status = operations.some(op => !op.holds) ? D.ruleset.stale : !change.operation && read.coverage.unassigned ? 'INCOMPLETE_TRANSFORMATION' : ends;
+  return { answer: { status, same: read.same, coverage: read.coverage, operations } };
+}
+
+/**
+ * The bound kernel as discovery asks it (decision 9): a Transform turn on the first revision with none of its own evidence kept, every
+ * other revision's still kept, so each case is asked for as observation-request.v1 and answered as project-observations.v1 with what it did
+ * at that revision (setup and probes empty: the kept evidence holds only each case's change and request), each answer changed as `kernel` says.
+ */
+async function kernelOf({ change }, questions) {
+  const own = R.observations(rev), data = { ...D, observations: Object.fromEntries(D.project.revisions
+    .map(r => [R.world(r.id).digest, R.observations(r.id)]).filter(([at, o]) => o && at !== current.digest)) };
+  const observe = asked => merge({ contractId: OBSERVATIONS.properties.contractId.const, project: asked.project, revision: asked.revision,
+    kernel: asked.requests[0].kernel, cases: asked.requests.map(r => ({ action: r.action, case: r.case, setup: [], before: {},
+      event: { action: r.action }, after: {}, change: own[r.action]?.[r.case]?.change, request: own[r.action]?.[r.case]?.request ?? null })) }, change.kernel);
+  const ask = admission => {
+    const body = asked(admission);
+    questions.push(admission.input.modelRequest.interaction.messages[1].content);
+    return reply(admission, body.trigger ? alternatives(D.inference.inferences.find(i => i.action === body.trigger.action)) : D.wording.scenarios);
+  };
+  const read = () => ({ ...options, D: data, request });
+  return { answer: await turn('transform', transformRequest,
+    { D: data, services: { ...services, ask, observe, read, current: () => true } }) };
+}
+
+/** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */
+export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, reader: readerOf, kernel: kernelOf };
 
 const CODE = /^[A-Z][A-Z_]+\b/;
 const bases = new Map();
@@ -238,8 +317,8 @@ const bases = new Map();
 export async function outcomeOf(fixture) {
   const questions = [];
   try {
-    const { answer } = await (fixture.subject === 'runner' ? runnerOf : turnOf)(fixture, questions);
-    return { ended: answer.status, reason: answer.reason ?? null, questions, answer };
+    const { answer, reason } = await subjects[/** @type {keyof typeof subjects} */ (fixture.subject)](fixture, questions);
+    return { ended: answer.status, reason: answer.reason ?? reason ?? null, questions, answer };
   } catch (error) {
     const text = String(error.message), at = text.indexOf(': ');
     return { ended: text.match(CODE)?.[0] ?? text, reason: at < 0 ? null : text.slice(at + 2).match(CODE)?.[0] ?? null, questions, error };

@@ -211,6 +211,48 @@ stable. Do not substitute the legacy conversation capabilities or request a host
   `/sfx/v1/conversations`, `/sfx/v1/conversations/{id}` and `/sfx/v1/conversation-events`, a route of its own
   because sfx-api's catalogue refuses one a conversation's address would also match.
 
+## Project code: repository transformation
+
+Project code (`/circuit/agent?frontend=project&project=<id>`) is the coding agent's IDE for a project. An engineer
+presses five verbs (Transform, Verify, Publish, Execute and Debug), and the agent does the work behind each. What it
+shows and why is [Project code transforms a repository](../../frontend-kernel/project-scenarios.md); the needs and
+what meets each are the [request](../../request-scenario-resolution-backends-2026-12-21.md).
+
+- **The experience contract comes first.** `agent/frontend/data/resolution/experience-contract.json` declares the
+  service `repository-transformation`, one canonical feature per scene (`frontend/data/resolution/features/`), and a
+  consumer contract for every consumer, the agent and its models included. Change a feature's Gherkin first.
+- **Every contract a consumer names has its schema,** one file per id under `agent/frontend/contracts/flow/`, listed
+  in `agent/registry.json`. A versioned one requires its own `contractId`. Each scene starts from its own request and
+  ends on its own outcome:
+
+  | Scene | Request | Outcome | Decided by |
+  | --- | --- | --- | --- |
+  | Transform | `repository-transformation-request.v1` | `repository-transformation-result.v1` | `transformation-agent` |
+  | Verify | `scenario-verification-request.v1` | `scenario-verification.v1` | `verify-scenario` |
+  | Publish | `scenario-publication-request.v1` | `published-scenarios.v1` | `publish-project-scenarios` |
+  | Execute | `scenario-run-request.v1` | `scenario-execution-result.v1` | `invocation-join` |
+  | Debug | `scenario-debug-request.v1` | `scenario-debug-result.v1` | `verify-scenario` |
+
+  Hold each request to its contract before it is sent, and each value where it is produced and where it is
+  consumed. The agent's turn ends on its scene's outcome as its producer wrote it: never set another `contractId`,
+  never end on a status the scene doesn't declare. Execute is no agent turn: the circuit view sends its request
+  straight to `run-scenario-circuit`.
+- **Classified values are redacted, never refused.** A value a declaration classifies reaches a model only through
+  its `x-redact`: its digest, or masked where it stands. Nothing a model or the agent sees holds a secret's value.
+- **Ranges are found by content** (`{circuit, content, steps}`), never by a step's or a function's name or position,
+  and evidence is read only at its own revision's digest.
+- **Tests are data.** A consumer's behavior is proven by fixtures kept as JSON, one file per consumer under
+  `tools/frontend-kernel/page/fixtures/consumers/`, held to `tools/frontend-kernel/page/contracts/consumer-fixtures.schema.json`
+  and run by `tools/frontend-kernel/page/consumer-fixtures.test.mjs`. Each fixture names the clause of its consumer
+  contract it proves (a JSON pointer such as `/never/3`), a change to a shared starting state
+  (`tools/frontend-kernel/page/consumer-bases.mjs`) and what it must reach. A clause no fixture proves yet is a todo,
+  never a pass. Add a case as a fixture, not as test code.
+- **Checking it:** `agent/frontend/resolution-contracts.test.mjs` holds the contracts and the features,
+  `agent/frontend/resolution-flow.test.mjs` the flow contracts, `agent/frontend/resolution.test.mjs` replays the five
+  scenes from the kept evidence, and `node --import ./tools/frontend-kernel/register.mjs tools/coverage/coverage.mjs
+  scenario-resolution --verify` holds the map. A replay proves the views, never the address: walk a real project's
+  address too (`tools/frontend-kernel/page/project-address.mjs`).
+
 ## How to change it
 
 - **No SEJ code of the page's own.** Import every strip, reveal, spec, fixture run, kernel resolution, finding,

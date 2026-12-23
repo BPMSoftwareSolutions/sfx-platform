@@ -1,0 +1,166 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/scenario-repair.v1.json",
+ "title": "A proposed repair",
+ "description": "The agent’s repair for a reproduced failure: its cause on the circuit and in the original lines, the smallest supported change as SEJ before and after, and every affected consumer. Applied only to an isolated working revision; the original input, source, evidence and expectation are kept.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "issue",
+  "cause",
+  "change",
+  "consumers",
+  "state"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "scenario-repair.v1"
+  },
+  "issue": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "cause": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "operation",
+    "circuit",
+    "kernel",
+    "source"
+   ],
+   "properties": {
+    "operation": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 120
+    },
+    "circuit": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 120
+    },
+    "kernel": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 120
+    },
+    "source": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "path",
+      "lines"
+     ],
+     "properties": {
+      "path": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300,
+       "pattern": "\\S"
+      },
+      "lines": {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     }
+    }
+   }
+  },
+  "change": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "file",
+    "before",
+    "after"
+   ],
+   "properties": {
+    "file": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "pattern": "\\S"
+    },
+    "before": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    },
+    "after": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "consumers": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+    "maxLength": 120
+   }
+  },
+  "state": {
+   "enum": [
+    "PROPOSED",
+    "APPLIED"
+   ]
+  },
+  "workingRevision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "state": {
+      "const": "APPLIED"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "workingRevision"
+    ]
+   }
+  }
+ ],
+ "examples": [
+  {
+   "contractId": "scenario-repair.v1",
+   "issue": "sha256:a3726932f6f790a6112abc31458e820b97a7ed4d419ea3e88587fc1377aef216",
+   "cause": {
+    "operation": "pick",
+    "circuit": "src-main-start",
+    "kernel": "node",
+    "source": {
+     "path": "src/main.js",
+     "lines": [
+      93,
+      95
+     ]
+    }
+   },
+   "change": {
+    "file": "circuits/save-drawing.sej.json",
+    "before": [],
+    "after": []
+   },
+   "consumers": [],
+   "state": "PROPOSED"
+  }
+ ]
+}

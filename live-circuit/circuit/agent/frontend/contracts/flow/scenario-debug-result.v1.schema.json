@@ -1,0 +1,291 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/scenario-debug-result.v1.json",
+ "title": "What Debug hands back",
+ "description": "The verifier’s answer to a repair, the outcome of Debug: the failure reproduced, its first divergence traced to an operation, its provider and the pinned original lines, the reviewed repair, and every check re-run on the isolated working revision. FIX_VERIFIED only when the original failure and every affected consumer hold; publication is separate. ISSUE_OPEN keeps publication blocked and says what is missing.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "issue",
+  "reproduced",
+  "working",
+  "checks",
+  "consumers"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "scenario-debug-result.v1"
+  },
+  "status": {
+   "enum": [
+    "FIX_VERIFIED",
+    "ISSUE_OPEN"
+   ],
+   "description": "One of debug-scenario-circuit.v1's outcomes: FIX_VERIFIED (The original failure is resolved on the working revision and every affected check holds. Publication is separate.) ISSUE_OPEN (Reproduction, diagnosis, repair or regression evidence is missing or a check still fails. Keep publication blocked.)"
+  },
+  "issue": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The debug request (scenario-debug-request.v1), by its digest."
+  },
+  "reproduced": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "run",
+    "revision",
+    "outcome"
+   ],
+   "properties": {
+    "run": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120,
+     "pattern": "\\S"
+    },
+    "revision": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "outcome": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 80
+    }
+   }
+  },
+  "divergence": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "operation",
+    "circuit",
+    "kernel",
+    "source"
+   ],
+   "properties": {
+    "operation": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 120
+    },
+    "circuit": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 120,
+     "description": "The provider circuit the operation is bound to."
+    },
+    "kernel": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 120
+    },
+    "source": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "path",
+      "lines"
+     ],
+     "properties": {
+      "path": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300,
+       "pattern": "\\S"
+      },
+      "lines": {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     }
+    }
+   }
+  },
+  "repair": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The reviewed repair (scenario-repair.v1), by its digest."
+  },
+  "working": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "checks": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "case",
+     "expected",
+     "before",
+     "after",
+     "holds"
+    ],
+    "properties": {
+     "case": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "expected": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S"
+     },
+     "before": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 80
+     },
+     "after": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 80
+     },
+     "holds": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "consumers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "holds"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "maxLength": 120
+     },
+     "holds": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "reason": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "pattern": "\\S"
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "FIX_VERIFIED"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "divergence",
+     "repair"
+    ],
+    "allOf": [
+     {
+      "properties": {
+       "checks": {
+        "items": {
+         "properties": {
+          "holds": {
+           "const": true
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "consumers": {
+        "items": {
+         "properties": {
+          "holds": {
+           "const": true
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "status": {
+      "const": "ISSUE_OPEN"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "reason"
+    ]
+   }
+  }
+ ],
+ "examples": [
+  {
+   "contractId": "scenario-debug-result.v1",
+   "status": "FIX_VERIFIED",
+   "issue": "sha256:a3726932f6f790a6112abc31458e820b97a7ed4d419ea3e88587fc1377aef216",
+   "reproduced": {
+    "run": "full-reproduced",
+    "revision": "sha256:fa4cba86e3e3af7d7229a95baeb41283bfc119fecfa8e22e02a571a6bbc2312e",
+    "outcome": null
+   },
+   "divergence": {
+    "operation": "pick",
+    "circuit": "src-main-start",
+    "kernel": "node",
+    "source": {
+     "path": "src/main.js",
+     "lines": [
+      93,
+      95
+     ]
+    }
+   },
+   "repair": "sha256:0191a550e2e991cedd21a48f814f4dbd52283e2d32cad8e228bc96643cd2ea01",
+   "working": "sha256:83c385166e1d8b3259016fd1d5858a90588acca23c916c5162a99f65ace56a39",
+   "checks": [
+    {
+     "case": "full",
+     "expected": "preserve-and-report-capacity",
+     "before": null,
+     "after": "preserve-and-report-capacity",
+     "holds": true
+    }
+   ],
+   "consumers": []
+  }
+ ]
+}

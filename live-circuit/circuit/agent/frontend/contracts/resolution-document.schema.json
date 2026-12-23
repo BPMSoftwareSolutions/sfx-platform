@@ -338,23 +338,26 @@
          "type": "object",
          "additionalProperties": false,
          "required": [
-          "circuit"
+          "circuit",
+          "content",
+          "steps"
          ],
          "properties": {
           "circuit": {
            "type": "string",
            "minLength": 1,
-           "maxLength": 200
+           "maxLength": 200,
+           "description": "The circuit the range stands in: where it was bound, or where its content moved to."
           },
-          "from": {
+          "content": {
            "type": "string",
-           "minLength": 1,
-           "maxLength": 200
+           "pattern": "^sha256:[0-9a-f]{64}$",
+           "description": "The digest of the range’s steps: what binds it. The range is found by this content alone, never by a step’s or a function’s name or position."
           },
-          "to": {
-           "type": "string",
-           "minLength": 1,
-           "maxLength": 200
+          "steps": {
+           "type": "integer",
+           "minimum": 1,
+           "description": "How many steps the range holds."
           }
          }
         },

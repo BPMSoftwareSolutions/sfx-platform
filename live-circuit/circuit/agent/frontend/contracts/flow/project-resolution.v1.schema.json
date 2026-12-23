@@ -1,0 +1,21 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/project-resolution.v1.json",
+ "title": "The resolver’s record",
+ "description": "The resolver’s record for a revision: every behavior’s facts and its disposition by the versioned rule, the same in either order of declarations.",
+ "allOf": [
+  {
+   "$ref": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/resolution-resolution.json"
+  },
+  {
+   "required": [
+    "contractId"
+   ],
+   "properties": {
+    "contractId": {
+     "const": "project-resolution.v1"
+    }
+   }
+  }
+ ]
+}

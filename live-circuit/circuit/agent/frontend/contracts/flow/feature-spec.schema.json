@@ -1,0 +1,7 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/flow/feature-spec.json",
+ "title": "A canonical feature",
+ "description": "A declaration’s canonical feature: circuit maintenance’s feature spec.",
+ "$ref": "https://www.sidefx.io/contracts/sfx-platform/sej/feature-spec.json"
+}

@@ -196,6 +196,10 @@
        }
       }
      }
+    },
+    "contractId": {
+     "const": "scenario-inference.v1",
+     "description": "Set by the model’s answer as it is handed on (scenario-inference.v1); the design’s recorded turns leave it out."
     }
    },
    "title": "scenario-inference.v1"
