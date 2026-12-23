@@ -252,8 +252,15 @@ async function runnerOf({ change }) {
   };
   const before = canonical(record), ran = await runScenarioCircuit({ D: data, record, sources, restored: B.project.restored, request: req, adapter });
   if (canonical(record) !== before) throw Error('PUBLICATION_CHANGED');
-  const joined = ran.cases.map(joinInvocation);
+  const joined = ran.cases.map(kase => joinInvocation(keptOf(kase, change.kept)));
   return { answer: joined.find(x => !x.confirmed) ?? joined.at(-1), ran };
+}
+/** A case as the run overlay is handed it, with a fixture's `kept` change: its run record's visits patched by position. */
+function keptOf(kase, patch) {
+  if (!patch) return kase;
+  const { run: { visits, ...run } = {}, ...own } = patch, out = merge(kase, own);
+  if (out.run) out.run = { ...merge(out.run, run), visits: out.run.visits.map((v, i) => merge(v, visits?.[i])) };
+  return out;
 }
 
 const scenariosSchema = inlined(SCENARIOS_FLOW, [RESOLUTION_DOCUMENT]);

@@ -45,7 +45,7 @@
       "allOf": [
         { "if": { "properties": { "id": { "pattern": "-base$" } } }, "then": { "properties": { "change": { "maxProperties": 0 } } }, "else": { "properties": { "change": { "minProperties": 1 } } } },
         { "if": { "properties": { "subject": { "const": "turn" } } }, "then": { "properties": { "change": { "propertyNames": { "enum": ["request", "state", "data", "services", "answer"] } } } } },
-        { "if": { "properties": { "subject": { "const": "runner" } } }, "then": { "properties": { "scene": { "const": "execute" }, "change": { "propertyNames": { "enum": ["request", "data", "answer", "adapter", "effect", "output", "shown", "meddle", "circuit", "published"] } } } } },
+        { "if": { "properties": { "subject": { "const": "runner" } } }, "then": { "properties": { "scene": { "const": "execute" }, "change": { "propertyNames": { "enum": ["request", "data", "answer", "adapter", "effect", "output", "shown", "meddle", "circuit", "published", "kept"] } } } } },
         { "if": { "properties": { "subject": { "enum": ["inference", "wording"] } } }, "then": { "properties": { "scene": { "const": "transform" }, "change": { "propertyNames": { "enum": ["data", "reply"] } } } } },
         { "if": { "properties": { "subject": { "const": "reader" } } }, "then": { "properties": { "scene": { "enum": ["transform", "verify", "publish"] }, "change": { "propertyNames": { "enum": ["state", "operation", "component", "code", "from"] } } } } },
         { "if": { "properties": { "subject": { "const": "kernel" } } }, "then": { "properties": { "scene": { "const": "transform" }, "change": { "propertyNames": { "enum": ["kernel"] } } } } }
@@ -81,6 +81,18 @@
         "output": { "description": "A merge patch on the output the adapter hands back, or (null) none.", "type": ["object", "null"], "minProperties": 1 },
         "shown": { "description": "The output is a UI run's: the recorded application state and file, from the run's root visit.", "const": true },
         "meddle": { "description": "The adapter changes everything it's handed, and every answer it gave before, once each call is answered.", "const": true },
+        "kept": {
+          "description": "A merge patch on each case the runner kept, as the run overlay is handed it: the case's own run, revision, circuit, input and fixture, and under run its scenario-run.v1 record, whose visits it patches by position.",
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "run": {
+              "type": "object",
+              "minProperties": 1,
+              "properties": { "visits": { "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^(0|[1-9][0-9]*)$" }, "additionalProperties": { "$ref": "#/$defs/patch" } } }
+            }
+          }
+        },
         "circuit": { "description": "The request names a published file that isn't an entry, or a digest nothing published names.", "enum": ["file", "unpublished"] },
         "operation": { "description": "The scenario reader reads only this operation's ranges: scenario/operation.", "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$" },
         "component": { "description": "The scenario reader joins this part to its contributing ranges: scenario/part, the part as the circuit names it.", "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z]+:[^/]+$" },

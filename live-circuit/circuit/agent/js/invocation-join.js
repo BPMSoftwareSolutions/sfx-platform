@@ -20,17 +20,39 @@ const owns = (run, output) => output.run === run.run && output.root === run.invo
   output.circuit === run.visits[0].scenario && output.outcome === run.outcome && output.inputDigest === run.inputRevision &&
   sha256(canonical(output.input)) === run.inputRevision && output.trace === sha256(canonical(run.visits));
 
+/** Whether the run record is this case's own: its run, revision, circuit, input and fixture. @param {any} kept @param {any} run */
+const isCase = (kept, run) => kept.id === run.run && kept.revision === run.revision && kept.circuit === run.circuit &&
+  kept.inputRevision === run.inputRevision && (kept.fixture ?? null) === (run.fixture ?? null);
+
 /**
- * @param {{ id: string, revision: string, circuit: string, inputRevision: string, run: any, output: any, reason: string | null }} kept
- *   one case the runner answered: its invocation's id, revision, circuit and input digest, its scenario-run.v1, run-output.v1 and reason
+ * Whether the run has one root: its first visit, called by none, is the invocation and answered the run's outcome, and every
+ * other visit was called by one before it. @param {any} run
+ */
+function rooted(run) {
+  const [root, ...called] = run.visits, seen = new Set([root.id]);
+  if (root.parent || root.id !== run.invocation || root.answer !== run.outcome) return false;
+  for (const visit of called) {
+    if (!visit.parent || !seen.has(visit.parent) || seen.has(visit.id)) return false;
+    seen.add(visit.id);
+  }
+  return true;
+}
+
+/**
+ * @param {{ id: string, revision: string, circuit: string, inputRevision: string, fixture?: string | null, run: any, output: any, reason: string | null }} kept
+ *   one case the runner answered: its invocation's id, revision, circuit, input digest and fixture, its scenario-run.v1, run-output.v1
+ *   and reason. A run record that isn't the case's own lends the answer nothing.
  */
 export function joinInvocation(kept) {
-  const run = kept.run && !problems(RUN, kept.run).length ? kept.run : null, output = kept.output;
+  const valid = kept.run && !problems(RUN, kept.run).length ? kept.run : null, output = kept.output;
+  const run = valid && isCase(kept, valid) ? valid : null;
   const base = { contractId: ID, run: run?.run ?? kept.id, invocation: run?.invocation ?? kept.id, revision: run?.revision ?? kept.revision,
     circuit: run?.circuit ?? kept.circuit, inputRevision: run?.inputRevision ?? kept.inputRevision, outcome: run?.outcome ?? null };
   const unexecuted = (/** @type {string} */ reason) => ({ ...base, status: UNEXECUTED, confirmed: false, reason });
   const answer = kept.reason ? unexecuted(kept.reason)
+    : valid && !run ? unexecuted('RUN_MISMATCH')
     : !run?.outcome ? unexecuted('OUTCOME_MISSING')
+    : !rooted(run) ? unexecuted('ROOT_MISMATCH')
     : !output || problems(OUTPUT, output).length || !owns(run, output) ? unexecuted('OUTPUT_MISMATCH')
     : output.file && (!run.visits.some((/** @type {any} */ v) => v.id === output.file.visit) || sha256(output.file.text) !== output.file.digest) ? unexecuted('FILE_MISMATCH')
     : { ...base, status: EXECUTED, output, confirmed: true };
